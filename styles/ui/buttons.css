@@ -98,9 +98,18 @@
 }
 
 .button.secondary:hover {
-  border-color: var(--green);
+  border-color: var(--border-hover);
   color: var(--accent);
   background-color: var(--soft);
+}
+
+:root[data-theme="dark"] .button.secondary {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .button.secondary:hover {
+  color: var(--text);
+  border-color: var(--border-hover);
 }
 
 .lime-button {
@@ -238,7 +247,7 @@
 }
 
 .copy-button:hover {
-  border-color: var(--green);
+  border-color: var(--border-hover);
   color: var(--accent);
 }
 

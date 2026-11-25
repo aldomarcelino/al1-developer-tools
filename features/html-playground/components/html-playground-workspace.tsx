@@ -352,7 +352,8 @@ export function HtmlPlaygroundWorkspace() {
             onClick={() => setAutoRun(!autoRun)}
             title={autoRun ? "Auto-run is on" : "Auto-run is off"}
           >
-            <Zap size={13} /> Auto
+            <Zap size={14} fill={autoRun ? "currentColor" : "none"} />
+            <span>Auto</span>
           </ActionButton>
           <ActionButton variant="ghost" size="sm" onClick={handleReset} title="Reset to sample">
             <RotateCcw size={14} />

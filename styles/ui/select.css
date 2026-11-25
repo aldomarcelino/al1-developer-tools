@@ -43,11 +43,11 @@
   transition: transform 0.18s;
 }
 .select-control .select-trigger:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--border-hover);
   background: var(--soft);
 }
 .select-control .select-trigger.is-open {
-  border-color: var(--accent);
+  border-color: var(--border-hover);
   box-shadow: 0 0 0 3px var(--soft);
 }
 .select-trigger.is-open .select-chevron {

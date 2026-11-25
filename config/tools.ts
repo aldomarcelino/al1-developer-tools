@@ -69,6 +69,7 @@ export type Tool = {
   slug: string;
   name: string;
   description: string;
+  highlights?: readonly string[];
   keywords: readonly string[];
   category: string;
   icon: ToolIcon;
@@ -138,6 +139,7 @@ export function matchesToolQuery(tool: Tool, query: string): boolean {
       tool.description,
       tool.category,
       tool.slug,
+      ...(tool.highlights ?? []),
       ...tool.keywords,
       isPopularTool(tool.slug) ? "popular" : "",
     ].join(" ")

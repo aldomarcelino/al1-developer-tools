@@ -3,6 +3,7 @@
     "slug": "screen-recorder",
     "name": "Screen Recorder",
     "description": "Record your screen, window, or tab with optional audio and webcam overlay in your browser.",
+    "highlights": ["Screen & Tab", "Webcam Overlay", "Audio Capture"],
     "keywords": [
       "screen recorder",
       "screen recorder online",
@@ -44,6 +45,7 @@
     "slug": "json-formatter",
     "name": "JSON Formatter",
     "description": "Bring structure to your JSON. Format, validate, and minify in a click.",
+    "highlights": ["Format & Validate", "Minify JSON", "Syntax Tree"],
     "keywords": [
       "json validator",
       "json beautifier",
@@ -81,6 +83,7 @@
     "slug": "image-compressor",
     "name": "Image Compressor & Converter",
     "description": "Compress, resize, and convert JPG, PNG, WebP, GIF, and JXL on your device.",
+    "highlights": ["GIF to JXL", "PNG to WebP", "Batch Compress"],
     "keywords": [
       "bulk images",
       "batch compression",
@@ -138,6 +141,7 @@
     "slug": "pdf-merge-split",
     "name": "PDF Merge & Split",
     "description": "Merge PDFs, reorder pages, extract a selection, or split into single-page files.",
+    "highlights": ["Merge PDFs", "Split Pages", "Reorder"],
     "keywords": [
       "pdf",
       "merge pdf",
@@ -175,6 +179,7 @@
     "slug": "diff-viewer",
     "name": "Diff Viewer",
     "description": "Find exactly what changed. Compare text and JSON side by side.",
+    "highlights": ["Text & JSON", "Side-by-Side", "Line Diff"],
     "keywords": [
       "compare text",
       "compare json",
@@ -212,6 +217,7 @@
     "slug": "qr-code-generator",
     "name": "QR Code Generator",
     "description": "Create QR codes for links, text, and Wi-Fi. Download PNG or SVG.",
+    "highlights": ["Links & Wi-Fi", "PNG & SVG", "Custom Style"],
     "keywords": [
       "qr",
       "qrcode",
@@ -248,6 +254,7 @@
     "slug": "image-resizer",
     "name": "Image Resizer & Cropper",
     "description": "Crop images, choose exact pixel dimensions, and export JPG, PNG, or WebP locally.",
+    "highlights": ["Crop & Resize", "Exact Pixels", "JPG / PNG / WebP"],
     "keywords": [
       "image resizer",
       "image cropper",
@@ -284,6 +291,7 @@
     "slug": "scientific-calculator",
     "name": "Scientific Calculator",
     "description": "Calculate scientific expressions, trigonometry, logarithms, powers, and roots with live preview.",
+    "highlights": ["Trigonometry", "Logarithms", "Live Preview"],
     "keywords": [
       "scientific calculator",
       "calculator",
@@ -313,6 +321,7 @@
     "slug": "pdf-compressor",
     "name": "PDF Compressor",
     "description": "Shrink PDF files in your browser and check the result against an upload limit.",
+    "highlights": ["Shrink PDF", "Size Target", "Local Processing"],
     "keywords": [
       "compress pdf",
       "reduce pdf size",
@@ -334,6 +343,7 @@
     "slug": "jwt-decoder",
     "name": "JWT Decoder",
     "description": "Look inside your tokens. Inspect headers, payloads, and expiry.",
+    "highlights": ["Header & Payload", "Expiry Check", "Client-Side"],
     "keywords": [
       "json web token",
       "decode token",
@@ -371,6 +381,7 @@
     "slug": "base64-url",
     "name": "Base64 & URL",
     "description": "Encode or decode strings without leaving your browser.",
+    "highlights": ["Base64 & URL", "Hex Encode", "UTF-8 Safe"],
     "keywords": [
       "base64 encode",
       "base64 decode",
@@ -406,6 +417,7 @@
     "slug": "svg-optimizer",
     "name": "SVG Optimizer, Viewer & JSX Converter",
     "description": "Optimize SVGs, inspect a live preview, and export React, Vue, or Data URI code locally.",
+    "highlights": ["Optimize SVG", "SVG to JSX", "Data URI"],
     "keywords": [
       "svg",
       "svgo",
@@ -446,6 +458,7 @@
     "slug": "regex-tester",
     "name": "Regex Tester",
     "description": "Test expressions, explore matches, and get your patterns right.",
+    "highlights": ["Live Match", "Capture Groups", "Flags"],
     "keywords": [
       "regular expression",
       "regexp",
@@ -479,6 +492,7 @@
     "slug": "sql-formatter",
     "name": "SQL Formatter",
     "description": "Format and improve the readability of complex queries across dialects.",
+    "highlights": ["Beautify SQL", "Multi-Dialect", "Indent Control"],
     "keywords": [
       "sql beautifier",
       "format query",
@@ -515,6 +529,7 @@
     "slug": "uuid-generator",
     "name": "Random Keygen",
     "description": "Cryptographically secure passwords, API secrets, HMAC keys, and UUIDs.",
+    "highlights": ["UUID v4", "API Secrets", "HMAC Keys"],
     "keywords": [
       "password generator",
       "random password",
@@ -552,6 +567,7 @@
     "slug": "heic-to-jpg",
     "name": "HEIC to JPG / PNG Converter",
     "description": "Convert HEIC and HEIF photos into JPG or PNG locally, with batch downloads.",
+    "highlights": ["HEIC to JPG", "HEIC to PNG", "Batch Export"],
     "keywords": [
       "heic to jpg",
       "heic to png",
@@ -583,6 +599,7 @@
     "slug": "pdf-to-word",
     "name": "PDF to Word",
     "description": "Convert PDF files into editable Word documents (.docx and .doc) locally in your browser with layout and paragraph flow controls.",
+    "highlights": ["PDF to DOCX", "PDF to DOC", "Flow Layout"],
     "keywords": [
       "pdf to word",
       "pdf to docx",
@@ -613,6 +630,7 @@
     "slug": "word-to-pdf",
     "name": "Word to PDF",
     "description": "Convert DOCX and DOC Word documents into PDF files locally in your browser with page formatting controls.",
+    "highlights": ["DOCX to PDF", "DOC to PDF", "Page Margins"],
     "keywords": [
       "word to pdf",
       "docx to pdf",
@@ -642,6 +660,7 @@
     "slug": "image-to-pdf",
     "name": "Image to PDF",
     "description": "Arrange JPG and PNG images into a PDF with page size, orientation, and margin controls.",
+    "highlights": ["JPG & PNG to PDF", "Page Size", "Orientation"],
     "keywords": [
       "jpg to pdf",
       "png to pdf",
@@ -673,6 +692,7 @@
     "slug": "pdf-to-image",
     "name": "PDF to Image",
     "description": "Convert PDF pages to JPG, PNG, or WebP images locally with custom resolution scale.",
+    "highlights": ["PDF to PNG", "PDF to JPG / WebP", "Custom Scale"],
     "keywords": [
       "pdf to image",
       "pdf to jpg",
@@ -702,6 +722,7 @@
     "slug": "curl-to-code",
     "name": "cURL to Code",
     "description": "Convert cURL commands into clean Fetch, Axios, Python, Go, and PHP code.",
+    "highlights": ["Fetch & Axios", "Python & Go", "PHP cURL"],
     "keywords": [
       "curl converter",
       "http request",
@@ -738,6 +759,7 @@
     "slug": "json-to-typescript",
     "name": "JSON to TypeScript",
     "description": "Turn JSON objects into clean, ready-to-use TypeScript types.",
+    "highlights": ["JSON to TS", "Interfaces", "Nested Types"],
     "keywords": [
       "json to ts",
       "typescript interface",
@@ -770,6 +792,7 @@
     "slug": "color-tools",
     "name": "Color Tools",
     "description": "Convert HEX, RGB, and HSL colors and check text contrast side by side.",
+    "highlights": ["HEX / RGB / HSL", "WCAG Contrast", "Live Swatch"],
     "keywords": [
       "color picker",
       "hex",
@@ -803,6 +826,7 @@
     "slug": "timestamp-converter",
     "name": "Timestamp Converter",
     "description": "Make time human. Convert Unix timestamps and readable dates.",
+    "highlights": ["Unix Epoch", "ISO 8601", "Local & UTC"],
     "keywords": [
       "unix time",
       "epoch",
@@ -838,6 +862,7 @@
     "slug": "cron-builder",
     "name": "Cron Builder & Explainer",
     "description": "Build and explain five-field cron expressions and preview upcoming runs in your timezone.",
+    "highlights": ["5-Field Cron", "Next Runs", "Plain English"],
     "keywords": [
       "cron",
       "crontab",
@@ -878,6 +903,7 @@
     "slug": "json-yaml-converter",
     "name": "JSON ↔ YAML Converter",
     "description": "Convert JSON and YAML, validate structured data, and open or export local files.",
+    "highlights": ["JSON to YAML", "YAML to JSON", "Validate"],
     "keywords": [
       "json to yaml",
       "yaml to json",
@@ -909,6 +935,7 @@
     "slug": "csv-json-converter",
     "name": "CSV ↔ JSON Converter",
     "description": "Convert CSV and JSON with quoted fields, custom delimiters, and local file export.",
+    "highlights": ["CSV to JSON", "JSON to CSV", "Custom Delimiter"],
     "keywords": [
       "csv to json",
       "json to csv",
@@ -941,6 +968,7 @@
     "slug": "qa-bug-report",
     "name": "QA Bug Capture & Handoff",
     "description": "Connect bug markers with captured requests, review redacted evidence, and export a local report.",
+    "highlights": ["Bug Markers", "Request Capture", "Local Export"],
     "keywords": [
       "bug report",
       "qa",
@@ -981,6 +1009,7 @@
     "slug": "pdf-editor",
     "name": "PDF Editor",
     "description": "Edit, annotate, and sign PDF documents locally in your browser. Add text, highlights, whiteout redactions, draw shapes, and insert signatures.",
+    "highlights": ["Annotate & Sign", "Whiteout Redact", "Add Text"],
     "keywords": [
       "pdf editor",
       "edit pdf",
@@ -1009,6 +1038,7 @@
     "slug": "character-counter",
     "name": "Character Counter",
     "description": "Count characters, words, lines, and UTF-8 bytes as you type.",
+    "highlights": ["Chars & Words", "UTF-8 Bytes", "Line Count"],
     "keywords": [
       "count character",
       "character count",
@@ -1047,6 +1077,7 @@
     "slug": "markdown-editor",
     "name": "Markdown Editor",
     "description": "A distraction-free editor with a live preview of your writing.",
+    "highlights": ["Live Preview", "Split Pane", "GFM Support"],
     "keywords": [
       "md",
       "markdown preview",
@@ -1079,6 +1110,7 @@
     "slug": "pdf-to-markdown",
     "name": "PDF to Markdown",
     "description": "Convert PDF documents to clean Markdown (.md) locally in your browser with headings, formatting, lists, and links.",
+    "highlights": ["PDF to MD", "Headings & Lists", "Local Export"],
     "keywords": [
       "pdf to markdown",
       "pdf to md",
@@ -1105,6 +1137,7 @@
     "slug": "markdown-to-pdf",
     "name": "Markdown to PDF",
     "description": "Convert Markdown files and text to beautifully styled PDF documents locally with live preview, themes, and custom page layouts.",
+    "highlights": ["MD to PDF", "Custom Themes", "Page Layout"],
     "keywords": [
       "markdown to pdf",
       "md to pdf",
@@ -1127,6 +1160,7 @@
     "slug": "ip-inspector",
     "name": "What Is My IP & System Inspector",
     "description": "Inspect your public IP, network location, browser, device, and WebRTC candidates.",
+    "highlights": ["Public IP", "Browser & OS", "WebRTC Info"],
     "keywords": [
       "my ip",
       "ip address",
@@ -1164,6 +1198,7 @@
     "slug": "speech-to-text",
     "name": "Speech to Text",
     "description": "Convert speech and spoken voice to text in real time with continuous dictation and punctuation.",
+    "highlights": ["Live Dictation", "Voice to Text", "Punctuation"],
     "keywords": [
       "speech to text",
       "voice dictation",
@@ -1203,6 +1238,7 @@
     "slug": "text-to-speech",
     "name": "Text to Speech",
     "description": "Read any text aloud with natural voice synthesis, custom speed, and pitch controls.",
+    "highlights": ["Natural Voice", "Speed & Pitch", "Read Aloud"],
     "keywords": [
       "text to speech",
       "tts",
@@ -1241,6 +1277,7 @@
     "slug": "hash-generator",
     "name": "Hash & Checksum Generator",
     "description": "Generate SHA-256, SHA-384, or SHA-512 hashes for text and files.",
+    "highlights": ["SHA-256 / 512", "Text & Files", "Checksum"],
     "keywords": [
       "sha256",
       "sha384",
@@ -1276,6 +1313,7 @@
     "slug": "percentage-calculator",
     "name": "Percentage Calculator",
     "description": "Calculate percentages, discounts, and changes between two values.",
+    "highlights": ["Discounts", "Percent Change", "Ratios"],
     "keywords": [
       "percent",
       "percentage",
@@ -1309,6 +1347,7 @@
     "slug": "unit-converter",
     "name": "Unit Converter",
     "description": "Convert length, weight, temperature, area, and decimal or binary data sizes instantly.",
+    "highlights": ["Length & Weight", "Temp & Area", "Binary & SI"],
     "keywords": [
       "units",
       "length",
@@ -1355,6 +1394,7 @@
     "slug": "date-calculator",
     "name": "Date Calculator",
     "description": "Calculate date differences, add or subtract days, and count weekday business days.",
+    "highlights": ["Date Diff", "Add / Subtract", "Business Days"],
     "keywords": [
       "date difference",
       "business days",
@@ -1388,6 +1428,7 @@
     "slug": "timezone-planner",
     "name": "Timezone Planner",
     "description": "Compare cities, check date differences, and find shared working hours for meetings.",
+    "highlights": ["City Compare", "Meeting Hours", "Offset Diff"],
     "keywords": [
       "timezone",
       "time zone",
@@ -1421,6 +1462,7 @@
     "slug": "fake-data-generator",
     "name": "Fake Data & Mock Generator",
     "description": "Build a schema and generate localized mock data as JSON, CSV, SQL, or TypeScript.",
+    "highlights": ["JSON / CSV / SQL", "TypeScript", "Custom Schema"],
     "keywords": [
       "faker",
       "fake data",
@@ -1455,6 +1497,7 @@
     "slug": "text-cleaner",
     "name": "Text Cleaner & Case Converter",
     "description": "Clean up whitespace, remove duplicate lines, and change text case.",
+    "highlights": ["Trim Whitespace", "Dedupe Lines", "Case Convert"],
     "keywords": [
       "uppercase",
       "lowercase",
@@ -1495,6 +1538,7 @@
     "slug": "notes",
     "name": "Notes",
     "description": "Capture ideas and meeting notes. Format, pin, and save them in your browser.",
+    "highlights": ["Quick Notes", "Pin & Format", "Local Storage"],
     "keywords": [
       "meeting notes",
       "notepad",
@@ -1529,6 +1573,7 @@
     "slug": "lorem-ipsum-generator",
     "name": "Lorem Ipsum Generator",
     "description": "Generate placeholder paragraphs, sentences, or words for your layouts.",
+    "highlights": ["Paragraphs", "Sentences", "Word Count"],
     "keywords": [
       "lorem ipsum generator",
       "lorem ipsum",
@@ -1553,6 +1598,7 @@
     "slug": "code-to-image",
     "name": "Code to Image",
     "description": "Create beautiful code screenshots for social media, blogs, and presentations with themes, gradients, and custom frames.",
+    "highlights": ["Syntax Themes", "macOS Frame", "PNG / SVG"],
     "keywords": [
       "code to image",
       "code screenshot",
@@ -1578,6 +1624,7 @@
     "slug": "html-playground",
     "name": "HTML Playground",
     "description": "Write HTML, CSS, and JavaScript and preview the result live in a sandboxed iframe.",
+    "highlights": ["HTML / CSS / JS", "Live Iframe", "Console"],
     "keywords": [
       "html viewer",
       "html playground",
@@ -1612,6 +1659,7 @@
     "slug": "webhook-inspector",
     "name": "Webhook Inspector",
     "description": "Capture, inspect, and safely replay HTTP requests in one workspace.",
+    "highlights": [],
     "keywords": [],
     "category": "Network",
     "icon": "webhook",

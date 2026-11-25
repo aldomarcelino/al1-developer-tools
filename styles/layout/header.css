@@ -234,6 +234,12 @@
     transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+:root[data-theme="dark"] .menu-tool-grid a {
+  color: var(--text);
+}
+:root[data-theme="dark"] .menu-tool-grid a:hover small {
+  color: var(--muted);
+}
 .menu-tool-grid a:hover {
   background: var(--soft);
   border-color: var(--border);

@@ -24,6 +24,15 @@ export function ToolCard({ tool }: { tool: Tool }) {
       </div>
       <h3>{tool.name}</h3>
       <p>{tool.description}</p>
+      {tool.highlights && tool.highlights.length > 0 && (
+        <div className="card-highlights" aria-label="Key features">
+          {tool.highlights.slice(0, 3).map((item) => (
+            <span key={item} className="card-highlight-chip">
+              {item}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="card-bottom">
         <span>{tool.category}</span>
         {tool.status === "available" ? (

@@ -213,6 +213,17 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                         ? tool.description
                         : "Coming soon - in development."}
                     </p>
+                    {tool.status === "available" &&
+                      tool.highlights &&
+                      tool.highlights.length > 0 && (
+                        <div className="search-result-highlights">
+                          {tool.highlights.slice(0, 3).map((item) => (
+                            <span key={item} className="search-result-highlight">
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                   </div>
                   <div className="search-result-action">
                     {isSelected ? (

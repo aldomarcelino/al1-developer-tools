@@ -24,6 +24,8 @@ export function ToolDiscovery() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const input = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isFirstFilterEffect = useRef(true);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -36,8 +38,12 @@ export function ToolDiscovery() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  // Reset pagination whenever category or query changes
+  // Reset pagination whenever category or query changes (skip initial mount)
   useEffect(() => {
+    if (isFirstFilterEffect.current) {
+      isFirstFilterEffect.current = false;
+      return;
+    }
     setVisibleCount(PAGE_SIZE);
   }, [category, debouncedQuery]);
 
@@ -48,6 +54,57 @@ export function ToolDiscovery() {
   const activeToolCount = availableTools.length;
   const visibleTools = filtered.filter((tool) => tool.status === "available");
   const displayedTools = visibleTools.slice(0, visibleCount);
+
+  // If navigating to a hash anchor below #tools (e.g. /#principles), expand all tools
+  // first so infinite loading doesn't push the target section down after scrolling.
+  useEffect(() => {
+    const scrollToTargetId = (rawHash: string) => {
+      if (!rawHash) return;
+      const target = document.getElementById(rawHash);
+      const section = sectionRef.current;
+      if (!target || !section) return;
+      const isBelowTools = Boolean(
+        section.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING
+      );
+      if (!isBelowTools || section.contains(target)) return;
+
+      setVisibleCount(visibleTools.length);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "auto", block: "start" });
+        });
+      });
+      // Fallback after Next.js Link finishes its own async scroll on same-page hash clicks
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: "auto", block: "start" });
+      }, 60);
+    };
+
+    const alignHashTarget = () => {
+      scrollToTargetId(window.location.hash.slice(1));
+    };
+
+    alignHashTarget();
+    window.addEventListener("hashchange", alignHashTarget);
+
+    const handleAnchorClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") ?? "";
+      const hashIndex = href.indexOf("#");
+      if (hashIndex === -1) return;
+      const hashId = href.slice(hashIndex + 1);
+      if (hashId && hashId !== "tools") {
+        scrollToTargetId(hashId);
+      }
+    };
+    document.addEventListener("click", handleAnchorClick);
+
+    return () => {
+      window.removeEventListener("hashchange", alignHashTarget);
+      document.removeEventListener("click", handleAnchorClick);
+    };
+  }, [visibleTools.length]);
 
   // Infinite scroll observer: smoothly loads next 12 items as user nears bottom
   useEffect(() => {
@@ -70,7 +127,7 @@ export function ToolDiscovery() {
     };
   }, [visibleCount, visibleTools.length]);
   return (
-    <section id="tools" className="tool-discovery">
+    <section ref={sectionRef} id="tools" className="tool-discovery">
       <div className="page-width">
         <div className="section-top">
           <div>
