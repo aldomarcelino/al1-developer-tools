@@ -476,6 +476,18 @@ export const toolGuides = {
       "A clean, professional PDF document ready for printing, sharing, or archiving with zero server uploads.",
     related: ["pdf-to-markdown", "markdown-editor", "word-to-pdf", "pdf-editor"],
   },
+  "html-playground": {
+    steps: [
+      "Write your HTML markup, CSS styles, and JavaScript in their respective editor panes.",
+      "Watch the live preview update automatically as you type, with a short debounce delay.",
+      "Open the console panel to inspect logs and errors, or copy your code to share it.",
+    ],
+    example:
+      "Build a quick landing page prototype with a gradient background, flexbox layout, and a click counter button.",
+    result:
+      "A live, sandboxed preview of your HTML page with console output. Perfect for rapid prototyping and learning.",
+    related: ["markdown-editor", "diff-viewer", "json-formatter"],
+  },
   "code-to-image": {
     steps: [
       "Paste your code snippet or type directly into the editor and choose a programming language.",

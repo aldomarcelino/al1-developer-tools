@@ -62,7 +62,8 @@ export type ToolIcon =
   | "pdfeditor"
   | "calculator"
   | "markdownpdf"
-  | "codeimage";
+  | "codeimage"
+  | "htmlplay";
 
 export type Tool = {
   slug: string;

@@ -25,7 +25,7 @@
   font-weight: 550;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 3%);
+  box-shadow: var(--shadow-sm);
   transition:
     border-color 0.15s,
     background 0.15s,
@@ -95,11 +95,11 @@
   z-index: 1000;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 6px;
-  box-shadow: 0 12px 36px rgb(0 0 0 / 14%);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   gap: 2px;

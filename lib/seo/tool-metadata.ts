@@ -270,6 +270,12 @@ export const toolSeo = {
       "Convert Markdown documents to high-quality PDF files directly in your browser. Choose paper size, margins, and professional themes with instant live preview and zero server uploads.",
     note: "Write or paste Markdown or upload a .md file to convert it into a formatted PDF document. Supports GitHub Flavored Markdown including tables, code blocks, checklists, and callout alerts. Customize paper sizes (A4, Letter, Legal), margins, and themes (Modern, GitHub, Academic, Minimal). All conversion runs 100% locally on your machine.",
   },
+  "html-playground": {
+    title: "HTML Playground - Live HTML, CSS & JavaScript Editor Online",
+    description:
+      "Write HTML, CSS, and JavaScript in a split editor and preview the result live in a sandboxed iframe. Experiment with front-end code instantly without uploads or accounts.",
+    note: "Write HTML in the top-left pane, CSS in the top-right pane, and JavaScript in the bottom pane. The preview updates automatically after a short pause. Code runs inside a sandboxed iframe with scripts enabled; it cannot access your browsing context, local storage, or any other page data. External resources loaded via CDN links in your HTML will require a network connection. Console output from your JavaScript is captured and displayed in a collapsible console panel below the preview. Files and code stay entirely in your browser and are never uploaded.",
+  },
   "code-to-image": {
     title: "Code to Image - Create Beautiful Code Screenshots Online",
     description:

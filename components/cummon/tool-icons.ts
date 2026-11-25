@@ -46,6 +46,7 @@ import {
   Calculator,
   FileOutput,
   Code2,
+  CodeXml,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolIcon } from "@/config/tools";
@@ -99,4 +100,5 @@ export const toolIcons = {
   calculator: Calculator,
   markdownpdf: FileOutput,
   codeimage: Code2,
+  htmlplay: CodeXml,
 } satisfies Record<ToolIcon, LucideIcon>;

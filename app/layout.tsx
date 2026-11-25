@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('al1-theme')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t;}catch(e){}})()`,
+            __html: `(function(){try{var s=localStorage.getItem('al1-theme');var o=s==='dark'||s==='light';var d=o?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=o?s:'light dark';}catch(e){}})()`,
           }}
         />
       </head>

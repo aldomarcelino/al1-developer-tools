@@ -1,0 +1,556 @@
+/* ==========================================================================
+   HTML Playground Styles
+   ========================================================================== */
+
+/* Main two-column layout: tabbed editor (left) | preview (right) */
+:global(.workspace-toolbar .action-button.playground-toolbar-btn):where(.scope, .scope *) {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+:global(.workspace-toolbar .action-button.playground-run-btn):where(.scope, .scope *) {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+:global(.playground-layout):where(.scope, .scope *) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  min-height: 640px;
+  height: 700px;
+}
+
+/* Full Preview Mode: single 1fr column so preview takes 100% width */
+:global(.playground-layout.preview-full):where(.scope, .scope *) {
+  grid-template-columns: 1fr;
+}
+
+:global(.playground-layout.preview-full .playground-editor-pane):where(.scope, .scope *) {
+  display: none !important;
+}
+
+:global(.playground-layout.preview-full .playground-preview-col):where(.scope, .scope *) {
+  display: flex;
+  width: 100%;
+  border-left: 0;
+}
+
+/* ---- VS Code-Style Tab Bar ---- */
+:global(.playground-editor-pane):where(.scope, .scope *) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+:global(.vscode-tabbar):where(.scope, .scope *) {
+  height: 49px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+:global(.vscode-tabbar::-webkit-scrollbar):where(.scope, .scope *) {
+  display: none;
+}
+
+:global(.vscode-tabs):where(.scope, .scope *) {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+:global(.vscode-tab):where(.scope, .scope *) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+:global(.vscode-tab:hover):where(.scope, .scope *) {
+  background: rgba(128, 128, 128, 0.06);
+  color: var(--text);
+}
+
+:global(.vscode-tab.active):where(.scope, .scope *) {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+:global(.vscode-tab.active::after):where(.scope, .scope *) {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--surface);
+}
+
+:global(.vscode-tab-badge):where(.scope, .scope *) {
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+:global(.vscode-tab-badge.badge-html):where(.scope, .scope *) {
+  color: #e34c26;
+  background: rgba(227, 76, 38, 0.12);
+}
+
+:global(.vscode-tab-badge.badge-css):where(.scope, .scope *) {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+:global(.vscode-tab-badge.badge-js):where(.scope, .scope *) {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+:global([data-theme="dark"] .vscode-tab-badge.badge-css):where(.scope, .scope *) {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.15);
+}
+
+:global([data-theme="dark"] .vscode-tab-badge.badge-js):where(.scope, .scope *) {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.15);
+}
+
+:global(.vscode-tabbar-meta):where(.scope, .scope *) {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---- Syntax-Highlighted Code Editor Overlay ---- */
+:global(.playground-code-body):where(.scope, .scope *) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+:global(.code-overlay-wrap):where(.scope, .scope *) {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+:global(.code-highlight-layer):where(.scope, .scope *),
+:global(.code-input-layer):where(.scope, .scope *) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 16px 14px !important;
+  border: 0 !important;
+  box-sizing: border-box;
+  font-family: var(--font-code) !important;
+  font-size: 13px !important;
+  line-height: 22px !important;
+  tab-size: 2 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  white-space: pre !important;
+  overflow: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
+
+:global(.code-highlight-layer.wrap):where(.scope, .scope *),
+:global(.code-input-layer.wrap):where(.scope, .scope *) {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+
+:global(.code-highlight-layer):where(.scope, .scope *) {
+  pointer-events: none;
+  background: transparent !important;
+  color: var(--text);
+  z-index: 1;
+}
+
+:global(.code-highlight-layer code):where(.scope, .scope *) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:global(.code-input-layer):where(.scope, .scope *) {
+  z-index: 2;
+  background: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--text);
+  resize: none;
+  outline: none;
+}
+
+:global(.code-input-layer::selection):where(.scope, .scope *) {
+  background: rgba(56, 189, 248, 0.25);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Light Mode Syntax Colors */
+:global(.tok-keyword):where(.scope, .scope *) {
+  color: #7c3aed;
+  font-weight: 550;
+}
+:global(.tok-string):where(.scope, .scope *) {
+  color: #15803d;
+}
+:global(.tok-comment):where(.scope, .scope *) {
+  color: #94a3b8;
+  font-style: italic;
+}
+:global(.tok-number):where(.scope, .scope *),
+:global(.tok-boolean):where(.scope, .scope *) {
+  color: #c2410c;
+}
+:global(.tok-function):where(.scope, .scope *) {
+  color: #0369a1;
+}
+:global(.tok-type):where(.scope, .scope *) {
+  color: #0f766e;
+}
+:global(.tok-variable):where(.scope, .scope *) {
+  color: #1e293b;
+}
+:global(.tok-operator):where(.scope, .scope *) {
+  color: #0284c7;
+}
+:global(.tok-punctuation):where(.scope, .scope *) {
+  color: #64748b;
+}
+:global(.tok-tag):where(.scope, .scope *) {
+  color: #be123c;
+}
+:global(.tok-attribute):where(.scope, .scope *) {
+  color: #b45309;
+}
+:global(.tok-text):where(.scope, .scope *) {
+  color: var(--text);
+}
+
+/* Dark Mode Syntax Colors (VS Code Dark+ inspired) */
+:global([data-theme="dark"] .tok-keyword):where(.scope, .scope *) {
+  color: #c586c0;
+}
+:global([data-theme="dark"] .tok-string):where(.scope, .scope *) {
+  color: #ce9178;
+}
+:global([data-theme="dark"] .tok-comment):where(.scope, .scope *) {
+  color: #6a9955;
+}
+:global([data-theme="dark"] .tok-number):where(.scope, .scope *),
+:global([data-theme="dark"] .tok-boolean):where(.scope, .scope *) {
+  color: #b5cea8;
+}
+:global([data-theme="dark"] .tok-function):where(.scope, .scope *) {
+  color: #dcdcaa;
+}
+:global([data-theme="dark"] .tok-type):where(.scope, .scope *) {
+  color: #4ec9b0;
+}
+:global([data-theme="dark"] .tok-variable):where(.scope, .scope *) {
+  color: #9cdcfe;
+}
+:global([data-theme="dark"] .tok-operator):where(.scope, .scope *) {
+  color: #d4d4d4;
+}
+:global([data-theme="dark"] .tok-punctuation):where(.scope, .scope *) {
+  color: #808080;
+}
+:global([data-theme="dark"] .tok-tag):where(.scope, .scope *) {
+  color: #569cd6;
+}
+:global([data-theme="dark"] .tok-attribute):where(.scope, .scope *) {
+  color: #9cdcfe;
+}
+
+/* ---- Preview Column ---- */
+:global(.playground-preview-col):where(.scope, .scope *) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+}
+
+:global(.playground-preview-pane):where(.scope, .scope *) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Iframe wrapper */
+:global(.playground-iframe-wrap):where(.scope, .scope *) {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+:global(.playground-iframe):where(.scope, .scope *) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #fff;
+}
+
+/* ---- Console Panel ---- */
+:global(.playground-console):where(.scope, .scope *) {
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+:global(.console-toggle):where(.scope, .scope *) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+:global(.console-toggle:hover):where(.scope, .scope *) {
+  color: var(--text);
+}
+
+:global(.console-badge):where(.scope, .scope *) {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 7px;
+  min-width: 18px;
+  text-align: center;
+}
+
+:global(.console-body):where(.scope, .scope *) {
+  border-top: 1px solid var(--border);
+}
+
+:global(.console-actions):where(.scope, .scope *) {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+:global(.console-entries):where(.scope, .scope *) {
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+  font-family: var(--font-code);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+:global(.console-entry):where(.scope, .scope *) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+:global(.console-entry:last-child):where(.scope, .scope *) {
+  border-bottom: 0;
+}
+
+:global(.console-type):where(.scope, .scope *) {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+:global(.console-log .console-type):where(.scope, .scope *) {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.1);
+}
+
+:global(.console-warn .console-type):where(.scope, .scope *) {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+:global(.console-error .console-type):where(.scope, .scope *) {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+:global(.console-info .console-type):where(.scope, .scope *) {
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.1);
+}
+
+:global(.console-text):where(.scope, .scope *) {
+  color: var(--text);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+:global(.console-error .console-text):where(.scope, .scope *) {
+  color: #dc2626;
+}
+
+:global(.console-warn .console-text):where(.scope, .scope *) {
+  color: #b45309;
+}
+
+:global(.console-empty):where(.scope, .scope *) {
+  padding: 16px 14px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---- Responsive: Tablet (<= 900px) ---- */
+@media (max-width: 900px) {
+  :global(.playground-layout):where(.scope, .scope *) {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  :global(.playground-editor-pane):where(.scope, .scope *) {
+    height: 380px;
+  }
+
+  :global(.playground-preview-col):where(.scope, .scope *) {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    height: 440px;
+  }
+
+  :global(.playground-layout.preview-full .playground-preview-col):where(.scope, .scope *) {
+    border-top: 0;
+    height: 600px;
+  }
+
+  :global(.vscode-tab):where(.scope, .scope *) {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 850px) {
+  :global(.playground-code-body .line-numbers):where(.scope, .scope *),
+  :global(.code-highlight-layer):where(.scope, .scope *),
+  :global(.code-input-layer):where(.scope, .scope *) {
+    font-size: 12px !important;
+    line-height: 20px !important;
+  }
+
+  :global(.playground-code-body .line-numbers):where(.scope, .scope *) {
+    min-width: 42px;
+    padding: 16px 6px 16px 10px;
+  }
+}
+
+/* ---- Responsive: Mobile (<= 640px) ---- */
+@media (max-width: 640px) {
+  :global(.playground-layout):where(.scope, .scope *) {
+    grid-template-columns: 1fr;
+    height: min(68dvh, 520px);
+    min-height: 440px;
+  }
+
+  /* Mobile uses .mobile-editor-tabs (HTML | CSS | JS | Preview), so hide duplicate VS Code tabbar */
+  :global(.vscode-tabbar):where(.scope, .scope *) {
+    display: none;
+  }
+
+  :global(.playground-editor-pane):where(.scope, .scope *) {
+    display: none;
+    height: 100%;
+  }
+
+  :global(.playground-editor-pane.mobile-active):where(.scope, .scope *) {
+    display: flex;
+    height: 100%;
+  }
+
+  :global(.playground-preview-col):where(.scope, .scope *) {
+    display: none;
+    border-left: 0;
+    border-top: 0;
+    height: 100%;
+  }
+
+  :global(.playground-preview-col.mobile-active):where(.scope, .scope *) {
+    display: flex;
+    height: 100%;
+  }
+
+  :global(.playground-preview-pane .editor-actions):where(.scope, .scope *) {
+    display: none;
+  }
+
+  :global(.console-entries):where(.scope, .scope *) {
+    max-height: 130px;
+  }
+}
+
+@media (max-width: 420px) {
+  :global(.playground-editor-pane .editor-footer > span:last-child):where(.scope, .scope *) {
+    display: none;
+  }
+}

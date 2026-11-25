@@ -166,11 +166,11 @@
   left: 50%;
   transform: translateX(-50%);
   width: min(1040px, calc(100% - 64px));
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 18px 45px #0e363c14;
+  box-shadow: var(--shadow-lg);
   max-height: calc(100dvh - 82px);
   overflow-y: auto;
   animation: menuFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -351,13 +351,6 @@
   --brand-ink: #ffffff;
   --brand-lime: #b7f425;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .brand-logo-svg {
-    color: var(--brand-ink-dark, #ffffff);
-    --brand-ink: #ffffff;
-    --brand-lime: #b7f425;
-  }
-}
 
 /* Header Logo: in Light Mode, wrapped in a forest capsule with white Cr like Image 2 */
 :root:not([data-theme="dark"]) .ramupod-logo-mark {
@@ -383,17 +376,6 @@
   padding: 4px 8px;
   border-radius: 9999px;
   box-shadow: none;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ramupod-logo-mark {
-    background: transparent;
-    padding: 4px 8px;
-    border-radius: 9999px;
-    box-shadow: none;
-  }
-  :root:not([data-theme="light"]) .ramupod-logo-mark .brand-logo-svg {
-    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 18%));
-  }
 }
 
 :root[data-theme="dark"] .ramupod-logo-mark .brand-logo-svg {

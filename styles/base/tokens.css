@@ -6,9 +6,12 @@
   --primary: #0e363c;
   --bg: #f7f8fa;
   --surface: #fff;
+  --surface-elevated: #fff;
+  --surface-inset: #f1f4f5;
   --text: #232527;
   --muted: #747b80;
   --border: #e5e8e9;
+  --border-strong: #cdd3d6;
   --green: #0e363c;
   --lime: #e1ffc1;
   --accent: #0e363c;
@@ -19,20 +22,49 @@
   --font-code: "JetBrains Mono", monospace;
   --section: #0e363c;
   --section-card: #184148;
+  --btn-primary-bg: #0e363c;
+  --btn-primary-border: #16464e;
+  --btn-primary-hover-bg: #174b53;
+  --btn-primary-hover-border: #23636d;
+  --btn-primary-text: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 18px 45px rgba(14, 54, 60, 0.12);
+  --scrollbar-thumb: rgba(14, 54, 60, 0.22);
+  --selection-bg: #d9f8b9;
+  --selection-text: #0e363c;
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
   --primary: #d9f5c3;
-  --bg: #0e191d;
-  --surface: #14252a;
-  --text: #f2f6f4;
-  --muted: #afbec0;
-  --border: #30484d;
+  --bg: #0b0f11;
+  --surface: #12171a;
+  --surface-elevated: #192024;
+  --surface-inset: #0d1114;
+  --text: #eef3f1;
+  --muted: #93a1a5;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
   --green: #d9f5c3;
-  --soft: #20363b;
+  --soft: #1a2125;
   --accent: #d9f5c3;
-  --success: #a5e2b6;
-  --error: #ffc0b5;
+  --success: #6ee7b7;
+  --error: #fda4af;
+  --btn-primary-bg: #15544a;
+  --btn-primary-border: rgba(225, 255, 193, 0.24);
+  --btn-primary-hover-bg: #1a665a;
+  --btn-primary-hover-border: rgba(225, 255, 193, 0.4);
+  --btn-primary-text: #f2f8f5;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --selection-bg: rgba(217, 245, 195, 0.22);
+  --selection-text: #f2f6f4;
   color-scheme: dark;
 }

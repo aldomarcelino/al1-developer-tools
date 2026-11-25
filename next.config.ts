@@ -67,6 +67,20 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/playground-sandbox.html",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors 'self';",
+          },
+        ],
+      },
     ];
   },
 };

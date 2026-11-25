@@ -47,9 +47,10 @@
   width: min(calc(100% - 48px), 1120px);
   border-radius: 999px;
   transform: translateY(8px);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
+  border: 1px solid var(--border);
   backdrop-filter: blur(12px);
-  box-shadow: 0 8px 28px #0e191d14;
+  box-shadow: var(--shadow-md);
   pointer-events: auto;
 }
 
