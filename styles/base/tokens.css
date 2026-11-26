@@ -48,8 +48,8 @@
   --surface: #111518;
   --surface-elevated: #181e23;
   --surface-inset: #060809;
-  --text: #dde5e2;
-  --muted: #919fa4;
+  --text: #ffffff;
+  --muted: #b2bfc4;
   --border: rgba(255, 255, 255, 0.085);
   --border-strong: rgba(255, 255, 255, 0.16);
   --border-hover: rgba(140, 201, 173, 0.42);
@@ -63,7 +63,7 @@
   --btn-primary-border: rgba(140, 201, 173, 0.28);
   --btn-primary-hover-bg: #1a665a;
   --btn-primary-hover-border: rgba(140, 201, 173, 0.45);
-  --btn-primary-text: #eef5f2;
+  --btn-primary-text: #ffffff;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
