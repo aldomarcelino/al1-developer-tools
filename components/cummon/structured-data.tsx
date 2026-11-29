@@ -103,3 +103,52 @@ export function AboutStructuredData() {
     />
   );
 }
+
+export function CategoryStructuredData({
+  category,
+}: {
+  category: {
+    slug: string;
+    title: string;
+    name: string;
+    description: string;
+    tools: { slug: string; name: string }[];
+  };
+}) {
+  if (!siteUrl) return null;
+  const url = new URL(`/categories/${category.slug}`, siteUrl).href;
+  return (
+    <JsonLd
+      value={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "CollectionPage",
+            "@id": url,
+            url,
+            name: category.title,
+            description: category.description,
+            isPartOf: { "@id": new URL("/#website", siteUrl).href },
+            mainEntity: {
+              "@type": "ItemList",
+              numberOfItems: category.tools.length,
+              itemListElement: category.tools.map((tool, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: tool.name,
+                url: new URL(`/tools/${tool.slug}`, siteUrl).href,
+              })),
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: siteUrl.href },
+              { "@type": "ListItem", position: 2, name: category.name, item: url },
+            ],
+          },
+        ],
+      }}
+    />
+  );
+}

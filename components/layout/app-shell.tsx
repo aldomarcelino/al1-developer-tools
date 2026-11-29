@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const applyThemeMeta = (
     resolvedMode: "light" | "dark",
-    metaContent: "light" | "dark" | "light dark",
+    metaContent: "light" | "dark" | "light dark"
   ) => {
     document.documentElement.dataset.theme = resolvedMode;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
@@ -216,13 +216,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [isToolPage, path, open]);
 
-  // Global shortcut to open tool search modal when not on the homepage ("/")
+  // One global search shortcut, including the homepage.
   useEffect(() => {
-    if (path === "/") {
-      setSearchModalOpen(false);
-      return;
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -243,7 +238,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [path]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -366,22 +361,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="header-actions">
             {/* Wrapper grouping search, switcher mode, and burger icon */}
             <div className="header-actions-wrapper">
-              {path !== "/" && (
-                <button
-                  type="button"
-                  className="header-search-trigger"
-                  onClick={() => setSearchModalOpen(true)}
-                  aria-label={`Search tools (${modifier}+K)`}
-                  title={`Search tools (${modifier}+K)`}
-                >
-                  <Search size={15} />
-                  <span className="search-trigger-text">Search…</span>
-                  <span className="search-trigger-kbd">
-                    <kbd>{modifier}</kbd>
-                    <kbd>K</kbd>
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`header-search-trigger ${path === "/" || path.startsWith("/categories/") ? "search-trigger-transparent" : ""}`}
+                onClick={() => setSearchModalOpen(true)}
+                aria-label={`Search tools (${modifier}+K)`}
+                title={`Search tools (${modifier}+K)`}
+              >
+                <Search size={15} />
+                <span className="search-trigger-text">Search…</span>
+                <span className="search-trigger-kbd">
+                  <kbd>{modifier}</kbd>
+                  <kbd>K</kbd>
+                </span>
+              </button>
               <button
                 type="button"
                 className="icon-button theme-button"

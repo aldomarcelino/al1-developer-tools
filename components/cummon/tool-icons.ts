@@ -45,7 +45,7 @@ import {
   FilePenLine,
   Calculator,
   FileOutput,
-  Code2,
+  SquareCode,
   CodeXml,
   type LucideIcon,
 } from "lucide-react";
@@ -99,6 +99,6 @@ export const toolIcons = {
   pdfeditor: FilePenLine,
   calculator: Calculator,
   markdownpdf: FileOutput,
-  codeimage: Code2,
+  codeimage: SquareCode,
   htmlplay: CodeXml,
 } satisfies Record<ToolIcon, LucideIcon>;

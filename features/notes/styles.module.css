@@ -1026,7 +1026,7 @@
 :global(.notes-rich-content .tiptap h3):where(.scope, .scope *) {
   clear: both;
 }
-:global(.notes-rich-content .node-image),
+:global(.notes-rich-content .node-image):where(.scope, .scope *),
 :global(.notes-rich-content .note-image-block):where(.scope, .scope *) {
   position: relative;
   max-width: 100%;
@@ -1034,19 +1034,19 @@
   user-select: none;
   transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-:global(.notes-rich-content .node-image.note-image-align-left),
+:global(.notes-rich-content .node-image.note-image-align-left):where(.scope, .scope *),
 :global(.notes-rich-content .note-image-align-left):where(.scope, .scope *) {
   float: left;
   margin: 8px 22px 14px 0;
   clear: left;
 }
-:global(.notes-rich-content .node-image.note-image-align-right),
+:global(.notes-rich-content .node-image.note-image-align-right):where(.scope, .scope *),
 :global(.notes-rich-content .note-image-align-right):where(.scope, .scope *) {
   float: right;
   margin: 8px 0 14px 22px;
   clear: right;
 }
-:global(.notes-rich-content .node-image.note-image-align-center),
+:global(.notes-rich-content .node-image.note-image-align-center):where(.scope, .scope *),
 :global(.notes-rich-content .note-image-align-center):where(.scope, .scope *) {
   float: none;
   margin: 18px auto;

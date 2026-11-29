@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "documents",
+    "name": "Documents",
+    "icon": "pdf",
+    "title": "PDF & Document Tools",
+    "description": "Merge, split, compress, and edit PDFs. Convert documents between PDF, Word, Markdown, and images with focused tools for each task."
+  },
+  {
+    "slug": "design",
+    "name": "Design",
+    "icon": "vector",
+    "title": "Design & Developer Visual Tools",
+    "description": "Optimize SVGs, work with colors, and turn code into shareable images. Find practical tools for your next design or development task."
+  },
+  {
+    "slug": "data",
+    "name": "Data",
+    "icon": "json",
+    "title": "JSON & Data Conversion Tools",
+    "description": "Format and validate JSON, convert YAML and CSV, generate TypeScript types, and create mock data for development and testing."
+  },
+  {
+    "slug": "database",
+    "name": "Database",
+    "icon": "database",
+    "title": "SQL & Database Tools",
+    "description": "Make SQL queries easier to read with formatting tools for multiple dialects. Organize complex queries before reviewing or sharing them."
+  },
+  {
+    "slug": "text",
+    "name": "Text",
+    "icon": "notes",
+    "title": "Text & Writing Tools",
+    "description": "Compare, count, clean, and format text. Work with Markdown, notes, regular expressions, dictation, and placeholder text in one collection."
+  },
+  {
+    "slug": "encoding",
+    "name": "Encoding",
+    "icon": "binary",
+    "title": "Encoding & Decoding Tools",
+    "description": "Encode and decode Base64, URLs, and hexadecimal text. Work with UTF-8 strings and inspect encoded content directly in your browser."
+  },
+  {
+    "slug": "security",
+    "name": "Security",
+    "icon": "token",
+    "title": "Token, Hash & Security Tools",
+    "description": "Inspect JWT headers and payloads, generate random keys, and calculate hashes and checksums for text or files. Choose a tool for your task."
+  },
+  {
+    "slug": "utilities",
+    "name": "Utilities",
+    "icon": "calculator",
+    "title": "Everyday Online Utilities",
+    "description": "Record your screen, create QR codes, calculate values, convert units, and plan dates and timezones with practical everyday utilities."
+  },
+  {
+    "slug": "network",
+    "name": "Network",
+    "icon": "network",
+    "title": "Network & Debugging Tools",
+    "description": "Convert cURL commands to code, inspect public IP and system information, and capture bug reports with tools for debugging web workflows."
+  },
+  {
+    "slug": "image",
+    "name": "Image",
+    "icon": "image",
+    "title": "Image Conversion & Editing Tools",
+    "description": "Compress and convert images, resize and crop photos, or convert HEIC files to JPG and PNG. Find the right tool for preparing your images."
+  }
+]

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import tools from "../config/tools.json" with { type: "json" };
+import categories from "../config/tool-categories.json" with { type: "json" };
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const origin = process.argv[3];
@@ -10,6 +11,7 @@ const paths = [
   "/about",
   "/privacy",
   "/terms",
+  ...categories.map(({ slug }) => `/categories/${slug}`),
   ...tools.map(({ slug }) => `/tools/${slug}`),
 ];
 const titles = new Set();
@@ -101,6 +103,48 @@ for (const path of paths) {
       /<script\b[^>]*\btype="application\/ld\+json"[^>]*>(.*?)<\/script>/gs
     ),
   ].map(([, json]) => JSON.parse(json));
+  if (path === "/") {
+    for (const category of categories) {
+      assert.ok(
+        html.includes(`href="/categories/${category.slug}"`),
+        `${category.slug}: homepage category link`
+      );
+    }
+  }
+  if (path.startsWith("/categories/")) {
+    const category = categories.find(
+      (category) => path === `/categories/${category.slug}`
+    );
+    const expectedTools = tools.filter(
+      (tool) => tool.category === category.name && tool.status === "available"
+    );
+    for (const tool of expectedTools) {
+      assert.ok(
+        html.includes(`href="/tools/${tool.slug}"`),
+        `${path}: crawlable ${tool.slug}`
+      );
+    }
+    if (origin) {
+      const collection = data
+        .flatMap((entry) => entry["@graph"] ?? [])
+        .find((node) => node["@type"] === "CollectionPage");
+      assert.equal(
+        collection?.url,
+        new URL(path, origin).href,
+        `${path}: collection URL`
+      );
+      assert.equal(
+        collection?.mainEntity.numberOfItems,
+        expectedTools.length,
+        `${path}: collection size`
+      );
+      assert.deepEqual(
+        collection?.mainEntity.itemListElement.map((item) => item.url),
+        expectedTools.map((tool) => new URL(`/tools/${tool.slug}`, origin).href),
+        `${path}: collection tools`
+      );
+    }
+  }
   if (origin && path === "/") {
     const site = data.find((entry) => entry["@type"] === "WebSite");
     assert.equal(site?.name, "Ramupod", "preferred Google site name");
@@ -178,6 +222,10 @@ if (indexSite) {
 } else assert.ok(!robots.includes("Sitemap:"), "preview has no sitemap advertisement");
 const missing = await fetch(new URL("/deployment-check-missing-page", base));
 assert.equal(missing.status, 404, "unknown page");
+const missingCategory = await fetch(
+  new URL("/categories/deployment-check-missing-category", base)
+);
+assert.equal(missingCategory.status, 404, "unknown category");
 for (const [path, contentType] of [
   ["/audio/piano-do-c4.mp3", "audio/mpeg"],
   ["/audio/ATTRIBUTION.txt", "text/plain"],
