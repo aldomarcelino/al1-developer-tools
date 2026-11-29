@@ -5,6 +5,7 @@ import { toolCategories, findToolCategory } from "@/config/tool-categories";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { CategoryStructuredData } from "@/components/cummon/structured-data";
 import { ToolCard } from "@/features/home/components/tool-card";
+import { WebhookPreviewCard } from "@/features/home/components/webhook-preview-card";
 import homeStyles from "@/features/home/styles.module.css";
 import styles from "@/features/home/categories.module.css";
 
@@ -52,12 +53,7 @@ export default async function CategoryPage({ params }: Props) {
               <ToolCard key={tool.slug} tool={tool} />
             ))}
           </div>
-          {category.slug === "network" && (
-            <p className={styles.planned}>
-              Coming next: <Link href="/tools/webhook-inspector">Webhook Inspector</Link>.
-              Explore the offline preview.
-            </p>
-          )}
+          {category.slug === "network" && <WebhookPreviewCard />}
         </div>
       </section>
       <div className={`page-width ${styles.footer}`}>

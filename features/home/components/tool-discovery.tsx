@@ -34,7 +34,7 @@ export function ToolDiscovery() {
                 </span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </div>
-              <h3>{category.name}</h3>
+              <h3>{category.cardTitle}</h3>
               <p>{category.description}</p>
               <div className={styles.cardBottom}>
                 <span>
