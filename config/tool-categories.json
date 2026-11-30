@@ -10,6 +10,7 @@
   {
     "slug": "design",
     "name": "Design",
+    "filterLabel": "SVG & Design",
     "icon": "vector",
     "title": "Design & Developer Visual Tools",
     "description": "Optimize SVGs, work with colors, and turn code into shareable images. Find practical tools for your next design or development task.",
@@ -18,34 +19,28 @@
   {
     "slug": "data",
     "name": "Data",
+    "filterLabel": "JSON, SQL & Data",
     "icon": "json",
-    "title": "JSON & Data Conversion Tools",
-    "description": "Format and validate JSON, convert YAML and CSV, generate TypeScript types, and create mock data for development and testing.",
-    "cardTitle": "JSON & Data Converters"
-  },
-  {
-    "slug": "database",
-    "name": "Database",
-    "icon": "database",
-    "title": "SQL & Database Tools",
-    "description": "Make SQL queries easier to read with formatting tools for multiple dialects. Organize complex queries before reviewing or sharing them.",
-    "cardTitle": "Format SQL Queries"
+    "title": "JSON, SQL & Data Tools",
+    "description": "Format JSON and SQL, convert between JSON, YAML, and CSV, generate TypeScript types, and create mock data.",
+    "cardTitle": "JSON, SQL & Data Toolkit"
   },
   {
     "slug": "text",
     "name": "Text",
     "icon": "notes",
     "title": "Text & Writing Tools",
-    "description": "Compare, count, clean, and format text. Work with Markdown, notes, regular expressions, dictation, and placeholder text in one collection.",
+    "description": "Compare and clean text, edit Markdown, and test regular expressions (regex). Count characters, take notes, transcribe speech, or read text aloud.",
     "cardTitle": "Write, Edit & Compare"
   },
   {
     "slug": "encoding",
     "name": "Encoding",
+    "filterLabel": "Base64 & URL",
     "icon": "binary",
-    "title": "Encoding & Decoding Tools",
-    "description": "Encode and decode Base64, URLs, and hexadecimal text. Work with UTF-8 strings and inspect encoded content directly in your browser.",
-    "cardTitle": "Base64 & URL Encoding"
+    "title": "Base64, URL & Hex Encoding and Decoding",
+    "description": "Encode and decode text in Base64, Base64URL, URL percent encoding, or hexadecimal (Hex) in your browser.",
+    "cardTitle": "Base64 & URL Encoder/Decoder"
   },
   {
     "slug": "security",
@@ -58,25 +53,27 @@
   {
     "slug": "utilities",
     "name": "Utilities",
+    "filterLabel": "Calculators & Time",
     "icon": "calculator",
-    "title": "Everyday Online Utilities",
-    "description": "Record your screen, create QR codes, calculate values, convert units, and plan dates and timezones with practical everyday utilities.",
-    "cardTitle": "Everyday Essentials"
+    "title": "Calculators, Time & Everyday Tools",
+    "description": "Calculate values, convert units and timestamps, plan dates and timezones, create QR codes, or try code in the HTML Playground.",
+    "cardTitle": "Calculators, Time & Everyday Tools"
   },
   {
     "slug": "network",
     "name": "Network",
+    "filterLabel": "Screen & Network",
     "icon": "network",
-    "title": "Network & Debugging Tools",
-    "description": "Convert cURL commands to code, inspect public IP and system information, and capture bug reports with tools for debugging web workflows.",
-    "cardTitle": "Network & Debugging"
+    "title": "Screen Recording & Web Debugging Tools",
+    "description": "Record your screen, window, or tab, capture and share bug reports, check your public IP, or convert cURL commands to code.",
+    "cardTitle": "Screen Recording & Web Debugging"
   },
   {
     "slug": "image",
     "name": "Image",
     "icon": "image",
     "title": "Image Conversion & Editing Tools",
-    "description": "Compress and convert images, resize and crop photos, or convert HEIC files to JPG and PNG. Find the right tool for preparing your images.",
-    "cardTitle": "Resize & Convert Images"
+    "description": "Compress images, resize or crop photos, and convert HEIC files to JPG or PNG.",
+    "cardTitle": "Compress, Resize & Convert Images"
   }
 ]

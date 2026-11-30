@@ -6,6 +6,7 @@ import tools from "./tools.json" with { type: "json" };
 test("category pages cover every available tool exactly once without empty collections", () => {
   const names = categories.map((category) => category.name);
   const slugs = categories.map((category) => category.slug);
+  assert.ok(categories.length <= 9, "Homepage supports at most nine categories");
   assert.equal(new Set(names).size, names.length);
   assert.equal(new Set(slugs).size, slugs.length);
   for (const category of categories) {

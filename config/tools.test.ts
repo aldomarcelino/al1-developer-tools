@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   tools,
+  categoryFilters,
   headerTools,
   matchesToolQuery,
   isPopularTool,
@@ -79,6 +80,19 @@ test("search supports multi-term queries and empty queries", () => {
   assert.ok(matches("count character").includes("character-counter"));
   assert.equal(matches("  ").length, tools.length);
   assert.deepEqual(matches("unknown capability xqz"), []);
+});
+
+test("category filters put Screen Recorder with network and debugging tools", () => {
+  const screenFilter = categoryFilters.find(({ value }) => value === "Network");
+  assert.equal(screenFilter?.label, "Screen & Network");
+  assert.equal(
+    searchTools(tools, "Screen Recorder", screenFilter.value)[0]?.slug,
+    "screen-recorder"
+  );
+  assert.ok(
+    searchTools(tools, "", screenFilter.value).some(({ slug }) => slug === "qa-bug-report")
+  );
+  assert.deepEqual(searchTools(tools, "Screen Recorder", "Utilities"), []);
 });
 test("keywords describe available features without promising token verification or live webhooks", () => {
   assert.ok(!matches("verify signature").includes("jwt-decoder"));

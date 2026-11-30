@@ -34,6 +34,15 @@ const nextConfig: NextConfig = {
   experimental: { cssChunking: process.env.NODE_ENV === "production" ? false : true },
   devIndicators: false,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/categories/database",
+        destination: "/categories/data",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

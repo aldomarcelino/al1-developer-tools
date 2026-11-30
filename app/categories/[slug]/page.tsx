@@ -33,10 +33,6 @@ export default async function CategoryPage({ params }: Props) {
         <Link href="/#tools" className={styles.back}>
           <ArrowLeft size={15} /> All categories
         </Link>
-        <p className={styles.eyebrow}>
-          {category.name} · {category.tools.length}{" "}
-          {category.tools.length === 1 ? "tool" : "tools"}
-        </p>
         <h1>{category.title}</h1>
         <p className={styles.description}>{category.description}</p>
       </header>

@@ -2,6 +2,14 @@
    Home Page, Hero, Categories, Showcase, Cards & Footer
    ========================================================================== */
 
+.scope {
+  --feature-border: #86a275;
+  --feature-hover: #d6f5b4;
+  --feature-icon-border: #b7d795;
+  --feature-icon-background: #d2f0b3;
+  --feature-muted: #4c6953;
+}
+
 :global(.hero):where(.scope, .scope *) {
   padding-top: 24px;
   padding-bottom: 72px;
@@ -715,9 +723,9 @@
   gap: 22px;
   align-items: center;
   position: relative;
-  border: 1px solid #86a275;
-  background: #e1ffc1;
-  color: #0e363c;
+  border: 1px solid var(--feature-border);
+  background: var(--lime);
+  color: var(--section);
   border-radius: 20px;
   padding: 31px;
   margin-top: 23px;
@@ -725,13 +733,13 @@
   min-height: 175px;
 }
 :global(.webhook-feature:hover):where(.scope, .scope *) {
-  background: #d6f5b4;
+  background: var(--feature-hover);
 }
 :global(.feature-icon):where(.scope, .scope *) {
   width: 58px;
   height: 58px;
-  border: 1px solid #b7d795;
-  background: #d2f0b3;
+  border: 1px solid var(--feature-icon-border);
+  background: var(--feature-icon-background);
   border-radius: 15px;
   display: flex;
   align-items: center;
@@ -757,7 +765,7 @@
   border-radius: 999px;
 }
 :global(.webhook-feature p):where(.scope, .scope *) {
-  color: #4c6953;
+  color: var(--feature-muted);
   font-size: 12px;
   line-height: 1.85;
   margin-top: 10px;

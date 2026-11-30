@@ -1,17 +1,12 @@
+import categoryData from "./tool-categories.json" with { type: "json" };
 import toolsData from "./tools.json" with { type: "json" };
 
-export const categories = [
-  "All tools",
-  "Documents",
-  "Design",
-  "Data",
-  "Database",
-  "Text",
-  "Encoding",
-  "Security",
-  "Utilities",
-  "Network",
-  "Image",
+export const categoryFilters = [
+  { value: "All", label: "All" },
+  ...categoryData.map(({ name, filterLabel }) => ({
+    value: name,
+    label: filterLabel ?? name,
+  })),
 ];
 
 /** All valid icon keys - must stay in sync with toolIcons in tool-icons.ts. */

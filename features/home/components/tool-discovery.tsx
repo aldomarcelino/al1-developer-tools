@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { toolCategories } from "@/config/tool-categories";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import styles from "../categories.module.css";
@@ -28,21 +28,20 @@ export function ToolDiscovery() {
               href={`/categories/${category.slug}`}
               className={styles.categoryCard}
             >
-              <div className={styles.cardTop}>
-                <span className={styles.icon}>
-                  <ToolIcon name={category.icon} size={25} />
-                </span>
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </div>
-              <h3>{category.cardTitle}</h3>
-              <p>{category.description}</p>
-              <div className={styles.cardBottom}>
-                <span>
-                  {category.tools.length} {category.tools.length === 1 ? "tool" : "tools"}
-                </span>
-                <span>
-                  Explore <ArrowRight size={14} aria-hidden="true" />
-                </span>
+              <span className={styles.icon} aria-hidden="true">
+                <ToolIcon name={category.icon} size={25} />
+              </span>
+              <div className={styles.cardContent}>
+                <h3>{category.cardTitle}</h3>
+                <p>{category.description}</p>
+                <div className={styles.cardBottom}>
+                  <span className={styles.toolCount}>
+                    {category.tools.length} {category.tools.length === 1 ? "tool" : "tools"}
+                  </span>
+                  <span className={styles.cardAction}>
+                    Explore <ArrowUpRight size={15} aria-hidden="true" />
+                  </span>
+                </div>
               </div>
             </Link>
           ))}

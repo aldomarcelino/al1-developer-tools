@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
-import { tools, searchTools, isPopularTool } from "@/config/tools";
+import { categoryFilters, tools, searchTools, isPopularTool } from "@/config/tools";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 
@@ -12,20 +12,6 @@ interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const CATEGORIES = [
-  "All",
-  "Documents",
-  "Design",
-  "Data",
-  "Database",
-  "Text",
-  "Security",
-  "Encoding",
-  "Utilities",
-  "Image",
-  "Network",
-] as const;
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const router = useRouter();
@@ -162,16 +148,16 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
         {/* Category Filter Pills */}
         <div className="search-modal-categories" role="tablist">
-          {CATEGORIES.map((cat) => (
+          {categoryFilters.map(({ value, label }) => (
             <button
-              key={cat}
+              key={value}
               type="button"
               role="tab"
-              aria-selected={selectedCategory === cat}
-              className={`search-cat-pill ${selectedCategory === cat ? "active" : ""}`}
-              onClick={() => setSelectedCategory(cat)}
+              aria-selected={selectedCategory === value}
+              className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
+              onClick={() => setSelectedCategory(value)}
             >
-              {cat}
+              {label}
             </button>
           ))}
         </div>

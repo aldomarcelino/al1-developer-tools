@@ -185,16 +185,15 @@ for (const path of paths) {
     );
   console.log(`OK ${path}`);
 }
-for (const [alias, target] of [
-  ["base64", "base64-url"],
-  ["random-keygen", "uuid-generator"],
-]) {
-  const response = await fetch(new URL(`/tools/${alias}`, base), { redirect: "manual" });
+const redirects = [
+  ["/tools/base64", "/tools/base64-url"],
+  ["/tools/random-keygen", "/tools/uuid-generator"],
+  ["/categories/database", "/categories/data"],
+];
+for (const [alias, target] of redirects) {
+  const response = await fetch(new URL(alias, base), { redirect: "manual" });
   assert.equal(response.status, 308, alias);
-  assert.equal(
-    new URL(response.headers.get("location"), base).pathname,
-    `/tools/${target}`
-  );
+  assert.equal(new URL(response.headers.get("location"), base).pathname, target);
 }
 const sitemap = await (await fetch(new URL("/sitemap.xml", base))).text();
 assert.ok(!sitemap.includes("webhook-inspector"), "coming soon excluded from sitemap");
@@ -266,5 +265,5 @@ for (const [path, size] of [
   assert.equal(bytes.getUint32(20), size, `${path}: height`);
 }
 console.log(
-  `SEO checks passed: ${paths.length} pages, security headers, 2 redirects, robots, sitemap, 404, assets, and social image.`
+  `SEO checks passed: ${paths.length} pages, security headers, ${redirects.length} redirects, robots, sitemap, 404, assets, and social image.`
 );
