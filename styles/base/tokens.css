@@ -35,10 +35,6 @@
   --scrollbar-thumb: rgba(14, 54, 60, 0.22);
   --selection-bg: #d9f8b9;
   --selection-text: #0e363c;
-  color-scheme: light dark;
-}
-
-:root[data-theme="light"] {
   color-scheme: light;
 }
 

@@ -2,6 +2,49 @@
   --json-error: #d0443d;
 }
 
+.editorActions {
+  align-items: center;
+}
+
+:global(body):has(.expanded) {
+  overflow: hidden;
+}
+
+:global(body):has(.expanded) :global(:is(.site-header, .site-footer, .skip-link)),
+:global(main):has(> .expanded) > :not(.expanded) {
+  visibility: hidden;
+}
+
+:global(.workspace-focused) > .workspace.expanded {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  display: flex;
+  max-width: none;
+  min-height: 0;
+  flex-direction: column;
+  padding: clamp(12px, 2vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+
+:global(.workspace-focused)
+  > .workspace.expanded
+  > :global(:is(.workspace-heading, .workspace-docs)) {
+  display: none;
+}
+
+.expanded > :not(:global(.editor-layout)) {
+  flex-shrink: 0;
+}
+
+:global(.workspace-focused) .workspace.expanded :global(.editor-layout) {
+  height: auto;
+  min-height: min(300px, 52dvh);
+  flex: 1 0 0;
+}
+
 :global([data-theme="dark"]) .workspace {
   --json-error: #ff9f97;
 }

@@ -35,13 +35,18 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" suppressHydrationWarning />
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('al1-theme');var o=s==='dark'||s==='light';var d=o?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=o?s:'light dark';}catch(e){}})()`,
+            __html: `(function(){try{if(localStorage.getItem('al1-theme')!=='dark')return;document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}catch(e){}})()`,
           }}
         />
       </head>

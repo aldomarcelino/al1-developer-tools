@@ -193,7 +193,7 @@
 }
 
 .workspace-focused .json-formatter .editor-layout {
-  height: clamp(360px, calc(100dvh - 270px), 760px);
+  height: clamp(360px, calc(100dvh - 205px), 820px);
   grid-template-rows: minmax(0, 1fr);
 }
 

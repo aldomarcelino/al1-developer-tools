@@ -99,69 +99,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const applyThemeMeta = (
-    resolvedMode: "light" | "dark",
-    metaContent: "light" | "dark" | "light dark"
-  ) => {
-    document.documentElement.dataset.theme = resolvedMode;
+  const applyTheme = (mode: "light" | "dark") => {
+    document.documentElement.dataset.theme = mode;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     if (meta) {
-      meta.content = metaContent;
+      meta.content = mode;
     } else {
       const newMeta = document.createElement("meta");
       newMeta.name = "color-scheme";
-      newMeta.content = metaContent;
+      newMeta.content = mode;
       document.head.appendChild(newMeta);
     }
   };
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const syncFromStorageAndSystem = () => {
+    const syncFromStorage = () => {
       let stored: string | null = null;
       try {
         stored = localStorage.getItem("al1-theme");
       } catch {
         /* Storage may be disabled. */
       }
-      const hasOverride = stored === "dark" || stored === "light";
-      const resolvedMode: "light" | "dark" = hasOverride
-        ? (stored as "light" | "dark")
-        : mediaQuery.matches
-          ? "dark"
-          : "light";
-      setDark(resolvedMode === "dark");
-      applyThemeMeta(resolvedMode, hasOverride ? resolvedMode : "light dark");
+      const isDark = stored === "dark";
+      setDark(isDark);
+      applyTheme(isDark ? "dark" : "light");
     };
 
-    syncFromStorageAndSystem();
-
-    const handleSystemChange = (event: MediaQueryListEvent) => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem("al1-theme");
-      } catch {
-        /* Storage may be disabled. */
-      }
-      if (stored === "dark" || stored === "light") return;
-      const resolvedMode: "light" | "dark" = event.matches ? "dark" : "light";
-      setDark(resolvedMode === "dark");
-      applyThemeMeta(resolvedMode, "light dark");
-    };
+    syncFromStorage();
 
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === "al1-theme" || event.key === null) {
-        syncFromStorageAndSystem();
+        syncFromStorage();
       }
     };
 
-    mediaQuery.addEventListener("change", handleSystemChange);
     window.addEventListener("storage", handleStorageChange);
-    return () => {
-      mediaQuery.removeEventListener("change", handleSystemChange);
-      window.removeEventListener("storage", handleStorageChange);
-    };
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
   useEffect(() => {
@@ -270,15 +243,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const next = !dark;
     setDark(next);
     const mode: "light" | "dark" = next ? "dark" : "light";
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const matchesSystem = next === systemDark;
-    applyThemeMeta(mode, matchesSystem ? "light dark" : mode);
+    applyTheme(mode);
     try {
-      if (matchesSystem) {
-        localStorage.removeItem("al1-theme");
-      } else {
-        localStorage.setItem("al1-theme", mode);
-      }
+      localStorage.setItem("al1-theme", mode);
     } catch {
       /* Storage may be disabled. */
     }

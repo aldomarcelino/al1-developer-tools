@@ -12,6 +12,7 @@ import {
   Info,
   Loader2,
   Code2,
+  Maximize2,
   Minimize2,
   Play,
   ShieldCheck,
@@ -40,6 +41,8 @@ const indentOptions = [
   { value: "4", label: "4 spaces" },
   { value: "tab", label: "Tabs" },
 ];
+const clipboardError = "Clipboard unavailable. Select the output and copy it manually.";
+
 export function JsonWorkspace() {
   const modifier = useShortcutModifier();
   const [input, setInput] = useState(sampleJson);
@@ -49,12 +52,12 @@ export function JsonWorkspace() {
   const [errors, setErrors] = useState<JsonErrorInfo[]>([]);
   const errorInfo = errors[0] ?? null;
   const errorLines = new Set(errors.flatMap((item) => (item.line ? [item.line] : [])));
-  const [notice, setNotice] = useState("Sample JSON is ready to format.");
   const [valid, setValid] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState("input");
   const [wrap, setWrap] = useState(true);
+  const [expanded, setExpanded] = useState(false);
 
   const upload = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,7 +107,6 @@ export function JsonWorkspace() {
       setValid(true);
       setErrors([]);
       setError("");
-      setNotice("JSON errors repaired and formatted successfully.");
       setTab("output");
     } catch {
       const indentVal = indent === "tab" ? "\t" : Number(indent);
@@ -123,7 +125,6 @@ export function JsonWorkspace() {
         setValid(true);
         setErrors([]);
         setError("");
-        setNotice("Unescaped stringified JSON to raw JSON.");
       } catch (failure) {
         const diagnostics = collectJsonErrors(unwrapped);
         setErrors(
@@ -133,7 +134,6 @@ export function JsonWorkspace() {
         setError("");
         const formatted = formatTolerantJson(unwrapped, indentVal);
         setOutput(formatted);
-        setNotice("Unescaped stringified JSON. Formatted with warnings.");
       }
     }
   }
@@ -144,23 +144,11 @@ export function JsonWorkspace() {
     setErrors([]);
     window.setTimeout(() => {
       const indentVal = mode === "minify" ? 0 : indent === "tab" ? "\t" : Number(indent);
-      const wasStringified = Boolean(unwrapStringifiedJson(input));
       try {
         const result = transformJson(input, indentVal);
         setOutput(result);
         setValid(true);
         setErrors([]);
-        setNotice(
-          mode === "validate"
-            ? "Valid JSON. Everything looks good."
-            : wasStringified
-              ? mode === "minify"
-                ? "Stringified JSON unescaped and minified successfully."
-                : "Stringified JSON unescaped and formatted successfully."
-              : mode === "minify"
-                ? "JSON minified successfully."
-                : "JSON formatted successfully."
-        );
         if (mode !== "validate") setTab("output");
       } catch (e) {
         setValid(false);
@@ -173,19 +161,9 @@ export function JsonWorkspace() {
 
         if (mode === "validate") {
           setOutput("");
-          setNotice("");
         } else {
           const formatted = formatTolerantJson(input, indentVal);
           setOutput(formatted);
-          setNotice(
-            wasStringified
-              ? mode === "minify"
-                ? "Stringified JSON unescaped and minified with warnings."
-                : "Stringified JSON unescaped and formatted with warnings."
-              : mode === "minify"
-                ? "JSON minified with syntax warnings. See error below."
-                : "JSON formatted with syntax warnings. See error below."
-          );
           setTab("output");
         }
 
@@ -217,11 +195,12 @@ export function JsonWorkspace() {
   async function copy() {
     try {
       await navigator.clipboard.writeText(output);
+      setError((current) => (current === clipboardError ? "" : current));
       setCopied(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNotice("Clipboard unavailable. Select the output and copy it manually.");
+      setError(clipboardError);
     }
   }
   function download() {
@@ -231,7 +210,6 @@ export function JsonWorkspace() {
     a.download = "formatted.json";
     a.click();
     URL.revokeObjectURL(url);
-    setNotice("Downloaded formatted.json.");
   }
   async function readFile(file?: File) {
     if (!file) return;
@@ -246,7 +224,6 @@ export function JsonWorkspace() {
       setValid(false);
       setError("");
       setErrors([]);
-      setNotice(`${file.name} loaded. Format to validate.`);
       setTab("input");
     } catch {
       setError("Could not read this file. Please try again.");
@@ -259,7 +236,20 @@ export function JsonWorkspace() {
   const canRepair = Boolean(errorInfo && input && canRepairJson(input));
   const isStringified = Boolean(input && unwrapStringifiedJson(input));
   return (
-    <div className={`workspace-page page-width json-formatter ${styles.workspace}`}>
+    <div
+      className={`workspace-page page-width json-formatter ${styles.workspace}${expanded ? ` ${styles.expanded}` : ""}`}
+      onKeyDown={(event) => {
+        if (
+          expanded &&
+          event.key === "Escape" &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing
+        ) {
+          event.preventDefault();
+          setExpanded(false);
+        }
+      }}
+    >
       <ToolHeader title="JSON Formatter" icon={<FileJson size={24} />} />
       <div className="workspace-toolbar">
         <div className="toolbar-group">
@@ -272,13 +262,29 @@ export function JsonWorkspace() {
             Minify
           </ActionButton>
         </div>
-        <CustomSelect
-          label="Indent"
-          value={indent}
-          onChange={setIndent}
-          options={indentOptions}
-          ariaLabel="Choose indentation format"
-        />
+        <div className={`toolbar-group ${styles.editorActions}`}>
+          <CustomSelect
+            label="Indent"
+            value={indent}
+            onChange={setIndent}
+            options={indentOptions}
+            ariaLabel="Choose indentation format"
+          />
+          <ActionButton
+            iconOnly
+            active={expanded}
+            aria-label="Full editor"
+            aria-pressed={expanded}
+            onClick={() => setExpanded((current) => !current)}
+            title={expanded ? "Exit full editor (Esc)" : "Full editor"}
+          >
+            {expanded ? (
+              <Minimize2 size={16} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} aria-hidden="true" />
+            )}
+          </ActionButton>
+        </div>
       </div>
       <div className="mobile-editor-tabs">
         <button aria-pressed={tab === "input"} onClick={() => setTab("input")}>
@@ -355,7 +361,6 @@ export function JsonWorkspace() {
                   setError("");
                   setErrors([]);
                   setValid(false);
-                  setNotice("Editor cleared. Paste JSON to begin.");
                 }}
               >
                 <Trash2 size={16} />
@@ -392,7 +397,6 @@ export function JsonWorkspace() {
                 setErrors([]);
                 setValid(false);
                 setOutput("");
-                setNotice("Input changed. Format to validate.");
               }}
             />
           </div>
@@ -563,25 +567,12 @@ export function JsonWorkspace() {
             )}
           </div>
         </div>
-      ) : (
-        <div
-          className={`feedback ${valid && !error ? "success" : ""}`}
-          role={error ? "alert" : "status"}
-          aria-live="polite"
-        >
-          {error ? (
-            <AlertCircle size={16} />
-          ) : valid ? (
-            <Check size={16} />
-          ) : (
-            <Info size={16} />
-          )}
-          <span>
-            {error || notice || (valid ? "Valid JSON. Everything looks good." : "")}
-          </span>
-          {valid && !error && <span className="feedback-right">Ready when you are.</span>}
+      ) : error ? (
+        <div className="feedback" role="alert">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{error}</span>
         </div>
-      )}
+      ) : null}
       <section className="workspace-docs">
         <div>
           <h2>Readable JSON. In seconds.</h2>
