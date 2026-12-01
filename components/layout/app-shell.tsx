@@ -1,19 +1,18 @@
 "use client";
-import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import { brand } from "@/config/brand";
 import { headerTools, tools } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { RamupodLogo } from "@/components/cummon/ramupod-logo";
 import { SiteFooter } from "./site-footer";
 import { SearchModal } from "@/components/layout/tool-search-dialog";
+import { ToolSearchContext, ToolSearchTrigger } from "./tool-search-trigger";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const modifier = useShortcutModifier();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [themeAnimation, setThemeAnimation] = useState<"idle" | "out" | "in">("idle");
@@ -291,7 +290,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <>
+    <ToolSearchContext value={setSearchModalOpen}>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
       <header
         ref={header}
         data-detached={isToolPage && headerDetached ? "true" : undefined}
@@ -361,20 +363,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="header-actions">
             {/* Wrapper grouping search, switcher mode, and burger icon */}
             <div className="header-actions-wrapper">
-              <button
-                type="button"
-                className={`header-search-trigger ${path === "/" || path.startsWith("/categories/") ? "search-trigger-transparent" : ""}`}
-                onClick={() => setSearchModalOpen(true)}
-                aria-label={`Search tools (${modifier}+K)`}
-                title={`Search tools (${modifier}+K)`}
-              >
-                <Search size={15} />
-                <span className="search-trigger-text">Search…</span>
-                <span className="search-trigger-kbd">
-                  <kbd>{modifier}</kbd>
-                  <kbd>K</kbd>
-                </span>
-              </button>
+              {path !== "/" && (
+                <ToolSearchTrigger
+                  className={
+                    path.startsWith("/categories/")
+                      ? "header-search-trigger search-trigger-transparent"
+                      : "header-search-trigger"
+                  }
+                />
+              )}
               <button
                 type="button"
                 className="icon-button theme-button"
@@ -425,8 +422,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             {!isToolPage && (
-              <Link href="/tools/json-formatter" className="button primary header-cta">
-                Open workspace <ArrowUpRight size={16} />
+              <Link
+                href={path === "/" ? "#tools" : "/#tools"}
+                className="button primary brand-primary header-cta"
+                onClick={closeMenu}
+              >
+                All Tools <ArrowDown size={16} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -458,35 +459,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
             <div className="menu-heading">
-              <span>TOP 9 TOOLS</span>
+              <span>QUICK LINKS</span>
               <span>Free. No account needed.</span>
             </div>
             <div className="menu-tool-grid">
-              {headerTools.map((tool, rank) => (
+              {headerTools.map((tool) => (
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
                   onClick={closeMenu}
+                  prefetch={false}
                   aria-current={path === `/tools/${tool.slug}` ? "page" : undefined}
                 >
                   <ToolIcon name={tool.icon} />
                   <span>
-                    <span className="menu-tool-rank">
-                      {String(rank + 1).padStart(2, "0")}
-                    </span>
                     {tool.name}
-                    <small>
-                      {tool.status === "available"
-                        ? tool.description
-                        : "Coming soon (In development)"}
-                    </small>
+                    <small>{tool.description}</small>
                   </span>
                   <ArrowUpRight size={14} />
                 </Link>
               ))}
             </div>
             <div className="menu-footer">
-              <span>More tools for whatever comes next.</span>
               <Link href="/#tools" onClick={closeMenu} className="menu-see-all">
                 View all tools <ArrowUpRight size={14} />
               </Link>
@@ -495,13 +489,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main id="main" className={isToolPage ? "workspace-focused" : undefined}>
+      <main
+        id="main"
+        tabIndex={-1}
+        className={isToolPage ? "workspace-focused" : undefined}
+      >
         {children}
       </main>
       <SiteFooter />
 
-      {/* Quick Tool Search Modal (Accessible anywhere outside homepage) */}
-      <SearchModal isOpen={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
-    </>
+      {searchModalOpen && <SearchModal onClose={() => setSearchModalOpen(false)} />}
+    </ToolSearchContext>
   );
 }

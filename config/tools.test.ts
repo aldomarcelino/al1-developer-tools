@@ -5,34 +5,47 @@ import {
   categoryFilters,
   headerTools,
   matchesToolQuery,
-  isPopularTool,
+  isFeaturedTool,
   searchTools,
 } from "./tools.ts";
+import {
+  directoryGroups,
+  featuredToolSlugs,
+  homepageFlagship,
+  shortcutSlugs,
+} from "./tool-presentation.ts";
+import categories from "./tool-categories.json" with { type: "json" };
 import { toolIcons } from "../components/cummon/tool-icons.ts";
 
 const matches = (query: string) =>
   tools.filter((tool) => matchesToolQuery(tool, query)).map((tool) => tool.slug);
 
-test("header and popular badges use the same nine ranked available tools", () => {
-  assert.equal(headerTools.length, 9);
-  assert.equal(new Set(headerTools.map((tool) => tool.slug)).size, 9);
-  assert.equal(headerTools[0].slug, "screen-recorder");
-  assert.deepEqual(
-    headerTools.map((tool) => tool.slug),
-    tools
-      .filter((tool) => tool.status === "available")
-      .slice(0, 9)
-      .map((tool) => tool.slug)
+test("promoted placements reference available tools without duplicate shortcuts", () => {
+  const available = new Set(
+    tools.filter(({ status }) => status === "available").map(({ slug }) => slug)
   );
   assert.deepEqual(
+    headerTools.map(({ slug }) => slug),
+    [...shortcutSlugs]
+  );
+  assert.equal(new Set(shortcutSlugs).size, shortcutSlugs.length);
+  assert.equal(headerTools[0]?.slug, homepageFlagship.slug);
+
+  for (const slug of featuredToolSlugs) {
+    assert.ok(available.has(slug), slug);
+  }
+
+  assert.deepEqual(
     tools
-      .filter((tool) => isPopularTool(tool.slug))
-      .map((tool) => tool.slug)
+      .filter(({ slug }) => isFeaturedTool(slug))
+      .map(({ slug }) => slug)
       .sort(),
-    headerTools.map((tool) => tool.slug).sort()
+    [...featuredToolSlugs].sort()
   );
-  assert.equal(tools.filter((tool) => isPopularTool(tool.slug)).length, 9);
-  assert.ok(headerTools.every((tool) => tool.status === "available"));
+});
+test("the homepage directory links every existing category exactly once", () => {
+  const listed = directoryGroups.flatMap(({ slugs }) => [...slugs]);
+  assert.deepEqual(listed.sort(), categories.map(({ slug }) => slug).sort());
 });
 test("search resolves supported capabilities and aliases", () => {
   for (const [query, slug] of [
@@ -76,21 +89,41 @@ test("search resolves supported capabilities and aliases", () => {
   ] as const)
     assert.ok(matches(query).includes(slug), query);
 });
+test("homepage tasks lead to the intended available tool", () => {
+  const available = tools.filter(({ status }) => status === "available");
+  for (const [query, slug] of [
+    ["edit PDF", "pdf-editor"],
+    ["shrink image", "image-compressor"],
+    ["merge PDF", "pdf-merge-split"],
+    ["gabung pdf", "pdf-merge-split"],
+    ["kompres pdf", "pdf-compressor"],
+    ["format JSON", "json-formatter"],
+    ["bug report", "qa-bug-report"],
+    ["rekam layar", "screen-recorder"],
+  ]) {
+    assert.equal(searchTools(available, query)[0]?.slug, slug, query);
+  }
+});
+
 test("search supports multi-term queries and empty queries", () => {
   assert.ok(matches("count character").includes("character-counter"));
   assert.equal(matches("  ").length, tools.length);
   assert.deepEqual(matches("unknown capability xqz"), []);
+  assert.deepEqual(searchTools(tools, "!!!"), []);
+  assert.deepEqual(searchTools(tools, "  "), tools);
 });
 
 test("category filters put Screen Recorder with network and debugging tools", () => {
   const screenFilter = categoryFilters.find(({ value }) => value === "Network");
-  assert.equal(screenFilter?.label, "Screen & Network");
+  assert.equal(screenFilter?.label, "Screen Recording & Bug Reports");
   assert.equal(
     searchTools(tools, "Screen Recorder", screenFilter.value)[0]?.slug,
     "screen-recorder"
   );
   assert.ok(
-    searchTools(tools, "", screenFilter.value).some(({ slug }) => slug === "qa-bug-report")
+    searchTools(tools, "", screenFilter.value).some(
+      ({ slug }) => slug === "qa-bug-report"
+    )
   );
   assert.deepEqual(searchTools(tools, "Screen Recorder", "Utilities"), []);
 });

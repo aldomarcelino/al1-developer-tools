@@ -40,6 +40,12 @@ html {
   scroll-padding-top: 82px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -149,6 +155,10 @@ kbd {
 
 .skip-link:focus {
   top: 10px;
+}
+
+#main {
+  scroll-margin-top: 74px;
 }
 
 .page-width {

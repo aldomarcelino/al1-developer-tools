@@ -1,13 +1,18 @@
 import categoryData from "./tool-categories.json" with { type: "json" };
 import toolsData from "./tools.json" with { type: "json" };
+import { featuredToolSlugs, shortcutSlugs } from "./tool-presentation.ts";
 
 export const categoryFilters = [
   { value: "All", label: "All" },
   ...categoryData.map(({ name, filterLabel }) => ({
     value: name,
-    label: filterLabel ?? name,
+    label: filterLabel,
   })),
 ];
+
+export function toolCategoryLabel(category: string): string {
+  return categoryFilters.find(({ value }) => value === category)?.label ?? category;
+}
 
 /** All valid icon keys - must stay in sync with toolIcons in tool-icons.ts. */
 export type ToolIcon =
@@ -74,16 +79,15 @@ export type Tool = {
 
 export const tools = toolsData as readonly Tool[];
 
-// Catalog order is editorial: brand fit and everyday usefulness, not measured traffic.
-// Keep header shortcuts and popular badges aligned with the first nine available tools.
-export const headerTools = tools
-  .filter((tool) => tool.status === "available")
-  .slice(0, 9);
-export const headerToolSlugs = headerTools.map((tool) => tool.slug);
+export const availableTools = tools.filter(({ status }) => status === "available");
 
-const popularSlugs: ReadonlySet<string> = new Set(headerToolSlugs);
-export function isPopularTool(slug: string): boolean {
-  return popularSlugs.has(slug);
+export const headerTools = shortcutSlugs.flatMap((slug) => {
+  const tool = availableTools.find((item) => item.slug === slug);
+  return tool ? [tool] : [];
+});
+
+export function isFeaturedTool(slug: string): boolean {
+  return featuredToolSlugs.includes(slug);
 }
 
 function normalizeSearch(value: string): string {
@@ -128,15 +132,16 @@ function matchesTypo(term: string, word: string): boolean {
 // Shared by homepage discovery and the global search dialog. Keywords stay in code.
 export function matchesToolQuery(tool: Tool, query: string): boolean {
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) return !query.trim();
   const searchable = normalizeSearch(
     [
       tool.name,
       tool.description,
       tool.category,
+      toolCategoryLabel(tool.category),
       tool.slug,
       ...(tool.highlights ?? []),
       ...tool.keywords,
-      isPopularTool(tool.slug) ? "popular" : "",
     ].join(" ")
   );
   const words = searchable.split(" ");
@@ -208,11 +213,6 @@ export function getToolSearchScore(tool: Tool, query: string): number {
     if (toolDescNorm.includes(term)) {
       score += 50;
     }
-  }
-
-  // 5. Popular tool slight bump for tie-breaking
-  if (isPopularTool(tool.slug)) {
-    score += 10;
   }
 
   return score;

@@ -447,7 +447,7 @@ export const toolGuides = {
       "Review your edits, adjust page rotation or order, and click Export PDF to save.",
     ],
     example:
-      "Fill out a PDF consent form, redact sensitive ID numbers with whiteout, and apply a drawn signature.",
+      "Fill out a PDF consent form and add a drawn signature before downloading it.",
     result:
       "A finalized, professional PDF document with all vector text, highlights, shapes, and signature stamps embedded directly into the file.",
     related: ["pdf-merge-split", "pdf-compressor", "pdf-to-image"],

@@ -5,7 +5,7 @@ import { brand } from "@/config/brand";
 import { tools } from "@/config/tools";
 
 export const siteName = brand.name;
-export const homeTitle = "Useful Online Tools for Documents, Text & Data";
+export const homeTitle = brand.positioning;
 export const homeDescription = brand.description;
 import { toolSeo, type ToolSlug } from "./tool-metadata";
 

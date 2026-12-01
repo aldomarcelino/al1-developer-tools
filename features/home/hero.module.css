@@ -1,0 +1,60 @@
+.hero {
+  padding-block: 24px clamp(34px, 4.5vw, 57px);
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 650;
+  line-height: 1.19;
+  letter-spacing: -0.045em;
+}
+
+.headlineAccent {
+  display: block;
+  color: var(--green);
+}
+
+.summary {
+  margin: 25px auto 22px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+
+.heroLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.heroLinks .searchTrigger {
+  width: min(100%, 218px);
+  min-height: 46px;
+  padding-inline: 16px;
+}
+
+.searchTrigger > span:last-child {
+  margin-inline-start: auto;
+}
+
+.heroNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 540px) {
+  .summary {
+    margin-block: 16px 18px;
+  }
+}

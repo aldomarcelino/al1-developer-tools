@@ -255,8 +255,8 @@ export const toolSeo = {
   "pdf-editor": {
     title: "PDF Editor - Edit, Annotate and Sign PDF Online",
     description:
-      "Edit, annotate, and sign PDF documents directly in your browser. Add text, highlights, whiteout redactions, shapes, and draw signatures locally with zero server uploads.",
-    note: "Open any static PDF file up to 50 MB to add text, highlight passages, redact private information with whiteout boxes, draw geometric shapes, stamp transparent signatures, or insert images. Rotate or delete pages directly. All modifications are processed locally on your device with complete privacy.",
+      "Edit and annotate PDFs in your browser. Add text, highlights, whiteout boxes, shapes, and drawn signatures. Your file is processed on your device.",
+    note: "Open a static PDF up to 50 MB to add text, highlight passages, insert images, or rotate or delete pages. Whiteout covers the selected area and leaves the underlying content in the file.",
   },
   "scientific-calculator": {
     title: "Scientific Calculator - Advanced Online Math & Trigonometry Tool",

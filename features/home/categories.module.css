@@ -1,103 +1,6 @@
 .page {
   min-width: 0;
 }
-.categoryGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 32px;
-}
-.categoryCard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid #42675f;
-  border-radius: 20px;
-  background: var(--section-card);
-  color: #f7fbf6;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
-}
-.categoryCard:hover {
-  border-color: #86a275;
-  background-color: #1d464d;
-}
-.categoryCard:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 4px;
-}
-.icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1px solid var(--feature-icon-border);
-  border-radius: 13px;
-  background: var(--lime);
-  color: var(--section);
-}
-.cardContent {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.categoryCard h3 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
-  line-height: 1.35;
-}
-.categoryCard p {
-  margin: 8px 0 16px;
-  color: #c0d0d2;
-  font-size: 13px;
-  line-height: 1.65;
-}
-.cardBottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: auto;
-  font-size: 12px;
-  font-weight: 650;
-}
-.toolCount {
-  padding: 2px 8px;
-  border: 1px solid #d2f0b334;
-  border-radius: 999px;
-  color: #c0d0d2;
-  white-space: nowrap;
-}
-.cardAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--lime);
-}
-.cardAction > svg {
-  box-sizing: content-box;
-  padding: 5px;
-  border-radius: 50%;
-  background: #d2f0b321;
-}
-.categoryCard:is(:hover, :focus-visible) .cardAction {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .cardAction > svg > path {
-    transition: transform 180ms ease;
-  }
-  .categoryCard:is(:hover, :focus-visible) .cardAction > svg > path {
-    transform: translate(3px, -3px);
-  }
-}
 .intro {
   padding-top: 32px;
   padding-bottom: 48px;
@@ -143,32 +46,9 @@
   padding-top: 28px;
   padding-bottom: 36px;
 }
-@media (max-width: 900px) {
-  .categoryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 640px) {
   .toolGrid:global(.tool-grid) {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .categoryGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    margin-top: 24px;
-  }
-  .categoryCard {
-    gap: 13px;
-    padding: 18px;
-  }
-  .icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-  }
-  .icon svg {
-    width: 22px;
-    height: 22px;
   }
   .intro {
     padding-top: 24px;
@@ -176,10 +56,5 @@
   }
   .intro h1 {
     margin-top: 20px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .categoryCard {
-    transition: none;
   }
 }

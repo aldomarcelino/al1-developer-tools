@@ -3,119 +3,100 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
-import { categoryFilters, tools, searchTools, isPopularTool } from "@/config/tools";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { ArrowRight, Delete, Search, X } from "lucide-react";
+import {
+  availableTools,
+  categoryFilters,
+  tools,
+  searchTools,
+  isFeaturedTool,
+  toolCategoryLabel,
+} from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 
 interface SearchModalProps {
-  isOpen: boolean;
   onClose: () => void;
 }
 
-export function SearchModal({ isOpen, onClose }: SearchModalProps) {
+export function SearchModal({ onClose }: SearchModalProps) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebouncedValue(query);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Filter and rank tools based on query and selected category
-  const filteredTools = useMemo(() => {
-    return searchTools(tools, debouncedQuery, selectedCategory);
-  }, [debouncedQuery, selectedCategory]);
+  const term = query.trim();
+  const filteredTools = useMemo(
+    () => (term ? searchTools(tools, term, selectedCategory) : []),
+    [term, selectedCategory]
+  );
 
-  // Reset index when search results change
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [debouncedQuery, selectedCategory]);
-
-  // Manage focus and body scroll lock
-  useEffect(() => {
-    if (!isOpen) {
-      document.body.style.overflow = "";
-      return;
-    }
-
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    dialog.showModal();
+    inputRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    setQuery("");
-    setSelectedCategory("All");
-    setSelectedIndex(0);
-
-    const timer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
 
     return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = "";
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement)
+        previousFocus.focus({ preventScroll: true });
     };
-  }, [isOpen]);
+  }, []);
 
-  // Scroll active item into view
-  useEffect(() => {
-    if (!listRef.current) return;
-    const activeItem = listRef.current.querySelector<HTMLElement>(
-      `[data-index="${selectedIndex}"]`
-    );
-    if (activeItem) {
-      activeItem.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
-  }, [selectedIndex]);
+  const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!filteredTools.length || event.nativeEvent.isComposing) return;
 
-  // Keyboard navigation within the modal
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
+    if (event.key === "Enter" && filteredTools.length === 1) {
+      event.preventDefault();
       onClose();
+      router.push(`/tools/${filteredTools[0].slug}`);
       return;
     }
 
-    if (filteredTools.length === 0 || query !== debouncedQuery) return;
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filteredTools.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex(
-        (prev) => (prev - 1 + filteredTools.length) % filteredTools.length
-      );
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const target = filteredTools[selectedIndex];
-      if (target) {
-        onClose();
-        router.push(`/tools/${target.slug}`);
-      }
+    if (["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      const results = listRef.current?.querySelectorAll("a");
+      results?.[event.key === "ArrowUp" ? results.length - 1 : 0]?.focus();
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="search-modal-backdrop"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      role="dialog"
-      aria-modal="true"
       aria-label="Search tools"
     >
-      <div className="search-modal-container" onKeyDown={handleKeyDown}>
+      <div className="search-modal-container">
         {/* Search Input Bar */}
         <div className="search-modal-header">
-          <Search size={18} className="search-modal-icon" />
+          <Search size={18} className="search-modal-icon" aria-hidden="true" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            name="q"
             className="search-modal-input"
             value={query}
-            onChange={(e) => setQuery(e.target.value.slice(0, 64))}
-            placeholder="Search tools, formats, utilities… (e.g. JWT, JSON, Regex)"
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            onKeyDown={handleInputKeyDown}
+            placeholder="Try “merge PDF” or “format JSON”…"
             maxLength={64}
             autoComplete="off"
             spellCheck={false}
@@ -130,136 +111,156 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label="Clear search query"
               >
-                <X size={15} />
+                <Delete size={16} aria-hidden="true" />
               </button>
-            ) : (
-              <kbd
-                className="search-modal-esc"
-                onClick={onClose}
-                title="Press ESC to close"
-              >
-                ESC
-              </kbd>
-            )}
-          </div>
-        </div>
-
-        {/* Category Filter Pills */}
-        <div className="search-modal-categories" role="tablist">
-          {categoryFilters.map(({ value, label }) => (
+            ) : null}
             <button
-              key={value}
               type="button"
-              role="tab"
-              aria-selected={selectedCategory === value}
-              className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
-              onClick={() => setSelectedCategory(value)}
+              className="search-modal-clear"
+              onClick={onClose}
+              aria-label="Close search"
             >
-              {label}
+              <X size={16} aria-hidden="true" />
             </button>
-          ))}
-        </div>
-
-        {/* Results List */}
-        <div
-          className="search-modal-results"
-          ref={listRef}
-          aria-busy={query !== debouncedQuery}
-        >
-          {filteredTools.length > 0 ? (
-            filteredTools.map((tool, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <Link
-                  key={tool.slug}
-                  href={`/tools/${tool.slug}`}
-                  className={`search-result-item ${isSelected ? "selected" : ""}`}
-                  data-index={idx}
-                  onClick={onClose}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                >
-                  <div className="search-result-icon">
-                    <ToolIcon name={tool.icon} size={18} />
-                  </div>
-                  <div className="search-result-body">
-                    <div className="search-result-title-row">
-                      <span className="search-result-name">{tool.name}</span>
-                      {isPopularTool(tool.slug) && (
-                        <span className="search-result-tag">
-                          <span className="search-result-tag-dot" aria-hidden="true" />
-                          Popular
-                        </span>
-                      )}
-                      <span className="search-result-cat">{tool.category}</span>
-                    </div>
-                    <p className="search-result-desc">
-                      {tool.status === "available"
-                        ? tool.description
-                        : "Coming soon - in development."}
-                    </p>
-                    {tool.status === "available" &&
-                      tool.highlights &&
-                      tool.highlights.length > 0 && (
-                        <div className="search-result-highlights">
-                          {tool.highlights.slice(0, 3).map((item) => (
-                            <span key={item} className="search-result-highlight">
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                  </div>
-                  <div className="search-result-action">
-                    {isSelected ? (
-                      <span className="search-result-enter-hint">
-                        <CornerDownLeft size={13} />
-                      </span>
-                    ) : (
-                      <ArrowRight size={14} className="search-result-arrow" />
-                    )}
-                  </div>
-                </Link>
-              );
-            })
-          ) : (
-            <div className="search-empty-state">
-              <Search size={32} className="search-empty-icon" />
-              <p className="search-empty-title">
-                No tools found matching &ldquo;{debouncedQuery}&rdquo;
-              </p>
-              <p className="search-empty-hint">
-                Try searching for &ldquo;jwt&rdquo;, &ldquo;json&rdquo;,
-                &ldquo;diff&rdquo;, &ldquo;regex&rdquo;, or &ldquo;timestamp&rdquo;.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Modal Footer with Keyboard Shortcuts */}
-        <div className="search-modal-footer">
-          <div className="search-footer-shortcuts">
-            <span className="search-shortcut-item">
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
-              <span>navigate</span>
-            </span>
-            <span className="search-shortcut-item">
-              <kbd>↵</kbd>
-              <span>select</span>
-            </span>
-            <span className="search-shortcut-item">
-              <kbd>esc</kbd>
-              <span>close</span>
-            </span>
           </div>
-          <span className="search-footer-meta">
-            {tools.filter((tool) => tool.status === "available").length} tools •
-            Browser-local
-          </span>
         </div>
+
+        <span className="sr-only" role="status">
+          {term
+            ? `${filteredTools.length} ${filteredTools.length === 1 ? "tool" : "tools"} found.`
+            : ""}
+        </span>
+        {term && (
+          <div className="search-modal-content">
+            <div className="search-modal-content-inner">
+              {/* Category Filter Pills */}
+              <div
+                className="search-modal-categories"
+                role="group"
+                aria-label="Filter by category"
+              >
+                {categoryFilters.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={selectedCategory === value}
+                    className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
+                    onClick={() => setSelectedCategory(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Results List */}
+              <div
+                className="search-modal-results"
+                ref={listRef}
+                onKeyDown={(event) => {
+                  if (
+                    !["ArrowDown", "ArrowUp"].includes(event.key) ||
+                    event.nativeEvent.isComposing
+                  )
+                    return;
+                  const links = Array.from(event.currentTarget.querySelectorAll("a"));
+                  const index = links.findIndex((link) => link === event.target);
+                  if (index < 0) return;
+                  event.preventDefault();
+                  const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
+                  (next ?? inputRef.current)?.focus();
+                }}
+              >
+                {filteredTools.length > 0 ? (
+                  filteredTools.map((tool) => (
+                    <Link
+                      key={tool.slug}
+                      href={`/tools/${tool.slug}`}
+                      className="search-result-item"
+                      prefetch={false}
+                      onNavigate={onClose}
+                    >
+                      <div className="search-result-icon" aria-hidden="true">
+                        <ToolIcon name={tool.icon} size={18} />
+                      </div>
+                      <div className="search-result-body">
+                        <div className="search-result-title-row">
+                          <span className="search-result-name">{tool.name}</span>
+                          {isFeaturedTool(tool.slug) && (
+                            <span className="search-result-tag">
+                              <span
+                                className="search-result-tag-dot"
+                                aria-hidden="true"
+                              />
+                              Featured
+                            </span>
+                          )}
+                          <span className="search-result-cat">
+                            {toolCategoryLabel(tool.category)}
+                          </span>
+                        </div>
+                        <p className="search-result-desc">
+                          {tool.status === "available"
+                            ? tool.description
+                            : "Coming soon - in development."}
+                        </p>
+                        {tool.status === "available" &&
+                          tool.highlights &&
+                          tool.highlights.length > 0 && (
+                            <div className="search-result-highlights">
+                              {tool.highlights.slice(0, 3).map((item) => (
+                                <span key={item} className="search-result-highlight">
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                      </div>
+                      <div className="search-result-action" aria-hidden="true">
+                        <ArrowRight size={14} className="search-result-arrow" />
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="search-empty-state">
+                    <Search size={32} className="search-empty-icon" />
+                    <p className="search-empty-title">
+                      No tools found matching &ldquo;{term}&rdquo;
+                    </p>
+                    <p className="search-empty-hint">
+                      Try a task like &ldquo;merge PDF&rdquo; or choose a different
+                      category.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Footer with Keyboard Shortcuts */}
+              <div className="search-modal-footer">
+                <div className="search-footer-shortcuts">
+                  <span className="search-shortcut-item">
+                    <kbd>↑</kbd>
+                    <kbd>↓</kbd>
+                    <span>navigate</span>
+                  </span>
+                  <span className="search-shortcut-item">
+                    <kbd>↵</kbd>
+                    <span>choose</span>
+                  </span>
+                  <span className="search-shortcut-item">
+                    <kbd>esc</kbd>
+                    <span>close</span>
+                  </span>
+                </div>
+                <span className="search-footer-meta">
+                  {availableTools.length} available tools
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -1,51 +1,113 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { toolCategories } from "@/config/tool-categories";
+import { directoryGroups } from "@/config/tool-presentation";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import styles from "../categories.module.css";
+import styles from "../discovery.module.css";
+
+const categoryTasks: Record<string, readonly (readonly [slug: string, label: string])[]> =
+  {
+    documents: [
+      ["pdf-merge-split", "Merge PDF"],
+      ["pdf-compressor", "Compress PDF"],
+      ["pdf-editor", "Edit PDF"],
+    ],
+    image: [
+      ["image-compressor", "Compress Image"],
+      ["image-resizer", "Resize Image"],
+      ["heic-to-jpg", "Convert HEIC to JPG"],
+    ],
+    data: [
+      ["json-formatter", "Format JSON"],
+      ["sql-formatter", "Format SQL"],
+      ["csv-json-converter", "Convert CSV ↔ JSON"],
+    ],
+    network: [
+      ["screen-recorder", "Record Screen"],
+      ["qa-bug-report", "Capture a Bug Report"],
+      ["ip-inspector", "Check Public IP"],
+    ],
+    text: [
+      ["diff-viewer", "Compare Text"],
+      ["markdown-editor", "Edit Markdown"],
+      ["regex-tester", "Test Regex"],
+    ],
+    design: [
+      ["svg-optimizer", "Optimize SVG"],
+      ["color-tools", "Work With Colors"],
+      ["code-to-image", "Turn Code Into an Image"],
+    ],
+    utilities: [
+      ["scientific-calculator", "Open Calculator"],
+      ["timezone-planner", "Plan Across Time Zones"],
+      ["qr-code-generator", "Generate a QR Code"],
+    ],
+    security: [
+      ["jwt-decoder", "Decode JWT"],
+      ["hash-generator", "Generate a Hash"],
+      ["uuid-generator", "Generate a Random Key"],
+    ],
+    encoding: [["base64-url", "Encode or Decode Base64 & URL"]],
+  };
 
 export function ToolDiscovery() {
-  const toolCount = toolCategories.reduce(
-    (count, category) => count + category.tools.length,
-    0
-  );
   return (
-    <section id="tools" className="tool-discovery" aria-labelledby="categories-title">
+    <section
+      id="tools"
+      tabIndex={-1}
+      className={styles.directory}
+      aria-labelledby="categories-title"
+    >
       <div className="page-width">
-        <div className="section-top">
-          <div>
-            <h2 id="categories-title">Good tools. Clear head.</h2>
-            <p>Choose a category. Find the right tool for your task.</p>
-          </div>
-          <span className="tool-total">
-            {toolCount} tools · {toolCategories.length} categories
-          </span>
-        </div>
-        <div className={styles.categoryGrid}>
-          {toolCategories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/categories/${category.slug}`}
-              className={styles.categoryCard}
+        <h2 id="categories-title">All Tools</h2>
+        {directoryGroups.map((group) => (
+          <div
+            key={group.slugs[0]}
+            className={styles.directoryGroup}
+            id={"id" in group ? group.id : undefined}
+            tabIndex={"id" in group ? -1 : undefined}
+          >
+            {"title" in group && <h3>{group.title}</h3>}
+            <div
+              className={`${styles.categoryGrid}${"cardVariant" in group ? ` ${styles.categoryGridSecondary}` : ""}`}
             >
-              <span className={styles.icon} aria-hidden="true">
-                <ToolIcon name={category.icon} size={25} />
-              </span>
-              <div className={styles.cardContent}>
-                <h3>{category.cardTitle}</h3>
-                <p>{category.description}</p>
-                <div className={styles.cardBottom}>
-                  <span className={styles.toolCount}>
-                    {category.tools.length} {category.tools.length === 1 ? "tool" : "tools"}
-                  </span>
-                  <span className={styles.cardAction}>
-                    Explore <ArrowUpRight size={15} aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+              {toolCategories
+                .filter(({ slug }) => group.slugs.some((item) => item === slug))
+                .map((category) => {
+                  const CategoryHeading = "title" in group ? "h4" : "h3";
+                  return (
+                    <section
+                      key={category.slug}
+                      className={styles.category}
+                      aria-labelledby={`category-${category.slug}`}
+                    >
+                      <CategoryHeading id={`category-${category.slug}`}>
+                        <Link href={`/categories/${category.slug}`} prefetch={false}>
+                          <span aria-hidden="true">
+                            <ToolIcon name={category.icon} size={23} />
+                          </span>
+                          {category.filterLabel}
+                          <ArrowUpRight size={16} aria-hidden="true" />
+                        </Link>
+                      </CategoryHeading>
+                      <ul className={styles.tasks}>
+                        {categoryTasks[category.slug]?.map(
+                          ([slug, label]) =>
+                            category.tools.some((tool) => tool.slug === slug) && (
+                              <li key={slug}>
+                                <Link href={`/tools/${slug}`} prefetch={false}>
+                                  {label}
+                                </Link>
+                              </li>
+                            )
+                        )}
+                      </ul>
+                    </section>
+                  );
+                })}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

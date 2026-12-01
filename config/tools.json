@@ -1008,8 +1008,8 @@
   {
     "slug": "pdf-editor",
     "name": "PDF Editor",
-    "description": "Edit, annotate, and sign PDF documents locally in your browser. Add text, highlights, whiteout redactions, draw shapes, and insert signatures.",
-    "highlights": ["Annotate & Sign", "Whiteout Redact", "Add Text"],
+    "description": "Edit, annotate, and sign PDF documents locally in your browser. Add text, highlights, whiteout boxes, shapes, and drawn signatures.",
+    "highlights": ["Annotate & Sign", "Whiteout", "Add Text"],
     "keywords": [
       "pdf editor",
       "edit pdf",
@@ -1018,7 +1018,6 @@
       "pdf signature",
       "highlight pdf",
       "whiteout pdf",
-      "redact pdf",
       "tanda tangan pdf",
       "edit file pdf",
       "coret pdf",

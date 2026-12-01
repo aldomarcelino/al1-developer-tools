@@ -86,6 +86,14 @@
   transition-duration: 0.08s;
 }
 
+.button.brand-primary {
+  --btn-primary-bg: var(--primary);
+  --btn-primary-border: var(--primary);
+  --btn-primary-hover-bg: color-mix(in srgb, var(--primary) 90%, var(--bg));
+  --btn-primary-hover-border: var(--btn-primary-hover-bg);
+  --btn-primary-text: light-dark(#fff, var(--section));
+}
+
 .header-cta {
   font-size: 12px;
   min-height: 45px;

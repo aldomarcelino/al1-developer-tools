@@ -5,68 +5,7 @@
     "icon": "pdf",
     "title": "PDF & Document Tools",
     "description": "Merge, split, compress, and edit PDFs. Convert documents between PDF, Word, Markdown, and images with focused tools for each task.",
-    "cardTitle": "PDF & Document Toolkit"
-  },
-  {
-    "slug": "design",
-    "name": "Design",
-    "filterLabel": "SVG & Design",
-    "icon": "vector",
-    "title": "Design & Developer Visual Tools",
-    "description": "Optimize SVGs, work with colors, and turn code into shareable images. Find practical tools for your next design or development task.",
-    "cardTitle": "Colors, SVG & Code Images"
-  },
-  {
-    "slug": "data",
-    "name": "Data",
-    "filterLabel": "JSON, SQL & Data",
-    "icon": "json",
-    "title": "JSON, SQL & Data Tools",
-    "description": "Format JSON and SQL, convert between JSON, YAML, and CSV, generate TypeScript types, and create mock data.",
-    "cardTitle": "JSON, SQL & Data Toolkit"
-  },
-  {
-    "slug": "text",
-    "name": "Text",
-    "icon": "notes",
-    "title": "Text & Writing Tools",
-    "description": "Compare and clean text, edit Markdown, and test regular expressions (regex). Count characters, take notes, transcribe speech, or read text aloud.",
-    "cardTitle": "Write, Edit & Compare"
-  },
-  {
-    "slug": "encoding",
-    "name": "Encoding",
-    "filterLabel": "Base64 & URL",
-    "icon": "binary",
-    "title": "Base64, URL & Hex Encoding and Decoding",
-    "description": "Encode and decode text in Base64, Base64URL, URL percent encoding, or hexadecimal (Hex) in your browser.",
-    "cardTitle": "Base64 & URL Encoder/Decoder"
-  },
-  {
-    "slug": "security",
-    "name": "Security",
-    "icon": "token",
-    "title": "Token, Hash & Security Tools",
-    "description": "Inspect JWT headers and payloads, generate random keys, and calculate hashes and checksums for text or files. Choose a tool for your task.",
-    "cardTitle": "Tokens, Keys & Hashes"
-  },
-  {
-    "slug": "utilities",
-    "name": "Utilities",
-    "filterLabel": "Calculators & Time",
-    "icon": "calculator",
-    "title": "Calculators, Time & Everyday Tools",
-    "description": "Calculate values, convert units and timestamps, plan dates and timezones, create QR codes, or try code in the HTML Playground.",
-    "cardTitle": "Calculators, Time & Everyday Tools"
-  },
-  {
-    "slug": "network",
-    "name": "Network",
-    "filterLabel": "Screen & Network",
-    "icon": "network",
-    "title": "Screen Recording & Web Debugging Tools",
-    "description": "Record your screen, window, or tab, capture and share bug reports, check your public IP, or convert cURL commands to code.",
-    "cardTitle": "Screen Recording & Web Debugging"
+    "filterLabel": "PDF & Documents"
   },
   {
     "slug": "image",
@@ -74,6 +13,62 @@
     "icon": "image",
     "title": "Image Conversion & Editing Tools",
     "description": "Compress images, resize or crop photos, and convert HEIC files to JPG or PNG.",
-    "cardTitle": "Compress, Resize & Convert Images"
+    "filterLabel": "Images"
+  },
+  {
+    "slug": "data",
+    "name": "Data",
+    "filterLabel": "JSON, SQL & Data",
+    "icon": "json",
+    "title": "JSON, SQL & Data Tools",
+    "description": "Format JSON and SQL, convert between JSON, YAML, and CSV, generate TypeScript types, and create mock data."
+  },
+  {
+    "slug": "network",
+    "name": "Network",
+    "filterLabel": "Screen Recording & Bug Reports",
+    "icon": "network",
+    "title": "Screen Recording & Bug Reports",
+    "description": "Record your screen, capture evidence of web bugs, and review reports before sharing. Find related tools for checking your public IP and converting cURL commands to code."
+  },
+  {
+    "slug": "text",
+    "name": "Text",
+    "icon": "notes",
+    "title": "Text & Writing Tools",
+    "description": "Compare and clean text, edit Markdown, and test regular expressions (regex). Count characters, take notes, transcribe speech, or read text aloud.",
+    "filterLabel": "Text & Writing"
+  },
+  {
+    "slug": "design",
+    "name": "Design",
+    "filterLabel": "SVG & Design",
+    "icon": "vector",
+    "title": "Design & Developer Visual Tools",
+    "description": "Optimize SVGs, work with colors, and turn code into shareable images. Find practical tools for your next design or development task."
+  },
+  {
+    "slug": "utilities",
+    "name": "Utilities",
+    "filterLabel": "Calculators & Time",
+    "icon": "calculator",
+    "title": "Calculators, Time & Everyday Tools",
+    "description": "Calculate values, convert units and timestamps, plan dates and timezones, create QR codes, or try code in the HTML Playground."
+  },
+  {
+    "slug": "security",
+    "name": "Security",
+    "icon": "token",
+    "title": "Token, Hash & Security Tools",
+    "description": "Inspect JWT headers and payloads, generate random keys, and calculate hashes and checksums for text or files. Choose a tool for your task.",
+    "filterLabel": "Tokens, Keys & Hashes"
+  },
+  {
+    "slug": "encoding",
+    "name": "Encoding",
+    "filterLabel": "Base64 & URL",
+    "icon": "binary",
+    "title": "Base64, URL & Hex Encoding and Decoding",
+    "description": "Encode and decode text in Base64, Base64URL, URL percent encoding, or hexadecimal (Hex) in your browser."
   }
 ]
