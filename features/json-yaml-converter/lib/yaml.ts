@@ -69,41 +69,49 @@ function jsonCompatible(input: unknown): unknown {
   return visit(input, 0);
 }
 
-export function convertYaml(input: string, direction: YamlDirection): Conversion {
+export function validateConfigInput(input: string) {
   if (new TextEncoder().encode(input).byteLength > maxInputBytes)
     throw new Error("Keep input within 512 KB of UTF-8 text.");
-  if (!input.trim()) throw new Error("Enter JSON or YAML first.");
-  if (direction !== "json-to-yaml" && direction !== "yaml-to-json")
-    throw new Error("Choose a supported conversion direction.");
-  let output: string;
-  const warnings: string[] = [];
-  if (direction === "json-to-yaml") {
-    output = stringify(jsonCompatible(JSON.parse(input)), {
-      indent: 2,
-      lineWidth: 0,
-      aliasDuplicateObjects: false,
-    });
-  } else {
-    const document = parseDocument(input, {
-      version: "1.2",
-      schema: "core",
-      resolveKnownTags: false,
-      uniqueKeys: true,
-      strict: true,
-      intAsBigInt: true,
-    });
-    if (document.errors.length) throw new Error(document.errors[0].message);
-    if (document.warnings.length) throw new Error(document.warnings[0].message);
-    output = JSON.stringify(
-      jsonCompatible(document.toJS({ mapAsMap: true, maxAliasCount: 50 })),
-      null,
-      2
-    );
-    warnings.push(
-      "JSON does not retain YAML comments, anchors, or original formatting. YAML 1.2 core types are used; custom tags and merge-key expansion are not supported."
-    );
-  }
+  if (!input.trim()) throw new Error("Enter a configuration document first.");
+}
+
+export function parseStructuredConfig(input: string, format: "json" | "yaml") {
+  if (format === "json") return jsonCompatible(JSON.parse(input));
+
+  const document = parseDocument(input, {
+    version: "1.2",
+    schema: "core",
+    resolveKnownTags: false,
+    uniqueKeys: true,
+    strict: true,
+    intAsBigInt: true,
+  });
+  if (document.errors.length) throw new Error(document.errors[0].message);
+  if (document.warnings.length) throw new Error(document.warnings[0].message);
+  return jsonCompatible(document.toJS({ mapAsMap: true, maxAliasCount: 50 }));
+}
+
+export function stringifyStructuredConfig(value: unknown, format: "json" | "yaml") {
+  return format === "json"
+    ? JSON.stringify(value, null, 2)
+    : stringify(value, { indent: 2, lineWidth: 0, aliasDuplicateObjects: false });
+}
+
+export function validateConfigOutput(output: string) {
   if (new TextEncoder().encode(output).byteLength > 2 * 1024 * 1024)
     throw new Error("Converted output exceeds 2 MB. Use a smaller document.");
-  return { output, warnings };
+}
+
+export const yamlFormattingWarning =
+  "YAML comments, anchors, and original formatting are not retained. YAML 1.2 core types are used; custom tags and merge-key expansion are not supported.";
+
+export function convertYaml(input: string, direction: YamlDirection): Conversion {
+  validateConfigInput(input);
+  if (direction !== "json-to-yaml" && direction !== "yaml-to-json")
+    throw new Error("Choose a supported conversion direction.");
+  const toYaml = direction === "json-to-yaml";
+  const value = parseStructuredConfig(input, toYaml ? "json" : "yaml");
+  const output = stringifyStructuredConfig(value, toYaml ? "yaml" : "json");
+  validateConfigOutput(output);
+  return { output, warnings: toYaml ? [] : [yamlFormattingWarning] };
 }

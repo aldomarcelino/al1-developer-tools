@@ -6,6 +6,14 @@ const base = process.argv[2] || "http://127.0.0.1:8787";
 const origin = process.argv[3];
 // A canonical origin may be configured while preview indexing stays disabled.
 const indexSite = Boolean(origin) && process.argv[4] !== "noindex";
+const populatedCategories = new Set(
+  tools.filter(({ status }) => status === "available").map(({ category }) => category)
+);
+const placeholders = new Set(
+  categories
+    .filter(({ name }) => !populatedCategories.has(name))
+    .map(({ slug }) => `/categories/${slug}`)
+);
 const paths = [
   "/",
   "/about",
@@ -91,7 +99,8 @@ for (const path of paths) {
   } else {
     assert.equal(canonical, undefined, `${path}: no invented canonical`);
   }
-  const noindex = path.endsWith("webhook-inspector") || !indexSite;
+  const noindex =
+    path.endsWith("webhook-inspector") || placeholders.has(path) || !indexSite;
   assert.ok(
     meta("robots")
       ?.split(/,\s*/)
@@ -124,7 +133,9 @@ for (const path of paths) {
         `${path}: crawlable ${tool.slug}`
       );
     }
-    if (origin) {
+    if (placeholders.has(path)) {
+      assert.ok(html.includes("Coming soon"), `${path}: empty state`);
+    } else if (origin) {
       const collection = data
         .flatMap((entry) => entry["@graph"] ?? [])
         .find((node) => node["@type"] === "CollectionPage");
@@ -189,6 +200,8 @@ const redirects = [
   ["/tools/base64", "/tools/base64-url"],
   ["/tools/random-keygen", "/tools/uuid-generator"],
   ["/categories/database", "/categories/data"],
+  ["/categories/network", "/categories/developer"],
+  ["/categories/encoding", "/categories/developer"],
 ];
 for (const [alias, target] of redirects) {
   const response = await fetch(new URL(alias, base), { redirect: "manual" });
@@ -200,7 +213,8 @@ assert.ok(!sitemap.includes("webhook-inspector"), "coming soon excluded from sit
 if (indexSite) {
   assert.equal(
     (sitemap.match(/<loc>/g) || []).length,
-    paths.filter((path) => path !== "/tools/webhook-inspector").length,
+    paths.filter((path) => path !== "/tools/webhook-inspector" && !placeholders.has(path))
+      .length,
     "homepage, maker, legal pages, and available tools"
   );
   assert.ok(sitemap.includes(new URL("/about", origin).href));

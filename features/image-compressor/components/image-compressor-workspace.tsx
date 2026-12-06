@@ -1,5 +1,7 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -142,6 +144,8 @@ export function ImageCompressorWorkspace() {
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
   }, [addFiles]);
+
+  useToolFile("image-compressor", (source) => addFiles([source]));
 
   return (
     <div

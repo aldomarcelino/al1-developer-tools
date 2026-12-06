@@ -146,13 +146,34 @@ export const toolGuides = {
   },
   "json-yaml-converter": {
     steps: [
-      "Choose JSON to YAML or YAML to JSON.",
+      "Choose JSON, YAML, or .env for the input and result. Use the same format to reformat.",
       "Paste a document or open a UTF-8 file, then convert it.",
       "Review validation messages and copy or download the output.",
     ],
-    example: '{"name":"Ramupod","enabled":true}',
+    example: "APP_NAME=Ramupod\nPORT=3000",
+    result: 'Converting .env to JSON yields {"APP_NAME":"Ramupod","PORT":"3000"}.',
+  },
+  "invoice-generator": {
+    related: ["percentage-calculator", "pdf-editor", "pdf-merge-split"],
+    steps: [
+      "Choose Invoice to bill a client or Kwitansi to document a payment received.",
+      "Enter the parties, document number, and date, then add the items and amounts.",
+      "Review the total and download the A4 PDF.",
+    ],
+    example:
+      "Add two photography sessions at Rp350.000 each and one editing service at Rp150.000.",
     result:
-      "YAML with name and enabled fields. Converting YAML back to JSON removes comments and original formatting.",
+      "The PDF lists the parties and items and shows a total of Rp850.000 before any tax or discount.",
+  },
+  "zip-tool": {
+    related: ["hash-generator", "image-compressor", "pdf-merge-split"],
+    steps: [
+      "Choose Create ZIP & rename to add files, or Open ZIP to inspect an archive.",
+      "Use the filename preview to check your prefix, suffix, replacement, or numbering.",
+      "Download the new ZIP, download one archive entry, or extract to a folder in a supported browser.",
+    ],
+    example: "Add camera images and use a project prefix plus sequence numbers.",
+    result: "A ZIP containing the renamed copies with their original extensions.",
   },
   "csv-json-converter": {
     steps: [

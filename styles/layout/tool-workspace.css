@@ -1,6 +1,5 @@
 /* Shared workspace shell for tool detail pages. */
 .site-header.header-focus {
-  border-bottom: 0;
   background: transparent;
   isolation: isolate;
 }
@@ -19,7 +18,7 @@
   width: min(100%, 1400px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 360px) minmax(0, 1fr);
-  height: 56px;
+  height: 54px;
   gap: 20px;
   border-radius: 0;
   background: var(--bg);
@@ -35,6 +34,7 @@
 }
 
 .site-header.header-focus[data-detached="true"] {
+  border-bottom-color: transparent;
   pointer-events: none;
 }
 
@@ -48,7 +48,7 @@
   border-radius: 999px;
   transform: translateY(8px);
   background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   backdrop-filter: blur(12px);
   box-shadow: var(--shadow-md);
   pointer-events: auto;
@@ -96,46 +96,18 @@
     box-shadow 180ms ease;
 }
 
-/* In light mode on tool detail pages: do not use white background when unscrolled */
-:root:not([data-theme="dark"])
-  .header-focus:not([data-detached="true"])
-  .header-search-trigger {
-  background: var(--soft);
-  border-color: var(--border);
-}
-
-:root:not([data-theme="dark"])
-  .header-focus:not([data-detached="true"])
-  .header-search-trigger:hover {
-  background: color-mix(in srgb, var(--soft) 70%, var(--surface));
-  border-color: var(--green);
-  color: var(--text);
-  box-shadow: 0 2px 8px rgba(14, 54, 60, 0.05);
+/* Transparent search trigger with crisp outline border on tool detail pages */
+.header-focus .header-search-trigger:not(:hover) {
+  background: transparent;
+  border-color: var(--outline);
 }
 
 :root:not([data-theme="dark"])
   .header-focus:not([data-detached="true"])
   .search-trigger-kbd
   kbd {
-  background: var(--surface);
-  border-color: color-mix(in srgb, var(--border) 80%, transparent);
-}
-
-/* When scrolled (detached), transition background back to surface (current white background in light mode) */
-:root:not([data-theme="dark"])
-  .header-focus[data-detached="true"]
-  .header-search-trigger {
-  background: var(--surface);
-  border-color: var(--border);
-}
-
-:root:not([data-theme="dark"])
-  .header-focus[data-detached="true"]
-  .header-search-trigger:hover {
-  background: var(--bg);
-  border-color: var(--green);
-  color: var(--text);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: transparent;
+  border-color: var(--border-strong);
 }
 
 .header-focus .search-trigger-kbd {
@@ -147,10 +119,13 @@
   height: 34px;
 }
 
-.header-focus .theme-button {
+.header-focus .header-end-icons {
   grid-column: 3;
   grid-row: 1;
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .header-focus .mobile-menu {
@@ -178,9 +153,9 @@
 
 .workspace-focused .workspace-page .workspace-heading h1 {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.3;
-  letter-spacing: -0.6px;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
   gap: 10px;
 }
 
@@ -209,10 +184,14 @@
 
   .site-header.header-focus .header-inner {
     display: flex;
-    height: 52px;
+    height: 50px;
     padding: 0 10px;
     gap: 6px;
     background: transparent;
+  }
+
+  .site-header.header-focus[data-scrolled] .header-inner {
+    background: var(--bg);
   }
 
   .site-header.header-focus[data-detached="true"] .header-inner {
@@ -238,6 +217,10 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
+  }
+
+  .header-focus .header-end-icons {
+    display: contents;
   }
 
   .header-focus .mobile-menu {

@@ -20,8 +20,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
 }
 
@@ -123,7 +123,7 @@
   overflow: auto;
   flex: none;
   min-height: 0;
-  background: #64748b12;
+  background: var(--surface-inset);
   border: 1px solid var(--border, #e2e8f0);
   border-radius: 12px;
   display: flex;
@@ -132,7 +132,7 @@
   padding: 16px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary, #0e363c) transparent;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .pageStage {
@@ -233,9 +233,9 @@
 
 .sidebarCard {
   flex: none;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -317,7 +317,7 @@
 }
 
 .colorSwatchSelected {
-  border-color: var(--accent);
+  border-color: var(--selected-border);
   box-shadow: 0 0 0 2px var(--surface, #ffffff);
 }
 
@@ -345,7 +345,7 @@
 }
 
 .annotationBoxSelected {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -386,7 +386,7 @@
 .textInputInline {
   width: 100%;
   height: 100%;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--ink);
   background: rgba(255, 255, 255, 0.95);
   padding: 0 2px;
   box-sizing: border-box;
@@ -526,7 +526,7 @@
 }
 
 .colorPillActive {
-  border-color: var(--accent);
+  border-color: var(--selected-border);
   box-shadow: 0 0 0 2px var(--surface, #ffffff);
 }
 
@@ -548,7 +548,7 @@
 .tabBtnActive {
   background: var(--foreground, #0f172a);
   color: #ffffff;
-  border-color: var(--accent);
+  border-color: var(--selected-border);
 }
 
 .clearBtn {
@@ -693,7 +693,7 @@
   width: 12px;
   height: 12px;
   padding: 0;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--selected-border);
   border-radius: 3px;
   background: #fff;
   touch-action: none;
@@ -705,7 +705,7 @@
   inset: -8px;
 }
 .resizeHandle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .resizeHandle[data-corner="nw"] {
@@ -740,7 +740,7 @@
 .iconBtn:focus-visible,
 .colorSwatch:focus-visible,
 .actionTextBtn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -890,9 +890,9 @@
     touch-action: manipulation;
   }
   .mobilePrimaryTools > button[data-active="true"] {
-    background: var(--accent);
-    color: var(--bg);
-    border-color: var(--accent);
+    background: var(--selected-bg);
+    color: var(--selected-text);
+    border-color: var(--selected-border);
   }
   .mobileHint {
     text-align: center;
@@ -1060,7 +1060,7 @@
     color: var(--text);
   }
   .mobileTextEditor textarea:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 1px;
   }
   .editorLayout[data-editing-text="true"] .canvasActions {

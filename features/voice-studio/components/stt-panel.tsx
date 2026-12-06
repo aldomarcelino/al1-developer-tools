@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Mic, MicOff, AlertCircle, MessageSquareCode, RotateCcw } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -171,6 +173,7 @@ export function SttPanel({
         recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
+          trackToolUsed("speech-to-text");
           isStartingRef.current = false;
           retryCountRef.current = 0;
           setIsListening(true);

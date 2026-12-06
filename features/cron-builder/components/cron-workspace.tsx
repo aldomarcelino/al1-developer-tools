@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Copy, RefreshCw } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -69,6 +71,7 @@ export function CronWorkspace() {
     );
     setBuilder(next);
     setExpression(buildExpression(next));
+    trackToolUsed("cron-builder");
     dismissSnackbar();
   }
   return (
@@ -201,6 +204,7 @@ export function CronWorkspace() {
                 aria-describedby="cron-validation"
                 onChange={(event) => {
                   setExpression(event.target.value);
+                  if (event.target.value) trackToolUsed("cron-builder");
                   dismissSnackbar();
                 }}
                 placeholder="*/5 * * * *"
@@ -220,6 +224,7 @@ export function CronWorkspace() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(expression.trim());
+                  trackToolUsed("cron-builder");
                   showSnackbar("Cron expression copied.");
                 } catch {
                   showSnackbar(

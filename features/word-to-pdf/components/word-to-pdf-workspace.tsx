@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useRef, useState } from "react";
 import {
   FileText,
@@ -120,6 +122,7 @@ export function WordToPdfWorkspace() {
         type: "application/pdf",
       });
       downloadBlob(pdfBlob, outputFilename);
+      trackToolUsed("word-to-pdf");
 
       setProgress({
         status: "done",

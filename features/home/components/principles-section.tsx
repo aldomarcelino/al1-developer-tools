@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowUpRight, Feather, ShieldCheck, Zap } from "lucide-react";
 
 import styles from "../discovery.module.css";
 
@@ -73,7 +73,7 @@ export function PrinciplesSection() {
         </div>
         <div>
           <span className="principle-icon" aria-hidden="true">
-            <Sparkles size={21} />
+            <Feather size={21} />
           </span>
           <h3>A calmer kind of toolkit.</h3>
           <p>Considered details, familiar shortcuts, and a little more room to think.</p>

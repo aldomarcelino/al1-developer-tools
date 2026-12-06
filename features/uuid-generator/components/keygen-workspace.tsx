@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -73,6 +75,7 @@ export function KeygenWorkspace() {
     setIsGeneratingAll(true);
     setKeys(generateKeySuite());
     setCustomKey(generateCustomKey(customOptions));
+    trackToolUsed("uuid-generator");
     setNoticeWithTimeout("Generated fresh batch of cryptographically secure keys.");
     setTimeout(() => setIsGeneratingAll(false), 550);
   };
@@ -80,6 +83,7 @@ export function KeygenWorkspace() {
   const handleRegenerateCustom = (opts = customOptions) => {
     setIsGeneratingCustom(true);
     setCustomKey(generateCustomKey(opts));
+    trackToolUsed("uuid-generator");
     setTimeout(() => setIsGeneratingCustom(false), 550);
   };
 
@@ -90,6 +94,7 @@ export function KeygenWorkspace() {
     if (target) {
       setKeys((prev) => prev.map((k) => (k.id === id ? target : k)));
       setNoticeWithTimeout(`Regenerated ${title}.`);
+      trackToolUsed("uuid-generator");
     }
     setTimeout(() => setSpinningId(null), 550);
   };
@@ -98,6 +103,7 @@ export function KeygenWorkspace() {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
+      trackToolUsed("uuid-generator");
       clearTimeout(copyTimer.current);
       setCopiedId(id);
       showSnackbar(`Copied ${label} to clipboard.`);

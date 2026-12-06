@@ -54,10 +54,22 @@ export const toolSeo = {
     note: "Use Builder or enter a numeric five-field expression: minute, hour, day of month, month, day of week. Supports *, lists, ascending ranges, and / steps; no seconds, aliases, Quartz, or extensions. Sunday is 0 or 7. When both day fields differ from *, either can match (OR); otherwise the restricted field must match. Month always applies. Unrepresentable expressions stay unchanged when switching modes. Preview uses cron-parser 5.10.2 and IANA timezone data: skipped DST hours move forward and repeated hours run once. Other schedulers may differ. Search is limited to 50 years and 3 seconds in a browser worker; sparse schedules may return fewer than 10 dates. This tool only previews schedules and never executes jobs or sends your input to a server.",
   },
   "json-yaml-converter": {
-    title: "JSON to YAML & YAML to JSON Converter",
+    title: "JSON, YAML & .env Formatter and Converter",
     description:
-      "Convert JSON and YAML locally in your browser. Validate documents, open UTF-8 files, and copy or download the result without uploading data.",
-    note: "Choose JSON → YAML or YAML → JSON, paste text or open a UTF-8 file up to 512 KB, then convert. Output is limited to 2 MB and data to 60 levels and 50,000 values. YAML 1.2 core types are supported; custom tags, non-string mapping keys, circular aliases, non-finite numbers, and integers beyond safe JSON precision are rejected. Merge keys are not expanded. Quote large integer IDs as strings. Converting to JSON removes YAML comments, anchor names, and original formatting. Files and content are processed on your device.",
+      "Format and convert between JSON, YAML, and .env locally in your browser. Open UTF-8 configuration files and copy or download results.",
+    note: "Choose JSON, YAML, or .env as input and output. Choose the same format to reformat. Input is limited to 512 KB and output to 2 MB. JSON and YAML support nested data. Export to .env requires a flat object with environment variable names and string, number, or boolean values. .env values remain strings on import and variable references are kept literal. Formatting and conversion omit comments. YAML uses 1.2 core types. Processing stays on your device.",
+  },
+  "invoice-generator": {
+    title: "Free Invoice & Kwitansi Generator – Download PDF",
+    description:
+      "Create an invoice or kwitansi with line items, tax, and discounts. Download a PDF in IDR, USD, or EUR without an account.",
+    note: "Use Invoice for a bill and Kwitansi to document payment received. Add up to 50 items and set optional tax and discount percentages. Tax is calculated on the discounted subtotal. PDF export supports Indonesian, English, and common Latin accents. The form data stays in this browser tab, and PDF generation runs on your device.",
+  },
+  "zip-tool": {
+    title: "ZIP, Unzip & Bulk Renamer Online",
+    description:
+      "Create, inspect, and extract ZIP archives in your browser. Preview batch filename changes and download renamed files in a ZIP.",
+    note: "Choose up to 1,000 files and 100 MiB of input. Preview changes to names with find and replace, prefix, suffix, and numbering. Extensions are kept. Open ZIP archives to inspect entries, download individual files, or extract supported entries to a new folder where supported by the browser. Extract up to 200 MiB per operation. Password-protected entries and symbolic links are listed without extraction. Files stay on your device.",
   },
   "image-to-pdf": {
     title: "Image to PDF - Convert JPG & PNG to PDF",

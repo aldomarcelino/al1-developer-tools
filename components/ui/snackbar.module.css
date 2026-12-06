@@ -14,8 +14,8 @@
   align-items: center;
   gap: 12px;
   padding: 12px 12px 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-popup);
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 8px 32px rgb(0 0 0 / 16%);
@@ -27,15 +27,22 @@
 
 .icon {
   flex-shrink: 0;
-  color: var(--success);
+  box-sizing: content-box;
+  padding: 5px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-green);
+  color: var(--ink);
 }
 
 .snackbar[data-variant="error"] .icon {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, var(--surface));
   color: var(--error);
 }
 
 .snackbar[data-variant="info"] .icon {
-  color: var(--accent);
+  background: var(--palette-lilac);
 }
 
 .message {
@@ -59,12 +66,12 @@
 }
 
 .dismiss:hover {
-  background: var(--soft);
+  background: var(--control-hover-bg);
   color: var(--text);
 }
 
 .dismiss:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

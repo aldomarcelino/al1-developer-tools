@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useState } from "react";
 import { FileType, Upload, Download, X, AlertCircle, CheckCircle2 } from "lucide-react";
 import { DropArea } from "@/components/ui/drop-area";
@@ -197,6 +199,7 @@ export function PdfToWordWorkspace() {
 
       const outputFilename = sanitizeWordFilename(file.name, options.format);
       downloadBlob(wordBlob, outputFilename);
+      trackToolUsed("pdf-to-word");
 
       setProgress({
         status: "done",

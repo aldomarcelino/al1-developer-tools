@@ -4,7 +4,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // Public SEO settings are baked into the build; never expose secrets here.
+  // Public SEO and analytics settings are baked into the build; never expose secrets here.
   const siteUrl = process.env.SITE_URL ?? env.SITE_URL ?? "https://ramupod.com";
   const indexSite = process.env.INDEX_SITE ?? env.INDEX_SITE ?? "false";
   return {
@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
         process.env.GOOGLE_SITE_VERIFICATION ?? env.GOOGLE_SITE_VERIFICATION ?? ""
       ),
       "process.env.INDEX_SITE": JSON.stringify(indexSite),
+      "process.env.GA_MEASUREMENT_ID": JSON.stringify(
+        process.env.GA_MEASUREMENT_ID ?? env.GA_MEASUREMENT_ID ?? ""
+      ),
     },
     plugins: [
       vinext(),

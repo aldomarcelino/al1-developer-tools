@@ -181,5 +181,5 @@
   .scope,
   .scope *
 ) {
-  color: #0e363c;
+  color: var(--ink);
 }

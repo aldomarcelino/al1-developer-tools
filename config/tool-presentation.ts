@@ -20,21 +20,7 @@ export const productPillars = [
     id: "developers",
     title: "Developer Tools",
     description: "Format data and compare changes.",
-    href: "#developer-tools",
-  },
-] as const;
-
-export const directoryGroups = [
-  { slugs: ["documents", "image"], cardVariant: "secondary" },
-  {
-    id: "developer-tools",
-    title: "Developer Tools",
-    slugs: ["data", "encoding", "security"],
-  },
-  {
-    id: "more-tools",
-    title: "More Tools",
-    slugs: ["network", "utilities", "text", "design"],
+    href: "/categories/developer",
   },
 ] as const;
 

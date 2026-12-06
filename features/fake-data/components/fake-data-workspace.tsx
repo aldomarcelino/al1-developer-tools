@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -61,7 +63,10 @@ export function FakeDataWorkspace() {
       setError("");
       try {
         const data = await generateRows(fields, Number(rows), locale, controller.signal);
-        if (!controller.signal.aborted) setGenerated({ rows: data, fields, key });
+        if (!controller.signal.aborted) {
+          setGenerated({ rows: data, fields, key });
+          trackToolUsed("fake-data-generator");
+        }
       } catch (cause) {
         if (!controller.signal.aborted) {
           setGenerated(null);

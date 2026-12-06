@@ -47,6 +47,14 @@ import {
   FileOutput,
   SquareCode,
   CodeXml,
+  GraduationCap,
+  FolderOpen,
+  BriefcaseBusiness,
+  Megaphone,
+  ShieldCheck,
+  Archive,
+  Receipt,
+  Film,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolIcon } from "@/config/tools";
@@ -101,4 +109,12 @@ export const toolIcons = {
   markdownpdf: FileOutput,
   codeimage: SquareCode,
   htmlplay: CodeXml,
+  graduation: GraduationCap,
+  folder: FolderOpen,
+  briefcase: BriefcaseBusiness,
+  megaphone: Megaphone,
+  shield: ShieldCheck,
+  archive: Archive,
+  receipt: Receipt,
+  film: Film,
 } satisfies Record<ToolIcon, LucideIcon>;

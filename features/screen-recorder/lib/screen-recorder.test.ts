@@ -124,7 +124,7 @@ test("screen-recorder is registered in tools list and matches search queries", (
   assert.ok(tool, "screen-recorder must exist in tools registry");
   assert.equal(tool.status, "available");
   assert.equal(tool.icon, "video");
-  assert.equal(tool.category, "Network");
+  assert.equal(tool.category, "Media");
 
   // Search queries
   assert.ok(matchesToolQuery(tool, "screen recorder"));

@@ -15,31 +15,31 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.8px;
-  color: var(--accent);
+  color: var(--accent-orange);
 }
 :global(.webhook-status):where(.scope, .scope *) {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid var(--border);
-  border-radius: 24px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
   padding: 9px 14px;
 }
 :global(.webhook-status > span):where(.scope, .scope *) {
   width: 6px;
   height: 6px;
-  background: var(--accent);
+  background: var(--palette-orange);
   border-radius: 50%;
 }
 :global(.webhook-intro h1):where(.scope, .scope *) {
   font-size: clamp(40px, 5.5vw, 72px);
-  line-height: 1.08;
-  letter-spacing: -3px;
-  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.06em;
+  font-weight: 800;
   margin: 24px 0;
 }
 :global(.webhook-intro h1 > span):where(.scope, .scope *) {
-  color: var(--accent);
+  color: var(--accent-orange);
 }
 :global(.webhook-intro-copy > p):where(.scope, .scope *) {
   max-width: 490px;
@@ -92,9 +92,10 @@
   border-radius: 34px;
   display: grid;
   place-items: center;
+  border: 1px solid var(--outline);
   background: var(--section);
-  color: var(--lime);
-  box-shadow: 0 16px 60px #0e363c12;
+  color: var(--palette-lime);
+  box-shadow: var(--shadow-lg);
   transform: rotate(-8deg);
 }
 :global(.webhook-orbit-core svg):where(.scope, .scope *) {
@@ -120,7 +121,7 @@
   position: absolute;
   width: 12px;
   height: 12px;
-  background: var(--accent);
+  background: var(--palette-orange);
   border: 3px solid var(--bg);
   border-radius: 50%;
 }
@@ -151,15 +152,16 @@
 :global(.webhook-sample-badge):where(.scope, .scope *) {
   white-space: nowrap;
   padding: 7px 12px;
-  background: var(--soft);
-  color: var(--accent);
-  border-radius: 20px;
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
   font-size: 11px;
   font-weight: 700;
 }
 :global(.webhook-console):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
   overflow: hidden;
 }
@@ -247,7 +249,8 @@
 }
 :global(.webhook-method):where(.scope, .scope *) {
   font: 10px var(--font-code);
-  color: var(--accent);
+  font-weight: 700;
+  color: var(--accent-orange);
   min-width: 28px;
 }
 :global(.webhook-request strong):where(.scope, .scope *) {
@@ -298,7 +301,7 @@
   margin: 0;
   padding: 12px 24px 26px;
   min-height: 240px;
-  color: var(--accent);
+  color: var(--text);
   font: 12px/1.9 var(--font-code);
 }
 :global(.webhook-replay-note):where(.scope, .scope *) {
@@ -324,7 +327,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--accent);
+  color: var(--accent-orange);
 }
 :global(.webhook-capabilities article > div > span):where(.scope, .scope *) {
   font: 9px var(--font-code);

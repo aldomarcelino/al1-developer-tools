@@ -22,8 +22,8 @@
 .utility-panel {
   min-width: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   overflow: hidden;
 }
 .utility-form {
@@ -43,8 +43,8 @@
 .utility-field input:not([type="range"]) {
   width: 100%;
   min-height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
   padding: 10px 12px;
@@ -53,8 +53,8 @@
 .utility-field textarea {
   width: 100%;
   min-height: 160px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
   padding: 14px;
   resize: vertical;
   background: var(--bg);
@@ -62,7 +62,7 @@
   font: 13px / 1.7 var(--font-code);
 }
 .utility-tool :is(input, select, textarea, button):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .utility-tool :disabled {
@@ -84,7 +84,7 @@
 }
 .utility-tool input[type="checkbox"],
 .utility-tool input[type="range"] {
-  accent-color: var(--accent);
+  accent-color: var(--ink);
 }
 .utility-panel-heading {
   display: flex;
@@ -200,9 +200,9 @@
 }
 .image-dropzone:focus-within,
 .image-dropzone.is-dragging {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  background: var(--soft);
+  background: var(--control-hover-bg);
 }
 .image-settings {
   margin: 24px 0 16px;
@@ -282,7 +282,7 @@
   min-width: 144px;
 }
 .percentage-result > strong {
-  color: var(--accent);
+  color: var(--accent-orange);
   font-size: clamp(32px, 5vw, 56px);
   line-height: 1.2;
   font-weight: 650;

@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { ActionButton } from "@/components/ui/action-button";
@@ -53,6 +57,7 @@ export function CsvJsonWorkspace() {
     try {
       const next = convertTabular(input, direction, delimiter, safe);
       setResult(next);
+      trackToolUsed("csv-json-converter");
       setNotice(
         `Converted ${next.rows.toLocaleString()} rows and ${next.columns.toLocaleString()} columns.`
       );
@@ -80,6 +85,12 @@ export function CsvJsonWorkspace() {
       if (id === reading.current) setLoading(false);
     }
   }
+  useToolFile("csv-json-converter", (source, mode) => {
+    setDirection(mode === "json-to-csv" ? "json-to-csv" : "csv-to-json");
+    setDelimiter(mode === "tsv-to-json" ? "\t" : ",");
+    void load(source);
+  });
+
   return (
     <div className={`workspace-page page-width utility-tool ${styles.scope}`}>
       <ToolHeader title="CSV ↔ JSON Converter" icon={<TableProperties size={24} />} />

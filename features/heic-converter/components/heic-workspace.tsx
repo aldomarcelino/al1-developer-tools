@@ -1,4 +1,8 @@
 "use client";
+
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useRef, useState } from "react";
 import { Download, ImageUp, Trash2, Upload } from "lucide-react";
 import { DropArea } from "@/components/ui/drop-area";
@@ -78,6 +82,8 @@ export function HeicWorkspace() {
       skipped ? `${skipped} file(s) skipped. Limit: 20 files and 100 MB total.` : ""
     );
   }
+  useToolFile("heic-to-jpg", (source) => add([source]));
+
   function remove(id?: string) {
     const removed = queue.current.filter((i) => !id || i.id === id);
     removed.forEach((i) => {
@@ -121,6 +127,7 @@ export function HeicWorkspace() {
           if (bytes + blob.size > HEIC_MAX_RESULT_BYTES)
             throw new Error("Batch output exceeds 150 MB. Remove some files and retry.");
           bytes += blob.size;
+          trackToolUsed("heic-to-jpg");
           const result = {
             blob,
             name: imageFilename(item.file.name, format, used),

@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { Check, Copy, FileDown, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -35,6 +37,7 @@ export function LoremIpsumWorkspace() {
   async function copyText() {
     try {
       await navigator.clipboard.writeText(result);
+      trackToolUsed("lorem-ipsum-generator");
       showSnackbar("Placeholder text copied.");
     } catch {
       showSnackbar(
@@ -52,6 +55,7 @@ export function LoremIpsumWorkspace() {
         onSubmit={(event) => {
           event.preventDefault();
           setResult(generateLoremIpsum(unit, Number(amount), classicStart));
+          trackToolUsed("lorem-ipsum-generator");
           showSnackbar("Placeholder text generated.");
         }}
       >

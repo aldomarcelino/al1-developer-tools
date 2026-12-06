@@ -26,7 +26,9 @@ header {
   justify-content: space-between;
 }
 h1 {
-  font-size: 22px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
   margin: 4px 0 12px;
 }
 small {
@@ -43,7 +45,7 @@ input {
   font: inherit;
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
   background: var(--surface);
 }
@@ -55,13 +57,18 @@ button:disabled {
   cursor: default;
 }
 .primary {
-  background: #103e3b;
-  color: white;
-  border-color: #103e3b;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-border);
+  border-radius: var(--radius-button);
+  font-weight: 700;
+}
+.primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 input {
@@ -83,8 +90,9 @@ section {
 }
 .summary {
   padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--palette-green) 14%, var(--surface));
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
 }
 .summary span {
   font-size: 10px;
@@ -102,7 +110,7 @@ section {
 #notice {
   padding: 12px;
   background: var(--soft);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 #feedback {
   color: var(--text);
@@ -124,18 +132,6 @@ footer {
 }
 footer p {
   font-size: 11px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1718;
-    --surface: #182224;
-    --text: #eaf1ec;
-    --muted: #a0b1ad;
-    --border: #314144;
-    --soft: #203234;
-    --accent: #c5f86b;
-    --error: #ff8888;
-  }
 }
 @media (max-width: 500px) {
   body {

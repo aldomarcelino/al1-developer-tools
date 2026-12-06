@@ -1,8 +1,32 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ChevronDown,
+  Menu,
+  Settings,
+  Star,
+  X,
+} from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import {
+  FAVORITE_TOOLS_KEY,
+  RECENT_TOOLS_KEY,
+  SETTINGS_CHANGE_EVENT,
+  THEME_STORAGE_KEY,
+  applyThemePreference,
+  getFavoriteTools,
+  getRecentTools,
+  getStoredThemePreference,
+  isFavoriteTool,
+  recordRecentTool,
+  toggleFavoriteTool,
+} from "@/lib/browser/settings";
 import { brand } from "@/config/brand";
 import { headerTools, tools } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
@@ -14,9 +38,20 @@ import { ToolSearchContext, ToolSearchTrigger } from "./tool-search-trigger";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [themeAnimation, setThemeAnimation] = useState<"idle" | "out" | "in">("idle");
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [quickAccessLabel, setQuickAccessLabel] = useState<
+    "Favorites" | "Recents" | null
+  >(null);
+  const [settingsSpinning, setSettingsSpinning] = useState(false);
+  const [activeTooltip, setActiveTooltip] = useState<
+    "favorite" | "settings" | "menu" | null
+  >(null);
+  const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const tooltipId = useId();
+  const favoriteButtonRef = useRef<HTMLButtonElement>(null);
+  const settingsLinkRef = useRef<HTMLAnchorElement>(null);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const isToolPage = Boolean(path && path.startsWith("/tools/"));
   const toolSlug = isToolPage ? path.split("/")[2] : "";
@@ -96,46 +131,110 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
+      if (tooltipTimerRef.current) {
+        clearTimeout(tooltipTimerRef.current);
+      }
     };
   }, []);
 
-  const applyTheme = (mode: "light" | "dark") => {
-    document.documentElement.dataset.theme = mode;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-    if (meta) {
-      meta.content = mode;
-    } else {
-      const newMeta = document.createElement("meta");
-      newMeta.name = "color-scheme";
-      newMeta.content = mode;
-      document.head.appendChild(newMeta);
+  const showTooltip = (target: "favorite" | "settings" | "menu") => {
+    if (tooltipTimerRef.current) {
+      clearTimeout(tooltipTimerRef.current);
+      tooltipTimerRef.current = null;
     }
+    setActiveTooltip(target);
+  };
+
+  const hideTooltip = () => {
+    if (tooltipTimerRef.current) {
+      clearTimeout(tooltipTimerRef.current);
+    }
+    tooltipTimerRef.current = setTimeout(() => {
+      setActiveTooltip(null);
+    }, 80);
   };
 
   useEffect(() => {
-    const syncFromStorage = () => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem("al1-theme");
-      } catch {
-        /* Storage may be disabled. */
-      }
-      const isDark = stored === "dark";
-      setDark(isDark);
-      applyTheme(isDark ? "dark" : "light");
+    const syncTheme = () => {
+      applyThemePreference(getStoredThemePreference());
     };
 
-    syncFromStorage();
+    syncTheme();
 
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === "al1-theme" || event.key === null) {
-        syncFromStorage();
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
+        syncTheme();
+      }
+    };
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleMediaChange = () => {
+      if (getStoredThemePreference() === "system") {
+        syncTheme();
       }
     };
 
     window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener(SETTINGS_CHANGE_EVENT, syncTheme);
+    mediaQuery.addEventListener("change", handleMediaChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(SETTINGS_CHANGE_EVENT, syncTheme);
+      mediaQuery.removeEventListener("change", handleMediaChange);
+    };
   }, []);
+
+  useEffect(() => {
+    const syncQuickAccess = () => {
+      const hasFavorites = getFavoriteTools().length > 0;
+      const hasRecents = getRecentTools().length > 0;
+      setQuickAccessLabel(hasFavorites ? "Favorites" : hasRecents ? "Recents" : null);
+    };
+
+    syncQuickAccess();
+
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key === FAVORITE_TOOLS_KEY ||
+        event.key === RECENT_TOOLS_KEY ||
+        event.key === null
+      ) {
+        syncQuickAccess();
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener(SETTINGS_CHANGE_EVENT, syncQuickAccess);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(SETTINGS_CHANGE_EVENT, syncQuickAccess);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isToolPage && toolSlug) {
+      recordRecentTool(toolSlug);
+      setIsFavorite(isFavoriteTool(toolSlug));
+    } else {
+      setIsFavorite(false);
+    }
+  }, [isToolPage, toolSlug]);
+
+  useEffect(() => {
+    if (!isToolPage || !toolSlug) return;
+    const syncFavorite = () => setIsFavorite(isFavoriteTool(toolSlug));
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === FAVORITE_TOOLS_KEY || event.key === null) {
+        syncFavorite();
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener(SETTINGS_CHANGE_EVENT, syncFavorite);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(SETTINGS_CHANGE_EVENT, syncFavorite);
+    };
+  }, [isToolPage, toolSlug]);
 
   useEffect(() => {
     clearCloseTimer();
@@ -143,19 +242,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [path]);
 
   useEffect(() => {
-    if (!isToolPage) {
-      setHeaderDetached(false);
-      setHeaderVisible(true);
-      return;
-    }
-
     const mobile = window.matchMedia("(max-width: 640px)");
+    const headerElement = header.current;
     let lastY = window.scrollY;
-    let detached = window.scrollY > 12;
-    setHeaderDetached(!mobile.matches && detached);
+    let detached = isToolPage && !mobile.matches && lastY > 12;
+    headerElement?.toggleAttribute("data-scrolled", lastY > 0);
+    setHeaderDetached(detached);
     setHeaderVisible(true);
     const handleScroll = () => {
       const y = Math.max(0, window.scrollY);
+      headerElement?.toggleAttribute("data-scrolled", y > 0);
+      if (!isToolPage) return;
+
       if (mobile.matches) {
         setHeaderDetached(false);
         if (y <= 25 || y < lastY - 12 || open) {
@@ -181,7 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       lastY = window.scrollY;
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
-    mobile.addEventListener("change", handleResize);
+    if (isToolPage) mobile.addEventListener("change", handleResize);
     return () => {
       window.removeEventListener("scroll", handleScroll);
       mobile.removeEventListener("change", handleResize);
@@ -238,18 +336,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.removeEventListener("keydown", closeEscape);
     };
   }, [open, isToolPage]);
-
-  const theme = () => {
-    const next = !dark;
-    setDark(next);
-    const mode: "light" | "dark" = next ? "dark" : "light";
-    applyTheme(mode);
-    try {
-      localStorage.setItem("al1-theme", mode);
-    } catch {
-      /* Storage may be disabled. */
-    }
-  };
 
   const closeMenu = () => {
     clearCloseTimer();
@@ -317,6 +403,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 Tools <ChevronDown size={15} />
               </button>
+              {quickAccessLabel && (
+                <Link
+                  href={path === "/" ? "#quick-access" : "/#quick-access"}
+                  onClick={closeMenu}
+                  onMouseEnter={handleOtherNavHover}
+                >
+                  {quickAccessLabel}
+                </Link>
+              )}
               <Link
                 href="/#principles"
                 onClick={closeMenu}
@@ -339,37 +434,68 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }
                 />
               )}
-              <button
-                type="button"
-                className="icon-button theme-button"
-                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-                aria-disabled={themeAnimation !== "idle"}
-                onClick={() => {
-                  if (themeAnimation !== "idle") return;
-                  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                    theme();
-                    return;
-                  }
-                  setThemeAnimation("out");
-                }}
-              >
-                <span
-                  className="theme-button-icon"
-                  data-animation={themeAnimation}
-                  aria-hidden="true"
-                  onAnimationEnd={(event) => {
-                    if (event.target !== event.currentTarget) return;
-                    if (themeAnimation === "out") {
-                      theme();
-                      setThemeAnimation("in");
-                    } else {
-                      setThemeAnimation("idle");
+              <div className="header-end-icons">
+                {isToolPage && toolSlug && (
+                  <button
+                    ref={favoriteButtonRef}
+                    type="button"
+                    className={`icon-button favorite-button ${isFavorite ? "is-favorite" : ""}`}
+                    aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                    aria-pressed={isFavorite}
+                    aria-describedby={
+                      activeTooltip === "favorite" ? `${tooltipId}-fav` : undefined
                     }
+                    onPointerEnter={() => showTooltip("favorite")}
+                    onPointerLeave={hideTooltip}
+                    onFocus={() => showTooltip("favorite")}
+                    onBlur={hideTooltip}
+                    onClick={() => {
+                      const added = toggleFavoriteTool(toolSlug);
+                      setIsFavorite(added);
+                      if (added) {
+                        showSnackbar(`${toolTitle} added to favorites`, "success");
+                      } else {
+                        showSnackbar(`${toolTitle} removed from favorites`, "info");
+                      }
+                    }}
+                  >
+                    <Star
+                      size={18}
+                      aria-hidden="true"
+                      fill={isFavorite ? "currentColor" : "none"}
+                    />
+                  </button>
+                )}
+                <Link
+                  ref={settingsLinkRef}
+                  href="/settings"
+                  className="icon-button settings-button"
+                  aria-label="Settings"
+                  aria-current={path === "/settings" ? "page" : undefined}
+                  aria-describedby={
+                    activeTooltip === "settings" ? `${tooltipId}-settings` : undefined
+                  }
+                  onPointerEnter={() => showTooltip("settings")}
+                  onPointerLeave={hideTooltip}
+                  onFocus={() => showTooltip("settings")}
+                  onBlur={hideTooltip}
+                  onClick={() => {
+                    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                      setSettingsSpinning(true);
+                    }
+                    closeMenu();
                   }}
                 >
-                  {dark ? <Sun size={19} /> : <Moon size={19} />}
-                </span>
-              </button>
+                  <span
+                    className="settings-button-icon"
+                    data-spinning={settingsSpinning ? "true" : undefined}
+                    aria-hidden="true"
+                    onAnimationEnd={() => setSettingsSpinning(false)}
+                  >
+                    <Settings size={19} />
+                  </span>
+                </Link>
+              </div>
               <button
                 ref={mobileMenuButton}
                 className="icon-button mobile-menu"
@@ -382,6 +508,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }
                 aria-expanded={open}
                 aria-controls="tool-navigation"
+                aria-describedby={
+                  activeTooltip === "menu" ? `${tooltipId}-menu` : undefined
+                }
+                onPointerEnter={() => showTooltip("menu")}
+                onPointerLeave={hideTooltip}
+                onFocus={() => showTooltip("menu")}
+                onBlur={hideTooltip}
                 onClick={() => setOpen(!open)}
               >
                 {open ? <X size={20} /> : <Menu size={20} />}
@@ -421,6 +554,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link href="/#tools" onClick={closeMenu}>
                 All tools
               </Link>
+              {quickAccessLabel && (
+                <Link
+                  href={path === "/" ? "#quick-access" : "/#quick-access"}
+                  onClick={closeMenu}
+                >
+                  {quickAccessLabel}
+                </Link>
+              )}
               <Link href="/#principles" onClick={closeMenu}>
                 Our approach
               </Link>
@@ -466,6 +607,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SiteFooter />
 
       {searchModalOpen && <SearchModal onClose={() => setSearchModalOpen(false)} />}
+      {activeTooltip === "favorite" && isToolPage && toolSlug && (
+        <Tooltip
+          id={`${tooltipId}-fav`}
+          content={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          anchorRef={favoriteButtonRef}
+          onPointerEnter={() => showTooltip("favorite")}
+          onPointerLeave={hideTooltip}
+        />
+      )}
+      {activeTooltip === "settings" && (
+        <Tooltip
+          id={`${tooltipId}-settings`}
+          content="Settings"
+          anchorRef={settingsLinkRef}
+          onPointerEnter={() => showTooltip("settings")}
+          onPointerLeave={hideTooltip}
+        />
+      )}
+      {activeTooltip === "menu" && (
+        <Tooltip
+          id={`${tooltipId}-menu`}
+          content={
+            open ? "Close navigation" : isToolPage ? "More tools" : "Open navigation"
+          }
+          anchorRef={mobileMenuButton}
+          onPointerEnter={() => showTooltip("menu")}
+          onPointerLeave={hideTooltip}
+        />
+      )}
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </ToolSearchContext>
   );
 }

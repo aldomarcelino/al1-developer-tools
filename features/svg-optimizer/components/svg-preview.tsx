@@ -17,7 +17,7 @@ export function SvgPreview({
   const [view, setView] = useState<"original" | "optimized">("optimized");
   const [background, setBackground] = useState<Background>("checker");
   const [custom, setCustom] = useState("#eef3f2");
-  const [ink, setInk] = useState("#0e363c");
+  const [ink, setInk] = useState("#191a15");
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const gesture = useRef<{

@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { ActionButton } from "@/components/ui/action-button";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -153,6 +155,7 @@ export function CurlWorkspace() {
     if (!result.code) return;
     try {
       await navigator.clipboard.writeText(result.code);
+      trackToolUsed("curl-to-code");
       setCopied(true);
       setNoticeWithTimeout(`Copied ${currentTargetMeta.label} code!`);
       setTimeout(() => setCopied(false), 2000);
@@ -366,7 +369,10 @@ export function CurlWorkspace() {
               ref={inputTextareaRef}
               onScroll={handleInputScroll}
               value={curlInput}
-              onChange={(e) => setCurlInput(e.target.value)}
+              onChange={(event) => {
+                setCurlInput(event.target.value);
+                if (event.target.value) trackToolUsed("curl-to-code");
+              }}
               placeholder="Paste cURL command here (e.g. curl -X POST https://api.com -H '...' -d '...')..."
               spellCheck={false}
               autoComplete="off"

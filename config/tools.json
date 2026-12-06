@@ -36,7 +36,7 @@
       "rekam layar browser",
       "webcam recorder"
     ],
-    "category": "Network",
+    "category": "Media",
     "icon": "video",
     "phase": 1,
     "status": "available"
@@ -208,7 +208,7 @@
       "cek perbedaan kode",
       "diff viewer"
     ],
-    "category": "Text",
+    "category": "Developer",
     "icon": "diff",
     "phase": 1,
     "status": "available"
@@ -408,7 +408,7 @@
       "dekode base64",
       "encode base64"
     ],
-    "category": "Encoding",
+    "category": "Developer",
     "icon": "binary",
     "phase": 1,
     "status": "available"
@@ -483,7 +483,7 @@
       "regex online",
       "cek regex"
     ],
-    "category": "Text",
+    "category": "Developer",
     "icon": "regex",
     "phase": 1,
     "status": "available"
@@ -750,7 +750,7 @@
       "ubah curl ke code",
       "curl to javascript"
     ],
-    "category": "Network",
+    "category": "Developer",
     "icon": "terminal",
     "phase": 1,
     "status": "available"
@@ -783,7 +783,7 @@
       "konversi json ke typescript",
       "generate ts type from json"
     ],
-    "category": "Data",
+    "category": "Developer",
     "icon": "types",
     "phase": 1,
     "status": "available"
@@ -894,17 +894,24 @@
       "cron job generator",
       "generate cron"
     ],
-    "category": "Utilities",
+    "category": "Developer",
     "icon": "schedule",
     "phase": 1,
     "status": "available"
   },
   {
     "slug": "json-yaml-converter",
-    "name": "JSON ↔ YAML Converter",
-    "description": "Convert JSON and YAML, validate structured data, and open or export local files.",
-    "highlights": ["JSON to YAML", "YAML to JSON", "Validate"],
+    "name": "JSON, YAML & .env Converter",
+    "description": "Format and convert JSON, YAML, and .env files locally, with validation and downloads.",
+    "highlights": ["JSON to YAML", "YAML to JSON", ".env Converter"],
     "keywords": [
+      "dotenv",
+      "env formatter",
+      "env to json",
+      "json to env",
+      "yaml to env",
+      "env to yaml",
+      "kubernetes config converter",
       "json to yaml",
       "yaml to json",
       "json yaml",
@@ -1000,7 +1007,7 @@
       "lapor bug",
       "capture bug"
     ],
-    "category": "Network",
+    "category": "Developer",
     "icon": "bug",
     "phase": 2,
     "status": "available"
@@ -1188,7 +1195,7 @@
       "my ip address",
       "cek ip"
     ],
-    "category": "Network",
+    "category": "Developer",
     "icon": "network",
     "phase": 1,
     "status": "available"
@@ -1228,7 +1235,7 @@
       "transkripsi audio",
       "rekam suara jadi teks"
     ],
-    "category": "Text",
+    "category": "Media",
     "icon": "mic",
     "phase": 1,
     "status": "available"
@@ -1267,7 +1274,7 @@
       "teks jadi suara",
       "voice synthesizer"
     ],
-    "category": "Text",
+    "category": "Media",
     "icon": "volume",
     "phase": 1,
     "status": "available"
@@ -1649,9 +1656,60 @@
       "code playground",
       "web editor"
     ],
-    "category": "Utilities",
+    "category": "Developer",
     "icon": "htmlplay",
     "phase": 2,
+    "status": "available"
+  },
+  {
+    "slug": "zip-tool",
+    "name": "ZIP, Unzip & Bulk Renamer",
+    "description": "Create ZIP archives, inspect and extract files, or rename files in bulk with a preview.",
+    "highlights": ["Create ZIP", "Extract ZIP", "Bulk Rename"],
+    "keywords": [
+      "zip",
+      "zip online",
+      "unzip",
+      "unzip online",
+      "extract zip",
+      "zip extractor",
+      "zip archive",
+      "bulk rename",
+      "bulk file renamer",
+      "batch rename",
+      "rename photos",
+      "buat zip",
+      "buka zip",
+      "ekstrak zip",
+      "ganti nama file massal"
+    ],
+    "category": "Files",
+    "icon": "archive",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "invoice-generator",
+    "name": "Invoice & Kwitansi Generator",
+    "description": "Make invoices and payment receipts with line items and automatic totals. Download a PDF without an account.",
+    "highlights": ["Invoice PDF", "Kwitansi", "Local Export"],
+    "keywords": [
+      "invoice",
+      "invoice generator",
+      "receipt generator",
+      "kwitansi",
+      "kuitansi",
+      "buat invoice",
+      "buat kwitansi",
+      "nota pembayaran",
+      "tagihan",
+      "freelance invoice",
+      "invoice pdf",
+      "bukti pembayaran"
+    ],
+    "category": "Business",
+    "icon": "receipt",
+    "phase": 1,
     "status": "available"
   },
   {
@@ -1660,7 +1718,7 @@
     "description": "Capture, inspect, and safely replay HTTP requests in one workspace.",
     "highlights": [],
     "keywords": [],
-    "category": "Network",
+    "category": "Developer",
     "icon": "webhook",
     "phase": 3,
     "status": "planned"

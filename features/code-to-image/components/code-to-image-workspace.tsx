@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import {
   Code2,
@@ -181,6 +183,7 @@ export function CodeToImageWorkspace() {
     dismissSnackbar();
     try {
       await copyCodeImageToClipboard(settings, exportScale);
+      trackToolUsed("code-to-image");
       setIsCopied(true);
       showSnackbar("Image copied to clipboard! Ready to paste into Twitter, Discord, or Slack.");
       setTimeout(() => setIsCopied(false), 2500);
@@ -199,6 +202,7 @@ export function CodeToImageWorkspace() {
     dismissSnackbar();
     try {
       await exportCodeToPng(settings, exportScale);
+      trackToolUsed("code-to-image");
       showSnackbar(`PNG (${exportScale}x) downloaded.`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to export PNG.";
@@ -227,6 +231,7 @@ export function CodeToImageWorkspace() {
     dismissSnackbar();
     try {
       await exportCodeToWebp(settings, exportScale);
+      trackToolUsed("code-to-image");
       showSnackbar("WebP image downloaded.");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to export WebP.";

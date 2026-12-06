@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bug,
@@ -75,6 +77,7 @@ export function QaWorkspace() {
         const data = importEvidence(JSON.stringify(event.data.package));
         revision.current++;
         setSource(data.session);
+        trackToolUsed("qa-bug-report");
         setSelected(
           data.session.report.requestIds[0] ?? data.session.requests[0]?.id ?? ""
         );
@@ -148,6 +151,7 @@ export function QaWorkspace() {
       if (version !== revision.current) return;
       const data = importEvidence(text);
       setSource(data.session);
+      trackToolUsed("qa-bug-report");
       setTechnical(data.session.capture !== "extension-debugger");
       setDetailedReport(false);
       setSelected(

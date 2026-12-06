@@ -1,3 +1,5 @@
+import { analyticsMeasurementId } from "../../config/analytics.ts";
+
 /** Static assets need no inline scripts; HTML receives a fresh nonce in proxy.ts. */
 export function contentSecurityPolicy(nonce?: string, development = false): string {
   if (nonce && !/^[A-Za-z0-9+/=_-]+$/.test(nonce)) {
@@ -12,7 +14,11 @@ export function contentSecurityPolicy(nonce?: string, development = false): stri
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    `connect-src 'self' blob:${development ? " ws: wss:" : ""}`,
+    `connect-src 'self' blob:${development ? " ws: wss:" : ""}${
+      analyticsMeasurementId
+        ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com"
+        : ""
+    }`,
     "worker-src 'self' blob:",
     "frame-ancestors 'none'",
     "object-src 'none'",

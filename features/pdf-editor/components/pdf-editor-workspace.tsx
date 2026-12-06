@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, {
   useState,
   useRef,
@@ -833,6 +837,7 @@ export function PdfEditorWorkspace() {
       const blob = new Blob([new Uint8Array(exportedBytes)], { type: "application/pdf" });
 
       downloadBlob(blob, filename);
+      trackToolUsed("pdf-editor");
       showSnackbar(
         `Saved ${filename} successfully (${formatFileSize(exportedBytes.length)})`,
         "success"
@@ -887,6 +892,8 @@ export function PdfEditorWorkspace() {
     pushToHistory(annotations);
     setEditingTextId(null);
   };
+  useToolFile("pdf-editor", (source) => void handleFiles([source]));
+
   const availablePages = Array.from({ length: numPages }, (_, index) => index).filter(
     (index) => !deletedPages.includes(index)
   );

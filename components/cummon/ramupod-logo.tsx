@@ -85,7 +85,7 @@ export function RamupodLogo({ size = 36 }: { size?: number } = {}) {
             spark?.animate ? "ramupod-logo-mark is-ramuing" : "ramupod-logo-mark"
           }
         >
-          <BrandLogo size={size} filledDetails />
+          <BrandLogo size={size} />
         </span>
       </Link>
       {spark?.animate && (

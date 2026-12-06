@@ -1,7 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- Local blob/data previews must stay in the browser without server image optimization. */
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import { trackToolUsed } from "@/lib/browser/analytics";
+
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import {
   QrCode,
   Globe,
@@ -327,6 +329,7 @@ export function QrCodeWorkspace() {
   ]);
 
   const cacheKey = JSON.stringify([payload, size, level, fgColor, bgColor, margin]);
+  const initialKey = useRef(cacheKey);
   const current = result?.key === cacheKey ? result : null;
 
   // Generate QR Code with debounce
@@ -356,6 +359,7 @@ export function QrCodeWorkspace() {
         if (active) {
           setResult({ key: cacheKey, png, svg });
           setError("");
+          if (cacheKey !== initialKey.current) trackToolUsed("qr-code-generator");
         }
       } catch {
         if (active) {
@@ -380,6 +384,7 @@ export function QrCodeWorkspace() {
     a.href = current.png;
     a.download = `qrcode-${mode}.png`;
     a.click();
+    trackToolUsed("qr-code-generator");
     showSnackbar("QR code PNG downloaded successfully.");
   };
 
@@ -389,6 +394,7 @@ export function QrCodeWorkspace() {
       new Blob([current.svg], { type: "image/svg+xml" }),
       `qrcode-${mode}.svg`
     );
+    trackToolUsed("qr-code-generator");
     showSnackbar("QR code SVG downloaded successfully.");
   };
 
@@ -414,6 +420,7 @@ export function QrCodeWorkspace() {
           "image/png": blob,
         }),
       ]);
+      trackToolUsed("qr-code-generator");
       setCopiedImage(true);
       showSnackbar("QR code image copied to clipboard!");
       setTimeout(() => setCopiedImage(false), 2200);
@@ -437,6 +444,7 @@ export function QrCodeWorkspace() {
     if (!payload) return;
     try {
       await navigator.clipboard.writeText(payload);
+      trackToolUsed("qr-code-generator");
       setCopiedPayload(true);
       showSnackbar("Raw payload string copied to clipboard!");
       setTimeout(() => setCopiedPayload(false), 2200);

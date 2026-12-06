@@ -8,8 +8,8 @@ body {
   display: grid;
   place-items: center;
   padding: 40px 24px;
-  background: #f4f6f3;
-  color: #183d33;
+  background: var(--bg);
+  color: var(--text);
   font:
     14px/1.5 system-ui,
     sans-serif;
@@ -17,10 +17,10 @@ body {
 main {
   width: min(840px, 100%);
   padding: 32px;
-  border: 1px solid #e0e6df;
-  border-radius: 24px;
-  background: white;
-  box-shadow: 0 16px 60px #183d3308;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  box-shadow: 0 16px 60px var(--text) 08;
 }
 header {
   display: flex;
@@ -40,7 +40,7 @@ header {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #6c7c70;
+  color: var(--muted);
   font-size: 11px;
 }
 .privacy-dot,
@@ -48,7 +48,7 @@ header {
 .note-dot {
   width: 6px;
   height: 6px;
-  background: #669878;
+  background: var(--success);
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -62,17 +62,17 @@ p {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #7a887d;
+  color: var(--muted);
 }
 h1 {
   margin: 10px 0;
   font-size: clamp(25px, 4vw, 32px);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 800;
+  line-height: 1.1;
   letter-spacing: -1.2px;
 }
 #setup-description {
-  color: #78827a;
+  color: var(--muted);
   font-size: 13px;
 }
 .workspace {
@@ -85,8 +85,8 @@ h1 {
   overflow: hidden;
   min-height: 300px;
   border-radius: 16px;
-  background: #eff3ed;
-  border: 1px solid #e4eae1;
+  background: var(--soft);
+  border: 1px solid var(--border-strong);
 }
 .camera-placeholder {
   position: absolute;
@@ -98,11 +98,11 @@ h1 {
   gap: 7px;
   padding: 24px;
   text-align: center;
-  color: #7a8c7c;
+  color: var(--muted);
   font-size: 12px;
 }
 .camera-placeholder strong {
-  color: #49634e;
+  color: var(--text);
   font-size: 13px;
   font-weight: 500;
 }
@@ -112,8 +112,8 @@ h1 {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: #e4ebdf;
-  color: #688165;
+  background: var(--palette-lilac);
+  color: var(--ink);
   margin-bottom: 9px;
 }
 video {
@@ -123,7 +123,7 @@ video {
   height: 100%;
   object-fit: cover;
   transform: scaleX(-1);
-  background: #163c32;
+  background: var(--ink);
 }
 .preview-label {
   position: absolute;
@@ -132,7 +132,7 @@ video {
   font-size: 9px;
   letter-spacing: 0.12em;
   padding: 5px 8px;
-  color: #49634e;
+  color: var(--ink);
   background: #ffffffe6;
   border-radius: 5px;
 }
@@ -146,7 +146,7 @@ h2 {
 }
 .panel-description {
   font-size: 11px;
-  color: #7a857c;
+  color: var(--muted);
 }
 .devices {
   margin: 20px 0;
@@ -158,12 +158,12 @@ h2 {
   align-items: center;
   gap: 12px;
   padding: 13px 14px;
-  border: 1px solid #e4e9e1;
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  color: #6b806e;
+  color: var(--muted);
   cursor: pointer;
   user-select: none;
-  background: white;
+  background: var(--surface);
   transition:
     background 0.15s,
     border-color 0.15s,
@@ -171,12 +171,12 @@ h2 {
     opacity 0.15s;
 }
 .device:hover {
-  border-color: #b8c7b3;
-  background: #f7f9f5;
+  border-color: var(--outline);
+  background: var(--soft);
 }
 .device:focus-within {
-  border-color: #103e3b;
-  box-shadow: 0 0 0 2px #103e3b20;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-ring) 28%, transparent);
 }
 .device-radio {
   appearance: none;
@@ -184,8 +184,8 @@ h2 {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid #c5d0bf;
-  background-color: #ffffff;
+  border: 2px solid var(--border-strong);
+  background-color: var(--surface);
   outline: none;
   margin: 0;
   cursor: pointer;
@@ -198,36 +198,35 @@ h2 {
     background-color 0.15s;
 }
 .device-radio:hover {
-  border-color: #7b9676;
+  border-color: var(--primary);
 }
 .device-radio:checked {
-  border-color: #103e3b;
-  background-color: #103e3b;
-  box-shadow: inset 0 0 0 3px #ffffff;
+  border-color: var(--primary);
+  background-color: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--surface);
 }
 .device-radio:focus-visible {
-  outline: 2px solid #103e3b;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .device[data-selected="false"],
 .device:not(:has(.device-radio:checked)) {
-  background: #fafbfa;
-  border-color: #ebeee8;
-  opacity: 0.65;
+  background: var(--soft);
+  border-color: var(--border);
 }
 .device[data-selected="false"] strong,
 .device:not(:has(.device-radio:checked)) strong {
-  color: #718274;
+  color: var(--muted);
 }
 .device[data-selected="true"],
 .device:has(.device-radio:checked) {
-  background: white;
-  border-color: #c5d3c0;
+  background: var(--surface);
+  border-color: var(--primary);
   opacity: 1;
 }
 .device[data-selected="true"] strong,
 .device:has(.device-radio:checked) strong {
-  color: #27402f;
+  color: var(--text);
 }
 .device div {
   display: flex;
@@ -238,21 +237,21 @@ h2 {
 .device strong {
   font-size: 12px;
   font-weight: 550;
-  color: #344f3b;
+  color: var(--text);
 }
 .device div span {
   font-size: 10px;
-  color: #8a948b;
+  color: var(--muted);
 }
 .device-dot {
-  background: #d5dcd1;
+  background: var(--border-strong);
 }
 .device[data-ready="true"] .device-dot {
-  background: #599264;
-  box-shadow: 0 0 0 3px #59926412;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 12%, transparent);
 }
 .device[data-ready="true"] div span {
-  color: #52805a;
+  color: var(--success);
 }
 #mic-preview {
   margin: 0 0 16px;
@@ -260,24 +259,24 @@ h2 {
 #mic-preview label {
   font-size: 9px;
   letter-spacing: 0.1em;
-  color: #7e8c7d;
+  color: var(--muted);
 }
 meter {
   display: block;
   width: 100%;
   height: 14px;
   margin: 4px 0;
-  accent-color: #52845a;
+  accent-color: var(--success);
 }
 #mic-preview p {
   font-size: 10px;
-  color: #889386;
+  color: var(--muted);
 }
 button {
-  border: 1px solid #d6dfd1;
+  border: 1px solid var(--border-strong);
   padding: 11px 16px;
-  background: white;
-  color: #345c3c;
+  background: var(--surface);
+  color: var(--text);
   border-radius: 10px;
   font:
     500 12px/1.5 system-ui,
@@ -289,9 +288,10 @@ button {
 }
 #allow-devices,
 .primary {
-  background: #103e3b;
-  color: white;
-  border-color: #103e3b;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-border);
+  border-radius: var(--radius-button);
   font-weight: 600;
 }
 #allow-devices {
@@ -299,19 +299,19 @@ button {
 }
 #allow-devices:not(:disabled):hover,
 .primary:not(:disabled):hover {
-  background: #1f5549;
-  border-color: #1f5549;
+  background: var(--btn-primary-hover-bg);
+  border-color: var(--btn-primary-hover-border);
 }
 .permission-note {
   text-align: center;
   margin-top: 9px;
   font-size: 10px;
-  color: #929a8e;
+  color: var(--muted);
 }
 footer {
   margin-top: 28px;
   padding-top: 22px;
-  border-top: 1px solid #edf0e9;
+  border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -320,43 +320,44 @@ footer {
 .note {
   font-size: 11px;
   line-height: 1.8;
-  color: #5e725e;
+  color: var(--muted);
 }
 .note-dot {
   display: inline-block;
   margin-right: 5px;
-  background: #b6c1ae;
+  background: var(--success);
 }
 .note-detail {
   font-size: 10px;
-  color: #969e91;
+  color: var(--muted);
 }
 #start-countdown {
   display: flex;
   gap: 22px;
   align-items: center;
   padding: 12px 19px;
-  background: #103e3b;
-  color: white;
-  border-color: #103e3b;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-border);
+  border-radius: var(--radius-button);
   white-space: nowrap;
 }
 #start-countdown:not(:disabled):hover {
-  background: #1f5549;
+  background: var(--btn-primary-hover-bg);
 }
 button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 button:focus-visible {
-  outline: 3px solid #94b587;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 #setup-error {
   margin-top: 20px;
   font-size: 12px;
-  background: #fff1ef;
-  color: #9f2c23;
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--error);
   border-radius: 10px;
   padding: 12px;
 }

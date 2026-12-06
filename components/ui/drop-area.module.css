@@ -7,8 +7,8 @@
   gap: 20px;
   min-width: 0;
   padding: 24px;
-  border: 1px dashed var(--border);
-  border-radius: 18px;
+  border: 1px dashed var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
   color: var(--text);
   transition:
@@ -20,8 +20,8 @@
 }
 .root:not([data-disabled="true"]):hover,
 .root[data-dragging="true"] {
-  border-color: var(--accent);
-  background: var(--soft);
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
 }
 .root[data-disabled="true"] {
   cursor: not-allowed;
@@ -56,9 +56,10 @@
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
-  background: var(--soft);
-  color: var(--green);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-green);
+  color: var(--ink);
 }
 .copy {
   min-width: 0;
@@ -86,7 +87,7 @@
   gap: 10px;
 }
 .actions :global(.action-button) {
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
 .hint {
   position: relative;

@@ -9,7 +9,7 @@
   gap: 12px;
   min-height: 46px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   background-color: var(--surface);
   padding: 12px 23px;
   font-size: 13px;
@@ -29,7 +29,7 @@
 }
 
 .button:hover {
-  background-color: var(--soft);
+  background-color: var(--control-hover-bg);
   border-color: var(--border-strong);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
@@ -42,7 +42,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -87,11 +87,10 @@
 }
 
 .button.brand-primary {
-  --btn-primary-bg: var(--primary);
-  --btn-primary-border: var(--primary);
-  --btn-primary-hover-bg: color-mix(in srgb, var(--primary) 90%, var(--bg));
-  --btn-primary-hover-border: var(--btn-primary-hover-bg);
-  --btn-primary-text: light-dark(#fff, var(--section));
+  --btn-primary-bg: var(--palette-lime);
+  --btn-primary-border: var(--ink);
+  --btn-primary-hover-bg: #fbff9c;
+  --btn-primary-hover-border: var(--ink);
 }
 
 .header-cta {
@@ -101,14 +100,14 @@
 }
 
 .button.secondary {
-  color: var(--green);
-  border-color: var(--border);
+  color: var(--text);
+  border-color: var(--outline);
 }
 
 .button.secondary:hover {
-  border-color: var(--border-hover);
-  color: var(--accent);
-  background-color: var(--soft);
+  border-color: var(--ink);
+  color: var(--ink);
+  background-color: var(--control-hover-bg);
 }
 
 :root[data-theme="dark"] .button.secondary {
@@ -121,34 +120,15 @@
 }
 
 .lime-button {
-  background-color: #e1ffc1;
-  border-color: #c8f59a;
-  color: #0e363c;
+  background-color: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
   margin-top: 26px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 2px 6px rgba(164, 216, 129, 0.25);
-  transition:
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.22s ease,
-    border-color 0.22s ease;
 }
 
 .lime-button:hover {
-  background-color: #d4f8ab;
-  border-color: #baef85;
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 6px 18px rgba(164, 216, 129, 0.4);
-}
-
-.lime-button:active {
-  background-color: #c5f196;
-  transform: translateY(0.5px) scale(0.99);
-  box-shadow: 0 1px 3px rgba(164, 216, 129, 0.2);
-  transition-duration: 0.08s;
+  background-color: #fbff9c;
+  border-color: var(--ink);
 }
 
 .text-button {
@@ -164,7 +144,7 @@
 }
 
 .text-button:hover {
-  color: var(--accent);
+  color: var(--accent-orange);
   transform: translateX(2px);
 }
 
@@ -191,7 +171,7 @@
 }
 
 .icon-button:hover {
-  background: var(--soft);
+  background: var(--control-hover-bg);
   color: var(--text);
   transform: scale(1.06);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -204,13 +184,24 @@
 }
 
 .icon-button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.theme-button {
+.settings-button {
   width: 40px;
   height: 40px;
+}
+
+.settings-button[aria-current="page"] {
+  background: var(--control-hover-bg);
+  color: var(--text);
+}
+
+.favorite-button.is-favorite {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
 }
 
 .mobile-menu {
@@ -250,13 +241,14 @@
 }
 
 .copy-button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   margin-left: 4px;
 }
 
 .copy-button:hover {
-  border-color: var(--border-hover);
-  color: var(--accent);
+  border-color: var(--ink);
+  background: var(--control-hover-bg);
+  color: var(--ink);
 }
 
 /* ==========================================================================
@@ -267,8 +259,8 @@
   display: inline-flex;
   align-items: center;
   position: relative;
-  background: var(--soft);
-  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  border: 1px solid var(--outline);
   border-radius: 999px;
   padding: 3px;
   gap: 0;
@@ -284,8 +276,8 @@
   bottom: 3px;
   left: 0;
   border-radius: 999px;
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-sm);
+  background: var(--selected-bg);
+  box-shadow: inset 0 0 0 1px var(--selected-border);
   pointer-events: none;
   z-index: 1;
   opacity: 0;
@@ -298,13 +290,6 @@
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.15s ease;
-}
-
-[data-theme="dark"] .segmented-tabs-indicator {
-  background: var(--surface-elevated);
-  box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 .segmented-tab-btn {
@@ -333,8 +318,12 @@
 }
 
 .segmented-tab-btn.active {
-  color: var(--text);
+  color: var(--selected-text);
   font-weight: 650;
+}
+
+.segmented-tabs-indicator:not(.is-ready) ~ .segmented-tab-btn.active {
+  background: var(--selected-bg);
 }
 
 .segmented-tab-btn .tab-badge {
@@ -348,13 +337,8 @@
 }
 
 .segmented-tab-btn.active .tab-badge {
-  background: rgba(14, 54, 60, 0.08);
-  color: var(--text);
-}
-
-[data-theme="dark"] .segmented-tab-btn.active .tab-badge {
-  background: rgba(217, 245, 195, 0.15);
-  color: var(--green);
+  background: color-mix(in srgb, var(--selected-text) 10%, transparent);
+  color: var(--selected-text);
 }
 
 /* Sizes */

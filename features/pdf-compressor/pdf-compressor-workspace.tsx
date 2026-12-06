@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { ArrowRight, CheckCircle2, FileArchive, FileDown, FileText } from "lucide-react";
 import { useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -48,12 +52,15 @@ export function PdfCompressorWorkspace() {
     setError("");
     try {
       setResult(await compressPdf(source, preset));
+      trackToolUsed("pdf-compressor");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not compress this PDF.");
     } finally {
       setBusy(false);
     }
   }
+
+  useToolFile("pdf-compressor", (source) => selectFiles([source]));
 
   const resultSize = result?.size ?? file?.size ?? 0;
   const targetBytes = Number(target) * 1_000_000;

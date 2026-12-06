@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
@@ -234,6 +236,7 @@ export function HtmlPlaygroundWorkspace() {
     const full = buildSrcdoc(htmlCode, cssCode, jsCode);
     const blob = new Blob([full], { type: "text/html;charset=utf-8" });
     downloadBlob(blob, "playground.html");
+    trackToolUsed("html-playground");
     setNoticeWithTimeout("Downloaded playground.html");
   };
 
@@ -242,6 +245,7 @@ export function HtmlPlaygroundWorkspace() {
     activeTab === "html" ? htmlCode : activeTab === "css" ? cssCode : jsCode;
 
   const setActiveCode = (value: string) => {
+    if (value) trackToolUsed("html-playground");
     if (activeTab === "html") setHtmlCode(value);
     else if (activeTab === "css") setCssCode(value);
     else setJsCode(value);

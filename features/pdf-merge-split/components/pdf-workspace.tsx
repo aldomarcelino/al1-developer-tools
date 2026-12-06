@@ -1,4 +1,8 @@
 "use client";
+
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FileStack, Upload, Download, Trash2, ChevronDown } from "lucide-react";
@@ -157,6 +161,8 @@ export function PdfWorkspace() {
       if (version === revision.current.value) setBusy(false);
     }
   }
+  useToolFile("pdf-merge-split", (source) => void add([source]));
+
   function clear() {
     revision.current.value++;
     for (const url of urls.current) URL.revokeObjectURL(url);
@@ -207,6 +213,7 @@ export function PdfWorkspace() {
           pdfExportFilename(sourceName, sources.length > 1 ? "merged" : "extracted")
         );
       }
+      trackToolUsed("pdf-merge-split");
       showSnackbar(
         split
           ? `Download started for ${selected.length} single-page PDFs in a ZIP.`

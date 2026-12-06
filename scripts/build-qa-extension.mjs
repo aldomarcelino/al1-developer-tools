@@ -59,10 +59,13 @@ for (const name of [
   "setup.css",
 ])
   await copyFile(path.join(root, "extensions/qa-capture", name), path.join(output, name));
-await copyFile(
-  path.join(root, "styles/base/tokens.css"),
-  path.join(output, "tokens.css")
+const appTokens = await readFile(path.join(root, "styles/base/tokens.css"), "utf8");
+// Extension pages follow the browser theme without loading the web app's theme script.
+const extensionTokens = appTokens.replace(
+  /:root\[data-theme="dark"\] \{([\s\S]*?)\}/,
+  "@media (prefers-color-scheme: dark) {\n:root {$1}\n}"
 );
+await writeFile(path.join(output, "tokens.css"), extensionTokens);
 // Popup and toolbar icons use the official brand tile with dark background
 import { brandMarkSvg } from "../config/brand.ts";
 const tileSvg = brandMarkSvg(false, true);

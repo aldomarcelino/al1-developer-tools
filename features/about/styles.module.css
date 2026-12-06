@@ -1,254 +1,222 @@
-/* Scope preserves shared class contracts; :where adds no selector specificity. */
+/* Scope preserves the existing page and card class names. */
 :global(.maker-page):where(.scope, .scope *) {
-  padding-top: 32px;
-  padding-bottom: 72px;
+  padding-block: clamp(24px, 4vw, 52px) clamp(44px, 6vw, 80px);
 }
 :global(.maker-back):where(.scope, .scope *) {
+  min-height: 36px;
   color: var(--muted);
-  font-size: 12px;
 }
 :global(.maker-intro):where(.scope, .scope *) {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
-  gap: 80px;
-  align-items: center;
-  padding: 72px 0;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  margin-top: 16px;
 }
-:global(.maker-eyebrow):where(.scope, .scope *) {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.8px;
-  color: var(--accent);
+:global(.maker-intro > div):where(.scope, .scope *) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(20px, 4vw, 54px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
 }
 :global(.maker-intro h1):where(.scope, .scope *) {
-  font-size: clamp(36px, 4.7vw, 64px);
-  line-height: 1.12;
-  letter-spacing: -2.5px;
-  margin: 24px 0 30px;
-  font-weight: 600;
+  font-size: clamp(48px, 6.5vw, 94px);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  font-weight: 800;
 }
 :global(.maker-intro h1 span):where(.scope, .scope *) {
-  color: var(--accent);
+  display: block;
+  color: light-dark(#28a576, var(--palette-mint));
 }
-:global(.maker-intro p):where(.scope, .scope *) {
-  font-size: 15px;
-  line-height: 1.95;
+@supports (-webkit-text-stroke: 1px black) {
+  :global(.maker-intro h1):where(.scope, .scope *) {
+    color: var(--surface);
+    letter-spacing: 0.005em;
+    -webkit-text-stroke: clamp(1.5px, 0.03em, 2.5px) var(--text);
+  }
+  :global(.maker-intro h1 span):where(.scope, .scope *) {
+    -webkit-text-stroke-color: light-dark(var(--ink), #d8ffef);
+  }
+}
+:global(.maker-intro > div > p):where(.scope, .scope *) {
+  max-width: 54ch;
+  margin-top: 12px;
   color: var(--muted);
-  max-width: 580px;
+  font-size: 14px;
+  line-height: 1.75;
 }
 :global(.maker-intro .maker-lead):where(.scope, .scope *) {
+  margin-top: 20px;
   color: var(--text);
-  font-size: 18px;
-}
-:global(.maker-lead strong):where(.scope, .scope *) {
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 750;
 }
 :global(.maker-links):where(.scope, .scope *) {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
-  margin-top: 26px;
+  gap: 8px;
+  margin-top: 22px;
 }
-:global(.maker-links a):where(.scope, .scope *) {
+:global(.maker-links a):where(.scope, .scope *),
+:global(.maker-contact > .text-button):where(.scope, .scope *) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 650;
-}
-:global(.maker-links a:hover):where(.scope, .scope *) {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-:global(.maker-signature):where(.scope, .scope *) {
-  background: var(--section);
-  color: #f0f5ef;
-  padding: 40px 32px;
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 300px;
-}
-:global(.maker-signature > svg):where(.scope, .scope *) {
-  color: var(--lime);
-  margin-bottom: 36px;
-}
-:global(.maker-signature > span):where(.scope, .scope *) {
-  font: 9px var(--font-code);
-  letter-spacing: 1.5px;
-  color: #b2c6c5;
-}
-:global(.maker-signature > strong):where(.scope, .scope *) {
-  font-size: 25px;
-  font-weight: 550;
-  letter-spacing: -1px;
-  margin-top: 12px;
-}
-:global(.maker-signature > p):where(.scope, .scope *) {
+  gap: 7px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
   font-size: 12px;
-  color: #c5d5d2;
-  margin-bottom: 28px;
+  font-weight: 700;
 }
-:global(.maker-signature > .maker-signature-note):where(.scope, .scope *) {
-  margin-top: auto;
-  font-size: 10px;
-  letter-spacing: 0;
-  border-top: 1px solid #416064;
-  padding-top: 20px;
-  width: 100%;
+:global(.maker-links a:first-child):where(.scope, .scope *) {
+  border-color: var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+:global(.maker-links a:hover):where(.scope, .scope *),
+:global(.maker-contact > .text-button:hover):where(.scope, .scope *) {
+  border-color: var(--ink);
+  background: var(--palette-orange);
+  color: var(--ink);
+  transform: none;
 }
 :global(.maker-principles):where(.scope, .scope *) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px;
+  gap: 16px;
+  margin-top: 16px;
 }
 :global(.maker-principles article):where(.scope, .scope *) {
-  border-top: 1px solid var(--border);
-  padding-top: 24px;
+  padding: clamp(18px, 2.4vw, 32px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
 }
 :global(.maker-principles article > span):where(.scope, .scope *) {
-  font: 10px var(--font-code);
-  color: var(--muted);
-  letter-spacing: 1px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+:global(.maker-principles article:nth-child(2) > span):where(.scope, .scope *) {
+  background: var(--palette-green);
+}
+:global(.maker-principles article:nth-child(3) > span):where(.scope, .scope *) {
+  background: var(--palette-lilac);
 }
 :global(.maker-principles h2):where(.scope, .scope *) {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  margin: 20px 0 12px;
+  margin: 14px 0 10px;
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
 }
 :global(.maker-principles p):where(.scope, .scope *) {
   color: var(--muted);
   font-size: 13px;
-  line-height: 1.9;
+  line-height: 1.75;
 }
 :global(.maker-contact):where(.scope, .scope *) {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 28px;
-  border-top: 1px solid var(--border);
-  margin-top: 60px;
-  padding-top: 36px;
+  gap: 16px;
+  margin-top: 16px;
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile);
+  background: var(--palette-lilac);
+  color: var(--ink);
 }
 :global(.maker-contact h2):where(.scope, .scope *) {
-  font-size: clamp(24px, 3vw, 36px);
-  font-weight: 600;
-  letter-spacing: -1px;
-  margin: 14px 0 20px;
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  margin-bottom: 10px;
 }
 :global(.maker-email):where(.scope, .scope *) {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: clamp(14px, 2vw, 21px);
-  color: var(--accent);
+  display: inline-block;
+  max-width: 100%;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: 700;
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-:global(.maker-contact > .text-button):where(.scope, .scope *) {
-  font-size: 12px;
+:global(.maker-contact a:focus-visible):where(.scope, .scope *) {
+  outline-color: var(--ink);
 }
-@media (max-width: 1150px) {
-  :global(.maker-intro):where(.scope, .scope *) {
-    gap: 40px;
-  }
-}
-@media (max-width: 850px) {
-  :global(.maker-intro):where(.scope, .scope *) {
-    gap: 28px;
-  }
-  :global(.maker-signature):where(.scope, .scope *) {
-    padding: 30px 24px;
-  }
-  :global(.maker-signature > strong):where(.scope, .scope *) {
-    font-size: 21px;
-  }
-  :global(.maker-principles):where(.scope, .scope *) {
-    gap: 24px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.maker-page):where(.scope, .scope *) {
-    padding-top: 24px;
-    padding-bottom: 48px;
-  }
-  :global(.maker-intro):where(.scope, .scope *) {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 40px 0;
-    gap: 32px;
-  }
-  :global(.maker-intro h1):where(.scope, .scope *) {
-    font-size: 39px;
-    letter-spacing: -1.8px;
-  }
-  :global(.maker-intro .maker-lead):where(.scope, .scope *) {
-    font-size: 17px;
-  }
-  :global(.maker-signature):where(.scope, .scope *) {
-    min-height: 260px;
-  }
+@media (max-width: 760px) {
+  :global(.maker-intro):where(.scope, .scope *),
   :global(.maker-principles):where(.scope, .scope *) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-  :global(.maker-contact):where(.scope, .scope *) {
-    margin-top: 36px;
-  }
-  :global(.maker-email):where(.scope, .scope *) {
-    font-size: 14px;
-    gap: 8px;
   }
 }
 
 :global(.maker-ticket):where(.scope, .scope *) {
-  background: var(--section);
-  color: #f0f5ef;
-  border: 1px solid #41606466;
-  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  background: var(--palette-orange);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile);
   min-width: 0;
-  box-shadow: 0 16px 45px #071c2012;
   overflow: hidden;
 }
 :global(.ticket-topline):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 25px 0;
+  padding: 20px 24px 0;
   gap: 12px;
 }
 :global(.ticket-topline > span):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   gap: 7px;
-  font: 9px var(--font-code);
+  font: 650 10px var(--font-code);
   letter-spacing: 1.2px;
-  color: #b5cdca;
+  color: var(--ink);
 }
 :global(.ticket-flip):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #e1ffc1;
-  border: 1px solid #71968f66;
-  border-radius: 20px;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  border-radius: var(--radius-button);
   padding: 8px 11px;
   font-size: 10px;
   transition: background 0.2s;
 }
 :global(.ticket-flip:hover):where(.scope, .scope *) {
-  background: #e1ffc116;
+  background: #fbff9c;
 }
 :global(.ticket-body):where(.scope, .scope *) {
   display: grid;
+  flex: 1;
   perspective: 1000px;
 }
 :global(.ticket-face):where(.scope, .scope *) {
   grid-area: 1/1;
   min-width: 0;
-  padding: 28px 25px 14px;
+  position: relative;
+  padding: 22px 24px 14px;
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.25s,
@@ -275,27 +243,45 @@
   visibility: visible;
   transform: rotateY(0);
 }
+:global(.ticket-front):where(.scope, .scope *)::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  width: min(18%, 76px);
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 50% 50% 0 50%;
+  background: var(--palette-lilac);
+  pointer-events: none;
+}
 :global(.ticket-front > svg):where(.scope, .scope *) {
-  color: #e1ffc1;
-  margin-bottom: 25px;
+  color: var(--ink);
+  box-sizing: content-box;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-green);
+  margin-bottom: 18px;
 }
 :global(.ticket-label):where(.scope, .scope *) {
   display: block;
-  font: 9px var(--font-code);
+  font: 650 10px var(--font-code);
   letter-spacing: 1.8px;
-  color: #b5cdca;
+  color: var(--ink);
   margin-bottom: 12px;
 }
 :global(.ticket-face strong):where(.scope, .scope *) {
   display: block;
-  font-size: 26px;
-  letter-spacing: -0.8px;
-  font-weight: 550;
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-weight: 800;
 }
 :global(.ticket-face > p):where(.scope, .scope *) {
   font-size: 12px;
   line-height: 1.8;
-  color: #c2d3d0;
+  color: var(--ink);
   margin: 10px 0 18px;
 }
 :global(.ticket-tags):where(.scope, .scope *) {
@@ -304,23 +290,24 @@
   flex-wrap: wrap;
 }
 :global(.ticket-tags > span):where(.scope, .scope *) {
-  border: 1px solid #577b7a88;
-  border-radius: 5px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
   padding: 5px 8px;
   font-size: 9px;
-  color: #d9e6df;
+  color: var(--ink);
 }
 :global(.ticket-front > .ticket-intro):where(.scope, .scope *) {
   margin-top: 23px;
   margin-bottom: 4px;
   font-size: 11px;
-  color: #a8bfbc;
+  color: var(--ink);
 }
 :global(.ticket-primary):where(.scope, .scope *) {
   display: block;
-  background: #e1ffc1;
-  color: #12363c;
-  border-radius: 8px;
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
   padding: 12px;
   text-align: center;
   font-size: 12px;
@@ -329,14 +316,14 @@
   transition: background 0.2s;
 }
 :global(.ticket-primary:hover):where(.scope, .scope *) {
-  background: #c9f49f;
+  background: #fbff9c;
 }
 :global(.ticket-email):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  color: #d9e6df;
+  color: var(--ink);
 }
 :global(.ticket-email span):where(.scope, .scope *) {
   overflow-wrap: anywhere;
@@ -355,18 +342,19 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #577b7a;
-  border-radius: 6px;
-  padding: 9px;
-  color: #d9e6df;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  padding: 9px 12px;
+  min-height: 38px;
+  color: var(--ink);
   font-size: 10px;
 }
 :global(.ticket-actions button:hover):where(.scope, .scope *) {
-  background: #e1ffc111;
+  background: var(--palette-lime);
 }
 :global(.ticket-github):where(.scope, .scope *) {
   font-size: 11px;
-  color: #e1ffc1;
+  color: var(--ink);
 }
 :global(.ticket-github:hover):where(.scope, .scope *),
 :global(.ticket-email:hover):where(.scope, .scope *) {
@@ -379,10 +367,10 @@
   line-height: 1.6;
   min-height: 20px;
   margin-top: 10px;
-  color: #e1ffc1;
+  color: var(--ink);
 }
 :global(.ticket-stub):where(.scope, .scope *) {
-  border-top: 1px dashed #63878388;
+  border-top: 1px dashed var(--ink);
   position: relative;
   display: flex;
   align-items: center;
@@ -409,7 +397,7 @@
 :global(.ticket-stub > div > span):where(.scope, .scope *) {
   display: block;
   font: 8px/1.7 var(--font-code);
-  color: #b5cdca;
+  color: var(--ink);
   letter-spacing: 1px;
 }
 :global(.ticket-stub > div > span:last-child):where(.scope, .scope *) {
@@ -423,9 +411,9 @@
   height: 28px;
   background: repeating-linear-gradient(
     90deg,
-    #c8e2c2 0 1px,
+    var(--ink) 0 1px,
     transparent 1px 3px,
-    #c8e2c2 3px 5px,
+    var(--ink) 3px 5px,
     transparent 5px 7px
   );
   opacity: 0.6;
@@ -434,13 +422,13 @@
   display: block;
   text-align: center;
   padding: 13px 16px;
-  border-top: 1px solid #41606455;
-  font-size: 9px;
-  color: #b5cdca;
-  background: #09262b33;
+  border-top: 1px solid var(--ink);
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--palette-orange-hover);
 }
 :global(.ticket-issue:hover):where(.scope, .scope *) {
-  color: #e1ffc1;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -448,9 +436,6 @@
   :global(.ticket-face):where(.scope, .scope *) {
     padding-left: 20px;
     padding-right: 20px;
-  }
-  :global(.ticket-face strong):where(.scope, .scope *) {
-    font-size: 23px;
   }
   :global(.ticket-topline):where(.scope, .scope *) {
     padding-left: 20px;
@@ -465,15 +450,8 @@
   }
 }
 @media (max-width: 640px) {
-  :global(.maker-ticket):where(.scope, .scope *) {
-    max-width: 440px;
-    width: 100%;
-  }
   :global(.ticket-face):where(.scope, .scope *) {
     padding: 25px 24px 15px;
-  }
-  :global(.ticket-face strong):where(.scope, .scope *) {
-    font-size: 27px;
   }
   :global(.ticket-topline):where(.scope, .scope *) {
     padding: 22px 24px 0;
@@ -510,18 +488,13 @@
 }
 :global(.ticket-flip.is-searching):where(.scope, .scope *) {
   padding: 9px 15px;
-  border-color: #a7cc8670;
-  background: #d9f5c30a;
-  box-shadow: inset 0 0 0 1px #d9f5c306;
 }
 :global(.ticket-flip.is-searching:hover):where(.scope, .scope *),
 :global(.ticket-flip.is-searching:focus-visible):where(.scope, .scope *) {
-  border-color: #d9f5c3bb;
-  background: #d9f5c31a;
-  box-shadow: 0 0 18px #d9f5c314;
+  background: #fbff9c;
 }
-:global(.ticket-flip:focus-visible):where(.scope, .scope *) {
-  outline: 2px solid #e1ffc1;
+:global(.maker-ticket :is(a, button):focus-visible):where(.scope, .scope *) {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 :global(.ticket-flip.is-back):where(.scope, .scope *) {
@@ -580,7 +553,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 10%, #e1ffc122 50%, transparent 90%);
+  background: linear-gradient(100deg, transparent 10%, #ffffff7a 50%, transparent 90%);
   transform: translateX(-110%);
   animation: ticket-signal-scan 5.6s ease-in-out infinite;
 }

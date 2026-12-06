@@ -1,4 +1,8 @@
 "use client";
+
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -238,6 +242,7 @@ export function ResizerWorkspace() {
         width: Number(width),
         height: Number(height),
       });
+      trackToolUsed("image-resizer");
     } catch (e) {
       if (run === version.current && alive.current)
         setError(e instanceof Error ? e.message : "Could not export this image.");
@@ -245,6 +250,8 @@ export function ResizerWorkspace() {
       if (alive.current) setBusy(false);
     }
   }
+  useToolFile("image-resizer", (source) => void open(source));
+
   return (
     <div className={`workspace-page page-width ${ui.toolkit} ${styles.scope}`}>
       <ToolHeader title="Image Resizer & Cropper" icon={<Crop size={24} />} />

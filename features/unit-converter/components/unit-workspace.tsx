@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Ruler } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -69,6 +71,7 @@ export function UnitWorkspace() {
               aria-describedby="unit-validation"
               onChange={(event) => {
                 setInput(event.target.value);
+                if (event.target.value) trackToolUsed("unit-converter");
                 dismissSnackbar();
               }}
             />
@@ -123,6 +126,7 @@ export function UnitWorkspace() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(String(output));
+                  trackToolUsed("unit-converter");
                   showSnackbar("Result copied.");
                 } catch {
                   showSnackbar(

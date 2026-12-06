@@ -45,7 +45,7 @@ export function ToolContext({ slug }: { slug: ToolSlug }) {
           <p>{seo.note}</p>
         </div>
         <nav aria-label="Related tools">
-          <h3>Keep your workflow moving</h3>
+          <h3>Related tools</h3>
           <div>
             {related.map((entry) => (
               <Link key={entry.slug} href={`/tools/${entry.slug}`}>

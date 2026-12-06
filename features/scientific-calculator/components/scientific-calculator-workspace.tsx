@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Calculator,
@@ -282,6 +284,7 @@ export function ScientificCalculatorWorkspace() {
       const res = evaluateExpression(expression, { angleUnit, ans });
       setAns(res.value);
       setCurrentResult(res.formatted);
+      trackToolUsed("scientific-calculator");
       setIsCalculated(true);
       setCalcError(null);
 

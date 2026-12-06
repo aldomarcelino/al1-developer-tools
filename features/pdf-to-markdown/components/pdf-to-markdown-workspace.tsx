@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useState, useTransition } from "react";
 import {
   FileDown,
@@ -94,6 +96,7 @@ export function PdfToMarkdownWorkspace() {
       });
 
       setResult(conversionResult);
+      trackToolUsed("pdf-to-markdown");
       setEditableMarkdown(conversionResult.markdown);
 
       const successNotice = `Successfully converted ${conversionResult.totalPages} page(s) to Markdown (${conversionResult.totalWords.toLocaleString()} words).`;

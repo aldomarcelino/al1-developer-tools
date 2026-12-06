@@ -6,7 +6,8 @@ export interface NumberInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type"
 > {
-  type?: "number";
+  /** Use text when the form needs to preserve the entered decimal separator. */
+  type?: "number" | "text";
 }
 
 /**
@@ -15,14 +16,14 @@ export interface NumberInputProps extends Omit<
  * - Disables accidental mouse wheel value scrolling when hovering or focused
  */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
-  function NumberInput({ className = "", onWheel, ...props }, ref) {
+  function NumberInput({ className = "", type = "number", onWheel, ...props }, ref) {
     const inputRef = useRef<HTMLInputElement>(null);
 
     useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
 
     useEffect(() => {
       const el = inputRef.current;
-      if (!el) return;
+      if (!el || type !== "number") return;
 
       // Prevent non-passive mouse wheel delta from altering input value
       const handleWheel = (e: WheelEvent) => {
@@ -33,7 +34,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       return () => {
         el.removeEventListener("wheel", handleWheel);
       };
-    }, []);
+    }, [type]);
 
     const handleReactWheel = (e: React.WheelEvent<HTMLInputElement>) => {
       // Blur if focused to ensure no value increment occurs
@@ -44,9 +45,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     return (
       <input
         ref={inputRef}
-        type="number"
+        type={type}
         className={`number-input-clean ${className}`.trim()}
-        onWheel={handleReactWheel}
+        onWheel={type === "number" ? handleReactWheel : onWheel}
         {...props}
       />
     );

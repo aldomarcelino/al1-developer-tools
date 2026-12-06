@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +26,7 @@ import {
 import { NotesIconButton } from "./notes-icon-button";
 import { NotesRichEditor } from "./notes-rich-editor";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useLocalNotes } from "@/features/notes/hooks/use-local-notes";
 import {
   addNote,
@@ -66,7 +69,6 @@ export function NotesWorkspace() {
   const [reading, setReading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const titleInput = useRef<HTMLInputElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const editorPane = useRef<HTMLElement>(null);
   const listPane = useRef<HTMLElement>(null);
   const dialogReturnFocus = useRef<HTMLElement | null>(null);
@@ -82,11 +84,9 @@ export function NotesWorkspace() {
         active instanceof HTMLElement && active !== fileInput.current
           ? active
           : importButton.current;
-      dialog.current?.showModal();
-    } else dialog.current?.close();
+    }
   }, [modal]);
   function closeModal() {
-    dialog.current?.close();
     setModal(null);
     const target = dialogReturnFocus.current;
     if (target?.isConnected) target.focus();
@@ -107,6 +107,7 @@ export function NotesWorkspace() {
     act(() => {
       const note = createNote();
       store.change((notes) => addNote(notes, note));
+      trackToolUsed("notes");
       setSelectedId(note.id);
       setQuery("");
       setPanel("editor");
@@ -120,6 +121,7 @@ export function NotesWorkspace() {
   function edit(changes: Partial<Pick<Note, "title" | "content" | "richText">>) {
     if (!selected) return;
     setSelectedId(selected.id);
+    trackToolUsed("notes");
     setActionError("");
     store.change((notes) => {
       const latest = notes.find((n) => n.id === selected.id);
@@ -527,135 +529,124 @@ export function NotesWorkspace() {
           credentials.
         </span>
       </p>
-      <dialog
-        ref={dialog}
-        className="notes-dialog"
-        aria-labelledby="notes-dialog-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          closeModal();
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) closeModal();
-        }}
+      <ConfirmDialog
+        open={modal !== null}
+        onClose={closeModal}
+        onConfirm={confirm}
+        maxWidth={modal?.kind === "import" ? 520 : undefined}
+        eyebrow={
+          modal?.kind === "import"
+            ? "Import notes"
+            : modal?.kind === "reload" || modal?.kind === "keep"
+              ? "Sync conflict"
+              : "Notes"
+        }
+        tone={
+          modal?.kind === "delete" ||
+          modal?.kind === "reset" ||
+          (modal?.kind === "import" && importMode === "replace")
+            ? "danger"
+            : "primary"
+        }
+        title={
+          modal?.kind === "delete"
+            ? "Delete this note?"
+            : modal?.kind === "import"
+              ? "Import your notes"
+              : modal?.kind === "reset"
+                ? "Reset local notes?"
+                : modal?.kind === "reload"
+                  ? "Load the other version?"
+                  : "Keep this tab’s version?"
+        }
+        description={
+          modal?.kind === "delete" ? (
+            <>
+              “{modal.note.title.trim() || "Untitled note"}” will be permanently removed
+              from this browser. Export a backup first if you need to keep it.
+            </>
+          ) : modal?.kind === "import" ? (
+            <>
+              <strong>
+                {modal.notes.length} valid{" "}
+                {modal.notes.length === 1 ? "note" : "notes"}
+              </strong>{" "}
+              found in {modal.name}. You currently have {store.notes.length}.
+            </>
+          ) : modal?.kind === "reset" ? (
+            "This permanently replaces unreadable stored data with an empty collection. Download the original data above before resetting."
+          ) : modal?.kind === "reload" ? (
+            "Unsaved changes in this tab will be discarded and the stored version will be loaded."
+          ) : (
+            "This overwrites the stored version with the notes currently open in this tab. Changes from the other tab will be replaced."
+          )
+        }
+        confirmLabel={
+          modal?.kind === "delete"
+            ? "Delete note"
+            : modal?.kind === "import"
+              ? importMode === "replace"
+                ? "Replace all notes"
+                : "Import notes"
+              : modal?.kind === "reset"
+                ? "Reset notes"
+                : modal?.kind === "reload"
+                  ? "Discard & load"
+                  : "Overwrite with this tab"
+        }
       >
-        {modal && (
-          <div className="notes-dialog-content">
-            <div className="notes-dialog-heading">
-              <h2 id="notes-dialog-title">
-                {modal.kind === "delete"
-                  ? "Delete this note?"
-                  : modal.kind === "import"
-                    ? "Import your notes"
-                    : modal.kind === "reset"
-                      ? "Reset local notes?"
-                      : modal.kind === "reload"
-                        ? "Load the other version?"
-                        : "Keep this tab’s version?"}
-              </h2>
-              <button
-                className="icon-button"
-                aria-label="Close dialog"
-                onClick={closeModal}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            {modal.kind === "delete" ? (
-              <p>
-                “{modal.note.title.trim() || "Untitled note"}” will be permanently removed
-                from this browser. Export a backup first if you need to keep it.
-              </p>
-            ) : modal.kind === "import" ? (
-              <>
-                <p>
-                  <strong>
-                    {modal.notes.length} valid{" "}
-                    {modal.notes.length === 1 ? "note" : "notes"}
-                  </strong>{" "}
-                  found in {modal.name}. You currently have {store.notes.length}.
-                </p>
-                <fieldset className="notes-import-options">
-                  <legend>How should these notes be imported?</legend>
-                  {(
-                    [
-                      [
-                        "copies",
-                        "Add as copies",
-                        "Keep every existing note. Imported notes receive new IDs.",
-                      ],
-                      [
-                        "merge",
-                        "Merge by ID",
-                        "Add new IDs. Matching IDs are overwritten with the imported version.",
-                      ],
-                      [
-                        "replace",
-                        "Replace all notes",
-                        "Remove your current collection and use only the imported notes.",
-                      ],
-                    ] as const
-                  ).map(([value, label, description]) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="import-mode"
-                        value={value}
-                        checked={importMode === value}
-                        onChange={() => setImportMode(value)}
-                      />
-                      <span>
-                        <strong>{label}</strong>
-                        <small>{description}</small>
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-                {importMode === "replace" && (
-                  <p className="notes-import-warning">
-                    This replaces all {store.notes.length} existing notes. Export a backup
-                    before continuing.
-                  </p>
-                )}
-              </>
-            ) : (
-              <p>
-                {modal.kind === "reset"
-                  ? "This permanently replaces unreadable stored data with an empty collection. Download the original data above before resetting."
-                  : modal.kind === "reload"
-                    ? "Unsaved changes in this tab will be discarded and the stored version will be loaded."
-                    : "This overwrites the stored version with the notes currently open in this tab. Changes from the other tab will be replaced."}
+        {modal?.kind === "import" && (
+          <>
+            <fieldset className="notes-import-options">
+              <legend>How should these notes be imported?</legend>
+              {(
+                [
+                  [
+                    "copies",
+                    "Add as copies",
+                    "Keep every existing note. Imported notes receive new IDs.",
+                  ],
+                  [
+                    "merge",
+                    "Merge by ID",
+                    "Add new IDs. Matching IDs are overwritten with the imported version.",
+                  ],
+                  [
+                    "replace",
+                    "Replace all notes",
+                    "Remove your current collection and use only the imported notes.",
+                  ],
+                ] as const
+              ).map(([value, label, description]) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="import-mode"
+                    value={value}
+                    checked={importMode === value}
+                    onChange={() => setImportMode(value)}
+                  />
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{description}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {importMode === "replace" && (
+              <p className="notes-import-warning">
+                This replaces all {store.notes.length} existing notes. Export a backup
+                before continuing.
               </p>
             )}
-            {actionError && (
-              <p className="notes-action-message is-error" role="alert">
-                {actionError}
-              </p>
-            )}
-            <div className="notes-dialog-actions">
-              <button className="button" onClick={closeModal}>
-                Cancel
-              </button>
-              <button
-                className={`button ${modal.kind === "delete" || modal.kind === "reset" ? "notes-danger-button" : "primary"}`}
-                onClick={confirm}
-              >
-                {modal.kind === "delete"
-                  ? "Delete note"
-                  : modal.kind === "import"
-                    ? importMode === "replace"
-                      ? "Replace all notes"
-                      : "Import notes"
-                    : modal.kind === "reset"
-                      ? "Reset notes"
-                      : modal.kind === "reload"
-                        ? "Discard & load"
-                        : "Overwrite with this tab"}
-              </button>
-            </div>
-          </div>
+          </>
         )}
-      </dialog>
+        {actionError && (
+          <p className="notes-action-message is-error" role="alert">
+            {actionError}
+          </p>
+        )}
+      </ConfirmDialog>
     </div>
   );
 }

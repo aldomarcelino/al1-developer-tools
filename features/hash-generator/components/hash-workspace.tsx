@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import { Hash, Copy, LoaderCircle } from "lucide-react";
 import {
@@ -33,6 +37,20 @@ export function HashWorkspace() {
     setNotice("");
     setBusy(false);
   }
+  function selectFile(source: File | null) {
+    invalidate();
+    if (source && source.size > 50 * 1024 ** 2) {
+      setFile(null);
+      setNotice("Choose a file no larger than 50 MB.");
+      return;
+    }
+    setFile(source);
+  }
+  useToolFile("hash-generator", (source) => {
+    setMode("file");
+    selectFile(source);
+  });
+
   async function generate() {
     const id = ++job.current;
     setHash("");
@@ -49,6 +67,7 @@ export function HashWorkspace() {
       const output = await hashBuffer(bytes, algorithm);
       if (id === job.current) {
         setHash(output);
+        trackToolUsed("hash-generator");
         setNotice("Hash generated.");
       }
     } catch (error) {
@@ -122,16 +141,10 @@ export function HashWorkspace() {
               Choose file
               <input
                 type="file"
-                onChange={(e) => {
-                  invalidate();
-                  const selected = e.target.files?.[0];
-                  if (selected && selected.size > 50 * 1024 ** 2) {
-                    setFile(null);
-                    setNotice("Choose a file no larger than 50 MB.");
-                    e.target.value = "";
-                    return;
-                  }
-                  setFile(selected ?? null);
+                onChange={(event) => {
+                  const selected = event.target.files?.[0] ?? null;
+                  selectFile(selected);
+                  if (selected && selected.size > 50 * 1024 ** 2) event.target.value = "";
                 }}
               />
               <span className="utility-hint">

@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useRef, useState } from "react";
 import {
   VectorSquare,
@@ -232,6 +234,7 @@ export function SvgWorkspace() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(output);
+                  trackToolUsed("svg-optimizer");
                   showSnackbar(`${selectedFormat.label} copied.`);
                 } catch {
                   showSnackbar(

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { tools } from "@/config/tools";
+import { audienceToolkits } from "@/config/audiences";
 import { toolCategories } from "@/config/tool-categories";
 import { siteUrl, isIndexable } from "@/config/site";
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -9,7 +10,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/privacy",
     "/terms",
-    ...toolCategories.map((category) => `/categories/${category.slug}`),
+    ...audienceToolkits.map((audience) => `/for/${audience.slug}`),
+    ...toolCategories
+      .filter(({ tools }) => tools.length > 0)
+      .map(({ slug }) => `/categories/${slug}`),
     ...tools
       .filter((tool) => tool.status === "available")
       .map((tool) => `/tools/${tool.slug}`),

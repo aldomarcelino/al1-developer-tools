@@ -9,8 +9,8 @@
 }
 .panel {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
   padding: 24px;
 }
@@ -61,11 +61,11 @@
   resize: vertical;
 }
 .toolkit :is(input, textarea, button, a):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .toolkit input[type="checkbox"] {
-  accent-color: var(--accent);
+  accent-color: var(--ink);
   width: 16px;
   height: 16px;
 }
@@ -124,8 +124,9 @@
   min-width: 0;
 }
 .selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--selected-border);
+  background: var(--control-hover-bg);
+  box-shadow: 0 0 0 1px var(--selected-border);
 }
 .page > label {
   display: flex;
@@ -137,8 +138,8 @@
 .pageNumber {
   font-size: 30px;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  color: var(--green);
+  font-weight: 750;
+  color: var(--accent-orange);
 }
 .fileName {
   font-size: 11px;
@@ -159,8 +160,10 @@
   min-height: 36px;
 }
 .fileLink {
-  color: var(--green);
+  color: var(--text);
+  font-weight: 600;
   text-decoration: underline;
+  text-decoration-color: var(--palette-orange);
   text-underline-offset: 3px;
   font-size: 12px;
 }

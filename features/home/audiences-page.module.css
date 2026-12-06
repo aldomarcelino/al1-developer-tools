@@ -1,0 +1,238 @@
+.page {
+  min-width: 0;
+  padding-bottom: 56px;
+}
+
+.hero {
+  padding-top: 28px;
+  padding-bottom: 36px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+
+.backLink:hover {
+  color: var(--text);
+}
+
+.heroCard {
+  --card-accent: var(--palette-lime);
+  display: grid;
+  gap: 18px;
+  padding: clamp(24px, 3.6vw, 44px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+
+.heroCard[data-accent="orange"] {
+  --card-accent: var(--palette-orange);
+}
+
+.heroCard[data-accent="lilac"] {
+  --card-accent: var(--palette-lilac);
+}
+
+.heroCard[data-accent="green"] {
+  --card-accent: var(--palette-green);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
+  background: var(--card-accent);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.countPill {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  color: var(--text);
+}
+
+.description {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.switcherPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.switcherPill:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.switcherPillActive {
+  background: var(--card-accent);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.workflowsSection {
+  padding-bottom: 42px;
+}
+
+.sectionHeading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.workflowsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.workflowCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+
+.workflowTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.workflowDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.workflowSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.workflowStepLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.workflowStepLink:hover {
+  background: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.workflowArrow {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.toolsSection {
+  padding-top: 8px;
+}
+
+.toolsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .toolsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .workflowsGrid,
+  .toolsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -41,6 +41,16 @@ const nextConfig: NextConfig = {
         destination: "/categories/data",
         permanent: true,
       },
+      {
+        source: "/categories/network",
+        destination: "/categories/developer",
+        permanent: true,
+      },
+      {
+        source: "/categories/encoding",
+        destination: "/categories/developer",
+        permanent: true,
+      },
     ];
   },
   async headers() {

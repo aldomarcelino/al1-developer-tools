@@ -87,8 +87,8 @@
 /* Workspace Card */
 .workspaceCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
   display: flex;
@@ -165,7 +165,7 @@
 
 .audioCardSelected {
   border-color: var(--green) !important;
-  background: var(--soft) !important;
+  background: color-mix(in srgb, var(--palette-green) 14%, var(--surface)) !important;
   box-shadow: none !important;
 }
 
@@ -389,9 +389,9 @@
 }
 
 .segmentBtnActive {
-  background: var(--green) !important;
-  color: #fff !important;
-  border-color: var(--green) !important;
+  background: var(--selected-bg) !important;
+  color: var(--selected-text) !important;
+  border-color: var(--selected-border) !important;
 }
 
 .webcamPreviewCol {
@@ -558,13 +558,13 @@
 .recordButtonStart {
   background-color: var(--green);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(14, 54, 60, 0.2);
+  box-shadow: none;
 }
 
 .recordButtonStart:hover:not(:disabled) {
   background-color: #174b53;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(14, 54, 60, 0.28);
+  box-shadow: none;
 }
 
 .recordButtonStart:active:not(:disabled) {

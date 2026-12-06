@@ -15,7 +15,7 @@ export const privacyPolicy: LegalDocument = {
     "How Ramupod processes tool inputs, stores Notes in your browser, and handles hosting data and privacy requests.",
   summary:
     "Most tools process inputs in your browser. Here is what stays on your device, how IP inspection uses network services, and how to stay in control.",
-  updated: "2026-10-31",
+  updated: "2026-12-06",
   sections: [
     {
       id: "operator",
@@ -70,7 +70,14 @@ export const privacyPolicy: LegalDocument = {
       title: "Website delivery and technical data",
       paragraphs: [
         "The website is hosted through Cloudflare. Visiting the site sends ordinary web-request information to the hosting provider, such as your IP address, requested URL, browser information, and request time. Cloudflare may process technical data for delivery, reliability, and security under its privacy policy and the applicable service configuration. This is separate from processing the text you enter into tools.",
-        "Technical-data retention and processing locations depend on Cloudflare’s services and policies; we do not promise a fixed retention period or a single processing country. The application does not include advertising trackers or third-party analytics scripts, and does not sell your tool inputs.",
+        "Technical-data retention and processing locations depend on Cloudflare’s services and policies. We do not promise a fixed retention period or a single processing country. Ramupod does not sell your tool inputs.",
+      ],
+    },
+    {
+      id: "analytics",
+      title: "Website analytics",
+      paragraphs: [
+        "When enabled on our production site, Google Analytics measures visits and tool usage. Google Analytics can use browser cookies to distinguish repeat visits and receives page paths, referral information, and standard browser and device information. Ramupod sends a tool identifier when you use a tool. Analytics events exclude the contents of your tools, including pasted text, file names and contents, notes, generated results, and QA evidence. The page URLs we send omit query strings and fragments.",
       ],
     },
     {

@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Video, Download, Upload, Trash2, Loader2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -81,6 +85,7 @@ export function ScreenRecorderWorkspace() {
           setMimeType(mimeStr);
           setExtension((ext === "mp4" ? "mp4" : "webm") as "webm" | "mp4");
           setStatus("completed");
+          trackToolUsed("screen-recorder");
           setErrorMessage(null);
           // Release the extension's recovery copy only after this page owns a Blob.
           window.postMessage(
@@ -130,18 +135,18 @@ export function ScreenRecorderWorkspace() {
 
   const handleFileProcess = useCallback(
     (file: File) => {
+      const name = file.name.toLowerCase();
       if (
         !file.type.startsWith("video/") &&
-        !file.name.endsWith(".webm") &&
-        !file.name.endsWith(".mp4")
+        !name.endsWith(".webm") &&
+        !name.endsWith(".mp4")
       ) {
         setErrorMessage("Please select a valid video recording (.webm or .mp4)");
         return;
       }
 
-      const ext: "webm" | "mp4" = file.name.toLowerCase().endsWith(".mp4")
-        ? "mp4"
-        : "webm";
+      const ext: "webm" | "mp4" =
+        name.endsWith(".mp4") || file.type === "video/mp4" ? "mp4" : "webm";
       const mime = file.type || (ext === "mp4" ? "video/mp4" : "video/webm");
       const url = URL.createObjectURL(file);
 
@@ -156,11 +161,14 @@ export function ScreenRecorderWorkspace() {
       setMimeType(mime);
       setExtension(ext);
       setStatus("completed");
+      trackToolUsed("screen-recorder");
       setErrorMessage(null);
       showSnackbar("Video loaded locally for preview.");
     },
     [showSnackbar]
   );
+
+  useToolFile("screen-recorder", handleFileProcess);
 
   return (
     <div className={`workspace-page page-width ${s.scope}`}>

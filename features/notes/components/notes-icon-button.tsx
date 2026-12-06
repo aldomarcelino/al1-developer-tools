@@ -39,7 +39,7 @@ export function NotesIconButton({
       >
         {children}
       </button>
-      <span className="notes-action-tooltip" role="tooltip" id={id}>
+      <span className="tooltip-surface notes-action-tooltip" role="tooltip" id={id}>
         {label}
       </span>
     </span>

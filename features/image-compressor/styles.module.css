@@ -73,7 +73,7 @@
 
 :global(.compressor-slider-wrap input[type="range"]):where(.scope, .scope *) {
   width: 100%;
-  accent-color: var(--accent);
+  accent-color: var(--ink);
   cursor: pointer;
   height: 6px;
   border-radius: 3px;
@@ -100,18 +100,15 @@
 }
 
 :global(.compressor-preset-btn:hover):where(.scope, .scope *) {
-  color: var(--text);
-  border-color: var(--accent);
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--control-hover-bg);
 }
 
 :global(.compressor-preset-btn.active):where(.scope, .scope *) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-:global([data-theme="dark"] .compressor-preset-btn.active):where(.scope, .scope *) {
-  color: #0e363c;
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  color: var(--selected-text);
 }
 
 :global(.compressor-dimension-row):where(.scope, .scope *) {
@@ -154,8 +151,9 @@
 }
 
 :global(.compressor-lock-btn.locked):where(.scope, .scope *) {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--palette-lime);
+  border-color: var(--ink);
 }
 
 /* Export summary and primary action */
@@ -295,7 +293,7 @@
   height: 32px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--selected-border);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: center;
@@ -429,14 +427,14 @@
   cursor: not-allowed;
 }
 :global(.compressor-split-viewport:focus-visible):where(.scope, .scope *) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -3px;
 }
 :global(.compressor-split-viewport:focus-visible .compressor-split-handle):where(
   .scope,
   .scope *
 ) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -617,7 +615,7 @@
   height: 3px;
   border: 0;
   background: var(--soft);
-  accent-color: var(--accent);
+  accent-color: var(--ink);
 }
 :global(.compressor-batch-progress):where(.scope, .scope *):global(
     ::-webkit-progress-bar
@@ -661,7 +659,7 @@
   cursor: default;
 }
 :global(.compressor-batch-select:focus-visible):where(.scope, .scope *) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 4px;
 }

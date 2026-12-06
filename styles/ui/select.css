@@ -18,7 +18,7 @@
   max-width: 100%;
   padding: 10px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--text);
   background: var(--surface);
   font: inherit;
@@ -42,19 +42,15 @@
   color: var(--muted);
   transition: transform 0.18s;
 }
-.select-control .select-trigger:hover:not(:disabled) {
-  border-color: var(--border-hover);
-  background: var(--soft);
-}
-.select-control .select-trigger.is-open {
-  border-color: var(--border-hover);
-  box-shadow: 0 0 0 3px var(--soft);
+.select-control .select-trigger:is(:hover, .is-open):not(:disabled) {
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
 }
 .select-trigger.is-open .select-chevron {
   transform: rotate(180deg);
 }
 .select-trigger:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .select-trigger:disabled {
@@ -88,7 +84,7 @@
   min-height: 38px;
   padding: 8px 14px;
   font-size: 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
 }
 .select-dropdown {
   position: fixed;
@@ -96,8 +92,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface-elevated);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-popup);
   padding: 6px;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -112,18 +108,22 @@
   gap: 16px;
   padding: 10px 12px;
   min-height: 40px;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   color: var(--text);
   font: 12px / 1.5 var(--font-ui);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.select-option.selected {
-  color: var(--accent);
-  font-weight: 650;
-}
 .select-option.is-active {
-  background: var(--soft);
+  background: var(--control-hover-bg);
+  border-color: var(--outline);
+}
+.select-option.selected {
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  color: var(--selected-text);
+  font-weight: 650;
 }
 .select-option.is-disabled {
   opacity: 0.45;
@@ -134,9 +134,7 @@
   flex-shrink: 0;
   width: 15px;
 }
-.option-check {
-  color: var(--accent);
-}
+
 .utility-toolbar > .select-stacked {
   min-width: 160px;
 }

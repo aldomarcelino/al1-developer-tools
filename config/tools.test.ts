@@ -9,7 +9,6 @@ import {
   searchTools,
 } from "./tools.ts";
 import {
-  directoryGroups,
   featuredToolSlugs,
   homepageFlagship,
   shortcutSlugs,
@@ -43,9 +42,14 @@ test("promoted placements reference available tools without duplicate shortcuts"
     [...featuredToolSlugs].sort()
   );
 });
-test("the homepage directory links every existing category exactly once", () => {
-  const listed = directoryGroups.flatMap(({ slugs }) => [...slugs]);
-  assert.deepEqual(listed.sort(), categories.map(({ slug }) => slug).sort());
+test("search filters include every category with available tools", () => {
+  const active = new Set(
+    tools.filter(({ status }) => status === "available").map(({ category }) => category)
+  );
+  assert.deepEqual(
+    categoryFilters.slice(1).map(({ value }) => value),
+    categories.filter(({ name }) => active.has(name)).map(({ name }) => name)
+  );
 });
 test("search resolves supported capabilities and aliases", () => {
   for (const [query, slug] of [
@@ -113,17 +117,18 @@ test("search supports multi-term queries and empty queries", () => {
   assert.deepEqual(searchTools(tools, "  "), tools);
 });
 
-test("category filters put Screen Recorder with network and debugging tools", () => {
-  const screenFilter = categoryFilters.find(({ value }) => value === "Network");
-  assert.equal(screenFilter?.label, "Screen Recording & Bug Reports");
+test("category filters separate media from developer tools", () => {
+  const screenFilter = categoryFilters.find(({ value }) => value === "Media");
+  assert.equal(screenFilter?.label, "Media");
   assert.equal(
     searchTools(tools, "Screen Recorder", screenFilter.value)[0]?.slug,
     "screen-recorder"
   );
   assert.ok(
-    searchTools(tools, "", screenFilter.value).some(
-      ({ slug }) => slug === "qa-bug-report"
-    )
+    searchTools(tools, "", "Developer").some(({ slug }) => slug === "qa-bug-report")
+  );
+  assert.ok(
+    !searchTools(tools, "", "Developer").some(({ slug }) => slug === "screen-recorder")
   );
   assert.deepEqual(searchTools(tools, "Screen Recorder", "Utilities"), []);
 });

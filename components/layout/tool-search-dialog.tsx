@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Delete, Search, X } from "lucide-react";
+import { ArrowRight, Clock, Delete, Search, Star, X } from "lucide-react";
 import {
   availableTools,
   categoryFilters,
@@ -12,6 +12,12 @@ import {
   isFeaturedTool,
   toolCategoryLabel,
 } from "@/config/tools";
+import {
+  MAX_RECENT_TOOLS_SEARCH,
+  SETTINGS_CHANGE_EVENT,
+  getFavoriteTools,
+  getRecentTools,
+} from "@/lib/browser/settings";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 
 interface SearchModalProps {
@@ -25,6 +31,35 @@ export function SearchModal({ onClose }: SearchModalProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
+  const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    const syncLists = () => {
+      setFavoriteSlugs(getFavoriteTools());
+      setRecentSlugs(getRecentTools());
+    };
+    syncLists();
+    window.addEventListener(SETTINGS_CHANGE_EVENT, syncLists);
+    return () => window.removeEventListener(SETTINGS_CHANGE_EVENT, syncLists);
+  }, []);
+
+  const favoriteTools = useMemo(
+    () =>
+      favoriteSlugs
+        .map((slug) => tools.find((tool) => tool.slug === slug))
+        .filter((tool): tool is (typeof tools)[number] => Boolean(tool)),
+    [favoriteSlugs]
+  );
+
+  const recentTools = useMemo(
+    () =>
+      recentSlugs
+        .map((slug) => tools.find((tool) => tool.slug === slug))
+        .filter((tool): tool is (typeof tools)[number] => Boolean(tool))
+        .slice(0, MAX_RECENT_TOOLS_SEARCH),
+    [recentSlugs]
+  );
 
   const term = query.trim();
   const filteredTools = useMemo(
@@ -132,109 +167,193 @@ export function SearchModal({ onClose }: SearchModalProps) {
             ? `${filteredTools.length} ${filteredTools.length === 1 ? "tool" : "tools"} found.`
             : ""}
         </span>
-        {term && (
+        {(term || favoriteTools.length > 0 || recentTools.length > 0) && (
           <div className="search-modal-content">
             <div className="search-modal-content-inner">
-              {/* Category Filter Pills */}
-              <div
-                className="search-modal-categories"
-                role="group"
-                aria-label="Filter by category"
-              >
-                {categoryFilters.map(({ value, label }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={selectedCategory === value}
-                    className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
-                    onClick={() => setSelectedCategory(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Results List */}
-              <div
-                className="search-modal-results"
-                ref={listRef}
-                onKeyDown={(event) => {
-                  if (
-                    !["ArrowDown", "ArrowUp"].includes(event.key) ||
-                    event.nativeEvent.isComposing
-                  )
-                    return;
-                  const links = Array.from(event.currentTarget.querySelectorAll("a"));
-                  const index = links.findIndex((link) => link === event.target);
-                  if (index < 0) return;
-                  event.preventDefault();
-                  const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
-                  (next ?? inputRef.current)?.focus();
-                }}
-              >
-                {filteredTools.length > 0 ? (
-                  filteredTools.map((tool) => (
-                    <Link
-                      key={tool.slug}
-                      href={`/tools/${tool.slug}`}
-                      className="search-result-item"
-                      prefetch={false}
-                      onNavigate={onClose}
-                    >
-                      <div className="search-result-icon" aria-hidden="true">
-                        <ToolIcon name={tool.icon} size={18} />
+              {!term ? (
+                <div className="search-modal-results" ref={listRef}>
+                  {favoriteTools.length > 0 && (
+                    <div className="search-quick-group">
+                      <div className="search-section-label">
+                        <Star size={12} aria-hidden="true" />
+                        Favorites
                       </div>
-                      <div className="search-result-body">
-                        <div className="search-result-title-row">
-                          <span className="search-result-name">{tool.name}</span>
-                          {isFeaturedTool(tool.slug) && (
-                            <span className="search-result-tag">
-                              <span
-                                className="search-result-tag-dot"
-                                aria-hidden="true"
-                              />
-                              Featured
-                            </span>
-                          )}
-                          <span className="search-result-cat">
-                            {toolCategoryLabel(tool.category)}
-                          </span>
-                        </div>
-                        <p className="search-result-desc">
-                          {tool.status === "available"
-                            ? tool.description
-                            : "Coming soon - in development."}
-                        </p>
-                        {tool.status === "available" &&
-                          tool.highlights &&
-                          tool.highlights.length > 0 && (
-                            <div className="search-result-highlights">
-                              {tool.highlights.slice(0, 3).map((item) => (
-                                <span key={item} className="search-result-highlight">
-                                  {item}
-                                </span>
-                              ))}
+                      {favoriteTools.map((tool) => (
+                        <Link
+                          key={`fav-${tool.slug}`}
+                          href={`/tools/${tool.slug}`}
+                          className="search-result-item"
+                          prefetch={false}
+                          onNavigate={onClose}
+                        >
+                          <div className="search-result-icon" aria-hidden="true">
+                            <ToolIcon name={tool.icon} size={18} />
+                          </div>
+                          <div className="search-result-body">
+                            <div className="search-result-title-row">
+                              <span className="search-result-name">{tool.name}</span>
+                              <span className="search-result-cat">
+                                {toolCategoryLabel(tool.category)}
+                              </span>
                             </div>
-                          )}
+                            <p className="search-result-desc">{tool.description}</p>
+                          </div>
+                          <div className="search-result-action" aria-hidden="true">
+                            <ArrowRight size={14} className="search-result-arrow" />
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {recentTools.length > 0 && (
+                    <div className="search-quick-group">
+                      <div className="search-section-label">
+                        <Clock size={12} aria-hidden="true" />
+                        Recently used
                       </div>
-                      <div className="search-result-action" aria-hidden="true">
-                        <ArrowRight size={14} className="search-result-arrow" />
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <div className="search-empty-state">
-                    <Search size={32} className="search-empty-icon" />
-                    <p className="search-empty-title">
-                      No tools found matching &ldquo;{term}&rdquo;
-                    </p>
-                    <p className="search-empty-hint">
-                      Try a task like &ldquo;merge PDF&rdquo; or choose a different
-                      category.
-                    </p>
+                      {recentTools.map((tool) => (
+                        <Link
+                          key={`recent-${tool.slug}`}
+                          href={`/tools/${tool.slug}`}
+                          className="search-result-item"
+                          prefetch={false}
+                          onNavigate={onClose}
+                        >
+                          <div className="search-result-icon" aria-hidden="true">
+                            <ToolIcon name={tool.icon} size={18} />
+                          </div>
+                          <div className="search-result-body">
+                            <div className="search-result-title-row">
+                              <span className="search-result-name">{tool.name}</span>
+                              <span className="search-result-cat">
+                                {toolCategoryLabel(tool.category)}
+                              </span>
+                            </div>
+                            <p className="search-result-desc">{tool.description}</p>
+                          </div>
+                          <div className="search-result-action" aria-hidden="true">
+                            <ArrowRight size={14} className="search-result-arrow" />
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Category Filter Pills */}
+                  <div
+                    className="search-modal-categories"
+                    role="group"
+                    aria-label="Filter by category"
+                  >
+                    {categoryFilters.map(({ value, label }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={selectedCategory === value}
+                        className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
+                        onClick={() => setSelectedCategory(value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
-                )}
-              </div>
+
+                  {/* Results List */}
+                  <div
+                    className="search-modal-results"
+                    ref={listRef}
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowDown", "ArrowUp"].includes(event.key) ||
+                        event.nativeEvent.isComposing
+                      )
+                        return;
+                      const links = Array.from(event.currentTarget.querySelectorAll("a"));
+                      const index = links.findIndex((link) => link === event.target);
+                      if (index < 0) return;
+                      event.preventDefault();
+                      const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
+                      (next ?? inputRef.current)?.focus();
+                    }}
+                  >
+                    {filteredTools.length > 0 ? (
+                      filteredTools.map((tool) => (
+                        <Link
+                          key={tool.slug}
+                          href={`/tools/${tool.slug}`}
+                          className="search-result-item"
+                          prefetch={false}
+                          onNavigate={onClose}
+                        >
+                          <div className="search-result-icon" aria-hidden="true">
+                            <ToolIcon name={tool.icon} size={18} />
+                          </div>
+                          <div className="search-result-body">
+                            <div className="search-result-title-row">
+                              <span className="search-result-name">{tool.name}</span>
+                              {favoriteSlugs.includes(tool.slug) && (
+                                <span className="search-result-tag">
+                                  <Star
+                                    size={10}
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                  />
+                                  Favorite
+                                </span>
+                              )}
+                              {isFeaturedTool(tool.slug) && (
+                                <span className="search-result-tag">
+                                  <span
+                                    className="search-result-tag-dot"
+                                    aria-hidden="true"
+                                  />
+                                  Featured
+                                </span>
+                              )}
+                              <span className="search-result-cat">
+                                {toolCategoryLabel(tool.category)}
+                              </span>
+                            </div>
+                            <p className="search-result-desc">
+                              {tool.status === "available"
+                                ? tool.description
+                                : "Coming soon - in development."}
+                            </p>
+                            {tool.status === "available" &&
+                              tool.highlights &&
+                              tool.highlights.length > 0 && (
+                                <div className="search-result-highlights">
+                                  {tool.highlights.slice(0, 3).map((item) => (
+                                    <span key={item} className="search-result-highlight">
+                                      {item}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+                          <div className="search-result-action" aria-hidden="true">
+                            <ArrowRight size={14} className="search-result-arrow" />
+                          </div>
+                        </Link>
+                      ))
+                    ) : (
+                      <div className="search-empty-state">
+                        <Search size={32} className="search-empty-icon" />
+                        <p className="search-empty-title">
+                          No tools found matching &ldquo;{term}&rdquo;
+                        </p>
+                        <p className="search-empty-hint">
+                          Try a task like &ldquo;merge PDF&rdquo; or choose a different
+                          category.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
 
               {/* Modal Footer with Keyboard Shortcuts */}
               <div className="search-modal-footer">

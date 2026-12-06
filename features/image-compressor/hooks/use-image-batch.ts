@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MAX_BATCH_BYTES,
@@ -153,6 +155,7 @@ export function useImageBatch(
               resultCache.current[item.id] = result;
               setResults({ ...resultCache.current });
               setStatuses((prev) => ({ ...prev, [item.id]: "ready" }));
+              trackToolUsed("image-compressor");
             } catch (error) {
               if (!current()) return;
               setErrors((prev) => ({

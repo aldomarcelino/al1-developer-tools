@@ -1,8 +1,8 @@
 .scope :global(.action-button) {
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
 .scope input[type="range"] {
-  accent-color: var(--green);
+  accent-color: var(--ink);
 }
 .layout {
   display: grid;
@@ -15,9 +15,9 @@
   overflow: auto;
   height: clamp(260px, 60vh, 560px);
   padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--soft);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface-inset);
 }
 .zoomSurface {
   display: flex;
@@ -114,10 +114,9 @@
 }
 
 .shapeBtnActive {
-  background: var(--soft);
-  color: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--selected-bg);
+  color: var(--selected-text);
+  border-color: var(--selected-border);
 }
 
 .shapeBtn svg {
@@ -134,7 +133,7 @@
 
 .bgBtn {
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -150,9 +149,9 @@
 }
 
 .bgBtnActive {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
+  background: var(--selected-bg);
+  color: var(--selected-text);
+  border-color: var(--selected-border);
 }
 
 .customColorWrap {
@@ -160,7 +159,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-button);
   border: 1px solid var(--border);
   background: var(--surface);
   cursor: pointer;
@@ -219,8 +218,9 @@
 }
 
 .aspectTipBtn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--selected-border);
+  color: var(--ink);
+  background: var(--palette-lime);
 }
 
 @media (max-width: 960px) {

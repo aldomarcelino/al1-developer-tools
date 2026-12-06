@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { Play, Pause, Square, Volume2, AlertCircle, Sparkles } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -118,6 +120,7 @@ export function TtsPanel({
     }
 
     utterance.onstart = () => {
+      trackToolUsed("text-to-speech");
       setPlaybackState("playing");
     };
 

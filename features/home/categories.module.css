@@ -2,24 +2,99 @@
   min-width: 0;
 }
 .intro {
-  padding-top: 32px;
-  padding-bottom: 48px;
+  padding-top: 28px;
+  padding-bottom: 36px;
 }
 .back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
+  font-weight: 600;
   color: var(--muted);
+  margin-bottom: 20px;
 }
 .back:hover {
   color: var(--text);
 }
+.heroCard {
+  display: grid;
+  gap: 16px;
+  padding: clamp(24px, 3.6vw, 44px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.countPill {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+}
 .intro h1 {
-  font-size: clamp(30px, 4vw, 44px);
-  line-height: 1.2;
-  letter-spacing: -1.3px;
-  margin: 24px 0 18px;
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+.switcherPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+.switcherPill:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.switcherPillActive {
+  background: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 750;
 }
 .description {
   max-width: 700px;

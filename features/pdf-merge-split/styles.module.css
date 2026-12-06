@@ -58,7 +58,7 @@
 }
 
 .sources summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 12px;
 }
@@ -156,8 +156,8 @@
 }
 
 .page[data-selected="true"] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--selected-border);
+  box-shadow: 0 0 0 1px var(--selected-border);
 }
 
 .page[data-dragging="true"] {
@@ -238,7 +238,7 @@
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-orange);
 }
 
 .paper strong {
@@ -272,7 +272,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--accent);
+  color: var(--accent-orange);
   font-size: 11px;
 }
 

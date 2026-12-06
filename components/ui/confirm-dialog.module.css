@@ -1,0 +1,225 @@
+.dialog {
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border-radius: var(--radius-tile);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+}
+
+.dialog[open] {
+  animation: confirmDialogIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(25, 26, 21, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@keyframes confirmDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.content {
+  padding: 24px 26px 26px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.eyebrowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.eyebrowDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.eyebrowDot[data-tone="danger"] {
+  background: var(--palette-orange);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.eyebrowDot[data-tone="primary"] {
+  background: var(--palette-lime);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.closeButton:hover {
+  background: var(--surface-inset);
+  border-color: var(--outline);
+  color: var(--text);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.title {
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.extra {
+  margin-top: 18px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.cancelButton,
+.confirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: var(--radius-button);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.cancelButton {
+  border: 1.5px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.cancelButton:hover {
+  border-color: var(--outline);
+  background: var(--surface-inset);
+}
+
+.cancelButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.confirmButton[data-tone="primary"] {
+  border: 1.5px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.confirmButton[data-tone="primary"]:hover {
+  background: color-mix(in srgb, var(--palette-lime) 82%, var(--ink));
+}
+
+.confirmButton[data-tone="danger"] {
+  border: 1.5px solid var(--ink);
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.confirmButton[data-tone="danger"]:hover {
+  background: var(--palette-orange-hover);
+}
+
+:global(:root[data-theme="dark"]) .confirmButton[data-tone="primary"],
+:global(:root[data-theme="dark"]) .confirmButton[data-tone="danger"] {
+  border-color: transparent;
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: 20px;
+  }
+
+  .title {
+    font-size: 21px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

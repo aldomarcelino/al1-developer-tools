@@ -2,16 +2,8 @@ import categoryData from "./tool-categories.json" with { type: "json" };
 import toolsData from "./tools.json" with { type: "json" };
 import { featuredToolSlugs, shortcutSlugs } from "./tool-presentation.ts";
 
-export const categoryFilters = [
-  { value: "All", label: "All" },
-  ...categoryData.map(({ name, filterLabel }) => ({
-    value: name,
-    label: filterLabel,
-  })),
-];
-
 export function toolCategoryLabel(category: string): string {
-  return categoryFilters.find(({ value }) => value === category)?.label ?? category;
+  return categoryData.find(({ name }) => name === category)?.filterLabel ?? category;
 }
 
 /** All valid icon keys - must stay in sync with toolIcons in tool-icons.ts. */
@@ -63,7 +55,15 @@ export type ToolIcon =
   | "calculator"
   | "markdownpdf"
   | "codeimage"
-  | "htmlplay";
+  | "htmlplay"
+  | "graduation"
+  | "folder"
+  | "briefcase"
+  | "megaphone"
+  | "shield"
+  | "archive"
+  | "receipt"
+  | "film";
 
 export type Tool = {
   slug: string;
@@ -80,6 +80,15 @@ export type Tool = {
 export const tools = toolsData as readonly Tool[];
 
 export const availableTools = tools.filter(({ status }) => status === "available");
+
+const availableCategories = new Set(availableTools.map(({ category }) => category));
+
+export const categoryFilters = [
+  { value: "All", label: "All" },
+  ...categoryData
+    .filter(({ name }) => availableCategories.has(name))
+    .map(({ name, filterLabel }) => ({ value: name, label: filterLabel })),
+];
 
 export const headerTools = shortcutSlugs.flatMap((slug) => {
   const tool = availableTools.find((item) => item.slug === slug);

@@ -1,11 +1,13 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
 import { ActionButton } from "@/components/ui/action-button";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -34,6 +36,10 @@ export function JwtWorkspace() {
 
   // Parse token reactively
   const decoded = useMemo(() => parseJwt(token), [token]);
+  useEffect(() => {
+    if (token !== sampleTokens.valid && decoded.isValidFormat)
+      trackToolUsed("jwt-decoder");
+  }, [token, decoded.isValidFormat]);
 
   const handleCopy = async (
     text: string,
@@ -41,6 +47,7 @@ export function JwtWorkspace() {
   ) => {
     try {
       await navigator.clipboard.writeText(text);
+      if (type !== "token") trackToolUsed("jwt-decoder");
       if (type === "payload") {
         setCopiedPayload(true);
         setTimeout(() => setCopiedPayload(false), 2000);

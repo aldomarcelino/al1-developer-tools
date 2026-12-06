@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useState } from "react";
 import { FileImage, Upload, Download, Trash2 } from "lucide-react";
 import { DropArea } from "@/components/ui/drop-area";
@@ -31,6 +33,7 @@ export function ImagePdfWorkspace() {
       const { createImagePdf } = await import("../lib/image-pdf");
       const bytes = await createImagePdf(queue.images, options);
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "images.pdf");
+      trackToolUsed("image-to-pdf");
       setNotice(
         `Downloaded a PDF with ${queue.images.length} page(s) in the displayed order.`
       );

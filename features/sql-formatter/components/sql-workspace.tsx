@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { SqlOptions } from "./sql-options";
 import { SqlHighlight } from "./sql-highlight";
 import { ActionButton } from "@/components/ui/action-button";
@@ -97,6 +99,7 @@ export function SqlWorkspace() {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         setNoticeWithTimeout("SQL formatted successfully.");
+        trackToolUsed("sql-formatter");
         setActiveTab("output");
       }
     };
@@ -108,6 +111,7 @@ export function SqlWorkspace() {
     const min = minifySql(sqlInput);
     if (min.success) {
       setSqlInput(min.code);
+      trackToolUsed("sql-formatter");
       setNoticeWithTimeout("SQL query minified to single line.");
     }
   };
@@ -117,6 +121,7 @@ export function SqlWorkspace() {
     if (!textToCopy) return;
     try {
       await navigator.clipboard.writeText(textToCopy);
+      trackToolUsed("sql-formatter");
       setCopied(true);
       setNoticeWithTimeout("Formatted SQL copied to clipboard!");
       setTimeout(() => setCopied(false), 2000);
@@ -189,6 +194,7 @@ export function SqlWorkspace() {
             variant="primary"
             onClick={() => {
               setNoticeWithTimeout("SQL formatted successfully.");
+              trackToolUsed("sql-formatter");
               setActiveTab("output");
             }}
             title="Format SQL query"
@@ -331,7 +337,10 @@ export function SqlWorkspace() {
               ref={inputTextareaRef}
               onScroll={handleInputScroll}
               value={sqlInput}
-              onChange={(e) => setSqlInput(e.target.value)}
+              onChange={(event) => {
+                setSqlInput(event.target.value);
+                if (event.target.value) trackToolUsed("sql-formatter");
+              }}
               placeholder="Paste raw SQL query here (e.g. SELECT * FROM users)..."
               spellCheck={false}
               autoComplete="off"

@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
@@ -199,6 +201,7 @@ export function MarkdownToPdfWorkspace() {
     try {
       if (mode === "print") {
         await printMarkdownDocument(paperRef.current, settings);
+        trackToolUsed("markdown-to-pdf");
         setProgress({ status: "idle", message: "", percent: 0 });
       } else {
         const bytes = await exportMarkdownToPdf(
@@ -207,6 +210,7 @@ export function MarkdownToPdfWorkspace() {
           (message, percent) => setProgress({ status: "compiling", message, percent })
         );
         downloadPdfBuffer(bytes, outputPdfName);
+        trackToolUsed("markdown-to-pdf");
         setProgress({
           status: "done",
           message: `${outputPdfName} downloaded.`,

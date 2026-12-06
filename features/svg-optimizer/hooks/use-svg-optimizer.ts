@@ -1,4 +1,5 @@
 "use client";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useState } from "react";
 import {
   svgLimits,
@@ -26,7 +27,10 @@ export function useSvgOptimizer(
     const finish = (response: SvgResponse) => {
       clearTimeout(deadline);
       worker?.terminate();
-      if (active) setCompleted({ request, response });
+      if (active) {
+        setCompleted({ request, response });
+        if ("result" in response) trackToolUsed("svg-optimizer");
+      }
     };
     const debounce = setTimeout(() => {
       if (new TextEncoder().encode(source).length > svgLimits.inputBytes) {

@@ -47,55 +47,17 @@
 }
 :global(.ramupod-spark-piece[data-shape="leaf"]):where(.scope, .scope *),
 :global(.ramupod-spark-piece[data-shape="twig"]):where(.scope, .scope *) {
-  color: #2f7a4d;
+  color: var(--green);
 }
 :global(.ramupod-spark-piece[data-shape="bolt"]):where(.scope, .scope *),
 :global(.ramupod-spark-piece[data-shape="star"]):where(.scope, .scope *),
 :global(.ramupod-spark-piece[data-shape="spark"]):where(.scope, .scope *) {
-  color: #7d9b38;
+  color: var(--accent-orange);
 }
 :global(.ramupod-spark-piece[data-shape="code"]):where(.scope, .scope *),
 :global(.ramupod-spark-piece[data-shape="braces"]):where(.scope, .scope *),
 :global(.ramupod-spark-piece[data-shape="chip"]):where(.scope, .scope *) {
-  color: #1a605a;
-}
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="leaf"]):where(
-  .scope,
-  .scope *
-),
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="twig"]):where(
-  .scope,
-  .scope *
-) {
-  color: #b7f425;
-}
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="bolt"]):where(
-  .scope,
-  .scope *
-),
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="star"]):where(
-  .scope,
-  .scope *
-),
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="spark"]):where(
-  .scope,
-  .scope *
-) {
-  color: #e2ffa8;
-}
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="code"]):where(
-  .scope,
-  .scope *
-),
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="braces"]):where(
-  .scope,
-  .scope *
-),
-:global(:root[data-theme="dark"] .ramupod-spark-piece[data-shape="chip"]):where(
-  .scope,
-  .scope *
-) {
-  color: #6ee7b7;
+  color: light-dark(#754080, var(--palette-lilac));
 }
 :global(.ramupod-spark-ring):where(.scope, .scope *) {
   position: absolute;
@@ -129,8 +91,7 @@
   width: 7px;
   height: 7px;
   border-radius: 3px;
-  background: #cbf58c;
-  box-shadow: inset 0 0 0 1px #103e3b22;
+  background: var(--palette-orange);
   flex-shrink: 0;
 }
 @media (prefers-reduced-motion: reduce) {

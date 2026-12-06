@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -105,6 +107,7 @@ export function DiffWorkspace() {
         })
         .join("\n");
       await navigator.clipboard.writeText(textOutput);
+      trackToolUsed("diff-viewer");
       setCopied(true);
       setNoticeWithTimeout("Unified diff copied to clipboard.");
       setTimeout(() => setCopied(false), 2000);
@@ -344,7 +347,10 @@ export function DiffWorkspace() {
               <div className="editor-body" style={{ height: "100%", flex: 1 }}>
                 <textarea
                   value={original}
-                  onChange={(e) => setOriginal(e.target.value)}
+                  onChange={(event) => {
+                    setOriginal(event.target.value);
+                    if (event.target.value) trackToolUsed("diff-viewer");
+                  }}
                   placeholder="Paste or type original text / JSON..."
                   spellCheck={false}
                   aria-label="Original text input"
@@ -389,7 +395,10 @@ export function DiffWorkspace() {
               <div className="editor-body" style={{ height: "100%", flex: 1 }}>
                 <textarea
                   value={modified}
-                  onChange={(e) => setModified(e.target.value)}
+                  onChange={(event) => {
+                    setModified(event.target.value);
+                    if (event.target.value) trackToolUsed("diff-viewer");
+                  }}
                   placeholder="Paste or type modified text / JSON..."
                   spellCheck={false}
                   aria-label="Modified text input"

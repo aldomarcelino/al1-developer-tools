@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { MarkdownFormatToolbar } from "./markdown-format-toolbar";
 import styles from "../styles.module.css";
 
@@ -117,6 +119,7 @@ export function MarkdownWorkspace() {
   const handleCopyMarkdown = async () => {
     try {
       await navigator.clipboard.writeText(input);
+      trackToolUsed("markdown-editor");
       setCopiedMd(true);
       setNoticeWithTimeout("Markdown source copied to clipboard.");
       setTimeout(() => setCopiedMd(false), 2000);
@@ -128,6 +131,7 @@ export function MarkdownWorkspace() {
   const handleCopyHtml = async () => {
     try {
       await navigator.clipboard.writeText(html);
+      trackToolUsed("markdown-editor");
       setCopiedHtml(true);
       setNoticeWithTimeout("Rendered HTML copied to clipboard.");
       setTimeout(() => setCopiedHtml(false), 2000);
@@ -401,7 +405,10 @@ ${html}
             <textarea
               ref={textareaRef}
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(event) => {
+                setInput(event.target.value);
+                if (event.target.value) trackToolUsed("markdown-editor");
+              }}
               onScroll={handleScroll}
               placeholder="Type or paste markdown content here..."
               spellCheck={false}

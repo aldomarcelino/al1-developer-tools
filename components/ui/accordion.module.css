@@ -8,8 +8,8 @@
 }
 .section {
   margin: 18px 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-popup);
   background: var(--surface);
 }
 .trigger {
@@ -26,10 +26,10 @@
   display: none;
 }
 .trigger:hover {
-  background: var(--soft);
+  background: var(--control-hover-bg);
 }
 .trigger:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .icon {
@@ -39,10 +39,10 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--soft);
-  color: var(--green);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-lilac);
+  color: var(--ink);
 }
 .heading {
   display: grid;
@@ -75,7 +75,7 @@
   transform: rotate(180deg);
 }
 .section[open] > .trigger {
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--radius-popup) var(--radius-popup) 0 0;
   border-bottom: 1px solid var(--border);
 }
 .content {

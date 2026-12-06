@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useState } from "react";
 import { Palette, Copy, Check, ArrowLeftRight } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -33,6 +35,7 @@ export function ColorWorkspace() {
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
+      trackToolUsed("color-tools");
       setCopied(text);
       showSnackbar(`Copied ${text}.`);
     } catch {
@@ -59,6 +62,7 @@ export function ColorWorkspace() {
                 spellCheck={false}
                 onChange={(event) => {
                   setValue(event.target.value);
+                  if (inspect(event.target.value)) trackToolUsed("color-tools");
                   setCopied("");
                   dismissSnackbar();
                 }}

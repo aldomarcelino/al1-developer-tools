@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { ActionButton } from "@/components/ui/action-button";
 import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { useEffect, useRef, useState } from "react";
@@ -123,6 +127,7 @@ export function JsonWorkspace() {
         const result = transformJson(unwrapped, indentVal);
         setOutput(result);
         setValid(true);
+        trackToolUsed("json-formatter");
         setErrors([]);
         setError("");
       } catch (failure) {
@@ -148,6 +153,7 @@ export function JsonWorkspace() {
         const result = transformJson(input, indentVal);
         setOutput(result);
         setValid(true);
+        trackToolUsed("json-formatter");
         setErrors([]);
         if (mode !== "validate") setTab("output");
       } catch (e) {
@@ -232,6 +238,8 @@ export function JsonWorkspace() {
       if (upload.current) upload.current.value = "";
     }
   }
+  useToolFile("json-formatter", (source) => void readFile(source));
+
   const bytes = new TextEncoder().encode(input).length;
   const canRepair = Boolean(errorInfo && input && canRepairJson(input));
   const isStringified = Boolean(input && unwrapStringifiedJson(input));

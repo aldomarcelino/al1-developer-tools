@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { ActionButton } from "@/components/ui/action-button";
@@ -41,6 +43,7 @@ export function TextCleanerWorkspace() {
     if (!output) return;
     try {
       await navigator.clipboard.writeText(output);
+      trackToolUsed("text-cleaner");
       setCopied(true);
       setNoticeWithTimeout("Cleaned text copied to clipboard.");
       setTimeout(() => setCopied(false), 2000);
@@ -69,6 +72,7 @@ export function TextCleanerWorkspace() {
   const handleUseAsInput = () => {
     if (!output) return;
     setText(output);
+    trackToolUsed("text-cleaner");
     setNoticeWithTimeout("Cleaned result moved to input.");
   };
 
@@ -213,6 +217,7 @@ export function TextCleanerWorkspace() {
             maxLength={200000}
             onChange={(e) => {
               setText(e.target.value);
+              if (e.target.value) trackToolUsed("text-cleaner");
               setNotice("");
             }}
             placeholder="Paste or type text to clean, format, or convert..."

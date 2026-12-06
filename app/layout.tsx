@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import "@fontsource/manrope/latin.css";
 import "@fontsource/jetbrains-mono/latin.css";
 import "./globals.css";
@@ -9,6 +9,11 @@ import { creator } from "@/config/creator";
 import { brand } from "@/config/brand";
 import { homeTitle, homeDescription } from "@/lib/seo/metadata";
 import { AppShell } from "@/components/layout/app-shell";
+import { GoogleAnalytics } from "@/components/layout/google-analytics";
+import { analyticsMeasurementId } from "@/config/analytics";
+import { I18nProvider } from "@/lib/i18n/context";
+import { LOCALE_COOKIE_NAME } from "@/lib/i18n/config";
+import { detectLocaleFromHeaders } from "@/lib/i18n/detect";
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
   robots: { index: isIndexable, follow: true },
@@ -33,10 +38,19 @@ export const metadata: Metadata = {
   },
 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const headerList = await headers();
+  const cookieStore = await cookies();
+  const nonce = headerList.get("x-nonce") ?? undefined;
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
+  const initialLocale = detectLocaleFromHeaders(headerList, cookieLocale);
+  const hasServerGeo = Boolean(
+    headerList.get("cf-ipcountry") ??
+      headerList.get("x-vercel-ip-country") ??
+      headerList.get("x-country-code")
+  );
   return (
     <html
-      lang="en"
+      lang={initialLocale}
       data-theme="light"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
@@ -46,13 +60,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('al1-theme')!=='dark')return;document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('al1-theme');var dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(!dark)return;document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}catch(e){}})()`,
           }}
         />
       </head>
       <body>
         <SiteStructuredData />
-        <AppShell>{children}</AppShell>
+        <I18nProvider initialLocale={initialLocale} hasServerGeo={hasServerGeo}>
+          <AppShell>{children}</AppShell>
+        </I18nProvider>
+        {analyticsMeasurementId && nonce && (
+          <GoogleAnalytics measurementId={analyticsMeasurementId} nonce={nonce} />
+        )}
       </body>
     </html>
   );

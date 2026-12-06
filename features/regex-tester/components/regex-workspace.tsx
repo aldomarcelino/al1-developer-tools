@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { RegexPatternEditor } from "./regex-pattern-editor";
 import { RegexMatchList } from "./regex-match-list";
 import styles from "../styles.module.css";
@@ -62,6 +64,7 @@ export function RegexWorkspace() {
     try {
       const matchTexts = testResult.matches.map((m) => m.text).join("\n");
       await navigator.clipboard.writeText(matchTexts);
+      trackToolUsed("regex-tester");
       setCopied(true);
       setNoticeWithTimeout("Copied all matched texts.");
       setTimeout(() => setCopied(false), 2000);
@@ -74,6 +77,7 @@ export function RegexWorkspace() {
     if (!testResult.replacementOutput) return;
     try {
       await navigator.clipboard.writeText(testResult.replacementOutput);
+      trackToolUsed("regex-tester");
       setCopied(true);
       setNoticeWithTimeout("Copied replaced string.");
       setTimeout(() => setCopied(false), 2000);
@@ -141,6 +145,7 @@ export function RegexWorkspace() {
         error={testResult.valid ? undefined : testResult.error}
         onPatternChange={(value) => {
           setPattern(value);
+          if (value) trackToolUsed("regex-tester");
           setSelectedTemplate("");
         }}
         onToggleFlag={toggleFlag}

@@ -49,7 +49,7 @@ export function Tooltip({
       ref={setElement}
       id={id}
       role="tooltip"
-      className="action-tooltip"
+      className="tooltip-surface action-tooltip"
       style={{
         left: position?.left ?? 0,
         top: position?.top ?? 0,

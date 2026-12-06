@@ -71,6 +71,13 @@ Use the **repository root**, not `app/`, as the project root. The `app` folder a
 
 No R2, KV, image service, D1 binding, or paid resource is required today. Workers Free quotas still apply to dynamic rendering; verify CPU usage after release. The paid plan has usage-based charges and is not an unlimited fixed-price plan.
 
+### Google Analytics 4
+
+1. In Google Analytics, open the production Web Data Stream and turn off **Enhanced measurement**. Ramupod sends its own page views for browser navigation and collects explicit tool events.
+2. Add the stream’s `G-...` Measurement ID as `GA_MEASUREMENT_ID` in the Cloudflare production **build** variables (or `.env.production.local` for a build made locally), then rebuild and deploy. Leave this variable empty to disable analytics. It is ignored for development and non-indexable builds.
+3. In GA4, create an event-scoped custom dimension named **Tool ID** with event parameter `tool_id`. In Realtime, check for `page_view` on navigation and `tool_used` when you use a tool.
+4. In Explorations, use **Total users** with **Date** for daily visitors, and **Total users** without Date for unique users across the selected period. For tool usage, use **Tool ID** and **Event count**, filtered to `tool_used`. Each tool is counted at most once per page visit once it is used. Successful operations or edits on live tools count as usage, including automatic IP inspection once it returns a result.
+
 ## Future webhook backend
 
 Implement Next.js Route Handlers in this same app, and add a D1 binding only when request storage is implemented. Before enabling public capture/replay, add owner-only history access, expiry and deletion, payload/storage limits, rate limits, and replay destination restrictions. A client-side utilities privacy claim must never imply that webhook payloads remain only in the browser.

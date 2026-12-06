@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -54,6 +58,7 @@ export function JsonToTsWorkspace() {
     if (!result.code) return;
     try {
       await navigator.clipboard.writeText(result.code);
+      trackToolUsed("json-to-typescript");
       setCopied(true);
       setNoticeWithTimeout("Copied TypeScript definitions to clipboard.");
       setTimeout(() => setCopied(false), 2000);
@@ -74,8 +79,7 @@ export function JsonToTsWorkspace() {
     setNoticeWithTimeout(`Downloaded "${a.download}".`);
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  async function loadFile(file?: File) {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
       setNoticeWithTimeout("Please choose a file smaller than 2 MB.");
@@ -91,7 +95,9 @@ export function JsonToTsWorkspace() {
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
-  };
+  }
+
+  useToolFile("json-to-typescript", (source) => void loadFile(source));
 
   const inputCharCount = jsonInput.length;
   const inputLineCount = jsonInput ? jsonInput.split("\n").length : 0;
@@ -104,7 +110,7 @@ export function JsonToTsWorkspace() {
         type="file"
         accept=".json,.txt"
         style={{ display: "none" }}
-        onChange={handleFileUpload}
+        onChange={(event) => void loadFile(event.target.files?.[0])}
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
@@ -266,7 +272,10 @@ export function JsonToTsWorkspace() {
           <div className="editor-body" style={{ height: "100%", flex: 1 }}>
             <textarea
               value={jsonInput}
-              onChange={(e) => setJsonInput(e.target.value)}
+              onChange={(event) => {
+                setJsonInput(event.target.value);
+                if (event.target.value) trackToolUsed("json-to-typescript");
+              }}
               placeholder="Paste or type JSON object/array here..."
               spellCheck={false}
               aria-label="JSON input content"

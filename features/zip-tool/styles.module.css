@@ -1,0 +1,74 @@
+.tabs {
+  justify-self: start;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.renameFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.numberOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 13px;
+}
+
+.entries {
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.entries li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(36px, auto);
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--outline);
+  font-size: 13px;
+}
+
+.entries li:last-child {
+  border-bottom: 1px solid var(--outline);
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 4px;
+}
+
+.size,
+.proposed {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.proposed svg {
+  vertical-align: middle;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

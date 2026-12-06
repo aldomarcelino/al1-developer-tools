@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -66,6 +68,7 @@ export function TimestampWorkspace() {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
+      trackToolUsed("timestamp-converter");
       setCopiedKey(key);
       setNoticeWithTimeout(`Copied ${key} to clipboard.`);
       setTimeout(() => setCopiedKey(null), 2000);
@@ -90,6 +93,7 @@ export function TimestampWorkspace() {
     const current = Number(tsInput) || Math.floor(Date.now() / 1000);
     const updated = current + offsetSeconds;
     setTsInput(String(updated));
+    trackToolUsed("timestamp-converter");
     setNoticeWithTimeout("Applied relative time offset.");
   };
 
@@ -244,6 +248,7 @@ export function TimestampWorkspace() {
                 onChange={(e) => {
                   const sanitized = e.target.value.replace(/[^0-9.-]/g, "").slice(0, 24);
                   setTsInput(sanitized);
+                  if (sanitized) trackToolUsed("timestamp-converter");
                 }}
                 maxLength={24}
                 autoComplete="off"
@@ -385,7 +390,10 @@ export function TimestampWorkspace() {
                 type="text"
                 className="timestamp-big-input"
                 value={dateInput}
-                onChange={(e) => setDateInput(e.target.value.slice(0, 64))}
+                onChange={(event) => {
+                  setDateInput(event.target.value.slice(0, 64));
+                  if (event.target.value) trackToolUsed("timestamp-converter");
+                }}
                 maxLength={64}
                 autoComplete="off"
                 placeholder="YYYY-MM-DD HH:mm:ss or ISO 8601 string..."

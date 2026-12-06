@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -73,7 +75,10 @@ export function IpWorkspace() {
         if (!response.ok)
           throw new Error("Could not load your IP information. Try refreshing.");
         const data = (await response.json()) as IpInfo;
-        if (!controller.signal.aborted) setVisitor(data);
+        if (!controller.signal.aborted) {
+          setVisitor(data);
+          trackToolUsed("ip-inspector");
+        }
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(

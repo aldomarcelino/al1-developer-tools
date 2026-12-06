@@ -72,15 +72,15 @@ function markAt(x, y, height, darkMode = false, tile = false) {
   if (tile) {
     const scale = height / 1024;
     return `<g transform="translate(${x} ${y}) scale(${scale})">
-<rect width="1024" height="1024" rx="${brandMark.radius}" fill="${brandMark.forest}"/>
-<path fill="${brandMark.cream}" fill-rule="evenodd" d="${brandMark.whitePath}"/>
-<path fill="${brandMark.lime}" fill-rule="evenodd" d="${brandMark.limePath}"/>
+<rect width="1024" height="1024" rx="${brandMark.radius}" fill="${brandMark.ink}"/>
+<path fill="${brandMark.white}" fill-rule="evenodd" d="${brandMark.whitePath}"/>
+<path fill="${brandMark.orange}" fill-rule="evenodd" d="${brandMark.accentPath}"/>
 </g>`;
   }
   const scale = height / 480;
   return `<g transform="translate(${x - 90 * scale} ${y - 270 * scale}) scale(${scale})">
-<path fill="${darkMode ? brandMark.cream : brandMark.forest}" fill-rule="evenodd" d="${brandMark.whitePath}"/>
-<path fill="${brandMark.lime}" fill-rule="evenodd" d="${brandMark.limePath}"/>
+<path fill="${darkMode ? brandMark.white : brandMark.ink}" fill-rule="evenodd" d="${brandMark.whitePath}"/>
+<path fill="${darkMode ? brandMark.orange : brandMark.orangeOnLight}" fill-rule="evenodd" d="${brandMark.accentPath}"/>
 </g>`;
 }
 
@@ -88,7 +88,7 @@ function markAt(x, y, height, darkMode = false, tile = false) {
 const wordmark = (
   `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="48" viewBox="0 0 260 48">` +
   markAt(0, 0, 48, false, false) +
-  `<text x="96" y="34" ${font} font-size="32" font-weight="700" letter-spacing="-1" fill="${brandMark.forest}">${brand.wordmark}</text>` +
+  `<text x="96" y="34" ${font} font-size="32" font-weight="700" letter-spacing="-1" fill="${brandMark.ink}">${brand.wordmark}</text>` +
   `</svg>`
 );
 await save("public/brand/ramupod-wordmark.svg", wordmark + "\n");
@@ -96,15 +96,15 @@ await save("public/brand/ramupod-wordmark.svg", wordmark + "\n");
 // ── Social preview (1200×630 JPEG) ───────────────────────────────────────────
 const [socialLead, socialTail] = brand.description.split(", and ");
 const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<rect width="1200" height="630" fill="#0A2726"/>
-<rect x="915" y="256" width="380" height="380" rx="114" fill="${brandMark.forest}" transform="rotate(-12 1105 446)"/>
+<rect width="1200" height="630" fill="#111111"/>
+<rect x="915" y="256" width="380" height="380" rx="114" fill="${brandMark.ink}" transform="rotate(-12 1105 446)"/>
 ${markAt(82, 72, 76, true, false)}
-<text x="230" y="125" ${font} font-size="44" font-weight="700" letter-spacing="-1.5" fill="${brandMark.cream}">${brand.wordmark}</text>
-<text x="82" y="287" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${brandMark.cream}">Useful tools.</text>
-<text x="82" y="377" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${brandMark.lime}">Less effort.</text>
-<text x="84" y="452" ${font} font-size="27" fill="#C1D0C9">${socialLead},</text>
-<text x="84" y="491" ${font} font-size="27" fill="#C1D0C9">and ${socialTail}</text>
-<text x="84" y="566" ${font} font-size="18" fill="#C1D0C9">Write. Format. Compare. Get things done.</text>
+<text x="230" y="125" ${font} font-size="44" font-weight="700" letter-spacing="-1.5" fill="${brandMark.white}">${brand.wordmark}</text>
+<text x="82" y="287" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${brandMark.white}">Useful tools.</text>
+<text x="82" y="377" ${font} font-size="76" font-weight="700" letter-spacing="-2" fill="${brandMark.orange}">Less effort.</text>
+<text x="84" y="452" ${font} font-size="27" fill="#D0D0D0">${socialLead},</text>
+<text x="84" y="491" ${font} font-size="27" fill="#D0D0D0">and ${socialTail}</text>
+<text x="84" y="566" ${font} font-size="18" fill="#D0D0D0">Write. Format. Compare. Get things done.</text>
 </svg>`;
 await save("public/social-preview.svg", social + "\n");
 await save(
@@ -116,22 +116,22 @@ await save(
 
 // ── Brand proof sheet (1200×580 PNG) ─────────────────────────────────────────
 const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580">
-<rect width="600" height="580" fill="#F7F8FA"/><rect x="600" width="600" height="580" fill="#0E191D"/>
+<rect width="600" height="580" fill="#FFFFFF"/><rect x="600" width="600" height="580" fill="#000000"/>
 <text x="48" y="50" ${font} font-size="12" letter-spacing="2" fill="#747B80">STANDALONE / LIGHT</text>
 <text x="648" y="50" ${font} font-size="12" letter-spacing="2" fill="#AFBEC0">STANDALONE / DARK</text>
 ${markAt(48, 88, 80, false, false)}${markAt(648, 88, 80, true, false)}
-<text x="210" y="145" ${font} font-size="48" font-weight="700" letter-spacing="-2" fill="${brandMark.forest}">${brand.wordmark}</text>
-<text x="810" y="145" ${font} font-size="48" font-weight="700" letter-spacing="-2" fill="${brandMark.cream}">${brand.wordmark}</text>
-<text x="48" y="215" ${font} font-size="20" fill="${brandMark.forest}">${brand.tagline}</text>
-<text x="648" y="215" ${font} font-size="20" fill="${brandMark.cream}">${brand.tagline}</text>
+<text x="210" y="145" ${font} font-size="48" font-weight="700" letter-spacing="-2" fill="${brandMark.ink}">${brand.wordmark}</text>
+<text x="810" y="145" ${font} font-size="48" font-weight="700" letter-spacing="-2" fill="${brandMark.white}">${brand.wordmark}</text>
+<text x="48" y="215" ${font} font-size="20" fill="${brandMark.ink}">${brand.tagline}</text>
+<text x="648" y="215" ${font} font-size="20" fill="${brandMark.white}">${brand.tagline}</text>
 ${markAt(48, 260, 80, false, true)}${markAt(648, 260, 80, false, true)}
 <text x="152" y="295" ${font} font-size="12" fill="#747B80">APP ICON / FAVICON TILE</text>
 <text x="752" y="295" ${font} font-size="12" fill="#AFBEC0">APP ICON / FAVICON TILE</text>
 ${[16, 24, 32, 48].map((size, i) => markAt(152 + i * 56, 315, size, false, true) + markAt(752 + i * 56, 315, size, false, true)).join("")}
 <text x="48" y="430" ${font} font-size="12" letter-spacing="2" fill="#747B80">MONOCHROME (CURRENTCOLOR)</text>
 <text x="648" y="430" ${font} font-size="12" letter-spacing="2" fill="#AFBEC0">MONOCHROME (CURRENTCOLOR)</text>
-<g color="${brandMark.forest}">${markAt(48, 450, 60, false, false)}</g>
-<g color="${brandMark.cream}">${markAt(648, 450, 60, true, false)}</g>
+<g color="${brandMark.ink}">${markAt(48, 450, 60, false, false)}</g>
+<g color="${brandMark.white}">${markAt(648, 450, 60, true, false)}</g>
 </svg>`;
 await save(
   "public/brand/ramupod-preview.png",

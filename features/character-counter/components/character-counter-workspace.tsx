@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useMemo, useRef, useState } from "react";
@@ -39,6 +41,7 @@ export function CharacterCounterWorkspace() {
         return;
       }
       setText(value.slice(0, maxLength));
+      if (value) trackToolUsed("character-counter");
       setClearedText(null);
       input.current?.focus();
       setNotice(
@@ -58,6 +61,7 @@ export function CharacterCounterWorkspace() {
     setPending("copy");
     try {
       await navigator.clipboard.writeText(text);
+      trackToolUsed("character-counter");
       setNotice("Text copied.");
     } catch {
       setNotice("Could not copy. Select the text and copy it manually.");
@@ -125,6 +129,7 @@ export function CharacterCounterWorkspace() {
             value={text}
             onChange={(event) => {
               setText(event.target.value);
+              if (event.target.value) trackToolUsed("character-counter");
               setNotice("");
               setClearedText(null);
             }}

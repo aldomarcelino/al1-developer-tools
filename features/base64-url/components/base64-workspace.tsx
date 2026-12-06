@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
@@ -66,6 +68,7 @@ export function Base64Workspace() {
     if (!result.output) return;
     try {
       await navigator.clipboard.writeText(result.output);
+      trackToolUsed("base64-url");
       setCopied(true);
       setNoticeWithTimeout("Copied output to clipboard.");
       setTimeout(() => setCopied(false), 2000);
@@ -288,7 +291,10 @@ export function Base64Workspace() {
           <div className="editor-body" style={{ height: "100%", flex: 1 }}>
             <textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(event) => {
+                setInput(event.target.value);
+                if (event.target.value) trackToolUsed("base64-url");
+              }}
               placeholder={
                 direction === "encode"
                   ? "Type or paste text to encode..."

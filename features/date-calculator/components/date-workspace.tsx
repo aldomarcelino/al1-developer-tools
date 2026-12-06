@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useState } from "react";
 import { CalendarDays, Copy, Check } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -69,7 +71,12 @@ export function DateWorkspace() {
                 min="0001-01-01"
                 max="9999-12-31"
                 value={end}
-                onChange={(value) => update(() => setEnd(value))}
+                onChange={(value) =>
+                  update(() => {
+                    setEnd(value);
+                    if (start && value) trackToolUsed("date-calculator");
+                  })
+                }
               />
               <label className={styles.row}>
                 <input
@@ -88,7 +95,12 @@ export function DateWorkspace() {
                 max={100000}
                 step={1}
                 value={days}
-                onChange={(e) => update(() => setDays(e.target.value))}
+                onChange={(event) =>
+                  update(() => {
+                    setDays(event.target.value);
+                    if (start && event.target.value) trackToolUsed("date-calculator");
+                  })
+                }
               />
               <span className={styles.hint}>Use a negative number to subtract days.</span>
             </label>
@@ -150,6 +162,7 @@ export function DateWorkspace() {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(output);
+                    trackToolUsed("date-calculator");
                     setCopied(output);
                     showSnackbar("Result copied.");
                   } catch {

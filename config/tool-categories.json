@@ -1,74 +1,106 @@
 [
   {
-    "slug": "documents",
-    "name": "Documents",
-    "icon": "pdf",
-    "title": "PDF & Document Tools",
-    "description": "Merge, split, compress, and edit PDFs. Convert documents between PDF, Word, Markdown, and images with focused tools for each task.",
-    "filterLabel": "PDF & Documents"
-  },
-  {
     "slug": "image",
     "name": "Image",
+    "filterLabel": "Images",
     "icon": "image",
     "title": "Image Conversion & Editing Tools",
-    "description": "Compress images, resize or crop photos, and convert HEIC files to JPG or PNG.",
-    "filterLabel": "Images"
+    "description": "Compress images, resize or crop photos, and convert HEIC files to JPG or PNG."
+  },
+  {
+    "slug": "documents",
+    "name": "Documents",
+    "filterLabel": "PDF",
+    "icon": "pdf",
+    "title": "PDF & Document Tools",
+    "description": "Merge, split, compress, and edit PDFs. Convert documents between PDF, Word, Markdown, and images."
   },
   {
     "slug": "data",
     "name": "Data",
-    "filterLabel": "JSON, SQL & Data",
-    "icon": "json",
+    "filterLabel": "Data",
+    "icon": "database",
     "title": "JSON, SQL & Data Tools",
-    "description": "Format JSON and SQL, convert between JSON, YAML, and CSV, generate TypeScript types, and create mock data."
+    "description": "Format JSON and SQL, convert JSON, YAML, .env, and CSV, and generate mock data."
   },
   {
-    "slug": "network",
-    "name": "Network",
-    "filterLabel": "Screen Recording & Bug Reports",
-    "icon": "network",
-    "title": "Screen Recording & Bug Reports",
-    "description": "Record your screen, capture evidence of web bugs, and review reports before sharing. Find related tools for checking your public IP and converting cURL commands to code."
+    "slug": "developer",
+    "name": "Developer",
+    "filterLabel": "Developer",
+    "icon": "types",
+    "title": "Developer Tools",
+    "description": "Compare code, test regular expressions, generate TypeScript types, and work with URLs, network diagnostics, and bug reports."
   },
   {
     "slug": "text",
     "name": "Text",
-    "icon": "notes",
+    "filterLabel": "Text",
+    "icon": "text",
     "title": "Text & Writing Tools",
-    "description": "Compare and clean text, edit Markdown, and test regular expressions (regex). Count characters, take notes, transcribe speech, or read text aloud.",
-    "filterLabel": "Text & Writing"
+    "description": "Clean text, edit Markdown, count characters, take notes, and generate placeholder copy."
   },
   {
     "slug": "design",
     "name": "Design",
-    "filterLabel": "SVG & Design",
-    "icon": "vector",
-    "title": "Design & Developer Visual Tools",
-    "description": "Optimize SVGs, work with colors, and turn code into shareable images. Find practical tools for your next design or development task."
+    "filterLabel": "Design",
+    "icon": "palette",
+    "title": "Design & Visual Tools",
+    "description": "Optimize SVGs, work with colors, and turn code into shareable images."
+  },
+  {
+    "slug": "career",
+    "name": "Career",
+    "filterLabel": "Career",
+    "icon": "graduation",
+    "title": "Career Tools",
+    "description": "Tools for résumés, job applications, and career planning."
+  },
+  {
+    "slug": "files",
+    "name": "Files",
+    "filterLabel": "Files",
+    "icon": "folder",
+    "title": "File Tools",
+    "description": "Create or extract ZIP archives and rename files in bulk in your browser."
   },
   {
     "slug": "utilities",
     "name": "Utilities",
-    "filterLabel": "Calculators & Time",
+    "filterLabel": "Utilities",
     "icon": "calculator",
     "title": "Calculators, Time & Everyday Tools",
-    "description": "Calculate values, convert units and timestamps, plan dates and timezones, create QR codes, or try code in the HTML Playground."
+    "description": "Calculate values, convert units and timestamps, plan dates and timezones, or create QR codes."
+  },
+  {
+    "slug": "business",
+    "name": "Business",
+    "filterLabel": "Business",
+    "icon": "briefcase",
+    "title": "Business Tools",
+    "description": "Create invoice and payment receipt PDFs for everyday business transactions."
+  },
+  {
+    "slug": "social",
+    "name": "Social",
+    "filterLabel": "Social",
+    "icon": "megaphone",
+    "title": "Social Tools",
+    "description": "Tools for preparing and sharing social media content."
   },
   {
     "slug": "security",
     "name": "Security",
-    "icon": "token",
+    "filterLabel": "Security",
+    "icon": "shield",
     "title": "Token, Hash & Security Tools",
-    "description": "Inspect JWT headers and payloads, generate random keys, and calculate hashes and checksums for text or files. Choose a tool for your task.",
-    "filterLabel": "Tokens, Keys & Hashes"
+    "description": "Inspect JWT headers and payloads, generate random keys, and calculate hashes and checksums for text or files."
   },
   {
-    "slug": "encoding",
-    "name": "Encoding",
-    "filterLabel": "Base64 & URL",
-    "icon": "binary",
-    "title": "Base64, URL & Hex Encoding and Decoding",
-    "description": "Encode and decode text in Base64, Base64URL, URL percent encoding, or hexadecimal (Hex) in your browser."
+    "slug": "media",
+    "name": "Media",
+    "filterLabel": "Media",
+    "icon": "film",
+    "title": "Audio, Video & Screen Recording Tools",
+    "description": "Record your screen, transcribe speech, and read text aloud."
   }
 ]

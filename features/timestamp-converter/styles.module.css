@@ -145,7 +145,7 @@
 
 :global(.timestamp-big-input:focus):where(.scope, .scope *) {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(164, 216, 129, 0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-lime) 45%, transparent);
   background: var(--surface);
 }
 

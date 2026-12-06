@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -14,18 +18,37 @@ import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
-import type { Conversion, YamlDirection } from "../lib/yaml";
+import type { Conversion } from "../lib/yaml";
+import type { ConfigFormat } from "../lib/config-format";
 import shared from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
 
-const samples = {
-  "json-to-yaml":
-    '{\n  "project": "Ramupod",\n  "enabled": true,\n  "tools": ["JSON", "YAML"],\n  "settings": {"retries": 3, "userId": "00123"}\n}',
-  "yaml-to-json":
-    '# Project settings\nproject: Ramupod\nenabled: true\ntools:\n  - JSON\n  - YAML\nsettings:\n  retries: 3\n  userId: "00123"\n',
+const formats = [
+  { value: "json", label: "JSON" },
+  { value: "yaml", label: "YAML" },
+  { value: "env", label: ".env" },
+] as const;
+
+const formatInfo = {
+  json: { label: "JSON", placeholder: '{"NAME":"Ramu"}', mime: "application/json" },
+  yaml: { label: "YAML", placeholder: "NAME: Ramu", mime: "application/yaml" },
+  env: { label: ".env", placeholder: "NAME=Ramu", mime: "text/plain" },
 };
+const samples = {
+  json: '{\n  "APP_NAME": "Ramupod",\n  "PORT": 3000,\n  "DEBUG": false\n}',
+  yaml: "# App settings\nAPP_NAME: Ramupod\nPORT: 3000\nDEBUG: false\n",
+  env: "# App settings\nAPP_NAME=Ramupod\nPORT=3000\nDEBUG=false\n",
+};
+
+function detectFormat(filename: string): ConfigFormat | undefined {
+  if (/(^\.env(?:\.|$)|\.env$)/i.test(filename)) return "env";
+  if (/\.(?:yaml|yml)$/i.test(filename)) return "yaml";
+  if (/\.json$/i.test(filename)) return "json";
+}
+
 export function YamlWorkspace() {
-  const [direction, setDirection] = useState<YamlDirection>("json-to-yaml");
+  const [from, setFrom] = useState<ConfigFormat>("json");
+  const [to, setTo] = useState<ConfigFormat>("yaml");
   const [input, setInput] = useState("");
   const [result, setResult] = useState<Conversion | null>(null);
   const [error, setError] = useState("");
@@ -34,7 +57,7 @@ export function YamlWorkspace() {
   const [copied, setCopied] = useState<"input" | "output" | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const revision = useRef(0);
-  const toYaml = direction === "json-to-yaml";
+
   function invalidate() {
     revision.current++;
     setResult(null);
@@ -47,11 +70,12 @@ export function YamlWorkspace() {
     const id = revision.current;
     setLoading(true);
     try {
-      const { convertYaml } = await import("../lib/yaml");
-      const converted = convertYaml(input, direction);
+      const { convertConfig } = await import("../lib/config-format");
+      const converted = convertConfig(input, from, to);
       if (id === revision.current) {
         setResult(converted);
-        setNotice("Converted and validated successfully.");
+        trackToolUsed("json-yaml-converter");
+        setNotice(from === to ? "Formatted successfully." : "Converted successfully.");
       }
     } catch (cause) {
       if (id === revision.current)
@@ -60,7 +84,7 @@ export function YamlWorkspace() {
       setLoading(false);
     }
   }
-  async function load(file?: File) {
+  async function load(file?: File, selection?: { from: ConfigFormat; to: ConfigFormat }) {
     if (!file) return;
     invalidate();
     const id = revision.current;
@@ -70,9 +94,15 @@ export function YamlWorkspace() {
       const value = await file.text();
       if (id === revision.current) {
         setInput(value);
-        setNotice(
-          `Loaded ${file.name}. Select the matching conversion direction, then convert.`
-        );
+        const detected = detectFormat(file.name);
+        if (selection) {
+          setFrom(selection.from);
+          setTo(selection.to);
+        } else if (detected && detected !== from) {
+          setFrom(detected);
+          if (detected === to) setTo(from);
+        }
+        setNotice("File opened. Choose the output format, then run the conversion.");
       }
     } catch (cause) {
       if (id === revision.current)
@@ -81,6 +111,14 @@ export function YamlWorkspace() {
       setLoading(false);
     }
   }
+  useToolFile("json-yaml-converter", (source, mode) => {
+    const [sourceFormat, outputFormat] = (mode ?? "json-to-yaml").split("-to-") as [
+      ConfigFormat,
+      ConfigFormat,
+    ];
+    void load(source, { from: sourceFormat, to: outputFormat });
+  });
+
   async function copy(value: string, editor: "input" | "output") {
     try {
       await navigator.clipboard.writeText(value);
@@ -90,20 +128,15 @@ export function YamlWorkspace() {
       setNotice("Could not copy. Select the text and copy manually.");
     }
   }
-  function download(value: string, format: "json" | "yaml", name: string) {
+  function download(value: string, format: ConfigFormat, name: string) {
     downloadBlob(
-      new Blob([value], {
-        type:
-          format === "yaml"
-            ? "application/yaml;charset=utf-8"
-            : "application/json;charset=utf-8",
-      }),
-      `${name}.${format}`
+      new Blob([value], { type: formatInfo[format].mime + ";charset=utf-8" }),
+      name + "." + format
     );
   }
   return (
     <div className={`workspace-page page-width ${shared.toolkit}`}>
-      <ToolHeader title="JSON ↔ YAML Converter" icon={<FileCode2 size={24} />} />
+      <ToolHeader title="JSON, YAML & .env Converter" icon={<FileCode2 size={24} />} />
       <div className="workspace-toolbar">
         <div className="toolbar-group">
           <ActionButton
@@ -112,30 +145,40 @@ export function YamlWorkspace() {
             disabled={!input.trim()}
             onClick={convert}
           >
-            <FileOutput size={15} aria-hidden="true" /> Convert
+            <FileOutput size={15} aria-hidden="true" />{" "}
+            {from === to ? "Format" : "Convert"}
           </ActionButton>
           <CustomSelect
             layout="side"
-            label="Conversion"
-            value={direction}
+            label="From"
+            value={from}
             disabled={loading}
+            options={formats}
             onChange={(value) => {
               invalidate();
-              setDirection(value as YamlDirection);
+              setFrom(value as ConfigFormat);
             }}
-            options={[
-              { value: "json-to-yaml", label: "JSON → YAML" },
-              { value: "yaml-to-json", label: "YAML → JSON" },
-            ]}
+          />
+          <CustomSelect
+            layout="side"
+            label="To"
+            value={to}
+            disabled={loading}
+            options={formats}
+            onChange={(value) => {
+              invalidate();
+              setTo(value as ConfigFormat);
+            }}
           />
           <ActionButton
-            disabled={!result || loading}
+            disabled={!result || loading || from === to}
             onClick={() => {
               if (!result) return;
               const value = result.output;
               invalidate();
               setInput(value);
-              setDirection(toYaml ? "yaml-to-json" : "json-to-yaml");
+              setFrom(to);
+              setTo(from);
             }}
             title="Use output as input and reverse conversion"
           >
@@ -150,7 +193,7 @@ export function YamlWorkspace() {
             disabled={loading}
             onClick={() => {
               invalidate();
-              setInput(samples[direction]);
+              setInput(samples[from]);
             }}
           >
             <Sparkles size={15} /> Try example
@@ -168,7 +211,6 @@ export function YamlWorkspace() {
             ref={fileInput}
             hidden
             type="file"
-            accept=".json,.yaml,.yml,.txt,application/json,text/yaml,text/plain"
             onChange={(e) => {
               void load(e.target.files?.[0]);
               e.target.value = "";
@@ -178,32 +220,31 @@ export function YamlWorkspace() {
       </div>
       <div className={`${shared.layout} ${styles.editorGrid}`}>
         <ConverterEditor
-          label={toYaml ? "JSON input" : "YAML input"}
+          label={formatInfo[from].label + " input"}
           value={input}
-          placeholder={toYaml ? '{"name":"Ramu"}' : "name: Ramu"}
+          placeholder={formatInfo[from].placeholder}
           copied={copied === "input"}
           onChange={(value) => {
             invalidate();
             setInput(value);
           }}
           onCopy={() => void copy(input, "input")}
-          onDownload={() => download(input, toYaml ? "json" : "yaml", "input")}
+          onDownload={() => download(input, from, "input")}
         />
         <ConverterEditor
-          label={toYaml ? "YAML output" : "JSON output"}
+          label={formatInfo[to].label + " output"}
           value={result?.output ?? ""}
           placeholder="Your converted result appears here…"
           readOnly
           copied={copied === "output"}
           onCopy={() => result && void copy(result.output, "output")}
-          onDownload={() =>
-            result && download(result.output, toYaml ? "yaml" : "json", "converted")
-          }
+          onDownload={() => result && download(result.output, to, "converted")}
         />
       </div>
       <div className={styles.editorNotes}>
         <p className={shared.hint}>
           Paste text or open a UTF-8 file up to 512 KB. Conversion runs on your device.
+          .env uses flat key-value pairs and keeps variable references literal.
         </p>
         {result?.warnings.map((warning) => (
           <p key={warning} className={shared.hint}>

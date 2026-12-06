@@ -1,4 +1,6 @@
 "use client";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useState } from "react";
 import { Globe2, Plus, X, Copy, CalendarSearch, Check, Clock3 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -120,6 +122,7 @@ export function TimezoneWorkspace() {
             disabled={searching}
             onChange={(value) => {
               setBase(value);
+              trackToolUsed("timezone-planner");
               setNotice("");
             }}
           />
@@ -131,6 +134,7 @@ export function TimezoneWorkspace() {
             disabled={searching}
             onChange={(value) => {
               setDate(value);
+              if (value) trackToolUsed("timezone-planner");
               setNotice("");
             }}
           />
@@ -140,6 +144,7 @@ export function TimezoneWorkspace() {
             disabled={searching}
             onChange={(value) => {
               setTime(value);
+              if (value) trackToolUsed("timezone-planner");
               setNotice("");
             }}
           />
@@ -266,6 +271,7 @@ export function TimezoneWorkspace() {
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(meetingSummary);
+                      trackToolUsed("timezone-planner");
                       showSnackbar("Meeting times copied to clipboard.");
                     } catch {
                       showSnackbar(

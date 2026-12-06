@@ -3,6 +3,7 @@ import { ArrowUpRight, GitFork, Mail } from "lucide-react";
 import { BrandLogo } from "@/components/cummon/brand-logo";
 import { brand } from "@/config/brand";
 import { creator } from "@/config/creator";
+import { version } from "@/package.json";
 
 export function SiteFooter() {
   return (
@@ -56,7 +57,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span className="footer-copyright">
-            © {new Date().getFullYear()} {brand.name}
+            © {new Date().getFullYear()} {brand.name} | Version {version}
           </span>
           <p className="footer-maker">
             Designed &amp; built by{" "}

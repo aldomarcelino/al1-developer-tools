@@ -66,11 +66,11 @@
   border-color: var(--accent);
   color: #ffffff;
   font-weight: 650;
-  box-shadow: 0 2px 6px rgba(14, 54, 60, 0.25);
+  box-shadow: none;
 }
 
 :global([data-theme="dark"] .keygen-tab-btn.active):where(.scope, .scope *) {
-  color: #0e363c;
+  color: var(--ink);
   box-shadow: 0 2px 6px rgba(217, 245, 195, 0.25);
 }
 
@@ -265,7 +265,7 @@
 }
 
 :global([data-theme="dark"] .keygen-copy-pill:hover):where(.scope, .scope *) {
-  color: #0e363c;
+  color: var(--ink);
 }
 
 :global(.keygen-copy-pill.copied):where(.scope, .scope *) {
@@ -277,7 +277,7 @@
 :global([data-theme="dark"] .keygen-copy-pill.copied):where(.scope, .scope *) {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0e363c;
+  color: var(--ink);
 }
 
 /* Spin animation for generator action */

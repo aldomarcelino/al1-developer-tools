@@ -38,11 +38,11 @@
   overflow-wrap: anywhere;
   padding: 14px 16px;
   margin: 0 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--soft);
-  color: var(--accent);
-  font: inherit;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -60,37 +60,46 @@
   justify-content: space-between;
   gap: 14px;
   min-height: 44px;
-  padding: 8px 10px 8px 15px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
   background: var(--surface);
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
   text-decoration: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 :global(.related-tool-arrow):where(.scope, .scope *) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 25px;
-  height: 25px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--soft);
-  color: var(--accent);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
-:global(.tool-context nav a:hover):where(.scope, .scope *) {
-  border-color: var(--accent);
-  background: var(--soft);
+:global(.tool-context nav a:hover):where(.scope, .scope *),
+:global(.tool-context nav a:focus-visible):where(.scope, .scope *) {
+  border-color: var(--ink);
+  background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--ink);
 }
 :global(.tool-context nav a:hover .related-tool-arrow):where(.scope, .scope *),
 :global(.tool-context nav a:focus-visible .related-tool-arrow):where(.scope, .scope *) {
-  background: var(--accent);
-  color: var(--surface);
+  background: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 @media (max-width: 850px) {
   :global(.tool-context):where(.scope, .scope *) {

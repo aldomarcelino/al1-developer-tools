@@ -1,6 +1,14 @@
 import styles from "../styles.module.css";
 import Link from "next/link";
-import { ArrowLeft, Code2, Globe, Link2, Mail } from "lucide-react";
+import {
+  ArrowLeft,
+  Code2,
+  Globe,
+  Link2,
+  Mail,
+  MessageCircle,
+  Wrench,
+} from "lucide-react";
 import { creator } from "@/config/creator";
 import { MakerCard } from "@/features/about/components/maker-card";
 import { AboutStructuredData } from "@/components/cummon/structured-data";
@@ -14,8 +22,9 @@ export function AboutPage() {
       </Link>
       <section className="maker-intro" aria-labelledby="maker-title">
         <div>
-          <span className="maker-eyebrow">INDEPENDENT. USEFUL. OPEN TO EVERYONE.</span>
-          <h1 id="maker-title">About Ramupod</h1>
+          <h1 id="maker-title">
+            About <span>Ramupod</span>
+          </h1>
           <p className="maker-lead">Useful tools. Less effort.</p>
           <p>
             Ramupod brings useful online tools together in one place. Write notes, work
@@ -43,7 +52,9 @@ export function AboutPage() {
       </section>
       <section className="maker-principles" aria-label="Why Ramupod exists">
         <article>
-          <span>01 / PURPOSE</span>
+          <span aria-hidden="true">
+            <Wrench size={21} />
+          </span>
           <h2>Small tasks deserve good tools.</h2>
           <p>
             Taking notes, checking text length, formatting data, or comparing changes
@@ -51,7 +62,9 @@ export function AboutPage() {
           </p>
         </article>
         <article>
-          <span>02 / ENGINEERING</span>
+          <span aria-hidden="true">
+            <Code2 size={21} />
+          </span>
           <h2>Thoughtful at every layer.</h2>
           <p>
             This toolkit brings together TypeScript, reusable interfaces, browser-side
@@ -61,7 +74,9 @@ export function AboutPage() {
           </p>
         </article>
         <article>
-          <span>03 / CONNECTION</span>
+          <span aria-hidden="true">
+            <MessageCircle size={21} />
+          </span>
           <h2>Let’s build something useful.</h2>
           <p>
             For product feedback, questions, or collaborations, reach the creator through
@@ -71,7 +86,6 @@ export function AboutPage() {
       </section>
       <section className="maker-contact" aria-labelledby="maker-contact-title">
         <div>
-          <span className="maker-eyebrow">START A CONVERSATION</span>
           <h2 id="maker-contact-title">Have a question or an idea?</h2>
           <a className="maker-email" href={`mailto:${creator.email}`}>
             {creator.email}

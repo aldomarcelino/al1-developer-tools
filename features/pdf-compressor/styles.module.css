@@ -37,19 +37,19 @@
 
 .option:hover,
 .option:has(:checked) {
-  border-color: var(--accent);
-  background: var(--soft);
+  border-color: var(--selected-border);
+  background: var(--control-hover-bg);
 }
 
 .option:has(:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .option input {
   flex: none;
   margin-top: 4px;
-  accent-color: #0f3528;
+  accent-color: var(--ink);
 }
 
 .option strong {
@@ -71,10 +71,11 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--soft);
-  color: var(--accent);
+  background: var(--palette-lime);
+  border: 1px solid var(--ink);
+  color: var(--ink);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .limit label {
@@ -92,7 +93,7 @@
 }
 
 .resultHeading svg {
-  color: var(--accent);
+  color: var(--accent-orange);
 }
 
 .resultHeading h2 {

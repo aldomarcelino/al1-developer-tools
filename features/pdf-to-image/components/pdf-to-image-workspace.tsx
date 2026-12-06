@@ -1,5 +1,9 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Images,
@@ -230,6 +234,7 @@ export function PdfToImageWorkspace() {
           status: "done",
           message: `Finished rendering ${totalPages} pages!`,
         });
+        trackToolUsed("pdf-to-image");
         setNotice(
           `Successfully converted ${totalPages} page(s) to ${currentOptions.format.toUpperCase()} format.`
         );
@@ -256,6 +261,8 @@ export function PdfToImageWorkspace() {
     setFile(selectedFile);
     void startConversion(selectedFile, options);
   }
+
+  useToolFile("pdf-to-image", (source) => handleFiles([source]));
 
   function handleFormatChange(val: string) {
     const newFormat = val as ImageFormat;

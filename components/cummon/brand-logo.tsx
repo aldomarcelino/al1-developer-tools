@@ -1,21 +1,6 @@
 import { brandMark } from "@/config/brand";
 
-/**
- * Renders the Ramupod brand mark.
- *
- * Interlocking "Cr" + "p" emblem from the brand identity.
- * Automatically adapts:
- *   - Dark mode: "Cr" turns white (#FFFFFF)
- *   - Light mode: "Cr" turns forest ink (#0F3528) for high contrast on light backgrounds
- *   - Footer: "Cr" is always white (#FFFFFF) on dark footer surface
- *   - "p" is always neon lime (#B7F425)
- *
- * Props:
- *   size        - height in pixels. Standalone width will be size * 1.75; tile is 1:1. Default 36.
- *   monochrome  - render in currentColor.
- *   tile        - render as square tile with rounded forest green background.
- *   className   - forwarded to wrapper span.
- */
+/** Renders the Ramupod emblem as a standalone mark, tile, or capsule. */
 export function BrandLogo({
   size = 36,
   className = "",
@@ -37,14 +22,10 @@ export function BrandLogo({
   const width = isTile
     ? size
     : isCapsule
-    ? Math.round(size * m.capsuleAspectRatio)
-    : Math.round(size * m.aspectRatio);
+      ? Math.round(size * m.capsuleAspectRatio)
+      : Math.round(size * m.aspectRatio);
 
-  const viewBox = isTile
-    ? m.viewBox
-    : isCapsule
-    ? m.capsuleViewBox
-    : m.standaloneViewBox;
+  const viewBox = isTile ? m.viewBox : isCapsule ? m.capsuleViewBox : m.standaloneViewBox;
 
   return (
     <span
@@ -60,21 +41,40 @@ export function BrandLogo({
         aria-hidden="true"
         className="brand-logo-svg"
       >
-        {isTile && <rect width="1024" height="1024" rx={m.radius} fill={m.forest} />}
+        {isTile && <rect width="1024" height="1024" rx={m.radius} fill={m.ink} />}
         {isCapsule && (
-          <rect x="80" y="260" width="860" height="500" rx={m.capsuleRadius} fill={m.forest} />
+          <rect
+            x="80"
+            y="260"
+            width="860"
+            height="500"
+            rx={m.capsuleRadius}
+            fill={m.ink}
+          />
         )}
         <path
           className="brand-logo-left"
           fillRule="evenodd"
-          fill={monochrome ? "currentColor" : isTile || isCapsule ? m.cream : "var(--brand-ink, #0F3528)"}
+          fill={
+            monochrome
+              ? "currentColor"
+              : isTile || isCapsule
+                ? m.white
+                : `var(--brand-ink, ${m.ink})`
+          }
           d={m.whitePath}
         />
         <path
           className="brand-logo-right"
           fillRule="evenodd"
-          fill={monochrome ? "currentColor" : "var(--brand-lime, #B7F425)"}
-          d={m.limePath}
+          fill={
+            monochrome
+              ? "currentColor"
+              : isTile || isCapsule
+                ? m.orange
+                : `var(--brand-accent, ${m.orangeOnLight})`
+          }
+          d={m.accentPath}
         />
       </svg>
     </span>

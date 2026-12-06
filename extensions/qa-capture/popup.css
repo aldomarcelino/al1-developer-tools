@@ -1,13 +1,10 @@
 @import url("tokens.css");
-:root {
-  color-scheme: light;
-}
 * {
   box-sizing: border-box;
 }
 body {
-  width: 328px;
-  background: #fff;
+  width: 344px;
+  background: var(--bg);
   color: var(--text);
   margin: 0;
   font: 12px/1.5 system-ui;
@@ -20,8 +17,8 @@ header {
 }
 header > span {
   font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.6px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
 }
 header > small {
   margin-left: auto;
@@ -34,7 +31,8 @@ header > small {
 .companion-tabs {
   display: flex;
   background: var(--soft);
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-button);
   padding: 3px;
   margin: 0 12px 14px;
   gap: 2px;
@@ -49,19 +47,23 @@ header > small {
   border: 0;
   background: transparent;
   color: var(--muted);
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   font-size: 11px;
   font-weight: 500;
   transition: all 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion-tab {
+    transition: none;
+  }
 }
 .companion-tab:hover:not(.active) {
   color: var(--text);
 }
 .companion-tab.active {
-  background: #fff;
-  color: #103e3b;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--selected-bg);
+  color: var(--selected-text);
+  font-weight: 750;
 }
 .tab-icon {
   display: inline-flex;
@@ -101,11 +103,14 @@ button:disabled {
   gap: 12px;
   width: 100%;
   padding: 14px 10px;
-  border: 1px solid transparent;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text);
   border-radius: 12px;
   text-align: left;
+}
+.mode + .mode {
+  margin-top: 6px;
 }
 .mode:hover:not(:disabled) {
   background: var(--soft);
@@ -127,9 +132,10 @@ button:disabled {
   place-items: center;
   width: 36px;
   height: 36px;
-  background: var(--soft);
-  border-radius: 10px;
-  color: #103e3b;
+  background: var(--palette-green);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  color: var(--ink);
   flex-shrink: 0;
 }
 .shortcut {
@@ -143,11 +149,15 @@ button:disabled {
   line-height: 1.6;
 }
 .primary {
-  background: #103e3b;
-  color: #fff;
-  border: 1px solid #103e3b;
-  border-radius: 9px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid var(--btn-primary-border);
+  border-radius: var(--radius-button);
   padding: 10px 12px;
+  font-weight: 700;
+}
+.primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
 }
 .quiet {
   background: transparent;
@@ -171,7 +181,6 @@ button:disabled {
   height: 40px;
   flex: 1;
   padding: 10px 12px;
-  border: 1px solid transparent;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -221,7 +230,7 @@ select {
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
-  background: white;
+  background: var(--surface);
 }
 footer {
   border-top: 1px solid var(--border);
@@ -232,7 +241,7 @@ footer {
 button:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #103e3b;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 [hidden] {
@@ -243,16 +252,16 @@ summary:focus-visible {
 }
 #cancel:hover,
 .destructive:hover {
-  background: #fff1f0;
-  color: #b42318;
-  border-color: #ffd6d2;
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--error);
+  border-color: var(--error);
 }
 .destructive {
-  color: #b42318;
+  color: var(--error);
 }
 .glyph.destructive {
-  color: #b42318;
-  background: #fff1f0;
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
 }
 
 /* Screen Recorder Styles */
@@ -260,9 +269,9 @@ summary:focus-visible {
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #f1f6f4;
-  border: 1px solid #d9e6df;
-  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
   margin-bottom: 12px;
 }
 .recording-status-heading,
@@ -275,13 +284,13 @@ summary:focus-visible {
   justify-content: space-between;
 }
 .recording-state {
-  color: #103e3b;
+  color: var(--text);
   font-size: 12px;
 }
 .recording-local {
   font-size: 9px;
   letter-spacing: 0.08em;
-  color: #526b60;
+  color: var(--muted);
 }
 .live-pulse {
   width: 7px;
@@ -299,7 +308,7 @@ summary:focus-visible {
   margin: 0;
   font-size: 10px;
   letter-spacing: -0.01em;
-  color: #526b60;
+  color: var(--muted);
   line-height: 1.6;
 }
 .progress-card[data-state="recording"] #rec-state-detail {
@@ -311,7 +320,7 @@ summary:focus-visible {
   letter-spacing: -0.04em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #103e3b;
+  color: var(--text);
 }
 .rec-actions-group {
   display: grid;
@@ -393,8 +402,8 @@ summary:focus-visible {
 }
 .recording-error {
   padding: 10px;
-  background: #fff1f0;
-  color: #b42318;
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--error);
   border-radius: 8px;
   font-size: 11px;
   line-height: 1.6;
@@ -419,7 +428,7 @@ summary:focus-visible {
 }
 .check-row input[type="checkbox"] {
   cursor: pointer;
-  accent-color: #103e3b;
+  accent-color: var(--accent);
 }
 .studio-shortcut {
   display: flex;

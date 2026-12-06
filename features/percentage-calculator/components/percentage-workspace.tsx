@@ -1,5 +1,7 @@
 "use client";
 
+import { trackToolUsed } from "@/lib/browser/analytics";
+
 import { useState } from "react";
 import { Check, Copy, Percent, RotateCcw, Sparkles } from "lucide-react";
 import {
@@ -57,6 +59,7 @@ export function PercentageWorkspace() {
               value={first}
               onChange={(e) => {
                 setFirst(e.target.value);
+                if (e.target.value && second) trackToolUsed("percentage-calculator");
                 setNotice("");
               }}
               placeholder={mode === "of" ? "20" : "100"}
@@ -69,6 +72,7 @@ export function PercentageWorkspace() {
               value={second}
               onChange={(e) => {
                 setSecond(e.target.value);
+                if (e.target.value && first) trackToolUsed("percentage-calculator");
                 setNotice("");
               }}
               placeholder={mode === "discount" ? "20" : "250"}
@@ -130,6 +134,7 @@ export function PercentageWorkspace() {
               if (!result) return;
               try {
                 await navigator.clipboard.writeText(`${result.value}${result.suffix}`);
+                trackToolUsed("percentage-calculator");
                 setNotice("Result copied with full precision.");
               } catch {
                 setNotice("Could not copy. Select and copy the result manually.");

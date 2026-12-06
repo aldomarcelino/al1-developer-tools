@@ -45,13 +45,13 @@
   border-color: var(--accent);
   color: #ffffff;
   font-weight: 650;
-  box-shadow: 0 2px 6px rgba(14, 54, 60, 0.25);
+  box-shadow: none;
 }
 
 :global([data-theme="dark"] .regex-chip-btn.active):where(.scope, .scope *) {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0e363c;
+  color: var(--ink);
   box-shadow: 0 2px 6px rgba(217, 245, 195, 0.25);
 }
 
@@ -89,7 +89,7 @@
 
 :global(.regex-input-box:focus-within):where(.scope, .scope *) {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3.5px rgba(164, 216, 129, 0.22);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-lime) 45%, transparent);
   background: var(--surface);
 }
 
@@ -158,12 +158,12 @@
   background: var(--accent);
   color: #ffffff;
   font-weight: 800;
-  box-shadow: 0 1px 4px rgba(14, 54, 60, 0.2);
+  box-shadow: none;
 }
 
 :global([data-theme="dark"] .regex-flag-pill.active):where(.scope, .scope *) {
   background: var(--accent);
-  color: #0e363c;
+  color: var(--ink);
   box-shadow: 0 1px 4px rgba(217, 245, 195, 0.2);
 }
 
@@ -245,18 +245,18 @@
 }
 
 :global(.regex-highlight-preview mark):where(.scope, .scope *) {
-  background: rgba(164, 216, 129, 0.35);
-  color: #143306;
+  background: var(--palette-lime);
+  color: var(--ink);
   padding: 2px 5px;
   border-radius: 4px;
-  border: 1px solid rgba(164, 216, 129, 0.6);
-  font-weight: 600;
+  border: 1px solid var(--ink);
+  font-weight: 650;
 }
 
 :global([data-theme="dark"] .regex-highlight-preview mark):where(.scope, .scope *) {
-  background: rgba(164, 216, 129, 0.25);
-  color: #c0f498;
-  border-color: rgba(164, 216, 129, 0.45);
+  background: color-mix(in srgb, var(--palette-lime) 25%, transparent);
+  color: var(--palette-lime);
+  border-color: color-mix(in srgb, var(--palette-lime) 55%, transparent);
 }
 
 /* Match Cards Grid */
@@ -270,9 +270,9 @@
 }
 
 :global(.regex-card-item):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--soft);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -283,7 +283,7 @@
 }
 
 :global(.regex-card-item:hover):where(.scope, .scope *) {
-  border-color: rgba(164, 216, 129, 0.5);
+  border-color: var(--ink);
   transform: translateY(-1px);
 }
 
@@ -298,18 +298,18 @@
 :global(.regex-card-match-val):where(.scope, .scope *) {
   font-family: var(--font-code);
   font-size: 13px;
-  font-weight: 600;
-  background: rgba(164, 216, 129, 0.2);
-  color: #143306;
+  font-weight: 650;
+  background: var(--control-hover-bg);
+  color: var(--text);
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(164, 216, 129, 0.35);
+  border: 1px solid var(--outline);
   word-break: break-all;
 }
 
 :global([data-theme="dark"] .regex-card-match-val):where(.scope, .scope *) {
-  background: rgba(164, 216, 129, 0.18);
-  color: #a4d881;
+  background: color-mix(in srgb, var(--palette-lime) 18%, transparent);
+  color: var(--palette-lime);
 }
 
 :global(.regex-groups-flow):where(.scope, .scope *) {

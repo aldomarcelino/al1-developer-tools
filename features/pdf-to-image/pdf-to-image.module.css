@@ -29,8 +29,9 @@
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
+  background: var(--palette-lime);
+  border: 1px solid var(--ink);
+  color: var(--ink);
   flex-shrink: 0;
 }
 
@@ -132,7 +133,7 @@
 .progressPercent {
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-orange);
   font-family: var(--font-code);
 }
 
@@ -147,7 +148,7 @@
 
 .progressFill {
   height: 100%;
-  background: var(--accent);
+  background: var(--palette-orange);
   border-radius: 999px;
   transition: width 0.25s ease-out;
 }
@@ -180,9 +181,10 @@
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 600;
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
+  font-weight: 700;
+  background: var(--palette-lime);
+  border: 1px solid var(--ink);
+  color: var(--ink);
 }
 
 .previewGrid {
@@ -198,12 +200,15 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .pageCard:hover {
-  border-color: var(--accent);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
   transform: translateY(-2px);
 }
 

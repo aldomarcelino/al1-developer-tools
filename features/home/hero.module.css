@@ -1,26 +1,58 @@
 .hero {
-  padding-block: 24px clamp(34px, 4.5vw, 57px);
-  text-align: center;
+  --hero-panel-padding: clamp(24px, 4vw, 60px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  padding-block: clamp(18px, 3vw, 42px) 16px;
 }
 
-.hero h1 {
+.intro,
+.art {
+  min-width: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--hero-panel-padding);
+  background: var(--surface);
+}
+
+.intro h1 {
   margin: 0;
-  font-size: clamp(36px, 6vw, 64px);
-  font-weight: 650;
-  line-height: 1.19;
-  letter-spacing: -0.045em;
+  font-size: clamp(38px, 5.6vw, 86px);
+  font-weight: 800;
+  line-height: 0.99;
+  letter-spacing: -0.075em;
 }
 
 .headlineAccent {
   display: block;
-  color: var(--green);
+  color: light-dark(#28a576, var(--palette-mint));
+}
+
+@supports (-webkit-text-stroke: 1px black) {
+  .intro h1 {
+    color: var(--surface);
+    letter-spacing: 0.005em;
+    -webkit-text-stroke: clamp(1.5px, 0.03em, 2.5px) var(--text);
+  }
+
+  .headlineAccent {
+    -webkit-text-stroke-color: light-dark(var(--ink), #d8ffef);
+  }
 }
 
 .summary {
-  margin: 25px auto 22px;
+  max-width: 39ch;
+  margin-top: 24px;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.9;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.65;
   text-wrap: pretty;
 }
 
@@ -28,15 +60,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 10px;
   margin-top: 26px;
 }
 
+.heroLinks :global(.button),
 .heroLinks .searchTrigger {
-  width: min(100%, 218px);
-  min-height: 46px;
-  padding-inline: 16px;
+  min-height: 48px;
+  border-radius: 999px;
+}
+
+.heroLinks .searchTrigger {
+  width: min(100%, 164px);
+  padding-inline: 14px;
+  border-color: var(--border-strong);
 }
 
 .searchTrigger > span:last-child {
@@ -46,15 +83,223 @@
 .heroNote {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 18px 0 0;
+  gap: 7px;
+  margin-top: 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-@media (max-width: 540px) {
-  .summary {
-    margin-block: 16px 18px;
+.art {
+  position: relative;
+  container-type: size;
+  min-height: 360px;
+  overflow: hidden;
+  background: var(--palette-orange);
+}
+
+.artGrid {
+  position: absolute;
+  inset: var(--hero-panel-padding);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background-image:
+    linear-gradient(to right, #20251d29 1px, transparent 1px),
+    linear-gradient(to bottom, #20251d29 1px, transparent 1px);
+  background-position: center;
+  background-size: 36px 36px;
+}
+
+.artScene {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(76cqw, 107cqh, 420px);
+  aspect-ratio: 1.28;
+  translate: -50% -50%;
+}
+
+.artRing,
+.artCapsule,
+.artArc,
+.artSpark,
+.artEdgeRing,
+.artEdgeArc,
+.artEdgeDot {
+  position: absolute;
+  aspect-ratio: 1;
+}
+
+.artEdgeRing {
+  left: calc(50% + 124px);
+  bottom: calc(50% + 104px);
+  width: 172px;
+  border: 24px solid var(--ink);
+  border-radius: 50%;
+  background: var(--palette-orange);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.artEdgeArc {
+  top: calc(50% + 88px);
+  right: calc(50% + 112px);
+  width: 196px;
+  border: 1px solid var(--ink);
+  border-radius: 0 100% 0 0;
+  background: var(--palette-lime);
+}
+
+.artEdgeDot {
+  top: calc(50% + 151px);
+  left: calc(50% + 138px);
+  width: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--palette-lilac);
+}
+
+.artRing {
+  top: 8%;
+  left: 8%;
+  width: 57%;
+  border: clamp(15px, 7cqw, 46px) solid var(--ink);
+  border-radius: 50%;
+}
+
+.artCapsule {
+  z-index: 1;
+  top: 36%;
+  left: 33%;
+  width: 63%;
+  aspect-ratio: 2.6;
+  rotate: -26deg;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--palette-lilac);
+}
+
+.artCapsule::after {
+  position: absolute;
+  top: 15%;
+  right: 6%;
+  height: 70%;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+
+.artArc {
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  border: 1px solid var(--ink);
+  border-radius: 100% 0 0;
+  background: var(--palette-green);
+}
+
+.artSpark {
+  bottom: 11%;
+  left: 12%;
+  width: 16%;
+  background: var(--ink);
+  clip-path: polygon(
+    50% 0,
+    63% 37%,
+    100% 50%,
+    63% 63%,
+    50% 100%,
+    37% 63%,
+    0 50%,
+    37% 37%
+  );
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .artGrid span {
+    translate: calc(
+        var(--art-pointer-x, 0px) * var(--travel-x) + var(--art-drift-x, 0px) *
+          var(--drift)
+      )
+      calc(
+        var(--art-pointer-y, 0px) * var(--travel-y) + var(--art-drift-y, 0px) *
+          var(--drift)
+      );
+    transition:
+      translate 180ms ease-out,
+      rotate 180ms ease-out;
+  }
+
+  .artRing {
+    --travel-x: 0.48;
+    --travel-y: 0.35;
+    --drift: 0.7;
+  }
+
+  .artCapsule {
+    --travel-x: 0.85;
+    --travel-y: 0.65;
+    --drift: -0.7;
+    rotate: calc(-26deg + var(--art-turn, 0deg));
+  }
+
+  .artArc {
+    --travel-x: 0.55;
+    --travel-y: 0.55;
+    --drift: 0.55;
+  }
+
+  .artSpark {
+    --travel-x: 0.75;
+    --travel-y: 0.85;
+    --drift: 1;
+    rotate: calc(var(--art-turn, 0deg) * -1.5);
+  }
+
+  .artEdgeRing {
+    --travel-x: 0.28;
+    --travel-y: 0.35;
+    --drift: -0.5;
+  }
+
+  .artEdgeArc {
+    --travel-x: 0.42;
+    --travel-y: 0.3;
+    --drift: 0.6;
+  }
+
+  .artEdgeDot {
+    --travel-x: 0.7;
+    --travel-y: 0.7;
+    --drift: -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .intro h1 {
+    font-size: clamp(42px, 9.3vw, 72px);
+  }
+
+  .art {
+    min-height: clamp(210px, 58vw, 320px);
+  }
+
+  .artScene {
+    width: min(84%, 60vw, 350px);
+  }
+}
+
+@media (max-width: 420px) {
+  .heroLinks .searchTrigger {
+    width: auto;
+  }
+
+  .searchTrigger :global(.search-trigger-kbd) {
+    display: none;
   }
 }
