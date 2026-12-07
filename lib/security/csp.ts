@@ -1,26 +1,30 @@
 import { analyticsMeasurementId } from "../../config/analytics.ts";
 
 /** Static assets need no inline scripts; HTML receives a fresh nonce in proxy.ts. */
-export function contentSecurityPolicy(nonce?: string, development = false): string {
+export function contentSecurityPolicy(
+  nonce?: string,
+  development = false,
+  latexRuntime = false
+): string {
   if (nonce && !/^[A-Za-z0-9+/=_-]+$/.test(nonce)) {
     throw new Error("Invalid CSP nonce.");
   }
   return [
     "default-src 'self'",
-    `script-src 'self'${nonce ? ` 'nonce-${nonce}' 'strict-dynamic'` : ""}${development ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}${latexRuntime ? " blob: 'wasm-unsafe-eval'" : nonce ? " 'strict-dynamic'" : ""}${development ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     // Interactive controls use React style attributes (sliders, tooltips, previews).
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    `connect-src 'self' blob:${development ? " ws: wss:" : ""}${
+    `connect-src 'self' blob:${development ? " ws: wss:" : ""}${latexRuntime ? " https://packages.siglum.org" : ""}${
       analyticsMeasurementId
         ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com"
         : ""
     }`,
     "worker-src 'self' blob:",
-    "frame-ancestors 'none'",
+    latexRuntime ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

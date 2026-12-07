@@ -5,6 +5,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
 import { useMemo, useRef, useState } from "react";
@@ -160,7 +161,7 @@ export function DiffWorkspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Text & JSON Diff Viewer" icon={<FileDiff size={24} />} />
+      <ToolHeader toolSlug="diff-viewer" title="Text & JSON Diff Viewer" icon={<FileDiff size={24} />} />
 
       {/* Unified Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -265,16 +266,14 @@ export function DiffWorkspace() {
       <div className="markdown-format-toolbar">
         <div className="diff-toolbar-options">
           <label className="diff-checkbox-label">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={ignoreWhitespace}
               onChange={(e) => setIgnoreWhitespace(e.target.checked)}
             />
             <span>Ignore whitespace</span>
           </label>
           <label className="diff-checkbox-label">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={ignoreCase}
               onChange={(e) => setIgnoreCase(e.target.checked)}
             />
@@ -282,8 +281,7 @@ export function DiffWorkspace() {
           </label>
           {mode === "json" && (
             <label className="diff-checkbox-label">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={normalizeJson}
                 onChange={(e) => setNormalizeJson(e.target.checked)}
               />

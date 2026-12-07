@@ -1,0 +1,486 @@
+.workspace {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 32px;
+  min-width: 0;
+}
+
+.workspace [hidden] {
+  display: none;
+}
+.workspace :is(h2, h3, h4, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pageHeading {
+  min-width: 0;
+}
+.pageHeading :global(.workspace-heading) {
+  margin-bottom: 8px;
+}
+.pageHeading p {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.workspaceBar {
+  display: flex;
+  gap: 9px 18px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.projectContext,
+.localNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.projectContext svg,
+.localNote svg {
+  flex: none;
+}
+.workspaceTabs,
+.sourceTabs {
+  max-width: 100%;
+}
+.workspaceTabs :global(.segmented-tab-btn),
+.sourceTabs :global(.segmented-tab-btn) {
+  min-height: 38px;
+}
+
+.views {
+  min-width: 0;
+}
+.panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 26px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.panelHeader,
+.toolbarRow {
+  display: flex;
+  gap: 8px 14px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.panelHeader {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.panelHeading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.panelTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: clamp(1.18rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.panelIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+.geoSquare {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--palette-orange);
+  flex: none;
+}
+.toolbarGroup {
+  display: flex;
+  gap: 7px 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.toolbarGroup :global(.action-button) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lookupBody,
+.lookupForm,
+.editorFields,
+.candidateList {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.lookupForm {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.lookupForm > button {
+  min-height: 44px;
+  margin-top: 25px;
+}
+.lookupBody {
+  padding-block: 4px;
+}
+.lookupBody > .toolbarRow {
+  align-items: flex-start;
+}
+.candidateList {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-popup);
+  background: var(--surface-inset);
+}
+.candidateCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.composeGrid,
+.grid2,
+.grid3,
+.settings,
+.bibTools,
+.filters {
+  display: grid;
+  min-width: 0;
+  gap: 13px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.composeGrid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(14px, 3vw, 32px);
+}
+.grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.editorFields h3,
+.preview h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.selectField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.selectField > span,
+.settings :global(.indent-label),
+.exportGroup :global(.indent-label),
+.filters :global(.indent-label) {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.settings :global(.select-stacked),
+.exportGroup :global(.select-stacked),
+.filters :global(.select-stacked) {
+  gap: 6px;
+}
+.settings :global(.select-trigger),
+.exportGroup :global(.select-trigger),
+.filters :global(.select-trigger) {
+  min-height: 44px;
+}
+
+.authors {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  justify-items: start;
+}
+.authors legend {
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+.authorRow {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.authorRow strong {
+  font-size: 0.84rem;
+}
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.preview {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  padding: clamp(13px, 2vw, 19px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-popup);
+  background: var(--surface-inset);
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 17px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  background: var(--surface);
+}
+.output {
+  display: grid;
+  gap: 8px;
+}
+.outputCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 9px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.outputCard h4 {
+  grid-column: 1;
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.outputCard :is(p, .formattedCitation) {
+  grid-column: 1;
+}
+.outputCard > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.outputCard:first-child > button {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+}
+.formattedCitation {
+  min-width: 0;
+  padding-inline-start: 20px;
+  text-indent: -20px;
+  overflow-wrap: anywhere;
+  font-size: 0.93rem;
+  line-height: 1.64;
+}
+.formattedCitation :is(i, em) {
+  font-style: italic;
+}
+.comparison {
+  display: grid;
+  gap: 12px;
+}
+.comparison dt {
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.comparison dd {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.bibTools {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.68fr);
+  align-items: end;
+}
+.exportGroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+.exportGroup > button {
+  min-height: 44px;
+}
+.filters {
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+}
+.references {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.bibCard {
+  min-width: 0;
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+.references:has(.bibCard:nth-child(51)) .bibCard {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 126px;
+}
+.bibCard > .toolbarRow {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.tag,
+.warningPill,
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tag {
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-button);
+}
+.warningPill {
+  color: var(--accent-orange);
+}
+.verified {
+  color: var(--success);
+}
+.warningPill svg,
+.verified svg {
+  flex: none;
+}
+.muted {
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.score {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.projectButton {
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+}
+.projectButton span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  white-space: normal;
+}
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+}
+.faqCard {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.faqCard h3 {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.faqCard p {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.faqCard a {
+  color: var(--accent-orange);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  .composeGrid,
+  .bibTools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 610px) {
+  .workspace,
+  .panel {
+    gap: 13px;
+  }
+  .lookupForm,
+  .filters,
+  .grid2,
+  .grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lookupForm > button {
+    margin-top: 0;
+    justify-self: stretch;
+  }
+  .workspaceTabs,
+  .sourceTabs {
+    width: 100%;
+  }
+  .workspaceTabs :global(.segmented-tab-btn),
+  .sourceTabs :global(.segmented-tab-btn) {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  .candidateCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .candidateCard button {
+    justify-self: start;
+  }
+  .projectContext {
+    flex-basis: 100%;
+  }
+}

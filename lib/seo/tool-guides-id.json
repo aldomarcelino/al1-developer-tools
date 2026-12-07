@@ -1,0 +1,664 @@
+{
+  "latex-editor": {
+    "steps": [
+      "Edit contoh laporan praktikum atau buka file .tex berformat UTF-8.",
+      "Kompilasi dengan pdfLaTeX, lalu cek pratinjau dan log jika ada error.",
+      "Unduh PDF dan simpan file .tex untuk diedit lagi."
+    ],
+    "example": "Coba laporan hukum Hooke untuk melihat judul bagian, persamaan bernomor, dan tabel pengukuran.",
+    "result": "PDF dibuat di browser. Sumber LaTeX bisa diunduh terpisah.",
+    "note": "Periksa log kompilasi jika PDF belum muncul. Simpan file sumber sebelum menutup halaman."
+  },
+  "caption-formatter": {
+    "steps": [
+      "Tempel draf caption.",
+      "Tambahkan hashtag dan cek pratinjau.",
+      "Salin hasilnya ke aplikasi media sosial."
+    ],
+    "example": "Tempel caption yang diakhiri #Campus, lalu tambahkan campus, StudentLife di kolom hashtag.",
+    "result": "Hashtag asli tetap ada dan #StudentLife muncul di baris tersendiri.",
+    "note": "Alat merapikan spasi di akhir baris dan membuang hashtag tambahan yang sudah ada. Hitungan karakter bisa berbeda di platform tujuan."
+  },
+  "utm-link-builder": {
+    "steps": [
+      "Tempel URL tujuan lengkap.",
+      "Isi sumber, medium, dan nama kampanye.",
+      "Salin URL yang sudah diberi parameter untuk dibagikan."
+    ],
+    "example": "Isi sumber dengan instagram, medium dengan social, dan kampanye dengan campus-event.",
+    "result": "Parameter UTM ditambahkan dan parameter lain tetap ada.",
+    "note": "Sumber, medium, dan kampanye wajib ada pada hasil akhir. Kolom kosong mempertahankan parameter lama. Alat tidak membuka URL yang dibuat."
+  },
+  "cv-builder": {
+    "steps": [
+      "Isi nama dan informasi kontak.",
+      "Tambahkan pengalaman, proyek, pendidikan, dan keahlian yang relevan.",
+      "Unduh Word atau buka dialog cetak untuk menyimpan PDF."
+    ],
+    "example": "Tambahkan proyek kampus dan jelaskan satu hasil yang bisa diukur.",
+    "result": "CV satu kolom berisi bagian yang sudah diisi.",
+    "note": "Bagian opsional yang kosong tidak ditampilkan. DOCX bisa diedit. Draf tersimpan sementara di tab dan terhapus saat dimuat ulang."
+  },
+  "job-application-tracker": {
+    "steps": [
+      "Tambahkan lamaran dengan nama perusahaan dan posisi, atau muat data contoh untuk mencoba ruang kerja.",
+      "Pindahkan kartu antar tahapan di papan Kanban atau tampilan Daftar, lalu jadwalkan interview dan tenggat tes di detail lamaran.",
+      "Pantau aksi terdekat, ekspor jadwal ke file .ics, dan buka Analitik untuk melihat rasio respons serta konversi."
+    ],
+    "example": "Catat lamaran Frontend Engineer, pindahkan dari Dilamar ke Screening, lalu jadwalkan interview HR dengan pengingat follow-up 7 hari.",
+    "result": "Pipeline, kalender rekrutmen, dan statistik funnel diperbarui otomatis secara privat di browser Anda.",
+    "note": "Data lamaran, catatan, dan informasi gaji disimpan secara lokal di browser (IndexedDB/localStorage). Jika data browser dibersihkan, data lokal akan hilang, jadi ekspor cadangan JSON secara berkala."
+  },
+  "watermark-ktp-kk": {
+    "steps": [
+      "Unggah foto KTP/KK (JPG, PNG, WebP) atau file PDF, atau coba dengan contoh KTP fiktif.",
+      "Pilih preset keperluan seperti Lamaran kerja, isi nama instansi penerima serta tanggal, lalu atur gaya tata letak watermark.",
+      "Unduh hasil gambar, PDF ter-rasterisasi, atau arsip ZIP langsung dari browser."
+    ],
+    "example": "Pilih keperluan Lamaran kerja, isi PT Contoh Indonesia, dan gunakan pola Berulang dengan opasitas 25%.",
+    "result": "Dokumen ekspor menyatukan watermark dan sensor secara permanen ke dalam piksel tanpa metadata tersembunyi.",
+    "note": "Dokumen hanya disimpan di memori sementara browser dan langsung hilang saat halaman dimuat ulang. Watermark membantu mencegah penyalahgunaan, tetapi tidak menjamin dokumen tidak dapat dimanipulasi."
+  },
+  "pas-foto-studio": {
+    "steps": [
+      "Unggah foto potret, ambil langsung lewat kamera perangkat, atau coba contoh foto sintetis.",
+      "Pilih ukuran pas foto (2x3, 3x4, 4x6 cm, atau kustom), hapus lalu ganti warna background, serta atur posisi dan pencahayaan.",
+      "Unduh file digital (dengan target ukuran KB opsional) atau susun lembar siap cetak 4R/A4."
+    ],
+    "example": "Pilih ukuran 3x4 cm pada 300 DPI, hapus background, ganti warna merah (#DB1514), lalu buat lembar cetak 4R berisi 8 foto.",
+    "result": "File pas foto atau PDF lembar cetak dengan dimensi fisik akurat dan tanpa metadata EXIF.",
+    "note": "Seluruh pemrosesan berjalan lokal di browser. Ukuran nominal dan warna background dapat berbeda pada tiap instansi, sehingga pastikan mengecek syarat resmi instansi tujuan."
+  },
+  "graduation-thesis-planner": {
+    "steps": [
+      "Pilih jenjang, lalu isi SKS yang sudah diambil, syarat total SKS, semester saat ini, dan batas SKS.",
+      "Bandingkan beban kuliah dan tambahkan syarat tugas akhir yang sudah dikonfirmasi ke kampus.",
+      "Buka detail tahapan dari peta atau jadwal untuk memperbarui progres dan tanggal."
+    ],
+    "example": "Coba contoh S1 dengan 96 dari 144 SKS sudah selesai.",
+    "result": "Bandingkan perkiraan penyelesaian SKS dan ikuti tahapan tugas akhir sampai yudisium.",
+    "note": "Rencana disimpan di browser. Tanggal merupakan perkiraan berdasarkan beban SKS dan pengaturan tahapan."
+  },
+  "screen-recorder": {
+    "steps": [
+      "Pasang Ramupod Companion di Chrome desktop dan buka tab yang akan direkam.",
+      "Pilih Record this tab di popup ekstensi. Tekan Alt+Shift+H untuk menampilkan atau menyembunyikan kontrol.",
+      "Akhiri dari popup atau dengan Alt+Shift+S, lalu periksa dan unduh video di sini."
+    ],
+    "example": "Rekam tiga langkah pendaftaran dan perbesar bagian konfirmasi terakhir.",
+    "result": "Gunakan zoom untuk menyorot area tertentu. Kontrol, coretan, atau tampilan kamera yang terlihat akan ikut terekam.",
+    "note": "Rekaman WebM diproses di perangkat. Halaman sistem browser tidak bisa direkam. Unduh rekaman sebelum menutup penampil."
+  },
+  "image-compressor": {
+    "steps": [
+      "Tambahkan gambar JPG, PNG, WebP, atau GIF.",
+      "Pilih format hasil, kualitas, dan ukuran baru jika diperlukan.",
+      "Bandingkan pratinjau dan ukuran hasil, lalu unduh satu file atau ZIP."
+    ],
+    "example": "Pilih WebP dan kurangi lebar foto JPG yang ingin dipasang di situs.",
+    "result": "Gambar hasil konversi ditampilkan bersama ukuran filenya. Penghematan bergantung pada sumber dan pengaturan.",
+    "note": "Periksa kualitas hasil sebelum mengganti file asli. Dukungan transparansi dan animasi bergantung pada format yang dipilih."
+  },
+  "speech-to-text": {
+    "steps": [
+      "Pilih bahasa pengenalan suara di browser yang mendukung dikte.",
+      "Izinkan akses mikrofon dan mulai bicara di tempat yang tenang.",
+      "Hentikan dikte, perbaiki kesalahan, lalu salin atau unduh transkrip."
+    ],
+    "example": "Diktekan ringkasan rapat dan cek ejaan nama sebelum dibagikan.",
+    "result": "Transkrip bisa diedit. Browser dapat mengirim audio ke layanan pengenalan suara dan dukungan offline bergantung pada browser.",
+    "note": "Ketersediaan bahasa dan hasil pengenalan bergantung pada browser. Periksa ulang transkrip sebelum digunakan."
+  },
+  "pdf-compressor": {
+    "steps": [
+      "Pilih atau seret satu PDF hingga 50 MB.",
+      "Pilih tingkat kompresi. Jika ada batas unggahan, cek batas itu lebih dulu.",
+      "Bandingkan ukuran awal dan hasil, lalu unduh PDF yang sudah dikompres."
+    ],
+    "example": "Untuk mengirim PDF di bawah 1 MB, pilih kompresi seimbang dan masukkan batas 1 MB.",
+    "result": "Jika hasil masih terlalu besar, coba kompresi kuat dan pastikan gambar tetap terbaca.",
+    "note": "Gunakan satu PDF tanpa enkripsi dan tanpa tanda tangan digital hingga 50 MB. Kompresi kuat dapat mengurangi ketajaman gambar. Teks yang dapat diseleksi tetap bisa diseleksi. PDF yang isinya hanya teks atau sudah optimal bisa tetap mendekati ukuran aslinya. File diproses di perangkat."
+  },
+  "pdf-merge-split": {
+    "steps": [
+      "Tambahkan PDF statis yang mau digabung atau dipisah.",
+      "Pilih dan urutkan halaman. Untuk hasil pindai dua sisi, gunakan opsi gabung halaman depan dan belakang.",
+      "Ekspor satu PDF gabungan atau unduh halaman terpilih sebagai PDF terpisah dalam ZIP."
+    ],
+    "example": "Gabungkan halaman 1 dan 3 dari laporan dengan satu halaman sampul.",
+    "result": "PDF baru berisi halaman pilihan sesuai urutan di layar.",
+    "note": "Batasnya 10 file, 25 MB per file, 50 MB gabungan, dan 300 halaman. Hingga 100 halaman pilihan bisa diekspor sebagai ZIP dengan batas 100 MB. PDF terenkripsi, formulir interaktif, dan file bertanda tangan digital tidak didukung. Salinan bisa kehilangan penanda halaman atau fitur lain di tingkat dokumen. Periksa hasil sebelum dibagikan."
+  },
+  "json-formatter": {
+    "steps": [
+      "Tempel JSON atau buka file JSON dari perangkat.",
+      "Pilih indentasi dan rapikan format, atau ringkas JSON dengan minify.",
+      "Perbaiki error sintaks, lalu salin atau unduh hasil."
+    ],
+    "result": "JSON lebih mudah dibaca dengan indentasi yang rapi.",
+    "note": "Alat memeriksa sintaks JSON. Aturan data aplikasi tetap perlu diperiksa di sistem yang memakainya."
+  },
+  "text-to-speech": {
+    "steps": [
+      "Masukkan teks yang ingin didengar.",
+      "Pilih suara, kecepatan, dan tinggi nada.",
+      "Putar teks dan jeda bila perlu untuk meninjau kata-katanya."
+    ],
+    "example": "Bacakan draf pengumuman dengan tempo lebih lambat.",
+    "result": "Browser membacakan teks dengan suara yang tersedia.",
+    "note": "Sebagian suara bisa memakai layanan jarak jauh. Pilihan suara dan dukungan offline bergantung pada browser dan sistem."
+  },
+  "qa-bug-report": {
+    "steps": [
+      "Mulai rekam dari ekstensi Ramupod untuk Chrome sebelum mengulangi bug.",
+      "Buka bukti yang terekam, lalu tinjau request dan tangkapan layar.",
+      "Periksa penyamaran data, tambahkan langkah reproduksi, dan ekspor laporan."
+    ],
+    "example": "Rekam pengiriman formulir yang gagal, lalu sertakan status HTTP dan langkah untuk mengulangnya.",
+    "result": "Laporan mencantumkan data yang terekam, bagian yang hilang, dan nilai yang disamarkan.",
+    "note": "Periksa kredensial dan informasi pribadi pada teks serta tangkapan layar sebelum membagikan laporan. Data diproses secara lokal."
+  },
+  "qr-code-generator": {
+    "steps": [
+      "Pilih tautan, teks, atau Wi-Fi.",
+      "Isi datanya dan buat kode QR.",
+      "Unduh PNG atau SVG, lalu uji pindai dari ponsel sebelum dicetak."
+    ],
+    "result": "Kode QR berisi alamat situs yang dimasukkan.",
+    "note": "Kode statis menyimpan isi yang dimasukkan dan tidak melacak pemindaian. Hindari membagikan kode Wi-Fi berisi kata sandi pribadi."
+  },
+  "barcode-generator": {
+    "steps": [
+      "Pilih format barcode seperti CODE 128 untuk stok atau EAN-13 untuk ritel.",
+      "Masukkan nilai barcode atau pindah ke mode Buat Massal untuk impor CSV atau urutan nomor.",
+      "Atur ukuran, warna, dan margin, lalu unduh SVG, PNG, JPEG, PDF, atau cetak lembar label."
+    ],
+    "example": "SKU-00001 (CODE 128) atau 5901234123457 (EAN-13)",
+    "result": "Barcode vektor atau resolusi tinggi beserta perhitungan digit pemeriksa otomatis dan peringatan keterbacaan.",
+    "note": "Semua pemrosesan berjalan lokal di browser tanpa unggah server. Validasi struktur tidak otomatis mendaftarkan GTIN resmi ke GS1. Uji pindai hasil cetak pada skala 100% sebelum mencetak banyak."
+  },
+  "class-schedule-maker": {
+    "steps": [
+      "Mulai dari jadwal kosong, muat contoh jadwal kuliah, atau impor daftar kelas dari CSV atau teks.",
+      "Tambahkan mata kuliah dan sesi mingguan, lalu periksa deteksi bentrok serta ringkasan SKS secara otomatis.",
+      "Buka Desainer Jadwal atau Ekspor untuk memilih template dan mengunduh wallpaper HP, PDF siap cetak, atau file kalender ICS."
+    ],
+    "example": "Pemrograman Web (3 SKS) pada Senin 08:00-10:00 dan Rabu 13:00-15:00",
+    "result": "Jadwal mingguan yang bebas bentrok lengkap dengan total SKS, analisis waktu luang, dan file wallpaper atau PDF siap pakai.",
+    "note": "Semua data jadwal diproses dan disimpan lokal di browser. Simpan cadangan JSON secara berkala agar jadwal tidak hilang saat data situs dibersihkan."
+  },
+  "citation-generator": {
+    "steps": [
+      "Tempel DOI, ISBN, PMID, URL website, atau judul artikel pada kolom pencarian universal, atau isi secara manual.",
+      "Periksa metadata yang diambil, atur penulis nama tunggal Indonesia atau institusi bila perlu, lalu pilih gaya sitasi.",
+      "Salin daftar pustaka, sitasi dalam teks, atau catatan kaki, lalu simpan ke proyek skripsi dan ekspor ke DOCX, PDF, BibTeX, atau RIS."
+    ],
+    "example": "10.1038/s41586-020-2649-2 (DOI) atau 9780134685991 (ISBN)",
+    "result": "Entri daftar pustaka berstandar CSL, sitasi parenthetical dan narrative, serta pemeriksaan kelengkapan metadata.",
+    "note": "Pencarian DOI, ISBN, PMID, dan URL menghubungi penyedia metadata eksternal. Proyek daftar pustaka tersimpan lokal di browser. Selalu periksa kembali data sitasi terhadap sumber asli."
+  },
+  "svg-optimizer": {
+    "steps": [
+      "Tempel kode SVG atau buka file SVG lokal.",
+      "Atur tingkat optimasi dan presisi sambil membandingkan pratinjau.",
+      "Simpan SVG yang sudah dirapikan atau ekspor ke format kode seperti JSX."
+    ],
+    "example": "Rapikan ikon hasil ekspor desain dan simpan sebagai komponen React.",
+    "result": "SVG atau kode komponen siap ditinjau setelah elemen yang tidak didukung dibuang.",
+    "note": "Cek detail visual setelah menurunkan presisi. Pakai ID unik jika komponen dengan gradien atau masker dirender berulang."
+  },
+  "sql-formatter": {
+    "steps": [
+      "Tempel kueri SQL.",
+      "Atur indentasi dan kapitalisasi kata kunci, lalu rapikan atau ringkas.",
+      "Salin hasil dan periksa lagi di alat basis data yang kamu pakai."
+    ],
+    "result": "Tata letak kueri lebih mudah dibaca.",
+    "note": "Alat tidak membuka koneksi basis data atau menjalankan kueri. Pilih dialek yang sesuai."
+  },
+  "curl-to-code": {
+    "steps": [
+      "Tempel perintah cURL lengkap dengan URL dan opsinya.",
+      "Pilih bahasa atau library tujuan.",
+      "Salin kode dan periksa header, kredensial, dan opsi yang tidak didukung."
+    ],
+    "result": "Potongan kode request dalam format yang dipilih.",
+    "note": "Konversi tidak menghubungi endpoint atau menjalankan request."
+  },
+  "json-to-typescript": {
+    "steps": [
+      "Tempel contoh respons atau objek JSON.",
+      "Pilih interface atau type alias dan atur opsi field.",
+      "Buat tipe dan periksa hasilnya sebelum dipakai di proyek."
+    ],
+    "result": "Tipe hasil menggambarkan id sebagai angka, name sebagai teks, dan active sebagai boolean.",
+    "note": "Satu contoh tidak selalu memuat semua field opsional atau nilai yang mungkin muncul."
+  },
+  "json-yaml-converter": {
+    "steps": [
+      "Pilih format masukan dan hasil. Gunakan format yang sama untuk merapikan dokumen.",
+      "Tempel dokumen atau buka file UTF-8, lalu lakukan konversi.",
+      "Periksa pesan validasi, lalu salin atau unduh hasil."
+    ],
+    "result": "Hasil konversi .env ke JSON berisi APP_NAME dan PORT sebagai teks.",
+    "note": "Tinjau jenis data dan format hasil, terutama jika dokumen memakai fitur yang hanya ada di YAML atau .env."
+  },
+  "invoice-generator": {
+    "steps": [
+      "Pilih Invoice untuk menagih atau Kuitansi untuk mencatat pembayaran.",
+      "Isi pihak yang terlibat, nomor dokumen dan tanggal, lalu tambahkan rincian biaya.",
+      "Periksa total dan unduh PDF A4."
+    ],
+    "example": "Masukkan dua sesi foto seharga Rp350.000 per sesi dan satu jasa edit Rp150.000.",
+    "result": "PDF memuat daftar pihak dan rincian dengan total Rp850.000 sebelum pajak atau diskon.",
+    "note": "Periksa nama, jumlah, pajak, dan informasi pembayaran sebelum mengirim PDF."
+  },
+  "zip-tool": {
+    "steps": [
+      "Buat ZIP baru atau buka arsip ZIP yang sudah ada.",
+      "Cek pratinjau nama file saat menambah awalan, akhiran, penggantian, atau nomor urut.",
+      "Unduh ZIP baru, satu file dari arsip, atau ekstrak ke folder jika browser mendukung."
+    ],
+    "example": "Tambahkan foto kamera, beri awalan nama proyek, lalu pakai nomor urut.",
+    "result": "ZIP baru memuat salinan dengan nama baru dan ekstensi aslinya.",
+    "note": "Periksa nama file sebelum mengunduh atau mengekstraknya. Ekstrak ke folder memerlukan dukungan browser."
+  },
+  "csv-json-converter": {
+    "steps": [
+      "Seret, pilih, atau tempel CSV/TSV. Untuk arah sebaliknya, pilih JSON → CSV.",
+      "Periksa tabel, cari dan filter per kolom, lalu rapikan data sesuai kebutuhan.",
+      "Unduh semua baris hasil pembersihan sebagai CSV atau JSON."
+    ],
+    "result": "Nol di awal seperti 00123 dan nomor telepon dipertahankan sebagai teks. Filter hanya mengubah pratinjau.",
+    "note": "Periksa pemisah dan judul kolom, serta pilih pengaturan spreadsheet sebelum membuka hasil di Excel."
+  },
+  "fake-data-generator": {
+    "steps": [
+      "Pilih templat atau susun field sendiri.",
+      "Tentukan jumlah baris, bahasa data, dan kemungkinan nilai kosong jika perlu.",
+      "Cek hasil lalu ekspor dalam format yang dibutuhkan."
+    ],
+    "example": "Buat 25 baris dengan ID, nama lengkap, dan email untuk contoh tabel.",
+    "result": "Data sintetis yang siap dipakai untuk tes atau demo.",
+    "note": "Identitas dan kredensial yang dibuat bersifat sintetis dan tidak cocok untuk dipakai sebagai data asli atau rahasia produksi."
+  },
+  "diff-viewer": {
+    "steps": [
+      "Tempel teks asli di satu sisi dan versi yang diubah di sisi lain.",
+      "Pilih perbandingan teks atau JSON, lalu atur opsi spasi dan kapitalisasi.",
+      "Periksa penambahan dan penghapusan dalam tampilan berdampingan atau gabungan."
+    ],
+    "example": "Bandingkan respons API sebelum dan sesudah nilai status berubah dari draft ke published.",
+    "result": "Perbedaan antara kedua masukan akan disorot.",
+    "note": "Alat membandingkan masukan tanpa menggabungkannya. Kamu tetap menentukan versi yang benar."
+  },
+  "regex-tester": {
+    "steps": [
+      "Masukkan pola regex JavaScript dan pilih flag.",
+      "Tambahkan teks uji, lalu periksa kecocokan dan grup tangkapan.",
+      "Coba teks pengganti dan periksa hasilnya dengan contoh yang mewakili data asli."
+    ],
+    "example": "Pola: \\d+ · Flag: g · Teks: Pesanan 12, barang 34",
+    "result": "Pola menemukan angka 12 dan 34.",
+    "note": "Sintaks dan perilaku mengikuti regex JavaScript. Uji pola dengan ukuran masukan yang realistis."
+  },
+  "image-resizer": {
+    "steps": [
+      "Buka JPG, PNG, atau WebP, lalu pilih area potong.",
+      "Atur rasio dan ukuran hasil. Kunci rasio jika gambar tidak boleh terentang.",
+      "Buat pratinjau dan unduh dalam format pilihan."
+    ],
+    "example": "Buat foto profil persegi dengan rasio 1:1 dan ukuran 512 × 512 piksel.",
+    "result": "Gambar tersimpan dengan dimensi yang dipilih.",
+    "note": "File sumber dibatasi 30 MB dan 40 megapiksel. Memperbesar gambar kecil tidak mengembalikan detail yang hilang."
+  },
+  "heic-to-jpg": {
+    "steps": [
+      "Tambahkan foto HEIC atau HEIF dari perangkat.",
+      "Pilih kualitas JPG atau gunakan PNG untuk penyimpanan lossless.",
+      "Konversi foto, lalu unduh hasil satu per satu atau sebagai ZIP."
+    ],
+    "example": "Ubah foto ponsel ke JPG sebelum diunggah ke formulir yang tidak menerima HEIC.",
+    "result": "Hasil berupa gambar diam yang bisa dibagikan.",
+    "note": "Metadata, gerakan Live Photo, dan informasi HDR tidak dipertahankan. ZIP hanya berisi konversi yang berhasil."
+  },
+  "image-to-pdf": {
+    "steps": [
+      "Tambahkan JPG atau PNG lalu susun urutannya.",
+      "Pilih ukuran kertas, orientasi, dan margin.",
+      "Buat PDF dan periksa tiap halaman sebelum diunduh."
+    ],
+    "example": "Gabungkan tiga foto kuitansi dalam satu PDF A4, satu kuitansi per halaman.",
+    "result": "PDF berisi gambar sesuai urutan yang dipilih.",
+    "note": "Konversi gambar ke PDF tidak mengenali teks atau membuat scan bisa diedit."
+  },
+  "pdf-to-image": {
+    "steps": [
+      "Buka PDF dan tunggu halamannya dimuat.",
+      "Pilih JPG, PNG, atau WebP serta resolusi hasil.",
+      "Tinjau gambar lalu unduh satu per satu atau sebagai ZIP."
+    ],
+    "example": "Simpan slide presentasi PDF sebagai gambar PNG.",
+    "result": "Setiap halaman menjadi gambar raster.",
+    "note": "Resolusi yang tinggi memakai lebih banyak memori dan tidak menambahkan detail baru pada sumber."
+  },
+  "word-to-pdf": {
+    "steps": [
+      "Buka file DOCX atau DOC lama yang didukung.",
+      "Cek pratinjau, lalu pilih ukuran kertas, orientasi, dan margin.",
+      "Buat PDF dan cek pemenggalan halaman serta formatnya."
+    ],
+    "example": "Ubah surat DOCX singkat menjadi PDF A4.",
+    "result": "PDF mengikuti tampilan dokumen di browser.",
+    "note": "Tata letak kompleks, jenis huruf, dan format DOC lama dapat tampil berbeda dari Microsoft Word."
+  },
+  "pdf-to-word": {
+    "steps": [
+      "Buka PDF yang teksnya bisa diseleksi.",
+      "Pilih alur paragraf atau pertahankan baris asli, lalu pilih format hasil.",
+      "Konversi dan unduh, kemudian periksa dokumen di aplikasi pengolah kata."
+    ],
+    "example": "Ambil teks laporan ke DOCX agar paragrafnya bisa diedit.",
+    "result": "Dokumen Word dibuat ulang dari teks PDF.",
+    "note": "Scan yang hanya berisi gambar perlu OCR di alat lain. Tata letak kompleks mungkin perlu dirapikan manual."
+  },
+  "markdown-editor": {
+    "steps": [
+      "Tulis atau tempel Markdown ke editor.",
+      "Cek judul, daftar, tabel, dan blok kode pada pratinjau.",
+      "Periksa tautan dan gambar sebelum mengekspor."
+    ],
+    "example": "# Catatan rilis\n\n- Perbaikan tombol unduh\n- Contoh JSON baru",
+    "result": "Pratinjau menampilkan satu judul dan daftar berpoin.",
+    "note": "Gambar dari URL eksternal dapat dimuat dari situs sumber saat pratinjau dibuka."
+  },
+  "notes": {
+    "steps": [
+      "Buat catatan dengan judul yang mudah ditemukan.",
+      "Tambahkan judul bagian, daftar, atau ceklis, lalu tunggu indikator tersimpan.",
+      "Ekspor cadangan JSON agar catatan bisa dipulihkan nanti."
+    ],
+    "example": "Buat catatan rapat berisi Keputusan dan Langkah berikutnya, lalu sematkan.",
+    "result": "Catatan tersimpan di browser ini.",
+    "note": "Catatan tidak disinkronkan antarperangkat. Menghapus data situs juga menghapus salinan lokal."
+  },
+  "lorem-ipsum-generator": {
+    "steps": [
+      "Pilih paragraf, kalimat, atau kata, lalu masukkan jumlahnya.",
+      "Pilih apakah teks dimulai dengan Lorem ipsum dolor sit amet, lalu buat teksnya.",
+      "Salin teks ke desain atau unduh sebagai TXT."
+    ],
+    "example": "Buat tiga paragraf untuk menguji tampilan artikel.",
+    "result": "Tiga blok teks pengisi siap ditempel ke desain.",
+    "note": "Teks ini hanya contoh untuk membantu menilai tata letak."
+  },
+  "character-counter": {
+    "steps": [
+      "Tempel atau ketik teks yang ingin dihitung.",
+      "Periksa jumlah karakter, kata, baris, dan byte UTF-8.",
+      "Edit teks dan lihat jumlahnya berubah sebelum menyalin."
+    ],
+    "example": "Hello world",
+    "result": "Ada 11 karakter terlihat, termasuk spasi, dan dua kata.",
+    "note": "Emoji dan tanda gabung dapat menghasilkan hitungan berbeda dari panjang string JavaScript."
+  },
+  "text-cleaner": {
+    "steps": [
+      "Tempel teks dengan spasi tidak rapi, baris ganda, atau huruf campuran.",
+      "Pilih cara membersihkan teks dan gaya kapitalisasi.",
+      "Periksa hasil sebelum menyalin atau mengunduh."
+    ],
+    "example": "Ubah Hello World menjadi snake_case.",
+    "result": "Hasilnya hello_world.",
+    "note": "Pembersihan berjalan sebelum perubahan kapitalisasi. Periksa efek gabungan saat memakai beberapa opsi."
+  },
+  "jwt-decoder": {
+    "steps": [
+      "Tempel JWT yang ingin diperiksa.",
+      "Baca header, payload, dan informasi masa berlaku.",
+      "Periksa tanda tangan dan otorisasi secara terpisah di sistem autentikasi yang dipercaya."
+    ],
+    "example": "Cek apakah token uji memuat claim exp dan audience yang sesuai.",
+    "result": "Isi token bisa dibaca dalam bentuk JSON.",
+    "note": "Token yang bisa dibaca tetap bisa palsu, kedaluwarsa, atau ditujukan untuk aplikasi lain."
+  },
+  "uuid-generator": {
+    "steps": [
+      "Pilih UUID, kata sandi, atau format kunci.",
+      "Atur panjang atau format yang tersedia, lalu buat nilai.",
+      "Salin dengan aman dan simpan rahasia produksi di pengelola rahasia."
+    ],
+    "example": "Buat UUID untuk ID contoh dalam data tes.",
+    "result": "Alat menghasilkan satu ID acak baru.",
+    "note": "Membuat nilai baru tidak mengambil kembali nilai sebelumnya. Simpan nilai yang masih diperlukan."
+  },
+  "hash-generator": {
+    "steps": [
+      "Masukkan teks atau pilih file lokal.",
+      "Pilih SHA-256, SHA-384, atau SHA-512 dan hitung hash.",
+      "Salin hasilnya atau bandingkan dengan checksum dari sumber tepercaya."
+    ],
+    "example": "SHA-256 dari teks UTF-8 abc tanpa baris baru.",
+    "note": "Perubahan satu karakter atau spasi akan mengubah hash. Hash bukan enkripsi.",
+    "result": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad. Jika spasi atau baris baru berubah, hasil hash juga berubah."
+  },
+  "base64-url": {
+    "steps": [
+      "Pilih Base64, Base64URL, encoding URL, atau heksadesimal.",
+      "Pilih encode atau decode, lalu masukkan nilainya.",
+      "Periksa dan salin hasil konversi."
+    ],
+    "example": "Encode Hello ke Base64.",
+    "result": "Hasilnya SGVsbG8=.",
+    "note": "Encoding dapat dibalik dan tidak menyembunyikan isi teks seperti enkripsi."
+  },
+  "cron-builder": {
+    "steps": [
+      "Susun atau masukkan ekspresi cron numerik lima kolom.",
+      "Pilih zona waktu IANA untuk pratinjau.",
+      "Baca penjelasan dan cek jadwal berikutnya sebelum mengatur scheduler."
+    ],
+    "result": "Jadwalnya pukul 09.00 Senin sampai Jumat di zona waktu pilihan.",
+    "note": "Alat hanya menampilkan perkiraan tanggal. Eksekusi dan penjadwalan dikerjakan di sistemmu."
+  },
+  "timestamp-converter": {
+    "steps": [
+      "Pilih arah konversi antara timestamp dan tanggal.",
+      "Masukkan nilainya dan pastikan unitnya detik atau milidetik.",
+      "Bandingkan hasil UTC, waktu lokal, dan ISO sebelum menyalin."
+    ],
+    "example": "Timestamp Unix: 0 detik",
+    "result": "Hasil UTC adalah 1970-01-01T00:00:00.000Z. Waktu lokal bergantung pada zona waktu.",
+    "note": "Pastikan unit dan zona waktu cocok dengan data sumber."
+  },
+  "date-calculator": {
+    "steps": [
+      "Pilih hitung selisih tanggal atau tambah dan kurangi hari.",
+      "Masukkan tanggal dan pilih hari kalender atau hari kerja Senin sampai Jumat.",
+      "Cek apakah tanggal awal dan akhir ikut dihitung sebelum menyalin hasil."
+    ],
+    "example": "Hitung selisih 1 hingga 8 Januari 2026 tanpa menyertakan kedua batas.",
+    "result": "Selisihnya tujuh hari kalender.",
+    "note": "Perhitungan hari kerja mengecualikan akhir pekan. Hari libur nasional tetap dihitung."
+  },
+  "timezone-planner": {
+    "steps": [
+      "Pilih kota acuan, tanggal, dan jam setempat.",
+      "Tambahkan kota yang ingin dibandingkan.",
+      "Cek perbedaan tanggal dan offset UTC, atau cari jam kerja yang beririsan."
+    ],
+    "example": "Bandingkan pukul 09.00 di Jakarta dengan London sebelum mengatur rapat.",
+    "result": "Setiap kota menampilkan jam lokal untuk waktu yang sama.",
+    "note": "Offset dapat berubah karena waktu musim panas. Pakai tanggal rapat yang sebenarnya."
+  },
+  "percentage-calculator": {
+    "steps": [
+      "Pilih persentase dari angka, perubahan persentase, atau diskon.",
+      "Masukkan dua angka sesuai pilihan.",
+      "Cek angka yang menjadi nilai awal sebelum menyalin hasil."
+    ],
+    "example": "Berapa 15% dari 200?",
+    "result": "Hasilnya 30. Jika 200 mendapat diskon 15%, harga akhirnya 170.",
+    "note": "Persentase perubahan dihitung dari nilai awal. Periksa arah perubahan dan pembulatannya."
+  },
+  "unit-converter": {
+    "steps": [
+      "Pilih panjang, berat, suhu, luas, atau ukuran data.",
+      "Masukkan angka serta satuan asal dan tujuan.",
+      "Baca hasil, tukar satuan jika perlu, lalu salin nilainya."
+    ],
+    "example": "Ubah 1 kilometer ke meter.",
+    "result": "Hasilnya 1.000 meter.",
+    "note": "MB dan MiB memakai faktor yang berbeda. Suhu tidak boleh lebih rendah dari nol mutlak."
+  },
+  "color-tools": {
+    "steps": [
+      "Masukkan warna HEX, RGB, atau HSL.",
+      "Lihat representasi lainnya atau pilih warna kedua untuk cek kontras.",
+      "Salin format yang dibutuhkan dan periksa hasil kontras untuk ukuran teksnya."
+    ],
+    "example": "Bandingkan teks #000000 di atas latar #FFFFFF.",
+    "result": "Rasio kontrasnya 21:1.",
+    "note": "Kontras yang lolos hanya berlaku untuk pasangan warna yang dicek."
+  },
+  "ip-inspector": {
+    "steps": [
+      "Buka pemeriksa IP untuk melihat alamat publik dan informasi browser yang tersedia.",
+      "Masukkan IP publik lain atau jalankan pemeriksaan kandidat WebRTC jika perlu.",
+      "Periksa sumber tiap hasil sebelum menyalin informasi."
+    ],
+    "example": "Bandingkan alamat IP publik sebelum dan sesudah berpindah jaringan.",
+    "result": "Lokasi yang tampil memperkirakan titik keluarnya jaringan, bukan lokasi pribadi yang presisi.",
+    "note": "Pencarian IP tambahan dan tes WebRTC menghubungi layanan jaringan. Hasil WebRTC saja tidak membuktikan VPN bocor atau aman."
+  },
+  "pdf-to-markdown": {
+    "steps": [
+      "Pilih PDF dari perangkat.",
+      "Cek Markdown hasil ekstraksi dan atur pemisah halaman atau tingkat judul.",
+      "Salin hasil atau unduh sebagai file .md."
+    ],
+    "example": "Ubah PDF laporan teknis menjadi README Markdown.",
+    "result": "Hasilnya teks Markdown dengan judul, daftar, dan format yang berhasil dikenali.",
+    "note": "Scan berupa gambar tidak bisa diekstrak sebagai teks tanpa OCR. Periksa dokumen dengan tata letak kompleks."
+  },
+  "pdf-editor": {
+    "steps": [
+      "Pilih PDF statis hingga 50 MB.",
+      "Tambahkan teks, sorotan, kotak penutup, bentuk, atau tanda tangan.",
+      "Periksa hasil edit dan urutan halaman, lalu ekspor PDF."
+    ],
+    "example": "Isi formulir persetujuan PDF dan tambahkan tanda tangan yang digambar.",
+    "result": "PDF hasil ekspor memuat anotasi yang ditambahkan.",
+    "note": "Kotak penutup visual tidak menghapus teks asli. Tanda tangan gambar bukan tanda tangan digital berbasis sertifikat."
+  },
+  "scientific-calculator": {
+    "steps": [
+      "Ketik rumus atau pakai tombol kalkulator.",
+      "Pilih mode sudut DEG atau RAD, dan gunakan 2nd untuk fungsi tambahan.",
+      "Tekan Enter atau =, cek hasil, dan buka riwayat jika perlu."
+    ],
+    "example": "Hitung sin(45) * sqrt(100) + ln(e^2) dalam mode DEG.",
+    "result": "Hasil numerik muncul di layar dan bisa disalin.",
+    "note": "Mode sudut memengaruhi hasil trigonometri. Periksa pembulatan sebelum memakai hasil dalam perhitungan lain."
+  },
+  "markdown-to-pdf": {
+    "steps": [
+      "Tulis atau tempel Markdown, atau buka file .md.",
+      "Pilih tema, ukuran kertas, dan margin.",
+      "Periksa pratinjau, lalu unduh atau cetak PDF."
+    ],
+    "example": "Ubah README proyek menjadi laporan A4 dengan tabel, blok kode, dan judul.",
+    "result": "PDF siap disimpan, dibagikan, atau dicetak.",
+    "note": "Konversi berjalan di browser. Periksa tampilan gambar dan pemenggalan halaman sebelum mencetak."
+  },
+  "html-playground": {
+    "steps": [
+      "Tulis HTML, CSS, dan JavaScript di panelnya masing-masing.",
+      "Lihat hasil di pratinjau yang diperbarui saat mengetik.",
+      "Buka konsol untuk melihat log dan error, atau salin kode."
+    ],
+    "example": "Buat contoh halaman dengan latar gradien, flexbox, dan tombol penghitung klik.",
+    "result": "Pratinjau HTML berjalan di iframe terisolasi dengan panel konsol.",
+    "note": "Perilaku yang membutuhkan izin atau akses luar dapat berbeda dari halaman yang dihosting."
+  },
+  "code-to-image": {
+    "steps": [
+      "Tempel potongan kode dan pilih bahasanya.",
+      "Atur tema, latar, jarak tepi, bingkai, dan nomor baris.",
+      "Salin gambar atau unduh PNG, WebP, atau SVG."
+    ],
+    "example": "Ubah fungsi TypeScript menjadi kartu untuk dokumentasi atau media sosial.",
+    "result": "Gambar menampilkan kode dengan sorotan sintaks dan tampilan pilihanmu.",
+    "note": "Periksa pratinjau dan pastikan kode tidak mengandung rahasia sebelum gambar dibagikan."
+  },
+  "screenshot-studio": {
+    "steps": [
+      "Seret, pilih, atau tempel tangkapan layar PNG, JPG, atau WebP, termasuk dari laporan bug.",
+      "Tambahkan panah, sorotan, atau kotak penyamaran. Atur bingkai dan jarak tepi sesuai kebutuhan.",
+      "Unduh PNG dengan resolusi asli dan anotasi yang sudah menyatu."
+    ],
+    "example": "Tunjuk tombol yang rusak dengan panah dan tutup token pengguna sebelum mengekspor.",
+    "result": "PNG memuat anotasi dan area tertutup tidak bisa dipulihkan dari hasil ekspor.",
+    "note": "Blok penutup menimpa piksel hasil. Periksa gambar sebelum dibagikan, terutama area yang memuat informasi pribadi."
+  },
+  "exif-viewer-remover": {
+    "steps": [
+      "Pilih, seret, atau tempel satu foto JPEG.",
+      "Periksa kamera, waktu pengambilan, orientasi, koordinat GPS, dan profil ICC.",
+      "Unduh salinan tanpa metadata pribadi dengan profil warna tetap ada."
+    ],
+    "example": "Cek lokasi pengambilan pada foto ponsel, lalu hapus metadatanya sebelum dibagikan.",
+    "result": "JPEG baru tetap menghadap ke arah yang sama dan profil ICC-nya dipertahankan.",
+    "note": "Alat menghapus EXIF, GPS, XMP, IPTC, komentar, dan gambar mini. Penyesuaian orientasi dapat mengodekan ulang JPEG."
+  },
+  "pdf-compare": {
+    "steps": [
+      "Pilih PDF awal dan PDF revisi, atau buka contoh bawaan.",
+      "Tinjau halaman yang dipasangkan lalu pilih mode tampilan sesuai kebutuhan.",
+      "Telusuri perubahan dan unduh laporan PDF, daftar CSV, atau cuplikan PNG."
+    ],
+    "example": "Bandingkan dua versi proposal untuk menemukan angka berubah, halaman tambahan, dan perubahan tata letak.",
+    "result": "Perbedaan teks dan tampilan bisa ditinjau per halaman.",
+    "note": "PDF hasil scan tanpa lapisan teks masih bisa dibandingkan secara visual. Hasil bukan penilaian atas isi dokumen."
+  },
+  "graphing-calculator": {
+    "steps": [
+      "Masukkan satu atau beberapa fungsi dan atur penggeser parameter.",
+      "Geser dan perbesar grafik untuk melihat akar, titik potong, atau tabel nilai.",
+      "Buka mode Aljabar, Kalkulus, atau Kalkulator untuk mengolah ekspresi."
+    ],
+    "example": "Gambarkan f(x) = x^2 - 4 dan g(x) = x + 2 untuk melihat titik potongnya.",
+    "result": "Grafik interaktif bisa diekspor sebagai PNG, SVG, atau CSV.",
+    "note": "Hasil simbolik dan numerik bergantung pada fungsi serta domainnya. Tinjau diskontinuitas saat membaca grafik."
+  },
+  "pomodoro": {
+    "steps": [
+      "Pilih sesi fokus, istirahat singkat, istirahat panjang, atau durasi bawaan.",
+      "Tekan Mulai atau Spasi. Penghitung tetap berjalan saat berpindah alat.",
+      "Atur durasi, bunyi alarm, dan notifikasi lewat pengaturan."
+    ],
+    "example": "Lakukan empat sesi fokus 25 menit dengan jeda 5 menit, lalu istirahat panjang 15 menit.",
+    "result": "Siklus fokus menampilkan progres, bunyi, dan notifikasi opsional.",
+    "note": "Notifikasi bergantung pada izin browser. Periksa pengaturan volume jika bunyi alarm diperlukan."
+  },
+  "stopwatch": {
+    "steps": [
+      "Tekan Mulai atau Spasi untuk mengukur waktu.",
+      "Tekan Putaran atau L untuk mencatat jeda waktu, lalu beri nama jika perlu.",
+      "Salin ringkasan atau unduh catatan putaran sebagai CSV."
+    ],
+    "example": "Catat beberapa putaran lari dan bandingkan waktu tercepat dan terlambat.",
+    "result": "Waktu dan catatan putaran tetap tersedia saat berpindah tab atau halaman.",
+    "note": "Simpan hasil sebagai CSV jika data masih diperlukan di luar sesi."
+  },
+  "timer": {
+    "steps": [
+      "Isi jam, menit, dan detik, tempel durasi seperti 5m atau 10:00, atau pilih durasi cepat.",
+      "Tekan Mulai dan gunakan tombol tambahan waktu jika perlu.",
+      "Saat waktu habis, browser membunyikan alarm dan dapat menampilkan notifikasi."
+    ],
+    "example": "Mulai hitung mundur 10 menit untuk presentasi dan tambah satu menit saat sesi tanya jawab.",
+    "result": "Sisa waktu muncul di judul tab dan bisa ditampilkan layar penuh.",
+    "note": "Suara memerlukan dukungan Web Audio. Notifikasi hanya muncul jika izin browser tersedia."
+  }
+}

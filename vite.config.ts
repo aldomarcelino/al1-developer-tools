@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import { fileURLToPath } from "node:url";
 import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -8,6 +9,16 @@ export default defineConfig(({ mode }) => {
   const siteUrl = process.env.SITE_URL ?? env.SITE_URL ?? "https://ramupod.com";
   const indexSite = process.env.INDEX_SITE ?? env.INDEX_SITE ?? "false";
   return {
+    resolve: {
+      alias: [
+        {
+          find: /^blake3-wasm\/browser\.js$/,
+          replacement: fileURLToPath(
+            new URL("./features/latex-editor/lib/siglum-blake3.ts", import.meta.url)
+          ),
+        },
+      ],
+    },
     define: {
       "process.env.SITE_URL": JSON.stringify(siteUrl),
       "process.env.GOOGLE_SITE_VERIFICATION": JSON.stringify(

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ArrowRight, Download, FolderOpen, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -168,7 +169,7 @@ export function ZipWorkspace() {
 
   return (
     <div className={"workspace-page page-width " + shared.toolkit}>
-      <ToolHeader title="ZIP, Unzip & Bulk Renamer" icon={<Archive size={24} />} />
+      <ToolHeader toolSlug="zip-tool" title="ZIP, Unzip & Bulk Renamer" icon={<Archive size={24} />} />
       <div className={shared.stack}>
         <SegmentedTabs
           className={styles.tabs}
@@ -230,8 +231,7 @@ export function ZipWorkspace() {
                   ))}
                 </div>
                 <label className={styles.numberOption}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={options.numbered}
                     disabled={busy}
                     onChange={(event) =>

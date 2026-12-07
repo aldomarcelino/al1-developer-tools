@@ -232,7 +232,7 @@ ${html}
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Markdown Editor & Preview" icon={<NotebookPen size={24} />} />
+      <ToolHeader toolSlug="markdown-editor" title="Markdown Editor & Preview" icon={<NotebookPen size={24} />} />
 
       {/* Top Action Toolbar */}
       <div className="workspace-toolbar">

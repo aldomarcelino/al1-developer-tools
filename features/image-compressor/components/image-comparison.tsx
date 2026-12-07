@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Previews use local object URLs. */
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { LoaderCircle, MoveHorizontal, Minimize2, Maximize2 } from "lucide-react";
+import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatBytes } from "@/lib/format/file-size";
 import type { ImageSource, ImageResult } from "../lib/process-image";
@@ -28,12 +29,11 @@ export function ImageComparison({
   const [viewMode, setViewMode] = useState<"split" | "side">("side");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [splitPos, setSplitPos] = useState(50);
-  const splitRef = useRef<HTMLDivElement>(null);
-  const updateSplit = (clientX: number) => {
-    if (!splitRef.current) return;
-    const rect = splitRef.current.getBoundingClientRect();
-    setSplitPos(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)));
-  };
+  function updateSplit(input: HTMLInputElement, clientX: number) {
+    const { left, width } = input.getBoundingClientRect();
+    if (width > 0)
+      setSplitPos(Math.max(0, Math.min(100, ((clientX - left) / width) * 100)));
+  }
 
   return (
     <>
@@ -108,41 +108,7 @@ export function ImageComparison({
 
         {/* View Mode 1: Interactive Draggable Split Viewport */}
         {viewMode === "split" && (
-          <div
-            ref={splitRef}
-            className="compressor-split-viewport"
-            role="slider"
-            tabIndex={0}
-            aria-label="Image comparison divider"
-            aria-describedby="compressor-compare-help"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(splitPos)}
-            aria-valuetext={`${Math.round(splitPos)}% original image visible`}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              e.currentTarget.focus();
-              updateSplit(e.clientX);
-            }}
-            onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) updateSplit(e.clientX);
-            }}
-            onPointerUp={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId))
-                e.currentTarget.releasePointerCapture(e.pointerId);
-            }}
-            onKeyDown={(e) => {
-              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-              e.preventDefault();
-              setSplitPos((pos) =>
-                e.key === "Home"
-                  ? 0
-                  : e.key === "End"
-                    ? 100
-                    : Math.max(0, Math.min(100, pos + (e.key === "ArrowLeft" ? -5 : 5)))
-              );
-            }}
-          >
+          <div className="compressor-split-viewport">
             {/* Background: Result */}
             <img
               src={result ? result.url : source.url}
@@ -180,6 +146,33 @@ export function ImageComparison({
                   ? "Could not create result"
                   : "Processing…"}
             </div>
+            <RangeInput
+              overlay
+              min={0}
+              max={100}
+              value={Math.round(splitPos)}
+              aria-label="Image comparison divider"
+              aria-describedby="compressor-compare-help"
+              aria-valuetext={`${Math.round(splitPos)}% original image visible`}
+              onChange={(event) => setSplitPos(event.currentTarget.valueAsNumber)}
+              onPointerDown={(event) => {
+                const input = event.currentTarget;
+                event.preventDefault();
+                input.focus();
+                input.setPointerCapture(event.pointerId);
+                updateSplit(input, event.clientX);
+              }}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  updateSplit(event.currentTarget, event.clientX);
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const delta = event.key === "ArrowLeft" ? -5 : 5;
+                setSplitPos((position) => Math.max(0, Math.min(100, position + delta)));
+              }}
+            />
           </div>
         )}
 

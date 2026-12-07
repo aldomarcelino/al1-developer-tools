@@ -303,6 +303,11 @@
   background-color: var(--green);
 }
 
+.toggleInput:focus-visible + .toggleSlider {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .toggleInput:checked + .toggleSlider::after {
   transform: translateX(20px);
 }

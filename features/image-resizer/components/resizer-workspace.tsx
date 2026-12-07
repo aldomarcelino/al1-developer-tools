@@ -20,6 +20,7 @@ import {
   Hexagon,
   Diamond,
 } from "lucide-react";
+import { RangeInput } from "@/components/ui/range-input";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -34,14 +35,18 @@ import {
   type ImageMime,
 } from "@/lib/browser/image-codec";
 import {
+  areaAroundCenter,
   centeredArea,
   fitDimensions,
   pairedDimension,
   pixelArea,
   ratioPresets,
+  socialSizePresets,
   type PercentArea,
   type CropShape,
+  type SizePresetSelection,
 } from "../lib/geometry";
+import { useI18n } from "@/lib/i18n/context";
 import ui from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
 const ImageEditor = dynamic(() => import("./image-editor"), {
@@ -66,8 +71,10 @@ const SHAPE_ITEMS: {
 type Source = { file: File; url: string; width: number; height: number };
 type Result = { blob: Blob; url: string; name: string; width: number; height: number };
 export function ResizerWorkspace() {
+  const { t } = useI18n();
   const [source, setSource] = useState<Source | null>(null);
   const [crop, setCrop] = useState<PercentArea>({ x: 0, y: 0, width: 100, height: 100 });
+  const [sizePreset, setSizePreset] = useState<SizePresetSelection>("custom");
   const [preset, setPreset] = useState("free"),
     [customW, setCustomW] = useState("1"),
     [customH, setCustomH] = useState("1");
@@ -116,6 +123,7 @@ export function ResizerWorkspace() {
     height,
     format,
     quality,
+    sizePreset,
     preset,
     customW,
     customH,
@@ -127,14 +135,16 @@ export function ResizerWorkspace() {
     version.current++;
     setResult(null);
   }, [signature]);
+  const activeSocialPreset = socialSizePresets.find((p) => p.id === sizePreset);
   const customRatio = Number(customW) / Number(customH);
   const validRatioPart = (value: string) => {
     const number = Number(value);
     return Number.isFinite(number) && number >= 0.01 && number <= 1000;
   };
   const validCustomRatio = validRatioPart(customW) && validRatioPart(customH);
-  const aspect =
-    preset === "custom"
+  const aspect = activeSocialPreset
+    ? activeSocialPreset.ratio
+    : preset === "custom"
       ? validCustomRatio
         ? customRatio
         : undefined
@@ -154,10 +164,14 @@ export function ResizerWorkspace() {
   } catch (e) {
     dimensionsError = (e as Error).message;
   }
-  function setArea(area: PercentArea, image = source) {
+  function setArea(
+    area: PercentArea,
+    image = source,
+    keepPresetDimensions = Boolean(activeSocialPreset)
+  ) {
     if (area.width <= 0 || area.height <= 0) return;
     setCrop(area);
-    if (image && locked) {
+    if (image && locked && !keepPresetDimensions) {
       const pixels = pixelArea(area, image.width, image.height),
         fitted = fitDimensions(
           Number(width) || pixels.width,
@@ -185,6 +199,7 @@ export function ResizerWorkspace() {
       const dims = fitDimensions(next.width, next.height);
       setSource(next);
       setCrop(centeredArea(next.width, next.height));
+      setSizePreset("custom");
       setPreset("free");
       setShape("rectangle");
       setCornerRadius(20);
@@ -201,11 +216,28 @@ export function ResizerWorkspace() {
       if (run === loadVersion.current && alive.current) setLoading(false);
     }
   }
+  function selectSocialPreset(nextId: SizePresetSelection) {
+    if (nextId === "custom") {
+      setSizePreset("custom");
+      return;
+    }
+    const target = socialSizePresets.find((p) => p.id === nextId);
+    if (!target) return;
+    setSizePreset(target.id);
+    setLocked(true);
+    setWidth(String(target.width));
+    setHeight(String(target.height));
+    if (source) {
+      setCrop(areaAroundCenter(source.width, source.height, target.ratio, crop));
+    }
+  }
   function changePreset(value: string, ratio?: number) {
+    setSizePreset("custom");
     setPreset(value);
-    if (source) setArea(centeredArea(source.width, source.height, ratio));
+    if (source) setArea(areaAroundCenter(source.width, source.height, ratio, crop), source, false);
   }
   function dimension(value: string, axis: "width" | "height") {
+    setSizePreset("custom");
     if (axis === "width") setWidth(value);
     else setHeight(value);
     if (locked && source) {
@@ -254,22 +286,20 @@ export function ResizerWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${ui.toolkit} ${styles.scope}`}>
-      <ToolHeader title="Image Resizer & Cropper" icon={<Crop size={24} />} />
-      <p className={ui.hint}>
-        Frame the part you want, choose exact pixel dimensions, and export a fresh image.
-      </p>
+      <ToolHeader title={t.imageResizer.title} icon={<Crop size={24} />} />
+      <p className={ui.hint}>{t.imageResizer.subtitle}</p>
       <DropArea
         className={ui.section}
-        label="Upload image"
-        title={source ? "Replace your image" : "Drop an image to start"}
-        description="JPG, PNG, WebP · Up to 30 MB and 40 megapixels"
+        label={t.imageResizer.uploadLabel}
+        title={source ? t.imageResizer.replaceTitle : t.imageResizer.dropTitle}
+        description={t.imageResizer.dropDescription}
         icon={<Upload size={26} />}
         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-        buttonLabel={source ? "Replace image" : "Choose image"}
+        buttonLabel={source ? t.imageResizer.replaceImage : t.imageResizer.chooseImage}
         buttonIcon={null}
         loading={loading}
         onFiles={(files) => {
-          if (files.length > 1) setError("Choose one image at a time.");
+          if (files.length > 1) setError(t.imageResizer.oneImageError);
           else void open(files[0]);
         }}
         actions={
@@ -283,21 +313,24 @@ export function ResizerWorkspace() {
                 setError("");
               }}
             >
-              Remove image
+              {t.imageResizer.removeImage}
             </ActionButton>
           ) : undefined
         }
       />
       {source ? (
         <div className={`${styles.layout} ${ui.section}`}>
-          <section className={`${ui.panel} ${ui.stack}`} aria-label="Crop editor">
+          <section
+            className={`${ui.panel} ${ui.stack}`}
+            aria-label={t.imageResizer.cropEditorLabel}
+          >
             <div className={ui.row}>
-              <h2>Crop your image</h2>
+              <h2>{t.imageResizer.cropHeading}</h2>
               <ActionButton
                 size="sm"
                 iconOnly
-                aria-label="Reset crop"
-                tooltip="Reset crop"
+                aria-label={t.imageResizer.resetCrop}
+                tooltip={t.imageResizer.resetCrop}
                 onClick={() => {
                   changePreset("free");
                   setShape("rectangle");
@@ -324,14 +357,11 @@ export function ResizerWorkspace() {
               cornerRadius={cornerRadius}
               onChange={setArea}
             />
-            <p className={ui.hint}>
-              Drag the selection or its handles. Tab to a handle and use arrow keys for
-              precise adjustments.
-            </p>
+            <p className={ui.hint}>{t.imageResizer.cropHint}</p>
             <label className={ui.field}>
-              Editor zoom · {zoom}%{zoom === 100 ? " · Fit" : ""}
-              <input
-                type="range"
+              {t.imageResizer.editorZoom} · {zoom}%
+              {zoom === 100 ? ` · ${t.imageResizer.fitLabel}` : ""}
+              <RangeInput
                 min={100}
                 max={250}
                 step={10}
@@ -339,17 +369,64 @@ export function ResizerWorkspace() {
                 onChange={(e) => setZoom(Number(e.target.value))}
               />
             </label>
-            <p className={ui.hint}>
-              At 100%, the entire image fits inside the editor. Zoom in for finer
-              adjustments and scroll to pan. Your crop stays attached to the original
-              pixels.
-            </p>
+            <p className={ui.hint}>{t.imageResizer.zoomHint}</p>
           </section>
           <section
             className={`${ui.panel} ${ui.stack}`}
-            aria-label="Resize and export settings"
+            aria-label={t.imageResizer.settingsLabel}
           >
-            <h2>Size & output</h2>
+            <h2>{t.imageResizer.sizeAndOutput}</h2>
+
+            {/* Social media presets */}
+            <div className={ui.field}>
+              <span id="social-presets-label">{t.imageResizer.socialGroupLabel}</span>
+              <div
+                className={styles.socialPresetGrid}
+                role="radiogroup"
+                aria-labelledby="social-presets-label"
+              >
+                {socialSizePresets.map((item) => {
+                  const active = sizePreset === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={`${styles.socialPresetBtn} ${
+                        active ? styles.socialPresetBtnActive : ""
+                      }`}
+                      onClick={() => selectSocialPreset(item.id)}
+                    >
+                      <span className={styles.socialPresetName}>
+                        {t.imageResizer.socialPresets[item.id]}
+                      </span>
+                      <span className={styles.socialPresetDims}>
+                        {item.width} × {item.height} px
+                      </span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={sizePreset === "custom"}
+                  className={`${styles.socialPresetBtn} ${
+                    sizePreset === "custom" ? styles.socialPresetBtnActive : ""
+                  }`}
+                  onClick={() => selectSocialPreset("custom")}
+                >
+                  <span className={styles.socialPresetName}>
+                    {t.imageResizer.socialPresets.custom}
+                  </span>
+                  <span className={styles.socialPresetDims}>
+                    {width && height
+                      ? `${width} × ${height} px`
+                      : t.imageResizer.socialPresets.customHint}
+                  </span>
+                </button>
+              </div>
+            </div>
 
             {/* Shape selection */}
             <div className={ui.field}>
@@ -380,8 +457,7 @@ export function ResizerWorkspace() {
             {shape === "rounded" && (
               <label className={ui.field}>
                 Corner roundness · {cornerRadius}%
-                <input
-                  type="range"
+                <RangeInput
                   min={5}
                   max={50}
                   step={1}
@@ -391,15 +467,15 @@ export function ResizerWorkspace() {
               </label>
             )}
 
-            {shape !== "rectangle" && preset !== "square" && (
+            {shape !== "rectangle" && aspect !== 1 && (
               <div className={styles.aspectTip}>
-                <span>Symmetric shapes look best with 1:1 aspect ratio.</span>
+                <span>{t.imageResizer.symmetricTip}</span>
                 <button
                   type="button"
                   className={styles.aspectTipBtn}
                   onClick={() => changePreset("square", 1)}
                 >
-                  Set 1:1 Square
+                  {t.imageResizer.setSquare}
                 </button>
               </div>
             )}
@@ -456,9 +532,10 @@ export function ResizerWorkspace() {
             )}
 
             <CustomSelect
-              label="Crop aspect ratio"
-              value={preset}
-              onChange={(v) =>
+              label={t.imageResizer.cropAspectRatio}
+              value={activeSocialPreset ? "social" : preset}
+              onChange={(v) => {
+                if (v === "social") return;
                 changePreset(
                   v,
                   v === "custom"
@@ -466,14 +543,24 @@ export function ResizerWorkspace() {
                       ? customRatio
                       : 1
                     : ratioPresets.find((p) => p.value === v)?.ratio
-                )
-              }
-              options={ratioPresets.map((p) => ({ value: p.value, label: p.label }))}
+                );
+              }}
+              options={[
+                ...(activeSocialPreset
+                  ? [
+                      {
+                        value: "social",
+                        label: `${t.imageResizer.socialPresets[activeSocialPreset.id]} (${activeSocialPreset.width} × ${activeSocialPreset.height})`,
+                      },
+                    ]
+                  : []),
+                ...ratioPresets.map((p) => ({ value: p.value, label: p.label })),
+              ]}
             />
-            {preset === "custom" && (
+            {!activeSocialPreset && preset === "custom" && (
               <div className={ui.row}>
                 <label className={ui.field}>
-                  Ratio width
+                  {t.imageResizer.ratioWidth}
                   <input
                     type="number"
                     min={0.01}
@@ -489,7 +576,7 @@ export function ResizerWorkspace() {
                   />
                 </label>
                 <label className={ui.field}>
-                  Ratio height
+                  {t.imageResizer.ratioHeight}
                   <input
                     type="number"
                     min={0.01}
@@ -506,14 +593,10 @@ export function ResizerWorkspace() {
                 </label>
               </div>
             )}
-            <p className={ui.hint}>
-              3:4 and 4:6 are aspect ratios, not physical print sizes. Set pixel
-              dimensions for your printer’s DPI; for example, 4 × 6 inches at 300 DPI
-              needs 1200 × 1800 px. No passport-photo compliance is implied.
-            </p>
+            <p className={ui.hint}>{t.imageResizer.aspectPrintNote}</p>
             <div className={ui.row}>
               <label className={ui.field}>
-                Width (px)
+                {t.imageResizer.widthPx}
                 <input
                   type="number"
                   min={1}
@@ -524,7 +607,7 @@ export function ResizerWorkspace() {
                 />
               </label>
               <label className={ui.field}>
-                Height (px)
+                {t.imageResizer.heightPx}
                 <input
                   type="number"
                   min={1}
@@ -546,16 +629,16 @@ export function ResizerWorkspace() {
               }}
             >
               {locked ? <LockKeyhole size={15} /> : <LockKeyholeOpen size={15} />}
-              {locked ? "Aspect ratio locked" : "Aspect ratio unlocked"}
+              {locked ? t.imageResizer.ratioLocked : t.imageResizer.ratioUnlocked}
             </ActionButton>
             <p className={ui.hint}>
               {locked
-                ? "Width and height follow the selected crop ratio."
-                : "Width and height are independent; the crop will stretch to fit."}{" "}
-              Maximum: 8,192 px per side and 16 megapixels.
+                ? t.imageResizer.ratioLockedHint
+                : t.imageResizer.ratioUnlockedHint}{" "}
+              {t.imageResizer.maxDimensionsHint}
             </p>
             <CustomSelect
-              label="Output format"
+              label={t.imageResizer.outputFormat}
               value={format}
               onChange={(v) => setFormat(v as ImageMime)}
               options={[
@@ -565,9 +648,8 @@ export function ResizerWorkspace() {
               ]}
             />
             <label className={ui.field}>
-              Quality · {quality}%
-              <input
-                type="range"
+              {t.imageResizer.quality} · {quality}%
+              <RangeInput
                 min={10}
                 max={100}
                 value={quality}
@@ -575,10 +657,7 @@ export function ResizerWorkspace() {
                 onChange={(e) => setQuality(Number(e.target.value))}
               />
             </label>
-            <p className={ui.hint}>
-              PNG uses lossless encoding and ignores quality. JPG fills transparent areas
-              with white. Metadata is not preserved.
-            </p>
+            <p className={ui.hint}>{t.imageResizer.formatHint}</p>
             {dimensionsError && (
               <p className={`${ui.hint} ${ui.error}`} role="alert">
                 {dimensionsError}
@@ -590,7 +669,7 @@ export function ResizerWorkspace() {
               disabled={!!dimensionsError || loading}
               onClick={() => void generate()}
             >
-              Generate image
+              {t.imageResizer.generateImage}
             </ActionButton>
             {result && (
               <div className={styles.result} aria-live="polite">
@@ -605,7 +684,7 @@ export function ResizerWorkspace() {
                   onClick={() => downloadBlob(result.blob, result.name)}
                 >
                   <Download size={15} />
-                  Download image
+                  {t.imageResizer.downloadImage}
                 </ActionButton>
               </div>
             )}
@@ -613,12 +692,8 @@ export function ResizerWorkspace() {
         </div>
       ) : (
         <section className={`${ui.panel} ${ui.section} ${ui.stack}`}>
-          <h2>A better fit for every image</h2>
-          <p className={ui.hint}>
-            Create square thumbnails, social portraits, landscape banners, or a custom
-            crop. Start with an image to preview the selection and set your final
-            dimensions.
-          </p>
+          <h2>{t.imageResizer.emptyTitle}</h2>
+          <p className={ui.hint}>{t.imageResizer.emptyBody}</p>
         </section>
       )}
       {error && (
@@ -626,10 +701,7 @@ export function ResizerWorkspace() {
           {error}
         </p>
       )}
-      <p className={`${ui.hint} ${ui.section}`}>
-        Your images are processed locally in your browser. They are not uploaded to our
-        server.
-      </p>
+      <p className={`${ui.hint} ${ui.section}`}>{t.imageResizer.localNotice}</p>
     </div>
   );
 }

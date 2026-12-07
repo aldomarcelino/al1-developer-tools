@@ -39,6 +39,7 @@ export function CustomSelect({
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef({ value: "", time: 0 });
   const [open, setOpen] = useState(false);
+  const [portal, setPortal] = useState<Element | null>(null);
   const [active, setActive] = useState(0);
   const [position, setPosition] = useState({
     left: 0,
@@ -52,6 +53,7 @@ export function CustomSelect({
   function show(index = selected >= 0 ? selected : 0) {
     if (disabled) return;
     setActive(index);
+    setPortal(trigger.current?.closest("dialog, :fullscreen") ?? document.body);
     setOpen(true);
   }
   function choose(index: number) {
@@ -182,6 +184,7 @@ export function CustomSelect({
         <ChevronDown size={16} className="select-chevron" aria-hidden="true" />
       </button>
       {expanded &&
+        portal &&
         createPortal(
           <div
             ref={popup}
@@ -212,7 +215,7 @@ export function CustomSelect({
               </div>
             ))}
           </div>,
-          document.body
+          portal
         )}
     </div>
   );

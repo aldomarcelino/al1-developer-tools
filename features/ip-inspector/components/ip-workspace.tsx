@@ -172,6 +172,7 @@ export function IpWorkspace() {
     <div className={`workspace-page page-width ${styles.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       <ToolHeader
+        toolSlug="ip-inspector"
         title="What Is My IP & System Inspector"
         icon={<Network size={24} />}
         privacyBadge={false}

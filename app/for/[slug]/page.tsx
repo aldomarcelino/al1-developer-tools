@@ -1,6 +1,12 @@
 import { notFound } from "next/navigation";
 import { audienceToolkits, findAudienceToolkit } from "@/config/audiences";
 import { AudiencePage } from "@/features/home/components/audience-page";
+import { CreatorsToolkitPage } from "@/features/home/components/creators-toolkit-page";
+import { DevelopersToolkitPage } from "@/features/home/components/developers-toolkit-page";
+import { JobSeekersToolkitPage } from "@/features/home/components/job-seekers-toolkit-page";
+import { StudentToolkitPage } from "@/features/home/components/student-toolkit-page";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { audienceCopy } from "@/features/home/lib/audience-copy";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -14,11 +20,30 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const audience = findAudienceToolkit((await params).slug);
   if (!audience) notFound();
-  return pageMetadata(audience.name, audience.metaDescription, `/for/${audience.slug}`);
+  const { locale } = await getRequestLocale();
+  const copy = audienceCopy(audience, locale);
+  const description = locale === "id" ? copy.description : audience.metaDescription;
+  return pageMetadata(copy.name, description, `/for/${audience.slug}`, locale);
 }
 
 export default async function Page({ params }: Props) {
   const audience = findAudienceToolkit((await params).slug);
   if (!audience) notFound();
+  if (audience.slug === "students") {
+    const { locale } = await getRequestLocale();
+    return <StudentToolkitPage audience={audience} locale={locale} />;
+  }
+  if (audience.slug === "job-seekers") {
+    const { locale } = await getRequestLocale();
+    return <JobSeekersToolkitPage audience={audience} locale={locale} />;
+  }
+  if (audience.slug === "creators") {
+    const { locale } = await getRequestLocale();
+    return <CreatorsToolkitPage audience={audience} locale={locale} />;
+  }
+  if (audience.slug === "developers") {
+    const { locale } = await getRequestLocale();
+    return <DevelopersToolkitPage audience={audience} locale={locale} />;
+  }
   return <AudiencePage audience={audience} />;
 }

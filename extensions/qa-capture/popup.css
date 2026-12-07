@@ -426,10 +426,6 @@ summary:focus-visible {
   cursor: pointer;
   margin: 0;
 }
-.check-row input[type="checkbox"] {
-  cursor: pointer;
-  accent-color: var(--accent);
-}
 .studio-shortcut {
   display: flex;
   align-items: center;

@@ -38,6 +38,18 @@ export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps)
           <div className={styles.snackbar} data-variant={snackbar.variant}>
             <Icon className={styles.icon} size={20} aria-hidden="true" />
             <span className={styles.message}>{snackbar.message}</span>
+            {snackbar.action ? (
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => {
+                  snackbar.action?.onClick();
+                  onDismiss();
+                }}
+              >
+                {snackbar.action.label}
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.dismiss}

@@ -59,6 +59,10 @@ for (const name of [
   "setup.css",
 ])
   await copyFile(path.join(root, "extensions/qa-capture", name), path.join(output, name));
+await copyFile(
+  path.join(root, "components/ui/form-controls.css"),
+  path.join(output, "form-controls.css")
+);
 const appTokens = await readFile(path.join(root, "styles/base/tokens.css"), "utf8");
 // Extension pages follow the browser theme without loading the web app's theme script.
 const extensionTokens = appTokens.replace(

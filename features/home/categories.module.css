@@ -2,8 +2,8 @@
   min-width: 0;
 }
 .intro {
-  padding-top: 28px;
-  padding-bottom: 36px;
+  padding-top: 16px;
+  padding-bottom: 26px;
 }
 .back {
   display: inline-flex;
@@ -12,15 +12,16 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  margin-bottom: 20px;
+  min-height: 44px;
+  margin-bottom: 6px;
 }
 .back:hover {
   color: var(--text);
 }
 .heroCard {
   display: grid;
-  gap: 16px;
-  padding: clamp(24px, 3.6vw, 44px);
+  gap: 11px;
+  padding: clamp(18px, 2.6vw, 32px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -55,23 +56,57 @@
   background: var(--surface-inset);
   color: var(--text);
 }
+.badgeIcon {
+  display: inline-flex;
+}
 .intro h1 {
-  font-size: clamp(32px, 5vw, 58px);
+  font-size: clamp(29px, 4.2vw, 54px);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.055em;
   margin: 0;
+  text-wrap: balance;
+}
+.categoryMenu {
+  min-width: 0;
+}
+.categoryToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+  list-style: none;
+  cursor: pointer;
+}
+.categoryToggle::-webkit-details-marker {
+  display: none;
+}
+.categoryToggle:hover {
+  background: var(--control-hover-bg);
+}
+.categoryToggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.categoryMenu[open] .categoryToggle svg {
+  rotate: 180deg;
 }
 .switcher {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 6px;
+  padding-top: 10px;
 }
 .switcherPill {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: var(--radius-button);
   border: 1px solid var(--outline);
@@ -90,7 +125,7 @@
   border-color: var(--ink);
   color: var(--ink);
 }
-.switcherPillActive {
+.switcherPill[aria-current="page"] {
   background: var(--palette-lime);
   border-color: var(--ink);
   color: var(--ink);
@@ -98,13 +133,23 @@
 }
 .description {
   max-width: 700px;
-  line-height: 1.8;
+  line-height: 1.55;
   font-size: 15px;
   color: var(--muted);
   margin: 0;
 }
+.results:global(.tool-discovery) {
+  padding-top: clamp(22px, 3vw, 38px);
+}
+.results :global(.section-top h2) {
+  margin: 0;
+  text-wrap: balance;
+}
+.results :global(.section-top p) {
+  margin-top: 6px;
+}
 .toolGrid {
-  margin-top: 32px;
+  margin-top: 22px;
 }
 .planned {
   margin: 28px 0 0;
@@ -126,10 +171,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .intro {
-    padding-top: 24px;
-    padding-bottom: 32px;
-  }
-  .intro h1 {
-    margin-top: 20px;
+    padding-top: 10px;
+    padding-bottom: 20px;
   }
 }

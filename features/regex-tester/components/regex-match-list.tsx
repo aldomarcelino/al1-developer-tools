@@ -1,15 +1,18 @@
+import { useI18n } from "@/lib/i18n/context";
 import type { RegexMatch } from "../lib/regex";
 export function RegexMatchList({ matches }: { matches: RegexMatch[] }) {
+  const { t } = useI18n();
+  const copy = t.regexTester;
   return (
     <div className="regex-matches-grid">
       {matches.map((match, idx) => (
         <div key={idx} className="regex-card-item">
           <div className="regex-card-top">
             <span style={{ fontWeight: 700, color: "var(--text)" }}>
-              Match #{idx + 1}
+              {copy.matchNumber.replace("{number}", String(idx + 1))}
             </span>
             <span>
-              Index {match.index}..{match.index + match.length} ({match.length} chars)
+              {copy.matchIndex.replace("{start}", String(match.index)).replace("{end}", String(match.index + match.length)).replace("{length}", String(match.length))}
             </span>
           </div>
 
@@ -22,9 +25,9 @@ export function RegexMatchList({ matches }: { matches: RegexMatch[] }) {
               {match.groups.map((grp, gIdx) => (
                 <div key={gIdx} className="regex-group-row">
                   <span className="regex-group-tag">
-                    {grp.name ? `${grp.name}:` : `Group $${grp.index}:`}
+                    {grp.name ? `${grp.name}:` : copy.group.replace("{index}", String(grp.index))}
                   </span>
-                  <span className="regex-group-content">{grp.value || "(empty)"}</span>
+                  <span className="regex-group-content">{grp.value || copy.emptyGroup}</span>
                 </div>
               ))}
             </div>

@@ -1,7 +1,8 @@
+import type { Locale } from "../../../lib/i18n/config.ts";
 import type { FileRouteAction } from "../../../lib/browser/tool-file-handoff.ts";
 
 type FileKind =
-  "pdf" | "heic" | "json" | "csv" | "tsv" | "video" | "zip" | "image" | "yaml" | "env";
+  "pdf" | "heic" | "json" | "csv" | "tsv" | "video" | "zip" | "jpeg" | "image" | "yaml" | "env";
 
 const endings: Readonly<Record<string, FileKind>> = {
   pdf: "pdf",
@@ -13,8 +14,8 @@ const endings: Readonly<Record<string, FileKind>> = {
   mp4: "video",
   webm: "video",
   zip: "zip",
-  jpg: "image",
-  jpeg: "image",
+  jpg: "jpeg",
+  jpeg: "jpeg",
   png: "image",
   webp: "image",
   yaml: "yaml",
@@ -33,7 +34,7 @@ const mimeTypes: Readonly<Record<string, FileKind>> = {
   "video/webm": "video",
   "application/zip": "zip",
   "application/x-zip-compressed": "zip",
-  "image/jpeg": "image",
+  "image/jpeg": "jpeg",
   "image/png": "image",
   "image/webp": "image",
   "application/yaml": "yaml",
@@ -65,6 +66,11 @@ const routes = {
   ],
   video: [{ tool: "screen-recorder", label: "Preview video" }],
   zip: [{ tool: "zip-tool", label: "Open ZIP" }, checksum],
+  jpeg: [
+    { tool: "image-compressor", label: "Compress or convert image" },
+    { tool: "image-resizer", label: "Resize or crop image" },
+    { tool: "exif-viewer-remover", label: "Inspect & remove EXIF" },
+  ],
   image: [
     { tool: "image-compressor", label: "Compress or convert image" },
     { tool: "image-resizer", label: "Resize or crop image" },
@@ -77,7 +83,32 @@ const routes = {
   ],
 } satisfies Record<FileKind, readonly FileRouteAction[]>;
 
-export function getFileRoute(file: Pick<File, "name" | "type">): {
+const indonesianActions: Record<string, string> = {
+  "hash-generator": "Buat checksum",
+  "pdf-editor": "Edit PDF",
+  "pdf-compressor": "Kompres PDF",
+  "pdf-merge-split": "Gabung atau pisah PDF",
+  "pdf-to-image": "Ubah PDF ke gambar",
+  "heic-to-jpg": "Ubah ke JPG atau PNG",
+  "json-formatter": "Rapikan JSON",
+  "json-to-csv": "Ubah JSON ke CSV",
+  "json-to-yaml": "Ubah JSON ke YAML",
+  "json-to-typescript": "Buat tipe TypeScript",
+  "csv-to-json": "Ubah CSV ke JSON",
+  "tsv-to-json": "Ubah TSV ke JSON",
+  "screen-recorder": "Lihat pratinjau video",
+  "zip-tool": "Buka ZIP",
+  "image-compressor": "Kompres atau konversi gambar",
+  "image-resizer": "Potong atau ubah ukuran gambar",
+  "exif-viewer-remover": "Cek dan hapus EXIF",
+  "yaml-to-json": "Ubah YAML ke JSON",
+  "env-to-json": "Ubah .env ke JSON",
+};
+
+export function getFileRoute(
+  file: Pick<File, "name" | "type">,
+  locale: Locale = "en"
+): {
   kind: FileKind | undefined;
   actions: readonly FileRouteAction[];
 } {
@@ -86,5 +117,14 @@ export function getFileRoute(file: Pick<File, "name" | "type">): {
     (/^\.env(?:\.|$)/i.test(file.name) ? "env" : undefined) ??
     (extension && Object.hasOwn(endings, extension) ? endings[extension] : undefined) ??
     (Object.hasOwn(mimeTypes, file.type) ? mimeTypes[file.type] : undefined);
-  return { kind, actions: kind ? routes[kind] : [checksum] };
+  const actions: readonly FileRouteAction[] = kind ? routes[kind] : [checksum];
+  if (locale === "en") return { kind, actions };
+
+  return {
+    kind,
+    actions: actions.map((action) => ({
+      ...action,
+      label: indonesianActions[action.mode ?? action.tool] ?? action.label,
+    })),
+  };
 }

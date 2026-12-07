@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { resolve } from "node:path";
 import { contentSecurityPolicy } from "./lib/security/csp";
 
 const securityHeaders = [
@@ -29,6 +30,17 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    resolveAlias: {
+      "blake3-wasm/browser.js": "./features/latex-editor/lib/siglum-blake3.ts",
+    },
+  },
+  webpack(config) {
+    config.resolve.alias["blake3-wasm/browser.js$"] = resolve(
+      "features/latex-editor/lib/siglum-blake3.ts"
+    );
+    return config;
+  },
   // Production builds use webpack; development uses Turbopack, which requires
   // its supported default instead of webpack-only CSS chunking options.
   experimental: { cssChunking: process.env.NODE_ENV === "production" ? false : true },
@@ -83,6 +95,20 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(self), geolocation=(), browsing-topics=()",
+          },
+        ],
+      },
+      {
+        source: "/tools/latex-editor/runtime",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(
+              undefined,
+              process.env.NODE_ENV === "development",
+              true
+            ),
           },
         ],
       },

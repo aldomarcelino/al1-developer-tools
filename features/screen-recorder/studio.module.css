@@ -177,10 +177,6 @@
   font-size: 11px;
   line-height: 1.7;
 }
-.field input[type="range"] {
-  width: 100%;
-  accent-color: var(--green);
-}
 .swatch {
   width: 15px;
   height: 15px;

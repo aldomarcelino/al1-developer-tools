@@ -76,7 +76,7 @@ export function CronWorkspace() {
   }
   return (
     <div className={`workspace-page page-width ${shared.toolkit} ${styles.scope}`}>
-      <ToolHeader title="Cron Builder & Explainer" icon={<CalendarClock size={24} />} />
+      <ToolHeader toolSlug="cron-builder" title="Cron Builder & Explainer" icon={<CalendarClock size={24} />} />
       <div className={styles.layout}>
         <section className={`${shared.panel} ${styles.panel}`} aria-label="Cron settings">
           <div className={styles.heading}>

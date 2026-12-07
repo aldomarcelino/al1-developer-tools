@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -234,7 +235,7 @@ export function MarkdownToPdfWorkspace() {
   const exportDisabled = !markdown.trim() || previewUpdating || isConverting;
   return (
     <div className={`workspace-page page-width utility-tool ${styles.workspace}`}>
-      <ToolHeader title="Markdown to PDF" icon={<FileOutput size={24} />} />
+      <ToolHeader toolSlug="markdown-to-pdf" title="Markdown to PDF" icon={<FileOutput size={24} />} />
       {!documentOpen ? (
         <div className={styles.intake}>
           <DropArea
@@ -422,9 +423,7 @@ export function MarkdownToPdfWorkspace() {
             </div>
             <div className={styles.optionsToggles}>
               <label className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.checkboxInput}
+                <Checkbox
                   checked={settings.showHeader}
                   disabled={isConverting}
                   onChange={(event) => updateSettings("showHeader", event.target.checked)}
@@ -432,9 +431,7 @@ export function MarkdownToPdfWorkspace() {
                 Document header
               </label>
               <label className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.checkboxInput}
+                <Checkbox
                   checked={settings.showPageNumbers}
                   disabled={isConverting}
                   onChange={(event) =>

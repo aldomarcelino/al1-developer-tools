@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
+
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -27,6 +29,9 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 
 export function TextCleanerWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.textCleaner;
+  const format = new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US").format;
   const [text, setText] = useState("");
   const [options, setOptions] = useState(defaultCleanOptions);
   const [notice, setNotice] = useState("");
@@ -45,10 +50,10 @@ export function TextCleanerWorkspace() {
       await navigator.clipboard.writeText(output);
       trackToolUsed("text-cleaner");
       setCopied(true);
-      setNoticeWithTimeout("Cleaned text copied to clipboard.");
+      setNoticeWithTimeout(copy.copied);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNoticeWithTimeout("Could not copy. Select the text and copy manually.");
+      setNoticeWithTimeout(copy.copyFailed);
     }
   };
 
@@ -57,23 +62,23 @@ export function TextCleanerWorkspace() {
       const clipText = await navigator.clipboard.readText();
       if (clipText) {
         setText(clipText);
-        setNoticeWithTimeout("Pasted text from clipboard.");
+        setNoticeWithTimeout(copy.pasted);
       }
     } catch {
-      setNoticeWithTimeout("Clipboard access denied. Paste directly into the editor.");
+      setNoticeWithTimeout(copy.pasteFailed);
     }
   };
 
   const handleClear = () => {
     setText("");
-    setNoticeWithTimeout("Input text cleared.");
+    setNoticeWithTimeout(copy.cleared);
   };
 
   const handleUseAsInput = () => {
     if (!output) return;
     setText(output);
     trackToolUsed("text-cleaner");
-    setNoticeWithTimeout("Cleaned result moved to input.");
+    setNoticeWithTimeout(copy.moved);
   };
 
   const handleDownload = () => {
@@ -82,7 +87,7 @@ export function TextCleanerWorkspace() {
       new Blob([output], { type: "text/plain;charset=utf-8" }),
       "cleaned-text.txt"
     );
-    setNoticeWithTimeout("Downloaded cleaned-text.txt.");
+    setNoticeWithTimeout(copy.downloaded);
   };
 
   const inputLines = text ? text.split("\n").length : 0;
@@ -92,6 +97,7 @@ export function TextCleanerWorkspace() {
   return (
     <div className={`workspace-page page-width utility-tool ${styles.scope}`}>
       <ToolHeader
+        toolSlug="text-cleaner"
         title="Text Cleaner & Case Converter"
         icon={<BrushCleaning size={24} />}
       />
@@ -100,14 +106,14 @@ export function TextCleanerWorkspace() {
       <div className="cleaner-toolbar">
         <CustomSelect
           labelPosition="side"
-          label="Case style"
+          label={copy.caseStyle}
           value={options.caseStyle}
           onChange={(value) => setOptions({ ...options, caseStyle: value as CaseStyle })}
           options={[
-            { value: "original", label: "Keep original" },
-            { value: "lower", label: "lowercase" },
-            { value: "upper", label: "UPPERCASE" },
-            { value: "title", label: "Title Case" },
+            { value: "original", label: copy.keepOriginal },
+            { value: "lower", label: copy.lower },
+            { value: "upper", label: copy.upper },
+            { value: "title", label: copy.titleCase },
             { value: "camel", label: "camelCase" },
             { value: "snake", label: "snake_case" },
             { value: "kebab", label: "kebab-case" },
@@ -116,15 +122,15 @@ export function TextCleanerWorkspace() {
 
         <CustomSelect
           labelPosition="side"
-          label="Sort lines"
+          label={copy.sort}
           value={options.sort}
           onChange={(value) =>
             setOptions({ ...options, sort: value as typeof options.sort })
           }
           options={[
-            { value: "none", label: "Keep order" },
-            { value: "asc", label: "Ascending (A-Z)" },
-            { value: "desc", label: "Descending (Z-A)" },
+            { value: "none", label: copy.keepOrder },
+            { value: "asc", label: copy.ascending },
+            { value: "desc", label: copy.descending },
           ]}
         />
 
@@ -137,11 +143,11 @@ export function TextCleanerWorkspace() {
             setText(
               "  helloWorld  \n\n  HTTPResponse  \n  helloWorld  \n  a little   clarity  "
             );
-            setNoticeWithTimeout("Example text loaded.");
+            setNoticeWithTimeout(copy.exampleLoaded);
           }}
         >
           <Sparkles size={14} strokeWidth={1.8} />
-          Try example
+          {copy.example}
         </ActionButton>
       </div>
 
@@ -149,10 +155,10 @@ export function TextCleanerWorkspace() {
       <div className="cleaner-pills-bar">
         {(
           [
-            ["trim", "Trim each line"],
-            ["collapse", "Collapse spaces"],
-            ["empty", "Remove empty lines"],
-            ["unique", "Remove duplicates"],
+            ["trim", copy.trim],
+            ["collapse", copy.collapse],
+            ["empty", copy.removeEmpty],
+            ["unique", copy.removeDupes],
           ] as const
         ).map(([key, label]) => {
           const active = options[key];
@@ -179,9 +185,9 @@ export function TextCleanerWorkspace() {
           <div className="cleaner-panel-header">
             <div className="cleaner-panel-title">
               <span className="pane-dot" />
-              <span>Original Text</span>
+              <span>{copy.original}</span>
               <span className="cleaner-badge">
-                {text.length.toLocaleString()} chars · {inputLines} lines
+                {copy.counts.replace("{chars}", format(text.length)).replace("{lines}", format(inputLines))}
               </span>
             </div>
 
@@ -191,7 +197,7 @@ export function TextCleanerWorkspace() {
                 variant="ghost"
                 size="sm"
                 onClick={handlePaste}
-                title="Paste text from clipboard"
+                title={copy.paste}
                 iconOnly
               >
                 <ClipboardPaste size={14} strokeWidth={1.8} />
@@ -202,7 +208,7 @@ export function TextCleanerWorkspace() {
                 size="sm"
                 disabled={!text}
                 onClick={handleClear}
-                title="Clear input text"
+                title={copy.clearInput}
                 iconOnly
               >
                 <Trash2 size={14} strokeWidth={1.8} />
@@ -220,13 +226,13 @@ export function TextCleanerWorkspace() {
               if (e.target.value) trackToolUsed("text-cleaner");
               setNotice("");
             }}
-            placeholder="Paste or type text to clean, format, or convert..."
+            placeholder={copy.inputPlaceholder}
             spellCheck={false}
           />
 
           <div className="cleaner-footer">
-            <span>{text.length.toLocaleString()} / 200,000 UTF-16 units</span>
-            <span>Input</span>
+            <span>{format(text.length)} / {format(200_000)} {copy.utf16}</span>
+            <span>{copy.input}</span>
           </div>
         </section>
 
@@ -235,9 +241,9 @@ export function TextCleanerWorkspace() {
           <div className="cleaner-panel-header">
             <div className="cleaner-panel-title">
               <span className="pane-dot green" />
-              <span>Cleaned Result</span>
+              <span>{copy.cleaned}</span>
               <span className="cleaner-badge">
-                {output.length.toLocaleString()} chars · {outputLines} lines
+                {copy.counts.replace("{chars}", format(output.length)).replace("{lines}", format(outputLines))}
               </span>
             </div>
 
@@ -248,7 +254,7 @@ export function TextCleanerWorkspace() {
                 size="sm"
                 disabled={!output}
                 onClick={handleUseAsInput}
-                title="Move this output back to input for further processing"
+                title={copy.move}
                 iconOnly
               >
                 <ArrowLeftRight size={14} strokeWidth={1.8} />
@@ -260,7 +266,7 @@ export function TextCleanerWorkspace() {
                 success={copied}
                 disabled={!output}
                 onClick={handleCopy}
-                title="Copy cleaned text to clipboard"
+                title={copy.copy}
                 iconOnly
               >
                 {copied ? (
@@ -275,7 +281,7 @@ export function TextCleanerWorkspace() {
                 size="sm"
                 disabled={!output}
                 onClick={handleDownload}
-                title="Download cleaned text file"
+                title={copy.download}
                 iconOnly
               >
                 <Download size={14} strokeWidth={1.8} />
@@ -288,19 +294,19 @@ export function TextCleanerWorkspace() {
             className="cleaner-textarea"
             value={output}
             readOnly
-            placeholder="Cleaned and formatted text will appear here automatically..."
+            placeholder={copy.outputPlaceholder}
             spellCheck={false}
           />
 
           <div className="cleaner-footer">
             <span>
               {charDiff > 0
-                ? `${charDiff.toLocaleString()} characters removed`
+                ? copy.removed.replace("{count}", format(charDiff))
                 : charDiff < 0
-                  ? `${Math.abs(charDiff).toLocaleString()} characters added`
-                  : "Same length"}
+                  ? copy.added.replace("{count}", format(Math.abs(charDiff)))
+                  : copy.same}
             </span>
-            <span>Result</span>
+            <span>{copy.result}</span>
           </div>
         </section>
       </div>

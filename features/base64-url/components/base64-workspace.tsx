@@ -5,6 +5,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
 import { useMemo, useRef, useState } from "react";
@@ -125,7 +126,7 @@ export function Base64Workspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Base64 & URL" icon={<Binary size={24} />} />
+      <ToolHeader toolSlug="base64-url" title="Base64 & URL" icon={<Binary size={24} />} />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -207,8 +208,7 @@ export function Base64Workspace() {
       <div className="markdown-format-toolbar">
         <div className="base64-toolbar-options">
           <label className="base64-checkbox-label">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={lineByLine}
               onChange={(e) => setLineByLine(e.target.checked)}
             />
@@ -217,8 +217,7 @@ export function Base64Workspace() {
 
           {(mode === "base64" || mode === "base64url") && direction === "encode" && (
             <label className="base64-checkbox-label">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={stripPadding}
                 onChange={(e) => setStripPadding(e.target.checked)}
               />
@@ -228,8 +227,7 @@ export function Base64Workspace() {
 
           {mode === "url" && direction === "encode" && (
             <label className="base64-checkbox-label">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={encodeAllCharacters}
                 onChange={(e) => setEncodeAllCharacters(e.target.checked)}
               />

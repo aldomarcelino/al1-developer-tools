@@ -138,9 +138,33 @@
     "status": "available"
   },
   {
+    "slug": "latex-editor",
+    "name": "LaTeX Editor",
+    "description": "Write equations and lab reports, then compile LaTeX to a PDF in your browser.",
+    "highlights": [
+      "Lab report template",
+      "pdfLaTeX compiler",
+      "PDF preview and download"
+    ],
+    "keywords": [
+      "latex editor",
+      "editor latex",
+      "latex to pdf",
+      "compile tex",
+      "pdflatex",
+      "rumus matematika",
+      "template laporan praktikum",
+      "laporan praktikum pdf"
+    ],
+    "category": "Documents",
+    "icon": "latex",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "pdf-merge-split",
     "name": "PDF Merge & Split",
-    "description": "Merge PDFs, reorder pages, extract a selection, or split into single-page files.",
+    "description": "Merge PDFs, interleave front and back scans, reorder pages, or split into single-page files.",
     "highlights": ["Merge PDFs", "Split Pages", "Reorder"],
     "keywords": [
       "pdf",
@@ -168,7 +192,12 @@
       "potong pdf",
       "susun pdf",
       "satukan file pdf",
-      "pecah pdf"
+      "pecah pdf",
+      "merge front and back scans",
+      "interleave pdf",
+      "duplex scan",
+      "gabung scan bolak-balik",
+      "gabung scan depan belakang"
     ],
     "category": "Documents",
     "icon": "pdf",
@@ -251,6 +280,96 @@
     "status": "available"
   },
   {
+    "slug": "barcode-generator",
+    "name": "Barcode Generator",
+    "description": "Create, customize, and download professional barcodes in seconds. Supports CODE 128, EAN-13, UPC-A, bulk ZIP export, and print labels.",
+    "highlights": ["11 Barcode Formats", "Bulk & ZIP Export", "Print Label Sheets"],
+    "keywords": [
+      "barcode generator",
+      "free barcode generator",
+      "online barcode generator",
+      "ean-13 barcode generator",
+      "code 128 barcode generator",
+      "bulk barcode generator",
+      "barcode label maker",
+      "upc-a generator",
+      "code 39",
+      "itf-14",
+      "svg barcode",
+      "png barcode",
+      "generator barcode online",
+      "generator barcode produk",
+      "buat barcode barang",
+      "buat barcode",
+      "cetak label barcode"
+    ],
+    "category": "Utilities",
+    "icon": "barcode",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "class-schedule-maker",
+    "name": "Class Schedule Maker",
+    "description": "Create a class schedule that looks good, keeps you organized, and fits your everyday life. Export wallpapers, printable PDFs, and ICS calendars.",
+    "highlights": ["Weekly Timetable", "Wallpaper Studio", "Conflict & SKS Tracker"],
+    "keywords": [
+      "class schedule maker",
+      "college schedule maker",
+      "student timetable maker",
+      "weekly class schedule",
+      "school timetable generator",
+      "aesthetic class schedule",
+      "class schedule wallpaper maker",
+      "free college schedule planner",
+      "pembuat jadwal kuliah",
+      "jadwal kuliah online",
+      "bikin jadwal kuliah estetik",
+      "template jadwal kuliah",
+      "jadwal pelajaran online",
+      "jadwal kuliah wallpaper hp",
+      "pembuat jadwal pelajaran",
+      "jadwal kuliah mahasiswa",
+      "jadwal kuliah siap cetak"
+    ],
+    "category": "Utilities",
+    "icon": "schedulegrid",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "citation-generator",
+    "name": "Citation Generator",
+    "description": "Generate accurate APA 7, MLA 9, Chicago, Harvard, and IEEE citations from DOI, ISBN, PMID, or URL. Build and export bibliographies locally.",
+    "highlights": ["DOI, ISBN & URL Lookup", "10+ CSL Styles", "DOCX, BibTeX & RIS"],
+    "keywords": [
+      "citation generator",
+      "apa citation generator",
+      "mla citation generator",
+      "ieee citation generator",
+      "harvard referencing generator",
+      "free bibliography generator",
+      "doi citation generator",
+      "website citation generator",
+      "in-text citation generator",
+      "generator daftar pustaka",
+      "buat daftar pustaka otomatis",
+      "generator sitasi online",
+      "sitasi apa 7",
+      "daftar pustaka apa style",
+      "daftar pustaka dari link",
+      "cara membuat sitasi jurnal",
+      "generator referensi skripsi",
+      "daftar pustaka otomatis dari doi",
+      "daftar pustaka ieee",
+      "cara membuat daftar pustaka dari website"
+    ],
+    "category": "Utilities",
+    "icon": "quote",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "image-resizer",
     "name": "Image Resizer & Cropper",
     "description": "Crop images, choose exact pixel dimensions, and export JPG, PNG, or WebP locally.",
@@ -314,6 +433,94 @@
     ],
     "category": "Utilities",
     "icon": "calculator",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "graphing-calculator",
+    "name": "Graphing & Algebra Calculator",
+    "description": "Plot functions, explore parameter sliders, solve equations, compute derivatives and integrals, and check algebra answers in your browser.",
+    "highlights": ["2D Graphing", "Symbolic Algebra", "Calculus & Check Answer"],
+    "keywords": [
+      "graphing calculator",
+      "online graphing calculator",
+      "algebra calculator",
+      "equation solver",
+      "function plotter",
+      "polynomial factorization calculator",
+      "derivative calculator",
+      "integral calculator",
+      "find intersection of two functions",
+      "check algebra answers",
+      "kalkulator grafik",
+      "kalkulator grafik online",
+      "kalkulator aljabar",
+      "kalkulator persamaan matematika",
+      "kalkulator fungsi kuadrat",
+      "kalkulator faktorisasi",
+      "kalkulator turunan",
+      "kalkulator titik potong grafik",
+      "cek jawaban matematika",
+      "grafik fungsi online"
+    ],
+    "category": "Utilities",
+    "icon": "calculator",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "pomodoro",
+    "name": "Pomodoro Timer",
+    "description": "Structured focus and break sessions with configurable intervals, presets, alarms, and background timestamp accuracy.",
+    "highlights": ["Focus Cycles", "Custom Presets", "Browser Alarms"],
+    "keywords": [
+      "pomodoro timer",
+      "pomodoro timer online",
+      "study timer",
+      "focus timer",
+      "timer belajar",
+      "timer pomodoro online",
+      "timer fokus belajar",
+      "teknik pomodoro"
+    ],
+    "category": "Utilities",
+    "icon": "clock",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "stopwatch",
+    "name": "Stopwatch",
+    "description": "Timestamp-accurate digital stopwatch with lap and split tracking, fastest/slowest highlights, and CSV export.",
+    "highlights": ["Lap & Splits", "CSV Export", "Background Safe"],
+    "keywords": [
+      "online stopwatch",
+      "stopwatch with lap timer",
+      "stopwatch online",
+      "stopwatch digital",
+      "pengukur waktu online"
+    ],
+    "category": "Utilities",
+    "icon": "clock",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "timer",
+    "name": "Countdown Timer",
+    "description": "Accurate countdown timer with quick presets, instant add-time controls, synthesized alarms, and notifications.",
+    "highlights": ["Quick Presets", "+Time Controls", "Local Alarms"],
+    "keywords": [
+      "online timer",
+      "countdown timer",
+      "timer online",
+      "timer hitung mundur",
+      "timer 5 menit",
+      "timer 10 menit",
+      "timer dengan alarm"
+    ],
+    "category": "Utilities",
+    "icon": "clock",
     "phase": 1,
     "status": "available"
   },
@@ -940,10 +1147,14 @@
   },
   {
     "slug": "csv-json-converter",
-    "name": "CSV ↔ JSON Converter",
-    "description": "Convert CSV and JSON with quoted fields, custom delimiters, and local file export.",
-    "highlights": ["CSV to JSON", "JSON to CSV", "Custom Delimiter"],
+    "name": "CSV Studio (CSV ↔ JSON)",
+    "description": "Open, inspect, filter, and clean CSV tables in your browser, and convert between CSV and JSON with delimiter detection.",
+    "highlights": ["Table & Filters", "Data Cleaning", "CSV ↔ JSON"],
     "keywords": [
+      "csv studio",
+      "csv viewer",
+      "csv cleaner",
+      "clean csv",
       "csv to json",
       "json to csv",
       "tsv",
@@ -955,6 +1166,7 @@
       "json to csv online",
       "convert csv to table",
       "ubah csv ke json",
+      "bersihkan csv",
       "excel to json",
       "spreadsheet to json",
       "csv parser",
@@ -1709,6 +1921,248 @@
     ],
     "category": "Business",
     "icon": "receipt",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "screenshot-studio",
+    "name": "Screenshot Studio",
+    "description": "Annotate screenshots with arrows, highlight boxes, and solid pixel redaction, then add frames and padding before exporting PNG locally.",
+    "highlights": ["Annotate & Redact", "Browser Frame", "Local PNG"],
+    "keywords": [
+      "screenshot studio",
+      "screenshot editor",
+      "annotate screenshot",
+      "redact screenshot",
+      "censor screenshot",
+      "sensor gambar",
+      "edit screenshot",
+      "qa screenshot",
+      "bug report screenshot",
+      "screenshot frame",
+      "panah screenshot",
+      "highlight screenshot",
+      "screenshot mockup",
+      "paste screenshot"
+    ],
+    "category": "Image",
+    "icon": "screenshot",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "exif-viewer-remover",
+    "name": "EXIF Viewer & Remover",
+    "description": "Inspect JPEG photo metadata like camera, time, orientation, and GPS, then download a clean copy with ICC color profile preserved.",
+    "highlights": ["GPS & EXIF Check", "Clean Copy", "Keeps ICC Profile"],
+    "keywords": [
+      "exif viewer",
+      "exif remover",
+      "remove exif",
+      "strip exif",
+      "hapus exif",
+      "cek exif",
+      "gps metadata",
+      "photo metadata",
+      "remove gps from photo",
+      "hapus lokasi foto",
+      "icc profile",
+      "xmp",
+      "iptc",
+      "jpeg metadata"
+    ],
+    "category": "Image",
+    "icon": "exif",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "pdf-compare",
+    "name": "PDF Compare",
+    "description": "Compare two PDF documents side-by-side for text, layout, and visual differences with smart page matching and local report export.",
+    "highlights": ["Text & Visual Diff", "Smart Page Match", "Local Reports"],
+    "keywords": [
+      "pdf compare",
+      "compare pdf",
+      "compare pdf files",
+      "pdf diff",
+      "pdf diff checker",
+      "bandingkan pdf",
+      "cek perbedaan pdf",
+      "membandingkan dua file pdf",
+      "cek revisi pdf",
+      "visual pdf comparison",
+      "compare pdf without uploading"
+    ],
+    "category": "Documents",
+    "icon": "pdfcompare",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "graduation-thesis-planner",
+    "name": "Graduation & Thesis Planner",
+    "description": "Plan remaining credits, compare semester workloads, and track your thesis in an interactive roadmap.",
+    "highlights": ["Credit planning", "Thesis roadmap", "Milestone timeline"],
+    "keywords": [
+      "graduation planner",
+      "thesis timeline",
+      "skripsi",
+      "rencana kelulusan",
+      "sisa SKS",
+      "jadwal sidang",
+      "yudisium"
+    ],
+    "category": "Utilities",
+    "icon": "graduation",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "caption-formatter",
+    "name": "Social Caption Formatter",
+    "description": "Clean up caption spacing and add a deduplicated hashtag list for social posts.",
+    "highlights": [
+      "Clean line breaks",
+      "Deduplicate extra hashtags",
+      "Copy formatted caption"
+    ],
+    "keywords": [
+      "caption formatter",
+      "instagram caption",
+      "tiktok caption",
+      "hashtag formatter",
+      "rapikan caption",
+      "format caption",
+      "hashtag instagram"
+    ],
+    "category": "Social",
+    "icon": "caption",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "utm-link-builder",
+    "name": "UTM Link Builder",
+    "description": "Add campaign tags to a URL for social posts, newsletters, and other shared links.",
+    "highlights": [
+      "Source, medium, and campaign",
+      "Keep existing link parameters",
+      "Copy tagged URL"
+    ],
+    "keywords": [
+      "utm builder",
+      "campaign url",
+      "tracking link",
+      "google analytics",
+      "link kampanye",
+      "buat link utm",
+      "utm generator"
+    ],
+    "category": "Social",
+    "icon": "campaignlink",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "cv-builder",
+    "name": "CV Builder",
+    "description": "Create a clean résumé with a live preview, an editable Word download, and browser print or PDF export.",
+    "highlights": [
+      "Single-column CV",
+      "Live preview",
+      "Word and print"
+    ],
+    "keywords": [
+      "resume builder",
+      "résumé maker",
+      "cv generator",
+      "buat cv",
+      "cv lamaran kerja",
+      "resume word",
+      "cv pdf"
+    ],
+    "category": "Career",
+    "icon": "cv",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "job-application-tracker",
+    "name": "Job Application Tracker",
+    "description": "Organize job applications, track interviews and technical assessments, set follow-up reminders, and analyze your search progress privately in your browser.",
+    "highlights": [
+      "Kanban & list views",
+      "Interview calendar",
+      "Funnel insights"
+    ],
+    "keywords": [
+      "job tracker",
+      "application tracker",
+      "job search",
+      "interview tracker",
+      "tracker lamaran kerja",
+      "lamaran kerja",
+      "catat lamaran",
+      "jadwal interview",
+      "career tracker",
+      "kanban job"
+    ],
+    "category": "Career",
+    "icon": "jobtracker",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "watermark-ktp-kk",
+    "name": "KTP & KK Watermark",
+    "description": "Add protective watermarks and optional solid redactions to sensitive IDs, family cards, and PDFs 100% locally in your browser without uploads.",
+    "highlights": [
+      "100% on-device",
+      "Images & multi-page PDF",
+      "Flattened export"
+    ],
+    "keywords": [
+      "watermark ktp",
+      "watermark ktp online",
+      "watermark ktp gratis",
+      "watermark kk",
+      "watermark dokumen pribadi",
+      "cara watermark ktp",
+      "watermark ktp tanpa upload",
+      "id card watermark",
+      "protect ktp",
+      "lindung ktp"
+    ],
+    "category": "Security",
+    "icon": "ktpwatermark",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "pas-foto-studio",
+    "name": "Pas Foto Studio",
+    "description": "Turn ordinary portraits into ID photos, replace backgrounds, set 2x3, 3x4, or 4x6 cm dimensions, compress under target KB, and design print-ready sheets locally.",
+    "highlights": [
+      "2x3, 3x4 & 4x6 cm",
+      "Background & DPI",
+      "Print-ready sheets"
+    ],
+    "keywords": [
+      "pas foto",
+      "pas foto online",
+      "buat pas foto",
+      "pas foto 2x3",
+      "pas foto 3x4",
+      "pas foto 4x6",
+      "ganti background pas foto",
+      "pas foto background merah",
+      "pas foto background biru",
+      "pas foto cpns",
+      "cetak pas foto"
+    ],
+    "category": "Career",
+    "icon": "pasfoto",
     "phase": 1,
     "status": "available"
   },

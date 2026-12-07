@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Trash2, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "./confirm-dialog.module.css";
 
 export type ConfirmDialogTone = "danger" | "primary";
@@ -31,11 +32,12 @@ export function ConfirmDialog({
   description,
   children,
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   tone = "danger",
   confirmIcon,
   maxWidth,
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -49,7 +51,8 @@ export function ConfirmDialog({
     }
   }, [open]);
 
-  const badgeLabel = eyebrow ?? (tone === "danger" ? "Confirm action" : "Confirm");
+  const resolvedCancelLabel = cancelLabel ?? t.common.cancel;
+  const badgeLabel = eyebrow ?? t.common.confirm;
 
   const actionIcon =
     confirmIcon !== undefined
@@ -81,7 +84,7 @@ export function ConfirmDialog({
             <button
               type="button"
               className={styles.closeButton}
-              aria-label="Close dialog"
+              aria-label={t.common.closeDialog}
               onClick={() => dialogRef.current?.close()}
             >
               <X size={15} aria-hidden="true" />
@@ -102,7 +105,7 @@ export function ConfirmDialog({
               autoFocus={tone === "danger"}
               onClick={() => dialogRef.current?.close()}
             >
-              {cancelLabel}
+              {resolvedCancelLabel}
             </button>
             <button
               type="button"

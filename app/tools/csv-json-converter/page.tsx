@@ -1,8 +1,8 @@
 import { CsvJsonWorkspace } from "@/features/csv-json-converter/components/csv-json-workspace";
-import { toolMetadata } from "@/lib/seo/metadata";
+import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
-export const metadata = toolMetadata("csv-json-converter");
+export const generateMetadata = localizedToolMetadata("csv-json-converter");
 export default function Page() {
   return (
     <>

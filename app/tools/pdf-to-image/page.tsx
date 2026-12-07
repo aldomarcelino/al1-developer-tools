@@ -1,9 +1,9 @@
 import { PdfToImageWorkspace } from "@/features/pdf-to-image/components/pdf-to-image-workspace";
-import { toolMetadata } from "@/lib/seo/metadata";
+import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
 
-export const metadata = toolMetadata("pdf-to-image");
+export const generateMetadata = localizedToolMetadata("pdf-to-image");
 
 export default function Page() {
   return (

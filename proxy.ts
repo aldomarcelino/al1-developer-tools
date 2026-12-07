@@ -3,13 +3,21 @@ import { contentSecurityPolicy } from "./lib/security/csp";
 
 export function proxy(request: NextRequest) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
-  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  const latexRuntime = request.nextUrl.pathname === "/tools/latex-editor/runtime";
+  const policy = contentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === "development",
+    latexRuntime
+  );
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-ramupod-latex-runtime");
+  if (latexRuntime) requestHeaders.set("x-ramupod-latex-runtime", "1");
   // Always replace client-supplied values before they reach the renderer.
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
+  if (latexRuntime) response.headers.set("X-Frame-Options", "SAMEORIGIN");
   // HTML and its nonce must never be shared between requests by a CDN.
   response.headers.set("Cache-Control", "private, no-store");
   return response;

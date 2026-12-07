@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  areaAroundCenter,
   centeredArea,
   pixelArea,
   pairedDimension,
   fitDimensions,
   ratioPresets,
+  socialSizePresets,
   shapePresets,
   getShapeSvgPath,
   clipCanvasShape,
@@ -137,4 +139,50 @@ test("clipCanvasShape traces and clips all geometric shapes on canvas", () => {
       assert.ok(ops.length > 2, `shape ${s} should perform path operations`);
     }
   }
+});
+
+test("social size presets define exact dimensions, ratios, and valid in-bounds crops", () => {
+  assert.deepEqual(
+    socialSizePresets.map((p) => [p.id, p.width, p.height]),
+    [
+      ["instagram-post", 1080, 1080],
+      ["instagram-story", 1080, 1920],
+      ["open-graph", 1200, 630],
+    ]
+  );
+  for (const [w, h] of [
+    [1600, 900],
+    [900, 1600],
+  ]) {
+    for (const preset of socialSizePresets) {
+      validateDimensions(preset.width, preset.height);
+      const crop = areaAroundCenter(w, h, preset.ratio);
+      const px = pixelArea(crop, w, h);
+      assert.ok(Math.abs(px.width / px.height - preset.ratio) < 0.0001);
+    }
+  }
+});
+
+test("areaAroundCenter preserves previous crop center within image bounds", () => {
+  // 1200x800 landscape image; previous 1:1 crop shifted to the right (center at x=800, y=400)
+  const previous = {
+    x: (400 / 1200) * 100,
+    y: 0,
+    width: (800 / 1200) * 100,
+    height: 100,
+  };
+  const next = areaAroundCenter(1200, 800, 1080 / 1920, previous);
+  const px = pixelArea(next, 1200, 800);
+  const centerX = px.x + px.width / 2;
+  const centerY = px.y + px.height / 2;
+  assert.ok(Math.abs(centerX - 800) < 0.01);
+  assert.ok(Math.abs(centerY - 400) < 0.01);
+
+  // Corner crop clamped safely inside bounds when switching to wide Open Graph ratio
+  const corner = { x: 0, y: 0, width: 20, height: 20 };
+  const clamped = areaAroundCenter(1200, 800, 1200 / 630, corner);
+  const clampedPx = pixelArea(clamped, 1200, 800);
+  assert.ok(clampedPx.x >= 0 && clampedPx.y >= 0);
+  assert.ok(clampedPx.x + clampedPx.width <= 1200.001);
+  assert.ok(clampedPx.y + clampedPx.height <= 800.001);
 });

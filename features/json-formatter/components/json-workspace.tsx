@@ -258,7 +258,7 @@ export function JsonWorkspace() {
         }
       }}
     >
-      <ToolHeader title="JSON Formatter" icon={<FileJson size={24} />} />
+      <ToolHeader toolSlug="json-formatter" title="JSON Formatter" icon={<FileJson size={24} />} />
       <div className="workspace-toolbar">
         <div className="toolbar-group">
           <ActionButton variant="primary" onClick={() => run("format")} disabled={busy}>

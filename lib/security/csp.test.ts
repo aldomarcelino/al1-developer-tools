@@ -26,3 +26,14 @@ test("locally recorded video blobs can play without allowing remote media", () =
     ?.trim();
   assert.equal(directive, "media-src 'self' blob:");
 });
+
+test("the dedicated LaTeX frame allows its WebAssembly runtime while main pages stay protected", () => {
+  const frame = contentSecurityPolicy("abc", false, true);
+  assert.match(frame, /script-src 'self' 'nonce-abc' blob: 'wasm-unsafe-eval'/);
+  assert.match(frame, /connect-src 'self' blob: https:\/\/packages\.siglum\.org/);
+  assert.match(frame, /frame-ancestors 'self'/);
+  assert.ok(!frame.includes(" 'unsafe-eval'"));
+  const main = contentSecurityPolicy("abc");
+  assert.match(main, /frame-ancestors 'none'/);
+  assert.doesNotMatch(main, /packages\.siglum\.org|wasm-unsafe-eval/);
+});

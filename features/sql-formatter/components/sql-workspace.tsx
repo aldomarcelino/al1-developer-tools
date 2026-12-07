@@ -184,7 +184,7 @@ export function SqlWorkspace() {
       />
 
       {/* Tool Header */}
-      <ToolHeader title="SQL Formatter" icon={<Database size={24} />} />
+      <ToolHeader toolSlug="sql-formatter" title="SQL Formatter" icon={<Database size={24} />} />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">

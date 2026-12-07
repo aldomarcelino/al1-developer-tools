@@ -6,6 +6,8 @@ import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RangeInput } from "@/components/ui/range-input";
 import { Snackbar } from "@/components/ui/snackbar";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -122,7 +124,7 @@ export function KeygenWorkspace() {
     <div className={`workspace-page page-width ${styles.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Random Keygen" icon={<KeyRound size={24} />} />
+      <ToolHeader toolSlug="uuid-generator" title="Random Keygen" icon={<KeyRound size={24} />} />
 
       {/* Top Generator Control Bar */}
       <div className="keygen-control-card">
@@ -166,8 +168,7 @@ export function KeygenWorkspace() {
 
         <div className="keygen-custom-options">
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <input
-              type="range"
+            <RangeInput
               min={8}
               max={64}
               value={customOptions.length}
@@ -182,8 +183,7 @@ export function KeygenWorkspace() {
           </div>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={customOptions.uppercase}
               onChange={(e) => {
                 const opts = { ...customOptions, uppercase: e.target.checked };
@@ -195,8 +195,7 @@ export function KeygenWorkspace() {
           </label>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={customOptions.lowercase}
               onChange={(e) => {
                 const opts = { ...customOptions, lowercase: e.target.checked };
@@ -208,8 +207,7 @@ export function KeygenWorkspace() {
           </label>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={customOptions.numbers}
               onChange={(e) => {
                 const opts = { ...customOptions, numbers: e.target.checked };
@@ -221,8 +219,7 @@ export function KeygenWorkspace() {
           </label>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={customOptions.symbols}
               onChange={(e) => {
                 const opts = { ...customOptions, symbols: e.target.checked };

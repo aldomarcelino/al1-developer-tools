@@ -10,50 +10,48 @@ import {
   type PercentageMode,
 } from "@/features/percentage-calculator/lib/percentage";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { NumberInput } from "@/components/ui/number-input";
 import { ActionButton } from "@/components/ui/action-button";
-const labels = {
-  of: ["Percentage (%)", "Number", "Result"],
-  ratio: ["Part", "Total", "Percentage"],
-  change: ["Original value", "New value", "Percentage change"],
-  discount: ["Original price", "Discount (%)", "Price after discount"],
-} as const;
 export function PercentageWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.percentageCalculator;
   const [mode, setMode] = useState<PercentageMode>("of");
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [notice, setNotice] = useState("");
-  const copied = notice === "Result copied with full precision.";
+  const copied = notice === copy.copiedNotice;
   let result: ReturnType<typeof calculatePercentage> | undefined;
   let error = "";
   if (first.trim() && second.trim()) {
     try {
       result = calculatePercentage(mode, first, second);
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : "Could not calculate.";
+      const message = cause instanceof Error ? cause.message : "";
+      error = (copy.errors as Record<string, string>)[message] ?? copy.invalid;
     }
   }
   const formatted = result
-    ? `${new Intl.NumberFormat("en-US", { maximumSignificantDigits: 12 }).format(result.value)}${result.suffix}`
+    ? `${new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { maximumSignificantDigits: 12 }).format(result.value)}${result.suffix}`
     : "-";
   return (
     <div className="workspace-page page-width utility-tool percentage-workspace">
-      <ToolHeader title="Percentage Calculator" icon={<Percent size={24} />} />
+      <ToolHeader toolSlug="percentage-calculator" title="Percentage Calculator" icon={<Percent size={24} />} />
       <div className="utility-grid">
-        <section className="utility-panel utility-form" aria-label="Percentage settings">
+        <section className="utility-panel utility-form" aria-label={copy.settings}>
           <CustomSelect
             layout="stacked"
-            label="Calculation"
+            label={copy.calculation}
             value={mode}
             onChange={(value) => {
               setMode(value as PercentageMode);
               setNotice("");
             }}
-            options={percentageModes}
+            options={percentageModes.map((entry) => ({ ...entry, label: copy.modes[entry.value] }))}
           />
           <label className="utility-field">
-            {labels[mode][0]}
+            {copy.fields[mode][0]}
             <NumberInput
               step="any"
               value={first}
@@ -66,7 +64,7 @@ export function PercentageWorkspace() {
             />
           </label>
           <label className="utility-field">
-            {labels[mode][1]}
+            {copy.fields[mode][1]}
             <NumberInput
               step="any"
               value={second}
@@ -83,11 +81,11 @@ export function PercentageWorkspace() {
               onClick={() => {
                 setFirst(mode === "of" ? "20" : "100");
                 setSecond(mode === "discount" ? "20" : "250");
-                setNotice("Example loaded.");
+                setNotice(copy.exampleNotice);
               }}
             >
               <Sparkles aria-hidden="true" />
-              Try example
+              {copy.tryExample}
             </ActionButton>
             <ActionButton
               variant="ghost"
@@ -99,31 +97,30 @@ export function PercentageWorkspace() {
               }}
             >
               <RotateCcw aria-hidden="true" />
-              Clear
+              {copy.clear}
             </ActionButton>
           </div>
           <p className="utility-hint">
-            Use a dot for decimals. Results update as you type and display up to 12
-            significant digits.
+            {copy.hint}
           </p>
         </section>
         <section
           className="utility-panel percentage-result"
-          aria-label="Calculation result"
+          aria-label={copy.result}
           aria-live="polite"
         >
-          <span className="percentage-label">{labels[mode][2]}</span>
+          <span className="percentage-label">{copy.fields[mode][2]}</span>
           <strong>{formatted}</strong>
           <p className="utility-hint">
-            {error || (result ? result.formula : "Enter both values to see your result.")}
+            {error || (result ? result.formula : copy.empty)}
           </p>
           {mode === "change" && result && (
             <p className="percentage-direction">
               {result.value > 0
-                ? "Increase"
+                ? copy.increase
                 : result.value < 0
-                  ? "Decrease"
-                  : "No change"}
+                  ? copy.decrease
+                  : copy.noChange}
             </p>
           )}
           <ActionButton
@@ -135,14 +132,14 @@ export function PercentageWorkspace() {
               try {
                 await navigator.clipboard.writeText(`${result.value}${result.suffix}`);
                 trackToolUsed("percentage-calculator");
-                setNotice("Result copied with full precision.");
+                setNotice(copy.copiedNotice);
               } catch {
-                setNotice("Could not copy. Select and copy the result manually.");
+                setNotice(copy.copyFailed);
               }
             }}
           >
             {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            {copied ? "Copied!" : "Copy result"}
+            {copied ? copy.copied : copy.copy}
           </ActionButton>
         </section>
       </div>

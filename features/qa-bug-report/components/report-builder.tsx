@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { FileText, Download, ImagePlus, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -281,8 +282,7 @@ export function ReportBuilder({
                 />
                 <span>{a.name}</span>
                 <label className={styles.check}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={a.reviewed}
                     onChange={(e) =>
                       onChange({
@@ -392,8 +392,7 @@ export function ReportBuilder({
       )}
       <div className={styles.exportBar}>
         <label className={styles.check}>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={includeScreenshots}
             onChange={(e) => setIncludeScreenshots(e.target.checked)}
           />

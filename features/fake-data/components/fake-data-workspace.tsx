@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { useNotice } from "@/hooks/use-notice";
@@ -123,7 +124,7 @@ export function FakeDataWorkspace() {
   );
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader title="Fake Data & Mock Generator" icon={<Dices size={24} />} />
+      <ToolHeader toolSlug="fake-data-generator" title="Fake Data & Mock Generator" icon={<Dices size={24} />} />
       <div className={styles.templates}>
         <span>Start with a template</span>
         {(Object.keys(presetLabels) as Preset[]).map((preset) => (
@@ -329,8 +330,7 @@ export function FakeDataWorkspace() {
               />
               {(format === "json" || format === "ts") && (
                 <label className={styles.checkbox}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={pretty}
                     onChange={(event) => setPretty(event.target.checked)}
                   />
@@ -363,8 +363,7 @@ export function FakeDataWorkspace() {
             </div>
             {format === "csv" && (
               <label className={styles.checkbox}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={safeCsv}
                   onChange={(event) => setSafeCsv(event.target.checked)}
                 />

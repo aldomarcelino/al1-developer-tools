@@ -109,7 +109,7 @@ export function TimestampWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Timestamp Converter" icon={<Clock size={24} />} />
+      <ToolHeader toolSlug="timestamp-converter" title="Timestamp Converter" icon={<Clock size={24} />} />
 
       {/* Hero Live Epoch Card */}
       <div className="timestamp-live-clock-card">

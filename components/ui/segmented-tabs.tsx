@@ -16,6 +16,7 @@ export interface SegmentedTabsProps<T extends string = string> {
   className?: string;
   size?: "sm" | "md";
   ariaLabel?: string;
+  idPrefix?: string;
 }
 
 // SSR-safe useLayoutEffect
@@ -33,6 +34,7 @@ export function SegmentedTabs<T extends string = string>({
   className = "",
   size = "md",
   ariaLabel = "Options",
+  idPrefix,
 }: SegmentedTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Map<T, HTMLButtonElement>>(new Map());
@@ -101,6 +103,8 @@ export function SegmentedTabs<T extends string = string>({
             role="tab"
             type="button"
             aria-selected={isActive}
+            id={idPrefix ? idPrefix + "-tab-" + opt.value : undefined}
+            aria-controls={idPrefix ? idPrefix + "-panel-" + opt.value : undefined}
             tabIndex={isActive ? 0 : -1}
             className={`segmented-tab-btn ${isActive ? "active" : ""}`}
             onClick={() => onChange(opt.value)}

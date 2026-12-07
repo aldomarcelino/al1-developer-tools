@@ -1,8 +1,8 @@
 import { NotesWorkspace } from "@/features/notes/components/notes-workspace";
-import { toolMetadata } from "@/lib/seo/metadata";
+import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
-export const metadata = toolMetadata("notes");
+export const generateMetadata = localizedToolMetadata("notes");
 export default function Page() {
   return (
     <>

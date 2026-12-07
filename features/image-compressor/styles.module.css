@@ -73,10 +73,6 @@
 
 :global(.compressor-slider-wrap input[type="range"]):where(.scope, .scope *) {
   width: 100%;
-  accent-color: var(--ink);
-  cursor: pointer;
-  height: 6px;
-  border-radius: 3px;
 }
 
 :global(.compressor-presets):where(.scope, .scope *) {
@@ -245,7 +241,7 @@
   align-items: center;
   justify-content: center;
   user-select: none;
-  touch-action: pan-y;
+  --range-overlay-layer: 11;
   cursor: ew-resize;
 }
 
@@ -426,11 +422,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-:global(.compressor-split-viewport:focus-visible):where(.scope, .scope *) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -3px;
-}
-:global(.compressor-split-viewport:focus-visible .compressor-split-handle):where(
+:global(.compressor-split-viewport:has(.ramupod-range-overlay:focus-visible) .compressor-split-handle):where(
   .scope,
   .scope *
 ) {

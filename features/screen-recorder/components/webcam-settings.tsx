@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import React, { useEffect, useRef } from "react";
 import { Camera, LayoutGrid, Circle, Square, VideoOff, Eye } from "lucide-react";
 import type {
@@ -63,8 +64,7 @@ export function WebcamSettings({
 
       <div className={styles.webcamToggleRow}>
         <label className={styles.toggleLabel}>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={options.enabled}
             disabled={disabled}
             onChange={(e) => handleToggle(e.target.checked)}

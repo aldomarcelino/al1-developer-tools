@@ -74,171 +74,183 @@
   color: var(--ink);
 }
 
-.previewPageCount {
-  margin-inline-start: auto;
-  color: var(--ink);
-  font-family: var(--font-code);
-  font-weight: 600;
-  white-space: nowrap;
+.plannerPreviewBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 9px;
+  padding: 9px;
 }
 
-.previewCanvas {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  min-height: 136px;
-  align-items: center;
-  background: #f5f5f5;
-}
-
-.previewTools {
-  display: grid;
-  align-self: stretch;
-  align-content: center;
-  justify-items: center;
-  gap: 5px;
-  padding: 4px 5px;
-  border-inline-end: 1px solid var(--ink);
-  background: #ffffff;
-  color: var(--ink);
-}
-
-.previewTools > span {
-  display: grid;
-  padding: 2px;
-  place-items: center;
-  border-radius: 5px;
+.plannerPreviewProgress {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 9px;
   border: 1px solid var(--ink);
-  background: var(--palette-orange);
-  color: var(--ink);
-}
-
-.previewPage {
-  display: grid;
-  width: calc(100% - 14px);
-  max-width: 149px;
-  justify-self: center;
-  align-content: start;
-  justify-items: start;
-  gap: 5px;
-  padding: 8px 9px;
-  border: 1px solid var(--ink);
-  border-radius: 6px;
-  background: #ffffff;
-  font-size: 9px;
-}
-
-.previewPage strong {
-  margin-bottom: 1px;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-
-.previewPage mark {
-  padding-inline: 3px;
+  border-radius: var(--radius-control);
   background: var(--palette-lime);
-  color: var(--ink);
 }
 
-.previewLine {
-  width: 100%;
-  height: 2px;
-  border-radius: 2px;
-  background: #dddddd;
+.plannerPreviewProgress strong {
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.085em;
 }
 
-.previewLine:nth-of-type(2) {
-  width: 78%;
+.plannerPreviewProgress span {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 750;
 }
 
-.previewLine:nth-of-type(3) {
-  width: 61%;
+.plannerPreviewProgress div {
+  height: 6px;
+  margin-top: 9px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
 }
 
-.previewSigning {
+.plannerPreviewProgress div::before {
+  display: block;
+  width: 67%;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+  content: "";
+}
+
+.plannerPreviewRoadmap {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 109px;
+}
+
+.plannerPreviewSemester,
+.plannerPreviewDone,
+.plannerPreviewBranches span {
+  display: grid;
+  place-items: center;
+  min-height: 23px;
+  padding: 2px 7px;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: var(--palette-lilac);
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.plannerPreviewBranches {
   position: relative;
   display: grid;
-  margin-top: 3px;
-  padding: 0 5px 2px 0;
-  border-bottom: 1px solid var(--ink);
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
 }
 
-.previewSignature {
-  color: var(--ink);
-  font-family: cursive;
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.2;
-}
-
-.previewSigningPen {
+.plannerPreviewBranches::before,
+.plannerPreviewBranches::after {
   position: absolute;
-  display: none;
-  inset: auto 0 2px;
-  color: var(--accent-orange);
+  inset-inline: 25%;
+  height: 6px;
+  border: 1px solid var(--ink);
+  content: "";
+}
+
+.plannerPreviewBranches::before {
+  bottom: calc(100% - 1px);
+  border-bottom: 0;
+}
+
+.plannerPreviewBranches::after {
+  top: calc(100% - 1px);
+  border-top: 0;
+}
+
+.plannerPreviewSemester,
+.plannerPreviewDone {
+  position: relative;
+}
+
+.plannerPreviewSemester::after,
+.plannerPreviewDone::before {
+  position: absolute;
+  left: 50%;
+  height: 5px;
+  border-left: 1px solid var(--ink);
+  content: "";
+}
+
+.plannerPreviewSemester::after {
+  top: 100%;
+}
+
+.plannerPreviewDone::before {
+  bottom: 100%;
+}
+
+.plannerPreviewBranches span {
+  background: #ffffff;
+}
+
+.plannerPreviewDone {
+  background: var(--palette-green);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .previewSignature {
-    animation: previewSign 5.6s linear infinite;
+  .plannerPreviewProgress div::before {
+    animation: plannerPreviewFill 4s ease-in-out infinite;
   }
 
-  .previewSigningPen {
-    display: flex;
-    animation: previewSignPen 5.6s linear infinite;
+  .plannerPreviewSemester,
+  .plannerPreviewBranches span,
+  .plannerPreviewDone {
+    animation: plannerPreviewStep 4s ease-in-out infinite both;
+  }
+
+  .plannerPreviewBranches span:first-child {
+    animation-delay: 330ms;
+  }
+
+  .plannerPreviewBranches span:last-child {
+    animation-delay: 480ms;
+  }
+
+  .plannerPreviewDone {
+    animation-delay: 870ms;
   }
 }
 
-@keyframes previewSign {
+@keyframes plannerPreviewFill {
   0%,
-  15% {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  52%,
-  88% {
-    clip-path: inset(0 -3px 0 0);
-    opacity: 1;
-  }
-
+  10%,
   100% {
-    clip-path: inset(0 -3px 0 0);
-    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  46%,
+  89% {
+    transform: scaleX(1);
   }
 }
 
-@keyframes previewSignPen {
-  0% {
-    opacity: 0;
-    transform: translate(-4px, -4px);
-  }
-
-  15% {
-    opacity: 1;
-    transform: translate(0);
-  }
-
-  33% {
-    transform: translate(50%, -3px);
-  }
-
-  52% {
-    opacity: 1;
-    transform: translate(100%, 0);
-  }
-
-  62%,
+@keyframes plannerPreviewStep {
+  0%,
+  8%,
   100% {
-    opacity: 0;
-    transform: translate(calc(100% + 5px), -8px);
+    opacity: 0.45;
+    transform: translateY(2px);
   }
-}
 
-.preview svg {
-  width: 11px;
-  height: 11px;
+  24%,
+  91% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .documentStack {
@@ -777,7 +789,12 @@
   height: 8px;
   border-radius: 50%;
   background: #dc2626;
-  animation: recorderPulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recorderDot {
+    animation: recorderPulse 1.4s ease-in-out infinite;
+  }
 }
 
 .recorderTimeline {

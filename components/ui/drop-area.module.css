@@ -7,10 +7,11 @@
   gap: 20px;
   min-width: 0;
   padding: 24px;
-  border: 1px dashed var(--outline);
+  border: 1.5px dashed var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
   color: var(--text);
+  overflow: hidden;
   transition:
     border-color 160ms ease,
     background-color 160ms ease;
@@ -40,8 +41,88 @@
 .root[data-disabled="true"] .surface {
   cursor: not-allowed;
 }
+.geoShapes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  container-type: inline-size;
+  opacity: 0.78;
+}
+:global(:root[data-theme="dark"]) .geoShapes {
+  opacity: 0.25;
+}
+.compact .geoShapes {
+  opacity: 0.35;
+}
+.geoTopOrb,
+.geoBottomArc,
+.geoBottomOrb,
+.geoLeftNotch {
+  position: absolute;
+  display: block;
+}
+.geoTopOrb {
+  --size: clamp(92px, 18cqi, 156px);
+  width: var(--size);
+  aspect-ratio: 1;
+  top: calc(var(--size) * -0.58);
+  right: clamp(24px, 14cqi, 130px);
+  border-radius: 50%;
+  background: var(--palette-lilac);
+  border: 2px solid var(--ink);
+}
+.geoBottomArc {
+  --size: clamp(110px, 21cqi, 186px);
+  width: var(--size);
+  aspect-ratio: 1;
+  bottom: calc(var(--size) * -0.58);
+  left: clamp(24px, 12cqi, 120px);
+  border-radius: 50%;
+  border: clamp(16px, 3cqi, 26px) solid var(--palette-green);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    inset 0 0 0 2px var(--ink);
+}
+.geoBottomOrb {
+  --size: clamp(82px, 15cqi, 136px);
+  width: var(--size);
+  aspect-ratio: 1;
+  bottom: calc(var(--size) * -0.45);
+  right: clamp(14px, 5cqi, 64px);
+  border-radius: 50%;
+  background: var(--palette-lime);
+  border: 2px solid var(--ink);
+}
+.geoLeftNotch {
+  --size: clamp(24px, 4.2cqi, 38px);
+  width: var(--size);
+  aspect-ratio: 1;
+  left: calc(var(--size) * -0.52);
+  top: 50%;
+  margin-top: calc(var(--size) * -0.5);
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.geoTypeBadge {
+  position: absolute;
+  left: clamp(20px, 6cqi, 56px);
+  top: clamp(18px, 6cqi, 36px);
+  width: clamp(68px, 14cqi, 118px);
+  opacity: 0.24;
+  transform: rotate(-8deg);
+}
+.geoTypeSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.compact .geoTypeBadge {
+  display: none;
+}
 .intro {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -60,6 +141,15 @@
   border-radius: var(--radius-control);
   background: var(--palette-green);
   color: var(--ink);
+}
+.icon[data-tone="orange"] {
+  background: var(--palette-orange);
+}
+.icon[data-tone="lime"] {
+  background: var(--palette-lime);
+}
+.icon[data-tone="lilac"] {
+  background: var(--palette-lilac);
 }
 .copy {
   min-width: 0;
@@ -80,6 +170,7 @@
 }
 .actions {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,6 +182,7 @@
 }
 .hint {
   position: relative;
+  z-index: 1;
   flex-basis: 100%;
   font-size: 11px;
   color: var(--muted);
@@ -98,11 +190,34 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+.privacyTag {
+  position: relative;
+  z-index: 1;
+  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  pointer-events: none;
+}
+.stacked .privacyTag {
+  justify-content: center;
+}
 .stacked {
   flex-direction: column;
   justify-content: center;
   padding: 48px 24px;
   text-align: center;
+}
+@media (min-width: 900px) {
+  .stacked {
+    width: 100%;
+    max-width: 920px;
+    margin-inline: auto;
+    min-height: clamp(460px, 66dvh, 620px);
+  }
 }
 .stacked .intro {
   flex: none;
@@ -132,6 +247,39 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
+}
+.centered {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 16px 20px;
+  gap: 10px;
+  border-radius: var(--radius-popup);
+}
+.centered .intro {
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 520px;
+}
+.centered .icon,
+.centered .geoTypeBadge {
+  display: none;
+}
+.centered .title {
+  font-size: 14px;
+}
+.centered .description {
+  margin-top: 2px;
+}
+.centered .hint {
+  flex-basis: auto;
+}
+.centered .privacyTag {
+  flex-basis: auto;
+  justify-content: center;
 }
 @media (max-width: 640px) {
   .root {

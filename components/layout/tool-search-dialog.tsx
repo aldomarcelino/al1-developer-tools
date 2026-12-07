@@ -11,6 +11,7 @@ import {
   searchTools,
   isFeaturedTool,
   toolCategoryLabel,
+  toolCopy,
 } from "@/config/tools";
 import {
   MAX_RECENT_TOOLS_SEARCH,
@@ -19,12 +20,14 @@ import {
   getRecentTools,
 } from "@/lib/browser/settings";
 import { ToolIcon } from "@/components/cummon/tool-icon";
+import { useI18n } from "@/lib/i18n/context";
 
 interface SearchModalProps {
   onClose: () => void;
 }
 
 export function SearchModal({ onClose }: SearchModalProps) {
+  const { locale, t } = useI18n();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -63,8 +66,8 @@ export function SearchModal({ onClose }: SearchModalProps) {
 
   const term = query.trim();
   const filteredTools = useMemo(
-    () => (term ? searchTools(tools, term, selectedCategory) : []),
-    [term, selectedCategory]
+    () => (term ? searchTools(tools, term, selectedCategory, locale) : []),
+    [term, selectedCategory, locale]
   );
 
   useEffect(() => {
@@ -117,7 +120,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      aria-label="Search tools"
+      aria-label={t.nav.searchToolsShortcut}
     >
       <div className="search-modal-container">
         {/* Search Input Bar */}
@@ -131,11 +134,11 @@ export function SearchModal({ onClose }: SearchModalProps) {
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Try “merge PDF” or “format JSON”…"
+            placeholder={t.nav.searchPlaceholder}
             maxLength={64}
             autoComplete="off"
             spellCheck={false}
-            aria-label="Search tools"
+            aria-label={t.nav.searchToolsShortcut}
           />
           <div className="search-modal-action-slot">
             {query ? (
@@ -146,7 +149,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                   setQuery("");
                   inputRef.current?.focus();
                 }}
-                aria-label="Clear search query"
+                aria-label={t.nav.clearSearch}
               >
                 <Delete size={16} aria-hidden="true" />
               </button>
@@ -155,7 +158,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
               type="button"
               className="search-modal-clear"
               onClick={onClose}
-              aria-label="Close search"
+              aria-label={t.nav.closeSearch}
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -176,9 +179,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
                     <div className="search-quick-group">
                       <div className="search-section-label">
                         <Star size={12} aria-hidden="true" />
-                        Favorites
+                        {t.nav.favorites}
                       </div>
-                      {favoriteTools.map((tool) => (
+                      {favoriteTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
                         <Link
                           key={`fav-${tool.slug}`}
                           href={`/tools/${tool.slug}`}
@@ -193,7 +196,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                             <div className="search-result-title-row">
                               <span className="search-result-name">{tool.name}</span>
                               <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category)}
+                                {toolCategoryLabel(tool.category, locale)}
                               </span>
                             </div>
                             <p className="search-result-desc">{tool.description}</p>
@@ -210,9 +213,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
                     <div className="search-quick-group">
                       <div className="search-section-label">
                         <Clock size={12} aria-hidden="true" />
-                        Recently used
+                        {t.nav.recentlyUsed}
                       </div>
-                      {recentTools.map((tool) => (
+                      {recentTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
                         <Link
                           key={`recent-${tool.slug}`}
                           href={`/tools/${tool.slug}`}
@@ -227,7 +230,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                             <div className="search-result-title-row">
                               <span className="search-result-name">{tool.name}</span>
                               <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category)}
+                                {toolCategoryLabel(tool.category, locale)}
                               </span>
                             </div>
                             <p className="search-result-desc">{tool.description}</p>
@@ -246,9 +249,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
                   <div
                     className="search-modal-categories"
                     role="group"
-                    aria-label="Filter by category"
+                    aria-label={t.categories.allCategories}
                   >
-                    {categoryFilters.map(({ value, label }) => (
+                    {categoryFilters.map(({ value }) => (
                       <button
                         key={value}
                         type="button"
@@ -256,7 +259,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                         className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
                         onClick={() => setSelectedCategory(value)}
                       >
-                        {label}
+                        {value === "All" ? t.nav.allCategories : toolCategoryLabel(value, locale)}
                       </button>
                     ))}
                   </div>
@@ -280,7 +283,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                     }}
                   >
                     {filteredTools.length > 0 ? (
-                      filteredTools.map((tool) => (
+                      filteredTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
                         <Link
                           key={tool.slug}
                           href={`/tools/${tool.slug}`}
@@ -301,7 +304,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                                     fill="currentColor"
                                     aria-hidden="true"
                                   />
-                                  Favorite
+                                  {t.nav.favoriteTag}
                                 </span>
                               )}
                               {isFeaturedTool(tool.slug) && (
@@ -310,17 +313,17 @@ export function SearchModal({ onClose }: SearchModalProps) {
                                     className="search-result-tag-dot"
                                     aria-hidden="true"
                                   />
-                                  Featured
+                                  {t.nav.featuredTag}
                                 </span>
                               )}
                               <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category)}
+                                {toolCategoryLabel(tool.category, locale)}
                               </span>
                             </div>
                             <p className="search-result-desc">
                               {tool.status === "available"
                                 ? tool.description
-                                : "Coming soon - in development."}
+                                : t.nav.comingSoonDesc}
                             </p>
                             {tool.status === "available" &&
                               tool.highlights &&
@@ -343,12 +346,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
                       <div className="search-empty-state">
                         <Search size={32} className="search-empty-icon" />
                         <p className="search-empty-title">
-                          No tools found matching &ldquo;{term}&rdquo;
+                          {t.nav.noToolsFound} &ldquo;{term}&rdquo;
                         </p>
-                        <p className="search-empty-hint">
-                          Try a task like &ldquo;merge PDF&rdquo; or choose a different
-                          category.
-                        </p>
+                        <p className="search-empty-hint">{t.nav.noToolsHint}</p>
                       </div>
                     )}
                   </div>
@@ -361,19 +361,19 @@ export function SearchModal({ onClose }: SearchModalProps) {
                   <span className="search-shortcut-item">
                     <kbd>↑</kbd>
                     <kbd>↓</kbd>
-                    <span>navigate</span>
+                    <span>{t.nav.navigateHint}</span>
                   </span>
                   <span className="search-shortcut-item">
                     <kbd>↵</kbd>
-                    <span>choose</span>
+                    <span>{t.nav.chooseHint}</span>
                   </span>
                   <span className="search-shortcut-item">
                     <kbd>esc</kbd>
-                    <span>close</span>
+                    <span>{t.nav.closeHint}</span>
                   </span>
                 </div>
                 <span className="search-footer-meta">
-                  {availableTools.length} available tools
+                  {availableTools.length} {t.nav.availableToolsCount}
                 </span>
               </div>
             </div>

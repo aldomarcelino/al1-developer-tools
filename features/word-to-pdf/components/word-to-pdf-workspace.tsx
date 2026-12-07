@@ -151,6 +151,7 @@ export function WordToPdfWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <ToolHeader
+        toolSlug="word-to-pdf"
         title="Word to PDF"
         icon={<FileText size={24} />}
       />
@@ -158,20 +159,23 @@ export function WordToPdfWorkspace() {
       <div className={local.workspace}>
         {/* Drop area when no file is loaded */}
         {!file && (
-          <DropArea
-            variant="stacked"
-            label="Upload Word document"
-            title="Convert Word (.docx, .doc) to PDF"
-            description="Drop your DOCX or DOC file here. Parse and convert to PDF directly in your browser with formatting preserved."
-            hint="Supports .docx and .doc files up to 25 MB. 100% private in-browser conversion without server uploads."
-            accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
-            multiple={false}
-            buttonLabel="Select Word File"
-            buttonIcon={<Upload size={15} />}
-            loading={false}
-            disabled={isConverting}
-            onFiles={handleFiles}
-          />
+          <div className="drop-stage">
+            <DropArea
+              variant="stacked"
+              iconTone="green"
+              label="Upload Word document"
+              title="Convert Word (.docx, .doc) to PDF"
+              description="Drop your DOCX or DOC file here. Parse and convert to PDF directly in your browser with formatting preserved."
+              hint="Supports .docx and .doc files up to 25 MB."
+              accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
+              multiple={false}
+              buttonLabel="Select Word File"
+              buttonIcon={<Upload size={15} />}
+              loading={false}
+              disabled={isConverting}
+              onFiles={handleFiles}
+            />
+          </div>
         )}
 
         {/* File loaded state and controls */}

@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Briefcase, Clapperboard, Code2, GraduationCap } from "lucide-react";
 import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
+import { toolCopy } from "@/config/tools";
+import { audienceCopy } from "../lib/audience-copy";
 import { ToolIcon } from "@/components/cummon/tool-icon";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../audiences.module.css";
 
 const AUDIENCE_ICONS: Record<AudienceToolkit["slug"], typeof GraduationCap> = {
@@ -12,6 +17,7 @@ const AUDIENCE_ICONS: Record<AudienceToolkit["slug"], typeof GraduationCap> = {
 };
 
 export function AudienceToolkits() {
+  const { locale, t } = useI18n();
   return (
     <section
       id="toolkits"
@@ -20,15 +26,14 @@ export function AudienceToolkits() {
     >
       <div className={styles.header}>
         <h2 id="audiences-title" className={styles.title}>
-          Pick a toolkit for what you&apos;re doing
+          {t.home.toolkits.title}
         </h2>
-        <p className={styles.subtitle}>
-          Find tools for studying, job hunting, creating content, or writing code.
-        </p>
+        <p className={styles.subtitle}>{t.home.toolkits.subtitle}</p>
       </div>
 
       <div className={styles.grid}>
-        {audienceToolkits.map((audience) => {
+        {audienceToolkits.map((entry) => {
+          const audience = audienceCopy(entry, locale);
           const Icon = AUDIENCE_ICONS[audience.slug];
           return (
             <article
@@ -43,7 +48,9 @@ export function AudienceToolkits() {
                   </span>
                   {audience.shortLabel}
                 </span>
-                <span className={styles.bannerCount}>{audience.tools.length} tools</span>
+                <span className={styles.bannerCount}>
+                  {audience.tools.length} {t.common.tools}
+                </span>
               </div>
 
               <div className={styles.cardBody}>
@@ -52,7 +59,7 @@ export function AudienceToolkits() {
 
                 <ul
                   className={styles.toolLinks}
-                  aria-label={`${audience.name} shortcuts`}
+                  aria-label={`${t.home.toolkits.shortcuts} · ${audience.name}`}
                 >
                   {audience.tools.slice(0, 4).map((tool) => (
                     <li key={tool.slug}>
@@ -62,7 +69,7 @@ export function AudienceToolkits() {
                         className={styles.toolLink}
                       >
                         <ToolIcon name={tool.icon} size={13} />
-                        {tool.name}
+                        {toolCopy(tool, locale).name}
                       </Link>
                     </li>
                   ))}
@@ -70,7 +77,9 @@ export function AudienceToolkits() {
 
                 <div className={styles.cardFooter}>
                   <Link href={`/for/${audience.slug}`} className={styles.exploreLink}>
-                    <span>Open {audience.name}</span>
+                    <span>
+                      {t.home.toolkits.openPrefix} {audience.name}
+                    </span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>

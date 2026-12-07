@@ -192,13 +192,6 @@
   user-select: none;
 }
 
-.toggleLabel input[type="checkbox"] {
-  accent-color: var(--green);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-}
-
 /* TTS Controls */
 .ttsControlsGrid {
   display: flex;
@@ -240,8 +233,6 @@
 
 .ttsSliderItem input[type="range"] {
   flex: 1;
-  accent-color: var(--green);
-  cursor: pointer;
 }
 
 .selectionBadge {

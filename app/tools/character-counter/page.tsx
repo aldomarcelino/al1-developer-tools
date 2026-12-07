@@ -1,9 +1,9 @@
 import { CharacterCounterWorkspace } from "@/features/character-counter/components/character-counter-workspace";
-import { toolMetadata } from "@/lib/seo/metadata";
+import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
 
-export const metadata = toolMetadata("character-counter");
+export const generateMetadata = localizedToolMetadata("character-counter");
 export default function Page() {
   return (
     <>

@@ -50,6 +50,26 @@
   overflow-wrap: anywhere;
 }
 
+.action {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font: 700 12px / 1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.action:hover {
+  filter: brightness(0.96);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .dismiss {
   display: inline-flex;
   align-items: center;

@@ -19,6 +19,7 @@ import {
   Eye,
   RotateCcw,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -187,25 +188,29 @@ export function PdfToMarkdownWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.workspace}`}>
       <ToolHeader
+        toolSlug="pdf-to-markdown"
         title="PDF to Markdown"
         icon={<FileDown size={24} />}
       />
 
       {!file && (
-        <DropArea
-          variant="stacked"
-          label="Upload PDF document"
-          title="Convert PDF to Markdown (.md)"
-          description="Drop your PDF here. Extracts text, headings, and formatting directly into clean Markdown in your browser."
-          hint="Supports text-based PDF files up to 50 MB. 100% private in-browser processing without server uploads."
-          accept="application/pdf,.pdf"
-          multiple={false}
-          buttonLabel="Select PDF File"
-          buttonIcon={<Upload size={15} />}
-          loading={isProcessing}
-          disabled={isProcessing}
-          onFiles={handleFiles}
-        />
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="lilac"
+            label="Upload PDF document"
+            title="Convert PDF to Markdown (.md)"
+            description="Drop your PDF here. Extracts text, headings, and formatting directly into clean Markdown in your browser."
+            hint="Supports text-based PDF files up to 50 MB."
+            accept="application/pdf,.pdf"
+            multiple={false}
+            buttonLabel="Select PDF File"
+            buttonIcon={<Upload size={15} />}
+            loading={isProcessing}
+            disabled={isProcessing}
+            onFiles={handleFiles}
+          />
+        </div>
       )}
 
       {file && (
@@ -256,8 +261,7 @@ export function PdfToMarkdownWorkspace() {
             </div>
             <div className={styles.optionsGrid}>
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.headingDetection}
                   onChange={() => handleToggleOption("headingDetection")}
                   disabled={isProcessing}
@@ -266,8 +270,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.includePageDividers}
                   onChange={() => handleToggleOption("includePageDividers")}
                   disabled={isProcessing}
@@ -276,8 +279,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.detectLists}
                   onChange={() => handleToggleOption("detectLists")}
                   disabled={isProcessing}
@@ -286,8 +288,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.detectLinks}
                   onChange={() => handleToggleOption("detectLinks")}
                   disabled={isProcessing}
@@ -296,8 +297,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.detectCodeBlocks}
                   onChange={() => handleToggleOption("detectCodeBlocks")}
                   disabled={isProcessing}
@@ -306,8 +306,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.includePageHeaders}
                   onChange={() => handleToggleOption("includePageHeaders")}
                   disabled={isProcessing}
@@ -316,8 +315,7 @@ export function PdfToMarkdownWorkspace() {
               </label>
 
               <label className={styles.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.preserveLineBreaks}
                   onChange={() => handleToggleOption("preserveLineBreaks")}
                   disabled={isProcessing}

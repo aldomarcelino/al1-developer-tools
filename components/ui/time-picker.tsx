@@ -17,6 +17,7 @@ export interface TimePickerProps extends Omit<
   hint?: string;
   error?: string;
   containerClassName?: string;
+  variant?: "default" | "basic";
 }
 
 const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
@@ -32,6 +33,7 @@ export function TimePicker({
   id,
   className = "",
   containerClassName = "",
+  variant = "default",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -120,7 +122,10 @@ export function TimePicker({
   }, [expanded, positioned]);
 
   return (
-    <div className={`${styles.field} ${containerClassName}`.trim()}>
+    <div
+      className={`${styles.field} ${containerClassName}`.trim()}
+      data-variant={variant}
+    >
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>

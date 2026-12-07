@@ -7,6 +7,8 @@ import {
   matchesToolQuery,
   isFeaturedTool,
   searchTools,
+  toolCopy,
+  categoryCopy,
 } from "./tools.ts";
 import {
   featuredToolSlugs,
@@ -181,4 +183,22 @@ test("ranks Scientific Calculator as the top result for calculator and calculati
       );
     }
   }
+});
+
+
+test("Indonesian catalog has copy for every tool and category", () => {
+  for (const tool of tools) {
+    const localized = toolCopy(tool, "id");
+    assert.notEqual(localized.description, tool.description, tool.slug);
+    assert.equal(localized.highlights?.length, tool.highlights?.length, tool.slug);
+  }
+  for (const category of categories) {
+    assert.notEqual(categoryCopy(category, "id").description, category.description, category.slug);
+  }
+});
+
+test("Indonesian search supports local phrases and existing English names", () => {
+  assert.equal(searchTools(tools, "gabung pdf", "Documents", "id")[0]?.slug, "pdf-merge-split");
+  assert.equal(searchTools(tools, "screen recorder", "All", "id")[0]?.slug, "screen-recorder");
+  assert.equal(searchTools(tools, "tangkapan layar", "All", "id")[0]?.slug, "screenshot-studio");
 });

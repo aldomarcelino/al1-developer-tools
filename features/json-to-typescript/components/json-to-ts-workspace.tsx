@@ -7,6 +7,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
 import { useMemo, useRef, useState } from "react";
@@ -114,7 +115,7 @@ export function JsonToTsWorkspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="JSON to TypeScript" icon={<Braces size={24} />} />
+      <ToolHeader toolSlug="json-to-typescript" title="JSON to TypeScript" icon={<Braces size={24} />} />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -187,8 +188,7 @@ export function JsonToTsWorkspace() {
       <div className="markdown-format-toolbar">
         <div className="jsonts-options-group">
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={exportTypes}
               onChange={(e) => setExportTypes(e.target.checked)}
             />
@@ -198,8 +198,7 @@ export function JsonToTsWorkspace() {
           </label>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={readonlyProps}
               onChange={(e) => setReadonlyProps(e.target.checked)}
             />
@@ -209,8 +208,7 @@ export function JsonToTsWorkspace() {
           </label>
 
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={optionalProps}
               onChange={(e) => setOptionalProps(e.target.checked)}
             />

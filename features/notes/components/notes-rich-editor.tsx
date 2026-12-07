@@ -538,7 +538,7 @@ export function NotesRichEditor({
       Placeholder.configure({
         placeholder: "Start writing… Capture an idea, a meeting, or your next big thing.",
       }),
-      TaskList,
+      TaskList.configure({ HTMLAttributes: { class: "ramupod-task-list" } }),
       TaskItem.configure({ nested: true }),
       NoteImage,
       DocumentLimit.configure({ onLimit: onError }),

@@ -1,0 +1,423 @@
+.page {
+  min-width: 0;
+  padding-block: 24px 104px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(88px, 9.5vw, 128px);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: -68px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+.back:hover,
+.other a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Asymmetric Career Command Header (distinct from Student's full-bleed lime hero) */
+.heroSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 4px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--palette-orange);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(36px, 4.8vw, 62px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.02;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.heroLead {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.primaryBtn {
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.primaryBtn:hover {
+  background: var(--palette-orange-hover);
+  transform: translateY(-1px);
+}
+
+.secondaryBtn {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.secondaryBtn:hover {
+  background: var(--control-hover-bg);
+  transform: translateY(-1px);
+}
+
+/* Right Orange Packet Checklist Card */
+.packetCard {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--palette-orange);
+  color: var(--ink);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.packetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.packetTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.packetBadge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.packetList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.packetItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--ink);
+  background: #ffffff;
+  color: #191a15;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.packetItem:hover {
+  background: var(--palette-lime);
+  transform: translateX(2px);
+}
+
+.packetItemLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.packetNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid #191a15;
+  background: #f6fa70;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+}
+
+.packetName {
+  font-size: 13px;
+  font-weight: 800;
+  display: block;
+}
+
+.packetSub {
+  font-size: 11px;
+  color: #525252;
+  display: block;
+}
+
+/* 4-Stage Career Journey Grid */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.sectionSub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stagesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stageCard {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stageCardFeatured {
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+}
+
+:global(:root[data-theme="dark"]) .stageCardFeatured {
+  background: color-mix(in srgb, var(--palette-lime) 10%, var(--surface-elevated));
+}
+
+.stageTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stageStepPill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.stageTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.stageDesc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toolLinkList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolRowLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.toolRowLink:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+.toolRowLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolRowIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--outline);
+  background: var(--palette-orange);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Dark Contrast Workflows Band */
+.workflowsBand {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--section);
+  color: #ffffff;
+  padding: clamp(22px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.workflowsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.workflowBox {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: var(--section-card);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workflowSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workflowPill:hover {
+  background: var(--palette-orange);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Other Toolkits */
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.otherLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.otherLinkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .heroSplit,
+  .stagesGrid,
+  .workflowsGrid {
+    grid-template-columns: 1fr;
+  }
+}

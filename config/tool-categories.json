@@ -53,7 +53,7 @@
     "filterLabel": "Career",
     "icon": "graduation",
     "title": "Career Tools",
-    "description": "Tools for résumés, job applications, and career planning."
+    "description": "Create a résumé for job and internship applications, then export it as Word or print it."
   },
   {
     "slug": "files",
@@ -85,7 +85,7 @@
     "filterLabel": "Social",
     "icon": "megaphone",
     "title": "Social Tools",
-    "description": "Tools for preparing and sharing social media content."
+    "description": "Format social captions and create trackable campaign links for posts and newsletters."
   },
   {
     "slug": "security",

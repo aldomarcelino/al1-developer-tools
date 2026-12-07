@@ -1,10 +1,14 @@
 "use client";
+import { useI18n } from "@/lib/i18n/context";
 import { useEffect, useRef, useState } from "react";
 import { imagePdfLimits, type PdfImage } from "../lib/image-pdf";
 import { prepareImage } from "../lib/prepare-image";
 export type QueuedImage = PdfImage & { id: string; url: string; sourceBytes: number };
 
 export function usePdfImages() {
+  const { locale, t } = useI18n();
+  const copy = t.imagePdf;
+  const errors: Record<string, string> = copy.errors;
   const [images, setImages] = useState<QueuedImage[]>([]);
   const current = useRef<QueuedImage[]>([]);
   const revision = useRef(0);
@@ -65,15 +69,17 @@ export function usePdfImages() {
           ]);
           added++;
         } catch (cause) {
-          failures.push(
-            `${file.name}: ${cause instanceof Error ? cause.message : "Could not read image."}`
-          );
+          const raw = cause instanceof Error ? cause.message : "";
+          const message = locale === "en" ? raw || copy.readError : errors[raw] ?? copy.readError;
+          failures.push(`${file.name}: ${message}`);
         }
       }
       if (id === revision.current)
-        setNotice(
-          `${added} image(s) added.${failures.length ? ` ${failures.slice(0, 3).join(" ")}${failures.length > 3 ? ` ${failures.length - 3} more skipped.` : ""}` : ""}`
-        );
+        setNotice([
+          copy.added.replace("{count}", String(added)),
+          ...failures.slice(0, 3),
+          ...(failures.length > 3 ? [copy.additional.replace("{count}", String(failures.length - 3))] : []),
+        ].join(" "));
     } finally {
       reading.current = false;
       if (id === revision.current) setLoading(false);

@@ -1,6 +1,7 @@
 "use client";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
+import { useI18n } from "@/lib/i18n/context";
 import { useState } from "react";
 import { ArrowLeftRight, Copy, Ruler } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -15,11 +16,15 @@ import {
   units,
   convertUnit,
   formatUnitValue,
+  UnitConversionError,
   type Category,
 } from "../lib/units";
 import shared from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
 export function UnitWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.unitConverter;
+  const numberLocale = locale === "id" ? "id-ID" : "en-US";
   const [category, setCategory] = useState<Category>("length");
   const [from, setFrom] = useState("km");
   const [to, setTo] = useState("m");
@@ -30,19 +35,22 @@ export function UnitWorkspace() {
   try {
     output = convertUnit(input, category, from, to);
   } catch (cause) {
-    error = (cause as Error).message;
+    error = cause instanceof UnitConversionError ? copy.errors[cause.code] : copy.invalid;
   }
   const fromUnit = units[category].find((unit) => unit.value === from)!;
   const toUnit = units[category].find((unit) => unit.value === to)!;
-  const relation = `1 ${fromUnit.symbol} = ${formatUnitValue(convertUnit("1", category, from, to))} ${toUnit.symbol}`;
+  const categoryOptions = categories.map((item) => ({ ...item, label: copy.categories[item.value] }));
+  const labels: Record<string, string> = copy.units;
+  const unitOptions = units[category].map((item) => ({ ...item, label: labels[item.value] }));
+  const relation = `1 ${fromUnit.symbol} = ${formatUnitValue(convertUnit("1", category, from, to), numberLocale)} ${toUnit.symbol}`;
   return (
     <div className={`workspace-page page-width ${shared.toolkit} ${styles.scope}`}>
-      <ToolHeader title="Unit Converter" icon={<Ruler size={24} />} />
+      <ToolHeader title={copy.title} icon={<Ruler size={24} />} />
       <div className={styles.tabs}>
         <SegmentedTabs
           value={category}
-          ariaLabel="Unit category"
-          options={categories}
+          ariaLabel={copy.category}
+          options={categoryOptions}
           onChange={(value) => {
             setCategory(value);
             setFrom(units[value][0].value);
@@ -54,16 +62,16 @@ export function UnitWorkspace() {
       <div className={styles.panels}>
         <section
           className={`${shared.panel} ${styles.panel}`}
-          aria-label="Conversion input"
+          aria-label={copy.input}
         >
           <div className={styles.heading}>
-            <h2>Convert a value</h2>
+            <h2>{copy.convert}</h2>
             <span className={shared.badge}>
-              {categories.find((item) => item.value === category)?.label}
+              {copy.categories[category]}
             </span>
           </div>
           <label className={shared.field}>
-            Value
+            {copy.value}
             <NumberInput
               value={input}
               step="any"
@@ -79,15 +87,15 @@ export function UnitWorkspace() {
           <div className={styles.unitRow}>
             <CustomSelect
               layout="stacked"
-              label="From"
+              label={copy.from}
               value={from}
-              options={units[category]}
+              options={unitOptions}
               onChange={setFrom}
             />
             <ActionButton
               iconOnly
-              title="Swap units"
-              aria-label="Swap source and destination units"
+              title={copy.swap}
+              aria-label={copy.swapLabel}
               onClick={() => {
                 setFrom(to);
                 setTo(from);
@@ -98,39 +106,39 @@ export function UnitWorkspace() {
             </ActionButton>
             <CustomSelect
               layout="stacked"
-              label="To"
+              label={copy.to}
               value={to}
-              options={units[category]}
+              options={unitOptions}
               onChange={setTo}
             />
           </div>
           <p className={shared.hint}>
             {category === "data"
-              ? "Decimal: 1 KB = 1,000 B. Binary: 1 KiB = 1,024 B."
+              ? copy.dataHint
               : category === "temperature"
-                ? "Celsius, Fahrenheit, and Kelvin. Values must be at or above absolute zero."
-                : "Results update as you type."}
+                ? copy.temperatureHint
+                : copy.liveHint}
           </p>
         </section>
         <section
           className={`${shared.panel} ${styles.panel} ${styles.result}`}
-          aria-label="Conversion result"
+          aria-label={copy.resultLabel}
         >
           <div className={styles.heading}>
-            <h2>Result</h2>
+            <h2>{copy.result}</h2>
             <ActionButton
               iconOnly
-              title="Copy result"
-              aria-label="Copy conversion result"
+              title={copy.copy}
+              aria-label={copy.copyLabel}
               disabled={output === null}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(String(output));
                   trackToolUsed("unit-converter");
-                  showSnackbar("Result copied.");
+                  showSnackbar(copy.copied);
                 } catch {
                   showSnackbar(
-                    "Could not copy. Select the result to copy manually.",
+                    copy.copyFailed,
                     "error"
                   );
                 }
@@ -141,7 +149,7 @@ export function UnitWorkspace() {
           </div>
           <div className={styles.resultBody} aria-live="polite">
             <output className={styles.value}>
-              {output === null ? "—" : formatUnitValue(output)}
+              {output === null ? "—" : formatUnitValue(output, numberLocale)}
             </output>
             <span className={styles.symbol}>{toUnit.symbol}</span>
           </div>
@@ -153,8 +161,7 @@ export function UnitWorkspace() {
             {error || relation}
           </p>
           <p className={shared.hint}>
-            Display: up to 15 significant digits. Copy retains JavaScript number
-            precision.
+            {copy.precision}
           </p>
         </section>
       </div>

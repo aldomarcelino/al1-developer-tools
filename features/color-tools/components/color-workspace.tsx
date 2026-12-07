@@ -44,7 +44,7 @@ export function ColorWorkspace() {
   }
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
-      <ToolHeader title="Color Tools" icon={<Palette size={24} />} />
+      <ToolHeader toolSlug="color-tools" title="Color Tools" icon={<Palette size={24} />} />
       <div className={`${styles.layout} ${local.layout}`}>
         <section
           className={`${styles.panel} ${local.panel}`}

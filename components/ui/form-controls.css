@@ -1,0 +1,51 @@
+:where(.ramupod-checkbox, .ramupod-task-list input[type="checkbox"]) {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  margin: 0;
+}
+
+:where(.ramupod-range-input) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 24px;
+  margin: 0;
+}
+
+:where(
+  .ramupod-checkbox,
+  .ramupod-task-list input[type="checkbox"],
+  .ramupod-range-input
+) {
+  accent-color: var(--form-control-accent, var(--primary));
+  cursor: pointer;
+}
+
+:where(
+  .ramupod-checkbox,
+  .ramupod-task-list input[type="checkbox"],
+  .ramupod-range-input
+):disabled {
+  cursor: not-allowed;
+}
+
+:where(
+  .ramupod-checkbox,
+  .ramupod-task-list input[type="checkbox"],
+  .ramupod-range-input
+):focus-visible,
+:where(:has(> .ramupod-range-overlay:focus-visible)) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.ramupod-range-overlay {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: var(--range-overlay-layer, 4);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}

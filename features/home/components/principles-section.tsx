@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight, Feather, ShieldCheck, Zap } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 
 import styles from "../discovery.module.css";
 
@@ -10,6 +13,7 @@ const localTools = [
 ] as const;
 
 export function PrinciplesSection() {
+  const { t } = useI18n();
   return (
     <section
       className="principles page-width"
@@ -18,16 +22,13 @@ export function PrinciplesSection() {
     >
       <div className="principles-intro">
         <h2 id="principles-title">
-          Less in your way.
+          {t.home.principles.titleLine1}
           <br />
-          More in your flow.
+          {t.home.principles.titleLine2}
         </h2>
-        <p>
-          A useful tool should feel simple. So we’re building a toolkit that gets out of
-          your way and lets you get on with it.
-        </p>
+        <p>{t.home.principles.intro}</p>
         <Link href="/tools/json-formatter" className="button lime-button">
-          Find your flow <ArrowUpRight size={16} aria-hidden="true" />
+          {t.home.principles.cta} <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
       <div className="principles-list">
@@ -35,17 +36,14 @@ export function PrinciplesSection() {
           <span className="principle-icon" aria-hidden="true">
             <ShieldCheck size={21} />
           </span>
-          <h3>Your input. Your business.</h3>
-          <p>
-            Local utilities process your input on your device. IP inspection explains its
-            network requests before you use its lookup and WebRTC checks.
-          </p>
+          <h3>{t.home.principles.privacyTitle}</h3>
+          <p>{t.home.principles.privacyDesc}</p>
           <div className={styles.privacyDetails}>
-            <h4>What stays on your device</h4>
-            <p>These tools process your files or text directly in your browser.</p>
+            <h4>{t.home.principles.localHeading}</h4>
+            <p>{t.home.principles.localDesc}</p>
             <ul
               className={styles.privacyTools}
-              aria-label="Tools that process inputs locally"
+              aria-label={t.home.principles.localHeading}
             >
               {localTools.map(({ href, label }) => (
                 <li key={href}>
@@ -56,8 +54,9 @@ export function PrinciplesSection() {
               ))}
             </ul>
             <p>
-              See the <Link href="/privacy">Privacy Policy</Link> for when tools use
-              network services or browser storage.
+              {t.home.principles.privacyLinkPrefix}{" "}
+              <Link href="/privacy">{t.home.principles.privacyLinkLabel}</Link>{" "}
+              {t.home.principles.privacyLinkSuffix}
             </p>
           </div>
         </div>
@@ -65,18 +64,15 @@ export function PrinciplesSection() {
           <span className="principle-icon" aria-hidden="true">
             <Zap size={21} />
           </span>
-          <h3>Straight to the useful part.</h3>
-          <p>
-            No accounts, subscriptions, or hoops. Just the tool you need, when you need
-            it.
-          </p>
+          <h3>{t.home.principles.speedTitle}</h3>
+          <p>{t.home.principles.speedDesc}</p>
         </div>
         <div>
           <span className="principle-icon" aria-hidden="true">
             <Feather size={21} />
           </span>
-          <h3>A calmer kind of toolkit.</h3>
-          <p>Considered details, familiar shortcuts, and a little more room to think.</p>
+          <h3>{t.home.principles.calmTitle}</h3>
+          <p>{t.home.principles.calmDesc}</p>
         </div>
       </div>
     </section>

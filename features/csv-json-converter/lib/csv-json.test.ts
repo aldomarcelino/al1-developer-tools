@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertTabular } from "./csv-json.ts";
+import {
+  convertTabular,
+  detectDelimiter,
+  parseCsvTable,
+  removeDuplicateRows,
+  removeEmptyRows,
+  serializeCsvTable,
+  tableToJson,
+  trimTableWhitespace,
+} from "./csv-json.ts";
 
 test("CSV supports BOM, quoted commas, escaped quotes, multiline values and string IDs", () => {
   const result = convertTabular(
@@ -92,4 +101,55 @@ test("special property names remain data and formula protection is opt-in", () =
     convertTabular(json, "json-to-csv", ",", true).output,
     "a,b,c\r\n'=SUM(A1:A2),-20,' @text"
   );
+});
+
+test("detectDelimiter identifies comma, semicolon, and tab while ignoring quoted delimiters", () => {
+  assert.equal(detectDelimiter('name;role;note\n"a,b,c";dev;ok'), ";");
+  assert.equal(detectDelimiter("id\tname\tphone\n001\tAri\t08123"), "\t");
+  assert.equal(detectDelimiter('id,name,note\n1,Ari,"a;b;c"'), ",");
+});
+
+test("parseCsvTable supports headerless mode and disambiguates empty/duplicate headers for JSON", () => {
+  const headerless = parseCsvTable("00123,Ari\n00456,Budi", ",", false);
+  assert.deepEqual(headerless.headers, ["Column 1", "Column 2"]);
+  assert.equal(headerless.rows.length, 2);
+  assert.deepEqual(JSON.parse(tableToJson(headerless.uniqueHeaders, headerless.rows)), [
+    { "Column 1": "00123", "Column 2": "Ari" },
+    { "Column 1": "00456", "Column 2": "Budi" },
+  ]);
+
+  const duped = parseCsvTable("id, ,id\n00123,alpha,00999", ",", true);
+  assert.deepEqual(duped.uniqueHeaders, ["id", "Column 2", "id (2)"]);
+  assert.equal(duped.headerAdjustments.length, 2);
+  assert.deepEqual(JSON.parse(tableToJson(duped.uniqueHeaders, duped.rows)), [
+    { id: "00123", "Column 2": "alpha", "id (2)": "00999" },
+  ]);
+});
+
+test("cleaning helpers trim whitespace, remove empty rows, and remove exact duplicates while preserving leading zeros", () => {
+  const rows = [
+    [" 00123 ", " 08123456789 "],
+    ["", ""],
+    ["00123", "08123456789"],
+    ["  ", "   "],
+    ["00456", " 9007199254740993 "],
+  ];
+
+  const trimmed = trimTableWhitespace(rows);
+  assert.equal(trimmed.affectedRows, 3);
+  assert.deepEqual(trimmed.rows[0], ["00123", "08123456789"]);
+
+  const noEmpty = removeEmptyRows(trimmed.rows);
+  assert.equal(noEmpty.affectedRows, 2);
+  assert.equal(noEmpty.rows.length, 3);
+
+  const noDupes = removeDuplicateRows(noEmpty.rows);
+  assert.equal(noDupes.affectedRows, 1);
+  assert.deepEqual(noDupes.rows, [
+    ["00123", "08123456789"],
+    ["00456", "9007199254740993"],
+  ]);
+
+  const csvOut = serializeCsvTable(["id", "phone"], noDupes.rows, ",", true);
+  assert.equal(csvOut, "id,phone\r\n00123,08123456789\r\n00456,9007199254740993");
 });

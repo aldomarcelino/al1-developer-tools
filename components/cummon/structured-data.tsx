@@ -1,9 +1,12 @@
 import { brand } from "@/config/brand";
 import { headers } from "next/headers";
-import { availableTool, siteName } from "@/lib/seo/metadata";
-import { toolSeo, type ToolSlug } from "@/lib/seo/tool-metadata";
+import { availableTool, siteName, toolMetadataContent } from "@/lib/seo/metadata";
+import type { ToolSlug } from "@/lib/seo/tool-metadata";
 import { personSchema } from "@/lib/seo/person-schema";
 import { siteUrl } from "@/config/site";
+import type { findToolCategory } from "@/config/tool-categories";
+import { categoryCopy, toolCopy } from "@/config/tools";
+import { getRequestMessages } from "@/lib/i18n/request";
 
 async function JsonLd({ value }: { value: unknown }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -15,8 +18,9 @@ async function JsonLd({ value }: { value: unknown }) {
     />
   );
 }
-export function SiteStructuredData() {
+export async function SiteStructuredData() {
   if (!siteUrl) return null;
+  const { locale, messages } = await getRequestMessages();
   const publisher = {
     "@type": "Organization",
     "@id": new URL("/#publisher", siteUrl).href,
@@ -43,17 +47,20 @@ export function SiteStructuredData() {
         url: siteUrl.href,
         name: siteName,
         alternateName: brand.wordmark,
-        description: brand.description,
-        inLanguage: "en",
+        description: messages.metadata.home.description,
+        inLanguage: locale,
         creator: personSchema(),
         publisher,
       }}
     />
   );
 }
-export function ToolStructuredData({ slug }: { slug: ToolSlug }) {
+export async function ToolStructuredData({ slug }: { slug: ToolSlug }) {
   const tool = availableTool(slug);
   if (!tool || !siteUrl) return null;
+  const { locale, messages } = await getRequestMessages();
+  const copy = toolCopy(tool, locale);
+  const { title, description } = toolMetadataContent(slug, locale);
   const url = new URL(`/tools/${slug}`, siteUrl).href;
   return (
     <JsonLd
@@ -64,8 +71,8 @@ export function ToolStructuredData({ slug }: { slug: ToolSlug }) {
             "@type": "WebApplication",
             "@id": `${url}#application`,
             url,
-            name: toolSeo[slug].title,
-            description: toolSeo[slug].description,
+            name: title,
+            description,
             applicationCategory: ["notes", "markdown-editor"].includes(slug)
               ? "ProductivityApplication"
               : slug === "character-counter"
@@ -80,8 +87,8 @@ export function ToolStructuredData({ slug }: { slug: ToolSlug }) {
           {
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "All tools", item: siteUrl.href },
-              { "@type": "ListItem", position: 2, name: tool.name, item: url },
+              { "@type": "ListItem", position: 1, name: messages.nav.allTools, item: siteUrl.href },
+              { "@type": "ListItem", position: 2, name: copy.name, item: url },
             ],
           },
         ],
@@ -89,14 +96,16 @@ export function ToolStructuredData({ slug }: { slug: ToolSlug }) {
     />
   );
 }
-export function AboutStructuredData() {
+export async function AboutStructuredData() {
+  const { locale, messages } = await getRequestMessages();
   return (
     <JsonLd
       value={{
         "@context": "https://schema.org",
         "@type": "AboutPage",
         ...(siteUrl ? { url: new URL("/about", siteUrl).href } : {}),
-        name: `About ${brand.name}`,
+        name: messages.metadata.about.title,
+        inLanguage: locale,
         creator: personSchema(),
         ...(siteUrl ? { mainEntity: { "@id": new URL("/#website", siteUrl).href } } : {}),
       }}
@@ -104,18 +113,14 @@ export function AboutStructuredData() {
   );
 }
 
-export function CategoryStructuredData({
+export async function CategoryStructuredData({
   category,
 }: {
-  category: {
-    slug: string;
-    title: string;
-    name: string;
-    description: string;
-    tools: { slug: string; name: string }[];
-  };
+  category: NonNullable<ReturnType<typeof findToolCategory>>;
 }) {
   if (!siteUrl) return null;
+  const { locale, messages } = await getRequestMessages();
+  const copy = categoryCopy(category, locale);
   const url = new URL(`/categories/${category.slug}`, siteUrl).href;
   return (
     <JsonLd
@@ -126,8 +131,9 @@ export function CategoryStructuredData({
             "@type": "CollectionPage",
             "@id": url,
             url,
-            name: category.title,
-            description: category.description,
+            name: copy.title,
+            description: copy.description,
+            inLanguage: locale,
             isPartOf: { "@id": new URL("/#website", siteUrl).href },
             mainEntity: {
               "@type": "ItemList",
@@ -135,7 +141,7 @@ export function CategoryStructuredData({
               itemListElement: category.tools.map((tool, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
-                name: tool.name,
+                name: toolCopy(tool, locale).name,
                 url: new URL(`/tools/${tool.slug}`, siteUrl).href,
               })),
             },
@@ -143,8 +149,8 @@ export function CategoryStructuredData({
           {
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: siteUrl.href },
-              { "@type": "ListItem", position: 2, name: category.name, item: url },
+              { "@type": "ListItem", position: 1, name: messages.nav.home, item: siteUrl.href },
+              { "@type": "ListItem", position: 2, name: copy.filterLabel, item: url },
             ],
           },
         ],

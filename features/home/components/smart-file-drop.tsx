@@ -8,6 +8,7 @@ import { DropArea } from "@/components/ui/drop-area";
 import { prepareToolFile, type FileRouteAction } from "@/lib/browser/tool-file-handoff";
 import { formatBytes } from "@/lib/format/file-size";
 import { getFileRoute } from "../lib/file-actions";
+import { useI18n } from "@/lib/i18n/context";
 import heroStyles from "../hero.module.css";
 import styles from "../smart-file-drop.module.css";
 
@@ -20,6 +21,7 @@ const fileKinds = {
   video: "Video",
   zip: "ZIP",
   env: ".env",
+  jpeg: "JPEG",
   image: "Image",
   yaml: "YAML",
 };
@@ -31,6 +33,7 @@ export function SmartFileDrop({
   intro: ReactNode;
   artwork: ReactNode;
 }) {
+  const { locale, t } = useI18n();
   const router = useRouter();
   const [selection, setSelection] = useState<{ files: File[]; index: number }>();
   const [closing, setClosing] = useState(false);
@@ -38,7 +41,7 @@ export function SmartFileDrop({
   const dropZone = useRef<HTMLDivElement>(null);
   const restoreDropFocus = useRef(false);
   const file = selection?.files[selection.index];
-  const route = file ? getFileRoute(file) : undefined;
+  const route = file ? getFileRoute(file, locale) : undefined;
   const files = selection?.files;
   const showDropZone = !file || closing;
 
@@ -124,13 +127,14 @@ export function SmartFileDrop({
           >
             <div className={styles.clip}>
               <DropArea
-                title="Drop a file to find the right tool"
-                description="Files stay on this device."
-                label="Smart file routing"
-                buttonLabel="Choose files"
+                title={t.home.smartDrop.title}
+                description={t.home.smartDrop.description}
+                label={t.home.smartDrop.label}
+                buttonLabel={t.home.smartDrop.buttonLabel}
                 buttonVariant="secondary"
                 buttonIcon={null}
                 variant="compact"
+                showBackgroundShapes={false}
                 className={styles.dropArea}
                 accept=""
                 multiple
@@ -155,19 +159,19 @@ export function SmartFileDrop({
             <section className={styles.results} aria-labelledby="file-actions-title">
               <div className={styles.resultsHeader}>
                 <h2 id="file-actions-title" ref={results} tabIndex={-1}>
-                  Choose an action
+                  {t.home.smartDrop.chooseAction}
                 </h2>
                 <ActionButton
                   variant="ghost"
                   iconOnly
-                  aria-label="Remove file"
+                  aria-label={t.home.smartDrop.removeFile}
                   onClick={removeSelectedFile}
                 >
                   <X size={18} aria-hidden="true" />
                 </ActionButton>
               </div>
               {selection && selection.files.length > 1 ? (
-                <ul className={styles.files} aria-label="Dropped files">
+                <ul className={styles.files} aria-label={t.home.smartDrop.droppedFiles}>
                   {selection.files.map((item, index) => (
                     <li key={index}>
                       <button
@@ -187,7 +191,7 @@ export function SmartFileDrop({
                   <File size={20} />
                 </span>
                 <div>
-                  <strong>{file.name || "Unnamed file"}</strong>
+                  <strong>{file.name || t.home.smartDrop.unnamedFile}</strong>
                   <p className={styles.fileMeta}>
                     {route.kind ? `${fileKinds[route.kind]} · ` : ""}
                     {formatBytes(file.size)}
@@ -195,11 +199,9 @@ export function SmartFileDrop({
                 </div>
               </div>
               {!route.kind && (
-                <p className={styles.note}>
-                  This file type supports checksum generation.
-                </p>
+                <p className={styles.note}>{t.home.smartDrop.checksumNote}</p>
               )}
-              <ul className={styles.actions} aria-label="Available actions">
+              <ul className={styles.actions} aria-label={t.home.smartDrop.availableActions}>
                 {route.actions.map((action, index) => (
                   <li
                     key={action.tool}

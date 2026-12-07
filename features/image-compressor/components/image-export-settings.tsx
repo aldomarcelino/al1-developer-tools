@@ -8,6 +8,7 @@ import {
   Lock,
   Unlock,
 } from "lucide-react";
+import { RangeInput } from "@/components/ui/range-input";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { downloadBlob } from "@/lib/browser/download";
@@ -154,8 +155,7 @@ export function ImageExportSettings({
             </div>
 
             <div className="compressor-slider-wrap">
-              <input
-                type="range"
+              <RangeInput
                 min={1}
                 max={100}
                 value={quality}

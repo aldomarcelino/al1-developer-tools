@@ -1,0 +1,28 @@
+.paper {
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid #d6d9dd;
+  border-radius: 8px;
+  background: white;
+  color: #171a20;
+  overflow-wrap: anywhere;
+  font:
+    14px / 1.5 Arial,
+    sans-serif;
+}
+
+.paper .name {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.paper p {
+  margin: 6px 0 0;
+}
+
+.paper section h3 {
+  margin: 18px 0 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d6d9dd;
+  font-size: 15px;
+}

@@ -96,7 +96,7 @@ export function JwtWorkspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="JWT Decoder" icon={<FileKey size={24} />} />
+      <ToolHeader toolSlug="jwt-decoder" title="JWT Decoder" icon={<FileKey size={24} />} />
 
       {/* Top Toolbar */}
       <div className="workspace-toolbar">

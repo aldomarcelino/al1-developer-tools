@@ -11,6 +11,8 @@ import {
   Trash2,
   ArrowRight,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RangeInput } from "@/components/ui/range-input";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -83,6 +85,7 @@ export function SvgWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
+        toolSlug="svg-optimizer"
         title="SVG Optimizer, Viewer & JSX Converter"
         icon={<VectorSquare size={24} />}
       />
@@ -181,8 +184,7 @@ export function SvgWorkspace() {
         <div className={styles.options}>
           {optionLabels.map((item) => (
             <label className={styles.check} key={item.key}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={options[item.key]}
                 onChange={(event) =>
                   setOptions((previous) => ({
@@ -197,8 +199,7 @@ export function SvgWorkspace() {
         </div>
         <label className={styles.precision}>
           Decimal precision <strong>{options.precision}</strong>
-          <input
-            type="range"
+          <RangeInput
             min={1}
             max={5}
             step={1}

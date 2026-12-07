@@ -33,7 +33,7 @@ function attributes(tag) {
   );
 }
 for (const path of paths) {
-  const response = await fetch(new URL(path, base));
+  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
   assert.equal(response.status, 200, path);
   assert.equal(
     response.headers.get("x-content-type-options"),
@@ -46,6 +46,7 @@ for (const path of paths) {
     `${path}: frame protection`
   );
   const html = await response.text();
+  assert.match(html, /<html[^>]+lang="en"/, `${path}: HTML language`);
   const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
   const tags = [...html.matchAll(/<meta\s[^>]*>/g)].map(([tag]) => attributes(tag));
   const meta = (key) =>
@@ -55,6 +56,7 @@ for (const path of paths) {
   assert.ok(title.includes("Ramupod"), `${path}: product title`);
   assert.equal(meta("application-name"), "Ramupod", `${path}: application name`);
   assert.equal(meta("og:site_name"), "Ramupod", `${path}: OG brand`);
+  assert.equal(meta("og:locale"), "en_US", `${path}: OG locale`);
   assert.ok(meta("og:title")?.includes("Ramupod"), `${path}: OG title`);
   assert.ok(meta("twitter:title")?.includes("Ramupod"), `${path}: Twitter title`);
   assert.ok(
@@ -244,7 +246,7 @@ for (const [path, contentType] of [
   ["/audio/ATTRIBUTION.txt", "text/plain"],
   ["/favicon.ico", "image/"],
 ]) {
-  const response = await fetch(new URL(path, base));
+  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
   assert.equal(response.status, 200, `${path}: asset status`);
   assert.ok(
     response.headers.get("content-type")?.includes(contentType),
@@ -270,7 +272,7 @@ for (const [path, size] of [
   ["/favicon-96x96.png", 96],
   ["/brand/ramupod-logo-512.png", 512],
 ]) {
-  const response = await fetch(new URL(path, base));
+  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
   assert.equal(response.status, 200, `${path}: image available`);
   assert.ok(response.headers.get("content-type")?.includes("image/png"));
   const bytes = new DataView(await response.arrayBuffer());

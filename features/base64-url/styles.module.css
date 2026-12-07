@@ -58,13 +58,6 @@
   user-select: none;
 }
 
-:global(.base64-checkbox-label input[type="checkbox"]):where(.scope, .scope *) {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
 :global(.base64-checkbox-label:hover):where(.scope, .scope *) {
   color: var(--text);
 }

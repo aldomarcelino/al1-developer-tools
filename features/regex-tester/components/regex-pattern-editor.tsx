@@ -1,20 +1,9 @@
 "use client";
+import { useI18n } from "@/lib/i18n/context";
 import { useRef } from "react";
 import { AlertCircle } from "lucide-react";
 import { flagsToString, type RegexFlags } from "../lib/regex";
-const quickTokens = [
-  { label: "\\d", title: "Digit [0-9]" },
-  { label: "\\w", title: "Word char [a-zA-Z0-9_]" },
-  { label: "\\s", title: "Whitespace" },
-  { label: "^", title: "Start of string/line" },
-  { label: "$", title: "End of string/line" },
-  { label: "+", title: "1 or more times" },
-  { label: "*", title: "0 or more times" },
-  { label: "?", title: "0 or 1 time (optional)" },
-  { label: "[a-z]", title: "Character range" },
-  { label: "(?:)", title: "Non-capturing group" },
-  { label: "(?<name>)", title: "Named capture group" },
-];
+const quickTokens = ["\\d", "\\w", "\\s", "^", "$", "+", "*", "?", "[a-z]", "(?:)", "(?<name>)"] as const;
 
 export function RegexPatternEditor({
   pattern,
@@ -29,6 +18,8 @@ export function RegexPatternEditor({
   onPatternChange: (pattern: string) => void;
   onToggleFlag: (key: keyof RegexFlags) => void;
 }) {
+  const { t } = useI18n();
+  const copy = t.regexTester;
   const patternInputRef = useRef<HTMLInputElement>(null);
   const flagStr = flagsToString(flags);
   const handleInsertToken = (token: string) => {
@@ -63,7 +54,7 @@ export function RegexPatternEditor({
               color: "var(--muted)",
             }}
           >
-            REGULAR EXPRESSION PATTERN
+            {copy.patternLabel}
           </span>
           <span
             style={{
@@ -72,7 +63,7 @@ export function RegexPatternEditor({
               fontFamily: "var(--font-code)",
             }}
           >
-            Flags: /{flagStr}/
+            {copy.flagLabel} /{flagStr}/
           </span>
         </div>
 
@@ -88,9 +79,9 @@ export function RegexPatternEditor({
             }}
             maxLength={1000}
             autoComplete="off"
-            placeholder="Type regex pattern (e.g. [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})..."
+            placeholder={copy.patternPlaceholder}
             spellCheck={false}
-            aria-label="Regular expression pattern"
+            aria-label={copy.patternAria}
           />
           <span className="regex-slash">/</span>
 
@@ -100,7 +91,7 @@ export function RegexPatternEditor({
               type="button"
               className={`regex-flag-pill ${flags.global ? "active" : ""}`}
               onClick={() => onToggleFlag("global")}
-              title="Global (g) - Find all matches"
+              title={copy.global}
             >
               g
             </button>
@@ -108,7 +99,7 @@ export function RegexPatternEditor({
               type="button"
               className={`regex-flag-pill ${flags.ignoreCase ? "active" : ""}`}
               onClick={() => onToggleFlag("ignoreCase")}
-              title="Case-insensitive (i)"
+              title={copy.ignoreCase}
             >
               i
             </button>
@@ -116,7 +107,7 @@ export function RegexPatternEditor({
               type="button"
               className={`regex-flag-pill ${flags.multiline ? "active" : ""}`}
               onClick={() => onToggleFlag("multiline")}
-              title="Multiline (m) - ^ and $ match line boundaries"
+              title={copy.multiline}
             >
               m
             </button>
@@ -124,7 +115,7 @@ export function RegexPatternEditor({
               type="button"
               className={`regex-flag-pill ${flags.dotAll ? "active" : ""}`}
               onClick={() => onToggleFlag("dotAll")}
-              title="DotAll (s) - . matches newline"
+              title={copy.dotAll}
             >
               s
             </button>
@@ -132,7 +123,7 @@ export function RegexPatternEditor({
               type="button"
               className={`regex-flag-pill ${flags.unicode ? "active" : ""}`}
               onClick={() => onToggleFlag("unicode")}
-              title="Unicode (u)"
+              title={copy.unicode}
             >
               u
             </button>
@@ -148,16 +139,16 @@ export function RegexPatternEditor({
 
         {/* Cheat-sheet Quick Insertion Chips */}
         <div className="regex-quick-tokens">
-          <span className="regex-token-label">Quick tokens:</span>
-          {quickTokens.map((t) => (
+          <span className="regex-token-label">{copy.tokensLabel}</span>
+          {quickTokens.map((token) => (
             <button
-              key={t.label}
+              key={token}
               type="button"
               className="regex-token-btn"
-              onClick={() => handleInsertToken(t.label)}
-              title={t.title}
+              onClick={() => handleInsertToken(token)}
+              title={copy.tokens[token]}
             >
-              {t.label}
+              {token}
             </button>
           ))}
         </div>

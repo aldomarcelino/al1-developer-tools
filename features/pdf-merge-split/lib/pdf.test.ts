@@ -5,6 +5,7 @@ import {
   parsePageRange,
   loadPdf,
   combinePages,
+  interleaveScanPages,
   splitPages,
   pdfExportFilename,
 } from "./pdf.ts";
@@ -39,6 +40,36 @@ test("merge preserves selected source pages in the requested order", async () =>
   await assert.rejects(combinePages([a], []));
   await assert.rejects(combinePages([a], [{ sourceId: a.id, pageIndex: 99 }]));
   await assert.rejects(combinePages([a], [{ sourceId: "missing", pageIndex: 0 }]));
+});
+test("front and back scans export alternating pages in either back scan order", async () => {
+  const front = await source("front", [201, 203]);
+  const back = await source("back", [204, 202]);
+  for (const [reverse, expected] of [
+    [false, [201, 204, 203, 202]],
+    [true, [201, 202, 203, 204]],
+  ] as const) {
+    const order = interleaveScanPages(front, back, reverse);
+    assert.ok(order);
+    const output = await PDFDocument.load(await combinePages([front, back], order));
+    assert.deepEqual(
+      output.getPages().map((page) => page.getWidth()),
+      expected
+    );
+  }
+});
+test("front and back scans allow one unpaired final front and reject ambiguous counts", async () => {
+  const front = await source("front", [201, 203, 205]);
+  const back = await source("back", [204, 202]);
+  const order = interleaveScanPages(front, back, true);
+  assert.ok(order);
+  const output = await PDFDocument.load(await combinePages([front, back], order));
+  assert.deepEqual(
+    output.getPages().map((page) => page.getWidth()),
+    [201, 202, 203, 204, 205]
+  );
+  assert.equal(interleaveScanPages(back, front, false), null);
+  assert.equal(interleaveScanPages(front, front, false), null);
+  assert.equal(interleaveScanPages(front, await source("short", [202]), false), null);
 });
 test("split creates one-page PDFs with deterministic safe filenames", async () => {
   const a = await source("first", [200, 210]);

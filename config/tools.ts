@@ -1,9 +1,19 @@
+import type { Locale } from "../lib/i18n/config.ts";
+import { indonesianCategories } from "./category-copy-id.ts";
+import { indonesianTools } from "./tool-copy-id.ts";
 import categoryData from "./tool-categories.json" with { type: "json" };
 import toolsData from "./tools.json" with { type: "json" };
 import { featuredToolSlugs, shortcutSlugs } from "./tool-presentation.ts";
 
-export function toolCategoryLabel(category: string): string {
-  return categoryData.find(({ name }) => name === category)?.filterLabel ?? category;
+export function toolCategoryLabel(category: string, locale: Locale = "en"): string {
+  const entry = categoryData.find(({ name }) => name === category);
+  if (!entry) return category;
+  return categoryCopy(entry, locale).filterLabel;
+}
+
+export function categoryCopy<T extends (typeof categoryData)[number]>(category: T, locale: Locale): T {
+  const copy = locale === "id" ? indonesianCategories[category.slug] : undefined;
+  return copy ? { ...category, ...copy } : category;
 }
 
 /** All valid icon keys - must stay in sync with toolIcons in tool-icons.ts. */
@@ -63,7 +73,20 @@ export type ToolIcon =
   | "shield"
   | "archive"
   | "receipt"
-  | "film";
+  | "film"
+  | "screenshot"
+  | "exif"
+  | "pdfcompare"
+  | "caption"
+  | "campaignlink"
+  | "cv"
+  | "latex"
+  | "jobtracker"
+  | "barcode"
+  | "ktpwatermark"
+  | "pasfoto"
+  | "schedulegrid"
+  | "quote";
 
 export type Tool = {
   slug: string;
@@ -76,6 +99,11 @@ export type Tool = {
   phase: number;
   status: string;
 };
+
+export function toolCopy(tool: Tool, locale: Locale): Tool {
+  const copy = locale === "id" ? indonesianTools[tool.slug] : undefined;
+  return copy ? { ...tool, ...copy } : tool;
+}
 
 export const tools = toolsData as readonly Tool[];
 
@@ -139,9 +167,10 @@ function matchesTypo(term: string, word: string): boolean {
 }
 
 // Shared by homepage discovery and the global search dialog. Keywords stay in code.
-export function matchesToolQuery(tool: Tool, query: string): boolean {
+export function matchesToolQuery(tool: Tool, query: string, locale: Locale = "en"): boolean {
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return !query.trim();
+  const localized = toolCopy(tool, locale);
   const searchable = normalizeSearch(
     [
       tool.name,
@@ -151,6 +180,12 @@ export function matchesToolQuery(tool: Tool, query: string): boolean {
       tool.slug,
       ...(tool.highlights ?? []),
       ...tool.keywords,
+      ...(localized === tool ? [] : [
+        localized.name,
+        localized.description,
+        toolCategoryLabel(tool.category, locale),
+        ...(localized.highlights ?? []),
+      ]),
     ].join(" ")
   );
   const words = searchable.split(" ");
@@ -230,23 +265,27 @@ export function getToolSearchScore(tool: Tool, query: string): number {
 export function searchTools(
   toolsList: readonly Tool[],
   query: string,
-  category: string = "All"
+  category: string = "All",
+  locale: Locale = "en"
 ): Tool[] {
   const q = query.trim();
   const matched = toolsList.filter((tool) => {
     const matchesCategory =
       category === "All" || category === "All tools" || tool.category === category;
-    return matchesCategory && matchesToolQuery(tool, q);
+    return matchesCategory && matchesToolQuery(tool, q, locale);
   });
 
   if (!q) return matched;
 
   return matched
-    .map((tool, index) => ({
-      tool,
-      score: getToolSearchScore(tool, q),
-      originalIndex: index,
-    }))
+    .map((tool, originalIndex) => {
+      const localized = toolCopy(tool, locale);
+      const canonicalScore = getToolSearchScore(tool, q);
+      const score = localized === tool
+        ? canonicalScore
+        : Math.max(canonicalScore, getToolSearchScore(localized, q));
+      return { tool, score, originalIndex };
+    })
     .sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex)
     .map((item) => item.tool);
 }

@@ -205,7 +205,7 @@ export function NotesWorkspace() {
   const conflict = store.error?.code === "conflict";
   return (
     <div className={`workspace-page page-width notes-page ${styles.scope}`}>
-      <ToolHeader title="Notes" icon={<StickyNote size={24} />} />
+      <ToolHeader toolSlug="notes" title="Notes" icon={<StickyNote size={24} />} />
       <div className="notes-toolbar">
         <div className="toolbar-group">
           <button className="button primary" onClick={newNote} disabled={!store.loaded}>

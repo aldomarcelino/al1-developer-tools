@@ -1,4 +1,44 @@
 export const toolSeo = {
+  "latex-editor": {
+    title: "LaTeX Editor - Compile Lab Reports to PDF",
+    description: "Write LaTeX equations, open a .tex file, or start with a lab report template. Compile locally with pdfLaTeX, preview each page, and download the PDF.",
+    note: "The first compile downloads the pdfLaTeX engine and bundled TeX Live packages from Siglum. This editor accepts one UTF-8 .tex file up to 128 KB and a PDF result up to 25 MB. Compilation runs locally with shell escape disabled. The available packages are those included in the runtime bundles. Download the .tex file to keep your editable source.",
+  },
+  "caption-formatter": {
+    title: "Social Caption Formatter - Clean Line Breaks and Hashtags",
+    description: "Format captions for social posts, tidy line breaks, remove duplicate additional hashtags, and copy the result in your browser.",
+    note: "The formatter keeps a blank line between paragraphs, cleans trailing whitespace, and deduplicates extra hashtags against tags in the caption. Character counts use visible text characters. The receiving platform may count characters differently.",
+  },
+  "utm-link-builder": {
+    title: "UTM Link Builder - Create Tagged Campaign URLs",
+    description: "Add source, medium, campaign, content, and term parameters to a shareable URL without sending the link to a server.",
+    note: "Source, medium, and campaign must be present in the final URL. Filled fields replace their matching parameters. Blank fields keep any existing values, and the URL fragment stays in place. The tool creates the URL without opening it.",
+  },
+  "cv-builder": {
+    title: "CV Builder - Create a Résumé in Word or PDF",
+    description: "Build a single-column CV with a live preview, editable DOCX download, and a browser print option for saving a PDF.",
+    note: "Optional sections are omitted when empty. The Word export uses editable text. To save a PDF, use the browser print dialog and review its preview. Drafts stay in this tab and are cleared when you reload it.",
+  },
+  "job-application-tracker": {
+    title: "Free Job Application Tracker - Organize Your Job Search",
+    description: "Track job applications, interviews, technical assessments, follow-ups, and job offers in one free, private workspace.",
+    note: "All job application records, notes, salary details, and schedules stay in your browser using local storage (IndexedDB/localStorage). Clearing browser data removes local records, so export a JSON backup periodically.",
+  },
+  "watermark-ktp-kk": {
+    title: "Watermark KTP & KK Online Gratis - Tanpa Upload Server",
+    description: "Lindungi dokumen pribadimu seperti KTP, KK, SIM, NPWP, dan paspor dengan watermark permanen langsung di browser tanpa mengirim file ke server.",
+    note: "Semua file diproses di memori sementara browser dan tidak pernah dikirim ke server atau disimpan di localStorage. Ekspor PDF merasterisasi halaman agar watermark menyatu permanen, sehingga teks PDF tidak dapat dicari lagi.",
+  },
+  "pas-foto-studio": {
+    title: "Pas Foto Studio Online Gratis - Edit Ukuran 2x3, 3x4, 4x6 & Background",
+    description: "Ubah foto biasa menjadi pas foto profesional, ganti warna background merah atau biru, atur ukuran pixel & DPI, kompres target KB, dan susun lembar siap cetak 4R/A4.",
+    note: "Semua foto diproses lokal di browser dan hanya disimpan di memori sementara. Persyaratan ukuran serta warna background dapat berbeda pada setiap instansi; pastikan memeriksa ketentuan instansi tujuan sebelum mencetak atau mengunggah.",
+  },
+  "graduation-thesis-planner": {
+    title: "Graduation & Thesis Planner - Credit and Semester Roadmap",
+    description: "Calculate your remaining university credits, compare semester workloads, and track thesis milestones with a personal roadmap and timeline.",
+    note: "The planner saves your plan in this browser. Dates are estimates based on your selected workload and milestone settings.",
+  },
   "heic-to-jpg": {
     title: "HEIC to JPG & PNG Converter - Convert HEIC Online",
     description:
@@ -111,8 +151,8 @@ export const toolSeo = {
   "pdf-merge-split": {
     title: "PDF Merge & Split - Reorder and Extract Pages",
     description:
-      "Merge PDF files, select and reorder pages, extract a new PDF, or split pages into a ZIP. Process static PDFs locally in your browser without uploads.",
-    note: "Add static, unsigned PDFs, then select and reorder their pages. Export one PDF in the displayed order, or split up to 100 selected pages into a ZIP. Up to 10 files, 25 MB per file, 50 MB combined, and 300 total pages are supported. ZIP output is limited to 100 MB. Encrypted PDFs, interactive forms, and digitally signed files are rejected. Copies preserve page content but may omit bookmarks and other document-level features. Open the result and verify it before sharing; no files are uploaded.",
+      "Merge PDFs, interleave front and back scans, reorder or extract pages, and split pages into a ZIP. Process static PDFs locally without uploads.",
+    note: "Add static, unsigned PDFs, then select and reorder their pages. Export one PDF in the displayed order, or split up to 100 selected pages into a ZIP. Use the scan mode to alternate pages from two PDFs, with an option to reverse the back scan. The front can have one extra final page. Up to 10 files, 25 MB per file, 50 MB combined, and 300 total pages are supported. ZIP output is limited to 100 MB. Encrypted PDFs, interactive forms, and digitally signed files are rejected. Copies preserve page content but may omit bookmarks and other document-level features. Open the result and verify it before sharing; no files are uploaded.",
   },
   "color-tools": {
     title: "Color Tools - HEX, RGB, HSL & Contrast Checker",
@@ -127,10 +167,10 @@ export const toolSeo = {
     note: "Choose a reference city, date, and local time, then compare up to eight cities. Zone rules include daylight saving transitions. Skipped or repeated reference times are rejected so you can choose an unambiguous time. The overlap finder searches the next seven days for a 30-minute slot within 09:00–17:00, Monday–Friday, in every selected city. It does not account for public holidays or individual calendars. Zone availability and rules depend on your browser's timezone data.",
   },
   "csv-json-converter": {
-    title: "CSV to JSON & JSON to CSV Converter",
+    title: "CSV Studio - Inspect, Clean & Convert CSV ↔ JSON",
     description:
-      "Convert CSV, TSV, and JSON in your browser. Handle quoted fields, choose a delimiter, open a local text file, and copy or download the result without uploads.",
-    note: "Choose a direction and CSV delimiter, then paste data or open a UTF-8 file up to 2 MB. CSV needs unique, nonempty column names in its first record; quoted delimiters and line breaks are supported. Values stay strings to preserve IDs and dates. JSON input must be an array of objects; nested values become JSON text in cells and missing values or null become empty cells. JSON uses JavaScript number precision, so keep large integer IDs as strings. Optional spreadsheet formula protection prefixes formula-like text with an apostrophe. Conversion supports up to 10,000 rows and 200 columns, entirely on your device.",
+      "Open, inspect, filter, and clean CSV or TSV tables in your browser, and convert between CSV and JSON with auto-detected delimiters and local export.",
+    note: "Drop, paste, or open a UTF-8 CSV or TSV file up to 2 MB (10,000 rows and 200 columns). Delimiters (comma, semicolon, tab) are auto-detected and can be overridden, and you can toggle whether the first row is a header. Search and filter per column in a paginated table, trim whitespace, remove empty or exact duplicate rows with undo, and export the full cleaned dataset to CSV or JSON. Values like 00123 and long IDs stay strings. Empty or duplicate headers are explicitly disambiguated when exporting to JSON. JSON to CSV conversion also stays available, entirely on your device.",
   },
   "hash-generator": {
     title: "Hash & Checksum Generator - SHA-256, SHA-384 & SHA-512",
@@ -149,6 +189,24 @@ export const toolSeo = {
     description:
       "Generate QR codes for URLs, text, and Wi-Fi locally in your browser. Preview your code and download a PNG or SVG without an account.",
     note: "Choose text or URL, or enter your Wi-Fi network details. Generate a QR code and download PNG or SVG. A four-module white margin keeps codes readable. Wi-Fi codes contain your network password, so share them only with intended guests. Test the downloaded code with a scanner before printing.",
+  },
+  "barcode-generator": {
+    title: "Free Barcode Generator Online - CODE 128, EAN-13 & Bulk Labels",
+    description:
+      "Create, customize, and download professional barcodes in your browser. Supports CODE 128, EAN-13, UPC-A, bulk CSV/sequential ZIP export, and print-ready label PDFs.",
+    note: "All barcodes, CSV imports, ZIP archives, and label PDFs are generated locally in your browser. Structural validation and check-digit calculation do not assign or register an official GS1 GTIN for retail distribution. Always test-scan printed labels at 100% scale before mass printing.",
+  },
+  "class-schedule-maker": {
+    title: "Class Schedule Maker - Aesthetic Weekly Timetable & Wallpaper",
+    description:
+      "Create a class schedule that looks good, keeps you organized, and fits your everyday life. Detect overlaps, track SKS credits, design mobile wallpapers, and export PDF or ICS.",
+    note: "All schedules, courses, and exports are processed and stored locally in your browser without an account. Browser storage can be cleared by site-data resets, so export JSON backups for important semesters. Lock screen safe-area guides are approximate and vary across devices.",
+  },
+  "citation-generator": {
+    title: "Free Citation Generator - APA 7, MLA 9, IEEE & Bibliography Maker",
+    description:
+      "Generate accurate APA 7, MLA 9, Chicago, Harvard, and IEEE citations from DOI, ISBN, PMID, or website URLs. Manage bibliography projects and export DOCX, PDF, BibTeX, or RIS.",
+    note: "URL, DOI, ISBN, and title lookups query external metadata providers (Crossref, DataCite, OpenAlex, Open Library, Google Books, PubMed, or the site metadata proxy). Saved bibliography projects stay locally in your browser. Always verify retrieved bibliographic fields against the original source.",
   },
   "text-cleaner": {
     title: "Text Cleaner & Case Converter Online",
@@ -293,6 +351,48 @@ export const toolSeo = {
     description:
       "Convert code snippets into beautiful images for social media, blogs, and presentations. Choose themes, syntax highlighting, gradients, window frames, and export high-res PNG or SVG locally.",
     note: "Paste or write code in JavaScript, TypeScript, Python, HTML, CSS, SQL, Rust, Go, and more. Choose themes like One Dark, Dracula, Night Owl, or GitHub Light. Adjust gradient backgrounds, padding, window controls, and aspect ratios (Twitter, LinkedIn, Instagram). Export crisp 2x PNG, WebP, or SVG directly without uploading your code.",
+  },
+  "screenshot-studio": {
+    title: "Screenshot Studio - Annotate, Redact & Frame Screenshots",
+    description:
+      "Annotate PNG, JPG, and WebP screenshots with arrows, highlight boxes, and irreversible solid redaction, plus padding, shadows, and a browser frame locally.",
+    note: "Open or paste one PNG, JPG, or WebP screenshot up to 30 MB and 40 megapixels. Add arrows, highlight boxes, and solid censor boxes, move or resize any annotation, and undo or redo changes. Solid censor boxes overwrite underlying pixels in the exported PNG so original data cannot be recovered. Customize padding, background color, rounded corners, shadow, and an optional browser frame, then export at original resolution plus frame and padding. All processing runs locally in your browser without uploads or persistence.",
+  },
+  "exif-viewer-remover": {
+    title: "EXIF Viewer & Remover - Inspect & Strip JPEG Metadata",
+    description:
+      "Inspect JPEG camera, capture time, orientation, and GPS metadata in your browser, and download a clean copy with EXIF, XMP, IPTC, comments, and thumbnails removed.",
+    note: "Open or paste one JPEG (.jpg or .jpeg) up to 30 MB and 40 megapixels. View camera make and model, capture time, orientation, GPS coordinates, and ICC color profile status. Download a clean copy that removes EXIF, XMP, IPTC, JPEG comments, and embedded EXIF thumbnails while preserving the ICC color profile. Rotated or mirrored photos are normalized so visual orientation stays intact. Exported files are verified before download, and everything runs locally in your browser without uploads.",
+  },
+  "pdf-compare": {
+    title: "Compare PDFs - Text & Visual PDF Diff Checker",
+    description:
+      "Find text, layout, and visual differences between two PDF documents in your browser. Side-by-side, overlay, swipe, blink, and pixel diff modes without uploading files.",
+    note: "Select or drop an original and revised PDF up to 50 MB each. Smart page matching aligns inserted, removed, and modified pages. Inspect changes in Side-by-Side, Overlay, Swipe, Blink, Visual Difference, and Text Difference modes. Scanned pages without a text layer support visual comparison. Export comparison reports as PDF, CSV, or PNG locally in your browser without server uploads.",
+  },
+  "graphing-calculator": {
+    title: "Graphing & Algebra Calculator - Plot Functions, Solve & Verify",
+    description:
+      "Interactive 2D graphing calculator, symbolic algebra solver, derivative and integral calculator, and answer checker running locally in your browser.",
+    note: "Plot multiple functions with adaptive sampling across discontinuities, explore parameter sliders, find roots and function intersections, inspect tables of values, simplify or factor algebraic expressions, calculate derivatives, integrals, and limits, and verify homework answers locally in your browser without uploads or accounts.",
+  },
+  pomodoro: {
+    title: "Pomodoro Timer Online - Focus & Study Timer",
+    description:
+      "Free Pomodoro timer with customizable focus, short break, and long break sessions, routine presets, alarms, and background timestamp accuracy.",
+    note: "Run structured focus and break cycles directly in your browser. Timers use timestamp calculations so sessions stay accurate across tab switches and device sleep, with cross-tab alarm coordination and zero account requirements.",
+  },
+  stopwatch: {
+    title: "Online Stopwatch - Digital Lap & Split Timer",
+    description:
+      "Accurate browser-based stopwatch with lap and split tracking, fastest and slowest lap highlights, editable labels, and CSV export.",
+    note: "Measure elapsed time using monotonic/wall-clock timestamps rather than interval counters. Record unlimited laps, rename splits, sort latest or oldest first, and export lap records as CSV locally in your browser.",
+  },
+  timer: {
+    title: "Online Countdown Timer - Quick Presets & Browser Alarm",
+    description:
+      "Countdown timer with hours, minutes, and seconds input, quick presets, instant add-time controls, and locally synthesized Web Audio alarms.",
+    note: "Set a countdown by entering hours, minutes, and seconds or pasting durations like 5m or 10:00. Timers survive navigation between Ramupod time tools and trigger coordinated alarms and optional browser notifications.",
   },
 } as const;
 export type ToolSlug = keyof typeof toolSeo;

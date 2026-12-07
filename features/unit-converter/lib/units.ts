@@ -1,3 +1,24 @@
+const conversionErrors = {
+  empty: "Enter a value to convert.",
+  invalidNumber: "Enter a valid number using a decimal point.",
+  inputOverflow: "The input is outside the supported number range.",
+  inputUnderflow: "The input is too small to represent.",
+  mismatchedUnits: "Choose units from the same category.",
+  negative: "Use a non-negative value for this category.",
+  absoluteZero: "Temperature cannot be below absolute zero.",
+  resultUnderflow: "The result is too small to represent.",
+  resultOverflow: "The result is outside the supported number range.",
+};
+
+export class UnitConversionError extends Error {
+  readonly code: keyof typeof conversionErrors;
+
+  constructor(code: keyof typeof conversionErrors) {
+    super(conversionErrors[code]);
+    this.code = code;
+  }
+}
+
 export type Category = "length" | "weight" | "temperature" | "area" | "data";
 export type Unit = { value: string; label: string; symbol: string; factor: number };
 const unit = (value: string, label: string, symbol: string, factor: number): Unit => ({
@@ -64,23 +85,23 @@ export function convertUnit(
   fromId: string,
   toId: string
 ): number {
-  if (!input.trim()) throw new Error("Enter a value to convert.");
+  if (!input.trim()) throw new UnitConversionError("empty");
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(input.trim()))
-    throw new Error("Enter a valid number using a decimal point.");
+    throw new UnitConversionError("invalidNumber");
   const value = Number(input);
   if (!Number.isFinite(value))
-    throw new Error("The input is outside the supported number range.");
+    throw new UnitConversionError("inputOverflow");
   if (value === 0 && /[1-9]/.test(input.split(/[eE]/)[0]))
-    throw new Error("The input is too small to represent.");
+    throw new UnitConversionError("inputUnderflow");
   const from = units[category]?.find((item) => item.value === fromId);
   const to = units[category]?.find((item) => item.value === toId);
-  if (!from || !to) throw new Error("Choose units from the same category.");
+  if (!from || !to) throw new UnitConversionError("mismatchedUnits");
   if (["weight", "area", "data"].includes(category) && value < 0)
-    throw new Error("Use a non-negative value for this category.");
+    throw new UnitConversionError("negative");
   let result: number;
   if (category === "temperature") {
     const minimum = fromId === "K" ? 0 : fromId === "C" ? -273.15 : -459.67;
-    if (value < minimum) throw new Error("Temperature cannot be below absolute zero.");
+    if (value < minimum) throw new UnitConversionError("absoluteZero");
     const celsius =
       fromId === "C"
         ? value
@@ -99,15 +120,15 @@ export function convertUnit(
   } else {
     result = value * (from.factor / to.factor);
     if (value !== 0 && result === 0)
-      throw new Error("The result is too small to represent.");
+      throw new UnitConversionError("resultUnderflow");
   }
   if (!Number.isFinite(result))
-    throw new Error("The result is outside the supported number range.");
+    throw new UnitConversionError("resultOverflow");
   return Object.is(result, -0) ? 0 : result;
 }
-export function formatUnitValue(value: number): string {
+export function formatUnitValue(value: number, locale = "en-US"): string {
   const magnitude = Math.abs(value);
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(locale, {
     maximumSignificantDigits: 15,
     notation:
       magnitude !== 0 && (magnitude < 1e-8 || magnitude >= 1e15)

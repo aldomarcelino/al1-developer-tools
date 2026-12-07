@@ -1,17 +1,22 @@
+"use client";
+
 import styles from "../styles.module.css";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CornerDownRight, Search, Terminal } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { tools } from "@/config/tools";
+import { useI18n } from "@/lib/i18n/context";
+import { toolCategoryLabel, toolCopy, tools } from "@/config/tools";
 
 const suggestions = ["json-formatter", "json-to-typescript", "timestamp-converter"];
 
 export function NotFoundPage() {
+  const { t, locale } = useI18n();
+  const copy = t.notFound;
   const suggestedTools = suggestions.flatMap((slug) => {
     const tool = tools.find(
       (entry) => entry.slug === slug && entry.status === "available"
     );
-    return tool ? [tool] : [];
+    return tool ? [toolCopy(tool, locale)] : [];
   });
 
   return (
@@ -20,25 +25,22 @@ export function NotFoundPage() {
         <div className="not-found-copy">
           <span className="not-found-label">
             <span />
-            404 · PAGE NOT FOUND
+            404 · {copy.label.toLocaleUpperCase(locale)}
           </span>
           <h1 id="not-found-title">
-            A small detour.
+            {copy.lead}
             <br />
-            <span>Let’s get you back.</span>
+            <span>{copy.closing}</span>
           </h1>
-          <p>
-            This page may have moved, or the link took a wrong turn. Your next useful tool
-            is just a click away.
-          </p>
+          <p>{copy.summary}</p>
           <div className="not-found-actions">
             <Link href="/" className="button primary">
               <ArrowLeft size={16} />
-              Back to home
+              {copy.home}
             </Link>
             <Link href="/#tools" className="button">
               <Search size={16} />
-              Browse tools
+              {copy.browse}
             </Link>
           </div>
         </div>
@@ -56,28 +58,26 @@ export function NotFoundPage() {
             <span>ramupod</span>
           </div>
           <div className="not-found-terminal-body">
-            <span className="not-found-comment">
-              {"// not every path leads somewhere"}
-            </span>
+            <span className="not-found-comment">{copy.comment}</span>
             <span className="not-found-number">
               404<span>_</span>
             </span>
             <span className="not-found-terminal-message">
               <CornerDownRight size={16} />
-              No matching route found.
+              {copy.terminalMessage}
             </span>
           </div>
           <div className="not-found-terminal-footer">
             <span className="not-found-terminal-dot" />
-            The toolkit is still right here.
+            {copy.terminalFooter}
             <ArrowRight size={15} />
           </div>
         </div>
       </section>
-      <nav className="not-found-suggestions" aria-label="Suggested tools">
+      <nav className="not-found-suggestions" aria-label={copy.suggested}>
         <div className="not-found-suggestions-heading">
-          <h2>A few good places to start</h2>
-          <span>Less searching. More building.</span>
+          <h2>{copy.suggestedIntro}</h2>
+          <span>{copy.suggestedTagline}</span>
         </div>
         <div className="not-found-tools">
           {suggestedTools.map((tool) => (
@@ -87,7 +87,7 @@ export function NotFoundPage() {
               </span>
               <span>
                 {tool.name}
-                <small>{tool.category}</small>
+                <small>{toolCategoryLabel(tool.category, locale)}</small>
               </span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

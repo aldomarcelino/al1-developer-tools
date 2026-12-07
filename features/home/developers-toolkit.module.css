@@ -1,0 +1,358 @@
+.page {
+  min-width: 0;
+  padding-block: 24px 104px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(72px, 8vw, 108px);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: -52px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+.back:hover,
+.other a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Dark-Surface Developer Workbench Hero (distinct from Students, Job Seekers, Creators) */
+.workbenchHero {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--section);
+  color: #ffffff;
+  padding: clamp(26px, 4vw, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid #191a15;
+  background: var(--palette-green);
+  color: #191a15;
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.heroTitle {
+  margin: 16px 0 0;
+  font-size: clamp(34px, 4.5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1.03;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.heroLead {
+  margin: 16px 0 0;
+  color: #bcbcbc;
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--radius-button);
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.primaryBtn {
+  background: var(--palette-green);
+  color: #191a15;
+  border: 1px solid #191a15;
+}
+
+.primaryBtn:hover {
+  background: var(--palette-mint);
+  transform: translateY(-1px);
+}
+
+.secondaryBtn {
+  background: var(--section-card);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.secondaryBtn:hover {
+  border-color: var(--palette-green);
+  transform: translateY(-1px);
+}
+
+/* Right Terminal Quick-Jump Card */
+.terminalCard {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: #0d0d0d;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.terminalDots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dotsRow {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.terminalCmdList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.terminalCmd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171717;
+  color: #ffffff;
+  font-family: var(--font-code);
+  font-size: 12px;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.terminalCmd:hover {
+  border-color: var(--palette-green);
+  background: #1f2421;
+}
+
+.cmdPrompt {
+  color: var(--palette-green);
+  font-weight: 700;
+}
+
+/* 3-Column Modular Tool Matrix */
+.sectionHead {
+  margin-bottom: 22px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.matrixGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.matrixCol {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.colHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.colTag {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--palette-green);
+  color: #191a15;
+  white-space: nowrap;
+}
+
+.colTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.colDesc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.toolList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--text);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.toolRow:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+.toolRowLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolRowIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--outline);
+  background: var(--palette-green);
+  color: #191a15;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Debugging Pipelines */
+.pipelinesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pipelineCard {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface-elevated);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pipelineSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pipelinePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pipelinePill:hover {
+  background: var(--palette-green);
+  color: #191a15;
+}
+
+/* Other Toolkits */
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.otherLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.otherLinkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .workbenchHero,
+  .matrixGrid,
+  .pipelinesGrid {
+    grid-template-columns: 1fr;
+  }
+}

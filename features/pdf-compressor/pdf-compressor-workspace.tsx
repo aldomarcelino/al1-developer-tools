@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -16,17 +17,20 @@ import { formatBytes } from "@/lib/format/file-size";
 import { compressPdf, type Preset } from "./compress-pdf";
 import styles from "./styles.module.css";
 
-const levels = [
-  { value: "light", label: "Light", description: "Sharper images, smaller savings." },
-  {
-    value: "balanced",
-    label: "Balanced",
-    description: "Good image quality with a smaller file.",
-  },
-  { value: "strong", label: "Strong", description: "Smaller file, softer images." },
-] as const satisfies readonly { value: Preset; label: string; description: string }[];
+const levels = ["light", "balanced", "strong"] as const satisfies readonly Preset[];
 
 export function PdfCompressorWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.pdfCompressor;
+  const numberLocale = locale === "id" ? "id-ID" : "en-US";
+  const knownErrors: Record<string, string> = {
+    "Please choose a valid PDF file (.pdf extension).": copy.invalid,
+    "Selected PDF file is empty (0 bytes).": copy.empty,
+    "Password-protected or encrypted PDFs are unsupported.": copy.encrypted,
+    "Could not read this PDF. Choose a valid PDF file.": copy.unreadable,
+    "This PDF is digitally signed. Compress an unsigned copy instead.": copy.signed,
+  };
+
   const [file, setFile] = useState<File | null>(null);
   const [preset, setPreset] = useState<Preset>("balanced");
   const [target, setTarget] = useState("");
@@ -36,11 +40,17 @@ export function PdfCompressorWorkspace() {
 
   function selectFiles(files: File[]) {
     if (files.length !== 1) {
-      setError("Choose one PDF at a time.");
+      setError(copy.oneFile);
       return;
     }
     const validation = validatePdfFile(files[0]);
-    setError(validation.error ?? "");
+    setError(
+      validation.valid
+        ? ""
+        : locale === "en"
+          ? validation.error ?? copy.error
+          : knownErrors[validation.error ?? ""] ?? copy.tooLarge.replace("{size}", formatBytes(files[0].size))
+    );
     if (validation.valid) {
       setFile(files[0]);
       setResult(undefined);
@@ -54,7 +64,8 @@ export function PdfCompressorWorkspace() {
       setResult(await compressPdf(source, preset));
       trackToolUsed("pdf-compressor");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not compress this PDF.");
+      const message = cause instanceof Error ? cause.message : "";
+      setError(locale === "en" ? message || copy.error : knownErrors[message] ?? copy.error);
     } finally {
       setBusy(false);
     }
@@ -66,19 +77,20 @@ export function PdfCompressorWorkspace() {
   const targetBytes = Number(target) * 1_000_000;
 
   return (
-    <div className={styles.workspace}>
+    <div className={`${styles.workspace} ${!file ? "drop-stage" : ""}`}>
       <DropArea
         accept=".pdf,application/pdf"
         variant={file ? "compact" : "stacked"}
-        title={file?.name ?? "Add a PDF to Compress"}
+        iconTone="lime"
+        title={file?.name ?? copy.add}
         description={
           file
             ? formatBytes(file.size)
-            : "Drag and drop a PDF here or choose one from your device."
+            : copy.drop
         }
-        hint={file ? undefined : "One PDF up to 50 MB · Processed on your device"}
+        hint={file ? undefined : copy.limit}
         icon={<FileText size={24} />}
-        buttonLabel={file ? "Replace PDF" : "Choose PDF"}
+        buttonLabel={file ? copy.replace : copy.choose}
         buttonVariant={file ? "secondary" : "primary"}
         disabled={busy}
         onFiles={selectFiles}
@@ -94,9 +106,9 @@ export function PdfCompressorWorkspace() {
           }}
         >
           <fieldset className={styles.levels} disabled={busy}>
-            <legend>Compression Level</legend>
+            <legend>{copy.level}</legend>
             <div className={styles.options}>
-              {levels.map(({ value, label, description }) => (
+              {levels.map((value) => (
                 <label className={styles.option} key={value}>
                   <input
                     type="radio"
@@ -105,24 +117,24 @@ export function PdfCompressorWorkspace() {
                     onChange={() => setPreset(value)}
                   />
                   <span>
-                    <strong>{label}</strong>
+                    <strong>{copy.levels[value].label}</strong>
                     {value === "balanced" ? (
-                      <span className={styles.badge}>Recommended</span>
+                      <span className={styles.badge}>{copy.recommended}</span>
                     ) : null}
-                    <span className={styles.description}>{description}</span>
+                    <span className={styles.description}>{copy.levels[value].description}</span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
           <Accordion
-            title="Check an Upload Limit"
-            description="Optional"
+            title={copy.uploadLimit}
+            description={copy.optional}
             variant="inline"
             className={styles.limit}
           >
             <label className="utility-field">
-              Maximum File Size (MB)
+              {copy.maximum}
               <NumberInput
                 name="upload-limit"
                 autoComplete="off"
@@ -140,14 +152,13 @@ export function PdfCompressorWorkspace() {
               />
             </label>
             <p className="utility-hint" id="pdf-limit-description">
-              Enter your upload limit, for example 1 for 1 MB or 0.2 for 200 KB. We’ll
-              check the result against it.
+              {copy.uploadHint}
             </p>
           </Accordion>
           <div>
             <ActionButton type="submit" variant="primary" loading={busy}>
               {busy ? null : <FileArchive size={16} aria-hidden="true" />}
-              {busy ? "Compressing…" : "Compress PDF"}
+              {busy ? copy.busy : copy.compress}
             </ActionButton>
           </div>
         </form>
@@ -162,37 +173,37 @@ export function PdfCompressorWorkspace() {
             <div className={styles.resultHeading}>
               {result ? <CheckCircle2 size={22} aria-hidden="true" /> : null}
               <h2 id="pdf-result-heading">
-                {result ? "Your Compressed PDF Is Ready" : "File Size Stayed the Same"}
+                {result ? copy.done : copy.unchanged}
               </h2>
             </div>
             {result ? (
               <div className={styles.comparison}>
                 <div>
-                  <span>Original</span>
+                  <span>{copy.original}</span>
                   <strong>{formatBytes(file.size)}</strong>
                 </div>
                 <ArrowRight size={18} aria-hidden="true" />
                 <div>
-                  <span>Compressed</span>
+                  <span>{copy.compressed}</span>
                   <strong>{formatBytes(result.size)}</strong>
                 </div>
                 <span className={styles.badge}>
-                  {((1 - result.size / file.size) * 100).toFixed(1)}% smaller
+                  {copy.smaller.replace("{percent}", ((1 - result.size / file.size) * 100).toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }))}
                 </span>
               </div>
             ) : (
               <p className="utility-hint">
-                The original is {formatBytes(file.size)}.{" "}
+                {copy.originalSize.replace("{size}", formatBytes(file.size))}{" "}
                 {preset === "strong"
-                  ? "It may already be optimized."
-                  : "Try Strong for a smaller file."}
+                  ? copy.optimized
+                  : copy.tryStrong}
               </p>
             )}
             {targetBytes > 0 ? (
               <p className="utility-hint">
                 {resultSize <= targetBytes
-                  ? `Fits your ${target} MB upload limit.`
-                  : `Exceeds your ${target} MB upload limit.`}
+                  ? copy.fits.replace("{limit}", target)
+                  : copy.exceeds.replace("{limit}", target)}
               </p>
             ) : null}
             <div className={styles.actions}>
@@ -203,11 +214,11 @@ export function PdfCompressorWorkspace() {
                     downloadBlob(result, `${file.name.slice(0, -4)}-compressed.pdf`)
                   }
                 >
-                  <FileDown size={16} aria-hidden="true" /> Download PDF
+                  <FileDown size={16} aria-hidden="true" /> {copy.download}
                 </ActionButton>
               ) : null}
               <ActionButton onClick={() => setResult(undefined)}>
-                Try Another Level
+                {copy.tryOther}
               </ActionButton>
             </div>
           </section>

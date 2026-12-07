@@ -5,6 +5,7 @@ import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useRef, useState } from "react";
 import { Download, ImageUp, Trash2, Upload } from "lucide-react";
+import { RangeInput } from "@/components/ui/range-input";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -195,7 +196,7 @@ export function HeicWorkspace() {
   }
   return (
     <div className={`workspace-page page-width ${ui.toolkit} ${styles.scope}`}>
-      <ToolHeader title="HEIC to JPG / PNG Converter" icon={<ImageUp size={24} />} />
+      <ToolHeader toolSlug="heic-to-jpg" title="HEIC to JPG / PNG Converter" icon={<ImageUp size={24} />} />
       <p className={ui.hint}>
         Make iPhone and HEIF photos easier to share. Convert one image or a batch,
         entirely on your device.
@@ -233,8 +234,7 @@ export function HeicWorkspace() {
           />
           <label className={ui.field}>
             JPG quality · {quality}%
-            <input
-              type="range"
+            <RangeInput
               min={10}
               max={100}
               value={quality}

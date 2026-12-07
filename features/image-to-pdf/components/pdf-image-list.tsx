@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local object URLs are never uploaded. */
 import { ArrowUp, ArrowDown, Trash2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import { ActionButton } from "@/components/ui/action-button";
 import type { QueuedImage } from "../hooks/use-pdf-images";
 import { formatBytes } from "@/lib/format/file-size";
@@ -18,17 +19,19 @@ export function PdfImageList({
   move: (index: number, delta: number) => void;
   remove: (id: string) => void;
 }) {
+  const { t } = useI18n();
+  const copy = t.imagePdf;
   return (
-    <ol className={styles.queue} aria-label="PDF page order">
+    <ol className={styles.queue} aria-label={copy.order}>
       {images.map((image, index) => (
         <li className={styles.card} key={image.id}>
           <div className={styles.heading}>
-            <strong>Page {index + 1}</strong>
+            <strong>{copy.page.replace("{number}", String(index + 1))}</strong>
             <div className={shared.row}>
               <ActionButton
                 size="sm"
                 iconOnly
-                title={`Move ${image.name} up`}
+                title={copy.moveUp.replace("{name}", () => image.name)}
                 disabled={disabled || index === 0}
                 onClick={() => move(index, -1)}
               >
@@ -37,7 +40,7 @@ export function PdfImageList({
               <ActionButton
                 size="sm"
                 iconOnly
-                title={`Move ${image.name} down`}
+                title={copy.moveDown.replace("{name}", () => image.name)}
                 disabled={disabled || index === images.length - 1}
                 onClick={() => move(index, 1)}
               >
@@ -47,7 +50,7 @@ export function PdfImageList({
                 size="sm"
                 variant="danger"
                 iconOnly
-                title={`Remove ${image.name}`}
+                title={copy.remove.replace("{name}", () => image.name)}
                 disabled={disabled}
                 onClick={() => remove(image.id)}
               >

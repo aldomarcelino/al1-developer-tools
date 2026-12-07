@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { Check, Code2, Copy, Download, Mail, ArrowLeft, Ticket } from "lucide-react";
 import { creator } from "@/config/creator";
+import { useI18n } from "@/lib/i18n/context";
 
 export function MakerCard() {
+  const { t } = useI18n();
   const [flipped, setFlipped] = useState(false);
   const [notice, setNotice] = useState("");
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(creator.email);
-      setNotice("Email copied.");
+      setNotice(t.about.makerCard.emailCopied);
     } catch {
-      setNotice("Copy unavailable. Use the email link instead.");
+      setNotice(t.about.makerCard.copyUnavailable);
     }
   }
   function saveContact() {
@@ -36,13 +38,13 @@ export function MakerCard() {
     link.download = "Aldo-Marcelino.vcf";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice("Contact card downloaded.");
+    setNotice(t.about.makerCard.vcardDownloaded);
   }
   return (
     <aside className="maker-ticket" aria-label="Aldo Marcelino digital business card">
       <div className="ticket-topline">
         <span>
-          <Ticket size={15} /> MAKER PASS
+          <Ticket size={15} /> {t.about.makerCard.makerPass}
         </span>
         <button
           type="button"
@@ -51,8 +53,12 @@ export function MakerCard() {
             setFlipped(!flipped);
             setNotice("");
           }}
-          aria-label={flipped ? "Back to profile" : "Connect"}
-          title={flipped ? "Back to profile" : "Make a connection"}
+          aria-label={
+            flipped ? t.about.makerCard.backToProfile : t.about.makerCard.connect
+          }
+          title={
+            flipped ? t.about.makerCard.backToProfile : t.about.makerCard.makeConnection
+          }
           aria-expanded={flipped}
           aria-controls="maker-card-contact"
         >
@@ -66,7 +72,7 @@ export function MakerCard() {
                 <i />
                 <i />
               </span>
-              <span>Connect</span>
+              <span>{t.about.makerCard.connect}</span>
               <span className="ticket-signal-ping" aria-hidden="true" />
             </>
           )}
@@ -75,7 +81,7 @@ export function MakerCard() {
       <div className={`ticket-body ${flipped ? "is-flipped" : ""}`}>
         <div className="ticket-face ticket-front" aria-hidden={flipped} inert={flipped}>
           <Code2 size={38} strokeWidth={1.25} />
-          <span className="ticket-label">DESIGNED & BUILT BY</span>
+          <span className="ticket-label">{t.about.makerCard.designedAndBuiltBy}</span>
           <strong>{creator.name}</strong>
           <p>{creator.role}</p>
           <div className="ticket-tags">

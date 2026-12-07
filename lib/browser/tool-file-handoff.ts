@@ -8,6 +8,8 @@ export type FileRouteAction =
         | "heic-to-jpg"
         | "image-resizer"
         | "image-compressor"
+        | "screenshot-studio"
+        | "exif-viewer-remover"
         | "json-formatter"
         | "json-to-typescript"
         | "screen-recorder"

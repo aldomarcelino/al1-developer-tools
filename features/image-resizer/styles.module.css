@@ -1,9 +1,6 @@
 .scope :global(.action-button) {
   border-radius: var(--radius-button);
 }
-.scope input[type="range"] {
-  accent-color: var(--ink);
-}
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
@@ -221,6 +218,71 @@
   border-color: var(--selected-border);
   color: var(--ink);
   background: var(--palette-lime);
+}
+
+/* Social media size presets */
+.socialPresetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.socialPresetBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.socialPresetBtn:hover:not(.socialPresetBtnActive) {
+  background: var(--control-hover-bg);
+  border-color: var(--border-strong);
+}
+
+.socialPresetBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.socialPresetBtnActive {
+  background: var(--selected-bg);
+  color: var(--selected-text);
+  border-color: var(--selected-border);
+}
+
+.socialPresetName {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.socialPresetDims {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.socialPresetBtnActive .socialPresetDims {
+  color: var(--selected-text);
+  opacity: 0.82;
+}
+
+@media (max-width: 480px) {
+  .socialPresetGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 960px) {

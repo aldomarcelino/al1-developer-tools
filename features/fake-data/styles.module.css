@@ -150,9 +150,6 @@
   font-size: 11px;
   min-height: 38px;
 }
-.checkbox input {
-  accent-color: var(--accent);
-}
 .config > .checkbox {
   margin-bottom: 12px;
 }

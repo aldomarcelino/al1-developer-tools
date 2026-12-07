@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { tools } from "@/config/tools";
+import { getLocalizedMetadata } from "@/lib/i18n/metadata";
+import { toolCopy, tools } from "@/config/tools";
 import { WebhookComingSoon } from "@/features/webhook-inspector/components/webhook-coming-soon";
 
 export const dynamicParams = false;
@@ -16,10 +17,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const tool = tools.find((tool) => tool.slug === slug && tool.status === "planned");
   if (!tool) return {};
+  const { title, description, locale } = await getLocalizedMetadata("comingSoon");
   return pageMetadata(
-    `${tool.name} - Coming soon`,
-    "Preview the upcoming webhook debugging workspace. Capture, inspection, and replay are planned. No endpoints are active and no requests are collected.",
+    title.replace("{tool}", toolCopy(tool, locale).name),
+    description,
     `/tools/${slug}`,
+    locale,
     false
   );
 }

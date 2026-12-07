@@ -1,3 +1,4 @@
+import { LOCALE_COOKIE_NAME, LOCALE_RESET_EVENT } from "../i18n/config.ts";
 export type ThemePreference = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "al1-theme";
@@ -216,15 +217,16 @@ export function formatStorageBytes(bytes: number): string {
 
 export function eraseAllLocalData(): void {
   if (typeof window === "undefined") return;
+  if (typeof document !== "undefined") {
+    document.cookie = `${LOCALE_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+  }
   try {
     localStorage.clear();
     sessionStorage.clear();
   } catch {
     /* Storage may be disabled. */
   }
-  if (typeof document !== "undefined") {
-    document.cookie = "ramupod-locale=; path=/; max-age=0; SameSite=Lax";
-  }
+  window.dispatchEvent(new Event(LOCALE_RESET_EVENT));
   applyThemePreference("light");
   window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
 }

@@ -6,7 +6,11 @@ import {
   ArrowDown,
   ArrowUpRight,
   ChevronDown,
+  Clock,
+  Home,
+  LayoutGrid,
   Menu,
+  Search,
   Settings,
   Star,
   X,
@@ -28,14 +32,16 @@ import {
   toggleFavoriteTool,
 } from "@/lib/browser/settings";
 import { brand } from "@/config/brand";
-import { headerTools, tools } from "@/config/tools";
+import { headerTools, toolCopy, tools } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { RamupodLogo } from "@/components/cummon/ramupod-logo";
 import { SiteFooter } from "./site-footer";
 import { SearchModal } from "@/components/layout/tool-search-dialog";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolSearchContext, ToolSearchTrigger } from "./tool-search-trigger";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { locale, t } = useI18n();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -55,8 +61,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isToolPage = Boolean(path && path.startsWith("/tools/"));
   const toolSlug = isToolPage ? path.split("/")[2] : "";
+  const activeTool = tools.find((tool) => tool.slug === toolSlug);
   const toolTitle =
-    tools.find((tool) => tool.slug === toolSlug)?.name ||
+    (activeTool && toolCopy(activeTool, locale).name) ||
     toolSlug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   const [headerDetached, setHeaderDetached] = useState(false);
@@ -360,14 +367,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {isToolPage ? (
             <div className="workspace-brand">
               <RamupodLogo size={28} />
-              <Link href="/" className="brand-wordmark" aria-label="Ramupod home">
+              <Link href="/" className="brand-wordmark" aria-label={`Ramupod · ${t.nav.home}`}>
                 {brand.wordmark}
               </Link>
             </div>
           ) : (
             <div className="brand header-brand">
               <RamupodLogo />
-              <Link href="/" className="brand-wordmark" aria-label="Ramupod home">
+              <Link href="/" className="brand-wordmark" aria-label={`Ramupod · ${t.nav.home}`}>
                 {brand.wordmark}
               </Link>
             </div>
@@ -384,13 +391,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
 
           {!isToolPage && (
-            <nav className="header-nav" aria-label="Main navigation">
+            <nav className="header-nav" aria-label={t.nav.mainNavigation}>
               <Link
                 href="/"
                 aria-current={path === "/" ? "page" : undefined}
                 onMouseEnter={handleOtherNavHover}
               >
-                Home
+                {t.nav.home}
               </Link>
               <button
                 ref={menuButton}
@@ -401,7 +408,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onMouseEnter={handleToolsMouseEnter}
                 onMouseLeave={handleToolsMouseLeave}
               >
-                Tools <ChevronDown size={15} />
+                {t.nav.tools} <ChevronDown size={15} />
               </button>
               {quickAccessLabel && (
                 <Link
@@ -409,7 +416,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={closeMenu}
                   onMouseEnter={handleOtherNavHover}
                 >
-                  {quickAccessLabel}
+                  {quickAccessLabel === "Favorites" ? t.nav.favorites : t.nav.recents}
                 </Link>
               )}
               <Link
@@ -417,7 +424,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={closeMenu}
                 onMouseEnter={handleOtherNavHover}
               >
-                Our approach
+                {t.nav.ourApproach}
               </Link>
             </nav>
           )}
@@ -440,7 +447,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ref={favoriteButtonRef}
                     type="button"
                     className={`icon-button favorite-button ${isFavorite ? "is-favorite" : ""}`}
-                    aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                    aria-label={isFavorite ? t.nav.removeFromFavorites : t.nav.addToFavorites}
                     aria-pressed={isFavorite}
                     aria-describedby={
                       activeTooltip === "favorite" ? `${tooltipId}-fav` : undefined
@@ -453,9 +460,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       const added = toggleFavoriteTool(toolSlug);
                       setIsFavorite(added);
                       if (added) {
-                        showSnackbar(`${toolTitle} added to favorites`, "success");
+                        showSnackbar(`${toolTitle} ${t.nav.addedToFavorites}`, "success");
                       } else {
-                        showSnackbar(`${toolTitle} removed from favorites`, "info");
+                        showSnackbar(`${toolTitle} ${t.nav.removedFromFavorites}`, "info");
                       }
                     }}
                   >
@@ -470,7 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ref={settingsLinkRef}
                   href="/settings"
                   className="icon-button settings-button"
-                  aria-label="Settings"
+                  aria-label={t.nav.settings}
                   aria-current={path === "/settings" ? "page" : undefined}
                   aria-describedby={
                     activeTooltip === "settings" ? `${tooltipId}-settings` : undefined
@@ -501,10 +508,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="icon-button mobile-menu"
                 aria-label={
                   open
-                    ? "Close navigation"
+                    ? t.nav.closeNav
                     : isToolPage
-                      ? "More tools"
-                      : "Open navigation"
+                      ? t.nav.moreTools
+                      : t.nav.openNav
                 }
                 aria-expanded={open}
                 aria-controls="tool-navigation"
@@ -527,7 +534,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="button primary brand-primary header-cta"
                 onClick={closeMenu}
               >
-                All Tools <ArrowDown size={16} aria-hidden="true" />
+                {t.nav.allTools} <ArrowDown size={16} aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -537,7 +544,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav
             className="header-menu"
             id="tool-navigation"
-            aria-label="Tool navigation"
+            aria-label={t.nav.tools}
             onMouseEnter={handleMenuMouseEnter}
             onMouseLeave={handleMenuMouseLeave}
             onBlur={(e) => {
@@ -549,29 +556,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <div className="mobile-nav-links">
               <Link href="/" onClick={closeMenu}>
-                Home
+                {t.nav.home}
               </Link>
               <Link href="/#tools" onClick={closeMenu}>
-                All tools
+                {t.nav.allTools}
               </Link>
               {quickAccessLabel && (
                 <Link
                   href={path === "/" ? "#quick-access" : "/#quick-access"}
                   onClick={closeMenu}
                 >
-                  {quickAccessLabel}
+                  {quickAccessLabel === "Favorites" ? t.nav.favorites : t.nav.recents}
                 </Link>
               )}
               <Link href="/#principles" onClick={closeMenu}>
-                Our approach
+                {t.nav.ourApproach}
               </Link>
             </div>
             <div className="menu-heading">
-              <span>QUICK LINKS</span>
-              <span>Free. No account needed.</span>
+              <span>{t.nav.quickLinks}</span>
+              <span>{t.nav.freeNoAccount}</span>
             </div>
             <div className="menu-tool-grid">
-              {headerTools.map((tool) => (
+              {headerTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
@@ -590,7 +597,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="menu-footer">
               <Link href="/#tools" onClick={closeMenu} className="menu-see-all">
-                View all tools <ArrowUpRight size={14} />
+                {t.nav.viewAllTools} <ArrowUpRight size={14} />
               </Link>
             </div>
           </nav>
@@ -606,11 +613,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <SiteFooter />
 
+      {!isToolPage && (
+        <nav
+          className="mobile-bottom-nav"
+          aria-label={locale === "id" ? "Navigasi seluler" : "Mobile navigation"}
+        >
+          <Link
+            href="/"
+            className="mobile-bottom-item"
+            aria-current={path === "/" ? "page" : undefined}
+          >
+            <Home size={20} aria-hidden="true" />
+            <span>{t.nav.home}</span>
+          </Link>
+
+          <Link
+            href={path === "/" ? "#tools" : "/#tools"}
+            className="mobile-bottom-item"
+          >
+            <LayoutGrid size={20} aria-hidden="true" />
+            <span>{locale === "id" ? "Jelajah" : "Browse"}</span>
+          </Link>
+
+          <button
+            type="button"
+            className="mobile-bottom-search"
+            aria-label={t.nav.search}
+            onClick={() => setSearchModalOpen(true)}
+          >
+            <Search size={21} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+
+          <Link
+            href={path === "/" ? "#quick-access" : "/#quick-access"}
+            className="mobile-bottom-item"
+          >
+            <Clock size={20} aria-hidden="true" />
+            <span>{locale === "id" ? "Terbaru" : "Recent"}</span>
+          </Link>
+
+          <Link
+            href="/settings"
+            className="mobile-bottom-item"
+            aria-current={path === "/settings" ? "page" : undefined}
+          >
+            <Settings size={20} aria-hidden="true" />
+            <span>{t.nav.settings}</span>
+          </Link>
+        </nav>
+      )}
+
       {searchModalOpen && <SearchModal onClose={() => setSearchModalOpen(false)} />}
       {activeTooltip === "favorite" && isToolPage && toolSlug && (
         <Tooltip
           id={`${tooltipId}-fav`}
-          content={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          content={isFavorite ? t.nav.removeFromFavorites : t.nav.addToFavorites}
           anchorRef={favoriteButtonRef}
           onPointerEnter={() => showTooltip("favorite")}
           onPointerLeave={hideTooltip}
@@ -619,7 +676,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {activeTooltip === "settings" && (
         <Tooltip
           id={`${tooltipId}-settings`}
-          content="Settings"
+          content={t.nav.settings}
           anchorRef={settingsLinkRef}
           onPointerEnter={() => showTooltip("settings")}
           onPointerLeave={hideTooltip}
@@ -629,7 +686,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Tooltip
           id={`${tooltipId}-menu`}
           content={
-            open ? "Close navigation" : isToolPage ? "More tools" : "Open navigation"
+            open ? t.nav.closeNav : isToolPage ? t.nav.moreTools : t.nav.openNav
           }
           anchorRef={mobileMenuButton}
           onPointerEnter={() => showTooltip("menu")}

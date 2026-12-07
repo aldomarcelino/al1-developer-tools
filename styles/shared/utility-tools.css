@@ -40,7 +40,7 @@
   font-weight: 600;
   min-width: 0;
 }
-.utility-field input:not([type="range"]) {
+.utility-field input:not([type="range"], [type="checkbox"]) {
   width: 100%;
   min-height: 42px;
   border: 1px solid var(--outline);
@@ -81,10 +81,6 @@
   align-items: center;
   gap: 9px;
   font-size: 12px;
-}
-.utility-tool input[type="checkbox"],
-.utility-tool input[type="range"] {
-  accent-color: var(--ink);
 }
 .utility-panel-heading {
   display: flex;

@@ -4,21 +4,47 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./date-picker.module.css";
 
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const calendarCopy = {
+  en: {
+    previous: "Previous month",
+    next: "Next month",
+    month: "Month",
+    year: "Year",
+    clear: "Clear",
+    today: "Today",
+  },
+  id: {
+    previous: "Bulan sebelumnya",
+    next: "Bulan berikutnya",
+    month: "Bulan",
+    year: "Tahun",
+    clear: "Hapus tanggal",
+    today: "Hari ini",
+  },
+};
+const calendarNames = Object.fromEntries(
+  (["en", "id"] as const).map((locale) => {
+    const month = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+    const weekday = new Intl.DateTimeFormat(locale, {
+      weekday: "short",
+      timeZone: "UTC",
+    });
+    const full = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+    return [
+      locale,
+      {
+        months: Array.from({ length: 12 }, (_, i) => month.format(Date.UTC(2024, i, 1))),
+        weekdays:
+          locale === "en"
+            ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+            : Array.from({ length: 7 }, (_, i) =>
+                weekday.format(Date.UTC(2024, 0, 7 + i))
+              ),
+        full,
+      },
+    ];
+  })
+);
 function parse(value: string) {
   const date = new Date(0);
   const [year, month, day] = value.split("-").map(Number);
@@ -35,17 +61,21 @@ function today() {
 
 export function DatePickerCalendar({
   value,
+  locale = "en",
   min = "0001-01-01",
   max = "9999-12-31",
   onChange,
   onClose,
 }: {
   value: string;
+  locale?: "en" | "id";
   min?: string;
   max?: string;
   onChange: (value: string) => void;
   onClose: () => void;
 }) {
+  const { months, weekdays, full } = calendarNames[locale];
+  const labels = calendarCopy[locale];
   const valid = (date: string) => date >= min && date <= max;
   const initial =
     value && valid(value) ? value : today() < min ? min : today() > max ? max : today();
@@ -77,7 +107,7 @@ export function DatePickerCalendar({
       <div className={styles.calendarHeading}>
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={labels.previous}
           disabled={`${view}-01` <= min}
           onClick={() => moveMonth(-1)}
         >
@@ -85,7 +115,7 @@ export function DatePickerCalendar({
         </button>
         <div className={styles.monthControls}>
           <select
-            aria-label="Month"
+            aria-label={labels.month}
             value={month}
             onChange={(event) => {
               const next = `${year.toString().padStart(4, "0")}-${String(Number(event.target.value) + 1).padStart(2, "0")}-01`;
@@ -109,7 +139,7 @@ export function DatePickerCalendar({
             ))}
           </select>
           <input
-            aria-label="Year"
+            aria-label={labels.year}
             type="number"
             min={Number(min.slice(0, 4))}
             max={Number(max.slice(0, 4))}
@@ -140,7 +170,7 @@ export function DatePickerCalendar({
         </div>
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={labels.next}
           disabled={iso(last) >= max}
           onClick={() => moveMonth(1)}
         >
@@ -171,7 +201,7 @@ export function DatePickerCalendar({
               data-date={date}
               data-selected={date === value}
               data-today={date === today()}
-              aria-label={`${months[month]} ${day}, ${year}`}
+              aria-label={full.format(parse(date))}
               aria-pressed={date === value}
               aria-current={date === today() ? "date" : undefined}
               disabled={!valid(date)}
@@ -219,7 +249,7 @@ export function DatePickerCalendar({
             onClose();
           }}
         >
-          Clear
+          {labels.clear}
         </button>
         <button
           type="button"
@@ -229,7 +259,7 @@ export function DatePickerCalendar({
             onClose();
           }}
         >
-          Today
+          {labels.today}
         </button>
       </div>
     </>

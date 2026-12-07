@@ -109,12 +109,9 @@
   cursor: pointer;
 }
 .check input {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
   margin-top: 2px;
-  accent-color: var(--accent);
 }
+
 .precision {
   display: flex;
   align-items: center;
@@ -136,7 +133,6 @@
   flex: 1;
   max-width: 240px;
   min-width: 100px;
-  accent-color: var(--accent);
 }
 .warnings {
   margin: 0;

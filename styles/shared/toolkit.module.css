@@ -44,7 +44,7 @@
   font-weight: 600;
   min-width: 0;
 }
-.field input:not([type="color"]):not([type="checkbox"]),
+.field input:not([type="color"], [type="checkbox"], [type="range"]),
 .field textarea {
   width: 100%;
   border: 1px solid var(--border);
@@ -64,10 +64,8 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
-.toolkit input[type="checkbox"] {
-  accent-color: var(--ink);
-  width: 16px;
-  height: 16px;
+.field > :global(.ramupod-range-input) {
+  width: 100%;
 }
 .toolkit :disabled {
   opacity: 0.5;

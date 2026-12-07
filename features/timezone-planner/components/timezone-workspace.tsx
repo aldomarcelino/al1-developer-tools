@@ -97,7 +97,7 @@ export function TimezoneWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-      <ToolHeader title="Timezone Planner" icon={<Globe2 size={24} />} />
+      <ToolHeader toolSlug="timezone-planner" title="Timezone Planner" icon={<Globe2 size={24} />} />
       <section
         className={`${styles.panel} ${plannerStyles.controls}`}
         aria-label="Meeting settings"

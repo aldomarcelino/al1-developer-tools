@@ -984,13 +984,8 @@
 }
 :global(.notes-rich-content .tiptap input[type="checkbox"]):where(.scope, .scope *) {
   display: block;
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--green);
-  cursor: pointer;
 }
+
 :global(.notes-rich-content .tiptap blockquote):where(.scope, .scope *) {
   border-left: 3px solid var(--green);
   margin: 20px 0;

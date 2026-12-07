@@ -4,6 +4,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { Play, Pause, Square, Volume2, AlertCircle, Sparkles } from "lucide-react";
+import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { filterVoicesByLanguage } from "../lib/voice-languages";
@@ -266,9 +267,8 @@ export function TtsPanel({
 
         <div className={styles.ttsSliderItem}>
           <label htmlFor="tts-speed">Speed:</label>
-          <input
+          <RangeInput
             id="tts-speed"
-            type="range"
             min="0.5"
             max="2.0"
             step="0.1"
@@ -280,9 +280,8 @@ export function TtsPanel({
 
         <div className={styles.ttsSliderItem}>
           <label htmlFor="tts-pitch">Pitch:</label>
-          <input
+          <RangeInput
             id="tts-pitch"
-            type="range"
             min="0.5"
             max="1.5"
             step="0.1"

@@ -58,13 +58,6 @@
   user-select: none;
 }
 
-:global(.diff-checkbox-label input[type="checkbox"]):where(.scope, .scope *) {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
 :global(.diff-checkbox-label:hover):where(.scope, .scope *) {
   color: var(--text);
 }

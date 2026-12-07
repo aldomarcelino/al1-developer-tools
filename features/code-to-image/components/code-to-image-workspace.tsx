@@ -348,7 +348,7 @@ export function CodeToImageWorkspace() {
 
   return (
     <div className="workspace-page page-width">
-      <ToolHeader title="Code to Image" icon={<Code2 size={24} />} />
+      <ToolHeader toolSlug="code-to-image" title="Code to Image" icon={<Code2 size={24} />} />
 
       <div className={styles.container}>
         {/* Ray.so style Top Control Bar */}

@@ -1,8 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
-import { Download, RotateCcw, Clock3, HardDrive, FileVideo, Monitor } from "lucide-react";
+import React, { useRef, useState } from "react";
+import {
+  Camera,
+  Clock3,
+  Download,
+  FileVideo,
+  HardDrive,
+  Monitor,
+  RotateCcw,
+} from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
+import { extractVideoFrameAsPng } from "../lib/extract-frame";
 import { formatDuration } from "../lib/format-time";
 import { formatBytes } from "../lib/format-bytes";
 import styles from "../studio.module.css";
@@ -26,34 +39,87 @@ export function RecordingPreview({
   onDownload,
   onReset,
 }: RecordingPreviewProps) {
+  const { t } = useI18n();
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const capturingRef = useRef(false);
   const [playbackError, setPlaybackError] = useState(false);
+  const [extractingFrame, setExtractingFrame] = useState(false);
+  const [frameNotice, setFrameNotice] = useState<{
+    kind: "success" | "error";
+    message: string;
+  } | null>(null);
   const [mediaDuration, setMediaDuration] = useState<number | null>(null);
   const [resolution, setResolution] = useState<{ width: number; height: number } | null>(
     null
   );
 
   const displayDuration = mediaDuration !== null ? mediaDuration : duration;
+  const copy = t.screenRecorder.preview;
+
+  async function handleCaptureFrame() {
+    if (capturingRef.current) return;
+    const video = videoRef.current;
+    if (!video || playbackError || video.readyState < 2) {
+      setFrameNotice({ kind: "error", message: copy.frameNotReady });
+      showSnackbar(copy.frameNotReady, "error");
+      return;
+    }
+
+    capturingRef.current = true;
+    setExtractingFrame(true);
+    setFrameNotice(null);
+
+    try {
+      const result = await extractVideoFrameAsPng(video);
+      downloadBlob(result.blob, result.filename);
+      const message = copy.frameCapturedTemplate
+        .replace("{width}", String(result.width))
+        .replace("{height}", String(result.height))
+        .replace("{filename}", result.filename);
+      setFrameNotice({ kind: "success", message });
+      showSnackbar(message, "success");
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : copy.frameCaptureFailed;
+      setFrameNotice({ kind: "error", message });
+      showSnackbar(message, "error");
+    } finally {
+      capturingRef.current = false;
+      setExtractingFrame(false);
+    }
+  }
 
   return (
-    <section className={styles.previewCard} aria-label="Recording summary and preview">
+    <section className={styles.previewCard} aria-label={copy.title}>
       <div className={styles.previewHeader}>
         <div className={styles.previewHeaderTitle}>
-          <span className={styles.eyebrow}>RECORDING READY</span>
-          <h2>Recording Preview &amp; Export</h2>
-          <p>
-            Play your recording, inspect resolution and duration details, and download directly to your device.
-          </p>
+          <span className={styles.eyebrow}>{copy.eyebrow}</span>
+          <h2>{copy.title}</h2>
+          <p>{copy.subtitle}</p>
         </div>
 
         <div className={styles.previewActions}>
           <ActionButton variant="primary" onClick={onDownload}>
             <Download size={14} />
-            Download (.{extension.toUpperCase()})
+            {copy.downloadVideo} (.{extension.toUpperCase()})
+          </ActionButton>
+
+          <ActionButton
+            variant="secondary"
+            loading={extractingFrame}
+            disabled={playbackError || extractingFrame}
+            onClick={() => void handleCaptureFrame()}
+          >
+            <Camera size={14} />
+            {extractingFrame ? copy.capturingFrame : copy.captureFrame}
           </ActionButton>
 
           <ActionButton variant="secondary" onClick={onReset}>
             <RotateCcw size={14} />
-            Record or load another
+            {copy.recordAnother}
           </ActionButton>
         </div>
       </div>
@@ -61,6 +127,7 @@ export function RecordingPreview({
       {/* Video Player */}
       <div className={styles.videoContainer}>
         <video
+          ref={videoRef}
           key={previewUrl}
           src={previewUrl}
           height={700}
@@ -80,14 +147,31 @@ export function RecordingPreview({
               });
             }
           }}
+          onLoadedData={(e) => {
+            if (e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
+              setResolution({
+                width: e.currentTarget.videoWidth,
+                height: e.currentTarget.videoHeight,
+              });
+            }
+          }}
           onError={() => setPlaybackError(true)}
         />
       </div>
 
+      {frameNotice && (
+        <p
+          className={styles.note}
+          role={frameNotice.kind === "error" ? "alert" : "status"}
+          aria-live="polite"
+        >
+          {frameNotice.message}
+        </p>
+      )}
+
       {playbackError && (
         <p className={styles.note} role="alert">
-          This browser could not play the video preview directly. Your recording file
-          is safe and intact; download it to play with an external media player.
+          {copy.playbackError}
         </p>
       )}
 
@@ -96,31 +180,35 @@ export function RecordingPreview({
         <div className={styles.statCard}>
           <Clock3 size={18} />
           <div className={styles.statValue}>{formatDuration(displayDuration)}</div>
-          <span className={styles.statLabel}>Duration</span>
+          <span className={styles.statLabel}>{copy.durationLabel}</span>
         </div>
 
         <div className={styles.statCard}>
           <Monitor size={18} />
           <div className={styles.statValue}>
-            {resolution ? `${resolution.width} × ${resolution.height}` : "Detecting…"}
+            {resolution
+              ? `${resolution.width} × ${resolution.height}`
+              : copy.detectingResolution}
           </div>
-          <span className={styles.statLabel}>Resolution</span>
+          <span className={styles.statLabel}>{copy.resolutionLabel}</span>
         </div>
 
         <div className={styles.statCard}>
           <HardDrive size={18} />
           <div className={styles.statValue}>{formatBytes(fileSize)}</div>
-          <span className={styles.statLabel}>File Size</span>
+          <span className={styles.statLabel}>{copy.fileSizeLabel}</span>
         </div>
 
         <div className={styles.statCard}>
           <FileVideo size={18} />
           <div className={styles.statValue}>.{extension.toUpperCase()}</div>
           <span className={styles.statLabel}>
-            Format ({mimeType ? mimeType.split(";")[0] : "video/webm"})
+            {copy.formatLabel} ({mimeType ? mimeType.split(";")[0] : "video/webm"})
           </span>
         </div>
       </div>
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </section>
   );
 }

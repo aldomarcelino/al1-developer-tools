@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "../styles.module.css";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolHeader } from "@/components/cummon/tool-header";
 
 import Link from "next/link";
@@ -47,60 +48,47 @@ const samples = [
     },
   },
 ];
-const capabilities = [
-  {
-    icon: Radio,
-    title: "Catch the unexpected.",
-    text: "Temporary endpoints to collect incoming requests while you develop.",
-  },
-  {
-    icon: Code2,
-    title: "See the whole story.",
-    text: "A focused view of headers, payloads, and the details that matter.",
-  },
-  {
-    icon: RotateCcw,
-    title: "Try it once more.",
-    text: "Controlled replay to your endpoint, with a clear view of the response.",
-  },
-];
 export function WebhookComingSoon() {
+  const { t } = useI18n();
+  const copy = t.webhookPreview;
+  const capabilities = [
+    { icon: Radio, title: copy.captureTitle, text: copy.captureText },
+    { icon: Code2, title: copy.inspectTitle, text: copy.inspectText },
+    { icon: RotateCcw, title: copy.replayTitle, text: copy.replayText },
+  ];
   const [selected, setSelected] = useState(0);
   const sample = samples[selected];
   return (
     <div className={`webhook-page workspace-page page-width ${styles.scope}`}>
-      <section className="webhook-intro" aria-label="Webhook Inspector preview">
+      <section className="webhook-intro" aria-label={copy.previewLabel}>
         <div className="webhook-intro-copy">
           <span className="webhook-status">
-            <span /> IN THE WORKS
+            <span /> {copy.inDevelopment}
           </span>
-          <ToolHeader title="Webhook Inspector" icon={<Webhook size={24} />} />
-          <p>
-            A calmer workspace for debugging webhooks. Capture the request, understand the
-            payload, and retrace what happened.
-          </p>
+          <ToolHeader title={copy.title} icon={<Webhook size={24} />} />
+          <p>{copy.intro}</p>
           <div className="webhook-intro-actions">
             <Link href="/tools/curl-to-code" className="button primary">
-              Try cURL to Code <ArrowUpRight size={17} />
+              {copy.tryCurl} <ArrowUpRight size={17} />
             </Link>
             <a href="#workspace-preview" className="text-button">
-              Explore the preview <ArrowRight size={16} />
+              {copy.explore} <ArrowRight size={16} />
             </a>
           </div>
           <div className="webhook-honesty">
             <ShieldCheck size={17} />
             <span>
-              Coming soon. This preview uses sample data only.
+              {copy.sampleOnly}
               <br />
-              No endpoints are active and no requests are collected.
+              {copy.notCollecting}
             </span>
           </div>
         </div>
         <div className="webhook-orbit" aria-hidden="true">
           <div className="webhook-orbit-ring" />
           <div className="webhook-orbit-ring inner" />
-          <span className="orbit-label incoming">REQUEST IN</span>
-          <span className="orbit-label outgoing">CLARITY OUT</span>
+          <span className="orbit-label incoming">{copy.requestIn}</span>
+          <span className="orbit-label outgoing">{copy.clarityOut}</span>
           <div className="webhook-orbit-core">
             <Webhook size={64} strokeWidth={1.25} />
           </div>
@@ -115,27 +103,27 @@ export function WebhookComingSoon() {
       >
         <div className="webhook-demo-heading">
           <div>
-            <span className="webhook-eyebrow">A LOOK INSIDE</span>
-            <h2 id="preview-title">Less guesswork. More context.</h2>
+            <span className="webhook-eyebrow">{copy.inside}</span>
+            <h2 id="preview-title">{copy.demoTitle}</h2>
           </div>
-          <span className="webhook-sample-badge">Interactive sample</span>
+          <span className="webhook-sample-badge">{copy.sampleBadge}</span>
         </div>
         <div className="webhook-console">
           <div className="webhook-console-bar">
             <span>
-              <Webhook size={17} /> Webhook Inspector
+              <Webhook size={17} /> {copy.title}
             </span>
-            <span className="webhook-console-state">PREVIEW · OFFLINE</span>
+            <span className="webhook-console-state">{copy.state}</span>
           </div>
           <div className="webhook-console-endpoint">
-            <span>EXAMPLE ENDPOINT</span>
+            <span>{copy.sampleEndpoint}</span>
             <code>https://hooks.example.com/capture/demo</code>
-            <span>Not active</span>
+            <span>{copy.inactive}</span>
           </div>
           <div className="webhook-console-body">
             <div className="webhook-request-list">
               <div className="webhook-list-label">
-                SAMPLE REQUESTS <span>03</span>
+                {copy.sampleRequests} <span>03</span>
               </div>
               {samples.map((request, index) => (
                 <button
@@ -151,20 +139,20 @@ export function WebhookComingSoon() {
                   <span className="webhook-method">{request.method}</span>
                   <span>
                     <strong>{request.event}</strong>
-                    <small>{request.time} · Sample event</small>
+                    <small>
+                      {request.time} · {copy.sampleEvent}
+                    </small>
                   </span>
                   <ChevronRight size={15} />
                 </button>
               ))}
-              <p className="webhook-list-hint">
-                Select an event to inspect its sample payload.
-              </p>
+              <p className="webhook-list-hint">{copy.selectEvent}</p>
             </div>
             <div
               className="webhook-payload"
               id="sample-payload"
               role="region"
-              aria-label={`Sample payload: ${sample.event}`}
+              aria-label={copy.payloadLabel.replace("{event}", sample.event)}
               aria-live="polite"
             >
               <div className="webhook-payload-heading">
@@ -172,7 +160,7 @@ export function WebhookComingSoon() {
                   Payload <small>application/json</small>
                 </span>
                 <span>
-                  <Check size={13} /> Sample data
+                  <Check size={13} /> {copy.sampleData}
                 </span>
               </div>
               <pre>
@@ -180,18 +168,20 @@ export function WebhookComingSoon() {
               </pre>
               <div className="webhook-replay-note">
                 <RotateCcw size={15} />
-                <span>Replay will be available when the tool launches.</span>
+                <span>{copy.replayNotice}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section className="webhook-capabilities" aria-label="Planned capabilities">
+      <section className="webhook-capabilities" aria-label={copy.capabilities}>
         {capabilities.map(({ icon: Icon, title, text }, index) => (
           <article key={title}>
             <div>
               <Icon size={22} strokeWidth={1.5} />
-              <span>0{index + 1} / PLANNED</span>
+              <span>
+                0{index + 1} / {copy.planned}
+              </span>
             </div>
             <h3>{title}</h3>
             <p>{text}</p>
@@ -199,9 +189,9 @@ export function WebhookComingSoon() {
         ))}
       </section>
       <div className="webhook-return">
-        <p>Something useful while you wait.</p>
+        <p>{copy.returnText}</p>
         <Link href="/#tools" className="text-button">
-          <ArrowLeft size={16} /> Explore available tools
+          <ArrowLeft size={16} /> {copy.returnLink}
         </Link>
       </div>
     </div>

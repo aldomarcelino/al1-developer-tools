@@ -172,7 +172,7 @@ export function InvoiceWorkspace() {
 
   return (
     <div className={"workspace-page page-width " + shared.toolkit}>
-      <ToolHeader title="Invoice & Kwitansi Generator" icon={<Receipt size={24} />} />
+      <ToolHeader toolSlug="invoice-generator" title="Invoice & Kwitansi Generator" icon={<Receipt size={24} />} />
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       <div className={styles.toolbar}>
         <SegmentedTabs<DocumentKind>

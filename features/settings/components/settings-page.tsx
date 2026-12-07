@@ -39,7 +39,8 @@ export function SettingsPage() {
   const [recentFilesCount, setRecentFilesCount] = useState(0);
   const [recentToolsCount, setRecentToolsCount] = useState(0);
   const [storageBytes, setStorageBytes] = useState(0);
-  const [statusNotice, setStatusNotice] = useState("");
+  const [isChangingLanguage, setIsChangingLanguage] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<keyof typeof t.settings.notices>();
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
 
   const refreshState = () => {
@@ -73,13 +74,16 @@ export function SettingsPage() {
     { value: "system", label: t.settings.themeSystem, Icon: Monitor },
   ];
 
-  const handleLanguageSelect = (nextLocale: Locale) => {
-    setLocale(nextLocale);
-    setStatusNotice(
-      nextLocale === "id"
-        ? "Bahasa diperbarui ke Bahasa Indonesia."
-        : "Language updated to English."
-    );
+  const handleLanguageSelect = async (nextLocale: Locale) => {
+    setIsChangingLanguage(true);
+    setStatusNotice(undefined);
+    try {
+      if (await setLocale(nextLocale)) setStatusNotice("languageUpdated");
+    } catch {
+      setStatusNotice("languageUpdateFailed");
+    } finally {
+      setIsChangingLanguage(false);
+    }
   };
 
   const handleThemeSelect = (nextTheme: ThemePreference) => {
@@ -102,17 +106,17 @@ export function SettingsPage() {
   const handleClearRecentFiles = () => {
     clearRecentFiles();
     refreshState();
-    setStatusNotice(t.settings.notices.recentFilesCleared);
+    setStatusNotice("recentFilesCleared");
   };
 
   const handleConfirmAction = () => {
     if (!confirmAction) return;
     if (confirmAction === "clear-tools") {
       clearRecentTools();
-      setStatusNotice(t.settings.notices.toolHistoryCleared);
+      setStatusNotice("toolHistoryCleared");
     } else {
       eraseAllLocalData();
-      setStatusNotice(t.settings.notices.allDataErased);
+      setStatusNotice("allDataErased");
     }
     setConfirmAction(null);
     refreshState();
@@ -158,7 +162,7 @@ export function SettingsPage() {
         <p className={styles.subtitle}>{t.settings.subtitle}</p>
         {statusNotice && (
           <p className={styles.statusMessage} role="status" aria-live="polite">
-            {statusNotice}
+            {t.settings.notices[statusNotice]}
           </p>
         )}
       </header>
@@ -193,11 +197,12 @@ export function SettingsPage() {
                   type="button"
                   role="radio"
                   aria-checked={active}
+                  disabled={isChangingLanguage}
                   onClick={() => handleLanguageSelect(value)}
                   className={`${styles.languagePill} ${active ? styles.languagePillActive : ""}`}
                 >
                   <Globe size={14} aria-hidden="true" />
-                  <span>{nativeLabel}</span>
+                  <span lang={value}>{nativeLabel}</span>
                   <span className={styles.languageCode}>{shortCode}</span>
                 </button>
               );

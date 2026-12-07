@@ -497,11 +497,6 @@
   font-size: 12px;
   cursor: pointer;
 }
-.checkboxInput {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--primary);
-}
 .privacyNote {
   display: inline-flex;
   align-items: center;

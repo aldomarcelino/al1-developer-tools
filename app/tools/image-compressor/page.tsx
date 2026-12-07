@@ -1,9 +1,9 @@
 import { ImageCompressorWorkspace } from "@/features/image-compressor/components/image-compressor-workspace";
-import { toolMetadata } from "@/lib/seo/metadata";
+import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
 
-export const metadata = toolMetadata("image-compressor");
+export const generateMetadata = localizedToolMetadata("image-compressor");
 export default function Page() {
   return (
     <>

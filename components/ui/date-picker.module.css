@@ -20,9 +20,45 @@
   color: var(--text);
   font: 13px / 1.5 var(--font-ui);
 }
-.field .input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+.field .input:focus,
+.field .input:focus-visible,
+.field .inputWrap:focus-within .input,
+.field .inputWrap:has(.calendarTrigger[aria-expanded="true"]) .input {
+  outline: none;
+  outline-offset: 0;
+  border-width: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: none;
+}
+.field .calendarTrigger:focus,
+.field .calendarTrigger:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  background: var(--control-hover-bg);
+  color: var(--text);
+}
+.field[data-variant="basic"] .input {
+  min-height: 38px;
+  padding: 8px 40px 8px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+.field[data-variant="basic"] .input:focus,
+.field[data-variant="basic"] .input:focus-visible,
+.field[data-variant="basic"] .inputWrap:focus-within .input,
+.field[data-variant="basic"] .inputWrap:has(.calendarTrigger[aria-expanded="true"]) .input {
+  outline: none;
+  outline-offset: 0;
+  border-width: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: none;
+}
+.field[data-variant="basic"] .calendarTrigger:focus,
+.field[data-variant="basic"] .calendarTrigger:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  background: var(--control-hover-bg);
+  color: var(--text);
 }
 .input[aria-invalid="true"] {
   border-color: var(--error);

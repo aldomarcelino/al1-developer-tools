@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { categoryCopy } from "@/config/tools";
 import { toolCategories } from "@/config/tool-categories";
 import { ToolIcon } from "@/components/cummon/tool-icon";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../discovery.module.css";
 
 const toolCount = toolCategories.reduce(
@@ -10,6 +14,11 @@ const toolCount = toolCategories.reduce(
 );
 
 export function ToolDiscovery() {
+  const { locale, t } = useI18n();
+  const subtitle = t.home.discovery.subtitleTemplate
+    .replace("{count}", String(toolCount))
+    .replace("{categories}", String(toolCategories.length));
+
   return (
     <section
       id="tools"
@@ -19,13 +28,11 @@ export function ToolDiscovery() {
     >
       <div className="page-width">
         <header className={styles.directoryHeading}>
-          <h2 id="categories-title">All Tools</h2>
-          <p>
-            {toolCount} tools across {toolCategories.length} categories
-          </p>
+          <h2 id="categories-title">{t.home.discovery.title}</h2>
+          <p>{subtitle}</p>
         </header>
-        <ul className={styles.categoryGrid} aria-label="Tool categories">
-          {toolCategories.map(({ slug, icon, filterLabel, tools }) => (
+        <ul className={styles.categoryGrid} aria-label={t.categories.allCategories}>
+          {toolCategories.map((category) => categoryCopy(category, locale)).map(({ slug, icon, filterLabel, tools }) => (
             <li key={slug}>
               <Link
                 href={`/categories/${slug}`}
@@ -41,7 +48,7 @@ export function ToolDiscovery() {
                   {tools.length}
                   <span className="sr-only">
                     {" "}
-                    {tools.length === 1 ? "tool" : "tools"}
+                    {tools.length === 1 ? t.common.tool : t.common.tools}
                   </span>
                 </span>
                 <ChevronRight size={17} aria-hidden="true" />

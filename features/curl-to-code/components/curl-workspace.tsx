@@ -217,7 +217,7 @@ export function CurlWorkspace() {
       />
 
       {/* Tool Header */}
-      <ToolHeader title="cURL to Code" icon={<Terminal size={24} />} />
+      <ToolHeader toolSlug="curl-to-code" title="cURL to Code" icon={<Terminal size={24} />} />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">

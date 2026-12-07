@@ -74,6 +74,13 @@ test("QA extension distribution has only local module references and minimal MV3
   }
   assert.ok(files.has(manifest.devtools_page));
   assert.deepEqual(
+    files.get("form-controls.css"),
+    readFileSync(new URL("components/ui/form-controls.css", root))
+  );
+  for (const name of ["popup.html", "setup.html"]) {
+    assert.match(files.get(name).toString("utf8"), /href="form-controls\.css"/);
+  }
+  assert.deepEqual(
     manifest,
     JSON.parse(readFileSync(new URL("extensions/qa-capture/manifest.json", root), "utf8"))
   );

@@ -1,4 +1,7 @@
+"use client";
+
 import styles from "../styles.module.css";
+import { useI18n } from "@/lib/i18n/context";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,40 +14,34 @@ import {
 } from "lucide-react";
 import { creator } from "@/config/creator";
 import { MakerCard } from "@/features/about/components/maker-card";
-import { AboutStructuredData } from "@/components/cummon/structured-data";
 
 export function AboutPage() {
+  const { t } = useI18n();
   return (
     <div className={`maker-page page-width ${styles.scope}`}>
-      <AboutStructuredData />
       <Link className="text-button maker-back" href="/">
-        <ArrowLeft size={15} /> Back to the toolkit
+        <ArrowLeft size={15} /> {t.about.backToToolkit}
       </Link>
       <section className="maker-intro" aria-labelledby="maker-title">
         <div>
           <h1 id="maker-title">
-            About <span>Ramupod</span>
+            {t.about.titlePrefix} <span>Ramupod</span>
           </h1>
-          <p className="maker-lead">Useful tools. Less effort.</p>
+          <p className="maker-lead">{t.about.lead}</p>
+          <p>{t.about.p1}</p>
           <p>
-            Ramupod brings useful online tools together in one place. Write notes, work
-            with text and data, and make everyday tasks a little easier without creating
-            an account.
-          </p>
-          <p>
-            Created and maintained by {creator.fullName}, an independent full-stack
-            software engineer. The product stands on a simple idea: good tools should be
-            easy for anyone to use.
+            {t.about.p2Prefix} {creator.fullName}
+            {t.about.p2Suffix}
           </p>
           <div className="maker-links">
             <a href={creator.portfolio} target="_blank" rel="noopener noreferrer">
-              <Globe size={17} /> View portfolio
+              <Globe size={17} /> {t.about.viewPortfolio}
             </a>
             <a href={creator.linkedin} target="_blank" rel="noopener noreferrer">
-              <Link2 size={17} /> Connect on LinkedIn
+              <Link2 size={17} /> {t.about.connectLinkedIn}
             </a>
             <a href={`mailto:${creator.email}`}>
-              <Mail size={17} /> Get in touch
+              <Mail size={17} /> {t.about.getInTouch}
             </a>
           </div>
         </div>
@@ -55,38 +52,27 @@ export function AboutPage() {
           <span aria-hidden="true">
             <Wrench size={21} />
           </span>
-          <h2>Small tasks deserve good tools.</h2>
-          <p>
-            Taking notes, checking text length, formatting data, or comparing changes
-            should take a moment. Each tool has a focused workspace for that task.
-          </p>
+          <h2>{t.about.p1Title}</h2>
+          <p>{t.about.p1Desc}</p>
         </article>
         <article>
           <span aria-hidden="true">
             <Code2 size={21} />
           </span>
-          <h2>Thoughtful at every layer.</h2>
-          <p>
-            This toolkit brings together TypeScript, reusable interfaces, browser-side
-            processing, and automated tests. Most utilities process input locally; IP
-            inspection explains its Cloudflare endpoint and optional external network
-            checks separately.
-          </p>
+          <h2>{t.about.p2Title}</h2>
+          <p>{t.about.p2Desc}</p>
         </article>
         <article>
           <span aria-hidden="true">
             <MessageCircle size={21} />
           </span>
-          <h2>Let’s build something useful.</h2>
-          <p>
-            For product feedback, questions, or collaborations, reach the creator through
-            LinkedIn or email.
-          </p>
+          <h2>{t.about.p3Title}</h2>
+          <p>{t.about.p3Desc}</p>
         </article>
       </section>
       <section className="maker-contact" aria-labelledby="maker-contact-title">
         <div>
-          <h2 id="maker-contact-title">Have a question or an idea?</h2>
+          <h2 id="maker-contact-title">{t.about.contactTitle}</h2>
           <a className="maker-email" href={`mailto:${creator.email}`}>
             {creator.email}
           </a>
@@ -97,7 +83,7 @@ export function AboutPage() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Code2 size={18} /> Explore the creator’s GitHub
+          <Code2 size={18} /> {t.about.exploreGithub}
         </a>
       </section>
     </div>

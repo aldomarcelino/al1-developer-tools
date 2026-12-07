@@ -85,13 +85,6 @@
   padding: 4px 0;
 }
 
-.optionToggle input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--ink);
-  cursor: pointer;
-}
-
 .optionToggle span {
   font-weight: 500;
 }

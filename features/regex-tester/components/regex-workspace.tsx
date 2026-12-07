@@ -24,10 +24,14 @@ import {
 } from "lucide-react";
 import { patternLibrary, RegexFlags } from "@/features/regex-tester/lib/regex";
 import { useRegexTest } from "../hooks/use-regex-test";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 
 export function RegexWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.regexTester;
+  const templateCopy: Record<string, { name: string; description: string }> = copy.templates;
   const [selectedTemplate, setSelectedTemplate] = useState(patternLibrary[0].name);
   const [pattern, setPattern] = useState(patternLibrary[0].pattern);
   const [flags, setFlags] = useState<RegexFlags>(patternLibrary[0].flags);
@@ -36,9 +40,7 @@ export function RegexWorkspace() {
   const [viewMode, setViewMode] = useState<"edit" | "highlight">("highlight");
   const [activeTab, setActiveTab] = useState<"matches" | "replace">("matches");
   const [copied, setCopied] = useState(false);
-  const [notice, setNoticeWithTimeout] = useNotice(
-    "Regex Studio ready. Test or select a pattern template."
-  );
+  const [notice, setNoticeWithTimeout] = useNotice();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -46,6 +48,10 @@ export function RegexWorkspace() {
   }, []);
 
   const testResult = useRegexTest(pattern, flags, testString, replaceString);
+  const workerErrors: Record<string, string> = copy.workerErrors;
+  const patternError = testResult.error && (
+    locale === "en" ? testResult.error : workerErrors[testResult.error] ?? copy.patternError
+  );
 
   const toggleFlag = (key: keyof RegexFlags) => {
     setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -56,7 +62,7 @@ export function RegexWorkspace() {
     setPattern(tmpl.pattern);
     setFlags(tmpl.flags);
     setTestString(tmpl.sampleText);
-    setNoticeWithTimeout(`Loaded "${tmpl.name}" pattern.`);
+    setNoticeWithTimeout(copy.loadedPattern.replace("{pattern}", templateCopy[tmpl.name].name));
   };
 
   const handleCopyMatches = async () => {
@@ -66,10 +72,10 @@ export function RegexWorkspace() {
       await navigator.clipboard.writeText(matchTexts);
       trackToolUsed("regex-tester");
       setCopied(true);
-      setNoticeWithTimeout("Copied all matched texts.");
+      setNoticeWithTimeout(copy.copiedMatches);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy matches.");
+      setNoticeWithTimeout(copy.copyMatchesFailed);
     }
   };
 
@@ -79,10 +85,10 @@ export function RegexWorkspace() {
       await navigator.clipboard.writeText(testResult.replacementOutput);
       trackToolUsed("regex-tester");
       setCopied(true);
-      setNoticeWithTimeout("Copied replaced string.");
+      setNoticeWithTimeout(copy.copiedReplacement);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy replacement.");
+      setNoticeWithTimeout(copy.copyReplacementFailed);
     }
   };
 
@@ -102,7 +108,7 @@ export function RegexWorkspace() {
       }
       // Matched segment with mark
       segments.push(
-        <mark key={idx} title={`Match #${idx + 1} at index ${m.index}`}>
+        <mark key={idx} title={copy.matchTitle.replace("{number}", String(idx + 1)).replace("{index}", String(m.index))}>
           {m.text}
         </mark>
       );
@@ -115,26 +121,26 @@ export function RegexWorkspace() {
     }
 
     return segments;
-  }, [testString, testResult, pattern]);
+  }, [testString, testResult, pattern, copy.matchTitle]);
 
   const lineCount = testString ? testString.split("\n").length : 0;
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader title="Regex Tester" icon={<RegexIcon size={24} />} />
+      <ToolHeader title={copy.title} icon={<RegexIcon size={24} />} />
 
       {/* Quick Pattern Template Chips Bar */}
       <div className="regex-template-chips">
         {patternLibrary.map((tmpl) => (
           <button
-            key={tmpl.name}
+            key={templateCopy[tmpl.name].name}
             type="button"
             className={`regex-chip-btn ${selectedTemplate === tmpl.name ? "active" : ""}`}
             onClick={() => handleSelectTemplate(tmpl)}
-            title={tmpl.description}
+            title={templateCopy[tmpl.name].description}
           >
-            {tmpl.name}
+            {templateCopy[tmpl.name].name}
           </button>
         ))}
       </div>
@@ -142,7 +148,7 @@ export function RegexWorkspace() {
       <RegexPatternEditor
         pattern={pattern}
         flags={flags}
-        error={testResult.valid ? undefined : testResult.error}
+        error={testResult.valid ? undefined : patternError}
         onPatternChange={(value) => {
           setPattern(value);
           if (value) trackToolUsed("regex-tester");
@@ -153,16 +159,16 @@ export function RegexWorkspace() {
 
       {/* Regex Studio Layout */}
       <div className="regex-studio-layout">
-        {/* Panel 1: Test String & Live Visual Highlighter */}
+        {/* Panel 1: {copy.testText} & Live Visual Highlighter */}
         <div className="regex-pane-card">
           <div className="regex-pane-header">
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <span className="pane-dot" />
-              <span>Test String</span>
+              <span>{copy.testText}</span>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              {/* Toggle Edit vs Live Highlight Preview */}
+              {/* Toggle editing and highlight preview */}
               <SegmentedTabs<"highlight" | "edit">
                 size="sm"
                 value={viewMode}
@@ -174,10 +180,10 @@ export function RegexWorkspace() {
                       <span
                         style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                       >
-                        <Eye size={12} /> Live Highlight
+                        <Eye size={12} /> {copy.highlight}
                       </span>
                     ),
-                    title: "View test string with matched segments highlighted",
+                    title: copy.highlightTitle,
                   },
                   {
                     value: "edit",
@@ -185,10 +191,10 @@ export function RegexWorkspace() {
                       <span
                         style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                       >
-                        <PenLine size={12} /> Edit Text
+                        <PenLine size={12} /> {copy.edit}
                       </span>
                     ),
-                    title: "Directly edit text",
+                    title: copy.editTitle,
                   },
                 ]}
               />
@@ -199,12 +205,12 @@ export function RegexWorkspace() {
                 size="sm"
                 onClick={() => {
                   setTestString("");
-                  setNoticeWithTimeout("Cleared test string.");
+                  setNoticeWithTimeout(copy.cleared);
                 }}
-                title="Clear test text"
+                title={copy.clearTitle}
               >
                 <Trash2 size={13} />
-                Clear
+                {copy.clear}
               </ActionButton>
             </div>
           </div>
@@ -222,9 +228,9 @@ export function RegexWorkspace() {
                 maxLength={1_000_000}
                 value={testString}
                 onChange={(e) => setTestString(e.target.value)}
-                placeholder="Paste or type test string here..."
+                placeholder={copy.testPlaceholder}
                 spellCheck={false}
-                aria-label="Regex test text"
+                aria-label={copy.testLabel}
                 style={{
                   width: "100%",
                   height: "100%",
@@ -250,7 +256,7 @@ export function RegexWorkspace() {
                   }
                 }}
                 onClick={() => setViewMode("edit")}
-                title="Click to edit text"
+                title={copy.clickToEdit}
               >
                 {highlightedNodes}
               </div>
@@ -259,13 +265,13 @@ export function RegexWorkspace() {
 
           <div className="editor-footer">
             <span>
-              {testString.length} chars · {lineCount} lines
+              {copy.textStats.replace("{chars}", String(testString.length)).replace("{lines}", String(lineCount))}
             </span>
-            <span>Test String</span>
+            <span>{copy.testText}</span>
           </div>
         </div>
 
-        {/* Panel 2: Match Inspector & Capture Group Matrix */}
+        {/* Panel 2: Match inspector and capture groups */}
         <div className="regex-pane-card">
           <div className="regex-pane-header">
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -282,7 +288,7 @@ export function RegexWorkspace() {
                       <span
                         style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                       >
-                        <Code2 size={12} /> Match Inspector
+                        <Code2 size={12} /> {copy.inspect}
                       </span>
                     ),
                     badge: testResult.matchCount,
@@ -293,7 +299,7 @@ export function RegexWorkspace() {
                       <span
                         style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                       >
-                        <Replace size={12} /> Substitution (Replace)
+                        <Replace size={12} /> {copy.substitution}
                       </span>
                     ),
                   },
@@ -307,7 +313,7 @@ export function RegexWorkspace() {
                   }`}
                 >
                   {testResult.matchCount}{" "}
-                  {testResult.matchCount === 1 ? "match" : "matches"}
+                  {testResult.matchCount === 1 ? copy.match : copy.matches}
                 </span>
               )}
             </div>
@@ -327,7 +333,7 @@ export function RegexWorkspace() {
                   }}
                 >
                   {copied ? <Check size={13} /> : <Copy size={13} />}
-                  {copied ? "Copied!" : "Copy Matches"}
+                  {copied ? copy.copied : copy.copyMatches}
                 </button>
               ) : (
                 <button
@@ -343,7 +349,7 @@ export function RegexWorkspace() {
                   }}
                 >
                   {copied ? <Check size={13} /> : <Copy size={13} />}
-                  {copied ? "Copied!" : "Copy Output"}
+                  {copied ? copy.copied : copy.copyOutput}
                 </button>
               )}
             </div>
@@ -368,16 +374,16 @@ export function RegexWorkspace() {
                   color: "var(--muted)",
                 }}
               >
-                Replacement String:
+                {copy.replacementField}
               </span>
               <input
                 type="text"
                 value={replaceString}
-                aria-label="Replacement string"
+                aria-label={copy.replacementLabel}
                 onChange={(e) => setReplaceString(e.target.value.slice(0, 1000))}
                 maxLength={1000}
                 autoComplete="off"
-                placeholder="e.g. $1, [REDACTED], or replacement text..."
+                placeholder={copy.replacementPlaceholder}
                 spellCheck={false}
                 style={{
                   flex: 1,
@@ -410,17 +416,17 @@ export function RegexWorkspace() {
               ) : (
                 <div className="regex-empty-matches">
                   {pattern
-                    ? "No matches found in the current test string."
-                    : "Enter a regular expression pattern above or click a pattern template."}
+                    ? copy.noMatches
+                    : copy.noPattern}
                 </div>
               )
             ) : (
               <textarea
                 value={testResult.replacementOutput || ""}
                 readOnly
-                placeholder="Replacement preview will appear here..."
+                placeholder={copy.replacementPreview}
                 spellCheck={false}
-                aria-label="Regex replacement preview"
+                aria-label={copy.replacementPreviewLabel}
                 style={{
                   width: "100%",
                   height: "100%",
@@ -440,10 +446,10 @@ export function RegexWorkspace() {
 
           <div className="editor-footer">
             <span suppressHydrationWarning>
-              {mounted ? `${testResult.executionTimeMs}ms` : "< 1ms"} execution time ·{" "}
-              {testResult.matchCount} total occurrences
+              {mounted ? `${testResult.executionTimeMs}ms` : "< 1ms"} {copy.executionTime} ·{" "}
+              {testResult.matchCount} {copy.occurrences}
             </span>
-            <span>{activeTab === "matches" ? "Inspector" : "Replacement"}</span>
+            <span>{activeTab === "matches" ? copy.inspector : copy.replacement}</span>
           </div>
         </div>
       </div>
@@ -459,10 +465,9 @@ export function RegexWorkspace() {
       {/* Documentation Section (without eyebrow) */}
       <section className="workspace-docs">
         <div>
-          <h2>Precision Regular Expression Engine</h2>
+          <h2>{copy.docsHeading}</h2>
           <p>
-            Test, debug, and verify complex regex patterns with instant visual feedback,
-            capture group isolation, and safe execution entirely inside your browser.
+            {copy.docsSummary}
           </p>
         </div>
 
@@ -470,17 +475,15 @@ export function RegexWorkspace() {
           <p>
             <Sparkles size={18} />
             <span>
-              <strong>Capture Group Inspector</strong>
-              Detailed breakdown of positional ($1, $2) and named (?&lt;name&gt;) groups
-              per match with character span offsets.
+              <strong>{copy.groupHeading}</strong>
+              {copy.groupSummary}
             </span>
           </p>
           <p>
             <Replace size={18} />
             <span>
-              <strong>Real-Time String Replacement</strong>
-              Test replacement expressions using standard substitution tokens ($1, $2,
-              $&amp;) before applying them in production code.
+              <strong>{copy.replaceHeading}</strong>
+              {copy.replaceSummary}
             </span>
           </p>
         </div>

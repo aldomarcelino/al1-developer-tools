@@ -39,9 +39,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Eraser,
+  EyeOff,
+  ArrowUpRight,
+  Minus,
   X,
 } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ActionButton } from "@/components/ui/action-button";
@@ -89,7 +93,13 @@ const ANNOTATION_TOOLS = [
     value: "whiteout",
     label: "Whiteout",
     icon: Eraser,
-    hint: "Drag to cover an area visually.",
+    hint: "Drag to cover an area visually with white.",
+  },
+  {
+    value: "redact",
+    label: "Redact",
+    icon: EyeOff,
+    hint: "Drag to black out sensitive text or regions.",
   },
   {
     value: "highlight",
@@ -104,6 +114,18 @@ const ANNOTATION_TOOLS = [
     hint: "Drag to draw a rectangle.",
   },
   { value: "circle", label: "Circle", icon: Circle, hint: "Drag to draw an ellipse." },
+  {
+    value: "arrow",
+    label: "Arrow",
+    icon: ArrowUpRight,
+    hint: "Drag to draw a directional arrow.",
+  },
+  {
+    value: "line",
+    label: "Line",
+    icon: Minus,
+    hint: "Drag to draw a straight line.",
+  },
 ] as const;
 
 const MOBILE_QUERY = "(max-width: 960px)";
@@ -174,6 +196,8 @@ export function PdfEditorWorkspace() {
   const [highlightColor, setHighlightColor] = useState<string>("#fde047");
   const [strokeColor, setStrokeColor] = useState<string>("#2563eb");
   const [strokeWidth, setStrokeWidth] = useState<number>(2);
+  const [watermarkText, setWatermarkText] = useState<string>("");
+  const [addPageNumbers, setAddPageNumbers] = useState<boolean>(false);
 
   // Dragging / Drawing state
   const isDraggingAnnotation = useRef<boolean>(false);
@@ -723,6 +747,34 @@ export function PdfEditorWorkspace() {
             ...tempBox,
           };
           break;
+        case "redact":
+          newAnn = {
+            id: baseId,
+            pageIndex: currentPage,
+            type: "redact",
+            ...tempBox,
+          };
+          break;
+        case "arrow":
+          newAnn = {
+            id: baseId,
+            pageIndex: currentPage,
+            type: "arrow",
+            strokeColor,
+            strokeWidth,
+            ...tempBox,
+          };
+          break;
+        case "line":
+          newAnn = {
+            id: baseId,
+            pageIndex: currentPage,
+            type: "line",
+            strokeColor,
+            strokeWidth,
+            ...tempBox,
+          };
+          break;
         case "highlight":
           newAnn = {
             id: baseId,
@@ -830,6 +882,8 @@ export function PdfEditorWorkspace() {
         annotations,
         pageRotations,
         deletedPages,
+        watermarkText,
+        addPageNumbers,
       });
 
       const baseName = sanitizeBaseFilename(file.name);
@@ -901,25 +955,32 @@ export function PdfEditorWorkspace() {
   const visiblePagesCount = availablePages.length;
 
   return (
-    <div className={`workspace-page page-width ${styles.toolkit}`}>
+    <div
+      className={`workspace-page page-width ${styles.toolkit}`}
+      data-empty={!file || undefined}
+    >
       <Snackbar
         snackbar={snackbar}
         onDismiss={dismissSnackbar}
         className={isMobile && expanded ? styles.mobileSnackbar : undefined}
       />
-      <ToolHeader title="PDF Editor" icon={<FilePenLine size={24} />} />
+      <ToolHeader toolSlug="pdf-editor" title="PDF Editor" icon={<FilePenLine size={24} />} />
 
       {!file ? (
-        <DropArea
-          variant="stacked"
-          accept=".pdf,application/pdf"
-          label="Add PDF file"
-          title="Edit and Annotate PDF"
-          description="Drop your PDF here to add text, highlight, whiteout, draw signatures, or insert images."
-          hint="PDF only - Up to 50 MB - 100% On-device Processing"
-          buttonLabel="Choose PDF File"
-          onFiles={handleFiles}
-        />
+        <div className={styles.dropStage}>
+          <DropArea
+            variant="stacked"
+            iconTone="orange"
+            className={styles.geoDropArea}
+            accept=".pdf,application/pdf"
+            label="Add PDF file"
+            title="Edit and Annotate PDF"
+            description="Drop your PDF here to add text, highlight, whiteout, redact, draw arrows, sign, or insert images."
+            hint="PDF up to 50 MB"
+            buttonLabel="Choose PDF File"
+            onFiles={handleFiles}
+          />
+        </div>
       ) : (
         <div
           ref={editorRef}
@@ -1241,6 +1302,35 @@ export function PdfEditorWorkspace() {
                             <div className={styles.whiteoutAnnotation} />
                           )}
 
+                          {ann.type === "redact" && (
+                            <div className={styles.redactAnnotation} />
+                          )}
+
+                          {(ann.type === "arrow" || ann.type === "line") && (
+                            <svg
+                              viewBox="0 0 100 100"
+                              preserveAspectRatio="none"
+                              style={{ width: "100%", height: "100%", display: "block" }}
+                            >
+                              <line
+                                x1="0"
+                                y1="0"
+                                x2="100"
+                                y2="100"
+                                stroke={ann.strokeColor || "#2563eb"}
+                                strokeWidth={(ann.strokeWidth || 2) * 1.5}
+                                vectorEffect="non-scaling-stroke"
+                                strokeLinecap="round"
+                              />
+                              {ann.type === "arrow" && (
+                                <polygon
+                                  points="100,100 84,96 96,84"
+                                  fill={ann.strokeColor || "#2563eb"}
+                                />
+                              )}
+                            </svg>
+                          )}
+
                           {ann.type === "highlight" && (
                             <div
                               className={styles.highlightAnnotation}
@@ -1523,6 +1613,28 @@ export function PdfEditorWorkspace() {
                   <RotateCcw size={16} /> Change file
                 </ActionButton>
               </div>
+              <div className={styles.propertyRow}>
+                <label htmlFor="pdf-watermark-input" className={styles.propertyLabel}>
+                  Watermark (optional)
+                </label>
+                <input
+                  id="pdf-watermark-input"
+                  type="text"
+                  value={watermarkText}
+                  onChange={(e) => setWatermarkText(e.target.value)}
+                  placeholder="e.g. CONFIDENTIAL"
+                  className={styles.watermarkInput}
+                />
+              </div>
+
+              <label className={styles.pageNumCheckbox}>
+                <Checkbox
+                  checked={addPageNumbers}
+                  onChange={(e) => setAddPageNumbers(e.target.checked)}
+                />
+                <span>Add page numbers on export</span>
+              </label>
+
               <input
                 ref={imageInputRef}
                 type="file"
@@ -1537,6 +1649,8 @@ export function PdfEditorWorkspace() {
               activeTool === "highlight" ||
               activeTool === "rectangle" ||
               activeTool === "circle" ||
+              activeTool === "arrow" ||
+              activeTool === "line" ||
               selectedAnnotation) && (
               <div
                 id="pdf-editor-settings"
@@ -1674,11 +1788,15 @@ export function PdfEditorWorkspace() {
                   </div>
                 )}
 
-                {/* Shape Tool Settings (Rectangle / Circle) */}
+                {/* Shape Tool Settings (Rectangle / Circle / Arrow / Line) */}
                 {(activeTool === "rectangle" ||
                   activeTool === "circle" ||
+                  activeTool === "arrow" ||
+                  activeTool === "line" ||
                   selectedAnnotation?.type === "rectangle" ||
-                  selectedAnnotation?.type === "circle") && (
+                  selectedAnnotation?.type === "circle" ||
+                  selectedAnnotation?.type === "arrow" ||
+                  selectedAnnotation?.type === "line") && (
                   <>
                     <div className={styles.propertyRow}>
                       <label className={styles.propertyLabel}>Border Color</label>

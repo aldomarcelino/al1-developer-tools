@@ -366,3 +366,15 @@
     font-size: 11px;
   }
 }
+
+.modeBar {
+  margin-bottom: 16px;
+}
+
+.scanOrder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 7px 28px;
+  padding-inline-start: 24px;
+  font-size: 13px;
+}

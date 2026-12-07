@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="form-controls.css" />
     <link rel="stylesheet" href="popup.css" />
     <title>Ramupod</title>
   </head>
@@ -75,7 +76,8 @@
           </div>
           <div class="recording-dock-option">
             <label class="check-row"
-              ><input type="checkbox" id="rec-show-controls" /> Show floating dock</label
+              ><input class="ramupod-checkbox" type="checkbox" id="rec-show-controls" />
+              Show floating dock</label
             >
             <p>Hidden by default. When shown, the dock appears in your video.</p>
           </div>
@@ -118,11 +120,11 @@
 
           <div class="recorder-options">
             <label class="check-row">
-              <input type="checkbox" id="rec-opt-mic" checked />
+              <input class="ramupod-checkbox" type="checkbox" id="rec-opt-mic" checked />
               <span>Microphone narration</span>
             </label>
             <label class="check-row">
-              <input type="checkbox" id="rec-opt-cam" checked />
+              <input class="ramupod-checkbox" type="checkbox" id="rec-opt-cam" checked />
               <span>Floating camera bubble</span>
             </label>
           </div>

@@ -7,6 +7,8 @@ import { tools, toolCategoryLabel } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { toolCopy } from "@/config/tools";
+import { useI18n } from "@/lib/i18n/context";
 import {
   FAVORITE_TOOLS_KEY,
   MAX_RECENT_TOOLS_HOME,
@@ -21,6 +23,7 @@ import styles from "../quick-access.module.css";
 type ActiveTab = "favorites" | "recents";
 
 export function QuickAccessSection() {
+  const { locale, t } = useI18n();
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
   const [tab, setTab] = useState<ActiveTab>("favorites");
@@ -88,10 +91,10 @@ export function QuickAccessSection() {
       id="quick-access"
       tabIndex={-1}
       className={`page-width ${styles.section}`}
-      aria-label="Favorites and recent tools"
+      aria-label={`${t.nav.favorites} · ${t.nav.recents}`}
     >
       <div className={styles.header}>
-        <div className={styles.tabs} role="tablist" aria-label="Quick access">
+        <div className={styles.tabs} role="tablist" aria-label={t.nav.quickLinks}>
           <button
             type="button"
             role="tab"
@@ -104,7 +107,7 @@ export function QuickAccessSection() {
               aria-hidden="true"
               fill={tab === "favorites" ? "currentColor" : "none"}
             />
-            Favorites
+            {t.home.quickAccess.favorites}
             <span className={styles.count}>{favoriteTools.length}</span>
           </button>
           <button
@@ -115,7 +118,7 @@ export function QuickAccessSection() {
             onClick={() => setTab("recents")}
           >
             <Clock size={14} aria-hidden="true" />
-            Recents
+            {t.home.quickAccess.recents}
             <span className={styles.count}>{recentTools.length}</span>
           </button>
         </div>
@@ -123,7 +126,7 @@ export function QuickAccessSection() {
         {tab === "recents" && recentTools.length > 0 && (
           <Link href="/settings" className={styles.clearButton}>
             <Settings size={13} aria-hidden="true" />
-            Clear in Settings
+            {t.home.quickAccess.clearInSettings}
           </Link>
         )}
       </div>
@@ -131,12 +134,13 @@ export function QuickAccessSection() {
       {activeItems.length === 0 ? (
         <p className={styles.empty}>
           {tab === "favorites"
-            ? "No favorite tools yet. Open any tool and click the star icon in the header to pin it here."
-            : "No recently used tools yet."}
+            ? t.home.quickAccess.emptyFavorites
+            : t.home.quickAccess.emptyRecents}
         </p>
       ) : (
         <div className={styles.grid} role="tabpanel">
-          {activeItems.map((tool) => {
+          {activeItems.map((entry) => {
+            const tool = toolCopy(entry, locale);
             const starred = favoriteSlugs.includes(tool.slug);
             return (
               <div key={tool.slug} className={styles.card}>
@@ -151,7 +155,7 @@ export function QuickAccessSection() {
                   <span className={styles.cardMeta}>
                     <span className={styles.cardName}>{tool.name}</span>
                     <span className={styles.cardCategory}>
-                      {toolCategoryLabel(tool.category)}
+                      {toolCategoryLabel(tool.category, locale)}
                     </span>
                   </span>
                 </Link>
@@ -160,16 +164,16 @@ export function QuickAccessSection() {
                   className={`${styles.starButton} ${starred ? styles.starButtonActive : ""}`}
                   aria-label={
                     starred
-                      ? `Remove ${tool.name} from favorites`
-                      : `Add ${tool.name} to favorites`
+                      ? `${t.nav.removeFromFavorites}: ${tool.name}`
+                      : `${t.nav.addToFavorites}: ${tool.name}`
                   }
                   aria-pressed={starred}
                   onClick={() => {
                     const added = toggleFavoriteTool(tool.slug);
                     if (added) {
-                      showSnackbar(`${tool.name} added to favorites`, "success");
+                      showSnackbar(`${tool.name} ${t.nav.addedToFavorites}`, "success");
                     } else {
-                      showSnackbar(`${tool.name} removed from favorites`, "info");
+                      showSnackbar(`${tool.name} ${t.nav.removedFromFavorites}`, "info");
                     }
                   }}
                 >

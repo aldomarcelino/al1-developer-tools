@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
+
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -16,6 +18,8 @@ import { formatBytes } from "@/lib/format/file-size";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 export function HashWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.hashGenerator;
   const [mode, setMode] = useState("text");
   const [algorithm, setAlgorithm] = useState<HashAlgorithm>("SHA-256");
   const [text, setText] = useState("");
@@ -41,7 +45,7 @@ export function HashWorkspace() {
     invalidate();
     if (source && source.size > 50 * 1024 ** 2) {
       setFile(null);
-      setNotice("Choose a file no larger than 50 MB.");
+      setNotice(copy.fileLimit);
       return;
     }
     setFile(source);
@@ -57,9 +61,14 @@ export function HashWorkspace() {
     setNotice("");
     setBusy(true);
     try {
-      if (!crypto.subtle)
-        throw new Error("Your browser needs a secure connection to generate hashes.");
-      if (mode === "file" && !file) throw new Error("Choose a file first.");
+      if (!crypto.subtle) {
+        setNotice(copy.secure);
+        return;
+      }
+      if (mode === "file" && !file) {
+        setNotice(copy.noFile);
+        return;
+      }
       const bytes =
         mode === "file" && file
           ? await file.arrayBuffer()
@@ -68,12 +77,12 @@ export function HashWorkspace() {
       if (id === job.current) {
         setHash(output);
         trackToolUsed("hash-generator");
-        setNotice("Hash generated.");
+        setNotice(copy.generated);
       }
     } catch (error) {
       if (id === job.current)
         setNotice(
-          error instanceof Error ? error.message : "Could not read or hash this input."
+          locale === "en" && error instanceof Error ? error.message : copy.failed
         );
     } finally {
       if (id === job.current) setBusy(false);
@@ -81,20 +90,20 @@ export function HashWorkspace() {
   }
   const comparison = hash ? compareChecksum(hash, expected) : "empty";
   const compareMessage = {
-    empty: "Paste a checksum to compare with your result.",
-    invalid: `Enter a hexadecimal checksum with ${hash.length} characters.`,
-    match: "Checksums match.",
-    different: "Checksums do not match.",
+    empty: copy.compare,
+    invalid: copy.invalidChecksum.replace("{count}", String(hash.length)),
+    match: copy.match,
+    different: copy.different,
   }[comparison];
   return (
     <div className="workspace-page page-width utility-tool">
-      <ToolHeader title="Hash & Checksum Generator" icon={<Hash size={24} />} />
+      <ToolHeader toolSlug="hash-generator" title="Hash & Checksum Generator" icon={<Hash size={24} />} />
       <div className="utility-grid">
-        <section className="utility-panel utility-form" aria-label="Hash settings">
+        <section className="utility-panel utility-form" aria-label={copy.settings}>
           <div className="utility-columns">
             <CustomSelect
               layout="stacked"
-              label="Input type"
+              label={copy.input}
               value={mode}
               onChange={(value) => {
                 invalidate();
@@ -102,13 +111,13 @@ export function HashWorkspace() {
                 setFile(null);
               }}
               options={[
-                { value: "text", label: "Text" },
-                { value: "file", label: "File" },
+                { value: "text", label: copy.text },
+                { value: "file", label: copy.file },
               ]}
             />
             <CustomSelect
               layout="stacked"
-              label="Algorithm"
+              label={copy.algorithm}
               value={algorithm}
               onChange={(value) => {
                 invalidate();
@@ -119,7 +128,7 @@ export function HashWorkspace() {
           </div>
           {mode === "text" ? (
             <label className="utility-field">
-              Text to hash
+              {copy.inputLabel}
               <textarea
                 value={text}
                 maxLength={200000}
@@ -127,18 +136,18 @@ export function HashWorkspace() {
                   invalidate();
                   setText(e.target.value);
                 }}
-                placeholder="Enter text, or leave blank to hash an empty string…"
+                placeholder={copy.placeholder}
                 spellCheck={false}
               />
               <span className="utility-hint">
                 UTF-8 encoding ·{" "}
-                {new TextEncoder().encode(text).byteLength.toLocaleString()} bytes ·
-                Whitespace and line breaks are included.
+                {new TextEncoder().encode(text).byteLength.toLocaleString(locale === "id" ? "id-ID" : "en-US")} {copy.bytes} ·
+                {copy.spacing}
               </span>
             </label>
           ) : (
             <label className="utility-field">
-              Choose file
+              {copy.fileLabel}
               <input
                 type="file"
                 onChange={(event) => {
@@ -150,7 +159,7 @@ export function HashWorkspace() {
               <span className="utility-hint">
                 {file
                   ? `${file.name} · ${formatBytes(file.size)}`
-                  : "Any file type, up to 50 MB. Files stay on your device."}
+                  : copy.fileHint}
               </span>
             </label>
           )}
@@ -164,16 +173,16 @@ export function HashWorkspace() {
             ) : (
               <Hash size={15} />
             )}
-            {busy ? "Generating…" : "Generate hash"}
+            {busy ? copy.generating : copy.generate}
           </button>
         </section>
-        <section className="utility-panel utility-form" aria-label="Hash result">
+        <section className="utility-panel utility-form" aria-label={copy.result}>
           <label className="utility-field">
-            {algorithm} checksum
+            {copy.outputLabel.replace("{algorithm}", algorithm)}
             <textarea
               readOnly
               value={hash}
-              placeholder="Your hexadecimal checksum appears here…"
+              placeholder={copy.resultPlaceholder}
               spellCheck={false}
             />
           </label>
@@ -183,29 +192,29 @@ export function HashWorkspace() {
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(hash);
-                setNotice("Checksum copied.");
+                setNotice(copy.copied);
               } catch {
-                setNotice("Could not copy. Select the checksum and copy it manually.");
+                setNotice(copy.copyFailed);
               }
             }}
           >
             <Copy size={14} />
-            Copy checksum
+            {copy.copyChecksum}
           </button>
           <label className="utility-field">
-            Expected checksum
+            {copy.expected}
             <input
               type="text"
               value={expected}
               maxLength={256}
               onChange={(e) => setExpected(e.target.value)}
-              placeholder="Paste a checksum to verify…"
+              placeholder={copy.verifyPlaceholder}
               spellCheck={false}
               autoComplete="off"
             />
           </label>
           <p className={`utility-hint checksum-${comparison}`} role="status">
-            {hash ? compareMessage : "Generate a hash to compare checksums."}
+            {hash ? compareMessage : copy.emptyResult}
           </p>
         </section>
       </div>

@@ -446,7 +446,7 @@ export function ScientificCalculatorWorkspace() {
         allowInputFocusRef.current = true;
       }}
     >
-      <ToolHeader title="Scientific Calculator" icon={<Calculator size={24} />} />
+      <ToolHeader toolSlug="scientific-calculator" title="Scientific Calculator" icon={<Calculator size={24} />} />
 
       <div
         className={`${styles.container} ${

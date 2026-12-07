@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import "@fontsource/manrope/latin.css";
 import "@fontsource/jetbrains-mono/latin.css";
 import "./globals.css";
@@ -7,50 +7,54 @@ import { siteUrl, isIndexable } from "@/config/site";
 import { SiteStructuredData } from "@/components/cummon/structured-data";
 import { creator } from "@/config/creator";
 import { brand } from "@/config/brand";
-import { homeTitle, homeDescription } from "@/lib/seo/metadata";
+import { getLocalizedMetadata } from "@/lib/i18n/metadata";
+import { getRequestMessages } from "@/lib/i18n/request";
 import { AppShell } from "@/components/layout/app-shell";
 import { GoogleAnalytics } from "@/components/layout/google-analytics";
 import { analyticsMeasurementId } from "@/config/analytics";
 import { I18nProvider } from "@/lib/i18n/context";
-import { LOCALE_COOKIE_NAME } from "@/lib/i18n/config";
-import { detectLocaleFromHeaders } from "@/lib/i18n/detect";
-export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: siteUrl } : {}),
-  robots: { index: isIndexable, follow: true },
-  title: {
-    default: `${homeTitle} · ${brand.name}`,
-    template: `%s · ${brand.name}`,
-  },
-  description: homeDescription,
-  applicationName: brand.name,
-  creator: creator.fullName,
-  authors: [{ name: creator.fullName }],
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
-  icons: {
-    icon: [
-      { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    apple: "/apple-icon.png",
-  },
-};
+import { TimeToolsProvider } from "@/features/time-tools/context/time-tools-context";
+import { GlobalTimerIndicator } from "@/features/time-tools/components/global-timer-indicator";
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = await getLocalizedMetadata("home");
+  return {
+    ...(siteUrl ? { metadataBase: siteUrl } : {}),
+    robots: { index: isIndexable, follow: true },
+    title: {
+      default: `${title} · ${brand.name}`,
+      template: `%s · ${brand.name}`,
+    },
+    description,
+    applicationName: brand.name,
+    creator: creator.fullName,
+    authors: [{ name: creator.fullName }],
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
+    icons: {
+      icon: [
+        { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/favicon.ico", sizes: "any" },
+      ],
+      apple: "/apple-icon.png",
+    },
+  };
+}
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const headerList = await headers();
-  const cookieStore = await cookies();
+  const [headerList, { locale, automaticLocale, preferredLocale, messages }] =
+    await Promise.all([headers(), getRequestMessages()]);
   const nonce = headerList.get("x-nonce") ?? undefined;
-  const cookieLocale = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
-  const initialLocale = detectLocaleFromHeaders(headerList, cookieLocale);
-  const hasServerGeo = Boolean(
-    headerList.get("cf-ipcountry") ??
-      headerList.get("x-vercel-ip-country") ??
-      headerList.get("x-country-code")
-  );
+  if (headerList.get("x-ramupod-latex-runtime") === "1") {
+    return (
+      <html lang={locale}>
+        <body>{children}</body>
+      </html>
+    );
+  }
   return (
     <html
-      lang={initialLocale}
+      lang={locale}
       data-theme="light"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
@@ -66,8 +70,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <SiteStructuredData />
-        <I18nProvider initialLocale={initialLocale} hasServerGeo={hasServerGeo}>
-          <AppShell>{children}</AppShell>
+        <I18nProvider
+          automaticLocale={automaticLocale}
+          preferredLocale={preferredLocale}
+          messages={messages}
+        >
+          <TimeToolsProvider>
+            <AppShell>{children}</AppShell>
+            <GlobalTimerIndicator />
+          </TimeToolsProvider>
         </I18nProvider>
         {analyticsMeasurementId && nonce && (
           <GoogleAnalytics measurementId={analyticsMeasurementId} nonce={nonce} />

@@ -15,6 +15,7 @@ import {
   Network,
   ArrowRight,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -182,7 +183,7 @@ export function QaWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-      <ToolHeader title="QA Bug Capture & Handoff" icon={<Bug size={24} />} />
+      <ToolHeader toolSlug="qa-bug-report" title="QA Bug Capture & Handoff" icon={<Bug size={24} />} />
       <Accordion
         hidden={source?.capture === "extension-debugger"}
         title="Capture a new session with the Chrome extension"
@@ -480,8 +481,7 @@ export function QaWorkspace() {
                       key={r.id}
                       className={`${styles.requestRow} ${selected === r.id ? styles.selected : ""}`}
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         aria-label={`Attach ${r.id} to report`}
                         checked={session.report.requestIds.includes(r.id)}
                         onChange={() => toggleRequest(r.id)}

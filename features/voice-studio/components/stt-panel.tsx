@@ -4,6 +4,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Mic, MicOff, AlertCircle, MessageSquareCode, RotateCcw } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import {
   getSpeechRecognitionClass,
@@ -409,8 +410,7 @@ export function SttPanel({
         </div>
 
         <label className={styles.toggleLabel}>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={punctuationEnabled}
             onChange={(e) => setPunctuationEnabled(e.target.checked)}
           />

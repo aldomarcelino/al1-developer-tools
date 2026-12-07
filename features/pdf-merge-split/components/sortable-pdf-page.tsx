@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
@@ -83,8 +84,7 @@ export function SortablePdfPage({
         </button>
         <label className={styles.selectPage}>
           <span>Order {index + 1}</span>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={selected}
             disabled={busy}
             aria-label={`Include source page ${pageIndex + 1} from ${name}`}

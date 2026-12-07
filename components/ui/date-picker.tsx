@@ -17,6 +17,8 @@ export interface DatePickerProps extends Omit<
   hint?: string;
   error?: string;
   containerClassName?: string;
+  locale?: "en" | "id";
+  variant?: "default" | "basic";
 }
 
 /** Date entry with a themed calendar, bounded selection, and keyboard navigation. */
@@ -29,6 +31,8 @@ export function DatePicker({
   id,
   className = "",
   containerClassName = "",
+  locale = "en",
+  variant = "default",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -37,6 +41,7 @@ export function DatePicker({
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [portal, setPortal] = useState<Element | null>(null);
   const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 400 });
   const expanded = open && !props.disabled && !props.readOnly;
   const inputId = id ?? generatedId;
@@ -45,6 +50,15 @@ export function DatePicker({
   const description =
     [describedBy, hint ? hintId : "", error ? errorId : ""].filter(Boolean).join(" ") ||
     undefined;
+
+  const calendarLabel =
+    locale === "id" ? `Pilih ${label.toLowerCase()}` : `Choose ${label.toLowerCase()}`;
+
+  function show() {
+    // A modal or fullscreen element makes the rest of the document inert.
+    setPortal(trigger.current?.closest("dialog, :fullscreen") ?? document.body);
+    setOpen(true);
+  }
 
   function close() {
     setOpen(false);
@@ -90,7 +104,10 @@ export function DatePicker({
   }, [expanded]);
 
   return (
-    <div className={`${styles.field} ${containerClassName}`.trim()}>
+    <div
+      className={`${styles.field} ${containerClassName}`.trim()}
+      data-variant={variant}
+    >
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>
@@ -113,7 +130,7 @@ export function DatePicker({
               !props.readOnly
             ) {
               event.preventDefault();
-              setOpen(true);
+              show();
             }
           }}
         />
@@ -122,22 +139,23 @@ export function DatePicker({
           type="button"
           className={styles.calendarTrigger}
           disabled={props.disabled || props.readOnly}
-          aria-label={`Choose ${label.toLowerCase()}`}
+          aria-label={calendarLabel}
           aria-haspopup="dialog"
           aria-expanded={expanded}
           aria-controls={expanded ? `${inputId}-calendar` : undefined}
-          onClick={() => setOpen((current) => !current)}
+          onClick={() => (expanded ? setOpen(false) : show())}
         >
           <CalendarDays size={17} aria-hidden="true" />
         </button>
       </div>
       {expanded &&
+        portal &&
         createPortal(
           <div
             id={`${inputId}-calendar`}
             ref={popup}
             role="dialog"
-            aria-label={`Choose ${label.toLowerCase()}`}
+            aria-label={calendarLabel}
             className={styles.calendar}
             style={position}
             onKeyDown={(event) => {
@@ -150,13 +168,14 @@ export function DatePicker({
           >
             <DatePickerCalendar
               value={value}
+              locale={locale}
               min={typeof props.min === "string" ? props.min : undefined}
               max={typeof props.max === "string" ? props.max : undefined}
               onChange={onChange}
               onClose={close}
             />
           </div>,
-          document.body
+          portal
         )}
       {hint && (
         <p className={styles.hint} id={hintId}>

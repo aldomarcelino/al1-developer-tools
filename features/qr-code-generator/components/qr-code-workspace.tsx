@@ -43,6 +43,7 @@ import {
   type EventOptions,
 } from "@/features/qr-code-generator/lib/qr-code";
 import { downloadBlob } from "@/lib/browser/download";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -577,7 +578,7 @@ export function QrCodeWorkspace() {
 
   return (
     <div className={`workspace-page page-width utility-tool ${styles.workspace}`}>
-      <ToolHeader title="QR Code Generator" icon={<QrCode size={24} />} />
+      <ToolHeader toolSlug="qr-code-generator" title="QR Code Generator" icon={<QrCode size={24} />} />
 
       <div className={styles.layoutGrid}>
         {/* Left Column: Form & Settings */}
@@ -711,8 +712,7 @@ export function QrCodeWorkspace() {
                   )}
                 </div>
                 <label className="utility-check">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={hidden}
                     onChange={(e) => setHidden(e.target.checked)}
                   />
@@ -985,8 +985,7 @@ export function QrCodeWorkspace() {
                   />
                 </div>
                 <label className="utility-check">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={eventData.allDay || false}
                     onChange={(e) =>
                       setEventData({ ...eventData, allDay: e.target.checked })

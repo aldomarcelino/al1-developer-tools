@@ -111,13 +111,6 @@
   user-select: none;
 }
 
-:global(.keygen-custom-options input[type="checkbox"]):where(.scope, .scope *) {
-  accent-color: var(--accent);
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-}
-
 :global(.keygen-custom-output-box):where(.scope, .scope *) {
   display: flex;
   align-items: center;

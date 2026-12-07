@@ -334,7 +334,7 @@ export function HtmlPlaygroundWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader title="HTML Playground" icon={<CodeXml size={24} />} />
+      <ToolHeader toolSlug="html-playground" title="HTML Playground" icon={<CodeXml size={24} />} />
 
       {/* Toolbar */}
       <div className="workspace-toolbar">

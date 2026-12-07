@@ -373,13 +373,6 @@
   margin: 6px 0;
 }
 
-:global(.markdown-preview .md-task-item input[type="checkbox"]):where(.scope, .scope *) {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
-  cursor: default;
-}
-
 /* Code Blocks */
 :global(.markdown-preview .md-code-wrapper):where(.scope, .scope *) {
   position: relative;

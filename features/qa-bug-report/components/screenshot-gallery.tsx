@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Download, Expand, ShieldCheck, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Camera, Download, Expand, PenSquare, ShieldCheck, X } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { downloadBlob } from "@/lib/browser/download";
+import { prepareToolFile } from "@/lib/browser/tool-file-handoff";
+import { useI18n } from "@/lib/i18n/context";
 import type { Attachment } from "../lib/model";
 import styles from "../styles.module.css";
 export function ScreenshotGallery({
@@ -14,6 +18,10 @@ export function ScreenshotGallery({
   onReview: (id: string, reviewed: boolean) => void;
   notify: (message: string) => void;
 }) {
+  const router = useRouter();
+  const { locale } = useI18n();
+  const editLabel =
+    locale === "id" ? "Edit di Screenshot Studio" : "Edit in Screenshot Studio";
   const [active, setActive] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const image = images.find((a) => a.id === active);
@@ -24,6 +32,13 @@ export function ScreenshotGallery({
     if (!activeImageId) node?.close();
     return () => node?.close();
   }, [activeImageId]);
+  function editInStudio(a: Attachment) {
+    const bytes = Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0));
+    const file = new File([bytes], a.name, { type: a.mimeType });
+    const href = prepareToolFile({ tool: "screenshot-studio", label: editLabel }, file);
+    setActive("");
+    router.push(href);
+  }
   function download(a: Attachment) {
     if (!a.reviewed) {
       notify("Review this screenshot before downloading it.");
@@ -77,17 +92,27 @@ export function ScreenshotGallery({
                 <strong>{a.name}</strong>
                 <span>{a.reviewed ? "Visually reviewed" : "Needs visual review"}</span>
               </div>
-              <ActionButton
-                iconOnly
-                aria-label={`Download screenshot ${a.name}`}
-                tooltip={
-                  a.reviewed ? "Download screenshot" : "Review this screenshot first"
-                }
-                disabled={!a.reviewed}
-                onClick={() => download(a)}
-              >
-                <Download size={15} />
-              </ActionButton>
+              <div className={styles.cardActions}>
+                <ActionButton
+                  iconOnly
+                  aria-label={`${editLabel}: ${a.name}`}
+                  tooltip={editLabel}
+                  onClick={() => editInStudio(a)}
+                >
+                  <PenSquare size={15} />
+                </ActionButton>
+                <ActionButton
+                  iconOnly
+                  aria-label={`Download screenshot ${a.name}`}
+                  tooltip={
+                    a.reviewed ? "Download screenshot" : "Review this screenshot first"
+                  }
+                  disabled={!a.reviewed}
+                  onClick={() => download(a)}
+                >
+                  <Download size={15} />
+                </ActionButton>
+              </div>
             </figcaption>
           </figure>
         ))
@@ -142,21 +167,26 @@ export function ScreenshotGallery({
             </div>
             <footer>
               <label>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={image.reviewed}
                   onChange={(event) => onReview(image.id, event.target.checked)}
                 />
                 I reviewed this screenshot for private information
               </label>
-              <ActionButton
-                variant="primary"
-                disabled={!image.reviewed}
-                onClick={() => download(image)}
-              >
-                <Download size={15} />
-                Download image
-              </ActionButton>
+              <div className={styles.dialogActions}>
+                <ActionButton variant="secondary" onClick={() => editInStudio(image)}>
+                  <PenSquare size={15} />
+                  {editLabel}
+                </ActionButton>
+                <ActionButton
+                  variant="primary"
+                  disabled={!image.reviewed}
+                  onClick={() => download(image)}
+                >
+                  <Download size={15} />
+                  Download image
+                </ActionButton>
+              </div>
             </footer>
             <p className={styles.hint}>
               Text redaction does not censor this image. Review or edit sensitive pixels

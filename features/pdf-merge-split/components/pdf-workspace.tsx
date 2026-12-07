@@ -24,12 +24,17 @@ import {
 } from "@dnd-kit/sortable";
 import { SortablePdfPage, PdfPagePreview } from "./sortable-pdf-page";
 import pdfStyles from "../styles.module.css";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
+import { scanCopy } from "./scan-copy";
+import { ScanInterleave, type ScanSettings } from "./scan-interleave";
 import {
   pdfLimits,
   pdfExportFilename,
@@ -49,7 +54,16 @@ interface Page extends PdfPageRef {
   id: string;
   selected: boolean;
 }
+const defaultScanSettings: ScanSettings = { frontId: "", backId: "", reverseBack: false };
+type PdfMode = "pages" | "scans";
+
 export function PdfWorkspace() {
+  const { locale } = useI18n();
+  const copy = scanCopy[locale];
+  const [mode, setMode] = useState<PdfMode>("pages");
+  const [scanSettings, setScanSettings] = useState(defaultScanSettings);
+  const modeId = useId();
+  const isScanMode = mode === "scans";
   const [sources, setSources] = useState<Source[]>([]);
   const [pages, setPages] = useState<Page[]>([]);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -75,7 +89,7 @@ export function PdfWorkspace() {
     };
   }, []);
   const selected = pages.filter((page) => page.selected);
-  const canExport = selected.length > 0;
+  const canExport = !isScanMode && selected.length > 0;
   useEffect(() => {
     const element = exportBarRef.current;
     if (!canExport || !element) return;
@@ -170,6 +184,7 @@ export function PdfWorkspace() {
     setDraggedId(null);
     setSources([]);
     setPages([]);
+    setScanSettings(defaultScanSettings);
     setRange("");
     setNotice("");
     setBusy(false);
@@ -189,16 +204,21 @@ export function PdfWorkspace() {
     });
     setNotice("Page order updated.");
   }
-  async function exportPdf(split: boolean) {
+  async function exportPdf(
+    kind: "split" | "selection" | "scans",
+    outputPages: PdfPageRef[] = selected
+  ) {
+    if (busy || !outputPages.length) return;
+    const split = kind === "split";
     const version = ++revision.current.value;
     setBusy(true);
     setNotice("");
     try {
       const sourceName =
-        sources.find((source) => source.id === selected[0]?.sourceId)?.name ??
+        sources.find((source) => source.id === outputPages[0].sourceId)?.name ??
         "document.pdf";
       if (split) {
-        const files = await splitPages(sources, selected);
+        const files = await splitPages(sources, outputPages);
         const { createZip } = await import("@/lib/browser/zip");
         if (version !== revision.current.value) return;
         downloadBlob(
@@ -206,23 +226,32 @@ export function PdfWorkspace() {
           pdfExportFilename(sourceName, "split", "zip")
         );
       } else {
-        const bytes = await combinePages(sources, selected);
+        const bytes = await combinePages(sources, outputPages);
         if (version !== revision.current.value) return;
         downloadBlob(
           new Blob([bytes.buffer], { type: "application/pdf" }),
-          pdfExportFilename(sourceName, sources.length > 1 ? "merged" : "extracted")
+          pdfExportFilename(
+            sourceName,
+            kind === "scans" ? "duplex" : sources.length > 1 ? "merged" : "extracted"
+          )
         );
       }
       trackToolUsed("pdf-merge-split");
       showSnackbar(
-        split
-          ? `Download started for ${selected.length} single-page PDFs in a ZIP.`
-          : `Download started for a PDF with ${selected.length} selected pages.`
+        kind === "scans"
+          ? copy.downloaded(outputPages.length)
+          : split
+            ? `Download started for ${outputPages.length} single-page PDFs in a ZIP.`
+            : `Download started for a PDF with ${outputPages.length} selected pages.`
       );
     } catch (error) {
       if (version === revision.current.value)
         setNotice(
-          error instanceof Error ? error.message : "Could not export these pages."
+          kind === "scans"
+            ? copy.failed
+            : error instanceof Error
+              ? error.message
+              : "Could not export these pages."
         );
     } finally {
       if (version === revision.current.value) setBusy(false);
@@ -251,7 +280,7 @@ export function PdfWorkspace() {
           type="button"
           className="button"
           disabled={busy || !selected.length || selected.length > pdfLimits.splitPages}
-          onClick={() => exportPdf(true)}
+          onClick={() => exportPdf("split")}
         >
           <Download size={14} aria-hidden="true" /> Split pages (ZIP)
         </button>
@@ -259,7 +288,7 @@ export function PdfWorkspace() {
           type="button"
           className="button primary"
           disabled={busy || !selected.length}
-          onClick={() => exportPdf(false)}
+          onClick={() => exportPdf("selection")}
         >
           <Download size={14} aria-hidden="true" />
           {sources.length > 1 ? "Merge selected pages" : "Extract selected pages"}
@@ -270,32 +299,63 @@ export function PdfWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-      <ToolHeader title="PDF Merge & Split" icon={<FileStack size={24} />} />
-      <DropArea
-        variant="stacked"
-        label="Add PDF files"
-        title="Bring your PDFs together"
-        description="Drop your files here, or choose them below."
-        hint="PDF only · 25 MB per file · 50 MB combined · On-device processing"
-        accept="application/pdf,.pdf"
-        multiple
-        loading={busy}
-        buttonLabel={busy ? "Processing…" : sources.length ? "Add more PDFs" : "Add PDFs"}
-        buttonIcon={<Upload size={16} />}
-        inputLabel="Choose PDF files"
-        onFiles={(files) => {
-          void add(files);
-        }}
-      />
+      <ToolHeader toolSlug="pdf-merge-split" title="PDF Merge & Split" icon={<FileStack size={24} />} />
+      <div className={pdfStyles.modeBar}>
+        <SegmentedTabs<PdfMode>
+          idPrefix={modeId}
+          ariaLabel={copy.modes}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "pages", label: copy.pages },
+            { value: "scans", label: copy.scans },
+          ]}
+        />
+      </div>
+      <div className={!sources.length ? "drop-stage" : undefined}>
+        <DropArea
+          variant={!sources.length ? "stacked" : "centered"}
+          iconTone="orange"
+          label={isScanMode ? copy.choose : "Add PDF files"}
+          title={isScanMode ? copy.uploadTitle : "Bring your PDFs together"}
+          description={
+            isScanMode ? copy.uploadHint : "Drop your files here, or choose them below."
+          }
+          hint={isScanMode ? copy.limits : "PDF only · 25 MB per file · 50 MB combined"}
+          accept="application/pdf,.pdf"
+          multiple
+          loading={busy}
+          buttonLabel={
+            isScanMode
+              ? busy
+                ? copy.busy
+                : sources.length
+                  ? copy.addMore
+                  : copy.add
+              : busy
+                ? "Processing…"
+                : sources.length
+                  ? "Add more PDFs"
+                  : "Add PDFs"
+          }
+          buttonIcon={<Upload size={16} />}
+          inputLabel={isScanMode ? copy.choose : "Choose PDF files"}
+          onFiles={(files) => {
+            void add(files);
+          }}
+        />
+      </div>
       <p className={`${styles.hint} ${pdfStyles.compatibility}`}>
         For static, unsigned PDFs. Encrypted files, interactive forms, and signed
         documents are not supported. Bookmarks and other document-level features may not
         be retained.
       </p>
-      {sources.length > 0 && (
+      {!isScanMode && sources.length > 0 ? (
         <section
           className={`${styles.panel} ${styles.section} ${pdfStyles.organizer}`}
-          aria-label="Organize PDF pages"
+          id={`${modeId}-panel-pages`}
+          role="tabpanel"
+          aria-labelledby={`${modeId}-tab-pages`}
         >
           <div className={pdfStyles.heading}>
             <div>
@@ -376,14 +436,9 @@ export function PdfWorkspace() {
               </button>
             </form>
             <label className={pdfStyles.selectAll}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.length === pages.length}
-                ref={(element) => {
-                  if (element)
-                    element.indeterminate =
-                      selected.length > 0 && selected.length < pages.length;
-                }}
+                indeterminate={selected.length > 0 && selected.length < pages.length}
                 disabled={busy}
                 onChange={(event) => {
                   const checked = event.target.checked;
@@ -471,7 +526,32 @@ export function PdfWorkspace() {
             {exportContent}
           </div>
         </section>
+      ) : (
+        <div
+          id={`${modeId}-panel-pages`}
+          role="tabpanel"
+          aria-labelledby={`${modeId}-tab-pages`}
+          hidden={isScanMode}
+        />
       )}
+      <div
+        id={`${modeId}-panel-scans`}
+        role="tabpanel"
+        aria-labelledby={`${modeId}-tab-scans`}
+        hidden={!isScanMode}
+      >
+        {isScanMode && sources.length > 0 && (
+          <ScanInterleave
+            sources={sources}
+            settings={scanSettings}
+            copy={copy}
+            busy={busy}
+            onChange={setScanSettings}
+            onClear={clear}
+            onExport={(scanPages) => void exportPdf("scans", scanPages)}
+          />
+        )}
+      </div>
       {canExport && showFloatingExport
         ? createPortal(
             <section

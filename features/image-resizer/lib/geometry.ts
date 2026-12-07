@@ -19,6 +19,22 @@ export const shapePresets = [
   { value: "diamond", label: "Diamond", description: "Rhombus diamond cutout" },
 ] as const;
 
+export type SocialPresetId = "instagram-post" | "instagram-story" | "open-graph";
+export type SizePresetSelection = SocialPresetId | "custom";
+
+export interface SocialSizePreset {
+  id: SocialPresetId;
+  width: number;
+  height: number;
+  ratio: number;
+}
+
+export const socialSizePresets: readonly SocialSizePreset[] = [
+  { id: "instagram-post", width: 1080, height: 1080, ratio: 1 },
+  { id: "instagram-story", width: 1080, height: 1920, ratio: 1080 / 1920 },
+  { id: "open-graph", width: 1200, height: 630, ratio: 1200 / 630 },
+];
+
 export const ratioPresets = [
   { value: "free", label: "Free crop", ratio: undefined },
   { value: "square", label: "Square · 1:1", ratio: 1 },
@@ -28,6 +44,7 @@ export const ratioPresets = [
   { value: "photo46", label: "Photo ratio · 4:6", ratio: 4 / 6 },
   { value: "custom", label: "Custom ratio", ratio: undefined },
 ] as const;
+
 export function centeredArea(width: number, height: number, ratio?: number): PercentArea {
   if (!ratio) return { x: 0, y: 0, width: 100, height: 100 };
   if (!Number.isFinite(ratio) || ratio <= 0)
@@ -41,6 +58,43 @@ export function centeredArea(width: number, height: number, ratio?: number): Per
   return {
     x: ((width - w) / width) * 50,
     y: ((height - h) / height) * 50,
+    width: (w / width) * 100,
+    height: (h / height) * 100,
+  };
+}
+
+/**
+ * Compute an in-bounds crop area for `ratio` while preserving the previous crop center
+ * as closely as possible within the image bounds.
+ */
+export function areaAroundCenter(
+  width: number,
+  height: number,
+  ratio?: number,
+  previousArea?: PercentArea
+): PercentArea {
+  if (!previousArea || !ratio) {
+    return centeredArea(width, height, ratio);
+  }
+  if (!Number.isFinite(ratio) || ratio <= 0) {
+    throw new Error("Enter a positive aspect ratio.");
+  }
+
+  let w = width;
+  let h = w / ratio;
+  if (h > height) {
+    h = height;
+    w = h * ratio;
+  }
+
+  const prevCenterX = ((previousArea.x + previousArea.width / 2) / 100) * width;
+  const prevCenterY = ((previousArea.y + previousArea.height / 2) / 100) * height;
+  const x = Math.max(0, Math.min(width - w, prevCenterX - w / 2));
+  const y = Math.max(0, Math.min(height - h, prevCenterY - h / 2));
+
+  return {
+    x: (x / width) * 100,
+    y: (y / height) * 100,
     width: (w / width) * 100,
     height: (h / height) * 100,
   };

@@ -315,6 +315,7 @@ export function PdfToImageWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <ToolHeader
+        toolSlug="pdf-to-image"
         title="PDF to Image"
         icon={<Images size={24} />}
       />
@@ -322,20 +323,23 @@ export function PdfToImageWorkspace() {
       <div className={local.workspace}>
         {/* Drop area when no file is loaded */}
         {!file && (
-          <DropArea
-            variant="stacked"
-            label="Upload PDF file"
-            title="Convert PDF to JPG, PNG, or WebP"
-            description="Drop your PDF here. Each page will be rendered into high-resolution images in your browser."
-            hint="Supports PDF files up to 50 MB and 100 pages. 100% private in-browser processing."
-            accept="application/pdf,.pdf"
-            multiple={false}
-            buttonLabel="Select PDF"
-            buttonIcon={<Upload size={15} />}
-            loading={isRendering}
-            disabled={isRendering}
-            onFiles={handleFiles}
-          />
+          <div className="drop-stage">
+            <DropArea
+              variant="stacked"
+              iconTone="orange"
+              label="Upload PDF file"
+              title="Convert PDF to JPG, PNG, or WebP"
+              description="Drop your PDF here. Each page will be rendered into high-resolution images in your browser."
+              hint="Supports PDF files up to 50 MB and 100 pages."
+              accept="application/pdf,.pdf"
+              multiple={false}
+              buttonLabel="Select PDF"
+              buttonIcon={<Upload size={15} />}
+              loading={isRendering}
+              disabled={isRendering}
+              onFiles={handleFiles}
+            />
+          </div>
         )}
 
         {/* File loaded bar & options */}

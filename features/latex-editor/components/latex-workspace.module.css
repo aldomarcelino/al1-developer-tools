@@ -1,0 +1,25 @@
+.source textarea {
+  min-height: 370px;
+  tab-size: 2;
+}
+
+.previewHeader {
+  justify-content: space-between;
+}
+
+.preview {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--outline);
+  background: white;
+}
+
+.log pre {
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-code);
+  font-size: 12px;
+}

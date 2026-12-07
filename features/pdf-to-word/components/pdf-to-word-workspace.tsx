@@ -4,6 +4,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useState } from "react";
 import { FileType, Upload, Download, X, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -231,25 +232,28 @@ export function PdfToWordWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
-      <ToolHeader title="PDF to Word" icon={<FileType size={24} />} />
+      <ToolHeader toolSlug="pdf-to-word" title="PDF to Word" icon={<FileType size={24} />} />
 
       <div className={local.workspace}>
         {/* Upload drop area */}
         {!file && (
-          <DropArea
-            variant="stacked"
-            label="Upload PDF document"
-            title="Convert PDF to Word (.DOCX, .DOC)"
-            description="Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser."
-            hint="Supports PDF files up to 50 MB and 100 pages. 100% private in-browser processing without server uploads."
-            accept="application/pdf,.pdf"
-            multiple={false}
-            buttonLabel="Select PDF File"
-            buttonIcon={<Upload size={15} />}
-            loading={isProcessing}
-            disabled={isProcessing}
-            onFiles={handleFiles}
-          />
+          <div className="drop-stage">
+            <DropArea
+              variant="stacked"
+              iconTone="lilac"
+              label="Upload PDF document"
+              title="Convert PDF to Word (.DOCX, .DOC)"
+              description="Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser."
+              hint="Supports PDF files up to 50 MB and 100 pages."
+              accept="application/pdf,.pdf"
+              multiple={false}
+              buttonLabel="Select PDF File"
+              buttonIcon={<Upload size={15} />}
+              loading={isProcessing}
+              disabled={isProcessing}
+              onFiles={handleFiles}
+            />
+          </div>
         )}
 
         {/* File summary and options */}
@@ -325,8 +329,7 @@ export function PdfToWordWorkspace() {
               </div>
 
               <label className={local.optionToggle}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={options.includeImages !== false}
                   onChange={handleToggleIncludeImages}
                   disabled={isProcessing}

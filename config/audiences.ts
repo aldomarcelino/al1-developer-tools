@@ -20,27 +20,44 @@ export interface AudienceToolkit {
   workflows: readonly AudienceWorkflow[];
 }
 
+export const studentToolGroups = {
+  assignments: [
+    "pdf-compressor",
+    "image-to-pdf",
+    "pdf-merge-split",
+    "word-to-pdf",
+    "pdf-editor",
+    "pdf-to-image",
+  ],
+  coursework: [
+    "latex-editor",
+    "scientific-calculator",
+    "graphing-calculator",
+    "notes",
+    "pomodoro",
+    "percentage-calculator",
+  ],
+  graduation: [
+    "graduation-thesis-planner",
+    "pdf-compare",
+    "character-counter",
+    "markdown-editor",
+    "markdown-to-pdf",
+  ],
+} as const;
+
 const audienceDefinitions: readonly AudienceToolkit[] = [
   {
     slug: "students",
     name: "Student Toolkit",
     shortLabel: "For Students",
-    headline: "Finish papers, lab reports, and PDFs without friction.",
+    headline: "From assignments to graduation.",
     description:
-      "Count words, edit and merge assignment PDFs, convert Markdown notes, crunch scientific formulas, and keep browser notes.",
+      "Get PDFs ready to submit, write lab reports, and plan your path to graduation in your browser.",
     metaDescription:
-      "Free browser tools for students: word counter, PDF editor, merge and split PDFs, Markdown to PDF, scientific calculator, and private notes.",
+      "Free browser tools for students. Compress and combine assignment PDFs, write lab reports in LaTeX, and plan your credits and thesis.",
     accent: "lime",
-    toolSlugs: [
-      "character-counter",
-      "pdf-editor",
-      "pdf-merge-split",
-      "markdown-to-pdf",
-      "scientific-calculator",
-      "notes",
-      "word-to-pdf",
-      "percentage-calculator",
-    ],
+    toolSlugs: Object.values(studentToolGroups).flat(),
     workflows: [
       {
         title: "Submit an assignment packet",
@@ -68,11 +85,15 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Job Seekers",
     headline: "Prepare CVs, ID photos, and application PDFs in minutes.",
     description:
-      "Resize passport photos, shrink PDFs under portal size limits, combine certificates, and convert Word or phone photos to PDF.",
+      "Build a CV, resize ID photos, shrink PDFs under portal size limits, and combine certificates.",
     metaDescription:
-      "Free browser tools for job seekers: resize ID photos, compress PDFs under portal limits, merge certificates, and convert Word or HEIC files.",
+      "Free browser tools for job seekers: build a CV, resize ID photos, compress PDFs under portal limits, and merge certificates.",
     accent: "orange",
     toolSlugs: [
+      "pas-foto-studio",
+      "job-application-tracker",
+      "watermark-ktp-kk",
+      "cv-builder",
       "image-resizer",
       "image-compressor",
       "pdf-compressor",
@@ -108,16 +129,19 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     slug: "creators",
     name: "Creator Toolkit",
     shortLabel: "For Creators",
-    headline: "Optimize visuals, code snippets, and recordings in-browser.",
+    headline: "Prepare visuals, captions, campaign links, and recordings in your browser.",
     description:
-      "Compress and resize images, clean up SVGs, turn code into shareable graphics, record your screen, and transcribe voice.",
+      "Compress and resize images, format captions, tag campaign links, record your screen, and transcribe voice.",
     metaDescription:
       "Free browser tools for creators: image compressor, resizer, code to image, SVG optimizer, screen recorder, color tools, and voice studio.",
     accent: "lilac",
     toolSlugs: [
+      "caption-formatter",
+      "utm-link-builder",
       "image-compressor",
       "image-resizer",
       "code-to-image",
+      "screenshot-studio",
       "svg-optimizer",
       "screen-recorder",
       "color-tools",
@@ -162,6 +186,7 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       "base64-url",
       "screen-recorder",
       "qa-bug-report",
+      "screenshot-studio",
       "diff-viewer",
       "cron-builder",
       "json-to-typescript",

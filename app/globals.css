@@ -16,6 +16,7 @@
 @import "../styles/shared/utility-tools.css";
 
 @import "../styles/ui/select.css";
+@import "../components/ui/form-controls.css";
 
 @import "../styles/ui/action-button.css";
 @import "../styles/layout/tool-workspace.css";

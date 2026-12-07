@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
+import { useI18n } from "@/lib/i18n/context";
 
 export function WebhookPreviewCard() {
+  const { t } = useI18n();
   return (
     <Link href="/tools/webhook-inspector" className="webhook-feature">
       <div className="feature-icon">
@@ -10,15 +14,12 @@ export function WebhookPreviewCard() {
       </div>
       <div>
         <div className="feature-heading">
-          <h3>Meet your next debugging companion.</h3>
-          <span>IN THE WORKS</span>
+          <h3>{t.categories.webhookTitle}</h3>
+          <span>{t.categories.webhookBadge}</span>
         </div>
-        <p>
-          Webhook Inspector. A preview of request capture, inspection, and replay. Not
-          available yet.
-        </p>
+        <p>{t.categories.webhookDesc}</p>
         <span className="feature-link">
-          Take a look at what’s next <ArrowUpRight size={14} />
+          {t.categories.webhookLink} <ArrowUpRight size={14} />
         </span>
       </div>
       <div className="request-preview" aria-hidden="true">

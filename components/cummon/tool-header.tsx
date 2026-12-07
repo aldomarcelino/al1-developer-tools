@@ -1,6 +1,11 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { toolCopy, tools } from "@/config/tools";
+import type { ToolSlug } from "@/lib/seo/tool-metadata";
+import { useI18n } from "@/lib/i18n/context";
 
 export interface BreadcrumbItem {
   label: string;
@@ -9,6 +14,7 @@ export interface BreadcrumbItem {
 
 export interface ToolHeaderProps {
   title: string;
+  toolSlug?: ToolSlug;
   icon?: React.ReactNode;
   breadcrumbs?: BreadcrumbItem[];
   showBreadcrumbs?: boolean;
@@ -17,21 +23,25 @@ export interface ToolHeaderProps {
 
 export function ToolHeader({
   title,
+  toolSlug,
   icon,
-  breadcrumbs = [{ label: "All tools", href: "/" }],
+  breadcrumbs,
   showBreadcrumbs = false,
 }: ToolHeaderProps) {
+  const { locale, t } = useI18n();
+  const tool = locale === "id" && toolSlug ? tools.find(({ slug }) => slug === toolSlug) : undefined;
+  const heading = tool ? toolCopy(tool, locale).name : title;
   // Ensure the current tool title is the last breadcrumb if not already provided
-  const items = [...breadcrumbs];
+  const items = breadcrumbs ? [...breadcrumbs] : [{ label: t.nav.allTools, href: "/" }];
   if (items.length === 1 && items[0].href === "/") {
-    items.push({ label: title });
+    items.push({ label: heading });
   }
 
   return (
     <>
       {/* Breadcrumb Navigation */}
       {showBreadcrumbs && (
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <nav className="breadcrumbs" aria-label={t.nav.breadcrumb}>
           {items.map((item, idx) => {
             const isLast = idx === items.length - 1;
             return (
@@ -52,7 +62,7 @@ export function ToolHeader({
       <div className="workspace-heading">
         <div>
           <h1>
-            {title} {icon && <span className="tool-icon">{icon}</span>}
+            {heading} {icon && <span className="tool-icon">{icon}</span>}
           </h1>
         </div>
       </div>

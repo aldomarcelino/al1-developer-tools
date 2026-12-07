@@ -4,7 +4,9 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useState } from "react";
 import { CalendarDays, Copy, Check } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ActionButton } from "@/components/ui/action-button";
 import { NumberInput } from "@/components/ui/number-input";
@@ -15,6 +17,9 @@ import { dateDifference, shiftDate } from "../lib/date";
 import styles from "@/styles/shared/toolkit.module.css";
 
 export function DateWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.dateCalculator;
+  const numberLocale = locale === "id" ? "id-ID" : "en-US";
   const [mode, setMode] = useState<"difference" | "shift">("difference");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -28,12 +33,13 @@ export function DateWorkspace() {
   try {
     if (mode === "difference" && start && end) {
       result = dateDifference(start, end, inclusive);
-      output = `${result.days} calendar days; ${result.businessDays} business days; ${result.weekendDays} weekend days`;
+      output = copy.copySummary.replace("{days}", String(result.days)).replace("{business}", String(result.businessDays)).replace("{weekend}", String(result.weekendDays));
     } else if (mode === "shift" && start && days.trim()) {
       output = shiftDate(start, Number(days));
     }
   } catch (cause) {
-    error = cause instanceof Error ? cause.message : "Check your dates.";
+    const message = cause instanceof Error ? cause.message : "";
+    error = locale === "en" ? message || copy.invalid : (copy.errors as Record<string, string>)[message] ?? copy.invalid;
   }
   const update = (action: () => void) => {
     action();
@@ -42,23 +48,24 @@ export function DateWorkspace() {
   };
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
-      <ToolHeader title="Date Calculator" icon={<CalendarDays size={24} />} />
+      <ToolHeader toolSlug="date-calculator" title="Date Calculator" icon={<CalendarDays size={24} />} />
       <div className="workspace-toolbar">
         <SegmentedTabs
           value={mode}
           onChange={(value) => update(() => setMode(value))}
-          ariaLabel="Date calculation"
+          ariaLabel={copy.calculation}
           options={[
-            { value: "difference", label: "Date difference" },
-            { value: "shift", label: "Add / subtract days" },
+            { value: "difference", label: copy.difference },
+            { value: "shift", label: copy.shift },
           ]}
         />
       </div>
       <div className={styles.layout}>
-        <section className={`${styles.panel} ${styles.stack}`} aria-label="Date inputs">
-          <h2>{mode === "difference" ? "Compare two dates" : "Find a new date"}</h2>
+        <section className={`${styles.panel} ${styles.stack}`} aria-label={copy.inputs}>
+          <h2>{mode === "difference" ? copy.compare : copy.findDate}</h2>
           <DatePicker
-            label="Start date"
+            locale={locale}
+            label={copy.start}
             min="0001-01-01"
             max="9999-12-31"
             value={start}
@@ -67,7 +74,8 @@ export function DateWorkspace() {
           {mode === "difference" ? (
             <>
               <DatePicker
-                label="End date"
+                locale={locale}
+                label={copy.end}
                 min="0001-01-01"
                 max="9999-12-31"
                 value={end}
@@ -79,17 +87,16 @@ export function DateWorkspace() {
                 }
               />
               <label className={styles.row}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={inclusive}
                   onChange={(e) => update(() => setInclusive(e.target.checked))}
                 />{" "}
-                Include both dates
+                {copy.includeBoth}
               </label>
             </>
           ) : (
             <label className={styles.field}>
-              Days to add or subtract
+              {copy.daysToShift}
               <NumberInput
                 min={-100000}
                 max={100000}
@@ -102,7 +109,7 @@ export function DateWorkspace() {
                   })
                 }
               />
-              <span className={styles.hint}>Use a negative number to subtract days.</span>
+              <span className={styles.hint}>{copy.negativeHint}</span>
             </label>
           )}
           <div className={styles.row}>
@@ -116,7 +123,7 @@ export function DateWorkspace() {
                 })
               }
             >
-              Use today
+              {copy.today}
             </ActionButton>
             <ActionButton
               onClick={() =>
@@ -127,31 +134,30 @@ export function DateWorkspace() {
                 })
               }
             >
-              Try example
+              {copy.tryExample}
             </ActionButton>
           </div>
         </section>
-        <section className={`${styles.panel} ${styles.stack}`} aria-label="Date result">
-          <h2>{mode === "difference" ? "Your date difference" : "Resulting date"}</h2>
+        <section className={`${styles.panel} ${styles.stack}`} aria-label={copy.resultLabel}>
+          <h2>{mode === "difference" ? copy.differenceResult : copy.shiftResult}</h2>
           {output && !error ? (
             <>
               {result ? (
                 <>
                   <div>
-                    <div className={styles.ratio}>{result.days.toLocaleString()}</div>
+                    <div className={styles.ratio}>{result.days.toLocaleString(numberLocale)}</div>
                     <p className={styles.hint}>
-                      calendar days · {result.weeks} full weeks and {result.remainder}{" "}
-                      days{result.days < 0 ? " (reverse range)" : ""}
+                      {copy.weeks.replace("{weeks}", String(result.weeks)).replace("{days}", String(result.remainder))}{result.days < 0 ? copy.reverse : ""}
                     </p>
                   </div>
                   <div className={styles.checkGrid}>
                     <div className={styles.check}>
-                      <span>Business days</span>
-                      <strong>{result.businessDays.toLocaleString()}</strong>
+                      <span>{copy.businessDays}</span>
+                      <strong>{result.businessDays.toLocaleString(numberLocale)}</strong>
                     </div>
                     <div className={styles.check}>
-                      <span>Weekend days</span>
-                      <strong>{result.weekendDays.toLocaleString()}</strong>
+                      <span>{copy.weekendDays}</span>
+                      <strong>{result.weekendDays.toLocaleString(numberLocale)}</strong>
                     </div>
                   </div>
                 </>
@@ -164,22 +170,21 @@ export function DateWorkspace() {
                     await navigator.clipboard.writeText(output);
                     trackToolUsed("date-calculator");
                     setCopied(output);
-                    showSnackbar("Result copied.");
+                    showSnackbar(copy.copied);
                   } catch {
                     showSnackbar(
-                      "Could not copy. Select the result and copy manually.",
+                      copy.copyFailed,
                       "error"
                     );
                   }
                 }}
               >
-                {copied === output ? <Check size={15} /> : <Copy size={15} />} Copy result
+                {copied === output ? <Check size={15} /> : <Copy size={15} />} {copy.copy}
               </ActionButton>
             </>
           ) : (
             <p className={styles.hint}>
-              Choose {mode === "difference" ? "two dates" : "a date and a day offset"} to
-              see your result.
+              {mode === "difference" ? copy.emptyDifference : copy.emptyShift}
             </p>
           )}
           {error && (
@@ -188,10 +193,7 @@ export function DateWorkspace() {
             </p>
           )}
           <p className={styles.hint}>
-            Business days are Monday–Friday; public holidays are not excluded. By default,
-            counts run after the earlier date through the later date. “Include both dates”
-            also counts the earlier date. Reverse ranges return negative counts. Calendar
-            dates are calculated without timezone or daylight-saving shifts.
+            {copy.calendarHint}
           </p>
         </section>
       </div>

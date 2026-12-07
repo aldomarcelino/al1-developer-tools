@@ -1,16 +1,28 @@
 import { PDFDocument, rgb, degrees, StandardFonts, type PDFFont } from "pdf-lib";
 
 export type AnnotationType =
-  "text" | "whiteout" | "highlight" | "rectangle" | "circle" | "draw" | "image";
+  | "text"
+  | "whiteout"
+  | "redact"
+  | "highlight"
+  | "rectangle"
+  | "circle"
+  | "arrow"
+  | "line"
+  | "draw"
+  | "image";
 
 export type EditorToolMode =
   | "hand"
   | "select"
   | "text"
   | "whiteout"
+  | "redact"
   | "highlight"
   | "rectangle"
   | "circle"
+  | "arrow"
+  | "line"
   | "draw"
   | "image";
 
@@ -103,6 +115,8 @@ export interface ExportPdfOptions {
   annotations: PdfAnnotation[];
   pageRotations: Record<number, number>;
   deletedPages: number[];
+  watermarkText?: string;
+  addPageNumbers?: boolean;
 }
 
 export const FONT_OPTIONS = [
@@ -393,6 +407,65 @@ export async function exportEditedPdf(
           break;
         }
 
+        case "redact": {
+          page.drawRectangle({
+            x,
+            y,
+            width,
+            height,
+            color: rgb(0, 0, 0),
+          });
+          break;
+        }
+
+        case "line": {
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          page.drawLine({
+            start: { x, y: y + height },
+            end: { x: x + width, y },
+            thickness: ann.strokeWidth ?? 2,
+            color: rgb(strokeFrac.r, strokeFrac.g, strokeFrac.b),
+          });
+          break;
+        }
+
+        case "arrow": {
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          const thick = ann.strokeWidth ?? 2;
+          const startX = x;
+          const startY = y + height;
+          const endX = x + width;
+          const endY = y;
+          page.drawLine({
+            start: { x: startX, y: startY },
+            end: { x: endX, y: endY },
+            thickness: thick,
+            color: rgb(strokeFrac.r, strokeFrac.g, strokeFrac.b),
+          });
+          const angle = Math.atan2(endY - startY, endX - startX);
+          const headLen = Math.max(10, thick * 3.5);
+          const spread = Math.PI / 6;
+          page.drawLine({
+            start: { x: endX, y: endY },
+            end: {
+              x: endX - headLen * Math.cos(angle - spread),
+              y: endY - headLen * Math.sin(angle - spread),
+            },
+            thickness: thick,
+            color: rgb(strokeFrac.r, strokeFrac.g, strokeFrac.b),
+          });
+          page.drawLine({
+            start: { x: endX, y: endY },
+            end: {
+              x: endX - headLen * Math.cos(angle + spread),
+              y: endY - headLen * Math.sin(angle + spread),
+            },
+            thickness: thick,
+            color: rgb(strokeFrac.r, strokeFrac.g, strokeFrac.b),
+          });
+          break;
+        }
+
         case "highlight": {
           const colorFrac = hexToRgbFraction(ann.color || "#fde047");
           page.drawRectangle({
@@ -505,6 +578,44 @@ export async function exportEditedPdf(
     for (const pageIdx of sortedDescending) {
       if (pageIdx >= 0 && pageIdx < pdfDoc.getPageCount()) {
         pdfDoc.removePage(pageIdx);
+      }
+    }
+  }
+
+  // 4. Optional watermark and page numbers on remaining pages
+  const watermark = options.watermarkText?.trim();
+  if (watermark || options.addPageNumbers) {
+    const helvetica = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const regular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const total = pdfDoc.getPageCount();
+    const safeWatermark = watermark?.replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
+
+    for (let i = 0; i < total; i++) {
+      const p = pdfDoc.getPage(i);
+      const { width: pw, height: ph } = p.getSize();
+      if (safeWatermark) {
+        const size = Math.max(24, Math.min(54, Math.round(pw * 0.08)));
+        const textW = helvetica.widthOfTextAtSize(safeWatermark, size);
+        p.drawText(safeWatermark, {
+          x: Math.max(24, (pw - textW * 0.7) / 2),
+          y: ph / 2,
+          size,
+          font: helvetica,
+          color: rgb(0.45, 0.48, 0.52),
+          opacity: 0.22,
+          rotate: degrees(32),
+        });
+      }
+      if (options.addPageNumbers) {
+        const label = `Page ${i + 1} of ${total}`;
+        const labelW = regular.widthOfTextAtSize(label, 10);
+        p.drawText(label, {
+          x: (pw - labelW) / 2,
+          y: 20,
+          size: 10,
+          font: regular,
+          color: rgb(0.35, 0.38, 0.42),
+        });
       }
     }
   }

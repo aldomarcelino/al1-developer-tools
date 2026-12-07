@@ -73,13 +73,6 @@
   user-select: none;
 }
 
-:global(.jsonts-options-group input[type="checkbox"]):where(.scope, .scope *) {
-  accent-color: var(--accent);
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
-}
-
 :global(.jsonts-options-group label:hover):where(.scope, .scope *) {
   color: var(--text);
 }

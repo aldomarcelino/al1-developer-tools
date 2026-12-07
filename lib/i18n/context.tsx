@@ -6,132 +6,153 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import { SETTINGS_CHANGE_EVENT } from "@/lib/browser/settings";
 import {
-  FALLBACK_LOCALE,
-  isLocale,
   LOCALE_COOKIE_NAME,
+  LOCALE_RESET_EVENT,
   LOCALE_STORAGE_KEY,
   type Locale,
 } from "./config";
-import { detectClientLocale } from "./detect";
-import { en } from "./dictionaries/en";
-import { id } from "./dictionaries/id";
-import type { Dictionary } from "./dictionaries/types";
+import { loadDictionary, type Dictionary } from "./dictionaries";
+import { normalizeLocale } from "./locale";
 
-const DICTIONARIES: Record<Locale, Dictionary> = {
-  id,
-  en,
+type Selection = {
+  locale: Locale;
+  preferredLocale?: Locale;
+  messages: Dictionary;
 };
 
-export interface I18nContextValue {
+interface I18nContextValue {
   locale: Locale;
   isAutoDetected: boolean;
-  setLocale: (next: Locale) => void;
+  setLocale: (next: Locale) => Promise<boolean>;
   t: Dictionary;
 }
 
-const I18nContext = createContext<I18nContextValue>({
-  locale: FALLBACK_LOCALE,
-  isAutoDetected: true,
-  setLocale: () => {},
-  t: DICTIONARIES[FALLBACK_LOCALE],
-});
+const I18nContext = createContext<I18nContextValue | null>(null);
 
 function persistLocaleCookie(locale: Locale) {
-  if (typeof document === "undefined") return;
   document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; path=/; max-age=31536000; SameSite=Lax`;
 }
 
-export function clearStoredLocalePreference(): void {
-  if (typeof window === "undefined") return;
+function readLocaleCookie() {
+  const prefix = `${LOCALE_COOKIE_NAME}=`;
+  const cookie = document.cookie.split(";").map((part) => part.trim())
+    .find((part) => part.startsWith(prefix));
+  return normalizeLocale(cookie?.slice(prefix.length));
+}
+
+function readBrowserPreference() {
+  const cookieLocale = readLocaleCookie();
+  if (cookieLocale) return cookieLocale;
+
   try {
-    localStorage.removeItem(LOCALE_STORAGE_KEY);
+    const stored = normalizeLocale(localStorage.getItem(LOCALE_STORAGE_KEY));
+    if (stored) persistLocaleCookie(stored);
+    return stored;
   } catch {
-    /* Storage may be disabled. */
-  }
-  if (typeof document !== "undefined") {
-    document.cookie = `${LOCALE_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+    return undefined;
   }
 }
 
 export function I18nProvider({
-  initialLocale = FALLBACK_LOCALE,
-  hasServerGeo = false,
+  automaticLocale,
+  preferredLocale,
+  messages,
   children,
 }: {
-  initialLocale?: Locale;
-  hasServerGeo?: boolean;
+  automaticLocale: Locale;
+  preferredLocale?: Locale;
+  messages: Dictionary;
   children: ReactNode;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
-  const [isAutoDetected, setIsAutoDetected] = useState<boolean>(true);
+  const router = useRouter();
+  const initialLocale = preferredLocale ?? automaticLocale;
+  const [selection, setSelection] = useState<Selection>({
+    locale: initialLocale,
+    preferredLocale,
+    messages,
+  });
+  const selectionVersion = useRef(0);
 
-  const syncFromBrowser = useCallback(() => {
-    try {
-      const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (isLocale(stored)) {
-        setLocaleState(stored);
-        setIsAutoDetected(false);
-        document.documentElement.lang = stored;
-        persistLocaleCookie(stored);
-        return;
-      }
-    } catch {
-      /* Storage may be disabled. */
-    }
+  const applyPreference = useCallback(async (preference: Locale | undefined) => {
+    const version = ++selectionVersion.current;
+    const locale = preference ?? automaticLocale;
+    const nextMessages = locale === initialLocale ? messages : await loadDictionary(locale);
+    if (version !== selectionVersion.current) return false;
 
-    const resolved = hasServerGeo ? initialLocale : detectClientLocale();
-    setLocaleState(resolved);
-    setIsAutoDetected(true);
-    document.documentElement.lang = resolved;
-  }, [hasServerGeo, initialLocale]);
+    setSelection({ locale, preferredLocale: preference, messages: nextMessages });
+    return true;
+  }, [automaticLocale, initialLocale, messages]);
 
   useEffect(() => {
-    syncFromBrowser();
+    async function syncPreference(fromEvent: boolean) {
+      const preference = readBrowserPreference();
+      if (!fromEvent && preference === preferredLocale) return;
+      if (await applyPreference(preference)) {
+        // Refresh metadata when the server can see the new preference through the cookie.
+        if ((fromEvent || preference !== preferredLocale) && readLocaleCookie() === preference) {
+          router.refresh();
+        }
+      }
+    }
 
-    const handleSync = () => syncFromBrowser();
-    window.addEventListener("storage", handleSync);
-    window.addEventListener(SETTINGS_CHANGE_EVENT, handleSync);
+    function handleStorage(event: StorageEvent) {
+      if (event.key === LOCALE_STORAGE_KEY || event.key === null) {
+        void syncPreference(true).catch(console.error);
+      }
+    }
+
+    function handleReset() {
+      void syncPreference(true).catch(console.error);
+    }
+
+    void syncPreference(false).catch(console.error);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener(LOCALE_RESET_EVENT, handleReset);
     return () => {
-      window.removeEventListener("storage", handleSync);
-      window.removeEventListener(SETTINGS_CHANGE_EVENT, handleSync);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener(LOCALE_RESET_EVENT, handleReset);
     };
-  }, [syncFromBrowser]);
+  }, [applyPreference, preferredLocale, router]);
 
-  const setLocale = useCallback((next: Locale) => {
+  useEffect(() => {
+    document.documentElement.lang = selection.locale;
+  }, [selection.locale]);
+
+  const setLocale = useCallback(async (next: Locale) => {
+    if (!(await applyPreference(next))) return false;
+    persistLocaleCookie(next);
     try {
       localStorage.setItem(LOCALE_STORAGE_KEY, next);
     } catch {
       /* Storage may be disabled. */
     }
-    persistLocaleCookie(next);
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = next;
-    }
-    setLocaleState(next);
-    setIsAutoDetected(false);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
-    }
-  }, []);
+    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
+    if (readLocaleCookie() === next) router.refresh();
+    return true;
+  }, [applyPreference, router]);
 
   const value = useMemo<I18nContextValue>(
     () => ({
-      locale,
-      isAutoDetected,
+      locale: selection.locale,
+      isAutoDetected: !selection.preferredLocale,
       setLocale,
-      t: DICTIONARIES[locale] ?? DICTIONARIES[FALLBACK_LOCALE],
+      t: selection.messages,
     }),
-    [locale, isAutoDetected, setLocale]
+    [selection, setLocale]
   );
 
   return <I18nContext value={value}>{children}</I18nContext>;
 }
 
 export function useI18n(): I18nContextValue {
-  return useContext(I18nContext);
+  const value = useContext(I18nContext);
+  if (!value) throw new Error("useI18n must be used within I18nProvider");
+  return value;
 }

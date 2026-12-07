@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Flag, Plus } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -104,8 +105,7 @@ export function Timeline({
           <time>{current.at}</time>
           <span>{current.description}</span>
           <label className={styles.check}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={session.report.markerIds.includes(current.id)}
               onChange={(e) =>
                 onAttach(
@@ -125,8 +125,7 @@ export function Timeline({
       >
         <div className={styles.timelineControls}>
           <label className={styles.check}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={rules.businessEnabled}
               onChange={(e) => onRules({ ...rules, businessEnabled: e.target.checked })}
             />

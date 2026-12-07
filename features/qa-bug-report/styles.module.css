@@ -162,10 +162,6 @@
   color: var(--text);
   font: 12px / 1.6 var(--font-ui);
 }
-.scope input[type="checkbox"] {
-  accent-color: var(--accent);
-  flex-shrink: 0;
-}
 .scope label {
   font-size: 11px;
 }
@@ -1119,6 +1115,13 @@
   font-size: 11px;
   line-height: 1.8;
 }
+.cardActions,
+.dialogActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .imageDialog .dialogClose:hover {
   background: color-mix(in srgb, var(--error) 9%, var(--surface));
   color: var(--error);
@@ -1221,8 +1224,12 @@
     margin: auto;
     padding: 14px;
   }
-  .imageDialog footer > button {
+  .imageDialog footer > button,
+  .dialogActions {
     width: 100%;
+  }
+  .dialogActions > button {
+    flex: 1;
   }
 }
 

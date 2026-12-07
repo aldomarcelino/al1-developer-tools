@@ -16,6 +16,27 @@ export interface PdfPageRef {
   sourceId: string;
   pageIndex: number;
 }
+export function interleaveScanPages(
+  front: LoadedPdf,
+  back: LoadedPdf,
+  reverseBack: boolean
+): PdfPageRef[] | null {
+  const fronts = front.document.getPageCount();
+  const backs = back.document.getPageCount();
+  if (front.id === back.id || fronts < backs || fronts > backs + 1) return null;
+
+  const pages: PdfPageRef[] = [];
+  for (let index = 0; index < fronts; index++) {
+    pages.push({ sourceId: front.id, pageIndex: index });
+    if (index < backs) {
+      pages.push({
+        sourceId: back.id,
+        pageIndex: reverseBack ? backs - 1 - index : index,
+      });
+    }
+  }
+  return pages;
+}
 export function pdfExportFilename(
   sourceName: string,
   suffix: string,

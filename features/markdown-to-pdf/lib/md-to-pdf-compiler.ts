@@ -389,7 +389,7 @@ export function renderMarkdownToHtml(markdown: string): string {
       const checkedAttr = isChecked ? ' checked="checked"' : "";
       const classAttr = isChecked ? "md-task-done" : "";
       html.push(
-        `<li class="md-task-item ${classAttr}"><input type="checkbox" disabled${checkedAttr} class="md-task-checkbox" /> <span>${taskBody}</span></li>`
+        `<li class="md-task-item ${classAttr}"><input type="checkbox" disabled${checkedAttr} class="md-task-checkbox ramupod-checkbox" /> <span>${taskBody}</span></li>`
       );
       continue;
     }

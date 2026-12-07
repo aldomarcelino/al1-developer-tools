@@ -16,20 +16,23 @@ import {
   Undo2,
 } from "lucide-react";
 import { countText } from "@/features/character-counter/lib/character-count";
+import { useI18n } from "@/lib/i18n/context";
 import { ToolHeader } from "@/components/cummon/tool-header";
 
 const sample =
   "Hello, Ramupod! 👋\nA little clarity. More room to build.\nTry café, 你好, or a family emoji: 👨‍👩‍👧‍👦";
 const maxLength = 200_000;
-const format = (value: number) => value.toLocaleString("en-US");
 
 export function CharacterCounterWorkspace() {
+  const { locale, t } = useI18n();
+  const labels = t.characterCounter;
+  const format = (value: number) => value.toLocaleString(locale === "id" ? "id-ID" : "en-US");
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
   const [clearedText, setClearedText] = useState<string | null>(null);
   const [pending, setPending] = useState<"paste" | "copy" | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const copied = notice === "Text copied.";
+  const copied = notice === labels.copiedNotice;
   const counts = useMemo(() => countText(text), [text]);
 
   async function paste() {
@@ -37,7 +40,7 @@ export function CharacterCounterWorkspace() {
     try {
       const value = await navigator.clipboard.readText();
       if (!value) {
-        setNotice("Your clipboard is empty. Copy some text first.");
+        setNotice(labels.emptyClipboard);
         return;
       }
       setText(value.slice(0, maxLength));
@@ -46,11 +49,11 @@ export function CharacterCounterWorkspace() {
       input.current?.focus();
       setNotice(
         value.length > maxLength
-          ? "Pasted the first 200,000 UTF-16 units."
-          : "Text pasted."
+          ? labels.pasteTruncated
+          : labels.pasted
       );
     } catch {
-      setNotice("Clipboard access is unavailable. Paste directly into the text field.");
+      setNotice(labels.pasteFailed);
       input.current?.focus();
     } finally {
       setPending(null);
@@ -62,9 +65,9 @@ export function CharacterCounterWorkspace() {
     try {
       await navigator.clipboard.writeText(text);
       trackToolUsed("character-counter");
-      setNotice("Text copied.");
+      setNotice(labels.copiedNotice);
     } catch {
-      setNotice("Could not copy. Select the text and copy it manually.");
+      setNotice(labels.copyFailed);
     } finally {
       setPending(null);
     }
@@ -72,12 +75,12 @@ export function CharacterCounterWorkspace() {
 
   return (
     <div className={`workspace-page page-width character-counter ${styles.scope}`}>
-      <ToolHeader title="Character Counter" icon={<TextCursorInput size={24} />} />
+      <ToolHeader toolSlug="character-counter" title="Character Counter" icon={<TextCursorInput size={24} />} />
       <div className="counter-layout">
-        <section className="counter-editor" aria-label="Text input">
+        <section className="counter-editor" aria-label={labels.input}>
           <div className="counter-toolbar">
-            <label htmlFor="counter-text">Your text</label>
-            <div className="counter-actions" role="group" aria-label="Text actions">
+            <label htmlFor="counter-text">{labels.text}</label>
+            <div className="counter-actions" role="group" aria-label={labels.actions}>
               <button
                 type="button"
                 className="button primary counter-action"
@@ -90,7 +93,7 @@ export function CharacterCounterWorkspace() {
                 ) : (
                   <ClipboardPaste size={15} />
                 )}
-                Paste text
+                {labels.paste}
               </button>
               <button
                 type="button"
@@ -106,7 +109,7 @@ export function CharacterCounterWorkspace() {
                 ) : (
                   <Copy size={15} />
                 )}
-                {copied ? "Copied" : "Copy text"}
+                {copied ? labels.copied : labels.copy}
               </button>
               <button
                 type="button"
@@ -115,11 +118,11 @@ export function CharacterCounterWorkspace() {
                 onClick={() => {
                   setClearedText(text);
                   setText("");
-                  setNotice("Text cleared.");
+                  setNotice(labels.cleared);
                 }}
                 disabled={!text || pending !== null}
               >
-                <Trash2 size={15} /> Clear
+                <Trash2 size={15} /> {labels.clear}
               </button>
             </div>
           </div>
@@ -134,41 +137,41 @@ export function CharacterCounterWorkspace() {
               setClearedText(null);
             }}
             maxLength={maxLength}
-            placeholder="Paste your text, draft, or code here…"
+            placeholder={labels.placeholder}
             spellCheck={false}
             aria-describedby="counter-limit"
           />
           <div className="counter-editor-footer">
-            <span id="counter-limit">{format(text.length)} / 200,000 UTF-16 units</span>
+            <span id="counter-limit">{format(text.length)} / {format(maxLength)} {labels.utf16}</span>
             <button
               type="button"
               className="counter-example"
               disabled={pending !== null}
               onClick={() => {
-                setText(sample);
+                setText(locale === "id" ? labels.sample : sample);
                 setClearedText(null);
                 input.current?.focus();
-                setNotice("Sample text loaded.");
+                setNotice(labels.sampleLoaded);
               }}
             >
-              <Sparkles size={14} /> Try example
+              <Sparkles size={14} /> {labels.tryExample}
             </button>
           </div>
         </section>
-        <aside className="counter-results" aria-label="Text statistics">
+        <aside className="counter-results" aria-label={labels.results}>
           <div className="counter-total">
-            <span className="counter-eyebrow">A LITTLE TEXT, MEASURED</span>
+            <span className="counter-eyebrow">{labels.eyebrow}</span>
             <strong>{format(counts.characters)}</strong>
-            <span>Characters</span>
-            <p>Includes spaces and line breaks. Combined emoji count as one.</p>
+            <span>{labels.characters}</span>
+            <p>{labels.charactersHint}</p>
           </div>
           <dl className="counter-stat-grid">
             {(
               [
-                ["Without whitespace", counts.withoutWhitespace],
-                ["Words", counts.words],
-                ["Lines", counts.lines],
-                ["UTF-8 bytes", counts.bytes],
+                [labels.withoutSpaces, counts.withoutWhitespace],
+                [labels.words, counts.words],
+                [labels.lines, counts.lines],
+                [labels.bytes, counts.bytes],
               ] as const
             ).map(([label, value]) => (
               <div key={label}>
@@ -179,11 +182,11 @@ export function CharacterCounterWorkspace() {
           </dl>
           <div className="counter-technical">
             <span>
-              <span>Unicode code points</span>
+              <span>{labels.unicode}</span>
               <strong>{format(counts.codePoints)}</strong>
             </span>
             <span>
-              <span>UTF-16 units</span>
+              <span>{labels.utf16}</span>
               <strong>{format(counts.codeUnits)}</strong>
             </span>
           </div>
@@ -200,11 +203,11 @@ export function CharacterCounterWorkspace() {
             onClick={() => {
               setText(clearedText);
               setClearedText(null);
-              setNotice("Text restored.");
+              setNotice(labels.restored);
               input.current?.focus();
             }}
           >
-            <Undo2 size={14} /> Undo clear
+            <Undo2 size={14} /> {labels.undo}
           </button>
         )}
       </div>

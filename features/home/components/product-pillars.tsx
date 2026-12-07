@@ -1,47 +1,46 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import {
   ArrowUpRight,
   Check,
   Crop,
-  FileText,
-  Highlighter,
-  MousePointer2,
-  PenLine,
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
   ScanLine,
-  Type,
   Video,
 } from "lucide-react";
 import { availableTools } from "@/config/tools";
 import styles from "../discovery.module.css";
 
-function PdfEditorPreview() {
+function GraduationPlannerPreview({ unit }: { unit: string }) {
   return (
-    <div className={styles.preview} aria-hidden="true">
+    <div className={styles.preview}>
       <div className={styles.previewBar}>
-        <FileText size={15} />
-        <span>Project brief.pdf</span>
-        <span className={styles.previewPageCount}>1 / 1</span>
+        <GraduationCap size={14} />
+        <span>Roadmap</span>
       </div>
-      <div className={styles.previewCanvas}>
-        <div className={styles.previewTools}>
-          <MousePointer2 size={14} />
-          <Type size={14} />
-          <Highlighter size={14} />
-          <span>
-            <PenLine size={14} />
-          </span>
+      <div className={styles.plannerPreviewBody}>
+        <div className={styles.plannerPreviewProgress}>
+          <strong>67%</strong>
+          <span>96 / 144 {unit}</span>
+          <div />
         </div>
-        <div className={styles.previewPage}>
-          <strong>Project brief.</strong>
-          <span className={styles.previewLine} />
-          <span className={styles.previewLine} />
-          <mark>Review the final draft</mark>
-          <span className={styles.previewLine} />
-          <span className={styles.previewSigning}>
-            <span className={styles.previewSignature}>Kaizan . M</span>
-            <span className={styles.previewSigningPen}>
-              <PenLine size={14} />
+        <div className={styles.plannerPreviewRoadmap}>
+          <span className={styles.plannerPreviewSemester}>Semester 6</span>
+          <div className={styles.plannerPreviewBranches}>
+            <span>
+              <BookOpen size={14} />
             </span>
+            <span>
+              <CalendarDays size={14} />
+            </span>
+          </div>
+          <span className={styles.plannerPreviewDone}>
+            <Check size={13} />
           </span>
         </div>
       </div>
@@ -112,13 +111,26 @@ function ImageCompressorPreview() {
   );
 }
 
+function RecordingTimer() {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSeconds((previous) => (previous + 1) % 61);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <span>REC 00:{String(seconds).padStart(2, "0")}</span>;
+}
+
 function ScreenRecorderPreview() {
   return (
     <div className={styles.recorderPreview} aria-hidden="true">
       <div className={styles.recorderTop}>
         <span className={styles.recorderRec}>
           <span className={styles.recorderDot} />
-          REC 00:24
+          <RecordingTimer />
         </span>
         <Video size={14} />
       </div>
@@ -171,10 +183,7 @@ const topToolCards = [
   {
     id: "featured",
     audience: "For Students",
-    title: "PDF Editor",
-    description: "Add text, highlight, and sign study PDFs.",
-    href: "/tools/pdf-editor",
-    preview: <PdfEditorPreview />,
+    href: "/tools/graduation-thesis-planner",
   },
   {
     id: "documents",
@@ -203,10 +212,38 @@ const topToolCards = [
 ] as const;
 
 export function ProductPillars() {
+  const { locale, t } = useI18n();
+  const translatedCards = [
+    {
+      ...topToolCards[0],
+      audience: t.home.pillars.studentsAudience,
+      title: t.home.pillars.studentsTitle,
+      description: t.home.pillars.studentsDesc,
+      preview: <GraduationPlannerPreview unit={locale === "id" ? "SKS" : "credits"} />,
+    },
+    {
+      ...topToolCards[1],
+      audience: t.home.pillars.jobSeekersAudience,
+      title: t.home.pillars.jobSeekersTitle,
+      description: t.home.pillars.jobSeekersDesc,
+    },
+    {
+      ...topToolCards[2],
+      audience: t.home.pillars.creatorsAudience,
+      title: t.home.pillars.creatorsTitle,
+      description: t.home.pillars.creatorsDesc,
+    },
+    {
+      ...topToolCards[3],
+      audience: t.home.pillars.developersAudience,
+      title: t.home.pillars.developersTitle,
+      description: t.home.pillars.developersDesc,
+    },
+  ];
   return (
     <div className="page-width">
       <div className={styles.pillars}>
-        {topToolCards.map((card) => (
+        {translatedCards.map((card) => (
           <Link
             key={card.id}
             href={card.href}

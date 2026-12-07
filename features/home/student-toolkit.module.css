@@ -1,0 +1,485 @@
+.page {
+  min-width: 0;
+  padding-block: 24px 64px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.back:hover,
+.other a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero {
+  --grid-line: color-mix(in srgb, var(--ink) 9%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 84px);
+  padding: clamp(28px, 4.3vw, 64px);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.heroCopy,
+.workflow {
+  min-width: 0;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  margin: 0;
+  font-size: clamp(44px, 6.1vw, 88px);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 43ch;
+  margin: 22px 0 0;
+  color: color-mix(in srgb, var(--ink) 87%, var(--palette-lime));
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.62;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 25px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.primary {
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: white;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.primary:hover {
+  background: white;
+  color: var(--ink);
+}
+
+.secondary {
+  padding-inline: 4px;
+  color: var(--ink);
+}
+
+.secondary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hero a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.workflow {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(16px, 2.1vw, 26px);
+  border: 1px solid var(--ink);
+  border-radius: 19px;
+  background: #fffff8;
+  color: var(--ink);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+
+.workflow::before {
+  position: absolute;
+  z-index: -1;
+  inset: -29px -23px;
+  border-radius: 14px;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 15px 15px;
+  mask-image: linear-gradient(115deg, transparent, black 42%, black 62%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.workflow h2 {
+  margin: 0 0 12px;
+  font-size: clamp(16px, 1.75vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.workflow ol,
+.toolList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow ol {
+  display: grid;
+  gap: 7px;
+}
+
+.workflow li a,
+.toolList a {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.workflow li a {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 50px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid #deded1;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.workflow li a:hover {
+  border-color: var(--ink);
+  background: #f7f7db;
+}
+
+.stepIcon,
+.groupIcon {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.stepIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--palette-lilac);
+}
+
+.workflow li:nth-child(2) .stepIcon {
+  background: var(--palette-orange);
+}
+
+.workflow li:nth-child(3) .stepIcon {
+  background: var(--palette-green);
+}
+
+.directory {
+  margin-top: clamp(38px, 5vw, 70px);
+  scroll-margin-top: 90px;
+}
+
+.directory > h2 {
+  margin: 0 0 17px;
+  color: var(--text);
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.group {
+  --group-accent: var(--palette-orange);
+  min-width: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+
+.group[data-group="coursework"] {
+  --group-accent: var(--palette-lilac);
+}
+
+.group[data-group="graduation"] {
+  --group-accent: var(--palette-green);
+}
+
+.groupHeader {
+  padding: 20px 20px 15px;
+}
+
+.groupIcon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--group-accent);
+}
+
+.groupHeader h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.groupHeader p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.toolList {
+  padding: 0 9px 9px;
+}
+
+.toolList a {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 44px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.toolList a:hover {
+  border-radius: 8px;
+  background: var(--control-hover-bg);
+}
+
+.toolList a svg {
+  color: var(--muted);
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 15px;
+  margin-top: 30px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.other h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Popular Student Workflows */
+.workflows {
+  margin-top: clamp(48px, 6vw, 72px);
+}
+
+.workflows h2 {
+  margin: 0 0 20px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.workflowGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.workflowCard {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface-elevated);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workflowCard h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.workflowCard p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.workflowSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflowStepItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workflowPill:hover {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.workflowNum {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Improved Other Toolkits Bar */
+.other {
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.other h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.otherLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.otherPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.otherPill:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+@media (max-width: 880px) {
+  .hero {
+    gap: 26px;
+  }
+
+  .groupHeader {
+    padding-inline: 15px;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding-block: 12px 45px;
+  }
+
+  .hero,
+  .groups,
+  .workflowGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    gap: 26px;
+    padding: 22px 18px 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 9.6vw, 58px);
+    text-wrap: pretty;
+  }
+
+  .lead {
+    margin-top: 15px;
+  }
+
+  .actions {
+    gap: 5px 14px;
+    margin-top: 17px;
+  }
+
+  .workflow {
+    margin-right: 4px;
+  }
+
+  .groupHeader {
+    padding-inline: 19px;
+  }
+}

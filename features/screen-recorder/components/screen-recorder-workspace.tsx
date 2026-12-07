@@ -174,6 +174,7 @@ export function ScreenRecorderWorkspace() {
     <div className={`workspace-page page-width ${s.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       <ToolHeader
+        toolSlug="screen-recorder"
         title="Screen Recorder"
         icon={<Video size={24} />}
       />

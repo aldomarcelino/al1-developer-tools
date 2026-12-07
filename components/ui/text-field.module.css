@@ -1,0 +1,46 @@
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+.field label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.field p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.field .error {
+  color: var(--error);
+}
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+textarea.control {
+  resize: vertical;
+}
+.control[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.control:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

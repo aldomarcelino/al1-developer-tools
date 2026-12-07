@@ -6,6 +6,7 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export const FALLBACK_LOCALE: Locale = "id";
 
 export const LOCALE_STORAGE_KEY = "ramupod-locale";
+export const LOCALE_RESET_EVENT = "ramupod:locale-reset";
 export const LOCALE_COOKIE_NAME = "ramupod-locale";
 
 export const LOCALE_OPTIONS: ReadonlyArray<{
@@ -29,5 +30,5 @@ export const LOCALE_OPTIONS: ReadonlyArray<{
 ];
 
 export function isLocale(value: string | null | undefined): value is Locale {
-  return value === "id" || value === "en";
+  return SUPPORTED_LOCALES.some((locale) => locale === value);
 }

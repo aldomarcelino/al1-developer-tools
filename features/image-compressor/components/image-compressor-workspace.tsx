@@ -160,7 +160,7 @@ export function ImageCompressorWorkspace() {
         }
       }}
     >
-      <ToolHeader title="Image Compressor & Converter" icon={<ImageIcon size={24} />} />
+      <ToolHeader toolSlug="image-compressor" title="Image Compressor & Converter" icon={<ImageIcon size={24} />} />
 
       {batch.items.length > 0 ? (
         <ImageBatchQueue

@@ -59,9 +59,45 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.field :is(input, button):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+.field .input:focus,
+.field .input:focus-visible,
+.field .inputWrap:focus-within .input,
+.field .inputWrap:has(.trigger[aria-expanded="true"]) .input {
+  outline: none;
+  outline-offset: 0;
+  border-width: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: none;
+}
+.field .trigger:focus,
+.field .trigger:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  background: var(--control-hover-bg);
+  color: var(--text);
+}
+.field[data-variant="basic"] .input {
+  min-height: 38px;
+  padding: 8px 40px 8px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+}
+.field[data-variant="basic"] .input:focus,
+.field[data-variant="basic"] .input:focus-visible,
+.field[data-variant="basic"] .inputWrap:focus-within .input,
+.field[data-variant="basic"] .inputWrap:has(.trigger[aria-expanded="true"]) .input {
+  outline: none;
+  outline-offset: 0;
+  border-width: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: none;
+}
+.field[data-variant="basic"] .trigger:focus,
+.field[data-variant="basic"] .trigger:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  background: var(--control-hover-bg);
+  color: var(--text);
 }
 .hint,
 .error {

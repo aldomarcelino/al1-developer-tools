@@ -397,7 +397,7 @@ export function renderMarkdownToHtml(markdown: string): string {
       const checked = taskMatch[2].toLowerCase() === "x";
       const itemText = taskMatch[3];
       html.push(
-        `<li class="md-task-item"><input type="checkbox" disabled ${
+        `<li class="md-task-item"><input class="ramupod-checkbox" type="checkbox" disabled ${
           checked ? "checked" : ""
         } /> <span>${parseInlineMarkdown(itemText)}</span></li>`
       );

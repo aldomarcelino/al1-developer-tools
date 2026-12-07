@@ -136,7 +136,7 @@ export function YamlWorkspace() {
   }
   return (
     <div className={`workspace-page page-width ${shared.toolkit}`}>
-      <ToolHeader title="JSON, YAML & .env Converter" icon={<FileCode2 size={24} />} />
+      <ToolHeader toolSlug="json-yaml-converter" title="JSON, YAML & .env Converter" icon={<FileCode2 size={24} />} />
       <div className="workspace-toolbar">
         <div className="toolbar-group">
           <ActionButton

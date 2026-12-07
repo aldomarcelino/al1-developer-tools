@@ -1,0 +1,557 @@
+import { cloneElement, useId, useMemo, useRef, useState, type ReactElement } from "react";
+import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ActionButton } from "@/components/ui/action-button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Accordion } from "@/components/ui/accordion";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { NumberInput } from "@/components/ui/number-input";
+import { plannerCopy, type Copy } from "../copy";
+import {
+  degreePresets,
+  degrees,
+  type Config,
+  type Degree,
+  type Gate,
+  type Pathway,
+  validate,
+} from "../plan";
+import styles from "../planner.module.css";
+
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactElement<{ id?: string }>;
+}) {
+  const generatedId = useId();
+  const id = children.props.id ?? generatedId;
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{label}</label>
+      {cloneElement(children, { id })}
+    </div>
+  );
+}
+
+function NumberField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  optional,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+  min: number;
+  max: number;
+  optional?: boolean;
+}) {
+  return (
+    <Field label={label}>
+      <NumberInput
+        min={min}
+        max={max}
+        step={1}
+        value={value === null || Number.isNaN(value) ? "" : value}
+        required={!optional}
+        onChange={(event) =>
+          onChange(
+            event.currentTarget.value === "" ? null : event.currentTarget.valueAsNumber
+          )
+        }
+      />
+    </Field>
+  );
+}
+
+export function AcademicForm({
+  copy,
+  initial,
+  editing,
+  onSave,
+  onExample,
+}: {
+  copy: Copy;
+  initial: Config;
+  editing: boolean;
+  onSave: (config: Config) => void;
+  onExample?: (degree: Degree) => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const { locale } = copy;
+  const { degree } = draft;
+  const { t, degreeLabel } = useMemo(() => plannerCopy(locale, degree), [locale, degree]);
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState<{
+    kind: "path" | "remove";
+    action: () => void;
+  } | null>(null);
+  const message = useRef<HTMLParagraphElement>(null);
+  const patch = <K extends keyof Config>(key: K, value: Config[K]) => {
+    setDraft((previous) => ({ ...previous, [key]: value }));
+    setError("");
+  };
+  function chooseDegree(degree: Degree) {
+    if (degree === draft.degree) return;
+    const previous = degreePresets[draft.degree];
+    const next = degreePresets[degree];
+    setDraft((current) => ({
+      ...current,
+      degree,
+      total: !editing && current.total === previous.total ? next.total : current.total,
+      limit: !editing && current.limit === previous.limit ? next.limit : current.limit,
+      light:
+        !editing && current.light === previous.light
+          ? Math.min(
+              next.light,
+              current.limit === previous.limit ? next.limit : current.limit
+            )
+          : current.light,
+      pathway:
+        !editing && current.pathway === previous.pathway ? next.pathway : current.pathway,
+    }));
+    setError("");
+  }
+  const number = (
+    key: "completed" | "total" | "semester" | "year" | "limit" | "light",
+    label: string,
+    min: number,
+    max: number
+  ) => (
+    <NumberField
+      label={label}
+      min={min}
+      max={max}
+      value={draft[key]}
+      onChange={(value) => {
+        if (key === "limit" && value !== null) {
+          setDraft((previous) => {
+            const recommended = degreePresets[previous.degree].light;
+            const preferred =
+              previous.light === Math.min(recommended, previous.limit)
+                ? recommended
+                : previous.light;
+            return { ...previous, limit: value, light: Math.min(preferred, value) };
+          });
+          setError("");
+        } else patch(key, value ?? NaN);
+      }}
+    />
+  );
+  const check = (key: "seminar" | "approval" | "acceptance", label: string) => (
+    <label className={styles.check}>
+      <Checkbox
+        checked={draft[key]}
+        onChange={(event) => patch(key, event.target.checked)}
+      />{" "}
+      {label}
+    </label>
+  );
+  const remove = (action: () => void, existing: boolean) =>
+    existing ? setConfirm({ kind: "remove", action }) : action();
+
+  return (
+    <form
+      className={styles.setup}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const result = validate(draft);
+        if (result) {
+          setError(t(result as Parameters<typeof t>[0]));
+          requestAnimationFrame(() => message.current?.focus());
+          return;
+        }
+        if (editing && initial.pathway !== draft.pathway)
+          setConfirm({ kind: "path", action: () => onSave(draft) });
+        else onSave(draft);
+      }}
+    >
+      <h2>{t("settings")}</h2>
+      <div className={styles.degreeField}>
+        <CustomSelect
+          layout="stacked"
+          label={t("degree")}
+          value={draft.degree}
+          options={degrees.map((degree) => ({
+            value: degree,
+            label: degreeLabel(degree),
+          }))}
+          onChange={(value) => chooseDegree(value as Degree)}
+        />
+        {!editing && <p>{t("degreeHint")}</p>}
+      </div>
+      <div className={styles.fields}>
+        {number("completed", t("completed"), 0, draft.total || 300)}
+        {number("total", t("total"), 1, 300)}
+        {number("semester", t("current"), 1, 40)}
+        {number("limit", t("limit"), 1, 40)}
+      </div>
+      <Accordion title={t("advanced")} variant="inline" className={styles.disclosure}>
+        <div className={styles.advanced}>
+          <div className={styles.fields}>
+            {number("year", t("academicYear"), 1900, 2200)}
+            <CustomSelect
+              layout="stacked"
+              label={t("term")}
+              value={String(draft.term)}
+              options={[
+                { value: "1", label: t("termOne") },
+                { value: "2", label: t("termTwo") },
+              ]}
+              onChange={(value) => patch("term", value === "2" ? 2 : 1)}
+            />
+            <DatePicker
+              label={t("startDate")}
+              locale={copy.locale}
+              value={draft.start}
+              min="1900-01-01"
+              max="2200-12-31"
+              onChange={(value) => patch("start", value)}
+            />
+            {number("light", t("lightLimit"), 1, draft.limit)}
+            <NumberField
+              label={t("target")}
+              min={draft.semester}
+              max={draft.semester + 100}
+              value={draft.target}
+              optional
+              onChange={(value) => patch("target", value)}
+            />
+            {draft.pathway !== "journal" && (
+              <DatePicker
+                label={t("defenseTarget")}
+                locale={copy.locale}
+                value={draft.defenseTarget}
+                min="1900-01-01"
+                max="2500-12-31"
+                onChange={(value) => patch("defenseTarget", value)}
+              />
+            )}
+            <NumberField
+              label={t("minimum")}
+              min={0}
+              max={draft.total}
+              value={draft.minimum}
+              optional
+              onChange={(value) => patch("minimum", value)}
+            />
+            <CustomSelect
+              label={t("pathway")}
+              layout="stacked"
+              value={draft.pathway}
+              options={(["traditional", "journal", "custom"] as const).map((path) => ({
+                value: path,
+                label: t(path),
+              }))}
+              onChange={(value) => patch("pathway", value as Pathway)}
+            />
+          </div>
+          {draft.pathway === "traditional" && (
+            <div className={styles.checks}>
+              {check("seminar", t("seminarRequired"))}
+              {check("approval", t("approvalRequired"))}
+            </div>
+          )}
+          {draft.pathway === "journal" && check("acceptance", t("acceptanceRequired"))}
+          <section className={styles.editGroup}>
+            <h3>{t("requirements")}</h3>
+            <p>{t("requirementsHint")}</p>
+            {draft.requirements
+              .filter(
+                (item) =>
+                  (draft.pathway !== "journal" || item.gate !== "defense") &&
+                  (draft.pathway !== "custom" || item.gate !== "collection")
+              )
+              .map((item) => (
+                <div key={item.id} className={styles.editRow}>
+                  <Field label={t("requirementName")}>
+                    <input
+                      value={item.title}
+                      required
+                      maxLength={120}
+                      onChange={(event) =>
+                        patch(
+                          "requirements",
+                          draft.requirements.map((entry) =>
+                            entry.id === item.id
+                              ? { ...entry, title: event.target.value }
+                              : entry
+                          )
+                        )
+                      }
+                    />
+                  </Field>
+                  <CustomSelect
+                    label={t("gateLabel")}
+                    layout="stacked"
+                    value={item.gate}
+                    options={(["registration", "collection", "defense", "audit"] as const)
+                      .filter(
+                        (gate) =>
+                          (gate !== "collection" || draft.pathway !== "custom") &&
+                          (gate !== "defense" || draft.pathway !== "journal")
+                      )
+                      .map((gate) => ({ value: gate, label: t(gate) }))}
+                    onChange={(value) =>
+                      patch(
+                        "requirements",
+                        draft.requirements.map((entry) =>
+                          entry.id === item.id ? { ...entry, gate: value as Gate } : entry
+                        )
+                      )
+                    }
+                  />
+
+                  <ActionButton
+                    iconOnly
+                    aria-label={t("remove") + " " + item.title}
+                    onClick={() =>
+                      remove(
+                        () =>
+                          patch(
+                            "requirements",
+                            draft.requirements.filter(({ id }) => id !== item.id)
+                          ),
+                        initial.requirements.some(({ id }) => id === item.id)
+                      )
+                    }
+                  >
+                    <Trash2 />
+                  </ActionButton>
+                </div>
+              ))}
+            <ActionButton
+              disabled={draft.requirements.length >= 40}
+              onClick={() =>
+                patch("requirements", [
+                  ...draft.requirements,
+                  {
+                    id: "course-" + crypto.randomUUID(),
+                    title: "",
+                    gate: "registration",
+                  },
+                ])
+              }
+            >
+              <Plus /> {t("addRequirement")}
+            </ActionButton>
+          </section>
+          <section className={styles.editGroup}>
+            <h3>{t("overrides")}</h3>
+            <p>{t("overridesHint")}</p>
+            {draft.overrides.map((item, index) => (
+              <div key={index} className={styles.editRow}>
+                <NumberField
+                  label={t("semester")}
+                  min={draft.semester}
+                  max={draft.semester + 100}
+                  value={item.semester}
+                  onChange={(value) =>
+                    patch(
+                      "overrides",
+                      draft.overrides.map((entry, i) =>
+                        i === index ? { ...entry, semester: value ?? NaN } : entry
+                      )
+                    )
+                  }
+                />
+                <NumberField
+                  label={t("limit")}
+                  min={0}
+                  max={draft.limit}
+                  value={item.limit}
+                  onChange={(value) =>
+                    patch(
+                      "overrides",
+                      draft.overrides.map((entry, i) =>
+                        i === index ? { ...entry, limit: value ?? NaN } : entry
+                      )
+                    )
+                  }
+                />
+                <ActionButton
+                  iconOnly
+                  aria-label={t("remove") + " " + t("semester") + " " + item.semester}
+                  onClick={() =>
+                    patch(
+                      "overrides",
+                      draft.overrides.filter((_, i) => i !== index)
+                    )
+                  }
+                >
+                  <Trash2 />
+                </ActionButton>
+              </div>
+            ))}
+            <ActionButton
+              disabled={draft.overrides.length >= 40}
+              onClick={() => {
+                const used = new Set(draft.overrides.map(({ semester }) => semester));
+                let semester = draft.semester || 1;
+                while (used.has(semester)) semester++;
+                patch("overrides", [...draft.overrides, { semester, limit: 0 }]);
+              }}
+            >
+              <Plus /> {t("addOverride")}
+            </ActionButton>
+          </section>
+          {draft.pathway === "custom" && (
+            <section className={styles.editGroup}>
+              <h3>{t("customTasks")}</h3>
+              {draft.custom.map((item) => (
+                <div className={styles.customItem} key={item.id}>
+                  <div className={styles.editRow}>
+                    <Field label={t("taskName")}>
+                      <input
+                        value={item.title}
+                        required
+                        maxLength={120}
+                        onChange={(event) =>
+                          patch(
+                            "custom",
+                            draft.custom.map((entry) =>
+                              entry.id === item.id
+                                ? { ...entry, title: event.target.value }
+                                : entry
+                            )
+                          )
+                        }
+                      />
+                    </Field>
+                    <NumberField
+                      label={t("taskDays")}
+                      min={1}
+                      max={365}
+                      value={item.days}
+                      onChange={(value) =>
+                        patch(
+                          "custom",
+                          draft.custom.map((entry) =>
+                            entry.id === item.id
+                              ? { ...entry, days: value ?? NaN }
+                              : entry
+                          )
+                        )
+                      }
+                    />
+                    <ActionButton
+                      iconOnly
+                      aria-label={t("remove") + " " + item.title}
+                      onClick={() =>
+                        remove(
+                          () =>
+                            patch(
+                              "custom",
+                              draft.custom
+                                .filter(({ id }) => id !== item.id)
+                                .map((entry) => ({
+                                  ...entry,
+                                  prerequisites: entry.prerequisites.filter(
+                                    (id) => id !== item.id
+                                  ),
+                                }))
+                            ),
+                          initial.custom.some(({ id }) => id === item.id)
+                        )
+                      }
+                    >
+                      <Trash2 />
+                    </ActionButton>
+                  </div>
+                  {draft.custom.some(
+                    (candidate) => candidate.id !== item.id && candidate.title.trim()
+                  ) && (
+                    <Accordion
+                      title={t("prerequisites") + " (" + item.prerequisites.length + ")"}
+                      variant="inline"
+                    >
+                      <div className={styles.checks}>
+                        {draft.custom
+                          .filter(
+                            (candidate) =>
+                              candidate.id !== item.id && candidate.title.trim()
+                          )
+                          .map((candidate) => (
+                            <label className={styles.check} key={candidate.id}>
+                              <Checkbox
+                                checked={item.prerequisites.includes(candidate.id)}
+                                onChange={(event) => {
+                                  const prerequisites = event.target.checked
+                                    ? [...item.prerequisites, candidate.id]
+                                    : item.prerequisites.filter(
+                                        (id) => id !== candidate.id
+                                      );
+                                  patch(
+                                    "custom",
+                                    draft.custom.map((entry) =>
+                                      entry.id === item.id
+                                        ? { ...entry, prerequisites }
+                                        : entry
+                                    )
+                                  );
+                                }}
+                              />{" "}
+                              {candidate.title}
+                            </label>
+                          ))}
+                      </div>
+                    </Accordion>
+                  )}
+                </div>
+              ))}
+              <ActionButton
+                disabled={draft.custom.length >= 60}
+                onClick={() =>
+                  patch("custom", [
+                    ...draft.custom,
+                    {
+                      id: "task-" + crypto.randomUUID(),
+                      title: "",
+                      days: 14,
+                      prerequisites: [],
+                    },
+                  ])
+                }
+              >
+                <Plus /> {t("addTask")}
+              </ActionButton>
+            </section>
+          )}
+        </div>
+      </Accordion>
+      {error && (
+        <p className={styles.error} tabIndex={-1} ref={message} role="alert">
+          {error}
+        </p>
+      )}
+      <div className={styles.actions}>
+        <ActionButton type="submit" variant="primary">
+          {t(editing ? "savePlan" : "startPlan")} <ArrowUpRight />
+        </ActionButton>
+        {onExample && (
+          <ActionButton onClick={() => onExample(draft.degree)}>
+            {t("example")}
+          </ActionButton>
+        )}
+      </div>
+      <ConfirmDialog
+        open={confirm !== null}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.action();
+          setConfirm(null);
+        }}
+        title={t(confirm?.kind === "path" ? "pathwayChange" : "removeWarning")}
+        description={t(confirm?.kind === "path" ? "pathwayWarning" : "removeDescription")}
+        confirmLabel={t(confirm?.kind === "path" ? "savePlan" : "remove")}
+        tone={confirm?.kind === "path" ? "primary" : "danger"}
+      />
+    </form>
+  );
+}

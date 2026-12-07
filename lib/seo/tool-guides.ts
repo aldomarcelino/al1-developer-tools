@@ -9,6 +9,70 @@ export type ToolGuide = {
 
 // Visible, server-rendered instructions. Examples describe actual tool workflows.
 export const toolGuides = {
+  "latex-editor": {
+    steps: ["Edit the lab report template or open a UTF-8 .tex file.", "Compile the source with pdfLaTeX and review the preview or error log.", "Download the compiled PDF and save the .tex file for future edits."],
+    example: "Use the Hooke’s law report to see section headings, a numbered equation, and a measurement table.",
+    result: "A typeset PDF generated in your browser. The LaTeX source can be downloaded separately.",
+    related: ["scientific-calculator", "markdown-to-pdf", "pdf-compressor"],
+  },
+  "caption-formatter": {
+    steps: ["Paste a caption draft.", "Enter extra hashtags and check the preview.", "Copy the result into your social app."],
+    example: "Paste a caption ending in #Campus, then enter campus, StudentLife as extra hashtags.",
+    result: "The original hashtag remains in the caption and #StudentLife appears on its own line.",
+    related: ["utm-link-builder", "character-counter", "image-resizer"],
+  },
+  "utm-link-builder": {
+    steps: ["Paste the full destination URL.", "Fill in the campaign source, medium, and name.", "Copy the tagged URL into your post or newsletter."],
+    example: "Use instagram as the source, social as the medium, and campus-event as the campaign.",
+    result: "The URL includes the corresponding UTM parameters and retains existing unrelated parameters.",
+    related: ["caption-formatter", "qr-code-generator", "base64-url"],
+  },
+  "cv-builder": {
+    steps: ["Enter your name and contact information.", "Add relevant experience, projects, education, and skills.", "Download Word or open the print dialog to save the CV as PDF."],
+    example: "Add a campus project under Experience & projects and describe one concrete result.",
+    result: "A single-column CV with the sections you filled in.",
+    related: ["word-to-pdf", "pdf-compressor", "pdf-merge-split"],
+  },
+  "job-application-tracker": {
+    steps: [
+      "Add an application with the company name and position, or load sample data to explore the workspace.",
+      "Move cards across stages on the Kanban board or switch to List view, and schedule interviews or assessment deadlines inside each application.",
+      "Review upcoming actions, export calendar events as .ics, and check Insights to measure response and conversion rates.",
+    ],
+    example: "Add a Frontend Engineer application, move it from Applied to Screening, and schedule an HR call with a 7-day follow-up reminder.",
+    result: "Your pipeline, upcoming calendar, and recruitment funnel update automatically while keeping all records private in your browser.",
+    related: ["cv-builder", "pdf-compressor", "pdf-merge-split"],
+  },
+  "watermark-ktp-kk": {
+    steps: [
+      "Upload JPG, PNG, WebP, or PDF documents (or open the fictional sample KTP to test).",
+      "Choose a purpose preset such as Lamaran kerja, enter the recipient name and date, and pick a layout like Diagonal or Repeated Pattern.",
+      "Download the watermarked image, flattened PDF, or ZIP archive directly from your browser.",
+    ],
+    example: "Select Lamaran kerja, enter PT Contoh Indonesia, and choose Repeated Pattern at 25% opacity.",
+    result: "A flattened image or PDF with the watermark permanently composited into the pixels and metadata stripped.",
+    related: ["image-compressor", "pdf-compressor", "pdf-editor"],
+  },
+  "pas-foto-studio": {
+    steps: [
+      "Upload a portrait photo, capture directly with your camera, or try the synthetic sample portrait.",
+      "Choose a size preset (2x3, 3x4, 4x6 cm, or custom), remove and replace the background color, and fine-tune framing and lighting.",
+      "Download a single digital file (with optional KB size target) or arrange multiple copies on a 4R or A4 print-ready PDF sheet.",
+    ],
+    example: "Select 3x4 cm at 300 DPI, remove the background, apply #DB1514 red, and export a 4R sheet with 8 copies.",
+    result: "A properly proportioned digital photo or print-ready sheet with EXIF metadata stripped.",
+    related: ["image-compressor", "image-resizer", "watermark-ktp-kk"],
+  },
+  "graduation-thesis-planner": {
+    steps: [
+      "Choose an academic level, then enter your completed credits, required total, current semester, and credit limit.",
+      "Compare workloads and add any thesis requirements confirmed by your university.",
+      "Open milestone details from the roadmap or timeline to track progress and adjust dates.",
+    ],
+    example: "Try the S1 example with 96 out of 144 credits completed.",
+    related: ["scientific-calculator", "notes", "markdown-to-pdf"],
+    result: "Compare two estimates for credit completion and track the separate steps toward your thesis and academic clearance.",
+  },
   "screen-recorder": {
     steps: [
       "Install Ramupod Companion in desktop Chrome and open the tab you want to record.",
@@ -56,7 +120,7 @@ export const toolGuides = {
   "pdf-merge-split": {
     steps: [
       "Add the static PDF files you want to combine or split.",
-      "Select pages and arrange them in the required order.",
+      "Select and reorder pages, or choose Merge front & back scans to alternate between two source PDFs.",
       "Export a merged PDF or download selected pages as separate PDFs in a ZIP.",
     ],
     example: "Combine pages 1 and 3 of a report with a one-page cover sheet.",
@@ -103,6 +167,39 @@ export const toolGuides = {
     example: "https://ramupod.com",
     result:
       "A QR code containing the website URL. A static code retains that exact address and does not track scans.",
+  },
+  "barcode-generator": {
+    steps: [
+      "Select a barcode format such as CODE 128 for inventory or EAN-13 for retail.",
+      "Enter your value or switch to Bulk Generate for CSV or sequential batches.",
+      "Customize bar dimensions, colors, and quiet zone, then download SVG, PNG, JPEG, PDF, or print labels.",
+    ],
+    example: "SKU-00001 (CODE 128) or 5901234123457 (EAN-13)",
+    result:
+      "A crisp vector or high-resolution barcode with automatic check-digit calculation and scan reliability checks.",
+    related: ["qr-code-generator", "invoice-generator", "pdf-editor"],
+  },
+  "class-schedule-maker": {
+    steps: [
+      "Start from a blank timetable, choose an example semester, or import a CSV or pasted class list.",
+      "Add courses and weekly sessions, check automatic overlap and SKS insights, and organize your week.",
+      "Switch to Schedule Designer or Export to pick a template and download a phone wallpaper, printable PDF, or ICS calendar.",
+    ],
+    example: "Pemrograman Web (3 SKS) on Monday 08:00-10:00 and Wednesday 13:00-15:00",
+    result:
+      "A conflict-checked weekly timetable with credit totals, free-time windows, and export-ready wallpaper or PDF files.",
+    related: ["graduation-thesis-planner", "pomodoro", "notes"],
+  },
+  "citation-generator": {
+    steps: [
+      "Paste a DOI, ISBN, PMID, website URL, or article title into the universal lookup bar, or enter details manually.",
+      "Review retrieved metadata, mark Indonesian single-name or institutional authors if needed, and choose your citation style.",
+      "Copy the formatted bibliography, in-text citation, or footnote, or add references to a project and export DOCX, PDF, BibTeX, or RIS.",
+    ],
+    example: "10.1038/s41586-020-2649-2 (DOI) or 9780134685991 (ISBN)",
+    result:
+      "Standards-based CSL bibliography entries, parenthetical and narrative in-text citations, and quality completeness checks.",
+    related: ["graduation-thesis-planner", "notes", "latex-editor"],
   },
   "svg-optimizer": {
     steps: [
@@ -177,13 +274,13 @@ export const toolGuides = {
   },
   "csv-json-converter": {
     steps: [
-      "Choose a conversion direction and the CSV delimiter.",
-      "Paste CSV with a header row, or JSON containing an array of objects.",
-      "Convert the data, inspect the result, and copy or download it.",
+      "Drop, choose, or paste CSV/TSV data (or switch to JSON → CSV mode).",
+      "Inspect the paginated table, search or filter per column, and run cleaning actions with undo.",
+      "Export the full cleaned dataset as CSV or JSON, or convert JSON arrays back to CSV.",
     ],
-    example: "name,role\nAri,developer",
+    example: 'id,name,phone\n00123,"Ari, Dev",08123456789',
     result:
-      'CSV to JSON produces [{"name":"Ari","role":"developer"}]. CSV values stay strings to preserve identifiers.',
+      "A clean CSV or JSON dataset where leading zeros (00123) and phone numbers stay strings, and filters only affect the preview.",
   },
   "fake-data-generator": {
     steps: [
@@ -520,5 +617,89 @@ export const toolGuides = {
     result:
       "A high-resolution, pixel-perfect code snapshot image with beautiful syntax highlighting, elegant drop shadows, and window borders.",
     related: ["diff-viewer", "curl-to-code", "json-to-typescript"],
+  },
+  "screenshot-studio": {
+    steps: [
+      "Drop, choose, paste from clipboard, or hand off a PNG, JPG, or WebP screenshot from QA Bug Report.",
+      "Draw arrows, highlight boxes, and solid censor boxes, then adjust padding, background, rounded corners, shadow, or browser frame.",
+      "Export a full-resolution PNG where censor boxes permanently overwrite underlying pixels.",
+    ],
+    example:
+      "Prepare a QA bug screenshot by pointing an arrow at a broken button, redacting user tokens with solid boxes, and exporting clean visual evidence.",
+    result:
+      "A crisp PNG at the screenshot's native resolution (plus padding and optional frame) with aligned annotations and irreversible pixel censoring.",
+    related: ["qa-bug-report", "image-resizer", "code-to-image"],
+  },
+  "exif-viewer-remover": {
+    steps: [
+      "Drop, choose, or paste one JPEG (.jpg or .jpeg) photo.",
+      "Inspect camera details, capture time, orientation, GPS coordinates, and ICC color profile status.",
+      "Click Download clean copy to strip EXIF, XMP, IPTC, comments, and thumbnails while keeping the ICC profile.",
+    ],
+    example:
+      "Check a smartphone JPEG for embedded GPS location and strip all private metadata before sharing online.",
+    result:
+      "A verified clean JPEG (<name>-clean.jpg) with private metadata removed, visual orientation preserved, and ICC profile intact.",
+    related: ["image-compressor", "image-resizer", "heic-to-jpg"],
+  },
+  "pdf-compare": {
+    steps: [
+      "Drop or choose the Original PDF and Revised PDF (or load the bundled sample PDFs).",
+      "Review the comparison summary, smart-matched pages, and switch between Side-by-Side, Overlay, Swipe, Blink, Visual Diff, and Text Diff.",
+      "Navigate detected changes and export a local PDF report, CSV diff list, or PNG snapshot.",
+    ],
+    example:
+      "Compare two contract or proposal revisions to spot changed numbers, added clauses, inserted pages, and layout shifts.",
+    result:
+      "A clear page-by-page breakdown of text and visual differences with synchronized navigation and shareable local reports.",
+    related: ["pdf-editor", "pdf-merge-split", "diff-viewer"],
+  },
+  "graphing-calculator": {
+    steps: [
+      "Enter one or more functions (such as f(x) = x^2 - 4, sin(x), or 1/(x-1)) in the expression editor and adjust parameter sliders.",
+      "Pan, zoom, inspect roots and function intersections, or view the interactive table of values.",
+      "Switch to Algebra, Calculus, or Calculator mode to simplify, factor, solve equations, differentiate, integrate, or check your answers.",
+    ],
+    example:
+      "Plot f(x) = x^2 - 4 and g(x) = x + 2 to inspect their intersection points (-2, 0) and (3, 5), or verify a quadratic factorization.",
+    result:
+      "Interactive Cartesian graphs with exact or numerical roots, intersections, symbolic derivations, and exportable PNG, SVG, and CSV outputs.",
+    related: ["scientific-calculator", "percentage-calculator", "unit-converter"],
+  },
+  pomodoro: {
+    steps: [
+      "Choose Focus, Short Break, or Long Break, or pick a routine preset such as Classic Pomodoro (25/5/15) or Deep Work (50/10/20).",
+      "Click Start (or press Space) to begin the session; switch to Stopwatch or other tools anytime while the timer keeps running.",
+      "Customize durations, alarm sounds, and browser notifications in the Settings dialog.",
+    ],
+    example:
+      "Run four 25-minute Focus sessions with 5-minute Short Breaks in between, followed by a 15-minute Long Break.",
+    result:
+      "Timestamp-accurate focus cycles with visual progress, coordinated Web Audio alarms, and optional browser notifications.",
+    related: ["stopwatch", "timer", "notes"],
+  },
+  stopwatch: {
+    steps: [
+      "Click Start (or press Space) to begin measuring elapsed time.",
+      "Click Lap (or press L) while running to record split times and label each lap.",
+      "Copy your lap summary or export all recorded laps as a CSV file.",
+    ],
+    example:
+      "Track multiple sprint intervals, compare fastest and slowest splits automatically, and download stopwatch-laps.csv.",
+    result:
+      "Precise elapsed time and split history that survives tab switches and navigation.",
+    related: ["timer", "pomodoro", "date-calculator"],
+  },
+  timer: {
+    steps: [
+      "Enter hours, minutes, and seconds, paste a duration like 5m or 10:00, or click a quick preset.",
+      "Click Start and use +10s, +30s, +1m, or +5m controls anytime to extend the remaining time.",
+      "Receive a Web Audio chime and optional browser notification when the countdown finishes.",
+    ],
+    example:
+      "Start a 10-minute presentation countdown and add +1m on the fly if Q&A runs long.",
+    result:
+      "Reliable countdown tracking with tab-title updates, fullscreen mode, and cross-tab alarm deduplication.",
+    related: ["pomodoro", "stopwatch", "timestamp-converter"],
   },
 } as const satisfies Record<ToolSlug, ToolGuide>;
