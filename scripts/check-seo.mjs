@@ -127,7 +127,10 @@ for (const path of paths) {
       (category) => path === `/categories/${category.slug}`
     );
     const expectedTools = tools.filter(
-      (tool) => tool.category === category.name && tool.status === "available"
+      (tool) =>
+        (tool.category === category.name ||
+          tool.secondaryCategories?.includes(category.name)) &&
+        tool.status === "available"
     );
     for (const tool of expectedTools) {
       assert.ok(

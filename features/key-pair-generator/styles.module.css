@@ -1,0 +1,133 @@
+.shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-tile);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+}
+
+.mono {
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 13px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chipActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.outputBox {
+  background: var(--surface-inset);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.outputHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.outputTitle {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.codeBlock {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-button);
+  background: var(--palette-green);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  width: fit-content;
+}

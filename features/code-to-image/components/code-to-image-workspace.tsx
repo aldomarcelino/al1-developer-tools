@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
@@ -25,6 +26,7 @@ import { SegmentedTabs, type TabOption } from "@/components/ui/segmented-tabs";
 import { ActionButton } from "@/components/ui/action-button";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import {
   CodeToImageSettings,
   DEFAULT_SETTINGS,
@@ -52,7 +54,170 @@ import {
 } from "../lib/code-to-image-export.ts";
 import styles from "../code-to-image.module.css";
 
+const copyByLocale = {
+  en: {
+    loadedTemplate: (t: string) => `Loaded ${t} template.`,
+    detectedLang: (lang: string) => `Detected language: ${lang.toUpperCase()}`,
+    resetDone: "Reset to default settings.",
+    copiedImg: "Image copied to clipboard! Ready to paste into Twitter, Discord, or Slack.",
+    copyImgErr: "Failed to copy image.",
+    pngDown: (s: number) => `PNG (${s}x) downloaded.`,
+    pngErr: "Failed to export PNG.",
+    svgDown: "Vector SVG downloaded.",
+    svgErr: "Failed to export SVG.",
+    webpDown: "WebP image downloaded.",
+    webpErr: "Failed to export WebP.",
+    darkLabel: "Dark",
+    lightLabel: "Light",
+    aspectRatioOptions: [
+      { value: "auto", label: "Auto Ratio" },
+      { value: "16:9", label: "16:9 (Twitter / YouTube)" },
+      { value: "1:1", label: "1:1 (Square / Instagram)" },
+      { value: "4:5", label: "4:5 (Portrait Feed)" },
+    ],
+    shadowOptions: [
+      { value: "soft", label: "Soft Shadow" },
+      { value: "medium", label: "Medium Shadow" },
+      { value: "dramatic", label: "Dramatic Elevation" },
+      { value: "glow", label: "Neon Glow" },
+      { value: "none", label: "No Shadow" },
+    ],
+    windowStyleOptions: [
+      { value: "macos" as WindowStyle, label: "Mac" },
+      { value: "windows" as WindowStyle, label: "Win" },
+      { value: "minimal" as WindowStyle, label: "Dots" },
+      { value: "none" as WindowStyle, label: "None" },
+    ],
+    codeLangAria: "Code language",
+    editorThemeAria: "Editor theme",
+    paddingLabel: "Padding:",
+    paddingAria: "Padding option",
+    windowLabel: "Window:",
+    windowAria: "Window style option",
+    toggleLinesTitle: "Toggle line numbers",
+    linesLabel: "Lines",
+    toggleWrapTitle: "Toggle auto new line / word wrap for long lines",
+    autoWrapLabel: "Auto Wrap",
+    aspectRatioAria: "Aspect ratio",
+    shadowAria: "Drop shadow",
+    resetTitle: "Reset to default code snippet",
+    copyImgTitle: "Copy high-res image directly to clipboard",
+    copiedBtn: "Copied!",
+    copyImgBtn: "Copy Image",
+    downloadTitle: "Choose format and download image",
+    downloadBtn: "Download",
+    downloadMenuAria: "Download format options",
+    pngTitle: "PNG Image (.png)",
+    pngDesc: "Crisp raster image for Twitter, LinkedIn, Slack & presentations",
+    scaleLabel: "Scale:",
+    svgTitle: "SVG Vector (.svg)",
+    svgDesc: "Scalable vector graphic for web designs, Figma & Illustrator",
+    webpTitle: "WebP Image (.webp)",
+    webpDesc: "Modern lightweight compressed web image format",
+    bgLabel: "Background:",
+    bgPresetAria: "Background preset",
+    noBgTitle: "No background (Transparent)",
+    customBgTitle: (hex: string) => `Custom Color: ${hex} (click to pick)`,
+    pickBgAria: "Pick custom background color",
+    templatesLabel: "Templates:",
+    loadTemplateTitle: (t: string) => `Load ${t}`,
+    detectLangTitle: "Auto detect language from code",
+    detectLangBtn: "Detect Lang",
+    untitled: "Untitled",
+    renameTitle: "Click to rename file/window title",
+    fileTitleAria: "File title",
+    codePlaceholder: "Type or paste your code directly here...",
+    codeEditorAria: "Direct code editor",
+    tipDirect: "Direct Editing:",
+    tipBody1: "Click anywhere on the code or title above to edit live. Press",
+    tipBody2: "for indentation. Auto new line breaks long lines smoothly.",
+    resolutionLabel: "Resolution:",
+    statsSummary: (lines: number, chars: number) => `${lines} lines · ${chars} chars`,
+  },
+  id: {
+    loadedTemplate: (t: string) => `Template ${t} dimuat.`,
+    detectedLang: (lang: string) => `Bahasa terdeteksi: ${lang.toUpperCase()}`,
+    resetDone: "Pengaturan dikembalikan ke setelan awal.",
+    copiedImg: "Gambar tersalin ke clipboard! Siap ditempel ke X, Discord, atau Slack.",
+    copyImgErr: "Gagal menyalin gambar.",
+    pngDown: (s: number) => `Gambar PNG (${s}x) diunduh.`,
+    pngErr: "Gagal mengekspor PNG.",
+    svgDown: "Vektor SVG diunduh.",
+    svgErr: "Gagal mengekspor SVG.",
+    webpDown: "Gambar WebP diunduh.",
+    webpErr: "Gagal mengekspor WebP.",
+    darkLabel: "Gelap",
+    lightLabel: "Terang",
+    aspectRatioOptions: [
+      { value: "auto", label: "Rasio Otomatis" },
+      { value: "16:9", label: "16:9 (X / YouTube)" },
+      { value: "1:1", label: "1:1 (Persegi / Instagram)" },
+      { value: "4:5", label: "4:5 (Feed Potret)" },
+    ],
+    shadowOptions: [
+      { value: "soft", label: "Bayangan Halus" },
+      { value: "medium", label: "Bayangan Sedang" },
+      { value: "dramatic", label: "Bayangan Tegas" },
+      { value: "glow", label: "Cahaya Neon" },
+      { value: "none", label: "Tanpa Bayangan" },
+    ],
+    windowStyleOptions: [
+      { value: "macos" as WindowStyle, label: "Mac" },
+      { value: "windows" as WindowStyle, label: "Win" },
+      { value: "minimal" as WindowStyle, label: "Titik" },
+      { value: "none" as WindowStyle, label: "Polos" },
+    ],
+    codeLangAria: "Bahasa pemrograman",
+    editorThemeAria: "Tema editor",
+    paddingLabel: "Jarak:",
+    paddingAria: "Opsi padding",
+    windowLabel: "Jendela:",
+    windowAria: "Opsi gaya jendela",
+    toggleLinesTitle: "Tampilkan atau sembunyikan nomor baris",
+    linesLabel: "Baris",
+    toggleWrapTitle: "Aktifkan bungkus baris otomatis untuk baris panjang",
+    autoWrapLabel: "Bungkus Baris",
+    aspectRatioAria: "Rasio aspek",
+    shadowAria: "Bayangan",
+    resetTitle: "Kembalikan ke cuplikan kode awal",
+    copyImgTitle: "Salin gambar resolusi tinggi langsung ke clipboard",
+    copiedBtn: "Tersalin!",
+    copyImgBtn: "Salin Gambar",
+    downloadTitle: "Pilih format dan unduh gambar",
+    downloadBtn: "Unduh",
+    downloadMenuAria: "Pilihan format unduhan",
+    pngTitle: "Gambar PNG (.png)",
+    pngDesc: "Gambar tajam untuk X, LinkedIn, Slack & slide presentasi",
+    scaleLabel: "Skala:",
+    svgTitle: "Vektor SVG (.svg)",
+    svgDesc: "Grafis vektor fleksibel untuk desain web, Figma & Illustrator",
+    webpTitle: "Gambar WebP (.webp)",
+    webpDesc: "Format gambar web modern dengan ukuran ringan",
+    bgLabel: "Latar:",
+    bgPresetAria: "Preset latar belakang",
+    noBgTitle: "Tanpa latar belakang (Transparan)",
+    customBgTitle: (hex: string) => `Warna Kustom: ${hex} (klik untuk pilih)`,
+    pickBgAria: "Pilih warna latar belakang kustom",
+    templatesLabel: "Contoh:",
+    loadTemplateTitle: (t: string) => `Muat ${t}`,
+    detectLangTitle: "Deteksi bahasa pemrograman secara otomatis",
+    detectLangBtn: "Deteksi Bahasa",
+    untitled: "Tanpa Judul",
+    renameTitle: "Klik untuk mengubah judul file/jendela",
+    fileTitleAria: "Judul file",
+    codePlaceholder: "Ketik atau tempel kode Anda langsung di sini...",
+    codeEditorAria: "Editor kode langsung",
+    tipDirect: "Edit Langsung:",
+    tipBody1: "Klik bagian kode atau judul di atas untuk mengedit langsung. Tekan",
+    tipBody2: "untuk indentasi. Baris panjang otomatis dibungkus rapi.",
+    resolutionLabel: "Resolusi:",
+    statsSummary: (lines: number, chars: number) => `${lines} baris · ${chars} karakter`,
+  },
+} as const;
+
 export function CodeToImageWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [settings, setSettings] = useState<CodeToImageSettings>(DEFAULT_SETTINGS);
   const [exportScale, setExportScale] = useState<1 | 2 | 3>(2);
   const [isExporting, setIsExporting] = useState<boolean>(false);
@@ -156,9 +321,9 @@ export function CodeToImageWorkspace() {
         language: tmpl.language,
         title: tmpl.title,
       }));
-      showSnackbar(`Loaded ${tmpl.title} template.`);
+      showSnackbar(c.loadedTemplate(tmpl.title));
     },
-    [showSnackbar]
+    [showSnackbar, c]
   );
 
   // Auto detect language
@@ -166,15 +331,15 @@ export function CodeToImageWorkspace() {
     const detected = autoDetectLanguage(settings.code);
     if (detected) {
       updateSetting("language", detected);
-      showSnackbar(`Detected language: ${detected.toUpperCase()}`);
+      showSnackbar(c.detectedLang(detected));
     }
-  }, [settings.code, updateSetting, showSnackbar]);
+  }, [settings.code, updateSetting, showSnackbar, c]);
 
   // Reset to default
   const handleReset = useCallback(() => {
     setSettings(DEFAULT_SETTINGS);
-    showSnackbar("Reset to default settings.");
-  }, [showSnackbar]);
+    showSnackbar(c.resetDone);
+  }, [showSnackbar, c]);
 
   // Copy PNG image to clipboard
   const handleCopyImage = useCallback(async () => {
@@ -185,15 +350,15 @@ export function CodeToImageWorkspace() {
       await copyCodeImageToClipboard(settings, exportScale);
       trackToolUsed("code-to-image");
       setIsCopied(true);
-      showSnackbar("Image copied to clipboard! Ready to paste into Twitter, Discord, or Slack.");
+      showSnackbar(c.copiedImg);
       setTimeout(() => setIsCopied(false), 2500);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to copy image.";
+      const msg = err instanceof Error ? err.message : c.copyImgErr;
       showSnackbar(msg, "error");
     } finally {
       setIsExporting(false);
     }
-  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar]);
+  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar, c]);
 
   // Download PNG
   const handleDownloadPng = useCallback(async () => {
@@ -203,26 +368,26 @@ export function CodeToImageWorkspace() {
     try {
       await exportCodeToPng(settings, exportScale);
       trackToolUsed("code-to-image");
-      showSnackbar(`PNG (${exportScale}x) downloaded.`);
+      showSnackbar(c.pngDown(exportScale));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to export PNG.";
+      const msg = err instanceof Error ? err.message : c.pngErr;
       showSnackbar(msg, "error");
     } finally {
       setIsExporting(false);
     }
-  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar]);
+  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar, c]);
 
   // Download SVG
   const handleDownloadSvg = useCallback(() => {
     dismissSnackbar();
     try {
       exportCodeToSvg(settings);
-      showSnackbar("Vector SVG downloaded.");
+      showSnackbar(c.svgDown);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to export SVG.";
+      const msg = err instanceof Error ? err.message : c.svgErr;
       showSnackbar(msg, "error");
     }
-  }, [settings, dismissSnackbar, showSnackbar]);
+  }, [settings, dismissSnackbar, showSnackbar, c]);
 
   // Download WebP
   const handleDownloadWebp = useCallback(async () => {
@@ -232,14 +397,14 @@ export function CodeToImageWorkspace() {
     try {
       await exportCodeToWebp(settings, exportScale);
       trackToolUsed("code-to-image");
-      showSnackbar("WebP image downloaded.");
+      showSnackbar(c.webpDown);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to export WebP.";
+      const msg = err instanceof Error ? err.message : c.webpErr;
       showSnackbar(msg, "error");
     } finally {
       setIsExporting(false);
     }
-  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar]);
+  }, [settings, exportScale, isExporting, dismissSnackbar, showSnackbar, c]);
 
   // Map shadow setting to CSS class
   const shadowClass = useMemo(() => {
@@ -266,7 +431,7 @@ export function CodeToImageWorkspace() {
     }
     if (settings.background === "custom") {
       return {
-        background: settings.customBackground || "#176c4b",
+        background: settings.customBackground || BRAND_COLORS.success,
       };
     }
     return {
@@ -299,30 +464,19 @@ export function CodeToImageWorkspace() {
     () =>
       Object.entries(THEMES).map(([key, theme]) => ({
         value: key,
-        label: `${theme.name} (${theme.isDark ? "Dark" : "Light"})`,
+        label: `${theme.name} (${theme.isDark ? c.darkLabel : c.lightLabel})`,
       })),
-    []
+    [c.darkLabel, c.lightLabel]
   );
 
   const aspectRatioOptions = useMemo(
-    () => [
-      { value: "auto", label: "Auto Ratio" },
-      { value: "16:9", label: "16:9 (Twitter / YouTube)" },
-      { value: "1:1", label: "1:1 (Square / Instagram)" },
-      { value: "4:5", label: "4:5 (Portrait Feed)" },
-    ],
-    []
+    () => [...c.aspectRatioOptions],
+    [c.aspectRatioOptions]
   );
 
   const shadowOptions = useMemo(
-    () => [
-      { value: "soft", label: "Soft Shadow" },
-      { value: "medium", label: "Medium Shadow" },
-      { value: "dramatic", label: "Dramatic Elevation" },
-      { value: "glow", label: "Neon Glow" },
-      { value: "none", label: "No Shadow" },
-    ],
-    []
+    () => [...c.shadowOptions],
+    [c.shadowOptions]
   );
 
   // Tab options for SegmentedTabs
@@ -337,13 +491,8 @@ export function CodeToImageWorkspace() {
   );
 
   const windowStyleOptions: TabOption<WindowStyle>[] = useMemo(
-    () => [
-      { value: "macos", label: "Mac" },
-      { value: "windows", label: "Win" },
-      { value: "minimal", label: "Dots" },
-      { value: "none", label: "None" },
-    ],
-    []
+    () => [...c.windowStyleOptions],
+    [c.windowStyleOptions]
   );
 
   return (
@@ -359,7 +508,7 @@ export function CodeToImageWorkspace() {
               {/* Language CustomSelect */}
               <div className={styles.controlItem}>
                 <CustomSelect
-                  ariaLabel="Code language"
+                  ariaLabel={c.codeLangAria}
                   value={settings.language}
                   onChange={(val) => updateSetting("language", val as SupportedLanguage)}
                   options={languageOptions}
@@ -369,7 +518,7 @@ export function CodeToImageWorkspace() {
               {/* Theme CustomSelect */}
               <div className={styles.controlItem}>
                 <CustomSelect
-                  ariaLabel="Editor theme"
+                  ariaLabel={c.editorThemeAria}
                   value={settings.theme}
                   onChange={(val) => updateSetting("theme", val as ThemeId)}
                   options={themeOptions}
@@ -378,25 +527,25 @@ export function CodeToImageWorkspace() {
 
               {/* Padding SegmentedTabs */}
               <div className={styles.controlItem}>
-                <label>Padding:</label>
+                <label>{c.paddingLabel}</label>
                 <SegmentedTabs
                   size="sm"
                   value={String(settings.padding)}
                   onChange={(val) => updateSetting("padding", Number(val))}
                   options={paddingOptions}
-                  ariaLabel="Padding option"
+                  ariaLabel={c.paddingAria}
                 />
               </div>
 
               {/* Window Style SegmentedTabs */}
               <div className={styles.controlItem}>
-                <label>Window:</label>
+                <label>{c.windowLabel}</label>
                 <SegmentedTabs<WindowStyle>
                   size="sm"
                   value={settings.windowStyle}
                   onChange={(val) => updateSetting("windowStyle", val)}
                   options={windowStyleOptions}
-                  ariaLabel="Window style option"
+                  ariaLabel={c.windowAria}
                 />
               </div>
             </div>
@@ -408,10 +557,10 @@ export function CodeToImageWorkspace() {
                 type="button"
                 className={`${styles.iconToggleBtn} ${settings.showLineNumbers ? styles.iconToggleBtnActive : ""}`}
                 onClick={() => updateSetting("showLineNumbers", !settings.showLineNumbers)}
-                title="Toggle line numbers"
+                title={c.toggleLinesTitle}
               >
                 <Hash size={14} />
-                <span>Lines</span>
+                <span>{c.linesLabel}</span>
               </button>
 
               {/* Auto Wrap / Auto New Line Toggle */}
@@ -419,16 +568,16 @@ export function CodeToImageWorkspace() {
                 type="button"
                 className={`${styles.iconToggleBtn} ${isAutoWrap ? styles.iconToggleBtnActive : ""}`}
                 onClick={() => updateSetting("autoWrap", !isAutoWrap)}
-                title="Toggle auto new line / word wrap for long lines"
+                title={c.toggleWrapTitle}
               >
                 <WrapText size={14} />
-                <span>Auto Wrap</span>
+                <span>{c.autoWrapLabel}</span>
               </button>
 
               {/* Aspect Ratio CustomSelect */}
               <div className={styles.controlItem}>
                 <CustomSelect
-                  ariaLabel="Aspect ratio"
+                  ariaLabel={c.aspectRatioAria}
                   value={settings.aspectRatio}
                   onChange={(val) => updateSetting("aspectRatio", val as AspectRatio)}
                   options={aspectRatioOptions}
@@ -442,7 +591,7 @@ export function CodeToImageWorkspace() {
             {/* Drop Shadow CustomSelect */}
             <div className={styles.controlItem}>
               <CustomSelect
-                ariaLabel="Drop shadow"
+                ariaLabel={c.shadowAria}
                 value={settings.shadow}
                 onChange={(val) => updateSetting("shadow", val as ShadowOption)}
                 options={shadowOptions}
@@ -456,7 +605,7 @@ export function CodeToImageWorkspace() {
                 variant="ghost"
                 size="md"
                 onClick={handleReset}
-                title="Reset to default code snippet"
+                title={c.resetTitle}
                 iconOnly
               >
                 <RotateCcw size={15} />
@@ -468,10 +617,10 @@ export function CodeToImageWorkspace() {
                 size="md"
                 onClick={handleCopyImage}
                 disabled={isExporting}
-                title="Copy high-res image directly to clipboard"
+                title={c.copyImgTitle}
               >
                 {isCopied ? <Check size={16} /> : <Copy size={16} />}
-                <span>{isCopied ? "Copied!" : "Copy Image"}</span>
+                <span>{isCopied ? c.copiedBtn : c.copyImgBtn}</span>
               </ActionButton>
 
               {/* 3. Primary Download Button with Format Dropdown Popover */}
@@ -481,12 +630,12 @@ export function CodeToImageWorkspace() {
                   size="md"
                   onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
                   disabled={isExporting}
-                  title="Choose format and download image"
+                  title={c.downloadTitle}
                   aria-expanded={isDownloadMenuOpen}
                   aria-haspopup="menu"
                 >
                   <Download size={15} />
-                  <span>Download</span>
+                  <span>{c.downloadBtn}</span>
                   <ChevronDown
                     size={14}
                     style={{
@@ -497,7 +646,7 @@ export function CodeToImageWorkspace() {
                 </ActionButton>
 
                 {isDownloadMenuOpen && (
-                  <div className={styles.downloadMenu} role="menu" aria-label="Download format options">
+                  <div className={styles.downloadMenu} role="menu" aria-label={c.downloadMenuAria}>
                     {/* PNG Option */}
                     <div
                       className={styles.downloadMenuItem}
@@ -511,17 +660,17 @@ export function CodeToImageWorkspace() {
                       <div className={styles.downloadMenuHeader}>
                         <div className={styles.downloadMenuTitle}>
                           <ImageIcon size={15} />
-                          <span>PNG Image (.png)</span>
+                          <span>{c.pngTitle}</span>
                         </div>
                         <span style={{ fontSize: 11, color: "var(--green)", fontWeight: 700 }}>
                           {exportScale}x
                         </span>
                       </div>
-                      <div className={styles.downloadMenuDesc}>
-                        Crisp raster image for Twitter, LinkedIn, Slack & presentations
-                      </div>
+                      <div className={styles.downloadMenuDesc}>{c.pngDesc}</div>
                       <div className={styles.resolutionRow} onClick={(e) => e.stopPropagation()}>
-                        <span style={{ fontSize: 11, color: "var(--muted)", marginRight: 4 }}>Scale:</span>
+                        <span style={{ fontSize: 11, color: "var(--muted)", marginRight: 4 }}>
+                          {c.scaleLabel}
+                        </span>
                         {([1, 2, 3] as const).map((s) => (
                           <button
                             key={s}
@@ -551,12 +700,10 @@ export function CodeToImageWorkspace() {
                       <div className={styles.downloadMenuHeader}>
                         <div className={styles.downloadMenuTitle}>
                           <FileCode size={15} />
-                          <span>SVG Vector (.svg)</span>
+                          <span>{c.svgTitle}</span>
                         </div>
                       </div>
-                      <div className={styles.downloadMenuDesc}>
-                        Scalable vector graphic for web designs, Figma & Illustrator
-                      </div>
+                      <div className={styles.downloadMenuDesc}>{c.svgDesc}</div>
                     </button>
 
                     {/* WebP Option */}
@@ -572,13 +719,11 @@ export function CodeToImageWorkspace() {
                       <div className={styles.downloadMenuHeader}>
                         <div className={styles.downloadMenuTitle}>
                           <ImageIcon size={15} />
-                          <span>WebP Image (.webp)</span>
+                          <span>{c.webpTitle}</span>
                         </div>
                         <span style={{ fontSize: 11, color: "var(--muted)" }}>{exportScale}x</span>
                       </div>
-                      <div className={styles.downloadMenuDesc}>
-                        Modern lightweight compressed web image format
-                      </div>
+                      <div className={styles.downloadMenuDesc}>{c.webpDesc}</div>
                     </button>
                   </div>
                 )}
@@ -590,8 +735,8 @@ export function CodeToImageWorkspace() {
           <div className={styles.templatesBar}>
             <div className={styles.backgroundSection}>
               <Palette size={14} />
-              <span>Background:</span>
-              <div className={styles.swatchesRow} role="radiogroup" aria-label="Background preset">
+              <span>{c.bgLabel}</span>
+              <div className={styles.swatchesRow} role="radiogroup" aria-label={c.bgPresetAria}>
                 {/* Standard Preset Swatches */}
                 {Object.values(BACKGROUND_PRESETS)
                   .filter((bg) => bg.id !== "custom" && bg.id !== "transparent")
@@ -621,7 +766,7 @@ export function CodeToImageWorkspace() {
                   type="button"
                   role="radio"
                   aria-checked={settings.background === "transparent"}
-                  title="No background (Transparent)"
+                  title={c.noBgTitle}
                   className={`${styles.swatchButton} ${styles.swatchTransparent} ${
                     settings.background === "transparent" ? styles.swatchButtonActive : ""
                   }`}
@@ -640,19 +785,19 @@ export function CodeToImageWorkspace() {
                     settings.background === "custom" ? styles.swatchButtonActive : ""
                   }`}
                   style={{
-                    background: settings.customBackground || "#176c4b",
+                    background: settings.customBackground || BRAND_COLORS.success,
                   }}
-                  title={`Custom Color: ${settings.customBackground || "#176c4b"} (click to pick)`}
+                  title={c.customBgTitle(settings.customBackground || BRAND_COLORS.success)}
                 >
                   <input
                     type="color"
-                    value={settings.customBackground || "#176c4b"}
+                    value={settings.customBackground || BRAND_COLORS.success}
                     onChange={(e) => {
                       updateSetting("background", "custom");
                       updateSetting("customBackground", e.target.value);
                     }}
                     className={styles.customColorInput}
-                    aria-label="Pick custom background color"
+                    aria-label={c.pickBgAria}
                   />
                   {settings.background === "custom" ? (
                     <Check size={12} strokeWidth={3} className={styles.swatchCheck} />
@@ -664,14 +809,14 @@ export function CodeToImageWorkspace() {
             </div>
 
             <div className={styles.templatesGroup}>
-              <span>Templates:</span>
+              <span>{c.templatesLabel}</span>
               {Object.entries(CODE_TEMPLATES).map(([key, tmpl]) => (
                 <button
                   key={key}
                   type="button"
                   className={styles.templatePill}
                   onClick={() => handleLoadTemplate(key, tmpl)}
-                  title={`Load ${tmpl.title}`}
+                  title={c.loadTemplateTitle(tmpl.title)}
                 >
                   {key.toUpperCase()}
                 </button>
@@ -681,10 +826,10 @@ export function CodeToImageWorkspace() {
                 type="button"
                 className={styles.templatePill}
                 onClick={handleAutoDetect}
-                title="Auto detect language from code"
+                title={c.detectLangTitle}
               >
                 <Sparkles size={11} style={{ marginRight: 4, display: "inline" }} />
-                Detect Lang
+                {c.detectLangBtn}
               </button>
             </div>
           </div>
@@ -745,14 +890,14 @@ export function CodeToImageWorkspace() {
                     type="text"
                     value={settings.title}
                     onChange={(e) => updateSetting("title", e.target.value)}
-                    placeholder="Untitled"
+                    placeholder={c.untitled}
                     className={styles.windowTitleInput}
                     style={{
                       color: activeTheme.comment,
                       fontFamily: "var(--font-code), 'JetBrains Mono', monospace",
                     }}
-                    title="Click to rename file/window title"
-                    aria-label="File title"
+                    title={c.renameTitle}
+                    aria-label={c.fileTitleAria}
                   />
 
                   {/* Right side controls/badge */}
@@ -833,12 +978,12 @@ export function CodeToImageWorkspace() {
                       caretColor: activeTheme.foreground,
                       paddingLeft: `${textareaPaddingLeft}px`,
                     }}
-                    placeholder="Type or paste your code directly here..."
+                    placeholder={c.codePlaceholder}
                     spellCheck={false}
                     autoCapitalize="off"
                     autoComplete="off"
                     autoCorrect="off"
-                    aria-label="Direct code editor"
+                    aria-label={c.codeEditorAria}
                   />
                 </div>
               </div>
@@ -849,15 +994,15 @@ export function CodeToImageWorkspace() {
         {/* Footer tips */}
         <div className={styles.canvasFooterHelp}>
           <span>
-            💡 <strong>Direct Editing:</strong> Click anywhere on the code or title above to edit live. Press{" "}
+            💡 <strong>{c.tipDirect}</strong> {c.tipBody1}{" "}
             <kbd style={{ padding: "1px 5px", background: "var(--soft)", borderRadius: 4, border: "1px solid var(--border)" }}>
               Tab
             </kbd>{" "}
-            for indentation. Auto new line breaks long lines smoothly.
+            {c.tipBody2}
           </span>
           <div className={styles.footerControlsGroup}>
             <span>
-              Resolution:
+              {c.resolutionLabel}
               {([1, 2, 3] as const).map((s) => (
                 <button
                   key={s}
@@ -870,7 +1015,7 @@ export function CodeToImageWorkspace() {
                     fontSize: 11,
                     fontWeight: exportScale === s ? 700 : 500,
                     background: exportScale === s ? "var(--green)" : "var(--soft)",
-                    color: exportScale === s ? "#ffffff" : "var(--text)",
+                    color: exportScale === s ? BRAND_COLORS.surface : "var(--text)",
                     border: "none",
                     cursor: "pointer",
                   }}
@@ -879,9 +1024,7 @@ export function CodeToImageWorkspace() {
                 </button>
               ))}
             </span>
-            <span>
-              {lineCount} lines · {settings.code.length} chars
-            </span>
+            <span>{c.statsSummary(lineCount, settings.code.length)}</span>
           </div>
         </div>
       </div>

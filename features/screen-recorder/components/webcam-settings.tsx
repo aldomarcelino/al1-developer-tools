@@ -1,6 +1,9 @@
+"use client";
+
 import { Checkbox } from "@/components/ui/checkbox";
 import React, { useEffect, useRef } from "react";
 import { Camera, LayoutGrid, Circle, Square, VideoOff, Eye } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import type {
   WebcamOverlayOptions,
   OverlayPosition,
@@ -8,6 +11,51 @@ import type {
   OverlayShape,
 } from "../lib/canvas-compositor";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    heading: "Webcam Overlay (Picture-in-Picture)",
+    subtitle: "Composite your camera directly into the recorded video stream",
+    enabledText: "Webcam overlay enabled",
+    disabledText: "Enable camera overlay",
+    liveBadge: "Live in video export",
+    screenPosition: "Screen Position",
+    posBottomRight: "Bottom Right",
+    posBottomLeft: "Bottom Left",
+    posTopRight: "Top Right",
+    posTopLeft: "Top Left",
+    overlaySize: "Overlay Size",
+    sizeSmall: "Small (15%)",
+    sizeMedium: "Medium (20%)",
+    sizeLarge: "Large (25%)",
+    overlayShape: "Overlay Shape",
+    circle: "Circle",
+    rounded: "Rounded",
+    previewEmpty: "Camera preview will show here",
+    previewNote: "Camera preview adjusts to selected shape",
+  },
+  id: {
+    heading: "Overlay Webcam (Picture-in-Picture)",
+    subtitle: "Gabungkan tampilan kamera langsung ke dalam video rekaman",
+    enabledText: "Overlay webcam aktif",
+    disabledText: "Aktifkan overlay kamera",
+    liveBadge: "Tampil langsung di video",
+    screenPosition: "Posisi di Layar",
+    posBottomRight: "Kanan Bawah",
+    posBottomLeft: "Kiri Bawah",
+    posTopRight: "Kanan Atas",
+    posTopLeft: "Kiri Atas",
+    overlaySize: "Ukuran Overlay",
+    sizeSmall: "Kecil (15%)",
+    sizeMedium: "Sedang (20%)",
+    sizeLarge: "Besar (25%)",
+    overlayShape: "Bentuk Overlay",
+    circle: "Lingkaran",
+    rounded: "Sudut Membulat",
+    previewEmpty: "Pratinjau kamera akan muncul di sini",
+    previewNote: "Pratinjau kamera menyesuaikan bentuk yang dipilih",
+  },
+} as const;
 
 interface WebcamSettingsProps {
   options: WebcamOverlayOptions;
@@ -24,6 +72,8 @@ export function WebcamSettings({
   webcamPreviewStream,
   onTogglePreview,
 }: WebcamSettingsProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -55,10 +105,10 @@ export function WebcamSettings({
       <div className={styles.sectionHeader}>
         <div className={styles.sectionTitleWrap}>
           <Camera size={18} className={styles.sectionHeaderIcon} />
-          <h3>Webcam Overlay (Picture-in-Picture)</h3>
+          <h3>{copy.heading}</h3>
         </div>
         <span className={styles.sectionSubtitle}>
-          Composite your camera directly into the recorded video stream
+          {copy.subtitle}
         </span>
       </div>
 
@@ -72,12 +122,12 @@ export function WebcamSettings({
           />
           <span className={styles.toggleSlider} />
           <span className={styles.toggleText}>
-            {options.enabled ? "Webcam overlay enabled" : "Enable camera overlay"}
+            {options.enabled ? copy.enabledText : copy.disabledText}
           </span>
         </label>
         {options.enabled && (
           <span className={styles.webcamLiveBadge}>
-            <Eye size={13} /> Live in video export
+            <Eye size={13} /> {copy.liveBadge}
           </span>
         )}
       </div>
@@ -89,14 +139,14 @@ export function WebcamSettings({
             {/* Position */}
             <div className={styles.controlGroup}>
               <label className={styles.controlLabel}>
-                <LayoutGrid size={14} /> Screen Position
+                <LayoutGrid size={14} /> {copy.screenPosition}
               </label>
               <div className={styles.buttonSegment}>
                 {[
-                  { id: "bottom-right", label: "Bottom Right" },
-                  { id: "bottom-left", label: "Bottom Left" },
-                  { id: "top-right", label: "Top Right" },
-                  { id: "top-left", label: "Top Left" },
+                  { id: "bottom-right", label: copy.posBottomRight },
+                  { id: "bottom-left", label: copy.posBottomLeft },
+                  { id: "top-right", label: copy.posTopRight },
+                  { id: "top-left", label: copy.posTopLeft },
                 ].map((pos) => (
                   <button
                     key={pos.id}
@@ -115,12 +165,12 @@ export function WebcamSettings({
 
             {/* Size */}
             <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>Overlay Size</label>
+              <label className={styles.controlLabel}>{copy.overlaySize}</label>
               <div className={styles.buttonSegment}>
                 {[
-                  { id: "small", label: "Small (15%)" },
-                  { id: "medium", label: "Medium (20%)" },
-                  { id: "large", label: "Large (25%)" },
+                  { id: "small", label: copy.sizeSmall },
+                  { id: "medium", label: copy.sizeMedium },
+                  { id: "large", label: copy.sizeLarge },
                 ].map((s) => (
                   <button
                     key={s.id}
@@ -139,7 +189,7 @@ export function WebcamSettings({
 
             {/* Shape */}
             <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>Overlay Shape</label>
+              <label className={styles.controlLabel}>{copy.overlayShape}</label>
               <div className={styles.buttonSegment}>
                 <button
                   type="button"
@@ -149,7 +199,7 @@ export function WebcamSettings({
                   }`}
                   onClick={() => handleShape("circle")}
                 >
-                  <Circle size={14} /> Circle
+                  <Circle size={14} /> {copy.circle}
                 </button>
                 <button
                   type="button"
@@ -159,7 +209,7 @@ export function WebcamSettings({
                   }`}
                   onClick={() => handleShape("rounded")}
                 >
-                  <Square size={14} /> Rounded
+                  <Square size={14} /> {copy.rounded}
                 </button>
               </div>
             </div>
@@ -185,12 +235,12 @@ export function WebcamSettings({
               ) : (
                 <div className={styles.cameraPreviewEmpty}>
                   <VideoOff size={28} />
-                  <span>Camera preview will show here</span>
+                  <span>{copy.previewEmpty}</span>
                 </div>
               )}
             </div>
             <span className={styles.webcamPreviewNote}>
-              Camera preview adjusts to selected shape
+              {copy.previewNote}
             </span>
           </div>
         </div>

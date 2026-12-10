@@ -35,7 +35,9 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { CustomSelect } from "@/components/ui/custom-select";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { diffCalendarDays, getNextActionForApplication, parseLocalDate } from "../lib/attention";
 import { getCompanyAvatarColor, getCompanyInitials } from "../lib/model";
 import {

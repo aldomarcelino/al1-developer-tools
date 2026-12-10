@@ -14,6 +14,7 @@ import { downloadBlob } from "@/lib/browser/download";
 import { createZip } from "@/lib/browser/zip";
 import { formatBytes } from "@/lib/format/file-size";
 import { imageFilename, type ImageMime } from "@/lib/browser/image-codec";
+import { useI18n } from "@/lib/i18n/context";
 import {
   HEIC_MAX_FILES,
   HEIC_MAX_TOTAL_BYTES,
@@ -23,6 +24,105 @@ import {
 import ui from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
 
+const copyByLocale = {
+  en: {
+    skippedMsg: (n: number) => `${n} file(s) skipped. Limit: 20 files and 100 MB total.`,
+    batchExceeds: "Batch output exceeds 150 MB. Remove some files and retry.",
+    conversionFailed: "Conversion failed.",
+    decoderError: "Could not load the local decoder. Reload the page and try again.",
+    zipError:
+      "Could not create the ZIP. Download files individually or try a smaller batch.",
+    introHint:
+      "Make iPhone and HEIF photos easier to share. Convert one image or a batch, entirely on your device.",
+    dropLabel: "Add HEIC images",
+    dropTitle: "Drop HEIC or HEIF photos here",
+    dropDesc: "Up to 20 files · 20 MB per file · 100 MB combined",
+    chooseFiles: "Choose files",
+    settingsAria: "Conversion settings",
+    settingsTitle: "Conversion settings",
+    outputFormat: "Output format",
+    formatOptions: [
+      { value: "image/jpeg", label: "JPG · smaller, easy to share" },
+      { value: "image/png", label: "PNG · lossless output" },
+    ],
+    jpgQuality: (q: number) => `JPG quality · ${q}%`,
+    qualityHint:
+      "PNG is generally larger and ignores JPG quality. Conversion exports the primary still image; photo metadata and Live Photo motion are not preserved.",
+    convertFiles: (n: number) => `Convert ${n > 1 ? `${n} files` : "image"}`,
+    stopConversion: "Stop conversion",
+    serialHint:
+      "One file is processed at a time. The decoder does not report a precise per-file percentage.",
+    queueAria: "File queue",
+    queueTitle: (n: number) => `File queue · ${n}`,
+    clearAll: "Clear all",
+    clearAllFiles: "Clear all files",
+    emptyQueue: "Your selected photos and converted downloads will appear here.",
+    statusSummary: (ready: number, failed: number, busy: boolean) =>
+      `${ready} ready · ${failed} failed${busy ? " · Converting…" : ""}`,
+    progressAria: "Batch conversion progress",
+    statuses: {
+      queued: "Queued",
+      converting: "Converting…",
+      ready: "Ready",
+      error: "Failed",
+    },
+    removeFile: (name: string) => `Remove ${name}`,
+    download: "Download",
+    downloadAllZip: (n: number) => `Download all (${n}) · ZIP`,
+    downloadSingle: "Download converted image",
+    privacyNote:
+      "Your files are processed locally in your browser. They are not uploaded to our server.",
+  },
+  id: {
+    skippedMsg: (n: number) => `${n} file dilewati. Batas: maks. 20 file dan total 100 MB.`,
+    batchExceeds: "Total hasil melebihi 150 MB. Hapus beberapa file lalu coba lagi.",
+    conversionFailed: "Konversi gagal.",
+    decoderError: "Decoder lokal gagal dimuat. Muat ulang halaman lalu coba lagi.",
+    zipError:
+      "Gagal membuat arsip ZIP. Unduh file satu per satu atau kurangi jumlah file.",
+    introHint:
+      "Ubah foto HEIC iPhone atau HEIF agar mudah dibuka di mana saja. Konversi satuan maupun sekaligus langsung di perangkat Anda.",
+    dropLabel: "Tambah gambar HEIC",
+    dropTitle: "Taruh foto HEIC atau HEIF di sini",
+    dropDesc: "Maks. 20 file · 20 MB per file · total 100 MB",
+    chooseFiles: "Pilih file",
+    settingsAria: "Pengaturan konversi",
+    settingsTitle: "Pengaturan konversi",
+    outputFormat: "Format hasil",
+    formatOptions: [
+      { value: "image/jpeg", label: "JPG · ukuran ringkas, mudah dibagikan" },
+      { value: "image/png", label: "PNG · kualitas tanpa kompresi" },
+    ],
+    jpgQuality: (q: number) => `Kualitas JPG · ${q}%`,
+    qualityHint:
+      "PNG umumnya berukuran lebih besar dan mengabaikan setelan kualitas JPG. Hanya frame foto utama yang diekspor; metadata dan animasi Live Photo tidak ikut tersimpan.",
+    convertFiles: (n: number) => (n > 1 ? `Konversi ${n} file` : "Konversi gambar"),
+    stopConversion: "Hentikan proses",
+    serialHint:
+      "File diproses satu per satu secara berurutan agar tetap ringan di memori browser.",
+    queueAria: "Antrean file",
+    queueTitle: (n: number) => `Antrean file · ${n}`,
+    clearAll: "Bersihkan semua",
+    clearAllFiles: "Hapus semua file",
+    emptyQueue: "Foto yang dipilih dan hasil konversinya akan muncul di sini.",
+    statusSummary: (ready: number, failed: number, busy: boolean) =>
+      `${ready} siap · ${failed} gagal${busy ? " · Sedang mengonversi…" : ""}`,
+    progressAria: "Progres konversi batch",
+    statuses: {
+      queued: "Menunggu",
+      converting: "Mengonversi…",
+      ready: "Selesai",
+      error: "Gagal",
+    },
+    removeFile: (name: string) => `Hapus ${name}`,
+    download: "Unduh",
+    downloadAllZip: (n: number) => `Unduh semua (${n}) · ZIP`,
+    downloadSingle: "Unduh gambar hasil konversi",
+    privacyNote:
+      "Semua file diproses langsung di browser Anda tanpa pernah diunggah ke server.",
+  },
+} as const;
+
 type Item = {
   id: string;
   file: File;
@@ -31,6 +131,8 @@ type Item = {
   result?: { blob: Blob; name: string; url: string };
 };
 export function HeicWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [items, setItems] = useState<Item[]>([]);
   const [format, setFormat] = useState<ImageMime>("image/jpeg");
   const [quality, setQuality] = useState(90);
@@ -79,9 +181,7 @@ export function HeicWorkspace() {
       bytes += file.size;
     }
     update(next);
-    setMessage(
-      skipped ? `${skipped} file(s) skipped. Limit: 20 files and 100 MB total.` : ""
-    );
+    setMessage(skipped ? c.skippedMsg(skipped) : "");
   }
   useToolFile("heic-to-jpg", (source) => add([source]));
 
@@ -126,7 +226,7 @@ export function HeicWorkspace() {
           const blob = await convertHeic(item.file, format, quality, abort.signal);
           if (abort.signal.aborted || !mounted.current) break;
           if (bytes + blob.size > HEIC_MAX_RESULT_BYTES)
-            throw new Error("Batch output exceeds 150 MB. Remove some files and retry.");
+            throw new Error(c.batchExceeds);
           bytes += blob.size;
           trackToolUsed("heic-to-jpg");
           const result = {
@@ -147,7 +247,7 @@ export function HeicWorkspace() {
                 ? {
                     ...i,
                     status: "error",
-                    error: e instanceof Error ? e.message : "Conversion failed.",
+                    error: e instanceof Error ? e.message : c.conversionFailed,
                   }
                 : i
             )
@@ -155,8 +255,7 @@ export function HeicWorkspace() {
         }
       }
     } catch {
-      if (mounted.current)
-        setMessage("Could not load the local decoder. Reload the page and try again.");
+      if (mounted.current) setMessage(c.decoderError);
     } finally {
       if (mounted.current) {
         update(
@@ -186,10 +285,7 @@ export function HeicWorkspace() {
           );
       }
     } catch {
-      if (mounted.current)
-        setMessage(
-          "Could not create the ZIP. Download files individually or try a smaller batch."
-        );
+      if (mounted.current) setMessage(c.zipError);
     } finally {
       if (mounted.current) setZipping(false);
     }
@@ -197,43 +293,37 @@ export function HeicWorkspace() {
   return (
     <div className={`workspace-page page-width ${ui.toolkit} ${styles.scope}`}>
       <ToolHeader toolSlug="heic-to-jpg" title="HEIC to JPG / PNG Converter" icon={<ImageUp size={24} />} />
-      <p className={ui.hint}>
-        Make iPhone and HEIF photos easier to share. Convert one image or a batch,
-        entirely on your device.
-      </p>
+      <p className={ui.hint}>{c.introHint}</p>
       <DropArea
         className={styles.upload}
-        label="Add HEIC images"
-        title="Drop HEIC or HEIF photos here"
-        description="Up to 20 files · 20 MB per file · 100 MB combined"
+        label={c.dropLabel}
+        title={c.dropTitle}
+        description={c.dropDesc}
         icon={<Upload size={26} />}
         accept=".heic,.heif,image/heic,image/heif"
         multiple
         disabled={busy || zipping}
-        buttonLabel="Choose files"
+        buttonLabel={c.chooseFiles}
         buttonIcon={null}
         onFiles={add}
       />
       <div className={`${ui.layout} ${styles.content}`}>
         <section
           className={`${ui.panel} ${ui.stack} ${styles.panel}`}
-          aria-label="Conversion settings"
+          aria-label={c.settingsAria}
         >
-          <h2>Conversion settings</h2>
+          <h2>{c.settingsTitle}</h2>
           <CustomSelect
             layout="stacked"
             className={styles.formatSelect}
-            label="Output format"
+            label={c.outputFormat}
             value={format}
             disabled={busy || zipping}
             onChange={(v) => setFormat(v as ImageMime)}
-            options={[
-              { value: "image/jpeg", label: "JPG · smaller, easy to share" },
-              { value: "image/png", label: "PNG · lossless output" },
-            ]}
+            options={[...c.formatOptions]}
           />
           <label className={ui.field}>
-            JPG quality · {quality}%
+            {c.jpgQuality(quality)}
             <RangeInput
               min={10}
               max={100}
@@ -242,10 +332,7 @@ export function HeicWorkspace() {
               onChange={(e) => setQuality(Number(e.target.value))}
             />
           </label>
-          <p className={ui.hint}>
-            PNG is generally larger and ignores JPG quality. Conversion exports the
-            primary still image; photo metadata and Live Photo motion are not preserved.
-          </p>
+          <p className={ui.hint}>{c.qualityHint}</p>
           <div className={ui.row}>
             <ActionButton
               variant="primary"
@@ -253,31 +340,28 @@ export function HeicWorkspace() {
               disabled={!items.length || zipping}
               onClick={() => void convert()}
             >
-              Convert {items.length > 1 ? `${items.length} files` : "image"}
+              {c.convertFiles(items.length)}
             </ActionButton>
             {busy && (
               <ActionButton onClick={() => controller.current?.abort()}>
-                Stop conversion
+                {c.stopConversion}
               </ActionButton>
             )}
           </div>
-          <p className={ui.hint}>
-            One file is processed at a time. The decoder does not report a precise
-            per-file percentage.
-          </p>
+          <p className={ui.hint}>{c.serialHint}</p>
         </section>
         <section
           className={`${ui.panel} ${ui.stack} ${styles.panel}`}
-          aria-label="File queue"
+          aria-label={c.queueAria}
         >
           <div className={`${ui.row} ${styles.queueHeading}`}>
-            <h2>File queue · {items.length}</h2>
+            <h2>{c.queueTitle(items.length)}</h2>
             <ActionButton
               size="sm"
               iconOnly
               variant="danger"
-              aria-label="Clear all"
-              tooltip="Clear all files"
+              aria-label={c.clearAll}
+              tooltip={c.clearAllFiles}
               disabled={!items.length || busy || zipping}
               onClick={() => remove()}
             >
@@ -285,18 +369,18 @@ export function HeicWorkspace() {
             </ActionButton>
           </div>
           {!items.length ? (
-            <p className={ui.hint}>
-              Your selected photos and converted downloads will appear here.
-            </p>
+            <p className={ui.hint}>{c.emptyQueue}</p>
           ) : (
             <>
               <p className={ui.hint} role="status">
-                {results.length} ready ·{" "}
-                {items.filter((i) => i.status === "error").length} failed
-                {busy ? " · Converting…" : ""}
+                {c.statusSummary(
+                  results.length,
+                  items.filter((i) => i.status === "error").length,
+                  busy
+                )}
               </p>
               <progress
-                aria-label="Batch conversion progress"
+                aria-label={c.progressAria}
                 max={items.length}
                 value={items.filter((i) => ["ready", "error"].includes(i.status)).length}
                 className={styles.progress}
@@ -309,14 +393,13 @@ export function HeicWorkspace() {
                 <div className={styles.file}>
                   <strong>{item.file.name}</strong>
                   <span>
-                    {formatBytes(item.file.size)} ·{" "}
-                    {item.status === "converting" ? "Converting…" : item.status}
+                    {formatBytes(item.file.size)} · {c.statuses[item.status]}
                   </span>
                 </div>
                 <ActionButton
                   iconOnly
                   size="sm"
-                  aria-label={`Remove ${item.file.name}`}
+                  aria-label={c.removeFile(item.file.name)}
                   disabled={busy || zipping}
                   onClick={() => remove(item.id)}
                 >
@@ -337,7 +420,7 @@ export function HeicWorkspace() {
                       onClick={() => downloadBlob(item.result!.blob, item.result!.name)}
                     >
                       <Download size={14} />
-                      Download
+                      {c.download}
                     </ActionButton>
                   </div>
                 )}
@@ -352,9 +435,7 @@ export function HeicWorkspace() {
               onClick={() => void downloadAll()}
             >
               <Download size={15} />
-              {results.length > 1
-                ? `Download all (${results.length}) · ZIP`
-                : "Download converted image"}
+              {results.length > 1 ? c.downloadAllZip(results.length) : c.downloadSingle}
             </ActionButton>
           )}
         </section>
@@ -364,10 +445,7 @@ export function HeicWorkspace() {
           {message}
         </p>
       )}
-      <p className={`${ui.hint} ${styles.privacy}`}>
-        Your files are processed locally in your browser. They are not uploaded to our
-        server.
-      </p>
+      <p className={`${ui.hint} ${styles.privacy}`}>{c.privacyNote}</p>
     </div>
   );
 }

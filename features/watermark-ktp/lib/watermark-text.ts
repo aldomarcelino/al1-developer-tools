@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type {
   PurposePresetKey,
   WatermarkConfig,
@@ -51,7 +52,7 @@ export function createDefaultWatermarkConfig(now = new Date()): WatermarkConfig 
     customText: "",
     uppercase: true,
     layout: "diagonal",
-    color: "#3F4238",
+    color: BRAND_COLORS.ink,
     opacity: 0.25,
     fontSizeScale: 1,
     fontWeight: 600,

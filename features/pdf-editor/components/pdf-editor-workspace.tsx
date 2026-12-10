@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -52,6 +53,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import { validatePdfFile } from "@/lib/pdf/validate-file";
 import { downloadBlob } from "@/lib/browser/download";
 import { SignatureModal } from "./signature-modal";
@@ -75,57 +77,22 @@ import styles from "../styles.module.css";
 const FONT_SIZES = [
   6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72, 96, 120, 144,
 ];
-const ANNOTATION_TOOLS = [
-  { value: "hand", label: "Hand", icon: Hand, hint: "Drag to pan the document." },
-  {
-    value: "select",
-    label: "Select",
-    icon: MousePointer,
-    hint: "Drag an annotation to move it, or drag its corners to resize. Double-click text to edit it.",
-  },
-  {
-    value: "text",
-    label: "Text",
-    icon: Type,
-    hint: "Click the page and start typing. The text box grows with your text.",
-  },
-  {
-    value: "whiteout",
-    label: "Whiteout",
-    icon: Eraser,
-    hint: "Drag to cover an area visually with white.",
-  },
-  {
-    value: "redact",
-    label: "Redact",
-    icon: EyeOff,
-    hint: "Drag to black out sensitive text or regions.",
-  },
+const annotationTools = [
+  { value: "hand", icon: Hand, labelKey: "hand", hintKey: "handHint" },
+  { value: "select", icon: MousePointer, labelKey: "select", hintKey: "selectHint" },
+  { value: "text", icon: Type, labelKey: "text", hintKey: "textHint" },
+  { value: "whiteout", icon: Eraser, labelKey: "whiteout", hintKey: "whiteoutHint" },
+  { value: "redact", icon: EyeOff, labelKey: "redact", hintKey: "redactHint" },
   {
     value: "highlight",
-    label: "Highlight",
     icon: Highlighter,
-    hint: "Drag over an area to highlight it.",
+    labelKey: "highlight",
+    hintKey: "highlightHint",
   },
-  {
-    value: "rectangle",
-    label: "Rectangle",
-    icon: Square,
-    hint: "Drag to draw a rectangle.",
-  },
-  { value: "circle", label: "Circle", icon: Circle, hint: "Drag to draw an ellipse." },
-  {
-    value: "arrow",
-    label: "Arrow",
-    icon: ArrowUpRight,
-    hint: "Drag to draw a directional arrow.",
-  },
-  {
-    value: "line",
-    label: "Line",
-    icon: Minus,
-    hint: "Drag to draw a straight line.",
-  },
+  { value: "rectangle", icon: Square, labelKey: "rectangle", hintKey: "rectangleHint" },
+  { value: "circle", icon: Circle, labelKey: "circle", hintKey: "circleHint" },
+  { value: "arrow", icon: ArrowUpRight, labelKey: "arrow", hintKey: "arrowHint" },
+  { value: "line", icon: Minus, labelKey: "line", hintKey: "lineHint" },
 ] as const;
 
 const MOBILE_QUERY = "(max-width: 960px)";
@@ -138,6 +105,16 @@ const getMobileSnapshot = () => window.matchMedia(MOBILE_QUERY).matches;
 const getServerMobileSnapshot = () => false;
 
 export function PdfEditorWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.pdfEditor;
+  const localizedTools = annotationTools.map(({ value, icon, labelKey, hintKey }) => ({
+    value,
+    icon,
+    label: copy[labelKey],
+    hint: copy[hintKey],
+  }));
+  const annotationNames: Record<string, string> = copy.annotationNames;
+  const colors: Record<string, string> = copy.colors;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const isMobile = useSyncExternalStore(
     subscribeMobile,
@@ -190,11 +167,11 @@ export function PdfEditorWorkspace() {
   const [activeTool, setActiveTool] = useState<EditorToolMode>("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [textColor, setTextColor] = useState<string>("#000000");
+  const [textColor, setTextColor] = useState<string>(BRAND_COLORS.ink);
   const [fontSize, setFontSize] = useState<number>(12);
   const [fontFamily, setFontFamily] = useState<PdfFontFamily>("Helvetica");
-  const [highlightColor, setHighlightColor] = useState<string>("#fde047");
-  const [strokeColor, setStrokeColor] = useState<string>("#2563eb");
+  const [highlightColor, setHighlightColor] = useState<string>(BRAND_COLORS.lime);
+  const [strokeColor, setStrokeColor] = useState<string>(BRAND_COLORS.lilac);
   const [strokeWidth, setStrokeWidth] = useState<number>(2);
   const [watermarkText, setWatermarkText] = useState<string>("");
   const [addPageNumbers, setAddPageNumbers] = useState<boolean>(false);
@@ -260,7 +237,7 @@ export function PdfEditorWorkspace() {
     const selectedFile = files[0];
     const validation = validatePdfFile(selectedFile);
     if (!validation.valid) {
-      showSnackbar(validation.error || "Invalid PDF file.", "error");
+      showSnackbar((locale === "en" && validation.error) || copy.invalid, "error");
       return;
     }
 
@@ -286,12 +263,14 @@ export function PdfEditorWorkspace() {
       setMobilePanel(null);
       setExpanded(window.matchMedia(MOBILE_QUERY).matches);
       setActiveTool(window.matchMedia(MOBILE_QUERY).matches ? "hand" : "select");
-      showSnackbar(`Loaded ${selectedFile.name} (${doc.numPages} pages)`, "success");
-    } catch {
       showSnackbar(
-        "Failed to open PDF. File might be corrupted or password-protected.",
-        "error"
+        copy.loaded
+          .replace("{count}", String(doc.numPages))
+          .replace("{name}", () => selectedFile.name),
+        "success"
       );
+    } catch {
+      showSnackbar(copy.openFailed, "error");
     }
   };
 
@@ -457,10 +436,7 @@ export function PdfEditorWorkspace() {
           !cancelled &&
           !(error instanceof Error && error.name === "RenderingCancelledException")
         ) {
-          showSnackbar(
-            "Could not display this page. Try another page or reload the PDF.",
-            "error"
-          );
+          showSnackbar(copy.renderFailed, "error");
         }
       }
     }
@@ -476,6 +452,7 @@ export function PdfEditorWorkspace() {
     fitToWidth,
     viewportWidth,
     pageRotations,
+    copy.renderFailed,
     showSnackbar,
   ]);
 
@@ -520,7 +497,7 @@ export function PdfEditorWorkspace() {
       ...prev,
       [currentPage]: ((prev[currentPage] || 0) + 90) % 360,
     }));
-    showSnackbar(`Page ${currentPage + 1} rotated 90 degrees`, "info");
+    showSnackbar(copy.rotated.replace("{page}", String(currentPage + 1)), "info");
   };
 
   // Handle page deletion
@@ -530,7 +507,7 @@ export function PdfEditorWorkspace() {
     );
 
     if (undeleted.length <= 1) {
-      showSnackbar("Cannot delete all pages in the PDF document.", "error");
+      showSnackbar(copy.keepPage, "error");
       return;
     }
 
@@ -546,7 +523,7 @@ export function PdfEditorWorkspace() {
     const nextCurrent =
       remaining.find((idx) => idx > currentPage) ?? remaining[remaining.length - 1];
     setCurrentPage(nextCurrent);
-    showSnackbar(`Page ${currentPage + 1} deleted`, "info");
+    showSnackbar(copy.deleted.replace("{page}", String(currentPage + 1)), "info");
   };
 
   // Annotation deletion
@@ -573,7 +550,7 @@ export function PdfEditorWorkspace() {
     pushToHistory([...annotations, newAnn]);
     setSelectedId(newAnn.id);
     setActiveTool("select");
-    showSnackbar("Signature added to page", "success");
+    showSnackbar(copy.signatureAdded, "success");
   };
 
   // Add image stamp
@@ -597,7 +574,7 @@ export function PdfEditorWorkspace() {
       pushToHistory([...annotations, newAnn]);
       setSelectedId(newAnn.id);
       setActiveTool("select");
-      showSnackbar("Image inserted", "success");
+      showSnackbar(copy.imageAdded, "success");
     };
     reader.readAsDataURL(file);
     e.target.value = "";
@@ -613,7 +590,7 @@ export function PdfEditorWorkspace() {
     const size = annotation.fontSize || 12;
     const font = textFontStyle(annotation.fontFamily);
     context.font = `${font.fontStyle} ${font.fontWeight} ${size}px ${font.fontFamily}`;
-    const lines = (annotation.text || "Click to edit").split("\n");
+    const lines = (annotation.text || copy.clickEdit).split("\n");
     const width =
       lines.reduce(
         (longest, line) => Math.max(longest, context.measureText(line).width),
@@ -893,11 +870,13 @@ export function PdfEditorWorkspace() {
       downloadBlob(blob, filename);
       trackToolUsed("pdf-editor");
       showSnackbar(
-        `Saved ${filename} successfully (${formatFileSize(exportedBytes.length)})`,
+        copy.saved
+          .replace("{size}", formatFileSize(exportedBytes.length))
+          .replace("{name}", () => filename),
         "success"
       );
     } catch {
-      showSnackbar("Failed to export edited PDF. Please check your document.", "error");
+      showSnackbar(copy.exportFailed, "error");
     } finally {
       setIsExporting(false);
     }
@@ -964,7 +943,11 @@ export function PdfEditorWorkspace() {
         onDismiss={dismissSnackbar}
         className={isMobile && expanded ? styles.mobileSnackbar : undefined}
       />
-      <ToolHeader toolSlug="pdf-editor" title="PDF Editor" icon={<FilePenLine size={24} />} />
+      <ToolHeader
+        toolSlug="pdf-editor"
+        title="PDF Editor"
+        icon={<FilePenLine size={24} />}
+      />
 
       {!file ? (
         <div className={styles.dropStage}>
@@ -973,11 +956,11 @@ export function PdfEditorWorkspace() {
             iconTone="orange"
             className={styles.geoDropArea}
             accept=".pdf,application/pdf"
-            label="Add PDF file"
-            title="Edit and Annotate PDF"
-            description="Drop your PDF here to add text, highlight, whiteout, redact, draw arrows, sign, or insert images."
-            hint="PDF up to 50 MB"
-            buttonLabel="Choose PDF File"
+            label={copy.addFile}
+            title={copy.dropTitle}
+            description={copy.dropDescription}
+            hint={copy.dropLimit}
+            buttonLabel={copy.choose}
             onFiles={handleFiles}
           />
         </div>
@@ -986,7 +969,7 @@ export function PdfEditorWorkspace() {
           ref={editorRef}
           data-editing-text={(isMobile && !!editingAnnotation) || undefined}
           className={`${styles.editorLayout} ${expanded ? styles.expanded : ""}`}
-          aria-label="PDF editing workspace"
+          aria-label={copy.editor}
         >
           {/* =============================================================== */}
           {/* LEFT COLUMN: Main Document Canvas Viewport & Navigation         */}
@@ -1008,7 +991,7 @@ export function PdfEditorWorkspace() {
                 <ActionButton
                   iconOnly
                   variant="ghost"
-                  aria-label="Undo action"
+                  aria-label={copy.undoLabel}
                   disabled={historyIndex <= 0}
                   onClick={handleUndo}
                 >
@@ -1017,7 +1000,7 @@ export function PdfEditorWorkspace() {
                 <ActionButton
                   iconOnly
                   variant="ghost"
-                  aria-label="View and history"
+                  aria-label={copy.viewHistoryLabel}
                   aria-expanded={mobilePanel === "view"}
                   aria-controls="pdf-editor-view"
                   active={mobilePanel === "view"}
@@ -1036,12 +1019,12 @@ export function PdfEditorWorkspace() {
                 data-pdf-view-control
               >
                 <div className={styles.mobileViewHeader}>
-                  <span>View & history</span>
+                  <span>{copy.viewHistory}</span>
                   <ActionButton
                     iconOnly
                     size="sm"
                     variant="ghost"
-                    aria-label="Close view controls"
+                    aria-label={copy.closeView}
                     onClick={() => {
                       setMobilePanel(null);
                       panelTriggerRef.current?.focus();
@@ -1056,8 +1039,8 @@ export function PdfEditorWorkspace() {
                     className={styles.iconBtn}
                     onClick={handleUndo}
                     disabled={historyIndex <= 0}
-                    title="Undo (Ctrl+Z)"
-                    aria-label="Undo action"
+                    title={copy.undoShortcut}
+                    aria-label={copy.undoLabel}
                   >
                     <Undo2 size={15} />
                   </button>
@@ -1066,11 +1049,11 @@ export function PdfEditorWorkspace() {
                     className={styles.iconBtn}
                     onClick={handleRedo}
                     disabled={historyIndex >= history.length - 1}
-                    title="Redo (Ctrl+Y)"
-                    aria-label="Redo action"
+                    title={copy.redoShortcut}
+                    aria-label={copy.redoLabel}
                   >
                     <Redo2 size={15} />
-                    <span className={styles.mobileControlLabel}>Redo</span>
+                    <span className={styles.mobileControlLabel}>{copy.redo}</span>
                   </button>
                 </div>
 
@@ -1082,8 +1065,8 @@ export function PdfEditorWorkspace() {
                       setFitToWidth(false);
                       setScale((s) => Math.max(0.25, s - 0.25));
                     }}
-                    title="Zoom Out"
-                    aria-label="Zoom out"
+                    title={copy.zoomOut}
+                    aria-label={copy.zoomOutLabel}
                   >
                     <ZoomOut size={15} />
                   </button>
@@ -1095,8 +1078,8 @@ export function PdfEditorWorkspace() {
                       setFitToWidth(false);
                       setScale((s) => Math.min(2.5, s + 0.25));
                     }}
-                    title="Zoom In"
-                    aria-label="Zoom in"
+                    title={copy.zoomIn}
+                    aria-label={copy.zoomInLabel}
                   >
                     <ZoomIn size={15} />
                   </button>
@@ -1105,19 +1088,19 @@ export function PdfEditorWorkspace() {
                 <ActionButton
                   size="sm"
                   className={styles.fitWidthAction}
-                  aria-label="Fit width"
+                  aria-label={copy.fitWidth}
                   onClick={() => setFitToWidth(true)}
                   active={fitToWidth}
                 >
                   <ScanLine size={15} aria-hidden="true" />
-                  <span className={styles.fitWidthLabel}>Fit width</span>
+                  <span className={styles.fitWidthLabel}>{copy.fitWidth}</span>
                 </ActionButton>
                 <button
                   ref={expandButtonRef}
                   type="button"
                   className={styles.iconBtn}
-                  aria-label={expanded ? "Exit expanded editor" : "Expand editor"}
-                  title={expanded ? "Exit expanded editor (Escape)" : "Expand editor"}
+                  aria-label={expanded ? copy.collapse : copy.expand}
+                  title={expanded ? copy.collapseShortcut : copy.expand}
                   aria-pressed={expanded}
                   onClick={() => {
                     setMobilePanel(null);
@@ -1126,7 +1109,7 @@ export function PdfEditorWorkspace() {
                 >
                   {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                   <span className={styles.mobileControlLabel}>
-                    {expanded ? "Exit full screen" : "Full screen"}
+                    {expanded ? copy.exitFull : copy.full}
                   </span>
                 </button>
               </div>
@@ -1138,7 +1121,7 @@ export function PdfEditorWorkspace() {
                   onClick={handleExport}
                 >
                   <Download size={14} />
-                  Export
+                  {copy.export}
                 </ActionButton>
               </div>
             </div>
@@ -1149,7 +1132,7 @@ export function PdfEditorWorkspace() {
               className={`${styles.viewport} ${activeTool === "hand" ? styles.panViewport : ""}`}
               tabIndex={0}
               role="region"
-              aria-label="PDF page canvas"
+              aria-label={copy.canvas}
               onPointerDownCapture={(event) => {
                 if (mobilePanel === "view") setMobilePanel(null);
                 if (activeTool !== "hand" || event.button !== 0) return;
@@ -1228,10 +1211,10 @@ export function PdfEditorWorkspace() {
                         top: `${tempBox.yPct}%`,
                         width: `${tempBox.widthPct}%`,
                         height: `${tempBox.heightPct}%`,
-                        border: "2px dashed #2563eb",
+                        border: "2px dashed #eea6f2",
                         backgroundColor:
                           activeTool === "whiteout"
-                            ? "#ffffff"
+                            ? BRAND_COLORS.surface
                             : activeTool === "highlight"
                               ? `${highlightColor}55`
                               : "transparent",
@@ -1269,8 +1252,8 @@ export function PdfEditorWorkspace() {
                               className={styles.deleteBadge}
                               onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => handleDeleteAnnotation(ann.id, e)}
-                              title="Delete Annotation"
-                              aria-label="Delete annotation"
+                              title={copy.deleteAnnot}
+                              aria-label={copy.deleteAnnotLabel}
                             >
                               <X size={12} strokeWidth={3} />
                             </button>
@@ -1317,7 +1300,7 @@ export function PdfEditorWorkspace() {
                                 y1="0"
                                 x2="100"
                                 y2="100"
-                                stroke={ann.strokeColor || "#2563eb"}
+                                stroke={ann.strokeColor || BRAND_COLORS.lilac}
                                 strokeWidth={(ann.strokeWidth || 2) * 1.5}
                                 vectorEffect="non-scaling-stroke"
                                 strokeLinecap="round"
@@ -1325,7 +1308,7 @@ export function PdfEditorWorkspace() {
                               {ann.type === "arrow" && (
                                 <polygon
                                   points="100,100 84,96 96,84"
-                                  fill={ann.strokeColor || "#2563eb"}
+                                  fill={ann.strokeColor || BRAND_COLORS.lilac}
                                 />
                               )}
                             </svg>
@@ -1335,7 +1318,7 @@ export function PdfEditorWorkspace() {
                             <div
                               className={styles.highlightAnnotation}
                               style={{
-                                backgroundColor: ann.color || "#fde047",
+                                backgroundColor: ann.color || BRAND_COLORS.lime,
                                 opacity: ann.opacity ?? 0.35,
                               }}
                             />
@@ -1347,15 +1330,15 @@ export function PdfEditorWorkspace() {
                                 <textarea
                                   autoFocus
                                   className={styles.textInputInline}
-                                  aria-label="Annotation text"
-                                  placeholder="Click to edit"
+                                  aria-label={copy.annotationText}
+                                  placeholder={copy.clickEdit}
                                   rows={1}
                                   wrap="off"
                                   value={ann.text || ""}
                                   style={{
                                     fontSize: `${(ann.fontSize || 12) * scale}px`,
                                     ...textFontStyle(ann.fontFamily),
-                                    color: ann.color || "#000000",
+                                    color: ann.color || BRAND_COLORS.ink,
                                   }}
                                   onChange={(e) => {
                                     const textVal = e.target.value;
@@ -1376,7 +1359,7 @@ export function PdfEditorWorkspace() {
                                   style={{
                                     fontSize: `${(ann.fontSize || 12) * scale}px`,
                                     ...textFontStyle(ann.fontFamily),
-                                    color: ann.color || "#000000",
+                                    color: ann.color || BRAND_COLORS.ink,
                                   }}
                                   onDoubleClick={() => {
                                     setMobileTextDraft(ann.text || "");
@@ -1384,7 +1367,7 @@ export function PdfEditorWorkspace() {
                                     setMobilePanel(null);
                                   }}
                                 >
-                                  {ann.text || "Click to edit"}
+                                  {ann.text || copy.clickEdit}
                                 </div>
                               )}
                             </>
@@ -1394,7 +1377,7 @@ export function PdfEditorWorkspace() {
                             <div
                               className={styles.shapeAnnotation}
                               style={{
-                                border: `${ann.strokeWidth || 2}px solid ${ann.strokeColor || "#2563eb"}`,
+                                border: `${ann.strokeWidth || 2}px solid ${ann.strokeColor || BRAND_COLORS.lilac}`,
                                 backgroundColor:
                                   ann.fillColor && ann.fillColor !== "transparent"
                                     ? ann.fillColor
@@ -1408,7 +1391,7 @@ export function PdfEditorWorkspace() {
                               className={styles.shapeAnnotation}
                               style={{
                                 borderRadius: "50%",
-                                border: `${ann.strokeWidth || 2}px solid ${ann.strokeColor || "#2563eb"}`,
+                                border: `${ann.strokeWidth || 2}px solid ${ann.strokeColor || BRAND_COLORS.lilac}`,
                                 backgroundColor:
                                   ann.fillColor && ann.fillColor !== "transparent"
                                     ? ann.fillColor
@@ -1445,13 +1428,15 @@ export function PdfEditorWorkspace() {
                     setMobilePanel(null);
                   }}
                   disabled={visiblePageIndex <= 0}
-                  title="Previous Page"
-                  aria-label="Previous page"
+                  title={copy.prev}
+                  aria-label={copy.prevLabel}
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <span className={styles.pageIndicator}>
-                  Page {visiblePageIndex + 1} of {visiblePagesCount}
+                  {copy.pageIndicator
+                    .replace("{page}", String(visiblePageIndex + 1))
+                    .replace("{total}", String(visiblePagesCount))}
                 </span>
                 <button
                   type="button"
@@ -1462,8 +1447,8 @@ export function PdfEditorWorkspace() {
                     setMobilePanel(null);
                   }}
                   disabled={visiblePageIndex >= visiblePagesCount - 1}
-                  title="Next Page"
-                  aria-label="Next page"
+                  title={copy.next}
+                  aria-label={copy.nextLabel}
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -1474,19 +1459,19 @@ export function PdfEditorWorkspace() {
                   type="button"
                   className={styles.actionTextBtn}
                   onClick={handleRotatePage}
-                  title="Rotate Current Page 90° Clockwise"
+                  title={copy.rotateLabel}
                 >
                   <RotateCw size={14} />
-                  <span>Rotate 90°</span>
+                  <span>{copy.rotate90}</span>
                 </button>
                 <button
                   type="button"
                   className={`${styles.actionTextBtn} ${styles.actionTextBtnDanger}`}
                   onClick={handleDeletePage}
-                  title="Delete Current Page"
+                  title={copy.deleteCurrentPage}
                 >
                   <Trash2 size={14} />
-                  <span>Delete Page</span>
+                  <span>{copy.deletePage}</span>
                 </button>
               </div>
             </div>
@@ -1495,7 +1480,7 @@ export function PdfEditorWorkspace() {
           {/* =============================================================== */}
           {/* RIGHT COLUMN: Sidebar Controls (Desktop) / Action Panel (Mobile) */}
           {/* =============================================================== */}
-          <aside className={styles.controlsSidebar} aria-label="Editor controls">
+          <aside className={styles.controlsSidebar} aria-label={copy.controls}>
             {/* Desktop Action Buttons: Export & Reset */}
             <div className={`${styles.sidebarCard} ${styles.sidebarDesktopActions}`}>
               <ActionButton
@@ -1505,7 +1490,7 @@ export function PdfEditorWorkspace() {
                 className={styles.fullWidthAction}
               >
                 <Download size={16} />
-                Export PDF
+                {copy.exportPdf}
               </ActionButton>
               <ActionButton
                 variant="secondary"
@@ -1513,7 +1498,7 @@ export function PdfEditorWorkspace() {
                 className={styles.fullWidthAction}
               >
                 <RotateCcw size={15} />
-                Change File
+                {copy.changeFile}
               </ActionButton>
             </div>
 
@@ -1524,11 +1509,11 @@ export function PdfEditorWorkspace() {
               data-open={mobilePanel === "tools" || undefined}
             >
               <div className={styles.mobilePanelHeader}>
-                <h3>All tools</h3>
+                <h3>{copy.allTools}</h3>
                 <ActionButton
                   iconOnly
                   size="sm"
-                  aria-label="Close tools"
+                  aria-label={copy.closeTools}
                   onClick={() => {
                     setMobilePanel(null);
                     panelTriggerRef.current?.focus();
@@ -1538,11 +1523,15 @@ export function PdfEditorWorkspace() {
                 </ActionButton>
               </div>
               <div className={styles.cardHeader}>
-                <h3 className={styles.sectionTitle}>Annotation Tools</h3>
+                <h3 className={styles.sectionTitle}>{copy.annotationTools}</h3>
               </div>
 
-              <div className={styles.toolGrid} role="group" aria-label="Annotation tools">
-                {ANNOTATION_TOOLS.map(({ value, label, icon: Icon, hint }) => (
+              <div
+                className={styles.toolGrid}
+                role="group"
+                aria-label={copy.annotationToolsLabel}
+              >
+                {localizedTools.map(({ value, label, icon: Icon, hint }) => (
                   <ActionButton
                     key={value}
                     size="sm"
@@ -1561,8 +1550,8 @@ export function PdfEditorWorkspace() {
                 <ActionButton
                   size="sm"
                   iconOnly
-                  aria-label="Sign"
-                  tooltip="Draw signature"
+                  aria-label={copy.sign}
+                  tooltip={copy.drawSign}
                   className={styles.toolAction}
                   onClick={() => {
                     setMobilePanel(null);
@@ -1570,13 +1559,13 @@ export function PdfEditorWorkspace() {
                   }}
                 >
                   <PenTool size={18} aria-hidden="true" />
-                  <span className={styles.mobileToolLabel}>Sign</span>
+                  <span className={styles.mobileToolLabel}>{copy.sign}</span>
                 </ActionButton>
                 <ActionButton
                   size="sm"
                   iconOnly
-                  aria-label="Image"
-                  tooltip="Insert image"
+                  aria-label={copy.image}
+                  tooltip={copy.insertImage}
                   className={styles.toolAction}
                   onClick={() => {
                     setMobilePanel(null);
@@ -1584,11 +1573,11 @@ export function PdfEditorWorkspace() {
                   }}
                 >
                   <ImageIcon size={18} aria-hidden="true" />
-                  <span className={styles.mobileToolLabel}>Image</span>
+                  <span className={styles.mobileToolLabel}>{copy.image}</span>
                 </ActionButton>
               </div>
               <p className={styles.toolHint}>
-                {ANNOTATION_TOOLS.find((tool) => tool.value === activeTool)?.hint}
+                {localizedTools.find((tool) => tool.value === activeTool)?.hint}
               </p>
 
               <div className={styles.mobileDocumentActions}>
@@ -1598,7 +1587,7 @@ export function PdfEditorWorkspace() {
                     setMobilePanel(null);
                   }}
                 >
-                  <RotateCw size={16} /> Rotate page
+                  <RotateCw size={16} /> {copy.rotatePage}
                 </ActionButton>
                 <ActionButton
                   variant="danger"
@@ -1607,22 +1596,22 @@ export function PdfEditorWorkspace() {
                     setMobilePanel(null);
                   }}
                 >
-                  <Trash2 size={16} /> Delete page
+                  <Trash2 size={16} /> {copy.deletePageAction}
                 </ActionButton>
                 <ActionButton onClick={handleReset}>
-                  <RotateCcw size={16} /> Change file
+                  <RotateCcw size={16} /> {copy.changeFileAction}
                 </ActionButton>
               </div>
               <div className={styles.propertyRow}>
                 <label htmlFor="pdf-watermark-input" className={styles.propertyLabel}>
-                  Watermark (optional)
+                  {copy.watermark}
                 </label>
                 <input
                   id="pdf-watermark-input"
                   type="text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
-                  placeholder="e.g. CONFIDENTIAL"
+                  placeholder={copy.watermarkExample}
                   className={styles.watermarkInput}
                 />
               </div>
@@ -1632,7 +1621,7 @@ export function PdfEditorWorkspace() {
                   checked={addPageNumbers}
                   onChange={(e) => setAddPageNumbers(e.target.checked)}
                 />
-                <span>Add page numbers on export</span>
+                <span>{copy.numberPages}</span>
               </label>
 
               <input
@@ -1660,13 +1649,17 @@ export function PdfEditorWorkspace() {
                 <div className={styles.mobilePanelHeader}>
                   <h3>
                     {selectedAnnotation
-                      ? `${selectedAnnotation.type} settings`
-                      : "Tool settings"}
+                      ? copy.typeSettings.replace(
+                          "{type}",
+                          annotationNames[selectedAnnotation.type] ??
+                            selectedAnnotation.type
+                        )
+                      : copy.settingsLabel}
                   </h3>
                   <ActionButton
                     iconOnly
                     size="sm"
-                    aria-label="Close settings"
+                    aria-label={copy.closeSettings}
                     onClick={() => {
                       setMobilePanel(null);
                       panelTriggerRef.current?.focus();
@@ -1678,7 +1671,9 @@ export function PdfEditorWorkspace() {
                 {selectedAnnotation ? (
                   <div className={styles.selectedElementBanner}>
                     <span className={styles.selectedElementTitle}>
-                      Selected: {selectedAnnotation.type}
+                      {copy.selected}{" "}
+                      {annotationNames[selectedAnnotation.type] ??
+                        selectedAnnotation.type}
                     </span>
                     <ActionButton
                       size="sm"
@@ -1686,12 +1681,12 @@ export function PdfEditorWorkspace() {
                       onClick={() => handleDeleteAnnotation(selectedAnnotation.id)}
                     >
                       <Trash2 size={12} />
-                      Delete
+                      {copy.delete}
                     </ActionButton>
                   </div>
                 ) : (
                   <div className={styles.cardHeader}>
-                    <h3 className={styles.sectionTitle}>Tool Settings</h3>
+                    <h3 className={styles.sectionTitle}>{copy.settings}</h3>
                   </div>
                 )}
 
@@ -1700,7 +1695,7 @@ export function PdfEditorWorkspace() {
                   <>
                     <div className={styles.propertyRow}>
                       <CustomSelect
-                        label="Font Family"
+                        label={copy.fontFamily}
                         layout="stacked"
                         value={selectedAnnotation?.fontFamily || fontFamily}
                         options={FONT_OPTIONS}
@@ -1717,7 +1712,7 @@ export function PdfEditorWorkspace() {
 
                     <div className={styles.propertyRow}>
                       <CustomSelect
-                        label="Font Size"
+                        label={copy.fontSize}
                         layout="stacked"
                         value={String(selectedAnnotation?.fontSize || fontSize)}
                         options={[
@@ -1741,7 +1736,7 @@ export function PdfEditorWorkspace() {
                     </div>
 
                     <div className={styles.propertyRow}>
-                      <label className={styles.propertyLabel}>Text Color</label>
+                      <label className={styles.propertyLabel}>{copy.textColor}</label>
                       <div className={styles.colorPickerGroup}>
                         {TEXT_COLORS.map((c) => (
                           <button
@@ -1754,8 +1749,11 @@ export function PdfEditorWorkspace() {
                               if (selectedAnnotation)
                                 updateSelectedProperty({ color: c.value });
                             }}
-                            title={c.label}
-                            aria-label={`Select ${c.label} text color`}
+                            title={colors[c.label]}
+                            aria-label={copy.selectTextColor.replace(
+                              "{color}",
+                              colors[c.label]
+                            )}
                           />
                         ))}
                       </div>
@@ -1767,7 +1765,7 @@ export function PdfEditorWorkspace() {
                 {(activeTool === "highlight" ||
                   selectedAnnotation?.type === "highlight") && (
                   <div className={styles.propertyRow}>
-                    <label className={styles.propertyLabel}>Highlight Color</label>
+                    <label className={styles.propertyLabel}>{copy.highlightColor}</label>
                     <div className={styles.colorPickerGroup}>
                       {HIGHLIGHT_COLORS.map((c) => (
                         <button
@@ -1780,8 +1778,11 @@ export function PdfEditorWorkspace() {
                             if (selectedAnnotation)
                               updateSelectedProperty({ color: c.value });
                           }}
-                          title={c.label}
-                          aria-label={`Select ${c.label} highlight`}
+                          title={colors[c.label]}
+                          aria-label={copy.selectHighlight.replace(
+                            "{color}",
+                            colors[c.label]
+                          )}
                         />
                       ))}
                     </div>
@@ -1799,7 +1800,7 @@ export function PdfEditorWorkspace() {
                   selectedAnnotation?.type === "line") && (
                   <>
                     <div className={styles.propertyRow}>
-                      <label className={styles.propertyLabel}>Border Color</label>
+                      <label className={styles.propertyLabel}>{copy.borderColor}</label>
                       <div className={styles.colorPickerGroup}>
                         {TEXT_COLORS.map((c) => (
                           <button
@@ -1812,8 +1813,11 @@ export function PdfEditorWorkspace() {
                               if (selectedAnnotation)
                                 updateSelectedProperty({ strokeColor: c.value });
                             }}
-                            title={c.label}
-                            aria-label={`Select border color ${c.label}`}
+                            title={colors[c.label]}
+                            aria-label={copy.selectBorderColor.replace(
+                              "{color}",
+                              colors[c.label]
+                            )}
                           />
                         ))}
                       </div>
@@ -1821,7 +1825,7 @@ export function PdfEditorWorkspace() {
 
                     <div className={styles.propertyRow}>
                       <CustomSelect
-                        label="Thickness"
+                        label={copy.thickness}
                         layout="stacked"
                         value={String(selectedAnnotation?.strokeWidth || strokeWidth)}
                         options={[1, 2, 4, 6].map((width) => ({
@@ -1844,14 +1848,14 @@ export function PdfEditorWorkspace() {
             {isMobile && editingAnnotation?.type === "text" ? (
               <div className={styles.mobileTextEditor}>
                 <div className={styles.mobileTextHeader}>
-                  <label htmlFor="mobile-annotation-text">Edit text</label>
+                  <label htmlFor="mobile-annotation-text">{copy.editText}</label>
                   <ActionButton size="sm" variant="primary" onClick={finishMobileText}>
-                    <Check size={16} /> Done
+                    <Check size={16} /> {copy.done}
                   </ActionButton>
                 </div>
                 <textarea
                   id="mobile-annotation-text"
-                  aria-label="Annotation text"
+                  aria-label={copy.annotationText}
                   autoFocus
                   rows={2}
                   value={mobileTextDraft}
@@ -1865,7 +1869,7 @@ export function PdfEditorWorkspace() {
                       prev.map((ann) => (ann.id === updated.id ? updated : ann))
                     );
                   }}
-                  placeholder="Enter your text"
+                  placeholder={copy.textPlaceholder}
                 />
               </div>
             ) : (
@@ -1874,14 +1878,17 @@ export function PdfEditorWorkspace() {
                   <div className={styles.mobileContextBar}>
                     <span>
                       {selectedAnnotation
-                        ? `Selected: ${selectedAnnotation.type}`
-                        : `${activeTool} tool`}
+                        ? `${copy.selected} ${annotationNames[selectedAnnotation.type] ?? selectedAnnotation.type}`
+                        : copy.activeTool.replace(
+                            "{type}",
+                            annotationNames[activeTool] ?? activeTool
+                          )}
                     </span>
                     {selectedAnnotation?.type === "text" && (
                       <ActionButton
                         size="sm"
                         iconOnly
-                        aria-label="Edit selected text"
+                        aria-label={copy.editSelected}
                         onClick={() => {
                           setMobileTextDraft(selectedAnnotation.text || "");
                           setEditingTextId(selectedAnnotation.id);
@@ -1894,7 +1901,7 @@ export function PdfEditorWorkspace() {
                     {hasToolSettings && (
                       <ActionButton
                         size="sm"
-                        aria-label="Element settings"
+                        aria-label={copy.elementSettings}
                         active={mobilePanel === "settings"}
                         aria-expanded={mobilePanel === "settings"}
                         aria-controls="pdf-editor-settings"
@@ -1905,7 +1912,7 @@ export function PdfEditorWorkspace() {
                           );
                         }}
                       >
-                        <SlidersHorizontal size={16} /> Style
+                        <SlidersHorizontal size={16} /> {copy.style}
                       </ActionButton>
                     )}
                     {selectedAnnotation && (
@@ -1913,7 +1920,7 @@ export function PdfEditorWorkspace() {
                         size="sm"
                         iconOnly
                         variant="danger"
-                        aria-label="Delete selected element"
+                        aria-label={copy.deleteSelected}
                         onClick={() => {
                           handleDeleteAnnotation(selectedAnnotation.id);
                           setMobilePanel(null);
@@ -1927,40 +1934,40 @@ export function PdfEditorWorkspace() {
                 <div
                   className={styles.mobilePrimaryTools}
                   role="group"
-                  aria-label="Quick editing tools"
+                  aria-label={copy.quickTools}
                 >
-                  {ANNOTATION_TOOLS.filter((tool) =>
-                    ["hand", "select", "text"].includes(tool.value)
-                  ).map(({ value, label, icon: Icon }) => (
-                    <ActionButton
-                      key={value}
-                      iconOnly
-                      tooltip={false}
-                      aria-label={label}
-                      active={activeTool === value}
-                      aria-pressed={activeTool === value}
-                      onClick={() => chooseTool(value)}
-                    >
-                      <Icon size={21} />
-                      <span>{label === "Hand" ? "Move" : label}</span>
-                    </ActionButton>
-                  ))}
+                  {localizedTools
+                    .filter((tool) => ["hand", "select", "text"].includes(tool.value))
+                    .map(({ value, label, icon: Icon }) => (
+                      <ActionButton
+                        key={value}
+                        iconOnly
+                        tooltip={false}
+                        aria-label={label}
+                        active={activeTool === value}
+                        aria-pressed={activeTool === value}
+                        onClick={() => chooseTool(value)}
+                      >
+                        <Icon size={21} />
+                        <span>{label === copy.hand ? "Move" : label}</span>
+                      </ActionButton>
+                    ))}
                   <ActionButton
                     iconOnly
                     tooltip={false}
-                    aria-label="Sign"
+                    aria-label={copy.sign}
                     onClick={() => {
                       setMobilePanel(null);
                       setIsSignatureModalOpen(true);
                     }}
                   >
                     <PenTool size={21} />
-                    <span>Sign</span>
+                    <span>{copy.sign}</span>
                   </ActionButton>
                   <ActionButton
                     iconOnly
                     tooltip={false}
-                    aria-label="More tools"
+                    aria-label={copy.moreTools}
                     aria-expanded={mobilePanel === "tools"}
                     aria-controls="pdf-editor-tools"
                     active={mobilePanel === "tools"}
@@ -1970,19 +1977,19 @@ export function PdfEditorWorkspace() {
                     }}
                   >
                     <MoreHorizontal size={21} />
-                    <span>More</span>
+                    <span>{copy.more}</span>
                   </ActionButton>
                 </div>
                 <p className={styles.mobileHint}>
                   {selectedAnnotation
-                    ? "Drag to move. Pull a corner to resize."
+                    ? copy.moveHint
                     : activeTool === "hand"
-                      ? "Drag the page to move around."
+                      ? copy.panHint
                       : activeTool === "text"
-                        ? "Tap the page to add text."
+                        ? copy.typeHint
                         : activeTool === "select"
-                          ? "Tap an element to edit it."
-                          : "Drag on the page to draw."}
+                          ? copy.editHint
+                          : copy.drawHint}
                 </p>
               </div>
             )}

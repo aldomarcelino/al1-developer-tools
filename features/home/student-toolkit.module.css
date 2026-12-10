@@ -123,7 +123,7 @@
   padding: clamp(16px, 2.1vw, 26px);
   border: 1px solid var(--ink);
   border-radius: 19px;
-  background: #fffff8;
+  background: color-mix(in srgb, var(--palette-lime) 35%, var(--surface));
   color: var(--ink);
   box-shadow: 5px 6px 0 var(--ink);
 }
@@ -175,14 +175,14 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 50px;
   padding: 5px 10px 5px 6px;
-  border: 1px solid #deded1;
+  border: 1px solid var(--palette-lime);
   border-radius: 10px;
   background: #ffffff;
 }
 
 .workflow li a:hover {
   border-color: var(--ink);
-  background: #f7f7db;
+  background: color-mix(in srgb, var(--palette-lime) 35%, var(--surface));
 }
 
 .stepIcon,

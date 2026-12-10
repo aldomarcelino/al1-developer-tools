@@ -88,11 +88,11 @@
 }
 
 .bannerWarning {
-  background: color-mix(in srgb, #ffb9ae 35%, var(--surface));
+  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 35%, var(--surface));
 }
 
 :global(:root[data-theme="dark"]) .bannerWarning {
-  background: color-mix(in srgb, #ffb9ae 15%, var(--surface-elevated));
+  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 15%, var(--surface-elevated));
 }
 
 .bannerText {
@@ -224,12 +224,12 @@
 }
 
 .attentionCardOverdue {
-  border-color: #d9483b;
-  background: color-mix(in srgb, #ffb9ae 18%, var(--surface));
+  border-color: var(--error);
+  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 18%, var(--surface));
 }
 
 :global(:root[data-theme="dark"]) .attentionCardOverdue {
-  background: color-mix(in srgb, #ffb9ae 10%, var(--surface));
+  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 10%, var(--surface));
 }
 
 .attentionCardTop {
@@ -394,28 +394,28 @@
 }
 
 .stage_saved {
-  background: #ecebe6;
+  background: var(--surface-inset);
 }
 .stage_applied {
-  background: #ffab48;
+  background: var(--palette-orange-hover);
 }
 .stage_screening {
-  background: #c9d9ff;
+  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
 }
 .stage_assessment {
-  background: #e5a3e9;
+  background: var(--palette-lilac);
 }
 .stage_interview {
-  background: #faff91;
+  background: var(--palette-lime);
 }
 .stage_offer {
-  background: #0bc389;
+  background: var(--palette-green);
 }
 .stage_rejected {
-  background: #ffb9ae;
+  background: color-mix(in srgb, var(--error) 22%, var(--surface));
 }
 .stage_withdrawn {
-  background: #e4e4e7;
+  background: var(--surface-inset);
 }
 
 /* Kanban Board */
@@ -637,7 +637,7 @@
   font-weight: 700;
   padding: 4px 8px;
   border-radius: 8px;
-  background: #ffb9ae;
+  background: color-mix(in srgb, var(--error) 22%, var(--surface));
   color: var(--ink);
 }
 
@@ -689,7 +689,7 @@
 }
 
 .priority_high {
-  background: #ffab48;
+  background: var(--palette-orange-hover);
   color: var(--ink);
   border-color: var(--outline);
 }
@@ -852,16 +852,16 @@
 }
 
 .evt_interview {
-  background: #faff91;
+  background: var(--palette-lime);
 }
 .evt_assessment {
-  background: #e5a3e9;
+  background: var(--palette-lilac);
 }
 .evt_deadline {
-  background: #0bc389;
+  background: var(--palette-green);
 }
 .evt_follow-up {
-  background: #c9d9ff;
+  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
 }
 
 .agendaList {
@@ -1010,7 +1010,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(15, 16, 13, 0.48);
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
   display: flex;
   justify-content: flex-end;
 }
@@ -1160,7 +1160,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--outline);
-  background: color-mix(in srgb, #0bc389 28%, var(--surface));
+  background: color-mix(in srgb, var(--palette-green) 28%, var(--surface));
   display: flex;
   align-items: center;
   gap: 10px;

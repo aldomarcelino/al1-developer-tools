@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   encodeCanvas,
   MAX_SOURCE_PIXELS,
@@ -59,7 +60,7 @@ export async function convertHeic(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas is unavailable in this browser.");
     if (mime === "image/jpeg") {
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = BRAND_COLORS.surface;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     ctx.drawImage(bitmap, 0, 0);

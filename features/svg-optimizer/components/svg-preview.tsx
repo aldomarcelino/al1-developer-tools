@@ -1,12 +1,54 @@
 "use client";
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useMemo, useRef, useState } from "react";
 import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
 import type { SvgResult } from "../lib/options";
 import styles from "../styles.module.css";
 type Background = "checker" | "white" | "black" | "custom";
+
+const copyByLocale = {
+  en: {
+    ariaLabel: "SVG visual preview",
+    title: "Live preview",
+    versionAria: "Preview version",
+    original: "Original",
+    optimized: "Optimized",
+    canvasLabel: "Canvas",
+    canvasOptions: [
+      { value: "checker", label: "Checkerboard" },
+      { value: "white", label: "White" },
+      { value: "black", label: "Black" },
+      { value: "custom", label: "Custom color" },
+    ],
+    bgLabel: "Background",
+    inkLabel: "Current color",
+    canvasAria:
+      "SVG canvas. Drag to pan, arrow keys to pan, plus or minus to zoom, Home to reset.",
+  },
+  id: {
+    ariaLabel: "Pratinjau visual SVG",
+    title: "Pratinjau langsung",
+    versionAria: "Versi pratinjau",
+    original: "Asli",
+    optimized: "Dioptimalkan",
+    canvasLabel: "Kanvas",
+    canvasOptions: [
+      { value: "checker", label: "Papan catur" },
+      { value: "white", label: "Putih" },
+      { value: "black", label: "Hitam" },
+      { value: "custom", label: "Warna kustom" },
+    ],
+    bgLabel: "Latar belakang",
+    inkLabel: "Warna utama",
+    canvasAria:
+      "Kanvas SVG. Seret atau pakai tombol panah untuk menggeser, plus/minus untuk zoom, Home untuk reset.",
+  },
+} as const;
+
 export function SvgPreview({
   result,
   pending,
@@ -14,10 +56,12 @@ export function SvgPreview({
   result: SvgResult | null;
   pending: boolean;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [view, setView] = useState<"original" | "optimized">("optimized");
   const [background, setBackground] = useState<Background>("checker");
-  const [custom, setCustom] = useState("#eef3f2");
-  const [ink, setInk] = useState("#191a15");
+  const [custom, setCustom] = useState(BRAND_COLORS.green);
+  const [ink, setInk] = useState(BRAND_COLORS.ink);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const gesture = useRef<{
@@ -49,38 +93,33 @@ export function SvgPreview({
     );
   }
   return (
-    <section className={styles.panel} aria-label="SVG visual preview">
+    <section className={styles.panel} aria-label={c.ariaLabel}>
       <div className={styles.sectionHeading}>
-        <h2>Live preview</h2>
+        <h2>{c.title}</h2>
         <SegmentedTabs
           size="sm"
-          ariaLabel="Preview version"
+          ariaLabel={c.versionAria}
           value={view}
           onChange={(value) => {
             setView(value);
             reset();
           }}
           options={[
-            { value: "original", label: "Original" },
-            { value: "optimized", label: "Optimized" },
+            { value: "original", label: c.original },
+            { value: "optimized", label: c.optimized },
           ]}
         />
       </div>
       <div className={styles.previewSettings}>
         <CustomSelect
-          label="Canvas"
+          label={c.canvasLabel}
           value={background}
-          options={[
-            { value: "checker", label: "Checkerboard" },
-            { value: "white", label: "White" },
-            { value: "black", label: "Black" },
-            { value: "custom", label: "Custom color" },
-          ]}
+          options={[...c.canvasOptions]}
           onChange={(value) => setBackground(value as Background)}
         />
         {background === "custom" ? (
           <label className={styles.colorControl}>
-            Background
+            {c.bgLabel}
             <input
               type="color"
               value={custom}
@@ -89,7 +128,7 @@ export function SvgPreview({
           </label>
         ) : null}
         <label className={styles.colorControl}>
-          Current color
+          {c.inkLabel}
           <input
             type="color"
             value={ink}
@@ -103,15 +142,15 @@ export function SvgPreview({
         style={{
           backgroundColor:
             background === "white"
-              ? "#fff"
+              ? BRAND_COLORS.surface
               : background === "black"
-                ? "#000"
+                ? BRAND_COLORS.ink
                 : background === "custom"
                   ? custom
                   : undefined,
         }}
         role="group"
-        aria-label="SVG canvas. Drag to pan, arrow keys to pan, plus or minus to zoom, Home to reset."
+        aria-label={c.canvasAria}
         tabIndex={0}
         onPointerDown={(event) => {
           if (!preview || event.button !== 0) return;

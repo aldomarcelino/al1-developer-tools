@@ -19,11 +19,11 @@ export function ScheduleHero({
   onImport,
   onTryExample,
 }: ScheduleHeroProps) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const isId = locale === "id";
 
   return (
-    <section className={`${styles.heroCard} ${styles.noPrint}`} aria-label="Class Schedule Maker">
+    <section className={`${styles.heroCard} ${styles.noPrint}`} aria-label={t.classScheduleMaker.heroAria}>
       <div className={styles.heroCopy}>
         <div className={styles.heroBadgeRow}>
           <span className={styles.heroPill}>
@@ -71,7 +71,7 @@ export function ScheduleHero({
           <div className={styles.miniBlock} style={{ background: "var(--palette-green)" }} />
           <div className={styles.miniBlock} style={{ background: "var(--palette-lime)" }} />
           <div className={styles.miniBlock} style={{ background: "var(--palette-lilac)", gridColumn: "span 2" }} />
-          <div className={styles.miniBlock} style={{ background: "#38bdf8" }} />
+          <div className={styles.miniBlock} style={{ background: "var(--palette-lilac)" }} />
           <div className={styles.miniBlock} style={{ background: "var(--palette-green)" }} />
           <div className={styles.miniBlock} style={{ background: "var(--palette-orange)", gridColumn: "span 2" }} />
         </div>

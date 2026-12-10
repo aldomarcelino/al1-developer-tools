@@ -21,6 +21,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
 import { formatBytes } from "@/lib/format/file-size";
+import { useI18n } from "@/lib/i18n/context";
 import {
   defaultOptions,
   isComponentName,
@@ -33,7 +34,87 @@ import {
 import { useSvgOptimizer } from "../hooks/use-svg-optimizer";
 import { SvgPreview } from "./svg-preview";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    chooseSvgErr: "Choose a .svg file.",
+    sizeLimitErr: "Keep SVG files within 512 KB.",
+    readErr: "Could not read this SVG file.",
+    dropLabel: "Upload SVG",
+    dropTitle: "Give your SVG a lighter footprint",
+    dropDesc: "Drop a .svg file or paste code below · Up to 512 KB · Processed on your device",
+    chooseSvgAria: "Choose SVG file",
+    oneAtATimeErr: "Choose one SVG at a time.",
+    loadSample: "Load Sample SVG",
+    original: "Original",
+    optimized: "Optimized",
+    sizeIncrease: "Size increase",
+    saved: "Saved",
+    svgInputAria: "SVG input",
+    sourceSvg: "Source SVG",
+    clearSource: "Clear SVG source",
+    svgSourceAria: "SVG source code",
+    optimizing: "Optimizing locally…",
+    svgReady: "SVG ready. Preview and exports update automatically.",
+    svgIdle: "Upload an SVG, paste code, or load the sample.",
+    optSettingsAria: "Optimization settings",
+    optTitle: "Optimization",
+    resetSettings: "Reset settings",
+    precisionLabel: "Decimal precision",
+    precisionHint: "1 smaller · 5 more precise",
+    exportAria: "SVG exports",
+    exportTitle: "Export",
+    copyCodeTitle: "Copy output code",
+    copiedMsg: (lbl: string) => `${lbl} copied.`,
+    copyErr: "Could not copy. Select the output to copy manually.",
+    download: "Download",
+    outputFmtAria: "SVG output format",
+    reactNameLabel: "React component name",
+    reactNameErr: "Use an uppercase letter followed by letters or digits; avoid React and SVGProps.",
+    outputCodeAria: (lbl: string) => `${lbl} output code`,
+  },
+  id: {
+    chooseSvgErr: "Pilih file berformat .svg.",
+    sizeLimitErr: "Ukuran file SVG maksimal 512 KB.",
+    readErr: "File SVG ini tidak dapat dibaca.",
+    dropLabel: "Unggah SVG",
+    dropTitle: "Ringankan ukuran file SVG Anda",
+    dropDesc: "Taruh file .svg atau tempel kodenya di bawah · Maks. 512 KB · Diproses di perangkat Anda",
+    chooseSvgAria: "Pilih file SVG",
+    oneAtATimeErr: "Unggah satu file SVG dalam satu waktu.",
+    loadSample: "Muat Contoh SVG",
+    original: "Asli",
+    optimized: "Dioptimalkan",
+    sizeIncrease: "Ukuran bertambah",
+    saved: "Hemat",
+    svgInputAria: "Input SVG",
+    sourceSvg: "Kode Sumber SVG",
+    clearSource: "Bersihkan kode SVG",
+    svgSourceAria: "Kode sumber SVG",
+    optimizing: "Mengoptimalkan secara lokal…",
+    svgReady: "SVG siap. Pratinjau dan kode ekspor otomatis diperbarui.",
+    svgIdle: "Unggah file SVG, tempel kode, atau muat contoh yang tersedia.",
+    optSettingsAria: "Pengaturan optimasi",
+    optTitle: "Optimasi",
+    resetSettings: "Reset pengaturan",
+    precisionLabel: "Presisi desimal",
+    precisionHint: "1 lebih ringkas · 5 lebih presisi",
+    exportAria: "Ekspor SVG",
+    exportTitle: "Ekspor",
+    copyCodeTitle: "Salin kode output",
+    copiedMsg: (lbl: string) => `${lbl} berhasil disalin.`,
+    copyErr: "Gagal menyalin. Pilih teks output secara manual.",
+    download: "Unduh",
+    outputFmtAria: "Format output SVG",
+    reactNameLabel: "Nama komponen React",
+    reactNameErr: "Awali dengan huruf kapital diikuti huruf atau angka; hindari nama React dan SVGProps.",
+    outputCodeAria: (lbl: string) => `Kode output ${lbl}`,
+  },
+} as const;
+
 export function SvgWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [source, setSource] = useState("");
   const [options, setOptions] = useState(defaultOptions);
   const [componentName, setComponentName] = useState("SvgIcon");
@@ -60,11 +141,11 @@ export function SvgWorkspace() {
     if (!file) return;
     const version = ++revision.current;
     if (!/\.svg$/i.test(file.name)) {
-      showSnackbar("Choose a .svg file.", "error");
+      showSnackbar(c.chooseSvgErr, "error");
       return;
     }
     if (file.size > svgLimits.inputBytes) {
-      showSnackbar("Keep SVG files within 512 KB.", "error");
+      showSnackbar(c.sizeLimitErr, "error");
       return;
     }
     try {
@@ -79,7 +160,7 @@ export function SvgWorkspace() {
       setSource(text);
       dismissSnackbar();
     } catch {
-      showSnackbar("Could not read this SVG file.", "error");
+      showSnackbar(c.readErr, "error");
     }
   }
   return (
@@ -91,16 +172,16 @@ export function SvgWorkspace() {
       />
       <DropArea
         variant="compact"
-        label="Upload SVG"
-        title="Give your SVG a lighter footprint"
-        description="Drop a .svg file or paste code below · Up to 512 KB · Processed on your device"
+        label={c.dropLabel}
+        title={c.dropTitle}
+        description={c.dropDesc}
         accept=".svg,image/svg+xml"
-        buttonLabel="Upload SVG"
+        buttonLabel={c.dropLabel}
         buttonIcon={<Upload size={15} />}
-        inputLabel="Choose SVG file"
+        inputLabel={c.chooseSvgAria}
         onFiles={(files) => {
           if (files.length > 1) {
-            showSnackbar("Choose one SVG at a time.", "error");
+            showSnackbar(c.oneAtATimeErr, "error");
             return;
           }
           void loadFile(files[0]);
@@ -112,22 +193,22 @@ export function SvgWorkspace() {
               setFilename("sample");
             }}
           >
-            <Sparkles size={15} aria-hidden="true" /> Load Sample SVG
+            <Sparkles size={15} aria-hidden="true" /> {c.loadSample}
           </ActionButton>
         }
       />
       <div className={styles.stats} aria-live="polite">
         <div>
-          <span>Original</span>
+          <span>{c.original}</span>
           <strong>{result ? formatBytes(result.originalBytes) : "—"}</strong>
         </div>
         <ArrowRight size={18} aria-hidden="true" />
         <div>
-          <span>Optimized</span>
+          <span>{c.optimized}</span>
           <strong>{result ? formatBytes(result.optimizedBytes) : "—"}</strong>
         </div>
         <div className={styles.saving} data-increased={saved < 0}>
-          <span>{saved < 0 ? "Size increase" : "Saved"}</span>
+          <span>{saved < 0 ? c.sizeIncrease : c.saved}</span>
           <strong>{result ? `${Math.abs(saved).toFixed(1)}%` : "—"}</strong>
         </div>
       </div>
@@ -137,13 +218,13 @@ export function SvgWorkspace() {
         </p>
       ) : null}
       <div className={styles.workspaces}>
-        <section className={styles.panel} aria-label="SVG input">
+        <section className={styles.panel} aria-label={c.svgInputAria}>
           <div className={styles.sectionHeading}>
-            <h2>Source SVG</h2>
+            <h2>{c.sourceSvg}</h2>
             <ActionButton
               size="sm"
               iconOnly
-              title="Clear SVG source"
+              title={c.clearSource}
               disabled={!source}
               onClick={() => edit("")}
             >
@@ -153,7 +234,7 @@ export function SvgWorkspace() {
           <textarea
             className={`${styles.editor} ${styles.sourceEditor}`}
             value={source}
-            aria-label="SVG source code"
+            aria-label={c.svgSourceAria}
             aria-invalid={!!error}
             spellCheck={false}
             autoCapitalize="off"
@@ -165,20 +246,16 @@ export function SvgWorkspace() {
             onChange={(event) => edit(event.target.value)}
           />
           <p className={styles.hint} role="status">
-            {pending
-              ? "Optimizing locally…"
-              : result
-                ? "SVG ready. Preview and exports update automatically."
-                : "Upload an SVG, paste code, or load the sample."}
+            {pending ? c.optimizing : result ? c.svgReady : c.svgIdle}
           </p>
         </section>
         <SvgPreview result={result} pending={pending} />
       </div>
-      <section className={styles.panel} aria-label="Optimization settings">
+      <section className={styles.panel} aria-label={c.optSettingsAria}>
         <div className={styles.sectionHeading}>
-          <h2>Optimization</h2>
+          <h2>{c.optTitle}</h2>
           <ActionButton size="sm" onClick={() => setOptions(defaultOptions)}>
-            Reset settings
+            {c.resetSettings}
           </ActionButton>
         </div>
         <div className={styles.options}>
@@ -198,7 +275,7 @@ export function SvgWorkspace() {
           ))}
         </div>
         <label className={styles.precision}>
-          Decimal precision <strong>{options.precision}</strong>
+          {c.precisionLabel} <strong>{options.precision}</strong>
           <RangeInput
             min={1}
             max={5}
@@ -212,7 +289,7 @@ export function SvgWorkspace() {
               }))
             }
           />
-          <span className={styles.hint}>1 smaller · 5 more precise</span>
+          <span className={styles.hint}>{c.precisionHint}</span>
         </label>
         {result?.warnings.length ? (
           <ul className={styles.warnings}>
@@ -222,26 +299,23 @@ export function SvgWorkspace() {
           </ul>
         ) : null}
       </section>
-      <section className={styles.panel} aria-label="SVG exports">
+      <section className={styles.panel} aria-label={c.exportAria}>
         <div className={styles.sectionHeading}>
-          <h2>Export</h2>
+          <h2>{c.exportTitle}</h2>
           <div className="flex items-center gap-2">
             <ActionButton
               size="sm"
               iconOnly
-              title="Copy output code"
-              aria-label="Copy output code"
+              title={c.copyCodeTitle}
+              aria-label={c.copyCodeTitle}
               disabled={!output || pending}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(output);
                   trackToolUsed("svg-optimizer");
-                  showSnackbar(`${selectedFormat.label} copied.`);
+                  showSnackbar(c.copiedMsg(selectedFormat.label));
                 } catch {
-                  showSnackbar(
-                    "Could not copy. Select the output to copy manually.",
-                    "error"
-                  );
+                  showSnackbar(c.copyErr, "error");
                 }
               }}
             >
@@ -257,7 +331,7 @@ export function SvgWorkspace() {
                 )
               }
             >
-              <Download size={15} aria-hidden="true" /> Download
+              <Download size={15} aria-hidden="true" /> {c.download}
             </ActionButton>
           </div>
         </div>
@@ -266,26 +340,25 @@ export function SvgWorkspace() {
             value={format}
             onChange={setFormat}
             options={exportFormats}
-            ariaLabel="SVG output format"
+            ariaLabel={c.outputFmtAria}
             size="sm"
           />
         </div>
         {reactFormat ? (
           <label className={styles.componentName}>
-            React component name
+            {c.reactNameLabel}
             <input
               value={componentName}
               maxLength={60}
               onChange={(event) => setComponentName(event.target.value)}
               spellCheck={false}
-              aria-label="React component name"
+              aria-label={c.reactNameLabel}
               aria-invalid={!validName}
               aria-describedby={!validName ? "svg-name-error" : undefined}
             />
             {!validName ? (
               <span id="svg-name-error" role="alert" className={styles.hint}>
-                Use an uppercase letter followed by letters or digits; avoid React and
-                SVGProps.
+                {c.reactNameErr}
               </span>
             ) : null}
           </label>
@@ -294,7 +367,7 @@ export function SvgWorkspace() {
           className={styles.editor}
           readOnly
           value={output}
-          aria-label={`${selectedFormat.label} output code`}
+          aria-label={c.outputCodeAria(selectedFormat.label)}
           spellCheck={false}
           wrap="off"
           placeholder={

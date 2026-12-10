@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
 "use client";
 
@@ -38,7 +39,157 @@ import { NumberInput } from "@/components/ui/number-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    notify: {
+      loadedCsv: (rows: number, name: string) => `Loaded ${rows} rows from ${name}.`,
+      csvReadFailed: "Could not read CSV file.",
+      enterManual: "Enter at least one barcode value (one per line).",
+      uploadCsv: "Upload a valid CSV file with at least one data row.",
+      mapValueCol: "Map a column for the Barcode Value.",
+      noNonEmptyCsv: "No non-empty barcode values found in the mapped column.",
+      generated: (valid: number, invalid: number) =>
+        `Generated ${valid} valid barcode${valid === 1 ? "" : "s"}${invalid > 0 ? ` (${invalid} invalid)` : ""}.`,
+      bulkFailed: "Bulk generation failed.",
+      selectAtLeastOne: "Select at least one valid barcode to export.",
+      exportedZip: (count: number, fmt: string) =>
+        `Exported ${count} ${fmt} barcodes as ZIP.`,
+      zipFailed: "ZIP export failed.",
+    },
+    noneSkip: "None (Skip)",
+    colPrefix: (n: number) => `Column ${n}`,
+    colShort: (n: number) => `Col ${n}`,
+    bulkInputTitle: "Bulk Barcode Input",
+    methodAria: "Bulk input method",
+    methodManual: "Manual Lines",
+    methodCsv: "CSV Import",
+    methodSequential: "Sequential",
+    defaultFormat: "Default Barcode Format",
+    manualLabel: "Barcode Values (one per line)",
+    manualLinesCount: (n: number) => `${n} lines`,
+    csvLoadedTitle: (name: string) => `Loaded: ${name}`,
+    csvDropTitle: "Drop CSV file or click to browse",
+    csvLoadedHint: (name: string, rows: number) => `Loaded: ${name} (${rows} rows)`,
+    csvDropHint: "Upload a .csv file with columns like value, format, name, sku, price",
+    colValue: "Value Column *",
+    colFormat: "Format Column",
+    colName: "Product Name Column",
+    colSku: "SKU Column",
+    colPrice: "Price Column",
+    seqPrefix: "Prefix",
+    seqSuffix: "Suffix",
+    seqPadding: "Zero Padding",
+    seqStart: "Starting Number",
+    seqRangeMode: "Range Mode",
+    seqRangeOptions: [
+      { value: "quantity", label: "Quantity" },
+      { value: "end", label: "Ending Number" },
+    ],
+    seqQuantity: "Quantity",
+    seqEnd: "Ending Number",
+    seqIncrement: "Increment",
+    outputPreview: "Output Preview",
+    generateBtn: "Generate Barcodes",
+    processingBatch: "Processing batch...",
+    resultsTitle: (n: number) => `Generated Barcodes (${n})`,
+    zipFormatAria: "ZIP file format",
+    zipOptions: [
+      { value: "png", label: "PNG in ZIP" },
+      { value: "svg", label: "SVG in ZIP" },
+    ],
+    downloadZip: (n: number) => `Download ZIP (${n})`,
+    searchPlaceholder: "Search values, SKU, or product name...",
+    searchAria: "Search bulk results",
+    statusFilterAria: "Filter by validation status",
+    allCount: (n: number) => `All (${n})`,
+    validCount: (n: number) => `Valid (${n})`,
+    invalidCount: (n: number) => `Invalid (${n})`,
+    validLabel: "Valid",
+    invalidLabel: "Invalid",
+    editAria: "Edit barcode value",
+    save: "Save",
+    cancel: "Cancel",
+    editTitle: "Edit value",
+    downloadPng: "Download PNG",
+    removeTitle: "Remove",
+  },
+  id: {
+    notify: {
+      loadedCsv: (rows: number, name: string) => `Berhasil memuat ${rows} baris dari ${name}.`,
+      csvReadFailed: "Gagal membaca file CSV.",
+      enterManual: "Masukkan minimal satu nilai barcode (satu per baris).",
+      uploadCsv: "Unggah file CSV yang valid dengan minimal satu baris data.",
+      mapValueCol: "Petakan kolom untuk Nilai Barcode.",
+      noNonEmptyCsv: "Tidak ada nilai barcode yang terisi pada kolom yang dipilih.",
+      generated: (valid: number, invalid: number) =>
+        `Berhasil membuat ${valid} barcode valid${invalid > 0 ? ` (${invalid} tidak valid)` : ""}.`,
+      bulkFailed: "Gagal membuat barcode secara massal.",
+      selectAtLeastOne: "Pilih minimal satu barcode valid untuk diekspor.",
+      exportedZip: (count: number, fmt: string) =>
+        `Berhasil mengekspor ${count} barcode ${fmt} sebagai ZIP.`,
+      zipFailed: "Ekspor ZIP gagal.",
+    },
+    noneSkip: "Tidak ada (Lewati)",
+    colPrefix: (n: number) => `Kolom ${n}`,
+    colShort: (n: number) => `Kol ${n}`,
+    bulkInputTitle: "Input Barcode Massal",
+    methodAria: "Metode input massal",
+    methodManual: "Baris Manual",
+    methodCsv: "Impor CSV",
+    methodSequential: "Berurutan",
+    defaultFormat: "Format Barcode Default",
+    manualLabel: "Nilai Barcode (satu per baris)",
+    manualLinesCount: (n: number) => `${n} baris`,
+    csvLoadedTitle: (name: string) => `Dimuat: ${name}`,
+    csvDropTitle: "Jatuhkan file CSV di sini atau klik untuk memilih",
+    csvLoadedHint: (name: string, rows: number) => `Dimuat: ${name} (${rows} baris)`,
+    csvDropHint: "Unggah file .csv dengan kolom seperti value, format, name, sku, price",
+    colValue: "Kolom Nilai *",
+    colFormat: "Kolom Format",
+    colName: "Kolom Nama Produk",
+    colSku: "Kolom SKU",
+    colPrice: "Kolom Harga",
+    seqPrefix: "Awalan (Prefix)",
+    seqSuffix: "Akhiran (Suffix)",
+    seqPadding: "Padding Nol",
+    seqStart: "Nomor Awal",
+    seqRangeMode: "Mode Rentang",
+    seqRangeOptions: [
+      { value: "quantity", label: "Jumlah" },
+      { value: "end", label: "Nomor Akhir" },
+    ],
+    seqQuantity: "Jumlah",
+    seqEnd: "Nomor Akhir",
+    seqIncrement: "Kenaikan",
+    outputPreview: "Pratinjau Output",
+    generateBtn: "Buat Barcode",
+    processingBatch: "Memproses batch...",
+    resultsTitle: (n: number) => `Barcode Terbuat (${n})`,
+    zipFormatAria: "Format file ZIP",
+    zipOptions: [
+      { value: "png", label: "PNG dalam ZIP" },
+      { value: "svg", label: "SVG dalam ZIP" },
+    ],
+    downloadZip: (n: number) => `Unduh ZIP (${n})`,
+    searchPlaceholder: "Cari nilai, SKU, atau nama produk...",
+    searchAria: "Cari hasil massal",
+    statusFilterAria: "Filter berdasarkan status validasi",
+    allCount: (n: number) => `Semua (${n})`,
+    validCount: (n: number) => `Valid (${n})`,
+    invalidCount: (n: number) => `Tidak Valid (${n})`,
+    validLabel: "Valid",
+    invalidLabel: "Tidak Valid",
+    editAria: "Ubah nilai barcode",
+    save: "Simpan",
+    cancel: "Batal",
+    editTitle: "Ubah nilai",
+    downloadPng: "Unduh PNG",
+    removeTitle: "Hapus",
+  },
+} as const;
 
 type BulkInputMethod = "manual" | "csv" | "sequential";
 type StatusFilter = "all" | "valid" | "invalid";
@@ -50,6 +201,8 @@ interface BulkGeneratorProps {
 }
 
 export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGeneratorProps) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [method, setMethod] = useState<BulkInputMethod>("manual");
   const [batchFormat, setBatchFormat] = useState<BarcodeFormatId>(defaultFormat);
 
@@ -115,10 +268,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
       if (parsed.errors.length > 0) {
         onNotify(parsed.errors[0], "error");
       } else {
-        onNotify(`Loaded ${parsed.rows.length} rows from ${file.name}.`, "info");
+        onNotify(c.notify.loadedCsv(parsed.rows.length, file.name), "info");
       }
     } catch {
-      onNotify("Could not read CSV file.", "error");
+      onNotify(c.notify.csvReadFailed, "error");
     }
   };
 
@@ -128,21 +281,21 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
     if (method === "manual") {
       items = parseManualLines(manualText, batchFormat);
       if (items.length === 0) {
-        onNotify("Enter at least one barcode value (one per line).", "error");
+        onNotify(c.notify.enterManual, "error");
         return;
       }
     } else if (method === "csv") {
       if (!csvData || csvData.rows.length === 0) {
-        onNotify("Upload a valid CSV file with at least one data row.", "error");
+        onNotify(c.notify.uploadCsv, "error");
         return;
       }
       if (csvMapping.value < 0) {
-        onNotify("Map a column for the Barcode Value.", "error");
+        onNotify(c.notify.mapValueCol, "error");
         return;
       }
       items = buildBulkItemsFromCsv(csvData.rows, csvMapping, batchFormat);
       if (items.length === 0) {
-        onNotify("No non-empty barcode values found in the mapped column.", "error");
+        onNotify(c.notify.noNonEmptyCsv, "error");
         return;
       }
     } else {
@@ -170,13 +323,11 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
       const validCount = batchResults.filter((r) => r.valid).length;
       const invalidCount = batchResults.length - validCount;
       onNotify(
-        `Generated ${validCount} valid barcode${validCount === 1 ? "" : "s"}${
-          invalidCount > 0 ? ` (${invalidCount} invalid)` : ""
-        }.`,
+        c.notify.generated(validCount, invalidCount),
         invalidCount > 0 ? "info" : "success"
       );
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : "Bulk generation failed.", "error");
+      onNotify(err instanceof Error ? err.message : c.notify.bulkFailed, "error");
     } finally {
       setIsGenerating(false);
       setProgress(null);
@@ -245,7 +396,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
   const handleDownloadZip = async () => {
     const targets = results.filter((r) => r.valid && (selectedIds.size === 0 || selectedIds.has(r.id)));
     if (targets.length === 0) {
-      onNotify("Select at least one valid barcode to export.", "error");
+      onNotify(c.notify.selectAtLeastOne, "error");
       return;
     }
 
@@ -256,13 +407,13 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         targets,
         zipFormat,
         2,
-        appearance.transparentBg ? "#ffffff" : appearance.bgColor,
+        appearance.transparentBg ? BRAND_COLORS.surface : appearance.bgColor,
         (done, total) => setProgress({ done, total })
       );
       downloadBlob(blob, `barcodes-${zipFormat}-${targets.length}.zip`);
-      onNotify(`Exported ${targets.length} ${zipFormat.toUpperCase()} barcodes as ZIP.`, "success");
+      onNotify(c.notify.exportedZip(targets.length, zipFormat.toUpperCase()), "success");
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : "ZIP export failed.", "error");
+      onNotify(err instanceof Error ? err.message : c.notify.zipFailed, "error");
     } finally {
       setIsExportingZip(false);
       setProgress(null);
@@ -272,10 +423,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
   const csvHeaderOptions = useMemo(() => {
     if (!csvData) return [];
     return [
-      { value: "-1", label: "None (Skip)" },
-      ...csvData.headers.map((h, i) => ({ value: String(i), label: h || `Column ${i + 1}` })),
+      { value: "-1", label: c.noneSkip },
+      ...csvData.headers.map((h, i) => ({ value: String(i), label: h || c.colPrefix(i + 1) })),
     ];
-  }, [csvData]);
+  }, [csvData, c]);
 
   return (
     <div className={styles.bulkGrid}>
@@ -283,11 +434,11 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
             <span className={styles.geometricAccent} aria-hidden="true" />
-            Bulk Barcode Input
+            {c.bulkInputTitle}
           </h2>
           <SegmentedTabs<BulkInputMethod>
             size="sm"
-            ariaLabel="Bulk input method"
+            ariaLabel={c.methodAria}
             value={method}
             onChange={setMethod}
             options={[
@@ -295,7 +446,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 value: "manual",
                 label: (
                   <>
-                    <TextQuote size={14} /> Manual Lines
+                    <TextQuote size={14} /> {c.methodManual}
                   </>
                 ),
               },
@@ -303,7 +454,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 value: "csv",
                 label: (
                   <>
-                    <FileSpreadsheet size={14} /> CSV Import
+                    <FileSpreadsheet size={14} /> {c.methodCsv}
                   </>
                 ),
               },
@@ -311,7 +462,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 value: "sequential",
                 label: (
                   <>
-                    <ListOrdered size={14} /> Sequential
+                    <ListOrdered size={14} /> {c.methodSequential}
                   </>
                 ),
               },
@@ -321,7 +472,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
 
         <div className={styles.controlsGrid2}>
           <CustomSelect
-            label="Default Barcode Format"
+            label={c.defaultFormat}
             layout="stacked"
             value={batchFormat}
             onChange={(v) => setBatchFormat(v as BarcodeFormatId)}
@@ -333,10 +484,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.field}>
             <div className={styles.fieldHeader}>
               <label className={styles.label} htmlFor="bulk-manual-textarea">
-                Barcode Values (one per line)
+                {c.manualLabel}
               </label>
               <span className={styles.counter}>
-                {manualText.split(/\r?\n/).filter((l) => l.trim()).length} lines
+                {c.manualLinesCount(manualText.split(/\r?\n/).filter((l) => l.trim()).length)}
               </span>
             </div>
             <textarea
@@ -352,9 +503,13 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         {method === "csv" && (
           <div className={styles.field} style={{ gap: "14px" }}>
             <DropArea
-              title={csvFilename ? `Loaded: ${csvFilename}` : "Drop CSV file or click to browse"}
+              title={csvFilename ? c.csvLoadedTitle(csvFilename) : c.csvDropTitle}
               accept=".csv,text/csv"
-              hint={csvFilename ? `Loaded: ${csvFilename} (${csvData?.rows.length ?? 0} rows)` : "Upload a .csv file with columns like value, format, name, sku, price"}
+              hint={
+                csvFilename
+                  ? c.csvLoadedHint(csvFilename, csvData?.rows.length ?? 0)
+                  : c.csvDropHint
+              }
               onFiles={handleCsvFile}
             />
 
@@ -362,35 +517,35 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
               <>
                 <div className={styles.controlsGrid3}>
                   <CustomSelect
-                    label="Value Column *"
+                    label={c.colValue}
                     layout="stacked"
                     value={String(csvMapping.value)}
                     onChange={(v) => setCsvMapping((m) => ({ ...m, value: Number(v) }))}
                     options={csvHeaderOptions}
                   />
                   <CustomSelect
-                    label="Format Column"
+                    label={c.colFormat}
                     layout="stacked"
                     value={String(csvMapping.format)}
                     onChange={(v) => setCsvMapping((m) => ({ ...m, format: Number(v) }))}
                     options={csvHeaderOptions}
                   />
                   <CustomSelect
-                    label="Product Name Column"
+                    label={c.colName}
                     layout="stacked"
                     value={String(csvMapping.name)}
                     onChange={(v) => setCsvMapping((m) => ({ ...m, name: Number(v) }))}
                     options={csvHeaderOptions}
                   />
                   <CustomSelect
-                    label="SKU Column"
+                    label={c.colSku}
                     layout="stacked"
                     value={String(csvMapping.sku)}
                     onChange={(v) => setCsvMapping((m) => ({ ...m, sku: Number(v) }))}
                     options={csvHeaderOptions}
                   />
                   <CustomSelect
-                    label="Price Column"
+                    label={c.colPrice}
                     layout="stacked"
                     value={String(csvMapping.price)}
                     onChange={(v) => setCsvMapping((m) => ({ ...m, price: Number(v) }))}
@@ -403,7 +558,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                     <thead>
                       <tr>
                         {csvData.headers.map((h, i) => (
-                          <th key={i}>{h || `Col ${i + 1}`}</th>
+                          <th key={i}>{h || c.colShort(i + 1)}</th>
                         ))}
                       </tr>
                     </thead>
@@ -427,7 +582,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.field} style={{ gap: "14px" }}>
             <div className={styles.controlsGrid3}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-prefix">Prefix</label>
+                <label className={styles.label} htmlFor="seq-prefix">{c.seqPrefix}</label>
                 <input
                   id="seq-prefix"
                   type="text"
@@ -437,7 +592,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-suffix">Suffix</label>
+                <label className={styles.label} htmlFor="seq-suffix">{c.seqSuffix}</label>
                 <input
                   id="seq-suffix"
                   type="text"
@@ -447,7 +602,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-padding">Zero Padding</label>
+                <label className={styles.label} htmlFor="seq-padding">{c.seqPadding}</label>
                 <NumberInput
                   id="seq-padding"
                   className={styles.textInput}
@@ -458,7 +613,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-start">Starting Number</label>
+                <label className={styles.label} htmlFor="seq-start">{c.seqStart}</label>
                 <NumberInput
                   id="seq-start"
                   className={styles.textInput}
@@ -468,18 +623,15 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 />
               </div>
               <CustomSelect
-                label="Range Mode"
+                label={c.seqRangeMode}
                 layout="stacked"
                 value={seqConfig.mode}
                 onChange={(v) => setSeqConfig((s) => ({ ...s, mode: v as "quantity" | "end" }))}
-                options={[
-                  { value: "quantity", label: "Quantity" },
-                  { value: "end", label: "Ending Number" },
-                ]}
+                options={[...c.seqRangeOptions]}
               />
               {seqConfig.mode === "quantity" ? (
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="seq-qty">Quantity</label>
+                  <label className={styles.label} htmlFor="seq-qty">{c.seqQuantity}</label>
                   <NumberInput
                     id="seq-qty"
                     className={styles.textInput}
@@ -491,7 +643,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 </div>
               ) : (
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="seq-end">Ending Number</label>
+                  <label className={styles.label} htmlFor="seq-end">{c.seqEnd}</label>
                   <NumberInput
                     id="seq-end"
                     className={styles.textInput}
@@ -502,7 +654,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 </div>
               )}
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-inc">Increment</label>
+                <label className={styles.label} htmlFor="seq-inc">{c.seqIncrement}</label>
                 <NumberInput
                   id="seq-inc"
                   className={styles.textInput}
@@ -515,7 +667,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
 
             <div className={styles.formatInfoCard}>
               <div className={styles.formatInfoTitle}>
-                <span>Output Preview</span>
+                <span>{c.outputPreview}</span>
               </div>
               {sequentialPreview.error ? (
                 <span className={styles.statusInvalid}>{sequentialPreview.error}</span>
@@ -534,14 +686,14 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         <div className={styles.exportActions}>
           <ActionButton variant="primary" loading={isGenerating} onClick={handleGenerate}>
             <Package size={16} />
-            Generate Barcodes
+            {c.generateBtn}
           </ActionButton>
         </div>
 
         {progress && (
           <div className={styles.field} aria-live="polite">
             <div className={styles.sliderHeader}>
-              <span>Processing batch...</span>
+              <span>{c.processingBatch}</span>
               <span className={styles.sliderValue}>
                 {progress.done} / {progress.total}
               </span>
@@ -562,17 +714,14 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
               <span className={styles.geometricAccent} aria-hidden="true" />
-              Generated Barcodes ({results.length})
+              {c.resultsTitle(results.length)}
             </h2>
             <div className={styles.exportActions}>
               <CustomSelect
-                ariaLabel="ZIP file format"
+                ariaLabel={c.zipFormatAria}
                 value={zipFormat}
                 onChange={(v) => setZipFormat(v as "png" | "svg")}
-                options={[
-                  { value: "png", label: "PNG in ZIP" },
-                  { value: "svg", label: "SVG in ZIP" },
-                ]}
+                options={[...c.zipOptions]}
               />
               <ActionButton
                 variant="primary"
@@ -581,7 +730,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 onClick={handleDownloadZip}
               >
                 <Download size={15} />
-                Download ZIP ({selectedIds.size > 0 ? selectedIds.size : validCount})
+                {c.downloadZip(selectedIds.size > 0 ? selectedIds.size : validCount)}
               </ActionButton>
             </div>
           </div>
@@ -592,34 +741,34 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
               <input
                 type="search"
                 className={styles.textInput}
-                placeholder="Search values, SKU, or product name..."
+                placeholder={c.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search bulk results"
+                aria-label={c.searchAria}
               />
             </div>
 
-            <div className={styles.categoryPills} role="group" aria-label="Filter by validation status">
+            <div className={styles.categoryPills} role="group" aria-label={c.statusFilterAria}>
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "all" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("all")}
               >
-                All ({results.length})
+                {c.allCount(results.length)}
               </button>
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "valid" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("valid")}
               >
-                Valid ({validCount})
+                {c.validCount(validCount)}
               </button>
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "invalid" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("invalid")}
               >
-                Invalid ({invalidCount})
+                {c.invalidCount(invalidCount)}
               </button>
             </div>
           </div>
@@ -652,11 +801,11 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                     </label>
                     {item.valid ? (
                       <span className={styles.checksumPill}>
-                        <CheckCircle2 size={13} /> Valid
+                        <CheckCircle2 size={13} /> {c.validLabel}
                       </span>
                     ) : (
                       <span className={styles.statusInvalid} style={{ fontSize: "12px", fontWeight: 600 }}>
-                        <AlertCircle size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> Invalid
+                        <AlertCircle size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> {c.invalidLabel}
                       </span>
                     )}
                   </div>
@@ -678,12 +827,12 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                         className={styles.textInput}
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
-                        aria-label="Edit barcode value"
+                        aria-label={c.editAria}
                       />
                       <ActionButton size="sm" variant="primary" onClick={() => handleSaveEdit(item)}>
-                        Save
+                        {c.save}
                       </ActionButton>
-                      <ActionButton size="sm" iconOnly title="Cancel" onClick={() => setEditingId(null)}>
+                      <ActionButton size="sm" iconOnly title={c.cancel} onClick={() => setEditingId(null)}>
                         <X size={14} />
                       </ActionButton>
                     </div>
@@ -696,7 +845,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                         <ActionButton
                           size="sm"
                           iconOnly
-                          title="Edit value"
+                          title={c.editTitle}
                           onClick={() => {
                             setEditingId(item.id);
                             setEditValue(item.value);
@@ -708,7 +857,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                           <ActionButton
                             size="sm"
                             iconOnly
-                            title="Download PNG"
+                            title={c.downloadPng}
                             onClick={() =>
                               exportSingleBarcode({
                                 svg: item.svg!,
@@ -728,7 +877,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                           size="sm"
                           iconOnly
                           dangerHover
-                          title="Remove"
+                          title={c.removeTitle}
                           onClick={() => handleRemoveItem(item.id)}
                         >
                           <Trash2 size={13} />

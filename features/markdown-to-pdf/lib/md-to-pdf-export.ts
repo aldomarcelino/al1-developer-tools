@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { DocumentSettings } from "./md-to-pdf-types";
 import { getPageDimensions, getMarginPadding } from "./md-to-pdf-compiler";
 import { paginateDocument, type VerticalSpan } from "./md-to-pdf-layout";
@@ -15,7 +16,7 @@ async function createRenderDocument(container: HTMLElement, settings: DocumentSe
   const doc = frame.contentDocument!;
   doc.open();
   doc.write(
-    '<!doctype html><html><head><meta charset="utf-8"><title></title><style>body{margin:0;background:#fff;color:#1a1a1a}*{box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body></body></html>'
+    '<!doctype html><html><head><meta charset="utf-8"><title></title><style>body{margin:0;background:#ffffff;color:#191a15}*{box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body></body></html>'
   );
   doc.close();
   doc.title = settings.title || "Document";
@@ -70,7 +71,7 @@ async function createRenderDocument(container: HTMLElement, settings: DocumentSe
       if (original.tagName === "INPUT")
         (copies[i] as HTMLInputElement).checked = (original as HTMLInputElement).checked;
     });
-    clone.style.cssText += `;width:${width}px;max-width:none;min-height:0;height:auto;padding:0;margin:0;transform:none;box-shadow:none;background:#fff;`;
+    clone.style.cssText += `;width:${width}px;max-width:none;min-height:0;height:auto;padding:0;margin:0;transform:none;box-shadow:none;background:#ffffff;`;
     clone.querySelectorAll("[data-pdf-footer]").forEach((node) => node.remove());
     doc.body.appendChild(clone);
     await doc.fonts.ready;
@@ -162,7 +163,7 @@ export async function exportMarkdownToPdf(
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "#ffffff",
+      backgroundColor: BRAND_COLORS.surface,
       windowWidth: Math.ceil(width),
       scrollX: 0,
       scrollY: 0,

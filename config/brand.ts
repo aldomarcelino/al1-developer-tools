@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../lib/brand-colors.ts";
 /** Single design source for the inline mark, favicons, and generated brand assets. */
 export const brand = {
   name: "Ramupod",
@@ -14,10 +15,10 @@ export const brandMark = {
   capsuleViewBox: "80 260 860 500",
   aspectRatio: 840 / 480, // 1.75
   capsuleAspectRatio: 860 / 500, // 1.72
-  ink: "#191A15",
-  white: "#FFFFFF",
-  orange: "#FF861F",
-  orangeOnLight: "#B84400",
+  ink: BRAND_COLORS.ink,
+  white: BRAND_COLORS.surface,
+  orange: BRAND_COLORS.orange,
+  orangeOnLight: BRAND_COLORS.orange,
   radius: 220,
   capsuleRadius: 250,
   whitePath:
@@ -30,8 +31,8 @@ export function brandMarkSvg(monochrome = false, tile = true, darkMode = false):
   const m = brandMark;
   if (tile) {
     const bg = monochrome ? "currentColor" : m.ink;
-    const whiteFill = monochrome ? "#ffffff" : m.white;
-    const accentFill = monochrome ? "#ffffff" : m.orange;
+    const whiteFill = monochrome ? BRAND_COLORS.surface : m.white;
+    const accentFill = monochrome ? BRAND_COLORS.surface : m.orange;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="${m.viewBox}" fill="none"><rect width="1024" height="1024" rx="${m.radius}" fill="${bg}"/><path fill="${whiteFill}" fill-rule="evenodd" d="${m.whitePath}"/><path fill="${accentFill}" fill-rule="evenodd" d="${m.accentPath}"/></svg>`;
   }
 

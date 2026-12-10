@@ -11,13 +11,39 @@ import {
   getStopwatchElapsedMs,
 } from "../core/time-engine";
 import { formatCountdownMs, formatStopwatchMs } from "../core/time-formatting";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    focus: "Focus",
+    break: "Break",
+    timer: "Timer",
+    stopwatch: "Stopwatch",
+    activeTimerAria: "Active timer",
+    pauseTimerAria: "Pause timer",
+    resumeTimerAria: "Resume timer",
+    dismissAria: "Dismiss indicator",
+  },
+  id: {
+    focus: "Fokus",
+    break: "Istirahat",
+    timer: "Timer",
+    stopwatch: "Stopwatch",
+    activeTimerAria: "Timer aktif",
+    pauseTimerAria: "Jeda timer",
+    resumeTimerAria: "Lanjutkan timer",
+    dismissAria: "Tutup indikator",
+  },
+} as const;
 
 /**
  * Non-intrusive global active-timer indicator shown when a timer is running
  * while the user is browsing other Ramupod pages.
  */
 export function GlobalTimerIndicator() {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const pathname = usePathname();
   const {
     state,
@@ -53,17 +79,17 @@ export function GlobalTimerIndicator() {
 
   if (activeKind === "pomodoro") {
     href = "/tools/pomodoro";
-    label = state.pomodoro.phase === "focus" ? "Focus" : "Break";
+    label = state.pomodoro.phase === "focus" ? copy.focus : copy.break;
     display = formatCountdownMs(getPomodoroRemainingMs(state.pomodoro, now));
     onToggle = pomodoroStartPause;
   } else if (activeKind === "timer") {
     href = "/tools/timer";
-    label = state.countdown.label || "Timer";
+    label = state.countdown.label || copy.timer;
     display = formatCountdownMs(getCountdownRemainingMs(state.countdown, now));
     onToggle = countdownStartPause;
   } else {
     href = "/tools/stopwatch";
-    label = "Stopwatch";
+    label = copy.stopwatch;
     display = formatStopwatchMs(getStopwatchElapsedMs(state.stopwatch, now), false);
     onToggle = stopwatchStartPause;
   }
@@ -74,7 +100,7 @@ export function GlobalTimerIndicator() {
     (activeKind === "stopwatch" && state.stopwatch.status === "running");
 
   return (
-    <aside className={styles.globalIndicator} aria-label="Active timer">
+    <aside className={styles.globalIndicator} aria-label={copy.activeTimerAria}>
       <Link href={href} className={styles.globalLink}>
         <Timer size={14} aria-hidden="true" />
         <span className={styles.globalLabel}>{label}</span>
@@ -84,7 +110,7 @@ export function GlobalTimerIndicator() {
         type="button"
         className={styles.globalIconBtn}
         onClick={onToggle}
-        aria-label={isRunning ? "Pause timer" : "Resume timer"}
+        aria-label={isRunning ? copy.pauseTimerAria : copy.resumeTimerAria}
       >
         {isRunning ? <Pause size={13} /> : <Play size={13} />}
       </button>
@@ -92,7 +118,7 @@ export function GlobalTimerIndicator() {
         type="button"
         className={styles.globalIconBtn}
         onClick={() => setDismissed(true)}
-        aria-label="Dismiss indicator"
+        aria-label={copy.dismissAria}
       >
         <X size={13} />
       </button>

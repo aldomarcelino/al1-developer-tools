@@ -4,7 +4,8 @@ import React, { useMemo } from "react";
 import { Palette, RotateCcw } from "lucide-react";
 import { contrastTextColor, computeAcademicInsights, computeDayOverlapLanes } from "../lib/engine";
 import { createDefaultDesign, SCHEDULE_TEMPLATES } from "../lib/templates";
-import { formatDuration, formatMinutes, getOrderedWeekdays, WEEKDAY_SHORT_EN } from "../lib/time";
+import { formatDuration, formatMinutes, getOrderedWeekdays } from "../lib/time";
+import { useI18n } from "@/lib/i18n/context";
 import type { BackgroundPattern, DesignSettings, ScheduleDocument } from "../lib/types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { RangeInput } from "@/components/ui/range-input";
@@ -18,6 +19,9 @@ interface ScheduleDesignerProps {
 }
 
 export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesignerProps) {
+  const { t } = useI18n();
+  const des = t.classScheduleMaker.designer;
+  const wd = t.classScheduleMaker.weekdays;
   const { design, settings } = schedule;
   const courseMap = useMemo(() => new Map(schedule.courses.map((c) => [c.id, c])), [schedule.courses]);
   const insights = useMemo(() => computeAcademicInsights(schedule), [schedule]);
@@ -77,23 +81,23 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
   return (
     <div className={styles.studioGrid}>
       {/* Left: Template & Visual Controls */}
-      <section className={styles.mainPanel} aria-label="Schedule visual customization">
+      <section className={styles.mainPanel} aria-label={des.panelAria}>
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
             <Palette size={16} />
-            Schedule Designer
+            {des.title}
           </h2>
           <ActionButton
             size="sm"
             variant="ghost"
             onClick={() => updateDesign(createDefaultDesign())}
           >
-            <RotateCcw size={14} /> Reset Style
+            <RotateCcw size={14} /> {des.resetStyle}
           </ActionButton>
         </div>
 
         <div className={styles.field}>
-          <span className={styles.label}>Curated Templates (10)</span>
+          <span className={styles.label}>{des.curatedTemplates}</span>
           <div className={styles.templateGrid}>
             {SCHEDULE_TEMPLATES.map((tpl) => {
               const active = design.templateId === tpl.id;
@@ -121,7 +125,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
 
         <div className={styles.grid2}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-title">Display Title</label>
+            <label className={styles.label} htmlFor="des-title">{des.displayTitle}</label>
             <input
               id="des-title"
               type="text"
@@ -132,12 +136,12 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-sub">Subtitle</label>
+            <label className={styles.label} htmlFor="des-sub">{des.subtitle}</label>
             <input
               id="des-sub"
               type="text"
               className={styles.input}
-              placeholder={settings.semester || "Fall / Ganjil"}
+              placeholder={settings.semester || des.subtitlePlaceholder}
               value={design.subtitle ?? ""}
               onChange={(e) => updateDesign({ subtitle: e.target.value })}
             />
@@ -146,7 +150,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
 
         <div className={styles.grid3}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-bg">Background</label>
+            <label className={styles.label} htmlFor="des-bg">{des.background}</label>
             <input
               id="des-bg"
               type="color"
@@ -157,7 +161,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-txt">Text & Ink</label>
+            <label className={styles.label} htmlFor="des-txt">{des.textInk}</label>
             <input
               id="des-txt"
               type="color"
@@ -168,7 +172,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-acc">Accent</label>
+            <label className={styles.label} htmlFor="des-acc">{des.accent}</label>
             <input
               id="des-acc"
               type="color"
@@ -182,44 +186,46 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
 
         <div className={styles.grid3}>
           <CustomSelect
-            label="Font Family"
+            label={des.fontFamily}
             layout="stacked"
             value={design.fontFamily}
             onChange={(v) => updateDesign({ fontFamily: v as DesignSettings["fontFamily"] })}
             options={[
-              { value: "ui", label: "Geometric Sans" },
-              { value: "mono", label: "Monospace" },
-              { value: "serif", label: "Editorial Serif" },
+              { value: "ui", label: des.fontSans },
+              { value: "mono", label: des.fontMono },
+              { value: "serif", label: des.fontSerif },
             ]}
           />
           <CustomSelect
-            label="Pattern"
+            label={des.pattern}
             layout="stacked"
             value={design.pattern}
             onChange={(v) => updateDesign({ pattern: v as BackgroundPattern })}
             options={[
-              { value: "none", label: "Clean Solid" },
-              { value: "dots", label: "Dot Grid" },
-              { value: "grid", label: "Line Grid" },
-              { value: "diagonal", label: "Diagonal" },
+              { value: "none", label: des.patternSolid },
+              { value: "dots", label: des.patternDots },
+              { value: "grid", label: des.patternGrid },
+              { value: "diagonal", label: des.patternDiagonal },
             ]}
           />
           <CustomSelect
-            label="Density"
+            label={des.density}
             layout="stacked"
             value={design.density}
             onChange={(v) => updateDesign({ density: v as DesignSettings["density"] })}
             options={[
-              { value: "compact", label: "Compact" },
-              { value: "comfortable", label: "Comfortable" },
-              { value: "spacious", label: "Spacious" },
+              { value: "compact", label: des.densityCompact },
+              { value: "comfortable", label: des.densityComfortable },
+              { value: "spacious", label: des.densitySpacious },
             ]}
           />
         </div>
 
         <div className={styles.grid2}>
           <div className={styles.field}>
-            <span className={styles.label}>Corner Radius ({design.borderRadius}px)</span>
+            <span className={styles.label}>
+              {des.cornerRadius.replace("{px}", String(design.borderRadius))}
+            </span>
             <RangeInput
               min={0}
               max={24}
@@ -228,7 +234,9 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             />
           </div>
           <div className={styles.field}>
-            <span className={styles.label}>Border Thickness ({design.borderWidth}px)</span>
+            <span className={styles.label}>
+              {des.borderThickness.replace("{px}", String(design.borderWidth))}
+            </span>
             <RangeInput
               min={0}
               max={4}
@@ -240,42 +248,42 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
         </div>
 
         <div className={styles.field}>
-          <span className={styles.label}>Content Visibility</span>
+          <span className={styles.label}>{des.contentVisibility}</span>
           <div className={styles.grid3}>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showShapes} onChange={(e) => updateDesign({ showShapes: e.target.checked })} />
-              <span>Geometric Shapes</span>
+              <span>{des.visShapes}</span>
             </label>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showCode} onChange={(e) => updateDesign({ showCode: e.target.checked })} />
-              <span>Course Code</span>
+              <span>{des.visCode}</span>
             </label>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showRoom} onChange={(e) => updateDesign({ showRoom: e.target.checked })} />
-              <span>Room</span>
+              <span>{des.visRoom}</span>
             </label>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showLecturer} onChange={(e) => updateDesign({ showLecturer: e.target.checked })} />
-              <span>Lecturer</span>
+              <span>{des.visLecturer}</span>
             </label>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showTime} onChange={(e) => updateDesign({ showTime: e.target.checked })} />
-              <span>Time Labels</span>
+              <span>{des.visTimes}</span>
             </label>
             <label className={styles.checkboxLabel}>
               <Checkbox checked={design.showSummary} onChange={(e) => updateDesign({ showSummary: e.target.checked })} />
-              <span>Academic Summary</span>
+              <span>{des.visSummary}</span>
             </label>
           </div>
         </div>
       </section>
 
       {/* Right: Live Styled Preview */}
-      <section className={styles.mainPanel} aria-label="Live schedule design preview">
+      <section className={styles.mainPanel} aria-label={des.previewAria}>
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
             <span className={styles.geoSquare} aria-hidden="true" />
-            Live Visual Preview
+            {des.livePreviewTitle}
           </h2>
         </div>
 
@@ -332,8 +340,10 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             )}
             {design.showSummary && (
               <div style={{ fontSize: "11.5px", fontWeight: 700, color: design.accentColor, marginTop: "4px" }}>
-                {insights.totalSubjects} Subjects · {insights.totalCredits} SKS ·{" "}
-                {formatDuration(insights.totalScheduledMinutes)}/wk
+                {des.summaryLine
+                  .replace("{subjects}", String(insights.totalSubjects))
+                  .replace("{credits}", String(insights.totalCredits))
+                  .replace("{duration}", formatDuration(insights.totalScheduledMinutes))}
               </div>
             )}
           </div>
@@ -361,7 +371,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
                       borderBottom: `1.5px solid ${design.textColor}33`,
                     }}
                   >
-                    {WEEKDAY_SHORT_EN[day].toUpperCase()}
+                    {wd.short[day].toUpperCase()}
                   </div>
                   <div style={{ position: "relative", height: `${previewH}px` }}>
                     {positioned.map((item) => {
@@ -399,7 +409,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
                         >
                           <div style={{ fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                             {design.showCode && c?.code ? `${c.code} ` : ""}
-                            {c?.name ?? "Class"}
+                            {c?.name ?? t.classScheduleMaker.planner.classFallback}
                           </div>
                           {design.showTime && height >= 36 && (
                             <div style={{ opacity: 0.85, fontSize: "9.5px" }}>

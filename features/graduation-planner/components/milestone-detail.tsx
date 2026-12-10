@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, LockKeyhole, X, Zap } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { Copy } from "../copy";
+import type { Copy } from "../lib/copy-adapter";
 import {
   buildRoadmap,
   duration,

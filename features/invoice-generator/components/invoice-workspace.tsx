@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Download, Plus, Receipt, Sparkles, Trash2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useI18n } from "@/lib/i18n/context";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -27,10 +28,107 @@ import {
 } from "../lib/invoice";
 import styles from "../styles.module.css";
 
-const documentKinds = [
-  { value: "invoice", label: "Invoice" },
-  { value: "receipt", label: "Kwitansi" },
-] as const;
+const copyByLocale = {
+  en: {
+    toolTitle: "Invoice & Receipt Generator",
+    docTypeAria: "Document type",
+    documentKinds: [
+      { value: "invoice", label: "Invoice" },
+      { value: "receipt", label: "Receipt" },
+    ] as const,
+    tryExample: "Try example",
+    exampleLoaded: "Example loaded.",
+    exampleItems: ["Product photography", "Image editing"] as const,
+    examplePaymentReceipt: "Bank transfer - REF-001",
+    examplePaymentInvoice: "Bank transfer. Include the invoice number as the reference.",
+    pdfDownloaded: "PDF downloaded.",
+    pdfFailed: "Could not generate the PDF.",
+    partiesHeading: "Parties",
+    receivedBy: "Received by",
+    from: "From",
+    receivedFrom: "Received from",
+    billTo: "Bill to",
+    senderContact: "Sender contact details",
+    customerContact: "Customer contact details",
+    itemsHeading: "Items",
+    addItem: "Add item",
+    descriptionLabel: (n: number) => `Description ${n}`,
+    quantity: "Quantity",
+    quantityAria: (n: number) => `Quantity ${n}`,
+    unitPrice: "Unit price",
+    unitPriceAria: (n: number) => `Unit price ${n}`,
+    removeItem: (n: number) => `Remove item ${n}`,
+    discountPercent: "Discount (%)",
+    taxPercent: "Tax (%)",
+    paymentNotesHeading: "Payment & notes",
+    paymentMethodRef: "Payment method and reference",
+    paymentDetails: "Payment details",
+    notes: "Notes",
+    documentHeading: "Document",
+    receiptNumber: "Receipt number",
+    invoiceNumber: "Invoice number",
+    currency: "Currency",
+    paymentDate: "Payment date",
+    issueDate: "Issue date",
+    dueDate: "Due date",
+    subtotal: "Subtotal",
+    discount: "Discount",
+    tax: "Tax",
+    amountReceived: "Amount received",
+    totalDue: "Total due",
+    downloadPdf: "Download PDF",
+  },
+  id: {
+    toolTitle: "Generator Invoice & Kwitansi",
+    docTypeAria: "Jenis dokumen",
+    documentKinds: [
+      { value: "invoice", label: "Invoice" },
+      { value: "receipt", label: "Kwitansi" },
+    ] as const,
+    tryExample: "Coba contoh",
+    exampleLoaded: "Contoh berhasil dimuat.",
+    exampleItems: ["Fotografi produk", "Penyuntingan gambar"] as const,
+    examplePaymentReceipt: "Transfer bank - REF-001",
+    examplePaymentInvoice: "Transfer bank. Cantumkan nomor invoice sebagai referensi.",
+    pdfDownloaded: "PDF berhasil diunduh.",
+    pdfFailed: "Gagal membuat PDF.",
+    partiesHeading: "Pihak Terkait",
+    receivedBy: "Diterima oleh",
+    from: "Dari",
+    receivedFrom: "Diterima dari",
+    billTo: "Ditagihkan kepada",
+    senderContact: "Detail kontak pengirim",
+    customerContact: "Detail kontak pelanggan",
+    itemsHeading: "Daftar Item",
+    addItem: "Tambah item",
+    descriptionLabel: (n: number) => `Deskripsi ${n}`,
+    quantity: "Jumlah",
+    quantityAria: (n: number) => `Jumlah ${n}`,
+    unitPrice: "Harga satuan",
+    unitPriceAria: (n: number) => `Harga satuan ${n}`,
+    removeItem: (n: number) => `Hapus item ${n}`,
+    discountPercent: "Diskon (%)",
+    taxPercent: "Pajak (%)",
+    paymentNotesHeading: "Pembayaran & catatan",
+    paymentMethodRef: "Metode dan referensi pembayaran",
+    paymentDetails: "Detail pembayaran",
+    notes: "Catatan",
+    documentHeading: "Dokumen",
+    receiptNumber: "Nomor kwitansi",
+    invoiceNumber: "Nomor invoice",
+    currency: "Mata uang",
+    paymentDate: "Tanggal pembayaran",
+    issueDate: "Tanggal terbit",
+    dueDate: "Jatuh tempo",
+    subtotal: "Subtotal",
+    discount: "Diskon",
+    tax: "Pajak",
+    amountReceived: "Jumlah diterima",
+    totalDue: "Total tagihan",
+    downloadPdf: "Unduh PDF",
+  },
+} as const;
+
 const currencyOptions = currencies.map((currency) => ({
   value: currency,
   label: currency,
@@ -52,6 +150,8 @@ function localDate() {
 }
 
 export function InvoiceWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
   const [keys, setKeys] = useState<string[]>(["first"]);
   const [busy, setBusy] = useState(false);
@@ -92,23 +192,21 @@ export function InvoiceWorkspace() {
       customer: "Toko Sinar",
       items: [
         {
-          description: "Product photography",
+          description: c.exampleItems[0],
           quantity: "2",
           price: draft.currency === "IDR" ? "350000" : "35",
         },
         {
-          description: "Image editing",
+          description: c.exampleItems[1],
           quantity: "1",
           price: draft.currency === "IDR" ? "150000" : "15",
         },
       ],
-      payment: receipt
-        ? "Bank transfer - REF-001"
-        : "Bank transfer. Include the invoice number as the reference.",
+      payment: receipt ? c.examplePaymentReceipt : c.examplePaymentInvoice,
     });
     setKeys(["first", crypto.randomUUID()]);
     setError("");
-    showSnackbar("Example loaded.", "info");
+    showSnackbar(c.exampleLoaded, "info");
   }
 
   async function download(event: FormEvent<HTMLFormElement>) {
@@ -129,10 +227,10 @@ export function InvoiceWorkspace() {
         new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
         name + (number ? "-" + number : "") + ".pdf"
       );
-      showSnackbar("PDF downloaded.");
+      showSnackbar(c.pdfDownloaded);
       trackToolUsed("invoice-generator");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not generate the PDF.");
+      setError(cause instanceof Error ? cause.message : c.pdfFailed);
     } finally {
       setBusy(false);
     }
@@ -172,33 +270,33 @@ export function InvoiceWorkspace() {
 
   return (
     <div className={"workspace-page page-width " + shared.toolkit}>
-      <ToolHeader toolSlug="invoice-generator" title="Invoice & Kwitansi Generator" icon={<Receipt size={24} />} />
+      <ToolHeader toolSlug="invoice-generator" title={c.toolTitle} icon={<Receipt size={24} />} />
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       <div className={styles.toolbar}>
         <SegmentedTabs<DocumentKind>
           value={draft.kind}
-          options={documentKinds}
-          ariaLabel="Document type"
+          options={c.documentKinds}
+          ariaLabel={c.docTypeAria}
           onChange={(kind) => edit("kind", kind)}
         />
         <ActionButton disabled={busy} onClick={loadExample}>
-          <Sparkles size={15} aria-hidden="true" /> Try example
+          <Sparkles size={15} aria-hidden="true" /> {c.tryExample}
         </ActionButton>
       </div>
       <form className={styles.layout} onSubmit={download}>
         <div className={shared.stack}>
           <section className={shared.panel} aria-labelledby="invoice-parties">
-            <h2 id="invoice-parties">Parties</h2>
+            <h2 id="invoice-parties">{c.partiesHeading}</h2>
             <div className={styles.fields}>
-              {field(receipt ? "Received by" : "From", "seller", 90)}
-              {field(receipt ? "Received from" : "Bill to", "customer", 90)}
-              {textArea("Sender contact details", "sellerDetails")}
-              {textArea("Customer contact details", "customerDetails")}
+              {field(receipt ? c.receivedBy : c.from, "seller", 90)}
+              {field(receipt ? c.receivedFrom : c.billTo, "customer", 90)}
+              {textArea(c.senderContact, "sellerDetails")}
+              {textArea(c.customerContact, "customerDetails")}
             </div>
           </section>
           <section className={shared.panel} aria-labelledby="invoice-items">
             <div className={styles.sectionHeader}>
-              <h2 id="invoice-items">Items</h2>
+              <h2 id="invoice-items">{c.itemsHeading}</h2>
               <ActionButton
                 disabled={draft.items.length >= itemLimit}
                 onClick={() => {
@@ -206,13 +304,13 @@ export function InvoiceWorkspace() {
                   setKeys((previous) => [...previous, crypto.randomUUID()]);
                 }}
               >
-                <Plus size={15} aria-hidden="true" /> Add item
+                <Plus size={15} aria-hidden="true" /> {c.addItem}
               </ActionButton>
             </div>
             <div className={styles.items}>
               {draft.items.map((item, index) => (
                 <div className={styles.item} key={keys[index]}>
-                  <Field label={"Description " + (index + 1)}>
+                  <Field label={c.descriptionLabel(index + 1)}>
                     <input
                       value={item.description}
                       maxLength={180}
@@ -222,10 +320,10 @@ export function InvoiceWorkspace() {
                       }
                     />
                   </Field>
-                  <Field label="Quantity">
+                  <Field label={c.quantity}>
                     <NumberInput
                       type="text"
-                      aria-label={"Quantity " + (index + 1)}
+                      aria-label={c.quantityAria(index + 1)}
                       inputMode="decimal"
                       value={item.quantity}
                       maxLength={13}
@@ -235,10 +333,10 @@ export function InvoiceWorkspace() {
                       }
                     />
                   </Field>
-                  <Field label="Unit price">
+                  <Field label={c.unitPrice}>
                     <NumberInput
                       type="text"
-                      aria-label={"Unit price " + (index + 1)}
+                      aria-label={c.unitPriceAria(index + 1)}
                       inputMode="decimal"
                       value={item.price}
                       maxLength={12}
@@ -249,7 +347,7 @@ export function InvoiceWorkspace() {
                   <ActionButton
                     variant="ghost"
                     iconOnly
-                    title={"Remove item " + (index + 1)}
+                    title={c.removeItem(index + 1)}
                     disabled={draft.items.length === 1}
                     onClick={() => {
                       edit(
@@ -267,7 +365,7 @@ export function InvoiceWorkspace() {
               ))}
             </div>
             <div className={styles.fields}>
-              <Field label="Discount (%)">
+              <Field label={c.discountPercent}>
                 <NumberInput
                   type="text"
                   inputMode="decimal"
@@ -277,7 +375,7 @@ export function InvoiceWorkspace() {
                   onChange={(event) => edit("discount", event.target.value)}
                 />
               </Field>
-              <Field label="Tax (%)">
+              <Field label={c.taxPercent}>
                 <NumberInput
                   type="text"
                   inputMode="decimal"
@@ -290,36 +388,36 @@ export function InvoiceWorkspace() {
             </div>
           </section>
           <section className={shared.panel} aria-labelledby="invoice-payment">
-            <h2 id="invoice-payment">Payment & notes</h2>
+            <h2 id="invoice-payment">{c.paymentNotesHeading}</h2>
             <div className={styles.fields}>
               {textArea(
-                receipt ? "Payment method and reference" : "Payment details",
+                receipt ? c.paymentMethodRef : c.paymentDetails,
                 "payment"
               )}
-              {textArea("Notes", "notes")}
+              {textArea(c.notes, "notes")}
             </div>
           </section>
         </div>
         <section className={shared.panel} aria-labelledby="invoice-details">
-          <h2 id="invoice-details">Document</h2>
+          <h2 id="invoice-details">{c.documentHeading}</h2>
           <div className={styles.fields}>
-            {field(receipt ? "Receipt number" : "Invoice number", "number", 60)}
+            {field(receipt ? c.receiptNumber : c.invoiceNumber, "number", 60)}
             <CustomSelect
-              label="Currency"
+              label={c.currency}
               layout="stacked"
               value={draft.currency}
               options={currencyOptions}
               onChange={(value) => edit("currency", value as Currency)}
             />
             <DatePicker
-              label={receipt ? "Payment date" : "Issue date"}
+              label={receipt ? c.paymentDate : c.issueDate}
               value={draft.date}
               onChange={(value) => edit("date", value)}
               required
             />
             {!receipt && (
               <DatePicker
-                label="Due date"
+                label={c.dueDate}
                 value={draft.due}
                 min={draft.date || undefined}
                 onChange={(value) => edit("due", value)}
@@ -328,23 +426,23 @@ export function InvoiceWorkspace() {
           </div>
           <dl className={styles.totals}>
             <div>
-              <dt>Subtotal</dt>
+              <dt>{c.subtotal}</dt>
               <dd>{totals ? formatMoney(totals.subtotal, draft.currency) : "–"}</dd>
             </div>
             {totals && totals.discountRate > 0n && (
               <div>
-                <dt>Discount</dt>
+                <dt>{c.discount}</dt>
                 <dd>-{formatMoney(totals.discount, draft.currency)}</dd>
               </div>
             )}
             {totals && totals.taxRate > 0n && (
               <div>
-                <dt>Tax</dt>
+                <dt>{c.tax}</dt>
                 <dd>{formatMoney(totals.tax, draft.currency)}</dd>
               </div>
             )}
             <div className={styles.total}>
-              <dt>{receipt ? "Amount received" : "Total due"}</dt>
+              <dt>{receipt ? c.amountReceived : c.totalDue}</dt>
               <dd>{totals ? formatMoney(totals.total, draft.currency) : "–"}</dd>
             </div>
           </dl>
@@ -354,7 +452,7 @@ export function InvoiceWorkspace() {
             loading={busy}
             className={styles.download}
           >
-            <Download size={16} aria-hidden="true" /> Download PDF
+            <Download size={16} aria-hidden="true" /> {c.downloadPdf}
           </ActionButton>
           {error && (
             <p className={shared.error} role="alert">

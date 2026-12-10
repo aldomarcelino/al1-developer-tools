@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { computeStudioLayout, getArrowHeadPoints } from "./geometry.ts";
 import type { Annotation, ShadowPreset, StudioSettings } from "./types.ts";
 
@@ -70,7 +71,7 @@ function drawBrowserFrame(
   title: string
 ) {
   const isDark = theme === "dark";
-  ctx.fillStyle = isDark ? "#1e293b" : "#f8fafc";
+  ctx.fillStyle = isDark ? BRAND_COLORS.ink : BRAND_COLORS.lilac;
   ctx.fillRect(x, y, width, height);
 
   ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)";
@@ -78,9 +79,9 @@ function drawBrowserFrame(
 
   const dotY = y + height / 2;
   const dots = [
-    { offset: 18, color: "#ef4444" },
-    { offset: 36, color: "#f59e0b" },
-    { offset: 54, color: "#22c55e" },
+    { offset: 18, color: BRAND_COLORS.error },
+    { offset: 36, color: BRAND_COLORS.orange },
+    { offset: 54, color: BRAND_COLORS.green },
   ];
   for (const dot of dots) {
     ctx.beginPath();
@@ -93,7 +94,7 @@ function drawBrowserFrame(
   if (cleanTitle) {
     ctx.save();
     ctx.font = "500 12px Inter, system-ui, -apple-system, sans-serif";
-    ctx.fillStyle = isDark ? "#cbd5e1" : "#475569";
+    ctx.fillStyle = isDark ? BRAND_COLORS.lilac : BRAND_COLORS.lilac;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(cleanTitle, x + width / 2, dotY, Math.max(80, width - 160));
@@ -193,7 +194,7 @@ export function renderStudioToCanvas(
     ctx.shadowBlur = shadow.blur;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = shadow.offsetY;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = BRAND_COLORS.surface;
     traceRoundedRect(
       ctx,
       layout.cardX,

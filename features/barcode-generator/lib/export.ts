@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { downloadBlob } from "../../../lib/browser/download.ts";
 
 export type BarcodeExportFormat = "svg" | "png" | "jpeg" | "pdf";
@@ -23,7 +24,7 @@ export async function svgToRasterBlob(
   height: number,
   format: "png" | "jpeg",
   scale = 2,
-  bgColor = "#ffffff"
+  bgColor = BRAND_COLORS.surface
 ): Promise<Blob> {
   const targetWidth = Math.max(1, Math.round(width * scale));
   const targetHeight = Math.max(1, Math.round(height * scale));
@@ -45,7 +46,7 @@ export async function svgToRasterBlob(
     if (!ctx) throw new Error("Canvas 2D context is unavailable.");
 
     if (format === "jpeg") {
-      ctx.fillStyle = bgColor || "#ffffff";
+      ctx.fillStyle = bgColor || BRAND_COLORS.surface;
       ctx.fillRect(0, 0, targetWidth, targetHeight);
     }
 
@@ -77,12 +78,12 @@ export async function svgToSinglePdfBlob(
   svg: string,
   width: number,
   height: number,
-  bgColor = "#ffffff",
+  bgColor = BRAND_COLORS.surface,
   transparentBg = false
 ): Promise<Blob> {
   const [{ PDFDocument }, pngBlob] = await Promise.all([
     import("pdf-lib"),
-    svgToRasterBlob(svg, width, height, "png", 3, transparentBg ? "#ffffff" : bgColor),
+    svgToRasterBlob(svg, width, height, "png", 3, transparentBg ? BRAND_COLORS.surface : bgColor),
   ]);
 
   const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
@@ -127,7 +128,7 @@ export async function exportSingleBarcode(params: {
       params.height,
       params.format,
       params.scale ?? 2,
-      params.bgColor ?? "#ffffff"
+      params.bgColor ?? BRAND_COLORS.surface
     );
     const ext = params.format === "jpeg" ? "jpg" : "png";
     downloadBlob(blob, `${baseName}.${ext}`);
@@ -137,7 +138,7 @@ export async function exportSingleBarcode(params: {
     params.svg,
     params.width,
     params.height,
-    params.bgColor ?? "#ffffff",
+    params.bgColor ?? BRAND_COLORS.surface,
     params.transparentBg ?? false
   );
   downloadBlob(pdfBlob, `${baseName}.pdf`);
@@ -147,7 +148,7 @@ export async function copyBarcodePngToClipboard(
   svg: string,
   width: number,
   height: number,
-  bgColor = "#ffffff"
+  bgColor = BRAND_COLORS.surface
 ): Promise<void> {
   if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
     throw new Error("Image clipboard copy is not supported in this browser.");

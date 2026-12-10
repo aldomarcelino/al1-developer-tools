@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import bwipjs, { type RenderOptions } from "bwip-js/generic";
 import { getBarcodeFormat, type BarcodeFormatId } from "./formats.ts";
 import { validateBarcodeInput, type ValidationResult } from "./validation.ts";
@@ -20,8 +21,8 @@ export const DEFAULT_BARCODE_APPEARANCE: BarcodeAppearanceOptions = {
   barWidth: 2,
   height: 14,
   quietZone: 8,
-  fgColor: "#191a15",
-  bgColor: "#ffffff",
+  fgColor: BRAND_COLORS.ink,
+  bgColor: BRAND_COLORS.surface,
   transparentBg: false,
   showText: true,
   fontSize: 10,

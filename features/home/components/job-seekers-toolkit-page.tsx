@@ -11,10 +11,10 @@ import {
   UserSquare2,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
+import { audienceToolkits, jobSeekerToolGroups, type AudienceToolkit } from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
 import styles from "../job-seekers-toolkit.module.css";
 
 const copy = {
@@ -53,29 +53,29 @@ const copy = {
         title: "Foto & CV profesional",
         description: "Siapkan pas foto formal dan CV yang bersih dalam hitungan menit.",
         icon: UserSquare2,
-        slugs: ["pas-foto-studio", "cv-builder", "heic-to-jpg"],
+        slugs: jobSeekerToolGroups.identity,
       },
       {
         step: "Tahap 02",
         title: "Lindungi & sesuaikan dokumen",
         description: "Beri watermark pada KTP/KK dan atur ukuran file agar lolos portal.",
         icon: ShieldCheck,
-        slugs: ["watermark-ktp-kk", "image-resizer", "image-compressor"],
+        slugs: jobSeekerToolGroups.protect,
       },
       {
         step: "Tahap 03",
         title: "Satukan berkas PDF lamaran",
-        description: "Konversi Word atau scan sertifikat, gabung, tanda tangani, dan kompres.",
+        description: "Gabungkan sertifikat, konversi Word/gambar ke PDF, dan tanda tangani.",
         icon: FileStack,
-        slugs: ["word-to-pdf", "image-to-pdf", "pdf-merge-split", "pdf-compressor", "pdf-editor"],
+        slugs: jobSeekerToolGroups.documents,
       },
       {
         step: "Tahap 04",
         title: "Pantau progres pencarian kerja",
-        description: "Kelola pipeline lamaran, jadwal tes teknis, interview, dan penawaran.",
+        description: "Kelola pipeline lamaran, jadwal interview lintas zona waktu, dan tenggat.",
         icon: Kanban,
         featured: true,
-        slugs: ["job-application-tracker"],
+        slugs: jobSeekerToolGroups.tracking,
       },
     ],
     workflowsTitle: "Alur populer pelamar kerja",
@@ -117,29 +117,29 @@ const copy = {
         title: "ID photos & résumé",
         description: "Prepare formal portrait photos and a clean résumé in minutes.",
         icon: UserSquare2,
-        slugs: ["pas-foto-studio", "cv-builder", "heic-to-jpg"],
+        slugs: jobSeekerToolGroups.identity,
       },
       {
         step: "Stage 02",
-        title: "Protect & resize files",
-        description: "Watermark sensitive IDs and optimize image dimensions for portals.",
+        title: "Protect & size files",
+        description: "Watermark sensitive IDs, compress PDFs, and resize images for portals.",
         icon: ShieldCheck,
-        slugs: ["watermark-ktp-kk", "image-resizer", "image-compressor"],
+        slugs: jobSeekerToolGroups.protect,
       },
       {
         step: "Stage 03",
         title: "Package application PDFs",
-        description: "Convert Word or scans, merge certificates, annotate, and shrink PDFs.",
+        description: "Merge certificates, convert Word or scans to PDF, and annotate forms.",
         icon: FileStack,
-        slugs: ["word-to-pdf", "image-to-pdf", "pdf-merge-split", "pdf-compressor", "pdf-editor"],
+        slugs: jobSeekerToolGroups.documents,
       },
       {
         step: "Stage 04",
         title: "Track your job search",
-        description: "Manage your pipeline, interview schedules, assessments, and offers.",
+        description: "Manage your pipeline, interview timezones, and follow-up dates.",
         icon: Kanban,
         featured: true,
-        slugs: ["job-application-tracker"],
+        slugs: jobSeekerToolGroups.tracking,
       },
     ],
     workflowsTitle: "Popular application workflows",
@@ -151,12 +151,14 @@ const copy = {
 export function JobSeekersToolkitPage({
   audience,
   locale,
+  audiences,
 }: {
   audience: AudienceToolkit;
   locale: Locale;
+  audiences: AudienceDictionary;
 }) {
   const c = copy[locale];
-  const localizedAudience = audienceCopy(audience, locale);
+  const localizedAudience = applyAudienceCopy(audience, audiences);
   const toolMap = new Map<string, Tool>(
     tools.filter((t) => t.status === "available").map((t) => [t.slug, t])
   );
@@ -276,7 +278,7 @@ export function JobSeekersToolkitPage({
       <section className={styles.workflowsBand} aria-label={c.workflowsTitle}>
         <div>
           <h2 className={styles.sectionTitle}>{c.workflowsTitle}</h2>
-          <p style={{ margin: "6px 0 0", color: "#bcbcbc", fontSize: 14 }}>
+          <p style={{ margin: "6px 0 0", color: "var(--muted)", fontSize: 14 }}>
             {c.workflowsSub}
           </p>
         </div>
@@ -286,7 +288,7 @@ export function JobSeekersToolkitPage({
             <div key={wf.title} className={styles.workflowBox}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{wf.title}</h3>
-                <p style={{ margin: "4px 0 0", color: "#bcbcbc", fontSize: 13 }}>
+                <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: 13 }}>
                   {wf.description}
                 </p>
               </div>
@@ -319,7 +321,7 @@ export function JobSeekersToolkitPage({
               href={`/for/${item.slug}`}
               className={styles.otherLinkPill}
             >
-              {audienceCopy(item, locale).name}
+              {audiences[item.slug].name}
               <ArrowRight size={13} />
             </Link>
           ))}

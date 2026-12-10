@@ -60,7 +60,7 @@ export function useFloatingStudio(compositor: CompositorInstance | null) {
         child.document.head.appendChild(link.cloneNode(true));
       const style = child.document.createElement("style");
       style.textContent =
-        "body{margin:0;padding:16px;background:var(--bg,#f6f7f8);color:var(--text,#12383c);font:13px sans-serif;}";
+        "body{margin:0;padding:16px;background:var(--bg,#ffffff);color:var(--text,#eea6f2);font:13px sans-serif;}";
       child.document.head.appendChild(style);
       child.document.documentElement.dataset.theme =
         document.documentElement.dataset.theme;

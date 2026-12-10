@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type {
   LoadedPortrait,
   PaperPresetId,
@@ -226,7 +227,7 @@ export function renderPrintSheetPageCanvas(
   sheet.height = outH;
   const ctx = sheet.getContext("2d")!;
 
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = BRAND_COLORS.surface;
   ctx.fillRect(0, 0, outW, outH);
 
   // Cache rendered portrait per presetId for speed
@@ -265,14 +266,14 @@ export function renderPrintSheetPageCanvas(
     ctx.restore();
 
     if (config.borderMm > 0) {
-      ctx.strokeStyle = "#D4D4D8";
+      ctx.strokeStyle = BRAND_COLORS.mutedDark;
       ctx.lineWidth = Math.max(1, (config.borderMm / 10) * pxPerCm);
       ctx.strokeRect(x, y, w, h);
     }
 
     if (config.cutGuides) {
       ctx.save();
-      ctx.strokeStyle = "#94A3B8";
+      ctx.strokeStyle = BRAND_COLORS.lilac;
       ctx.lineWidth = Math.max(1, 0.02 * pxPerCm);
       ctx.setLineDash([4, 4]);
       ctx.strokeRect(x, y, w, h);
@@ -281,7 +282,7 @@ export function renderPrintSheetPageCanvas(
 
     if (config.cropMarks) {
       const m = Math.max(5, 0.25 * pxPerCm);
-      ctx.strokeStyle = "#191A15";
+      ctx.strokeStyle = BRAND_COLORS.ink;
       ctx.lineWidth = Math.max(1, 0.025 * pxPerCm);
       ctx.beginPath();
       // Top-left

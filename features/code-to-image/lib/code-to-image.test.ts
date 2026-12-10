@@ -124,10 +124,10 @@ test("SVG Generation & Export", async (t) => {
       code: "const x = 1;",
       windowStyle: "macos",
     });
-    // macOS buttons: red (#ff5f56), yellow (#ffbd2e), green (#27c93f)
-    assert.ok(svg.includes("#ff5f56"));
-    assert.ok(svg.includes("#ffbd2e"));
-    assert.ok(svg.includes("#27c93f"));
+    // macOS buttons: standardized brand palette (#ff0000, #ff861f, #26d88d)
+    assert.ok(svg.includes("#ff0000"));
+    assert.ok(svg.includes("#ff861f"));
+    assert.ok(svg.includes("#26d88d"));
   });
 
   await t.test("renders Windows style buttons when windowStyle is windows", () => {

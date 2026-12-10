@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   Eraser,
   Plus,
@@ -17,7 +18,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { watermarkCopy as copy } from "../copy";
+import { useI18n } from "@/lib/i18n/context";
 import { todayLocalIso } from "../lib/watermark-text";
 import {
   DOCUMENT_CATEGORIES,
@@ -58,11 +59,11 @@ interface ConfigPanelProps {
 }
 
 const COLOR_SWATCHES = [
-  "#3F4238", // Neutral dark gray (default)
-  "#151918", // Ink black
-  "#B42318", // Crimson
-  "#1D4ED8", // Cobalt blue
-  "#FFFFFF", // White
+  BRAND_COLORS.ink, // Neutral dark gray (default)
+  BRAND_COLORS.ink, // Ink black
+  BRAND_COLORS.error, // Crimson
+  BRAND_COLORS.lilac, // Cobalt blue
+  BRAND_COLORS.surface, // White
 ];
 
 export function ConfigPanel({
@@ -87,6 +88,8 @@ export function ConfigPanel({
   onRedoRedaction,
   onClearPageRedactions,
 }: ConfigPanelProps) {
+  const { locale, t } = useI18n();
+  const copy = t.watermarkKtp;
   const activePage = activeDoc.pages[activePageIndex];
   const canUndo = Boolean(activePage && activePage.redactionHistory.length > 0);
   const canRedo = Boolean(activePage && activePage.redactionFuture.length > 0);
@@ -138,7 +141,7 @@ export function ConfigPanel({
                 <button
                   type="button"
                   onClick={() => onRemoveDoc(doc.id)}
-                  aria-label={`Hapus ${doc.name}`}
+                  aria-label={copy.upload.removeDocAria.replace("{name}", doc.name)}
                   style={{
                     background: "none",
                     border: "none",
@@ -199,7 +202,7 @@ export function ConfigPanel({
               { value: "quick", label: copy.editor.modeQuick },
               { value: "custom", label: copy.editor.modeCustom },
             ]}
-            ariaLabel="Mode teks watermark"
+            ariaLabel={copy.editor.modeAriaLabel}
           />
 
         {config.mode === "quick" ? (
@@ -244,7 +247,7 @@ export function ConfigPanel({
             {config.includeDate && (
               <DatePicker
                 label={copy.editor.dateLabel}
-                locale="id"
+                locale={locale}
                 variant="basic"
                 value={config.date}
                 onChange={(val) => onUpdateConfig({ date: val })}
@@ -303,9 +306,9 @@ export function ConfigPanel({
                 value={config.textAlign}
                 onChange={(val) => onUpdateConfig({ textAlign: val as WatermarkTextAlign })}
                 options={[
-                  { value: "left", label: "Kiri" },
-                  { value: "center", label: "Tengah" },
-                  { value: "right", label: "Kanan" },
+                  { value: "left", label: copy.editor.textAlignOptions.left },
+                  { value: "center", label: copy.editor.textAlignOptions.center },
+                  { value: "right", label: copy.editor.textAlignOptions.right },
                 ]}
               />
             </div>
@@ -346,7 +349,7 @@ export function ConfigPanel({
               <button
                 key={hex}
                 type="button"
-                aria-label={`Pilih warna ${hex}`}
+                aria-label={copy.editor.pickColorAria.replace("{color}", hex)}
                 className={`${styles.colorSwatch} ${
                   config.color.toUpperCase() === hex ? styles.colorSwatchActive : ""
                 }`}
@@ -436,7 +439,7 @@ export function ConfigPanel({
                 onChange={(e) => onUpdateConfig({ rotation: Number(e.target.value) })}
               />
               <NumberInput
-                aria-label={`${copy.editor.rotationLabel} (derajat)`}
+                aria-label={copy.editor.rotationDegreesAria}
                 className={styles.input}
                 min={-60}
                 max={60}
@@ -459,10 +462,10 @@ export function ConfigPanel({
               onUpdateConfig({ fontWeight: Number(val) as WatermarkFontWeight })
             }
             options={[
-              { value: "500", label: "Medium" },
-              { value: "600", label: "Semibold" },
-              { value: "700", label: "Bold" },
-              { value: "800", label: "Extra" },
+              { value: "500", label: copy.editor.fontWeights["500"] },
+              { value: "600", label: copy.editor.fontWeights["600"] },
+              { value: "700", label: copy.editor.fontWeights["700"] },
+              { value: "800", label: copy.editor.fontWeights["800"] },
             ]}
           />
         </div>
@@ -513,9 +516,9 @@ export function ConfigPanel({
                     onUpdateConfig({ patternDensity: Number(val) as 1 | 2 | 3 })
                   }
                   options={[
-                    { value: "1", label: "Renggang" },
-                    { value: "2", label: "Sedang" },
-                    { value: "3", label: "Rapat" },
+                    { value: "1", label: copy.editor.patternDensityOptions["1"] },
+                    { value: "2", label: copy.editor.patternDensityOptions["2"] },
+                    { value: "3", label: copy.editor.patternDensityOptions["3"] },
                   ]}
                 />
               </div>
@@ -633,11 +636,11 @@ export function ConfigPanel({
 
           <div className={styles.colorSwatches}>
             <span style={{ fontSize: 12, fontWeight: 700 }}>{copy.editor.redactionColor}:</span>
-            {["#151918", "#FFFFFF"].map((hex) => (
+            {[BRAND_COLORS.ink, BRAND_COLORS.surface].map((hex) => (
               <button
                 key={hex}
                 type="button"
-                aria-label={`Warna sensor ${hex}`}
+                aria-label={copy.editor.redactionColorAria.replace("{color}", hex)}
                 className={`${styles.colorSwatch} ${
                   redactionColor === hex ? styles.colorSwatchActive : ""
                 }`}

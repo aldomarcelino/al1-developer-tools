@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -22,7 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatBytes } from "@/lib/format/file-size";
-import { watermarkCopy as copy } from "../copy";
+import { useI18n } from "@/lib/i18n/context";
 import { renderWatermarkedPage } from "../lib/renderer";
 import {
   clampNormalizedPosition,
@@ -97,6 +98,8 @@ export function PreviewExportPanel({
   onShareOne,
   onCancelExport,
 }: PreviewExportPanelProps) {
+  const { t } = useI18n();
+  const copy = t.watermarkKtp;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fullscreenCanvasRef = useRef<HTMLCanvasElement>(null);
   const [compareBefore, setCompareBefore] = useState(false);
@@ -363,7 +366,7 @@ export function PreviewExportPanel({
                   className={styles.miniBtn}
                   disabled={activePageIndex === 0}
                   onClick={() => onSelectPageIndex(activePageIndex - 1)}
-                  aria-label="Halaman sebelumnya"
+                  aria-label={copy.preview.prevPageAria}
                 >
                   <ChevronLeft size={13} />
                 </button>
@@ -377,7 +380,7 @@ export function PreviewExportPanel({
                   className={styles.miniBtn}
                   disabled={activePageIndex >= activeDoc.pages.length - 1}
                   onClick={() => onSelectPageIndex(activePageIndex + 1)}
-                  aria-label="Halaman berikutnya"
+                  aria-label={copy.preview.nextPageAria}
                 >
                   <ChevronRight size={13} />
                 </button>
@@ -391,7 +394,7 @@ export function PreviewExportPanel({
                   className={styles.miniBtn}
                   disabled={activeDocIndex === 0}
                   onClick={() => onSelectDocIndex(activeDocIndex - 1)}
-                  aria-label="Dokumen sebelumnya"
+                  aria-label={copy.preview.prevDocAria}
                 >
                   <ChevronLeft size={13} />
                 </button>
@@ -405,7 +408,7 @@ export function PreviewExportPanel({
                   className={styles.miniBtn}
                   disabled={activeDocIndex >= documents.length - 1}
                   onClick={() => onSelectDocIndex(activeDocIndex + 1)}
-                  aria-label="Dokumen berikutnya"
+                  aria-label={copy.preview.nextDocAria}
                 >
                   <ChevronRight size={13} />
                 </button>
@@ -512,7 +515,7 @@ export function PreviewExportPanel({
                       className={`${styles.miniBtn} ${selected ? styles.miniBtnActive : ""}`}
                       onClick={() => onTogglePdfPageSelection(p.pageIndex)}
                     >
-                      Hal. {p.pageIndex + 1}
+                      {copy.preview.pageShort.replace("{num}", String(p.pageIndex + 1))}
                     </button>
                   );
                 })}
@@ -580,11 +583,11 @@ export function PreviewExportPanel({
           aria-label={copy.preview.fullscreen}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ color: "#FFFFFF", fontWeight: 800, fontSize: 14 }}>
+            <span style={{ color: BRAND_COLORS.surface, fontWeight: 800, fontSize: 14 }}>
               {activeDoc.name}
             </span>
             <ActionButton size="sm" variant="secondary" onClick={() => setFullscreen(false)}>
-              <X size={15} /> Tutup
+              <X size={15} /> {copy.preview.closeFullscreen}
             </ActionButton>
           </div>
           <div className={styles.fullscreenBody}>

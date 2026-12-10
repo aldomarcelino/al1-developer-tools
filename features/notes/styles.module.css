@@ -442,10 +442,10 @@
   color: var(--text);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  box-shadow: 0 25px 100px rgba(25, 26, 21, 0.16);
+  box-shadow: 0 25px 100px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 :global(.notes-dialog):where(.scope, .scope *):global(::backdrop) {
-  background: #07191e80;
+  background: color-mix(in srgb, var(--palette-lilac) 50%, transparent);
   backdrop-filter: blur(3px);
 }
 :global(.notes-dialog-content):where(.scope, .scope *) {
@@ -482,9 +482,9 @@
   font-size: 12px;
 }
 :global(.notes-dialog .notes-danger-button):where(.scope, .scope *) {
-  color: #fff;
-  background: #ac3026;
-  border-color: #ac3026;
+  color: #ffffff;
+  background: var(--error);
+  border-color: var(--error);
 }
 :global(.notes-import-options):where(.scope, .scope *) {
   border: 0;
@@ -1072,7 +1072,7 @@
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--ink) 8%, transparent);
   transition:
     outline 0.15s ease,
     box-shadow 0.15s ease;
@@ -1089,7 +1089,7 @@
 ) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 :global(.notes-rich-content .note-image-toolbar):where(.scope, .scope *) {
   position: absolute;
@@ -1106,8 +1106,8 @@
   border: 1px solid var(--border);
   border-radius: 9999px;
   box-shadow:
-    0 8px 24px -4px rgba(0, 0, 0, 0.16),
-    0 2px 6px rgba(0, 0, 0, 0.08);
+    0 8px 24px -4px color-mix(in srgb, var(--ink) 16%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent);
   z-index: 25;
   opacity: 0;
   pointer-events: none;
@@ -1227,7 +1227,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.78);
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -1235,7 +1235,7 @@
   border-radius: 9999px;
   pointer-events: none;
   z-index: 30;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 30%, transparent);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -1271,7 +1271,7 @@
 :global(.notes-rich-content .note-image-lightbox):where(.scope, .scope *) {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   z-index: 9999;
@@ -1295,7 +1295,7 @@
   max-height: 80vh;
   object-fit: contain;
   border-radius: 8px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--ink) 50%, transparent);
 }
 :global(.notes-rich-content .note-image-lightbox-bar):where(.scope, .scope *) {
   display: flex;
@@ -1312,7 +1312,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
+  color: color-mix(in srgb, #ffffff 90%, transparent);
 }
 :global(.notes-rich-content .note-image-lightbox-actions):where(.scope, .scope *) {
   display: flex;
@@ -1324,9 +1324,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, #ffffff 16%, transparent);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid color-mix(in srgb, #ffffff 25%, transparent);
   border-radius: 6px;
   padding: 6px 14px;
   cursor: pointer;
@@ -1337,8 +1337,8 @@
     border-color 0.15s ease;
 }
 :global(.notes-rich-content .note-image-lightbox-btn:hover):where(.scope, .scope *) {
-  background: rgba(255, 255, 255, 0.28);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, #ffffff 28%, transparent);
+  border-color: color-mix(in srgb, #ffffff 40%, transparent);
 }
 :global(.notes-rich-content .note-image-lightbox-close):where(.scope, .scope *) {
   padding: 6px;

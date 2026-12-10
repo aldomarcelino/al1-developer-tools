@@ -6,7 +6,7 @@ import { toolSeo, type ToolSlug } from "@/lib/seo/tool-metadata";
 import { toolGuides, type ToolGuide } from "@/lib/seo/tool-guides";
 import { getRequestMessages } from "@/lib/i18n/request";
 import localizedGuides from "@/lib/seo/tool-guides-id.json";
-import { toolCopy, tools } from "@/config/tools";
+import { toolCategoriesList, toolCopy, toolHasCategory, tools } from "@/config/tools";
 
 export async function ToolContext({ slug }: { slug: ToolSlug }) {
   const tool = availableTool(slug);
@@ -26,10 +26,12 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
       })
     : tools
         .filter((entry) => entry.status === "available" && entry.slug !== slug)
-        .sort(
-          (a, b) =>
-            Number(b.category === tool.category) - Number(a.category === tool.category)
-        )
+        .sort((a, b) => {
+          const toolCats = toolCategoriesList(tool);
+          const aShared = toolCats.some((cat) => toolHasCategory(a, cat));
+          const bShared = toolCats.some((cat) => toolHasCategory(b, cat));
+          return Number(bShared) - Number(aShared);
+        })
         .slice(0, 3);
   return (
     <section

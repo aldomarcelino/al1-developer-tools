@@ -75,7 +75,7 @@
   margin: 0;
   border: 0;
   overscroll-behavior: contain;
-  background: rgba(8, 12, 14, 0.68);
+  background: transparent;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   align-items: flex-start;
@@ -361,9 +361,9 @@
   letter-spacing: 0.15px;
   padding: 1.5px 7.5px 1.5px 6px;
   border-radius: 999px;
-  background: #f0fbd8;
-  color: #0f3528;
-  border: 1px solid #c5f268;
+  background: color-mix(in srgb, var(--palette-lime) 32%, var(--surface));
+  color: var(--ink);
+  border: 1px solid var(--lime-dark);
   line-height: 1.4;
   user-select: none;
   transition: all 0.15s ease;
@@ -373,33 +373,33 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #3c7d12;
-  box-shadow: 0 0 0 1.5px rgba(183, 244, 37, 0.55);
+  background: var(--green-dark);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--palette-lime) 55%, transparent);
   display: inline-block;
   flex-shrink: 0;
 }
 
 .search-result-item:hover .search-result-tag,
 .search-result-item:focus-visible .search-result-tag {
-  background: #e7f9be;
-  border-color: #b7f425;
+  background: color-mix(in srgb, var(--palette-lime) 48%, var(--surface));
+  border-color: var(--ink);
 }
 
 :root[data-theme="dark"] .search-result-tag {
-  background: rgba(183, 244, 37, 0.12);
-  color: #b7f425;
-  border-color: rgba(183, 244, 37, 0.28);
+  background: color-mix(in srgb, var(--palette-lime) 14%, transparent);
+  color: var(--palette-lime);
+  border-color: color-mix(in srgb, var(--palette-lime) 32%, transparent);
 }
 
 :root[data-theme="dark"] .search-result-tag-dot {
-  background: #b7f425;
-  box-shadow: 0 0 5px rgba(183, 244, 37, 0.7);
+  background: var(--palette-lime);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--palette-lime) 70%, transparent);
 }
 
 :root[data-theme="dark"] .search-result-item:hover .search-result-tag,
 :root[data-theme="dark"] .search-result-item:focus-visible .search-result-tag {
-  background: rgba(183, 244, 37, 0.18);
-  border-color: rgba(183, 244, 37, 0.5);
+  background: color-mix(in srgb, var(--palette-lime) 22%, transparent);
+  border-color: color-mix(in srgb, var(--palette-lime) 50%, transparent);
 }
 
 .search-result-cat {

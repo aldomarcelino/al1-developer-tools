@@ -1,17 +1,18 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { ParsedExpressionInfo } from "../types";
 
 export const MAX_EXPRESSION_LENGTH = 300;
 export const MAX_PAREN_DEPTH = 12;
 
 export const FUNCTION_COLORS = [
-  "#ff861f", // Ramupod Orange
-  "#176c4b", // Deep Emerald
-  "#7c3aed", // Violet
-  "#0284c7", // Sky Blue
-  "#db2777", // Berry
-  "#b45309", // Amber
-  "#0f766e", // Teal
-  "#191a15", // Ink (light) / high-contrast fallback
+  BRAND_COLORS.orange, // Ramupod Orange
+  BRAND_COLORS.success, // Deep Emerald
+  BRAND_COLORS.lilac, // Violet
+  BRAND_COLORS.lilac, // Sky Blue
+  BRAND_COLORS.lilac, // Berry
+  BRAND_COLORS.orange, // Amber
+  BRAND_COLORS.lilac, // Teal
+  BRAND_COLORS.ink, // Ink (light) / high-contrast fallback
 ] as const;
 
 export const BUILTIN_FUNCTIONS = new Set([

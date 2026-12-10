@@ -322,7 +322,7 @@
   border-radius: 16px;
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 8px 32px rgb(0 0 0 / 16%);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .floatingExport p {

@@ -209,16 +209,16 @@
   border-radius: 12px;
   touch-action: none;
   cursor: grab;
-  background-color: #f5f5f5;
+  background-color: var(--surface);
 }
 .canvas:active {
   cursor: grabbing;
 }
 .canvas[data-background="checker"] {
   background-image: conic-gradient(
-    #dde1e0 25%,
+    var(--surface-inset) 25%,
     transparent 0 50%,
-    #dde1e0 0 75%,
+    var(--surface-inset) 0 75%,
     transparent 0
   );
   background-size: 20px 20px;

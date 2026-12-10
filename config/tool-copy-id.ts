@@ -2,6 +2,16 @@ export const indonesianTools: Record<
   string,
   { name: string; description: string; highlights?: readonly string[] }
 > = {
+  "habit-tracker": {
+    name: "Habit Tracker",
+    description: "Catat rutinitas harian, target fleksibel, dan streak. Tinjau progres di kalender tahunan langsung di browser.",
+    highlights: ["Check-in harian", "Streak dan kalender", "Cadangan JSON"],
+  },
+  "linkedin-carousel-maker": {
+    name: "Pembuat Carousel LinkedIn",
+    description: "Ubah draf dan Markdown menjadi slide bermerek. Tinjau hasilnya lalu unduh PDF atau gambar langsung dari browser.",
+    highlights: ["Template dan slide kode", "Simpan proyek lokal", "PDF, gambar, dan ZIP"],
+  },
   "caption-formatter": {
     name: "Rapikan Caption Media Sosial",
     description: "Rapikan spasi caption dan tambahkan daftar hashtag tanpa tag tambahan yang berulang.",
@@ -84,6 +94,30 @@ export const indonesianTools: Record<
     description:
       "Buat jadwal kuliah atau sekolah yang rapi, estetik, dan mudah dibawa ke mana saja.",
     highlights: ["Jadwal Mingguan", "Wallpaper HP Estetik", "Cek Bentrok & SKS"],
+  },
+  "real-cost-calculator": {
+    name: "Kalkulator Biaya Sebenarnya",
+    description:
+      "Hitung total biaya kepemilikan, biaya per penggunaan, jam kerja yang dibutuhkan, cicilan vs tunai, dan titik impas pembelian langsung di browser.",
+    highlights: ["Biaya Kepemilikan (TCO)", "Biaya Per Pakai & Jam Kerja", "Bandingkan & Titik Impas"],
+  },
+  "flashcard-maker": {
+    name: "Pembuat Flashcard & Kartu Belajar",
+    description:
+      "Ubah materi kuliah, kosakata, atau catatan menjadi flashcard interaktif dengan active recall, spaced repetition, kuis, dan kartu siap cetak.",
+    highlights: ["Active Recall & Spaced Review", "Kuis, Tulis & Cocokkan", "Cetak PDF Bolak-Balik"],
+  },
+  "split-pptx": {
+    name: "Pisahkan & Ekstrak PowerPoint (PPTX)",
+    description:
+      "Pisahkan file PPTX berdasarkan rentang slide, setiap N slide, per slide, atau ekstrak slide pilihan langsung di browser Anda.",
+    highlights: ["Ekstrak Slide Pilihan", "Pecah per Rentang & N Slide", "Unduh Massal ZIP"],
+  },
+  "merge-pptx": {
+    name: "Gabungkan PowerPoint (PPTX)",
+    description:
+      "Gabungkan beberapa presentasi PPTX atau susun slide pilihan dari berbagai file sambil menjaga tema, layout, catatan, dan media.",
+    highlights: ["Gabung File Utuh", "Susun Ulang Slide Kustom", "Jaga Tema & Catatan"],
   },
   "citation-generator": {
     name: "Generator Sitasi & Daftar Pustaka",
@@ -389,8 +423,189 @@ export const indonesianTools: Record<
       "Timer hitung mundur dengan preset cepat, tambah waktu instan, dan alarm suara sintetis di browser.",
     highlights: ["Preset Cepat", "Tambah Waktu", "Alarm Browser"],
   },
+  planner: {
+    name: "Planner Harian & Mingguan",
+    description:
+      "Atur jadwal harian, susun prioritas, blok waktu aktivitas, dan ekspor planner siap cetak secara lokal tanpa login.",
+    highlights: ["Time Blocking", "3 Prioritas Utama", "Studio Cetak & PDF"],
+  },
+  "ats-resume-checker": {
+    name: "Pemeriksa CV ATS",
+    description:
+      "Periksa keterbacaan CV, struktur bagian, risiko format, dan kecocokan kata kunci lowongan kerja secara lokal di browser.",
+    highlights: ["Skor Diagnostik ATS", "Cocokkan Lowongan", "Pindai PDF & DOCX"],
+  },
+  "gpa-ipk-simulator": {
+    name: "Simulator IPK & IPS",
+    description:
+      "Hitung IP Semester dan IPK kumulatif, simulasikan target IPK, uji skenario mengulang mata kuliah, dan rencanakan nilai secara lokal.",
+    highlights: ["Kalkulator IPS & IPK", "Target Multi-Semester", "Simulasi Mengulang Matkul"],
+  },
+  "document-submission-assistant": {
+    name: "Asisten Persiapan Dokumen",
+    description:
+      "Susun daftar berkas, validasi format dan ukuran, kompres PDF, sesuaikan pas foto, ubah nama otomatis, dan kemas menjadi ZIP secara lokal.",
+    highlights: ["Validasi Format & Ukuran", "Perbaikan PDF & Foto", "Paket ZIP Siap Kirim"],
+  },
+  "research-citation-manager": {
+    name: "Manajer Riset & Sitasi",
+    description:
+      "Kelola referensi dari DOI, BibTeX, atau RIS, buat catatan & anotasi PDF, susun matriks literatur, dan ekspor daftar pustaka secara lokal.",
+    highlights: ["Matriks Literatur", "Catatan & Anotasi PDF", "Daftar Pustaka CSL"],
+  },
+  teleprompter: {
+    name: "Studio Teleprompter",
+    description:
+      "Tulis naskah, latihan presentasi dengan gulir otomatis yang mulus, balik teks untuk kaca teleprompter, dan rekam video lokal di browser.",
+    highlights: ["Gulir Otomatis Mulus", "Mode Cermin & Layar Penuh", "Rekam Kamera Opsional"],
+  },
   "webhook-inspector": {
     name: "Periksa Webhook",
     description: "Terima, periksa, dan kirim ulang request HTTP dari satu halaman.",
+  },
+  "video-studio": {
+    name: "Video Studio",
+    description: "Potong, ubah ukuran, kompres, gabung, beri watermark, subtitle, dan konversi video langsung di browser.",
+    highlights: ["Timeline non-destruktif", "100% lokal FFmpeg WASM", "Ekspor MP4, WebM, GIF, atau audio"],
+  },
+  "video-trimmer": {
+    name: "Potong Video (Trimmer)",
+    description: "Buang bagian awal dan akhir video dengan fast stream copy atau re-encode presisi langsung di browser.",
+    highlights: ["Mode cepat & presisi", "Input timestamp numerik", "Proses lokal di browser"],
+  },
+  "video-splitter": {
+    name: "Pecah Video (Splitter)",
+    description: "Bagi video menjadi beberapa bagian sama rata atau per interval detik dan unduh satuan atau ZIP.",
+    highlights: ["Bagi per jumlah atau interval", "Daftar pratinjau segmen", "Unduh massal ZIP"],
+  },
+  "video-merger": {
+    name: "Gabung Video (Merger)",
+    description: "Gabungkan beberapa klip video secara berurutan, samakan resolusi campuran, dan ekspor menjadi satu file.",
+    highlights: ["Atur urutan klip", "Sesuaikan rasio aspek", "Dukung resolusi campuran"],
+  },
+  "video-compressor": {
+    name: "Kompres Video",
+    description: "Perkecil ukuran file video dengan preset kualitas atau estimasi target MB langsung di browser.",
+    highlights: ["Preset kualitas", "Estimasi bitrate target MB", "Perbandingan ukuran"],
+  },
+  "video-converter": {
+    name: "Konversi Video",
+    description: "Ubah format video antara MP4, WebM, dan GIF animasi secara lokal tanpa unggah server.",
+    highlights: ["MP4, WebM, GIF", "Validasi codec", "Tanpa unggah"],
+  },
+  "video-resizer": {
+    name: "Ubah Ukuran Video (Resizer)",
+    description: "Sesuaikan video ke rasio 16:9, 9:16, 1:1, atau preset TikTok, Reels, YouTube, dan LinkedIn.",
+    highlights: ["Preset media sosial", "Padding atau latar blur", "Tanpa distorsi"],
+  },
+  "video-cropper": {
+    name: "Crop & Putar Video",
+    description: "Crop area video secara interaktif, putar 90 atau 180 derajat, atau balik horizontal dan vertikal.",
+    highlights: ["Kotak crop interaktif", "Putar & balik", "Pratinjau langsung"],
+  },
+  "video-to-gif": {
+    name: "Video ke GIF",
+    description: "Ubah klip video dan rekaman layar menjadi GIF animasi tajam dengan palet adaptif.",
+    highlights: ["Palet adaptif", "Preset 5 hingga 24 FPS", "Cocok untuk GitHub & dokumentasi"],
+  },
+  "extract-audio": {
+    name: "Ambil Audio dari Video",
+    description: "Ekstrak trek audio dari video ke MP3, WAV, AAC, M4A, OGG, atau FLAC secara lokal.",
+    highlights: ["6 format audio", "Ekstrak rentang waktu", "Deteksi video tanpa audio"],
+  },
+  "extract-video-frames": {
+    name: "Ambil Frame Video",
+    description: "Tangkap gambar still dari video sebagai PNG, JPG, atau WebP pada timestamp atau interval tertentu.",
+    highlights: ["Frame saat ini atau interval", "Unduh ZIP massal", "Kirim ke Alat Gambar"],
+  },
+  "remove-audio": {
+    name: "Hapus Audio Video",
+    description: "Bisukan atau hapus trek audio dari file video secara bersih langsung di browser.",
+    highlights: ["Hapus trek suara", "Atur volume klip", "Tanpa unggah"],
+  },
+  "video-speed-controller": {
+    name: "Pengatur Kecepatan Video",
+    description: "Percepat atau perlambat video dari 0.25x hingga 4x dengan nada audio tetap terjaga.",
+    highlights: ["Preset 0.25x hingga 4x", "Nada audio terjaga", "Pratinjau durasi baru"],
+  },
+  "video-watermark": {
+    name: "Watermark Video",
+    description: "Tambahkan teks atau watermark logo PNG/JPG/WebP yang dapat digeser langsung di atas video.",
+    highlights: ["Watermark teks & gambar", "Geser posisi langsung", "Opasitas & rentang waktu"],
+  },
+  "subtitle-editor": {
+    name: "Editor Subtitle Video",
+    description: "Impor, edit, geser waktu, dan ekspor subtitle SRT atau WebVTT, atau tanam ke dalam video.",
+    highlights: ["Impor & ekspor SRT/VTT", "Geser waktu & cari/ganti", "Tanam subtitle permanen"],
+  },
+  "key-pair-generator": {
+    name: "Generator Key Pair & SSH Key",
+    description: "Buat pasangan kunci Ed25519, RSA, dan ECDSA secara lokal via Web Crypto API dalam format OpenSSH, PEM, dan JWK.",
+    highlights: ["Ed25519, RSA & ECDSA", "OpenSSH, PEM & JWK", "Proses lokal Web Crypto"],
+  },
+  "totp-generator": {
+    name: "Generator Kode 2FA (TOTP)",
+    description: "Hasilkan kode OTP autentikator 6 atau 8 digit secara langsung dari secret Base32 atau tautan otpauth:// beserta QR setup.",
+    highlights: ["Kode TOTP live", "Impor otpauth://", "QR setup instan"],
+  },
+  "jwt-generator": {
+    name: "Generator & Signer JWT",
+    description: "Buat dan tandatangani JSON Web Token secara lokal dengan HS256, HS384, HS512, RS256, atau ES256.",
+    highlights: ["HMAC, RSA & ECDSA", "Buat key pair instan", "100% lokal di browser"],
+  },
+  "subnet-calculator": {
+    name: "Kalkulator Subnet, CIDR & IPv6",
+    description: "Hitung rentang jaringan IPv4 CIDR, alamat broadcast, host aktif, pecah subnet, dan kompres atau perluas IPv6.",
+    highlights: ["IPv4 CIDR & netmask", "Pemecah subnet", "Kompres & perluas IPv6"],
+  },
+  "chmod-calculator": {
+    name: "Kalkulator chmod Unix",
+    description: "Konversi izin file Unix antara kotak centang, oktal (755), simbolik (rwxr-xr-x), special bits, dan umask.",
+    highlights: ["Sinkron oktal & simbolik", "SetUID/SetGID/Sticky", "Kalkulator umask"],
+  },
+  "hex-viewer": {
+    name: "Penampil File Hex & Biner",
+    description: "Inspeksi byte mentah file apa pun dalam kolom heksadesimal dan ASCII, cari pola hex/teks, dan baca nilai integer.",
+    highlights: ["Kolom Hex & ASCII", "Inspektor offset byte", "Cari hex atau teks"],
+  },
+  "xml-formatter": {
+    name: "Formatter & Validator XML",
+    description: "Rapikan, perkecil, dan validasi struktur dokumen XML lengkap dengan posisi baris dan kolom kesalahan.",
+    highlights: ["Format 2 atau 4 spasi", "Minifier XML", "Validasi baris & kolom"],
+  },
+  "json-path": {
+    name: "Penguji JSONPath & Skema JSON",
+    description: "Kueri dokumen JSON menggunakan ekspresi JSONPath atau buat JSON Schema (Draft 2020-12) dari contoh data.",
+    highlights: ["Penguji kueri JSONPath", "Inferensi JSON Schema", "Evaluasi lokal instan"],
+  },
+  "favicon-generator": {
+    name: "Generator Favicon & Ikon Aplikasi",
+    description: "Buat favicon.ico, PNG favicon, Apple Touch, dan ikon PWA dari logo, emoji, atau huruf monogram.",
+    highlights: ["favicon.ico multi-ukuran", "Ikon Apple Touch & PWA", "Tag HTML & unduh ZIP"],
+  },
+  "og-image-maker": {
+    name: "Pembuat Gambar Open Graph (OG)",
+    description: "Desain gambar pratinjau tautan 1200x630 untuk website, blog, dan dokumentasi secara lokal di Canvas.",
+    highlights: ["Ukuran standar 1200x630", "Tema Playful Minimalism", "Ekspor PNG, WebP & JPG"],
+  },
+  "css-clamp-calculator": {
+    name: "Kalkulator CSS clamp() & px/rem",
+    description: "Buat rumus CSS clamp() responsif di antara dua lebar viewport serta konversi px ke rem secara instan.",
+    highlights: ["Rumus CSS clamp()", "Pratinjau tipografi live", "Konverter px ke rem"],
+  },
+  "database-schema-designer": {
+    name: "Desainer Skema Database (ERD)",
+    description: "Rancang skema database relasional secara visual, hubungkan relasi tabel, validasi struktur, dan ekspor SQL, DBML, PNG, atau SVG secara lokal.",
+    highlights: ["Kanvas ERD + Editor DBML", "PostgreSQL, MySQL, SQLite, SQL Server", "12 template & validasi skema"],
+  },
+  "image-color-picker": {
+    name: "Pemilih Warna Gambar & Ekstraktor Palet",
+    description: "Ambil warna piksel akurat dari gambar apa pun, ekstrak palet warna otomatis, cek kontras WCAG, dan ekspor ke CSS, Tailwind, SVG, atau PNG.",
+    highlights: ["Kaca Pembesar Piksel", "Ekstraksi Palet OKLab", "Ekspor CSS & PNG"],
+  },
+  "salary-offer-comparator": {
+    name: "Kalkulator Perbandingan Gaji & Job Offer",
+    description: "Bandingkan beberapa job offer secara menyeluruh: gaji bersih, biaya kerja, waktu perjalanan, tunjangan, dan prioritas karier.",
+    highlights: ["Pendapatan Riil Bulanan", "Biaya Kerja & Komuter", "Matriks Prioritas"],
   },
 };

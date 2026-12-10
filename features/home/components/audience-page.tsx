@@ -12,7 +12,7 @@ import {
 import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
 import type { Tool } from "@/config/tools";
 import { useI18n } from "@/lib/i18n/context";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy } from "../lib/audience-mapper";
 import { ToolCard } from "./tool-card";
 import homeStyles from "../styles.module.css";
 import styles from "../audiences-page.module.css";
@@ -29,8 +29,8 @@ export function AudiencePage({
 }: {
   audience: AudienceToolkit & { tools: Tool[] };
 }) {
-  const { locale, t } = useI18n();
-  const audience = audienceCopy(entry, locale);
+  const { t } = useI18n();
+  const audience = applyAudienceCopy(entry, t.home.audiences);
   const Icon = AUDIENCE_ICONS[audience.slug];
 
   return (
@@ -62,7 +62,7 @@ export function AudiencePage({
                   aria-current={active ? "page" : undefined}
                   className={`${styles.switcherPill} ${active ? styles.switcherPillActive : ""}`}
                 >
-                  {audienceCopy(item, locale).name}
+                  {t.home.audiences[item.slug].name}
                 </Link>
               );
             })}

@@ -16,9 +16,9 @@ export function printCv(preview: HTMLElement, title: string) {
     const style = doc.createElement("style");
     style.textContent = `
       @page { size: A4; margin: 20mm; }
-      body { margin: 0; color: #171a20; font: 11pt/1.45 Arial, sans-serif; overflow-wrap: anywhere; }
+      body { margin: 0; color: #eea6f2; font: 11pt/1.45 Arial, sans-serif; overflow-wrap: anywhere; }
       h2 { font-size: 20pt; margin: 0; }
-      h3 { font-size: 12pt; margin: 14pt 0 0; padding-bottom: 3pt; border-bottom: 1px solid #d6d9dd; }
+      h3 { font-size: 12pt; margin: 14pt 0 0; padding-bottom: 3pt; border-bottom: 1px solid #bcbcbc; }
       h2, h3 { break-after: avoid; }
       p { margin: 4pt 0 0; orphans: 2; widows: 2; }
     `;

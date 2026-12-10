@@ -18,6 +18,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import type { Conversion } from "../lib/yaml";
 import type { ConfigFormat } from "../lib/config-format";
 import shared from "@/styles/shared/toolkit.module.css";
@@ -46,7 +47,62 @@ function detectFormat(filename: string): ConfigFormat | undefined {
   if (/\.json$/i.test(filename)) return "json";
 }
 
+const copyByLocale = {
+  en: {
+    formattedOk: "Formatted successfully.",
+    convertedOk: "Converted successfully.",
+    conversionFailed: "Conversion failed.",
+    fileLimitErr: "Choose a UTF-8 file up to 512 KB.",
+    fileOpened: "File opened. Choose the output format, then run the conversion.",
+    readErr: "Could not read this file.",
+    copiedInput: "Input copied.",
+    copiedResult: "Result copied.",
+    copyErr: "Could not copy. Select the text and copy manually.",
+    formatBtn: "Format",
+    convertBtn: "Convert",
+    fromLabel: "From",
+    toLabel: "To",
+    reverseTitle: "Use output as input and reverse conversion",
+    reverseBtn: "Reverse",
+    openFile: "Open file",
+    tryExample: "Try example",
+    clearBtn: "Clear",
+    inputSuffix: "input",
+    outputSuffix: "output",
+    outputPlaceholder: "Your converted result appears here…",
+    noteText:
+      "Paste text or open a UTF-8 file up to 512 KB. Conversion runs on your device. .env uses flat key-value pairs and keeps variable references literal.",
+  },
+  id: {
+    formattedOk: "Berhasil dirapikan.",
+    convertedOk: "Berhasil dikonversi.",
+    conversionFailed: "Konversi gagal.",
+    fileLimitErr: "Pilih file UTF-8 dengan ukuran maksimal 512 KB.",
+    fileOpened: "File berhasil dibuka. Pilih format tujuan lalu jalankan konversi.",
+    readErr: "File ini tidak dapat dibaca.",
+    copiedInput: "Input berhasil disalin.",
+    copiedResult: "Hasil berhasil disalin.",
+    copyErr: "Gagal menyalin. Pilih teks lalu salin secara manual.",
+    formatBtn: "Rapikan",
+    convertBtn: "Konversi",
+    fromLabel: "Dari",
+    toLabel: "Ke",
+    reverseTitle: "Jadikan hasil sebagai input dan balik arah konversi",
+    reverseBtn: "Balik",
+    openFile: "Buka file",
+    tryExample: "Coba contoh",
+    clearBtn: "Bersihkan",
+    inputSuffix: "input",
+    outputSuffix: "output",
+    outputPlaceholder: "Hasil konversi akan muncul di sini…",
+    noteText:
+      "Tempel teks atau buka file UTF-8 maksimal 512 KB. Semua proses berjalan di perangkat Anda. Format .env memakai pasangan key-value datar dan menjaga referensi variabel tetap apa adanya.",
+  },
+} as const;
+
 export function YamlWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [from, setFrom] = useState<ConfigFormat>("json");
   const [to, setTo] = useState<ConfigFormat>("yaml");
   const [input, setInput] = useState("");
@@ -75,11 +131,11 @@ export function YamlWorkspace() {
       if (id === revision.current) {
         setResult(converted);
         trackToolUsed("json-yaml-converter");
-        setNotice(from === to ? "Formatted successfully." : "Converted successfully.");
+        setNotice(from === to ? c.formattedOk : c.convertedOk);
       }
     } catch (cause) {
       if (id === revision.current)
-        setError(cause instanceof Error ? cause.message : "Conversion failed.");
+        setError(cause instanceof Error ? cause.message : c.conversionFailed);
     } finally {
       setLoading(false);
     }
@@ -90,7 +146,7 @@ export function YamlWorkspace() {
     const id = revision.current;
     setLoading(true);
     try {
-      if (file.size > 512 * 1024) throw new Error("Choose a UTF-8 file up to 512 KB.");
+      if (file.size > 512 * 1024) throw new Error(c.fileLimitErr);
       const value = await file.text();
       if (id === revision.current) {
         setInput(value);
@@ -102,11 +158,11 @@ export function YamlWorkspace() {
           setFrom(detected);
           if (detected === to) setTo(from);
         }
-        setNotice("File opened. Choose the output format, then run the conversion.");
+        setNotice(c.fileOpened);
       }
     } catch (cause) {
       if (id === revision.current)
-        setError(cause instanceof Error ? cause.message : "Could not read this file.");
+        setError(cause instanceof Error ? cause.message : c.readErr);
     } finally {
       setLoading(false);
     }
@@ -123,9 +179,9 @@ export function YamlWorkspace() {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(editor);
-      setNotice(`${editor === "input" ? "Input" : "Result"} copied.`);
+      setNotice(editor === "input" ? c.copiedInput : c.copiedResult);
     } catch {
-      setNotice("Could not copy. Select the text and copy manually.");
+      setNotice(c.copyErr);
     }
   }
   function download(value: string, format: ConfigFormat, name: string) {
@@ -146,11 +202,11 @@ export function YamlWorkspace() {
             onClick={convert}
           >
             <FileOutput size={15} aria-hidden="true" />{" "}
-            {from === to ? "Format" : "Convert"}
+            {from === to ? c.formatBtn : c.convertBtn}
           </ActionButton>
           <CustomSelect
             layout="side"
-            label="From"
+            label={c.fromLabel}
             value={from}
             disabled={loading}
             options={formats}
@@ -161,7 +217,7 @@ export function YamlWorkspace() {
           />
           <CustomSelect
             layout="side"
-            label="To"
+            label={c.toLabel}
             value={to}
             disabled={loading}
             options={formats}
@@ -180,14 +236,14 @@ export function YamlWorkspace() {
               setFrom(to);
               setTo(from);
             }}
-            title="Use output as input and reverse conversion"
+            title={c.reverseTitle}
           >
-            <ArrowLeftRight size={15} /> Reverse
+            <ArrowLeftRight size={15} /> {c.reverseBtn}
           </ActionButton>
         </div>
         <div className="toolbar-group">
           <ActionButton disabled={loading} onClick={() => fileInput.current?.click()}>
-            <Upload size={15} /> Open file
+            <Upload size={15} /> {c.openFile}
           </ActionButton>
           <ActionButton
             disabled={loading}
@@ -196,7 +252,7 @@ export function YamlWorkspace() {
               setInput(samples[from]);
             }}
           >
-            <Sparkles size={15} /> Try example
+            <Sparkles size={15} /> {c.tryExample}
           </ActionButton>
           <ActionButton
             variant="danger"
@@ -205,7 +261,7 @@ export function YamlWorkspace() {
               setInput("");
             }}
           >
-            <Trash2 size={15} /> Clear
+            <Trash2 size={15} /> {c.clearBtn}
           </ActionButton>
           <input
             ref={fileInput}
@@ -220,7 +276,7 @@ export function YamlWorkspace() {
       </div>
       <div className={`${shared.layout} ${styles.editorGrid}`}>
         <ConverterEditor
-          label={formatInfo[from].label + " input"}
+          label={`${formatInfo[from].label} ${c.inputSuffix}`}
           value={input}
           placeholder={formatInfo[from].placeholder}
           copied={copied === "input"}
@@ -232,9 +288,9 @@ export function YamlWorkspace() {
           onDownload={() => download(input, from, "input")}
         />
         <ConverterEditor
-          label={formatInfo[to].label + " output"}
+          label={`${formatInfo[to].label} ${c.outputSuffix}`}
           value={result?.output ?? ""}
-          placeholder="Your converted result appears here…"
+          placeholder={c.outputPlaceholder}
           readOnly
           copied={copied === "output"}
           onCopy={() => result && void copy(result.output, "output")}
@@ -242,10 +298,7 @@ export function YamlWorkspace() {
         />
       </div>
       <div className={styles.editorNotes}>
-        <p className={shared.hint}>
-          Paste text or open a UTF-8 file up to 512 KB. Conversion runs on your device.
-          .env uses flat key-value pairs and keeps variable references literal.
-        </p>
+        <p className={shared.hint}>{c.noteText}</p>
         {result?.warnings.map((warning) => (
           <p key={warning} className={shared.hint}>
             {warning}

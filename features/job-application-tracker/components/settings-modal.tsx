@@ -6,7 +6,9 @@ import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NumberInput } from "@/components/ui/number-input";
 import { useI18n } from "@/lib/i18n/context";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import type { UserPreferences } from "../types";
 import styles from "../tracker.module.css";
 

@@ -640,7 +640,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(25, 26, 21, 0.5);
+  background: color-mix(in srgb, var(--ink) 50%, transparent);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

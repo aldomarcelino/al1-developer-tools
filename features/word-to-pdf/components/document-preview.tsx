@@ -6,7 +6,25 @@ import {
   type PageSettings,
   renderDocxToElement,
 } from "../lib/word-to-pdf";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../word-to-pdf.module.css";
+
+const copyByLocale = {
+  en: {
+    parseError: "Failed to parse Word document.",
+    documentPreview: "Document Preview",
+    sectionSingular: "Section",
+    sectionPlural: "Sections",
+    parsingDoc: "Parsing and rendering Word document...",
+  },
+  id: {
+    parseError: "Gagal membaca dokumen Word.",
+    documentPreview: "Pratinjau Dokumen",
+    sectionSingular: "Bagian",
+    sectionPlural: "Bagian",
+    parsingDoc: "Memproses dan merender dokumen Word...",
+  },
+} as const;
 
 interface DocumentPreviewProps {
   arrayBuffer: ArrayBuffer | null;
@@ -23,6 +41,8 @@ export function DocumentPreview({
   onReady,
   onError,
 }: DocumentPreviewProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [loading, setLoading] = useState(false);
   const [pageCount, setPageCount] = useState(0);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -47,7 +67,7 @@ export function DocumentPreview({
       } catch (cause) {
         if (canceled) return;
         const msg =
-          cause instanceof Error ? cause.message : "Failed to parse Word document.";
+          cause instanceof Error ? cause.message : copy.parseError;
         onError?.(msg);
       } finally {
         if (!canceled) {
@@ -61,17 +81,17 @@ export function DocumentPreview({
     return () => {
       canceled = true;
     };
-  }, [arrayBuffer, onReady, onError]);
+  }, [arrayBuffer, onReady, onError, copy.parseError]);
 
   return (
     <div className={styles.previewSection}>
       <div className={styles.previewHeader}>
         <div className={styles.previewTitle}>
           <FileText size={18} />
-          <span>Document Preview</span>
+          <span>{copy.documentPreview}</span>
           {pageCount > 0 && (
             <span className={styles.previewBadge}>
-              {pageCount} {pageCount === 1 ? "Section" : "Sections"}
+              {pageCount} {pageCount === 1 ? copy.sectionSingular : copy.sectionPlural}
             </span>
           )}
         </div>
@@ -90,7 +110,7 @@ export function DocumentPreview({
             }}
           >
             <LoaderCircle size={20} className="animate-spin" />
-            <span>Parsing and rendering Word document...</span>
+            <span>{copy.parsingDoc}</span>
           </div>
         )}
 

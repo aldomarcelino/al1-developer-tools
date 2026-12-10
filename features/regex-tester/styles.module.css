@@ -52,7 +52,7 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--ink);
-  box-shadow: 0 2px 6px rgba(217, 245, 195, 0.25);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--palette-lime) 25%, transparent);
 }
 
 /* Pattern Hero Card */
@@ -61,7 +61,7 @@
   border-radius: 16px;
   background: var(--surface);
   padding: 18px 22px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
   margin-bottom: 18px;
 }
 
@@ -94,12 +94,12 @@
 }
 
 :global(.regex-input-box.has-error):where(.scope, .scope *) {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3.5px rgba(239, 68, 68, 0.18);
+  border-color: var(--error);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--error) 18%, transparent);
 }
 
 :global(.regex-slash):where(.scope, .scope *) {
-  color: #8c9680;
+  color: var(--muted);
   font-weight: 700;
   user-select: none;
   font-size: 20px;
@@ -164,7 +164,7 @@
 :global([data-theme="dark"] .regex-flag-pill.active):where(.scope, .scope *) {
   background: var(--accent);
   color: var(--ink);
-  box-shadow: 0 1px 4px rgba(217, 245, 195, 0.2);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--palette-lime) 20%, transparent);
 }
 
 /* Cheat Sheet Quick Insert Tokens */
@@ -214,7 +214,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 3%, transparent);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -387,7 +387,7 @@
 :global(.regex-toggle-btn.active):where(.scope, .scope *) {
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
   font-weight: 600;
 }
 

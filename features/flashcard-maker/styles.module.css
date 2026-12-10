@@ -1,0 +1,583 @@
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 48px;
+  min-width: 0;
+}
+
+/* Compact Geometric Hero */
+.heroCard {
+  background: var(--surface);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taglinePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--outline);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.heroDesc {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Stacked Flashcard Geometric Visual */
+.heroVisual {
+  position: relative;
+  min-height: 176px;
+  border-radius: 18px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.stackBack {
+  position: absolute;
+  width: 190px;
+  height: 112px;
+  border-radius: 14px;
+  border: 1.5px solid var(--outline);
+  background: var(--palette-lilac);
+  transform: rotate(-6deg) translate(-12px, 6px);
+}
+
+.stackMid {
+  position: absolute;
+  width: 190px;
+  height: 112px;
+  border-radius: 14px;
+  border: 1.5px solid var(--outline);
+  background: var(--palette-green);
+  transform: rotate(4deg) translate(10px, 2px);
+}
+
+.stackFront {
+  position: relative;
+  width: 196px;
+  height: 114px;
+  border-radius: 14px;
+  border: 2px solid var(--outline);
+  background: var(--surface);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--text);
+  z-index: 1;
+}
+
+/* Top Toolbar */
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toolbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.geoSquare {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--palette-orange);
+  border: 1px solid var(--outline);
+  flex: none;
+}
+
+/* Deck Library Grid */
+.deckGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.deckCard {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-tile);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.deckCard:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.deckCover {
+  padding: 14px 16px;
+  min-height: 76px;
+  border-bottom: 1.5px solid var(--outline);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.deckSubjectPill {
+  font-size: 11px;
+  font-weight: 750;
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.deckBody {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.deckTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.deckDesc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Tactile Study Stage */
+.studyStage {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--palette-green);
+  transition: width 0.2s ease;
+}
+
+.cardViewport {
+  perspective: 1200px;
+}
+
+.flashcardSurface {
+  width: 100%;
+  min-height: 320px;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--outline);
+  background: var(--surface);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.flashcardSurface:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.flashcardSideLabel {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.flashcardMainText {
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 750;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.flashcardMainText pre {
+  text-align: left;
+  font-family: var(--font-code);
+  font-size: 13.5px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.flashcardMainText code {
+  font-family: var(--font-code);
+  background: var(--surface-inset);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.ratingGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ratingBtn {
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-control);
+  padding: 10px 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 750;
+  font-size: 13.5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.ratingBtn:hover {
+  transform: translateY(-1px);
+  background: var(--control-hover-bg);
+}
+
+.ratingInterval {
+  font-size: 11px;
+  font-family: var(--font-code);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Editor & Quiz */
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.matchingGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.matchTile {
+  padding: 14px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border);
+  background: var(--surface-inset);
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  min-height: 52px;
+}
+
+.matchTileSelected {
+  border-color: var(--selected-border);
+  background: var(--selected-bg);
+  color: var(--selected-text);
+}
+
+.matchTileMatched {
+  opacity: 0.45;
+  border-color: var(--success);
+  cursor: default;
+}
+
+/* Form Elements */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.input {
+  height: 38px;
+}
+
+.textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.statCard {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-size: 20px;
+  font-weight: 850;
+  font-family: var(--font-code);
+  color: var(--text);
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.faqCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.faqCard h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.faqCard p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.faqCard a {
+  color: var(--accent-orange);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mobileBottomNav {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcardSurface,
+  .progressFill,
+  .deckCard {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .heroCard,
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    padding-bottom: 84px;
+  }
+
+  .grid2,
+  .grid3,
+  .ratingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobileBottomNav {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 90;
+    background: var(--surface-elevated);
+    border: 1.5px solid var(--outline);
+    border-radius: 999px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobileNavBtn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .mobileNavBtnActive {
+    background: var(--selected-bg);
+    color: var(--selected-text);
+  }
+}

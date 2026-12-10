@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   >(null);
   const [settingsSpinning, setSettingsSpinning] = useState(false);
   const [activeTooltip, setActiveTooltip] = useState<
-    "favorite" | "settings" | "menu" | null
+    "favorite" | "settings" | null
   >(null);
   const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
   const tooltipId = useId();
@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const showTooltip = (target: "favorite" | "settings" | "menu") => {
+  const showTooltip = (target: "favorite" | "settings") => {
     if (tooltipTimerRef.current) {
       clearTimeout(tooltipTimerRef.current);
       tooltipTimerRef.current = null;
@@ -515,13 +515,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }
                 aria-expanded={open}
                 aria-controls="tool-navigation"
-                aria-describedby={
-                  activeTooltip === "menu" ? `${tooltipId}-menu` : undefined
-                }
-                onPointerEnter={() => showTooltip("menu")}
-                onPointerLeave={hideTooltip}
-                onFocus={() => showTooltip("menu")}
-                onBlur={hideTooltip}
                 onClick={() => setOpen(!open)}
               >
                 {open ? <X size={20} /> : <Menu size={20} />}
@@ -540,20 +533,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {open && (
-          <nav
-            className="header-menu"
-            id="tool-navigation"
-            aria-label={t.nav.tools}
-            onMouseEnter={handleMenuMouseEnter}
-            onMouseLeave={handleMenuMouseLeave}
-            onBlur={(e) => {
-              if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
-                clearCloseTimer();
-                setOpen(false);
-              }
-            }}
-          >
+        <nav
+          className="header-menu"
+          id="tool-navigation"
+          data-open={open}
+          aria-hidden={!open}
+          inert={!open}
+          aria-label={t.nav.tools}
+          onMouseEnter={handleMenuMouseEnter}
+          onMouseLeave={handleMenuMouseLeave}
+          onBlur={(e) => {
+            if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
+              clearCloseTimer();
+              setOpen(false);
+            }
+          }}
+        >
             <div className="mobile-nav-links">
               <Link href="/" onClick={closeMenu}>
                 {t.nav.home}
@@ -601,7 +596,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
           </nav>
-        )}
       </header>
 
       <main
@@ -679,17 +673,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           content={t.nav.settings}
           anchorRef={settingsLinkRef}
           onPointerEnter={() => showTooltip("settings")}
-          onPointerLeave={hideTooltip}
-        />
-      )}
-      {activeTooltip === "menu" && (
-        <Tooltip
-          id={`${tooltipId}-menu`}
-          content={
-            open ? t.nav.closeNav : isToolPage ? t.nav.moreTools : t.nav.openNav
-          }
-          anchorRef={mobileMenuButton}
-          onPointerEnter={() => showTooltip("menu")}
           onPointerLeave={hideTooltip}
         />
       )}

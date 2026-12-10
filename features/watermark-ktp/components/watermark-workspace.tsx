@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -15,7 +16,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
-import { watermarkCopy as copy } from "../copy";
+import { useI18n } from "@/lib/i18n/context";
 import {
   DocumentLoadError,
   createSampleKtpDocument,
@@ -44,6 +45,8 @@ import { PreviewExportPanel } from "./preview-export-panel";
 import styles from "../watermark.module.css";
 
 export function WatermarkWorkspace() {
+  const { t } = useI18n();
+  const copy = t.watermarkKtp;
   const [documents, setDocuments] = useState<LoadedDocument[]>([]);
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
@@ -52,7 +55,7 @@ export function WatermarkWorkspace() {
     createDefaultWatermarkConfig()
   );
   const [redactionMode, setRedactionMode] = useState(false);
-  const [redactionColor, setRedactionColor] = useState("#151918");
+  const [redactionColor, setRedactionColor] = useState(BRAND_COLORS.ink);
   const [exportFormat, setExportFormat] = useState<ExportFormat>("jpg");
   const [jpegQuality, setJpegQuality] = useState(0.88);
   const [exportFilename, setExportFilename] = useState("ktp-watermarked");

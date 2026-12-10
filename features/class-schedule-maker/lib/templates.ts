@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type {
   Course,
   DesignSettings,
@@ -16,16 +17,16 @@ export interface ScheduleTemplatePreset {
 }
 
 export const COURSE_PALETTE: readonly string[] = [
-  "#ff861f", // Ramupod Orange
-  "#26d88d", // Ramupod Green
-  "#eea6f2", // Ramupod Lilac
-  "#f6fa70", // Ramupod Lime
-  "#38bdf8", // Sky Blue
-  "#fb7185", // Coral Rose
-  "#a78bfa", // Violet
-  "#34d399", // Emerald
-  "#fbbf24", // Amber
-  "#60a5fa", // Cobalt
+  BRAND_COLORS.orange, // Ramupod Orange
+  BRAND_COLORS.green, // Ramupod Green
+  BRAND_COLORS.lilac, // Ramupod Lilac
+  BRAND_COLORS.lime, // Ramupod Lime
+  BRAND_COLORS.lilac, // Sky Blue
+  BRAND_COLORS.error, // Coral Rose
+  BRAND_COLORS.lilac, // Violet
+  BRAND_COLORS.green, // Emerald
+  BRAND_COLORS.orange, // Amber
+  BRAND_COLORS.lilac, // Cobalt
 ];
 
 export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
@@ -33,12 +34,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "geometric-pop",
     name: "Geometric Pop",
     tagline: "Bold outlines, color-blocked cards, circular accents",
-    palette: ["#ff861f", "#26d88d", "#eea6f2", "#f6fa70", "#38bdf8", "#fb7185"],
+    palette: [BRAND_COLORS.orange, BRAND_COLORS.green, BRAND_COLORS.lilac, BRAND_COLORS.lime, BRAND_COLORS.lilac, BRAND_COLORS.error],
     design: {
       templateId: "geometric-pop",
-      bgColor: "#ffffff",
-      textColor: "#191a15",
-      accentColor: "#ff861f",
+      bgColor: BRAND_COLORS.surface,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.orange,
       fontFamily: "ui",
       borderRadius: 14,
       borderWidth: 2,
@@ -51,12 +52,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "minimal-grid",
     name: "Minimal Grid",
     tagline: "Hairline rules, crisp whitespace, calm hierarchy",
-    palette: ["#e2e8f0", "#cbd5e1", "#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3"],
+    palette: [BRAND_COLORS.lilac, BRAND_COLORS.lilac, BRAND_COLORS.lilac, BRAND_COLORS.green, BRAND_COLORS.orange, BRAND_COLORS.lilac],
     design: {
       templateId: "minimal-grid",
-      bgColor: "#ffffff",
-      textColor: "#191a15",
-      accentColor: "#191a15",
+      bgColor: BRAND_COLORS.surface,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.ink,
       fontFamily: "ui",
       borderRadius: 6,
       borderWidth: 1,
@@ -69,12 +70,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "bold-editorial",
     name: "Bold Editorial",
     tagline: "Magazine typography, high-contrast ink & warm paper",
-    palette: ["#191a15", "#a33b00", "#176c4b", "#1e3a8a", "#701a75", "#854d0e"],
+    palette: [BRAND_COLORS.ink, BRAND_COLORS.orange, BRAND_COLORS.success, BRAND_COLORS.lilac, BRAND_COLORS.lilac, BRAND_COLORS.orange],
     design: {
       templateId: "bold-editorial",
-      bgColor: "#faf8f3",
-      textColor: "#191a15",
-      accentColor: "#a33b00",
+      bgColor: BRAND_COLORS.orange,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.orange,
       fontFamily: "serif",
       borderRadius: 0,
       borderWidth: 2,
@@ -87,12 +88,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "soft-pastel",
     name: "Soft Pastel",
     tagline: "Gentle lavender, sage, peach & sky tones",
-    palette: ["#fde68a", "#fbcfe8", "#bfdbfe", "#bbf7d0", "#ddd6fe", "#fed7aa"],
+    palette: [BRAND_COLORS.lime, BRAND_COLORS.lilac, BRAND_COLORS.lilac, BRAND_COLORS.green, BRAND_COLORS.lilac, BRAND_COLORS.orange],
     design: {
       templateId: "soft-pastel",
-      bgColor: "#fffdf9",
-      textColor: "#292524",
-      accentColor: "#f472b6",
+      bgColor: BRAND_COLORS.orange,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.lilac,
       fontFamily: "ui",
       borderRadius: 16,
       borderWidth: 1,
@@ -105,12 +106,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "retro-campus",
     name: "Retro Campus",
     tagline: "Vintage cream, forest green & terracotta",
-    palette: ["#c85a32", "#1c4a38", "#d99b26", "#3d5a80", "#8c3b4a", "#4a6b53"],
+    palette: [BRAND_COLORS.error, BRAND_COLORS.success, BRAND_COLORS.orange, BRAND_COLORS.lilac, BRAND_COLORS.error, BRAND_COLORS.success],
     design: {
       templateId: "retro-campus",
-      bgColor: "#fbf6ec",
-      textColor: "#1d241e",
-      accentColor: "#c85a32",
+      bgColor: BRAND_COLORS.orange,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.error,
       fontFamily: "mono",
       borderRadius: 10,
       borderWidth: 2,
@@ -123,12 +124,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "monochrome",
     name: "Monochrome",
     tagline: "Pure black, white, and crisp ink contrast",
-    palette: ["#18181b", "#3f3f46", "#52525b", "#71717a", "#27272a", "#09090b"],
+    palette: [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.muted, BRAND_COLORS.muted, BRAND_COLORS.ink, BRAND_COLORS.ink],
     design: {
       templateId: "monochrome",
-      bgColor: "#ffffff",
-      textColor: "#09090b",
-      accentColor: "#09090b",
+      bgColor: BRAND_COLORS.surface,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.ink,
       fontFamily: "mono",
       borderRadius: 4,
       borderWidth: 1.5,
@@ -141,12 +142,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "dark-academic",
     name: "Dark Academic",
     tagline: "Obsidian canvas with luminous lime & emerald",
-    palette: ["#f6fa70", "#26d88d", "#eea6f2", "#ff861f", "#38bdf8", "#fb7185"],
+    palette: [BRAND_COLORS.lime, BRAND_COLORS.green, BRAND_COLORS.lilac, BRAND_COLORS.orange, BRAND_COLORS.lilac, BRAND_COLORS.error],
     design: {
       templateId: "dark-academic",
-      bgColor: "#0d0f0e",
-      textColor: "#f4f4f5",
-      accentColor: "#f6fa70",
+      bgColor: BRAND_COLORS.ink,
+      textColor: BRAND_COLORS.mutedDark,
+      accentColor: BRAND_COLORS.lime,
       fontFamily: "ui",
       borderRadius: 12,
       borderWidth: 1,
@@ -159,12 +160,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "color-block",
     name: "Color Block",
     tagline: "Full-bleed saturated tiles with zero borders",
-    palette: ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#db2777", "#0891b2"],
+    palette: [BRAND_COLORS.lilac, BRAND_COLORS.success, BRAND_COLORS.orange, BRAND_COLORS.lilac, BRAND_COLORS.lilac, BRAND_COLORS.lilac],
     design: {
       templateId: "color-block",
-      bgColor: "#f8fafc",
-      textColor: "#0f172a",
-      accentColor: "#2563eb",
+      bgColor: BRAND_COLORS.lilac,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.lilac,
       fontFamily: "ui",
       borderRadius: 12,
       borderWidth: 0,
@@ -177,12 +178,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "bento-schedule",
     name: "Bento Schedule",
     tagline: "Modular rounded bento cells with soft framing",
-    palette: ["#f6fa70", "#62e6aa", "#eea6f2", "#ffa447", "#7dd3fc", "#fda4af"],
+    palette: [BRAND_COLORS.lime, BRAND_COLORS.green, BRAND_COLORS.lilac, BRAND_COLORS.orange, BRAND_COLORS.lilac, BRAND_COLORS.error],
     design: {
       templateId: "bento-schedule",
-      bgColor: "#f4f4f5",
-      textColor: "#191a15",
-      accentColor: "#26d88d",
+      bgColor: BRAND_COLORS.mutedDark,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.green,
       fontFamily: "ui",
       borderRadius: 18,
       borderWidth: 1,
@@ -195,12 +196,12 @@ export const SCHEDULE_TEMPLATES: readonly ScheduleTemplatePreset[] = [
     id: "clean-professional",
     name: "Clean Professional",
     tagline: "Balanced slate & cobalt layout for faculty or teams",
-    palette: ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#06b6d4", "#6366f1"],
+    palette: [BRAND_COLORS.lilac, BRAND_COLORS.success, BRAND_COLORS.lilac, BRAND_COLORS.orange, BRAND_COLORS.lilac, BRAND_COLORS.lilac],
     design: {
       templateId: "clean-professional",
-      bgColor: "#ffffff",
-      textColor: "#0f172a",
-      accentColor: "#3b82f6",
+      bgColor: BRAND_COLORS.surface,
+      textColor: BRAND_COLORS.ink,
+      accentColor: BRAND_COLORS.lilac,
       fontFamily: "ui",
       borderRadius: 10,
       borderWidth: 1,
@@ -239,9 +240,9 @@ export function createDefaultDesign(): DesignSettings {
     templateId: "geometric-pop",
     titleOverride: "",
     subtitle: "",
-    bgColor: "#ffffff",
-    textColor: "#191a15",
-    accentColor: "#ff861f",
+    bgColor: BRAND_COLORS.surface,
+    textColor: BRAND_COLORS.ink,
+    accentColor: BRAND_COLORS.orange,
     fontFamily: "ui",
     fontSize: "md",
     borderRadius: 14,
@@ -286,7 +287,7 @@ export function createExampleSchedule(): ScheduleDocument {
     building: "Gedung A",
     credits: 3,
     defaultType: "lecture",
-    color: "#ff861f",
+    color: BRAND_COLORS.orange,
   };
   const c2: Course = {
     id: "crs-db",
@@ -297,7 +298,7 @@ export function createExampleSchedule(): ScheduleDocument {
     building: "Gedung B",
     credits: 3,
     defaultType: "lecture",
-    color: "#26d88d",
+    color: BRAND_COLORS.green,
   };
   const c3: Course = {
     id: "crs-ai",
@@ -307,7 +308,7 @@ export function createExampleSchedule(): ScheduleDocument {
     defaultRoom: "Auditorium 2",
     credits: 3,
     defaultType: "seminar",
-    color: "#eea6f2",
+    color: BRAND_COLORS.lilac,
   };
   const c4: Course = {
     id: "crs-os",
@@ -317,7 +318,7 @@ export function createExampleSchedule(): ScheduleDocument {
     defaultRoom: "R.105",
     credits: 3,
     defaultType: "lecture",
-    color: "#f6fa70",
+    color: BRAND_COLORS.lime,
   };
   const c5: Course = {
     id: "crs-dblab",
@@ -327,7 +328,7 @@ export function createExampleSchedule(): ScheduleDocument {
     defaultRoom: "Lab Komputer 1",
     credits: 1,
     defaultType: "lab",
-    color: "#38bdf8",
+    color: BRAND_COLORS.lilac,
   };
 
   return {

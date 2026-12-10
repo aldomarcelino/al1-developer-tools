@@ -37,17 +37,134 @@ import {
 } from "@/features/json-formatter/lib/json";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "@/features/json-formatter/styles.module.css";
 import { collectJsonErrors } from "@/features/json-formatter/lib/json-diagnostics";
 
-const indentOptions = [
-  { value: "2", label: "2 spaces" },
-  { value: "4", label: "4 spaces" },
-  { value: "tab", label: "Tabs" },
-];
-const clipboardError = "Clipboard unavailable. Select the output and copy it manually.";
+const copyByLocale = {
+  en: {
+    indentOptions: [
+      { value: "2", label: "2 spaces" },
+      { value: "4", label: "4 spaces" },
+      { value: "tab", label: "Tabs" },
+    ],
+    clipboardError: "Clipboard unavailable. Select the output and copy it manually.",
+    fileTooLarge: "Please choose a JSON file smaller than 2 MB.",
+    fileReadError: "Could not read this file. Please try again.",
+    formatJson: "Format JSON",
+    minify: "Minify",
+    indent: "Indent",
+    chooseIndent: "Choose indentation format",
+    fullEditor: "Full editor",
+    exitFullEditor: "Exit full editor (Esc)",
+    inputTab: "Input",
+    outputTab: "Output",
+    errorsCount: (n: number) => `${n} errors`,
+    goToFirstError: (n: number, line: number) => `${n} errors. Go to first error at line ${line}`,
+    goToError: (line: number, col?: number | null) => `Go to error at line ${line}${col ? `, column ${col}` : ""}`,
+    lnCol: (line: number, col?: number | null) => `Ln ${line}${col ? `, Col ${col}` : ""}`,
+    unescapeAria: "Unescape stringified JSON",
+    unescapeTitle: "Unescape stringified JSON into editor",
+    unescape: "Unescape",
+    uploadJson: "Upload JSON file",
+    clearJson: "Clear JSON",
+    errorOnLine: (line: number) => `Error on line ${line}`,
+    jsonInputAria: "JSON input",
+    linesLabel: (n: number) => `${n} lines`,
+    bytesLabel: (b: string) => `${b} bytes`,
+    validJson: "Valid JSON",
+    syntaxWarning: "Syntax warning",
+    toggleWrapAria: "Toggle output line wrapping",
+    wrapLines: "Wrap lines",
+    downloadJson: "Download JSON",
+    copyOutput: "Copy output",
+    formattedOutputAria: "Formatted JSON output",
+    emptyErrorTitle: "Let’s fix that JSON.",
+    emptyIdleTitle: "A little structure goes a long way.",
+    emptyErrorDesc: "Check the error below and try again.",
+    emptyIdleDesc: "Your formatted JSON will appear here.",
+    waitingInput: "Waiting for input",
+    syntaxErrorSingle: "1 syntax error",
+    syntaxErrorsPlural: (n: number) => `${n} syntax errors`,
+    syntaxErrorsAria: "JSON syntax errors",
+    autoFixAria: "Auto-fix JSON errors",
+    autoFixTitle: "Automatically fix common JSON formatting errors",
+    fixJson: "Fix JSON",
+    docsTitle: "Readable JSON. In seconds.",
+    docsDesc:
+      "Paste your JSON or upload a file, choose your indentation, and hit Format. Minify removes whitespace; Validate checks the syntax.",
+    privacyTitle: "Stays on your device",
+    privacyDesc: "Your JSON is processed in this browser and is never sent to a server.",
+    numbersTitle: "A note on numbers",
+    numbersDesc:
+      "Uses native JavaScript JSON parsing. Very large integers may lose precision; encode them as strings to preserve exact values.",
+    shortcutTitle: "Keep your hands on the keyboard",
+    shortcutDesc: (mod: string) => `Use ${mod} + Enter to format from anywhere on this page.`,
+  },
+  id: {
+    indentOptions: [
+      { value: "2", label: "2 spasi" },
+      { value: "4", label: "4 spasi" },
+      { value: "tab", label: "Tab" },
+    ],
+    clipboardError: "Clipboard tidak tersedia. Pilih hasil output dan salin secara manual.",
+    fileTooLarge: "Pilih file JSON yang lebih kecil dari 2 MB.",
+    fileReadError: "Tidak dapat membaca file ini. Silakan coba lagi.",
+    formatJson: "Rapikan JSON",
+    minify: "Perkecil",
+    indent: "Indentasi",
+    chooseIndent: "Pilih format indentasi",
+    fullEditor: "Editor penuh",
+    exitFullEditor: "Keluar dari editor penuh (Esc)",
+    inputTab: "Input",
+    outputTab: "Output",
+    errorsCount: (n: number) => `${n} error`,
+    goToFirstError: (n: number, line: number) => `${n} error. Lompat ke error pertama di baris ${line}`,
+    goToError: (line: number, col?: number | null) => `Lompat ke error di baris ${line}${col ? `, kolom ${col}` : ""}`,
+    lnCol: (line: number, col?: number | null) => `Brs ${line}${col ? `, Kol ${col}` : ""}`,
+    unescapeAria: "Unescape JSON dalam string",
+    unescapeTitle: "Ubah string JSON menjadi objek JSON di editor",
+    unescape: "Unescape",
+    uploadJson: "Unggah file JSON",
+    clearJson: "Bersihkan JSON",
+    errorOnLine: (line: number) => `Error di baris ${line}`,
+    jsonInputAria: "Input JSON",
+    linesLabel: (n: number) => `${n} baris`,
+    bytesLabel: (b: string) => `${b} byte`,
+    validJson: "JSON Valid",
+    syntaxWarning: "Peringatan sintaks",
+    toggleWrapAria: "Alihkan pembungkusan baris output",
+    wrapLines: "Bungkus baris",
+    downloadJson: "Unduh JSON",
+    copyOutput: "Salin output",
+    formattedOutputAria: "Output JSON yang dirapikan",
+    emptyErrorTitle: "Mari perbaiki JSON ini.",
+    emptyIdleTitle: "Struktur rapi dalam sekejap.",
+    emptyErrorDesc: "Periksa error di bawah lalu coba lagi.",
+    emptyIdleDesc: "Hasil JSON yang dirapikan akan muncul di sini.",
+    waitingInput: "Menunggu input",
+    syntaxErrorSingle: "1 error sintaks",
+    syntaxErrorsPlural: (n: number) => `${n} error sintaks`,
+    syntaxErrorsAria: "Daftar error sintaks JSON",
+    autoFixAria: "Perbaiki error JSON otomatis",
+    autoFixTitle: "Perbaiki otomatis kesalahan format JSON yang umum",
+    fixJson: "Perbaiki JSON",
+    docsTitle: "JSON Rapi dalam Hitungan Detik.",
+    docsDesc:
+      "Tempel JSON atau unggah file, pilih indentasi, lalu klik Rapikan JSON. Perkecil menghapus spasi; validasi memeriksa sintaks.",
+    privacyTitle: "Tetap di perangkat Anda",
+    privacyDesc: "JSON Anda diproses di browser ini dan tidak pernah dikirim ke server.",
+    numbersTitle: "Catatan tentang angka",
+    numbersDesc:
+      "Menggunakan parser JSON bawaan JavaScript. Bilangan bulat yang sangat besar dapat kehilangan presisi; simpan sebagai string untuk nilai persis.",
+    shortcutTitle: "Tetap cepat dengan keyboard",
+    shortcutDesc: (mod: string) => `Gunakan ${mod} + Enter untuk merapikan dari mana saja di halaman ini.`,
+  },
+} as const;
 
 export function JsonWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const modifier = useShortcutModifier();
   const [input, setInput] = useState(sampleJson);
   const [output, setOutput] = useState(() => transformJson(sampleJson));
@@ -201,12 +318,12 @@ export function JsonWorkspace() {
   async function copy() {
     try {
       await navigator.clipboard.writeText(output);
-      setError((current) => (current === clipboardError ? "" : current));
+      setError((current) => (current === c.clipboardError ? "" : current));
       setCopied(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError(clipboardError);
+      setError(c.clipboardError);
     }
   }
   function download() {
@@ -220,7 +337,7 @@ export function JsonWorkspace() {
   async function readFile(file?: File) {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setError("Please choose a JSON file smaller than 2 MB.");
+      setError(c.fileTooLarge);
       setErrors([]);
       return;
     }
@@ -232,7 +349,7 @@ export function JsonWorkspace() {
       setErrors([]);
       setTab("input");
     } catch {
-      setError("Could not read this file. Please try again.");
+      setError(c.fileReadError);
       setErrors([]);
     } finally {
       if (upload.current) upload.current.value = "";
@@ -263,28 +380,28 @@ export function JsonWorkspace() {
         <div className="toolbar-group">
           <ActionButton variant="primary" onClick={() => run("format")} disabled={busy}>
             {busy ? <Loader2 className="spin" size={15} /> : <Play size={14} />}
-            Format JSON <kbd>{modifier} ↵</kbd>
+            {c.formatJson} <kbd>{modifier} ↵</kbd>
           </ActionButton>
           <ActionButton variant="secondary" onClick={() => run("minify")} disabled={busy}>
             <Minimize2 size={14} />
-            Minify
+            {c.minify}
           </ActionButton>
         </div>
         <div className={`toolbar-group ${styles.editorActions}`}>
           <CustomSelect
-            label="Indent"
+            label={c.indent}
             value={indent}
             onChange={setIndent}
-            options={indentOptions}
-            ariaLabel="Choose indentation format"
+            options={c.indentOptions}
+            ariaLabel={c.chooseIndent}
           />
           <ActionButton
             iconOnly
             active={expanded}
-            aria-label="Full editor"
+            aria-label={c.fullEditor}
             aria-pressed={expanded}
             onClick={() => setExpanded((current) => !current)}
-            title={expanded ? "Exit full editor (Esc)" : "Full editor"}
+            title={expanded ? c.exitFullEditor : c.fullEditor}
           >
             {expanded ? (
               <Minimize2 size={16} aria-hidden="true" />
@@ -294,12 +411,12 @@ export function JsonWorkspace() {
           </ActionButton>
         </div>
       </div>
-      <div className="mobile-editor-tabs">
+      <div className="mobile-editor-tabs" data-size="sm">
         <button aria-pressed={tab === "input"} onClick={() => setTab("input")}>
-          Input
+          {c.inputTab}
         </button>
         <button aria-pressed={tab === "output"} onClick={() => setTab("output")}>
-          Output
+          {c.outputTab}
         </button>
       </div>
       <div className="editor-layout">
@@ -309,7 +426,7 @@ export function JsonWorkspace() {
           <div className="editor-header">
             <span>
               <span className={`pane-dot ${errorInfo?.line ? "error-dot" : ""}`} />
-              Input <small>JSON</small>
+              {c.inputTab} <small>JSON</small>
               {errorInfo?.line && (
                 <button
                   type="button"
@@ -317,13 +434,13 @@ export function JsonWorkspace() {
                   onClick={() => jumpToLine(errorInfo.line!, errorInfo.column ?? 1)}
                   aria-label={
                     errors.length > 1
-                      ? `${errors.length} errors. Go to first error at line ${errorInfo.line}`
-                      : `Go to error at line ${errorInfo.line}${errorInfo.column ? `, column ${errorInfo.column}` : ""}`
+                      ? c.goToFirstError(errors.length, errorInfo.line)
+                      : c.goToError(errorInfo.line, errorInfo.column)
                   }
                 >
                   {errors.length > 1
-                    ? `${errors.length} errors`
-                    : `Ln ${errorInfo.line}${errorInfo.column ? `, Col ${errorInfo.column}` : ""}`}
+                    ? c.errorsCount(errors.length)
+                    : c.lnCol(errorInfo.line, errorInfo.column)}
                 </button>
               )}
             </span>
@@ -333,11 +450,11 @@ export function JsonWorkspace() {
                   variant="secondary"
                   size="sm"
                   onClick={handleUnescapeInput}
-                  aria-label="Unescape stringified JSON"
-                  title="Unescape stringified JSON into editor"
+                  aria-label={c.unescapeAria}
+                  title={c.unescapeTitle}
                 >
                   <Code2 size={14} />
-                  <span>Unescape</span>
+                  <span>{c.unescape}</span>
                 </ActionButton>
               )}
               <ActionButton
@@ -345,8 +462,8 @@ export function JsonWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={() => upload.current?.click()}
-                aria-label="Upload JSON file"
-                title="Upload JSON file"
+                aria-label={c.uploadJson}
+                title={c.uploadJson}
               >
                 <Upload size={16} />
               </ActionButton>
@@ -361,8 +478,8 @@ export function JsonWorkspace() {
                 variant="danger"
                 size="sm"
                 iconOnly
-                aria-label="Clear JSON"
-                title="Clear JSON"
+                aria-label={c.clearJson}
+                title={c.clearJson}
                 onClick={() => {
                   setInput("");
                   setOutput("");
@@ -383,7 +500,7 @@ export function JsonWorkspace() {
                   <span
                     key={i}
                     className={isError ? "line-error" : ""}
-                    title={isError ? `Error on line ${i + 1}` : undefined}
+                    title={isError ? c.errorOnLine(i + 1) : undefined}
                   >
                     {i + 1}
                   </span>
@@ -392,7 +509,7 @@ export function JsonWorkspace() {
             </div>
             <textarea
               ref={textareaRef}
-              aria-label="JSON input"
+              aria-label={c.jsonInputAria}
               aria-invalid={Boolean(errorInfo)}
               aria-describedby={errorInfo ? "json-error-summary" : undefined}
               spellCheck={false}
@@ -410,7 +527,8 @@ export function JsonWorkspace() {
           </div>
           <div className="editor-footer">
             <span>
-              {input.split("\n").length} lines <i /> {bytes.toLocaleString()} bytes
+              {c.linesLabel(input.split("\n").length)} <i />{" "}
+              {c.bytesLabel(bytes.toLocaleString())}
             </span>
             <span>UTF-8</span>
           </div>
@@ -423,12 +541,12 @@ export function JsonWorkspace() {
               <span
                 className={`pane-dot ${output ? (valid ? "green" : "error-dot") : ""}`}
               />
-              Output{" "}
+              {c.outputTab}{" "}
               {output &&
                 (valid ? (
-                  <small className="valid-tag">Valid JSON</small>
+                  <small className="valid-tag">{c.validJson}</small>
                 ) : (
-                  <small className={styles.outputWarning}>Syntax warning</small>
+                  <small className={styles.outputWarning}>{c.syntaxWarning}</small>
                 ))}
             </span>
             <div>
@@ -436,10 +554,10 @@ export function JsonWorkspace() {
                 variant="ghost"
                 size="sm"
                 iconOnly
-                aria-label="Toggle output line wrapping"
+                aria-label={c.toggleWrapAria}
                 aria-pressed={wrap}
                 onClick={() => setWrap(!wrap)}
-                title="Wrap lines"
+                title={c.wrapLines}
               >
                 <WrapText size={16} />
               </ActionButton>
@@ -449,8 +567,8 @@ export function JsonWorkspace() {
                 iconOnly
                 disabled={!output}
                 onClick={download}
-                aria-label="Download JSON"
-                title="Download JSON"
+                aria-label={c.downloadJson}
+                title={c.downloadJson}
               >
                 <Download size={16} />
               </ActionButton>
@@ -458,7 +576,7 @@ export function JsonWorkspace() {
                 variant="ghost"
                 size="sm"
                 success={copied}
-                title="Copy output"
+                title={c.copyOutput}
                 disabled={!output}
                 onClick={copy}
                 iconOnly
@@ -478,7 +596,7 @@ export function JsonWorkspace() {
                 <pre
                   className={wrap ? "wrap" : ""}
                   tabIndex={0}
-                  aria-label="Formatted JSON output"
+                  aria-label={c.formattedOutputAria}
                 >
                   {output
                     .split(
@@ -516,20 +634,14 @@ export function JsonWorkspace() {
             ) : (
               <div className="output-empty">
                 <FileJson size={32} />
-                <h3>
-                  {error ? "Let’s fix that JSON." : "A little structure goes a long way."}
-                </h3>
-                <p>
-                  {error
-                    ? "Check the error below and try again."
-                    : "Your formatted JSON will appear here."}
-                </p>
+                <h3>{error ? c.emptyErrorTitle : c.emptyIdleTitle}</h3>
+                <p>{error ? c.emptyErrorDesc : c.emptyIdleDesc}</p>
               </div>
             )}
           </div>
           <div className="editor-footer">
             <span>
-              {output ? `${output.split("\n").length} lines` : "Waiting for input"}
+              {output ? c.linesLabel(output.split("\n").length) : c.waitingInput}
             </span>
             <span>JSON</span>
           </div>
@@ -540,9 +652,9 @@ export function JsonWorkspace() {
           <AlertCircle className={styles.errorIcon} size={17} aria-hidden="true" />
           <div className={styles.errorDetails}>
             <span className={styles.errorLabel}>
-              {errors.length === 1 ? "1 syntax error" : `${errors.length} syntax errors`}
+              {errors.length === 1 ? c.syntaxErrorSingle : c.syntaxErrorsPlural(errors.length)}
             </span>
-            <ul className={styles.errorList} aria-label="JSON syntax errors">
+            <ul className={styles.errorList} aria-label={c.syntaxErrorsAria}>
               {errors.map((item, index) => (
                 <li key={`${item.line}:${item.column}:${index}`}>
                   {item.line ? (
@@ -550,9 +662,9 @@ export function JsonWorkspace() {
                       type="button"
                       className={styles.diagnosticLocation}
                       onClick={() => jumpToLine(item.line!, item.column ?? 1)}
-                      aria-label={`Go to error at line ${item.line}, column ${item.column ?? 1}: ${item.message}`}
+                      aria-label={`${c.goToError(item.line, item.column ?? 1)}: ${item.message}`}
                     >
-                      Ln {item.line}, Col {item.column ?? 1}
+                      {c.lnCol(item.line, item.column ?? 1)}
                     </button>
                   ) : null}
                   <span>{item.message}</span>
@@ -566,11 +678,11 @@ export function JsonWorkspace() {
                 type="button"
                 className={styles.repairButton}
                 onClick={handleAutoFix}
-                aria-label="Auto-fix JSON errors"
-                title="Automatically fix common JSON formatting errors"
+                aria-label={c.autoFixAria}
+                title={c.autoFixTitle}
               >
                 <Wrench size={14} />
-                <span>Fix JSON</span>
+                <span>{c.fixJson}</span>
               </button>
             )}
           </div>
@@ -583,33 +695,29 @@ export function JsonWorkspace() {
       ) : null}
       <section className="workspace-docs">
         <div>
-          <h2>Readable JSON. In seconds.</h2>
-          <p>
-            Paste your JSON or upload a file, choose your indentation, and hit Format.
-            Minify removes whitespace; Validate checks the syntax.
-          </p>
+          <h2>{c.docsTitle}</h2>
+          <p>{c.docsDesc}</p>
         </div>
         <div className="docs-details">
           <p>
             <ShieldCheck size={18} />
             <span>
-              <strong>Stays on your device</strong>Your JSON is processed in this browser
-              and is never sent to a server.
+              <strong>{c.privacyTitle}</strong>
+              {c.privacyDesc}
             </span>
           </p>
           <p>
             <Info size={18} />
             <span>
-              <strong>A note on numbers</strong>Uses native JavaScript JSON parsing. Very
-              large integers may lose precision; encode them as strings to preserve exact
-              values.
+              <strong>{c.numbersTitle}</strong>
+              {c.numbersDesc}
             </span>
           </p>
           <p>
             <span className="shortcut-key">{modifier} ↵</span>
             <span>
-              <strong>Keep your hands on the keyboard</strong>Use {modifier} + Enter to
-              format from anywhere on this page.
+              <strong>{c.shortcutTitle}</strong>
+              {c.shortcutDesc(modifier)}
             </span>
           </p>
         </div>

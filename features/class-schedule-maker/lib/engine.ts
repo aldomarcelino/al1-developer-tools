@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   formatMinutes,
   getOrderedWeekdays,
@@ -16,13 +17,13 @@ import type {
 
 export function contrastTextColor(bgHex: string): string {
   const clean = bgHex.replace(/^#/, "").trim();
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "#191a15";
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return BRAND_COLORS.ink;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   // Relative luminance YIQ check tuned for bold card backgrounds
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 145 ? "#191a15" : "#ffffff";
+  return yiq >= 145 ? BRAND_COLORS.ink : BRAND_COLORS.surface;
 }
 
 export function detectScheduleConflicts(schedule: ScheduleDocument): ScheduleConflict[] {

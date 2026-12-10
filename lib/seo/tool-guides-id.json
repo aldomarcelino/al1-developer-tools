@@ -1,4 +1,24 @@
 {
+  "habit-tracker": {
+    "steps": [
+      "Pilih template atau buat kebiasaan dengan jadwal yang realistis.",
+      "Lakukan check-in dari Hari Ini atau kalender mingguan. Catat nilai aktual dan koreksi catatan sebelumnya dari kalender.",
+      "Tinjau progres di Analisis. Jika ada hari yang terlewat, lanjutkan check-in berikutnya atau sesuaikan target. Unduh cadangan JSON di Pengaturan."
+    ],
+    "example": "Pilih template Sesi belajar, atur target 30 menit, lalu catat 20 menit hari ini.",
+    "result": "Progres hari ini masih sebagian. Streak bertambah ketika target harian tercapai.",
+    "note": "Konsistensi menghitung hari terjadwal yang berhasil. Hari terlewat dihitung, sedangkan hari yang dilewati, dijeda, atau tidak dijadwalkan dikecualikan. Check-in hari ini yang belum selesai tidak mengakhiri streak. Target fleksibel dihitung per minggu atau bulan. Perubahan target dan jadwal berlaku sejak tanggal edit. Data tersimpan di browser ini. Unduh cadangan JSON secara berkala dan biarkan tracker terbuka agar pengingat muncul."
+  },
+  "linkedin-carousel-maker": {
+    "steps": [
+      "Pilih template atau tempel draf, lalu tinjau hasil pembagian slide.",
+      "Edit konten, atur gaya dan identitas merek, lalu cek keterbacaan pada layar kecil.",
+      "Unduh PDF dan tambahkan sebagai dokumen di posting LinkedIn. Salin judul dokumen dan caption dari panel publikasi."
+    ],
+    "example": "Coba Developer Mode untuk membuat sampul, contoh kode, perbandingan, dan slide penutup.",
+    "result": "PDF berisi satu halaman untuk setiap slide yang dipilih untuk ekspor.",
+    "note": "Ukuran potret 1080 × 1350 px adalah saran desain. LinkedIn menerima dokumen PDF hingga 100 MB dan 300 halaman. Ramupod mendukung hingga 60 slide per proyek. Unduh file cadangan untuk menyimpan proyek yang bisa diedit."
+  },
   "latex-editor": {
     "steps": [
       "Edit contoh laporan praktikum atau buka file .tex berformat UTF-8.",
@@ -176,6 +196,46 @@
     "example": "SKU-00001 (CODE 128) atau 5901234123457 (EAN-13)",
     "result": "Barcode vektor atau resolusi tinggi beserta perhitungan digit pemeriksa otomatis dan peringatan keterbacaan.",
     "note": "Semua pemrosesan berjalan lokal di browser tanpa unggah server. Validasi struktur tidak otomatis mendaftarkan GTIN resmi ke GS1. Uji pindai hasil cetak pada skala 100% sebelum mencetak banyak."
+  },
+  "real-cost-calculator": {
+    "steps": [
+      "Pilih mode perhitungan atau preset produk (Smartphone, Laptop, Motor, Mesin Kopi, atau Kustom).",
+      "Masukkan harga beli, durasi kepemilikan, frekuensi pemakaian, serta biaya tambahan atau nilai jual kembali.",
+      "Tinjau biaya kepemilikan bersih, biaya per pakai, jam kerja yang setara, grafik titik impas, atau ekspor kartu PNG dan laporan PDF."
+    ],
+    "example": "Smartphone Rp15.000.000 selama 3 tahun + Rp2.400.000 perawatan - Rp4.500.000 jual kembali = Rp12.900.000 biaya bersih",
+    "result": "Rincian biaya seumur hidup yang transparan, biaya bulanan setara, biaya per pakai, dan perbandingan hingga tiga opsi.",
+    "note": "Semua perhitungan berjalan lokal di browser tanpa akun atau server eksternal. Data penghasilan pribadi tidak disimpan secara default kecuali Anda mengaktifkannya."
+  },
+  "flashcard-maker": {
+    "steps": [
+      "Buat flashcard pertama lewat Quick Create, muat template dek, atau impor massal dari CSV, TSV, maupun teks Tanya/Jawab.",
+      "Belajar dengan kartu bolak-balik interaktif, penilaian spaced repetition (Again, Hard, Good, Easy), kuis pilihan ganda, isian, atau game mencocokkan.",
+      "Pantau jadwal ulangan di Progress, cetak flashcard bolak-balik ke PDF fisik, atau ekspor cadangan TSV dan JSON."
+    ],
+    "example": "Cloze: Proses tumbuhan mengubah cahaya menjadi energi kimia disebut {{fotosintesis}}.",
+    "result": "Dek belajar interaktif lengkap dengan jadwal ulangan terpisah, pengecoh kuis otomatis, dan lembar PDF siap cetak.",
+    "note": "Semua dek, kartu, dan riwayat belajar tersimpan lokal di browser tanpa akun. Simpan cadangan JSON secara berkala agar data tidak hilang saat cache dibersihkan."
+  },
+  "split-pptx": {
+    "steps": [
+      "Unggah file .pptx untuk memeriksa jumlah slide, dimensi, judul, catatan pembicara, dan media secara lokal.",
+      "Pilih mode pemisahan: Ekstrak Slide Pilihan, Pisah per Rentang (misalnya 1-5, 6-10), Pisah Setiap N Slide, atau Pisah Semua Slide.",
+      "Unduh file .pptx satu per satu atau simpan semuanya sekaligus dalam satu arsip ZIP."
+    ],
+    "example": "Presentasi 23 slide dipecah setiap 5 slide -> 5 file PPTX dalam satu ZIP.",
+    "result": "File .pptx valid yang menjaga layout, tema, catatan pembicara, gambar, dan tautan slide asli.",
+    "note": "Presentasi tetap di perangkat Anda. Semua pemrosesan berjalan lokal di Web Worker browser tanpa unggah ke server. Format .ppt lama, .pptm bermakro, dan file berpassword tidak didukung."
+  },
+  "merge-pptx": {
+    "steps": [
+      "Unggah dua atau lebih file .pptx dengan dimensi slide yang sama (misalnya 16:9 Widescreen).",
+      "Pilih Gabung File Utuh untuk mengatur urutan file, atau Susun Slide Kustom untuk memilih, mengurutkan, dan menggandakan slide tertentu.",
+      "Buat dan unduh satu file .pptx gabungan dengan tema, master slide, catatan, dan media yang tetap terjaga."
+    ],
+    "example": "Pembuka (3 slide) + Materi Inti (8 slide) -> 1 file PPTX gabungan berisi 11 slide.",
+    "result": "Satu file .pptx tervalidasi yang siap dibuka di PowerPoint, LibreOffice Impress, atau Google Slides.",
+    "note": "Presentasi tetap di perangkat Anda dan diproses lokal di browser. Presentasi dengan rasio atau dimensi berbeda diblokir agar slide tidak terpotong atau terdistorsi."
   },
   "class-schedule-maker": {
     "steps": [
@@ -660,5 +720,355 @@
     "example": "Mulai hitung mundur 10 menit untuk presentasi dan tambah satu menit saat sesi tanya jawab.",
     "result": "Sisa waktu muncul di judul tab dan bisa ditampilkan layar penuh.",
     "note": "Suara memerlukan dukungan Web Audio. Notifikasi hanya muncul jika izin browser tersedia."
+  },
+  "planner": {
+    "steps": [
+      "Catat tugas di Kotak Masuk atau tekan Tambah Cepat (N) untuk membuat tugas dan blok jadwal.",
+      "Seret tugas ke timeline Harian atau Mingguan, pilih 3 Prioritas Utama, dan pantau beban waktu.",
+      "Buka Studio Cetak untuk membuat PDF atau PNG siap cetak, atau ekspor cadangan JSON dan ICS."
+    ],
+    "example": "Ketik 'Belajar Kalkulus besok jam 14:00 selama 90 menit' di Tambah Cepat, lalu ekspor planner PDF A4.",
+    "result": "Jadwal harian dan mingguan yang teratur dan tersimpan privat di browser tanpa perlu login.",
+    "note": "Seluruh data disimpan secara lokal di IndexedDB browser Anda. Ekspor cadangan JSON secara berkala."
+  },
+  "ats-resume-checker": {
+    "steps": [
+      "Unggah file CV dalam format PDF, DOCX, atau TXT, atau tempel teks CV secara langsung.",
+      "Secara opsional, tempel deskripsi lowongan kerja untuk mengaktifkan pencocokan kata kunci.",
+      "Tinjau rincian skor diagnostik, periksa tab teks hasil ekstraksi, lalu unduh laporan PDF."
+    ],
+    "example": "Unggah CV Anda dan tempel deskripsi lowongan untuk menemukan keahlian yang belum tercantum serta risiko tata letak.",
+    "result": "Rincian kompatibilitas yang transparan, daftar perbaikan prioritas, dan pratinjau teks yang diproses secara lokal.",
+    "note": "CV Anda tidak pernah dikirim ke server. Hasil skor bersifat diagnostik lokal dan bukan jaminan lolos seleksi ATS tertentu."
+  },
+  "gpa-ipk-simulator": {
+    "steps": [
+      "Pilih preset skala nilai (Indonesia 4.0, AB/BC, Standar 4.0, atau Kustom).",
+      "Masukkan daftar mata kuliah per semester atau gunakan Simulator Target IPK Cepat.",
+      "Uji skenario nilai hipotetis, kombinasi nilai, serta dampak mengulang mata kuliah, lalu ekspor ringkasan PDF."
+    ],
+    "example": "Masukkan IPK saat ini 3,25 dengan 60 SKS dan target 3,50 untuk mengetahui IPS yang dibutuhkan serta IPK maksimal.",
+    "result": "Proyeksi IPK yang akurat, grafik perkembangan IPS/IPK, dan rencana belajar yang tersimpan lokal di browser.",
+    "note": "Dokumen ringkasan bersifat tidak resmi untuk perencanaan pribadi dan tidak menggantikan transkrip resmi universitas."
+  },
+  "document-submission-assistant": {
+    "steps": [
+      "Pilih template awal (Lamaran Kerja, Beasiswa, CPNS, Kuliah, atau Kustom) atau tempel syarat berkas.",
+      "Unggah dokumen Anda untuk memvalidasi format, ukuran file, jumlah halaman PDF, dan rasio pas foto.",
+      "Gunakan perbaikan bawaan (kompres PDF, potong foto, ubah nama otomatis) lalu unduh paket ZIP siap kirim."
+    ],
+    "example": "Validasi transkrip 2,8 MB terhadap batas 1 MB, kompres langsung di halaman, dan unduh paket ZIP yang rapi.",
+    "result": "Seluruh dokumen terverifikasi dengan nama file yang benar dan terkemas rapi secara lokal di browser.",
+    "note": "File sensitif Anda diproses di memori browser dan tidak diunggah ke server atau disimpan secara permanen secara default."
+  },
+  "video-studio": {
+    "steps": [
+      "Seret satu atau beberapa file video, audio, atau gambar, atau pilih aksi cepat untuk memulai.",
+      "Potong, pecah, ubah ukuran, crop, atur kecepatan, atau tambahkan watermark dan subtitle di timeline non-destruktif.",
+      "Buka Ekspor, pilih format MP4, WebM, GIF, atau audio, lalu unduh hasilnya secara lokal."
+    ],
+    "example": "Impor rekaman layar, potong 3 detik pertama, ubah ke rasio 9:16, dan ekspor MP4 seimbang.",
+    "result": "Video siap bagikan yang dirender langsung di browser tanpa unggah ke server.",
+    "note": "Semua inspeksi video dan pemrosesan FFmpeg WebAssembly berjalan lokal di perangkat Anda."
+  },
+  "video-trimmer": {
+    "steps": [
+      "Unggah file video untuk membuka ruang kerja pemotong.",
+      "Geser handle trim di timeline atau masukkan timestamp awal dan akhir secara presisi.",
+      "Pilih Fast trim atau Precise trim lalu ekspor klip video Anda."
+    ],
+    "example": "Atur awal ke 00:05 dan akhir ke 00:25 pada video berdurasi 1 menit.",
+    "result": "Video terpotong berdurasi 20 detik yang langsung diunduh dari browser.",
+    "note": "Fast trim menyalin stream tanpa re-encode dan bergantung pada posisi keyframe."
+  },
+  "video-splitter": {
+    "steps": [
+      "Unggah video yang ingin Anda bagi menjadi beberapa segmen.",
+      "Pilih jumlah bagian sama rata atau interval per N detik, lalu periksa daftar segmen.",
+      "Jalankan Pecah Video dan unduh bagian satuan atau paket ZIP."
+    ],
+    "example": "Bagi video kuliah 90 detik menjadi 3 bagian sama rata masing-masing 30 detik.",
+    "result": "Tiga file video bernomor urut yang dikemas dalam arsip ZIP.",
+    "note": "Pemrosesan berjalan lokal di browser worker tanpa mengunggah video Anda."
+  },
+  "video-merger": {
+    "steps": [
+      "Unggah dua atau lebih klip video untuk disusun berurutan di timeline.",
+      "Atur ulang urutan klip, potong tepian, dan pilih mode Fit atau Fill.",
+      "Klik Ekspor untuk menggabungkan semua klip menjadi satu file MP4 atau WebM."
+    ],
+    "example": "Gabungkan klip pembuka dan rekaman layar menjadi satu MP4 1080p.",
+    "result": "Satu video utuh dengan resolusi seragam dan audio tersinkronisasi.",
+    "note": "Klip dengan resolusi atau codec berbeda dinormalisasi tanpa meregangkan gambar."
+  },
+  "video-compressor": {
+    "steps": [
+      "Unggah video yang ingin diperkecil ukurannya.",
+      "Pilih preset kualitas (Tinggi, Seimbang, Kecil) atau masukkan target ukuran MB.",
+      "Klik Kompres & Ekspor untuk melihat perbandingan ukuran sebelum dan sesudah."
+    ],
+    "example": "Atur target 25 MB pada rekaman layar berukuran 60 MB.",
+    "result": "File MP4 lebih ringkas beserta persentase pengurangan ukuran yang jelas.",
+    "note": "Ukuran target dihitung dari estimasi bitrate dan tidak menjamin ukuran byte tepat."
+  },
+  "video-converter": {
+    "steps": [
+      "Unggah video sumber Anda (MP4, WebM, MOV, MKV, atau AVI).",
+      "Pilih MP4, WebM, atau GIF sebagai format keluaran.",
+      "Klik Konversi & Ekspor untuk transcode langsung di browser."
+    ],
+    "example": "Ubah rekaman layar WebM menjadi MP4 agar kompatibel di ponsel.",
+    "result": "File MP4 kompatibel yang diproses secara lokal tanpa unggah server.",
+    "note": "Hanya kombinasi kontainer dan codec yang valid yang diizinkan."
+  },
+  "video-resizer": {
+    "steps": [
+      "Unggah video lalu pilih rasio aspek atau preset media sosial.",
+      "Pilih Fit dengan padding, Fill crop, atau Stretch serta warna latar.",
+      "Ekspor video pada resolusi yang Anda pilih."
+    ],
+    "example": "Ubah demo lanskap 16:9 menjadi vertikal 9:16 dengan latar blur.",
+    "result": "Video vertikal yang siap untuk Reels, Shorts, atau TikTok.",
+    "note": "Preset platform adalah pengaturan rasio praktis dan tidak meregangkan video asli secara paksa."
+  },
+  "video-cropper": {
+    "steps": [
+      "Unggah video untuk membuka editor crop interaktif.",
+      "Geser kotak crop atau gunakan kontrol Putar dan Balik.",
+      "Ekspor video yang sudah dipotong dan diputar secara lokal."
+    ],
+    "example": "Crop bagian tab browser dari rekaman layar dan putar 90 derajat bila perlu.",
+    "result": "Video dengan framing rapi sesuai area crop yang dipilih.",
+    "note": "Semua pemotongan dan rotasi dijalankan lokal di perangkat Anda."
+  },
+  "video-to-gif": {
+    "steps": [
+      "Unggah klip video singkat atau rekaman layar.",
+      "Atur rentang waktu, pilih 5 hingga 24 FPS, dan opsi loop.",
+      "Klik Ekspor GIF untuk membuat animasi GIF dengan dithering adaptif."
+    ],
+    "example": "Ubah rekaman bug 5 detik menjadi GIF looping 10 FPS.",
+    "result": "GIF animasi tajam yang siap dilampirkan di issue GitHub atau dokumentasi.",
+    "note": "File GIF umumnya lebih besar dibanding MP4 atau WebM untuk durasi yang sama."
+  },
+  "extract-audio": {
+    "steps": [
+      "Unggah file video yang memiliki trek audio.",
+      "Atur rentang waktu jika perlu, lalu pilih format MP3, WAV, AAC, M4A, OGG, atau FLAC.",
+      "Klik Ekstrak & Unduh Audio untuk menyimpan file suara."
+    ],
+    "example": "Ambil trek audio MP3 192 kbps dari rekaman presentasi.",
+    "result": "File audio terpisah yang diekstrak secara lokal di browser.",
+    "note": "Video tanpa trek audio akan terdeteksi sebelum ekspor dimulai."
+  },
+  "extract-video-frames": {
+    "steps": [
+      "Unggah video lalu pilih Frame saat ini, Setiap N detik, atau N frame merata.",
+      "Pilih format gambar PNG, JPG, atau WebP.",
+      "Unduh gambar satuan, sebagai ZIP, atau buka di Kompresor Gambar."
+    ],
+    "example": "Ekstrak 5 thumbnail PNG berjarak merata dari video demo produk.",
+    "result": "Gambar still beresolusi asli dengan nama file berisi timestamp.",
+    "note": "Ekstraksi frame memakai dekoder video bawaan browser dengan batas batch aman."
+  },
+  "remove-audio": {
+    "steps": [
+      "Unggah video yang ingin dihapus atau dibisukan suaranya.",
+      "Pastikan opsi hapus trek audio saat ekspor aktif.",
+      "Klik Ekspor Video untuk mengunduh video tanpa suara."
+    ],
+    "example": "Hapus suara bising mikrofon dari rekaman demo antarmuka.",
+    "result": "File video bersih tanpa aliran audio.",
+    "note": "Penghapusan audio berjalan lokal tanpa mengubah file sumber asli."
+  },
+  "video-speed-controller": {
+    "steps": [
+      "Unggah klip video lalu pilih preset kecepatan dari 0.25x hingga 4x.",
+      "Periksa durasi baru dan pratinjau pemutaran.",
+      "Ekspor video dengan kecepatan baru dan nada audio terjaga."
+    ],
+    "example": "Atur kecepatan ke 1.5x untuk meringkas demo 60 detik menjadi 40 detik.",
+    "result": "Video lebih cepat dengan audio yang tetap sinkron dan natural.",
+    "note": "Nada audio dipertahankan menggunakan filter atempo FFmpeg."
+  },
+  "video-watermark": {
+    "steps": [
+      "Unggah video Anda lalu tambahkan overlay teks atau unggah logo PNG/JPG/WebP.",
+      "Geser watermark langsung di kanvas pratinjau dan atur opasitas.",
+      "Ekspor video dengan watermark menyatu pada setiap frame."
+    ],
+    "example": "Letakkan logo merek dengan opasitas 75% di sudut kanan atas.",
+    "result": "Video ber-watermark yang posisinya sesuai dengan pratinjau.",
+    "note": "Overlay dirender ke PNG melalui Canvas sehingga font dan posisi konsisten."
+  },
+  "subtitle-editor": {
+    "steps": [
+      "Unggah video dan impor file SRT atau WebVTT, atau tambah segmen secara manual.",
+      "Edit teks, geser semua timestamp, atau gunakan cari dan ganti.",
+      "Unduh file SRT/VTT atau aktifkan tanam subtitle permanen saat ekspor."
+    ],
+    "example": "Impor captions.srt, geser semua waktu +0.5 detik, lalu tanam ke MP4.",
+    "result": "File subtitle terbaru atau video dengan teks subtitle permanen.",
+    "note": "Anda dapat mengunduh file subtitle terpisah maupun menanamnya ke video."
+  },
+  "key-pair-generator": {
+    "steps": [
+      "Pilih algoritma kriptografi (Ed25519, ECDSA P-256/P-384, atau RSA 2048/4096).",
+      "Masukkan komentar OpenSSH opsional lalu pilih format OpenSSH, PEM, atau JWK.",
+      "Klik Generate Key Pair, lalu salin atau unduh kunci publik dan privat Anda."
+    ],
+    "example": "Buat pasangan kunci SSH Ed25519 untuk autentikasi GitHub.",
+    "result": "Kunci publik OpenSSH, kunci privat PKCS#8, dan fingerprint SHA-256 yang dibuat lokal.",
+    "note": "Semua kunci dibuat di browser memakai Web Crypto API dan tidak pernah dikirim ke server."
+  },
+  "totp-generator": {
+    "steps": [
+      "Tempel secret Base32 atau impor URI otpauth://totp/, atau buat secret acak.",
+      "Periksa issuer, akun, jumlah digit, dan periode penyegaran.",
+      "Salin kode TOTP 6 atau 8 digit yang aktif atau pindai QR code setup."
+    ],
+    "example": "Tempel secret Base32 untuk memverifikasi kode autentikator 6 digit 30 detik.",
+    "result": "Kode TOTP hitung mundur langsung dan gambar QR setup yang sesuai.",
+    "note": "Perhitungan TOTP memakai HMAC Web Crypto lokal dan jam sistem perangkat Anda."
+  },
+  "jwt-generator": {
+    "steps": [
+      "Pilih algoritma penandatanganan (HS256/384/512, RS256, atau ES256).",
+      "Edit klaim header dan payload JSON, lalu masukkan HMAC secret atau buat key pair.",
+      "Klik Sign JWT untuk membuat dan menyalin token yang sudah ditandatangani."
+    ],
+    "example": "Tandatangani token HS256 dengan klaim sub dan exp untuk pengujian API lokal.",
+    "result": "JWT tiga bagian yang valid dan ditandatangani langsung di browser.",
+    "note": "Secret dan kunci privat tetap berada di memori browser."
+  },
+  "subnet-calculator": {
+    "steps": [
+      "Masukkan alamat IPv4 dan prefiks CIDR seperti 192.168.1.0/24.",
+      "Lihat alamat jaringan, broadcast, rentang host aktif, dan mask biner.",
+      "Pecah jaringan menjadi prefiks lebih kecil atau perluas dan kompres alamat IPv6."
+    ],
+    "example": "Pecah 192.168.1.0/24 menjadi subnet /26 untuk melihat 4 jaringan masing-masing 62 host.",
+    "result": "Rincian subnet IPv4 lengkap beserta tabel pemecahan CIDR.",
+    "note": "Seluruh perhitungan IPv4 dan IPv6 berjalan deterministik di browser."
+  },
+  "chmod-calculator": {
+    "steps": [
+      "Centang izin Read, Write, dan Execute untuk Owner, Group, dan Others.",
+      "Aktifkan SetUID, SetGID, atau Sticky Bit bila perlu, atau pilih preset seperti 755 atau 600.",
+      "Salin perintah chmod atau cek nilai default umask."
+    ],
+    "example": "Pilih 600 untuk file kunci privat SSH.",
+    "result": "Perintah chmod 600 dan format simbolik -rw------- yang tepat.",
+    "note": "Mendukung mode 3 digit standar maupun bit khusus 4 digit."
+  },
+  "hex-viewer": {
+    "steps": [
+      "Buka file lokal hingga 20 MB untuk memeriksa byte mentahnya.",
+      "Telusuri baris 16-byte dengan kolom hex dan ASCII, atau cari pola hex/teks.",
+      "Klik byte mana saja untuk melihat nilai UInt8, Int8, biner, UInt16, dan UInt32."
+    ],
+    "example": "Cari 89504E47 untuk memverifikasi header PNG pada offset 0x0.",
+    "result": "Inspeksi level byte secara instan tanpa mengunggah file.",
+    "note": "File dibaca langsung di memori browser hingga batas 20 MB."
+  },
+  "xml-formatter": {
+    "steps": [
+      "Tempel dokumen XML mentah ke dalam editor.",
+      "Periksa banner validasi langsung untuk mendeteksi kesalahan sintaks.",
+      "Klik Format (2 atau 4 spasi) atau Minify lalu salin hasilnya."
+    ],
+    "example": "Rapikan file pom.xml atau feed RSS satu baris menjadi XML berindentasi 2 spasi.",
+    "result": "Keluaran XML yang rapi dan tervalidasi.",
+    "note": "Parsing dan pemformatan XML berjalan lokal di browser."
+  },
+  "json-path": {
+    "steps": [
+      "Tempel dokumen JSON Anda pada editor sebelah kiri.",
+      "Pilih JSONPath Query dan masukkan ekspresi seperti $.store.book[*].title, atau pilih Infer JSON Schema.",
+      "Salin hasil kueri atau skema JSON Draft 2020-12 yang dihasilkan."
+    ],
+    "example": "Jalankan $.store.book[*].price untuk mengekstrak seluruh harga buku ke array JSON.",
+    "result": "Hasil filter JSON atau JSON Schema yang siap dipakai.",
+    "note": "Mendukung root ($), notasi titik/kurung siku, wildcard (*), slice, dan rekursif (..)."
+  },
+  "favicon-generator": {
+    "steps": [
+      "Unggah gambar logo atau masukkan monogram 1-2 huruf atau emoji.",
+      "Sesuaikan warna latar, warna teks, dan radius sudut.",
+      "Klik Download Favicon ZIP lalu salin tag HTML head."
+    ],
+    "example": "Buat set favicon membulat warna #f6fa70 dengan huruf R.",
+    "result": "Arsip ZIP berisi favicon.ico, PNG ukuran 16-512px, Apple Touch icon, dan site.webmanifest.",
+    "note": "Seluruh rendering ikon dilakukan lokal di Canvas browser."
+  },
+  "og-image-maker": {
+    "steps": [
+      "Pilih tema warna lalu isi badge eyebrow, judul utama, subjudul, dan domain.",
+      "Tinjau tata letak Canvas 1200x630 secara langsung.",
+      "Ekspor sebagai PNG, WebP, atau JPG untuk tag meta og:image Anda."
+    ],
+    "example": "Desain kartu pengumuman rilis 1200x630 dengan tema Electric Lime.",
+    "result": "Gambar pratinjau sosial 1200x630 yang tajam dan dirender lokal.",
+    "note": "Ukuran keluaran selalu tepat 1200x630 piksel."
+  },
+  "css-clamp-calculator": {
+    "steps": [
+      "Masukkan ukuran minimum dan maksimum dalam px beserta lebar viewport min dan max.",
+      "Pilih keluaran rem atau px lalu cek pratinjau tipografi responsif.",
+      "Salin rumus clamp() yang dihasilkan ke stylesheet Anda."
+    ],
+    "example": "Skalakan ukuran font dari 16px di viewport 375px ke 40px di viewport 1440px.",
+    "result": "Ekspresi CSS clamp() berbasis rem yang ramah aksesibilitas.",
+    "note": "Mendukung konversi cepat px ke rem sesuai ukuran font root."
+  },
+  "database-schema-designer": {
+    "steps": [
+      "Mulai dari kanvas kosong, pilih salah satu dari 12 template database, atau impor file SQL/DBML.",
+      "Tambahkan tabel dan kolom, lalu seret handle kuning antar kolom untuk membuat relasi Crow's Foot.",
+      "Validasi struktur skema dan ekspor ke SQL (PostgreSQL, MySQL, SQLite, SQL Server), DBML, PNG, SVG, atau Markdown."
+    ],
+    "example": "Buka template E-Commerce Store, tambahkan kolom tracking_code pada orders, lalu ekspor SQL PostgreSQL.",
+    "result": "Skema database tervalidasi beserta skrip DDL CREATE TABLE dan diagram SVG/PNG lengkap.",
+    "note": "Seluruh desain skema, parsing DBML/SQL, dan ekspor diagram diproses lokal di browser tanpa koneksi database."
+  },
+  "research-citation-manager": {
+    "steps": [
+      "Buat proyek riset atau coba proyek contoh, lalu tambahkan referensi lewat DOI, ISBN, BibTeX, RIS, atau input manual.",
+      "Pantau status baca, lampirkan PDF untuk membaca dan membuat anotasi lokal, serta tulis catatan riset terhubung sitasi.",
+      "Bandingkan artikel di Matriks Tinjauan Pustaka dan ekspor daftar pustaka dalam format APA 7, IEEE, Chicago, atau DOCX."
+    ],
+    "example": "Impor 10 jurnal via DOI atau BibTeX, isi kolom metodologi serta temuan di Matriks Literatur, lalu ekspor daftar pustaka APA 7.",
+    "result": "Ruang kerja akademik lokal yang menghubungkan referensi, catatan, bab skripsi, dan daftar pustaka secara rapi.",
+    "note": "Seluruh proyek, catatan, dan lampiran PDF disimpan secara lokal di browser Anda. Lakukan ekspor cadangan JSON secara berkala."
+  },
+  "teleprompter": {
+    "steps": [
+      "Tulis atau tempel naskah Anda di mode Tulis, atau impor file TXT, Markdown, SRT, maupun VTT.",
+      "Buka mode Latihan untuk mengatur ukuran teks, kecepatan gulir, panduan baca, atau mode Cermin.",
+      "Secara opsional, buka mode Rekam untuk mengaktifkan kamera dan mikrofon serta mengunduh video bersih."
+    ],
+    "example": "Tempel naskah presentasi 3 menit, aktifkan gulir otomatis dengan jeda [PAUSE 3s], lalu latih penyampaiannya.",
+    "result": "Penyampaian naskah yang lancar dengan log durasi latihan dan rekaman kamera lokal yang privat.",
+    "note": "Naskah tersimpan lokal di browser. Teks teleprompter tidak pernah direkam ke dalam video hasil ekspor."
+  },
+  "image-color-picker": {
+    "steps": [
+      "Unggah, seret dan lepas, atau tempel gambar dari clipboard, atau coba gambar contoh bawaan.",
+      "Inspeksi warna piksel secara presisi dengan kaca pembesar 1x1, 3x3, atau 5x5 lalu salin nilai HEX, RGB, HSL, OKLCH, atau CMYK.",
+      "Sesuaikan palet dengan mode ekstraksi, kunci warna, pratinjau UI, cek kontras WCAG, serta ekspor CSS, Tailwind, SVG, atau PNG."
+    ],
+    "example": "Unggah foto atau ilustrasi, ubah mode ekstraksi ke Vibrant dengan 6 warna, kunci warna aksen utama, lalu ekspor kartu palet PNG atau variabel CSS.",
+    "result": "Palet warna yang terkurasi dan teruji kontrasnya beserta koordinat piksel akurat dan token desain siap pakai.",
+    "note": "Mendukung PNG, JPG, WebP, AVIF, dan frame pertama GIF hingga 50 MB. Semua pemrosesan gambar dan ekstraksi palet berjalan lokal di browser tanpa unggahan ke server."
+  },
+  "salary-offer-comparator": {
+    "steps": [
+      "Pilih mode Pekerjaan Saat Ini vs Offer Baru atau Bandingkan Beberapa Offer, atau muat contoh Indonesia bawaan.",
+      "Masukkan gaji pokok, status kotor/bersih, sistem kerja, potongan gaji, serta biaya kerja atau perjalanan bulanan.",
+      "Tinjau pendapatan riil bulanan, gaji efektif per jam, matriks tunjangan, skor prioritas, target negosiasi, dan ekspor PDF atau PNG."
+    ],
+    "example": "Bandingkan tawaran on-site Rp15.000.000 dengan biaya kerja Rp2.500.000/bulan melawan tawaran remote Rp13.000.000 dengan biaya kerja Rp300.000/bulan.",
+    "result": "Tawaran remote menghasilkan pendapatan riil Rp12.000.000/bulan dibanding Rp11.500.000/bulan on-site, unggul Rp6.000.000 per tahun.",
+    "note": "Seluruh perhitungan gaji, potongan, dan prioritas diproses lokal di browser tanpa pengiriman data ke server. Potongan pajak menggunakan input manual atau persentase efektif yang Anda tentukan."
   }
 }

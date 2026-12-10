@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { LoadedPortrait } from "../types.ts";
 import { createDefaultAdjustments, createDefaultTransform } from "./size-math.ts";
 
@@ -172,7 +173,7 @@ export async function loadPortraitFromFile(file: File): Promise<LoadedPortrait> 
       transformFuture: [],
       adjustments: createDefaultAdjustments(),
       bgPreset: "original",
-      customBgHex: "#DB1514",
+      customBgHex: BRAND_COLORS.error,
       recentBgColors: [],
     };
   } catch (err) {
@@ -192,26 +193,26 @@ export function createSamplePortrait(): LoadedPortrait {
 
   // Soft studio gray-green indoor backdrop (ordinary portrait to demonstrate BG removal)
   const grad = ctx.createLinearGradient(0, 0, 900, 1200);
-  grad.addColorStop(0, "#CBD5E1");
-  grad.addColorStop(1, "#94A3B8");
+  grad.addColorStop(0, BRAND_COLORS.lilac);
+  grad.addColorStop(1, BRAND_COLORS.lilac);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 900, 1200);
 
   // Subtle geometric studio backdrop shapes
-  ctx.fillStyle = "#B8C4D4";
+  ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.beginPath();
   ctx.arc(180, 260, 140, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillRect(640, 140, 180, 220);
 
   // Shoulders & formal dark blazer + white collar
-  ctx.fillStyle = "#1E293B";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.beginPath();
   ctx.ellipse(450, 1140, 340, 320, 0, Math.PI, 0);
   ctx.fill();
 
   // White shirt V-neck
-  ctx.fillStyle = "#F8FAFC";
+  ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.beginPath();
   ctx.moveTo(355, 845);
   ctx.lineTo(450, 1080);
@@ -220,36 +221,36 @@ export function createSamplePortrait(): LoadedPortrait {
   ctx.fill();
 
   // Neck
-  ctx.fillStyle = "#D99B72";
+  ctx.fillStyle = BRAND_COLORS.orange;
   ctx.fillRect(398, 690, 104, 175);
 
   // Hair back
-  ctx.fillStyle = "#1F1D1A";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.beginPath();
   ctx.ellipse(450, 465, 182, 235, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Ears
-  ctx.fillStyle = "#D99B72";
+  ctx.fillStyle = BRAND_COLORS.orange;
   ctx.beginPath();
   ctx.ellipse(282, 515, 22, 38, 0, 0, Math.PI * 2);
   ctx.ellipse(618, 515, 22, 38, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Face
-  ctx.fillStyle = "#E4AA82";
+  ctx.fillStyle = BRAND_COLORS.orange;
   ctx.beginPath();
   ctx.ellipse(450, 500, 162, 205, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Hair top
-  ctx.fillStyle = "#1F1D1A";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.beginPath();
   ctx.ellipse(450, 348, 165, 88, 0, Math.PI, 0);
   ctx.fill();
 
   // Eyes & brows
-  ctx.fillStyle = "#191A15";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.fillRect(360, 448, 54, 10);
   ctx.fillRect(486, 448, 54, 10);
   ctx.beginPath();
@@ -258,7 +259,7 @@ export function createSamplePortrait(): LoadedPortrait {
   ctx.fill();
 
   // Subtle nose & neutral smile
-  ctx.strokeStyle = "#B47B56";
+  ctx.strokeStyle = BRAND_COLORS.orange;
   ctx.lineWidth = 6;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -267,7 +268,7 @@ export function createSamplePortrait(): LoadedPortrait {
   ctx.lineTo(462, 562);
   ctx.stroke();
 
-  ctx.strokeStyle = "#9C5B43";
+  ctx.strokeStyle = BRAND_COLORS.error;
   ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.arc(450, 594, 34, 0.18 * Math.PI, 0.82 * Math.PI);
@@ -287,7 +288,7 @@ export function createSamplePortrait(): LoadedPortrait {
     transformFuture: [],
     adjustments: createDefaultAdjustments(),
     bgPreset: "original",
-    customBgHex: "#DB1514",
+    customBgHex: BRAND_COLORS.error,
     recentBgColors: [],
     isSample: true,
   };

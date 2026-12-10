@@ -1,0 +1,329 @@
+.shell {
+  --ats-card: var(--surface);
+  --ats-inset: var(--surface-inset);
+  --ats-outline: var(--border-strong);
+  --ats-ink: var(--text);
+  --ats-muted: var(--muted);
+  --ats-yellow: var(--palette-lime);
+  --ats-orange: var(--palette-orange);
+  --ats-green: var(--palette-green);
+  --ats-lavender: var(--palette-lilac);
+  --ats-pink: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 40px;
+}
+
+.heroIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
+  gap: 18px;
+  align-items: center;
+  padding: 22px 24px;
+  border-radius: 22px;
+  border: 1.5px solid var(--ats-outline);
+  background: var(--ats-card);
+}
+
+.heroTitle {
+  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+}
+
+.heroSub {
+  margin: 0;
+  color: var(--ats-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.stageGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--ats-card);
+  border: 1.5px solid var(--ats-outline);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 148px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--ats-inset);
+  color: var(--ats-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--ats-inset);
+  color: var(--ats-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--btn-primary-border);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--ats-card);
+  color: var(--ats-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+.tabsBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ats-inset);
+  border: 1px solid var(--border);
+}
+
+.tabBtn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ats-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabBtnActive {
+  background: var(--ats-card);
+  color: var(--ats-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.bentoOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 16px;
+}
+
+.scoreHero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1.5px solid var(--ats-outline);
+  background: var(--ats-card);
+}
+
+.bigScore {
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ats-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 320ms ease;
+}
+
+.findingCard {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--ats-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.findingAddressed {
+  opacity: 0.65;
+  background: var(--ats-inset);
+}
+
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--ats-inset);
+}
+
+.chipMatched {
+  background: color-mix(in srgb, var(--ats-green) 22%, var(--ats-card));
+  border-color: var(--ats-green);
+}
+
+.chipMissing {
+  background: color-mix(in srgb, var(--ats-orange) 18%, var(--ats-card));
+  border-color: var(--ats-orange);
+}
+
+.previewPre {
+  margin: 0;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--ats-inset);
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.highlightSection {
+  background: color-mix(in srgb, var(--ats-yellow) 45%, transparent);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+
+.highlightKeyword {
+  background: color-mix(in srgb, var(--ats-green) 35%, transparent);
+  padding: 1px 3px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.privacyBanner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--ats-inset);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ats-muted);
+}
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.faqCard {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--ats-card);
+}
+
+.faqCard h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.faqCard p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ats-muted);
+}
+
+@media (max-width: 900px) {
+  .heroIntro,
+  .stageGrid,
+  .bentoOverview,
+  .faqGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scoreHero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryBtn,
+  .barFill {
+    transition: none;
+  }
+}

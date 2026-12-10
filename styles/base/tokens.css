@@ -3,14 +3,24 @@
    ========================================================================== */
 
 :root {
+  /* 7 Core Brand & Neutral Colors */
   --ink: #191a15;
   --palette-lime: #f6fa70;
   --palette-orange: #ff861f;
-  --palette-orange-hover: #ffa447;
-  --accent-orange: #a33b00;
   --palette-lilac: #eea6f2;
   --palette-green: #26d88d;
-  --palette-mint: #62e6aa;
+  --surface: #ffffff;
+  --muted: #525252;
+
+  /* Derived Lighten / Darken Variants (from the 7 core colors) */
+  --palette-orange-hover: color-mix(in srgb, var(--palette-orange) 80%, #ffffff);
+  --accent-orange: color-mix(in srgb, var(--palette-orange) 64%, var(--ink));
+  --palette-mint: color-mix(in srgb, var(--palette-green) 72%, #ffffff);
+  --green-dark: color-mix(in srgb, var(--palette-green) 62%, var(--ink));
+  --lilac-dark: color-mix(in srgb, var(--palette-lilac) 58%, var(--ink));
+  --lime-dark: color-mix(in srgb, var(--palette-lime) 60%, var(--ink));
+  --lime-hover: color-mix(in srgb, var(--palette-lime) 78%, #ffffff);
+
   --radius-tile: 24px;
   --radius-control: 12px;
   --radius-popup: 16px;
@@ -18,13 +28,11 @@
   --outline: var(--ink);
   --primary: var(--ink);
   --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-elevated: #ffffff;
-  --surface-inset: #f4f4f4;
+  --surface-elevated: var(--surface);
+  --surface-inset: color-mix(in srgb, var(--ink) 4%, var(--surface));
   --text: var(--ink);
-  --muted: #525252;
-  --border: #dddddd;
-  --border-strong: #ababab;
+  --border: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  --border-strong: color-mix(in srgb, var(--ink) 34%, var(--surface));
   --border-hover: var(--ink);
   --focus-ring: var(--ink);
   --green: var(--primary);
@@ -34,48 +42,63 @@
   --selected-text: var(--ink);
   --selected-border: var(--ink);
   --control-hover-bg: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
-  --soft: #f5f5f5;
-  --success: #176c4b;
-  --error: #b42318;
+  --soft: color-mix(in srgb, var(--ink) 4%, var(--surface));
+
+  /* Semantic Status Colors */
+  --success: #28a576;
+  --error: #ff0000;
+  --info: var(--palette-lilac);
+  --warning: var(--palette-orange);
+  --success-bg: color-mix(in srgb, var(--success) 14%, transparent);
+  --success-border: color-mix(in srgb, var(--success) 32%, transparent);
+  --error-bg: color-mix(in srgb, var(--error) 12%, transparent);
+  --error-border: color-mix(in srgb, var(--error) 30%, transparent);
+  --info-bg: color-mix(in srgb, var(--info) 18%, transparent);
+  --info-border: color-mix(in srgb, var(--info) 38%, transparent);
+  --warning-bg: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-border: color-mix(in srgb, var(--warning) 32%, transparent);
+
   --font-ui: "Manrope", sans-serif;
   --font-code: "JetBrains Mono", monospace;
-  --section: #171717;
-  --section-card: #262626;
+  --section: var(--ink);
+  --section-card: color-mix(in srgb, var(--ink) 88%, #ffffff);
   --btn-primary-bg: var(--palette-orange);
   --btn-primary-border: var(--ink);
   --btn-primary-hover-bg: var(--palette-orange-hover);
   --btn-primary-hover-border: var(--ink);
   --btn-primary-text: var(--ink);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
-  --shadow-lg: 0 18px 45px rgba(25, 26, 21, 0.12);
-  --scrollbar-thumb: rgba(25, 26, 21, 0.22);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent);
+  --shadow-md: 0 4px 14px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-lg: 0 18px 45px color-mix(in srgb, var(--ink) 12%, transparent);
+  --scrollbar-thumb: var(--ink);
   --selection-bg: var(--palette-lime);
   --selection-text: var(--ink);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --accent-orange: #ffad69;
-  --outline: #666666;
+  --accent-orange: color-mix(in srgb, var(--palette-orange) 70%, #ffffff);
+  --outline: color-mix(in srgb, #ffffff 38%, var(--ink));
   --primary: var(--palette-lime);
-  --bg: #000000;
+  --bg: color-mix(in srgb, var(--ink) 85%, #000000);
   --surface: #0d0d0d;
-  --surface-elevated: #171717;
-  --surface-inset: #050505;
+  --surface-elevated: color-mix(in srgb, #ffffff 6%, var(--surface));
+  --surface-inset: color-mix(in srgb, var(--ink) 92%, #000000);
   --text: #ffffff;
   --muted: #bcbcbc;
   --border: rgba(255, 255, 255, 0.085);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-hover: rgba(246, 250, 112, 0.45);
+  --border-hover: color-mix(in srgb, var(--palette-lime) 45%, transparent);
   --focus-ring: var(--palette-lime);
-  --soft: #1b1b1b;
-  --success: #6ee7b7;
-  --error: #fda4af;
+  --soft: color-mix(in srgb, #ffffff 8%, var(--surface));
+  --success: #28a576;
+  --error: #ff0000;
+  --info: var(--palette-lilac);
+  --warning: var(--palette-orange);
   --btn-primary-border: var(--palette-orange);
   --btn-primary-hover-border: var(--palette-orange-hover);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
-  --selection-bg: rgba(246, 250, 112, 0.2);
+  --scrollbar-thumb: color-mix(in srgb, #ffffff 28%, transparent);
+  --selection-bg: color-mix(in srgb, var(--palette-lime) 20%, transparent);
   --selection-text: #ffffff;
   color-scheme: dark;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);

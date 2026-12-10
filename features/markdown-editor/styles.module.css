@@ -168,7 +168,7 @@
   background: var(--surface);
   color: var(--text);
   font-weight: 650;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* Equal-Height Markdown Split Layout with Independent Scrolling */
@@ -483,33 +483,33 @@
 }
 
 :global(.markdown-preview .md-alert-note):where(.scope, .scope *) {
-  border-color: rgba(59, 130, 246, 0.35);
-  background: rgba(59, 130, 246, 0.06);
-  color: #1e40af;
+  border-color: color-mix(in srgb, var(--palette-lilac) 35%, transparent);
+  background: color-mix(in srgb, var(--palette-lilac) 6%, transparent);
+  color: var(--palette-lilac);
 }
 
 :global(.markdown-preview .md-alert-tip):where(.scope, .scope *) {
-  border-color: rgba(34, 197, 94, 0.35);
-  background: rgba(34, 197, 94, 0.06);
-  color: #166534;
+  border-color: color-mix(in srgb, var(--palette-green) 35%, transparent);
+  background: color-mix(in srgb, var(--palette-green) 6%, transparent);
+  color: var(--green-dark);
 }
 
 :global(.markdown-preview .md-alert-warning):where(.scope, .scope *) {
-  border-color: rgba(245, 158, 11, 0.35);
-  background: rgba(245, 158, 11, 0.06);
-  color: #92400e;
+  border-color: color-mix(in srgb, var(--palette-orange) 35%, transparent);
+  background: color-mix(in srgb, var(--palette-orange) 6%, transparent);
+  color: var(--accent-orange);
 }
 
 :global(.markdown-preview .md-alert-important):where(.scope, .scope *) {
-  border-color: rgba(168, 85, 247, 0.35);
-  background: rgba(168, 85, 247, 0.06);
-  color: #6b21a8;
+  border-color: color-mix(in srgb, var(--palette-lilac) 35%, transparent);
+  background: color-mix(in srgb, var(--palette-lilac) 6%, transparent);
+  color: var(--palette-lilac);
 }
 
 :global(.markdown-preview .md-alert-caution):where(.scope, .scope *) {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.06);
-  color: #991b1b;
+  border-color: color-mix(in srgb, var(--error) 35%, transparent);
+  background: color-mix(in srgb, var(--error) 6%, transparent);
+  color: color-mix(in srgb, var(--error) 75%, var(--ink));
 }
 
 /* Images */
@@ -523,38 +523,38 @@
 
 /* Dark Mode Overrides for Markdown Preview */
 :global([data-theme="dark"] .markdown-preview .md-alert-note):where(.scope, .scope *) {
-  background: rgba(59, 130, 246, 0.12);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--palette-lilac) 12%, transparent);
+  color: var(--palette-lilac);
 }
 
 :global([data-theme="dark"] .markdown-preview .md-alert-tip):where(.scope, .scope *) {
-  background: rgba(34, 197, 94, 0.12);
-  color: #86efac;
+  background: color-mix(in srgb, var(--palette-green) 12%, transparent);
+  color: var(--palette-mint);
 }
 
 :global([data-theme="dark"] .markdown-preview .md-alert-warning):where(.scope, .scope *) {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fde68a;
+  background: color-mix(in srgb, var(--palette-orange) 12%, transparent);
+  color: var(--palette-lime);
 }
 
 :global([data-theme="dark"] .markdown-preview .md-alert-important):where(
   .scope,
   .scope *
 ) {
-  background: rgba(168, 85, 247, 0.12);
-  color: #d8b4fe;
+  background: color-mix(in srgb, var(--palette-lilac) 12%, transparent);
+  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
 }
 
 :global([data-theme="dark"] .markdown-preview .md-alert-caution):where(.scope, .scope *) {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+  color: color-mix(in srgb, var(--error) 22%, var(--surface));
 }
 
 :global([data-theme="dark"] .markdown-preview table.md-table tr:hover td):where(
   .scope,
   .scope *
 ) {
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, #ffffff 3%, transparent);
 }
 
 /* Cheat Sheet Table in Docs */

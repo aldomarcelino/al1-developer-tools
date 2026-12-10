@@ -7,7 +7,8 @@ import { Accordion } from "@/components/ui/accordion";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { NumberInput } from "@/components/ui/number-input";
-import { plannerCopy, type Copy } from "../copy";
+import { useI18n } from "@/lib/i18n/context";
+import { plannerCopy, type Copy } from "../lib/copy-adapter";
 import {
   degreePresets,
   degrees,
@@ -84,8 +85,12 @@ export function AcademicForm({
 }) {
   const [draft, setDraft] = useState(initial);
   const { locale } = copy;
+  const { t: dict } = useI18n();
   const { degree } = draft;
-  const { t, degreeLabel } = useMemo(() => plannerCopy(locale, degree), [locale, degree]);
+  const { t, degreeLabel } = useMemo(
+    () => plannerCopy(locale, degree, dict.graduationPlanner),
+    [locale, degree, dict.graduationPlanner]
+  );
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<{
     kind: "path" | "remove";

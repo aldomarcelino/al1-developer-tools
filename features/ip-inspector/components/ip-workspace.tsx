@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import { useNotice } from "@/hooks/use-notice";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -22,7 +23,198 @@ import { inspectDevice, type DeviceInfo } from "../lib/device";
 import { inspectWebRtc, type RtcResult } from "../lib/webrtc";
 import styles from "../styles.module.css";
 
-function Facts({ items }: { items: [string, unknown][] }) {
+const copyByLocale = {
+  en: {
+    unavailable: "Unavailable",
+    yes: "Yes",
+    no: "No",
+    loadIpError: "Could not load your IP information. Try refreshing.",
+    loadIpFallback: "Could not load IP information.",
+    invalidIpError: "Enter a valid IPv4 or IPv6 address.",
+    lookupFailed: "IP lookup failed.",
+    lookupRetry: "Lookup failed. Please try again.",
+    copiedIp: "IP address copied to clipboard.",
+    copiedJson: "Inspection JSON copied to clipboard.",
+    clipboardError: "Clipboard unavailable. Select the text and copy it manually.",
+    rtcFailed: "WebRTC inspection failed or was blocked by your browser.",
+    eyebrow: "CONNECTION OVERVIEW",
+    yourIp: "Your IP address",
+    checkingConn: "Checking connection",
+    localDev: "Local / development",
+    publicConn: "Public connection",
+    loadingIpAria: "Loading IP address",
+    unavailableLocally: "Unavailable locally",
+    copied: "Copied!",
+    copyIp: "Copy IP",
+    refreshTitle: "Refresh IP information",
+    localNote:
+      "You’re viewing a local connection. Public IP and location details are available when hosted on Cloudflare.",
+    defaultNote:
+      "Your connection at a glance, with device details inspected in this browser.",
+    copyAllJson: "Copy All as JSON",
+    customLookupLabel: "Custom IP lookup",
+    lookingUp: "Looking up…",
+    lookupBtn: "Look up IP",
+    showMyConn: "Show my connection",
+    lookupHint:
+      "Custom IPs are sent to ipapi.co through our endpoint. Its free service has usage limits. Device and WebRTC results always describe your browser.",
+    loadingNet: "Loading network information…",
+    showingCustom: (ip: string) => `Showing custom IP: ${ip} · source: ipapi.co`,
+    showingYours: (src: string) => `Showing your connection · source: ${src}`,
+    loading: "loading",
+    netInfoTitle: "Network info",
+    ipLabel: "IP address",
+    ispLabel: "ISP / organization",
+    httpLabel: "HTTP protocol",
+    tlsLabel: "TLS version",
+    lookupNoHttp: "HTTP and TLS cannot be inferred for another IP address.",
+    geoTitle: "Geolocation",
+    country: "Country",
+    city: "City",
+    region: "Region",
+    postal: "Postal code",
+    lat: "Latitude",
+    lng: "Longitude",
+    tz: "Timezone",
+    geoHint: "Approximate network location, not GPS or a street address.",
+    deviceTitle: "Device & browser",
+    browserEst: "Browser (estimated)",
+    osEst: "Operating system (estimated)",
+    screenRes: "Screen resolution",
+    colorDepth: "Color depth",
+    pixelRatio: "Pixel ratio",
+    cpuCores: "CPU logical cores",
+    estRam: "Estimated RAM",
+    connType: "Connection type",
+    effConn: "Effective connection",
+    estDownlink: "Estimated downlink",
+    langLabel: "Language",
+    cookiesLabel: "Cookies enabled",
+    dntLabel: "Do Not Track",
+    fullUa: "Full User-Agent",
+    loadingEllipsis: "Loading…",
+    deviceHint:
+      "Browser-reported values may be reduced or unavailable for privacy. No fingerprint is stored or uploaded.",
+    rtcTitle: "Security & WebRTC",
+    secureCtx: "Secure context",
+    rtcCheck: "WebRTC check",
+    checkingEllipsis: "Checking…",
+    notRun: "Not run",
+    rtcDesc:
+      "Run a connection-only test using Google’s public STUN server. This shares your network IP with that server and does not request camera or microphone access.",
+    inspecting: "Inspecting…",
+    runRtcBtn: "Run WebRTC check",
+    rtcUnsupported: "WebRTC is unsupported in this browser.",
+    rtcNone:
+      "No IP candidates exposed. Browser protections or network restrictions may hide them.",
+    rtcTimeout: "The check timed out. Results may be incomplete.",
+    rtcDiffPublic:
+      "A different public IP was observed. This may be an alternate network route or VPN bypass; IPv4/IPv6 differences can also explain it.",
+    rtcDisclaimer:
+      "Local IPs and mDNS names do not prove a VPN leak. This test cannot confirm VPN safety or discover an IP your browser does not expose.",
+  },
+  id: {
+    unavailable: "Tidak tersedia",
+    yes: "Ya",
+    no: "Tidak",
+    loadIpError: "Gagal memuat informasi IP Anda. Coba muat ulang.",
+    loadIpFallback: "Gagal memuat informasi IP.",
+    invalidIpError: "Masukkan alamat IPv4 atau IPv6 yang valid.",
+    lookupFailed: "Pencarian IP gagal.",
+    lookupRetry: "Pencarian gagal. Silakan coba lagi.",
+    copiedIp: "Alamat IP berhasil disalin.",
+    copiedJson: "Data inspeksi JSON berhasil disalin.",
+    clipboardError: "Clipboard tidak tersedia. Pilih teks lalu salin secara manual.",
+    rtcFailed: "Pemeriksaan WebRTC gagal atau diblokir oleh browser Anda.",
+    eyebrow: "RINGKASAN KONEKSI",
+    yourIp: "Alamat IP Anda",
+    checkingConn: "Memeriksa koneksi",
+    localDev: "Lokal / pengembangan",
+    publicConn: "Koneksi publik",
+    loadingIpAria: "Memuat alamat IP",
+    unavailableLocally: "Tidak tersedia di lokal",
+    copied: "Tersalin!",
+    copyIp: "Salin IP",
+    refreshTitle: "Muat ulang informasi IP",
+    localNote:
+      "Anda sedang membuka koneksi lokal. IP publik dan lokasi hanya terbaca saat berjalan di hosting publik.",
+    defaultNote:
+      "Ringkasan koneksi Anda beserta detail perangkat yang diperiksa langsung di browser.",
+    copyAllJson: "Salin Semua sebagai JSON",
+    customLookupLabel: "Cek IP Lain",
+    lookingUp: "Mencari…",
+    lookupBtn: "Cek IP",
+    showMyConn: "Tampilkan koneksi saya",
+    lookupHint:
+      "IP kustom dikirim ke ipapi.co melalui endpoint kami (layanan gratis memiliki batas kuota). Detail perangkat dan WebRTC selalu membaca browser Anda.",
+    loadingNet: "Memuat informasi jaringan…",
+    showingCustom: (ip: string) => `Menampilkan IP kustom: ${ip} · sumber: ipapi.co`,
+    showingYours: (src: string) => `Menampilkan koneksi Anda · sumber: ${src}`,
+    loading: "memuat",
+    netInfoTitle: "Info jaringan",
+    ipLabel: "Alamat IP",
+    ispLabel: "ISP / organisasi",
+    httpLabel: "Protokol HTTP",
+    tlsLabel: "Versi TLS",
+    lookupNoHttp: "Protokol HTTP dan TLS tidak dapat diketahui untuk alamat IP pihak lain.",
+    geoTitle: "Geolokasi",
+    country: "Negara",
+    city: "Kota",
+    region: "Wilayah / Provinsi",
+    postal: "Kode pos",
+    lat: "Lintang (Latitude)",
+    lng: "Bujur (Longitude)",
+    tz: "Zona waktu",
+    geoHint: "Perkiraan lokasi jaringan, bukan koordinat GPS atau alamat persis.",
+    deviceTitle: "Perangkat & browser",
+    browserEst: "Browser (perkiraan)",
+    osEst: "Sistem operasi (perkiraan)",
+    screenRes: "Resolusi layar",
+    colorDepth: "Kedalaman warna",
+    pixelRatio: "Rasio piksel",
+    cpuCores: "Core logis CPU",
+    estRam: "Perkiraan RAM",
+    connType: "Tipe koneksi",
+    effConn: "Kualitas koneksi efektif",
+    estDownlink: "Perkiraan kecepatan unduh",
+    langLabel: "Bahasa",
+    cookiesLabel: "Cookie aktif",
+    dntLabel: "Do Not Track",
+    fullUa: "User-Agent Lengkap",
+    loadingEllipsis: "Memuat…",
+    deviceHint:
+      "Nilai dari browser dapat dibatasi demi privasi. Tidak ada sidik jari perangkat yang disimpan atau dikirim.",
+    rtcTitle: "Keamanan & WebRTC",
+    secureCtx: "Konteks aman (HTTPS)",
+    rtcCheck: "Uji WebRTC",
+    checkingEllipsis: "Memeriksa…",
+    notRun: "Belum dijalankan",
+    rtcDesc:
+      "Menjalankan uji koneksi lewat server STUN publik Google. Alamat IP jaringan Anda akan terbaca oleh server tersebut tanpa meminta akses kamera atau mikrofon.",
+    inspecting: "Memeriksa…",
+    runRtcBtn: "Jalankan uji WebRTC",
+    rtcUnsupported: "WebRTC tidak didukung di browser ini.",
+    rtcNone:
+      "Tidak ada kandidat IP yang terbuka. Perlindungan browser atau jaringan mungkin menyembunyikannya.",
+    rtcTimeout: "Pemeriksaan melebihi batas waktu. Hasil mungkin belum lengkap.",
+    rtcDiffPublic:
+      "Terdeteksi IP publik yang berbeda. Ini bisa disebabkan rute jaringan alternatif, bypass VPN, atau perbedaan IPv4/IPv6.",
+    rtcDisclaimer:
+      "IP lokal atau nama mDNS tidak membuktikan kebocoran VPN. Pengujian ini tidak menjamin keamanan VPN maupun membaca IP yang disembunyikan browser.",
+  },
+} as const;
+
+function Facts({
+  items,
+  unavailableText,
+  yesText,
+  noText,
+}: {
+  items: [string, unknown][];
+  unavailableText: string;
+  yesText: string;
+  noText: string;
+}) {
   return (
     <dl className={styles.facts}>
       {items.map(([label, value]) => (
@@ -30,11 +222,11 @@ function Facts({ items }: { items: [string, unknown][] }) {
           <dt>{label}</dt>
           <dd>
             {value === null || value === undefined || value === ""
-              ? "Unavailable"
+              ? unavailableText
               : typeof value === "boolean"
                 ? value
-                  ? "Yes"
-                  : "No"
+                  ? yesText
+                  : noText
                 : String(value)}
           </dd>
         </div>
@@ -44,6 +236,8 @@ function Facts({ items }: { items: [string, unknown][] }) {
 }
 
 export function IpWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [visitor, setVisitor] = useState<IpInfo | null>(null);
   const [lookup, setLookup] = useState<IpInfo | null>(null);
   const [device, setDevice] = useState<DeviceInfo | null>(null);
@@ -73,7 +267,7 @@ export function IpWorkspace() {
           signal: controller.signal,
         });
         if (!response.ok)
-          throw new Error("Could not load your IP information. Try refreshing.");
+          throw new Error(c.loadIpError);
         const data = (await response.json()) as IpInfo;
         if (!controller.signal.aborted) {
           setVisitor(data);
@@ -82,7 +276,7 @@ export function IpWorkspace() {
       } catch (cause) {
         if (!controller.signal.aborted)
           setError(
-            cause instanceof Error ? cause.message : "Could not load IP information."
+            cause instanceof Error ? cause.message : c.loadIpFallback
           );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -90,7 +284,7 @@ export function IpWorkspace() {
     }
     void load();
     return () => controller.abort();
-  }, [refresh]);
+  }, [refresh, c.loadIpError, c.loadIpFallback]);
   useEffect(
     () => () => {
       lookupController.current?.abort();
@@ -108,7 +302,7 @@ export function IpWorkspace() {
     setLookupLoading(false);
     const ip = normalizeIp(query);
     if (!ip) {
-      setLookupError("Enter a valid IPv4 or IPv6 address.");
+      setLookupError(c.invalidIpError);
       return;
     }
     setLookupLoading(true);
@@ -118,12 +312,12 @@ export function IpWorkspace() {
         signal: controller.signal,
       });
       const data = (await response.json()) as IpInfo & { error?: string };
-      if (!response.ok) throw new Error(data.error ?? "IP lookup failed.");
+      if (!response.ok) throw new Error(data.error ?? c.lookupFailed);
       if (!controller.signal.aborted) setLookup(data as IpInfo);
     } catch (cause) {
       if (!controller.signal.aborted)
         setLookupError(
-          cause instanceof Error ? cause.message : "Lookup failed. Please try again."
+          cause instanceof Error ? cause.message : c.lookupRetry
         );
     } finally {
       if (!controller.signal.aborted) setLookupLoading(false);
@@ -134,15 +328,10 @@ export function IpWorkspace() {
       await navigator.clipboard.writeText(value);
       showCopied(label);
       showSnackbar(
-        label === "IP"
-          ? "IP address copied to clipboard."
-          : "Inspection JSON copied to clipboard."
+        label === "IP" ? c.copiedIp : c.copiedJson
       );
     } catch {
-      showSnackbar(
-        "Clipboard unavailable. Select the text and copy it manually.",
-        "error"
-      );
+      showSnackbar(c.clipboardError, "error");
     }
   }
   async function runRtc() {
@@ -157,7 +346,7 @@ export function IpWorkspace() {
       if (!controller.signal.aborted) setRtc(result);
     } catch {
       if (!controller.signal.aborted)
-        setRtcError("WebRTC inspection failed or was blocked by your browser.");
+        setRtcError(c.rtcFailed);
     } finally {
       if (!controller.signal.aborted) setRtcLoading(false);
     }
@@ -184,26 +373,26 @@ export function IpWorkspace() {
               <Network size={18} />
             </span>
             <div>
-              <span className={styles.eyebrow}>CONNECTION OVERVIEW</span>
-              <h2>Your IP address</h2>
+              <span className={styles.eyebrow}>{c.eyebrow}</span>
+              <h2>{c.yourIp}</h2>
             </div>
           </div>
           <span className={styles.environment}>
             <span aria-hidden="true" />
             {loading
-              ? "Checking connection"
+              ? c.checkingConn
               : localAddress
-                ? "Local / development"
+                ? c.localDev
                 : visitor?.ip
-                  ? "Public connection"
-                  : "Unavailable"}
+                  ? c.publicConn
+                  : c.unavailable}
           </span>
         </div>
         <div className={styles.addressRow}>
           {loading ? (
-            <div className={styles.skeleton} aria-label="Loading IP address" />
+            <div className={styles.skeleton} aria-label={c.loadingIpAria} />
           ) : (
-            <p className={styles.ip}>{visitor?.ip ?? "Unavailable locally"}</p>
+            <p className={styles.ip}>{visitor?.ip ?? c.unavailableLocally}</p>
           )}
           <div className={styles.actions}>
             <ActionButton
@@ -213,12 +402,12 @@ export function IpWorkspace() {
               onClick={() => visitor?.ip && void copy(visitor.ip, "IP")}
             >
               {copied === "IP" ? <Check size={15} /> : <Copy size={15} />}
-              {copied === "IP" ? "Copied!" : "Copy IP"}
+              {copied === "IP" ? c.copied : c.copyIp}
             </ActionButton>
             <ActionButton
               variant="ghost"
               iconOnly
-              title="Refresh IP information"
+              title={c.refreshTitle}
               disabled={loading}
               onClick={() => setRefresh((value) => value + 1)}
             >
@@ -231,9 +420,8 @@ export function IpWorkspace() {
             <Monitor size={15} aria-hidden="true" />
             <span>
               {localAddress && visitor?.source !== "cloudflare"
-                ? "You’re viewing a local connection. Public IP and location details are available when hosted on Cloudflare."
-                : (visitor?.notice ??
-                  "Your connection at a glance, with device details inspected in this browser.")}
+                ? c.localNote
+                : (visitor?.notice ?? c.defaultNote)}
             </span>
           </p>
           <ActionButton
@@ -259,7 +447,7 @@ export function IpWorkspace() {
             }
           >
             {copied === "JSON" ? <Check size={15} /> : <Copy size={15} />}
-            Copy All as JSON
+            {c.copyAllJson}
           </ActionButton>
         </div>
       </section>
@@ -275,7 +463,7 @@ export function IpWorkspace() {
           void customLookup();
         }}
       >
-        <label htmlFor="ip-query">Custom IP lookup</label>
+        <label htmlFor="ip-query">{c.customLookupLabel}</label>
         <input
           id="ip-query"
           value={query}
@@ -285,7 +473,7 @@ export function IpWorkspace() {
           spellCheck={false}
         />
         <ActionButton variant="primary" type="submit" disabled={lookupLoading}>
-          {lookupLoading ? "Looking up…" : "Look up IP"}
+          {lookupLoading ? c.lookingUp : c.lookupBtn}
         </ActionButton>
         {lookup && (
           <ActionButton
@@ -295,13 +483,10 @@ export function IpWorkspace() {
               setLookupError("");
             }}
           >
-            Show my connection
+            {c.showMyConn}
           </ActionButton>
         )}
-        <p className={styles.muted}>
-          Custom IPs are sent to ipapi.co through our endpoint. Its free service has usage
-          limits. Device and WebRTC results always describe your browser.
-        </p>
+        <p className={styles.muted}>{c.lookupHint}</p>
       </form>
       {lookupError && (
         <p className={styles.error} role="alert">
@@ -310,110 +495,112 @@ export function IpWorkspace() {
       )}
       {(loading || lookupLoading) && (
         <div className={styles.loading} role="status">
-          Loading network information…
+          {c.loadingNet}
           <div className={styles.skeleton} />
         </div>
       )}
       <p className={styles.muted}>
         {lookup
-          ? `Showing custom IP: ${lookup.ip} · source: ipapi.co`
-          : `Showing your connection · source: ${visitor?.source ?? "loading"}`}
+          ? c.showingCustom(lookup.ip ?? "")
+          : c.showingYours(visitor?.source ?? c.loading)}
       </p>
       <div className={styles.grid}>
         <section className={styles.card}>
           <h2>
-            <Network size={18} /> Network info
+            <Network size={18} /> {c.netInfoTitle}
           </h2>
           <Facts
+            unavailableText={c.unavailable}
+            yesText={c.yes}
+            noText={c.no}
             items={[
-              ["IP address", info?.ip],
+              [c.ipLabel, info?.ip],
               ["ASN", info?.asn],
-              ["ISP / organization", info?.asOrganization],
-              ["HTTP protocol", info?.httpProtocol],
-              ["TLS version", info?.tlsVersion],
+              [c.ispLabel, info?.asOrganization],
+              [c.httpLabel, info?.httpProtocol],
+              [c.tlsLabel, info?.tlsVersion],
             ]}
           />
           {lookup && (
-            <p className={styles.muted}>
-              HTTP and TLS cannot be inferred for another IP address.
-            </p>
+            <p className={styles.muted}>{c.lookupNoHttp}</p>
           )}
         </section>
         <section className={styles.card}>
           <h2>
-            <MapPin size={18} /> Geolocation
+            <MapPin size={18} /> {c.geoTitle}
           </h2>
           <Facts
+            unavailableText={c.unavailable}
+            yesText={c.yes}
+            noText={c.no}
             items={[
-              ["Country", info?.country],
-              ["City", info?.city],
-              ["Region", info?.region],
-              ["Postal code", info?.postalCode],
-              ["Latitude", info?.latitude],
-              ["Longitude", info?.longitude],
-              ["Timezone", info?.timezone],
+              [c.country, info?.country],
+              [c.city, info?.city],
+              [c.region, info?.region],
+              [c.postal, info?.postalCode],
+              [c.lat, info?.latitude],
+              [c.lng, info?.longitude],
+              [c.tz, info?.timezone],
             ]}
           />
-          <p className={styles.muted}>
-            Approximate network location, not GPS or a street address.
-          </p>
+          <p className={styles.muted}>{c.geoHint}</p>
         </section>
         <section className={styles.card}>
           <h2>
-            <Monitor size={18} /> Device & browser
+            <Monitor size={18} /> {c.deviceTitle}
           </h2>
           <Facts
+            unavailableText={c.unavailable}
+            yesText={c.yes}
+            noText={c.no}
             items={[
-              ["Browser (estimated)", device?.browser],
-              ["Operating system (estimated)", device?.operatingSystem],
-              ["Screen resolution", device?.screenResolution],
-              ["Color depth", device && `${device.colorDepth} bit`],
-              ["Pixel ratio", device?.pixelRatio],
-              ["CPU logical cores", device?.cpuCores],
+              [c.browserEst, device?.browser],
+              [c.osEst, device?.operatingSystem],
+              [c.screenRes, device?.screenResolution],
+              [c.colorDepth, device && `${device.colorDepth} bit`],
+              [c.pixelRatio, device?.pixelRatio],
+              [c.cpuCores, device?.cpuCores],
               [
-                "Estimated RAM",
+                c.estRam,
                 device?.estimatedRamGB ? `${device.estimatedRamGB} GB` : null,
               ],
-              ["Connection type", device?.connectionType],
-              ["Effective connection", device?.effectiveConnection],
+              [c.connType, device?.connectionType],
+              [c.effConn, device?.effectiveConnection],
               [
-                "Estimated downlink",
+                c.estDownlink,
                 device?.downlinkMbps != null ? `${device.downlinkMbps} Mbps` : null,
               ],
-              ["Language", device?.language],
-              ["Cookies enabled", device?.cookiesEnabled],
-              ["Do Not Track", device?.doNotTrack],
+              [c.langLabel, device?.language],
+              [c.cookiesLabel, device?.cookiesEnabled],
+              [c.dntLabel, device?.doNotTrack],
             ]}
           />
           <details className={styles.details}>
-            <summary>Full User-Agent</summary>
-            <p>{device?.userAgent ?? "Loading…"}</p>
+            <summary>{c.fullUa}</summary>
+            <p>{device?.userAgent ?? c.loadingEllipsis}</p>
           </details>
-          <p className={styles.muted}>
-            Browser-reported values may be reduced or unavailable for privacy. No
-            fingerprint is stored or uploaded.
-          </p>
+          <p className={styles.muted}>{c.deviceHint}</p>
         </section>
         <section className={styles.card}>
           <h2>
-            <ShieldCheck size={18} /> Security & WebRTC
+            <ShieldCheck size={18} /> {c.rtcTitle}
           </h2>
           <Facts
+            unavailableText={c.unavailable}
+            yesText={c.yes}
+            noText={c.no}
             items={[
-              ["Secure context", device?.secureContext],
-              ["WebRTC check", rtcLoading ? "Checking…" : (rtc?.status ?? "Not run")],
+              [c.secureCtx, device?.secureContext],
+              [c.rtcCheck, rtcLoading ? c.checkingEllipsis : (rtc?.status ?? c.notRun)],
             ]}
           />
-          <p className={styles.muted}>
-            Run a connection-only test using Google’s public STUN server. This shares your
-            network IP with that server and does not request camera or microphone access.
-          </p>
+          <p className={styles.muted}>{c.rtcDesc}</p>
           <ActionButton
             variant="secondary"
             disabled={rtcLoading}
             onClick={() => void runRtc()}
           >
-            {rtcLoading ? "Inspecting…" : "Run WebRTC check"}
+            {rtcLoading ? c.inspecting : c.runRtcBtn}
           </ActionButton>
           {rtcError && (
             <p className={styles.error} role="alert">
@@ -435,28 +622,18 @@ export function IpWorkspace() {
                 </ul>
               ) : (
                 <p className={styles.muted}>
-                  {rtc.status === "unsupported"
-                    ? "WebRTC is unsupported in this browser."
-                    : "No IP candidates exposed. Browser protections or network restrictions may hide them."}
+                  {rtc.status === "unsupported" ? c.rtcUnsupported : c.rtcNone}
                 </p>
               )}
               {rtc.status === "timed-out" && (
-                <p className={styles.muted}>
-                  The check timed out. Results may be incomplete.
-                </p>
+                <p className={styles.muted}>{c.rtcTimeout}</p>
               )}
               {Boolean(differentPublic?.length) && (
-                <p className={styles.warning}>
-                  A different public IP was observed. This may be an alternate network
-                  route or VPN bypass; IPv4/IPv6 differences can also explain it.
-                </p>
+                <p className={styles.warning}>{c.rtcDiffPublic}</p>
               )}
             </div>
           )}
-          <p className={styles.muted}>
-            Local IPs and mDNS names do not prove a VPN leak. This test cannot confirm VPN
-            safety or discover an IP your browser does not expose.
-          </p>
+          <p className={styles.muted}>{c.rtcDisclaimer}</p>
         </section>
       </div>
     </div>

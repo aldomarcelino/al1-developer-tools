@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
@@ -23,7 +24,6 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import { usePdfCompare } from "../hooks/use-pdf-compare";
-import { getPdfCompareCopy } from "../lib/i18n";
 import { createSampleComparisonPdfs } from "../lib/sample-pdfs";
 import type { CompareMode, DetectedChange } from "../types";
 import { ChangeListPanel } from "./change-list";
@@ -45,8 +45,8 @@ const ALL_MODES: CompareMode[] = [
 ];
 
 export function PdfCompareWorkspace() {
-  const { locale } = useI18n();
-  const copy = getPdfCompareCopy(locale);
+  const { t } = useI18n();
+  const copy = t.pdfCompare;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const {
@@ -171,7 +171,7 @@ export function PdfCompareWorkspace() {
     out.height = Math.max(cA?.height ?? 0, cB?.height ?? 0);
     const ctx = out.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#f1f5f9";
+    ctx.fillStyle = BRAND_COLORS.lilac;
     ctx.fillRect(0, 0, out.width, out.height);
     if (cA) ctx.drawImage(cA, 0, 0);
     if (cB) ctx.drawImage(cB, cA ? wA + gap : 0, 0);

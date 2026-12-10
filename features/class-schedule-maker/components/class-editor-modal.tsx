@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { Copy, Trash2, X } from "lucide-react";
 import { COURSE_PALETTE } from "../lib/templates";
-import { formatMinutes, parseTimeToMinutes, WEEKDAY_NAMES_EN } from "../lib/time";
+import { formatMinutes, parseTimeToMinutes } from "../lib/time";
+import { useI18n } from "@/lib/i18n/context";
 import type {
   AcademicMode,
   ClassSession,
@@ -19,17 +20,17 @@ import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
 import styles from "../styles.module.css";
 
-const CLASS_TYPE_OPTIONS: Array<{ value: ClassType; label: string }> = [
-  { value: "lecture", label: "Lecture" },
-  { value: "lab", label: "Laboratory" },
-  { value: "tutorial", label: "Tutorial" },
-  { value: "seminar", label: "Seminar" },
-  { value: "workshop", label: "Workshop" },
-  { value: "online", label: "Online Class" },
-  { value: "hybrid", label: "Hybrid Class" },
-  { value: "exam", label: "Examination" },
-  { value: "study", label: "Study Session" },
-  { value: "other", label: "Other" },
+const CLASS_TYPE_KEYS: ClassType[] = [
+  "lecture",
+  "lab",
+  "tutorial",
+  "seminar",
+  "workshop",
+  "online",
+  "hybrid",
+  "exam",
+  "study",
+  "other",
 ];
 
 export interface ClassEditorPayload {
@@ -80,6 +81,9 @@ export function ClassEditorModal({
   onDelete,
   onClose,
 }: ClassEditorModalProps) {
+  const { t } = useI18n();
+  const ed = t.classScheduleMaker.editor;
+  const wd = t.classScheduleMaker.weekdays;
   const isEditing = Boolean(editingSession);
   const [linkCourseId, setLinkCourseId] = useState<string>(
     editingCourse?.id ?? "__new__"
@@ -143,17 +147,17 @@ export function ClassEditorModal({
     e.preventDefault();
     const trimmedName = courseName.trim();
     if (!trimmedName) {
-      setError("Enter a subject or course name.");
+      setError(ed.errEnterName);
       return;
     }
     const startMin = parseTimeToMinutes(startStr);
     const endMin = parseTimeToMinutes(endStr);
     if (startMin === null || endMin === null) {
-      setError("Enter valid start and end times (HH:MM).");
+      setError(ed.errValidTime);
       return;
     }
     if (startMin === endMin || (!overnight && endMin < startMin)) {
-      setError("End time must be after start time (or enable Overnight class).");
+      setError(ed.errEndAfterStart);
       return;
     }
 
@@ -188,7 +192,7 @@ export function ClassEditorModal({
       className={styles.modalBackdrop}
       role="dialog"
       aria-modal="true"
-      aria-label={isEditing ? "Edit class session" : "Add class session"}
+      aria-label={isEditing ? ed.editAria : ed.addAria}
       onClick={onClose}
     >
       <form
@@ -199,24 +203,26 @@ export function ClassEditorModal({
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
             <span className={styles.geoSquare} aria-hidden="true" />
-            {isEditing ? "Edit Class Session" : "Add Class"}
+            {isEditing ? ed.editTitle : ed.addTitle}
           </h2>
-          <ActionButton size="sm" iconOnly title="Close" onClick={onClose}>
+          <ActionButton size="sm" iconOnly title={ed.closeTitle} onClick={onClose}>
             <X size={16} />
           </ActionButton>
         </div>
 
         {!isEditing && courses.length > 0 && (
           <CustomSelect
-            label="Course / Subject"
+            label={ed.courseSubject}
             layout="stacked"
             value={linkCourseId}
             onChange={handleLinkCourse}
             options={[
-              { value: "__new__", label: "+ New Subject / Course" },
+              { value: "__new__", label: ed.newSubjectOption },
               ...courses.map((c) => ({
                 value: c.id,
-                label: c.code ? `${c.code} - ${c.name} (Add session)` : `${c.name} (Add session)`,
+                label: c.code
+                  ? `${c.code} - ${c.name} ${ed.addSessionSuffix}`
+                  : `${c.name} ${ed.addSessionSuffix}`,
               })),
             ]}
           />
@@ -224,13 +230,13 @@ export function ClassEditorModal({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="cls-name">
-            {academicMode === "school" ? "Subject Name *" : "Course / Subject Name *"}
+            {academicMode === "school" ? ed.subjectNameRequired : ed.courseNameRequired}
           </label>
           <input
             id="cls-name"
             type="text"
             className={styles.input}
-            placeholder="e.g. Pemrograman Web"
+            placeholder={ed.namePlaceholder}
             value={courseName}
             onChange={(e) => {
               setCourseName(e.target.value);
@@ -242,18 +248,18 @@ export function ClassEditorModal({
 
         <div className={styles.grid3}>
           <CustomSelect
-            label="Day"
+            label={ed.day}
             layout="stacked"
             value={String(day)}
             onChange={(v) => setDay(Number(v) as Weekday)}
             options={([1, 2, 3, 4, 5, 6, 0] as Weekday[]).map((d) => ({
               value: String(d),
-              label: WEEKDAY_NAMES_EN[d],
+              label: wd.full[d],
             }))}
           />
           <TimePicker
             id="cls-start"
-            label="Start Time"
+            label={ed.startTime}
             value={startStr}
             onChange={(val) => {
               setStartStr(val);
@@ -262,7 +268,7 @@ export function ClassEditorModal({
           />
           <TimePicker
             id="cls-end"
-            label="End Time"
+            label={ed.endTime}
             value={endStr}
             onChange={(val) => {
               setEndStr(val);
@@ -272,13 +278,13 @@ export function ClassEditorModal({
         </div>
 
         <div className={styles.field}>
-          <span className={styles.label}>Color</span>
+          <span className={styles.label}>{ed.color}</span>
           <div className={styles.paletteDots} style={{ gap: "8px", flexWrap: "wrap" }}>
             {COURSE_PALETTE.map((hex) => (
               <button
                 key={hex}
                 type="button"
-                aria-label={`Select color ${hex}`}
+                aria-label={ed.selectColorAria.replace("{hex}", hex)}
                 onClick={() => setColor(hex)}
                 style={{
                   width: 24,
@@ -293,29 +299,29 @@ export function ClassEditorModal({
           </div>
         </div>
 
-        <Accordion title="Additional Details" description="Room, lecturer, credits, class type, and notes">
+        <Accordion title={ed.additionalDetails} description={ed.additionalDesc}>
           <div className={styles.field} style={{ gap: "10px" }}>
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-room">Room</label>
+                <label className={styles.label} htmlFor="cls-room">{ed.room}</label>
                 <input
                   id="cls-room"
                   type="text"
                   className={styles.input}
-                  placeholder="e.g. Lab R.301"
+                  placeholder={ed.roomPlaceholder}
                   value={room}
                   onChange={(e) => setRoom(e.target.value)}
                 />
               </div>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="cls-lecturer">
-                  {academicMode === "school" ? "Teacher" : "Lecturer / Instructor"}
+                  {academicMode === "school" ? ed.teacher : ed.lecturer}
                 </label>
                 <input
                   id="cls-lecturer"
                   type="text"
                   className={styles.input}
-                  placeholder="e.g. Dr. Rina Kusuma"
+                  placeholder={ed.lecturerPlaceholder}
                   value={lecturer}
                   onChange={(e) => setLecturer(e.target.value)}
                 />
@@ -324,18 +330,18 @@ export function ClassEditorModal({
               {academicMode !== "school" && (
                 <>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="cls-code">Course Code</label>
+                    <label className={styles.label} htmlFor="cls-code">{ed.courseCode}</label>
                     <input
                       id="cls-code"
                       type="text"
                       className={styles.input}
-                      placeholder="e.g. IF204"
+                      placeholder={ed.courseCodePlaceholder}
                       value={courseCode}
                       onChange={(e) => setCourseCode(e.target.value)}
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="cls-credits">Credits / SKS</label>
+                    <label className={styles.label} htmlFor="cls-credits">{ed.credits}</label>
                     <NumberInput
                       id="cls-credits"
                       className={styles.input}
@@ -349,36 +355,39 @@ export function ClassEditorModal({
               )}
 
               <CustomSelect
-                label="Class Type"
+                label={ed.classType}
                 layout="stacked"
                 value={type}
                 onChange={(v) => setType(v as ClassType)}
-                options={CLASS_TYPE_OPTIONS}
+                options={CLASS_TYPE_KEYS.map((k) => ({
+                  value: k,
+                  label: ed.classTypes[k],
+                }))}
               />
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-group">Class Group</label>
+                <label className={styles.label} htmlFor="cls-group">{ed.classGroup}</label>
                 <input
                   id="cls-group"
                   type="text"
                   className={styles.input}
-                  placeholder="e.g. Class A"
+                  placeholder={ed.classGroupPlaceholder}
                   value={classGroup}
                   onChange={(e) => setClassGroup(e.target.value)}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-building">Building</label>
+                <label className={styles.label} htmlFor="cls-building">{ed.building}</label>
                 <input
                   id="cls-building"
                   type="text"
                   className={styles.input}
-                  placeholder="e.g. Gedung A"
+                  placeholder={ed.buildingPlaceholder}
                   value={building}
                   onChange={(e) => setBuilding(e.target.value)}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-campus">Campus</label>
+                <label className={styles.label} htmlFor="cls-campus">{ed.campus}</label>
                 <input
                   id="cls-campus"
                   type="text"
@@ -390,7 +399,7 @@ export function ClassEditorModal({
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="cls-url">Online Meeting URL</label>
+              <label className={styles.label} htmlFor="cls-url">{ed.meetingUrl}</label>
               <input
                 id="cls-url"
                 type="url"
@@ -402,12 +411,12 @@ export function ClassEditorModal({
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="cls-notes">Notes</label>
+              <label className={styles.label} htmlFor="cls-notes">{ed.notes}</label>
               <input
                 id="cls-notes"
                 type="text"
                 className={styles.input}
-                placeholder="Optional session notes"
+                placeholder={ed.notesPlaceholder}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -416,14 +425,14 @@ export function ClassEditorModal({
             <div className={styles.grid2}>
               <label className={styles.checkboxLabel}>
                 <Checkbox checked={overnight} onChange={(e) => setOvernight(e.target.checked)} />
-                <span>Overnight class (crosses midnight)</span>
+                <span>{ed.overnight}</span>
               </label>
               <label className={styles.checkboxLabel}>
                 <Checkbox
                   checked={allowOverlap}
                   onChange={(e) => setAllowOverlap(e.target.checked)}
                 />
-                <span>Retain intentional overlap</span>
+                <span>{ed.allowOverlap}</span>
               </label>
             </div>
           </div>
@@ -444,7 +453,7 @@ export function ClassEditorModal({
                 onClick={() => onDelete(editingSession.id)}
               >
                 <Trash2 size={14} />
-                Delete
+                {ed.deleteBtn}
               </ActionButton>
             )}
             {isEditing && editingSession && onDuplicate && (
@@ -452,18 +461,18 @@ export function ClassEditorModal({
                 <ActionButton
                   size="sm"
                   onClick={() => onDuplicate(editingSession, copyDay)}
-                  title="Copy session to selected day"
+                  title={ed.copyToTitle}
                 >
                   <Copy size={14} />
-                  Copy to {WEEKDAY_NAMES_EN[copyDay].slice(0, 3)}
+                  {ed.copyToBtn.replace("{day}", wd.short[copyDay])}
                 </ActionButton>
                 <CustomSelect
-                  ariaLabel="Target day for copy"
+                  ariaLabel={ed.copyTargetAria}
                   value={String(copyDay)}
                   onChange={(v) => setCopyDay(Number(v) as Weekday)}
                   options={([1, 2, 3, 4, 5, 6, 0] as Weekday[]).map((d) => ({
                     value: String(d),
-                    label: WEEKDAY_NAMES_EN[d].slice(0, 3),
+                    label: wd.short[d],
                   }))}
                 />
               </>
@@ -471,10 +480,10 @@ export function ClassEditorModal({
           </div>
           <div className={styles.toolbarGroup}>
             <ActionButton size="sm" variant="ghost" onClick={onClose}>
-              Cancel
+              {ed.cancel}
             </ActionButton>
             <ActionButton size="sm" variant="primary" type="submit">
-              {isEditing ? "Save Changes" : "Add Class"}
+              {isEditing ? ed.saveChanges : ed.addClass}
             </ActionButton>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { ImageFormat } from "./image-tools";
 import { compressGif, encodeStaticImageToGif } from "./gif";
 export type ImageSource = { file: File; url: string; width: number; height: number };
@@ -122,7 +123,7 @@ export async function convertImage(
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas could not be initialized.");
     if (format === "image/jpeg") {
-      context.fillStyle = "#fff";
+      context.fillStyle = BRAND_COLORS.surface;
       context.fillRect(0, 0, width, height);
     }
     context.imageSmoothingEnabled = true;

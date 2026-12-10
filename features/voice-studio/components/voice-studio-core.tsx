@@ -11,13 +11,45 @@ import { SttPanel } from "./stt-panel";
 import { TtsPanel } from "./tts-panel";
 import { VoiceEditor } from "./voice-editor";
 import { SUPPORTED_LANGUAGES } from "../lib/voice-languages";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../voice-studio.module.css";
+
+const copyByLocale = {
+  en: {
+    sttTitle: "Speech to Text & Voice Dictation",
+    sttFull: "Speech to Text",
+    sttShort: "Dictation",
+    sttSuffix: " (Dictation)",
+    ttsTitle: "Text to Speech & Voice Reader",
+    ttsFull: "Text to Speech",
+    ttsShort: "Reader",
+    ttsSuffix: " (Reader)",
+    modeAria: "Voice Studio Mode",
+    langLabel: "Language:",
+    langAria: "Dictation and voice reading language",
+  },
+  id: {
+    sttTitle: "Suara ke Teks & Dikte Suara",
+    sttFull: "Suara ke Teks",
+    sttShort: "Dikte",
+    sttSuffix: " (Dikte)",
+    ttsTitle: "Teks ke Suara & Pembaca Teks",
+    ttsFull: "Teks ke Suara",
+    ttsShort: "Pembaca",
+    ttsSuffix: " (Pembaca)",
+    modeAria: "Mode Voice Studio",
+    langLabel: "Bahasa:",
+    langAria: "Bahasa dikte dan pembacaan suara",
+  },
+} as const;
 
 export interface VoiceStudioCoreProps {
   defaultMode?: "stt" | "tts";
 }
 
 export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [mode, setMode] = useState<"stt" | "tts">(defaultMode);
   const [text, setText] = useState<string>("");
   const [selectedText, setSelectedText] = useState<string>("");
@@ -32,25 +64,25 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
   const modeOptions: TabOption<"stt" | "tts">[] = [
     {
       value: "stt",
-      title: "Speech to Text & Voice Dictation",
+      title: copy.sttTitle,
       label: (
         <span className={styles.tabContent}>
           <Mic size={15} className={styles.tabIcon} />
-          <span className={styles.tabLabelFull}>Speech to Text</span>
-          <span className={styles.tabLabelShort}>Dictation</span>
-          <span className={styles.tabSuffix}> (Dictation)</span>
+          <span className={styles.tabLabelFull}>{copy.sttFull}</span>
+          <span className={styles.tabLabelShort}>{copy.sttShort}</span>
+          <span className={styles.tabSuffix}>{copy.sttSuffix}</span>
         </span>
       ),
     },
     {
       value: "tts",
-      title: "Text to Speech & Voice Reader",
+      title: copy.ttsTitle,
       label: (
         <span className={styles.tabContent}>
           <Volume2 size={15} className={styles.tabIcon} />
-          <span className={styles.tabLabelFull}>Text to Speech</span>
-          <span className={styles.tabLabelShort}>Reader</span>
-          <span className={styles.tabSuffix}> (Reader)</span>
+          <span className={styles.tabLabelFull}>{copy.ttsFull}</span>
+          <span className={styles.tabLabelShort}>{copy.ttsShort}</span>
+          <span className={styles.tabSuffix}>{copy.ttsSuffix}</span>
         </span>
       ),
     },
@@ -156,11 +188,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
 
       <ToolHeader
-        title={
-          mode === "stt"
-            ? "Speech to Text & Voice Dictation"
-            : "Text to Speech & Voice Reader"
-        }
+        title={mode === "stt" ? copy.sttTitle : copy.ttsTitle}
         icon={mode === "stt" ? <Mic size={24} /> : <Volume2 size={24} />}
       />
 
@@ -172,7 +200,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
             onChange={handleModeSwitch}
             options={modeOptions}
             size="md"
-            ariaLabel="Voice Studio Mode"
+            ariaLabel={copy.modeAria}
           />
         </div>
 
@@ -185,8 +213,8 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
               setLanguage(val);
             }}
             options={languageOptions}
-            label="Language:"
-            ariaLabel="Dictation and voice reading language"
+            label={copy.langLabel}
+            ariaLabel={copy.langAria}
           />
         </div>
       </div>

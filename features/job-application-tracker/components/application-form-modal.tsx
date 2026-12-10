@@ -7,7 +7,9 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { NumberInput } from "@/components/ui/number-input";
 import { useI18n } from "@/lib/i18n/context";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import type { CreateApplicationInput } from "../lib/model";
 import {
   APPLICATION_PRIORITIES,
@@ -168,8 +170,8 @@ export function ApplicationFormModal({
               style={{
                 padding: "8px 12px",
                 borderRadius: 10,
-                background: "#FFB9AE",
-                color: "#191A15",
+                background: "var(--error)",
+                color: "var(--ink)",
                 fontSize: 12,
                 fontWeight: 700,
               }}

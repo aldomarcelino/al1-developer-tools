@@ -2,7 +2,9 @@
 
 import { Plus, Sparkles } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import styles from "../tracker.module.css";
 
 interface EmptyStateProps {
@@ -37,12 +39,12 @@ function GeometricCareerIllustration() {
         width="44"
         height="48"
         rx="10"
-        fill="#C9D9FF"
-        stroke="#191A15"
+        fill="var(--palette-lilac)"
+        stroke="var(--ink)"
         strokeWidth="2"
       />
-      <rect x="18" y="57" width="22" height="5" rx="2.5" fill="#191A15" />
-      <rect x="18" y="67" width="28" height="4" rx="2" fill="#191A15" opacity="0.45" />
+      <rect x="18" y="57" width="22" height="5" rx="2.5" fill="var(--ink)" />
+      <rect x="18" y="67" width="28" height="4" rx="2" fill="var(--ink)" opacity="0.45" />
       {/* Center briefcase / milestone */}
       <rect
         x="62"
@@ -50,16 +52,16 @@ function GeometricCareerIllustration() {
         width="52"
         height="42"
         rx="12"
-        fill="#FAFF91"
-        stroke="#191A15"
+        fill="var(--palette-lime)"
+        stroke="var(--ink)"
         strokeWidth="2"
       />
       <path
         d="M79 18 V12 C79 10.3 80.3 9 82 9 H94 C95.7 9 97 10.3 97 12 V18"
-        stroke="#191A15"
+        stroke="var(--ink)"
         strokeWidth="2"
       />
-      <circle cx="88" cy="39" r="7" fill="#FF861F" stroke="#191A15" strokeWidth="2" />
+      <circle cx="88" cy="39" r="7" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="2" />
       {/* Right offer badge */}
       <rect
         x="122"
@@ -67,19 +69,19 @@ function GeometricCareerIllustration() {
         width="40"
         height="46"
         rx="12"
-        fill="#0BC389"
-        stroke="#191A15"
+        fill="var(--palette-green)"
+        stroke="var(--ink)"
         strokeWidth="2"
       />
       <path
         d="M134 59 L140 65 L151 52"
-        stroke="#191A15"
+        stroke="var(--ink)"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {/* Accent circle */}
-      <circle cx="102" cy="86" r="10" fill="#E5A3E9" stroke="#191A15" strokeWidth="2" />
+      <circle cx="102" cy="86" r="10" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="2" />
     </svg>
   );
 }

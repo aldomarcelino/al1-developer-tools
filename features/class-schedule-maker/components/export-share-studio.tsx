@@ -49,6 +49,7 @@ import { RangeInput } from "@/components/ui/range-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
 export type StudioSubTab = "wallpaper" | "print" | "calendar" | "import";
@@ -72,6 +73,8 @@ export function ExportShareStudio({
   onDeleteAllData,
   onNotify,
 }: ExportShareStudioProps) {
+  const { t } = useI18n();
+  const ex = t.classScheduleMaker.exportStudio;
   const [tab, setTab] = useState<StudioSubTab>(initialTab);
 
   // Wallpaper state
@@ -142,7 +145,7 @@ export function ExportShareStudio({
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setWallpaper((w) => ({ ...w, bgImageDataUrl: reader.result as string }));
-        onNotify("Custom background image loaded.", "info");
+        onNotify(ex.msgBgLoaded, "info");
       }
     };
     reader.readAsDataURL(file);
@@ -153,9 +156,15 @@ export function ExportShareStudio({
     try {
       const blob = await exportScheduleImageBlob(schedule, wallpaper, imgFormat, transparentImg);
       downloadBlob(blob, `${filename || "class-schedule"}.${imgFormat === "jpeg" ? "jpg" : imgFormat}`);
-      onNotify(`Exported ${imgFormat.toUpperCase()} (${wallpaper.width}×${wallpaper.height}).`, "success");
+      onNotify(
+        ex.msgExportedImg
+          .replace("{fmt}", imgFormat.toUpperCase())
+          .replace("{w}", String(wallpaper.width))
+          .replace("{h}", String(wallpaper.height)),
+        "success"
+      );
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : "Image export failed.", "error");
+      onNotify(err instanceof Error ? err.message : ex.msgImgFailed, "error");
     } finally {
       setExporting(false);
     }
@@ -164,13 +173,13 @@ export function ExportShareStudio({
   const handleCopyImage = async () => {
     try {
       if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
-        throw new Error("Clipboard image copy is not supported in this browser.");
+        throw new Error(ex.msgClipboardUnsupported);
       }
       const blob = await exportScheduleImageBlob(schedule, wallpaper, "png", transparentImg);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      onNotify("Schedule image copied to clipboard.", "success");
+      onNotify(ex.msgImgCopied, "success");
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : "Clipboard copy failed.", "error");
+      onNotify(err instanceof Error ? err.message : ex.msgClipboardFailed, "error");
     }
   };
 
@@ -179,9 +188,9 @@ export function ExportShareStudio({
     try {
       const blob = await exportSchedulePdfBlob(schedule, paper, orientation, grayscale);
       downloadBlob(blob, `${filename || "class-schedule"}-${paper}.pdf`);
-      onNotify("Print-ready PDF exported.", "success");
+      onNotify(ex.msgPdfExported, "success");
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : "PDF export failed.", "error");
+      onNotify(err instanceof Error ? err.message : ex.msgPdfFailed, "error");
     } finally {
       setExporting(false);
     }
@@ -196,7 +205,7 @@ export function ExportShareStudio({
       return;
     }
     downloadBlob(new Blob([res.ics], { type: "text/calendar;charset=utf-8" }), `${filename || "schedule"}.ics`);
-    onNotify("ICS calendar file exported. Import it into Apple, Google, or Outlook Calendar.", "success");
+    onNotify(ex.msgIcsExported, "success");
   };
 
   const handleImportCsv = async (files: File[]) => {
@@ -221,7 +230,10 @@ export function ExportShareStudio({
       return;
     }
     onRestoreBackup(parsed.schedules);
-    onNotify(`Restored ${parsed.schedules.length} schedule(s) from JSON backup.`, "success");
+    onNotify(
+      ex.msgRestoredJson.replace("{count}", String(parsed.schedules.length)),
+      "success"
+    );
   };
 
   const isPortrait = wallpaper.height >= wallpaper.width;
@@ -235,14 +247,14 @@ export function ExportShareStudio({
       <div className={styles.topToolbar}>
         <SegmentedTabs<StudioSubTab>
           size="sm"
-          ariaLabel="Export & Import Studio"
+          ariaLabel={ex.tabsAria}
           value={tab}
           onChange={setTab}
           options={[
-            { value: "wallpaper", label: <><Smartphone size={14} /> Wallpaper & Image</> },
-            { value: "print", label: <><Printer size={14} /> Print & PDF</> },
-            { value: "calendar", label: <><CalendarPlus size={14} /> ICS & Share</> },
-            { value: "import", label: <><FileUp size={14} /> Import</> },
+            { value: "wallpaper", label: <><Smartphone size={14} /> {ex.tabWallpaper}</> },
+            { value: "print", label: <><Printer size={14} /> {ex.tabPrint}</> },
+            { value: "calendar", label: <><CalendarPlus size={14} /> {ex.tabIcs}</> },
+            { value: "import", label: <><FileUp size={14} /> {ex.tabImport}</> },
           ]}
         />
       </div>
@@ -253,29 +265,29 @@ export function ExportShareStudio({
           <section className={styles.mainPanel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <ImageIcon size={16} /> Wallpaper & Image Studio
+                <ImageIcon size={16} /> {ex.wallpaperTitle}
               </h2>
             </div>
 
             <div className={styles.grid2}>
               <CustomSelect
-                label="Size Preset"
+                label={ex.sizePreset}
                 layout="stacked"
                 value={wallpaper.presetId}
                 onChange={(v) => handlePresetChange(v as WallpaperPresetId)}
                 options={WALLPAPER_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
               />
               <CustomSelect
-                label="Layout Mode"
+                label={ex.layoutMode}
                 layout="stacked"
                 value={wallpaper.layout}
                 onChange={(v) => setWallpaper((w) => ({ ...w, layout: v as WallpaperLayoutMode }))}
                 options={[
-                  { value: "stacked-cards", label: "Stacked Weekday Cards" },
-                  { value: "vertical-agenda", label: "Vertical Daily Agenda" },
-                  { value: "compact-grid", label: "Compact Weekly Grid" },
-                  { value: "bento", label: "Bento Schedule" },
-                  { value: "minimal-text", label: "Minimal Text" },
+                  { value: "stacked-cards", label: ex.layoutCards },
+                  { value: "vertical-agenda", label: ex.layoutAgenda },
+                  { value: "compact-grid", label: ex.layoutGrid },
+                  { value: "bento", label: ex.layoutBento },
+                  { value: "minimal-text", label: ex.layoutMinimal },
                 ]}
               />
             </div>
@@ -283,7 +295,7 @@ export function ExportShareStudio({
             {wallpaper.presetId === "custom" && (
               <div className={styles.grid2}>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="wp-w">Width (px)</label>
+                  <label className={styles.label} htmlFor="wp-w">{ex.widthPx}</label>
                   <NumberInput
                     id="wp-w"
                     className={styles.input}
@@ -294,7 +306,7 @@ export function ExportShareStudio({
                   />
                 </div>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="wp-h">Height (px)</label>
+                  <label className={styles.label} htmlFor="wp-h">{ex.heightPx}</label>
                   <NumberInput
                     id="wp-h"
                     className={styles.input}
@@ -309,7 +321,7 @@ export function ExportShareStudio({
 
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="wp-title">Wallpaper Title</label>
+                <label className={styles.label} htmlFor="wp-title">{ex.wallpaperTitleLabel}</label>
                 <input
                   id="wp-title"
                   type="text"
@@ -320,7 +332,7 @@ export function ExportShareStudio({
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="wp-quote">Motivational Quote</label>
+                <label className={styles.label} htmlFor="wp-quote">{ex.motivationalQuote}</label>
                 <input
                   id="wp-quote"
                   type="text"
@@ -334,7 +346,9 @@ export function ExportShareStudio({
             {isPortrait && (
               <div className={styles.grid2}>
                 <div className={styles.field}>
-                  <span className={styles.label}>Top Safe Area ({wallpaper.topSafePx}px)</span>
+                  <span className={styles.label}>
+                    {ex.topSafeArea.replace("{px}", String(wallpaper.topSafePx))}
+                  </span>
                   <RangeInput
                     min={60}
                     max={720}
@@ -344,7 +358,9 @@ export function ExportShareStudio({
                   />
                 </div>
                 <div className={styles.field}>
-                  <span className={styles.label}>Bottom Safe Area ({wallpaper.bottomSafePx}px)</span>
+                  <span className={styles.label}>
+                    {ex.bottomSafeArea.replace("{px}", String(wallpaper.bottomSafePx))}
+                  </span>
                   <RangeInput
                     min={40}
                     max={420}
@@ -357,14 +373,14 @@ export function ExportShareStudio({
             )}
 
             <DropArea
-              title={wallpaper.bgImageDataUrl ? "Replace background image" : "Optional custom background image"}
+              title={wallpaper.bgImageDataUrl ? ex.replaceBg : ex.optionalBg}
               accept="image/*"
               onFiles={handleBgUpload}
             />
             {wallpaper.bgImageDataUrl && (
               <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
                 <div className={styles.field} style={{ flex: 1 }}>
-                  <span className={styles.label}>Readability Overlay</span>
+                  <span className={styles.label}>{ex.readabilityOverlay}</span>
                   <RangeInput
                     min={0}
                     max={0.85}
@@ -380,14 +396,14 @@ export function ExportShareStudio({
                   variant="ghost"
                   onClick={() => setWallpaper((w) => ({ ...w, bgImageDataUrl: undefined }))}
                 >
-                  Remove Image
+                  {ex.removeImage}
                 </ActionButton>
               </div>
             )}
 
             <div className={styles.grid3}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="exp-fname">Filename</label>
+                <label className={styles.label} htmlFor="exp-fname">{ex.filename}</label>
                 <input
                   id="exp-fname"
                   type="text"
@@ -397,7 +413,7 @@ export function ExportShareStudio({
                 />
               </div>
               <CustomSelect
-                label="Format"
+                label={ex.format}
                 layout="stacked"
                 value={imgFormat}
                 onChange={(v) => setImgFormat(v as "png" | "jpeg" | "webp")}
@@ -414,17 +430,17 @@ export function ExportShareStudio({
                     disabled={imgFormat === "jpeg"}
                     onChange={(e) => setTransparentImg(e.target.checked)}
                   />
-                  <span>Transparent BG</span>
+                  <span>{ex.transparentBg}</span>
                 </label>
               </div>
             </div>
 
             <div className={styles.toolbarGroup}>
               <ActionButton variant="primary" loading={exporting} onClick={handleDownloadWallpaper}>
-                <Download size={15} /> Download {imgFormat.toUpperCase()}
+                <Download size={15} /> {ex.downloadFmt.replace("{fmt}", imgFormat.toUpperCase())}
               </ActionButton>
               <ActionButton onClick={handleCopyImage}>
-                <Copy size={15} /> Copy Image
+                <Copy size={15} /> {ex.copyImage}
               </ActionButton>
             </div>
           </section>
@@ -433,7 +449,9 @@ export function ExportShareStudio({
           <section className={styles.mainPanel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                Preview ({wallpaper.width} × {wallpaper.height})
+                {ex.previewSize
+                  .replace("{w}", String(wallpaper.width))
+                  .replace("{h}", String(wallpaper.height))}
               </h2>
               <div className={styles.toolbarGroup}>
                 <SegmentedTabs<"lock" | "home" | "full">
@@ -441,9 +459,9 @@ export function ExportShareStudio({
                   value={deviceView}
                   onChange={setDeviceView}
                   options={[
-                    { value: "lock", label: "Lock Screen" },
-                    { value: "home", label: "Home" },
-                    { value: "full", label: "Raw" },
+                    { value: "lock", label: ex.deviceLock },
+                    { value: "home", label: ex.deviceHome },
+                    { value: "full", label: ex.deviceRaw },
                   ]}
                 />
               </div>
@@ -452,7 +470,7 @@ export function ExportShareStudio({
             {isPortrait && deviceView !== "full" && (
               <label className={styles.checkboxLabel}>
                 <Checkbox checked={showSafeGuides} onChange={(e) => setShowSafeGuides(e.target.checked)} />
-                <span>Show approximate lock-screen safe area guides (never exported)</span>
+                <span>{ex.showSafeGuides}</span>
               </label>
             )}
 
@@ -470,23 +488,23 @@ export function ExportShareStudio({
                 {previewUrl && (
                   <img
                     src={previewUrl}
-                    alt="Schedule wallpaper preview"
+                    alt={ex.previewAlt}
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 )}
                 {deviceView === "lock" && isPortrait && (
                   <div className={styles.lockClockOverlay}>
                     <div style={{ fontSize: "32px", fontWeight: 800, lineHeight: 1 }}>09:41</div>
-                    <div style={{ fontSize: "11px", fontWeight: 600 }}>Monday, 7 September</div>
+                    <div style={{ fontSize: "11px", fontWeight: 600 }}>{ex.mockClockDate}</div>
                   </div>
                 )}
                 {isPortrait && deviceView !== "full" && showSafeGuides && (
                   <>
                     <div className={styles.safeAreaGuide} style={{ top: 0, height: `${safeTopPct}%` }}>
-                      Clock / Widgets Safe Area
+                      {ex.clockSafeGuide}
                     </div>
                     <div className={styles.safeAreaGuide} style={{ bottom: 0, height: `${safeBotPct}%` }}>
-                      Bottom Nav Safe Area
+                      {ex.bottomSafeGuide}
                     </div>
                   </>
                 )}
@@ -501,13 +519,13 @@ export function ExportShareStudio({
         <section className={styles.mainPanel}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
-              <Printer size={16} /> Printable Schedule & PDF
+              <Printer size={16} /> {ex.printTitle}
             </h2>
           </div>
 
           <div className={styles.grid3}>
             <CustomSelect
-              label="Paper Size"
+              label={ex.paperSize}
               layout="stacked"
               value={paper}
               onChange={(v) => setPaper(v as PrintPaperId)}
@@ -517,29 +535,29 @@ export function ExportShareStudio({
               }))}
             />
             <CustomSelect
-              label="Orientation"
+              label={ex.orientation}
               layout="stacked"
               value={orientation}
               onChange={(v) => setOrientation(v as "landscape" | "portrait")}
               options={[
-                { value: "landscape", label: "Landscape (Recommended)" },
-                { value: "portrait", label: "Portrait" },
+                { value: "landscape", label: ex.landscapeRec },
+                { value: "portrait", label: ex.portrait },
               ]}
             />
             <div style={{ display: "flex", alignItems: "flex-end" }}>
               <label className={styles.checkboxLabel}>
                 <Checkbox checked={grayscale} onChange={(e) => setGrayscale(e.target.checked)} />
-                <span>Grayscale / Ink-Saving Mode</span>
+                <span>{ex.grayscaleMode}</span>
               </label>
             </div>
           </div>
 
           <div className={styles.toolbarGroup}>
             <ActionButton variant="primary" loading={exporting} onClick={handleExportPdf}>
-              <FileDown size={15} /> Export Print-Ready PDF
+              <FileDown size={15} /> {ex.exportPdf}
             </ActionButton>
             <ActionButton onClick={() => window.print()}>
-              <Printer size={15} /> Print Page
+              <Printer size={15} /> {ex.printPage}
             </ActionButton>
           </div>
         </section>
@@ -550,47 +568,46 @@ export function ExportShareStudio({
         <section className={styles.mainPanel}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
-              <Share2 size={16} /> Calendar Export (ICS), Backups & Sharing
+              <Share2 size={16} /> {ex.icsTitle}
             </h2>
           </div>
 
           <div className={styles.grid3}>
             <DatePicker
               id="ics-start"
-              label="Semester Start Date"
+              label={ex.semesterStart}
               value={schedule.settings.periodStart ?? ""}
               onChange={() => {}}
               readOnly
             />
             <DatePicker
               id="ics-end"
-              label="Semester End Date"
+              label={ex.semesterEnd}
               value={schedule.settings.periodEnd ?? ""}
               onChange={() => {}}
               readOnly
             />
             <CustomSelect
-              label="Class Reminder"
+              label={ex.classReminder}
               layout="stacked"
               value={reminderMin}
               onChange={setReminderMin}
               options={[
-                { value: "0", label: "No reminder" },
-                { value: "10", label: "10 minutes before" },
-                { value: "15", label: "15 minutes before" },
-                { value: "30", label: "30 minutes before" },
+                { value: "0", label: ex.remNone },
+                { value: "10", label: ex.rem10 },
+                { value: "15", label: ex.rem15 },
+                { value: "30", label: ex.rem30 },
               ]}
             />
           </div>
 
           <p style={{ margin: 0, fontSize: "12.5px", color: "var(--muted)" }}>
-            Download a standards-compliant <code>.ics</code> file bounded to your semester dates,
-            then import it into Google Calendar, Apple Calendar, or Outlook.
+            {ex.icsDesc}
           </p>
 
           <div className={styles.toolbarGroup}>
             <ActionButton variant="primary" onClick={handleDownloadIcs}>
-              <CalendarPlus size={15} /> Export ICS Calendar
+              <CalendarPlus size={15} /> {ex.exportIcs}
             </ActionButton>
             <ActionButton
               onClick={() => {
@@ -598,7 +615,7 @@ export function ExportShareStudio({
                 downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `${filename}.csv`);
               }}
             >
-              <Download size={15} /> Export CSV
+              <Download size={15} /> {ex.exportCsv}
             </ActionButton>
             <ActionButton
               success={copiedText}
@@ -606,11 +623,11 @@ export function ExportShareStudio({
                 await navigator.clipboard.writeText(exportScheduleToFormattedText(schedule));
                 setCopiedText(true);
                 setTimeout(() => setCopiedText(false), 1800);
-                onNotify("Formatted schedule copied to clipboard.", "success");
+                onNotify(ex.msgTextCopied, "success");
               }}
             >
               {copiedText ? <Check size={15} /> : <Copy size={15} />}
-              {copiedText ? "Copied Text" : "Copy as Text"}
+              {copiedText ? ex.copiedText : ex.copyText}
             </ActionButton>
             <ActionButton
               onClick={() => {
@@ -618,10 +635,10 @@ export function ExportShareStudio({
                 downloadBlob(new Blob([json], { type: "application/json" }), "ramupod-schedules-backup.json");
               }}
             >
-              <Download size={15} /> JSON Backup
+              <Download size={15} /> {ex.jsonBackup}
             </ActionButton>
             <ActionButton variant="danger" onClick={onDeleteAllData}>
-              <Trash2 size={15} /> Delete All Local Data
+              <Trash2 size={15} /> {ex.deleteAllLocal}
             </ActionButton>
           </div>
         </section>
@@ -632,7 +649,7 @@ export function ExportShareStudio({
         <section className={styles.mainPanel}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
-              <FileUp size={16} /> Import Schedule (Paste, CSV, or JSON Backup)
+              <FileUp size={16} /> {ex.importTitle}
             </h2>
             <ActionButton
               size="sm"
@@ -643,14 +660,14 @@ export function ExportShareStudio({
                 )
               }
             >
-              <Download size={14} /> CSV Template
+              <Download size={14} /> {ex.csvTemplate}
             </ActionButton>
           </div>
 
           <div className={styles.grid2}>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="imp-manual">
-                Manual Paste (Day, Start, End, Course, Room)
+                {ex.manualPasteLabel}
               </label>
               <textarea
                 id="imp-manual"
@@ -663,14 +680,14 @@ export function ExportShareStudio({
                   size="sm"
                   onClick={() => setImportPreview(parseManualScheduleLines(manualText))}
                 >
-                  Preview Pasted Lines
+                  {ex.previewPasted}
                 </ActionButton>
               </div>
             </div>
 
             <div className={styles.field} style={{ gap: "10px" }}>
-              <DropArea title="Drop CSV schedule file" accept=".csv,text/csv" onFiles={handleImportCsv} />
-              <DropArea title="Restore JSON backup (.json)" accept=".json,application/json" onFiles={handleImportBackup} />
+              <DropArea title={ex.dropCsv} accept=".csv,text/csv" onFiles={handleImportCsv} />
+              <DropArea title={ex.restoreJson} accept=".json,application/json" onFiles={handleImportBackup} />
             </div>
           </div>
 
@@ -681,9 +698,9 @@ export function ExportShareStudio({
                   <thead>
                     <tr style={{ background: "var(--surface-inset)", textAlign: "left" }}>
                       <th style={{ padding: "8px" }}>#</th>
-                      <th style={{ padding: "8px" }}>Course</th>
-                      <th style={{ padding: "8px" }}>Day</th>
-                      <th style={{ padding: "8px" }}>Status</th>
+                      <th style={{ padding: "8px" }}>{ex.colCourse}</th>
+                      <th style={{ padding: "8px" }}>{ex.colDay}</th>
+                      <th style={{ padding: "8px" }}>{ex.colStatus}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -693,7 +710,7 @@ export function ExportShareStudio({
                         <td style={{ padding: "8px" }}>{row.courseName || "—"}</td>
                         <td style={{ padding: "8px" }}>{row.day !== null ? row.day : "—"}</td>
                         <td style={{ padding: "8px", color: row.error ? "var(--error)" : "var(--success)" }}>
-                          {row.error ?? "Ready"}
+                          {row.error ?? ex.statusReady}
                         </td>
                       </tr>
                     ))}
@@ -706,16 +723,19 @@ export function ExportShareStudio({
                   onClick={() => {
                     const validRows = importPreview.filter((r) => !r.error);
                     if (validRows.length === 0) {
-                      onNotify("No valid rows to import.", "error");
+                      onNotify(ex.msgNoValidRows, "error");
                       return;
                     }
                     const committed = commitImportedRows(validRows, schedule.courses);
                     onImportIntoSchedule(committed.courses, committed.sessions);
                     setImportPreview([]);
-                    onNotify(`Imported ${committed.sessions.length} class session(s).`, "success");
+                    onNotify(
+                      ex.msgImportedSessions.replace("{count}", String(committed.sessions.length)),
+                      "success"
+                    );
                   }}
                 >
-                  Import Valid Rows
+                  {ex.importValidRows}
                 </ActionButton>
               </div>
             </div>

@@ -24,7 +24,6 @@ import { downloadBlob } from "@/lib/browser/download";
 import { loadImage, MAX_IMAGE_BYTES } from "@/lib/browser/image-codec";
 import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
-import { getExifCopy } from "../lib/i18n";
 import {
   applyOrientationTransform,
   buildCleanJpeg,
@@ -44,8 +43,8 @@ type LoadedPhoto = {
 };
 
 export function ExifWorkspace() {
-  const { locale } = useI18n();
-  const copy = getExifCopy(locale);
+  const { t } = useI18n();
+  const copy = t.exifViewerRemover;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
@@ -324,7 +323,7 @@ export function ExifWorkspace() {
                   <span className={styles.statLabel}>{copy.iccLabel}</span>
                   <span className={styles.statValue}>
                     {report.hasIccProfile
-                      ? copy.iccPresent(report.iccDescription)
+                      ? copy.iccPresent.replace("{desc}", report.iccDescription || copy.iccEmbedded)
                       : copy.iccMissing}
                   </span>
                 </div>

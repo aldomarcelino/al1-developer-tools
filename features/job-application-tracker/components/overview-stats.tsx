@@ -1,7 +1,10 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { Award, BellRing, Briefcase, Layers, MessageSquare } from "lucide-react";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import type { OverviewStats, StatFilterKey } from "../types";
 import styles from "../tracker.module.css";
 
@@ -29,35 +32,35 @@ export function OverviewStatsBar({
       key: "all",
       label: copy.stats.total,
       value: stats.total,
-      bg: "#C9D9FF",
+      bg: BRAND_COLORS.lilac,
       icon: <Layers size={15} />,
     },
     {
       key: "active",
       label: copy.stats.active,
       value: stats.active,
-      bg: "#FFAB48",
+      bg: BRAND_COLORS.orange,
       icon: <Briefcase size={15} />,
     },
     {
       key: "interviews",
       label: copy.stats.interviews,
       value: stats.interviews,
-      bg: "#FAFF91",
+      bg: BRAND_COLORS.lime,
       icon: <MessageSquare size={15} />,
     },
     {
       key: "offers",
       label: copy.stats.offers,
       value: stats.offers,
-      bg: "#0BC389",
+      bg: BRAND_COLORS.green,
       icon: <Award size={15} />,
     },
     {
       key: "attention",
       label: copy.stats.attention,
       value: stats.attention,
-      bg: "#FFB9AE",
+      bg: BRAND_COLORS.error,
       icon: <BellRing size={15} />,
     },
   ];

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type PointerEvent } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import type { CompositorInstance } from "../lib/canvas-compositor";
 import {
   sourcePoint,
@@ -8,6 +9,23 @@ import {
   type Point,
 } from "../lib/studio-scene";
 import studio from "../studio.module.css";
+
+const copyByLocale = {
+  en: {
+    maxAnnotations: "Up to 100 annotations per scene. Undo or clear some to continue.",
+    enterText: "Enter a short text label before placing it on the video.",
+    previewAria: "Live composed recording preview",
+    surfaceAria:
+      "Annotation surface. Use the keyboard focus controls below as an alternative to clicking.",
+  },
+  id: {
+    maxAnnotations: "Maksimal 100 anotasi per adegan. Batalkan atau hapus sebagian untuk melanjutkan.",
+    enterText: "Masukkan teks singkat terlebih dahulu sebelum meletakkannya di video.",
+    previewAria: "Pratinjau komposisi rekaman langsung",
+    surfaceAria:
+      "Area anotasi. Gunakan kontrol fokus keyboard di bawah sebagai alternatif klik.",
+  },
+} as const;
 export function StudioStage({
   compositor,
   mode,
@@ -27,6 +45,8 @@ export function StudioStage({
   onEdit: () => void;
   onNotice: (message: string) => void;
 }) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const video = useRef<HTMLVideoElement>(null),
     gesture = useRef<Annotation | null>(null);
   useEffect(() => {
@@ -74,12 +94,12 @@ export function StudioStage({
       }
       if (mode === "pointer") return;
       if (scene.annotations.length >= 100) {
-        onNotice("Up to 100 annotations per scene. Undo or clear some to continue.");
+        onNotice(copy.maxAnnotations);
         return;
       }
       if (mode === "text") {
         if (!text.trim()) {
-          onNotice("Enter a short text label before placing it on the video.");
+          onNotice(copy.enterText);
           return;
         }
         scene.annotations.push({
@@ -132,7 +152,7 @@ export function StudioStage({
         muted
         autoPlay
         playsInline
-        aria-label="Live composed recording preview"
+        aria-label={copy.previewAria}
       />
       <div
         className={studio.interaction}
@@ -147,7 +167,7 @@ export function StudioStage({
           });
         }}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label="Annotation surface. Use the keyboard focus controls below as an alternative to clicking."
+        aria-label={copy.surfaceAria}
       />
     </div>
   );

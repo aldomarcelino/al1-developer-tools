@@ -9,11 +9,27 @@ export type ToolGuide = {
 
 // Visible, server-rendered instructions. Examples describe actual tool workflows.
 export const toolGuides = {
+  "habit-tracker": {
+    steps: [
+      "Start with an editable template or create a habit and choose a schedule you can keep.",
+      "Check in from Today or the weekly calendar. Record actual values for measurable habits and use the calendar to correct earlier entries.",
+      "Review eligible days in Insights. If a day is missed, try the next check-in or adjust the target. Download a JSON backup in Settings.",
+    ],
+    example: "Choose the Study session template, set a 30-minute target, and record 20 minutes today.",
+    result: "Today shows partial progress. Your streak advances only once the daily target is met.",
+    related: ["pomodoro", "timer", "class-schedule-maker", "notes"],
+  },
   "latex-editor": {
     steps: ["Edit the lab report template or open a UTF-8 .tex file.", "Compile the source with pdfLaTeX and review the preview or error log.", "Download the compiled PDF and save the .tex file for future edits."],
     example: "Use the Hooke’s law report to see section headings, a numbered equation, and a measurement table.",
     result: "A typeset PDF generated in your browser. The LaTeX source can be downloaded separately.",
     related: ["scientific-calculator", "markdown-to-pdf", "pdf-compressor"],
+  },
+  "linkedin-carousel-maker": {
+    steps: ["Choose a template or paste a draft and review the slide split.", "Edit the content, keep one main idea on each slide, and review the preview on a narrow screen.", "Download the PDF and add it to your LinkedIn post as a document. Copy the document title and caption from the publishing panel."],
+    example: "Open Developer Mode for a cover, a code example, a comparison, and a closing slide.",
+    result: "A document with one page per exported slide, ready to review and upload to LinkedIn.",
+    related: ["code-to-image", "markdown-editor", "image-compressor", "image-resizer", "pdf-compressor", "pdf-merge-split", "color-tools", "qr-code-generator", "caption-formatter"],
   },
   "caption-formatter": {
     steps: ["Paste a caption draft.", "Enter extra hashtags and check the preview.", "Copy the result into your social app."],
@@ -59,7 +75,7 @@ export const toolGuides = {
       "Choose a size preset (2x3, 3x4, 4x6 cm, or custom), remove and replace the background color, and fine-tune framing and lighting.",
       "Download a single digital file (with optional KB size target) or arrange multiple copies on a 4R or A4 print-ready PDF sheet.",
     ],
-    example: "Select 3x4 cm at 300 DPI, remove the background, apply #DB1514 red, and export a 4R sheet with 8 copies.",
+    example: "Select 3x4 cm at 300 DPI, remove the background, apply #ff0000 red, and export a 4R sheet with 8 copies.",
     result: "A properly proportioned digital photo or print-ready sheet with EXIF metadata stripped.",
     related: ["image-compressor", "image-resizer", "watermark-ktp-kk"],
   },
@@ -178,6 +194,48 @@ export const toolGuides = {
     result:
       "A crisp vector or high-resolution barcode with automatic check-digit calculation and scan reliability checks.",
     related: ["qr-code-generator", "invoice-generator", "pdf-editor"],
+  },
+  "real-cost-calculator": {
+    steps: [
+      "Pick a calculation mode or product preset (Smartphone, Laptop, Motorcycle, Coffee Machine, or Custom).",
+      "Enter the purchase price, ownership duration, expected usage, and optional recurring, maintenance, or resale values.",
+      "Review the net ownership cost, cost per use, working hours required, break-even timeline, or export a shareable card or PDF.",
+    ],
+    example: "Rp15,000,000 smartphone over 3 years + Rp2,400,000 accessories & care - Rp4,500,000 resale = Rp12,900,000 net cost",
+    result:
+      "Transparent lifetime cost breakdown, monthly equivalent, cost per use, and side-by-side comparison across up to three options.",
+    related: ["percentage-calculator", "invoice-generator", "unit-converter"],
+  },
+  "flashcard-maker": {
+    steps: [
+      "Create your first flashcards in Quick Create, load a curated template deck, or bulk-import CSV, TSV, or structured Q&A text.",
+      "Study with interactive flip cards, spaced repetition ratings (Again, Hard, Good, Easy), written recall, multiple-choice quizzes, or matching games.",
+      "Track upcoming reviews in Progress, print double-sided flashcards as a physical PDF, or export Anki-compatible TSV and JSON backups.",
+    ],
+    example: "Cloze: The process by which plants convert light into chemical energy is called {{photosynthesis}}.",
+    result:
+      "An interactive study deck with separate review states, quiz distractors, and print-ready duplex card sheets.",
+    related: ["pomodoro", "class-schedule-maker", "citation-generator"],
+  },
+  "split-pptx": {
+    steps: [
+      "Upload a .pptx presentation to inspect its slides, dimensions, titles, notes, and embedded assets locally.",
+      "Choose a split mode: Extract Selected Slides, Split by Range (such as 1-5, 6-10), Split Every N Slides, or Split All Slides.",
+      "Download individual .pptx files or grab every split presentation in one ZIP archive.",
+    ],
+    example: "23-slide lecture deck split every 5 slides -> 5 valid PPTX files bundled in a ZIP.",
+    result: "Valid .pptx files preserving each slide's layout, theme, notes, media, and hyperlinks.",
+    related: ["merge-pptx", "pdf-merge-split", "zip-tool"],
+  },
+  "merge-pptx": {
+    steps: [
+      "Upload two or more .pptx presentations with matching slide dimensions (such as 16:9 Widescreen).",
+      "Choose Merge Whole Decks to reorder entire files, or Custom Slide Merge to pick, reorder, and duplicate individual slides.",
+      "Generate and download one combined .pptx presentation with preserved themes, masters, notes, and media.",
+    ],
+    example: "Intro (3 slides) + Chapter 2 (8 slides) -> Combined 11-slide PPTX with both slide masters preserved.",
+    result: "A single structurally validated .pptx file ready to open in PowerPoint, Keynote, or Google Slides.",
+    related: ["split-pptx", "pdf-merge-split", "zip-tool"],
   },
   "class-schedule-maker": {
     steps: [
@@ -533,7 +591,7 @@ export const toolGuides = {
       "Inspect its other representations or choose a second color for contrast.",
       "Copy a format and check the contrast result for your intended text size.",
     ],
-    example: "Compare #000000 text with a #FFFFFF background.",
+    example: "Compare #191a15 text with a #ffffff background.",
     result:
       "A 21:1 contrast ratio. A passing color pair alone does not establish accessibility for an entire page.",
   },
@@ -701,5 +759,371 @@ export const toolGuides = {
     result:
       "Reliable countdown tracking with tab-title updates, fullscreen mode, and cross-tab alarm deduplication.",
     related: ["pomodoro", "stopwatch", "timestamp-converter"],
+  },
+  planner: {
+    steps: [
+      "Add tasks to your Inbox or click Quick Add (N) to capture tasks and scheduled time blocks.",
+      "Drag tasks onto the Daily or Weekly timeline, set your Top 3 Priorities, and review the workload bar.",
+      "Open Print Studio to customize a printable PDF or PNG, or export JSON and ICS backups.",
+    ],
+    example:
+      "Type 'Study Calculus tomorrow 2pm for 90 min' in Quick Add, drag it into your week, and export an A4 PDF planner.",
+    result:
+      "A clear, realistic schedule stored privately in your browser with zero account setup.",
+    related: ["habit-tracker", "pomodoro", "class-schedule-maker"],
+  },
+  "ats-resume-checker": {
+    steps: [
+      "Upload a PDF, DOCX, or TXT resume (or paste resume text directly).",
+      "Optionally paste a target job description to unlock keyword and requirement matching.",
+      "Review your diagnostic breakdown, inspect 'What an ATS might read', and export a PDF report.",
+    ],
+    example:
+      "Upload your CV and paste a Software Engineer job posting to spot missing skills and multi-column reading risks.",
+    result:
+      "An explainable compatibility breakdown, prioritized checklist, and extracted text preview processed locally.",
+    related: ["cv-builder", "job-application-tracker", "pdf-to-markdown"],
+  },
+  "gpa-ipk-simulator": {
+    steps: [
+      "Choose your grading scale preset (Indonesian 4.0, AB/BC, Standard 4.0, or Custom).",
+      "Enter your completed or planned courses by semester, or use Quick Target Simulation.",
+      "Explore What-If scenarios, grade combinations, and course retake impacts, then export a PDF summary.",
+    ],
+    example:
+      "Enter 60 completed credits at 3.25 GPA and 24 upcoming credits to see the exact required GPA and maximum achievable GPA.",
+    result:
+      "Clear cumulative GPA projections, trajectory charts, and actionable semester plans stored privately in your browser.",
+    related: ["graduation-thesis-planner", "class-schedule-maker", "planner"],
+  },
+  "document-submission-assistant": {
+    steps: [
+      "Choose a starter template (Job, Scholarship, CPNS, University, or Custom) or paste submission requirements.",
+      "Upload your documents individually or in bulk to validate formats, file sizes, page counts, and aspect ratios.",
+      "Use built-in fixes (compress PDF, crop photo, convert format, auto-rename) and download your final ZIP package.",
+    ],
+    example:
+      "Validate a 2.8 MB transcript against a 1 MB limit, compress it in one click, and export CompanyA_Application.zip.",
+    result:
+      "Verified, properly named submission files packaged into a clean ZIP locally in your browser.",
+    related: ["ats-resume-checker", "pdf-compressor", "pas-foto-studio"],
+  },
+  "video-studio": {
+    steps: [
+      "Drop one or more video, audio, or image files, or choose a quick action to start.",
+      "Trim, split, resize, crop, adjust speed, or add watermarks and subtitles on the non-destructive timeline.",
+      "Open Export, choose MP4, WebM, GIF, or an audio format, and download the result locally.",
+    ],
+    example: "Import a screen recording, trim the first 3 seconds, resize to 9:16, and export a balanced MP4.",
+    result: "A ready-to-share video rendered locally in your browser without server uploads.",
+    related: ["screen-recorder", "video-compressor", "video-to-gif"],
+  },
+  "video-trimmer": {
+    steps: [
+      "Upload a video file to open the trimmer workspace.",
+      "Drag the timeline trim handles or enter exact start and end timestamps.",
+      "Choose Fast trim or Precise trim and export your clipped video.",
+    ],
+    example: "Set start to 00:05 and end to 00:25 on a 1-minute clip.",
+    result: "A 20-second trimmed video downloaded directly from your browser.",
+    related: ["video-splitter", "video-studio", "screen-recorder"],
+  },
+  "video-splitter": {
+    steps: [
+      "Upload the video you want to divide into segments.",
+      "Choose equal parts or split every N seconds and review the segment list.",
+      "Run Split Video Now and download individual parts or a combined ZIP.",
+    ],
+    example: "Split a 90-second lecture into 3 equal 30-second parts.",
+    result: "Three sequentially named video files packaged in a ZIP archive.",
+    related: ["video-trimmer", "video-merger", "video-studio"],
+  },
+  "video-merger": {
+    steps: [
+      "Upload two or more video clips to add them sequentially to the timeline.",
+      "Reorder clips, trim edges, and choose Fit with padding or Fill crop.",
+      "Click Export to combine all clips into a single MP4 or WebM file.",
+    ],
+    example: "Combine an intro clip and a screen recording into one 1080p MP4.",
+    result: "One continuous video with normalized resolution and synchronized audio.",
+    related: ["video-studio", "video-trimmer", "video-compressor"],
+  },
+  "video-compressor": {
+    steps: [
+      "Upload the video you want to shrink.",
+      "Pick a quality preset (High, Balanced, Small) or enter a target size in MB.",
+      "Click Compress & Export to compare before and after file sizes.",
+    ],
+    example: "Set a 25 MB target on a 60 MB screen recording.",
+    result: "A smaller MP4 file with clear size reduction statistics.",
+    related: ["video-studio", "video-converter", "video-resizer"],
+  },
+  "video-converter": {
+    steps: [
+      "Upload your source video (MP4, WebM, MOV, MKV, or AVI).",
+      "Choose MP4, WebM, or GIF as the output format.",
+      "Click Convert & Export to transcode locally in your browser.",
+    ],
+    example: "Convert a WebM screen recording to MP4 for mobile playback.",
+    result: "A compatible MP4 file encoded locally without uploading.",
+    related: ["video-to-gif", "video-compressor", "video-studio"],
+  },
+  "video-resizer": {
+    steps: [
+      "Upload a video and choose an aspect ratio or social preset.",
+      "Select Fit with padding, Fill crop, or Stretch and pick a background style.",
+      "Export your resized video at the chosen resolution.",
+    ],
+    example: "Resize a 16:9 landscape demo to 9:16 vertical with a blurred background.",
+    result: "A vertical video ready for Reels, Shorts, or TikTok.",
+    related: ["video-cropper", "video-studio", "video-compressor"],
+  },
+  "video-cropper": {
+    steps: [
+      "Upload a video to open the interactive crop editor.",
+      "Drag the crop rectangle or use Rotate and Flip controls.",
+      "Export the cropped and oriented video locally.",
+    ],
+    example: "Crop out browser tabs from a screen recording and rotate 90 degrees if needed.",
+    result: "A cleanly framed video matching your crop selection.",
+    related: ["video-resizer", "video-studio", "video-trimmer"],
+  },
+  "video-to-gif": {
+    steps: [
+      "Upload a short video or screen recording.",
+      "Trim the range, pick 5 to 24 FPS, and toggle looping.",
+      "Click Export GIF to generate a dithered animated GIF.",
+    ],
+    example: "Convert a 5-second bug reproduction into a 10 FPS looping GIF.",
+    result: "A crisp animated GIF ready for GitHub issues or documentation.",
+    related: ["screen-recorder", "qa-bug-report", "video-converter"],
+  },
+  "extract-audio": {
+    steps: [
+      "Upload a video file containing an audio track.",
+      "Optionally trim the range and choose MP3, WAV, AAC, M4A, OGG, or FLAC.",
+      "Click Extract & Download Audio to save the audio file.",
+    ],
+    example: "Extract a 192 kbps MP3 soundtrack from a recorded presentation.",
+    result: "A standalone audio file decoded and encoded locally.",
+    related: ["remove-audio", "video-studio", "screen-recorder"],
+  },
+  "extract-video-frames": {
+    steps: [
+      "Upload a video and choose Current frame, Every N sec, or N evenly spaced frames.",
+      "Select PNG, JPG, or WebP output format.",
+      "Download frames individually, as a ZIP, or open one in Image Compressor.",
+    ],
+    example: "Extract 5 evenly spaced PNG thumbnails from a product demo.",
+    result: "High-resolution still images named with their exact timestamps.",
+    related: ["image-compressor", "image-resizer", "screenshot-studio"],
+  },
+  "remove-audio": {
+    steps: [
+      "Upload the video whose audio you want to mute or remove.",
+      "Keep Remove audio track on export checked.",
+      "Click Export Video to save a silent video file.",
+    ],
+    example: "Strip background microphone noise from a UI demo recording.",
+    result: "A clean video file with no audio stream.",
+    related: ["extract-audio", "video-studio", "screen-recorder"],
+  },
+  "video-speed-controller": {
+    steps: [
+      "Upload a video clip and select a speed preset from 0.25x to 4x.",
+      "Preview the new output duration and playback.",
+      "Export the speed-adjusted video with pitch-preserved audio.",
+    ],
+    example: "Set playback speed to 1.5x to shorten a 60-second walkthrough to 40 seconds.",
+    result: "A faster video with synchronized, natural-sounding audio.",
+    related: ["video-trimmer", "video-studio", "video-to-gif"],
+  },
+  "video-watermark": {
+    steps: [
+      "Upload your video and add a text overlay or upload a PNG/JPG/WebP logo.",
+      "Drag the watermark on the preview canvas and adjust opacity.",
+      "Export the video with the watermark composited into the frames.",
+    ],
+    example: "Place a 75% opacity brand logo in the top-right corner.",
+    result: "A watermarked video matching the preview layout.",
+    related: ["video-studio", "subtitle-editor", "watermark-ktp-kk"],
+  },
+  "subtitle-editor": {
+    steps: [
+      "Upload a video and import an SRT or WebVTT file, or add segments manually.",
+      "Edit text, shift timestamps, or search and replace across segments.",
+      "Download SRT/VTT files or enable Burn subtitles into video on export.",
+    ],
+    example: "Import captions.srt, shift all timestamps by +0.5s, and burn them into an MP4.",
+    result: "Updated subtitle files or a video with hardcoded captions.",
+    related: ["video-studio", "video-watermark", "screen-recorder"],
+  },
+  "key-pair-generator": {
+    steps: [
+      "Choose an algorithm (Ed25519, ECDSA P-256/P-384, or RSA 2048/4096).",
+      "Enter an optional OpenSSH key comment and pick OpenSSH, PEM, or JWK format.",
+      "Click Generate Key Pair, then copy or download your public and private keys.",
+    ],
+    example: "Generate an Ed25519 SSH key pair for GitHub authentication.",
+    result: "An OpenSSH public key, PKCS#8 private key, and SHA-256 fingerprint generated locally.",
+    related: ["uuid-generator", "hash-generator", "jwt-generator"],
+  },
+  "totp-generator": {
+    steps: [
+      "Paste a Base32 secret or import an otpauth://totp/ URI, or generate a random secret.",
+      "Review the issuer, account, digit count, and refresh period.",
+      "Copy the live 6- or 8-digit TOTP code or scan the setup QR code.",
+    ],
+    example: "Paste a Base32 secret to verify 30-second 6-digit authenticator codes.",
+    result: "A live countdown TOTP code and matching setup QR image.",
+    related: ["qr-code-generator", "hash-generator", "key-pair-generator"],
+  },
+  "jwt-generator": {
+    steps: [
+      "Select a signing algorithm (HS256/384/512, RS256, or ES256).",
+      "Edit the JSON header and payload claims, then supply an HMAC secret or generate a key pair.",
+      "Click Sign JWT to produce and copy the signed token.",
+    ],
+    example: "Sign an HS256 token with sub and exp claims for local API testing.",
+    result: "A standards-compliant three-part JWT signed in your browser.",
+    related: ["jwt-decoder", "key-pair-generator", "base64-url"],
+  },
+  "subnet-calculator": {
+    steps: [
+      "Enter an IPv4 address and CIDR prefix such as 192.168.1.0/24.",
+      "Inspect the network, broadcast, usable host range, and binary mask.",
+      "Optionally split the network into smaller prefixes or expand/compress an IPv6 address.",
+    ],
+    example: "Split 192.168.1.0/24 into /26 subnets to see 4 networks of 62 usable hosts each.",
+    result: "Complete IPv4 subnet breakdown and split table.",
+    related: ["ip-inspector", "unit-converter", "hex-viewer"],
+  },
+  "chmod-calculator": {
+    steps: [
+      "Toggle Read, Write, and Execute permissions for Owner, Group, and Others.",
+      "Optionally enable SetUID, SetGID, or Sticky Bit, or pick a preset like 755 or 600.",
+      "Copy the resulting chmod command or check umask defaults.",
+    ],
+    example: "Select 600 for an SSH private key file.",
+    result: "The exact chmod 600 command and -rw------- symbolic string.",
+    related: ["key-pair-generator", "subnet-calculator", "hash-generator"],
+  },
+  "hex-viewer": {
+    steps: [
+      "Open any local file up to 20 MB to inspect its raw bytes.",
+      "Browse 16-byte rows with hex and ASCII columns, or search for hex/text sequences.",
+      "Click any byte to inspect UInt8, Int8, binary, UInt16, and UInt32 values.",
+    ],
+    example: "Search 89504E47 to verify the PNG magic header at offset 0x0.",
+    result: "Instant byte-level inspection without uploading files.",
+    related: ["base64-url", "hash-generator", "exif-viewer-remover"],
+  },
+  "xml-formatter": {
+    steps: [
+      "Paste raw XML into the editor.",
+      "Check the live validation banner for any syntax errors.",
+      "Click Format (2 or 4 spaces) or Minify and copy the output.",
+    ],
+    example: "Format a single-line Maven pom.xml or RSS feed into indented 2-space XML.",
+    result: "Clean, validated XML output ready to copy.",
+    related: ["json-formatter", "json-yaml-converter", "diff-viewer"],
+  },
+  "json-path": {
+    steps: [
+      "Paste your JSON document in the left editor.",
+      "Choose JSONPath Query and enter an expression like $.store.book[*].title, or switch to Infer JSON Schema.",
+      "Copy the matched values or generated Draft 2020-12 schema.",
+    ],
+    example: "Query $.store.book[*].price to extract all book prices into a JSON array.",
+    result: "Filtered JSON results or a ready-to-use JSON Schema.",
+    related: ["json-formatter", "json-to-typescript", "csv-json-converter"],
+  },
+  "favicon-generator": {
+    steps: [
+      "Upload a logo image or enter a 1-2 character monogram or emoji.",
+      "Customize background color, text color, and corner radius.",
+      "Click Download Favicon ZIP and copy the HTML head tags.",
+    ],
+    example: "Create a rounded #f6fa70 favicon set with letter R.",
+    result: "A ZIP containing favicon.ico, PNG sizes 16-512px, Apple Touch icon, and site.webmanifest.",
+    related: ["og-image-maker", "image-resizer", "svg-optimizer"],
+  },
+  "og-image-maker": {
+    steps: [
+      "Pick a color theme and enter your eyebrow badge, headline, subtitle, and domain.",
+      "Preview the 1200x630 Canvas layout in real time.",
+      "Export as PNG, WebP, or JPG for your HTML og:image meta tag.",
+    ],
+    example: "Design a 1200x630 release announcement card in Electric Lime.",
+    result: "A crisp 1200x630 social preview image rendered locally.",
+    related: ["favicon-generator", "code-to-image", "image-compressor"],
+  },
+  "css-clamp-calculator": {
+    steps: [
+      "Enter minimum and maximum sizes in px along with min and max viewport widths.",
+      "Choose rem or px output and check the live scaling typography preview.",
+      "Copy the generated clamp() formula into your stylesheet.",
+    ],
+    example: "Scale font size from 16px at 375px viewport to 40px at 1440px viewport.",
+    result: "An accessible rem-based CSS clamp() expression.",
+    related: ["unit-converter", "color-tools", "html-playground"],
+  },
+  "database-schema-designer": {
+    steps: [
+      "Start with a blank canvas, choose one of 12 starter database templates, or import SQL/DBML.",
+      "Add tables and columns, then drag yellow column handles to connect Crow's Foot relationships.",
+      "Run schema validation and export DDL SQL (PostgreSQL, MySQL, SQLite, SQL Server), DBML, PNG, SVG, or Markdown.",
+    ],
+    example: "Open the E-Commerce Store template, switch to Split View, and export PostgreSQL DDL.",
+    result: "A validated relational schema with dependency-ordered CREATE TABLE statements and a full ERD diagram.",
+    related: ["sql-formatter", "json-to-typescript", "diff-viewer"],
+  },
+  "research-citation-manager": {
+    steps: [
+      "Create a research project or explore the demo project, then add references via DOI, ISBN, BibTeX, RIS, or manual entry.",
+      "Track reading status, attach PDFs for local reading and annotations, and write citation-aware research notes.",
+      "Compare papers side by side in the Literature Review Matrix and export your bibliography in APA 7, IEEE, Chicago, or DOCX.",
+    ],
+    example:
+      "Import 10 papers via DOI or BibTeX, fill methodology and findings in the Literature Matrix, and export an APA 7 bibliography.",
+    result:
+      "An organized, local-first academic workspace connecting your references, notes, chapters, and bibliography.",
+    related: ["citation-generator", "graduation-thesis-planner", "gpa-ipk-simulator"],
+  },
+  teleprompter: {
+    steps: [
+      "Write or paste your script in Write mode, or import a TXT, Markdown, SRT, or VTT file.",
+      "Switch to Rehearse to customize font size, scroll speed, reading guide, or Mirror mode.",
+      "Optionally open Record mode, enable your camera and microphone, and export your clean video take.",
+    ],
+    example:
+      "Paste a 3-minute presentation script, set Timed Delivery to 180 seconds, and rehearse with [PAUSE 3s] cues.",
+    result:
+      "Smooth, distraction-free script delivery with accurate timing logs and private local camera recording.",
+    related: ["screen-recorder", "video-studio", "speech-to-text"],
+  },
+  "image-color-picker": {
+    steps: [
+      "Upload, drag and drop, or paste an image from your clipboard, or try the built-in sample image.",
+      "Inspect exact pixels with the 1x1, 3x3, or 5x5 magnifier and copy HEX, RGB, HSL, OKLCH, or CMYK values.",
+      "Refine the extracted palette with extraction modes, color locking, preview roles, WCAG contrast checks, and CSS, Tailwind, SVG, or PNG exports.",
+    ],
+    example:
+      "Upload a photo or brand illustration, switch extraction mode to Vibrant with 6 colors, lock your primary accent, and export a PNG palette card or CSS variables.",
+    result:
+      "A curated, contrast-checked color palette with exact pixel coordinates and ready-to-use design tokens.",
+    related: ["color-tools", "image-compressor", "image-resizer"],
+  },
+  "salary-offer-comparator": {
+    steps: [
+      "Choose Current Job vs New Offer or Compare Multiple Offers, or load the built-in Indonesian example.",
+      "Enter base salary, gross/net status, work arrangement, deductions, and monthly work or commuting expenses.",
+      "Review real monthly income, effective hourly pay, benefits, weighted priority scores, negotiation targets, and export a PDF or PNG summary.",
+    ],
+    example:
+      "Compare an IDR 15,000,000 on-site offer with IDR 2,500,000 monthly commuting expenses against an IDR 13,000,000 remote offer with IDR 300,000 expenses.",
+    result:
+      "The remote offer delivers IDR 12,000,000/month in real income versus IDR 11,500,000/month on-site, a IDR 6,000,000 annual advantage.",
+    related: ["job-application-tracker", "real-cost-calculator", "ats-resume-checker"],
   },
 } as const satisfies Record<ToolSlug, ToolGuide>;

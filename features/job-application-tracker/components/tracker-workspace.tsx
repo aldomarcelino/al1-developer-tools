@@ -21,7 +21,6 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
-import { getTrackerCopy } from "../copy";
 import {
   computeInsights,
   computeOverviewStats,
@@ -92,8 +91,8 @@ const InsightsView = dynamic(
 );
 
 export function TrackerWorkspace() {
-  const { locale } = useI18n();
-  const copy = useMemo(() => getTrackerCopy(locale), [locale]);
+  const { locale, t } = useI18n();
+  const copy = t.jobApplicationTracker;
   const [store, setStore] = useState<TrackerStoreData>(() => createEmptyStore(false));
   const [now, setNow] = useState<Date>(() => new Date());
   const [hydrated, setHydrated] = useState(false);

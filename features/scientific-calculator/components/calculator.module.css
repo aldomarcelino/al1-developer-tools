@@ -18,9 +18,9 @@
   --calc-key-op-bg: var(--soft);
   --calc-key-op-text: var(--accent-orange);
   --calc-key-op-hover-bg: var(--control-hover-bg);
-  --calc-key-action-bg: rgba(180, 35, 24, 0.08);
-  --calc-key-action-border: rgba(180, 35, 24, 0.35);
-  --calc-key-action-hover-bg: rgba(180, 35, 24, 0.14);
+  --calc-key-action-bg: color-mix(in srgb, var(--error) 8%, transparent);
+  --calc-key-action-border: color-mix(in srgb, var(--error) 35%, transparent);
+  --calc-key-action-hover-bg: color-mix(in srgb, var(--error) 14%, transparent);
   --calc-equals-bg: var(--palette-orange);
   --calc-equals-text: var(--ink);
   --calc-equals-shadow: none;
@@ -51,9 +51,9 @@
   --calc-key-op-bg: var(--soft);
   --calc-key-op-text: var(--accent-orange);
   --calc-key-op-hover-bg: var(--surface-elevated);
-  --calc-key-action-bg: rgba(255, 120, 100, 0.12);
-  --calc-key-action-border: rgba(255, 120, 100, 0.32);
-  --calc-key-action-hover-bg: rgba(255, 120, 100, 0.22);
+  --calc-key-action-bg: color-mix(in srgb, var(--error) 12%, transparent);
+  --calc-key-action-border: color-mix(in srgb, var(--error) 32%, transparent);
+  --calc-key-action-hover-bg: color-mix(in srgb, var(--error) 22%, transparent);
   --calc-equals-bg: var(--palette-orange);
   --calc-equals-text: var(--ink);
   --calc-equals-shadow: none;
@@ -85,9 +85,9 @@
     --calc-key-op-bg: var(--soft);
     --calc-key-op-text: var(--accent-orange);
     --calc-key-op-hover-bg: var(--surface-elevated);
-    --calc-key-action-bg: rgba(255, 120, 100, 0.12);
-    --calc-key-action-border: rgba(255, 120, 100, 0.32);
-    --calc-key-action-hover-bg: rgba(255, 120, 100, 0.22);
+    --calc-key-action-bg: color-mix(in srgb, var(--error) 12%, transparent);
+    --calc-key-action-border: color-mix(in srgb, var(--error) 32%, transparent);
+    --calc-key-action-hover-bg: color-mix(in srgb, var(--error) 22%, transparent);
     --calc-equals-bg: var(--palette-orange);
     --calc-equals-text: var(--ink);
     --calc-equals-shadow: none;
@@ -600,12 +600,12 @@
   background: var(--calc-key-op-bg);
   border-color: var(--accent);
   color: var(--text);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .keyOp:is(:active, [data-pressed="true"]) {
   background: var(--calc-key-op-hover-bg);
   border-color: var(--accent);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .keyAction:is(:active, [data-pressed="true"]) {
   background: var(--calc-key-action-hover-bg);
@@ -693,13 +693,13 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .clearHistoryBtn:hover {
-    background: rgba(180, 35, 24, 0.08);
+    background: color-mix(in srgb, var(--error) 8%, transparent);
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   :global([data-theme="dark"]) .clearHistoryBtn:hover {
-    background: rgba(255, 120, 100, 0.16);
+    background: color-mix(in srgb, var(--error) 16%, transparent);
   }
 }
 

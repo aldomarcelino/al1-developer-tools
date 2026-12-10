@@ -12,7 +12,7 @@ type PreviewCopy = {
   failedPreview: string;
   previous: string;
   next: string;
-  page: (number: number, total: number) => string;
+  page: string;
 };
 
 export function LatexPreview({ pdf, copy }: { pdf: ArrayBuffer; copy: PreviewCopy }) {
@@ -82,6 +82,10 @@ export function LatexPreview({ pdf, copy }: { pdf: ArrayBuffer; copy: PreviewCop
       </p>
     );
 
+  const pageLabel = document
+    ? copy.page.replace("{number}", String(page)).replace("{total}", String(document.numPages))
+    : undefined;
+
   return (
     <div className={styles.stack}>
       {document && (
@@ -94,7 +98,7 @@ export function LatexPreview({ pdf, copy }: { pdf: ArrayBuffer; copy: PreviewCop
           >
             <ChevronLeft size={17} aria-hidden="true" />
           </ActionButton>
-          <span className={styles.hint}>{copy.page(page, document.numPages)}</span>
+          <span className={styles.hint}>{pageLabel}</span>
           <ActionButton
             iconOnly
             aria-label={copy.next}
@@ -114,7 +118,7 @@ export function LatexPreview({ pdf, copy }: { pdf: ArrayBuffer; copy: PreviewCop
         className={local.preview}
         ref={canvas}
         hidden={renderedPage !== page}
-        aria-label={document ? copy.page(page, document.numPages) : undefined}
+        aria-label={pageLabel}
       />
     </div>
   );

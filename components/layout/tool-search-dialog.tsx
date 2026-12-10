@@ -33,6 +33,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
@@ -64,7 +65,16 @@ export function SearchModal({ onClose }: SearchModalProps) {
     [recentSlugs]
   );
 
-  const term = query.trim();
+  useEffect(() => {
+    if (!query.trim()) {
+      setDebouncedQuery("");
+      return;
+    }
+    const timer = setTimeout(() => setDebouncedQuery(query), 150);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const term = debouncedQuery.trim();
   const filteredTools = useMemo(
     () => (term ? searchTools(tools, term, selectedCategory, locale) : []),
     [term, selectedCategory, locale]
@@ -88,9 +98,12 @@ export function SearchModal({ onClose }: SearchModalProps) {
   }, []);
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!filteredTools.length || event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing) return;
 
-    if (event.key === "Enter" && filteredTools.length === 1) {
+    const results = listRef.current?.querySelectorAll("a");
+    if (!results?.length) return;
+
+    if (event.key === "Enter" && term && filteredTools.length === 1) {
       event.preventDefault();
       onClose();
       router.push(`/tools/${filteredTools[0].slug}`);
@@ -99,9 +112,22 @@ export function SearchModal({ onClose }: SearchModalProps) {
 
     if (["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) {
       event.preventDefault();
-      const results = listRef.current?.querySelectorAll("a");
-      results?.[event.key === "ArrowUp" ? results.length - 1 : 0]?.focus();
+      results[event.key === "ArrowUp" ? results.length - 1 : 0]?.focus();
     }
+  };
+
+  const handleResultsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      !["ArrowDown", "ArrowUp"].includes(event.key) ||
+      event.nativeEvent.isComposing
+    )
+      return;
+    const links = Array.from(event.currentTarget.querySelectorAll("a"));
+    const index = links.findIndex((link) => link === event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
+    (next ?? inputRef.current)?.focus();
   };
 
   return (
@@ -147,6 +173,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                 className="search-modal-clear"
                 onClick={() => {
                   setQuery("");
+                  setDebouncedQuery("");
                   inputRef.current?.focus();
                 }}
                 aria-label={t.nav.clearSearch}
@@ -174,7 +201,11 @@ export function SearchModal({ onClose }: SearchModalProps) {
           <div className="search-modal-content">
             <div className="search-modal-content-inner">
               {!term ? (
-                <div className="search-modal-results" ref={listRef}>
+                <div
+                  className="search-modal-results"
+                  ref={listRef}
+                  onKeyDown={handleResultsKeyDown}
+                >
                   {favoriteTools.length > 0 && (
                     <div className="search-quick-group">
                       <div className="search-section-label">
@@ -268,19 +299,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
                   <div
                     className="search-modal-results"
                     ref={listRef}
-                    onKeyDown={(event) => {
-                      if (
-                        !["ArrowDown", "ArrowUp"].includes(event.key) ||
-                        event.nativeEvent.isComposing
-                      )
-                        return;
-                      const links = Array.from(event.currentTarget.querySelectorAll("a"));
-                      const index = links.findIndex((link) => link === event.target);
-                      if (index < 0) return;
-                      event.preventDefault();
-                      const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
-                      (next ?? inputRef.current)?.focus();
-                    }}
+                    onKeyDown={handleResultsKeyDown}
                   >
                     {filteredTools.length > 0 ? (
                       filteredTools.map((tool) => toolCopy(tool, locale)).map((tool) => (

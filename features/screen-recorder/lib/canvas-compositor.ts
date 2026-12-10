@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   newScene,
   viewRect,
@@ -216,7 +217,7 @@ export async function createCompositor(
       } else {
         ctx.rect(box.x, box.y, box.width, box.height);
       }
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = BRAND_COLORS.ink;
       ctx.fill();
       ctx.clip();
 
@@ -245,7 +246,7 @@ export async function createCompositor(
       ctx.restore();
       ctx.save();
       ctx.lineWidth = Math.max(2, Math.round(box.width * 0.02));
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = BRAND_COLORS.surface;
       ctx.beginPath();
       if (options.shape === "circle") {
         ctx.arc(box.x + box.radius, box.y + box.radius, box.radius, 0, Math.PI * 2);

@@ -64,7 +64,7 @@
   border-color: var(--btn-primary-border);
   color: var(--btn-primary-text);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent),
     var(--shadow-sm);
 }
 
@@ -72,7 +72,7 @@
   background-color: var(--btn-primary-hover-bg);
   border-color: var(--btn-primary-hover-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent),
     var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -81,7 +81,7 @@
   background-color: var(--btn-primary-bg);
   transform: translateY(0.5px) scale(0.99);
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent),
     var(--shadow-sm);
   transition-duration: 0.08s;
 }
@@ -89,7 +89,7 @@
 .button.brand-primary {
   --btn-primary-bg: var(--palette-lime);
   --btn-primary-border: var(--ink);
-  --btn-primary-hover-bg: #fbff9c;
+  --btn-primary-hover-bg: var(--lime-hover);
   --btn-primary-hover-border: var(--ink);
 }
 
@@ -127,7 +127,7 @@
 }
 
 .lime-button:hover {
-  background-color: #fbff9c;
+  background-color: var(--lime-hover);
   border-color: var(--ink);
 }
 
@@ -174,7 +174,7 @@
   background: var(--control-hover-bg);
   color: var(--text);
   transform: scale(1.06);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .icon-button:active {
@@ -232,7 +232,7 @@
   background: var(--soft);
   color: var(--text);
   transform: translateY(-0.5px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .small-button:active {
@@ -355,4 +355,51 @@
   font-size: 11px;
   padding: 4px 10px;
   min-height: 28px;
+}
+
+.segmented-tabs-container.size-xs {
+  padding: 2px;
+}
+
+.segmented-tabs-container.size-xs .segmented-tabs-indicator {
+  top: 2px;
+  bottom: 2px;
+}
+
+.segmented-tabs-container.size-xs .segmented-tab-btn {
+  font-size: 10.5px;
+  padding: 3px 8px;
+  min-height: 24px;
+}
+
+@media (max-width: 768px) {
+  .segmented-tabs-container.mobile-size-sm {
+    padding: 2px;
+  }
+
+  .segmented-tabs-container.mobile-size-sm .segmented-tabs-indicator {
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .segmented-tabs-container.mobile-size-sm .segmented-tab-btn {
+    font-size: 11px;
+    padding: 4px 10px;
+    min-height: 28px;
+  }
+
+  .segmented-tabs-container.mobile-size-xs {
+    padding: 2px;
+  }
+
+  .segmented-tabs-container.mobile-size-xs .segmented-tabs-indicator {
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .segmented-tabs-container.mobile-size-xs .segmented-tab-btn {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    min-height: 24px;
+  }
 }

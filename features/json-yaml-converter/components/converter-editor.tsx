@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
 
@@ -27,6 +28,8 @@ export function ConverterEditor({
   onCopy,
   onDownload,
 }: ConverterEditorProps) {
+  const { locale } = useI18n();
+  const isId = locale === "id";
   const id = useId();
   return (
     <section className={`${shared.panel} ${styles.editorPanel}`} aria-label={label}>
@@ -39,7 +42,15 @@ export function ConverterEditor({
             iconOnly
             disabled={!value}
             success={copied}
-            title={copied ? `${label} copied` : `Copy ${label}`}
+            title={
+              copied
+                ? isId
+                  ? `${label} tersalin`
+                  : `${label} copied`
+                : isId
+                  ? `Salin ${label}`
+                  : `Copy ${label}`
+            }
             onClick={onCopy}
           >
             {copied ? (
@@ -53,7 +64,7 @@ export function ConverterEditor({
             size="sm"
             iconOnly
             disabled={!value}
-            title={`Download ${label}`}
+            title={isId ? `Unduh ${label}` : `Download ${label}`}
             onClick={onDownload}
           >
             <Download size={15} aria-hidden="true" />
@@ -71,8 +82,18 @@ export function ConverterEditor({
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
       />
       <div className={styles.editorFooter}>
-        <span>{value.length.toLocaleString()} characters</span>
-        <span>{readOnly ? "Read-only" : "Editable"}</span>
+        <span>
+          {value.length.toLocaleString()} {isId ? "karakter" : "characters"}
+        </span>
+        <span>
+          {readOnly
+            ? isId
+              ? "Hanya baca"
+              : "Read-only"
+            : isId
+              ? "Dapat diedit"
+              : "Editable"}
+        </span>
       </div>
     </section>
   );

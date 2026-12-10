@@ -27,8 +27,130 @@ import {
 } from "@/features/timestamp-converter/lib/timestamp";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
+
+const copyByLocale = {
+  en: {
+    initialNotice: "Timestamp Converter ready. Live epoch active.",
+    copiedNotice: (key: string) => `Copied ${key} to clipboard.`,
+    copyFailed: "Failed to copy value.",
+    jumpApplied: "Applied relative time offset.",
+    resetNotice: "Reset inputs to current time.",
+    currentEpoch: "CURRENT UNIX EPOCH TIME",
+    resume: "Resume",
+    pause: "Pause",
+    copied: "Copied!",
+    copyEpoch: "Copy Epoch",
+    quickJump: "QUICK JUMP:",
+    now: "Now",
+    plus1h: "+1 Hour",
+    plus1d: "+1 Day",
+    plus1w: "+1 Week",
+    plus1m: "+1 Month",
+    plus1y: "+1 Year",
+    minus1h: "-1 Hour",
+    minus1d: "-1 Day",
+    tsToDate: "Timestamp → Human Date",
+    unitLabel: "Unit",
+    unitOptions: [
+      { value: "auto", label: "Auto Detect" },
+      { value: "seconds", label: "Seconds (s)" },
+      { value: "milliseconds", label: "Milliseconds (ms)" },
+    ],
+    enterUnix: "ENTER UNIX TIMESTAMP",
+    tsPlaceholder: "e.g. 1792825437 or 1792825437000...",
+    copyUtcTitle: "Copy UTC string",
+    localTime: (tz: string) => `Local Time (${tz})`,
+    copyLocalTitle: "Copy local string",
+    copyIsoTitle: "Copy ISO 8601",
+    relativeTime: "Relative Time",
+    calDetails: "Calendar Details",
+    calFormat: (dow: string, doy: number, week: number, leap: boolean) =>
+      `${dow} · Day ${doy} of year · Week ${week}${leap ? " · Leap Year" : ""}`,
+    dateToTs: "Human Date → Timestamp",
+    reset: "Reset",
+    enterDate: "ENTER DATE & TIME (ISO / LOCAL)",
+    datePlaceholder: "YYYY-MM-DD HH:mm:ss or ISO 8601 string...",
+    epochSec: "Epoch Seconds (10 digits)",
+    copySecTitle: "Copy seconds",
+    epochMs: "Epoch Milliseconds (13 digits)",
+    copyMsTitle: "Copy milliseconds",
+    isoNorm: "ISO 8601 Normalized",
+    copyIsoNormTitle: "Copy ISO string",
+    relative: "Relative",
+    docsTitle: "Precision Unix Epoch & ISO 8601 Conversion",
+    docsDesc:
+      "Convert effortlessly between Unix timestamps (seconds, milliseconds, microseconds) and human-readable dates across local and UTC timezones.",
+    autoTitle: "Auto-Detection Engine",
+    autoDesc:
+      "Automatically identifies whether your input is in seconds (10 digits), milliseconds (13 digits), or higher precision timestamps.",
+    privacyTitle: "100% Client-Side Timekeeping",
+    privacyDesc:
+      "Runs locally in your browser with zero latency and full timezone integrity without sending your data to external servers.",
+  },
+  id: {
+    initialNotice: "Konverter Timestamp siap. Jam epoch berjalan langsung.",
+    copiedNotice: (key: string) => `${key} berhasil disalin ke clipboard.`,
+    copyFailed: "Gagal menyalin nilai.",
+    jumpApplied: "Offset waktu relatif diterapkan.",
+    resetNotice: "Input diatur ulang ke waktu saat ini.",
+    currentEpoch: "WAKTU UNIX EPOCH SAAT INI",
+    resume: "Lanjutkan",
+    pause: "Jeda",
+    copied: "Tersalin!",
+    copyEpoch: "Salin Epoch",
+    quickJump: "GESER CEPAT:",
+    now: "Sekarang",
+    plus1h: "+1 Jam",
+    plus1d: "+1 Hari",
+    plus1w: "+1 Minggu",
+    plus1m: "+1 Bulan",
+    plus1y: "+1 Tahun",
+    minus1h: "-1 Jam",
+    minus1d: "-1 Hari",
+    tsToDate: "Timestamp → Tanggal",
+    unitLabel: "Satuan",
+    unitOptions: [
+      { value: "auto", label: "Deteksi Otomatis" },
+      { value: "seconds", label: "Detik (s)" },
+      { value: "milliseconds", label: "Milidetik (ms)" },
+    ],
+    enterUnix: "MASUKKAN UNIX TIMESTAMP",
+    tsPlaceholder: "mis. 1792825437 atau 1792825437000...",
+    copyUtcTitle: "Salin format UTC",
+    localTime: (tz: string) => `Waktu Lokal (${tz})`,
+    copyLocalTitle: "Salin waktu lokal",
+    copyIsoTitle: "Salin ISO 8601",
+    relativeTime: "Selisih Waktu",
+    calDetails: "Detail Kalender",
+    calFormat: (dow: string, doy: number, week: number, leap: boolean) =>
+      `${dow} · Hari ke-${doy} · Minggu ke-${week}${leap ? " · Tahun Kabisat" : ""}`,
+    dateToTs: "Tanggal → Timestamp",
+    reset: "Reset",
+    enterDate: "MASUKKAN TANGGAL & WAKTU (ISO / LOKAL)",
+    datePlaceholder: "YYYY-MM-DD HH:mm:ss atau string ISO 8601...",
+    epochSec: "Epoch Detik (10 digit)",
+    copySecTitle: "Salin detik",
+    epochMs: "Epoch Milidetik (13 digit)",
+    copyMsTitle: "Salin milidetik",
+    isoNorm: "ISO 8601 Ternormalisasi",
+    copyIsoNormTitle: "Salin string ISO",
+    relative: "Relatif",
+    docsTitle: "Konversi Unix Epoch & ISO 8601 yang Presisi",
+    docsDesc:
+      "Ubah Unix timestamp (detik, milidetik, mikrodetik) ke format tanggal yang mudah dibaca maupun sebaliknya, lengkap untuk zona waktu lokal dan UTC.",
+    autoTitle: "Deteksi Satuan Otomatis",
+    autoDesc:
+      "Mengenali otomatis apakah input Anda berformat detik (10 digit), milidetik (13 digit), atau presisi lebih tinggi.",
+    privacyTitle: "100% Berjalan Lokal di Browser",
+    privacyDesc:
+      "Beroperasi instan tanpa latensi server dan menjaga akurasi zona waktu perangkat tanpa mengirim data keluar.",
+  },
+} as const;
 
 export function TimestampWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [nowSec, setNowSec] = useState<number | null>(null);
   const [clockPaused, setClockPaused] = useState(false);
   const [resetTurns, setResetTurns] = useState(0);
@@ -41,9 +163,7 @@ export function TimestampWorkspace() {
   const [dateInput, setDateInput] = useState("");
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [notice, setNoticeWithTimeout] = useNotice(
-    "Timestamp Converter ready. Live epoch active."
-  );
+  const [notice, setNoticeWithTimeout] = useNotice(c.initialNotice);
 
   // The cached server render cannot know the browser's current time or timezone.
   // Initialize both conversions from the same instant after hydration.
@@ -70,10 +190,10 @@ export function TimestampWorkspace() {
       await navigator.clipboard.writeText(text);
       trackToolUsed("timestamp-converter");
       setCopiedKey(key);
-      setNoticeWithTimeout(`Copied ${key} to clipboard.`);
+      setNoticeWithTimeout(c.copiedNotice(key));
       setTimeout(() => setCopiedKey(null), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy value.");
+      setNoticeWithTimeout(c.copyFailed);
     }
   };
 
@@ -94,7 +214,7 @@ export function TimestampWorkspace() {
     const updated = current + offsetSeconds;
     setTsInput(String(updated));
     trackToolUsed("timestamp-converter");
-    setNoticeWithTimeout("Applied relative time offset.");
+    setNoticeWithTimeout(c.jumpApplied);
   };
 
   const handleSetNow = () => {
@@ -103,7 +223,7 @@ export function TimestampWorkspace() {
     const currentNow = Math.floor(now.getTime() / 1000);
     setTsInput(String(currentNow));
     setDateInput(now.toISOString());
-    setNoticeWithTimeout("Reset inputs to current time.");
+    setNoticeWithTimeout(c.resetNotice);
   };
 
   return (
@@ -116,7 +236,7 @@ export function TimestampWorkspace() {
         <div className="timestamp-live-clock-left">
           <span className="timestamp-pulsing-dot" />
           <div>
-            <div className="timestamp-live-subtext">CURRENT UNIX EPOCH TIME</div>
+            <div className="timestamp-live-subtext">{c.currentEpoch}</div>
             <div className="timestamp-live-value">{nowSec ?? "-"}</div>
           </div>
         </div>
@@ -128,7 +248,7 @@ export function TimestampWorkspace() {
             onClick={() => setClockPaused(!clockPaused)}
           >
             {clockPaused ? <Play size={14} /> : <Pause size={14} />}
-            {clockPaused ? "Resume" : "Pause"}
+            {clockPaused ? c.resume : c.pause}
           </button>
           <button
             type="button"
@@ -137,7 +257,7 @@ export function TimestampWorkspace() {
             onClick={() => handleCopy(String(nowSec), "current epoch")}
           >
             {copiedKey === "current epoch" ? <Check size={14} /> : <Copy size={14} />}
-            {copiedKey === "current epoch" ? "Copied!" : "Copy Epoch"}
+            {copiedKey === "current epoch" ? c.copied : c.copyEpoch}
           </button>
         </div>
       </div>
@@ -152,59 +272,59 @@ export function TimestampWorkspace() {
             marginRight: "4px",
           }}
         >
-          QUICK JUMP:
+          {c.quickJump}
         </span>
         <button type="button" className="timestamp-jump-pill" onClick={handleSetNow}>
-          Now
+          {c.now}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(3600)}
         >
-          +1 Hour
+          {c.plus1h}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(86400)}
         >
-          +1 Day
+          {c.plus1d}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(604800)}
         >
-          +1 Week
+          {c.plus1w}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(2592000)}
         >
-          +1 Month
+          {c.plus1m}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(31536000)}
         >
-          +1 Year
+          {c.plus1y}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(-3600)}
         >
-          -1 Hour
+          {c.minus1h}
         </button>
         <button
           type="button"
           className="timestamp-jump-pill"
           onClick={() => handleJump(-86400)}
         >
-          -1 Day
+          {c.minus1d}
         </button>
       </div>
 
@@ -213,17 +333,13 @@ export function TimestampWorkspace() {
         {/* Card 1: Timestamp to Date */}
         <div className="timestamp-card">
           <div className="timestamp-card-header">
-            <span>Timestamp → Human Date</span>
+            <span>{c.tsToDate}</span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <CustomSelect
-                label="Unit"
+                label={c.unitLabel}
                 value={unitMode}
                 onChange={(val) => setUnitMode(val as "auto" | TimestampUnit)}
-                options={[
-                  { value: "auto", label: "Auto Detect" },
-                  { value: "seconds", label: "Seconds (s)" },
-                  { value: "milliseconds", label: "Milliseconds (ms)" },
-                ]}
+                options={[...c.unitOptions]}
               />
             </div>
           </div>
@@ -239,7 +355,7 @@ export function TimestampWorkspace() {
                   marginBottom: "6px",
                 }}
               >
-                ENTER UNIX TIMESTAMP
+                {c.enterUnix}
               </label>
               <input
                 type="text"
@@ -252,7 +368,7 @@ export function TimestampWorkspace() {
                 }}
                 maxLength={24}
                 autoComplete="off"
-                placeholder="e.g. 1792825437 or 1792825437000..."
+                placeholder={c.tsPlaceholder}
                 spellCheck={false}
               />
             </div>
@@ -270,7 +386,7 @@ export function TimestampWorkspace() {
                       type="button"
                       className="timestamp-copy-inline-btn"
                       onClick={() => handleCopy(tsResult.utcString, "UTC")}
-                      title="Copy UTC string"
+                      title={c.copyUtcTitle}
                     >
                       {copiedKey === "UTC" ? <Check size={12} /> : <Copy size={12} />}
                     </button>
@@ -280,7 +396,7 @@ export function TimestampWorkspace() {
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">
                     <Clock size={13} />
-                    Local Time ({tsResult.timezoneOffset})
+                    {c.localTime(tsResult.timezoneOffset)}
                   </span>
                   <span className="timestamp-result-val">
                     {tsResult.localString}
@@ -288,7 +404,7 @@ export function TimestampWorkspace() {
                       type="button"
                       className="timestamp-copy-inline-btn"
                       onClick={() => handleCopy(tsResult.localString, "Local Time")}
-                      title="Copy local string"
+                      title={c.copyLocalTitle}
                     >
                       {copiedKey === "Local Time" ? (
                         <Check size={12} />
@@ -310,7 +426,7 @@ export function TimestampWorkspace() {
                       type="button"
                       className="timestamp-copy-inline-btn"
                       onClick={() => handleCopy(tsResult.iso8601, "ISO 8601")}
-                      title="Copy ISO 8601"
+                      title={c.copyIsoTitle}
                     >
                       {copiedKey === "ISO 8601" ? (
                         <Check size={12} />
@@ -324,7 +440,7 @@ export function TimestampWorkspace() {
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">
                     <Calendar size={13} />
-                    Relative Time
+                    {c.relativeTime}
                   </span>
                   <span
                     className="timestamp-result-val"
@@ -335,16 +451,19 @@ export function TimestampWorkspace() {
                 </div>
 
                 <div className="timestamp-result-row">
-                  <span className="timestamp-result-label">Calendar Details</span>
+                  <span className="timestamp-result-label">{c.calDetails}</span>
                   <span className="timestamp-result-val">
-                    {tsResult.dayOfWeek} · Day {tsResult.dayOfYear} of year · Week{" "}
-                    {tsResult.weekNumber}
-                    {tsResult.isLeapYear ? " · Leap Year" : ""}
+                    {c.calFormat(
+                      tsResult.dayOfWeek,
+                      tsResult.dayOfYear,
+                      tsResult.weekNumber,
+                      tsResult.isLeapYear
+                    )}
                   </span>
                 </div>
               </div>
             ) : (
-              <div style={{ color: "#ef4444", fontSize: "12px", padding: "12px 0" }}>
+              <div style={{ color: "var(--error)", fontSize: "12px", padding: "12px 0" }}>
                 {tsResult.error}
               </div>
             )}
@@ -354,7 +473,7 @@ export function TimestampWorkspace() {
         {/* Card 2: Date to Timestamp */}
         <div className="timestamp-card">
           <div className="timestamp-card-header">
-            <span>Human Date → Timestamp</span>
+            <span>{c.dateToTs}</span>
             <button
               type="button"
               className="button"
@@ -369,7 +488,7 @@ export function TimestampWorkspace() {
               >
                 <RotateCcw size={12} />
               </span>
-              Reset
+              {c.reset}
             </button>
           </div>
 
@@ -384,7 +503,7 @@ export function TimestampWorkspace() {
                   marginBottom: "6px",
                 }}
               >
-                ENTER DATE & TIME (ISO / LOCAL)
+                {c.enterDate}
               </label>
               <input
                 type="text"
@@ -396,7 +515,7 @@ export function TimestampWorkspace() {
                 }}
                 maxLength={64}
                 autoComplete="off"
-                placeholder="YYYY-MM-DD HH:mm:ss or ISO 8601 string..."
+                placeholder={c.datePlaceholder}
                 spellCheck={false}
               />
             </div>
@@ -405,7 +524,7 @@ export function TimestampWorkspace() {
               <div className="timestamp-results-list">
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">
-                    Epoch Seconds (10 digits)
+                    {c.epochSec}
                   </span>
                   <span className="timestamp-result-val" style={{ fontWeight: 700 }}>
                     {dateResult.unixSeconds}
@@ -415,7 +534,7 @@ export function TimestampWorkspace() {
                       onClick={() =>
                         handleCopy(String(dateResult.unixSeconds), "Epoch Seconds")
                       }
-                      title="Copy seconds"
+                      title={c.copySecTitle}
                     >
                       {copiedKey === "Epoch Seconds" ? (
                         <Check size={12} />
@@ -428,7 +547,7 @@ export function TimestampWorkspace() {
 
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">
-                    Epoch Milliseconds (13 digits)
+                    {c.epochMs}
                   </span>
                   <span className="timestamp-result-val">
                     {dateResult.unixMilliseconds}
@@ -441,7 +560,7 @@ export function TimestampWorkspace() {
                           "Epoch Milliseconds"
                         )
                       }
-                      title="Copy milliseconds"
+                      title={c.copyMsTitle}
                     >
                       {copiedKey === "Epoch Milliseconds" ? (
                         <Check size={12} />
@@ -453,14 +572,14 @@ export function TimestampWorkspace() {
                 </div>
 
                 <div className="timestamp-result-row">
-                  <span className="timestamp-result-label">ISO 8601 Normalized</span>
+                  <span className="timestamp-result-label">{c.isoNorm}</span>
                   <span className="timestamp-result-val">
                     {dateResult.iso8601}
                     <button
                       type="button"
                       className="timestamp-copy-inline-btn"
                       onClick={() => handleCopy(dateResult.iso8601, "Normalized ISO")}
-                      title="Copy ISO string"
+                      title={c.copyIsoNormTitle}
                     >
                       {copiedKey === "Normalized ISO" ? (
                         <Check size={12} />
@@ -472,7 +591,7 @@ export function TimestampWorkspace() {
                 </div>
 
                 <div className="timestamp-result-row">
-                  <span className="timestamp-result-label">Relative</span>
+                  <span className="timestamp-result-label">{c.relative}</span>
                   <span
                     className="timestamp-result-val"
                     style={{ fontWeight: 600, color: "var(--accent)" }}
@@ -482,7 +601,7 @@ export function TimestampWorkspace() {
                 </div>
               </div>
             ) : (
-              <div style={{ color: "#ef4444", fontSize: "12px", padding: "12px 0" }}>
+              <div style={{ color: "var(--error)", fontSize: "12px", padding: "12px 0" }}>
                 {dateResult.error}
               </div>
             )}
@@ -501,28 +620,23 @@ export function TimestampWorkspace() {
       {/* Documentation Section (without eyebrow) */}
       <section className="workspace-docs" style={{ marginTop: "24px" }}>
         <div>
-          <h2>Precision Unix Epoch & ISO 8601 Conversion</h2>
-          <p>
-            Convert effortlessly between Unix timestamps (seconds, milliseconds,
-            microseconds) and human-readable dates across local and UTC timezones.
-          </p>
+          <h2>{c.docsTitle}</h2>
+          <p>{c.docsDesc}</p>
         </div>
 
         <div className="docs-details">
           <p>
             <Sparkles size={18} />
             <span>
-              <strong>Auto-Detection Engine</strong>
-              Automatically identifies whether your input is in seconds (10 digits),
-              milliseconds (13 digits), or higher precision timestamps.
+              <strong>{c.autoTitle}</strong>
+              {c.autoDesc}
             </span>
           </p>
           <p>
             <Clock size={18} />
             <span>
-              <strong>100% Client-Side Timekeeping</strong>
-              Runs locally in your browser with zero latency and full timezone integrity
-              without sending your data to external servers.
+              <strong>{c.privacyTitle}</strong>
+              {c.privacyDesc}
             </span>
           </p>
         </div>

@@ -11,6 +11,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import { downloadBlob } from "@/lib/browser/download";
 import {
   type WordOutputFormat,
@@ -32,7 +33,92 @@ import {
 import styles from "@/styles/shared/toolkit.module.css";
 import local from "../pdf-to-word.module.css";
 
+const copyByLocale = {
+  en: {
+    readingPdf: "Reading PDF document...",
+    extractedMsg: (pages: number, words: number) =>
+      `Successfully extracted ${pages} page(s) and ${words} words.`,
+    parseError: "Failed to parse PDF document.",
+    invalidPdf: "Invalid PDF file.",
+    readError: "Failed to read the selected file.",
+    notReadyError: "Document extraction is not ready yet.",
+    generatingMsg: (fmt: string) => `Generating .${fmt.toUpperCase()} file...`,
+    downloadedProgress: (fmt: string) =>
+      `Word (.${fmt.toUpperCase()}) downloaded successfully!`,
+    downloadedNotice: (name: string) => `Downloaded "${name}" successfully.`,
+    genError: "Failed to generate Word document.",
+    dropLabel: "Upload PDF document",
+    dropTitle: "Convert PDF to Word (.DOCX, .DOC)",
+    dropDesc:
+      "Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser.",
+    dropHint: "Supports PDF files up to 50 MB and 100 pages.",
+    selectPdf: "Select PDF File",
+    pagesUnit: (n: number) => `${n} page(s)`,
+    wordsUnit: (n: number) => `${n} words`,
+    imagesUnit: (n: number) => `${n} image(s)`,
+    anotherPdf: "Convert Another PDF",
+    outputFormat: "Output Format",
+    selectFormatAria: "Select Word output format",
+    layoutMode: "Layout Mode",
+    selectLayoutAria: "Select layout reconstruction mode",
+    preserveImages: "Preserve Embedded Images, Photos & Scans",
+    convertDownload: (fmt: string) => `Convert & Download Word (.${fmt.toUpperCase()})`,
+    reset: "Reset",
+    previewTitle: "Extracted Content Preview",
+    pagesStat: (n: number) => `${n} pages`,
+    parasStat: (n: number) => `${n} paragraphs`,
+    imagesStat: (n: number) => `${n} images`,
+    charsStat: (n: number) => `${n} chars`,
+    pageBadge: (p: number, total: number) => `Page ${p} of ${total}`,
+    pageEmpty: "No text or images found on this page.",
+    extractedImgAlt: (p: number) => `Extracted graphic page ${p}`,
+    imageLabel: "Image",
+  },
+  id: {
+    readingPdf: "Membaca dokumen PDF...",
+    extractedMsg: (pages: number, words: number) =>
+      `Berhasil mengekstrak ${pages} halaman dan ${words} kata.`,
+    parseError: "Gagal membaca dokumen PDF.",
+    invalidPdf: "File PDF tidak valid.",
+    readError: "Gagal membaca file yang dipilih.",
+    notReadyError: "Ekstraksi dokumen belum selesai.",
+    generatingMsg: (fmt: string) => `Menyiapkan file .${fmt.toUpperCase()}...`,
+    downloadedProgress: (fmt: string) =>
+      `File Word (.${fmt.toUpperCase()}) berhasil diunduh!`,
+    downloadedNotice: (name: string) => `"${name}" berhasil diunduh.`,
+    genError: "Gagal membuat dokumen Word.",
+    dropLabel: "Unggah dokumen PDF",
+    dropTitle: "Ubah PDF ke Word (.DOCX, .DOC)",
+    dropDesc:
+      "Taruh file PDF di sini. Teks, judul, dan format langsung diekstrak menjadi dokumen Word yang bisa diedit di browser Anda.",
+    dropHint: "Mendukung file PDF hingga 50 MB dan 100 halaman.",
+    selectPdf: "Pilih File PDF",
+    pagesUnit: (n: number) => `${n} halaman`,
+    wordsUnit: (n: number) => `${n} kata`,
+    imagesUnit: (n: number) => `${n} gambar`,
+    anotherPdf: "Pilih PDF Lain",
+    outputFormat: "Format Hasil",
+    selectFormatAria: "Pilih format output Word",
+    layoutMode: "Mode Tata Letak",
+    selectLayoutAria: "Pilih mode tata letak dokumen",
+    preserveImages: "Sertakan Gambar, Foto & Hasil Scan",
+    convertDownload: (fmt: string) => `Konversi & Unduh Word (.${fmt.toUpperCase()})`,
+    reset: "Reset",
+    previewTitle: "Pratinjau Konten Hasil Ekstrak",
+    pagesStat: (n: number) => `${n} halaman`,
+    parasStat: (n: number) => `${n} paragraf`,
+    imagesStat: (n: number) => `${n} gambar`,
+    charsStat: (n: number) => `${n} karakter`,
+    pageBadge: (p: number, total: number) => `Halaman ${p} dari ${total}`,
+    pageEmpty: "Tidak ada teks atau gambar yang terbaca di halaman ini.",
+    extractedImgAlt: (p: number) => `Gambar dari halaman ${p}`,
+    imageLabel: "Gambar",
+  },
+} as const;
+
 export function PdfToWordWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [options, setOptions] = useState<PdfToWordOptions>({
@@ -78,7 +164,7 @@ export function PdfToWordWorkspace() {
     setNotice("");
     setProgress({
       status: "parsing",
-      message: "Reading PDF document...",
+      message: c.readingPdf,
       percent: 10,
       current: 0,
       total: 0,
@@ -101,12 +187,11 @@ export function PdfToWordWorkspace() {
         total: extraction.totalPages,
       });
 
-      const successMsg = `Successfully extracted ${extraction.totalPages} page(s) and ${extraction.totalWords} words.`;
+      const successMsg = c.extractedMsg(extraction.totalPages, extraction.totalWords);
       setNotice(successMsg);
       showSnackbar(successMsg, "success");
     } catch (cause) {
-      const errorMsg =
-        cause instanceof Error ? cause.message : "Failed to parse PDF document.";
+      const errorMsg = cause instanceof Error ? cause.message : c.parseError;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       setProgress({
@@ -126,7 +211,7 @@ export function PdfToWordWorkspace() {
     const selectedFile = files[0];
     const validation = validatePdfFile(selectedFile);
     if (!validation.valid) {
-      const errorMsg = validation.error ?? "Invalid PDF file.";
+      const errorMsg = validation.error ?? c.invalidPdf;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       return;
@@ -141,7 +226,7 @@ export function PdfToWordWorkspace() {
       setArrayBuffer(buffer);
       await parsePdfDocument(buffer, options);
     } catch {
-      const readError = "Failed to read the selected file.";
+      const readError = c.readError;
       setError(readError);
       showSnackbar(readError, "error");
     }
@@ -176,7 +261,7 @@ export function PdfToWordWorkspace() {
 
   async function handleConvertAndDownload() {
     if (!file || !extractionResult) {
-      setError("Document extraction is not ready yet.");
+      setError(c.notReadyError);
       return;
     }
 
@@ -184,7 +269,7 @@ export function PdfToWordWorkspace() {
     setError("");
     setProgress({
       status: "converting",
-      message: `Generating .${options.format.toUpperCase()} file...`,
+      message: c.generatingMsg(options.format),
       percent: 85,
       current: extractionResult.totalPages,
       total: extractionResult.totalPages,
@@ -204,18 +289,17 @@ export function PdfToWordWorkspace() {
 
       setProgress({
         status: "done",
-        message: `Word (.${options.format.toUpperCase()}) downloaded successfully!`,
+        message: c.downloadedProgress(options.format),
         percent: 100,
         current: extractionResult.totalPages,
         total: extractionResult.totalPages,
       });
 
-      const downloadedMsg = `Downloaded "${outputFilename}" successfully.`;
+      const downloadedMsg = c.downloadedNotice(outputFilename);
       setNotice(downloadedMsg);
       showSnackbar(downloadedMsg, "success");
     } catch (cause) {
-      const errorMsg =
-        cause instanceof Error ? cause.message : "Failed to generate Word document.";
+      const errorMsg = cause instanceof Error ? cause.message : c.genError;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       setProgress({
@@ -241,13 +325,13 @@ export function PdfToWordWorkspace() {
             <DropArea
               variant="stacked"
               iconTone="lilac"
-              label="Upload PDF document"
-              title="Convert PDF to Word (.DOCX, .DOC)"
-              description="Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser."
-              hint="Supports PDF files up to 50 MB and 100 pages."
+              label={c.dropLabel}
+              title={c.dropTitle}
+              description={c.dropDesc}
+              hint={c.dropHint}
               accept="application/pdf,.pdf"
               multiple={false}
-              buttonLabel="Select PDF File"
+              buttonLabel={c.selectPdf}
               buttonIcon={<Upload size={15} />}
               loading={isProcessing}
               disabled={isProcessing}
@@ -273,13 +357,13 @@ export function PdfToWordWorkspace() {
                     {extractionResult && (
                       <>
                         <span>·</span>
-                        <span>{extractionResult.totalPages} page(s)</span>
+                        <span>{c.pagesUnit(extractionResult.totalPages)}</span>
                         <span>·</span>
-                        <span>{extractionResult.totalWords} words</span>
+                        <span>{c.wordsUnit(extractionResult.totalWords)}</span>
                         {(extractionResult.totalImages ?? 0) > 0 && (
                           <>
                             <span>·</span>
-                            <span>{extractionResult.totalImages} image(s)</span>
+                            <span>{c.imagesUnit(extractionResult.totalImages ?? 0)}</span>
                           </>
                         )}
                       </>
@@ -297,7 +381,7 @@ export function PdfToWordWorkspace() {
                   dangerHover
                 >
                   <X size={14} />
-                  Convert Another PDF
+                  {c.anotherPdf}
                 </ActionButton>
               </div>
             </div>
@@ -306,24 +390,24 @@ export function PdfToWordWorkspace() {
             <div className={local.optionsCard}>
               <div className={local.optionsGrid}>
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Output Format</span>
+                  <span className={local.optionLabel}>{c.outputFormat}</span>
                   <CustomSelect
                     value={options.format}
                     onChange={handleFormatChange}
                     options={FORMAT_OPTIONS}
                     disabled={isProcessing}
-                    ariaLabel="Select Word output format"
+                    ariaLabel={c.selectFormatAria}
                   />
                 </div>
 
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Layout Mode</span>
+                  <span className={local.optionLabel}>{c.layoutMode}</span>
                   <CustomSelect
                     value={options.layout}
                     onChange={handleLayoutChange}
                     options={LAYOUT_OPTIONS}
                     disabled={isProcessing}
-                    ariaLabel="Select layout reconstruction mode"
+                    ariaLabel={c.selectLayoutAria}
                   />
                 </div>
               </div>
@@ -334,7 +418,7 @@ export function PdfToWordWorkspace() {
                   onChange={handleToggleIncludeImages}
                   disabled={isProcessing}
                 />
-                <span>Preserve Embedded Images, Photos & Scans</span>
+                <span>{c.preserveImages}</span>
               </label>
 
               <div className={local.actionsRow}>
@@ -346,8 +430,7 @@ export function PdfToWordWorkspace() {
                     loading={isProcessing}
                   >
                     <Download size={15} />
-                    Convert & Download Word (.
-                    {options.format.toUpperCase()})
+                    {c.convertDownload(options.format)}
                   </ActionButton>
 
                   <ActionButton
@@ -357,7 +440,7 @@ export function PdfToWordWorkspace() {
                     dangerHover
                   >
                     <X size={14} />
-                    Reset
+                    {c.reset}
                   </ActionButton>
                 </div>
               </div>
@@ -404,19 +487,19 @@ export function PdfToWordWorkspace() {
         {extractionResult && (
           <div className={local.previewCard}>
             <div className={local.previewHeader}>
-              <h3 className={local.previewTitle}>Extracted Content Preview</h3>
+              <h3 className={local.previewTitle}>{c.previewTitle}</h3>
               <div className={local.previewStats}>
-                <span>{extractionResult.totalPages} pages</span>
+                <span>{c.pagesStat(extractionResult.totalPages)}</span>
                 <span>·</span>
-                <span>{extractionResult.totalParagraphs} paragraphs</span>
+                <span>{c.parasStat(extractionResult.totalParagraphs)}</span>
                 {(extractionResult.totalImages ?? 0) > 0 && (
                   <>
                     <span>·</span>
-                    <span>{extractionResult.totalImages} images</span>
+                    <span>{c.imagesStat(extractionResult.totalImages ?? 0)}</span>
                   </>
                 )}
                 <span>·</span>
-                <span>{extractionResult.totalCharacters} chars</span>
+                <span>{c.charsStat(extractionResult.totalCharacters)}</span>
               </div>
             </div>
 
@@ -434,13 +517,11 @@ export function PdfToWordWorkspace() {
                 return (
                   <div key={page.pageNumber} className={local.pageSection}>
                     <span className={local.pageBadge}>
-                      Page {page.pageNumber} of {extractionResult.totalPages}
+                      {c.pageBadge(page.pageNumber, extractionResult.totalPages)}
                     </span>
 
                     {elements.length === 0 ? (
-                      <p className={local.previewEmpty}>
-                        No text or images found on this page.
-                      </p>
+                      <p className={local.previewEmpty}>{c.pageEmpty}</p>
                     ) : (
                       elements.map((elem, eIdx) => {
                         if (elem.type === "paragraph") {
@@ -487,12 +568,12 @@ export function PdfToWordWorkspace() {
                               {img.dataUrl && (
                                 <img
                                   src={img.dataUrl}
-                                  alt={`Extracted graphic page ${page.pageNumber}`}
+                                  alt={c.extractedImgAlt(page.pageNumber)}
                                   className={local.previewImage}
                                 />
                               )}
                               <div className={local.previewImageMeta}>
-                                <span>Image</span>
+                                <span>{c.imageLabel}</span>
                                 <span>·</span>
                                 <span>
                                   {Math.round(img.width)} × {Math.round(img.height)} pt

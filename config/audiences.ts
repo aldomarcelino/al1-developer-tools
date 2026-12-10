@@ -20,29 +20,100 @@ export interface AudienceToolkit {
   workflows: readonly AudienceWorkflow[];
 }
 
+function rankToolSlugs(
+  topSlugs: readonly string[],
+  groups: Record<string, readonly string[]>
+): readonly string[] {
+  const seen = new Set(topSlugs);
+  const rest = Object.values(groups)
+    .flat()
+    .filter((slug) => {
+      if (seen.has(slug)) return false;
+      seen.add(slug);
+      return true;
+    });
+  return [...topSlugs, ...rest];
+}
+
 export const studentToolGroups = {
-  assignments: [
-    "pdf-compressor",
-    "image-to-pdf",
-    "pdf-merge-split",
-    "word-to-pdf",
-    "pdf-editor",
-    "pdf-to-image",
-  ],
-  coursework: [
+  study: [
     "latex-editor",
-    "scientific-calculator",
+    "citation-generator",
     "graphing-calculator",
-    "notes",
-    "pomodoro",
+    "scientific-calculator",
+    "unit-converter",
     "percentage-calculator",
   ],
-  graduation: [
-    "graduation-thesis-planner",
-    "pdf-compare",
-    "character-counter",
+  writing: [
     "markdown-editor",
     "markdown-to-pdf",
+    "pdf-to-markdown",
+    "pdf-to-word",
+    "pdf-to-image",
+    "pdf-compare",
+    "notes",
+    "character-counter",
+  ],
+  planning: [
+    "graduation-thesis-planner",
+    "class-schedule-maker",
+    "pomodoro",
+    "timer",
+    "stopwatch",
+    "habit-tracker",
+  ],
+} as const;
+
+export const jobSeekerToolGroups = {
+  identity: ["cv-builder", "pas-foto-studio", "heic-to-jpg"],
+  protect: ["watermark-ktp-kk", "pdf-compressor", "image-resizer"],
+  documents: ["pdf-merge-split", "word-to-pdf", "image-to-pdf", "pdf-editor"],
+  tracking: ["job-application-tracker", "timezone-planner", "date-calculator"],
+} as const;
+
+export const creatorToolGroups = {
+  visuals: [
+    "image-compressor",
+    "screenshot-studio",
+    "svg-optimizer",
+    "color-tools",
+    "exif-viewer-remover",
+    "qr-code-generator",
+  ],
+  social: [
+    "linkedin-carousel-maker",
+    "caption-formatter",
+    "utm-link-builder",
+    "lorem-ipsum-generator",
+  ],
+  media: ["screen-recorder", "speech-to-text", "text-to-speech"],
+} as const;
+
+export const developerToolGroups = {
+  data: [
+    "json-formatter",
+    "sql-formatter",
+    "json-to-typescript",
+    "json-yaml-converter",
+    "csv-json-converter",
+    "fake-data-generator",
+  ],
+  security: [
+    "jwt-decoder",
+    "base64-url",
+    "hash-generator",
+    "uuid-generator",
+    "timestamp-converter",
+  ],
+  qa: [
+    "regex-tester",
+    "qa-bug-report",
+    "diff-viewer",
+    "cron-builder",
+    "curl-to-code",
+    "html-playground",
+    "code-to-image",
+    "ip-inspector",
   ],
 } as const;
 
@@ -53,28 +124,37 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Students",
     headline: "From assignments to graduation.",
     description:
-      "Get PDFs ready to submit, write lab reports, and plan your path to graduation in your browser.",
+      "Write lab reports in LaTeX, format citations, plot graphs, and plan your path to graduation in your browser.",
     metaDescription:
-      "Free browser tools for students. Compress and combine assignment PDFs, write lab reports in LaTeX, and plan your credits and thesis.",
+      "Free browser tools for students. Write lab reports in LaTeX, generate citations, plot graphs, and plan your credits and thesis.",
     accent: "lime",
-    toolSlugs: Object.values(studentToolGroups).flat(),
+    toolSlugs: rankToolSlugs(
+      [
+        "latex-editor",
+        "graduation-thesis-planner",
+        "citation-generator",
+        "class-schedule-maker",
+        "graphing-calculator",
+      ],
+      studentToolGroups
+    ),
     workflows: [
       {
-        title: "Submit an assignment packet",
-        description: "Turn scans into one compressed PDF ready for upload.",
+        title: "Write and cite a lab report",
+        description: "Compile equations in LaTeX, format references, and compare draft revisions.",
         steps: [
-          { slug: "image-to-pdf", label: "Image to PDF" },
-          { slug: "pdf-merge-split", label: "Merge PDF" },
-          { slug: "pdf-compressor", label: "Compress PDF" },
+          { slug: "latex-editor", label: "LaTeX Editor" },
+          { slug: "citation-generator", label: "Citation Generator" },
+          { slug: "pdf-compare", label: "PDF Compare" },
         ],
       },
       {
         title: "Export clean lecture notes",
-        description: "Draft in Markdown and export formatted pages.",
+        description: "Draft in Markdown and export formatted PDF pages.",
         steps: [
           { slug: "markdown-editor", label: "Markdown Editor" },
           { slug: "markdown-to-pdf", label: "Markdown to PDF" },
-          { slug: "pdf-editor", label: "Sign or Annotate" },
+          { slug: "notes", label: "Notes" },
         ],
       },
     ],
@@ -85,24 +165,20 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Job Seekers",
     headline: "Prepare CVs, ID photos, and application PDFs in minutes.",
     description:
-      "Build a CV, resize ID photos, shrink PDFs under portal size limits, and combine certificates.",
+      "Build a CV, resize ID photos, protect KTP/KK scans, shrink PDFs under portal size limits, and track applications.",
     metaDescription:
       "Free browser tools for job seekers: build a CV, resize ID photos, compress PDFs under portal limits, and merge certificates.",
     accent: "orange",
-    toolSlugs: [
-      "pas-foto-studio",
-      "job-application-tracker",
-      "watermark-ktp-kk",
-      "cv-builder",
-      "image-resizer",
-      "image-compressor",
-      "pdf-compressor",
-      "pdf-merge-split",
-      "image-to-pdf",
-      "word-to-pdf",
-      "pdf-editor",
-      "heic-to-jpg",
-    ],
+    toolSlugs: rankToolSlugs(
+      [
+        "cv-builder",
+        "pas-foto-studio",
+        "job-application-tracker",
+        "watermark-ktp-kk",
+        "pdf-compressor",
+      ],
+      jobSeekerToolGroups
+    ),
     workflows: [
       {
         title: "Build a single application PDF",
@@ -116,11 +192,11 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       },
       {
         title: "Prepare portal-ready ID photos",
-        description: "Convert iPhone shots, resize dimensions, and optimize file size.",
+        description: "Convert iPhone shots, resize dimensions, and create ID photo sheets.",
         steps: [
           { slug: "heic-to-jpg", label: "HEIC to JPG" },
           { slug: "image-resizer", label: "Resize Photo" },
-          { slug: "image-compressor", label: "Compress Image" },
+          { slug: "pas-foto-studio", label: "Pas Foto Studio" },
         ],
       },
     ],
@@ -131,29 +207,26 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Creators",
     headline: "Prepare visuals, captions, campaign links, and recordings in your browser.",
     description:
-      "Compress and resize images, format captions, tag campaign links, record your screen, and transcribe voice.",
+      "Design LinkedIn carousels, compress images, annotate screenshots, record your screen, and format captions.",
     metaDescription:
-      "Free browser tools for creators: image compressor, resizer, code to image, SVG optimizer, screen recorder, color tools, and voice studio.",
+      "Free browser tools for creators: LinkedIn carousel maker, image compressor, screenshot studio, SVG optimizer, screen recorder, and voice studio.",
     accent: "lilac",
-    toolSlugs: [
-      "caption-formatter",
-      "utm-link-builder",
-      "image-compressor",
-      "image-resizer",
-      "code-to-image",
-      "screenshot-studio",
-      "svg-optimizer",
-      "screen-recorder",
-      "color-tools",
-      "speech-to-text",
-      "text-to-speech",
-    ],
+    toolSlugs: rankToolSlugs(
+      [
+        "linkedin-carousel-maker",
+        "image-compressor",
+        "screenshot-studio",
+        "screen-recorder",
+        "caption-formatter",
+      ],
+      creatorToolGroups
+    ),
     workflows: [
       {
         title: "Ship lightweight web assets",
-        description: "Resize dimensions and compress images before publishing.",
+        description: "Annotate screenshots, compress images, and optimize SVGs before publishing.",
         steps: [
-          { slug: "image-resizer", label: "Resize Image" },
+          { slug: "screenshot-studio", label: "Screenshot Studio" },
           { slug: "image-compressor", label: "Compress Image" },
           { slug: "svg-optimizer", label: "Optimize SVG" },
         ],
@@ -178,19 +251,16 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     metaDescription:
       "Free browser tools for developers: JSON formatter, JWT decoder, regex tester, SQL formatter, Base64, diff viewer, cron builder, and bug reports.",
     accent: "green",
-    toolSlugs: [
-      "json-formatter",
-      "jwt-decoder",
-      "regex-tester",
-      "sql-formatter",
-      "base64-url",
-      "screen-recorder",
-      "qa-bug-report",
-      "screenshot-studio",
-      "diff-viewer",
-      "cron-builder",
-      "json-to-typescript",
-    ],
+    toolSlugs: rankToolSlugs(
+      [
+        "json-formatter",
+        "jwt-decoder",
+        "regex-tester",
+        "sql-formatter",
+        "qa-bug-report",
+      ],
+      developerToolGroups
+    ),
     workflows: [
       {
         title: "Inspect an API token or payload",
@@ -204,9 +274,9 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       {
         title: "Capture a reproducible bug",
         description:
-          "Record the reproduction and package it with network/console context.",
+          "Inspect network context, convert cURL requests, and package a clean bug report.",
         steps: [
-          { slug: "screen-recorder", label: "Screen Recorder" },
+          { slug: "ip-inspector", label: "IP Inspector" },
           { slug: "qa-bug-report", label: "QA Bug Report" },
         ],
       },

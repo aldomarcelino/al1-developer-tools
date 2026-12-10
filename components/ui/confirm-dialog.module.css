@@ -21,7 +21,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(25, 26, 21, 0.45);
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   overflow: hidden;

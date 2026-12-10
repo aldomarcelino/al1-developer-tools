@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 export type Point = { x: number; y: number };
 export type DrawingTool =
   "pointer" | "zoom" | "pen" | "arrow" | "rectangle" | "circle" | "text" | "spotlight";
@@ -146,7 +147,7 @@ export function renderEffects(
       p = click.point;
     ctx.save();
     ctx.globalAlpha = 1 - progress;
-    ctx.strokeStyle = click.right ? "#fb7185" : "#facc15";
+    ctx.strokeStyle = click.right ? BRAND_COLORS.error : BRAND_COLORS.orange;
     ctx.fillStyle = "rgba(250,204,21,.16)";
     ctx.lineWidth = (3 * height) / 720;
     ctx.beginPath();

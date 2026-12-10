@@ -2,9 +2,25 @@
 
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { PdfCompareCopy } from "../lib/i18n";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { MatchStatus, PagePair } from "../types";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import styles from "../styles.module.css";
+
+const extraCopyByLocale = {
+  en: {
+    collapse: "Collapse",
+    pageFilters: "Page filters",
+    textCount: (n: number) => `${n} text`,
+  },
+  id: {
+    collapse: "Tutup panel",
+    pageFilters: "Filter halaman",
+    textCount: (n: number) => `${n} teks`,
+  },
+} as const;
 
 export type PageFilter = "all" | "changed" | MatchStatus;
 
@@ -29,6 +45,8 @@ export function PageNavigator({
   onChangeFilter,
   onSelectPair,
 }: Props) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   if (collapsed) {
     return (
       <aside className={styles.collapsedRail} aria-label={copy.navigatorTitle}>
@@ -55,12 +73,12 @@ export function PageNavigator({
         <span>
           {copy.navigatorTitle} ({visiblePairs.length})
         </span>
-        <ActionButton iconOnly aria-label="Collapse" onClick={onToggleCollapse}>
+        <ActionButton iconOnly aria-label={extra.collapse} onClick={onToggleCollapse}>
           <PanelLeftClose size={14} />
         </ActionButton>
       </div>
 
-      <div className={styles.filterBar} role="group" aria-label="Page filters">
+      <div className={styles.filterBar} role="group" aria-label={extra.pageFilters}>
         {(
           [
             ["all", copy.filterAll],
@@ -100,7 +118,7 @@ export function PageNavigator({
               </span>
             </div>
             <div className={styles.fileMeta}>
-              {pair.textChanges.length} text
+              {extra.textCount(pair.textChanges.length)}
               {pair.visualDiff
                 ? ` · ${pair.visualDiff.changePercent.toFixed(1)}% visual`
                 : ""}

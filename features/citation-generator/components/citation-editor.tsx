@@ -9,6 +9,7 @@ import { detectCitationInput } from "../lib/input-detector";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
 export const SOURCE_TYPE_OPTIONS: Array<{ value: CslItemType; label: string }> = [
@@ -33,6 +34,89 @@ export const SOURCE_TYPE_OPTIONS: Array<{ value: CslItemType; label: string }> =
   { value: "document", label: "Other Academic Source" },
 ];
 
+const SOURCE_TYPE_OPTIONS_ID: Array<{ value: CslItemType; label: string }> = [
+  { value: "article-journal", label: "Artikel Jurnal" },
+  { value: "book", label: "Buku" },
+  { value: "chapter", label: "Bab Buku" },
+  { value: "webpage", label: "Situs Web / Halaman Web" },
+  { value: "paper-conference", label: "Makalah Konferensi" },
+  { value: "thesis", label: "Skripsi / Tesis / Disertasi" },
+  { value: "report", label: "Laporan / Dokumen Teknis" },
+  { value: "legislation", label: "Peraturan Pemerintah / UU (UU/PP)" },
+  { value: "article-newspaper", label: "Artikel Koran" },
+  { value: "article-magazine", label: "Artikel Majalah" },
+  { value: "motion_picture", label: "YouTube / Video Daring" },
+  { value: "broadcast", label: "Podcast / Siaran" },
+  { value: "post-weblog", label: "Blog / Unggahan Media Sosial" },
+  { value: "dataset", label: "Dataset" },
+  { value: "software", label: "Perangkat Lunak / Kode" },
+  { value: "legal_case", label: "Dokumen / Kasus Hukum" },
+  { value: "entry-encyclopedia", label: "Entri Ensiklopedia" },
+  { value: "speech", label: "Slide Kuliah / Presentasi" },
+  { value: "document", label: "Sumber Akademik Lainnya" },
+];
+
+const copyByLocale = {
+  en: {
+    venueUniversity: "University",
+    venueOrg: "Issuing organization",
+    venuePublisher: "Publisher",
+    venueWebsite: "Website name",
+    venueJournal: "Journal name",
+    venueContainer: "Publication / container",
+    sourceTitle: "Source title",
+    sourceTitlePlaceholder: "Enter the title as it appears on the source…",
+    sourceType: "Source type",
+    publicationYear: "Publication year",
+    yearPlaceholder: "e.g. 2024",
+    authorsLegend: "Authors",
+    noAuthorsHint: "If the source has no named author, leave this blank.",
+    authorN: (n: number) => `Author ${n}`,
+    removeAuthorAria: (n: number) => `Remove author ${n}`,
+    singleNameLabel: "Single name or organization",
+    nameAsPublished: "Name as published",
+    givenName: "Given name",
+    familyName: "Family name",
+    addAuthor: "Add author",
+    identifiersTitle: "Identifiers & additional details",
+    volume: "Volume",
+    issue: "Issue",
+    page: "Pages",
+    publisher: "Publisher",
+    edition: "Edition",
+    chapter: "Chapter or tag",
+  },
+  id: {
+    venueUniversity: "Universitas",
+    venueOrg: "Institusi penerbit",
+    venuePublisher: "Penerbit",
+    venueWebsite: "Nama situs web",
+    venueJournal: "Nama jurnal",
+    venueContainer: "Publikasi / wadah",
+    sourceTitle: "Judul sumber",
+    sourceTitlePlaceholder: "Masukkan judul sesuai yang tertera pada sumber…",
+    sourceType: "Jenis sumber",
+    publicationYear: "Tahun terbit",
+    yearPlaceholder: "mis. 2024",
+    authorsLegend: "Penulis",
+    noAuthorsHint: "Jika sumber tidak memiliki penulis, biarkan kosong.",
+    authorN: (n: number) => `Penulis ${n}`,
+    removeAuthorAria: (n: number) => `Hapus penulis ${n}`,
+    singleNameLabel: "Nama tunggal atau organisasi",
+    nameAsPublished: "Nama sesuai publikasi",
+    givenName: "Nama depan",
+    familyName: "Nama belakang",
+    addAuthor: "Tambah penulis",
+    identifiersTitle: "Pengenal & detail tambahan",
+    volume: "Volume",
+    issue: "Edisi / Nomor",
+    page: "Halaman",
+    publisher: "Penerbit",
+    edition: "Cetakan / Edisi",
+    chapter: "Bab atau tag",
+  },
+} as const;
+
 interface CitationEditorProps {
   item: CslItem;
   onChange: (next: CslItem) => void;
@@ -46,6 +130,9 @@ export function CitationEditor({
   titleRef,
   titleError,
 }: CitationEditorProps) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
+  const sourceTypeOptions = locale === "id" ? SOURCE_TYPE_OPTIONS_ID : SOURCE_TYPE_OPTIONS;
   const authors = item.author ?? [];
   const year = item.issued?.["date-parts"]?.[0]?.[0];
   const publisher =
@@ -53,16 +140,16 @@ export function CitationEditor({
   const venue = publisher ? "publisher" : "container-title";
   const venueLabel =
     item.type === "thesis"
-      ? "University"
+      ? c.venueUniversity
       : item.type === "report"
-        ? "Issuing organization"
+        ? c.venueOrg
         : publisher
-          ? "Publisher"
+          ? c.venuePublisher
           : item.type === "webpage"
-            ? "Website name"
+            ? c.venueWebsite
             : item.type === "article-journal"
-              ? "Journal name"
-              : "Publication / container";
+              ? c.venueJournal
+              : c.venueContainer;
   function updateAuthor(index: number, author: CslName) {
     onChange({
       ...item,
@@ -75,8 +162,8 @@ export function CitationEditor({
       <TextField
         ref={titleRef}
         name="citation-title"
-        label="Source title"
-        placeholder="Enter the title as it appears on the source…"
+        label={c.sourceTitle}
+        placeholder={c.sourceTitlePlaceholder}
         required
         value={item.title}
         error={titleError}
@@ -84,18 +171,18 @@ export function CitationEditor({
       />
       <div className={styles.grid2}>
         <div className={styles.selectField}>
-          <span>Source type</span>
+          <span>{c.sourceType}</span>
           <SearchableSelect
-            ariaLabel="Source type"
+            ariaLabel={c.sourceType}
             value={item.type}
             onChange={(type) => onChange({ ...item, type })}
-            options={SOURCE_TYPE_OPTIONS}
+            options={sourceTypeOptions}
           />
         </div>
         <TextField
           name="citation-year"
-          label="Publication year"
-          placeholder="e.g. 2024"
+          label={c.publicationYear}
+          placeholder={c.yearPlaceholder}
           inputMode="numeric"
           maxLength={4}
           value={year ? String(year) : ""}
@@ -110,23 +197,21 @@ export function CitationEditor({
         />
       </div>
       <fieldset className={styles.authors}>
-        <legend>Authors</legend>
+        <legend>{c.authorsLegend}</legend>
         {!authors.length && (
-          <p className={styles.muted}>
-            If the source has no named author, leave this blank.
-          </p>
+          <p className={styles.muted}>{c.noAuthorsHint}</p>
         )}
         {authors.map((author, index) => {
           const isLiteral = author.literal !== undefined;
           return (
             <div key={index} className={styles.authorRow}>
               <div className={styles.toolbarRow}>
-                <strong>Author {index + 1}</strong>
+                <strong>{c.authorN(index + 1)}</strong>
                 <ActionButton
                   iconOnly
                   size="sm"
                   dangerHover
-                  aria-label={`Remove author ${index + 1}`}
+                  aria-label={c.removeAuthorAria(index + 1)}
                   onClick={() =>
                     onChange({ ...item, author: authors.filter((_, i) => i !== index) })
                   }
@@ -149,12 +234,12 @@ export function CitationEditor({
                     }
                   }}
                 />
-                Single name or organization
+                {c.singleNameLabel}
               </label>
               {isLiteral ? (
                 <TextField
                   name={`citation-author-${index}-name`}
-                  label="Name as published"
+                  label={c.nameAsPublished}
                   value={author.literal ?? ""}
                   placeholder="e.g. Soekarno"
                   onChange={(event) =>
@@ -165,7 +250,7 @@ export function CitationEditor({
                 <div className={styles.grid2}>
                   <TextField
                     name={`citation-author-${index}-given`}
-                    label="Given name"
+                    label={c.givenName}
                     value={author.given ?? ""}
                     onChange={(event) =>
                       updateAuthor(index, { ...author, given: event.target.value })
@@ -173,7 +258,7 @@ export function CitationEditor({
                   />
                   <TextField
                     name={`citation-author-${index}-family`}
-                    label="Family name"
+                    label={c.familyName}
                     value={author.family ?? ""}
                     onChange={(event) =>
                       updateAuthor(index, { ...author, family: event.target.value })
@@ -190,7 +275,7 @@ export function CitationEditor({
             onChange({ ...item, author: [...authors, { given: "", family: "" }] })
           }
         >
-          <Plus size={15} aria-hidden="true" /> Add author
+          <Plus size={15} aria-hidden="true" /> {c.addAuthor}
         </ActionButton>
       </fieldset>
       <TextField
@@ -201,7 +286,7 @@ export function CitationEditor({
           onChange({ ...item, [venue]: event.target.value || undefined })
         }
       />
-      <Accordion title="Identifiers & additional details" variant="inline">
+      <Accordion title={c.identifiersTitle} variant="inline">
         <div className={styles.editorFields}>
           <div className={styles.grid2}>
             <TextField
@@ -234,12 +319,12 @@ export function CitationEditor({
           <div className={styles.grid3}>
             {(
               [
-                ["volume", "Volume"],
-                ["issue", "Issue"],
-                ["page", "Pages"],
-                ...(!publisher ? ([["publisher", "Publisher"]] as const) : []),
-                ["edition", "Edition"],
-                ["_chapter", "Chapter or tag"],
+                ["volume", c.volume],
+                ["issue", c.issue],
+                ["page", c.page],
+                ...(!publisher ? ([["publisher", c.publisher]] as const) : []),
+                ["edition", c.edition],
+                ["_chapter", c.chapter],
               ] as const
             ).map(([key, label]) => (
               <TextField

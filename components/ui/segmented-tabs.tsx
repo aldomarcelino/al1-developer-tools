@@ -14,7 +14,8 @@ export interface SegmentedTabsProps<T extends string = string> {
   onChange: (value: T) => void;
   options: readonly TabOption<T>[] | TabOption<T>[];
   className?: string;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
+  mobileSize?: "xs" | "sm" | "md";
   ariaLabel?: string;
   idPrefix?: string;
 }
@@ -33,6 +34,7 @@ export function SegmentedTabs<T extends string = string>({
   options,
   className = "",
   size = "md",
+  mobileSize,
   ariaLabel = "Options",
   idPrefix,
 }: SegmentedTabsProps<T>) {
@@ -76,7 +78,7 @@ export function SegmentedTabs<T extends string = string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`segmented-tabs-container ${size === "sm" ? "size-sm" : ""} ${className}`.trim()}
+      className={`segmented-tabs-container ${size !== "md" ? `size-${size}` : ""} ${mobileSize ? `mobile-size-${mobileSize}` : ""} ${className}`.trim()}
     >
       {/* Sliding active indicator pill */}
       <div

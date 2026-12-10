@@ -84,7 +84,7 @@
   overflow: hidden;
   min-width: 0;
   border-radius: 12px;
-  background: #071c20;
+  background: var(--lilac-dark);
   width: 100%;
 }
 .stage video {
@@ -119,7 +119,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 8%);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .recordStatus {
   display: flex;
@@ -132,7 +132,7 @@
   color: var(--muted);
 }
 .rec {
-  color: #dc3545;
+  color: var(--error);
 }
 .muted {
   color: var(--muted);
@@ -180,7 +180,7 @@
 .swatch {
   width: 15px;
   height: 15px;
-  border: 1px solid rgb(0 0 0 / 20%);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: 50%;
 }
 .check {
@@ -226,9 +226,9 @@
 }
 
 .hubCard.featured {
-  border-color: rgba(16, 62, 59, 0.4);
-  background: linear-gradient(180deg, rgba(16, 62, 59, 0.04) 0%, var(--surface) 100%);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+  border-color: color-mix(in srgb, var(--palette-lilac) 40%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--palette-lilac) 4%, transparent) 0%, var(--surface) 100%);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--ink) 3%, transparent);
 }
 
 .hubHeader {
@@ -249,8 +249,8 @@
 }
 
 .hubCard.featured .hubIconWrap {
-  background: #103e3b;
-  color: #fff;
+  background: var(--lilac-dark);
+  color: #ffffff;
 }
 
 .hubBadge {
@@ -264,9 +264,9 @@
 }
 
 .hubBadge.recommended {
-  background: #eef3f2;
-  color: #103e3b;
-  border-color: rgba(16, 62, 59, 0.2);
+  background: color-mix(in srgb, var(--palette-green) 24%, var(--surface));
+  color: var(--lilac-dark);
+  border-color: color-mix(in srgb, var(--palette-lilac) 20%, transparent);
 }
 
 .hubBody h3 {
@@ -375,11 +375,11 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #eef3f2;
-  color: #103e3b;
+  background: color-mix(in srgb, var(--palette-green) 24%, var(--surface));
+  color: var(--lilac-dark);
   font-size: 11px;
   font-weight: 600;
-  border: 1px solid rgba(16, 62, 59, 0.2);
+  border: 1px solid color-mix(in srgb, var(--palette-lilac) 20%, transparent);
 }
 
 .badgeItem {
@@ -479,15 +479,15 @@
 }
 
 .featureCard:hover {
-  border-color: rgba(16, 62, 59, 0.4);
+  border-color: color-mix(in srgb, var(--palette-lilac) 40%, transparent);
 }
 
 .featureIconWrap {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #eef3f2;
-  color: #103e3b;
+  background: color-mix(in srgb, var(--palette-green) 24%, var(--surface));
+  color: var(--lilac-dark);
   display: grid;
   place-items: center;
   margin-bottom: 4px;
@@ -526,7 +526,7 @@
 }
 
 .shortcutCard:hover {
-  border-color: rgba(16, 62, 59, 0.4);
+  border-color: color-mix(in srgb, var(--palette-lilac) 40%, transparent);
 }
 
 .shortcutKeys {
@@ -548,7 +548,7 @@
   background: var(--soft);
   color: var(--text);
   font: 500 11px/1 var(--font-code, monospace);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .shortcutKeys span {
@@ -956,7 +956,7 @@
   flex-shrink: 0;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #000;
+  background: var(--ink);
   overflow: hidden;
 }
 
@@ -966,7 +966,7 @@
   max-height: none;
   display: block;
   object-fit: contain;
-  background: #000;
+  background: var(--ink);
 }
 
 .statsGrid {

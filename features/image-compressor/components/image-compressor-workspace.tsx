@@ -23,7 +23,42 @@ import type { ImageFormat } from "../lib/image-tools";
 import { ImageExportSettings } from "./image-export-settings";
 import { ImageComparison } from "./image-comparison";
 
+import { useI18n } from "@/lib/i18n/context";
+
+const copyByLocale = {
+  en: {
+    downloadedZip: (count: number) => `Downloaded ${count} images as ZIP.`,
+    zipError: "Could not create ZIP. Download images individually.",
+    title: "Image Compressor & Converter",
+    dropLabel: "Add images to compress",
+    dropTitle: "Drop images here, paste from clipboard, or browse",
+    dropDesc:
+      "Fast, lossy & lossless compression directly inside your browser. No data leaves your computer.",
+    dropHint: "Up to 20 images · 30 MB each · 150 MB total · Or press Cmd+V / Ctrl+V anywhere",
+    browseImages: "Browse images",
+    samplesAdded: "Three sample images added. Select any image to compare.",
+    trySample: "Try sample batch",
+    comparing: "Comparing",
+  },
+  id: {
+    downloadedZip: (count: number) => `${count} gambar berhasil diunduh sebagai ZIP.`,
+    zipError: "Gagal membuat file ZIP. Coba unduh gambar satu per satu.",
+    title: "Kompresor & Konverter Gambar",
+    dropLabel: "Tambah gambar untuk dikompres",
+    dropTitle: "Letakkan gambar di sini, tempel dari clipboard, atau pilih file",
+    dropDesc:
+      "Kompresi cepat, lossy maupun lossless langsung di browser. Tidak ada data yang dikirim keluar.",
+    dropHint: "Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan Cmd+V / Ctrl+V di mana saja",
+    browseImages: "Pilih gambar",
+    samplesAdded: "Tiga gambar contoh ditambahkan. Pilih gambar mana saja untuk membandingkan.",
+    trySample: "Coba contoh batch",
+    comparing: "Membandingkan",
+  },
+} as const;
+
 export function ImageCompressorWorkspace() {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [settings, setSettings] = useState<ExportSettings>({
     format: "image/webp",
     quality: 80,
@@ -119,12 +154,12 @@ export function ImageCompressorWorkspace() {
         new Blob([archive], { type: "application/zip" }),
         "ramupod-images.zip"
       );
-      setNoticeWithTimeout(`Downloaded ${ready.length} images as ZIP.`);
+      setNoticeWithTimeout(copy.downloadedZip(ready.length));
     } catch (error) {
       setNoticeWithTimeout(
         error instanceof Error
           ? error.message
-          : "Could not create ZIP. Download images individually."
+          : copy.zipError
       );
     } finally {
       setZipping(false);
@@ -189,20 +224,27 @@ export function ImageCompressorWorkspace() {
         variant="stacked"
         className={styles.dropArea}
         hidden={batch.items.length > 0}
-        label="Add images to compress"
+        label={copy.dropLabel}
         inputRef={fileInputRef}
         accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif"
         multiple
         icon={<Upload size={28} />}
-        title="Drop images here, paste from clipboard, or browse"
-        description="Fast, lossy & lossless compression directly inside your browser. No data leaves your computer."
+        title={copy.dropTitle}
+        description={copy.dropDesc}
         hint={
-          <>
-            Up to 20 images · 30 MB each · 150 MB total · Or press <kbd>Cmd+V</kbd> /{" "}
-            <kbd>Ctrl+V</kbd> anywhere
-          </>
+          locale === "id" ? (
+            <>
+              Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan <kbd>Cmd+V</kbd> /{" "}
+              <kbd>Ctrl+V</kbd> di mana saja
+            </>
+          ) : (
+            <>
+              Up to 20 images · 30 MB each · 150 MB total · Or press <kbd>Cmd+V</kbd> /{" "}
+              <kbd>Ctrl+V</kbd> anywhere
+            </>
+          )
         }
-        buttonLabel="Browse images"
+        buttonLabel={copy.browseImages}
         buttonIcon={<FolderOpen size={14} />}
         onFiles={addFiles}
         actions={
@@ -214,13 +256,11 @@ export function ImageCompressorWorkspace() {
                 new File([sample], "sample-mountains.jpg", { type: sample.type }),
                 new File([sample], "sample-sunset.jpg", { type: sample.type }),
               ]);
-              setNoticeWithTimeout(
-                "Three sample images added. Select any image to compare."
-              );
+              setNoticeWithTimeout(copy.samplesAdded);
             }}
           >
             <Sparkles size={14} />
-            Try sample batch
+            {copy.trySample}
           </ActionButton>
         }
       />
@@ -228,7 +268,7 @@ export function ImageCompressorWorkspace() {
         /* Image Loaded View */
         <>
           <p className="compressor-selected-label">
-            Comparing <strong>{source.file.name}</strong>
+            {copy.comparing} <strong>{source.file.name}</strong>
           </p>
 
           <ImageExportSettings

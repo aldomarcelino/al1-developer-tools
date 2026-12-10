@@ -2,17 +2,17 @@ import { ArrowLeftRight, Download, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import styles from "@/styles/shared/toolkit.module.css";
 import { interleaveScanPages, type LoadedPdf, type PdfPageRef } from "../lib/pdf";
 import pdfStyles from "../styles.module.css";
-import type { scanCopy } from "./scan-copy";
 
 export type ScanSettings = { frontId: string; backId: string; reverseBack: boolean };
 
 type Props = {
   sources: readonly LoadedPdf[];
   settings: ScanSettings;
-  copy: (typeof scanCopy)["en" | "id"];
+  copy: Dictionary["pdfScanInterleave"];
   busy: boolean;
   onChange: (next: ScanSettings) => void;
   onExport: (pages: PdfPageRef[]) => void;
@@ -34,9 +34,11 @@ export function ScanInterleave({
     sources.find((source) => source.id !== front?.id);
   const pages =
     front && back ? interleaveScanPages(front, back, settings.reverseBack) : null;
+  const pagesCount = (count: number) =>
+    (count === 1 ? copy.pagesSingular : copy.pagesPlural).replace("{count}", String(count));
   const options = sources.map((source, index) => ({
     value: source.id,
-    label: `${index + 1}. ${source.name} · ${copy.pagesCount(source.document.getPageCount())}`,
+    label: `${index + 1}. ${source.name} · ${pagesCount(source.document.getPageCount())}`,
   }));
   const previewLimit = 8;
 
@@ -101,18 +103,20 @@ export function ScanInterleave({
           {pages ? (
             <div>
               <h3>
-                {copy.order} · {copy.pagesCount(pages.length)}
+                {copy.order} · {pagesCount(pages.length)}
               </h3>
               <ol className={pdfStyles.scanOrder}>
                 {pages.slice(0, previewLimit).map((page) => (
                   <li key={`${page.sourceId}-${page.pageIndex}`}>
                     {page.sourceId === front.id ? copy.front : copy.back} ·{" "}
-                    {copy.page(page.pageIndex + 1)}
+                    {copy.page.replace("{count}", String(page.pageIndex + 1))}
                   </li>
                 ))}
               </ol>
               {pages.length > previewLimit && (
-                <p className={styles.hint}>{copy.more(pages.length - previewLimit)}</p>
+                <p className={styles.hint}>
+                  {copy.more.replace("{count}", String(pages.length - previewLimit))}
+                </p>
               )}
             </div>
           ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -20,6 +21,7 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import {
   type ImageFormat,
   type ScaleOption,
@@ -43,7 +45,86 @@ import { PagePreviewCard } from "./page-preview-card";
 import styles from "@/styles/shared/toolkit.module.css";
 import local from "../pdf-to-image.module.css";
 
+const copyByLocale = {
+  en: {
+    invalidPdf: "Invalid PDF file.",
+    loadingPdf: "Loading PDF document...",
+    noPagesError: "This PDF does not contain any pages.",
+    maxPagesError: (total: number, max: number) =>
+      `This document contains ${total} pages. Ramupod is limited to ${max} pages per file for browser performance.`,
+    renderingFirst: (total: number) => `Rendering 1 of ${total} pages...`,
+    renderingPage: (page: number, total: number) =>
+      `Rendering page ${page} of ${total}...`,
+    canvasError: "Failed to initialize canvas context.",
+    finishedRendering: (total: number) => `Finished rendering ${total} pages!`,
+    convertedNotice: (total: number, format: string) =>
+      `Successfully converted ${total} page(s) to ${format} format.`,
+    convertFailed: "Failed to convert this PDF.",
+    downloadedZip: (total: number, filename: string) =>
+      `Downloaded all ${total} pages in "${filename}".`,
+    zipFailed: "Failed to create ZIP archive.",
+    title: "PDF to Image",
+    dropLabel: "Upload PDF file",
+    dropTitle: "Convert PDF to JPG, PNG, or WebP",
+    dropDesc:
+      "Drop your PDF here. Each page will be rendered into high-resolution images in your browser.",
+    dropHint: "Supports PDF files up to 50 MB and 100 pages.",
+    selectPdf: "Select PDF",
+    pagesCountMeta: (n: number) => `* ${n} page(s)`,
+    chooseAnother: "Choose Another PDF",
+    outputFormat: "Output Format",
+    outputFormatAria: "Select output image format",
+    resolutionScale: "Resolution Scale",
+    resolutionScaleAria: "Select resolution scale",
+    rerender: "Re-render Images",
+    downloadAllCount: (n: number) => `Download All as ZIP (${n})`,
+    renderedPages: "Rendered Pages",
+    pageSingular: "Page",
+    pagePlural: "Pages",
+    downloadAllZip: "Download All as ZIP",
+  },
+  id: {
+    invalidPdf: "File PDF tidak valid.",
+    loadingPdf: "Memuat dokumen PDF...",
+    noPagesError: "PDF ini tidak memiliki halaman.",
+    maxPagesError: (total: number, max: number) =>
+      `Dokumen ini berisi ${total} halaman. Ramupod membatasi hingga ${max} halaman per file agar performa browser tetap lancar.`,
+    renderingFirst: (total: number) => `Merender 1 dari ${total} halaman...`,
+    renderingPage: (page: number, total: number) =>
+      `Merender halaman ${page} dari ${total}...`,
+    canvasError: "Gagal menyiapkan konteks kanvas.",
+    finishedRendering: (total: number) => `Selesai merender ${total} halaman!`,
+    convertedNotice: (total: number, format: string) =>
+      `Berhasil mengonversi ${total} halaman ke format ${format}.`,
+    convertFailed: "Gagal mengonversi PDF ini.",
+    downloadedZip: (total: number, filename: string) =>
+      `Semua ${total} halaman berhasil diunduh dalam "${filename}".`,
+    zipFailed: "Gagal membuat arsip ZIP.",
+    title: "PDF ke Gambar",
+    dropLabel: "Unggah file PDF",
+    dropTitle: "Ubah PDF ke JPG, PNG, atau WebP",
+    dropDesc:
+      "Letakkan file PDF di sini. Setiap halaman akan dirender menjadi gambar resolusi tinggi langsung di browser.",
+    dropHint: "Mendukung file PDF hingga 50 MB dan 100 halaman.",
+    selectPdf: "Pilih PDF",
+    pagesCountMeta: (n: number) => `* ${n} halaman`,
+    chooseAnother: "Pilih PDF Lain",
+    outputFormat: "Format Output",
+    outputFormatAria: "Pilih format gambar output",
+    resolutionScale: "Skala Resolusi",
+    resolutionScaleAria: "Pilih skala resolusi",
+    rerender: "Render Ulang Gambar",
+    downloadAllCount: (n: number) => `Unduh Semua sebagai ZIP (${n})`,
+    renderedPages: "Halaman Hasil Render",
+    pageSingular: "Halaman",
+    pagePlural: "Halaman",
+    downloadAllZip: "Unduh Semua sebagai ZIP",
+  },
+} as const;
+
 export function PdfToImageWorkspace() {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<RenderedPage[]>([]);
   const [options, setOptions] = useState<ConversionOptions>({
@@ -99,7 +180,7 @@ export function PdfToImageWorkspace() {
   async function startConversion(pdfFile: File, currentOptions: ConversionOptions) {
     const validation = validatePdfFile(pdfFile);
     if (!validation.valid) {
-      setError(validation.error ?? "Invalid PDF file.");
+      setError(validation.error ?? copy.invalidPdf);
       return;
     }
 
@@ -118,7 +199,7 @@ export function PdfToImageWorkspace() {
       current: 0,
       total: 0,
       status: "loading",
-      message: "Loading PDF document...",
+      message: copy.loadingPdf,
     });
 
     try {
@@ -136,13 +217,11 @@ export function PdfToImageWorkspace() {
       const totalPages = pdfDoc.numPages;
 
       if (totalPages <= 0) {
-        throw new Error("This PDF does not contain any pages.");
+        throw new Error(copy.noPagesError);
       }
 
       if (totalPages > PDF_LIMITS.maxPages) {
-        throw new Error(
-          `This document contains ${totalPages} pages. Ramupod is limited to ${PDF_LIMITS.maxPages} pages per file for browser performance.`
-        );
+        throw new Error(copy.maxPagesError(totalPages, PDF_LIMITS.maxPages));
       }
 
       const baseName = sanitizeBaseFilename(pdfFile.name);
@@ -153,7 +232,7 @@ export function PdfToImageWorkspace() {
         current: 0,
         total: totalPages,
         status: "rendering",
-        message: `Rendering 1 of ${totalPages} pages...`,
+        message: copy.renderingFirst(totalPages),
       });
 
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
@@ -163,7 +242,7 @@ export function PdfToImageWorkspace() {
           current: pageNum,
           total: totalPages,
           status: "rendering",
-          message: `Rendering page ${pageNum} of ${totalPages}...`,
+          message: copy.renderingPage(pageNum, totalPages),
         });
 
         const page = await pdfDoc.getPage(pageNum);
@@ -177,11 +256,11 @@ export function PdfToImageWorkspace() {
 
         const context = canvas.getContext("2d", { willReadFrequently: false });
         if (!context) {
-          throw new Error("Failed to initialize canvas context.");
+          throw new Error(copy.canvasError);
         }
 
         // Fill background with white to avoid black background on transparent PDF pages in JPG
-        context.fillStyle = "#ffffff";
+        context.fillStyle = BRAND_COLORS.surface;
         context.fillRect(0, 0, canvasWidth, canvasHeight);
 
         // Render page
@@ -232,17 +311,17 @@ export function PdfToImageWorkspace() {
           current: totalPages,
           total: totalPages,
           status: "done",
-          message: `Finished rendering ${totalPages} pages!`,
+          message: copy.finishedRendering(totalPages),
         });
         trackToolUsed("pdf-to-image");
         setNotice(
-          `Successfully converted ${totalPages} page(s) to ${currentOptions.format.toUpperCase()} format.`
+          copy.convertedNotice(totalPages, currentOptions.format.toUpperCase())
         );
       }
     } catch (cause) {
       if (!abortController.signal.aborted) {
         const errorMsg =
-          cause instanceof Error ? cause.message : "Failed to convert this PDF.";
+          cause instanceof Error ? cause.message : copy.convertFailed;
         setError(errorMsg);
         setProgress((prev) => ({
           ...prev,
@@ -297,11 +376,9 @@ export function PdfToImageWorkspace() {
       const zipFilename = generateZipFilename(baseName);
       const zipBlob = new Blob([zipBytes], { type: "application/zip" });
       downloadBlob(zipBlob, zipFilename);
-      setNotice(`Downloaded all ${pages.length} pages in "${zipFilename}".`);
+      setNotice(copy.downloadedZip(pages.length, zipFilename));
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Failed to create ZIP archive."
-      );
+      setError(cause instanceof Error ? cause.message : copy.zipFailed);
     } finally {
       setIsZipping(false);
     }
@@ -316,7 +393,7 @@ export function PdfToImageWorkspace() {
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <ToolHeader
         toolSlug="pdf-to-image"
-        title="PDF to Image"
+        title={copy.title}
         icon={<Images size={24} />}
       />
 
@@ -327,13 +404,13 @@ export function PdfToImageWorkspace() {
             <DropArea
               variant="stacked"
               iconTone="orange"
-              label="Upload PDF file"
-              title="Convert PDF to JPG, PNG, or WebP"
-              description="Drop your PDF here. Each page will be rendered into high-resolution images in your browser."
-              hint="Supports PDF files up to 50 MB and 100 pages."
+              label={copy.dropLabel}
+              title={copy.dropTitle}
+              description={copy.dropDesc}
+              hint={copy.dropHint}
               accept="application/pdf,.pdf"
               multiple={false}
-              buttonLabel="Select PDF"
+              buttonLabel={copy.selectPdf}
               buttonIcon={<Upload size={15} />}
               loading={isRendering}
               disabled={isRendering}
@@ -360,7 +437,7 @@ export function PdfToImageWorkspace() {
                     </span>
                     {pages.length > 0 && (
                       <span className={local.fileMetaItem}>
-                        * {pages.length} page(s)
+                        {copy.pagesCountMeta(pages.length)}
                       </span>
                     )}
                   </div>
@@ -376,7 +453,7 @@ export function PdfToImageWorkspace() {
                   dangerHover
                 >
                   <X size={14} />
-                  Choose Another PDF
+                  {copy.chooseAnother}
                 </ActionButton>
               </div>
             </div>
@@ -385,24 +462,24 @@ export function PdfToImageWorkspace() {
             <div className={local.optionsCard}>
               <div className={local.optionsGrid}>
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Output Format</span>
+                  <span className={local.optionLabel}>{copy.outputFormat}</span>
                   <CustomSelect
                     value={options.format}
                     onChange={handleFormatChange}
                     options={FORMAT_OPTIONS}
                     disabled={isRendering}
-                    ariaLabel="Select output image format"
+                    ariaLabel={copy.outputFormatAria}
                   />
                 </div>
 
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Resolution Scale</span>
+                  <span className={local.optionLabel}>{copy.resolutionScale}</span>
                   <CustomSelect
                     value={options.scale}
                     onChange={handleScaleChange}
                     options={SCALE_OPTIONS}
                     disabled={isRendering}
-                    ariaLabel="Select resolution scale"
+                    ariaLabel={copy.resolutionScaleAria}
                   />
                 </div>
               </div>
@@ -415,7 +492,7 @@ export function PdfToImageWorkspace() {
                     disabled={isRendering}
                   >
                     <RefreshCw size={15} />
-                    Re-render Images
+                    {copy.rerender}
                   </ActionButton>
                 </div>
 
@@ -427,7 +504,7 @@ export function PdfToImageWorkspace() {
                     loading={isZipping}
                   >
                     <Archive size={15} />
-                    Download All as ZIP ({pages.length})
+                    {copy.downloadAllCount(pages.length)}
                   </ActionButton>
                 )}
               </div>
@@ -475,9 +552,9 @@ export function PdfToImageWorkspace() {
           <div>
             <div className={local.resultsHeader}>
               <div className={local.resultsHeading}>
-                <h3 className={local.resultsTitle}>Rendered Pages</h3>
+                <h3 className={local.resultsTitle}>{copy.renderedPages}</h3>
                 <span className={local.resultsCount}>
-                  {pages.length} {pages.length === 1 ? "Page" : "Pages"}
+                  {pages.length} {pages.length === 1 ? copy.pageSingular : copy.pagePlural}
                 </span>
               </div>
 
@@ -489,7 +566,7 @@ export function PdfToImageWorkspace() {
                 loading={isZipping}
               >
                 <Archive size={14} />
-                Download All as ZIP
+                {copy.downloadAllZip}
               </ActionButton>
             </div>
 

@@ -11,15 +11,23 @@ export function dayKey(day: number) {
 }
 
 export function validDay(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= firstDay && value <= lastDay &&
-    Number.isFinite(ordinal(value)) && dayKey(ordinal(value)) === value;
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    value >= firstDay &&
+    value <= lastDay &&
+    Number.isFinite(ordinal(value)) &&
+    dayKey(ordinal(value)) === value
+  );
 }
 
 export function trackingDay(zone = "", instant = new Date()) {
   const parts = new Intl.DateTimeFormat("en", {
-    timeZone: zone || undefined, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: zone || undefined,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
   }).formatToParts(instant);
-  const values = Object.fromEntries(parts.map(({type, value}) => [type, value]));
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   return [values.year, values.month, values.day].join("-");
 }
 
@@ -33,8 +41,9 @@ export function validZone(zone: string) {
   }
 }
 
-export const weekday = (day: number) => ((day + 4) % 7 + 7) % 7;
-export const weekStart = (day: number, startsOn: number) => day - (weekday(day) - startsOn + 7) % 7;
+export const weekday = (day: number) => (((day + 4) % 7) + 7) % 7;
+export const weekStart = (day: number, startsOn: number) =>
+  day - ((weekday(day) - startsOn + 7) % 7);
 
 export function monthStart(day: number, offset = 0) {
   const value = new Date(day * dayMs);
@@ -43,6 +52,12 @@ export function monthStart(day: number, offset = 0) {
   return value.getTime() / dayMs;
 }
 
-export function displayDate(day: string, locale: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(ordinal(day) * dayMs);
+export function displayDate(
+  day: string,
+  locale: string,
+  options: Intl.DateTimeFormatOptions
+) {
+  return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(
+    ordinal(day) * dayMs
+  );
 }

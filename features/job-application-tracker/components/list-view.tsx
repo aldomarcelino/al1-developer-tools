@@ -5,7 +5,9 @@ import { Archive, ArrowUpDown, Columns3 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
 import type { Locale } from "@/lib/i18n/config";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { getNextActionForApplication, parseLocalDate } from "../lib/attention";
 import {
   APPLICATION_STAGES,

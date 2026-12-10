@@ -5,7 +5,9 @@ export async function importImage(file: File): Promise<Asset> {
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const png = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
   const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
-  const webp = String.fromCharCode(...bytes).startsWith("RIFF") && String.fromCharCode(...bytes.slice(8)) === "WEBP";
+  const webp =
+    String.fromCharCode(...bytes).startsWith("RIFF") &&
+    String.fromCharCode(...bytes.slice(8)) === "WEBP";
   if (!png && !jpeg && !webp) throw new Error("image-type");
   const source = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
@@ -26,10 +28,15 @@ export async function importImage(file: File): Promise<Asset> {
     canvas.height = 0;
   }
 }
-export async function decodeAsset(asset: Asset | null) {
-  if (!asset) return null;
+const decoded = new WeakMap<Asset, Promise<HTMLImageElement>>();
+
+export function decodeAsset(asset: Asset | null): Promise<HTMLImageElement | null> {
+  if (!asset) return Promise.resolve(null);
+  const existing = decoded.get(asset);
+  if (existing) return existing;
   const image = new Image();
   image.src = asset.data;
-  await image.decode();
-  return image;
+  const pending = image.decode().then(() => image);
+  decoded.set(asset, pending);
+  return pending;
 }

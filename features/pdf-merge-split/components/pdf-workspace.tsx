@@ -33,7 +33,6 @@ import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
-import { scanCopy } from "./scan-copy";
 import { ScanInterleave, type ScanSettings } from "./scan-interleave";
 import {
   pdfLimits,
@@ -58,8 +57,31 @@ const defaultScanSettings: ScanSettings = { frontId: "", backId: "", reverseBack
 type PdfMode = "pages" | "scans";
 
 export function PdfWorkspace() {
-  const { locale } = useI18n();
-  const copy = scanCopy[locale];
+  const { locale, t } = useI18n();
+  const scan = t.pdfScanInterleave;
+  const copy = t.pdfMerge;
+  const pagesCount = (count: number) =>
+    (count === 1 ? scan.pagesSingular : scan.pagesPlural).replace("{count}", String(count));
+  const errors: Record<string, string> = copy.errors;
+  const localFileErrors = new Set([
+    copy.fileCountLimit,
+    copy.totalFileLimit,
+    copy.fileLimit,
+    copy.choosePdf,
+    copy.totalPageLimit,
+  ]);
+
+  function pdfError(cause: unknown, fallback: string) {
+    if (!(cause instanceof Error)) return fallback;
+    if (locale === "en") return cause.message;
+    const bounds = /^Page ranges must run from 1 to (\d+), in ascending order\.$/.exec(
+      cause.message
+    );
+    return bounds
+      ? copy.badRangeBounds.replace("{count}", bounds[1])
+      : (errors[cause.message] ??
+          (localFileErrors.has(cause.message) ? cause.message : fallback));
+  }
   const [mode, setMode] = useState<PdfMode>("pages");
   const [scanSettings, setScanSettings] = useState(defaultScanSettings);
   const modeId = useId();
@@ -111,26 +133,25 @@ export function PdfWorkspace() {
     const loaded: Source[] = [];
     try {
       if (sources.length + files.length > pdfLimits.files)
-        throw new Error("Load no more than 10 PDF files at once.");
+        throw new Error(copy.fileCountLimit);
       if (
         sources.reduce((sum, source) => sum + source.size, 0) +
           files.reduce((sum, file) => sum + file.size, 0) >
         pdfLimits.totalBytes
       )
-        throw new Error("Keep the combined source files within 50 MB.");
+        throw new Error(copy.totalFileLimit);
       const problems: string[] = [];
       let count = pages.length;
       for (const file of files) {
         try {
-          if (file.size > pdfLimits.fileBytes)
-            throw new Error("Maximum file size is 25 MB.");
+          if (file.size > pdfLimits.fileBytes) throw new Error(copy.fileLimit);
           if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name))
-            throw new Error("Choose a PDF file.");
+            throw new Error(copy.choosePdf);
           const bytes = await file.arrayBuffer();
           const document = await loadPdf(bytes);
           if (version !== revision.current.value) return;
           if (count + document.getPageCount() > pdfLimits.pages)
-            throw new Error("Keep the combined page count within 300.");
+            throw new Error(copy.totalPageLimit);
           const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
           urls.current.add(url);
           loaded.push({
@@ -142,9 +163,7 @@ export function PdfWorkspace() {
           });
           count += document.getPageCount();
         } catch (error) {
-          problems.push(
-            `${file.name}: ${error instanceof Error ? error.message : "Could not read this PDF."}`
-          );
+          problems.push(`${file.name}: ${pdfError(error, copy.readFailed)}`);
         }
       }
       if (version !== revision.current.value) return;
@@ -163,14 +182,16 @@ export function PdfWorkspace() {
       setNotice(
         [
           loaded.length
-            ? `Added ${loaded.length} PDF${loaded.length === 1 ? "" : "s"}.`
-            : "No PDFs were added.",
+            ? (loaded.length === 1 ? copy.addedOne : copy.addedMany).replace(
+                "{count}",
+                String(loaded.length)
+              )
+            : copy.noPdfAdded,
           ...problems,
         ].join(" ")
       );
     } catch (error) {
-      if (version === revision.current.value)
-        setNotice(error instanceof Error ? error.message : "Could not load PDFs.");
+      if (version === revision.current.value) setNotice(pdfError(error, copy.loadFailed));
     } finally {
       if (version === revision.current.value) setBusy(false);
     }
@@ -192,7 +213,7 @@ export function PdfWorkspace() {
   function move(index: number, direction: number) {
     if (busy || index + direction < 0 || index + direction >= pages.length) return;
     setPages((previous) => arrayMove(previous, index, index + direction));
-    setNotice("Page order updated.");
+    setNotice(copy.reordered);
   }
   function handleDragEnd({ active, over }: DragEndEvent) {
     setDraggedId(null);
@@ -202,7 +223,7 @@ export function PdfWorkspace() {
       const to = previous.findIndex((page) => page.id === over.id);
       return from < 0 || to < 0 ? previous : arrayMove(previous, from, to);
     });
-    setNotice("Page order updated.");
+    setNotice(copy.reordered);
   }
   async function exportPdf(
     kind: "split" | "selection" | "scans",
@@ -239,20 +260,14 @@ export function PdfWorkspace() {
       trackToolUsed("pdf-merge-split");
       showSnackbar(
         kind === "scans"
-          ? copy.downloaded(outputPages.length)
+          ? scan.downloaded.replace("{count}", String(outputPages.length))
           : split
-            ? `Download started for ${outputPages.length} single-page PDFs in a ZIP.`
-            : `Download started for a PDF with ${outputPages.length} selected pages.`
+            ? copy.zipStarted.replace("{count}", String(outputPages.length))
+            : copy.pdfStarted.replace("{count}", String(outputPages.length))
       );
     } catch (error) {
       if (version === revision.current.value)
-        setNotice(
-          kind === "scans"
-            ? copy.failed
-            : error instanceof Error
-              ? error.message
-              : "Could not export these pages."
-        );
+        setNotice(kind === "scans" ? scan.failed : pdfError(error, copy.exportFailed));
     } finally {
       if (version === revision.current.value) setBusy(false);
     }
@@ -263,16 +278,18 @@ export function PdfWorkspace() {
     const page = pages.find((page) => page.id === id);
     const source = sources.find((source) => source.id === page?.sourceId);
     return page && source
-      ? `Source page ${page.pageIndex + 1} from ${source.name}`
-      : "Page";
+      ? copy.describe
+          .replace("{page}", String(page.pageIndex + 1))
+          .replace("{name}", () => source.name)
+      : copy.page;
   }
   const exportContent = (
     <>
       <div>
-        <strong>Ready to export</strong>
+        <strong>{copy.ready}</strong>
         <p className={styles.hint}>
-          {selected.length} selected {selected.length === 1 ? "page" : "pages"} · ZIP
-          supports up to 100 pages and 100 MB
+          {copy.selectedForExport.replace("{pages}", pagesCount(selected.length))} ·{" "}
+          {copy.zipLimit}
         </p>
       </div>
       <div className={styles.row}>
@@ -282,7 +299,7 @@ export function PdfWorkspace() {
           disabled={busy || !selected.length || selected.length > pdfLimits.splitPages}
           onClick={() => exportPdf("split")}
         >
-          <Download size={14} aria-hidden="true" /> Split pages (ZIP)
+          <Download size={14} aria-hidden="true" /> {copy.split}
         </button>
         <button
           type="button"
@@ -291,7 +308,7 @@ export function PdfWorkspace() {
           onClick={() => exportPdf("selection")}
         >
           <Download size={14} aria-hidden="true" />
-          {sources.length > 1 ? "Merge selected pages" : "Extract selected pages"}
+          {sources.length > 1 ? copy.merge : copy.extract}
         </button>
       </div>
     </>
@@ -299,16 +316,20 @@ export function PdfWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-      <ToolHeader toolSlug="pdf-merge-split" title="PDF Merge & Split" icon={<FileStack size={24} />} />
+      <ToolHeader
+        toolSlug="pdf-merge-split"
+        title="PDF Merge & Split"
+        icon={<FileStack size={24} />}
+      />
       <div className={pdfStyles.modeBar}>
         <SegmentedTabs<PdfMode>
           idPrefix={modeId}
-          ariaLabel={copy.modes}
+          ariaLabel={scan.modes}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "pages", label: copy.pages },
-            { value: "scans", label: copy.scans },
+            { value: "pages", label: scan.pages },
+            { value: "scans", label: scan.scans },
           ]}
         />
       </div>
@@ -316,40 +337,22 @@ export function PdfWorkspace() {
         <DropArea
           variant={!sources.length ? "stacked" : "centered"}
           iconTone="orange"
-          label={isScanMode ? copy.choose : "Add PDF files"}
-          title={isScanMode ? copy.uploadTitle : "Bring your PDFs together"}
-          description={
-            isScanMode ? copy.uploadHint : "Drop your files here, or choose them below."
-          }
-          hint={isScanMode ? copy.limits : "PDF only · 25 MB per file · 50 MB combined"}
+          label={isScanMode ? scan.choose : copy.addFiles}
+          title={isScanMode ? scan.uploadTitle : copy.dropTitle}
+          description={isScanMode ? scan.uploadHint : copy.dropHint}
+          hint={scan.limits}
           accept="application/pdf,.pdf"
           multiple
           loading={busy}
-          buttonLabel={
-            isScanMode
-              ? busy
-                ? copy.busy
-                : sources.length
-                  ? copy.addMore
-                  : copy.add
-              : busy
-                ? "Processing…"
-                : sources.length
-                  ? "Add more PDFs"
-                  : "Add PDFs"
-          }
+          buttonLabel={busy ? scan.busy : sources.length ? scan.addMore : scan.add}
           buttonIcon={<Upload size={16} />}
-          inputLabel={isScanMode ? copy.choose : "Choose PDF files"}
+          inputLabel={scan.choose}
           onFiles={(files) => {
             void add(files);
           }}
         />
       </div>
-      <p className={`${styles.hint} ${pdfStyles.compatibility}`}>
-        For static, unsigned PDFs. Encrypted files, interactive forms, and signed
-        documents are not supported. Bookmarks and other document-level features may not
-        be retained.
-      </p>
+      <p className={`${styles.hint} ${pdfStyles.compatibility}`}>{copy.compatibility}</p>
       {!isScanMode && sources.length > 0 ? (
         <section
           className={`${styles.panel} ${styles.section} ${pdfStyles.organizer}`}
@@ -359,23 +362,26 @@ export function PdfWorkspace() {
         >
           <div className={pdfStyles.heading}>
             <div>
-              <h2>Organize pages</h2>
+              <h2>{copy.organize}</h2>
               <p className={styles.hint}>
-                {selected.length} of {pages.length} pages selected · {sources.length} of
-                10 files
+                {copy.selected
+                  .replace("{selected}", String(selected.length))
+                  .replace("{total}", String(pages.length))
+                  .replace("{files}", String(sources.length))}
               </p>
             </div>
             <ActionButton variant="danger" disabled={busy} onClick={clear}>
-              <Trash2 size={14} aria-hidden="true" /> Clear all
+              <Trash2 size={14} aria-hidden="true" /> {copy.clearAll}
             </ActionButton>
           </div>
           <details className={pdfStyles.sources}>
             <summary>
               <FileStack size={15} aria-hidden="true" />
-              <span>Source files</span>
+              <span>{copy.sourceFiles}</span>
               <span className={pdfStyles.sourceSummary}>
-                {sources.length} {sources.length === 1 ? "PDF" : "PDFs"} · {pages.length}{" "}
-                pages
+                {copy.sources
+                  .replace("{files}", `${sources.length} PDF`)
+                  .replace("{pages}", pagesCount(pages.length))}
               </span>
               <ChevronDown size={14} className={pdfStyles.chevron} aria-hidden="true" />
             </summary>
@@ -390,7 +396,7 @@ export function PdfWorkspace() {
                 >
                   <span title={source.name}>{source.name}</span>
                   <small>
-                    {source.document.getPageCount()} pages ·{" "}
+                    {pagesCount(source.document.getPageCount())} ·{" "}
                     {source.size < 1024 * 1024
                       ? `${(source.size / 1024).toFixed(1)} KB`
                       : `${(source.size / 1024 / 1024).toFixed(2)} MB`}
@@ -413,26 +419,26 @@ export function PdfWorkspace() {
                       selected: selection.has(index),
                     }))
                   );
-                  setNotice(`Selected ${selection.size} pages.`);
-                } catch (error) {
                   setNotice(
-                    error instanceof Error ? error.message : "Invalid page range."
+                    copy.selectedRange.replace("{count}", String(selection.size))
                   );
+                } catch (error) {
+                  setNotice(pdfError(error, copy.invalidRange));
                 }
               }}
             >
               <label className={styles.field}>
-                Page range
+                {copy.range}
                 <input
                   value={range}
                   onChange={(event) => setRange(event.target.value)}
-                  placeholder="e.g. 1-3, 5"
+                  placeholder={copy.rangeExample}
                   disabled={busy}
                   maxLength={1200}
                 />
               </label>
               <button type="submit" className="button" disabled={busy || !range.trim()}>
-                Apply
+                {copy.apply}
               </button>
             </form>
             <label className={pdfStyles.selectAll}>
@@ -447,33 +453,43 @@ export function PdfWorkspace() {
                   );
                 }}
               />
-              Select all pages
+              {copy.selectAll}
             </label>
           </div>
           <div className={pdfStyles.orderHeading}>
-            <h3>Page order</h3>
-            <p className={styles.hint}>
-              Drag the handle to reorder. Export follows this order.
-            </p>
+            <h3>{copy.pageOrder}</h3>
+            <p className={styles.hint}>{copy.dragHint}</p>
           </div>
           <DndContext
             id={dndId}
             accessibility={{
               screenReaderInstructions: {
-                draggable:
-                  "Press Space or Enter to pick up a page. Use the arrow keys to change its position, then press Space or Enter to drop it. Press Escape to cancel.",
+                draggable: copy.dragInstructions,
               },
               announcements: {
-                onDragStart: ({ active }) => `${pageDescription(active.id)} picked up.`,
+                onDragStart: ({ active }) =>
+                  copy.pickedUp.replace("{page}", () => pageDescription(active.id)),
                 onDragOver: ({ active, over }) =>
                   over
-                    ? `${pageDescription(active.id)} over position ${pages.findIndex((page) => page.id === over.id) + 1} of ${pages.length}.`
-                    : "Move over a page to reorder.",
+                    ? copy.overPosition
+                        .replace(
+                          "{position}",
+                          String(pages.findIndex((page) => page.id === over.id) + 1)
+                        )
+                        .replace("{total}", String(pages.length))
+                        .replace("{page}", () => pageDescription(active.id))
+                    : copy.moveOver,
                 onDragEnd: ({ active, over }) =>
                   over
-                    ? `${pageDescription(active.id)} dropped at position ${pages.findIndex((page) => page.id === over.id) + 1} of ${pages.length}.`
-                    : "Page order unchanged.",
-                onDragCancel: () => "Reordering cancelled. Page order unchanged.",
+                    ? copy.dropped
+                        .replace(
+                          "{position}",
+                          String(pages.findIndex((page) => page.id === over.id) + 1)
+                        )
+                        .replace("{total}", String(pages.length))
+                        .replace("{page}", () => pageDescription(active.id))
+                    : copy.orderUnchanged,
+                onDragCancel: () => copy.cancelled,
               },
             }}
             sensors={sensors}
@@ -486,7 +502,11 @@ export function PdfWorkspace() {
               items={pages.map((page) => page.id)}
               strategy={rectSortingStrategy}
             >
-              <div className={pdfStyles.pageGrid} role="group" aria-label="Page order">
+              <div
+                className={pdfStyles.pageGrid}
+                role="group"
+                aria-label={copy.pageOrder}
+              >
                 {pages.map((page, index) => {
                   const source = sources.find((source) => source.id === page.sourceId)!;
                   return (
@@ -544,7 +564,7 @@ export function PdfWorkspace() {
           <ScanInterleave
             sources={sources}
             settings={scanSettings}
-            copy={copy}
+            copy={scan}
             busy={busy}
             onChange={setScanSettings}
             onClear={clear}
@@ -556,7 +576,7 @@ export function PdfWorkspace() {
         ? createPortal(
             <section
               className={`${pdfStyles.exportBar} ${pdfStyles.floatingExport}`}
-              aria-label="Quick export"
+              aria-label={copy.quickExport}
               data-notice={Boolean(snackbar)}
             >
               {exportContent}

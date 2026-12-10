@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -56,6 +57,7 @@ import type {
   PrintSheetConfig,
   SizeUnit,
 } from "../types";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
 
 interface StudioEditorProps {
@@ -85,14 +87,249 @@ interface StudioEditorProps {
   onShowNotice: (msg: string) => void;
 }
 
-const TOOL_ITEMS: Array<{ id: EditorTool; label: string; icon: React.ReactNode }> = [
-  { id: "size", label: "Ukuran", icon: <Ruler size={18} /> },
-  { id: "background", label: "Background", icon: <PaintBucket size={18} /> },
-  { id: "position", label: "Posisi", icon: <Move size={18} /> },
-  { id: "adjust", label: "Edit", icon: <SlidersHorizontal size={18} /> },
-  { id: "refine", label: "Rapikan", icon: <Brush size={18} /> },
-  { id: "print", label: "Cetak", icon: <Printer size={18} /> },
-];
+const TOOL_ICONS: Record<EditorTool, React.ReactNode> = {
+  size: <Ruler size={18} />,
+  background: <PaintBucket size={18} />,
+  position: <Move size={18} />,
+  adjust: <SlidersHorizontal size={18} />,
+  refine: <Brush size={18} />,
+  print: <Printer size={18} />,
+};
+
+const copyByLocale = {
+  en: {
+    toolLabels: {
+      size: "Size",
+      background: "Background",
+      position: "Position",
+      adjust: "Adjust",
+      refine: "Refine",
+      print: "Print",
+    } as Record<EditorTool, string>,
+    notices: {
+      reset: "Photo settings restored to defaults.",
+      bgRemoved: "Background separated locally.",
+      bgFailed: "Failed to process background. Try refining manually.",
+      autoEnhance: "Light auto-enhancement applied.",
+      smartFit: "Face position adjusted automatically.",
+    },
+    uploadBtn: "Upload",
+    selectPhotoAria: "Select photo",
+    undo: "Undo",
+    redo: "Redo",
+    reset: "Reset",
+    showResult: "Show Result",
+    original: "Original",
+    fullscreenAria: "Fullscreen",
+    downloadPrintBtn: "Download & Print",
+    toolRailAria: "ID photo editing tools",
+    paperMeta: (paper: string, w: string, h: string) => `Paper ${paper} · ${w} × ${h} cm`,
+    guidesBtn: "Guides",
+    guideLabels: [
+      ["centerLine", "Center line"],
+      ["eyeLevel", "Eye level line"],
+      ["headBoundary", "Head top boundary"],
+      ["shoulderLine", "Shoulder line"],
+      ["ruleOfThirds", "Rule of thirds"],
+      ["safeArea", "Cut safe area"],
+    ] as const,
+    prevPage: "Previous",
+    pageOf: (cur: number, total: number) => `Page ${cur} / ${total}`,
+    nextPage: "Next",
+    kindDimension: "Dimension check",
+    kindVisual: "Visual estimate",
+    propsAria: "Active tool settings",
+    sizeTitle: "ID Photo Size & DPI",
+    customSize: "Custom Size",
+    customUnitsHint: "cm / mm / inch / px",
+    widthLabel: "Width",
+    heightLabel: "Height",
+    unitOptions: [
+      { value: "cm", label: "cm" },
+      { value: "mm", label: "mm" },
+      { value: "in", label: "in" },
+      { value: "px", label: "px" },
+    ],
+    dpiLabel: "Print Resolution (DPI)",
+    sizeHint:
+      "Physical print dimensions and pixel sizes vary by institution. Make sure to match your target institution's requirements.",
+    bgTitle: "ID Photo Background",
+    removingBg: (pct: number) => `Removing background... ${pct}%`,
+    cancel: "Cancel",
+    reprocessBg: "Reprocess Background Removal",
+    autoRemoveBg: "Auto Remove Background",
+    bgColorLabel: "Background Color",
+    transparentAria: "Transparent",
+    transparentTitle: "Transparent (PNG)",
+    customColorAria: "Choose custom color",
+    recentColors: "Recently Used Colors",
+    bgHint:
+      "Red (#ff0000) and Blue (#eea6f2) are popular defaults, though exact color requirements always depend on the receiving institution.",
+    positionTitle: "Position & Framing",
+    smartFitBtn: "Smart Fit Face",
+    zoomLabel: "Zoom",
+    straightenLabel: "Straighten",
+    rotate90: "Rotate 90°",
+    flipHorizontal: "Flip Horizontal",
+    recenter: "Recenter",
+    dragHint: "Drag the photo directly on the canvas to adjust face position.",
+    adjustTitle: "Photo Adjustments",
+    autoEnhanceBtn: "Light Auto Enhance",
+    adjustSliders: [
+      ["brightness", "Brightness", -60, 60],
+      ["contrast", "Contrast", -60, 60],
+      ["exposure", "Exposure", -60, 60],
+      ["saturation", "Saturation", -80, 80],
+      ["warmth", "Warmth", -60, 60],
+      ["highlights", "Highlights", -60, 60],
+      ["shadows", "Shadows", -60, 60],
+      ["sharpness", "Sharpness", 0, 100],
+    ] as const,
+    resetAdjustments: "Reset Adjustments",
+    refineTitle: "Refine Mask Edges",
+    refineNeedBg: "Remove the background first to enable the refine brush.",
+    removeBgBtn: "Remove Background",
+    eraseBgBtn: "Erase Background",
+    restoreSubjectBtn: "Restore Subject",
+    brushSize: "Brush Size",
+    edgeHardness: "Edge Hardness",
+    inspectMask: "View Black-White Mask",
+    resetMask: "Reset Mask",
+    printDesignerTitle: "Print Sheet Designer",
+    paperSizeLabel: "Paper Size",
+    customCm: "Custom (cm)",
+    widthCmLabel: "Width (cm)",
+    heightCmLabel: "Height (cm)",
+    orientations: [
+      { value: "portrait", label: "Portrait" },
+      { value: "landscape", label: "Landscape" },
+    ],
+    sizeQtyMix: "Size & Quantity Mix",
+    cutGuides: "Cut guide lines",
+    cropMarks: "Corner crop marks",
+    autoRotatePack: "Auto-rotate photos to save paper",
+    continueExport: "Continue to Download & Print",
+    mobileNavAria: "Mobile editor navigation",
+    fullscreenDialogAria: "Fullscreen Preview",
+    close: "Close",
+  },
+  id: {
+    toolLabels: {
+      size: "Ukuran",
+      background: "Background",
+      position: "Posisi",
+      adjust: "Edit",
+      refine: "Rapikan",
+      print: "Cetak",
+    } as Record<EditorTool, string>,
+    notices: {
+      reset: "Pengaturan foto dikembalikan ke kondisi awal.",
+      bgRemoved: "Background berhasil dipisahkan secara lokal.",
+      bgFailed: "Gagal memproses background. Coba rapikan secara manual.",
+      autoEnhance: "Penyesuaian pencahayaan otomatis diterapkan.",
+      smartFit: "Posisi wajah disesuaikan otomatis.",
+    },
+    uploadBtn: "Upload",
+    selectPhotoAria: "Pilih foto",
+    undo: "Urungkan",
+    redo: "Ulangi",
+    reset: "Reset",
+    showResult: "Lihat Hasil",
+    original: "Asli",
+    fullscreenAria: "Layar penuh",
+    downloadPrintBtn: "Unduh & Cetak",
+    toolRailAria: "Alat edit pas foto",
+    paperMeta: (paper: string, w: string, h: string) => `Kertas ${paper} · ${w} × ${h} cm`,
+    guidesBtn: "Garis Bantu",
+    guideLabels: [
+      ["centerLine", "Garis tengah"],
+      ["eyeLevel", "Garis sejajar mata"],
+      ["headBoundary", "Batas atas kepala"],
+      ["shoulderLine", "Garis bahu"],
+      ["ruleOfThirds", "Rule of thirds"],
+      ["safeArea", "Zona aman potong"],
+    ] as const,
+    prevPage: "Sebelumnya",
+    pageOf: (cur: number, total: number) => `Halaman ${cur} / ${total}`,
+    nextPage: "Berikutnya",
+    kindDimension: "Cek dimensi",
+    kindVisual: "Perkiraan visual",
+    propsAria: "Pengaturan alat aktif",
+    sizeTitle: "Ukuran Pas Foto & DPI",
+    customSize: "Ukuran Kustom",
+    customUnitsHint: "cm / mm / inci / px",
+    widthLabel: "Lebar",
+    heightLabel: "Tinggi",
+    unitOptions: [
+      { value: "cm", label: "cm" },
+      { value: "mm", label: "mm" },
+      { value: "in", label: "inci" },
+      { value: "px", label: "px" },
+    ],
+    dpiLabel: "Resolusi Cetak (DPI)",
+    sizeHint:
+      "Dimensi cetak fisik & ukuran piksel dapat berbeda di tiap instansi. Pastikan menyesuaikan syarat instansi tujuan.",
+    bgTitle: "Background Pas Foto",
+    removingBg: (pct: number) => `Menghapus background... ${pct}%`,
+    cancel: "Batalkan",
+    reprocessBg: "Proses Ulang Hapus Background",
+    autoRemoveBg: "Hapus Background Otomatis",
+    bgColorLabel: "Warna Background",
+    transparentAria: "Transparan",
+    transparentTitle: "Transparan (PNG)",
+    customColorAria: "Pilih warna kustom",
+    recentColors: "Warna Terakhir Dipakai",
+    bgHint:
+      "Merah (#ff0000) dan Biru (#eea6f2) adalah warna awal populer, namun ketentuan warna selalu bergantung pada instansi penerima.",
+    positionTitle: "Posisi & Pembingkaian",
+    smartFitBtn: "Smart Fit Wajah",
+    zoomLabel: "Zoom",
+    straightenLabel: "Luruskan (Straighten)",
+    rotate90: "Putar 90°",
+    flipHorizontal: "Balik Horizontal",
+    recenter: "Pusatkan Ulang",
+    dragHint: "Seret langsung foto pada kanvas untuk menggeser posisi wajah.",
+    adjustTitle: "Penyesuaian Foto",
+    autoEnhanceBtn: "Auto Enhance Ringan",
+    adjustSliders: [
+      ["brightness", "Kecerahan", -60, 60],
+      ["contrast", "Kontras", -60, 60],
+      ["exposure", "Eksposur", -60, 60],
+      ["saturation", "Saturasi", -80, 80],
+      ["warmth", "Kehangatan", -60, 60],
+      ["highlights", "Sorotan (Highlights)", -60, 60],
+      ["shadows", "Bayangan (Shadows)", -60, 60],
+      ["sharpness", "Ketajaman", 0, 100],
+    ] as const,
+    resetAdjustments: "Reset Penyesuaian",
+    refineTitle: "Rapikan Tepi Mask",
+    refineNeedBg: "Hapus background terlebih dahulu agar kuas perapian aktif.",
+    removeBgBtn: "Hapus Background",
+    eraseBgBtn: "Hapus Background",
+    restoreSubjectBtn: "Pulihkan Subjek",
+    brushSize: "Ukuran Kuas",
+    edgeHardness: "Kekerasan Tepi",
+    inspectMask: "Lihat Mask Hitam-Putih",
+    resetMask: "Reset Mask",
+    printDesignerTitle: "Desainer Lembar Cetak",
+    paperSizeLabel: "Ukuran Kertas",
+    customCm: "Kustom (cm)",
+    widthCmLabel: "Lebar (cm)",
+    heightCmLabel: "Tinggi (cm)",
+    orientations: [
+      { value: "portrait", label: "Potret" },
+      { value: "landscape", label: "Lanskap" },
+    ],
+    sizeQtyMix: "Kombinasi Ukuran & Jumlah",
+    cutGuides: "Garis panduan potong",
+    cropMarks: "Tanda sudut potong (crop marks)",
+    autoRotatePack: "Putar foto otomatis untuk hemat kertas",
+    continueExport: "Lanjut ke Unduh & Cetak",
+    mobileNavAria: "Navigasi editor mobile",
+    fullscreenDialogAria: "Pratinjau Layar Penuh",
+    close: "Tutup",
+  },
+} as const;
 
 export function StudioEditor({
   portraits,
@@ -117,6 +354,8 @@ export function StudioEditor({
   onGoToExport,
   onShowNotice,
 }: StudioEditorProps) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fullscreenCanvasRef = useRef<HTMLCanvasElement>(null);
   const [compareBefore, setCompareBefore] = useState(false);
@@ -178,7 +417,7 @@ export function StudioEditor({
       rendered.width = Math.round(activePortrait.maskCanvas.width * scale);
       rendered.height = Math.round(activePortrait.maskCanvas.height * scale);
       const ctx = rendered.getContext("2d")!;
-      ctx.fillStyle = "#151918";
+      ctx.fillStyle = BRAND_COLORS.ink;
       ctx.fillRect(0, 0, rendered.width, rendered.height);
       ctx.drawImage(activePortrait.maskCanvas, 0, 0, rendered.width, rendered.height);
     } else {
@@ -298,7 +537,7 @@ export function StudioEditor({
       adjustments: createDefaultAdjustments(),
       bgPreset: "original",
     }));
-    onShowNotice("Pengaturan foto dikembalikan ke kondisi awal.");
+    onShowNotice(c.notices.reset);
   };
 
   const handleRemoveBackground = async (targetPreset?: BackgroundPresetId) => {
@@ -325,10 +564,10 @@ export function StudioEditor({
           bgPreset: targetPreset ?? (p.bgPreset === "original" ? "red" : p.bgPreset),
         };
       });
-      onShowNotice("Background berhasil dipisahkan secara lokal.");
+      onShowNotice(c.notices.bgRemoved);
     } catch (err) {
       if (!(err instanceof Error && err.message === "CANCELLED")) {
-        onShowNotice("Gagal memproses background. Coba rapikan secara manual.");
+        onShowNotice(c.notices.bgFailed);
       }
     } finally {
       setSegmentingPct(null);
@@ -484,7 +723,7 @@ export function StudioEditor({
         sharpness: 18,
       },
     }));
-    onShowNotice("Penyesuaian pencahayaan otomatis diterapkan.");
+    onShowNotice(c.notices.autoEnhance);
   };
 
   const updateAdj = (patch: Partial<PhotoAdjustments>) => {
@@ -509,11 +748,11 @@ export function StudioEditor({
       <div className={styles.editorTopBar}>
         <div className={styles.toolGroup}>
           <ActionButton size="sm" variant="secondary" onClick={onBackToUpload}>
-            <ArrowLeft size={14} /> Upload
+            <ArrowLeft size={14} /> {c.uploadBtn}
           </ActionButton>
           {portraits.length > 1 ? (
             <CustomSelect
-              ariaLabel="Pilih foto"
+              ariaLabel={c.selectPhotoAria}
               value={activePortrait.id}
               onChange={onSelectPortrait}
               options={portraits.map((p) => ({ value: p.id, label: p.name }))}
@@ -525,13 +764,13 @@ export function StudioEditor({
 
         <div className={styles.toolGroup}>
           <button type="button" className={styles.miniBtn} disabled={!canUndo} onClick={handleUndo}>
-            <Undo2 size={13} /> Urungkan
+            <Undo2 size={13} /> {c.undo}
           </button>
           <button type="button" className={styles.miniBtn} disabled={!canRedo} onClick={handleRedo}>
-            <Redo2 size={13} /> Ulangi
+            <Redo2 size={13} /> {c.redo}
           </button>
           <button type="button" className={styles.miniBtn} onClick={handleReset}>
-            <RotateCcw size={13} /> Reset
+            <RotateCcw size={13} /> {c.reset}
           </button>
           <button
             type="button"
@@ -539,18 +778,18 @@ export function StudioEditor({
             onClick={() => setCompareBefore((b) => !b)}
           >
             {compareBefore ? <EyeOff size={13} /> : <Eye size={13} />}
-            {compareBefore ? "Lihat Hasil" : "Asli"}
+            {compareBefore ? c.showResult : c.original}
           </button>
           <button
             type="button"
             className={styles.miniBtn}
             onClick={() => setFullscreen(true)}
-            aria-label="Layar penuh"
+            aria-label={c.fullscreenAria}
           >
             <Maximize2 size={13} />
           </button>
           <ActionButton size="sm" variant="primary" onClick={onGoToExport}>
-            <Download size={14} /> Unduh & Cetak
+            <Download size={14} /> {c.downloadPrintBtn}
           </ActionButton>
         </div>
       </div>
@@ -558,18 +797,18 @@ export function StudioEditor({
       {/* 3-Region Studio Grid */}
       <div className={styles.studioGrid}>
         {/* Left Tool Rail */}
-        <nav className={styles.toolRail} aria-label="Alat edit pas foto">
-          {TOOL_ITEMS.map((item) => (
+        <nav className={styles.toolRail} aria-label={c.toolRailAria}>
+          {(Object.keys(TOOL_ICONS) as EditorTool[]).map((toolId) => (
             <button
-              key={item.id}
+              key={toolId}
               type="button"
               className={`${styles.railBtn} ${
-                activeTool === item.id ? styles.railBtnActive : ""
+                activeTool === toolId ? styles.railBtnActive : ""
               }`}
-              onClick={() => onChangeTool(item.id)}
+              onClick={() => onChangeTool(toolId)}
             >
-              {item.icon}
-              <span>{item.label}</span>
+              {TOOL_ICONS[toolId]}
+              <span>{c.toolLabels[toolId]}</span>
             </button>
           ))}
         </nav>
@@ -580,7 +819,11 @@ export function StudioEditor({
             <div className={styles.canvasMetaBar}>
               <span>
                 {activeTool === "print"
-                  ? `Kertas ${printConfig.paper.toUpperCase()} · ${printPlan.paperWidthCm.toFixed(1)} × ${printPlan.paperHeightCm.toFixed(1)} cm`
+                  ? c.paperMeta(
+                      printConfig.paper.toUpperCase(),
+                      printPlan.paperWidthCm.toFixed(1),
+                      printPlan.paperHeightCm.toFixed(1)
+                    )
                   : `${widthCm} × ${heightCm} cm · ${widthPx} × ${heightPx} px (${dpi} DPI)`}
               </span>
 
@@ -591,7 +834,7 @@ export function StudioEditor({
                     className={`${styles.miniBtn} ${showGuidesMenu ? styles.miniBtnActive : ""}`}
                     onClick={() => setShowGuidesMenu((s) => !s)}
                   >
-                    <Grid size={13} /> Garis Bantu
+                    <Grid size={13} /> {c.guidesBtn}
                   </button>
                 )}
 
@@ -614,16 +857,7 @@ export function StudioEditor({
                       minWidth: 185,
                     }}
                   >
-                    {(
-                      [
-                        ["centerLine", "Garis tengah"],
-                        ["eyeLevel", "Garis sejajar mata"],
-                        ["headBoundary", "Batas atas kepala"],
-                        ["shoulderLine", "Garis bahu"],
-                        ["ruleOfThirds", "Rule of thirds"],
-                        ["safeArea", "Zona aman potong"],
-                      ] as const
-                    ).map(([key, label]) => (
+                    {c.guideLabels.map(([key, label]) => (
                       <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
                         <Checkbox
                           checked={guides[key]}
@@ -666,19 +900,19 @@ export function StudioEditor({
                   aria-hidden="true"
                 >
                   {guides.centerLine && (
-                    <line x1="50" y1="0" x2="50" y2="100" stroke="#FAFF91" strokeWidth="0.6" strokeDasharray="2 2" />
+                    <line x1="50" y1="0" x2="50" y2="100" stroke="var(--palette-lime)" strokeWidth="0.6" strokeDasharray="2 2" />
                   )}
                   {guides.eyeLevel && (
-                    <line x1="0" y1="42" x2="100" y2="42" stroke="#0BC389" strokeWidth="0.6" strokeDasharray="3 2" />
+                    <line x1="0" y1="42" x2="100" y2="42" stroke="var(--palette-green)" strokeWidth="0.6" strokeDasharray="3 2" />
                   )}
                   {guides.headBoundary && (
-                    <ellipse cx="50" cy="40" rx="22" ry="26" fill="none" stroke="#FFFFFF" strokeWidth="0.6" strokeDasharray="2 2" opacity="0.8" />
+                    <ellipse cx="50" cy="40" rx="22" ry="26" fill="none" stroke={BRAND_COLORS.surface} strokeWidth="0.6" strokeDasharray="2 2" opacity="0.8" />
                   )}
                   {guides.shoulderLine && (
-                    <line x1="0" y1="74" x2="100" y2="74" stroke="#FF861F" strokeWidth="0.6" strokeDasharray="3 2" />
+                    <line x1="0" y1="74" x2="100" y2="74" stroke="var(--palette-orange)" strokeWidth="0.6" strokeDasharray="3 2" />
                   )}
                   {guides.ruleOfThirds && (
-                    <g stroke="#FFFFFF" strokeWidth="0.4" opacity="0.55">
+                    <g stroke={BRAND_COLORS.surface} strokeWidth="0.4" opacity="0.55">
                       <line x1="33.3" y1="0" x2="33.3" y2="100" />
                       <line x1="66.6" y1="0" x2="66.6" y2="100" />
                       <line x1="0" y1="33.3" x2="100" y2="33.3" />
@@ -686,7 +920,7 @@ export function StudioEditor({
                     </g>
                   )}
                   {guides.safeArea && (
-                    <rect x="6" y="6" width="88" height="88" fill="none" stroke="#FFB9AE" strokeWidth="0.7" strokeDasharray="2 2" />
+                    <rect x="6" y="6" width="88" height="88" fill="none" stroke="var(--error)" strokeWidth="0.7" strokeDasharray="2 2" />
                   )}
                 </svg>
               )}
@@ -700,10 +934,10 @@ export function StudioEditor({
                   disabled={printPagePreview === 0}
                   onClick={() => setPrintPagePreview((p) => Math.max(0, p - 1))}
                 >
-                  Sebelumnya
+                  {c.prevPage}
                 </button>
                 <span style={{ fontSize: 12, fontWeight: 700 }}>
-                  Halaman {printPagePreview + 1} / {printPlan.totalPages}
+                  {c.pageOf(printPagePreview + 1, printPlan.totalPages)}
                 </span>
                 <button
                   type="button"
@@ -711,7 +945,7 @@ export function StudioEditor({
                   disabled={printPagePreview >= printPlan.totalPages - 1}
                   onClick={() => setPrintPagePreview((p) => p + 1)}
                 >
-                  Berikutnya
+                  {c.nextPage}
                 </button>
               </div>
             )}
@@ -732,7 +966,7 @@ export function StudioEditor({
                 <span>
                   {qc.message}{" "}
                   <em style={{ opacity: 0.75 }}>
-                    ({qc.kind === "deterministic" ? "Cek dimensi" : "Perkiraan visual"})
+                    ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
                   </em>
                 </span>
               </div>
@@ -741,10 +975,10 @@ export function StudioEditor({
         </div>
 
         {/* Right Contextual Properties Panel */}
-        <aside className={styles.propsPanel} aria-label="Pengaturan alat aktif">
+        <aside className={styles.propsPanel} aria-label={c.propsAria}>
           {activeTool === "size" && (
             <>
-              <h2 className={styles.propsTitle}>Ukuran Pas Foto & DPI</h2>
+              <h2 className={styles.propsTitle}>{c.sizeTitle}</h2>
               <div className={styles.sizeGrid}>
                 {PHOTO_SIZE_PRESETS.map((preset) => {
                   const isActive = presetId === preset.id;
@@ -779,9 +1013,9 @@ export function StudioEditor({
                   }`}
                   onClick={() => onChangePreset("custom")}
                 >
-                  <strong style={{ fontSize: 12 }}>Ukuran Kustom</strong>
+                  <strong style={{ fontSize: 12 }}>{c.customSize}</strong>
                   <span style={{ fontSize: 10, color: "var(--muted)" }}>
-                    cm / mm / inci / px
+                    {c.customUnitsHint}
                   </span>
                 </button>
               </div>
@@ -789,7 +1023,7 @@ export function StudioEditor({
               {presetId === "custom" && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Lebar</span>
+                    <span className={styles.fieldLabel}>{c.widthLabel}</span>
                     <NumberInput
                       className={styles.input}
                       min={1}
@@ -803,7 +1037,7 @@ export function StudioEditor({
                     />
                   </label>
                   <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Tinggi</span>
+                    <span className={styles.fieldLabel}>{c.heightLabel}</span>
                     <NumberInput
                       className={styles.input}
                       min={1}
@@ -823,19 +1057,14 @@ export function StudioEditor({
                       onChange={(u) =>
                         onChangeCustomDim({ ...customDim, unit: u as SizeUnit })
                       }
-                      options={[
-                        { value: "cm", label: "cm" },
-                        { value: "mm", label: "mm" },
-                        { value: "in", label: "inci" },
-                        { value: "px", label: "px" },
-                      ]}
+                      options={[...c.unitOptions]}
                     />
                   </div>
                 </div>
               )}
 
               <div className={styles.field}>
-                <span className={styles.fieldLabel}>Resolusi Cetak (DPI)</span>
+                <span className={styles.fieldLabel}>{c.dpiLabel}</span>
                 <SegmentedTabs
                   size="sm"
                   value={[150, 300, 600].includes(dpi) ? String(dpi) : "custom"}
@@ -858,43 +1087,41 @@ export function StudioEditor({
                   }
                 />
               </div>
-              <p className={styles.hintText}>
-                Dimensi cetak fisik & ukuran piksel dapat berbeda di tiap instansi. Pastikan menyesuaikan syarat instansi tujuan.
-              </p>
+              <p className={styles.hintText}>{c.sizeHint}</p>
             </>
           )}
 
           {activeTool === "background" && (
             <>
-              <h2 className={styles.propsTitle}>Background Pas Foto</h2>
+              <h2 className={styles.propsTitle}>{c.bgTitle}</h2>
 
               {segmentingPct !== null ? (
                 <div className={styles.noticeBox} role="status">
-                  <span style={{ flex: 1 }}>Menghapus background... {segmentingPct}%</span>
+                  <span style={{ flex: 1 }}>{c.removingBg(segmentingPct)}</span>
                   <button
                     type="button"
                     className={styles.miniBtn}
                     onClick={() => segmentAbortRef.current?.abort()}
                   >
-                    Batalkan
+                    {c.cancel}
                   </button>
                 </div>
               ) : (
                 <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
                   <Wand2 size={15} />
-                  {activePortrait.maskCanvas ? "Proses Ulang Hapus Background" : "Hapus Background Otomatis"}
+                  {activePortrait.maskCanvas ? c.reprocessBg : c.autoRemoveBg}
                 </ActionButton>
               )}
 
               <div className={styles.field}>
-                <span className={styles.fieldLabel}>Warna Background</span>
+                <span className={styles.fieldLabel}>{c.bgColorLabel}</span>
                 <div className={styles.swatchRow}>
                   <button
                     type="button"
                     className={styles.miniBtn}
                     onClick={() => void selectBgPreset("original")}
                   >
-                    Asli
+                    {c.original}
                   </button>
                   {BACKGROUND_PRESETS.map((bg) => (
                     <button
@@ -911,20 +1138,20 @@ export function StudioEditor({
                   ))}
                   <button
                     type="button"
-                    aria-label="Transparan"
-                    title="Transparan (PNG)"
+                    aria-label={c.transparentAria}
+                    title={c.transparentTitle}
                     className={`${styles.swatchBtn} ${
                       activePortrait.bgPreset === "transparent" ? styles.swatchBtnActive : ""
                     }`}
                     style={{
                       background:
-                        "repeating-conic-gradient(#d4d4d8 0% 25%, #fff 0% 50%) 50% / 10px 10px",
+                        "repeating-conic-gradient(#bcbcbc 0% 25%, #ffffff 0% 50%) 50% / 10px 10px",
                     }}
                     onClick={() => void selectBgPreset("transparent")}
                   />
                   <input
                     type="color"
-                    aria-label="Pilih warna kustom"
+                    aria-label={c.customColorAria}
                     value={activePortrait.customBgHex}
                     onChange={(e) => void selectBgPreset("custom", e.target.value)}
                     style={{ width: 32, height: 32, border: "none", background: "none", cursor: "pointer" }}
@@ -934,7 +1161,7 @@ export function StudioEditor({
 
               {activePortrait.recentBgColors.length > 0 && (
                 <div className={styles.field}>
-                  <span className={styles.fieldLabel}>Warna Terakhir Dipakai</span>
+                  <span className={styles.fieldLabel}>{c.recentColors}</span>
                   <div className={styles.swatchRow}>
                     {activePortrait.recentBgColors.map((hex) => (
                       <button
@@ -949,15 +1176,13 @@ export function StudioEditor({
                 </div>
               )}
 
-              <p className={styles.hintText}>
-                Merah (#DB1514) dan Biru (#0090FF) adalah warna awal populer, namun ketentuan warna selalu bergantung pada instansi penerima.
-              </p>
+              <p className={styles.hintText}>{c.bgHint}</p>
             </>
           )}
 
           {activeTool === "position" && (
             <>
-              <h2 className={styles.propsTitle}>Posisi & Pembingkaian</h2>
+              <h2 className={styles.propsTitle}>{c.positionTitle}</h2>
               <ActionButton
                 variant="secondary"
                 onClick={() => {
@@ -966,15 +1191,15 @@ export function StudioEditor({
                     widthPx / heightPx
                   );
                   pushTransform(smart);
-                  onShowNotice("Posisi wajah disesuaikan otomatis.");
+                  onShowNotice(c.notices.smartFit);
                 }}
               >
-                <Sparkles size={15} /> Smart Fit Wajah
+                <Sparkles size={15} /> {c.smartFitBtn}
               </ActionButton>
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  <span>Zoom</span>
+                  <span>{c.zoomLabel}</span>
                   <span>{Math.round(activePortrait.transform.zoom * 100)}%</span>
                 </span>
                 <div className={styles.sliderRow}>
@@ -1009,7 +1234,7 @@ export function StudioEditor({
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>
-                  <span>Luruskan (Straighten)</span>
+                  <span>{c.straightenLabel}</span>
                   <span>{activePortrait.transform.straighten}°</span>
                 </span>
                 <RangeInput
@@ -1036,7 +1261,7 @@ export function StudioEditor({
                     })
                   }
                 >
-                  <RotateCw size={13} /> Putar 90°
+                  <RotateCw size={13} /> {c.rotate90}
                 </button>
                 <button
                   type="button"
@@ -1048,41 +1273,28 @@ export function StudioEditor({
                     })
                   }
                 >
-                  <FlipHorizontal size={13} /> Balik Horizontal
+                  <FlipHorizontal size={13} /> {c.flipHorizontal}
                 </button>
                 <button
                   type="button"
                   className={styles.miniBtn}
                   onClick={() => pushTransform(createDefaultTransform())}
                 >
-                  Pusatkan Ulang
+                  {c.recenter}
                 </button>
               </div>
-              <p className={styles.hintText}>
-                Seret langsung foto pada kanvas untuk menggeser posisi wajah.
-              </p>
+              <p className={styles.hintText}>{c.dragHint}</p>
             </>
           )}
 
           {activeTool === "adjust" && (
             <>
-              <h2 className={styles.propsTitle}>Penyesuaian Foto</h2>
+              <h2 className={styles.propsTitle}>{c.adjustTitle}</h2>
               <ActionButton variant="secondary" size="sm" onClick={handleAutoEnhance}>
-                <Sparkles size={14} /> Auto Enhance Ringan
+                <Sparkles size={14} /> {c.autoEnhanceBtn}
               </ActionButton>
 
-              {(
-                [
-                  ["brightness", "Kecerahan", -60, 60],
-                  ["contrast", "Kontras", -60, 60],
-                  ["exposure", "Eksposur", -60, 60],
-                  ["saturation", "Saturasi", -80, 80],
-                  ["warmth", "Kehangatan", -60, 60],
-                  ["highlights", "Sorotan (Highlights)", -60, 60],
-                  ["shadows", "Bayangan (Shadows)", -60, 60],
-                  ["sharpness", "Ketajaman", 0, 100],
-                ] as const
-              ).map(([key, label, min, max]) => (
+              {c.adjustSliders.map(([key, label, min, max]) => (
                 <div key={key} className={styles.field}>
                   <span className={styles.fieldLabel}>
                     <span>{label}</span>
@@ -1107,21 +1319,19 @@ export function StudioEditor({
                   }))
                 }
               >
-                Reset Penyesuaian
+                {c.resetAdjustments}
               </button>
             </>
           )}
 
           {activeTool === "refine" && (
             <>
-              <h2 className={styles.propsTitle}>Rapikan Tepi Mask</h2>
+              <h2 className={styles.propsTitle}>{c.refineTitle}</h2>
               {!activePortrait.maskCanvas ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  <p className={styles.hintText}>
-                    Hapus background terlebih dahulu agar kuas perapian aktif.
-                  </p>
+                  <p className={styles.hintText}>{c.refineNeedBg}</p>
                   <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
-                    <Wand2 size={14} /> Hapus Background
+                    <Wand2 size={14} /> {c.removeBgBtn}
                   </ActionButton>
                 </div>
               ) : (
@@ -1132,20 +1342,20 @@ export function StudioEditor({
                       variant={brushMode === "erase" ? "primary" : "secondary"}
                       onClick={() => setBrushMode("erase")}
                     >
-                      <Eraser size={13} /> Hapus Background
+                      <Eraser size={13} /> {c.eraseBgBtn}
                     </ActionButton>
                     <ActionButton
                       size="sm"
                       variant={brushMode === "restore" ? "primary" : "secondary"}
                       onClick={() => setBrushMode("restore")}
                     >
-                      <Brush size={13} /> Pulihkan Subjek
+                      <Brush size={13} /> {c.restoreSubjectBtn}
                     </ActionButton>
                   </div>
 
                   <div className={styles.field}>
                     <span className={styles.fieldLabel}>
-                      <span>Ukuran Kuas</span>
+                      <span>{c.brushSize}</span>
                       <span>{brushSize} px</span>
                     </span>
                     <RangeInput
@@ -1158,7 +1368,7 @@ export function StudioEditor({
 
                   <div className={styles.field}>
                     <span className={styles.fieldLabel}>
-                      <span>Kekerasan Tepi</span>
+                      <span>{c.edgeHardness}</span>
                       <span>{Math.round(brushHardness * 100)}%</span>
                     </span>
                     <RangeInput
@@ -1174,7 +1384,7 @@ export function StudioEditor({
                       checked={inspectMask}
                       onChange={(e) => setInspectMask(e.target.checked)}
                     />
-                    Lihat Mask Hitam-Putih
+                    {c.inspectMask}
                   </label>
 
                   <button
@@ -1182,7 +1392,7 @@ export function StudioEditor({
                     className={styles.miniBtn}
                     onClick={() => void handleRemoveBackground()}
                   >
-                    Reset Mask
+                    {c.resetMask}
                   </button>
                 </>
               )}
@@ -1191,18 +1401,18 @@ export function StudioEditor({
 
           {activeTool === "print" && (
             <>
-              <h2 className={styles.propsTitle}>Desainer Lembar Cetak</h2>
+              <h2 className={styles.propsTitle}>{c.printDesignerTitle}</h2>
               <div className={styles.field}>
-                <span className={styles.fieldLabel}>Ukuran Kertas</span>
+                <span className={styles.fieldLabel}>{c.paperSizeLabel}</span>
                 <CustomSelect
-                  ariaLabel="Ukuran Kertas"
+                  ariaLabel={c.paperSizeLabel}
                   value={printConfig.paper}
                   onChange={(v) =>
                     onUpdatePrintConfig({ paper: v as PrintSheetConfig["paper"] })
                   }
                   options={[
                     ...PAPER_PRESETS.map((p) => ({ value: p.id, label: p.label })),
-                    { value: "custom", label: "Kustom (cm)" },
+                    { value: "custom", label: c.customCm },
                   ]}
                 />
               </div>
@@ -1210,7 +1420,7 @@ export function StudioEditor({
               {printConfig.paper === "custom" && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Lebar (cm)</span>
+                    <span className={styles.fieldLabel}>{c.widthCmLabel}</span>
                     <NumberInput
                       className={styles.input}
                       min={4}
@@ -1224,7 +1434,7 @@ export function StudioEditor({
                     />
                   </label>
                   <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Tinggi (cm)</span>
+                    <span className={styles.fieldLabel}>{c.heightCmLabel}</span>
                     <NumberInput
                       className={styles.input}
                       min={4}
@@ -1248,14 +1458,11 @@ export function StudioEditor({
                     orientation: o as PrintSheetConfig["orientation"],
                   })
                 }
-                options={[
-                  { value: "portrait", label: "Potret" },
-                  { value: "landscape", label: "Lanskap" },
-                ]}
+                options={[...c.orientations]}
               />
 
               <div className={styles.field}>
-                <span className={styles.fieldLabel}>Kombinasi Ukuran & Jumlah</span>
+                <span className={styles.fieldLabel}>{c.sizeQtyMix}</span>
                 {(["2x3", "3x4", "4x6"] as const).map((pid) => {
                   const currentQty =
                     printConfig.items.find((i) => i.presetId === pid)?.quantity ?? 0;
@@ -1295,14 +1502,14 @@ export function StudioEditor({
                   checked={printConfig.cutGuides}
                   onChange={(e) => onUpdatePrintConfig({ cutGuides: e.target.checked })}
                 />
-                Garis panduan potong
+                {c.cutGuides}
               </label>
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
                 <Checkbox
                   checked={printConfig.cropMarks}
                   onChange={(e) => onUpdatePrintConfig({ cropMarks: e.target.checked })}
                 />
-                Tanda sudut potong (crop marks)
+                {c.cropMarks}
               </label>
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
                 <Checkbox
@@ -1311,11 +1518,11 @@ export function StudioEditor({
                     onUpdatePrintConfig({ allowRotatePacking: e.target.checked })
                   }
                 />
-                Putar foto otomatis untuk hemat kertas
+                {c.autoRotatePack}
               </label>
 
               <ActionButton variant="primary" onClick={onGoToExport}>
-                <Download size={15} /> Lanjut ke Unduh & Cetak
+                <Download size={15} /> {c.continueExport}
               </ActionButton>
             </>
           )}
@@ -1323,29 +1530,29 @@ export function StudioEditor({
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className={styles.mobileNav} aria-label="Navigasi editor mobile">
-        {TOOL_ITEMS.map((item) => (
+      <nav className={styles.mobileNav} aria-label={c.mobileNavAria}>
+        {(Object.keys(TOOL_ICONS) as EditorTool[]).map((toolId) => (
           <button
-            key={item.id}
+            key={toolId}
             type="button"
             className={`${styles.mobileNavBtn} ${
-              activeTool === item.id ? styles.mobileNavBtnActive : ""
+              activeTool === toolId ? styles.mobileNavBtnActive : ""
             }`}
-            onClick={() => onChangeTool(item.id)}
+            onClick={() => onChangeTool(toolId)}
           >
-            {item.icon}
-            <span>{item.label}</span>
+            {TOOL_ICONS[toolId]}
+            <span>{c.toolLabels[toolId]}</span>
           </button>
         ))}
       </nav>
 
       {/* Fullscreen Preview */}
       {fullscreen && (
-        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="Pratinjau Layar Penuh">
+        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={c.fullscreenDialogAria}>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: "92vw", maxHeight: "92vh" }}>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <ActionButton size="sm" variant="secondary" onClick={() => setFullscreen(false)}>
-                <X size={15} /> Tutup
+                <X size={15} /> {c.close}
               </ActionButton>
             </div>
             <canvas

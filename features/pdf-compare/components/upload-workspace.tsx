@@ -5,10 +5,18 @@ import { ArrowLeftRight, Lock, Sparkles, Trash2, Upload } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { formatBytes } from "@/lib/format/file-size";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { DocumentSide } from "../hooks/use-pdf-compare";
-import type { PdfCompareCopy } from "../lib/i18n";
 import type { PdfFileMeta } from "../types";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import styles from "../styles.module.css";
+
+const privacyByLocale = {
+  en: "Your file stays on this device",
+  id: "File Anda tetap di perangkat ini",
+} as const;
 
 type Props = {
   copy: PdfCompareCopy;
@@ -105,6 +113,8 @@ function DocumentSlot({
   onSelectBoth: (fileA: File, fileB: File) => void;
   onRemoveFile: (side: DocumentSide) => void;
 }) {
+  const { locale } = useI18n();
+  const privacyLabel = privacyByLocale[locale];
   const replaceRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = (files: File[]) => {
@@ -128,7 +138,7 @@ function DocumentSlot({
         buttonLabel={copy.browseFile}
         buttonVariant={side === "A" ? "secondary" : "primary"}
         disabled={busy}
-        privacyLabel="Your file stays on this device"
+        privacyLabel={privacyLabel}
         onFiles={handleFiles}
         className={styles.geoDropArea}
       />
@@ -154,7 +164,7 @@ function DocumentSlot({
         </span>
         <span className={styles.privacyMini}>
           <Lock size={11} aria-hidden="true" />
-          Your file stays on this device
+          {privacyLabel}
         </span>
       </div>
 
@@ -170,7 +180,11 @@ function DocumentSlot({
             {meta.name}
           </span>
           <span className={styles.fileMeta}>
-            {formatBytes(meta.size)} · {copy.pagesUnit(meta.pageCount)}
+            {formatBytes(meta.size)} ·{" "}
+            {(meta.pageCount === 1 ? copy.pagesSingular : copy.pagesPlural).replace(
+              "{n}",
+              String(meta.pageCount),
+            )}
           </span>
           <div className={styles.cardActions}>
             <ActionButton

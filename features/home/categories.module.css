@@ -153,12 +153,12 @@
 }
 .planned {
   margin: 28px 0 0;
-  color: #c0d0d2;
+  color: var(--palette-lilac);
   font-size: 13px;
   line-height: 1.8;
 }
 .planned a {
-  color: #d5f9b9;
+  color: var(--palette-lime);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

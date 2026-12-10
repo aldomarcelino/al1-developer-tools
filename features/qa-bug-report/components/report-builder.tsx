@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import {
   limits,
   packageSession,
@@ -18,6 +19,157 @@ import { exportEvidence, reportMarkdown, curlFor } from "../lib/report";
 import { defaultSecretKeys, type RedactionRules } from "../lib/redact";
 import { CopyAction, type CopyEvidence } from "./evidence-detail";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    curlPosixBadge: "POSIX shell",
+    curlCopyLabel: "POSIX cURL",
+    curlUnavailable: "Body-faithful cURL is not available for this evidence.",
+    errMaxScreenshots: "Up to two screenshots per session.",
+    errScreenshotSize: "Screenshot exceeds 2 MiB.",
+    errScreenshotType: "Choose a PNG, JPEG, or WebP screenshot.",
+    screenshotAdded:
+      "Screenshot added. Review it separately; text redaction does not modify images.",
+    errAddScreenshot: "Could not add screenshot.",
+    markdownReportLabel: "Markdown report",
+    errExportFailed: "Export failed.",
+    sectionAria: "Report builder",
+    eyebrow: "THE HANDOFF",
+    heading: "Bug report",
+    modeAria: "Report mode",
+    tabWrite: "Write",
+    tabPreview: "Preview",
+    tabPrivacy: "Privacy review",
+    titleLabel: "Title *",
+    envLabel: "Environment (manual)",
+    buildLabel: "Application build (manual)",
+    fields: {
+      description: "Description",
+      preconditions: "Preconditions",
+      steps: "Steps to reproduce",
+      expected: "Expected result *",
+      actual: "Actual result *",
+    },
+    frequencyLabel: "Frequency",
+    frequencyOptions: {
+      always: "always",
+      intermittent: "intermittent",
+      once: "once",
+      unknown: "unknown",
+    },
+    severityLabel: "Severity (optional)",
+    severityNotSpecified: "Not specified",
+    severityOptions: {
+      Critical: "Critical",
+      High: "High",
+      Medium: "Medium",
+      Low: "Low",
+    },
+    attachedRequests: (n: number) => `Attached requests (${n})`,
+    attachedRequestsHint:
+      "Select request checkboxes in the request list to attach technical evidence.",
+    optionalScreenshots: "Optional screenshots",
+    addScreenshot: "Add screenshot",
+    attachedScreenshotAlt: (name: string) => `Attached screenshot: ${name}`,
+    reviewedCheckbox: "I reviewed this image for sensitive data",
+    removeScreenshotTitle: (name: string) => `Remove screenshot ${name}`,
+    screenshotsHint:
+      "PNG/JPEG/WebP, up to 2 MiB each. Screenshots are never automatically redacted. Remove or edit sensitive images externally before adding them.",
+    previewHint:
+      "Plain-text Markdown preview. No links, HTML, or remote images execute here. Only selected requests are exported; screenshots default to excluded.",
+    privacyWarning:
+      "The view and all copy/export actions use sanitized evidence. Source request data remains unchanged in page memory. Redaction is a best-effort aid, not a guarantee. Images require separate review.",
+    defaultPatternsHint: (keys: string) =>
+      `Default sensitive key patterns: ${keys}. Also scans bearer/JWT and common raw key-value patterns.`,
+    extraKeysLabel: "Additional sensitive key names (comma-separated)",
+    errExtraKeys:
+      "Use up to 20 simple key names (letters, digits, underscores, hyphens).",
+    rulesApplied: "Redaction rules applied to the sanitized view.",
+    applyRules: "Apply redaction rules",
+    redactionSummary: (n: number) => `Redaction summary (${n})`,
+    noRedactionsHint:
+      "No fields matched the active rules. Check evidence manually before sharing.",
+    includeScreenshots: "Include reviewed screenshots in package",
+    markdownBtn: "Markdown",
+    exportBtn: "Export evidence package",
+    exportHint:
+      "Export validates title, expected/actual results and selected evidence. The package includes a manifest, selected requests, session markers, report, and optionally reviewed screenshots. Open it locally in this viewer without an account.",
+  },
+  id: {
+    curlPosixBadge: "Shell POSIX",
+    curlCopyLabel: "cURL POSIX",
+    curlUnavailable: "cURL dengan body yang persis tidak tersedia untuk bukti ini.",
+    errMaxScreenshots: "Maksimal dua screenshot per sesi.",
+    errScreenshotSize: "Ukuran screenshot melebihi 2 MiB.",
+    errScreenshotType: "Pilih screenshot PNG, JPEG, atau WebP.",
+    screenshotAdded:
+      "Screenshot ditambahkan. Tinjau secara terpisah; penyensoran teks tidak mengubah gambar.",
+    errAddScreenshot: "Gagal menambahkan screenshot.",
+    markdownReportLabel: "laporan Markdown",
+    errExportFailed: "Ekspor gagal.",
+    sectionAria: "Penyusun laporan",
+    eyebrow: "SERAH TERIMA",
+    heading: "Laporan bug",
+    modeAria: "Mode laporan",
+    tabWrite: "Tulis",
+    tabPreview: "Pratinjau",
+    tabPrivacy: "Tinjauan privasi",
+    titleLabel: "Judul *",
+    envLabel: "Lingkungan (manual)",
+    buildLabel: "Build aplikasi (manual)",
+    fields: {
+      description: "Deskripsi",
+      preconditions: "Prasyarat",
+      steps: "Langkah reproduksi",
+      expected: "Hasil yang diharapkan *",
+      actual: "Hasil aktual *",
+    },
+    frequencyLabel: "Frekuensi",
+    frequencyOptions: {
+      always: "Selalu",
+      intermittent: "Kadang-kadang",
+      once: "Sekali",
+      unknown: "Tidak diketahui",
+    },
+    severityLabel: "Tingkat keparahan (opsional)",
+    severityNotSpecified: "Tidak ditentukan",
+    severityOptions: {
+      Critical: "Kritis",
+      High: "Tinggi",
+      Medium: "Sedang",
+      Low: "Rendah",
+    },
+    attachedRequests: (n: number) => `Request terlampir (${n})`,
+    attachedRequestsHint:
+      "Centang request di daftar request untuk melampirkan bukti teknis.",
+    optionalScreenshots: "Screenshot opsional",
+    addScreenshot: "Tambah screenshot",
+    attachedScreenshotAlt: (name: string) => `Screenshot terlampir: ${name}`,
+    reviewedCheckbox: "Saya sudah meninjau gambar ini dari data sensitif",
+    removeScreenshotTitle: (name: string) => `Hapus screenshot ${name}`,
+    screenshotsHint:
+      "PNG/JPEG/WebP, maksimal 2 MiB per gambar. Screenshot tidak pernah disensor otomatis. Hapus atau edit gambar sensitif di luar alat ini sebelum menambahkannya.",
+    previewHint:
+      "Pratinjau Markdown teks polos. Tidak ada tautan, HTML, atau gambar eksternal yang dijalankan di sini. Hanya request terpilih yang diekspor; screenshot secara bawaan tidak disertakan.",
+    privacyWarning:
+      "Tampilan dan semua aksi salin/ekspor memakai bukti yang sudah disensor. Data request asli tetap tidak berubah di memori halaman. Penyensoran adalah alat bantu terbaik, bukan jaminan. Gambar perlu ditinjau terpisah.",
+    defaultPatternsHint: (keys: string) =>
+      `Pola nama kunci sensitif bawaan: ${keys}. Juga memindai bearer/JWT dan pola key-value mentah yang umum.`,
+    extraKeysLabel: "Nama kunci sensitif tambahan (dipisahkan koma)",
+    errExtraKeys:
+      "Gunakan maksimal 20 nama kunci sederhana (huruf, angka, garis bawah, tanda hubung).",
+    rulesApplied: "Aturan penyensoran diterapkan ke tampilan tersensor.",
+    applyRules: "Terapkan aturan penyensoran",
+    redactionSummary: (n: number) => `Ringkasan penyensoran (${n})`,
+    noRedactionsHint:
+      "Tidak ada field yang cocok dengan aturan aktif. Periksa bukti secara manual sebelum dibagikan.",
+    includeScreenshots: "Sertakan screenshot yang sudah ditinjau ke dalam paket",
+    markdownBtn: "Markdown",
+    exportBtn: "Ekspor paket bukti",
+    exportHint:
+      "Ekspor memvalidasi judul, hasil diharapkan/aktual, dan bukti terpilih. Paket berisi manifes, request terpilih, penanda sesi, laporan, dan opsional screenshot yang sudah ditinjau. Buka secara lokal di viewer ini tanpa perlu akun.",
+  },
+} as const;
 export function CurlPanel({
   session,
   requestId,
@@ -27,6 +179,8 @@ export function CurlPanel({
   requestId: string;
   copy: CopyEvidence;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const request = session.requests.find((r) => r.id === requestId);
   if (!request) return null;
   const result = curlFor(request);
@@ -34,18 +188,16 @@ export function CurlPanel({
     <div className={styles.block}>
       <div className={styles.blockHeading}>
         <h3>
-          cURL <span className={styles.badge}>POSIX shell</span>
+          cURL <span className={styles.badge}>{c.curlPosixBadge}</span>
         </h3>
-        <CopyAction text={result.command ?? ""} label="POSIX cURL" copy={copy} />
+        <CopyAction text={result.command ?? ""} label={c.curlCopyLabel} copy={copy} />
       </div>
       {result.command ? (
         <pre className={styles.code} tabIndex={0}>
           {result.command}
         </pre>
       ) : (
-        <p className={styles.warning}>
-          Body-faithful cURL is not available for this evidence.
-        </p>
+        <p className={styles.warning}>{c.curlUnavailable}</p>
       )}
       <ul className={styles.notes}>
         {result.warnings.map((w) => (
@@ -70,6 +222,8 @@ export function ReportBuilder({
   copy: CopyEvidence;
   notify: (text: string, error?: boolean) => void;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [tab, setTab] = useState("write");
   const [includeScreenshots, setIncludeScreenshots] = useState(false);
   const [extra, setExtra] = useState(rules.extraKeys.join(", "));
@@ -80,11 +234,10 @@ export function ReportBuilder({
   async function attach(file: File) {
     try {
       if (session.attachments.length >= limits.screenshots)
-        throw new Error("Up to two screenshots per session.");
-      if (file.size > limits.screenshotBytes)
-        throw new Error("Screenshot exceeds 2 MiB.");
+        throw new Error(c.errMaxScreenshots);
+      if (file.size > limits.screenshotBytes) throw new Error(c.errScreenshotSize);
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
-        throw new Error("Choose a PNG, JPEG, or WebP screenshot.");
+        throw new Error(c.errScreenshotType);
       const bytes = new Uint8Array(await file.arrayBuffer());
       let text = "";
       for (let i = 0; i < bytes.length; i += 8192)
@@ -100,17 +253,15 @@ export function ReportBuilder({
       const attachments = [...session.attachments, attachment];
       validatePackage(packageSession({ ...session, attachments }));
       onChange({ attachments });
-      notify(
-        "Screenshot added. Review it separately; text redaction does not modify images."
-      );
+      notify(c.screenshotAdded);
     } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "Could not add screenshot.", true);
+      notify(cause instanceof Error ? cause.message : c.errAddScreenshot, true);
     }
   }
   function output(kind: "json" | "markdown" | "copy") {
     try {
       const data = exportEvidence(session, rules, includeScreenshots);
-      if (kind === "copy") copy(data.markdown, "Markdown report");
+      if (kind === "copy") copy(data.markdown, c.markdownReportLabel);
       else
         downloadBlob(
           new Blob([kind === "json" ? data.json : data.markdown], {
@@ -119,27 +270,27 @@ export function ReportBuilder({
           `qa-${session.id}.${kind === "json" ? "ramupod.json" : "md"}`
         );
     } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "Export failed.", true);
+      notify(cause instanceof Error ? cause.message : c.errExportFailed, true);
     }
   }
   return (
-    <section className={`${styles.panel} ${styles.report}`} aria-label="Report builder">
+    <section className={`${styles.panel} ${styles.report}`} aria-label={c.sectionAria}>
       <div className={styles.panelHeading}>
         <div>
-          <span className={styles.eyebrow}>THE HANDOFF</span>
+          <span className={styles.eyebrow}>{c.eyebrow}</span>
           <h2>
-            <FileText size={16} /> Bug report
+            <FileText size={16} /> {c.heading}
           </h2>
         </div>
         <SegmentedTabs
           size="sm"
-          ariaLabel="Report mode"
+          ariaLabel={c.modeAria}
           value={tab}
           onChange={setTab}
           options={[
-            { value: "write", label: "Write" },
-            { value: "preview", label: "Preview" },
-            { value: "privacy", label: "Privacy review" },
+            { value: "write", label: c.tabWrite },
+            { value: "preview", label: c.tabPreview },
+            { value: "privacy", label: c.tabPrivacy },
           ]}
         />
       </div>
@@ -147,7 +298,7 @@ export function ReportBuilder({
         <>
           <div className={styles.formGrid}>
             <label className={styles.full}>
-              Title *
+              {c.titleLabel}
               <input
                 value={session.report.title}
                 maxLength={10000}
@@ -155,7 +306,7 @@ export function ReportBuilder({
               />
             </label>
             <label>
-              Environment (manual)
+              {c.envLabel}
               <input
                 value={session.environment.value}
                 maxLength={300}
@@ -170,7 +321,7 @@ export function ReportBuilder({
               />
             </label>
             <label>
-              Application build (manual)
+              {c.buildLabel}
               <input
                 value={session.build.value}
                 maxLength={300}
@@ -186,11 +337,11 @@ export function ReportBuilder({
             </label>
             {(
               [
-                ["description", "Description"],
-                ["preconditions", "Preconditions"],
-                ["steps", "Steps to reproduce"],
-                ["expected", "Expected result *"],
-                ["actual", "Actual result *"],
+                ["description", c.fields.description],
+                ["preconditions", c.fields.preconditions],
+                ["steps", c.fields.steps],
+                ["expected", c.fields.expected],
+                ["actual", c.fields.actual],
               ] as const
             ).map(([key, label]) => (
               <label
@@ -208,30 +359,32 @@ export function ReportBuilder({
             ))}
             <CustomSelect
               layout="stacked"
-              label="Frequency"
+              label={c.frequencyLabel}
               value={session.report.frequency}
               onChange={(v) => update({ frequency: v as Report["frequency"] })}
-              options={["always", "intermittent", "once", "unknown"].map((value) => ({
-                value,
-                label: value,
-              }))}
+              options={(["always", "intermittent", "once", "unknown"] as const).map(
+                (value) => ({
+                  value,
+                  label: c.frequencyOptions[value],
+                })
+              )}
             />
             <CustomSelect
               layout="stacked"
-              label="Severity (optional)"
+              label={c.severityLabel}
               value={session.report.severity}
               onChange={(v) => update({ severity: v })}
               options={[
-                { value: "", label: "Not specified" },
-                ...["Critical", "High", "Medium", "Low"].map((value) => ({
+                { value: "", label: c.severityNotSpecified },
+                ...(["Critical", "High", "Medium", "Low"] as const).map((value) => ({
                   value,
-                  label: value,
+                  label: c.severityOptions[value],
                 })),
               ]}
             />
           </div>
           <h3 className={styles.smallHeading}>
-            Attached requests ({session.report.requestIds.length})
+            {c.attachedRequests(session.report.requestIds.length)}
           </h3>
           {session.report.requestIds.length ? (
             <ul className={styles.notes}>
@@ -246,19 +399,17 @@ export function ReportBuilder({
                 ))}
             </ul>
           ) : (
-            <p className={styles.hint}>
-              Select request checkboxes in the request list to attach technical evidence.
-            </p>
+            <p className={styles.hint}>{c.attachedRequestsHint}</p>
           )}
           <div className={styles.blockHeading}>
-            <h3 className={styles.smallHeading}>Optional screenshots</h3>
+            <h3 className={styles.smallHeading}>{c.optionalScreenshots}</h3>
             <ActionButton
               size="sm"
               onClick={() => imageInput.current?.click()}
               disabled={session.attachments.length >= limits.screenshots}
             >
               <ImagePlus size={15} />
-              Add screenshot
+              {c.addScreenshot}
             </ActionButton>
           </div>
           <input
@@ -278,7 +429,7 @@ export function ReportBuilder({
                 {/* eslint-disable-next-line @next/next/no-img-element -- Reviewed local raster data must bypass remote image optimization. */}
                 <img
                   src={`data:${a.mimeType};base64,${a.base64}`}
-                  alt={`Attached screenshot: ${a.name}`}
+                  alt={c.attachedScreenshotAlt(a.name)}
                 />
                 <span>{a.name}</span>
                 <label className={styles.check}>
@@ -294,13 +445,13 @@ export function ReportBuilder({
                       })
                     }
                   />
-                  I reviewed this image for sensitive data
+                  {c.reviewedCheckbox}
                 </label>
                 <ActionButton
                   iconOnly
                   size="sm"
                   variant="danger"
-                  title={`Remove screenshot ${a.name}`}
+                  title={c.removeScreenshotTitle(a.name)}
                   onClick={() =>
                     onChange({
                       attachments: session.attachments.filter((item) => item.id !== a.id),
@@ -312,18 +463,12 @@ export function ReportBuilder({
               </div>
             ))}
           </div>
-          <p className={styles.hint}>
-            PNG/JPEG/WebP, up to 2 MiB each. Screenshots are never automatically redacted.
-            Remove or edit sensitive images externally before adding them.
-          </p>
+          <p className={styles.hint}>{c.screenshotsHint}</p>
         </>
       )}
       {tab === "preview" && (
         <>
-          <p className={styles.hint}>
-            Plain-text Markdown preview. No links, HTML, or remote images execute here.
-            Only selected requests are exported; screenshots default to excluded.
-          </p>
+          <p className={styles.hint}>{c.previewHint}</p>
           <pre className={styles.code} tabIndex={0}>
             {preview}
           </pre>
@@ -331,17 +476,12 @@ export function ReportBuilder({
       )}
       {tab === "privacy" && (
         <>
-          <p className={styles.warning}>
-            The view and all copy/export actions use sanitized evidence. Source request
-            data remains unchanged in page memory. Redaction is a best-effort aid, not a
-            guarantee. Images require separate review.
-          </p>
+          <p className={styles.warning}>{c.privacyWarning}</p>
           <p className={styles.hint}>
-            Default sensitive key patterns: {defaultSecretKeys.join(", ")}. Also scans
-            bearer/JWT and common raw key-value patterns.
+            {c.defaultPatternsHint(defaultSecretKeys.join(", "))}
           </p>
           <label>
-            Additional sensitive key names (comma-separated)
+            {c.extraKeysLabel}
             <input
               value={extra}
               maxLength={1000}
@@ -360,20 +500,17 @@ export function ReportBuilder({
                 keys.length > 20 ||
                 keys.some((s) => !/^[a-zA-Z0-9_-]{1,80}$/.test(s))
               ) {
-                notify(
-                  "Use up to 20 simple key names (letters, digits, underscores, hyphens).",
-                  true
-                );
+                notify(c.errExtraKeys, true);
                 return;
               }
               onRules({ extraKeys: keys });
-              notify("Redaction rules applied to the sanitized view.");
+              notify(c.rulesApplied);
             }}
           >
-            Apply redaction rules
+            {c.applyRules}
           </ActionButton>
           <h3 className={styles.smallHeading}>
-            Redaction summary ({session.redactions.length})
+            {c.redactionSummary(session.redactions.length)}
           </h3>
           {session.redactions.length ? (
             <ul className={`${styles.notes} ${styles.audit}`}>
@@ -384,9 +521,7 @@ export function ReportBuilder({
               ))}
             </ul>
           ) : (
-            <p className={styles.hint}>
-              No fields matched the active rules. Check evidence manually before sharing.
-            </p>
+            <p className={styles.hint}>{c.noRedactionsHint}</p>
           )}
         </>
       )}
@@ -396,25 +531,25 @@ export function ReportBuilder({
             checked={includeScreenshots}
             onChange={(e) => setIncludeScreenshots(e.target.checked)}
           />
-          Include reviewed screenshots in package
+          {c.includeScreenshots}
         </label>
         <div className={styles.inline}>
-          <CopyAction text="report" label="Markdown report" copy={() => output("copy")} />
+          <CopyAction
+            text="report"
+            label={c.markdownReportLabel}
+            copy={() => output("copy")}
+          />
           <ActionButton onClick={() => output("markdown")}>
             <Download size={15} />
-            Markdown
+            {c.markdownBtn}
           </ActionButton>
           <ActionButton variant="primary" onClick={() => output("json")}>
             <Download size={15} />
-            Export evidence package
+            {c.exportBtn}
           </ActionButton>
         </div>
       </div>
-      <p className={styles.hint}>
-        Export validates title, expected/actual results and selected evidence. The package
-        includes a manifest, selected requests, session markers, report, and optionally
-        reviewed screenshots. Open it locally in this viewer without an account.
-      </p>
+      <p className={styles.hint}>{c.exportHint}</p>
     </section>
   );
 }

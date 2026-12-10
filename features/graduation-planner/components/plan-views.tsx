@@ -8,7 +8,7 @@ import {
   Route,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { Copy } from "../copy";
+import type { Copy } from "../lib/copy-adapter";
 import { calculate, duration, type Plan, type Scenario } from "../plan";
 import { ScenarioSelect, StatusLabel, type RoadmapData } from "./roadmap";
 import styles from "../planner.module.css";

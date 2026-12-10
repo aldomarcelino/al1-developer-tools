@@ -26,7 +26,55 @@ import { CameraModal } from "./camera-modal";
 import { ExportStage } from "./export-stage";
 import { LandingStage } from "./landing-stage";
 import { StudioEditor } from "./studio-editor";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
+
+const copyByLocale = {
+  en: {
+    toolTitle: "ID Photo Studio",
+    errors: {
+      UNSUPPORTED_FORMAT: "Unsupported photo format. Use JPG, PNG, WebP, or HEIC.",
+      EMPTY_FILE: "Photo file is empty (0 bytes). Choose another photo.",
+      FILE_TOO_LARGE: "File size exceeds the 30 MB limit per photo.",
+      MEMORY_ERROR: "Not enough device memory to process this photo.",
+      DEFAULT: "Photo is corrupted or cannot be opened in the browser.",
+      GENERIC: "Failed to load photo. Please try another file.",
+    },
+    resetSnack: "Studio reset. All temporary photos have been cleared.",
+    stepsAria: "ID Photo Studio steps",
+    steps: [
+      ["upload", "1. Upload Photo"],
+      ["edit", "2. Edit Photo"],
+      ["export", "3. Download & Print"],
+    ] as const,
+    resetStudio: "Reset Studio",
+    confirmTitle: "Reset ID Photo Studio?",
+    confirmDesc:
+      "All uploaded photos and temporary edits will be removed from browser memory.",
+  },
+  id: {
+    toolTitle: "Pas Foto Studio",
+    errors: {
+      UNSUPPORTED_FORMAT: "Format foto tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC.",
+      EMPTY_FILE: "File foto kosong (0 byte). Pilih foto lain.",
+      FILE_TOO_LARGE: "Ukuran file melebihi batas 30 MB per foto.",
+      MEMORY_ERROR: "Memori perangkat tidak cukup untuk memproses foto ini.",
+      DEFAULT: "Foto rusak atau tidak dapat dibuka di browser.",
+      GENERIC: "Gagal memuat foto. Silakan coba file lain.",
+    },
+    resetSnack: "Studio berhasil direset. Semua foto sementara telah dihapus.",
+    stepsAria: "Tahapan Pas Foto Studio",
+    steps: [
+      ["upload", "1. Upload Foto"],
+      ["edit", "2. Edit Foto"],
+      ["export", "3. Unduh & Cetak"],
+    ] as const,
+    resetStudio: "Reset Studio",
+    confirmTitle: "Reset Pas Foto Studio?",
+    confirmDesc:
+      "Semua foto yang diunggah dan hasil edit sementara akan dihapus dari memori browser.",
+  },
+} as const;
 
 const DEFAULT_PRINT_CONFIG: PrintSheetConfig = {
   paper: "4r",
@@ -48,6 +96,8 @@ const DEFAULT_PRINT_CONFIG: PrintSheetConfig = {
 };
 
 export function PasFotoWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [stage, setStage] = useState<StudioStage>("upload");
   const [portraits, setPortraits] = useState<LoadedPortrait[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -113,22 +163,22 @@ export function PasFotoWorkspace() {
       if (err instanceof PortraitLoadError) {
         switch (err.code) {
           case "UNSUPPORTED_FORMAT":
-            setErrorMsg("Format foto tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC.");
+            setErrorMsg(c.errors.UNSUPPORTED_FORMAT);
             break;
           case "EMPTY_FILE":
-            setErrorMsg("File foto kosong (0 byte). Pilih foto lain.");
+            setErrorMsg(c.errors.EMPTY_FILE);
             break;
           case "FILE_TOO_LARGE":
-            setErrorMsg("Ukuran file melebihi batas 30 MB per foto.");
+            setErrorMsg(c.errors.FILE_TOO_LARGE);
             break;
           case "MEMORY_ERROR":
-            setErrorMsg("Memori perangkat tidak cukup untuk memproses foto ini.");
+            setErrorMsg(c.errors.MEMORY_ERROR);
             break;
           default:
-            setErrorMsg("Foto rusak atau tidak dapat dibuka di browser.");
+            setErrorMsg(c.errors.DEFAULT);
         }
       } else {
-        setErrorMsg("Gagal memuat foto. Silakan coba file lain.");
+        setErrorMsg(c.errors.GENERIC);
       }
     }
   };
@@ -149,7 +199,7 @@ export function PasFotoWorkspace() {
     setStage("upload");
     setActiveTool("size");
     setConfirmReset(false);
-    showSnackbar("Studio berhasil direset. Semua foto sementara telah dihapus.");
+    showSnackbar(c.resetSnack);
   };
 
   return (
@@ -167,20 +217,14 @@ export function PasFotoWorkspace() {
     >
       <ToolHeader
         toolSlug="pas-foto-studio"
-        title="Pas Foto Studio"
+        title={c.toolTitle}
         icon={<UserSquare2 size={22} />}
       />
 
       {/* Compact 3-Stage Stepper */}
       <div className={styles.stepper}>
-        <nav className={styles.stepList} aria-label="Tahapan Pas Foto Studio">
-          {(
-            [
-              ["upload", "1. Upload Foto"],
-              ["edit", "2. Edit Foto"],
-              ["export", "3. Unduh & Cetak"],
-            ] as const
-          ).map(([key, label]) => {
+        <nav className={styles.stepList} aria-label={c.stepsAria}>
+          {c.steps.map(([key, label]) => {
             const isActive = stage === key;
             const disabled = key !== "upload" && portraits.length === 0;
             const isDone =
@@ -208,7 +252,7 @@ export function PasFotoWorkspace() {
             className={styles.miniBtn}
             onClick={() => setConfirmReset(true)}
           >
-            <RotateCcw size={13} /> Reset Studio
+            <RotateCcw size={13} /> {c.resetStudio}
           </button>
         )}
       </div>
@@ -286,9 +330,9 @@ export function PasFotoWorkspace() {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         onConfirm={handleResetStudio}
-        title="Reset Pas Foto Studio?"
-        description="Semua foto yang diunggah dan hasil edit sementara akan dihapus dari memori browser."
-        confirmLabel="Reset Studio"
+        title={c.confirmTitle}
+        description={c.confirmDesc}
+        confirmLabel={c.resetStudio}
         tone="danger"
       />
 

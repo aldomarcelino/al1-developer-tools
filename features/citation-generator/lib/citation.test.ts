@@ -139,6 +139,20 @@ test("round-trips BibTeX and RIS import/export", () => {
   assert.equal(parsedRis[0].title, "Distributed Systems");
 });
 
+test("imports inline BibTeX entries with nested braces and quoted parentheses", () => {
+  const entries = parseBibtex(
+    '@book{one, title={Research {Methods}}, author={Putri, Maya}, year={2024}}\n' +
+      '@book(two, title="Examples (and Exercises)", publisher={Example Press})',
+  );
+
+  assert.deepEqual(entries.map((entry) => entry.title), [
+    "Research {Methods}",
+    "Examples (and Exercises)",
+  ]);
+  assert.deepEqual(entries[0].author, [{ family: "Putri", given: "Maya" }]);
+  assert.equal(entries[1].publisher, "Example Press");
+});
+
 test("SSRF validator blocks private IPs, localhost, cloud metadata, and non-HTTP schemes", () => {
   assert.equal(validateExternalHttpUrl("http://localhost:3000").valid, false);
   assert.equal(validateExternalHttpUrl("http://127.0.0.1/admin").valid, false);

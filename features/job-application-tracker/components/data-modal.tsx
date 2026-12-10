@@ -7,7 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { downloadBlob } from "@/lib/browser/download";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import {
   applyCsvImport,
   exportApplicationsToCsv,
@@ -166,8 +168,8 @@ export function DataModal({
               style={{
                 padding: "8px 12px",
                 borderRadius: 10,
-                background: "#FFB9AE",
-                color: "#191A15",
+                background: "var(--error)",
+                color: "var(--ink)",
                 fontSize: 12,
                 fontWeight: 700,
               }}

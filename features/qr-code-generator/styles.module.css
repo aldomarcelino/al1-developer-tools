@@ -290,11 +290,11 @@
   padding: 16px;
   background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .transparentBg {
-  background: repeating-conic-gradient(#e5e7eb 0% 25%, #ffffff 0% 50%) 50% / 16px 16px !important;
+  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, #ffffff 0% 50%) 50% / 16px 16px !important;
 }
 
 .qrImage {
@@ -345,13 +345,13 @@
 }
 
 .actionBtnPrimary {
-  background: #103e3b;
+  background: var(--lilac-dark);
   color: #ffffff;
-  border-color: #103e3b;
+  border-color: var(--lilac-dark);
 }
 
 .actionBtnPrimary:hover:not(:disabled) {
-  background: #0b2d2b;
+  background: var(--lilac-dark);
 }
 
 .actionBtnSecondary {
@@ -374,7 +374,7 @@
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
   backdrop-filter: blur(4px);
   z-index: 1000;
   display: grid;
@@ -393,7 +393,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--ink) 25%, transparent);
   animation: modalScaleUp 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -468,9 +468,9 @@
 }
 
 .modalTypeCardActive {
-  border-color: #103e3b !important;
-  background: #eef3f2 !important;
-  box-shadow: 0 2px 8px rgba(16, 62, 59, 0.12);
+  border-color: var(--lilac-dark) !important;
+  background: color-mix(in srgb, var(--palette-green) 24%, var(--surface)) !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--palette-lilac) 12%, transparent);
 }
 
 .modalTypeIcon {
@@ -487,9 +487,9 @@
 }
 
 .modalTypeCardActive .modalTypeIcon {
-  background: #103e3b;
+  background: var(--lilac-dark);
   color: #ffffff;
-  border-color: #103e3b;
+  border-color: var(--lilac-dark);
 }
 
 .modalTypeInfo {
@@ -515,7 +515,7 @@
 }
 
 .modalTypeCheck {
-  color: #103e3b;
+  color: var(--lilac-dark);
   margin-left: auto;
   flex-shrink: 0;
 }

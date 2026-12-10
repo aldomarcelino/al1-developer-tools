@@ -89,8 +89,8 @@
 }
 
 .banner[data-tone="warning"] {
-  border-left-color: #d97706;
-  background: color-mix(in srgb, #f59e0b 10%, var(--surface));
+  border-left-color: var(--palette-orange);
+  background: color-mix(in srgb, var(--palette-orange) 10%, var(--surface));
 }
 
 .banner[data-tone="error"] {
@@ -163,8 +163,8 @@
 }
 
 .badge[data-sensitive="true"] {
-  border-color: #d97706;
-  color: #b45309;
+  border-color: var(--palette-orange);
+  color: var(--accent-orange);
 }
 
 .cleanSummary {

@@ -41,6 +41,7 @@ import {
   X,
 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
 import { NotesIconButton } from "./notes-icon-button";
 import {
   plainTextToRichDocument,
@@ -65,12 +66,127 @@ declare module "@tiptap/core" {
   }
 }
 
+const copyByLocale = {
+  en: {
+    imageFormattingAria: "Image formatting",
+    setWidthTitle: (label: string) => `Set width to ${label}`,
+    widthAria: (label: string) => `Width ${label}`,
+    alignLeftTitle: "Align Left (text wraps on right)",
+    alignLeftAria: "Align Left",
+    alignCenterTitle: "Align Center (break text)",
+    alignCenterAria: "Align Center",
+    alignRightTitle: "Align Right (text wraps on left)",
+    alignRightAria: "Align Right",
+    viewFullSize: "View full size",
+    replacePhoto: "Replace photo",
+    downloadPhoto: "Download photo",
+    deletePhoto: "Delete photo",
+    dragResizeTitle: "Drag to resize photo",
+    dragLeftResizeAria: "Drag left to resize photo",
+    dragRightResizeAria: "Drag right to resize photo",
+    captionPlaceholder: "Write a caption...",
+    photoPreview: "Photo Preview",
+    downloadImageTitle: "Download image",
+    download: "Download",
+    closePreview: "Close preview",
+    noteTooLarge: "This note is too large.",
+    editorPlaceholder: "Start writing… Capture an idea, a meeting, or your next big thing.",
+    noteContentAria: "Note content",
+    pastePhotoFailed: "Failed to paste photo.",
+    dropPhotoFailed: "Failed to insert dropped photo.",
+    openingEditor: "Opening editor…",
+    hintBefore: "Tip: select text to format it, insert photos, or start a list with ",
+    hintAfter: " and a space.",
+    textFormattingAria: "Text formatting",
+    textStyleAria: "Text style",
+    styleOptions: [
+      { value: "p", label: "Paragraph" },
+      { value: "h1", label: "Heading 1" },
+      { value: "h2", label: "Heading 2" },
+      { value: "h3", label: "Heading 3" },
+    ],
+    bold: (mod: string) => `Bold (${mod}+B)`,
+    italic: (mod: string) => `Italic (${mod}+I)`,
+    underline: (mod: string) => `Underline (${mod}+U)`,
+    strikethrough: "Strikethrough",
+    bulletList: "Bullet list",
+    numberedList: "Numbered list",
+    checklist: "Checklist",
+    quote: "Quote",
+    insertPhoto: "Insert photo",
+    insertPhotoFailed: "Failed to insert photo.",
+    inlineCode: "Inline code",
+    codeBlock: "Code block",
+    divider: "Divider",
+    clearFormatting: "Clear formatting",
+    undo: (mod: string) => `Undo (${mod}+Z)`,
+    redo: (mod: string) => `Redo (${mod}+Shift+Z)`,
+  },
+  id: {
+    imageFormattingAria: "Pengaturan gambar",
+    setWidthTitle: (label: string) => `Atur lebar ke ${label}`,
+    widthAria: (label: string) => `Lebar ${label}`,
+    alignLeftTitle: "Rata Kiri (teks mengalir di kanan)",
+    alignLeftAria: "Rata Kiri",
+    alignCenterTitle: "Rata Tengah (pisahkan teks)",
+    alignCenterAria: "Rata Tengah",
+    alignRightTitle: "Rata Kanan (teks mengalir di kiri)",
+    alignRightAria: "Rata Kanan",
+    viewFullSize: "Lihat ukuran penuh",
+    replacePhoto: "Ganti foto",
+    downloadPhoto: "Unduh foto",
+    deletePhoto: "Hapus foto",
+    dragResizeTitle: "Seret untuk mengubah ukuran foto",
+    dragLeftResizeAria: "Seret kiri untuk mengubah ukuran foto",
+    dragRightResizeAria: "Seret kanan untuk mengubah ukuran foto",
+    captionPlaceholder: "Tulis keterangan gambar...",
+    photoPreview: "Pratinjau Foto",
+    downloadImageTitle: "Unduh gambar",
+    download: "Unduh",
+    closePreview: "Tutup pratinjau",
+    noteTooLarge: "Ukuran catatan ini terlalu besar.",
+    editorPlaceholder: "Mulai menulis… Tangkap ide, catatan rapat, atau rencana besar Anda.",
+    noteContentAria: "Isi catatan",
+    pastePhotoFailed: "Gagal menempelkan foto.",
+    dropPhotoFailed: "Gagal menyisipkan foto yang dijatuhkan.",
+    openingEditor: "Membuka editor…",
+    hintBefore: "Tips: pilih teks untuk memformatnya, sisipkan foto, atau mulai daftar dengan ",
+    hintAfter: " lalu spasi.",
+    textFormattingAria: "Pemformatan teks",
+    textStyleAria: "Gaya teks",
+    styleOptions: [
+      { value: "p", label: "Paragraf" },
+      { value: "h1", label: "Judul 1" },
+      { value: "h2", label: "Judul 2" },
+      { value: "h3", label: "Judul 3" },
+    ],
+    bold: (mod: string) => `Tebal (${mod}+B)`,
+    italic: (mod: string) => `Miring (${mod}+I)`,
+    underline: (mod: string) => `Garis bawah (${mod}+U)`,
+    strikethrough: "Coret",
+    bulletList: "Daftar poin",
+    numberedList: "Daftar bernomor",
+    checklist: "Daftar tugas",
+    quote: "Kutipan",
+    insertPhoto: "Sisipkan foto",
+    insertPhotoFailed: "Gagal menyisipkan foto.",
+    inlineCode: "Kode sebaris",
+    codeBlock: "Blok kode",
+    divider: "Garis pemisah",
+    clearFormatting: "Hapus format",
+    undo: (mod: string) => `Urungkan (${mod}+Z)`,
+    redo: (mod: string) => `Ulangi (${mod}+Shift+Z)`,
+  },
+} as const;
+
 export function NoteImageView({
   node,
   updateAttributes,
   deleteNode,
   selected,
 }: NodeViewProps) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const {
     src,
     alt,
@@ -198,7 +314,7 @@ export function NoteImageView({
         <div
           className="note-image-toolbar"
           role="toolbar"
-          aria-label="Image formatting"
+          aria-label={c.imageFormattingAria}
           contentEditable={false}
         >
           <div className="note-image-size-group">
@@ -214,8 +330,8 @@ export function NoteImageView({
                   e.stopPropagation();
                   updateAttributes({ width: p.value });
                 }}
-                title={`Set width to ${p.label}`}
-                aria-label={`Width ${p.label}`}
+                title={c.setWidthTitle(p.label)}
+                aria-label={c.widthAria(p.label)}
               >
                 {p.label}
               </button>
@@ -235,8 +351,8 @@ export function NoteImageView({
                 e.stopPropagation();
                 updateAttributes({ alignment: "left" });
               }}
-              title="Align Left (text wraps on right)"
-              aria-label="Align Left"
+              title={c.alignLeftTitle}
+              aria-label={c.alignLeftAria}
             >
               <AlignLeft size={14} />
             </button>
@@ -250,8 +366,8 @@ export function NoteImageView({
                 e.stopPropagation();
                 updateAttributes({ alignment: "center" });
               }}
-              title="Align Center (break text)"
-              aria-label="Align Center"
+              title={c.alignCenterTitle}
+              aria-label={c.alignCenterAria}
             >
               <AlignCenter size={14} />
             </button>
@@ -265,8 +381,8 @@ export function NoteImageView({
                 e.stopPropagation();
                 updateAttributes({ alignment: "right" });
               }}
-              title="Align Right (text wraps on left)"
-              aria-label="Align Right"
+              title={c.alignRightTitle}
+              aria-label={c.alignRightAria}
             >
               <AlignRight size={14} />
             </button>
@@ -282,8 +398,8 @@ export function NoteImageView({
               e.stopPropagation();
               setShowLightbox(true);
             }}
-            title="View full size"
-            aria-label="View full size"
+            title={c.viewFullSize}
+            aria-label={c.viewFullSize}
           >
             <Maximize2 size={13} />
           </button>
@@ -296,8 +412,8 @@ export function NoteImageView({
               e.stopPropagation();
               fileInputRef.current?.click();
             }}
-            title="Replace photo"
-            aria-label="Replace photo"
+            title={c.replacePhoto}
+            aria-label={c.replacePhoto}
           >
             <RefreshCw size={13} />
           </button>
@@ -306,8 +422,8 @@ export function NoteImageView({
             type="button"
             className="note-image-btn note-image-icon-btn"
             onClick={handleDownload}
-            title="Download photo"
-            aria-label="Download photo"
+            title={c.downloadPhoto}
+            aria-label={c.downloadPhoto}
           >
             <Download size={13} />
           </button>
@@ -322,8 +438,8 @@ export function NoteImageView({
               e.stopPropagation();
               deleteNode();
             }}
-            title="Delete photo"
-            aria-label="Delete photo"
+            title={c.deletePhoto}
+            aria-label={c.deletePhoto}
           >
             <Trash2 size={14} />
           </button>
@@ -332,16 +448,16 @@ export function NoteImageView({
         <div
           className="note-image-resize-handle is-left"
           onPointerDown={handlePointerDown("left")}
-          title="Drag to resize photo"
-          aria-label="Drag left to resize photo"
+          title={c.dragResizeTitle}
+          aria-label={c.dragLeftResizeAria}
           contentEditable={false}
         />
 
         <div
           className="note-image-resize-handle is-right"
           onPointerDown={handlePointerDown("right")}
-          title="Drag to resize photo"
-          aria-label="Drag right to resize photo"
+          title={c.dragResizeTitle}
+          aria-label={c.dragRightResizeAria}
           contentEditable={false}
         />
 
@@ -358,7 +474,7 @@ export function NoteImageView({
         <input
           type="text"
           className="note-image-caption-input"
-          placeholder="Write a caption..."
+          placeholder={c.captionPlaceholder}
           value={caption}
           onChange={(e) => {
             const next = e.target.value;
@@ -382,23 +498,23 @@ export function NoteImageView({
             <img src={src} alt={alt || ""} className="note-image-lightbox-img" />
             <div className="note-image-lightbox-bar">
               <span className="note-image-lightbox-caption">
-                {caption || "Photo Preview"}
+                {caption || c.photoPreview}
               </span>
               <div className="note-image-lightbox-actions">
                 <button
                   type="button"
                   className="note-image-lightbox-btn"
                   onClick={handleDownload}
-                  title="Download image"
+                  title={c.downloadImageTitle}
                 >
                   <Download size={15} />
-                  <span>Download</span>
+                  <span>{c.download}</span>
                 </button>
                 <button
                   type="button"
                   className="note-image-lightbox-btn note-image-lightbox-close"
                   onClick={() => setShowLightbox(false)}
-                  title="Close preview"
+                  title={c.closePreview}
                 >
                   <X size={18} />
                 </button>
@@ -522,6 +638,8 @@ export function NotesRichEditor({
   onChange: (content: string, richText: NoteRichDocument) => void;
   onError: (message: string) => void;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const content = useMemo(
     () => note.richText ?? plainTextToRichDocument(note.content),
     [note.richText, note.content]
@@ -536,7 +654,7 @@ export function NotesRichEditor({
         trailingNode: false,
       }),
       Placeholder.configure({
-        placeholder: "Start writing… Capture an idea, a meeting, or your next big thing.",
+        placeholder: c.editorPlaceholder,
       }),
       TaskList.configure({ HTMLAttributes: { class: "ramupod-task-list" } }),
       TaskItem.configure({ nested: true }),
@@ -547,7 +665,7 @@ export function NotesRichEditor({
     editorProps: {
       attributes: {
         role: "textbox",
-        "aria-label": "Note content",
+        "aria-label": c.noteContentAria,
         "aria-multiline": "true",
         spellcheck: "true",
       },
@@ -570,7 +688,7 @@ export function NotesRichEditor({
               const { src, alt } = await processImageFile(file);
               editor?.chain().focus().setImage({ src, alt }).run();
             } catch (err) {
-              onError(err instanceof Error ? err.message : "Failed to paste photo.");
+              onError(err instanceof Error ? err.message : c.pastePhotoFailed);
             }
           }
         })();
@@ -594,7 +712,7 @@ export function NotesRichEditor({
                 editor?.chain().focus().setImage({ src, alt }).run();
               }
             } catch (err) {
-              onError(err instanceof Error ? err.message : "Failed to insert dropped photo.");
+              onError(err instanceof Error ? err.message : c.dropPhotoFailed);
             }
           }
         })();
@@ -617,7 +735,7 @@ export function NotesRichEditor({
   if (!editor)
     return (
       <div className="notes-rich-loading" role="status">
-        Opening editor…
+        {c.openingEditor}
       </div>
     );
   return (
@@ -625,7 +743,9 @@ export function NotesRichEditor({
       <NotesFormattingToolbar editor={editor} onError={onError} />
       <EditorContent editor={editor} className="notes-rich-content" />
       <p className="notes-format-hint">
-        Tip: select text to format it, insert photos, or start a list with <kbd>-</kbd> and a space.
+        {c.hintBefore}
+        <kbd>-</kbd>
+        {c.hintAfter}
       </p>
     </div>
   );
@@ -638,6 +758,8 @@ function NotesFormattingToolbar({
   editor: Editor;
   onError: (message: string) => void;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const fileInputRef = useRef<HTMLInputElement>(null);
   const modifier = useShortcutModifier();
   const state = useEditorState({
@@ -665,46 +787,41 @@ function NotesFormattingToolbar({
     }),
   });
   return (
-    <div className="notes-format-toolbar" role="toolbar" aria-label="Text formatting">
+    <div className="notes-format-toolbar" role="toolbar" aria-label={c.textFormattingAria}>
       <CustomSelect
-        ariaLabel="Text style"
+        ariaLabel={c.textStyleAria}
         value={state.style}
         onChange={(value) => {
           const chain = editor.chain().focus();
           if (value === "p") chain.setParagraph().run();
           else chain.setHeading({ level: Number(value.slice(1)) as 1 | 2 | 3 }).run();
         }}
-        options={[
-          { value: "p", label: "Paragraph" },
-          { value: "h1", label: "Heading 1" },
-          { value: "h2", label: "Heading 2" },
-          { value: "h3", label: "Heading 3" },
-        ]}
+        options={[...c.styleOptions]}
       />
       <span className="notes-format-divider" />
       <NotesIconButton
-        label={`Bold (${modifier}+B)`}
+        label={c.bold(modifier)}
         active={state.bold}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
         <Bold size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={`Italic (${modifier}+I)`}
+        label={c.italic(modifier)}
         active={state.italic}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
         <Italic size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={`Underline (${modifier}+U)`}
+        label={c.underline(modifier)}
         active={state.underline}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
       >
         <Underline size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label="Strikethrough"
+        label={c.strikethrough}
         active={state.strike}
         onClick={() => editor.chain().focus().toggleStrike().run()}
       >
@@ -712,35 +829,35 @@ function NotesFormattingToolbar({
       </NotesIconButton>
       <span className="notes-format-divider" />
       <NotesIconButton
-        label="Bullet list"
+        label={c.bulletList}
         active={state.bullet}
         onClick={() => editor.chain().focus().toggleBulletList().run()}
       >
         <List size={17} />
       </NotesIconButton>
       <NotesIconButton
-        label="Numbered list"
+        label={c.numberedList}
         active={state.ordered}
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
       >
         <ListOrdered size={17} />
       </NotesIconButton>
       <NotesIconButton
-        label="Checklist"
+        label={c.checklist}
         active={state.task}
         onClick={() => editor.chain().focus().toggleTaskList().run()}
       >
         <ListChecks size={17} />
       </NotesIconButton>
       <NotesIconButton
-        label="Quote"
+        label={c.quote}
         active={state.quote}
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
       >
         <Quote size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label="Insert photo"
+        label={c.insertPhoto}
         onClick={() => fileInputRef.current?.click()}
       >
         <ImageIcon size={16} />
@@ -761,7 +878,7 @@ function NotesFormattingToolbar({
               const { src, alt } = await processImageFile(file);
               editor.chain().focus().setImage({ src, alt }).run();
             } catch (err) {
-              onError(err instanceof Error ? err.message : "Failed to insert photo.");
+              onError(err instanceof Error ? err.message : c.insertPhotoFailed);
             }
           }
           event.target.value = "";
@@ -769,41 +886,41 @@ function NotesFormattingToolbar({
       />
       <span className="notes-format-divider" />
       <NotesIconButton
-        label="Inline code"
+        label={c.inlineCode}
         active={state.code}
         onClick={() => editor.chain().focus().toggleCode().run()}
       >
         <Code size={17} />
       </NotesIconButton>
       <NotesIconButton
-        label="Code block"
+        label={c.codeBlock}
         active={state.codeBlock}
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
       >
         <SquareCode size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label="Divider"
+        label={c.divider}
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
       >
         <Minus size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label="Clear formatting"
+        label={c.clearFormatting}
         onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
       >
         <RemoveFormatting size={16} />
       </NotesIconButton>
       <span className="notes-format-divider" />
       <NotesIconButton
-        label={`Undo (${modifier}+Z)`}
+        label={c.undo(modifier)}
         disabled={!state.canUndo}
         onClick={() => editor.chain().focus().undo().run()}
       >
         <Undo2 size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={`Redo (${modifier}+Shift+Z)`}
+        label={c.redo(modifier)}
         disabled={!state.canRedo}
         onClick={() => editor.chain().focus().redo().run()}
       >

@@ -4,9 +4,77 @@ import { Copy, Download } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import type { Body, Pair, RequestEvidence } from "../lib/model";
 import { identifiers } from "../lib/correlation";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    copyTitle: (label: string) => `Copy ${label}`,
+    notCaptured: "Not captured",
+    formatAria: (label: string) => `${label} format`,
+    pretty: "Pretty",
+    raw: "Raw",
+    downloadTitle: (label: string) => `Download ${label}`,
+    mimeNotCaptured: "MIME type not captured",
+    bytesReported: (bytes: number) => `${bytes.toLocaleString()} bytes reported`,
+    emptyBody: "Empty body (no content).",
+    noBody: "No body content available.",
+    sectionAria: "Request evidence",
+    eyebrow: "REQUEST EVIDENCE",
+    networkFailure: "Network failure",
+    requestUrlLabel: "request URL",
+    internalId: "Internal ID",
+    timingUnavailable: "Timing unavailable",
+    evidenceSectionAria: "Evidence section",
+    requestTab: "Request",
+    responseTab: "Response",
+    queryParams: "Query parameters",
+    requestHeaders: "Request headers",
+    payload: "Payload",
+    responseHeaders: "Response headers",
+    responseBody: "Response body",
+    timings: "Timings",
+    identifiersHeading: "Captured identifier candidates",
+    allIdentifiersLabel: "all identifiers",
+    identifierLabel: (kind: string, source: string) => `${kind} from ${source}`,
+    noIdentifiers:
+      "Not captured. The internal tool request ID is not a backend trace or request ID.",
+  },
+  id: {
+    copyTitle: (label: string) => `Salin ${label}`,
+    notCaptured: "Tidak terekam",
+    formatAria: (label: string) => `Format ${label}`,
+    pretty: "Terformat",
+    raw: "Mentah",
+    downloadTitle: (label: string) => `Unduh ${label}`,
+    mimeNotCaptured: "Tipe MIME tidak terekam",
+    bytesReported: (bytes: number) => `${bytes.toLocaleString()} byte tercatat`,
+    emptyBody: "Body kosong (tidak ada konten).",
+    noBody: "Isi body tidak tersedia.",
+    sectionAria: "Bukti request",
+    eyebrow: "BUKTI REQUEST",
+    networkFailure: "Kegagalan jaringan",
+    requestUrlLabel: "URL request",
+    internalId: "ID internal",
+    timingUnavailable: "Durasi tidak tersedia",
+    evidenceSectionAria: "Bagian bukti",
+    requestTab: "Request",
+    responseTab: "Respons",
+    queryParams: "Parameter query",
+    requestHeaders: "Header request",
+    payload: "Payload",
+    responseHeaders: "Header respons",
+    responseBody: "Body respons",
+    timings: "Waktu proses",
+    identifiersHeading: "Kandidat identifier yang terekam",
+    allIdentifiersLabel: "semua identifier",
+    identifierLabel: (kind: string, source: string) => `${kind} dari ${source}`,
+    noIdentifiers:
+      "Tidak terekam. ID request internal alat ini bukan trace ID atau request ID dari backend.",
+  },
+} as const;
 export type CopyEvidence = (text: string, label: string) => void;
 export function CopyAction({
   text,
@@ -19,13 +87,15 @@ export function CopyAction({
   copy: CopyEvidence;
   disabled?: boolean;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   return (
     <ActionButton
       iconOnly
       size="sm"
       variant="ghost"
-      title={`Copy ${label}`}
-      aria-label={`Copy ${label}`}
+      title={c.copyTitle(label)}
+      aria-label={c.copyTitle(label)}
       disabled={disabled || !text}
       onClick={() => copy(text, label)}
     >
@@ -42,6 +112,8 @@ export function HeaderList({
   label: string;
   copy: CopyEvidence;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   return (
     <div className={styles.block}>
       <div className={styles.blockHeading}>
@@ -62,7 +134,7 @@ export function HeaderList({
           ))}
         </dl>
       ) : (
-        <p className={styles.hint}>Not captured</p>
+        <p className={styles.hint}>{c.notCaptured}</p>
       )}
     </div>
   );
@@ -78,6 +150,8 @@ export function BodyPanel({
   copy: CopyEvidence;
   filename: string;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [pretty, setPretty] = useState(true);
   let formatted = value.text,
     json = false;
@@ -98,12 +172,12 @@ export function BodyPanel({
           {json && (
             <SegmentedTabs
               size="sm"
-              ariaLabel={`${label} format`}
+              ariaLabel={c.formatAria(label)}
               value={pretty ? "pretty" : "raw"}
               onChange={(v) => setPretty(v === "pretty")}
               options={[
-                { value: "pretty", label: "Pretty" },
-                { value: "raw", label: "Raw" },
+                { value: "pretty", label: c.pretty },
+                { value: "raw", label: c.raw },
               ]}
             />
           )}
@@ -112,7 +186,7 @@ export function BodyPanel({
             iconOnly
             size="sm"
             variant="ghost"
-            title={`Download ${label}`}
+            title={c.downloadTitle(label)}
             disabled={!text}
             onClick={() =>
               downloadBlob(
@@ -126,9 +200,9 @@ export function BodyPanel({
         </div>
       </div>
       <p className={styles.hint}>
-        {value.mimeType || "MIME type not captured"}
+        {value.mimeType || c.mimeNotCaptured}
         {value.originalBytes !== null
-          ? ` · ${value.originalBytes.toLocaleString()} bytes reported`
+          ? ` · ${c.bytesReported(value.originalBytes)}`
           : ""}
         {value.reason ? ` · ${value.reason}` : ""}
       </p>
@@ -138,9 +212,7 @@ export function BodyPanel({
         </pre>
       ) : (
         <p className={styles.emptyBody}>
-          {value.status === "Empty"
-            ? "Empty body (no content)."
-            : "No body content available."}
+          {value.status === "Empty" ? c.emptyBody : c.noBody}
         </p>
       )}
     </div>
@@ -155,44 +227,46 @@ export function EvidenceDetail({
   copy: CopyEvidence;
   children?: React.ReactNode;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [tab, setTab] = useState("request");
   const ids = identifiers(request);
   return (
-    <section className={styles.detail} aria-label="Request evidence">
+    <section className={styles.detail} aria-label={c.sectionAria}>
       <div className={styles.panelHeading}>
         <div>
-          <span className={styles.eyebrow}>REQUEST EVIDENCE</span>
+          <span className={styles.eyebrow}>{c.eyebrow}</span>
           <h2>
             {request.method}{" "}
             <span className={styles.badge}>
-              {request.response.status || "Network failure"}
+              {request.response.status || c.networkFailure}
             </span>
           </h2>
         </div>
-        <CopyAction text={request.url} label="request URL" copy={copy} />
+        <CopyAction text={request.url} label={c.requestUrlLabel} copy={copy} />
       </div>
       <p className={styles.url}>{request.url}</p>
       <p className={styles.hint}>
-        Internal ID: {request.id} · {request.startedAt} ·{" "}
-        {request.durationMs === null ? "Timing unavailable" : `${request.durationMs} ms`}
+        {c.internalId}: {request.id} · {request.startedAt} ·{" "}
+        {request.durationMs === null ? c.timingUnavailable : `${request.durationMs} ms`}
       </p>
       <SegmentedTabs
         size="sm"
-        ariaLabel="Evidence section"
+        ariaLabel={c.evidenceSectionAria}
         value={tab}
         onChange={setTab}
         options={[
-          { value: "request", label: "Request" },
-          { value: "response", label: "Response" },
+          { value: "request", label: c.requestTab },
+          { value: "response", label: c.responseTab },
         ]}
       />
       {tab === "request" ? (
         <>
-          <HeaderList items={request.query} label="Query parameters" copy={copy} />
-          <HeaderList items={request.headers} label="Request headers" copy={copy} />
+          <HeaderList items={request.query} label={c.queryParams} copy={copy} />
+          <HeaderList items={request.headers} label={c.requestHeaders} copy={copy} />
           <BodyPanel
             value={request.body}
-            label="Payload"
+            label={c.payload}
             filename={`${request.id}-payload`}
             copy={copy}
           />
@@ -201,12 +275,12 @@ export function EvidenceDetail({
         <>
           <HeaderList
             items={request.response.headers}
-            label="Response headers"
+            label={c.responseHeaders}
             copy={copy}
           />
           <BodyPanel
             value={request.response.body}
-            label="Response body"
+            label={c.responseBody}
             filename={`${request.id}-response`}
             copy={copy}
           />
@@ -215,7 +289,7 @@ export function EvidenceDetail({
               name,
               value: `${value} ms`,
             }))}
-            label="Timings"
+            label={c.timings}
             copy={copy}
           />
         </>
@@ -225,10 +299,10 @@ export function EvidenceDetail({
       )}
       <div className={styles.block}>
         <div className={styles.blockHeading}>
-          <h3>Captured identifier candidates</h3>
+          <h3>{c.identifiersHeading}</h3>
           <CopyAction
             text={ids.map((id) => `${id.kind}: ${id.value} (${id.source})`).join("\n")}
-            label="all identifiers"
+            label={c.allIdentifiersLabel}
             copy={copy}
           />
         </div>
@@ -246,16 +320,13 @@ export function EvidenceDetail({
               </div>
               <CopyAction
                 text={id.value}
-                label={`${id.kind} from ${id.source}`}
+                label={c.identifierLabel(id.kind, id.source)}
                 copy={copy}
               />
             </div>
           ))
         ) : (
-          <p className={styles.hint}>
-            Not captured. The internal tool request ID is not a backend trace or request
-            ID.
-          </p>
+          <p className={styles.hint}>{c.noIdentifiers}</p>
         )}
       </div>
       {children}

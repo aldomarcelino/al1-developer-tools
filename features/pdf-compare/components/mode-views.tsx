@@ -4,9 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { DocumentSide } from "../hooks/use-pdf-compare";
-import type { PdfCompareCopy } from "../lib/i18n";
 import { computePixelDiff } from "../lib/visual-diff";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import type {
   CompareMode,
   CompareSettings,
@@ -14,6 +17,49 @@ import type {
   VisualSensitivity,
 } from "../types";
 import styles from "../styles.module.css";
+
+const extraCopyByLocale = {
+  en: {
+    originalPageAlt: (p: number | null) => `Original page ${p ?? ""}`,
+    revisedPageAlt: (p: number | null) => `Revised page ${p ?? ""}`,
+    aVisible: "A: Visible",
+    aHidden: "A: Hidden",
+    originalOverlay: "Original overlay",
+    revisedOverlay: "Revised overlay",
+    revisedPage: "Revised page",
+    originalPage: "Original page",
+    swipeDividerAria: "Swipe comparison divider",
+    activeSide: (side: "A" | "B", label: string) => `Active: ${side} (${label})`,
+    blinkPreview: (side: "A" | "B") => `Blink preview ${side}`,
+    sensitivity: {
+      low: "low",
+      balanced: "balanced",
+      high: "high",
+    },
+    pxChanged: (px: string, pct: string) => `${px} px changed (${pct}%)`,
+    visualMaskAlt: "Visual pixel difference mask",
+  },
+  id: {
+    originalPageAlt: (p: number | null) => `Halaman asli ${p ?? ""}`,
+    revisedPageAlt: (p: number | null) => `Halaman revisi ${p ?? ""}`,
+    aVisible: "A: Tampil",
+    aHidden: "A: Tersembunyi",
+    originalOverlay: "Overlay asli",
+    revisedOverlay: "Overlay revisi",
+    revisedPage: "Halaman revisi",
+    originalPage: "Halaman asli",
+    swipeDividerAria: "Pembatas geser perbandingan",
+    activeSide: (side: "A" | "B", label: string) => `Aktif: ${side} (${label})`,
+    blinkPreview: (side: "A" | "B") => `Pratinjau kedip ${side}`,
+    sensitivity: {
+      low: "rendah",
+      balanced: "seimbang",
+      high: "tinggi",
+    },
+    pxChanged: (px: string, pct: string) => `${px} piksel berubah (${pct}%)`,
+    visualMaskAlt: "Masker perbedaan piksel visual",
+  },
+} as const;
 
 type Props = {
   copy: PdfCompareCopy;
@@ -98,6 +144,8 @@ export function ComparisonModeView({
   onUpdateSettings,
   getCachedPageCanvas,
 }: Props) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   const [canvasA, setCanvasA] = useState<HTMLCanvasElement | null>(null);
   const [canvasB, setCanvasB] = useState<HTMLCanvasElement | null>(null);
   const [overlayOpacity, setOverlayOpacity] = useState(50);
@@ -246,7 +294,7 @@ export function ComparisonModeView({
           </div>
           <CanvasPreview
             canvas={canvasA}
-            alt={`Original page ${pair.originalPage ?? ""}`}
+            alt={extra.originalPageAlt(pair.originalPage)}
           />
         </div>
 
@@ -261,7 +309,7 @@ export function ComparisonModeView({
           </div>
           <CanvasPreview
             canvas={canvasB}
-            alt={`Revised page ${pair.revisedPage ?? ""}`}
+            alt={extra.revisedPageAlt(pair.revisedPage)}
             highlightRegions={pair.visualDiff?.regions}
           />
         </div>
@@ -286,18 +334,18 @@ export function ComparisonModeView({
             variant="secondary"
             onClick={() => setOverlayShowA((v) => !v)}
           >
-            {overlayShowA ? "A: Visible" : "A: Hidden"}
+            {overlayShowA ? extra.aVisible : extra.aHidden}
           </ActionButton>
         </div>
 
         <div className={styles.overlayStage}>
-          {overlayShowA && <CanvasPreview canvas={canvasA} alt="Original overlay" />}
+          {overlayShowA && <CanvasPreview canvas={canvasA} alt={extra.originalOverlay} />}
           {canvasB && (
             <div
               className={styles.overlayLayer}
               style={{ opacity: overlayOpacity / 100 }}
             >
-              <CanvasPreview canvas={canvasB} alt="Revised overlay" />
+              <CanvasPreview canvas={canvasB} alt={extra.revisedOverlay} />
             </div>
           )}
         </div>
@@ -319,12 +367,12 @@ export function ComparisonModeView({
         </div>
 
         <div className={styles.swipeWrap}>
-          <CanvasPreview canvas={canvasB} alt="Revised page" />
+          <CanvasPreview canvas={canvasB} alt={extra.revisedPage} />
           <div
             className={styles.swipeClip}
             style={{ clipPath: `inset(0 ${100 - swipePos}% 0 0)` }}
           >
-            <CanvasPreview canvas={canvasA} alt="Original page" />
+            <CanvasPreview canvas={canvasA} alt={extra.originalPage} />
           </div>
           <div className={styles.swipeDivider} style={{ left: `${swipePos}%` }}>
             <span className={styles.swipeHandle} aria-hidden="true">
@@ -335,7 +383,7 @@ export function ComparisonModeView({
             min={0}
             max={100}
             value={swipePos}
-            aria-label="Swipe comparison divider"
+            aria-label={extra.swipeDividerAria}
             overlay
             onChange={(e) => setSwipePos(Number(e.target.value))}
           />
@@ -363,7 +411,9 @@ export function ComparisonModeView({
                 setBlinkActive((a) => (a === "A" ? "B" : "A"));
               }}
             >
-              {blinkActive === "A" ? `Active: A (${copy.originalLabel})` : `Active: B (${copy.revisedLabel})`}
+              {blinkActive === "A"
+                ? extra.activeSide("A", copy.originalLabel)
+                : extra.activeSide("B", copy.revisedLabel)}
             </ActionButton>
           </div>
           <label className={styles.footerGroup}>
@@ -381,7 +431,7 @@ export function ComparisonModeView({
         <div className={styles.overlayStage}>
           <CanvasPreview
             canvas={blinkActive === "A" ? canvasA : canvasB}
-            alt={`Blink preview ${blinkActive}`}
+            alt={extra.blinkPreview(blinkActive)}
           />
         </div>
       </div>
@@ -407,14 +457,16 @@ export function ComparisonModeView({
                   })
                 }
               >
-                {lvl}
+                {extra.sensitivity[lvl]}
               </button>
             ))}
           </div>
           {visualDiffCanvas && (
             <span className={styles.fileMeta}>
-              {visualDiffCanvas.metrics.changedPixels.toLocaleString()} px changed (
-              {visualDiffCanvas.metrics.changePercent.toFixed(2)}%)
+              {extra.pxChanged(
+                visualDiffCanvas.metrics.changedPixels.toLocaleString(),
+                visualDiffCanvas.metrics.changePercent.toFixed(2)
+              )}
             </span>
           )}
         </div>
@@ -424,7 +476,7 @@ export function ComparisonModeView({
         <div className={styles.overlayStage}>
           <CanvasPreview
             canvas={visualDiffCanvas?.canvas ?? null}
-            alt="Visual pixel difference mask"
+            alt={extra.visualMaskAlt}
           />
         </div>
       </div>

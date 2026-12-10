@@ -1,8 +1,40 @@
+"use client";
+
 import React from "react";
 import { Play, Pause, Square, CircleDot, Loader2, Video } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import type { RecordingStatus } from "../hooks/use-screen-recorder";
 import { formatDuration } from "../lib/format-time";
 import styles from "../styles.module.css";
+
+const copyByLocale = {
+  en: {
+    rec: "REC",
+    paused: "PAUSED",
+    startRecording: "Start Recording",
+    selectScreen: "Select a screen, window, or tab in your browser...",
+    packaging: "Packaging recording locally...",
+    pauseTitle: "Pause recording",
+    pause: "Pause",
+    resumeTitle: "Resume recording",
+    resume: "Resume",
+    stopTitle: "Stop recording and preview",
+    stop: "Stop Recording",
+  },
+  id: {
+    rec: "MEREKAM",
+    paused: "JEDA",
+    startRecording: "Mulai Rekam",
+    selectScreen: "Pilih layar, jendela, atau tab di browser Anda...",
+    packaging: "Menyimpan rekaman secara lokal...",
+    pauseTitle: "Jeda rekaman",
+    pause: "Jeda",
+    resumeTitle: "Lanjutkan rekaman",
+    resume: "Lanjutkan",
+    stopTitle: "Hentikan rekaman & lihat pratinjau",
+    stop: "Hentikan Rekaman",
+  },
+} as const;
 
 interface RecordingControlsProps {
   status: RecordingStatus;
@@ -23,6 +55,8 @@ export function RecordingControls({
   onStop,
   disabled = false,
 }: RecordingControlsProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const isRecording = status === "recording";
   const isPaused = status === "paused";
   const isRequesting = status === "requesting";
@@ -43,7 +77,7 @@ export function RecordingControls({
               size={14}
               className={isRecording ? styles.pulsingDot : styles.pausedDot}
             />
-            <span>{isRecording ? "REC" : "PAUSED"}</span>
+            <span>{isRecording ? copy.rec : copy.paused}</span>
           </div>
           <div className={styles.timerDisplay} aria-live="polite">
             {formatDuration(duration)}
@@ -61,21 +95,21 @@ export function RecordingControls({
             disabled={disabled}
           >
             <Video size={17} />
-            <span>Start Recording</span>
+            <span>{copy.startRecording}</span>
           </button>
         )}
 
         {isRequesting && (
           <div className={styles.requestingState}>
             <Loader2 size={20} className={styles.spinner} />
-            <span>Select a screen, window, or tab in your browser...</span>
+            <span>{copy.selectScreen}</span>
           </div>
         )}
 
         {isProcessing && (
           <div className={styles.requestingState}>
             <Loader2 size={20} className={styles.spinner} />
-            <span>Packaging recording locally...</span>
+            <span>{copy.packaging}</span>
           </div>
         )}
 
@@ -86,20 +120,20 @@ export function RecordingControls({
                 type="button"
                 className={styles.controlBtnSecondary}
                 onClick={onPause}
-                title="Pause recording"
+                title={copy.pauseTitle}
               >
                 <Pause size={18} />
-                <span>Pause</span>
+                <span>{copy.pause}</span>
               </button>
             ) : (
               <button
                 type="button"
                 className={styles.controlBtnSecondary}
                 onClick={onResume}
-                title="Resume recording"
+                title={copy.resumeTitle}
               >
                 <Play size={18} />
-                <span>Resume</span>
+                <span>{copy.resume}</span>
               </button>
             )}
 
@@ -107,10 +141,10 @@ export function RecordingControls({
               type="button"
               className={styles.controlBtnStop}
               onClick={onStop}
-              title="Stop recording and preview"
+              title={copy.stopTitle}
             >
               <Square size={18} fill="currentColor" />
-              <span>Stop Recording</span>
+              <span>{copy.stop}</span>
             </button>
           </>
         )}

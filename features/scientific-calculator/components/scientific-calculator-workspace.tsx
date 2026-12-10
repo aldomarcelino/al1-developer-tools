@@ -18,6 +18,7 @@ import {
   Clock,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useI18n } from "@/lib/i18n/context";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { Snackbar } from "@/components/ui/snackbar";
 import {
@@ -39,6 +40,103 @@ interface HistoryItem {
 
 const STORAGE_KEY = "ramupod_calc_history";
 
+const copyByLocale = {
+  en: {
+    calcError: "Calculation error.",
+    memAdded: (m: number) => `Added to memory (M = ${m})`,
+    memAddError: "Could not add to memory",
+    memSubtracted: (m: number) => `Subtracted from memory (M = ${m})`,
+    memSubError: "Could not subtract from memory",
+    memCleared: "Memory cleared (M = 0)",
+    copiedMsg: (t: string) => `Copied: ${t}`,
+    copyError: "Failed to copy",
+    workspaceAria: "Scientific Calculator workspace",
+    angleUnitAria: "Angle unit",
+    degLabel: "Degrees",
+    radLabel: "Radians",
+    degTitle: "Use degrees",
+    radTitle: "Use radians",
+    memTitle: (m: number) => `Current Memory: ${m}`,
+    copyTitle: "Copy current result or expression",
+    copyAria: "Copy to clipboard",
+    clearAllAc: "Clear all (AC)",
+    clearCalcAria: "Clear calculator",
+    exprAria: "Math expression input",
+    mcAria: "Memory Clear",
+    mcTitle: "Memory Clear (MC)",
+    mrAria: "Memory Recall",
+    mrTitle: "Memory Recall (MR)",
+    mPlusAria: "Memory Add",
+    mPlusTitle: "Memory Add (M+)",
+    mMinusAria: "Memory Subtract",
+    mMinusTitle: "Memory Subtract (M-)",
+    toggleHistoryAria: "Toggle calculation history",
+    history: "History",
+    keypadAria: "Calculator keypad",
+    calculate: "Calculate",
+    clear: "Clear",
+    historyAria: "Calculation history",
+    clearAllHistoryAria: "Clear all calculation history",
+    clearAll: "Clear all",
+    closeHistoryAria: "Close calculation history",
+    closeHistoryTitle: "Close history",
+    historyCleared: "History cleared.",
+    undo: "Undo",
+    historyEmpty: "No previous calculations yet.",
+    useResult: "Use result",
+    restoreEq: "Restore equation",
+    copy: "Copy",
+    tryExample: "Try an example",
+  },
+  id: {
+    calcError: "Kesalahan perhitungan.",
+    memAdded: (m: number) => `Ditambahkan ke memori (M = ${m})`,
+    memAddError: "Tidak dapat menambahkan ke memori",
+    memSubtracted: (m: number) => `Dikurangi dari memori (M = ${m})`,
+    memSubError: "Tidak dapat mengurangi dari memori",
+    memCleared: "Memori dibersihkan (M = 0)",
+    copiedMsg: (t: string) => `Tersalin: ${t}`,
+    copyError: "Gagal menyalin",
+    workspaceAria: "Area kerja Kalkulator Ilmiah",
+    angleUnitAria: "Satuan sudut",
+    degLabel: "Derajat",
+    radLabel: "Radian",
+    degTitle: "Gunakan derajat",
+    radTitle: "Gunakan radian",
+    memTitle: (m: number) => `Memori Saat Ini: ${m}`,
+    copyTitle: "Salin hasil atau ekspresi saat ini",
+    copyAria: "Salin ke clipboard",
+    clearAllAc: "Bersihkan semua (AC)",
+    clearCalcAria: "Bersihkan kalkulator",
+    exprAria: "Input ekspresi matematika",
+    mcAria: "Hapus Memori",
+    mcTitle: "Hapus Memori (MC)",
+    mrAria: "Panggil Memori",
+    mrTitle: "Panggil Memori (MR)",
+    mPlusAria: "Tambah Memori",
+    mPlusTitle: "Tambah Memori (M+)",
+    mMinusAria: "Kurangi Memori",
+    mMinusTitle: "Kurangi Memori (M-)",
+    toggleHistoryAria: "Tampilkan atau sembunyikan riwayat",
+    history: "Riwayat",
+    keypadAria: "Keypad kalkulator",
+    calculate: "Hitung",
+    clear: "Bersihkan",
+    historyAria: "Riwayat perhitungan",
+    clearAllHistoryAria: "Hapus semua riwayat perhitungan",
+    clearAll: "Hapus semua",
+    closeHistoryAria: "Tutup riwayat perhitungan",
+    closeHistoryTitle: "Tutup riwayat",
+    historyCleared: "Riwayat dibersihkan.",
+    undo: "Urungkan",
+    historyEmpty: "Belum ada riwayat perhitungan.",
+    useResult: "Pakai hasil",
+    restoreEq: "Muat ulang rumus",
+    copy: "Salin",
+    tryExample: "Coba contoh",
+  },
+} as const;
+
 function revealExpressionEnd(input: HTMLInputElement) {
   if (input.selectionStart === input.value.length) {
     // An unfocused input does not automatically scroll when setSelectionRange
@@ -50,6 +148,8 @@ function revealExpressionEnd(input: HTMLInputElement) {
 }
 
 export function ScientificCalculatorWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [expression, setExpression] = useState("");
   const [currentResult, setCurrentResult] = useState<string>("");
   const [isCalculated, setIsCalculated] = useState(false);
@@ -297,9 +397,9 @@ export function ScientificCalculatorWorkspace() {
       };
       saveHistory([newItem, ...history]);
     } catch (err) {
-      setCalcError(err instanceof Error ? err.message : "Calculation error.");
+      setCalcError(err instanceof Error ? err.message : c.calcError);
     }
-  }, [expression, angleUnit, ans, history, saveHistory]);
+  }, [expression, angleUnit, ans, history, saveHistory, c.calcError]);
 
   // Memory functions
   const handleMemoryAdd = useCallback(() => {
@@ -308,14 +408,14 @@ export function ScientificCalculatorWorkspace() {
       const res = evaluateExpression(target, { angleUnit, ans });
       const nextMem = memory + res.value;
       setMemory(nextMem);
-      showSnackbar(`Added to memory (M = ${nextMem})`);
+      showSnackbar(c.memAdded(nextMem));
     } catch (err) {
       showSnackbar(
-        err instanceof Error ? err.message : "Could not add to memory",
+        err instanceof Error ? err.message : c.memAddError,
         "error"
       );
     }
-  }, [expression, ans, angleUnit, memory, showSnackbar]);
+  }, [expression, ans, angleUnit, memory, showSnackbar, c]);
 
   const handleMemorySub = useCallback(() => {
     try {
@@ -323,14 +423,14 @@ export function ScientificCalculatorWorkspace() {
       const res = evaluateExpression(target, { angleUnit, ans });
       const nextMem = memory - res.value;
       setMemory(nextMem);
-      showSnackbar(`Subtracted from memory (M = ${nextMem})`);
+      showSnackbar(c.memSubtracted(nextMem));
     } catch (err) {
       showSnackbar(
-        err instanceof Error ? err.message : "Could not subtract from memory",
+        err instanceof Error ? err.message : c.memSubError,
         "error"
       );
     }
-  }, [expression, ans, angleUnit, memory, showSnackbar]);
+  }, [expression, ans, angleUnit, memory, showSnackbar, c]);
 
   const handleMemoryRecall = useCallback(() => {
     insertText(memory.toString());
@@ -338,8 +438,8 @@ export function ScientificCalculatorWorkspace() {
 
   const handleMemoryClear = useCallback(() => {
     setMemory(0);
-    showSnackbar("Memory cleared (M = 0)");
-  }, [showSnackbar]);
+    showSnackbar(c.memCleared);
+  }, [showSnackbar, c]);
 
   // Copy result or expression to clipboard
   const handleCopy = useCallback(
@@ -348,13 +448,13 @@ export function ScientificCalculatorWorkspace() {
       try {
         await navigator.clipboard.writeText(text);
         setCopied(true);
-        showSnackbar(`Copied: ${text}`);
+        showSnackbar(c.copiedMsg(text));
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        showSnackbar("Failed to copy", "error");
+        showSnackbar(c.copyError, "error");
       }
     },
-    [showSnackbar]
+    [showSnackbar, c]
   );
 
   // Keyboard navigation & math typing guard
@@ -454,7 +554,7 @@ export function ScientificCalculatorWorkspace() {
         }`}
       >
         {/* Main Calculator */}
-        <section className={styles.calcCard} aria-label="Scientific Calculator workspace">
+        <section className={styles.calcCard} aria-label={c.workspaceAria}>
           {/* Display Header & Output */}
           <div className={styles.displaySection}>
             <div className={styles.statusBar}>
@@ -462,7 +562,7 @@ export function ScientificCalculatorWorkspace() {
                 <div
                   className={`${styles.angleControl} ${angleUnit === "rad" ? styles.angleControlRad : ""}`}
                   role="group"
-                  aria-label="Angle unit"
+                  aria-label={c.angleUnitAria}
                 >
                   <span className={styles.angleIndicator} aria-hidden="true" />
                   {(["deg", "rad"] as const).map((unit) => (
@@ -476,8 +576,8 @@ export function ScientificCalculatorWorkspace() {
                         setCalcError(null);
                       }}
                       aria-pressed={angleUnit === unit}
-                      aria-label={unit === "deg" ? "Degrees" : "Radians"}
-                      title={unit === "deg" ? "Use degrees" : "Use radians"}
+                      aria-label={unit === "deg" ? c.degLabel : c.radLabel}
+                      title={unit === "deg" ? c.degTitle : c.radTitle}
                     >
                       {unit.toUpperCase()}
                     </button>
@@ -487,7 +587,7 @@ export function ScientificCalculatorWorkspace() {
                   <span className={`${styles.badge} ${styles.badgeActive}`}>2ND</span>
                 )}
                 {memory !== 0 && (
-                  <span className={styles.badge} title={`Current Memory: ${memory}`}>
+                  <span className={styles.badge} title={c.memTitle(memory)}>
                     M: {memory}
                   </span>
                 )}
@@ -504,8 +604,8 @@ export function ScientificCalculatorWorkspace() {
                         : livePreview || expression || "0"
                     )
                   }
-                  title="Copy current result or expression"
-                  aria-label="Copy to clipboard"
+                  title={c.copyTitle}
+                  aria-label={c.copyAria}
                 >
                   {copied ? <Check size={16} /> : <Copy size={16} />}
                 </button>
@@ -513,8 +613,8 @@ export function ScientificCalculatorWorkspace() {
                   type="button"
                   className={styles.iconBtn}
                   onClick={handleClear}
-                  title="Clear all (AC)"
-                  aria-label="Clear calculator"
+                  title={c.clearAllAc}
+                  aria-label={c.clearCalcAria}
                 >
                   <RotateCcw size={16} />
                 </button>
@@ -543,7 +643,7 @@ export function ScientificCalculatorWorkspace() {
                   }
                 }}
                 placeholder="0"
-                aria-label="Math expression input"
+                aria-label={c.exprAria}
                 aria-describedby="calculator-shortcuts"
                 aria-invalid={Boolean(calcError)}
                 autoComplete="off"
@@ -583,8 +683,8 @@ export function ScientificCalculatorWorkspace() {
                 className={styles.memBtn}
                 onClick={handleMemoryClear}
                 disabled={memory === 0}
-                aria-label="Memory Clear"
-                title="Memory Clear (MC)"
+                aria-label={c.mcAria}
+                title={c.mcTitle}
               >
                 MC
               </button>
@@ -593,8 +693,8 @@ export function ScientificCalculatorWorkspace() {
                 className={styles.memBtn}
                 onClick={handleMemoryRecall}
                 disabled={memory === 0}
-                aria-label="Memory Recall"
-                title="Memory Recall (MR)"
+                aria-label={c.mrAria}
+                title={c.mrTitle}
               >
                 MR
               </button>
@@ -602,8 +702,8 @@ export function ScientificCalculatorWorkspace() {
                 type="button"
                 className={styles.memBtn}
                 onClick={handleMemoryAdd}
-                aria-label="Memory Add"
-                title="Memory Add (M+)"
+                aria-label={c.mPlusAria}
+                title={c.mPlusTitle}
               >
                 M+
               </button>
@@ -611,8 +711,8 @@ export function ScientificCalculatorWorkspace() {
                 type="button"
                 className={styles.memBtn}
                 onClick={handleMemorySub}
-                aria-label="Memory Subtract"
-                title="Memory Subtract (M-)"
+                aria-label={c.mMinusAria}
+                title={c.mMinusTitle}
               >
                 M-
               </button>
@@ -624,11 +724,11 @@ export function ScientificCalculatorWorkspace() {
                 showHistory ? styles.historyToggleActive : ""
               }`}
               onClick={handleToggleHistory}
-              aria-label="Toggle calculation history"
+              aria-label={c.toggleHistoryAria}
               aria-expanded={showHistory}
             >
               <History size={14} />
-              <span>History</span>
+              <span>{c.history}</span>
               {history.length > 0 && (
                 <span className={styles.historyBadge}>{history.length}</span>
               )}
@@ -636,7 +736,7 @@ export function ScientificCalculatorWorkspace() {
           </div>
 
           {/* 5-Column Scientific Keypad */}
-          <div className={styles.keypad} role="group" aria-label="Calculator keypad">
+          <div className={styles.keypad} role="group" aria-label={c.keypadAria}>
             {/* Row 1 */}
             <button
               type="button"
@@ -931,10 +1031,10 @@ export function ScientificCalculatorWorkspace() {
           </div>
           <div className={styles.shortcutBar} id="calculator-shortcuts">
             <span>
-              <kbd>Enter</kbd> / <kbd>=</kbd> Calculate
+              <kbd>Enter</kbd> / <kbd>=</kbd> {c.calculate}
             </span>
             <span>
-              <kbd>Esc</kbd> Clear
+              <kbd>Esc</kbd> {c.clear}
             </span>
           </div>
         </section>
@@ -944,11 +1044,11 @@ export function ScientificCalculatorWorkspace() {
           <aside
             ref={historyRef}
             className={styles.historyCard}
-            aria-label="Calculation history"
+            aria-label={c.historyAria}
           >
             <div className={styles.historyHeader}>
               <span className={styles.historyTitle}>
-                <Clock size={16} /> History
+                <Clock size={16} /> {c.history}
               </span>
               <div className={styles.historyHeaderActions}>
                 {history.length > 0 && (
@@ -959,17 +1059,17 @@ export function ScientificCalculatorWorkspace() {
                       setClearedHistory(history);
                       saveHistory([]);
                     }}
-                    aria-label="Clear all calculation history"
+                    aria-label={c.clearAllHistoryAria}
                   >
-                    Clear all
+                    {c.clearAll}
                   </button>
                 )}
                 <button
                   type="button"
                   className={styles.closeHistoryBtn}
                   onClick={() => setShowHistory(false)}
-                  aria-label="Close calculation history"
-                  title="Close history"
+                  aria-label={c.closeHistoryAria}
+                  title={c.closeHistoryTitle}
                 >
                   <X size={15} />
                 </button>
@@ -978,7 +1078,7 @@ export function ScientificCalculatorWorkspace() {
 
             {clearedHistory && (
               <div className={styles.historyUndo} role="status">
-                <span>History cleared.</span>
+                <span>{c.historyCleared}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -986,13 +1086,13 @@ export function ScientificCalculatorWorkspace() {
                     setClearedHistory(null);
                   }}
                 >
-                  Undo
+                  {c.undo}
                 </button>
               </div>
             )}
             <div className={styles.historyList}>
               {history.length === 0 ? (
-                <div className={styles.historyEmpty}>No previous calculations yet.</div>
+                <div className={styles.historyEmpty}>{c.historyEmpty}</div>
               ) : (
                 history.map((item) => (
                   <div key={item.id} className={styles.historyItem}>
@@ -1006,14 +1106,14 @@ export function ScientificCalculatorWorkspace() {
                         className={styles.historyActionBtn}
                         onClick={() => insertText(item.result)}
                       >
-                        Use result
+                        {c.useResult}
                       </button>
                       <button
                         type="button"
                         className={styles.historyActionBtn}
                         onClick={() => replaceExpression(item.expression)}
                       >
-                        Restore equation
+                        {c.restoreEq}
                       </button>
                       <button
                         type="button"
@@ -1023,7 +1123,7 @@ export function ScientificCalculatorWorkspace() {
                           handleCopy(item.result);
                         }}
                       >
-                        Copy
+                        {c.copy}
                       </button>
                     </div>
                   </div>
@@ -1034,8 +1134,8 @@ export function ScientificCalculatorWorkspace() {
         )}
       </div>
 
-      <div className={styles.examples} role="group" aria-label="Try an example">
-        <span>Try an example</span>
+      <div className={styles.examples} role="group" aria-label={c.tryExample}>
+        <span>{c.tryExample}</span>
         <button
           type="button"
           onClick={() => {

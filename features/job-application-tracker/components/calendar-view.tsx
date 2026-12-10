@@ -7,7 +7,9 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { downloadBlob } from "@/lib/browser/download";
 import type { Locale } from "@/lib/i18n/config";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { parseLocalDate } from "../lib/attention";
 import { generateIcsCalendar } from "../lib/import-export";
 import { inferEventCategory } from "../lib/model";

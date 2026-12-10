@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
@@ -442,7 +443,7 @@ export function GraphingCalculatorWorkspace() {
               exact:
                 Math.abs(pt.x - Math.round(pt.x)) < 1e-6 &&
                 Math.abs(pt.y - Math.round(pt.y)) < 1e-6,
-              color: "#ff861f",
+              color: "var(--palette-orange)",
             };
             allMarkers.push(marker);
             interOnly.push(marker);
@@ -580,10 +581,10 @@ export function GraphingCalculatorWorkspace() {
       includeLegend: true,
       includeMarkers: true,
       transparentBackground: false,
-      backgroundColor: cs.getPropertyValue("--surface").trim() || "#ffffff",
-      gridColor: cs.getPropertyValue("--border").trim() || "#dddddd",
-      axisColor: cs.getPropertyValue("--ink").trim() || "#191a15",
-      textColor: cs.getPropertyValue("--muted").trim() || "#525252",
+      backgroundColor: cs.getPropertyValue("--surface").trim() || BRAND_COLORS.surface,
+      gridColor: cs.getPropertyValue("--border").trim() || BRAND_COLORS.mutedDark,
+      axisColor: cs.getPropertyValue("--ink").trim() || BRAND_COLORS.ink,
+      textColor: cs.getPropertyValue("--muted").trim() || BRAND_COLORS.muted,
     });
     downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "ramupod-graph.svg");
   }

@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   encodeCanvas,
   loadImage,
@@ -38,7 +39,7 @@ export async function exportCrop(
     const effectiveBg =
       format === "image/jpeg"
         ? backgroundColor === "transparent"
-          ? "#ffffff"
+          ? BRAND_COLORS.surface
           : backgroundColor
         : backgroundColor;
 

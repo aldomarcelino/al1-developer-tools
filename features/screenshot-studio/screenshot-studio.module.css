@@ -159,10 +159,10 @@
   border-radius: 12px;
   background-color: var(--soft);
   background-image:
-    linear-gradient(45deg, rgba(148, 163, 184, 0.14) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(148, 163, 184, 0.14) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.14) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.14) 75%);
+    linear-gradient(45deg, color-mix(in srgb, var(--palette-lilac) 14%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--palette-lilac) 14%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--palette-lilac) 14%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--palette-lilac) 14%, transparent) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   overflow: hidden;
@@ -192,18 +192,18 @@
   position: relative;
   flex-shrink: 0;
   padding: 0 12px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid color-mix(in srgb, var(--palette-lilac) 8%, transparent);
 }
 
 .browserBar[data-theme="dark"] {
-  background: #1e293b;
-  color: #cbd5e1;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: var(--lilac-dark);
+  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  border-bottom-color: color-mix(in srgb, #ffffff 8%, transparent);
 }
 
 .browserBar[data-theme="light"] {
-  background: #f8fafc;
-  color: #475569;
+  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  color: var(--lilac-dark);
 }
 
 .browserDots {
@@ -374,10 +374,10 @@
 
 .bgTransparentBtn {
   background-image:
-    linear-gradient(45deg, rgba(148, 163, 184, 0.35) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(148, 163, 184, 0.35) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.35) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.35) 75%);
+    linear-gradient(45deg, color-mix(in srgb, var(--palette-lilac) 35%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--palette-lilac) 35%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--palette-lilac) 35%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--palette-lilac) 35%, transparent) 75%);
   background-size: 10px 10px;
   background-position: 0 0, 0 5px, 5px -5px, -5px 0;
 }

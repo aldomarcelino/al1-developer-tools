@@ -35,14 +35,130 @@ import {
 } from "@/features/sql-formatter/lib/sql";
 
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useI18n } from "@/lib/i18n/context";
+
+const copyByLocale = {
+  en: {
+    initialNotice: "Sample SQL loaded and ready to format.",
+    formattedNotice: "SQL formatted successfully.",
+    minifiedNotice: "SQL query minified to single line.",
+    copiedNotice: "Formatted SQL copied to clipboard!",
+    copyError: "Failed to copy to clipboard.",
+    clearedNotice: "Editor cleared.",
+    downloadedNotice: (name: string) => `Downloaded "${name}".`,
+    fileTooLarge: "Please choose a file smaller than 2 MB.",
+    loadedFile: (name: string) => `Loaded "${name}".`,
+    readError: "Could not read uploaded SQL file.",
+    formatTitle: "Format SQL query",
+    formatBtn: "Format SQL",
+    minifyTitle: "Minify SQL query",
+    minifyBtn: "Minify",
+    presetsLabel: "Presets:",
+    loadedCte: "Loaded CTE & Window Function query.",
+    loadedSchema: "Loaded Schema DDL query.",
+    loadedCrud: "Loaded CRUD Operations query.",
+    ctePreset: "CTE & Analytics",
+    schemaPreset: "Schema DDL",
+    crudPreset: "CRUD Statements",
+    rawTab: (n: number) => `Raw SQL Input (${n} lines)`,
+    formattedTab: (n: number) => `Formatted SQL (${n} lines)`,
+    rawHeader: "Raw SQL Input",
+    uploadTitle: "Upload SQL file",
+    clearTitle: "Clear input",
+    sqlPlaceholder: "Paste raw SQL query here (e.g. SELECT * FROM users)...",
+    sqlAria: "SQL input",
+    charsCount: (n: number) => `${n} chars`,
+    linesCount: (n: number) => `${n} lines`,
+    formattedHeader: "Formatted SQL",
+    wrapTitle: "Toggle line wrapping",
+    downloadTitle: "Download formatted .sql file",
+    downloadAria: "Download SQL file",
+    copyTitle: "Copy formatted SQL",
+    outputAria: "Formatted SQL output",
+    emptyTitle: "Structured & Readable SQL",
+    emptyDesc: "Enter or paste your SQL query on the left to format it instantly.",
+    queriesStat: (n: number) => `${n} ${n === 1 ? "query" : "queries"}`,
+    clientSide: "100% Client-Side",
+    syntaxNotice: "SQL Syntax Notice",
+    docsTitle: "Production-Grade SQL Beautifier",
+    docsDesc:
+      "Clean, standardize, and format complex database queries locally in your browser. Handles subqueries, window functions, CTEs, and multi-statement transaction scripts with precision.",
+    dialectTitle: "Dialect-Aware Architecture",
+    dialectDesc:
+      "Formats queries tuned for PostgreSQL, MySQL, SQLite, and Standard ANSI SQL with consistent keyword casing, alignment, and subquery indentation.",
+    cteTitle: "Nested Logic & CTEs",
+    cteDesc:
+      "Subqueries, common table expressions (`WITH`), CASE statements, and JOIN hierarchies are cleanly tiered for optimal readability in pull requests and reviews.",
+    privacyTitle: "100% Client-Side Air-Gapped Privacy",
+    privacyDesc:
+      "Your database schemas, query strings, and sensitive table identifiers never touch a network server. Everything runs in your browser.",
+  },
+  id: {
+    initialNotice: "Contoh kueri SQL sudah dimuat dan siap dirapikan.",
+    formattedNotice: "Kueri SQL berhasil dirapikan.",
+    minifiedNotice: "Kueri SQL diringkas menjadi satu baris.",
+    copiedNotice: "SQL yang sudah rapi berhasil disalin ke clipboard!",
+    copyError: "Gagal menyalin ke clipboard.",
+    clearedNotice: "Editor dibersihkan.",
+    downloadedNotice: (name: string) => `Berhasil mengunduh "${name}".`,
+    fileTooLarge: "Pilih file dengan ukuran di bawah 2 MB.",
+    loadedFile: (name: string) => `Berhasil memuat "${name}".`,
+    readError: "File SQL yang diunggah tidak dapat dibaca.",
+    formatTitle: "Rapikan kueri SQL",
+    formatBtn: "Rapikan SQL",
+    minifyTitle: "Ringkas kueri SQL",
+    minifyBtn: "Ringkas",
+    presetsLabel: "Contoh:",
+    loadedCte: "Contoh kueri CTE & Window Function dimuat.",
+    loadedSchema: "Contoh kueri Schema DDL dimuat.",
+    loadedCrud: "Contoh kueri CRUD dimuat.",
+    ctePreset: "CTE & Analitik",
+    schemaPreset: "Skema DDL",
+    crudPreset: "Operasi CRUD",
+    rawTab: (n: number) => `SQL Mentah (${n} baris)`,
+    formattedTab: (n: number) => `SQL Rapi (${n} baris)`,
+    rawHeader: "Input SQL Mentah",
+    uploadTitle: "Unggah file SQL",
+    clearTitle: "Bersihkan input",
+    sqlPlaceholder: "Tempel kueri SQL mentah di sini (mis. SELECT * FROM users)...",
+    sqlAria: "Input SQL",
+    charsCount: (n: number) => `${n} karakter`,
+    linesCount: (n: number) => `${n} baris`,
+    formattedHeader: "Hasil SQL Rapi",
+    wrapTitle: "Alihkan pembungkusan baris",
+    downloadTitle: "Unduh file .sql yang sudah rapi",
+    downloadAria: "Unduh file SQL",
+    copyTitle: "Salin hasil SQL",
+    outputAria: "Output SQL yang dirapikan",
+    emptyTitle: "SQL Terstruktur & Mudah Dibaca",
+    emptyDesc: "Ketik atau tempel kueri SQL di sebelah kiri untuk merapikannya seketika.",
+    queriesStat: (n: number) => `${n} kueri`,
+    clientSide: "100% di Browser",
+    syntaxNotice: "Catatan Sintaks SQL",
+    docsTitle: "Pemformat SQL Rapi untuk Kebutuhan Produksi",
+    docsDesc:
+      "Rapikan dan standarkan kueri database yang kompleks langsung di browser. Menangani subquery, window function, CTE, serta skrip multi-pernyataan dengan presisi.",
+    dialectTitle: "Mendukung Berbagai Dialek",
+    dialectDesc:
+      "Disesuaikan untuk PostgreSQL, MySQL, SQLite, dan ANSI SQL standar dengan penulisan keyword, perataan, dan indentasi subquery yang konsisten.",
+    cteTitle: "Logika Bersarang & CTE",
+    cteDesc:
+      "Subquery, CTE (WITH), ekspresi CASE, dan JOIN disusun bertingkat agar mudah dibaca saat code review maupun pull request.",
+    privacyTitle: "100% Privasi di Browser",
+    privacyDesc:
+      "Skema database, kueri, maupun nama tabel sensitif Anda tidak pernah dikirim ke server. Semuanya berjalan lokal di browser.",
+  },
+} as const;
 
 export function SqlWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const modifier = useShortcutModifier();
   const [sqlInput, setSqlInput] = useState(sampleSqlQueries.analytics);
   const [dialect, setDialect] = useState<SqlDialect>("postgresql");
   const [keywordCase, setKeywordCase] = useState<KeywordCase>("upper");
   const [indent, setIndent] = useState<string>("2");
-  const [notice, setNotice] = useState("Sample SQL loaded and ready to format.");
+  const [notice, setNotice] = useState<string>(c.initialNotice);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<"input" | "output">("input");
   const [wrap, setWrap] = useState(true);
@@ -98,21 +214,21 @@ export function SqlWorkspace() {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
-        setNoticeWithTimeout("SQL formatted successfully.");
+        setNoticeWithTimeout(c.formattedNotice);
         trackToolUsed("sql-formatter");
         setActiveTab("output");
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [c.formattedNotice]);
 
   const handleMinify = () => {
     const min = minifySql(sqlInput);
     if (min.success) {
       setSqlInput(min.code);
       trackToolUsed("sql-formatter");
-      setNoticeWithTimeout("SQL query minified to single line.");
+      setNoticeWithTimeout(c.minifiedNotice);
     }
   };
 
@@ -123,16 +239,16 @@ export function SqlWorkspace() {
       await navigator.clipboard.writeText(textToCopy);
       trackToolUsed("sql-formatter");
       setCopied(true);
-      setNoticeWithTimeout("Formatted SQL copied to clipboard!");
+      setNoticeWithTimeout(c.copiedNotice);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy to clipboard.");
+      setNoticeWithTimeout(c.copyError);
     }
   };
 
   const handleClear = () => {
     setSqlInput("");
-    setNoticeWithTimeout("Editor cleared.");
+    setNoticeWithTimeout(c.clearedNotice);
     if (inputTextareaRef.current) {
       inputTextareaRef.current.focus();
     }
@@ -148,23 +264,23 @@ export function SqlWorkspace() {
     a.download = `query-${Date.now()}.sql`;
     a.click();
     URL.revokeObjectURL(url);
-    setNoticeWithTimeout(`Downloaded "${a.download}".`);
+    setNoticeWithTimeout(c.downloadedNotice(a.download));
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setNoticeWithTimeout("Please choose a file smaller than 2 MB.");
+      setNoticeWithTimeout(c.fileTooLarge);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     try {
       const text = await file.text();
       setSqlInput(text);
-      setNoticeWithTimeout(`Loaded "${file.name}".`);
+      setNoticeWithTimeout(c.loadedFile(file.name));
     } catch {
-      setNoticeWithTimeout("Could not read uploaded SQL file.");
+      setNoticeWithTimeout(c.readError);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -193,14 +309,14 @@ export function SqlWorkspace() {
             type="button"
             variant="primary"
             onClick={() => {
-              setNoticeWithTimeout("SQL formatted successfully.");
+              setNoticeWithTimeout(c.formattedNotice);
               trackToolUsed("sql-formatter");
               setActiveTab("output");
             }}
-            title="Format SQL query"
+            title={c.formatTitle}
           >
             <Play size={14} />
-            <span>Format SQL</span>
+            <span>{c.formatBtn}</span>
             <kbd>{modifier} ↵</kbd>
           </ActionButton>
 
@@ -208,10 +324,10 @@ export function SqlWorkspace() {
             type="button"
             variant="secondary"
             onClick={handleMinify}
-            title="Minify SQL query"
+            title={c.minifyTitle}
           >
             <Minimize2 size={14} />
-            <span>Minify</span>
+            <span>{c.minifyBtn}</span>
           </ActionButton>
         </div>
 
@@ -229,37 +345,37 @@ export function SqlWorkspace() {
       <div className="sample-bar">
         <span className="sample-bar-label">
           <FileCode2 size={13} />
-          Presets:
+          {c.presetsLabel}
         </span>
         <button
           type="button"
           className="sample-pill"
           onClick={() => {
             setSqlInput(sampleSqlQueries.analytics);
-            setNoticeWithTimeout("Loaded CTE & Window Function query.");
+            setNoticeWithTimeout(c.loadedCte);
           }}
         >
-          CTE & Analytics
+          {c.ctePreset}
         </button>
         <button
           type="button"
           className="sample-pill"
           onClick={() => {
             setSqlInput(sampleSqlQueries.schema);
-            setNoticeWithTimeout("Loaded Schema DDL query.");
+            setNoticeWithTimeout(c.loadedSchema);
           }}
         >
-          Schema DDL
+          {c.schemaPreset}
         </button>
         <button
           type="button"
           className="sample-pill"
           onClick={() => {
             setSqlInput(sampleSqlQueries.crud);
-            setNoticeWithTimeout("Loaded CRUD Operations query.");
+            setNoticeWithTimeout(c.loadedCrud);
           }}
         >
-          CRUD Statements
+          {c.crudPreset}
         </button>
       </div>
 
@@ -270,14 +386,14 @@ export function SqlWorkspace() {
           aria-pressed={activeTab === "input"}
           onClick={() => setActiveTab("input")}
         >
-          Raw SQL Input ({inputLineCount} lines)
+          {c.rawTab(inputLineCount)}
         </button>
         <button
           type="button"
           aria-pressed={activeTab === "output"}
           onClick={() => setActiveTab("output")}
         >
-          Formatted SQL ({outputLineCount} lines)
+          {c.formattedTab(outputLineCount)}
         </button>
       </div>
 
@@ -290,7 +406,7 @@ export function SqlWorkspace() {
           <div className="editor-header">
             <span>
               <span className="pane-dot" />
-              Raw SQL Input
+              {c.rawHeader}
             </span>
             <div>
               <ActionButton
@@ -299,8 +415,8 @@ export function SqlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={() => fileInputRef.current?.click()}
-                title="Upload SQL file"
-                aria-label="Upload SQL file"
+                title={c.uploadTitle}
+                aria-label={c.uploadTitle}
               >
                 <Upload size={16} />
               </ActionButton>
@@ -310,8 +426,8 @@ export function SqlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={handleClear}
-                title="Clear input"
-                aria-label="Clear input"
+                title={c.clearTitle}
+                aria-label={c.clearTitle}
               >
                 <Trash2 size={16} />
               </ActionButton>
@@ -341,16 +457,16 @@ export function SqlWorkspace() {
                 setSqlInput(event.target.value);
                 if (event.target.value) trackToolUsed("sql-formatter");
               }}
-              placeholder="Paste raw SQL query here (e.g. SELECT * FROM users)..."
+              placeholder={c.sqlPlaceholder}
               spellCheck={false}
               autoComplete="off"
-              aria-label="SQL input"
+              aria-label={c.sqlAria}
             />
           </div>
 
           <div className="editor-footer">
             <span>
-              {sqlInput.length} chars <i /> {inputLineCount} lines
+              {c.charsCount(sqlInput.length)} <i /> {c.linesCount(inputLineCount)}
             </span>
             <span>UTF-8 · SQL</span>
           </div>
@@ -363,7 +479,7 @@ export function SqlWorkspace() {
           <div className="editor-header">
             <span>
               <span className={`pane-dot ${result.code ? "green" : ""}`} />
-              Formatted SQL{" "}
+              {c.formattedHeader}{" "}
               {result.code && (
                 <small className="valid-tag">{dialect.toUpperCase()}</small>
               )}
@@ -375,8 +491,8 @@ export function SqlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={() => setWrap(!wrap)}
-                title="Toggle line wrapping"
-                aria-label="Toggle line wrapping"
+                title={c.wrapTitle}
+                aria-label={c.wrapTitle}
                 aria-pressed={wrap}
               >
                 <WrapText size={16} />
@@ -388,8 +504,8 @@ export function SqlWorkspace() {
                 iconOnly
                 onClick={handleDownload}
                 disabled={!result.code}
-                title="Download formatted .sql file"
-                aria-label="Download SQL file"
+                title={c.downloadTitle}
+                aria-label={c.downloadAria}
               >
                 <Download size={16} />
               </ActionButton>
@@ -400,7 +516,7 @@ export function SqlWorkspace() {
                 success={copied}
                 onClick={handleCopy}
                 disabled={!result.code}
-                title="Copy formatted SQL"
+                title={c.copyTitle}
                 iconOnly
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -430,7 +546,7 @@ export function SqlWorkspace() {
                   onScroll={handleOutputScroll}
                   className={wrap ? "wrap" : ""}
                   tabIndex={0}
-                  aria-label="Formatted SQL output"
+                  aria-label={c.outputAria}
                 >
                   <SqlHighlight sql={result.code} />
                 </pre>
@@ -438,19 +554,19 @@ export function SqlWorkspace() {
             ) : (
               <div className="output-empty">
                 <Database size={32} />
-                <h3>Structured & Readable SQL</h3>
-                <p>Enter or paste your SQL query on the left to format it instantly.</p>
+                <h3>{c.emptyTitle}</h3>
+                <p>{c.emptyDesc}</p>
               </div>
             )}
           </div>
 
           <div className="editor-footer">
             <span>
-              {result.code.length} chars <i /> {outputLineCount} lines <i />{" "}
-              {result.queryCount} {result.queryCount === 1 ? "query" : "queries"}
+              {c.charsCount(result.code.length)} <i /> {c.linesCount(outputLineCount)}{" "}
+              <i /> {c.queriesStat(result.queryCount)}
             </span>
             <span suppressHydrationWarning>
-              {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i /> 100% Client-Side
+              {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i /> {c.clientSide}
             </span>
           </div>
         </section>
@@ -473,7 +589,7 @@ export function SqlWorkspace() {
             </span>
             <div className="error-banner-text">
               <div className="error-banner-header">
-                <strong>SQL Syntax Notice</strong>
+                <strong>{c.syntaxNotice}</strong>
               </div>
               <p className="error-tip-text">{result.error}</p>
             </div>
@@ -484,38 +600,30 @@ export function SqlWorkspace() {
       {/* Structured Documentation Section */}
       <section className="workspace-docs">
         <div>
-          <h2>Production-Grade SQL Beautifier</h2>
-          <p>
-            Clean, standardize, and format complex database queries locally in your
-            browser. Handles subqueries, window functions, CTEs, and multi-statement
-            transaction scripts with precision.
-          </p>
+          <h2>{c.docsTitle}</h2>
+          <p>{c.docsDesc}</p>
         </div>
 
         <div className="docs-details">
           <p>
             <Sparkles size={18} />
             <span>
-              <strong>Dialect-Aware Architecture</strong>
-              Formats queries tuned for PostgreSQL, MySQL, SQLite, and Standard ANSI SQL
-              with consistent keyword casing, alignment, and subquery indentation.
+              <strong>{c.dialectTitle}</strong>
+              {c.dialectDesc}
             </span>
           </p>
           <p>
             <Code2 size={18} />
             <span>
-              <strong>Nested Logic & CTEs</strong>
-              Subqueries, common table expressions (`WITH`), CASE statements, and JOIN
-              hierarchies are cleanly tiered for optimal readability in pull requests and
-              reviews.
+              <strong>{c.cteTitle}</strong>
+              {c.cteDesc}
             </span>
           </p>
           <p>
             <ShieldCheck size={18} />
             <span>
-              <strong>100% Client-Side Air-Gapped Privacy</strong>
-              Your database schemas, query strings, and sensitive table identifiers never
-              touch a network server. Everything runs in your browser.
+              <strong>{c.privacyTitle}</strong>
+              {c.privacyDesc}
             </span>
           </p>
         </div>

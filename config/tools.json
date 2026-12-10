@@ -3,7 +3,11 @@
     "slug": "screen-recorder",
     "name": "Screen Recorder",
     "description": "Record your screen, window, or tab with optional audio and webcam overlay in your browser.",
-    "highlights": ["Screen & Tab", "Webcam Overlay", "Audio Capture"],
+    "highlights": [
+      "Screen & Tab",
+      "Webcam Overlay",
+      "Audio Capture"
+    ],
     "keywords": [
       "screen recorder",
       "screen recorder online",
@@ -45,7 +49,11 @@
     "slug": "json-formatter",
     "name": "JSON Formatter",
     "description": "Bring structure to your JSON. Format, validate, and minify in a click.",
-    "highlights": ["Format & Validate", "Minify JSON", "Syntax Tree"],
+    "highlights": [
+      "Format & Validate",
+      "Minify JSON",
+      "Syntax Tree"
+    ],
     "keywords": [
       "json validator",
       "json beautifier",
@@ -75,6 +83,9 @@
       "beautify json"
     ],
     "category": "Data",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "json",
     "phase": 1,
     "status": "available"
@@ -83,7 +94,11 @@
     "slug": "image-compressor",
     "name": "Image Compressor & Converter",
     "description": "Compress, resize, and convert JPG, PNG, WebP, GIF, and JXL on your device.",
-    "highlights": ["GIF to JXL", "PNG to WebP", "Batch Compress"],
+    "highlights": [
+      "GIF to JXL",
+      "PNG to WebP",
+      "Batch Compress"
+    ],
     "keywords": [
       "bulk images",
       "batch compression",
@@ -157,6 +172,9 @@
       "laporan praktikum pdf"
     ],
     "category": "Documents",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "latex",
     "phase": 1,
     "status": "available"
@@ -165,7 +183,11 @@
     "slug": "pdf-merge-split",
     "name": "PDF Merge & Split",
     "description": "Merge PDFs, interleave front and back scans, reorder pages, or split into single-page files.",
-    "highlights": ["Merge PDFs", "Split Pages", "Reorder"],
+    "highlights": [
+      "Merge PDFs",
+      "Split Pages",
+      "Reorder"
+    ],
     "keywords": [
       "pdf",
       "merge pdf",
@@ -208,7 +230,11 @@
     "slug": "diff-viewer",
     "name": "Diff Viewer",
     "description": "Find exactly what changed. Compare text and JSON side by side.",
-    "highlights": ["Text & JSON", "Side-by-Side", "Line Diff"],
+    "highlights": [
+      "Text & JSON",
+      "Side-by-Side",
+      "Line Diff"
+    ],
     "keywords": [
       "compare text",
       "compare json",
@@ -238,6 +264,10 @@
       "diff viewer"
     ],
     "category": "Developer",
+    "secondaryCategories": [
+      "Text",
+      "Data"
+    ],
     "icon": "diff",
     "phase": 1,
     "status": "available"
@@ -246,7 +276,11 @@
     "slug": "qr-code-generator",
     "name": "QR Code Generator",
     "description": "Create QR codes for links, text, and Wi-Fi. Download PNG or SVG.",
-    "highlights": ["Links & Wi-Fi", "PNG & SVG", "Custom Style"],
+    "highlights": [
+      "Links & Wi-Fi",
+      "PNG & SVG",
+      "Custom Style"
+    ],
     "keywords": [
       "qr",
       "qrcode",
@@ -275,6 +309,10 @@
       "make qr code"
     ],
     "category": "Utilities",
+    "secondaryCategories": [
+      "Business",
+      "Social"
+    ],
     "icon": "qr",
     "phase": 1,
     "status": "available"
@@ -283,7 +321,11 @@
     "slug": "barcode-generator",
     "name": "Barcode Generator",
     "description": "Create, customize, and download professional barcodes in seconds. Supports CODE 128, EAN-13, UPC-A, bulk ZIP export, and print labels.",
-    "highlights": ["11 Barcode Formats", "Bulk & ZIP Export", "Print Label Sheets"],
+    "highlights": [
+      "11 Barcode Formats",
+      "Bulk & ZIP Export",
+      "Print Label Sheets"
+    ],
     "keywords": [
       "barcode generator",
       "free barcode generator",
@@ -304,6 +346,9 @@
       "cetak label barcode"
     ],
     "category": "Utilities",
+    "secondaryCategories": [
+      "Business"
+    ],
     "icon": "barcode",
     "phase": 1,
     "status": "available"
@@ -312,7 +357,11 @@
     "slug": "class-schedule-maker",
     "name": "Class Schedule Maker",
     "description": "Create a class schedule that looks good, keeps you organized, and fits your everyday life. Export wallpapers, printable PDFs, and ICS calendars.",
-    "highlights": ["Weekly Timetable", "Wallpaper Studio", "Conflict & SKS Tracker"],
+    "highlights": [
+      "Weekly Timetable",
+      "Wallpaper Studio",
+      "Conflict & SKS Tracker"
+    ],
     "keywords": [
       "class schedule maker",
       "college schedule maker",
@@ -341,7 +390,11 @@
     "slug": "citation-generator",
     "name": "Citation Generator",
     "description": "Generate accurate APA 7, MLA 9, Chicago, Harvard, and IEEE citations from DOI, ISBN, PMID, or URL. Build and export bibliographies locally.",
-    "highlights": ["DOI, ISBN & URL Lookup", "10+ CSL Styles", "DOCX, BibTeX & RIS"],
+    "highlights": [
+      "DOI, ISBN & URL Lookup",
+      "10+ CSL Styles",
+      "DOCX, BibTeX & RIS"
+    ],
     "keywords": [
       "citation generator",
       "apa citation generator",
@@ -365,7 +418,139 @@
       "cara membuat daftar pustaka dari website"
     ],
     "category": "Utilities",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "quote",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "flashcard-maker",
+    "name": "Flashcard Maker",
+    "description": "Turn anything you want to learn into interactive flashcards. Study with active recall, spaced repetition, quizzes, matching games, and printable PDF cards.",
+    "highlights": [
+      "Active Recall & Spaced Review",
+      "Quiz, Written & Matching",
+      "Printable Duplex PDF"
+    ],
+    "keywords": [
+      "flashcard maker",
+      "free online flashcard maker",
+      "flashcard generator",
+      "printable flashcard maker",
+      "digital flashcards",
+      "study flashcards",
+      "vocabulary flashcard maker",
+      "flashcard maker for students",
+      "spaced repetition flashcards",
+      "flashcard quiz maker",
+      "anki flashcard maker",
+      "flashcard maker online",
+      "pembuat flashcard gratis",
+      "cara membuat flashcard",
+      "flashcard untuk mahasiswa",
+      "flashcard belajar bahasa inggris",
+      "flashcard hafalan",
+      "kartu belajar online",
+      "flashcard siap cetak",
+      "flashcard materi kuliah",
+      "aplikasi flashcard gratis"
+    ],
+    "category": "Utilities",
+    "icon": "flashcards",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "split-pptx",
+    "name": "Split PowerPoint",
+    "description": "Split a PPTX presentation by slide range, every N slides, individual slides, or extract selected slides locally in your browser.",
+    "highlights": [
+      "Extract Slides",
+      "Split by Range & Every N",
+      "ZIP Batch Download"
+    ],
+    "keywords": [
+      "split powerpoint",
+      "split powerpoint online",
+      "split pptx",
+      "extract powerpoint slides",
+      "separate powerpoint slides",
+      "pisahkan slide powerpoint",
+      "pecah file ppt",
+      "pisah pptx",
+      "potong slide powerpoint"
+    ],
+    "category": "Documents",
+    "icon": "pptxsplit",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "merge-pptx",
+    "name": "Merge PowerPoint",
+    "description": "Combine multiple PPTX presentations or pick specific slides into a custom sequence while preserving layouts, themes, notes, and media.",
+    "highlights": [
+      "Merge Whole Decks",
+      "Custom Slide Organizer",
+      "Preserves Themes & Notes"
+    ],
+    "keywords": [
+      "merge powerpoint",
+      "merge powerpoint online",
+      "combine pptx files",
+      "combine powerpoint slides",
+      "join powerpoint presentations",
+      "gabungkan file ppt",
+      "gabungkan powerpoint online",
+      "gabung pptx",
+      "satukan slide powerpoint"
+    ],
+    "category": "Documents",
+    "icon": "pptxmerge",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "real-cost-calculator",
+    "name": "Real Cost Calculator",
+    "description": "Discover what things really cost beyond the price tag. Calculate Total Cost of Ownership, cost per use, work hours, installments, and break-even points.",
+    "highlights": [
+      "Ownership & Hidden Costs",
+      "Cost Per Use & Work Hours",
+      "Compare & Break-Even"
+    ],
+    "keywords": [
+      "real cost calculator",
+      "true cost calculator",
+      "total cost of ownership calculator",
+      "cost per use calculator",
+      "cost per wear calculator",
+      "work hours cost calculator",
+      "buy vs rent calculator",
+      "buy vs subscribe calculator",
+      "hidden cost calculator",
+      "subscription cost calculator",
+      "cash vs installment calculator",
+      "purchase break-even calculator",
+      "kalkulator biaya kepemilikan",
+      "kalkulator harga sebenarnya",
+      "kalkulator biaya penggunaan barang",
+      "kalkulator biaya tersembunyi",
+      "kalkulator beli atau sewa",
+      "kalkulator cicilan vs tunai",
+      "kalkulator pengeluaran langganan",
+      "berapa lama harus bekerja untuk membeli barang",
+      "kalkulator biaya kepemilikan motor",
+      "kalkulator biaya kepemilikan mobil",
+      "kalkulator cost per use"
+    ],
+    "category": "Utilities",
+    "secondaryCategories": [
+      "Business"
+    ],
+    "icon": "pricetag",
     "phase": 1,
     "status": "available"
   },
@@ -373,7 +558,11 @@
     "slug": "image-resizer",
     "name": "Image Resizer & Cropper",
     "description": "Crop images, choose exact pixel dimensions, and export JPG, PNG, or WebP locally.",
-    "highlights": ["Crop & Resize", "Exact Pixels", "JPG / PNG / WebP"],
+    "highlights": [
+      "Crop & Resize",
+      "Exact Pixels",
+      "JPG / PNG / WebP"
+    ],
     "keywords": [
       "image resizer",
       "image cropper",
@@ -410,7 +599,11 @@
     "slug": "scientific-calculator",
     "name": "Scientific Calculator",
     "description": "Calculate scientific expressions, trigonometry, logarithms, powers, and roots with live preview.",
-    "highlights": ["Trigonometry", "Logarithms", "Live Preview"],
+    "highlights": [
+      "Trigonometry",
+      "Logarithms",
+      "Live Preview"
+    ],
     "keywords": [
       "scientific calculator",
       "calculator",
@@ -440,7 +633,11 @@
     "slug": "graphing-calculator",
     "name": "Graphing & Algebra Calculator",
     "description": "Plot functions, explore parameter sliders, solve equations, compute derivatives and integrals, and check algebra answers in your browser.",
-    "highlights": ["2D Graphing", "Symbolic Algebra", "Calculus & Check Answer"],
+    "highlights": [
+      "2D Graphing",
+      "Symbolic Algebra",
+      "Calculus & Check Answer"
+    ],
     "keywords": [
       "graphing calculator",
       "online graphing calculator",
@@ -464,7 +661,7 @@
       "grafik fungsi online"
     ],
     "category": "Utilities",
-    "icon": "calculator",
+    "icon": "graphing",
     "phase": 1,
     "status": "available"
   },
@@ -472,7 +669,11 @@
     "slug": "pomodoro",
     "name": "Pomodoro Timer",
     "description": "Structured focus and break sessions with configurable intervals, presets, alarms, and background timestamp accuracy.",
-    "highlights": ["Focus Cycles", "Custom Presets", "Browser Alarms"],
+    "highlights": [
+      "Focus Cycles",
+      "Custom Presets",
+      "Browser Alarms"
+    ],
     "keywords": [
       "pomodoro timer",
       "pomodoro timer online",
@@ -484,7 +685,7 @@
       "teknik pomodoro"
     ],
     "category": "Utilities",
-    "icon": "clock",
+    "icon": "pomodoro",
     "phase": 1,
     "status": "available"
   },
@@ -492,7 +693,11 @@
     "slug": "stopwatch",
     "name": "Stopwatch",
     "description": "Timestamp-accurate digital stopwatch with lap and split tracking, fastest/slowest highlights, and CSV export.",
-    "highlights": ["Lap & Splits", "CSV Export", "Background Safe"],
+    "highlights": [
+      "Lap & Splits",
+      "CSV Export",
+      "Background Safe"
+    ],
     "keywords": [
       "online stopwatch",
       "stopwatch with lap timer",
@@ -501,7 +706,7 @@
       "pengukur waktu online"
     ],
     "category": "Utilities",
-    "icon": "clock",
+    "icon": "stopwatch",
     "phase": 1,
     "status": "available"
   },
@@ -509,7 +714,11 @@
     "slug": "timer",
     "name": "Countdown Timer",
     "description": "Accurate countdown timer with quick presets, instant add-time controls, synthesized alarms, and notifications.",
-    "highlights": ["Quick Presets", "+Time Controls", "Local Alarms"],
+    "highlights": [
+      "Quick Presets",
+      "+Time Controls",
+      "Local Alarms"
+    ],
     "keywords": [
       "online timer",
       "countdown timer",
@@ -520,7 +729,7 @@
       "timer dengan alarm"
     ],
     "category": "Utilities",
-    "icon": "clock",
+    "icon": "timer",
     "phase": 1,
     "status": "available"
   },
@@ -528,7 +737,11 @@
     "slug": "pdf-compressor",
     "name": "PDF Compressor",
     "description": "Shrink PDF files in your browser and check the result against an upload limit.",
-    "highlights": ["Shrink PDF", "Size Target", "Local Processing"],
+    "highlights": [
+      "Shrink PDF",
+      "Size Target",
+      "Local Processing"
+    ],
     "keywords": [
       "compress pdf",
       "reduce pdf size",
@@ -550,7 +763,11 @@
     "slug": "jwt-decoder",
     "name": "JWT Decoder",
     "description": "Look inside your tokens. Inspect headers, payloads, and expiry.",
-    "highlights": ["Header & Payload", "Expiry Check", "Client-Side"],
+    "highlights": [
+      "Header & Payload",
+      "Expiry Check",
+      "Client-Side"
+    ],
     "keywords": [
       "json web token",
       "decode token",
@@ -580,6 +797,9 @@
       "parse jwt token"
     ],
     "category": "Security",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "token",
     "phase": 1,
     "status": "available"
@@ -588,7 +808,11 @@
     "slug": "base64-url",
     "name": "Base64 & URL",
     "description": "Encode or decode strings without leaving your browser.",
-    "highlights": ["Base64 & URL", "Hex Encode", "UTF-8 Safe"],
+    "highlights": [
+      "Base64 & URL",
+      "Hex Encode",
+      "UTF-8 Safe"
+    ],
     "keywords": [
       "base64 encode",
       "base64 decode",
@@ -624,7 +848,11 @@
     "slug": "svg-optimizer",
     "name": "SVG Optimizer, Viewer & JSX Converter",
     "description": "Optimize SVGs, inspect a live preview, and export React, Vue, or Data URI code locally.",
-    "highlights": ["Optimize SVG", "SVG to JSX", "Data URI"],
+    "highlights": [
+      "Optimize SVG",
+      "SVG to JSX",
+      "Data URI"
+    ],
     "keywords": [
       "svg",
       "svgo",
@@ -657,6 +885,10 @@
       "minify svg"
     ],
     "category": "Design",
+    "secondaryCategories": [
+      "Developer",
+      "Image"
+    ],
     "icon": "vector",
     "phase": 1,
     "status": "available"
@@ -665,7 +897,11 @@
     "slug": "regex-tester",
     "name": "Regex Tester",
     "description": "Test expressions, explore matches, and get your patterns right.",
-    "highlights": ["Live Match", "Capture Groups", "Flags"],
+    "highlights": [
+      "Live Match",
+      "Capture Groups",
+      "Flags"
+    ],
     "keywords": [
       "regular expression",
       "regexp",
@@ -691,6 +927,9 @@
       "cek regex"
     ],
     "category": "Developer",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "regex",
     "phase": 1,
     "status": "available"
@@ -699,7 +938,11 @@
     "slug": "sql-formatter",
     "name": "SQL Formatter",
     "description": "Format and improve the readability of complex queries across dialects.",
-    "highlights": ["Beautify SQL", "Multi-Dialect", "Indent Control"],
+    "highlights": [
+      "Beautify SQL",
+      "Multi-Dialect",
+      "Indent Control"
+    ],
     "keywords": [
       "sql beautifier",
       "format query",
@@ -728,6 +971,9 @@
       "sql query formatter"
     ],
     "category": "Data",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "database",
     "phase": 1,
     "status": "available"
@@ -736,7 +982,11 @@
     "slug": "uuid-generator",
     "name": "Random Keygen",
     "description": "Cryptographically secure passwords, API secrets, HMAC keys, and UUIDs.",
-    "highlights": ["UUID v4", "API Secrets", "HMAC Keys"],
+    "highlights": [
+      "UUID v4",
+      "API Secrets",
+      "HMAC Keys"
+    ],
     "keywords": [
       "password generator",
       "random password",
@@ -766,6 +1016,9 @@
       "api secret generator"
     ],
     "category": "Security",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "key",
     "phase": 1,
     "status": "available"
@@ -774,7 +1027,11 @@
     "slug": "heic-to-jpg",
     "name": "HEIC to JPG / PNG Converter",
     "description": "Convert HEIC and HEIF photos into JPG or PNG locally, with batch downloads.",
-    "highlights": ["HEIC to JPG", "HEIC to PNG", "Batch Export"],
+    "highlights": [
+      "HEIC to JPG",
+      "HEIC to PNG",
+      "Batch Export"
+    ],
     "keywords": [
       "heic to jpg",
       "heic to png",
@@ -806,7 +1063,11 @@
     "slug": "pdf-to-word",
     "name": "PDF to Word",
     "description": "Convert PDF files into editable Word documents (.docx and .doc) locally in your browser with layout and paragraph flow controls.",
-    "highlights": ["PDF to DOCX", "PDF to DOC", "Flow Layout"],
+    "highlights": [
+      "PDF to DOCX",
+      "PDF to DOC",
+      "Flow Layout"
+    ],
     "keywords": [
       "pdf to word",
       "pdf to docx",
@@ -837,7 +1098,11 @@
     "slug": "word-to-pdf",
     "name": "Word to PDF",
     "description": "Convert DOCX and DOC Word documents into PDF files locally in your browser with page formatting controls.",
-    "highlights": ["DOCX to PDF", "DOC to PDF", "Page Margins"],
+    "highlights": [
+      "DOCX to PDF",
+      "DOC to PDF",
+      "Page Margins"
+    ],
     "keywords": [
       "word to pdf",
       "docx to pdf",
@@ -867,7 +1132,11 @@
     "slug": "image-to-pdf",
     "name": "Image to PDF",
     "description": "Arrange JPG and PNG images into a PDF with page size, orientation, and margin controls.",
-    "highlights": ["JPG & PNG to PDF", "Page Size", "Orientation"],
+    "highlights": [
+      "JPG & PNG to PDF",
+      "Page Size",
+      "Orientation"
+    ],
     "keywords": [
       "jpg to pdf",
       "png to pdf",
@@ -891,6 +1160,9 @@
       "convert image to pdf"
     ],
     "category": "Documents",
+    "secondaryCategories": [
+      "Image"
+    ],
     "icon": "imagepdf",
     "phase": 1,
     "status": "available"
@@ -899,7 +1171,11 @@
     "slug": "pdf-to-image",
     "name": "PDF to Image",
     "description": "Convert PDF pages to JPG, PNG, or WebP images locally with custom resolution scale.",
-    "highlights": ["PDF to PNG", "PDF to JPG / WebP", "Custom Scale"],
+    "highlights": [
+      "PDF to PNG",
+      "PDF to JPG / WebP",
+      "Custom Scale"
+    ],
     "keywords": [
       "pdf to image",
       "pdf to jpg",
@@ -921,6 +1197,9 @@
       "ekstrak pdf ke jpg"
     ],
     "category": "Documents",
+    "secondaryCategories": [
+      "Image"
+    ],
     "icon": "pdfimages",
     "phase": 1,
     "status": "available"
@@ -929,7 +1208,11 @@
     "slug": "curl-to-code",
     "name": "cURL to Code",
     "description": "Convert cURL commands into clean Fetch, Axios, Python, Go, and PHP code.",
-    "highlights": ["Fetch & Axios", "Python & Go", "PHP cURL"],
+    "highlights": [
+      "Fetch & Axios",
+      "Python & Go",
+      "PHP cURL"
+    ],
     "keywords": [
       "curl converter",
       "http request",
@@ -966,7 +1249,11 @@
     "slug": "json-to-typescript",
     "name": "JSON to TypeScript",
     "description": "Turn JSON objects into clean, ready-to-use TypeScript types.",
-    "highlights": ["JSON to TS", "Interfaces", "Nested Types"],
+    "highlights": [
+      "JSON to TS",
+      "Interfaces",
+      "Nested Types"
+    ],
     "keywords": [
       "json to ts",
       "typescript interface",
@@ -991,6 +1278,9 @@
       "generate ts type from json"
     ],
     "category": "Developer",
+    "secondaryCategories": [
+      "Data"
+    ],
     "icon": "types",
     "phase": 1,
     "status": "available"
@@ -999,7 +1289,11 @@
     "slug": "color-tools",
     "name": "Color Tools",
     "description": "Convert HEX, RGB, and HSL colors and check text contrast side by side.",
-    "highlights": ["HEX / RGB / HSL", "WCAG Contrast", "Live Swatch"],
+    "highlights": [
+      "HEX / RGB / HSL",
+      "WCAG Contrast",
+      "Live Swatch"
+    ],
     "keywords": [
       "color picker",
       "hex",
@@ -1025,7 +1319,71 @@
       "pilih warna"
     ],
     "category": "Design",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "palette",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "image-color-picker",
+    "name": "Image Color Picker & Palette Extractor",
+    "description": "Pick exact pixel colors from any image, extract balanced color palettes, check WCAG contrast, and export CSS, Tailwind, SVG, or PNG.",
+    "highlights": [
+      "Pixel Magnifier",
+      "OKLab Palette",
+      "CSS & PNG Export"
+    ],
+    "keywords": [
+      "image color picker",
+      "palette extractor",
+      "eyedropper",
+      "extract colors from image",
+      "color palette from image",
+      "pixel color picker",
+      "hex from image",
+      "oklch",
+      "ekstrak warna gambar",
+      "ambil warna dari gambar",
+      "palet warna gambar"
+    ],
+    "category": "Design",
+    "secondaryCategories": [
+      "Image",
+      "Developer"
+    ],
+    "icon": "pipette",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "salary-offer-comparator",
+    "name": "Salary & Job Offer Comparator",
+    "description": "Compare job offers beyond base salary: real take-home pay, work expenses, commute time, benefits, and personal priorities.",
+    "highlights": [
+      "Real Monthly Income",
+      "Work & Commute Cost",
+      "Decision Matrix"
+    ],
+    "keywords": [
+      "salary comparator",
+      "job offer comparison",
+      "take home pay",
+      "compare job offers",
+      "effective hourly rate",
+      "perbandingan gaji",
+      "bandingkan job offer",
+      "gaji bersih",
+      "pph 21",
+      "negosiasi gaji"
+    ],
+    "category": "Career",
+    "secondaryCategories": [
+      "Utilities",
+      "Business"
+    ],
+    "icon": "scale",
     "phase": 1,
     "status": "available"
   },
@@ -1033,7 +1391,11 @@
     "slug": "timestamp-converter",
     "name": "Timestamp Converter",
     "description": "Make time human. Convert Unix timestamps and readable dates.",
-    "highlights": ["Unix Epoch", "ISO 8601", "Local & UTC"],
+    "highlights": [
+      "Unix Epoch",
+      "ISO 8601",
+      "Local & UTC"
+    ],
     "keywords": [
       "unix time",
       "epoch",
@@ -1061,6 +1423,9 @@
       "konversi timestamp"
     ],
     "category": "Utilities",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "clock",
     "phase": 1,
     "status": "available"
@@ -1069,7 +1434,11 @@
     "slug": "cron-builder",
     "name": "Cron Builder & Explainer",
     "description": "Build and explain five-field cron expressions and preview upcoming runs in your timezone.",
-    "highlights": ["5-Field Cron", "Next Runs", "Plain English"],
+    "highlights": [
+      "5-Field Cron",
+      "Next Runs",
+      "Plain English"
+    ],
     "keywords": [
       "cron",
       "crontab",
@@ -1102,6 +1471,9 @@
       "generate cron"
     ],
     "category": "Developer",
+    "secondaryCategories": [
+      "Utilities"
+    ],
     "icon": "schedule",
     "phase": 1,
     "status": "available"
@@ -1110,7 +1482,11 @@
     "slug": "json-yaml-converter",
     "name": "JSON, YAML & .env Converter",
     "description": "Format and convert JSON, YAML, and .env files locally, with validation and downloads.",
-    "highlights": ["JSON to YAML", "YAML to JSON", ".env Converter"],
+    "highlights": [
+      "JSON to YAML",
+      "YAML to JSON",
+      ".env Converter"
+    ],
     "keywords": [
       "dotenv",
       "env formatter",
@@ -1141,6 +1517,9 @@
       "ubah json ke yaml"
     ],
     "category": "Data",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "yaml",
     "phase": 1,
     "status": "available"
@@ -1149,7 +1528,11 @@
     "slug": "csv-json-converter",
     "name": "CSV Studio (CSV ↔ JSON)",
     "description": "Open, inspect, filter, and clean CSV tables in your browser, and convert between CSV and JSON with delimiter detection.",
-    "highlights": ["Table & Filters", "Data Cleaning", "CSV ↔ JSON"],
+    "highlights": [
+      "Table & Filters",
+      "Data Cleaning",
+      "CSV ↔ JSON"
+    ],
     "keywords": [
       "csv studio",
       "csv viewer",
@@ -1179,6 +1562,9 @@
       "konversi csv ke json"
     ],
     "category": "Data",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "table",
     "phase": 1,
     "status": "available"
@@ -1187,7 +1573,11 @@
     "slug": "qa-bug-report",
     "name": "QA Bug Capture & Handoff",
     "description": "Connect bug markers with captured requests, review redacted evidence, and export a local report.",
-    "highlights": ["Bug Markers", "Request Capture", "Local Export"],
+    "highlights": [
+      "Bug Markers",
+      "Request Capture",
+      "Local Export"
+    ],
     "keywords": [
       "bug report",
       "qa",
@@ -1228,7 +1618,11 @@
     "slug": "pdf-editor",
     "name": "PDF Editor",
     "description": "Edit, annotate, and sign PDF documents locally in your browser. Add text, highlights, whiteout boxes, shapes, and drawn signatures.",
-    "highlights": ["Annotate & Sign", "Whiteout", "Add Text"],
+    "highlights": [
+      "Annotate & Sign",
+      "Whiteout",
+      "Add Text"
+    ],
     "keywords": [
       "pdf editor",
       "edit pdf",
@@ -1256,7 +1650,11 @@
     "slug": "character-counter",
     "name": "Character Counter",
     "description": "Count characters, words, lines, and UTF-8 bytes as you type.",
-    "highlights": ["Chars & Words", "UTF-8 Bytes", "Line Count"],
+    "highlights": [
+      "Chars & Words",
+      "UTF-8 Bytes",
+      "Line Count"
+    ],
     "keywords": [
       "count character",
       "character count",
@@ -1295,7 +1693,11 @@
     "slug": "markdown-editor",
     "name": "Markdown Editor",
     "description": "A distraction-free editor with a live preview of your writing.",
-    "highlights": ["Live Preview", "Split Pane", "GFM Support"],
+    "highlights": [
+      "Live Preview",
+      "Split Pane",
+      "GFM Support"
+    ],
     "keywords": [
       "md",
       "markdown preview",
@@ -1320,6 +1722,10 @@
       "live preview markdown"
     ],
     "category": "Text",
+    "secondaryCategories": [
+      "Developer",
+      "Documents"
+    ],
     "icon": "markdown",
     "phase": 1,
     "status": "available"
@@ -1328,7 +1734,11 @@
     "slug": "pdf-to-markdown",
     "name": "PDF to Markdown",
     "description": "Convert PDF documents to clean Markdown (.md) locally in your browser with headings, formatting, lists, and links.",
-    "highlights": ["PDF to MD", "Headings & Lists", "Local Export"],
+    "highlights": [
+      "PDF to MD",
+      "Headings & Lists",
+      "Local Export"
+    ],
     "keywords": [
       "pdf to markdown",
       "pdf to md",
@@ -1347,6 +1757,9 @@
       "ekstrak pdf ke md"
     ],
     "category": "Documents",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "pdfmarkdown",
     "phase": 1,
     "status": "available"
@@ -1355,7 +1768,11 @@
     "slug": "markdown-to-pdf",
     "name": "Markdown to PDF",
     "description": "Convert Markdown files and text to beautifully styled PDF documents locally with live preview, themes, and custom page layouts.",
-    "highlights": ["MD to PDF", "Custom Themes", "Page Layout"],
+    "highlights": [
+      "MD to PDF",
+      "Custom Themes",
+      "Page Layout"
+    ],
     "keywords": [
       "markdown to pdf",
       "md to pdf",
@@ -1370,6 +1787,9 @@
       "gfm to pdf"
     ],
     "category": "Documents",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "markdownpdf",
     "phase": 1,
     "status": "available"
@@ -1378,7 +1798,11 @@
     "slug": "ip-inspector",
     "name": "What Is My IP & System Inspector",
     "description": "Inspect your public IP, network location, browser, device, and WebRTC candidates.",
-    "highlights": ["Public IP", "Browser & OS", "WebRTC Info"],
+    "highlights": [
+      "Public IP",
+      "Browser & OS",
+      "WebRTC Info"
+    ],
     "keywords": [
       "my ip",
       "ip address",
@@ -1416,7 +1840,11 @@
     "slug": "speech-to-text",
     "name": "Speech to Text",
     "description": "Convert speech and spoken voice to text in real time with continuous dictation and punctuation.",
-    "highlights": ["Live Dictation", "Voice to Text", "Punctuation"],
+    "highlights": [
+      "Live Dictation",
+      "Voice to Text",
+      "Punctuation"
+    ],
     "keywords": [
       "speech to text",
       "voice dictation",
@@ -1448,6 +1876,9 @@
       "rekam suara jadi teks"
     ],
     "category": "Media",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "mic",
     "phase": 1,
     "status": "available"
@@ -1456,7 +1887,11 @@
     "slug": "text-to-speech",
     "name": "Text to Speech",
     "description": "Read any text aloud with natural voice synthesis, custom speed, and pitch controls.",
-    "highlights": ["Natural Voice", "Speed & Pitch", "Read Aloud"],
+    "highlights": [
+      "Natural Voice",
+      "Speed & Pitch",
+      "Read Aloud"
+    ],
     "keywords": [
       "text to speech",
       "tts",
@@ -1487,6 +1922,9 @@
       "voice synthesizer"
     ],
     "category": "Media",
+    "secondaryCategories": [
+      "Text"
+    ],
     "icon": "volume",
     "phase": 1,
     "status": "available"
@@ -1495,7 +1933,11 @@
     "slug": "hash-generator",
     "name": "Hash & Checksum Generator",
     "description": "Generate SHA-256, SHA-384, or SHA-512 hashes for text and files.",
-    "highlights": ["SHA-256 / 512", "Text & Files", "Checksum"],
+    "highlights": [
+      "SHA-256 / 512",
+      "Text & Files",
+      "Checksum"
+    ],
     "keywords": [
       "sha256",
       "sha384",
@@ -1523,6 +1965,10 @@
       "cek checksum"
     ],
     "category": "Security",
+    "secondaryCategories": [
+      "Developer",
+      "Files"
+    ],
     "icon": "hash",
     "phase": 1,
     "status": "available"
@@ -1531,7 +1977,11 @@
     "slug": "percentage-calculator",
     "name": "Percentage Calculator",
     "description": "Calculate percentages, discounts, and changes between two values.",
-    "highlights": ["Discounts", "Percent Change", "Ratios"],
+    "highlights": [
+      "Discounts",
+      "Percent Change",
+      "Ratios"
+    ],
     "keywords": [
       "percent",
       "percentage",
@@ -1565,7 +2015,11 @@
     "slug": "unit-converter",
     "name": "Unit Converter",
     "description": "Convert length, weight, temperature, area, and decimal or binary data sizes instantly.",
-    "highlights": ["Length & Weight", "Temp & Area", "Binary & SI"],
+    "highlights": [
+      "Length & Weight",
+      "Temp & Area",
+      "Binary & SI"
+    ],
     "keywords": [
       "units",
       "length",
@@ -1612,7 +2066,11 @@
     "slug": "date-calculator",
     "name": "Date Calculator",
     "description": "Calculate date differences, add or subtract days, and count weekday business days.",
-    "highlights": ["Date Diff", "Add / Subtract", "Business Days"],
+    "highlights": [
+      "Date Diff",
+      "Add / Subtract",
+      "Business Days"
+    ],
     "keywords": [
       "date difference",
       "business days",
@@ -1646,7 +2104,11 @@
     "slug": "timezone-planner",
     "name": "Timezone Planner",
     "description": "Compare cities, check date differences, and find shared working hours for meetings.",
-    "highlights": ["City Compare", "Meeting Hours", "Offset Diff"],
+    "highlights": [
+      "City Compare",
+      "Meeting Hours",
+      "Offset Diff"
+    ],
     "keywords": [
       "timezone",
       "time zone",
@@ -1672,6 +2134,9 @@
       "jadwal meeting timezone"
     ],
     "category": "Utilities",
+    "secondaryCategories": [
+      "Business"
+    ],
     "icon": "globe",
     "phase": 1,
     "status": "available"
@@ -1680,7 +2145,11 @@
     "slug": "fake-data-generator",
     "name": "Fake Data & Mock Generator",
     "description": "Build a schema and generate localized mock data as JSON, CSV, SQL, or TypeScript.",
-    "highlights": ["JSON / CSV / SQL", "TypeScript", "Custom Schema"],
+    "highlights": [
+      "JSON / CSV / SQL",
+      "TypeScript",
+      "Custom Schema"
+    ],
     "keywords": [
       "faker",
       "fake data",
@@ -1707,6 +2176,9 @@
       "generate data dummy"
     ],
     "category": "Data",
+    "secondaryCategories": [
+      "Developer"
+    ],
     "icon": "mock",
     "phase": 1,
     "status": "available"
@@ -1715,7 +2187,11 @@
     "slug": "text-cleaner",
     "name": "Text Cleaner & Case Converter",
     "description": "Clean up whitespace, remove duplicate lines, and change text case.",
-    "highlights": ["Trim Whitespace", "Dedupe Lines", "Case Convert"],
+    "highlights": [
+      "Trim Whitespace",
+      "Dedupe Lines",
+      "Case Convert"
+    ],
     "keywords": [
       "uppercase",
       "lowercase",
@@ -1756,7 +2232,11 @@
     "slug": "notes",
     "name": "Notes",
     "description": "Capture ideas and meeting notes. Format, pin, and save them in your browser.",
-    "highlights": ["Quick Notes", "Pin & Format", "Local Storage"],
+    "highlights": [
+      "Quick Notes",
+      "Pin & Format",
+      "Local Storage"
+    ],
     "keywords": [
       "meeting notes",
       "notepad",
@@ -1783,6 +2263,9 @@
       "web notes"
     ],
     "category": "Text",
+    "secondaryCategories": [
+      "Utilities"
+    ],
     "icon": "notes",
     "phase": 1,
     "status": "available"
@@ -1791,7 +2274,11 @@
     "slug": "lorem-ipsum-generator",
     "name": "Lorem Ipsum Generator",
     "description": "Generate placeholder paragraphs, sentences, or words for your layouts.",
-    "highlights": ["Paragraphs", "Sentences", "Word Count"],
+    "highlights": [
+      "Paragraphs",
+      "Sentences",
+      "Word Count"
+    ],
     "keywords": [
       "lorem ipsum generator",
       "lorem ipsum",
@@ -1808,6 +2295,10 @@
       "placeholder text"
     ],
     "category": "Text",
+    "secondaryCategories": [
+      "Design",
+      "Developer"
+    ],
     "icon": "lorem",
     "phase": 1,
     "status": "available"
@@ -1816,7 +2307,11 @@
     "slug": "code-to-image",
     "name": "Code to Image",
     "description": "Create beautiful code screenshots for social media, blogs, and presentations with themes, gradients, and custom frames.",
-    "highlights": ["Syntax Themes", "macOS Frame", "PNG / SVG"],
+    "highlights": [
+      "Syntax Themes",
+      "macOS Frame",
+      "PNG / SVG"
+    ],
     "keywords": [
       "code to image",
       "code screenshot",
@@ -1834,6 +2329,11 @@
       "code snapshot"
     ],
     "category": "Design",
+    "secondaryCategories": [
+      "Developer",
+      "Image",
+      "Social"
+    ],
     "icon": "codeimage",
     "phase": 2,
     "status": "available"
@@ -1842,7 +2342,11 @@
     "slug": "html-playground",
     "name": "HTML Playground",
     "description": "Write HTML, CSS, and JavaScript and preview the result live in a sandboxed iframe.",
-    "highlights": ["HTML / CSS / JS", "Live Iframe", "Console"],
+    "highlights": [
+      "HTML / CSS / JS",
+      "Live Iframe",
+      "Console"
+    ],
     "keywords": [
       "html viewer",
       "html playground",
@@ -1877,7 +2381,11 @@
     "slug": "zip-tool",
     "name": "ZIP, Unzip & Bulk Renamer",
     "description": "Create ZIP archives, inspect and extract files, or rename files in bulk with a preview.",
-    "highlights": ["Create ZIP", "Extract ZIP", "Bulk Rename"],
+    "highlights": [
+      "Create ZIP",
+      "Extract ZIP",
+      "Bulk Rename"
+    ],
     "keywords": [
       "zip",
       "zip online",
@@ -1904,7 +2412,11 @@
     "slug": "invoice-generator",
     "name": "Invoice & Kwitansi Generator",
     "description": "Make invoices and payment receipts with line items and automatic totals. Download a PDF without an account.",
-    "highlights": ["Invoice PDF", "Kwitansi", "Local Export"],
+    "highlights": [
+      "Invoice PDF",
+      "Kwitansi",
+      "Local Export"
+    ],
     "keywords": [
       "invoice",
       "invoice generator",
@@ -1920,6 +2432,9 @@
       "bukti pembayaran"
     ],
     "category": "Business",
+    "secondaryCategories": [
+      "Documents"
+    ],
     "icon": "receipt",
     "phase": 1,
     "status": "available"
@@ -1928,7 +2443,11 @@
     "slug": "screenshot-studio",
     "name": "Screenshot Studio",
     "description": "Annotate screenshots with arrows, highlight boxes, and solid pixel redaction, then add frames and padding before exporting PNG locally.",
-    "highlights": ["Annotate & Redact", "Browser Frame", "Local PNG"],
+    "highlights": [
+      "Annotate & Redact",
+      "Browser Frame",
+      "Local PNG"
+    ],
     "keywords": [
       "screenshot studio",
       "screenshot editor",
@@ -1946,6 +2465,9 @@
       "paste screenshot"
     ],
     "category": "Image",
+    "secondaryCategories": [
+      "Design"
+    ],
     "icon": "screenshot",
     "phase": 1,
     "status": "available"
@@ -1954,7 +2476,11 @@
     "slug": "exif-viewer-remover",
     "name": "EXIF Viewer & Remover",
     "description": "Inspect JPEG photo metadata like camera, time, orientation, and GPS, then download a clean copy with ICC color profile preserved.",
-    "highlights": ["GPS & EXIF Check", "Clean Copy", "Keeps ICC Profile"],
+    "highlights": [
+      "GPS & EXIF Check",
+      "Clean Copy",
+      "Keeps ICC Profile"
+    ],
     "keywords": [
       "exif viewer",
       "exif remover",
@@ -1972,6 +2498,9 @@
       "jpeg metadata"
     ],
     "category": "Image",
+    "secondaryCategories": [
+      "Security"
+    ],
     "icon": "exif",
     "phase": 1,
     "status": "available"
@@ -1980,7 +2509,11 @@
     "slug": "pdf-compare",
     "name": "PDF Compare",
     "description": "Compare two PDF documents side-by-side for text, layout, and visual differences with smart page matching and local report export.",
-    "highlights": ["Text & Visual Diff", "Smart Page Match", "Local Reports"],
+    "highlights": [
+      "Text & Visual Diff",
+      "Smart Page Match",
+      "Local Reports"
+    ],
     "keywords": [
       "pdf compare",
       "compare pdf",
@@ -2003,7 +2536,11 @@
     "slug": "graduation-thesis-planner",
     "name": "Graduation & Thesis Planner",
     "description": "Plan remaining credits, compare semester workloads, and track your thesis in an interactive roadmap.",
-    "highlights": ["Credit planning", "Thesis roadmap", "Milestone timeline"],
+    "highlights": [
+      "Credit planning",
+      "Thesis roadmap",
+      "Milestone timeline"
+    ],
     "keywords": [
       "graduation planner",
       "thesis timeline",
@@ -2015,6 +2552,37 @@
     ],
     "category": "Utilities",
     "icon": "graduation",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "linkedin-carousel-maker",
+    "name": "LinkedIn Carousel Maker",
+    "description": "Turn drafts and Markdown into branded slides. Preview and export a multi-page PDF or slide images in your browser.",
+    "highlights": [
+      "Templates and code slides",
+      "Local project autosave",
+      "PDF, images, and ZIP"
+    ],
+    "keywords": [
+      "linkedin carousel maker",
+      "free linkedin carousel generator",
+      "linkedin carousel templates",
+      "linkedin pdf carousel maker",
+      "linkedin document post maker",
+      "developer carousel",
+      "carousel linkedin gratis",
+      "bikin carousel linkedin",
+      "template carousel linkedin",
+      "cara membuat carousel linkedin",
+      "ukuran carousel linkedin"
+    ],
+    "category": "Social",
+    "secondaryCategories": [
+      "Design",
+      "Business"
+    ],
+    "icon": "carousel",
     "phase": 1,
     "status": "available"
   },
@@ -2060,6 +2628,9 @@
       "utm generator"
     ],
     "category": "Social",
+    "secondaryCategories": [
+      "Business"
+    ],
     "icon": "campaignlink",
     "phase": 1,
     "status": "available"
@@ -2083,6 +2654,9 @@
       "cv pdf"
     ],
     "category": "Career",
+    "secondaryCategories": [
+      "Documents"
+    ],
     "icon": "cv",
     "phase": 1,
     "status": "available"
@@ -2135,6 +2709,10 @@
       "lindung ktp"
     ],
     "category": "Security",
+    "secondaryCategories": [
+      "Documents",
+      "Image"
+    ],
     "icon": "ktpwatermark",
     "phase": 1,
     "status": "available"
@@ -2162,7 +2740,197 @@
       "cetak pas foto"
     ],
     "category": "Career",
+    "secondaryCategories": [
+      "Image"
+    ],
     "icon": "pasfoto",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "habit-tracker",
+    "name": "Habit Tracker",
+    "description": "Track daily routines, flexible goals, streaks, and Year in Pixels privately in your browser.",
+    "highlights": [
+      "Daily check-ins",
+      "Streaks & calendar",
+      "JSON backup"
+    ],
+    "keywords": [
+      "habit tracker",
+      "daily habit tracker",
+      "weekly habit tracker",
+      "monthly habit tracker",
+      "habit tracker calendar",
+      "habit streak tracker",
+      "year in pixels",
+      "30 day habit tracker",
+      "routine tracker",
+      "habit tracker mahasiswa",
+      "pencatat kebiasaan",
+      "tracker rutinitas harian",
+      "tracker kebiasaan bulanan",
+      "cara konsisten belajar",
+      "habit tracker gratis"
+    ],
+    "category": "Utilities",
+    "icon": "habit",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "planner",
+    "name": "Daily & Weekly Planner",
+    "description": "Plan your days, organize tasks, block time on your calendar, and export printable planners locally without an account.",
+    "highlights": [
+      "Time Blocking",
+      "Top 3 Priorities",
+      "Print & PDF Studio"
+    ],
+    "keywords": [
+      "daily planner",
+      "weekly planner",
+      "time blocking",
+      "task planner",
+      "printable planner",
+      "schedule planner",
+      "planner harian",
+      "planner mingguan",
+      "jadwal harian",
+      "pengatur waktu"
+    ],
+    "category": "Utilities",
+    "icon": "planner",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "ats-resume-checker",
+    "name": "ATS Resume Checker",
+    "description": "Analyze resume readability, structure, formatting risks, and job description keyword match locally in your browser.",
+    "highlights": [
+      "ATS Compatibility Score",
+      "Job Description Match",
+      "PDF & DOCX Local Scan"
+    ],
+    "keywords": [
+      "ats resume checker",
+      "free ats resume checker",
+      "ats cv checker",
+      "resume scanner",
+      "resume keyword checker",
+      "resume job description match",
+      "cek cv ats",
+      "cek cv ats gratis",
+      "cek skor ats cv",
+      "cek kesesuaian cv dengan lowongan kerja"
+    ],
+    "category": "Career",
+    "icon": "atsChecker",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "gpa-ipk-simulator",
+    "name": "GPA & IPK Simulator",
+    "description": "Calculate semester and cumulative GPA (IPS & IPK), simulate target grades, test course retakes, and plan multi-semester goals locally.",
+    "highlights": [
+      "IPS & IPK Calculator",
+      "Target & Multi-Semester Plan",
+      "What-If & Retake Simulator"
+    ],
+    "keywords": [
+      "gpa calculator",
+      "cumulative gpa calculator",
+      "gpa simulator",
+      "target gpa calculator",
+      "gpa retake calculator",
+      "kalkulator ipk",
+      "kalkulator ip semester",
+      "simulasi ipk",
+      "cara menghitung ipk",
+      "kalkulator target ipk",
+      "simulasi nilai kuliah",
+      "kalkulator ipk mengulang mata kuliah"
+    ],
+    "category": "Career",
+    "icon": "gpaSimulator",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "document-submission-assistant",
+    "name": "Document Submission Assistant",
+    "description": "Organize, validate, resize, compress, rename, and package application documents into a ready-to-submit ZIP locally in your browser.",
+    "highlights": [
+      "Format & Size Validation",
+      "In-Workspace PDF & Image Fixes",
+      "Ready-to-Submit ZIP"
+    ],
+    "keywords": [
+      "document submission assistant",
+      "document checklist maker",
+      "application document organizer",
+      "file requirement checker",
+      "document size checker",
+      "checklist berkas lamaran kerja",
+      "persiapan berkas lamaran kerja",
+      "cek kelengkapan dokumen",
+      "checklist dokumen beasiswa",
+      "checklist berkas cpns",
+      "cek ukuran file dokumen"
+    ],
+    "category": "Career",
+    "icon": "submissionAssistant",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "research-citation-manager",
+    "name": "Research & Citation Manager",
+    "description": "Collect references via DOI, BibTeX, or RIS, annotate PDFs, compare papers in a literature matrix, and build bibliographies locally.",
+    "highlights": [
+      "Literature Review Matrix",
+      "PDF Reader & Notes",
+      "CSL Bibliography Builder"
+    ],
+    "keywords": [
+      "research manager",
+      "reference manager",
+      "citation manager",
+      "literature review matrix",
+      "zotero alternative",
+      "manajer referensi",
+      "tinjauan pustaka",
+      "matriks literatur",
+      "daftar pustaka skripsi"
+    ],
+    "category": "Career",
+    "icon": "researchManager",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "teleprompter",
+    "name": "Teleprompter Studio",
+    "description": "Write scripts, rehearse presentations with smooth auto-scrolling, mirror text for glass rigs, and record video locally in your browser.",
+    "highlights": [
+      "Smooth Auto-Scroll",
+      "Mirror & Fullscreen Mode",
+      "Optional Camera Recording"
+    ],
+    "keywords": [
+      "teleprompter",
+      "online teleprompter",
+      "video teleprompter",
+      "script prompter",
+      "mirror teleprompter",
+      "teleprompter online",
+      "baca naskah video",
+      "teleprompter gratis"
+    ],
+    "category": "Media",
+    "icon": "teleprompter",
     "phase": 1,
     "status": "available"
   },
@@ -2176,5 +2944,547 @@
     "icon": "webhook",
     "phase": 3,
     "status": "planned"
+  },
+  {
+    "slug": "video-studio",
+    "name": "Video Studio",
+    "description": "Trim, resize, compress, merge, watermark, subtitle, and convert videos locally in your browser.",
+    "highlights": [
+      "Non-destructive timeline",
+      "100% local FFmpeg WASM",
+      "Export MP4, WebM, GIF, or audio"
+    ],
+    "keywords": [
+      "online video editor",
+      "free video editor",
+      "edit video tanpa aplikasi",
+      "video studio",
+      "browser video editor"
+    ],
+    "category": "Media",
+    "icon": "videostudio",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-trimmer",
+    "name": "Video Trimmer",
+    "description": "Cut unwanted start and end sections from videos with fast stream copy or precise re-encoding.",
+    "highlights": [
+      "Fast & precise trim",
+      "Numeric timestamp inputs",
+      "Local browser processing"
+    ],
+    "keywords": [
+      "video trimmer online",
+      "potong video online",
+      "cut video",
+      "trim mp4"
+    ],
+    "category": "Media",
+    "icon": "videotrim",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-splitter",
+    "name": "Video Splitter",
+    "description": "Split a video into equal parts or fixed-duration segments and download individually or as a ZIP.",
+    "highlights": [
+      "Split by parts or interval",
+      "Segment preview list",
+      "Batch ZIP download"
+    ],
+    "keywords": [
+      "video splitter",
+      "split video online",
+      "pecah video",
+      "bagi video"
+    ],
+    "category": "Media",
+    "icon": "videosplit",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-merger",
+    "name": "Video Merger",
+    "description": "Combine multiple video clips in sequence, normalize mixed resolutions, and export one file.",
+    "highlights": [
+      "Reorder clips",
+      "Fit or fill aspect ratio",
+      "Mixed resolution support"
+    ],
+    "keywords": [
+      "merge videos online",
+      "gabungkan video online",
+      "combine mp4",
+      "join videos"
+    ],
+    "category": "Media",
+    "icon": "videomerge",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-compressor",
+    "name": "Video Compressor",
+    "description": "Shrink video file sizes with quality presets or a target MB size estimate right in your browser.",
+    "highlights": [
+      "Quality presets",
+      "Target MB bitrate estimator",
+      "Before & after size comparison"
+    ],
+    "keywords": [
+      "compress video online",
+      "kompres video online",
+      "perkecil ukuran video",
+      "reduce video size"
+    ],
+    "category": "Media",
+    "icon": "videocompress",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-converter",
+    "name": "Video Converter",
+    "description": "Convert videos between MP4, WebM, and animated GIF locally without uploading files.",
+    "highlights": [
+      "MP4, WebM, GIF",
+      "Codec validation",
+      "No upload required"
+    ],
+    "keywords": [
+      "video converter",
+      "convert mp4 to webm",
+      "konversi video",
+      "ubah format video"
+    ],
+    "category": "Media",
+    "icon": "videoconvert",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-resizer",
+    "name": "Video Resizer",
+    "description": "Resize videos to 16:9, 9:16, 1:1, or social presets for TikTok, Reels, YouTube, and LinkedIn.",
+    "highlights": [
+      "Social aspect presets",
+      "Padding or blur background",
+      "No unintended stretching"
+    ],
+    "keywords": [
+      "resize video for tiktok",
+      "video resizer",
+      "ubah ukuran video",
+      "aspect ratio video"
+    ],
+    "category": "Media",
+    "icon": "videoresize",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-cropper",
+    "name": "Video Cropper",
+    "description": "Crop video framing interactively, rotate 90 or 180 degrees, or flip horizontally and vertically.",
+    "highlights": [
+      "Interactive crop box",
+      "Rotate & flip",
+      "Live preview"
+    ],
+    "keywords": [
+      "crop video online",
+      "video cropper",
+      "potong frame video",
+      "rotate video"
+    ],
+    "category": "Media",
+    "icon": "videocrop",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-to-gif",
+    "name": "Video to GIF",
+    "description": "Turn video clips and screen recordings into crisp animated GIFs with adaptive palette dithering.",
+    "highlights": [
+      "Adaptive palettegen",
+      "5 to 24 FPS presets",
+      "Great for GitHub & docs"
+    ],
+    "keywords": [
+      "convert video to gif",
+      "ubah video ke gif",
+      "mp4 to gif",
+      "webm to gif"
+    ],
+    "category": "Media",
+    "icon": "videogif",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "extract-audio",
+    "name": "Extract Audio from Video",
+    "description": "Extract audio tracks from videos to MP3, WAV, AAC, M4A, OGG, or FLAC locally.",
+    "highlights": [
+      "6 audio formats",
+      "Range extraction",
+      "No-audio track detection"
+    ],
+    "keywords": [
+      "extract audio from video",
+      "ambil audio dari video",
+      "video to mp3",
+      "video to wav"
+    ],
+    "category": "Media",
+    "icon": "extractaudio",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "extract-video-frames",
+    "name": "Extract Video Frames",
+    "description": "Capture still frames from videos as PNG, JPG, or WebP at timestamps or regular intervals.",
+    "highlights": [
+      "Current or interval frames",
+      "ZIP batch download",
+      "Send frames to Image Tools"
+    ],
+    "keywords": [
+      "extract video frames",
+      "video to png",
+      "ambil gambar dari video",
+      "capture video frame"
+    ],
+    "category": "Media",
+    "icon": "extractframes",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "remove-audio",
+    "name": "Remove Audio from Video",
+    "description": "Mute or strip the audio track from any video file cleanly in your browser.",
+    "highlights": [
+      "Strip audio track",
+      "Adjust clip volume",
+      "Zero uploads"
+    ],
+    "keywords": [
+      "remove audio from video",
+      "mute video online",
+      "hapus suara video",
+      "bisukan video"
+    ],
+    "category": "Media",
+    "icon": "removeaudio",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-speed-controller",
+    "name": "Video Speed Controller",
+    "description": "Speed up or slow down videos from 0.25x to 4x with pitch-preserved audio.",
+    "highlights": [
+      "0.25x to 4x presets",
+      "Pitch-preserved audio",
+      "Instant duration preview"
+    ],
+    "keywords": [
+      "video speed controller",
+      "slow motion video",
+      "percepat video",
+      "ubah kecepatan video"
+    ],
+    "category": "Media",
+    "icon": "videospeed",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "video-watermark",
+    "name": "Video Watermark",
+    "description": "Add draggable text or PNG/JPG/WebP logo watermarks to your videos locally.",
+    "highlights": [
+      "Text & image watermarks",
+      "Drag to position",
+      "Opacity & timing"
+    ],
+    "keywords": [
+      "video watermark",
+      "add text to video",
+      "watermark video online",
+      "tambah logo video"
+    ],
+    "category": "Media",
+    "icon": "videowatermark",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "subtitle-editor",
+    "name": "Subtitle Editor",
+    "description": "Import, edit, shift, and export SRT or WebVTT subtitles, or burn captions into your video.",
+    "highlights": [
+      "SRT & WebVTT import/export",
+      "Shift & search/replace",
+      "Burn-in subtitle export"
+    ],
+    "keywords": [
+      "subtitle editor",
+      "srt editor",
+      "burn subtitles",
+      "edit subtitle video"
+    ],
+    "category": "Media",
+    "icon": "subtitleeditor",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "key-pair-generator",
+    "name": "Key Pair & SSH Key Generator",
+    "description": "Generate Ed25519, RSA, and ECDSA cryptographic key pairs locally and export OpenSSH, PEM, or JWK.",
+    "highlights": [
+      "Ed25519, RSA & ECDSA",
+      "OpenSSH, PEM & JWK",
+      "Web Crypto local generation"
+    ],
+    "keywords": [
+      "ssh key generator",
+      "rsa key generator",
+      "ed25519 key pair",
+      "pem generator"
+    ],
+    "category": "Security",
+    "icon": "keypair",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "totp-generator",
+    "name": "2FA Code Generator (TOTP)",
+    "description": "Generate live 6- or 8-digit TOTP authenticator codes from a Base32 secret or otpauth:// link, plus setup QR codes.",
+    "highlights": [
+      "Live 30s/60s TOTP codes",
+      "otpauth:// import",
+      "QR code setup"
+    ],
+    "keywords": [
+      "totp generator",
+      "2fa code generator",
+      "authenticator online",
+      "otpauth qr"
+    ],
+    "category": "Security",
+    "icon": "totp",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "jwt-generator",
+    "name": "JWT Generator & Signer",
+    "description": "Create and sign JSON Web Tokens locally with HS256, HS384, HS512, RS256, or ES256.",
+    "highlights": [
+      "HMAC, RSA & ECDSA",
+      "Generate ephemeral key pairs",
+      "100% client-side signing"
+    ],
+    "keywords": [
+      "jwt generator",
+      "jwt signer",
+      "sign jwt online",
+      "create jwt token"
+    ],
+    "category": "Security",
+    "icon": "jwtsign",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "subnet-calculator",
+    "name": "Subnet, CIDR & IPv6 Calculator",
+    "description": "Calculate IPv4 CIDR network ranges, broadcast addresses, usable hosts, split subnets, and expand or compress IPv6.",
+    "highlights": [
+      "IPv4 CIDR & netmask",
+      "Subnet splitter",
+      "IPv6 expand & compress"
+    ],
+    "keywords": [
+      "subnet calculator",
+      "cidr calculator",
+      "ipv6 calculator",
+      "subnet splitter"
+    ],
+    "category": "Developer",
+    "icon": "subnet",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "chmod-calculator",
+    "name": "chmod Calculator",
+    "description": "Convert Unix file permissions between checkboxes, octal (755), symbolic (rwxr-xr-x), special bits, and umask.",
+    "highlights": [
+      "Octal & symbolic sync",
+      "SetUID/SetGID/Sticky",
+      "umask calculator"
+    ],
+    "keywords": [
+      "chmod calculator",
+      "unix permissions",
+      "chmod 755",
+      "umask calculator"
+    ],
+    "category": "Developer",
+    "icon": "chmod",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "hex-viewer",
+    "name": "Hex & Binary File Viewer",
+    "description": "Inspect raw bytes of any file in hex and ASCII columns, search hex or text patterns, and decode multi-byte integers.",
+    "highlights": [
+      "Hex & ASCII columns",
+      "Byte offset inspector",
+      "Search hex or text"
+    ],
+    "keywords": [
+      "hex viewer",
+      "binary file viewer",
+      "hex editor view",
+      "inspect file bytes"
+    ],
+    "category": "Developer",
+    "icon": "hexview",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "xml-formatter",
+    "name": "XML Formatter & Validator",
+    "description": "Pretty-print, minify, and validate XML well-formedness with line and column syntax diagnostics.",
+    "highlights": [
+      "Format 2 or 4 spaces",
+      "XML minifier",
+      "Syntax line/col validation"
+    ],
+    "keywords": [
+      "xml formatter",
+      "xml validator",
+      "pretty print xml",
+      "minify xml"
+    ],
+    "category": "Data",
+    "icon": "xml",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "json-path",
+    "name": "JSONPath & Schema Generator",
+    "description": "Query JSON documents with JSONPath expressions or infer a JSON Schema (Draft 2020-12) from sample data.",
+    "highlights": [
+      "JSONPath query tester",
+      "JSON Schema inference",
+      "Instant local evaluation"
+    ],
+    "keywords": [
+      "jsonpath tester",
+      "json schema generator",
+      "query json",
+      "jsonpath online"
+    ],
+    "category": "Data",
+    "icon": "jsonpath",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "favicon-generator",
+    "name": "Favicon & App Icon Generator",
+    "description": "Generate favicon.ico, PNG favicons, Apple Touch, and PWA icons from a logo, emoji, or monogram letter.",
+    "highlights": [
+      "Multi-size favicon.ico",
+      "Apple Touch & PWA icons",
+      "HTML tags & ZIP export"
+    ],
+    "keywords": [
+      "favicon generator",
+      "app icon generator",
+      "ico generator",
+      "pwa icon maker"
+    ],
+    "category": "Design",
+    "icon": "favicon",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "og-image-maker",
+    "name": "Open Graph Image Maker",
+    "description": "Design 1200x630 Open Graph link-preview images for websites, blogs, and documentation locally on Canvas.",
+    "highlights": [
+      "1200x630 standard size",
+      "Playful Minimalism themes",
+      "PNG, WebP & JPG export"
+    ],
+    "keywords": [
+      "og image maker",
+      "open graph generator",
+      "social preview image",
+      "1200x630 banner"
+    ],
+    "category": "Design",
+    "icon": "ogimage",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "css-clamp-calculator",
+    "name": "CSS clamp() & px/rem Calculator",
+    "description": "Generate fluid CSS clamp() formulas between two viewport widths and convert px to rem or em.",
+    "highlights": [
+      "Fluid CSS clamp()",
+      "Live typography preview",
+      "px to rem converter"
+    ],
+    "keywords": [
+      "css clamp generator",
+      "px to rem",
+      "fluid typography",
+      "viewport calculator"
+    ],
+    "category": "Design",
+    "icon": "cssclamp",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "database-schema-designer",
+    "name": "Database Schema Designer",
+    "description": "Visually design relational database schemas, connect relationships, validate structure, and export SQL, DBML, SVG, PNG, or Markdown locally.",
+    "highlights": [
+      "Visual ERD + DBML Split View",
+      "PostgreSQL, MySQL, SQLite, SQL Server",
+      "12 starter templates & health validation"
+    ],
+    "keywords": [
+      "database schema designer",
+      "erd diagram tool",
+      "dbdiagram alternative",
+      "sql schema generator",
+      "desain database online"
+    ],
+    "category": "Data",
+    "icon": "dbschema",
+    "phase": 1,
+    "status": "available"
   }
 ]

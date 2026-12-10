@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 export type PageSize = "a4" | "letter" | "legal";
 export type Orientation = "portrait" | "landscape";
 export type MarginOption = "normal" | "narrow" | "wide";
@@ -335,12 +336,12 @@ export async function renderWordDocumentToElement(
   const section = document.createElement("section");
   section.className = "docx";
   section.style.cssText =
-    "padding: 1in; font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #1e293b; background: #ffffff; min-height: 297mm; box-sizing: border-box;";
+    "padding: 1in; font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #191a15; background: #ffffff; min-height: 297mm; box-sizing: border-box;";
 
   if (!textContent.trim()) {
     const emptyP = document.createElement("p");
     emptyP.textContent = "The document was parsed but contains no readable text content.";
-    emptyP.style.color = "#64748b";
+    emptyP.style.color = BRAND_COLORS.lilac;
     section.appendChild(emptyP);
   } else {
     const paragraphs = textContent.split(/\n\s*\n/);
@@ -353,13 +354,13 @@ export async function renderWordDocumentToElement(
         const h1 = document.createElement("h1");
         h1.textContent = cleanText;
         h1.style.cssText =
-          "font-size: 18pt; font-weight: 700; color: #0f172a; margin: 0 0 16pt 0; line-height: 1.3;";
+          "font-size: 18pt; font-weight: 700; color: #191a15; margin: 0 0 16pt 0; line-height: 1.3;";
         section.appendChild(h1);
       } else if (cleanText.length < 60 && !/[.!?]$/.test(cleanText)) {
         const h2 = document.createElement("h2");
         h2.textContent = cleanText;
         h2.style.cssText =
-          "font-size: 14pt; font-weight: 600; color: #1e293b; margin: 16pt 0 8pt 0; line-height: 1.3;";
+          "font-size: 14pt; font-weight: 600; color: #191a15; margin: 16pt 0 8pt 0; line-height: 1.3;";
         section.appendChild(h2);
       } else {
         const p = document.createElement("p");
@@ -430,7 +431,7 @@ export async function convertRenderedDocxToPdf(
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "#ffffff",
+      backgroundColor: BRAND_COLORS.surface,
     });
 
     const pageRatio = pageHeight / pageWidth;
@@ -466,7 +467,7 @@ export async function convertRenderedDocxToPdf(
         sliceCanvas.height = sliceHeight;
         const ctx = sliceCanvas.getContext("2d");
         if (ctx) {
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = BRAND_COLORS.surface;
           ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
           ctx.drawImage(
             canvas,

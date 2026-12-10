@@ -5,7 +5,59 @@ import { LoaderCircle, MoveHorizontal, Minimize2, Maximize2 } from "lucide-react
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatBytes } from "@/lib/format/file-size";
+import { useI18n } from "@/lib/i18n/context";
 import type { ImageSource, ImageResult } from "../lib/process-image";
+
+const copyByLocale = {
+  en: {
+    compareImages: "Compare images",
+    splitHelp:
+      "Drag the divider: original on the left, result on the right. Use arrow keys when focused.",
+    sideHelp: "Check the original and result before downloading.",
+    compressing: "Compressing…",
+    viewAria: "Image comparison view",
+    dragToCompare: "Drag to compare",
+    dragDesc: "Draggable before/after split slider",
+    sideBySide: "Side by side",
+    sideDesc: "Two side-by-side viewports",
+    standardPreview: "Standard preview",
+    enlargePreview: "Enlarge preview",
+    compressedOutput: "Compressed output",
+    originalImage: "Original image",
+    original: "Original",
+    result: "Result",
+    compressedAlt: "Compressed",
+    couldNotCreateResult: "Could not create result",
+    processing: "Processing…",
+    dividerAria: "Image comparison divider",
+    visiblePct: (pct: number) => `${pct}% original image visible`,
+    sideErrorHint: "Could not create result. Check the error and adjust settings.",
+  },
+  id: {
+    compareImages: "Bandingkan gambar",
+    splitHelp:
+      "Geser pembatas: asli di kiri, hasil di kanan. Bisa juga pakai tombol panah saat fokus.",
+    sideHelp: "Periksa versi asli dan hasil sebelum mengunduh.",
+    compressing: "Mengompres…",
+    viewAria: "Tampilan perbandingan gambar",
+    dragToCompare: "Geser pembatas",
+    dragDesc: "Slider pembanding sebelum dan sesudah",
+    sideBySide: "Berdampingan",
+    sideDesc: "Dua panel berdampingan",
+    standardPreview: "Pratinjau standar",
+    enlargePreview: "Perbesar pratinjau",
+    compressedOutput: "Hasil kompresi",
+    originalImage: "Gambar asli",
+    original: "Asli",
+    result: "Hasil",
+    compressedAlt: "Hasil kompresi",
+    couldNotCreateResult: "Gagal membuat hasil",
+    processing: "Memproses…",
+    dividerAria: "Pembatas perbandingan gambar",
+    visiblePct: (pct: number) => `${pct}% gambar asli terlihat`,
+    sideErrorHint: "Gagal membuat hasil. Periksa pesan error lalu sesuaikan pengaturan.",
+  },
+} as const;
 function getFileFormatLabel(file: File): string {
   if (file.type && file.type.includes("/")) {
     const subtype = file.type.split("/")[1];
@@ -26,6 +78,8 @@ export function ImageComparison({
   busy: boolean;
   error: string;
 }) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [viewMode, setViewMode] = useState<"split" | "side">("side");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [splitPos, setSplitPos] = useState(50);
@@ -44,11 +98,9 @@ export function ImageComparison({
       >
         <div className="compressor-preview-header">
           <div className="compressor-preview-heading">
-            <h2>Compare images</h2>
+            <h2>{copy.compareImages}</h2>
             <p id="compressor-compare-help">
-              {viewMode === "split"
-                ? "Drag the divider: original on the left, result on the right. Use arrow keys when focused."
-                : "Check the original and result before downloading."}
+              {viewMode === "split" ? copy.splitHelp : copy.sideHelp}
             </p>
             {busy && (
               <span
@@ -61,7 +113,7 @@ export function ImageComparison({
                 }}
               >
                 <LoaderCircle size={12} className="counter-spinner" />
-                Compressing…
+                {copy.compressing}
               </span>
             )}
           </div>
@@ -71,7 +123,7 @@ export function ImageComparison({
             <SegmentedTabs<"split" | "side">
               size="sm"
               className="compressor-fit-tabs"
-              ariaLabel="Image comparison view"
+              ariaLabel={copy.viewAria}
               value={viewMode}
               onChange={(val) => setViewMode(val)}
               options={[
@@ -81,23 +133,23 @@ export function ImageComparison({
                     <span
                       style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                     >
-                      <MoveHorizontal size={12} /> Drag to compare
+                      <MoveHorizontal size={12} /> {copy.dragToCompare}
                     </span>
                   ),
-                  title: "Draggable before/after split slider",
+                  title: copy.dragDesc,
                 },
                 {
                   value: "side",
-                  label: "Side by side",
-                  title: "Two side-by-side viewports",
+                  label: copy.sideBySide,
+                  title: copy.sideDesc,
                 },
               ]}
             />
             <button
               type="button"
               className="button compressor-preview-expand"
-              aria-label={previewExpanded ? "Standard preview" : "Enlarge preview"}
-              title={previewExpanded ? "Standard preview" : "Enlarge preview"}
+              aria-label={previewExpanded ? copy.standardPreview : copy.enlargePreview}
+              title={previewExpanded ? copy.standardPreview : copy.enlargePreview}
               aria-pressed={previewExpanded}
               onClick={() => setPreviewExpanded((expanded) => !expanded)}
             >
@@ -112,7 +164,7 @@ export function ImageComparison({
             {/* Background: Result */}
             <img
               src={result ? result.url : source.url}
-              alt="Compressed output"
+              alt={copy.compressedOutput}
               className="compressor-split-image"
             />
 
@@ -123,7 +175,7 @@ export function ImageComparison({
             >
               <img
                 src={source.url}
-                alt="Original image"
+                alt={copy.originalImage}
                 className="compressor-split-image"
               />
             </div>
@@ -137,23 +189,23 @@ export function ImageComparison({
 
             {/* Tags on bottom corners */}
             <div className="compressor-badge-left">
-              Original · {formatBytes(source.file.size)}
+              {copy.original} · {formatBytes(source.file.size)}
             </div>
             <div className="compressor-badge-right">
               {result
-                ? `Result · ${formatBytes(result.blob.size)}`
+                ? `${copy.result} · ${formatBytes(result.blob.size)}`
                 : error
-                  ? "Could not create result"
-                  : "Processing…"}
+                  ? copy.couldNotCreateResult
+                  : copy.processing}
             </div>
             <RangeInput
               overlay
               min={0}
               max={100}
               value={Math.round(splitPos)}
-              aria-label="Image comparison divider"
+              aria-label={copy.dividerAria}
               aria-describedby="compressor-compare-help"
-              aria-valuetext={`${Math.round(splitPos)}% original image visible`}
+              aria-valuetext={copy.visiblePct(Math.round(splitPos))}
               onChange={(event) => setSplitPos(event.currentTarget.valueAsNumber)}
               onPointerDown={(event) => {
                 const input = event.currentTarget;
@@ -181,13 +233,13 @@ export function ImageComparison({
           <div className="compressor-side-by-side">
             <div className="compressor-side-card">
               <div className="compressor-side-header">
-                <span>Original</span>
+                <span>{copy.original}</span>
                 <span style={{ color: "var(--muted)", fontWeight: 500 }}>
                   {formatBytes(source.file.size)}
                 </span>
               </div>
               <div className="compressor-side-body">
-                <img src={source.url} alt="Original" />
+                <img src={source.url} alt={copy.original} />
               </div>
               <div className="compressor-side-footer">
                 <span>
@@ -199,19 +251,17 @@ export function ImageComparison({
 
             <div className="compressor-side-card">
               <div className="compressor-side-header">
-                <span>Result</span>
+                <span>{copy.result}</span>
                 <span style={{ color: "var(--accent)", fontWeight: 700 }}>
                   {result ? formatBytes(result.blob.size) : "-"}
                 </span>
               </div>
               <div className="compressor-side-body">
                 {result ? (
-                  <img src={result.url} alt="Compressed" />
+                  <img src={result.url} alt={copy.compressedAlt} />
                 ) : (
                   <span style={{ color: "var(--muted)", fontSize: "12px" }}>
-                    {error
-                      ? "Could not create result. Check the error and adjust settings."
-                      : "Compressing…"}
+                    {error ? copy.sideErrorHint : copy.compressing}
                   </span>
                 )}
               </div>

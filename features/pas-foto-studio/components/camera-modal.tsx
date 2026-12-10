@@ -1,10 +1,59 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, RefreshCw, RotateCcw, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
+
+const copyByLocale = {
+  en: {
+    noCameraSupport:
+      "Your browser does not support direct camera access. Use the Upload Photo button.",
+    cameraDenied:
+      "Camera permission was denied or no camera is available. Allow camera access in your browser or upload a photo from your gallery.",
+    dialogAria: "Camera Capture",
+    heading: "Take ID Photo",
+    closeAria: "Close",
+    previewAlt: "Camera photo preview",
+    tip1: "Face the camera straight at eye level with even lighting.",
+    tip2: "Avoid harsh shadows on your face or background, and keep a neutral expression if required.",
+    frontCamera: "Front Camera",
+    rearCamera: "Rear Camera",
+    timerOptions: [
+      { value: "0", label: "Instant" },
+      { value: "3", label: "3s" },
+      { value: "5", label: "5s" },
+    ],
+    takePhoto: "Take Photo",
+    retake: "Retake",
+    usePhoto: "Use This Photo",
+  },
+  id: {
+    noCameraSupport:
+      "Browser tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.",
+    cameraDenied:
+      "Izin kamera ditolak atau kamera tidak tersedia. Izinkan akses kamera di browser atau unggah foto dari galeri.",
+    dialogAria: "Ambil Foto Kamera",
+    heading: "Ambil Foto Pas Foto",
+    closeAria: "Tutup",
+    previewAlt: "Pratinjau foto kamera",
+    tip1: "Hadapkan wajah lurus ke kamera setinggi mata dengan pencahayaan merata.",
+    tip2: "Hindari bayangan tajam di wajah atau latar belakang, gunakan ekspresi netral bila diperlukan.",
+    frontCamera: "Kamera Depan",
+    rearCamera: "Kamera Belakang",
+    timerOptions: [
+      { value: "0", label: "Langsung" },
+      { value: "3", label: "3 dtk" },
+      { value: "5", label: "5 dtk" },
+    ],
+    takePhoto: "Ambil Foto",
+    retake: "Foto Ulang",
+    usePhoto: "Gunakan Foto Ini",
+  },
+} as const;
 
 interface CameraModalProps {
   open: boolean;
@@ -13,6 +62,8 @@ interface CameraModalProps {
 }
 
 export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
@@ -35,7 +86,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
     stopStream();
     setErrorMsg("");
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setErrorMsg("Browser tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.");
+      setErrorMsg(c.noCameraSupport);
       return;
     }
     try {
@@ -53,11 +104,9 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
         await videoRef.current.play().catch(() => {});
       }
     } catch {
-      setErrorMsg(
-        "Izin kamera ditolak atau kamera tidak tersedia. Izinkan akses kamera di browser atau unggah foto dari galeri."
-      );
+      setErrorMsg(c.cameraDenied);
     }
-  }, [facingMode, stopStream]);
+  }, [facingMode, stopStream, c.noCameraSupport, c.cameraDenied]);
 
   useEffect(() => {
     if (!open) {
@@ -126,11 +175,11 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
   if (!open) return null;
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label="Ambil Foto Kamera">
+    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={c.dialogAria}>
       <div className={styles.cameraModal}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Ambil Foto Pas Foto</h2>
-          <button type="button" className={styles.miniBtn} onClick={onClose} aria-label="Tutup">
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{c.heading}</h2>
+          <button type="button" className={styles.miniBtn} onClick={onClose} aria-label={c.closeAria}>
             <X size={15} />
           </button>
         </div>
@@ -145,7 +194,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={capturedUrl}
-                alt="Pratinjau foto kamera"
+                alt={c.previewAlt}
                 className={styles.cameraVideo}
               />
             ) : (
@@ -175,14 +224,14 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                     rx="66"
                     ry="84"
                     fill="none"
-                    stroke="#FAFF91"
+                    stroke="var(--palette-lime)"
                     strokeWidth="2.5"
                     strokeDasharray="6 6"
                   />
                   <path
                     d="M45 390 C45 290, 255 290, 255 390"
                     fill="none"
-                    stroke="#FAFF91"
+                    stroke="var(--palette-lime)"
                     strokeWidth="2.5"
                     strokeDasharray="6 6"
                   />
@@ -191,7 +240,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                     y1="20"
                     x2="150"
                     y2="380"
-                    stroke="#FFFFFF"
+                    stroke={BRAND_COLORS.surface}
                     strokeWidth="1"
                     opacity="0.4"
                   />
@@ -202,7 +251,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                       position: "absolute",
                       fontSize: 64,
                       fontWeight: 800,
-                      color: "#FAFF91",
+                      color: "var(--palette-lime)",
                       textShadow: "0 2px 12px rgba(0,0,0,0.7)",
                     }}
                   >
@@ -223,8 +272,8 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
             lineHeight: 1.5,
           }}
         >
-          <li>Hadapkan wajah lurus ke kamera setinggi mata dengan pencahayaan merata.</li>
-          <li>Hindari bayangan tajam di wajah atau latar belakang, gunakan ekspresi netral bila diperlukan.</li>
+          <li>{c.tip1}</li>
+          <li>{c.tip2}</li>
         </ul>
 
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
@@ -239,17 +288,13 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                   }
                 >
                   <RefreshCw size={13} />
-                  {facingMode === "user" ? "Kamera Depan" : "Kamera Belakang"}
+                  {facingMode === "user" ? c.frontCamera : c.rearCamera}
                 </button>
                 <SegmentedTabs
                   size="sm"
                   value={timerSec}
                   onChange={setTimerSec}
-                  options={[
-                    { value: "0", label: "Langsung" },
-                    { value: "3", label: "3 dtk" },
-                    { value: "5", label: "5 dtk" },
-                  ]}
+                  options={[...c.timerOptions]}
                 />
               </div>
 
@@ -262,7 +307,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                   else snapNow();
                 }}
               >
-                <Camera size={16} /> Ambil Foto
+                <Camera size={16} /> {c.takePhoto}
               </ActionButton>
             </>
           ) : (
@@ -275,7 +320,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                   capturedBlobRef.current = null;
                 }}
               >
-                <RotateCcw size={15} /> Foto Ulang
+                <RotateCcw size={15} /> {c.retake}
               </ActionButton>
               <ActionButton
                 variant="primary"
@@ -289,7 +334,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                   onClose();
                 }}
               >
-                Gunakan Foto Ini
+                {c.usePhoto}
               </ActionButton>
             </>
           )}

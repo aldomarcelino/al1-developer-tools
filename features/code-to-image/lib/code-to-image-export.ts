@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { CodeToImageSettings } from "./code-to-image-types.ts";
 import { THEMES, BACKGROUND_PRESETS } from "./code-to-image-types.ts";
 import { tokenizeCode, getTokenColor, escapeHtml, type Token } from "./code-highlighter.ts";
@@ -150,7 +151,7 @@ export function generateSvgString(settings: CodeToImageSettings): string {
   if (settings.background === "transparent") {
     bgRect = "";
   } else if (settings.background === "custom") {
-    const customBg = settings.customBackground || "#6366f1";
+    const customBg = settings.customBackground || BRAND_COLORS.lilac;
     bgRect = `<rect width="${outerWidth}" height="${outerHeight}" fill="${customBg}" />`;
   } else {
     const gradId = `bg-grad-${Math.random().toString(36).substring(2, 8)}`;
@@ -196,9 +197,9 @@ export function generateSvgString(settings: CodeToImageSettings): string {
   if (settings.showWindowHeader) {
     if (settings.windowStyle === "macos") {
       controlsHtml = `
-        <circle cx="${windowX + 20}" cy="${windowY + 20}" r="6" fill="#ff5f56" />
-        <circle cx="${windowX + 40}" cy="${windowY + 20}" r="6" fill="#ffbd2e" />
-        <circle cx="${windowX + 60}" cy="${windowY + 20}" r="6" fill="#27c93f" />
+        <circle cx="${windowX + 20}" cy="${windowY + 20}" r="6" fill="${BRAND_COLORS.error}" />
+        <circle cx="${windowX + 40}" cy="${windowY + 20}" r="6" fill="${BRAND_COLORS.orange}" />
+        <circle cx="${windowX + 60}" cy="${windowY + 20}" r="6" fill="${BRAND_COLORS.green}" />
       `;
     } else if (settings.windowStyle === "windows") {
       controlsHtml = `

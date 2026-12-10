@@ -86,7 +86,52 @@ export type ToolIcon =
   | "ktpwatermark"
   | "pasfoto"
   | "schedulegrid"
-  | "quote";
+  | "quote"
+  | "habit"
+  | "videostudio"
+  | "videotrim"
+  | "videosplit"
+  | "videomerge"
+  | "videocompress"
+  | "videoconvert"
+  | "videoresize"
+  | "videocrop"
+  | "videogif"
+  | "extractaudio"
+  | "extractframes"
+  | "removeaudio"
+  | "videospeed"
+  | "videowatermark"
+  | "subtitleeditor"
+  | "graphing"
+  | "pomodoro"
+  | "stopwatch"
+  | "timer"
+  | "keypair"
+  | "totp"
+  | "jwtsign"
+  | "subnet"
+  | "chmod"
+  | "hexview"
+  | "xml"
+  | "jsonpath"
+  | "favicon"
+  | "ogimage"
+  | "cssclamp"
+  | "dbschema"
+  | "carousel"
+  | "pricetag"
+  | "flashcards"
+  | "planner"
+  | "pptxsplit"
+  | "pptxmerge"
+  | "atsChecker"
+  | "gpaSimulator"
+  | "submissionAssistant"
+  | "researchManager"
+  | "teleprompter"
+  | "pipette"
+  | "scale";
 
 export type Tool = {
   slug: string;
@@ -95,10 +140,24 @@ export type Tool = {
   highlights?: readonly string[];
   keywords: readonly string[];
   category: string;
+  secondaryCategories?: readonly string[];
   icon: ToolIcon;
   phase: number;
   status: string;
 };
+
+export function toolCategoriesList(tool: Tool): readonly string[] {
+  return tool.secondaryCategories?.length
+    ? [tool.category, ...tool.secondaryCategories]
+    : [tool.category];
+}
+
+export function toolHasCategory(tool: Tool, category: string): boolean {
+  return (
+    tool.category === category ||
+    (tool.secondaryCategories?.includes(category) ?? false)
+  );
+}
 
 export function toolCopy(tool: Tool, locale: Locale): Tool {
   const copy = locale === "id" ? indonesianTools[tool.slug] : undefined;
@@ -109,7 +168,9 @@ export const tools = toolsData as readonly Tool[];
 
 export const availableTools = tools.filter(({ status }) => status === "available");
 
-const availableCategories = new Set(availableTools.map(({ category }) => category));
+const availableCategories = new Set(
+  availableTools.flatMap((tool) => toolCategoriesList(tool))
+);
 
 export const categoryFilters = [
   { value: "All", label: "All" },
@@ -171,19 +232,20 @@ export function matchesToolQuery(tool: Tool, query: string, locale: Locale = "en
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return !query.trim();
   const localized = toolCopy(tool, locale);
+  const categories = toolCategoriesList(tool);
   const searchable = normalizeSearch(
     [
       tool.name,
       tool.description,
-      tool.category,
-      toolCategoryLabel(tool.category),
+      ...categories,
+      ...categories.map((cat) => toolCategoryLabel(cat)),
       tool.slug,
       ...(tool.highlights ?? []),
       ...tool.keywords,
       ...(localized === tool ? [] : [
         localized.name,
         localized.description,
-        toolCategoryLabel(tool.category, locale),
+        ...categories.map((cat) => toolCategoryLabel(cat, locale)),
         ...(localized.highlights ?? []),
       ]),
     ].join(" ")
@@ -271,7 +333,7 @@ export function searchTools(
   const q = query.trim();
   const matched = toolsList.filter((tool) => {
     const matchesCategory =
-      category === "All" || category === "All tools" || tool.category === category;
+      category === "All" || category === "All tools" || toolHasCategory(tool, category);
     return matchesCategory && matchesToolQuery(tool, q, locale);
   });
 

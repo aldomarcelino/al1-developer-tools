@@ -1,9 +1,23 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import type { PdfCompareCopy } from "../lib/i18n";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { ComparisonSummary, MatchStatus } from "../types";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import styles from "../styles.module.css";
+
+const extraCopyByLocale = {
+  en: {
+    summaryAria: "Comparison summary",
+    shaIdentical: " (SHA-256 identical)",
+  },
+  id: {
+    summaryAria: "Ringkasan perbandingan",
+    shaIdentical: " (SHA-256 identik)",
+  },
+} as const;
 
 type Props = {
   copy: PdfCompareCopy;
@@ -12,6 +26,8 @@ type Props = {
 };
 
 export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   const noDiffs =
     summary.changedMatchedPages === 0 &&
     summary.totalTextChanges === 0 &&
@@ -20,14 +36,16 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
 
   return (
     <div className={styles.root}>
-      <div className={styles.summaryStrip} role="region" aria-label="Comparison summary">
+      <div className={styles.summaryStrip} role="region" aria-label={extra.summaryAria}>
         <button
           type="button"
           className={styles.summaryChip}
           data-tone={summary.changedMatchedPages > 0 ? "modified" : undefined}
           onClick={() => onFilterPages("changed")}
         >
-          {copy.summaryMatchedChanged(summary.changedMatchedPages, summary.matchedPages)}
+          {copy.summaryMatchedChanged
+            .replace("{changed}", String(summary.changedMatchedPages))
+            .replace("{matched}", String(summary.matchedPages))}
         </button>
 
         <button
@@ -36,7 +54,10 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
           data-tone={summary.totalTextChanges > 0 ? "modified" : undefined}
           onClick={() => onFilterPages("changed")}
         >
-          {copy.summaryTextChanges(summary.totalTextChanges)}
+          {(summary.totalTextChanges === 1
+            ? copy.summaryTextChangeSingular
+            : copy.summaryTextChangePlural
+          ).replace("{n}", String(summary.totalTextChanges))}
         </button>
 
         <button
@@ -45,7 +66,10 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
           data-tone={summary.addedPages > 0 ? "added" : undefined}
           onClick={() => onFilterPages("added")}
         >
-          {copy.summaryAddedPages(summary.addedPages)}
+          {(summary.addedPages === 1
+            ? copy.summaryAddedPageSingular
+            : copy.summaryAddedPagePlural
+          ).replace("{n}", String(summary.addedPages))}
         </button>
 
         <button
@@ -54,7 +78,10 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
           data-tone={summary.removedPages > 0 ? "removed" : undefined}
           onClick={() => onFilterPages("removed")}
         >
-          {copy.summaryRemovedPages(summary.removedPages)}
+          {(summary.removedPages === 1
+            ? copy.summaryRemovedPageSingular
+            : copy.summaryRemovedPagePlural
+          ).replace("{n}", String(summary.removedPages))}
         </button>
 
         {summary.averageVisualSimilarity !== null && (
@@ -64,7 +91,15 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
             data-tone="visual"
             onClick={() => onFilterPages("all")}
           >
-            {copy.summaryVisualSim(summary.averageVisualSimilarity)}
+            {copy.summaryVisualSim.replace(
+              "{pct}",
+              locale === "id"
+                ? summary.averageVisualSimilarity.toLocaleString("id-ID", {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })
+                : summary.averageVisualSimilarity.toFixed(1),
+            )}
           </button>
         )}
       </div>
@@ -74,7 +109,7 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
           <CheckCircle2 size={16} aria-hidden="true" />
           <span>
             {copy.identicalBanner}
-            {summary.byteIdentical ? " (SHA-256 identical)" : ""}
+            {summary.byteIdentical ? extra.shaIdentical : ""}
           </span>
         </div>
       )}

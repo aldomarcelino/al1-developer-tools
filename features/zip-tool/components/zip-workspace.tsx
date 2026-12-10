@@ -7,6 +7,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useI18n } from "@/lib/i18n/context";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
@@ -26,18 +27,23 @@ type FolderPickerWindow = Window & {
   }) => Promise<FileSystemDirectoryHandle>;
 };
 
-const modes = [
-  { value: "create", label: "Create ZIP & rename" },
-  { value: "open", label: "Open ZIP" },
-] as const;
-const fields = [
-  { key: "find", label: "Find in name", placeholder: "IMG_" },
-  { key: "replacement", label: "Replace with", placeholder: "photo-" },
-  { key: "prefix", label: "Prefix", placeholder: "project-" },
-  { key: "suffix", label: "Suffix", placeholder: "-final" },
-] as const;
-
 export function ZipWorkspace() {
+  const { locale, t } = useI18n();
+  const copy = t.zipTool;
+  const errors: Record<string, string> = copy.errors;
+  const localizeError = (message: string, fallback: string) =>
+    locale === "en" ? message : (errors[message] ?? fallback);
+  const modes = [
+    { value: "create", label: copy.create },
+    { value: "open", label: copy.open },
+  ] as const;
+  const fields = [
+    { key: "find", label: copy.find, placeholder: "IMG_" },
+    { key: "replacement", label: copy.replacement, placeholder: "photo-" },
+    { key: "prefix", label: copy.prefix, placeholder: "project-" },
+    { key: "suffix", label: copy.suffix, placeholder: "-final" },
+  ] as const;
+
   const [mode, setMode] = useState<Mode>("create");
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [options, setOptions] = useState<RenameOptions>(initialRename);
@@ -72,7 +78,9 @@ export function ZipWorkspace() {
         !controller.signal.aborted &&
         !(cause instanceof DOMException && cause.name === "AbortError")
       )
-        setError(cause instanceof Error ? cause.message : fallback);
+        setError(
+          cause instanceof Error ? localizeError(cause.message, fallback) : fallback
+        );
     } finally {
       operation.current = null;
       if (!controller.signal.aborted) setBusy(false);
@@ -88,7 +96,7 @@ export function ZipWorkspace() {
       queue.length + files.length > archiveLimits.files ||
       bytes > archiveLimits.inputBytes
     ) {
-      setError("Add up to 1,000 files and 100 MiB combined.");
+      setError(copy.limit);
       return;
     }
     const added = files.map((file) => ({ id: crypto.randomUUID(), file }));
@@ -100,7 +108,7 @@ export function ZipWorkspace() {
   function openFiles(files: File[]) {
     if (operation.current || !files.length) return;
     if (files.length !== 1) {
-      setError("Open one ZIP at a time.");
+      setError(copy.single);
       return;
     }
     const [file] = files;
@@ -111,7 +119,7 @@ export function ZipWorkspace() {
       signal.throwIfAborted();
       setArchive({ name: file.name, items });
       trackToolUsed("zip-tool");
-    }, "Could not open this ZIP.");
+    }, copy.openFailed);
   }
 
   useToolFile("zip-tool", (file) => {
@@ -128,9 +136,9 @@ export function ZipWorkspace() {
       );
       signal.throwIfAborted();
       downloadBlob(blob, "ramupod-files.zip");
-      setNotice("ZIP created. Your original files are unchanged.");
+      setNotice(copy.created);
       trackToolUsed("zip-tool");
-    }, "Could not create the ZIP.");
+    }, copy.createFailed);
   }
 
   function downloadEntry(item: ArchiveItem) {
@@ -139,18 +147,15 @@ export function ZipWorkspace() {
       const blob = await extractFile(item, signal);
       signal.throwIfAborted();
       downloadBlob(blob, item.path?.at(-1) ?? "extracted-file");
-      setNotice("File extracted.");
+      setNotice(copy.extracted);
       trackToolUsed("zip-tool");
-    }, "Could not extract this file.");
+    }, copy.extractFailed);
   }
 
   function downloadFolder(items: ArchiveItem[]) {
     void run(async (signal) => {
       const browser = window as FolderPickerWindow;
-      if (!browser.showDirectoryPicker)
-        throw new Error(
-          "Folder extraction is unavailable in this browser. Use the Download buttons to extract individual files."
-        );
+      if (!browser.showDirectoryPicker) throw new Error(copy.directoryUnsupported);
       const directory = await browser.showDirectoryPicker({ mode: "readwrite" });
       const { planFolderExtraction, extractToFolder } = await import("../lib/archive");
       const plan = planFolderExtraction(items);
@@ -159,23 +164,37 @@ export function ZipWorkspace() {
       const folder = await directory.getDirectoryHandle(name, { create: true });
       try {
         await extractToFolder(plan, folder, signal);
-      } catch {
-        throw new Error("Extraction stopped. Some files may already be in " + name + ".");
+      } catch (cause) {
+        if (
+          signal.aborted ||
+          (cause instanceof DOMException && cause.name === "AbortError")
+        )
+          return;
+        setError(copy.partial.replace("{name}", () => name));
+        return;
       }
-      setNotice("Extracted " + plan.length + " entries to " + name + ".");
+      setNotice(
+        copy.folderSuccess
+          .replace("{count}", String(plan.length))
+          .replace("{name}", () => name)
+      );
       trackToolUsed("zip-tool");
-    }, "Could not extract files to a folder.");
+    }, copy.extractFolderFailed);
   }
 
   return (
     <div className={"workspace-page page-width " + shared.toolkit}>
-      <ToolHeader toolSlug="zip-tool" title="ZIP, Unzip & Bulk Renamer" icon={<Archive size={24} />} />
+      <ToolHeader
+        toolSlug="zip-tool"
+        title="ZIP, Unzip & Bulk Renamer"
+        icon={<Archive size={24} />}
+      />
       <div className={shared.stack}>
         <SegmentedTabs
           className={styles.tabs}
           value={mode}
           options={modes}
-          ariaLabel="ZIP operation"
+          ariaLabel={copy.operation}
           onChange={(value) => {
             if (operation.current) return;
             setMode(value);
@@ -186,8 +205,8 @@ export function ZipWorkspace() {
         {mode === "create" ? (
           <>
             <DropArea
-              title="Add files to your ZIP"
-              description="Choose or drop up to 1,000 files, up to 100 MiB combined."
+              title={copy.addTitle}
+              description={copy.addDescription}
               accept=""
               multiple
               onFiles={addFiles}
@@ -197,10 +216,8 @@ export function ZipWorkspace() {
               <section className={shared.panel} aria-labelledby="rename-title">
                 <div className={styles.heading}>
                   <div>
-                    <h2 id="rename-title">File names</h2>
-                    <p className={shared.hint}>
-                      Preview changes before downloading. File extensions are preserved.
-                    </p>
+                    <h2 id="rename-title">{copy.fileNames}</h2>
+                    <p className={shared.hint}>{copy.preview}</p>
                   </div>
                   <ActionButton
                     variant="ghost"
@@ -211,7 +228,7 @@ export function ZipWorkspace() {
                       setNotice("");
                     }}
                   >
-                    Clear files
+                    {copy.clearFiles}
                   </ActionButton>
                 </div>
                 <div className={styles.renameFields}>
@@ -238,7 +255,7 @@ export function ZipWorkspace() {
                       setOptions({ ...options, numbered: event.target.checked })
                     }
                   />
-                  Add sequence numbers
+                  {copy.numberFiles}
                 </label>
                 <ul className={styles.entries}>
                   {queue.map(({ file, id }, index) => (
@@ -247,17 +264,19 @@ export function ZipWorkspace() {
                         {file.name}
                         <span className={styles.proposed}>
                           <ArrowRight size={13} aria-hidden="true" />{" "}
-                          {names[index].name || "Empty name"}
+                          {names[index].name || copy.emptyName}
                         </span>
                         {names[index].error && (
-                          <span className={shared.error}>{names[index].error}</span>
+                          <span className={shared.error}>
+                            {localizeError(names[index].error, copy.emptyName)}
+                          </span>
                         )}
                       </span>
                       <span className={styles.size}>{formatBytes(file.size)}</span>
                       <ActionButton
                         variant="ghost"
                         iconOnly
-                        title={"Remove " + file.name}
+                        title={copy.remove.replace("{name}", () => file.name)}
                         disabled={busy}
                         onClick={() =>
                           setQueue((current) => current.filter((item) => item.id !== id))
@@ -275,7 +294,7 @@ export function ZipWorkspace() {
                     disabled={!validNames}
                     onClick={downloadArchive}
                   >
-                    <Download size={15} aria-hidden="true" /> Download ZIP
+                    <Download size={15} aria-hidden="true" /> {copy.downloadZip}
                   </ActionButton>
                 </div>
               </section>
@@ -284,11 +303,11 @@ export function ZipWorkspace() {
         ) : (
           <>
             <DropArea
-              title="Open a ZIP archive"
-              description="See the entries before extracting. Choose one ZIP up to 100 MiB."
+              title={copy.openTitle}
+              description={copy.openDescription}
               accept=".zip,application/zip,application/x-zip-compressed"
-              label="Choose a ZIP archive"
-              buttonLabel="Choose ZIP"
+              label={copy.openRegion}
+              buttonLabel={copy.choose}
               onFiles={openFiles}
               loading={busy && !archive}
               disabled={busy}
@@ -300,14 +319,16 @@ export function ZipWorkspace() {
                     <h2 id="archive-title" className={styles.name}>
                       {archive.name}
                     </h2>
-                    <p className={shared.hint}>{archive.items.length} entries</p>
+                    <p className={shared.hint}>
+                      {copy.entries.replace("{count}", String(archive.items.length))}
+                    </p>
                   </div>
                   {archive.items.some(({ issue }) => !issue) && (
                     <ActionButton
                       disabled={busy}
                       onClick={() => downloadFolder(archive.items)}
                     >
-                      <FolderOpen size={15} aria-hidden="true" /> Extract to folder
+                      <FolderOpen size={15} aria-hidden="true" /> {copy.extractFolder}
                     </ActionButton>
                   )}
                 </div>
@@ -316,11 +337,15 @@ export function ZipWorkspace() {
                     <li key={index}>
                       <span className={styles.name}>
                         {item.entry.filename}
-                        {item.issue && <span className={shared.error}>{item.issue}</span>}
+                        {item.issue && (
+                          <span className={shared.error}>
+                            {localizeError(item.issue, copy.extractFailed)}
+                          </span>
+                        )}
                       </span>
                       <span className={styles.size}>
                         {item.entry.directory
-                          ? "Folder"
+                          ? copy.folder
                           : formatBytes(item.entry.uncompressedSize)}
                       </span>
                       {!item.entry.directory && !item.issue && (
@@ -328,7 +353,10 @@ export function ZipWorkspace() {
                           variant="ghost"
                           size="sm"
                           iconOnly
-                          title={"Download " + item.entry.filename}
+                          title={copy.download.replace(
+                            "{name}",
+                            () => item.entry.filename
+                          )}
                           disabled={busy}
                           onClick={() => downloadEntry(item)}
                         >

@@ -1,6 +1,9 @@
 "use client";
 
-import type { TrackerCopy } from "../copy";
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import type { InsightsSummary } from "../lib/analytics";
 import type { WeeklyGoal } from "../types";
 import styles from "../tracker.module.css";
@@ -12,11 +15,11 @@ interface InsightsViewProps {
 }
 
 const FUNNEL_COLORS: Record<string, string> = {
-  submitted: "#FFAB48",
-  screening: "#C9D9FF",
-  assessment: "#E5A3E9",
-  interview: "#FAFF91",
-  offer: "#0BC389",
+  submitted: BRAND_COLORS.orange,
+  screening: BRAND_COLORS.lilac,
+  assessment: BRAND_COLORS.lilac,
+  interview: BRAND_COLORS.lime,
+  offer: BRAND_COLORS.green,
 };
 
 export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) {

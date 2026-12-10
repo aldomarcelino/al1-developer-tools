@@ -6,7 +6,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
-import { plannerCopy } from "../copy";
+import { plannerCopy } from "../lib/copy-adapter";
 import {
   buildRoadmap,
   defaults,
@@ -28,10 +28,13 @@ const views = ["overview", "roadmap", "timeline"] as const;
 type View = (typeof views)[number];
 
 export function PlannerWorkspace() {
-  const { locale } = useI18n();
+  const { locale, t: dict } = useI18n();
   const [plan, setPlan] = useState<Plan | null>(null);
   const degree = plan?.config.degree;
-  const copy = useMemo(() => plannerCopy(locale, degree), [locale, degree]);
+  const copy = useMemo(
+    () => plannerCopy(locale, degree, dict.graduationPlanner),
+    [locale, degree, dict.graduationPlanner]
+  );
   const { t } = copy;
   const tabOptions = useMemo(
     () => views.map((name) => ({ value: name, label: t(name) })),

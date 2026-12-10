@@ -9,10 +9,10 @@ import {
   Terminal,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
+import { audienceToolkits, developerToolGroups, type AudienceToolkit } from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
 import styles from "../developers-toolkit.module.css";
 
 const copy = {
@@ -32,23 +32,23 @@ const copy = {
       {
         tag: "data",
         title: "Data & Payload",
-        desc: "Rapikan JSON, konversi ke TypeScript, format SQL, dan encode Base64/URL.",
+        desc: "Rapikan JSON & SQL, buat tipe TypeScript, konversi YAML/CSV, dan data mock.",
         icon: Braces,
-        slugs: ["json-formatter", "json-to-typescript", "sql-formatter", "base64-url"],
+        slugs: developerToolGroups.data,
       },
       {
-        tag: "inspect",
-        title: "Token, Pola & Diff",
-        desc: "Periksa JWT, uji regex, bandingkan perubahan kode, dan susun jadwal cron.",
+        tag: "security",
+        title: "Token, Hash & Encoding",
+        desc: "Periksa JWT, encode Base64/URL, hitung hash SHA, buat key acak, dan timestamp.",
         icon: KeyRound,
-        slugs: ["jwt-decoder", "regex-tester", "diff-viewer", "cron-builder"],
+        slugs: developerToolGroups.security,
       },
       {
         tag: "qa",
-        title: "QA & Reproduksi Bug",
-        desc: "Rekam reproduksi, ambil tangkapan layar rapi, dan susun laporan bug.",
+        title: "Uji Pola, Kode & QA",
+        desc: "Uji regex, buat laporan bug, bandingkan diff, cron, cURL, dan inspeksi IP.",
         icon: Bug,
-        slugs: ["qa-bug-report", "screen-recorder", "screenshot-studio"],
+        slugs: developerToolGroups.qa,
       },
     ],
     pipelinesTitle: "Alur debugging cepat",
@@ -70,23 +70,23 @@ const copy = {
       {
         tag: "data",
         title: "Data & Payloads",
-        desc: "Format JSON, generate TypeScript types, tidy SQL, and encode Base64/URL.",
+        desc: "Format JSON & SQL, generate TypeScript types, convert YAML/CSV, and mock data.",
         icon: Braces,
-        slugs: ["json-formatter", "json-to-typescript", "sql-formatter", "base64-url"],
+        slugs: developerToolGroups.data,
       },
       {
-        tag: "inspect",
-        title: "Tokens, Regex & Diffs",
-        desc: "Decode JWTs, test regular expressions, compare code diffs, and build cron.",
+        tag: "security",
+        title: "Tokens, Hash & Encoding",
+        desc: "Decode JWTs, encode Base64/URL, compute hashes, generate keys, and timestamps.",
         icon: KeyRound,
-        slugs: ["jwt-decoder", "regex-tester", "diff-viewer", "cron-builder"],
+        slugs: developerToolGroups.security,
       },
       {
         tag: "qa",
-        title: "QA & Reproduction",
-        desc: "Record screen reproductions, frame screenshots, and file clean bug reports.",
+        title: "Regex, Code & QA",
+        desc: "Test regex, file bug reports, compare diffs, build cron, cURL, and inspect IP.",
         icon: Bug,
-        slugs: ["qa-bug-report", "screen-recorder", "screenshot-studio"],
+        slugs: developerToolGroups.qa,
       },
     ],
     pipelinesTitle: "Fast debugging pipelines",
@@ -97,12 +97,14 @@ const copy = {
 export function DevelopersToolkitPage({
   audience,
   locale,
+  audiences,
 }: {
   audience: AudienceToolkit;
   locale: Locale;
+  audiences: AudienceDictionary;
 }) {
   const c = copy[locale];
-  const localizedAudience = audienceCopy(audience, locale);
+  const localizedAudience = applyAudienceCopy(audience, audiences);
   const toolMap = new Map<string, Tool>(
     tools.filter((t) => t.status === "available").map((t) => [t.slug, t])
   );
@@ -138,11 +140,11 @@ export function DevelopersToolkitPage({
         <aside className={styles.terminalCard} aria-label={c.terminalLabel}>
           <div className={styles.terminalDots}>
             <div className={styles.dotsRow} aria-hidden="true">
-              <span className={styles.dot} style={{ background: "#FFB9AE" }} />
-              <span className={styles.dot} style={{ background: "#FAFF91" }} />
-              <span className={styles.dot} style={{ background: "#26D88D" }} />
+              <span className={styles.dot} style={{ background: "var(--error)" }} />
+              <span className={styles.dot} style={{ background: "var(--palette-lime)" }} />
+              <span className={styles.dot} style={{ background: "var(--palette-green)" }} />
             </div>
-            <span style={{ fontFamily: "var(--font-code)", fontSize: 11, color: "#9ca3af" }}>
+            <span style={{ fontFamily: "var(--font-code)", fontSize: 11, color: "var(--muted)" }}>
               {c.terminalLabel}
             </span>
           </div>
@@ -156,7 +158,7 @@ export function DevelopersToolkitPage({
               >
                 <div>
                   <span className={styles.cmdPrompt}>{item.cmd}</span>{" "}
-                  <span style={{ color: "#bcbcbc" }}>— {item.label}</span>
+                  <span style={{ color: "var(--muted)" }}>— {item.label}</span>
                 </div>
                 <ArrowUpRight size={14} />
               </Link>
@@ -256,7 +258,7 @@ export function DevelopersToolkitPage({
               href={`/for/${item.slug}`}
               className={styles.otherLinkPill}
             >
-              {audienceCopy(item, locale).name}
+              {audiences[item.slug].name}
               <ArrowRight size={13} />
             </Link>
           ))}

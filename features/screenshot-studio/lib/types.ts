@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 export type StudioToolMode = "select" | "arrow" | "highlight" | "censor";
 
 export type ResizeHandle =
@@ -65,7 +66,7 @@ export type StudioSettings = {
 
 export const DEFAULT_QA_SETTINGS: StudioSettings = {
   padding: 24,
-  background: { kind: "solid", value: "#f1f5f9" },
+  background: { kind: "solid", value: BRAND_COLORS.lilac },
   borderRadius: 8,
   shadow: "subtle",
   browserFrame: false,
@@ -75,7 +76,7 @@ export const DEFAULT_QA_SETTINGS: StudioSettings = {
 
 export const DECORATIVE_PRESET_SETTINGS: StudioSettings = {
   padding: 48,
-  background: { kind: "gradient", from: "#6366f1", to: "#ec4899", angle: 135 },
+  background: { kind: "gradient", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
   borderRadius: 14,
   shadow: "deep",
   browserFrame: true,
@@ -84,26 +85,26 @@ export const DECORATIVE_PRESET_SETTINGS: StudioSettings = {
 };
 
 export const ANNOTATION_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#3b82f6",
-  "#111827",
+  BRAND_COLORS.error,
+  BRAND_COLORS.orange,
+  BRAND_COLORS.orange,
+  BRAND_COLORS.green,
+  BRAND_COLORS.lilac,
+  BRAND_COLORS.ink,
 ] as const;
 
-export const CENSOR_COLORS = ["#0f172a", "#000000", "#334155", "#ffffff"] as const;
+export const CENSOR_COLORS = [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.lilac, BRAND_COLORS.surface] as const;
 
 export const SOLID_BACKGROUNDS = [
-  { id: "slate", label: "Slate", value: "#f1f5f9" },
-  { id: "white", label: "White", value: "#ffffff" },
-  { id: "ink", label: "Ink", value: "#0f172a" },
-  { id: "sand", label: "Sand", value: "#f5f0e8" },
+  { id: "slate", label: "Slate", value: BRAND_COLORS.lilac },
+  { id: "white", label: "White", value: BRAND_COLORS.surface },
+  { id: "ink", label: "Ink", value: BRAND_COLORS.ink },
+  { id: "sand", label: "Sand", value: BRAND_COLORS.orange },
 ] as const;
 
 export const GRADIENT_BACKGROUNDS = [
-  { id: "indigo-pink", label: "Indigo Pink", from: "#6366f1", to: "#ec4899", angle: 135 },
-  { id: "ocean", label: "Ocean", from: "#0ea5e9", to: "#6366f1", angle: 135 },
-  { id: "mint", label: "Mint", from: "#10b981", to: "#06b6d4", angle: 135 },
-  { id: "sunset", label: "Sunset", from: "#f97316", to: "#e11d48", angle: 135 },
+  { id: "indigo-pink", label: "Indigo Pink", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
+  { id: "ocean", label: "Ocean", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
+  { id: "mint", label: "Mint", from: BRAND_COLORS.success, to: BRAND_COLORS.lilac, angle: 135 },
+  { id: "sunset", label: "Sunset", from: BRAND_COLORS.orange, to: BRAND_COLORS.error, angle: 135 },
 ] as const;

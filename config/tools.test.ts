@@ -7,9 +7,11 @@ import {
   matchesToolQuery,
   isFeaturedTool,
   searchTools,
+  toolCategoriesList,
   toolCopy,
   categoryCopy,
 } from "./tools.ts";
+import { toolCategories } from "./tool-categories.ts";
 import {
   featuredToolSlugs,
   homepageFlagship,
@@ -46,7 +48,9 @@ test("promoted placements reference available tools without duplicate shortcuts"
 });
 test("search filters include every category with available tools", () => {
   const active = new Set(
-    tools.filter(({ status }) => status === "available").map(({ category }) => category)
+    tools
+      .filter(({ status }) => status === "available")
+      .flatMap((tool) => toolCategoriesList(tool))
   );
   assert.deepEqual(
     categoryFilters.slice(1).map(({ value }) => value),
@@ -133,6 +137,18 @@ test("category filters separate media from developer tools", () => {
     !searchTools(tools, "", "Developer").some(({ slug }) => slug === "screen-recorder")
   );
   assert.deepEqual(searchTools(tools, "Screen Recorder", "Utilities"), []);
+});
+
+test("multi-category tools appear in all assigned categories without inflating unique tool count", () => {
+  assert.ok(searchTools(tools, "", "Image").some(({ slug }) => slug === "image-to-pdf"));
+  assert.ok(searchTools(tools, "", "Documents").some(({ slug }) => slug === "image-to-pdf"));
+  assert.ok(searchTools(tools, "", "Developer").some(({ slug }) => slug === "json-formatter"));
+  assert.ok(searchTools(tools, "", "Data").some(({ slug }) => slug === "json-formatter"));
+
+  const imageCat = toolCategories.find((c) => c.name === "Image");
+  const docsCat = toolCategories.find((c) => c.name === "Documents");
+  assert.ok(imageCat?.tools.some((t) => t.slug === "image-to-pdf"));
+  assert.ok(docsCat?.tools.some((t) => t.slug === "image-to-pdf"));
 });
 test("keywords describe available features without promising token verification or live webhooks", () => {
   assert.ok(!matches("verify signature").includes("jwt-decoder"));

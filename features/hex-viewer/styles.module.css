@@ -1,0 +1,81 @@
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-tile);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.input {
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.84rem;
+}
+
+.hexTableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+  padding: 12px;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.hexRow {
+  display: grid;
+  grid-template-columns: 90px minmax(360px, 1fr) 160px;
+  gap: 14px;
+  white-space: pre;
+}
+
+.byteCell {
+  display: inline-block;
+  width: 24px;
+  text-align: center;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.byteCellActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.inspectorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.statBox {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+}

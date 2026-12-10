@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { PDFDocument, rgb, degrees, StandardFonts, type PDFFont } from "pdf-lib";
 
 export type AnnotationType =
@@ -218,20 +219,20 @@ export function textFontStyle(family: PdfFontFamily = "Helvetica") {
 }
 
 export const HIGHLIGHT_COLORS = [
-  { value: "#fde047", label: "Yellow" },
-  { value: "#86efac", label: "Green" },
-  { value: "#93c5fd", label: "Blue" },
-  { value: "#f472b6", label: "Pink" },
-  { value: "#fdba74", label: "Orange" },
+  { value: BRAND_COLORS.lime, label: "Yellow" },
+  { value: BRAND_COLORS.green, label: "Green" },
+  { value: BRAND_COLORS.lilac, label: "Blue" },
+  { value: BRAND_COLORS.lilac, label: "Pink" },
+  { value: BRAND_COLORS.orange, label: "Orange" },
 ] as const;
 
 export const TEXT_COLORS = [
-  { value: "#000000", label: "Black" },
-  { value: "#1e293b", label: "Slate" },
-  { value: "#dc2626", label: "Red" },
-  { value: "#2563eb", label: "Blue" },
-  { value: "#16a34a", label: "Green" },
-  { value: "#ffffff", label: "White" },
+  { value: BRAND_COLORS.ink, label: "Black" },
+  { value: BRAND_COLORS.ink, label: "Slate" },
+  { value: BRAND_COLORS.error, label: "Red" },
+  { value: BRAND_COLORS.lilac, label: "Blue" },
+  { value: BRAND_COLORS.success, label: "Green" },
+  { value: BRAND_COLORS.surface, label: "White" },
 ] as const;
 
 /**
@@ -419,7 +420,7 @@ export async function exportEditedPdf(
         }
 
         case "line": {
-          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || BRAND_COLORS.lilac);
           page.drawLine({
             start: { x, y: y + height },
             end: { x: x + width, y },
@@ -430,7 +431,7 @@ export async function exportEditedPdf(
         }
 
         case "arrow": {
-          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || BRAND_COLORS.lilac);
           const thick = ann.strokeWidth ?? 2;
           const startX = x;
           const startY = y + height;
@@ -467,7 +468,7 @@ export async function exportEditedPdf(
         }
 
         case "highlight": {
-          const colorFrac = hexToRgbFraction(ann.color || "#fde047");
+          const colorFrac = hexToRgbFraction(ann.color || BRAND_COLORS.lime);
           page.drawRectangle({
             x,
             y,
@@ -488,7 +489,7 @@ export async function exportEditedPdf(
             fonts.set(family, font);
           }
           const fontSize = ann.fontSize || 12;
-          const colorFrac = hexToRgbFraction(ann.color || "#000000");
+          const colorFrac = hexToRgbFraction(ann.color || BRAND_COLORS.ink);
 
           // For text, PDF baseline is near bottom of text box
           const lines = ann.text.split("\n");
@@ -510,7 +511,7 @@ export async function exportEditedPdf(
         }
 
         case "rectangle": {
-          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || BRAND_COLORS.lilac);
           const fillFrac =
             ann.fillColor && ann.fillColor !== "transparent"
               ? hexToRgbFraction(ann.fillColor)
@@ -529,7 +530,7 @@ export async function exportEditedPdf(
         }
 
         case "circle": {
-          const strokeFrac = hexToRgbFraction(ann.strokeColor || "#2563eb");
+          const strokeFrac = hexToRgbFraction(ann.strokeColor || BRAND_COLORS.lilac);
           const fillFrac =
             ann.fillColor && ann.fillColor !== "transparent"
               ? hexToRgbFraction(ann.fillColor)

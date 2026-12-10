@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { RedactionBox, WatermarkConfig, WatermarkFontFamily } from "../types.ts";
 import { resolveWatermarkLines } from "./watermark-text.ts";
 
@@ -96,7 +97,7 @@ function drawWatermarkBlock(
     const padX = fontSize * 0.65;
     const padY = fontSize * 0.4;
     ctx.save();
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = BRAND_COLORS.surface;
     ctx.globalAlpha = Math.min(0.85, config.opacity * 1.4);
     ctx.fillRect(
       -maxLineWidth / 2 - padX,
@@ -108,7 +109,7 @@ function drawWatermarkBlock(
   }
 
   ctx.fillStyle = config.color;
-  ctx.strokeStyle = "#FFFFFF";
+  ctx.strokeStyle = BRAND_COLORS.surface;
   ctx.lineWidth = Math.max(1.5, fontSize * 0.08);
   ctx.lineJoin = "round";
 
@@ -166,7 +167,7 @@ export function renderWatermarkedPage(
 
   // 2. Draw permanent solid redaction boxes (normalized 0..1)
   for (const box of redactions) {
-    ctx.fillStyle = box.color || "#151918";
+    ctx.fillStyle = box.color || BRAND_COLORS.ink;
     ctx.fillRect(
       box.x * outWidth,
       box.y * outHeight,

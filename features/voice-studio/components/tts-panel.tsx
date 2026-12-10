@@ -7,9 +7,43 @@ import { Play, Pause, Square, Volume2, AlertCircle, Sparkles } from "lucide-reac
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
 import { filterVoicesByLanguage } from "../lib/voice-languages";
 import { isSpeechSynthesisSupported } from "../lib/speech-recognition";
 import styles from "../voice-studio.module.css";
+
+const copyByLocale = {
+  en: {
+    defaultVoice: "Default Voice (OS Fallback)",
+    notSupported: "Speech Synthesis is not supported in this browser environment.",
+    readSelection: "Read Selection",
+    playText: "Play Text",
+    pause: "Pause",
+    resume: "Resume",
+    stop: "Stop",
+    readingSelection: (len: number) => `Reading selection only (${len} chars)`,
+    readingWord: (word: string) => `Reading: "${word}"`,
+    voiceLabel: "Voice:",
+    voiceAria: "Select voice reader",
+    speedLabel: "Speed:",
+    pitchLabel: "Pitch:",
+  },
+  id: {
+    defaultVoice: "Suara Default (Bawaan OS)",
+    notSupported: "Sintesis suara (Text-to-Speech) tidak didukung di browser ini.",
+    readSelection: "Baca Teks Terpilih",
+    playText: "Putar Teks",
+    pause: "Jeda",
+    resume: "Lanjutkan",
+    stop: "Stop",
+    readingSelection: (len: number) => `Membaca bagian terpilih (${len} karakter)`,
+    readingWord: (word: string) => `Membaca: "${word}"`,
+    voiceLabel: "Suara:",
+    voiceAria: "Pilih pembaca suara",
+    speedLabel: "Kecepatan:",
+    pitchLabel: "Nada:",
+  },
+} as const;
 
 interface TtsPanelProps {
   text: string;
@@ -26,6 +60,8 @@ export function TtsPanel({
   onClashPrevent,
   onPlayStateChange,
 }: TtsPanelProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [supported, setSupported] = useState(true);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>("");
@@ -67,7 +103,7 @@ export function TtsPanel({
       return [
         {
           value: "",
-          label: "Default Voice (OS Fallback)",
+          label: copy.defaultVoice,
         },
       ];
     }
@@ -75,7 +111,7 @@ export function TtsPanel({
       value: v.voiceURI,
       label: `${v.name} (${v.lang})`,
     }));
-  }, [filteredVoices]);
+  }, [filteredVoices, copy.defaultVoice]);
 
   // Auto-pick appropriate voice when language changes
   useEffect(() => {
@@ -197,7 +233,7 @@ export function TtsPanel({
       {!supported && (
         <div className={`${styles.notice} ${styles.noticeWarning}`} role="alert">
           <AlertCircle size={18} />
-          <div>Speech Synthesis is not supported in this browser environment.</div>
+          <div>{copy.notSupported}</div>
         </div>
       )}
 
@@ -211,41 +247,41 @@ export function TtsPanel({
               onClick={handlePlay}
             >
               <Play size={15} />
-              <span>{selectedText.trim() ? "Read Selection" : "Play Text"}</span>
+              <span>{selectedText.trim() ? copy.readSelection : copy.playText}</span>
             </ActionButton>
           )}
 
           {playbackState === "playing" && (
             <ActionButton variant="secondary" onClick={handlePause}>
               <Pause size={15} />
-              <span>Pause</span>
+              <span>{copy.pause}</span>
             </ActionButton>
           )}
 
           {playbackState === "paused" && (
             <ActionButton variant="primary" onClick={handleResume}>
               <Play size={15} />
-              <span>Resume</span>
+              <span>{copy.resume}</span>
             </ActionButton>
           )}
 
           {playbackState !== "idle" && (
             <ActionButton variant="secondary" onClick={handleStop}>
               <Square size={15} />
-              <span>Stop</span>
+              <span>{copy.stop}</span>
             </ActionButton>
           )}
 
           {selectedText.trim().length > 0 && (
             <span className={styles.selectionBadge}>
               <Sparkles size={13} />
-              Reading selection only ({selectedText.trim().length} chars)
+              {copy.readingSelection(selectedText.trim().length)}
             </span>
           )}
 
           {spokenWord && playbackState === "playing" && (
             <span className={styles.interimBanner}>
-              Reading: &ldquo;{spokenWord}&rdquo;
+              {copy.readingWord(spokenWord)}
             </span>
           )}
         </div>
@@ -259,14 +295,14 @@ export function TtsPanel({
             value={selectedVoiceURI}
             onChange={(uri) => setSelectedVoiceURI(uri)}
             options={voiceOptions}
-            label="Voice:"
-            ariaLabel="Select voice reader"
+            label={copy.voiceLabel}
+            ariaLabel={copy.voiceAria}
             disabled={filteredVoices.length === 0}
           />
         </div>
 
         <div className={styles.ttsSliderItem}>
-          <label htmlFor="tts-speed">Speed:</label>
+          <label htmlFor="tts-speed">{copy.speedLabel}</label>
           <RangeInput
             id="tts-speed"
             min="0.5"
@@ -279,7 +315,7 @@ export function TtsPanel({
         </div>
 
         <div className={styles.ttsSliderItem}>
-          <label htmlFor="tts-pitch">Pitch:</label>
+          <label htmlFor="tts-pitch">{copy.pitchLabel}</label>
           <RangeInput
             id="tts-pitch"
             min="0.5"

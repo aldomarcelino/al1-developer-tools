@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { categoryCopy } from "@/config/tools";
+import { availableTools, categoryCopy } from "@/config/tools";
 import { toolCategories } from "@/config/tool-categories";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../discovery.module.css";
 
-const toolCount = toolCategories.reduce(
-  (total, category) => total + category.tools.length,
-  0
-);
+const toolCount = availableTools.length;
 
 export function ToolDiscovery() {
   const { locale, t } = useI18n();

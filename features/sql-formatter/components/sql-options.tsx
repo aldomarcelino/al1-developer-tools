@@ -1,6 +1,8 @@
 "use client";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { useI18n } from "@/lib/i18n/context";
 import type { SqlDialect, KeywordCase } from "../lib/sql";
+
 const dialectOptions: SelectOption[] = [
   { value: "postgresql", label: "PostgreSQL" },
   { value: "mysql", label: "MySQL" },
@@ -8,17 +10,44 @@ const dialectOptions: SelectOption[] = [
   { value: "standard", label: "Standard SQL" },
 ];
 
-const caseOptions: SelectOption[] = [
-  { value: "upper", label: "UPPERCASE" },
-  { value: "lower", label: "lowercase" },
-  { value: "preserve", label: "Preserve" },
-];
-
-const indentOptions: SelectOption[] = [
-  { value: "2", label: "2 Spaces" },
-  { value: "4", label: "4 Spaces" },
-  { value: "tab", label: "Tabs" },
-];
+const copyByLocale = {
+  en: {
+    dialectLabel: "Dialect",
+    dialectAria: "SQL Dialect",
+    casingLabel: "Casing",
+    casingAria: "Keyword Casing",
+    indentLabel: "Indent",
+    indentAria: "Indentation Size",
+    caseOptions: [
+      { value: "upper", label: "UPPERCASE" },
+      { value: "lower", label: "lowercase" },
+      { value: "preserve", label: "Preserve" },
+    ] as SelectOption[],
+    indentOptions: [
+      { value: "2", label: "2 Spaces" },
+      { value: "4", label: "4 Spaces" },
+      { value: "tab", label: "Tabs" },
+    ] as SelectOption[],
+  },
+  id: {
+    dialectLabel: "Dialek",
+    dialectAria: "Dialek SQL",
+    casingLabel: "Huruf",
+    casingAria: "Format Huruf Keyword",
+    indentLabel: "Indentasi",
+    indentAria: "Ukuran Indentasi",
+    caseOptions: [
+      { value: "upper", label: "KAPITAL" },
+      { value: "lower", label: "huruf kecil" },
+      { value: "preserve", label: "Pertahankan" },
+    ] as SelectOption[],
+    indentOptions: [
+      { value: "2", label: "2 Spasi" },
+      { value: "4", label: "4 Spasi" },
+      { value: "tab", label: "Tab" },
+    ] as SelectOption[],
+  },
+} as const;
 
 export function SqlOptions({
   dialect,
@@ -35,30 +64,32 @@ export function SqlOptions({
   setKeywordCase: (value: KeywordCase) => void;
   setIndent: (value: string) => void;
 }) {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   return (
     <div className="toolbar-group" style={{ alignItems: "center", flexWrap: "wrap" }}>
       <CustomSelect
-        label="Dialect"
+        label={c.dialectLabel}
         value={dialect}
         onChange={(val) => setDialect(val as SqlDialect)}
         options={dialectOptions}
-        ariaLabel="SQL Dialect"
+        ariaLabel={c.dialectAria}
       />
 
       <CustomSelect
-        label="Casing"
+        label={c.casingLabel}
         value={keywordCase}
         onChange={(val) => setKeywordCase(val as KeywordCase)}
-        options={caseOptions}
-        ariaLabel="Keyword Casing"
+        options={c.caseOptions}
+        ariaLabel={c.casingAria}
       />
 
       <CustomSelect
-        label="Indent"
+        label={c.indentLabel}
         value={indent}
         onChange={(val) => setIndent(val)}
-        options={indentOptions}
-        ariaLabel="Indentation Size"
+        options={c.indentOptions}
+        ariaLabel={c.indentAria}
       />
     </div>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Briefcase, Clapperboard, Code2, GraduationCap } from "lucide-react";
 import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
 import { toolCopy } from "@/config/tools";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy } from "../lib/audience-mapper";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../audiences.module.css";
@@ -33,7 +33,7 @@ export function AudienceToolkits() {
 
       <div className={styles.grid}>
         {audienceToolkits.map((entry) => {
-          const audience = audienceCopy(entry, locale);
+          const audience = applyAudienceCopy(entry, t.home.audiences);
           const Icon = AUDIENCE_ICONS[audience.slug];
           return (
             <article
@@ -61,7 +61,7 @@ export function AudienceToolkits() {
                   className={styles.toolLinks}
                   aria-label={`${t.home.toolkits.shortcuts} · ${audience.name}`}
                 >
-                  {audience.tools.slice(0, 4).map((tool) => (
+                  {audience.tools.slice(0, 5).map((tool) => (
                     <li key={tool.slug}>
                       <Link
                         href={`/tools/${tool.slug}`}

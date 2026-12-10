@@ -4,8 +4,16 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
-import type { CsvStudioCopy } from "../lib/i18n";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import styles from "../styles.module.css";
+
+type CsvStudioCopy = Dictionary["csvStudio"];
+
+const colCopyByLocale = {
+  en: { col: "Column", filter: "Filter" },
+  id: { col: "Kolom", filter: "Filter" },
+} as const;
 
 type Props = {
   copy: CsvStudioCopy;
@@ -14,6 +22,10 @@ type Props = {
 };
 
 export function CsvTablePreview({ copy, headers, rows }: Props) {
+  const { locale } = useI18n();
+  const colCopy = colCopyByLocale[locale];
+  const formatCount = (n: number) =>
+    locale === "id" ? n.toLocaleString("id-ID") : n.toLocaleString();
   const [search, setSearch] = useState("");
   const [columnFilters, setColumnFilters] = useState<Record<number, string>>({});
   const [page, setPage] = useState(1);
@@ -111,7 +123,7 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
               {headers.map((header, colIdx) => (
                 <th key={colIdx} scope="col">
                   <div className={styles.thInner}>
-                    <span>{header.trim() ? header : `Column ${colIdx + 1}`}</span>
+                    <span>{header.trim() ? header : `${colCopy.col} ${colIdx + 1}`}</span>
                     <input
                       type="text"
                       value={columnFilters[colIdx] ?? ""}
@@ -121,7 +133,7 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
                         setPage(1);
                       }}
                       placeholder={copy.filterColumnPlaceholder}
-                      aria-label={`Filter ${header.trim() || `Column ${colIdx + 1}`}`}
+                      aria-label={`${colCopy.filter} ${header.trim() || `${colCopy.col} ${colIdx + 1}`}`}
                       className={styles.colFilterInput}
                     />
                   </div>
@@ -154,12 +166,11 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
 
       <div className={styles.paginationBar}>
         <span className={styles.statsText}>
-          {copy.statsSummary(
-            visibleRows.length,
-            filteredRows.length,
-            rows.length,
-            headers.length
-          )}
+          {copy.statsSummary
+            .replace("{shown}", formatCount(visibleRows.length))
+            .replace("{filtered}", formatCount(filteredRows.length))
+            .replace("{total}", formatCount(rows.length))
+            .replace("{cols}", String(headers.length))}
         </span>
         <div className={styles.pageControls}>
           <ActionButton
@@ -172,7 +183,9 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
             {copy.prevPage}
           </ActionButton>
           <span className={styles.pageIndicator}>
-            {copy.pageOf(safePage, totalPages)}
+            {copy.pageOf
+              .replace("{page}", String(safePage))
+              .replace("{total}", String(totalPages))}
           </span>
           <ActionButton
             variant="secondary"

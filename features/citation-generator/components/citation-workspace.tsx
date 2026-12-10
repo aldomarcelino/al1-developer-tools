@@ -56,18 +56,264 @@ import {
 import type { BibliographyProject, CslItem, FormattedCitationOutput } from "../lib/types";
 import { CitationEditor, SOURCE_TYPE_OPTIONS } from "./citation-editor";
 import { CitationGuide } from "./citation-guide";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const workspaceTabs = [
-  { value: "source", label: "Source" },
-  { value: "bibliography", label: "Bibliography" },
-  { value: "projects", label: "Projects" },
-] as const;
-const sourceTabs = [
-  { value: "lookup", label: "Find a source" },
-  { value: "manual", label: "Enter manually" },
-  { value: "import", label: "Import" },
-] as const;
+const copyByLocale = {
+  en: {
+    toolTitle: "Citation Generator",
+    toolSubtitle: "Find a source, review its citation, and build your bibliography.",
+    workspaceTabs: [
+      { value: "source", label: "Source" },
+      { value: "bibliography", label: "Bibliography" },
+      { value: "projects", label: "Projects" },
+    ] as const,
+    sourceTabs: [
+      { value: "lookup", label: "Find a source" },
+      { value: "manual", label: "Enter manually" },
+      { value: "import", label: "Import" },
+    ] as const,
+    referenceCount: (count: number) => (count === 1 ? "1 reference" : `${count} references`),
+    discardTitle: "Discard this draft?",
+    discardDesc: "Changes to this source have not been saved to the bibliography.",
+    discardLabel: "Discard draft",
+    openedProject: (name: string) => `Opened ${name}.`,
+    lookupEmptyError: "Enter a DOI, ISBN, PMID, URL, or title.",
+    lookupFound: "Source found. Review its details before adding it.",
+    lookupNotFound:
+      "No match found. Check the identifier, try another title, or enter the source manually.",
+    lookupFailed: "Search couldn’t finish. Try again or enter the source manually.",
+    titleRequired: "Enter a source title.",
+    refUpdated: "Reference updated.",
+    addedToBib: "Added to bibliography.",
+    viewBib: "View bibliography",
+    copiedSnack: "Copied to clipboard.",
+    copyFailedSnack:
+      "Couldn’t copy to the clipboard. You can select and copy the citation directly.",
+    importParseError: "Couldn’t read this import. Check the format and try again.",
+    importEmptyError: "Paste valid BibTeX, RIS, or a CSL-JSON array.",
+    importedSnack: (count: number) =>
+      `Imported ${count === 1 ? "1 reference" : `${count} references`}.`,
+    bulkNoDoi: "Enter at least one valid DOI.",
+    bulkNoMetadata: "No metadata found. Check the DOIs and try again.",
+    bulkImported: (found: number, total: number) => `Imported ${found} of ${total} DOIs.`,
+    bulkFailed: "Couldn’t finish the DOI lookup. Try again.",
+    invalidCsl: "Choose a valid .csl style file.",
+    loadedStyle: (name: string) => `Loaded ${name}.`,
+    styleReadFailed: "Couldn’t read this style file. Try selecting it again.",
+    bibExported: "Bibliography exported.",
+    bibExportFailed: "Export couldn’t finish. Try again or choose another format.",
+    customCslGroup: "Custom CSL",
+    citationStyle: "Citation style",
+    citationLanguage: "Citation language",
+    workspaceAria: "Citation workspace",
+    untitledProject: "Untitled project",
+    addSourceHeading: "Add a source",
+    sourceInputModeAria: "Source input mode",
+    lookupLabel: "DOI, ISBN, PMID, URL, or title",
+    lookupHint: (kind: string) => `Search by ${kind === "title" ? "title" : kind.toUpperCase()}`,
+    searching: "Searching…",
+    findSource: "Find source",
+    localNote: "Search sends the entered term. Projects stay in this browser.",
+    tryExample: "Try an example",
+    matchingSourcesAria: "Matching sources",
+    matchingSourcesCount: (n: number) => `${n} matching sources`,
+    dismiss: "Dismiss",
+    useSourceAria: (title: string) => `Use source ${title}`,
+    useSource: "Use source",
+    editReferenceHeading: "Edit reference",
+    sourceDetailsHeading: "Source details",
+    saveChanges: "Save changes",
+    addToBib: "Add to bibliography",
+    cancelEdit: "Cancel edit",
+    citationPreviewTitle: "Citation preview",
+    compareStyles: "Compare styles",
+    previewEmpty: "Enter a source title to preview its reference and in-text citations.",
+    importLabel: "BibTeX, RIS, or CSL-JSON",
+    importHint: "Paste bibliography entries from your reference manager.",
+    importEntriesBtn: "Import entries",
+    doisLabel: "DOIs",
+    doisHint: "Enter one DOI per line, up to 25.",
+    lookingUpDois: "Looking up DOIs…",
+    findAndImportDois: "Find and import DOIs",
+    bibHeading: "Bibliography",
+    copyAll: "Copy all",
+    bibEmpty: "Add or import a source to start this bibliography.",
+    exportFormat: "Export format",
+    exporting: "Exporting…",
+    download: "Download",
+    searchRefs: "Search references",
+    searchRefsPlaceholder: "Title, author, or DOI…",
+    sourceType: "Source type",
+    allTypes: "All types",
+    chapterOrTag: "Chapter or tag",
+    allChapters: "All chapters and tags",
+    noMatchingRefs: "No references match your search or filters.",
+    clearFilters: "Clear filters",
+    referencesAria: "References",
+    possibleDuplicate: "Possible duplicate",
+    metadataMatched: "Metadata matched",
+    copyInTextAria: (title: string) => `Copy in-text citation for ${title}`,
+    copyReference: "Copy reference",
+    editRefAria: (title: string) => `Edit reference ${title}`,
+    editBtn: "Edit",
+    deleteRefAria: (title: string) => `Delete reference ${title}`,
+    deleteRefTitle: "Delete this reference?",
+    deleteRefLabel: "Delete reference",
+    refDeleted: "Reference deleted.",
+    showingRefs: (visible: number, totalText: string) =>
+      `${visible} of ${totalText} shown. Copy all and download use the full project.`,
+    projectsHeading: "Projects",
+    newProjectName: (n: number) => `Project ${n}`,
+    newProjectBtn: "New project",
+    activeProjectName: "Active project name",
+    refQuality: "Reference quality",
+    issuesToReview: (n: number) =>
+      `${n} ${n === 1 ? "issue" : "issues"} to review in the bibliography`,
+    qualityEmpty: "Add references to check for missing details and duplicates.",
+    importCustomCsl: "Import a custom CSL style",
+    clearDataTitle: "Clear all local citation data?",
+    clearDataDesc:
+      "This removes all projects, references, and custom styles from this browser.",
+    clearDataLabel: "Clear local data",
+    dataCleared: "Local citation data cleared.",
+    output: {
+      referenceEntry: "Reference entry",
+      copyReference: "Copy reference",
+      parenthetical: "Parenthetical",
+      narrative: "Narrative",
+      footnote: "Footnote",
+      copyCitationAria: (label: string) => `Copy ${label.toLowerCase()} citation`,
+    },
+  },
+  id: {
+    toolTitle: "Generator Sitasi & Daftar Pustaka",
+    toolSubtitle: "Cari sumber referensi, periksa format sitasinya, dan susun daftar pustaka Anda.",
+    workspaceTabs: [
+      { value: "source", label: "Sumber" },
+      { value: "bibliography", label: "Daftar Pustaka" },
+      { value: "projects", label: "Proyek" },
+    ] as const,
+    sourceTabs: [
+      { value: "lookup", label: "Cari sumber" },
+      { value: "manual", label: "Isi manual" },
+      { value: "import", label: "Impor" },
+    ] as const,
+    referenceCount: (count: number) => `${count} referensi`,
+    discardTitle: "Buang draf ini?",
+    discardDesc: "Perubahan pada sumber ini belum disimpan ke daftar pustaka.",
+    discardLabel: "Buang draf",
+    openedProject: (name: string) => `Membuka ${name}.`,
+    lookupEmptyError: "Masukkan DOI, ISBN, PMID, URL, atau judul.",
+    lookupFound: "Sumber ditemukan. Periksa detailnya sebelum ditambahkan.",
+    lookupNotFound:
+      "Tidak ada hasil yang cocok. Periksa pengenal, coba judul lain, atau isi sumber secara manual.",
+    lookupFailed: "Pencarian tidak dapat diselesaikan. Coba lagi atau isi secara manual.",
+    titleRequired: "Masukkan judul sumber.",
+    refUpdated: "Referensi diperbarui.",
+    addedToBib: "Ditambahkan ke daftar pustaka.",
+    viewBib: "Lihat daftar pustaka",
+    copiedSnack: "Disalin ke clipboard.",
+    copyFailedSnack:
+      "Gagal menyalin ke clipboard. Anda dapat memilih dan menyalin sitasi secara langsung.",
+    importParseError: "Gagal membaca data impor ini. Periksa formatnya lalu coba lagi.",
+    importEmptyError: "Tempel BibTeX, RIS, atau array CSL-JSON yang valid.",
+    importedSnack: (count: number) => `Berhasil mengimpor ${count} referensi.`,
+    bulkNoDoi: "Masukkan minimal satu DOI yang valid.",
+    bulkNoMetadata: "Metadata tidak ditemukan. Periksa daftar DOI lalu coba lagi.",
+    bulkImported: (found: number, total: number) => `Berhasil mengimpor ${found} dari ${total} DOI.`,
+    bulkFailed: "Pencarian DOI gagal diselesaikan. Silakan coba lagi.",
+    invalidCsl: "Pilih file gaya .csl yang valid.",
+    loadedStyle: (name: string) => `Berhasil memuat ${name}.`,
+    styleReadFailed: "Gagal membaca file gaya ini. Coba pilih ulang.",
+    bibExported: "Daftar pustaka berhasil diekspor.",
+    bibExportFailed: "Ekspor gagal diselesaikan. Coba lagi atau pilih format lain.",
+    customCslGroup: "CSL Kustom",
+    citationStyle: "Gaya sitasi",
+    citationLanguage: "Bahasa sitasi",
+    workspaceAria: "Ruang kerja sitasi",
+    untitledProject: "Proyek tanpa judul",
+    addSourceHeading: "Tambah sumber",
+    sourceInputModeAria: "Mode input sumber",
+    lookupLabel: "DOI, ISBN, PMID, URL, atau judul",
+    lookupHint: (kind: string) =>
+      `Cari berdasarkan ${kind === "title" ? "judul" : kind.toUpperCase()}`,
+    searching: "Mencari…",
+    findSource: "Cari sumber",
+    localNote: "Pencarian hanya mengirim kata kunci yang dimasukkan. Proyek tetap di browser ini.",
+    tryExample: "Coba contoh",
+    matchingSourcesAria: "Sumber yang cocok",
+    matchingSourcesCount: (n: number) => `${n} sumber yang cocok`,
+    dismiss: "Tutup",
+    useSourceAria: (title: string) => `Gunakan sumber ${title}`,
+    useSource: "Gunakan sumber",
+    editReferenceHeading: "Edit referensi",
+    sourceDetailsHeading: "Detail sumber",
+    saveChanges: "Simpan perubahan",
+    addToBib: "Tambahkan ke daftar pustaka",
+    cancelEdit: "Batal edit",
+    citationPreviewTitle: "Pratinjau sitasi",
+    compareStyles: "Bandingkan gaya",
+    previewEmpty: "Masukkan judul sumber untuk melihat pratinjau daftar pustaka dan sitasi dalam teks.",
+    importLabel: "BibTeX, RIS, atau CSL-JSON",
+    importHint: "Tempel entri bibliografi dari manajer referensi Anda.",
+    importEntriesBtn: "Impor entri",
+    doisLabel: "Daftar DOI",
+    doisHint: "Masukkan satu DOI per baris, maksimal 25.",
+    lookingUpDois: "Mencari DOI…",
+    findAndImportDois: "Cari dan impor DOI",
+    bibHeading: "Daftar Pustaka",
+    copyAll: "Salin semua",
+    bibEmpty: "Tambahkan atau impor sumber untuk mulai menyusun daftar pustaka.",
+    exportFormat: "Format ekspor",
+    exporting: "Mengekspor…",
+    download: "Unduh",
+    searchRefs: "Cari referensi",
+    searchRefsPlaceholder: "Judul, penulis, atau DOI…",
+    sourceType: "Jenis sumber",
+    allTypes: "Semua jenis",
+    chapterOrTag: "Bab atau tag",
+    allChapters: "Semua bab dan tag",
+    noMatchingRefs: "Tidak ada referensi yang cocok dengan pencarian atau filter Anda.",
+    clearFilters: "Bersihkan filter",
+    referencesAria: "Referensi",
+    possibleDuplicate: "Kemungkinan duplikat",
+    metadataMatched: "Metadata cocok",
+    copyInTextAria: (title: string) => `Salin sitasi dalam teks untuk ${title}`,
+    copyReference: "Salin referensi",
+    editRefAria: (title: string) => `Edit referensi ${title}`,
+    editBtn: "Edit",
+    deleteRefAria: (title: string) => `Hapus referensi ${title}`,
+    deleteRefTitle: "Hapus referensi ini?",
+    deleteRefLabel: "Hapus referensi",
+    refDeleted: "Referensi dihapus.",
+    showingRefs: (visible: number, totalText: string) =>
+      `Menampilkan ${visible} dari ${totalText}. Salin semua dan unduh menggunakan seluruh proyek.`,
+    projectsHeading: "Proyek",
+    newProjectName: (n: number) => `Proyek ${n}`,
+    newProjectBtn: "Proyek baru",
+    activeProjectName: "Nama proyek aktif",
+    refQuality: "Kualitas referensi",
+    issuesToReview: (n: number) =>
+      `${n} catatan untuk diperiksa di daftar pustaka`,
+    qualityEmpty: "Tambahkan referensi untuk memeriksa kelengkapan detail dan potensi duplikat.",
+    importCustomCsl: "Impor gaya CSL kustom",
+    clearDataTitle: "Hapus semua data sitasi lokal?",
+    clearDataDesc:
+      "Tindakan ini menghapus seluruh proyek, referensi, dan gaya kustom dari browser ini.",
+    clearDataLabel: "Hapus data lokal",
+    dataCleared: "Data sitasi lokal dibersihkan.",
+    output: {
+      referenceEntry: "Entri daftar pustaka",
+      copyReference: "Salin referensi",
+      parenthetical: "Parentetik",
+      narrative: "Naratif",
+      footnote: "Catatan kaki",
+      copyCitationAria: (label: string) => `Salin sitasi ${label.toLowerCase()}`,
+    },
+  },
+} as const;
+
 const exportFormats = [
   { value: "docx", label: "Word (.docx)" },
   { value: "pdf", label: "PDF (.pdf)" },
@@ -90,8 +336,8 @@ const exportText = {
     ),
   csv: (project: BibliographyProject) => exportToCsv(project.items),
 };
-type WorkspaceView = (typeof workspaceTabs)[number]["value"];
-type InputMode = (typeof sourceTabs)[number]["value"];
+type WorkspaceView = "source" | "bibliography" | "projects";
+type InputMode = "lookup" | "manual" | "import";
 type ExportFormat = (typeof exportFormats)[number]["value"];
 type Confirmation = {
   title: string;
@@ -110,11 +356,9 @@ function createBlankDraft(): CslItem {
   };
 }
 
-function referenceCount(count: number) {
-  return count === 1 ? "1 reference" : `${count} references`;
-}
-
 export function CitationWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [store, setStore] = useState<CitationStoreState>(createDefaultCitationStore);
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<WorkspaceView>("source");
@@ -195,9 +439,9 @@ export function CitationWorkspace() {
   function confirmDiscard(action: () => void) {
     if (draftDirty) {
       setConfirmation({
-        title: "Discard this draft?",
-        description: "Changes to this source have not been saved to the bibliography.",
-        label: "Discard draft",
+        title: c.discardTitle,
+        description: c.discardDesc,
+        label: c.discardLabel,
         action,
       });
     } else action();
@@ -236,7 +480,7 @@ export function CitationWorkspace() {
       setBibChapterFilter("all");
       setInputMode("lookup");
       goTo("source");
-      showSnackbar(`Opened ${next.name}.`, "info");
+      showSnackbar(c.openedProject(next.name), "info");
     });
   }
 
@@ -244,7 +488,7 @@ export function CitationWorkspace() {
     event.preventDefault();
     if (detached) return;
     if (!query.trim()) {
-      setLookupError("Enter a DOI, ISBN, PMID, URL, or title.");
+      setLookupError(c.lookupEmptyError);
       lookupRef.current?.focus();
       return;
     }
@@ -257,17 +501,14 @@ export function CitationWorkspace() {
         if (draftDirty) setCandidates(result.items);
         else openDraft(result.items[0]);
         trackToolUsed("citation-generator");
-        showSnackbar("Source found. Review its details before adding it.", "success");
+        showSnackbar(c.lookupFound, "success");
       } else if (result.items.length > 1) {
         setCandidates(result.items);
       } else {
-        setLookupError(
-          result.error ??
-            "No match found. Check the identifier, try another title, or enter the source manually."
-        );
+        setLookupError(result.error ?? c.lookupNotFound);
       }
     } catch {
-      setLookupError("Search couldn’t finish. Try again or enter the source manually.");
+      setLookupError(c.lookupFailed);
     } finally {
       setLookingUp(false);
     }
@@ -276,7 +517,7 @@ export function CitationWorkspace() {
   function saveDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draftItem.title.trim()) {
-      setTitleError("Enter a source title.");
+      setTitleError(c.titleRequired);
       titleRef.current?.focus();
       return;
     }
@@ -295,11 +536,11 @@ export function CitationWorkspace() {
     resetDraft();
     if (editingBibId) {
       goTo("bibliography");
-      showSnackbar("Reference updated.", "success");
+      showSnackbar(c.refUpdated, "success");
     } else {
       requestAnimationFrame(() => titleRef.current?.focus());
-      showSnackbar("Added to bibliography.", "success", {
-        label: "View bibliography",
+      showSnackbar(c.addedToBib, "success", {
+        label: c.viewBib,
         onClick: () => goTo("bibliography"),
       });
     }
@@ -379,12 +620,9 @@ export function CitationWorkspace() {
           await navigator.clipboard.writeText(text);
         }
       } else await navigator.clipboard.writeText(text);
-      showSnackbar("Copied to clipboard.", "success");
+      showSnackbar(c.copiedSnack, "success");
     } catch {
-      showSnackbar(
-        "Couldn’t copy to the clipboard. You can select and copy the citation directly.",
-        "error"
-      );
+      showSnackbar(c.copyFailedSnack, "error");
     }
   }
 
@@ -419,18 +657,18 @@ export function CitationWorkspace() {
       } else if (/^TY\s+-\s/m.test(input)) parsed = parseRis(input);
       else if (/^@\w+\s*[({]/m.test(input)) parsed = parseBibtex(input);
     } catch {
-      setImportError("Couldn’t read this import. Check the format and try again.");
+      setImportError(c.importParseError);
       importRef.current?.focus();
       return;
     }
     if (!parsed.length) {
-      setImportError("Paste valid BibTeX, RIS, or a CSL-JSON array.");
+      setImportError(c.importEmptyError);
       importRef.current?.focus();
       return;
     }
     importReferences(parsed);
     setImportText("");
-    showSnackbar(`Imported ${referenceCount(parsed.length)}.`, "success");
+    showSnackbar(c.importedSnack(parsed.length), "success");
   }
 
   async function importDois(event: FormEvent<HTMLFormElement>) {
@@ -443,7 +681,7 @@ export function CitationWorkspace() {
       .map(({ normalized }) => normalized)
       .slice(0, 25);
     if (!dois.length) {
-      setBulkError("Enter at least one valid DOI.");
+      setBulkError(c.bulkNoDoi);
       bulkRef.current?.focus();
       return;
     }
@@ -455,14 +693,14 @@ export function CitationWorkspace() {
         if (result.items[0]) found.push(result.items[0]);
       }
       if (!found.length) {
-        setBulkError("No metadata found. Check the DOIs and try again.");
+        setBulkError(c.bulkNoMetadata);
         return;
       }
       importReferences(found);
       setBulkDoiText("");
-      showSnackbar(`Imported ${found.length} of ${dois.length} DOIs.`, "success");
+      showSnackbar(c.bulkImported(found.length, dois.length), "success");
     } catch {
-      setBulkError("Couldn’t finish the DOI lookup. Try again.");
+      setBulkError(c.bulkFailed);
     } finally {
       setBulkLoading(false);
     }
@@ -474,7 +712,7 @@ export function CitationWorkspace() {
     try {
       const xml = await file.text();
       if (!xml.includes("<style")) {
-        showSnackbar("Choose a valid .csl style file.", "error");
+        showSnackbar(c.invalidCsl, "error");
         return;
       }
       const id = createCitationId("csl");
@@ -485,9 +723,9 @@ export function CitationWorkspace() {
         styleId: id,
         customStyles: [...(entry.customStyles ?? []), { id, name, xml }],
       }));
-      showSnackbar(`Loaded ${name}.`, "success");
+      showSnackbar(c.loadedStyle(name), "success");
     } catch {
-      showSnackbar("Couldn’t read this style file. Try selecting it again.", "error");
+      showSnackbar(c.styleReadFailed, "error");
     }
   }
 
@@ -510,12 +748,9 @@ export function CitationWorkspace() {
                         : "text/plain",
               });
       downloadBlob(blob, `${project.name.trim() || "bibliography"}.${exportFormat}`);
-      showSnackbar("Bibliography exported.", "success");
+      showSnackbar(c.bibExported, "success");
     } catch {
-      showSnackbar(
-        "Export couldn’t finish. Try again or choose another format.",
-        "error"
-      );
+      showSnackbar(c.bibExportFailed, "error");
     } finally {
       setExporting(false);
     }
@@ -531,42 +766,42 @@ export function CitationWorkspace() {
       ...(project.customStyles ?? []).map((style) => ({
         value: style.id,
         label: style.name,
-        group: "Custom CSL",
+        group: c.customCslGroup,
       })),
     ],
-    [project.customStyles]
+    [project.customStyles, c.customCslGroup]
   );
   const warningCount = quality.issues.filter((issue) => issue.severity !== "info").length;
   const tabOptions = useMemo(
     () =>
-      workspaceTabs.map((tab) => ({
+      c.workspaceTabs.map((tab) => ({
         ...tab,
         badge:
           tab.value === "bibliography" && project.items.length
             ? project.items.length
             : undefined,
       })),
-    [project.items.length]
+    [project.items.length, c.workspaceTabs]
   );
   const formSettings = (
     <div className={styles.settings}>
       <div className={styles.selectField}>
-        <span>Citation style</span>
+        <span>{c.citationStyle}</span>
         <SearchableSelect
-          ariaLabel="Citation style"
+          ariaLabel={c.citationStyle}
           value={project.styleId}
           options={picks}
           onChange={(styleId) => updateProject((entry) => ({ ...entry, styleId }))}
         />
       </div>
       <CustomSelect
-        label="Citation language"
+        label={c.citationLanguage}
         layout="stacked"
         value={project.locale}
-        onChange={(locale) =>
+        onChange={(loc) =>
           updateProject((entry) => ({
             ...entry,
-            locale: locale as BibliographyProject["locale"],
+            locale: loc as BibliographyProject["locale"],
           }))
         }
         options={[
@@ -581,23 +816,23 @@ export function CitationWorkspace() {
     <div className={`workspace-page page-width ${styles.workspace}`}>
       <header className={styles.pageHeading}>
         <ToolHeader
-          title="Citation Generator"
+          title={c.toolTitle}
           toolSlug="citation-generator"
           icon={<Quote size={21} aria-hidden="true" />}
         />
-        <p>Find a source, review its citation, and build your bibliography.</p>
+        <p>{c.toolSubtitle}</p>
       </header>
       <div className={styles.workspaceBar}>
         <SegmentedTabs
           idPrefix="citation-workspace"
-          ariaLabel="Citation workspace"
+          ariaLabel={c.workspaceAria}
           value={view}
           onChange={setView}
           options={tabOptions}
           className={styles.workspaceTabs}
         />
         <span className={styles.projectContext}>
-          <Folder size={16} aria-hidden="true" /> {project.name || "Untitled project"}
+          <Folder size={16} aria-hidden="true" /> {project.name || c.untitledProject}
         </span>
       </div>
 
@@ -610,14 +845,14 @@ export function CitationWorkspace() {
           aria-labelledby="citation-workspace-tab-source"
         >
           <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>Add a source</h2>
+            <h2 className={styles.panelTitle}>{c.addSourceHeading}</h2>
             <SegmentedTabs
               idPrefix="citation-source"
               size="sm"
-              ariaLabel="Source input mode"
+              ariaLabel={c.sourceInputModeAria}
               value={inputMode}
               onChange={setInputMode}
-              options={sourceTabs}
+              options={c.sourceTabs}
               className={styles.sourceTabs}
             />
           </div>
@@ -636,17 +871,13 @@ export function CitationWorkspace() {
               <TextField
                 ref={lookupRef}
                 name="citation-lookup"
-                label="DOI, ISBN, PMID, URL, or title"
+                label={c.lookupLabel}
                 placeholder="e.g. 10.1038/s41586-020-2649-2"
                 spellCheck={false}
                 value={query}
                 error={lookupError}
                 readOnly={lookingUp}
-                hint={
-                  query.trim()
-                    ? `Search by ${detectedKind === "title" ? "title" : detectedKind.toUpperCase()}`
-                    : undefined
-                }
+                hint={query.trim() ? c.lookupHint(detectedKind) : undefined}
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setLookupError("");
@@ -660,13 +891,12 @@ export function CitationWorkspace() {
                 disabled={bulkLoading}
               >
                 <Search size={16} aria-hidden="true" />{" "}
-                {lookingUp ? "Searching…" : "Find source"}
+                {lookingUp ? c.searching : c.findSource}
               </ActionButton>
             </form>
             <div className={styles.toolbarRow}>
               <p className={styles.localNote}>
-                <ShieldCheck size={15} aria-hidden="true" /> Search sends the entered
-                term. Projects stay in this browser.
+                <ShieldCheck size={15} aria-hidden="true" /> {c.localNote}
               </p>
               <ActionButton
                 variant="ghost"
@@ -683,13 +913,13 @@ export function CitationWorkspace() {
                   })
                 }
               >
-                Try an example
+                {c.tryExample}
               </ActionButton>
             </div>
             {candidates.length > 0 && (
-              <section className={styles.candidateList} aria-label="Matching sources">
+              <section className={styles.candidateList} aria-label={c.matchingSourcesAria}>
                 <div className={styles.toolbarRow}>
-                  <h3 aria-live="polite">{candidates.length} matching sources</h3>
+                  <h3 aria-live="polite">{c.matchingSourcesCount(candidates.length)}</h3>
                   <ActionButton
                     size="sm"
                     variant="ghost"
@@ -698,7 +928,7 @@ export function CitationWorkspace() {
                       lookupRef.current?.focus();
                     }}
                   >
-                    Dismiss
+                    {c.dismiss}
                   </ActionButton>
                 </div>
                 {candidates.map((item) => (
@@ -723,10 +953,10 @@ export function CitationWorkspace() {
                     </div>
                     <ActionButton
                       size="sm"
-                      aria-label={`Use source ${item.title}`}
+                      aria-label={c.useSourceAria(item.title)}
                       onClick={() => openDraft(item)}
                     >
-                      Use source
+                      {c.useSource}
                     </ActionButton>
                   </article>
                 ))}
@@ -742,7 +972,7 @@ export function CitationWorkspace() {
             className={styles.composeGrid}
           >
             <form className={styles.editorFields} noValidate onSubmit={saveDraft}>
-              <h3>{editingBibId ? "Edit reference" : "Source details"}</h3>
+              <h3>{editingBibId ? c.editReferenceHeading : c.sourceDetailsHeading}</h3>
               <CitationEditor
                 item={draftItem}
                 titleRef={titleRef}
@@ -756,7 +986,7 @@ export function CitationWorkspace() {
               <div className={styles.toolbarGroup}>
                 <ActionButton type="submit" variant="primary">
                   <Plus size={16} aria-hidden="true" />
-                  {editingBibId ? "Save changes" : "Add to bibliography"}
+                  {editingBibId ? c.saveChanges : c.addToBib}
                 </ActionButton>
                 {editingBibId && (
                   <ActionButton
@@ -767,7 +997,7 @@ export function CitationWorkspace() {
                       })
                     }
                   >
-                    Cancel edit
+                    {c.cancelEdit}
                   </ActionButton>
                 )}
               </div>
@@ -777,15 +1007,16 @@ export function CitationWorkspace() {
                 <span className={styles.panelIcon}>
                   <Quote size={17} aria-hidden="true" />
                 </span>
-                <h3 id="citation-preview-title">Citation preview</h3>
+                <h3 id="citation-preview-title">{c.citationPreviewTitle}</h3>
               </div>
               {formSettings}
               {draftFormatted ? (
                 <>
-                  <CitationOutput output={draftFormatted} onCopy={copyText} />
+                  <CitationOutput output={draftFormatted} onCopy={copyText} labels={c.output} />
                   <Accordion
-                    title="Compare styles"
+                    title={c.compareStyles}
                     variant="inline"
+                    open={showCompare}
                     onToggle={(event) => setShowCompare(event.currentTarget.open)}
                   >
                     {showCompare && (
@@ -814,9 +1045,7 @@ export function CitationWorkspace() {
                   </Accordion>
                 </>
               ) : (
-                <p className={styles.empty}>
-                  Enter a source title to preview its reference and in-text citations.
-                </p>
+                <p className={styles.empty}>{c.previewEmpty}</p>
               )}
             </section>
           </div>
@@ -832,8 +1061,8 @@ export function CitationWorkspace() {
               <TextAreaField
                 ref={importRef}
                 name="bibliography-import"
-                label="BibTeX, RIS, or CSL-JSON"
-                hint="Paste bibliography entries from your reference manager."
+                label={c.importLabel}
+                hint={c.importHint}
                 rows={6}
                 spellCheck={false}
                 value={importText}
@@ -845,7 +1074,7 @@ export function CitationWorkspace() {
               />
               <div>
                 <ActionButton type="submit" variant="primary">
-                  <FileUp size={15} aria-hidden="true" /> Import entries
+                  <FileUp size={15} aria-hidden="true" /> {c.importEntriesBtn}
                 </ActionButton>
               </div>
             </form>
@@ -857,8 +1086,8 @@ export function CitationWorkspace() {
               <TextAreaField
                 ref={bulkRef}
                 name="bibliography-dois"
-                label="DOIs"
-                hint="Enter one DOI per line, up to 25."
+                label={c.doisLabel}
+                hint={c.doisHint}
                 rows={6}
                 spellCheck={false}
                 readOnly={bulkLoading}
@@ -876,7 +1105,7 @@ export function CitationWorkspace() {
                   loading={bulkLoading}
                   disabled={lookingUp}
                 >
-                  {bulkLoading ? "Looking up DOIs…" : "Find and import DOIs"}
+                  {bulkLoading ? c.lookingUpDois : c.findAndImportDois}
                 </ActionButton>
               </div>
             </form>
@@ -896,8 +1125,8 @@ export function CitationWorkspace() {
                 <BookMarked size={17} aria-hidden="true" />
               </span>
               <div>
-                <h2 className={styles.panelTitle}>Bibliography</h2>
-                <p className={styles.muted}>{referenceCount(project.items.length)}</p>
+                <h2 className={styles.panelTitle}>{c.bibHeading}</h2>
+                <p className={styles.muted}>{c.referenceCount(project.items.length)}</p>
               </div>
             </div>
             {project.items.length > 0 && (
@@ -909,16 +1138,16 @@ export function CitationWorkspace() {
                   )
                 }
               >
-                <Copy size={15} aria-hidden="true" /> Copy all
+                <Copy size={15} aria-hidden="true" /> {c.copyAll}
               </ActionButton>
             )}
           </div>
           {view === "bibliography" &&
             (project.items.length === 0 ? (
               <div className={styles.empty}>
-                <p>Add or import a source to start this bibliography.</p>
+                <p>{c.bibEmpty}</p>
                 <ActionButton variant="primary" onClick={() => goTo("source")}>
-                  <Plus size={15} aria-hidden="true" /> Add a source
+                  <Plus size={15} aria-hidden="true" /> {c.addSourceHeading}
                 </ActionButton>
               </div>
             ) : (
@@ -927,7 +1156,7 @@ export function CitationWorkspace() {
                   {formSettings}
                   <div className={styles.exportGroup}>
                     <CustomSelect
-                      label="Export format"
+                      label={c.exportFormat}
                       layout="stacked"
                       value={exportFormat}
                       onChange={(format) => setExportFormat(format as ExportFormat)}
@@ -939,7 +1168,7 @@ export function CitationWorkspace() {
                       loading={exporting}
                     >
                       <Download size={15} aria-hidden="true" />{" "}
-                      {exporting ? "Exporting…" : "Download"}
+                      {exporting ? c.exporting : c.download}
                     </ActionButton>
                   </div>
                 </div>
@@ -947,29 +1176,29 @@ export function CitationWorkspace() {
                   <TextField
                     name="reference-search"
                     type="search"
-                    label="Search references"
-                    placeholder="Title, author, or DOI…"
+                    label={c.searchRefs}
+                    placeholder={c.searchRefsPlaceholder}
                     value={bibSearch}
                     onChange={(event) => setBibSearch(event.target.value)}
                   />
                   <CustomSelect
-                    label="Source type"
+                    label={c.sourceType}
                     layout="stacked"
                     value={bibTypeFilter}
                     onChange={setBibTypeFilter}
                     options={[
-                      { value: "all", label: "All types" },
+                      { value: "all", label: c.allTypes },
                       ...SOURCE_TYPE_OPTIONS,
                     ]}
                   />
                   {chapters.length > 0 && (
                     <CustomSelect
-                      label="Chapter or tag"
+                      label={c.chapterOrTag}
                       layout="stacked"
                       value={activeChapter}
                       onChange={setBibChapterFilter}
                       options={[
-                        { value: "all", label: "All chapters and tags" },
+                        { value: "all", label: c.allChapters },
                         ...chapters.map((chapter) => ({
                           value: chapter,
                           label: chapter,
@@ -980,7 +1209,7 @@ export function CitationWorkspace() {
                 </div>
                 {visibleIds.length === 0 && (
                   <div className={styles.empty}>
-                    <p>No references match your search or filters.</p>
+                    <p>{c.noMatchingRefs}</p>
                     <ActionButton
                       onClick={() => {
                         setBibSearch("");
@@ -988,12 +1217,12 @@ export function CitationWorkspace() {
                         setBibChapterFilter("all");
                       }}
                     >
-                      Clear filters
+                      {c.clearFilters}
                     </ActionButton>
                   </div>
                 )}
                 {visibleIds.length > 0 && (
-                  <div className={styles.references} aria-label="References">
+                  <div className={styles.references} aria-label={c.referencesAria}>
                     {visibleIds.map((id) => {
                       const item = references.get(id);
                       const output = bibliography.byId[id];
@@ -1017,8 +1246,7 @@ export function CitationWorkspace() {
                               )}
                               {duplicateIds.has(id) && (
                                 <span className={styles.warningPill}>
-                                  <AlertTriangle size={14} aria-hidden="true" /> Possible
-                                  duplicate
+                                  <AlertTriangle size={14} aria-hidden="true" /> {c.possibleDuplicate}
                                 </span>
                               )}
                               {issue && (
@@ -1029,8 +1257,7 @@ export function CitationWorkspace() {
                               )}
                               {item._verified && (
                                 <span className={styles.verified}>
-                                  <CheckCircle2 size={14} aria-hidden="true" /> Metadata
-                                  matched
+                                  <CheckCircle2 size={14} aria-hidden="true" /> {c.metadataMatched}
                                 </span>
                               )}
                             </div>
@@ -1039,7 +1266,7 @@ export function CitationWorkspace() {
                             <ActionButton
                               size="sm"
                               onClick={() => copyText(output.inTextParenthetical)}
-                              aria-label={`Copy in-text citation for ${item.title}`}
+                              aria-label={c.copyInTextAria(item.title)}
                             >
                               <Copy size={13} aria-hidden="true" />{" "}
                               {output.inTextParenthetical}
@@ -1054,25 +1281,25 @@ export function CitationWorkspace() {
                                   )
                                 }
                               >
-                                Copy reference
+                                {c.copyReference}
                               </ActionButton>
                               <ActionButton
                                 size="sm"
                                 onClick={() => openDraft(item, true)}
-                                aria-label={`Edit reference ${item.title}`}
+                                aria-label={c.editRefAria(item.title)}
                               >
-                                Edit
+                                {c.editBtn}
                               </ActionButton>
                               <ActionButton
                                 size="sm"
                                 iconOnly
                                 dangerHover
-                                aria-label={`Delete reference ${item.title}`}
+                                aria-label={c.deleteRefAria(item.title)}
                                 onClick={() => {
                                   setConfirmation({
-                                    title: "Delete this reference?",
+                                    title: c.deleteRefTitle,
                                     description: item.title,
-                                    label: "Delete reference",
+                                    label: c.deleteRefLabel,
                                     action: () => {
                                       updateProject((entry) => ({
                                         ...entry,
@@ -1081,7 +1308,7 @@ export function CitationWorkspace() {
                                         ),
                                       }));
                                       if (editingBibId === id) resetDraft();
-                                      showSnackbar("Reference deleted.", "info");
+                                      showSnackbar(c.refDeleted, "info");
                                       goTo("bibliography");
                                     },
                                   });
@@ -1097,8 +1324,7 @@ export function CitationWorkspace() {
                   </div>
                 )}
                 <p className={styles.muted} role="status">
-                  {visibleIds.length} of {referenceCount(project.items.length)} shown.
-                  Copy all and download use the full project.
+                  {c.showingRefs(visibleIds.length, c.referenceCount(project.items.length))}
                 </p>
               </>
             ))}
@@ -1112,18 +1338,18 @@ export function CitationWorkspace() {
           aria-labelledby="citation-workspace-tab-projects"
         >
           <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>Projects</h2>
+            <h2 className={styles.panelTitle}>{c.projectsHeading}</h2>
             <ActionButton
               variant="primary"
               disabled={detached}
               onClick={() =>
                 switchProject(
-                  createEmptyProject(`Project ${store.projects.length + 1}`),
+                  createEmptyProject(c.newProjectName(store.projects.length + 1)),
                   true
                 )
               }
             >
-              <Plus size={15} aria-hidden="true" /> New project
+              <Plus size={15} aria-hidden="true" /> {c.newProjectBtn}
             </ActionButton>
           </div>
           <div className={styles.grid2}>
@@ -1136,13 +1362,13 @@ export function CitationWorkspace() {
                   disabled={detached}
                   onClick={() => switchProject(entry)}
                 >
-                  <span>{entry.name || "Untitled project"}</span>
-                  <small>{referenceCount(entry.items.length)}</small>
+                  <span>{entry.name || c.untitledProject}</span>
+                  <small>{c.referenceCount(entry.items.length)}</small>
                 </ActionButton>
               ))}
               <TextField
                 name="project-name"
-                label="Active project name"
+                label={c.activeProjectName}
                 value={project.name}
                 onChange={(event) =>
                   updateProject((entry) => ({ ...entry, name: event.target.value }))
@@ -1151,24 +1377,21 @@ export function CitationWorkspace() {
             </div>
             <div className={styles.editorFields}>
               <div className={styles.preview}>
-                <h3>Reference quality</h3>
+                <h3>{c.refQuality}</h3>
                 {project.items.length > 0 ? (
                   <div className={styles.toolbarRow}>
                     <strong className={styles.score}>{quality.score}%</strong>
                     <span className={styles.muted}>
-                      {warningCount} {warningCount === 1 ? "issue" : "issues"} to review
-                      in the bibliography
+                      {c.issuesToReview(warningCount)}
                     </span>
                   </div>
                 ) : (
-                  <p className={styles.muted}>
-                    Add references to check for missing details and duplicates.
-                  </p>
+                  <p className={styles.muted}>{c.qualityEmpty}</p>
                 )}
               </div>
               <DropArea
                 variant="compact"
-                title="Import a custom CSL style"
+                title={c.importCustomCsl}
                 accept=".csl,application/xml,text/xml"
                 onFiles={uploadStyle}
                 privacyLabel={false}
@@ -1180,10 +1403,9 @@ export function CitationWorkspace() {
                   disabled={detached}
                   onClick={() =>
                     setConfirmation({
-                      title: "Clear all local citation data?",
-                      description:
-                        "This removes all projects, references, and custom styles from this browser.",
-                      label: "Clear local data",
+                      title: c.clearDataTitle,
+                      description: c.clearDataDesc,
+                      label: c.clearDataLabel,
                       action: () => {
                         void clearCitationStore().then(() => {
                           setStore(createDefaultCitationStore());
@@ -1200,13 +1422,13 @@ export function CitationWorkspace() {
                           setBibChapterFilter("all");
                           setInputMode("lookup");
                           goTo("source");
-                          showSnackbar("Local citation data cleared.", "info");
+                          showSnackbar(c.dataCleared, "info");
                         });
                       },
                     })
                   }
                 >
-                  <Trash2 size={15} aria-hidden="true" /> Clear local data
+                  <Trash2 size={15} aria-hidden="true" /> {c.clearDataLabel}
                 </ActionButton>
               </div>
             </div>
@@ -1234,14 +1456,16 @@ export function CitationWorkspace() {
 function CitationOutput({
   output,
   onCopy,
+  labels,
 }: {
   output: FormattedCitationOutput;
   onCopy: (text: string, html?: string) => void;
+  labels: (typeof copyByLocale)["en" | "id"]["output"];
 }) {
   return (
     <div className={styles.output}>
       <div className={styles.outputCard}>
-        <h4>Reference entry</h4>
+        <h4>{labels.referenceEntry}</h4>
         <div
           className={styles.formattedCitation}
           dangerouslySetInnerHTML={{ __html: output.bibliographyHtml }}
@@ -1250,14 +1474,14 @@ function CitationOutput({
           size="sm"
           onClick={() => onCopy(output.bibliographyText, output.bibliographyHtml)}
         >
-          <Copy size={14} aria-hidden="true" /> Copy reference
+          <Copy size={14} aria-hidden="true" /> {labels.copyReference}
         </ActionButton>
       </div>
       {(
         [
-          ["Parenthetical", output.inTextParenthetical],
-          ["Narrative", output.inTextNarrative],
-          ["Footnote", output.footnoteText, output.footnoteHtml],
+          [labels.parenthetical, output.inTextParenthetical],
+          [labels.narrative, output.inTextNarrative],
+          [labels.footnote, output.footnoteText, output.footnoteHtml],
         ] as const
       )
         .filter(([, text]) => Boolean(text))
@@ -1268,7 +1492,7 @@ function CitationOutput({
             <ActionButton
               size="sm"
               iconOnly
-              aria-label={`Copy ${label.toLowerCase()} citation`}
+              aria-label={labels.copyCitationAria(label)}
               onClick={() => onCopy(text!, html)}
             >
               <Copy size={14} aria-hidden="true" />

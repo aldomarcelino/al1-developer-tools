@@ -16,46 +16,46 @@ import {
 import { toolCopy, type Tool } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import type { Locale } from "@/lib/i18n/config";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
 import styles from "../student-toolkit.module.css";
 
 const groups = [
-  { id: "assignments", icon: Files },
-  { id: "coursework", icon: BookOpen },
-  { id: "graduation", icon: GraduationCap },
+  { id: "study", icon: BookOpen },
+  { id: "writing", icon: Files },
+  { id: "planning", icon: GraduationCap },
 ] as const;
 
 const workflow = [
-  { slug: "image-to-pdf", icon: "imagepdf" },
-  { slug: "pdf-merge-split", icon: "pdf" },
-  { slug: "pdf-compressor", icon: "pdfcompress" },
+  { slug: "latex-editor", icon: "latex" },
+  { slug: "citation-generator", icon: "quote" },
+  { slug: "pdf-compare", icon: "pdfcompare" },
 ] as const;
 
 const copy = {
   id: {
     allToolkits: "Semua paket alat",
     studentToolkit: "Alat untuk mahasiswa",
-    compress: "Kompres PDF",
+    compress: "Buka Dashboard Mahasiswa",
     browse: "Lihat semua alat",
-    workflow: "Siapkan PDF tugas",
+    workflow: "Siapkan laporan & sitasi",
     steps: [
-      "Ubah foto menjadi PDF",
-      "Gabung dan urutkan halaman",
-      "Cek batas ukuran setelah kompres",
+      "Tulis persamaan di Editor LaTeX",
+      "Buat sitasi APA, IEEE, atau MLA",
+      "Bandingkan revisi PDF akhir",
     ],
     directory: "Alat sesuai kebutuhan",
     groups: {
-      assignments: {
-        title: "Berkas tugas",
-        description: "Siapkan dan cek dokumen sebelum diunggah.",
+      study: {
+        title: "Belajar, sains & riset",
+        description: "Tulis laporan LaTeX, buat sitasi, plot grafik, dan hitung cepat.",
       },
-      coursework: {
-        title: "Belajar & praktikum",
-        description: "Tulis laporan, cek perhitungan, dan atur waktu belajar.",
+      writing: {
+        title: "Catatan, tulisan & dokumen",
+        description: "Susun catatan Markdown, konversi dokumen, dan periksa jumlah kata.",
       },
-      graduation: {
-        title: "Skripsi & kelulusan",
-        description: "Susun target SKS, tinjau revisi, dan rapikan naskah.",
+      planning: {
+        title: "Jadwal, skripsi & fokus",
+        description: "Susun rencana SKS, jadwal kuliah, dan sesi belajar fokus.",
       },
     },
     other: "Paket alat lainnya",
@@ -64,27 +64,27 @@ const copy = {
   en: {
     allToolkits: "All toolkits",
     studentToolkit: "Student toolkit",
-    compress: "Compress a PDF",
+    compress: "Open Student Dashboard",
     browse: "Browse student tools",
-    workflow: "Get a PDF ready to submit",
+    workflow: "Write and cite a lab report",
     steps: [
-      "Turn photos into a PDF",
-      "Merge and reorder pages",
-      "Compress and check the size limit",
+      "Write equations in LaTeX Editor",
+      "Format APA, IEEE, or MLA citations",
+      "Compare final PDF revisions",
     ],
     directory: "Find tools by task",
     groups: {
-      assignments: {
-        title: "Assignment files",
-        description: "Prepare and check documents before uploading them.",
+      study: {
+        title: "Study, math & research",
+        description: "Write LaTeX reports, format citations, plot graphs, and run calculations.",
       },
-      coursework: {
-        title: "Study & lab work",
-        description: "Write reports, check calculations, and plan study sessions.",
+      writing: {
+        title: "Writing, notes & docs",
+        description: "Draft in Markdown, convert study documents, and review drafts.",
       },
-      graduation: {
-        title: "Thesis & graduation",
-        description: "Plan your credits, review revisions, and format your draft.",
+      planning: {
+        title: "Schedule, thesis & focus",
+        description: "Plan credits, build class schedules, and time focused study sessions.",
       },
     },
     other: "Other toolkits",
@@ -95,12 +95,14 @@ const copy = {
 export function StudentToolkitPage({
   audience,
   locale,
+  audiences,
 }: {
   audience: AudienceToolkit & { tools: Tool[] };
   locale: Locale;
+  audiences: AudienceDictionary;
 }) {
   const labels = copy[locale];
-  const intro = audienceCopy(audience, locale);
+  const intro = applyAudienceCopy(audience, audiences);
   const tools = new Map(
     audience.tools.map((tool) => [tool.slug, toolCopy(tool, locale)])
   );
@@ -118,7 +120,7 @@ export function StudentToolkitPage({
           <h1>{intro.headline}</h1>
           <p className={styles.lead}>{intro.description}</p>
           <div className={styles.actions}>
-            <Link href="/tools/pdf-compressor" className={styles.primary}>
+            <Link href="/student-dashboard" className={styles.primary}>
               {labels.compress} <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <a href="#student-tools" className={styles.secondary}>
@@ -230,7 +232,7 @@ export function StudentToolkitPage({
                 prefetch={false}
                 className={styles.otherPill}
               >
-                {audienceCopy(toolkit, locale).name}
+                {audiences[toolkit.slug].name}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             ))}

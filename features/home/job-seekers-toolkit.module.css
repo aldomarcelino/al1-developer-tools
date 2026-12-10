@@ -168,7 +168,7 @@
   border-radius: 14px;
   border: 1px solid var(--ink);
   background: #ffffff;
-  color: #191a15;
+  color: var(--ink);
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
@@ -188,8 +188,8 @@
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  border: 1px solid #191a15;
-  background: #f6fa70;
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -205,7 +205,7 @@
 
 .packetSub {
   font-size: 11px;
-  color: #525252;
+  color: var(--muted);
   display: block;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .workflowBox {
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
   border-radius: 18px;
   background: var(--section-card);
   padding: 18px;
@@ -372,8 +372,8 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--radius-button);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, #ffffff 25%, transparent);
+  background: color-mix(in srgb, #ffffff 8%, transparent);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;

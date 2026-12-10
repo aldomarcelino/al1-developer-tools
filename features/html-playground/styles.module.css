@@ -20,7 +20,7 @@
   border-radius: 14px;
   background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 3%, transparent);
   min-height: 640px;
   height: 700px;
 }
@@ -92,7 +92,7 @@
 }
 
 :global(.vscode-tab:hover):where(.scope, .scope *) {
-  background: rgba(128, 128, 128, 0.06);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--text);
 }
 
@@ -122,28 +122,28 @@
 }
 
 :global(.vscode-tab-badge.badge-html):where(.scope, .scope *) {
-  color: #e34c26;
-  background: rgba(227, 76, 38, 0.12);
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 12%, transparent);
 }
 
 :global(.vscode-tab-badge.badge-css):where(.scope, .scope *) {
-  color: #2563eb;
-  background: rgba(37, 99, 235, 0.12);
+  color: var(--palette-lilac);
+  background: color-mix(in srgb, var(--palette-lilac) 12%, transparent);
 }
 
 :global(.vscode-tab-badge.badge-js):where(.scope, .scope *) {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.16);
+  color: var(--accent-orange);
+  background: color-mix(in srgb, var(--palette-orange) 16%, transparent);
 }
 
 :global([data-theme="dark"] .vscode-tab-badge.badge-css):where(.scope, .scope *) {
-  color: #60a5fa;
-  background: rgba(96, 165, 250, 0.15);
+  color: var(--palette-lilac);
+  background: color-mix(in srgb, var(--palette-lilac) 15%, transparent);
 }
 
 :global([data-theme="dark"] .vscode-tab-badge.badge-js):where(.scope, .scope *) {
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.15);
+  color: var(--palette-orange);
+  background: color-mix(in srgb, var(--palette-orange) 15%, transparent);
 }
 
 :global(.vscode-tabbar-meta):where(.scope, .scope *) {
@@ -193,7 +193,7 @@
   white-space: pre !important;
   overflow: auto !important;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 :global(.code-highlight-layer.wrap):where(.scope, .scope *),
@@ -226,47 +226,47 @@
 }
 
 :global(.code-input-layer::selection):where(.scope, .scope *) {
-  background: rgba(56, 189, 248, 0.25);
+  background: color-mix(in srgb, var(--palette-lilac) 25%, transparent);
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
 
 /* Light Mode Syntax Colors */
 :global(.tok-keyword):where(.scope, .scope *) {
-  color: #7c3aed;
+  color: var(--palette-lilac);
   font-weight: 550;
 }
 :global(.tok-string):where(.scope, .scope *) {
-  color: #15803d;
+  color: var(--green-dark);
 }
 :global(.tok-comment):where(.scope, .scope *) {
-  color: #94a3b8;
+  color: var(--palette-lilac);
   font-style: italic;
 }
 :global(.tok-number):where(.scope, .scope *),
 :global(.tok-boolean):where(.scope, .scope *) {
-  color: #c2410c;
+  color: var(--error);
 }
 :global(.tok-function):where(.scope, .scope *) {
-  color: #0369a1;
+  color: var(--lilac-dark);
 }
 :global(.tok-type):where(.scope, .scope *) {
-  color: #0f766e;
+  color: var(--lilac-dark);
 }
 :global(.tok-variable):where(.scope, .scope *) {
-  color: #1e293b;
+  color: var(--lilac-dark);
 }
 :global(.tok-operator):where(.scope, .scope *) {
-  color: #0284c7;
+  color: var(--palette-lilac);
 }
 :global(.tok-punctuation):where(.scope, .scope *) {
-  color: #64748b;
+  color: var(--palette-lilac);
 }
 :global(.tok-tag):where(.scope, .scope *) {
-  color: #be123c;
+  color: var(--error);
 }
 :global(.tok-attribute):where(.scope, .scope *) {
-  color: #b45309;
+  color: var(--accent-orange);
 }
 :global(.tok-text):where(.scope, .scope *) {
   color: var(--text);
@@ -274,38 +274,38 @@
 
 /* Dark Mode Syntax Colors (VS Code Dark+ inspired) */
 :global([data-theme="dark"] .tok-keyword):where(.scope, .scope *) {
-  color: #c586c0;
+  color: var(--palette-lilac);
 }
 :global([data-theme="dark"] .tok-string):where(.scope, .scope *) {
-  color: #ce9178;
+  color: var(--error);
 }
 :global([data-theme="dark"] .tok-comment):where(.scope, .scope *) {
-  color: #6a9955;
+  color: var(--palette-green);
 }
 :global([data-theme="dark"] .tok-number):where(.scope, .scope *),
 :global([data-theme="dark"] .tok-boolean):where(.scope, .scope *) {
-  color: #b5cea8;
+  color: var(--palette-mint);
 }
 :global([data-theme="dark"] .tok-function):where(.scope, .scope *) {
-  color: #dcdcaa;
+  color: var(--palette-lime);
 }
 :global([data-theme="dark"] .tok-type):where(.scope, .scope *) {
-  color: #4ec9b0;
+  color: var(--palette-green);
 }
 :global([data-theme="dark"] .tok-variable):where(.scope, .scope *) {
-  color: #9cdcfe;
+  color: var(--palette-lilac);
 }
 :global([data-theme="dark"] .tok-operator):where(.scope, .scope *) {
-  color: #d4d4d4;
+  color: var(--border);
 }
 :global([data-theme="dark"] .tok-punctuation):where(.scope, .scope *) {
-  color: #808080;
+  color: var(--muted);
 }
 :global([data-theme="dark"] .tok-tag):where(.scope, .scope *) {
-  color: #569cd6;
+  color: var(--palette-lilac);
 }
 :global([data-theme="dark"] .tok-attribute):where(.scope, .scope *) {
-  color: #9cdcfe;
+  color: var(--palette-lilac);
 }
 
 /* ---- Preview Column ---- */
@@ -332,7 +332,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
 }
 
 :global(.playground-iframe):where(.scope, .scope *) {
@@ -340,7 +340,7 @@
   height: 100%;
   border: 0;
   display: block;
-  background: #fff;
+  background: #ffffff;
 }
 
 /* ---- Console Panel ---- */
@@ -372,7 +372,7 @@
   font-size: 10px;
   font-weight: 700;
   background: var(--accent);
-  color: #fff;
+  color: #ffffff;
   border-radius: 999px;
   padding: 1px 7px;
   min-width: 18px;
@@ -394,7 +394,7 @@
   max-height: 160px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   font-family: var(--font-code);
   font-size: 12px;
   line-height: 20px;
@@ -405,7 +405,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 4px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 :global(.console-entry:last-child):where(.scope, .scope *) {
@@ -424,23 +424,23 @@
 }
 
 :global(.console-log .console-type):where(.scope, .scope *) {
-  color: #64748b;
-  background: rgba(100, 116, 139, 0.1);
+  color: var(--palette-lilac);
+  background: color-mix(in srgb, var(--palette-lilac) 10%, transparent);
 }
 
 :global(.console-warn .console-type):where(.scope, .scope *) {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.12);
+  color: var(--accent-orange);
+  background: color-mix(in srgb, var(--palette-orange) 12%, transparent);
 }
 
 :global(.console-error .console-type):where(.scope, .scope *) {
-  color: #dc2626;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
 :global(.console-info .console-type):where(.scope, .scope *) {
-  color: #2563eb;
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--palette-lilac);
+  background: color-mix(in srgb, var(--palette-lilac) 10%, transparent);
 }
 
 :global(.console-text):where(.scope, .scope *) {
@@ -450,11 +450,11 @@
 }
 
 :global(.console-error .console-text):where(.scope, .scope *) {
-  color: #dc2626;
+  color: var(--error);
 }
 
 :global(.console-warn .console-text):where(.scope, .scope *) {
-  color: #b45309;
+  color: var(--accent-orange);
 }
 
 :global(.console-empty):where(.scope, .scope *) {

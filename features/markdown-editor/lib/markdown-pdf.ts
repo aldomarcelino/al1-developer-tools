@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { downloadBlob } from "@/lib/browser/download";
 import { sanitizeMarkdownFilename } from "./markdown";
 
@@ -41,7 +42,7 @@ export async function exportMarkdownToPdf(
     min-height: 1123px; /* Standard A4 height at 96 DPI */
     padding: 48px 52px;
     background-color: #ffffff;
-    color: #1e293b;
+    color: #191a15;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 13.5px;
     line-height: 1.65;
@@ -60,8 +61,8 @@ export async function exportMarkdownToPdf(
         font-weight: 700;
         margin: 24px 0 14px;
         padding-bottom: 8px;
-        border-bottom: 1.5px solid #e2e8f0;
-        color: #0f172a;
+        border-bottom: 1.5px solid #eea6f2;
+        color: #191a15;
       }
       .markdown-pdf-render-root h1:first-child {
         margin-top: 0;
@@ -71,14 +72,14 @@ export async function exportMarkdownToPdf(
         font-weight: 650;
         margin: 20px 0 12px;
         padding-bottom: 6px;
-        border-bottom: 1px solid #e2e8f0;
-        color: #0f172a;
+        border-bottom: 1px solid #eea6f2;
+        color: #191a15;
       }
       .markdown-pdf-render-root h3 {
         font-size: 15px;
         font-weight: 650;
         margin: 16px 0 8px;
-        color: #0f172a;
+        color: #191a15;
       }
       .markdown-pdf-render-root h4,
       .markdown-pdf-render-root h5,
@@ -86,45 +87,45 @@ export async function exportMarkdownToPdf(
         font-size: 13px;
         font-weight: 650;
         margin: 14px 0 6px;
-        color: #1e293b;
+        color: #191a15;
       }
       .markdown-pdf-render-root p {
         margin: 10px 0;
-        color: #334155;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root a {
-        color: #0d9488;
+        color: #28a576;
         text-decoration: underline;
       }
       .markdown-pdf-render-root strong {
         font-weight: 650;
-        color: #0f172a;
+        color: #191a15;
       }
       .markdown-pdf-render-root em {
         font-style: italic;
       }
       .markdown-pdf-render-root del {
         text-decoration: line-through;
-        color: #94a3b8;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root blockquote {
         margin: 14px 0;
         padding: 10px 16px;
-        background: #f8fafc;
-        border-left: 3.5px solid #0e363c;
+        background: #eea6f2;
+        border-left: 3.5px solid #191a15;
         border-radius: 0 6px 6px 0;
-        color: #1e293b;
+        color: #191a15;
       }
       .markdown-pdf-render-root hr.md-hr {
         margin: 22px 0;
         border: 0;
-        border-top: 1px solid #e2e8f0;
+        border-top: 1px solid #eea6f2;
       }
       .markdown-pdf-render-root ul.md-list,
       .markdown-pdf-render-root ol.md-list {
         margin: 10px 0;
         padding-left: 24px;
-        color: #334155;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root ul.md-task-list {
         list-style: none;
@@ -141,8 +142,8 @@ export async function exportMarkdownToPdf(
         position: relative;
         margin: 14px 0;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border: 1px solid #eea6f2;
+        background: #eea6f2;
         padding: 12px 14px;
       }
       .markdown-pdf-render-root .code-lang-badge {
@@ -154,7 +155,7 @@ export async function exportMarkdownToPdf(
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #64748b;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root pre.md-code-block {
         margin: 0;
@@ -162,20 +163,20 @@ export async function exportMarkdownToPdf(
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 12px;
         line-height: 1.55;
-        color: #0f172a;
+        color: #191a15;
       }
       .markdown-pdf-render-root code.md-inline-code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 12px;
-        background: #f1f5f9;
-        color: #0f172a;
+        background: #eea6f2;
+        color: #191a15;
         padding: 2px 5px;
         border-radius: 4px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #eea6f2;
       }
       .markdown-pdf-render-root .md-table-wrapper {
         margin: 14px 0;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #eea6f2;
         border-radius: 8px;
         overflow: hidden;
       }
@@ -185,16 +186,16 @@ export async function exportMarkdownToPdf(
         font-size: 12.5px;
       }
       .markdown-pdf-render-root table.md-table th {
-        background: #f1f5f9;
+        background: #eea6f2;
         padding: 8px 12px;
         font-weight: 650;
-        color: #0f172a;
-        border-bottom: 1px solid #e2e8f0;
+        color: #191a15;
+        border-bottom: 1px solid #eea6f2;
       }
       .markdown-pdf-render-root table.md-table td {
         padding: 8px 12px;
-        border-bottom: 1px solid #e2e8f0;
-        color: #334155;
+        border-bottom: 1px solid #eea6f2;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root table.md-table tr:last-child td {
         border-bottom: 0;
@@ -218,28 +219,28 @@ export async function exportMarkdownToPdf(
       }
       .markdown-pdf-render-root .md-alert-note {
         border-color: rgba(59, 130, 246, 0.4);
-        background: #eff6ff;
-        color: #1e40af;
+        background: #eea6f2;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root .md-alert-tip {
         border-color: rgba(34, 197, 94, 0.4);
-        background: #f0fdf4;
-        color: #166534;
+        background: #26d88d;
+        color: #28a576;
       }
       .markdown-pdf-render-root .md-alert-warning {
         border-color: rgba(245, 158, 11, 0.4);
-        background: #fffbeb;
-        color: #92400e;
+        background: #ff861f;
+        color: #ff861f;
       }
       .markdown-pdf-render-root .md-alert-important {
         border-color: rgba(168, 85, 247, 0.4);
-        background: #faf5ff;
-        color: #6b21a8;
+        background: #eea6f2;
+        color: #eea6f2;
       }
       .markdown-pdf-render-root .md-alert-caution {
         border-color: rgba(239, 68, 68, 0.4);
-        background: #fef2f2;
-        color: #991b1b;
+        background: #ff0000;
+        color: #ff0000;
       }
       .markdown-pdf-render-root img.md-img {
         max-width: 100%;
@@ -272,7 +273,7 @@ export async function exportMarkdownToPdf(
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "#ffffff",
+      backgroundColor: BRAND_COLORS.surface,
       windowWidth: 794,
     });
 
@@ -317,7 +318,7 @@ export async function exportMarkdownToPdf(
         sliceCanvas.height = sliceHeight;
         const ctx = sliceCanvas.getContext("2d");
         if (ctx) {
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = BRAND_COLORS.surface;
           ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
           ctx.drawImage(
             canvas,

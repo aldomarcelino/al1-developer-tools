@@ -1,6 +1,8 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
+import { useI18n } from "@/lib/i18n/context";
 import { useState } from "react";
 import { Palette, Copy, Check, ArrowLeftRight } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -10,7 +12,7 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { parseColor, colorFormats, contrastRatio } from "../lib/color";
 import styles from "@/styles/shared/toolkit.module.css";
 import local from "../styles.module.css";
-function inspect(value: string) {
+function inspect(value: string, invalidColor: string, showDetails: boolean) {
   try {
     const rgb = parseColor(value);
     return { rgb, formats: colorFormats(rgb), error: "" };
@@ -18,51 +20,55 @@ function inspect(value: string) {
     return {
       rgb: null,
       formats: null,
-      error: error instanceof Error ? error.message : "Invalid color.",
+      error: showDetails && error instanceof Error ? error.message : invalidColor,
     };
   }
 }
 export function ColorWorkspace() {
-  const [value, setValue] = useState("#103E3B");
-  const [foreground, setForeground] = useState("#103E3B");
-  const [background, setBackground] = useState("#F5F9EF");
+  const { locale, t } = useI18n();
+  const copy = t.colorTools;
+  const inspectColor = (value: string) => inspect(value, copy.invalid, locale === "en");
+  const [value, setValue] = useState(BRAND_COLORS.ink);
+  const [foreground, setForeground] = useState(BRAND_COLORS.ink);
+  const [background, setBackground] = useState(BRAND_COLORS.lime);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [copied, setCopied] = useState("");
-  const color = inspect(value),
-    fg = inspect(foreground),
-    bg = inspect(background);
+  const color = inspectColor(value),
+    fg = inspectColor(foreground),
+    bg = inspectColor(background);
   const ratio = fg.rgb && bg.rgb ? contrastRatio(fg.rgb, bg.rgb) : null;
-  async function copy(text: string) {
+  async function copyValue(text: string) {
     try {
       await navigator.clipboard.writeText(text);
       trackToolUsed("color-tools");
       setCopied(text);
-      showSnackbar(`Copied ${text}.`);
+      showSnackbar(copy.copied.replace("{value}", () => text));
     } catch {
-      showSnackbar("Could not copy. Select the value and copy it manually.", "error");
+      showSnackbar(copy.copyFailed, "error");
     }
   }
   return (
     <div className={`workspace-page page-width ${styles.toolkit}`}>
-      <ToolHeader toolSlug="color-tools" title="Color Tools" icon={<Palette size={24} />} />
+      <ToolHeader
+        toolSlug="color-tools"
+        title="Color Tools"
+        icon={<Palette size={24} />}
+      />
       <div className={`${styles.layout} ${local.layout}`}>
-        <section
-          className={`${styles.panel} ${local.panel}`}
-          aria-label="Color converter"
-        >
+        <section className={`${styles.panel} ${local.panel}`} aria-label={copy.converter}>
           <div className={local.heading}>
-            <h2>Convert a color</h2>
+            <h2>{copy.convert}</h2>
           </div>
           <div className={styles.colorInput}>
             <label className={styles.field}>
-              HEX, RGB, or HSL
+              {copy.formats}
               <input
                 value={value}
                 maxLength={100}
                 spellCheck={false}
                 onChange={(event) => {
                   setValue(event.target.value);
-                  if (inspect(event.target.value)) trackToolUsed("color-tools");
+                  if (inspectColor(event.target.value)) trackToolUsed("color-tools");
                   setCopied("");
                   dismissSnackbar();
                 }}
@@ -71,8 +77,8 @@ export function ColorWorkspace() {
             </label>
             <input
               type="color"
-              aria-label="Pick color"
-              value={color.formats?.hex ?? "#103e3b"}
+              aria-label={copy.pick}
+              value={color.formats?.hex ?? BRAND_COLORS.ink}
               onChange={(event) => setValue(event.target.value)}
             />
           </div>
@@ -81,7 +87,7 @@ export function ColorWorkspace() {
               <div
                 className={local.swatch}
                 style={{ backgroundColor: color.formats.hex }}
-                aria-label={`Color preview ${color.formats.hex}`}
+                aria-label={copy.preview.replace("{value}", color.formats.hex)}
               />
               <div className={local.formats}>
                 {Object.entries(color.formats).map(([label, text]) => (
@@ -97,10 +103,10 @@ export function ColorWorkspace() {
                       success={copied === text && !!snackbar}
                       title={
                         copied === text && snackbar
-                          ? `${label.toUpperCase()} copied`
-                          : `Copy ${label.toUpperCase()}`
+                          ? copy.formatCopied.replace("{format}", label.toUpperCase())
+                          : copy.copyFormat.replace("{format}", label.toUpperCase())
                       }
-                      onClick={() => copy(text)}
+                      onClick={() => copyValue(text)}
                     >
                       {copied === text && snackbar ? (
                         <Check size={15} aria-hidden="true" />
@@ -112,13 +118,13 @@ export function ColorWorkspace() {
                 ))}
               </div>
               <div className={local.transfer}>
-                <p className={styles.hint}>Try this color in the contrast checker</p>
+                <p className={styles.hint}>{copy.tryContrast}</p>
                 <div className={styles.row}>
                   <ActionButton onClick={() => setForeground(color.formats!.hex)}>
-                    Use as text
+                    {copy.useText}
                   </ActionButton>
                   <ActionButton onClick={() => setBackground(color.formats!.hex)}>
-                    Use as background
+                    {copy.useBackground}
                   </ActionButton>
                 </div>
               </div>
@@ -128,23 +134,17 @@ export function ColorWorkspace() {
               {color.error}
             </p>
           )}
-          <p className={`${styles.hint} ${local.footer}`}>
-            Accepts 3- or 6-digit HEX, RGB values or percentages, and HSL. Colors are
-            opaque; HSL output is rounded to one decimal.
-          </p>
+          <p className={`${styles.hint} ${local.footer}`}>{copy.supported}</p>
         </section>
-        <section
-          className={`${styles.panel} ${local.panel}`}
-          aria-label="Contrast checker"
-        >
+        <section className={`${styles.panel} ${local.panel}`} aria-label={copy.checker}>
           <div className={local.heading}>
-            <h2>Check text contrast</h2>
+            <h2>{copy.check}</h2>
           </div>
           <div className={local.contrastInputs}>
             {(
               [
-                ["Text color", foreground, setForeground, fg],
-                ["Background color", background, setBackground, bg],
+                [copy.textColor, foreground, setForeground, fg],
+                [copy.backgroundColor, background, setBackground, bg],
               ] as const
             ).map(([label, text, update, info]) => (
               <div className={styles.colorInput} key={label}>
@@ -160,8 +160,11 @@ export function ColorWorkspace() {
                 </label>
                 <input
                   type="color"
-                  aria-label={`Pick ${label.toLowerCase()}`}
-                  value={info.formats?.hex ?? "#ffffff"}
+                  aria-label={copy.pickNamed.replace(
+                    "{label}",
+                    label.toLocaleLowerCase(locale)
+                  )}
+                  value={info.formats?.hex ?? BRAND_COLORS.surface}
                   onChange={(event) => update(event.target.value)}
                 />
               </div>
@@ -176,7 +179,7 @@ export function ColorWorkspace() {
               }}
             >
               <ArrowLeftRight size={14} />
-              Swap colors
+              {copy.swap}
             </ActionButton>
           </div>
           {ratio !== null ? (
@@ -185,28 +188,32 @@ export function ColorWorkspace() {
                 className={styles.contrastPreview}
                 style={{ color: fg.formats!.hex, backgroundColor: bg.formats!.hex }}
               >
-                <strong>A little more clarity.</strong>
-                <p>
-                  Useful tools. Less effort. The quick brown fox jumps over the lazy dog.
-                </p>
+                <strong>{copy.exampleHeading}</strong>
+                <p>{copy.example}</p>
               </div>
               <div>
-                <strong className={styles.ratio}>{ratio.toFixed(2)}:1</strong>
-                <p className={styles.hint}>Contrast ratio · WCAG 2 text thresholds</p>
+                <strong className={styles.ratio}>
+                  {ratio.toLocaleString(locale === "id" ? "id-ID" : "en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                  :1
+                </strong>
+                <p className={styles.hint}>{copy.ratio}</p>
               </div>
               <div className={styles.checkGrid}>
                 {[
-                  ["AA normal", 4.5],
-                  ["AAA normal", 7],
-                  ["AA large", 3],
-                  ["AAA large", 4.5],
+                  [copy.aaNormal, 4.5],
+                  [copy.aaaNormal, 7],
+                  [copy.aaLarge, 3],
+                  [copy.aaaLarge, 4.5],
                 ].map(([label, threshold]) => (
                   <div className={styles.check} key={label}>
                     <span>{label}</span>
                     <strong
                       className={ratio >= Number(threshold) ? styles.pass : styles.fail}
                     >
-                      {ratio >= Number(threshold) ? "Pass" : "Fail"}
+                      {ratio >= Number(threshold) ? copy.pass : copy.fail}
                     </strong>
                   </div>
                 ))}
@@ -217,10 +224,7 @@ export function ColorWorkspace() {
               {fg.error || bg.error}
             </p>
           )}
-          <p className={`${styles.hint} ${local.footer}`}>
-            Large text is at least 24 px regular or about 19 px bold. Pass/fail uses the
-            unrounded ratio and checks this color pair only.
-          </p>
+          <p className={`${styles.hint} ${local.footer}`}>{copy.largeText}</p>
         </section>
       </div>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -498,25 +499,25 @@ export function ResizerWorkspace() {
                   <button
                     type="button"
                     className={`${styles.bgBtn} ${
-                      bgColor === "#ffffff" ? styles.bgBtnActive : ""
+                      bgColor === BRAND_COLORS.surface ? styles.bgBtnActive : ""
                     }`}
-                    onClick={() => setBgColor("#ffffff")}
+                    onClick={() => setBgColor(BRAND_COLORS.surface)}
                   >
                     White
                   </button>
                   <button
                     type="button"
                     className={`${styles.bgBtn} ${
-                      bgColor === "#000000" ? styles.bgBtnActive : ""
+                      bgColor === BRAND_COLORS.ink ? styles.bgBtnActive : ""
                     }`}
-                    onClick={() => setBgColor("#000000")}
+                    onClick={() => setBgColor(BRAND_COLORS.ink)}
                   >
                     Black
                   </button>
                   <label className={styles.customColorWrap} title="Custom background color">
                     <input
                       type="color"
-                      value={bgColor === "transparent" ? "#ffffff" : bgColor}
+                      value={bgColor === "transparent" ? BRAND_COLORS.surface : bgColor}
                       onChange={(e) => setBgColor(e.target.value)}
                       className={styles.colorPicker}
                     />

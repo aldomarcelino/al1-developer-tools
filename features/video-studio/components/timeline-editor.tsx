@@ -1,0 +1,370 @@
+"use client";
+
+import React, { useRef, useState } from "react";
+import {
+  Scissors,
+  Copy,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
+  Magnet,
+} from "lucide-react";
+import { computeClipOutputDuration, formatTimestamp } from "../lib/media-engine/time";
+import type { MediaAsset, TimelineProject, VideoClip } from "../lib/media-engine/types";
+import s from "../styles.module.css";
+
+interface TimelineEditorProps {
+  project: TimelineProject;
+  assetsMap: Map<string, MediaAsset>;
+  selectedClipId: string | null;
+  playheadTime: number;
+  totalDuration: number;
+  onSelectClip: (clipId: string) => void;
+  onSeek: (time: number) => void;
+  onSplitAtPlayhead: () => void;
+  onDuplicateClip: (clipId: string) => void;
+  onDeleteClip: (clipId: string) => void;
+  onReorderClip: (fromIndex: number, toIndex: number) => void;
+  onTrimClip: (clipId: string, inPoint: number, outPoint: number) => void;
+}
+
+export function TimelineEditor({
+  project,
+  assetsMap,
+  selectedClipId,
+  playheadTime,
+  totalDuration,
+  onSelectClip,
+  onSeek,
+  onSplitAtPlayhead,
+  onDuplicateClip,
+  onDeleteClip,
+  onReorderClip,
+  onTrimClip,
+}: TimelineEditorProps) {
+  const [pxPerSecond, setPxPerSecond] = useState(40);
+  const [snapEnabled, setSnapEnabled] = useState(true);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [trimDrag, setTrimDrag] = useState<{
+    clip: VideoClip;
+    edge: "left" | "right";
+    startX: number;
+    maxDuration: number;
+  } | null>(null);
+
+  const displayDuration = Math.max(10, totalDuration + 2);
+  const trackWidth = Math.max(600, Math.round(displayDuration * pxPerSecond));
+  const selectedIndex = project.videoClips.findIndex((c) => c.id === selectedClipId);
+
+  const handleRulerPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, e.clientX - rect.left);
+    let time = Math.min(totalDuration, x / pxPerSecond);
+
+    if (snapEnabled) {
+      for (const clip of project.videoClips) {
+        const end = clip.startTime + computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed);
+        if (Math.abs(time - clip.startTime) < 0.25) time = clip.startTime;
+        if (Math.abs(time - end) < 0.25) time = end;
+      }
+    }
+    onSeek(Math.max(0, time));
+  };
+
+  const handleTrimMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!trimDrag) return;
+    const dx = e.clientX - trimDrag.startX;
+    const dt = (dx / pxPerSecond) * trimDrag.clip.speed;
+
+    if (trimDrag.edge === "left") {
+      const nextIn = Math.max(
+        0,
+        Math.min(trimDrag.clip.outPoint - 0.2, trimDrag.clip.inPoint + dt)
+      );
+      onTrimClip(trimDrag.clip.id, Number(nextIn.toFixed(2)), trimDrag.clip.outPoint);
+    } else {
+      const nextOut = Math.min(
+        trimDrag.maxDuration,
+        Math.max(trimDrag.clip.inPoint + 0.2, trimDrag.clip.outPoint + dt)
+      );
+      onTrimClip(trimDrag.clip.id, trimDrag.clip.inPoint, Number(nextOut.toFixed(2)));
+    }
+  };
+
+  const tickStep = pxPerSecond >= 60 ? 2 : pxPerSecond >= 30 ? 5 : 10;
+  const ticks: number[] = [];
+  for (let t = 0; t <= displayDuration; t += tickStep) {
+    ticks.push(t);
+  }
+
+  return (
+    <section
+      className={s.timelineCard}
+      aria-label="Timeline Editor"
+      onPointerMove={handleTrimMove}
+      onPointerUp={() => setTrimDrag(null)}
+      onPointerLeave={() => setTrimDrag(null)}
+    >
+      <div className={s.timelineToolbar}>
+        <div className={s.topBarGroup}>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={onSplitAtPlayhead}
+            disabled={project.videoClips.length === 0}
+            title="Split at playhead (S)"
+          >
+            <Scissors size={14} />
+            Split
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => selectedClipId && onDuplicateClip(selectedClipId)}
+            disabled={!selectedClipId}
+            title="Duplicate clip (Ctrl/Cmd+D)"
+          >
+            <Copy size={14} />
+            Duplicate
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => selectedClipId && onDeleteClip(selectedClipId)}
+            disabled={!selectedClipId || project.videoClips.length <= 1}
+            title="Remove clip (Delete)"
+          >
+            <Trash2 size={14} />
+            Delete
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => selectedIndex > 0 && onReorderClip(selectedIndex, selectedIndex - 1)}
+            disabled={selectedIndex <= 0}
+            aria-label="Move clip earlier"
+            title="Move clip earlier"
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() =>
+              selectedIndex >= 0 &&
+              selectedIndex < project.videoClips.length - 1 &&
+              onReorderClip(selectedIndex, selectedIndex + 1)
+            }
+            disabled={selectedIndex < 0 || selectedIndex >= project.videoClips.length - 1}
+            aria-label="Move clip later"
+            title="Move clip later"
+          >
+            <ChevronRight size={14} />
+          </button>
+        </div>
+
+        <div className={s.topBarGroup}>
+          <button
+            type="button"
+            className={`${s.iconBtn} ${snapEnabled ? s.iconBtnActive : ""}`}
+            onClick={() => setSnapEnabled((v) => !v)}
+            title="Snap to clip boundaries"
+          >
+            <Magnet size={14} />
+            Snap
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => setPxPerSecond((z) => Math.max(15, z - 10))}
+            aria-label="Zoom out timeline"
+          >
+            <ZoomOut size={14} />
+          </button>
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => setPxPerSecond((z) => Math.min(120, z + 10))}
+            aria-label="Zoom in timeline"
+          >
+            <ZoomIn size={14} />
+          </button>
+        </div>
+      </div>
+
+      <div className={s.timelineScrollArea}>
+        <div ref={canvasRef} className={s.timelineCanvas} style={{ width: trackWidth }}>
+          {/* Time Ruler */}
+          <div className={s.timeRuler} onPointerDown={handleRulerPointer}>
+            {ticks.map((t) => (
+              <div key={t} className={s.rulerTick} style={{ left: t * pxPerSecond }}>
+                {formatTimestamp(t)}
+              </div>
+            ))}
+          </div>
+
+          {/* Primary Video Track (Orange) */}
+          <div className={s.trackRow} aria-label="Video track">
+            {project.videoClips.map((clip, idx) => {
+              const asset = assetsMap.get(clip.assetId);
+              const outDur = computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed);
+              const left = clip.startTime * pxPerSecond;
+              const width = Math.max(36, outDur * pxPerSecond);
+              const selected = clip.id === selectedClipId;
+              const maxDur = asset?.duration || clip.outPoint;
+
+              return (
+                <div
+                  key={clip.id}
+                  className={`${s.clipBlock} ${s.clipVideo} ${selected ? s.clipSelected : ""}`}
+                  style={{ left, width }}
+                  onClick={() => onSelectClip(clip.id)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Clip ${idx + 1}: ${asset?.name ?? "Video"}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectClip(clip.id);
+                    }
+                  }}
+                >
+                  {selected && (
+                    <div
+                      className={`${s.trimHandle} ${s.trimHandleLeft}`}
+                      title="Drag to trim start"
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setTrimDrag({
+                          clip,
+                          edge: "left",
+                          startX: e.clientX,
+                          maxDuration: maxDur,
+                        });
+                      }}
+                    />
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      overflow: "hidden",
+                      width: "100%",
+                      paddingLeft: selected ? 8 : 0,
+                      paddingRight: selected ? 8 : 0,
+                    }}
+                  >
+                    {asset?.thumbnails[0] && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={asset.thumbnails[0]}
+                        alt=""
+                        style={{
+                          width: 34,
+                          height: 26,
+                          objectFit: "cover",
+                          borderRadius: 4,
+                          border: "1px solid rgba(0,0,0,0.25)",
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        fontWeight: 700,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {asset?.name ?? "Clip"} ({formatTimestamp(outDur)})
+                    </span>
+                  </div>
+                  {selected && (
+                    <div
+                      className={`${s.trimHandle} ${s.trimHandleRight}`}
+                      title="Drag to trim end"
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        setTrimDrag({
+                          clip,
+                          edge: "right",
+                          startX: e.clientX,
+                          maxDuration: maxDur,
+                        });
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Background Audio Track (Lavender) */}
+          {project.audioClips.length > 0 && (
+            <div className={`${s.trackRow} ${s.trackRowCompact}`} aria-label="Audio track">
+              {project.audioClips.map((ac) => {
+                const asset = assetsMap.get(ac.assetId);
+                const dur = Math.max(0.5, ac.outPoint - ac.inPoint);
+                return (
+                  <div
+                    key={ac.id}
+                    className={`${s.clipBlock} ${s.clipAudio}`}
+                    style={{
+                      left: ac.startTime * pxPerSecond,
+                      width: Math.max(48, dur * pxPerSecond),
+                    }}
+                  >
+                    <span style={{ fontSize: "0.72rem", fontWeight: 700, whiteSpace: "nowrap" }}>
+                      ♪ {asset?.name ?? "Background Audio"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Subtitle Track (Soft Pink) */}
+          {project.subtitles.length > 0 && (
+            <div className={`${s.trackRow} ${s.trackRowCompact}`} aria-label="Subtitle track">
+              {project.subtitles.map((sub) => (
+                <div
+                  key={sub.id}
+                  className={`${s.clipBlock} ${s.clipSubtitle}`}
+                  style={{
+                    left: sub.startTime * pxPerSecond,
+                    width: Math.max(24, (sub.endTime - sub.startTime) * pxPerSecond),
+                  }}
+                  onClick={() => onSeek(sub.startTime)}
+                  title={sub.text}
+                >
+                  <span
+                    style={{
+                      fontSize: "0.7rem",
+                      fontWeight: 700,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {sub.text}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Playhead */}
+          <div className={s.playheadLine} style={{ left: playheadTime * pxPerSecond }}>
+            <div className={s.playheadKnob} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

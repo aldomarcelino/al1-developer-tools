@@ -22,7 +22,9 @@ import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { downloadBlob } from "@/lib/browser/download";
 import type { Locale } from "@/lib/i18n/config";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { parseLocalDate } from "../lib/attention";
 import { generateIcsCalendar } from "../lib/import-export";
 import { getCompanyAvatarColor, getCompanyInitials, inferEventCategory } from "../lib/model";

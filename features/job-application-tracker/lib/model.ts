@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   SUBMITTED_STAGES,
   type ApplicationPriority,
@@ -591,12 +592,12 @@ export function getCompanyInitials(companyName: string): string {
 }
 
 const AVATAR_PALETTE = [
-  "#FFAB48", // Soft orange
-  "#C9D9FF", // Periwinkle
-  "#E5A3E9", // Lilac
-  "#FAFF91", // Lemon yellow
-  "#62E6AA", // Mint
-  "#FFB9AE", // Soft coral
+  BRAND_COLORS.orange, // Soft orange
+  BRAND_COLORS.lilac, // Periwinkle
+  BRAND_COLORS.lilac, // Lilac
+  BRAND_COLORS.lime, // Lemon yellow
+  BRAND_COLORS.green, // Mint
+  BRAND_COLORS.error, // Soft coral
 ];
 
 export function getCompanyAvatarColor(companyName: string): string {

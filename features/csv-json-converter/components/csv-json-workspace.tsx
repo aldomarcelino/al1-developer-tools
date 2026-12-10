@@ -40,7 +40,6 @@ import {
   type ParsedCsvTable,
   type TabularResult,
 } from "../lib/csv-json";
-import { getCsvStudioCopy } from "../lib/i18n";
 import { CsvTablePreview } from "./csv-table-preview";
 import styles from "../styles.module.css";
 import ui from "@/styles/shared/toolkit.module.css";
@@ -53,9 +52,14 @@ const jsonSample =
   '[\n  {"id":"00123","name":"Ramu","team":"Product","note":"Hello, world"},\n  {"id":"00456","name":"Dina","team":"Engineering","note":"Keeps IDs like 00123 as text"}\n]';
 
 export function CsvJsonWorkspace() {
-  const { locale } = useI18n();
-  const copy = getCsvStudioCopy(locale);
+  const { locale, t } = useI18n();
+  const copy = t.csvStudio;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  const formatCount = useCallback(
+    (n: number) => (locale === "id" ? n.toLocaleString("id-ID") : n.toLocaleString()),
+    [locale]
+  );
 
   const [mode, setMode] = useState<WorkspaceMode>("csv-studio");
   const [delimiter, setDelimiter] = useState<Delimiter>(",");
@@ -106,7 +110,10 @@ export function CsvJsonWorkspace() {
         if (!overrideDelimiter) setDetectedDelimiter(chosenDelimiter);
         setTable(parsed);
         setUndoRows(null);
-        const msg = copy.loadedFile(name, parsed.rows.length, parsed.headers.length);
+        const msg = copy.loadedFile
+          .replace("{name}", name)
+          .replace("{rows}", formatCount(parsed.rows.length))
+          .replace("{cols}", String(parsed.headers.length));
         setNotice(msg);
         showSnackbar(msg, "success");
         trackToolUsed("csv-json-converter");
@@ -118,7 +125,7 @@ export function CsvJsonWorkspace() {
         setLoading(false);
       }
     },
-    [copy, hasHeader, showSnackbar]
+    [copy.loadedFile, formatCount, hasHeader, showSnackbar]
   );
 
   const handleStudioFiles = useCallback(
@@ -191,7 +198,8 @@ export function CsvJsonWorkspace() {
 
   const applyCleaning = (
     fn: (rows: string[][]) => { rows: string[][]; affectedRows: number },
-    messageFn: (count: number) => string
+    toastTemplate: string,
+    noneText: string
   ) => {
     if (!table) return;
     const result = fn(table.rows);
@@ -199,7 +207,10 @@ export function CsvJsonWorkspace() {
       setUndoRows(table.rows);
       setTable({ ...table, rows: result.rows });
     }
-    const msg = messageFn(result.affectedRows);
+    const msg =
+      result.affectedRows > 0
+        ? toastTemplate.replace("{count}", formatCount(result.affectedRows))
+        : noneText;
     setNotice(msg);
     showSnackbar(msg, result.affectedRows > 0 ? "success" : "info");
   };
@@ -228,7 +239,10 @@ export function CsvJsonWorkspace() {
       `${base}-cleaned.${ext}`
     );
     trackToolUsed("csv-json-converter");
-    showSnackbar(copy.exportedCsvToast(table.rows.length), "success");
+    showSnackbar(
+      copy.exportedCsvToast.replace("{rows}", formatCount(table.rows.length)),
+      "success"
+    );
   };
 
   const handleExportStudioJson = () => {
@@ -240,7 +254,10 @@ export function CsvJsonWorkspace() {
       `${base}.json`
     );
     trackToolUsed("csv-json-converter");
-    showSnackbar(copy.exportedJsonToast(table.rows.length), "success");
+    showSnackbar(
+      copy.exportedJsonToast.replace("{rows}", formatCount(table.rows.length)),
+      "success"
+    );
   };
 
   const handleCopyStudioJson = async () => {
@@ -250,7 +267,10 @@ export function CsvJsonWorkspace() {
       await navigator.clipboard.writeText(jsonOut);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-      showSnackbar(copy.copiedJsonToast(table.rows.length), "success");
+      showSnackbar(
+        copy.copiedJsonToast.replace("{rows}", formatCount(table.rows.length)),
+        "success"
+      );
     } catch {
       showSnackbar("Clipboard write failed.", "error");
     }
@@ -427,21 +447,37 @@ export function CsvJsonWorkspace() {
                 <div className={styles.toolbarCluster} role="group" aria-label={copy.cleanGroupLabel}>
                   <ActionButton
                     variant="secondary"
-                    onClick={() => applyCleaning(trimTableWhitespace, copy.trimmedToast)}
+                    onClick={() =>
+                      applyCleaning(
+                        trimTableWhitespace,
+                        copy.trimmedToast,
+                        copy.trimmedNone
+                      )
+                    }
                   >
                     <Eraser size={14} />
                     {copy.trimAction}
                   </ActionButton>
                   <ActionButton
                     variant="secondary"
-                    onClick={() => applyCleaning(removeEmptyRows, copy.removedEmptyToast)}
+                    onClick={() =>
+                      applyCleaning(
+                        removeEmptyRows,
+                        copy.removedEmptyToast,
+                        copy.removedEmptyNone
+                      )
+                    }
                   >
                     {copy.removeEmptyAction}
                   </ActionButton>
                   <ActionButton
                     variant="secondary"
                     onClick={() =>
-                      applyCleaning(removeDuplicateRows, copy.removedDupesToast)
+                      applyCleaning(
+                        removeDuplicateRows,
+                        copy.removedDupesToast,
+                        copy.removedDupesNone
+                      )
                     }
                   >
                     {copy.removeDuplicatesAction}
@@ -485,7 +521,8 @@ export function CsvJsonWorkspace() {
 
               {table.headerAdjustments.length > 0 && (
                 <div className={styles.warningBanner} role="status">
-                  {copy.headerAdjustmentNotice(
+                  {copy.headerAdjustmentNotice.replace(
+                    "{items}",
                     table.headerAdjustments
                       .map((adj) => `"${adj.original || "(empty)"}" → "${adj.resolved}"`)
                       .join(", ")

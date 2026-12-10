@@ -1,5 +1,7 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
+import { useI18n } from "@/lib/i18n/context";
 import React, { useRef, useState, useEffect } from "react";
 import { X, Eraser, Check } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -11,24 +13,25 @@ interface SignatureModalProps {
   onSave: (imageDataUrl: string) => void;
 }
 
-const PEN_COLORS = [
-  { value: "#000000", label: "Black" },
-  { value: "#1e3a8a", label: "Navy Blue" },
-  { value: "#b91c1c", label: "Dark Red" },
-] as const;
-
-const STROKE_WIDTHS = [
-  { value: 2, label: "Fine" },
-  { value: 3.5, label: "Medium" },
-  { value: 5, label: "Thick" },
-] as const;
-
 export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps) {
+  const copy = useI18n().t.pdfSignature;
+  const PEN_COLORS = [
+    { value: BRAND_COLORS.ink, label: copy.black },
+    { value: BRAND_COLORS.lilac, label: copy.navy },
+    { value: BRAND_COLORS.error, label: copy.red },
+  ] as const;
+
+  const STROKE_WIDTHS = [
+    { value: 2, label: copy.fine },
+    { value: 3.5, label: copy.medium },
+    { value: 5, label: copy.thick },
+  ] as const;
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isDrawing = useRef(false);
   const hasStrokes = useRef(false);
-  const [penColor, setPenColor] = useState<string>("#000000");
+  const [penColor, setPenColor] = useState<string>(BRAND_COLORS.ink);
   const [strokeWidth, setStrokeWidth] = useState<number>(3.5);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -148,7 +151,7 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
   const handleSave = () => {
     const canvas = canvasRef.current;
     if (!canvas || !hasStrokes.current) {
-      setErrorMessage("Please draw your signature before adding.");
+      setErrorMessage(copy.missing);
       return;
     }
 
@@ -182,7 +185,7 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
     }
 
     if (!found) {
-      setErrorMessage("Canvas is empty. Draw a signature first.");
+      setErrorMessage(copy.empty);
       return;
     }
 
@@ -222,15 +225,15 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
       <div ref={dialogRef} className={styles.modalContainer}>
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderTitle}>
-            <h3 id="signature-modal-title">Draw Signature</h3>
-            <p>Draw your signature with your finger, stylus, or mouse pointer.</p>
+            <h3 id="signature-modal-title">{copy.draw}</h3>
+            <p>{copy.instructions}</p>
           </div>
           <button
             type="button"
             className={styles.modalCloseBtn}
             onClick={onClose}
-            title="Close modal"
-            aria-label="Close signature dialog"
+            title={copy.close}
+            aria-label={copy.closeSignature}
           >
             <X size={18} />
           </button>
@@ -239,7 +242,7 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
         <div className={styles.modalBody}>
           <div className={styles.signatureToolbar}>
             <div className={styles.signatureOptionGroup}>
-              <span className={styles.optionLabel}>Pen Color:</span>
+              <span className={styles.optionLabel}>{copy.penColor}</span>
               <div className={styles.colorPills}>
                 {PEN_COLORS.map((c) => (
                   <button
@@ -249,14 +252,14 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
                     style={{ backgroundColor: c.value }}
                     onClick={() => setPenColor(c.value)}
                     title={c.label}
-                    aria-label={`Select color ${c.label}`}
+                    aria-label={copy.selectColor.replace("{color}", c.label)}
                   />
                 ))}
               </div>
             </div>
 
             <div className={styles.signatureOptionGroup}>
-              <span className={styles.optionLabel}>Thickness:</span>
+              <span className={styles.optionLabel}>{copy.thickness}</span>
               <div className={styles.widthButtons}>
                 {STROKE_WIDTHS.map((sw) => (
                   <button
@@ -275,17 +278,17 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
               type="button"
               className={styles.clearBtn}
               onClick={handleClear}
-              title="Clear canvas"
+              title={copy.clearCanvas}
             >
               <Eraser size={14} />
-              Clear
+              {copy.clear}
             </button>
           </div>
 
           <div className={styles.canvasContainer}>
             <canvas
               ref={canvasRef}
-              aria-label="Signature drawing area"
+              aria-label={copy.canvas}
               className={styles.signatureCanvas}
               onPointerDown={startDrawing}
               onPointerMove={draw}
@@ -294,7 +297,7 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
               onPointerLeave={stopDrawing}
             />
             <div className={styles.signatureGuideLine}>
-              <span>Sign above this line</span>
+              <span>{copy.guide}</span>
             </div>
           </div>
 
@@ -303,11 +306,11 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
 
         <div className={styles.modalFooter}>
           <ActionButton variant="secondary" onClick={onClose}>
-            Cancel
+            {copy.cancel}
           </ActionButton>
           <ActionButton variant="primary" onClick={handleSave}>
             <Check size={16} />
-            Apply Signature
+            {copy.apply}
           </ActionButton>
         </div>
       </div>

@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/about",
+    "/student-dashboard",
     "/privacy",
     "/terms",
     ...audienceToolkits.map((audience) => `/for/${audience.slug}`),

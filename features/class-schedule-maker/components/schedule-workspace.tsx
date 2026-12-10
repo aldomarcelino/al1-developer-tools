@@ -28,6 +28,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
+import { useI18n } from "@/lib/i18n/context";
 import { ScheduleHero } from "./schedule-hero";
 import { SchedulePlanner } from "./schedule-planner";
 import { ScheduleDesigner } from "./schedule-designer";
@@ -39,6 +40,8 @@ import styles from "../styles.module.css";
 type PrimaryWorkspace = "planner" | "designer" | "export";
 
 export function ScheduleWorkspace() {
+  const { t } = useI18n();
+  const w = t.classScheduleMaker.workspace;
   const [store, setStore] = useState<StoredScheduleStore>(() => {
     const empty = createEmptySchedule();
     return { version: 1, activeId: empty.id, schedules: [empty] };
@@ -126,14 +129,16 @@ export function ScheduleWorkspace() {
   const handleCreateSchedule = (fromExample = false) => {
     const next = fromExample
       ? createExampleSchedule()
-      : createEmptySchedule(`Schedule ${store.schedules.length + 1}`);
+      : createEmptySchedule(
+          w.defaultScheduleName.replace("{num}", String(store.schedules.length + 1))
+        );
     setStore((prev) => ({
       ...prev,
       activeId: next.id,
       schedules: [...prev.schedules, next],
     }));
     setWorkspace("planner");
-    showSnackbar(fromExample ? "Loaded example semester schedule." : "Created new schedule.", "success");
+    showSnackbar(fromExample ? w.loadedExample : w.createdSchedule, "success");
     mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -144,7 +149,7 @@ export function ScheduleWorkspace() {
       updatedAt: Date.now(),
       settings: {
         ...activeSchedule.settings,
-        name: `${activeSchedule.settings.name} (Copy)`,
+        name: w.copyScheduleName.replace("{name}", activeSchedule.settings.name),
       },
     };
     setStore((prev) => ({
@@ -152,12 +157,12 @@ export function ScheduleWorkspace() {
       activeId: copy.id,
       schedules: [...prev.schedules, copy],
     }));
-    showSnackbar("Schedule duplicated for comparison.", "success");
+    showSnackbar(w.duplicatedSchedule, "success");
   };
 
   const handleDeleteSchedule = () => {
     if (store.schedules.length <= 1) {
-      showSnackbar("At least one schedule must remain.", "info");
+      showSnackbar(w.keepOneSchedule, "info");
       return;
     }
     setStore((prev) => {
@@ -168,7 +173,7 @@ export function ScheduleWorkspace() {
         schedules: remaining,
       };
     });
-    showSnackbar("Schedule deleted.", "info");
+    showSnackbar(w.deletedSchedule, "info");
   };
 
   const handleSaveClass = (payload: ClassEditorPayload) => {
@@ -267,7 +272,7 @@ export function ScheduleWorkspace() {
     }));
     setModalOpen(false);
     setEditingSession(undefined);
-    showSnackbar("Class session duplicated.", "success");
+    showSnackbar(w.sessionDuplicated, "success");
   };
 
   const handleDeleteSession = (sessionId: string) => {
@@ -277,7 +282,7 @@ export function ScheduleWorkspace() {
     }));
     setModalOpen(false);
     setEditingSession(undefined);
-    showSnackbar("Class session removed.", "info");
+    showSnackbar(w.sessionRemoved, "info");
   };
 
   const handleDeleteCourse = (courseId: string) => {
@@ -286,7 +291,7 @@ export function ScheduleWorkspace() {
       courses: prev.courses.filter((c) => c.id !== courseId),
       sessions: prev.sessions.filter((s) => s.courseId !== courseId),
     }));
-    showSnackbar("Subject and its sessions removed.", "info");
+    showSnackbar(w.subjectRemoved, "info");
   };
 
   const editingCourse = editingSession
@@ -313,20 +318,20 @@ export function ScheduleWorkspace() {
       <div className={`${styles.topToolbar} ${styles.noPrint}`} ref={mainRef}>
         <div className={styles.toolbarGroup}>
           <SegmentedTabs<PrimaryWorkspace>
-            ariaLabel="Primary workspace"
+            ariaLabel={w.tabsAria}
             value={workspace}
             onChange={setWorkspace}
             options={[
-              { value: "planner", label: "Schedule Planner" },
-              { value: "designer", label: "Schedule Designer" },
-              { value: "export", label: "Export & Share" },
+              { value: "planner", label: w.tabPlanner },
+              { value: "designer", label: w.tabDesigner },
+              { value: "export", label: w.tabExport },
             ]}
           />
         </div>
 
         <div className={styles.toolbarGroup}>
           <CustomSelect
-            ariaLabel="Active schedule"
+            ariaLabel={w.activeScheduleAria}
             value={activeSchedule.id}
             onChange={(id) => {
               setStore((prev) => ({ ...prev, activeId: id }));
@@ -342,7 +347,7 @@ export function ScheduleWorkspace() {
             type="text"
             className={styles.input}
             style={{ width: "165px", height: "36px" }}
-            aria-label="Schedule name"
+            aria-label={w.scheduleNameAria}
             value={activeSchedule.settings.name}
             onChange={(e) =>
               updateActiveSchedule(
@@ -354,26 +359,26 @@ export function ScheduleWorkspace() {
               )
             }
           />
-          <ActionButton size="sm" iconOnly title="New schedule" onClick={() => handleCreateSchedule(false)}>
+          <ActionButton size="sm" iconOnly title={w.newScheduleTitle} onClick={() => handleCreateSchedule(false)}>
             <Plus size={14} />
           </ActionButton>
-          <ActionButton size="sm" iconOnly title="Duplicate schedule" onClick={handleDuplicateSchedule}>
+          <ActionButton size="sm" iconOnly title={w.duplicateScheduleTitle} onClick={handleDuplicateSchedule}>
             <Copy size={14} />
           </ActionButton>
           {store.schedules.length > 1 && (
-            <ActionButton size="sm" iconOnly dangerHover title="Delete schedule" onClick={handleDeleteSchedule}>
+            <ActionButton size="sm" iconOnly dangerHover title={w.deleteScheduleTitle} onClick={handleDeleteSchedule}>
               <Trash2 size={14} />
             </ActionButton>
           )}
-          <ActionButton size="sm" iconOnly title="Undo" disabled={undoStack.length === 0} onClick={handleUndo}>
+          <ActionButton size="sm" iconOnly title={w.undoTitle} disabled={undoStack.length === 0} onClick={handleUndo}>
             <Undo2 size={14} />
           </ActionButton>
-          <ActionButton size="sm" iconOnly title="Redo" disabled={redoStack.length === 0} onClick={handleRedo}>
+          <ActionButton size="sm" iconOnly title={w.redoTitle} disabled={redoStack.length === 0} onClick={handleRedo}>
             <Redo2 size={14} />
           </ActionButton>
-          <span className={styles.savedPill} title="Saved locally in your browser">
+          <span className={styles.savedPill} title={w.savedTitle}>
             <CheckCircle2 size={13} />
-            {savedNotice ? "Saved" : "Local"}
+            {savedNotice ? w.savedText : w.localText}
           </span>
         </div>
       </div>
@@ -420,9 +425,9 @@ export function ScheduleWorkspace() {
           }}
           onDeleteAllData={() => {
             clearScheduleStore();
-            const fresh = createEmptySchedule("My Class Schedule");
+            const fresh = createEmptySchedule(w.resetScheduleName);
             setStore({ version: 1, activeId: fresh.id, schedules: [fresh] });
-            showSnackbar("All local schedule data deleted.", "info");
+            showSnackbar(w.allDeleted, "info");
           }}
           onNotify={showSnackbar}
         />
@@ -431,14 +436,14 @@ export function ScheduleWorkspace() {
       <ScheduleGuide />
 
       {/* Mobile Bottom Navigation */}
-      <nav className={`${styles.mobileBottomNav} ${styles.noPrint}`} aria-label="Mobile workspace navigation">
+      <nav className={`${styles.mobileBottomNav} ${styles.noPrint}`} aria-label={w.mobileNavAria}>
         <button
           type="button"
           className={`${styles.mobileNavBtn} ${workspace === "planner" ? styles.mobileNavBtnActive : ""}`}
           onClick={() => setWorkspace("planner")}
         >
           <CalendarDays size={16} />
-          <span>Schedule</span>
+          <span>{w.mobileSchedule}</span>
         </button>
         <button
           type="button"
@@ -449,7 +454,7 @@ export function ScheduleWorkspace() {
           }}
         >
           <BookOpen size={16} />
-          <span>+ Class</span>
+          <span>{w.mobileAddClass}</span>
         </button>
         <button
           type="button"
@@ -457,7 +462,7 @@ export function ScheduleWorkspace() {
           onClick={() => setWorkspace("designer")}
         >
           <Palette size={16} />
-          <span>Design</span>
+          <span>{w.mobileDesign}</span>
         </button>
         <button
           type="button"
@@ -465,7 +470,7 @@ export function ScheduleWorkspace() {
           onClick={() => setWorkspace("export")}
         >
           <Download size={16} />
-          <span>Export</span>
+          <span>{w.mobileExport}</span>
         </button>
       </nav>
 

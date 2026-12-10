@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
+
 import { useRef, type PointerEvent, type KeyboardEvent } from "react";
 import {
   resizeAnnotation,
@@ -23,6 +25,8 @@ export function AnnotationResizeHandles({
   onPreview,
   onCommit,
 }: Props) {
+  const { locale, t } = useI18n();
+  const copy = t.pdfEditor;
   const gesture = useRef<{
     pointerId: number;
     x: number;
@@ -109,8 +113,14 @@ export function AnnotationResizeHandles({
       type="button"
       className={styles.resizeHandle}
       data-corner={corner}
-      aria-label={`Resize ${annotation.type} from ${corner.startsWith("n") ? "top" : "bottom"} ${corner.endsWith("w") ? "left" : "right"}`}
-      title="Drag to resize. Use arrow keys for precise adjustments."
+      aria-label={
+        locale === "id"
+          ? copy.resizeLabel
+              .replace("{type}", copy.annotation)
+              .replace("{corner}", copy.corners[corner])
+          : `Resize ${annotation.type} from ${corner.startsWith("n") ? "top" : "bottom"} ${corner.endsWith("w") ? "left" : "right"}`
+      }
+      title={copy.resizeHint}
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={(event) => finish(event)}

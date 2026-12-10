@@ -445,7 +445,7 @@ export function CalculusPanel({
             const y = fn.evaluate({ x });
             if (Number.isFinite(y)) pts.push({ x, y });
           }
-          onSetIntegralShade({ color: "#ff861f", points: pts });
+          onSetIntegralShade({ color: "var(--palette-orange)", points: pts });
         } catch {
           onSetIntegralShade(null);
         }
@@ -464,7 +464,7 @@ export function CalculusPanel({
       const slope = numericalDerivative((x) => fn.evaluate({ x }), x0);
       if (Number.isFinite(y0) && Number.isFinite(slope)) {
         onSendToGraph(expr);
-        onSetTangent({ x: x0, y: y0, slope, color: "#176c4b" });
+        onSetTangent({ x: x0, y: y0, slope, color: "var(--success)" });
       }
     } catch {
       onSetTangent(null);

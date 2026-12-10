@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { ExtractedToken, PageTextData, RenderQuality } from "../types/index.ts";
 
 export type PdfJsDoc = {
@@ -152,7 +153,7 @@ export async function renderPageToCanvas(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D context unavailable.");
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = BRAND_COLORS.surface;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   await page.render({

@@ -3,9 +3,41 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { PdfCompareCopy } from "../lib/i18n";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { ChangeCategory, DetectedChange } from "../types";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import styles from "../styles.module.css";
+
+const extraCopyByLocale = {
+  en: {
+    collapse: "Collapse",
+    copyChange: "Copy change",
+    categories: {
+      all: "all",
+      modified: "modified",
+      added: "added",
+      removed: "removed",
+      visual: "visual",
+      "page-added": "page added",
+      "page-removed": "page removed",
+    } satisfies Record<"all" | ChangeCategory, string>,
+  },
+  id: {
+    collapse: "Tutup panel",
+    copyChange: "Salin perubahan",
+    categories: {
+      all: "semua",
+      modified: "diubah",
+      added: "ditambah",
+      removed: "dihapus",
+      visual: "visual",
+      "page-added": "halaman ditambah",
+      "page-removed": "halaman dihapus",
+    } satisfies Record<"all" | ChangeCategory, string>,
+  },
+} as const;
 
 type Props = {
   copy: PdfCompareCopy;
@@ -30,6 +62,8 @@ export function ChangeListPanel({
   onNextChange,
   onCopyChange,
 }: Props) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | ChangeCategory>("all");
 
@@ -83,7 +117,7 @@ export function ChangeListPanel({
           >
             <ChevronRight size={14} />
           </ActionButton>
-          <ActionButton iconOnly aria-label="Collapse" onClick={onToggleCollapse}>
+          <ActionButton iconOnly aria-label={extra.collapse} onClick={onToggleCollapse}>
             <PanelRightClose size={14} />
           </ActionButton>
         </div>
@@ -106,7 +140,7 @@ export function ChangeListPanel({
             aria-pressed={categoryFilter === cat}
             onClick={() => setCategoryFilter(cat)}
           >
-            {cat}
+            {extra.categories[cat]}
           </button>
         ))}
       </div>
@@ -132,11 +166,11 @@ export function ChangeListPanel({
             >
               <div className={styles.changeHeader}>
                 <span>
-                  A:{chg.originalPage ?? "—"} → B:{chg.revisedPage ?? "—"} · {chg.category}
+                  A:{chg.originalPage ?? "—"} → B:{chg.revisedPage ?? "—"} · {extra.categories[chg.category]}
                 </span>
                 <ActionButton
                   iconOnly
-                  aria-label="Copy change"
+                  aria-label={extra.copyChange}
                   onClick={(e) => {
                     e.stopPropagation();
                     onCopyChange(chg);

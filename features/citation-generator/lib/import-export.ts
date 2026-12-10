@@ -69,9 +69,33 @@ export function exportToBibtex(items: CslItem[]): string {
     .join("\n\n");
 }
 
+function findBibtexEntryEnd(raw: string, start: number, opener: string): number {
+  const entryDepth = opener === "{" ? 1 : 0;
+  let depth = entryDepth;
+  let quoted = false;
+
+  for (let index = start; index < raw.length; index++) {
+    const char = raw[index];
+    if (char === "\\") {
+      index++;
+      continue;
+    }
+    if (char === '"' && depth === entryDepth) quoted = !quoted;
+    if (quoted) continue;
+    if (char === "{") depth++;
+    if (char === "}" && depth > 0) {
+      depth--;
+      if (opener === "{" && depth === 0) return index;
+    }
+    if (char === ")" && opener === "(" && depth === 0) return index;
+  }
+
+  return -1;
+}
+
 export function parseBibtex(raw: string): CslItem[] {
   const items: CslItem[] = [];
-  const entryRe = /@(\w+)\s*\{\s*[^,]+,([\s\S]*?)\n\}/g;
+  const entryRe = /@(\w+)\s*([{(])\s*[^,\r\n{}()]+,/g;
   let match: RegExpExecArray | null;
 
   const splitAuthors = (str: string): CslName[] =>
@@ -95,8 +119,12 @@ export function parseBibtex(raw: string): CslItem[] {
       .filter((a): a is CslName => a !== null);
 
   while ((match = entryRe.exec(raw)) !== null) {
+    const bodyStart = entryRe.lastIndex;
+    const bodyEnd = findBibtexEntryEnd(raw, bodyStart, match[2]);
+    if (bodyEnd === -1) continue;
+    entryRe.lastIndex = bodyEnd + 1;
     const rawType = match[1].toLowerCase();
-    const body = match[2];
+    const body = raw.slice(bodyStart, bodyEnd);
     const fields: Record<string, string> = {};
     const fieldRe = /(\w+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)")/g;
     let fm: RegExpExecArray | null;

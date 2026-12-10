@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
@@ -59,31 +60,31 @@ function ImageCompressorPreview() {
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <rect width="320" height="180" fill="#FFFFFF" />
+          <rect width="320" height="180" fill={BRAND_COLORS.surface} />
           <path
             d="M0 45H320M0 90H320M0 135H320M64 0V180M128 0V180M192 0V180M256 0V180"
-            stroke="#191A15"
+            stroke="var(--ink)"
             strokeOpacity="0.08"
           />
           <circle
             cx="244"
             cy="50"
             r="26"
-            fill="#F6FA70"
-            stroke="#191A15"
+            fill="var(--palette-lime)"
+            stroke="var(--ink)"
             strokeWidth="2"
           />
           <path
             d="M28 152L108 66L172 132L214 94L292 152H28Z"
-            fill="#FF861F"
-            stroke="#191A15"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
             strokeWidth="2"
             strokeLinejoin="round"
           />
           <path
             d="M132 152L214 82L292 152H132Z"
-            fill="#EEA6F2"
-            stroke="#191A15"
+            fill="var(--palette-lilac)"
+            stroke="var(--ink)"
             strokeWidth="2"
             strokeLinejoin="round"
           />
@@ -93,12 +94,12 @@ function ImageCompressorPreview() {
             width="64"
             height="20"
             rx="10"
-            fill="#26D88D"
-            stroke="#191A15"
+            fill="var(--palette-green)"
+            stroke="var(--ink)"
             strokeWidth="1.5"
           />
-          <circle cx="28" cy="24" r="3" fill="#191A15" />
-          <rect x="36" y="22.5" width="32" height="3" rx="1.5" fill="#191A15" />
+          <circle cx="28" cy="24" r="3" fill="var(--ink)" />
+          <rect x="36" y="22.5" width="32" height="3" rx="1.5" fill="var(--ink)" />
         </svg>
         <span className={styles.cropFrame}>
           <ScanLine size={14} />

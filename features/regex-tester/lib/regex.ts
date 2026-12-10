@@ -274,6 +274,6 @@ export const patternLibrary: PatternTemplate[] = [
     flags: { ...defaultFlags, ignoreCase: true },
     description: "Hexadecimal color codes (3, 4, 6, or 8 characters)",
     sampleText:
-      "Palettes: background #ffffff, brand accent #a4d881, muted #7d886e, and alpha #00000080.",
+      "Palettes: background #ffffff, brand accent #26d88d, muted #525252, and alpha #00000080.",
   },
 ];

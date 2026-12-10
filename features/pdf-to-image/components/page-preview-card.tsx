@@ -4,8 +4,34 @@
 import { useState } from "react";
 import { Download, Check, Copy } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import { formatFileSize, type RenderedPage } from "../lib/pdf-to-image";
 import styles from "../pdf-to-image.module.css";
+
+const copyByLocale = {
+  en: {
+    page: (n: number) => `Page ${n}`,
+    copiedTitle: "Copied image to clipboard",
+    copyTitle: "Copy image",
+    copyAria: (n: number) => `Copy page ${n}`,
+    copied: "Copied",
+    copy: "Copy",
+    downloadTitle: (name: string) => `Download ${name}`,
+    downloadAria: (n: number) => `Download page ${n}`,
+    download: "Download",
+  },
+  id: {
+    page: (n: number) => `Halaman ${n}`,
+    copiedTitle: "Gambar disalin ke clipboard",
+    copyTitle: "Salin gambar",
+    copyAria: (n: number) => `Salin halaman ${n}`,
+    copied: "Disalin",
+    copy: "Salin",
+    downloadTitle: (name: string) => `Unduh ${name}`,
+    downloadAria: (n: number) => `Unduh halaman ${n}`,
+    download: "Unduh",
+  },
+} as const;
 
 interface PagePreviewCardProps {
   page: RenderedPage;
@@ -13,6 +39,8 @@ interface PagePreviewCardProps {
 }
 
 export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -54,7 +82,7 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
   return (
     <div className={styles.pageCard}>
       <div className={styles.cardTop}>
-        <span className={styles.pageBadge}>Page {page.pageNumber}</span>
+        <span className={styles.pageBadge}>{copy.page(page.pageNumber)}</span>
         <span className={styles.cardDimensions}>
           {page.width} x {page.height}
         </span>
@@ -63,7 +91,7 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
       <div className={styles.thumbWrapper}>
         <img
           src={page.previewUrl}
-          alt={`Page ${page.pageNumber}`}
+          alt={copy.page(page.pageNumber)}
           className={styles.thumbImg}
           loading="lazy"
         />
@@ -78,11 +106,11 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
               variant="secondary"
               size="sm"
               onClick={handleCopy}
-              title={copied ? "Copied image to clipboard" : "Copy image"}
-              aria-label={`Copy page ${page.pageNumber}`}
+              title={copied ? copy.copiedTitle : copy.copyTitle}
+              aria-label={copy.copyAria(page.pageNumber)}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? "Copied" : "Copy"}
+              {copied ? copy.copied : copy.copy}
             </ActionButton>
           )}
 
@@ -90,11 +118,11 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
             variant="primary"
             size="sm"
             onClick={() => onDownload(page)}
-            title={`Download ${page.filename}`}
-            aria-label={`Download page ${page.pageNumber}`}
+            title={copy.downloadTitle(page.filename)}
+            aria-label={copy.downloadAria(page.pageNumber)}
           >
             <Download size={14} />
-            Download
+            {copy.download}
           </ActionButton>
         </div>
       </div>

@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Mic, MicOff, AlertCircle, MessageSquareCode, RotateCcw } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
 import {
   getSpeechRecognitionClass,
   isSpeechRecognitionSupported,
@@ -15,6 +16,53 @@ import {
 } from "../lib/speech-recognition";
 import { applyVoicePunctuation } from "../lib/voice-punctuation";
 import styles from "../voice-studio.module.css";
+
+const copyByLocale = {
+  en: {
+    micDeniedInit:
+      "Microphone access was denied. Please allow microphone permissions in your browser settings.",
+    tempInterrupted:
+      "Speech recognition was temporarily interrupted. Click 'Try Again' or 'Start Dictation' to resume.",
+    micDeniedSettings:
+      "Microphone access was denied. Please allow microphone permissions in your browser settings (click the lock or camera icon in the address bar).",
+    networkUnavailable:
+      "Speech recognition network service is unavailable. Please check your internet connection.",
+    audioCaptureFailed:
+      "Microphone audio capture failed. Ensure your microphone is plugged in and not in use by another app.",
+    startFailed: "Failed to start speech recognition.",
+    notSupportedTitle: "Speech Recognition is not supported by your current browser.",
+    notSupportedBody:
+      "Browsers like Chrome, Edge, and Safari have full native support. You can still use the Text-to-Speech reader and manual text editing tools below.",
+    tryAgain: "Try Again",
+    dismiss: "Dismiss",
+    stopDictation: "Stop Dictation",
+    startDictation: "Start Dictation",
+    recording: "RECORDING",
+    voicePunctuation: (hints: string) => `Voice Punctuation Commands (${hints})`,
+  },
+  id: {
+    micDeniedInit:
+      "Akses mikrofon ditolak. Harap izinkan akses mikrofon di pengaturan browser Anda.",
+    tempInterrupted:
+      "Pengenalan suara terputus sementara. Klik 'Coba Lagi' atau 'Mulai Dikte' untuk melanjutkan.",
+    micDeniedSettings:
+      "Akses mikrofon ditolak. Harap izinkan mikrofon di pengaturan browser (klik ikon gembok atau kamera di bilah alamat).",
+    networkUnavailable:
+      "Layanan jaringan pengenalan suara tidak tersedia. Periksa koneksi internet Anda.",
+    audioCaptureFailed:
+      "Gagal menangkap audio mikrofon. Pastikan mikrofon terpasang dan tidak dipakai aplikasi lain.",
+    startFailed: "Gagal memulai pengenalan suara.",
+    notSupportedTitle: "Pengenalan Suara tidak didukung oleh browser Anda saat ini.",
+    notSupportedBody:
+      "Browser seperti Chrome, Edge, dan Safari memiliki dukungan penuh. Anda masih bisa menggunakan fitur Text-to-Speech dan editor teks di bawah.",
+    tryAgain: "Coba Lagi",
+    dismiss: "Tutup",
+    stopDictation: "Hentikan Dikte",
+    startDictation: "Mulai Dikte",
+    recording: "MEREKAM",
+    voicePunctuation: (hints: string) => `Perintah Tanda Baca Suara (${hints})`,
+  },
+} as const;
 
 interface SttPanelProps {
   language: string;
@@ -33,6 +81,8 @@ export function SttPanel({
   setIsListening,
   onClashPrevent,
 }: SttPanelProps) {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [supported, setSupported] = useState(true);
   const [punctuationEnabled, setPunctuationEnabled] = useState(true);
   const [seconds, setSeconds] = useState(0);
@@ -147,8 +197,7 @@ export function SttPanel({
           shouldListenRef.current = false;
           isStartingRef.current = false;
           setErrorMessage(
-            micCheck.message ||
-              "Microphone access was denied. Please allow microphone permissions in your browser settings."
+            micCheck.message || copy.micDeniedInit
           );
           setIsListening(false);
           return;
@@ -234,9 +283,7 @@ export function SttPanel({
               shouldListenRef.current = false;
               setIsListening(false);
               isStartingRef.current = false;
-              setErrorMessage(
-                "Speech recognition was temporarily interrupted. Click 'Try Again' or 'Start Dictation' to resume."
-              );
+              setErrorMessage(copy.tempInterrupted);
               onInterimChangeRef.current("");
               return;
             }
@@ -245,9 +292,7 @@ export function SttPanel({
             shouldListenRef.current = false;
             setIsListening(false);
             isStartingRef.current = false;
-            setErrorMessage(
-              "Microphone access was denied. Please allow microphone permissions in your browser settings (click the lock or camera icon in the address bar)."
-            );
+            setErrorMessage(copy.micDeniedSettings);
             onInterimChangeRef.current("");
             return;
           }
@@ -256,9 +301,7 @@ export function SttPanel({
             shouldListenRef.current = false;
             setIsListening(false);
             isStartingRef.current = false;
-            setErrorMessage(
-              "Speech recognition network service is unavailable. Please check your internet connection."
-            );
+            setErrorMessage(copy.networkUnavailable);
             onInterimChangeRef.current("");
             return;
           }
@@ -267,9 +310,7 @@ export function SttPanel({
             shouldListenRef.current = false;
             setIsListening(false);
             isStartingRef.current = false;
-            setErrorMessage(
-              "Microphone audio capture failed. Ensure your microphone is plugged in and not in use by another app."
-            );
+            setErrorMessage(copy.audioCaptureFailed);
             onInterimChangeRef.current("");
             return;
           }
@@ -302,14 +343,25 @@ export function SttPanel({
         isStartingRef.current = false;
         shouldListenRef.current = false;
         setErrorMessage(
-          err instanceof Error ? err.message : "Failed to start speech recognition."
+          err instanceof Error ? err.message : copy.startFailed
         );
         setIsListening(false);
       }
     };
 
     launchRecognition();
-  }, [language, setIsListening, onClashPrevent, cleanupActiveRecognition]);
+  }, [
+    language,
+    setIsListening,
+    onClashPrevent,
+    cleanupActiveRecognition,
+    copy.micDeniedInit,
+    copy.tempInterrupted,
+    copy.micDeniedSettings,
+    copy.networkUnavailable,
+    copy.audioCaptureFailed,
+    copy.startFailed,
+  ]);
 
   // Cleanup on unmount or language change
   useEffect(() => {
@@ -345,10 +397,9 @@ export function SttPanel({
         <div className={`${styles.notice} ${styles.noticeWarning}`} role="alert">
           <AlertCircle size={18} />
           <div>
-            <strong>Speech Recognition is not supported by your current browser.</strong>
+            <strong>{copy.notSupportedTitle}</strong>
             <br />
-            Browsers like Chrome, Edge, and Safari have full native support. You can still
-            use the Text-to-Speech reader and manual text editing tools below.
+            {copy.notSupportedBody}
           </div>
         </div>
       )}
@@ -365,14 +416,14 @@ export function SttPanel({
                 onClick={startListening}
               >
                 <RotateCcw size={13} />
-                <span>Try Again</span>
+                <span>{copy.tryAgain}</span>
               </button>
               <button
                 type="button"
                 className={styles.noticeButton}
                 onClick={() => setErrorMessage(null)}
               >
-                <span>Dismiss</span>
+                <span>{copy.dismiss}</span>
               </button>
             </div>
           </div>
@@ -390,12 +441,12 @@ export function SttPanel({
             {isListening ? (
               <>
                 <MicOff size={16} />
-                <span>Stop Dictation</span>
+                <span>{copy.stopDictation}</span>
               </>
             ) : (
               <>
                 <Mic size={16} />
-                <span>Start Dictation</span>
+                <span>{copy.startDictation}</span>
               </>
             )}
           </ActionButton>
@@ -403,7 +454,7 @@ export function SttPanel({
           {isListening && (
             <div className={styles.recBadge} role="status">
               <span className={styles.recDot} aria-hidden="true" />
-              <span>RECORDING</span>
+              <span>{copy.recording}</span>
               <span className={styles.timer}>[{formatTimer(seconds)}]</span>
             </div>
           )}
@@ -415,7 +466,7 @@ export function SttPanel({
             onChange={(e) => setPunctuationEnabled(e.target.checked)}
           />
           <MessageSquareCode size={15} style={{ color: "var(--green)" }} />
-          <span>Voice Punctuation Commands ({punctuationHints})</span>
+          <span>{copy.voicePunctuation(punctuationHints)}</span>
         </label>
       </div>
     </div>

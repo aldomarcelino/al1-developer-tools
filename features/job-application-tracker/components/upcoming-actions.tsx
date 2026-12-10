@@ -1,9 +1,12 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
 import { Bell, Check, ChevronDown, ChevronUp, Clock, ExternalLink, X } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
-import type { TrackerCopy } from "../copy";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { parseLocalDate } from "../lib/attention";
 import type { AttentionItem } from "../types";
 import styles from "../tracker.module.css";
@@ -112,11 +115,11 @@ export function UpcomingActions({
                     className={styles.tagPill}
                     style={{
                       background: item.isOverdue
-                        ? "#FFB9AE"
+                        ? BRAND_COLORS.error
                         : item.isDeadline
-                          ? "#FAFF91"
-                          : "#C9D9FF",
-                      color: "#191A15",
+                          ? BRAND_COLORS.lime
+                          : BRAND_COLORS.lilac,
+                      color: "var(--ink)",
                     }}
                   >
                     {item.isOverdue

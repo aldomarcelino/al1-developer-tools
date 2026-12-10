@@ -29,6 +29,114 @@ import {
 import { CustomSelect, SelectOption } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { useI18n } from "@/lib/i18n/context";
+
+const copyByLocale = {
+  en: {
+    initialNotice: "Sample cURL command converted.",
+    copiedCode: (label: string) => `Copied ${label} code!`,
+    copyFailed: "Failed to copy code to clipboard.",
+    cleared: "Editor cleared.",
+    downloaded: (file: string) => `Downloaded "${file}".`,
+    fileTooLarge: "Please choose a file smaller than 2 MB.",
+    loadedFile: (name: string) => `Loaded "${name}".`,
+    readError: "Could not read uploaded file.",
+    langLabel: "Language",
+    langAria: "Target Programming Language",
+    switchedTarget: (label: string) => `Switched target to ${label}.`,
+    downloadTitle: (ext: string) => `Download ${ext} file`,
+    downloadBtn: (ext: string) => `Download ${ext}`,
+    presetsLabel: "Presets:",
+    loadedPreset: (name: string) => `Loaded ${name} command.`,
+    curlTab: (n: number) => `cURL Command (${n} lines)`,
+    targetTab: (label: string, n: number) => `${label} (${n} lines)`,
+    curlHeader: "cURL Command",
+    uploadCurlTitle: "Upload cURL command from file",
+    uploadCurlAria: "Upload cURL file",
+    clearTitle: "Clear input",
+    curlPlaceholder:
+      "Paste cURL command here (e.g. curl -X POST https://api.com -H '...' -d '...')...",
+    curlAria: "cURL command input",
+    statsLine: (chars: number) => `${chars} chars`,
+    linesText: (lines: number) => `${lines} lines`,
+    shellScript: "Shell Script",
+    wrapTitle: "Toggle line wrapping",
+    downloadAria: "Download code file",
+    copyCodeTitle: "Copy generated code",
+    outputAria: "Generated code output",
+    emptyTitle: "Ready to Convert",
+    emptyDesc: "Paste a cURL command on the left to generate equivalent code.",
+    methodRequest: (m: string) => `${m} request`,
+    idle: "Idle",
+    clientSide: "100% Client-Side",
+    notePrefix: "Note: ",
+    parseNotice: "cURL Parse Notice",
+    docsTitle: "Production-Ready API Code Generation",
+    docsDesc:
+      "Transform command-line cURL requests into clean, idiomatic HTTP client code across modern web, backend, and script languages without ever executing the network call.",
+    runtimesTitle: "6 Native Target Runtimes",
+    runtimesDesc:
+      "Generates idiomatic async/await syntax for JavaScript Fetch, Axios, TypeScript, Python Requests, Go net/http, and PHP cURL.",
+    semanticsTitle: "Preserved Request Semantics",
+    semanticsDesc:
+      "Accurately maps request headers, query parameters, URL-encoded forms, raw JSON payloads, and basic authentication credentials.",
+    securityTitle: "Zero-Execution Air-Gapped Security",
+    securityDesc:
+      "Your private endpoints, secret API keys, and authorization tokens remain strictly offline. Parsing happens entirely in your local browser sandbox.",
+  },
+  id: {
+    initialNotice: "Contoh perintah cURL sudah dikonversi.",
+    copiedCode: (label: string) => `Kode ${label} berhasil disalin!`,
+    copyFailed: "Gagal menyalin kode ke clipboard.",
+    cleared: "Editor dibersihkan.",
+    downloaded: (file: string) => `Berhasil mengunduh "${file}".`,
+    fileTooLarge: "Pilih file dengan ukuran di bawah 2 MB.",
+    loadedFile: (name: string) => `Berhasil memuat "${name}".`,
+    readError: "File yang diunggah tidak dapat dibaca.",
+    langLabel: "Bahasa",
+    langAria: "Bahasa Pemrograman Target",
+    switchedTarget: (label: string) => `Target diubah ke ${label}.`,
+    downloadTitle: (ext: string) => `Unduh file ${ext}`,
+    downloadBtn: (ext: string) => `Unduh ${ext}`,
+    presetsLabel: "Contoh:",
+    loadedPreset: (name: string) => `Contoh ${name} dimuat.`,
+    curlTab: (n: number) => `Perintah cURL (${n} baris)`,
+    targetTab: (label: string, n: number) => `${label} (${n} baris)`,
+    curlHeader: "Perintah cURL",
+    uploadCurlTitle: "Unggah perintah cURL dari file",
+    uploadCurlAria: "Unggah file cURL",
+    clearTitle: "Bersihkan input",
+    curlPlaceholder:
+      "Tempel perintah cURL di sini (mis. curl -X POST https://api.com -H '...' -d '...')...",
+    curlAria: "Input perintah cURL",
+    statsLine: (chars: number) => `${chars} karakter`,
+    linesText: (lines: number) => `${lines} baris`,
+    shellScript: "Skrip Shell",
+    wrapTitle: "Alihkan pembungkusan baris",
+    downloadAria: "Unduh file kode",
+    copyCodeTitle: "Salin kode hasil konversi",
+    outputAria: "Output kode hasil konversi",
+    emptyTitle: "Siap Dikonversi",
+    emptyDesc: "Tempel perintah cURL di sisi kiri untuk menghasilkan kode klien HTTP.",
+    methodRequest: (m: string) => `Request ${m}`,
+    idle: "Siaga",
+    clientSide: "100% di Browser",
+    notePrefix: "Catatan: ",
+    parseNotice: "Catatan Parsing cURL",
+    docsTitle: "Konversi cURL ke Kode API Siap Pakai",
+    docsDesc:
+      "Ubah perintah cURL terminal menjadi kode klien HTTP yang rapi dan idiomatis untuk berbagai bahasa web, backend, maupun skrip tanpa menjalankan panggilan jaringan.",
+    runtimesTitle: "6 Runtime Target Populer",
+    runtimesDesc:
+      "Menghasilkan sintaks modern untuk JavaScript Fetch, Axios, TypeScript, Python Requests, Go net/http, dan PHP cURL.",
+    semanticsTitle: "Struktur Request Tetap Utuh",
+    semanticsDesc:
+      "Memetakan header, query parameter, form URL-encoded, payload JSON mentah, serta autentikasi Basic Auth secara akurat.",
+    securityTitle: "Aman Tanpa Eksekusi Jaringan",
+    securityDesc:
+      "Endpoint internal, API key rahasia, dan token otorisasi Anda tetap offline. Semua parsing berlangsung lokal di browser.",
+  },
+} as const;
 
 const targetSelectOptions: SelectOption[] = TARGET_OPTIONS.map((opt) => ({
   value: opt.value,
@@ -102,9 +210,11 @@ function highlightCode(code: string) {
 }
 
 export function CurlWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [curlInput, setCurlInput] = useState(sampleCurlCommands.jsonPost);
   const [target, setTarget] = useState<CodeTarget>("js-fetch");
-  const [notice, setNotice] = useState("Sample cURL command converted.");
+  const [notice, setNotice] = useState<string>(c.initialNotice);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<"input" | "output">("input");
   const [wrap, setWrap] = useState(true);
@@ -157,16 +267,16 @@ export function CurlWorkspace() {
       await navigator.clipboard.writeText(result.code);
       trackToolUsed("curl-to-code");
       setCopied(true);
-      setNoticeWithTimeout(`Copied ${currentTargetMeta.label} code!`);
+      setNoticeWithTimeout(c.copiedCode(currentTargetMeta.label));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy code to clipboard.");
+      setNoticeWithTimeout(c.copyFailed);
     }
   };
 
   const handleClear = () => {
     setCurlInput("");
-    setNoticeWithTimeout("Editor cleared.");
+    setNoticeWithTimeout(c.cleared);
     if (inputTextareaRef.current) {
       inputTextareaRef.current.focus();
     }
@@ -181,23 +291,23 @@ export function CurlWorkspace() {
     a.download = `request${currentTargetMeta.extension}`;
     a.click();
     URL.revokeObjectURL(url);
-    setNoticeWithTimeout(`Downloaded "${a.download}".`);
+    setNoticeWithTimeout(c.downloaded(a.download));
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setNoticeWithTimeout("Please choose a file smaller than 2 MB.");
+      setNoticeWithTimeout(c.fileTooLarge);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     try {
       const text = await file.text();
       setCurlInput(text);
-      setNoticeWithTimeout(`Loaded "${file.name}".`);
+      setNoticeWithTimeout(c.loadedFile(file.name));
     } catch {
-      setNoticeWithTimeout("Could not read uploaded file.");
+      setNoticeWithTimeout(c.readError);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -231,15 +341,15 @@ export function CurlWorkspace() {
 
           {/* Full Target Dropdown */}
           <CustomSelect
-            label="Language"
+            label={c.langLabel}
             value={target}
             onChange={(val) => {
               setTarget(val as CodeTarget);
               const found = TARGET_OPTIONS.find((t) => t.value === val);
-              if (found) setNoticeWithTimeout(`Switched target to ${found.label}.`);
+              if (found) setNoticeWithTimeout(c.switchedTarget(found.label));
             }}
             options={targetSelectOptions}
-            ariaLabel="Target Programming Language"
+            ariaLabel={c.langAria}
           />
         </div>
 
@@ -249,10 +359,10 @@ export function CurlWorkspace() {
             variant="primary"
             onClick={handleDownload}
             disabled={!result.code}
-            title={`Download ${currentTargetMeta.extension} file`}
+            title={c.downloadTitle(currentTargetMeta.extension)}
           >
             <Download size={14} />
-            <span>Download {currentTargetMeta.extension}</span>
+            <span>{c.downloadBtn(currentTargetMeta.extension)}</span>
           </ActionButton>
         </div>
       </div>
@@ -261,14 +371,14 @@ export function CurlWorkspace() {
       <div className="sample-bar">
         <span className="sample-bar-label">
           <Terminal size={13} />
-          Presets:
+          {c.presetsLabel}
         </span>
         <button
           type="button"
           className="sample-pill"
           onClick={() => {
             setCurlInput(sampleCurlCommands.jsonPost);
-            setNoticeWithTimeout("Loaded JSON POST command.");
+            setNoticeWithTimeout(c.loadedPreset("JSON POST"));
           }}
         >
           JSON POST
@@ -278,7 +388,7 @@ export function CurlWorkspace() {
           className="sample-pill"
           onClick={() => {
             setCurlInput(sampleCurlCommands.getWithQuery);
-            setNoticeWithTimeout("Loaded GET Query command.");
+            setNoticeWithTimeout(c.loadedPreset("GET Query"));
           }}
         >
           GET Query
@@ -288,7 +398,7 @@ export function CurlWorkspace() {
           className="sample-pill"
           onClick={() => {
             setCurlInput(sampleCurlCommands.basicAuthForm);
-            setNoticeWithTimeout("Loaded Basic Auth Form command.");
+            setNoticeWithTimeout(c.loadedPreset("Basic Auth Form"));
           }}
         >
           Basic Auth
@@ -302,14 +412,14 @@ export function CurlWorkspace() {
           aria-pressed={activeTab === "input"}
           onClick={() => setActiveTab("input")}
         >
-          cURL Command ({inputLineCount} lines)
+          {c.curlTab(inputLineCount)}
         </button>
         <button
           type="button"
           aria-pressed={activeTab === "output"}
           onClick={() => setActiveTab("output")}
         >
-          {currentTargetMeta.label} ({outputLineCount} lines)
+          {c.targetTab(currentTargetMeta.label, outputLineCount)}
         </button>
       </div>
 
@@ -322,7 +432,7 @@ export function CurlWorkspace() {
           <div className="editor-header">
             <span>
               <span className="pane-dot" />
-              cURL Command
+              {c.curlHeader}
             </span>
             <div>
               <ActionButton
@@ -331,8 +441,8 @@ export function CurlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={() => fileInputRef.current?.click()}
-                title="Upload cURL command from file"
-                aria-label="Upload cURL file"
+                title={c.uploadCurlTitle}
+                aria-label={c.uploadCurlAria}
               >
                 <Upload size={16} />
               </ActionButton>
@@ -342,8 +452,8 @@ export function CurlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={handleClear}
-                title="Clear input"
-                aria-label="Clear input"
+                title={c.clearTitle}
+                aria-label={c.clearTitle}
               >
                 <Trash2 size={16} />
               </ActionButton>
@@ -373,18 +483,19 @@ export function CurlWorkspace() {
                 setCurlInput(event.target.value);
                 if (event.target.value) trackToolUsed("curl-to-code");
               }}
-              placeholder="Paste cURL command here (e.g. curl -X POST https://api.com -H '...' -d '...')..."
+              placeholder={c.curlPlaceholder}
               spellCheck={false}
               autoComplete="off"
-              aria-label="cURL command input"
+              aria-label={c.curlAria}
             />
           </div>
 
           <div className="editor-footer">
             <span>
-              {curlInput.length} chars <i /> {inputLineCount} lines
+              {c.statsLine(curlInput.length)} <i />{" "}
+              {c.linesText(inputLineCount)}
             </span>
-            <span>Shell Script</span>
+            <span>{c.shellScript}</span>
           </div>
         </section>
 
@@ -412,8 +523,8 @@ export function CurlWorkspace() {
                 size="sm"
                 iconOnly
                 onClick={() => setWrap(!wrap)}
-                title="Toggle line wrapping"
-                aria-label="Toggle line wrapping"
+                title={c.wrapTitle}
+                aria-label={c.wrapTitle}
                 aria-pressed={wrap}
               >
                 <WrapText size={16} />
@@ -425,8 +536,8 @@ export function CurlWorkspace() {
                 iconOnly
                 onClick={handleDownload}
                 disabled={!result.code}
-                title={`Download ${currentTargetMeta.extension} file`}
-                aria-label="Download code file"
+                title={c.downloadTitle(currentTargetMeta.extension)}
+                aria-label={c.downloadAria}
               >
                 <Download size={16} />
               </ActionButton>
@@ -437,7 +548,7 @@ export function CurlWorkspace() {
                 success={copied}
                 onClick={handleCopy}
                 disabled={!result.code}
-                title="Copy generated code"
+                title={c.copyCodeTitle}
                 iconOnly
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -467,7 +578,7 @@ export function CurlWorkspace() {
                   onScroll={handleOutputScroll}
                   className={wrap ? "wrap" : ""}
                   tabIndex={0}
-                  aria-label="Generated code output"
+                  aria-label={c.outputAria}
                 >
                   {highlightCode(result.code)}
                 </pre>
@@ -475,19 +586,20 @@ export function CurlWorkspace() {
             ) : (
               <div className="output-empty">
                 <Terminal size={32} />
-                <h3>Ready to Convert</h3>
-                <p>Paste a cURL command on the left to generate equivalent code.</p>
+                <h3>{c.emptyTitle}</h3>
+                <p>{c.emptyDesc}</p>
               </div>
             )}
           </div>
 
           <div className="editor-footer">
             <span>
-              {result.code.length} chars <i /> {outputLineCount} lines
+              {c.statsLine(result.code.length)} <i />{" "}
+              {c.linesText(outputLineCount)}
             </span>
             <span suppressHydrationWarning>
-              {result.parsed ? `${result.parsed.method} request` : "Idle"} <i />{" "}
-              {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i /> 100% Client-Side
+              {result.parsed ? c.methodRequest(result.parsed.method) : c.idle} <i />{" "}
+              {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i /> {c.clientSide}
             </span>
           </div>
         </section>
@@ -506,7 +618,7 @@ export function CurlWorkspace() {
         <div className="feedback warning">
           <AlertTriangle size={15} style={{ flexShrink: 0 }} />
           <span>
-            <strong>Note: </strong>
+            <strong>{c.notePrefix}</strong>
             {result.warnings.join(". ")}.
           </span>
         </div>
@@ -521,7 +633,7 @@ export function CurlWorkspace() {
             </span>
             <div className="error-banner-text">
               <div className="error-banner-header">
-                <strong>cURL Parse Notice</strong>
+                <strong>{c.parseNotice}</strong>
               </div>
               <p className="error-tip-text">{result.error}</p>
             </div>
@@ -532,37 +644,30 @@ export function CurlWorkspace() {
       {/* Documentation Section */}
       <section className="workspace-docs">
         <div>
-          <h2>Production-Ready API Code Generation</h2>
-          <p>
-            Transform command-line cURL requests into clean, idiomatic HTTP client code
-            across modern web, backend, and script languages without ever executing the
-            network call.
-          </p>
+          <h2>{c.docsTitle}</h2>
+          <p>{c.docsDesc}</p>
         </div>
 
         <div className="docs-details">
           <p>
             <Code2 size={18} />
             <span>
-              <strong>6 Native Target Runtimes</strong>
-              Generates idiomatic async/await syntax for JavaScript Fetch, Axios,
-              TypeScript, Python Requests, Go net/http, and PHP cURL.
+              <strong>{c.runtimesTitle}</strong>
+              {c.runtimesDesc}
             </span>
           </p>
           <p>
             <Sparkles size={18} />
             <span>
-              <strong>Preserved Request Semantics</strong>
-              Accurately maps request headers, query parameters, URL-encoded forms, raw
-              JSON payloads, and basic authentication credentials.
+              <strong>{c.semanticsTitle}</strong>
+              {c.semanticsDesc}
             </span>
           </p>
           <p>
             <ShieldCheck size={18} />
             <span>
-              <strong>Zero-Execution Air-Gapped Security</strong>
-              Your private endpoints, secret API keys, and authorization tokens remain
-              strictly offline. Parsing happens entirely in your local browser sandbox.
+              <strong>{c.securityTitle}</strong>
+              {c.securityDesc}
             </span>
           </p>
         </div>

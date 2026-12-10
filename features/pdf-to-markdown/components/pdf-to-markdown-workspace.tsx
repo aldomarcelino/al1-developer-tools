@@ -25,6 +25,7 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import { downloadBlob } from "@/lib/browser/download";
 import { renderMarkdownToHtml } from "@/features/markdown-editor/lib/markdown";
 import {
@@ -40,7 +41,112 @@ import {
 } from "../lib/pdf-to-markdown";
 import styles from "../pdf-to-markdown.module.css";
 
+const copyByLocale = {
+  en: {
+    loadingPdf: "Loading PDF document...",
+    convertedMsg: (pages: number, words: string) =>
+      `Successfully converted ${pages} page(s) to Markdown (${words} words).`,
+    convertError: "Failed to convert PDF document.",
+    invalidPdf: "Invalid PDF file.",
+    readError: "Failed to read the selected file.",
+    copiedMd: "Markdown copied to clipboard!",
+    copyFailed: "Failed to copy to clipboard.",
+    downloadedFile: (name: string) => `Downloaded ${name}`,
+    dropLabel: "Upload PDF document",
+    dropTitle: "Convert PDF to Markdown (.md)",
+    dropDesc:
+      "Drop your PDF here. Extracts text, headings, and formatting directly into clean Markdown in your browser.",
+    dropHint: "Supports text-based PDF files up to 50 MB.",
+    selectPdf: "Select PDF File",
+    pagesUnit: (n: number) => `${n} page(s)`,
+    wordsUnit: (n: string) => `${n} words`,
+    changePdf: "Change PDF",
+    optionsTitle: "Formatting Options",
+    updating: "Updating...",
+    optHeadings: "Detect Headings (#, ##, ###)",
+    optDividers: "Page Dividers (---)",
+    optLists: "Detect Bullet & Numbered Lists",
+    optLinks: "Extract Hyperlinks",
+    optCode: "Detect Code & Monospace",
+    optComments: "Page Comments (<!-- Page N -->)",
+    optLineBreaks: "Preserve Exact Line Breaks",
+    processing: "Processing...",
+    scannedTitle: "Notice: Scanned pages detected.",
+    scannedDesc:
+      "Some pages in this document do not contain selectable text. Image-based or photocopy scans require OCR to extract text into Markdown.",
+    statPages: "Pages:",
+    statWords: "Words:",
+    statChars: "Characters:",
+    statReadTime: "Reading time:",
+    minUnit: (n: number) => `~${n} min`,
+    splitTitle: "Side-by-side Editor & Preview",
+    splitLabel: "Split",
+    mdTitle: "Raw Markdown Editor",
+    mdLabel: "Markdown",
+    previewTitle: "Rendered Document Preview",
+    previewLabel: "Preview",
+    copiedBtn: "Copied!",
+    copyMdBtn: "Copy Markdown",
+    downloadMdBtn: "Download .md",
+    mdPlaceholder: "Extracted Markdown appears here...",
+    mdAria: "Extracted Markdown content",
+    previewAria: "Rendered Markdown Preview",
+  },
+  id: {
+    loadingPdf: "Memuat dokumen PDF...",
+    convertedMsg: (pages: number, words: string) =>
+      `Berhasil mengubah ${pages} halaman ke Markdown (${words} kata).`,
+    convertError: "Gagal mengonversi dokumen PDF.",
+    invalidPdf: "File PDF tidak valid.",
+    readError: "Gagal membaca file yang dipilih.",
+    copiedMd: "Markdown berhasil disalin ke clipboard!",
+    copyFailed: "Gagal menyalin ke clipboard.",
+    downloadedFile: (name: string) => `Berhasil mengunduh ${name}`,
+    dropLabel: "Unggah dokumen PDF",
+    dropTitle: "Ubah PDF ke Markdown (.md)",
+    dropDesc:
+      "Taruh file PDF di sini. Teks, heading, dan format langsung diekstrak menjadi Markdown yang bersih di browser Anda.",
+    dropHint: "Mendukung file PDF berbasis teks hingga 50 MB.",
+    selectPdf: "Pilih File PDF",
+    pagesUnit: (n: number) => `${n} halaman`,
+    wordsUnit: (n: string) => `${n} kata`,
+    changePdf: "Ganti PDF",
+    optionsTitle: "Opsi Pemformatan",
+    updating: "Memperbarui...",
+    optHeadings: "Deteksi Heading (#, ##, ###)",
+    optDividers: "Pemisah Halaman (---)",
+    optLists: "Deteksi Daftar Poin & Bernomor",
+    optLinks: "Ekstrak Tautan (Hyperlink)",
+    optCode: "Deteksi Blok Kode & Monospace",
+    optComments: "Komentar Halaman (<!-- Page N -->)",
+    optLineBreaks: "Pertahankan Pemisah Baris Asli",
+    processing: "Memproses...",
+    scannedTitle: "Catatan: Terdeteksi halaman hasil scan.",
+    scannedDesc:
+      "Sebagian halaman di dokumen ini tidak memiliki teks yang dapat diseleksi. Dokumen berbasis gambar atau hasil fotokopi memerlukan OCR untuk diekstrak ke Markdown.",
+    statPages: "Halaman:",
+    statWords: "Kata:",
+    statChars: "Karakter:",
+    statReadTime: "Estimasi baca:",
+    minUnit: (n: number) => `~${n} mnt`,
+    splitTitle: "Editor & Pratinjau Berdampingan",
+    splitLabel: "Berdampingan",
+    mdTitle: "Editor Markdown Mentah",
+    mdLabel: "Markdown",
+    previewTitle: "Pratinjau Dokumen",
+    previewLabel: "Pratinjau",
+    copiedBtn: "Tersalin!",
+    copyMdBtn: "Salin Markdown",
+    downloadMdBtn: "Unduh .md",
+    mdPlaceholder: "Hasil Markdown akan muncul di sini...",
+    mdAria: "Konten Markdown hasil ekstraksi",
+    previewAria: "Pratinjau Markdown",
+  },
+} as const;
+
 export function PdfToMarkdownWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [options, setOptions] = useState<PdfToMarkdownOptions>(PDF_MD_LIMITS.defaultOptions);
@@ -82,7 +188,7 @@ export function PdfToMarkdownWorkspace() {
     setError("");
     setProgress({
       status: "parsing",
-      message: "Loading PDF document...",
+      message: c.loadingPdf,
       percent: 10,
       current: 0,
       total: 0,
@@ -100,10 +206,13 @@ export function PdfToMarkdownWorkspace() {
       trackToolUsed("pdf-to-markdown");
       setEditableMarkdown(conversionResult.markdown);
 
-      const successNotice = `Successfully converted ${conversionResult.totalPages} page(s) to Markdown (${conversionResult.totalWords.toLocaleString()} words).`;
+      const successNotice = c.convertedMsg(
+        conversionResult.totalPages,
+        conversionResult.totalWords.toLocaleString()
+      );
       showSnackbar(successNotice, "success");
     } catch (cause) {
-      const errorMsg = cause instanceof Error ? cause.message : "Failed to convert PDF document.";
+      const errorMsg = cause instanceof Error ? cause.message : c.convertError;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       setProgress({
@@ -123,7 +232,7 @@ export function PdfToMarkdownWorkspace() {
     const selectedFile = files[0];
     const validation = validatePdfFile(selectedFile);
     if (!validation.valid) {
-      const errorMsg = validation.error ?? "Invalid PDF file.";
+      const errorMsg = validation.error ?? c.invalidPdf;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       return;
@@ -137,7 +246,7 @@ export function PdfToMarkdownWorkspace() {
       setArrayBuffer(buffer);
       await convertDocument(buffer, options);
     } catch {
-      const readError = "Failed to read the selected file.";
+      const readError = c.readError;
       setError(readError);
       showSnackbar(readError, "error");
     }
@@ -159,10 +268,10 @@ export function PdfToMarkdownWorkspace() {
     try {
       await navigator.clipboard.writeText(editableMarkdown);
       setCopied(true);
-      showSnackbar("Markdown copied to clipboard!", "success");
+      showSnackbar(c.copiedMd, "success");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      showSnackbar("Failed to copy to clipboard.", "error");
+      showSnackbar(c.copyFailed, "error");
     }
   }
 
@@ -171,7 +280,7 @@ export function PdfToMarkdownWorkspace() {
     const blob = new Blob([editableMarkdown], { type: "text/markdown;charset=utf-8" });
     const filename = sanitizeMarkdownFilename(file.name);
     downloadBlob(blob, filename);
-    showSnackbar(`Downloaded ${filename}`, "success");
+    showSnackbar(c.downloadedFile(filename), "success");
   }
 
   function handleDownloadTxt() {
@@ -180,7 +289,7 @@ export function PdfToMarkdownWorkspace() {
     const baseName = file.name.replace(/\.pdf$/i, "");
     const filename = `${baseName}.txt`;
     downloadBlob(blob, filename);
-    showSnackbar(`Downloaded ${filename}`, "success");
+    showSnackbar(c.downloadedFile(filename), "success");
   }
 
   const renderedPreviewHtml = renderMarkdownToHtml(editableMarkdown);
@@ -198,13 +307,13 @@ export function PdfToMarkdownWorkspace() {
           <DropArea
             variant="stacked"
             iconTone="lilac"
-            label="Upload PDF document"
-            title="Convert PDF to Markdown (.md)"
-            description="Drop your PDF here. Extracts text, headings, and formatting directly into clean Markdown in your browser."
-            hint="Supports text-based PDF files up to 50 MB."
+            label={c.dropLabel}
+            title={c.dropTitle}
+            description={c.dropDesc}
+            hint={c.dropHint}
             accept="application/pdf,.pdf"
             multiple={false}
-            buttonLabel="Select PDF File"
+            buttonLabel={c.selectPdf}
             buttonIcon={<Upload size={15} />}
             loading={isProcessing}
             disabled={isProcessing}
@@ -229,9 +338,9 @@ export function PdfToMarkdownWorkspace() {
                   {result && (
                     <>
                       <span>•</span>
-                      <span>{result.totalPages} page(s)</span>
+                      <span>{c.pagesUnit(result.totalPages)}</span>
                       <span>•</span>
-                      <span>{result.totalWords.toLocaleString()} words</span>
+                      <span>{c.wordsUnit(result.totalWords.toLocaleString())}</span>
                     </>
                   )}
                 </div>
@@ -245,17 +354,17 @@ export function PdfToMarkdownWorkspace() {
                 disabled={isProcessing}
               >
                 <RotateCcw size={14} />
-                <span>Change PDF</span>
+                <span>{c.changePdf}</span>
               </ActionButton>
             </div>
           </div>
 
           <div className={styles.optionsCard}>
             <div className={styles.optionsHeader}>
-              <h3 className={styles.optionsTitle}>Formatting Options</h3>
+              <h3 className={styles.optionsTitle}>{c.optionsTitle}</h3>
               {isProcessing && (
                 <span className={styles.fileMeta}>
-                  <Sparkles size={14} /> Updating...
+                  <Sparkles size={14} /> {c.updating}
                 </span>
               )}
             </div>
@@ -266,7 +375,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("headingDetection")}
                   disabled={isProcessing}
                 />
-                <span>Detect Headings (#, ##, ###)</span>
+                <span>{c.optHeadings}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -275,7 +384,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("includePageDividers")}
                   disabled={isProcessing}
                 />
-                <span>Page Dividers (---)</span>
+                <span>{c.optDividers}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -284,7 +393,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("detectLists")}
                   disabled={isProcessing}
                 />
-                <span>Detect Bullet & Numbered Lists</span>
+                <span>{c.optLists}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -293,7 +402,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("detectLinks")}
                   disabled={isProcessing}
                 />
-                <span>Extract Hyperlinks</span>
+                <span>{c.optLinks}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -302,7 +411,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("detectCodeBlocks")}
                   disabled={isProcessing}
                 />
-                <span>Detect Code & Monospace</span>
+                <span>{c.optCode}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -311,7 +420,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("includePageHeaders")}
                   disabled={isProcessing}
                 />
-                <span>Page Comments (&lt;!-- Page N --&gt;)</span>
+                <span>{c.optComments}</span>
               </label>
 
               <label className={styles.optionToggle}>
@@ -320,7 +429,7 @@ export function PdfToMarkdownWorkspace() {
                   onChange={() => handleToggleOption("preserveLineBreaks")}
                   disabled={isProcessing}
                 />
-                <span>Preserve Exact Line Breaks</span>
+                <span>{c.optLineBreaks}</span>
               </label>
             </div>
           </div>
@@ -328,7 +437,7 @@ export function PdfToMarkdownWorkspace() {
           {isProcessing && (
             <div className={styles.progressCard}>
               <div className={styles.progressInfo}>
-                <span>{progress.message || "Processing..."}</span>
+                <span>{progress.message || c.processing}</span>
                 <span>{progress.percent}%</span>
               </div>
               <div className={styles.progressBarTrack}>
@@ -344,9 +453,7 @@ export function PdfToMarkdownWorkspace() {
             <div className={styles.alertWarning}>
               <AlertTriangle size={18} />
               <div>
-                <strong>Notice: Scanned pages detected.</strong> Some pages in this document do
-                not contain selectable text. Image-based or photocopy scans require OCR to
-                extract text into Markdown.
+                <strong>{c.scannedTitle}</strong> {c.scannedDesc}
               </div>
             </div>
           )}
@@ -356,21 +463,21 @@ export function PdfToMarkdownWorkspace() {
               <div className={styles.statsBar}>
                 <div className={styles.statItem}>
                   <FileText size={14} />
-                  <span>Pages:</span>
+                  <span>{c.statPages}</span>
                   <strong>{result.totalPages}</strong>
                 </div>
                 <div className={styles.statItem}>
-                  <span>Words:</span>
+                  <span>{c.statWords}</span>
                   <strong>{result.totalWords.toLocaleString()}</strong>
                 </div>
                 <div className={styles.statItem}>
-                  <span>Characters:</span>
+                  <span>{c.statChars}</span>
                   <strong>{result.totalCharacters.toLocaleString()}</strong>
                 </div>
                 <div className={styles.statItem}>
                   <Clock size={14} />
-                  <span>Reading time:</span>
-                  <strong>~{result.readingTimeMinutes} min</strong>
+                  <span>{c.statReadTime}</span>
+                  <strong>{c.minUnit(result.readingTimeMinutes)}</strong>
                 </div>
               </div>
 
@@ -383,10 +490,10 @@ export function PdfToMarkdownWorkspace() {
                         viewMode === "split" ? styles.modeButtonActive : ""
                       }`}
                       onClick={() => setViewMode("split")}
-                      title="Side-by-side Editor & Preview"
+                      title={c.splitTitle}
                     >
                       <Columns size={14} />
-                      <span>Split</span>
+                      <span>{c.splitLabel}</span>
                     </button>
                     <button
                       type="button"
@@ -394,10 +501,10 @@ export function PdfToMarkdownWorkspace() {
                         viewMode === "markdown" ? styles.modeButtonActive : ""
                       }`}
                       onClick={() => setViewMode("markdown")}
-                      title="Raw Markdown Editor"
+                      title={c.mdTitle}
                     >
                       <Code2 size={14} />
-                      <span>Markdown</span>
+                      <span>{c.mdLabel}</span>
                     </button>
                     <button
                       type="button"
@@ -405,10 +512,10 @@ export function PdfToMarkdownWorkspace() {
                         viewMode === "preview" ? styles.modeButtonActive : ""
                       }`}
                       onClick={() => setViewMode("preview")}
-                      title="Rendered Document Preview"
+                      title={c.previewTitle}
                     >
                       <Eye size={14} />
-                      <span>Preview</span>
+                      <span>{c.previewLabel}</span>
                     </button>
                   </div>
 
@@ -419,7 +526,7 @@ export function PdfToMarkdownWorkspace() {
                       onClick={handleCopy}
                     >
                       {copied ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copied ? "Copied!" : "Copy Markdown"}</span>
+                      <span>{copied ? c.copiedBtn : c.copyMdBtn}</span>
                     </ActionButton>
 
                     <ActionButton
@@ -428,7 +535,7 @@ export function PdfToMarkdownWorkspace() {
                       onClick={handleDownloadMd}
                     >
                       <Download size={14} />
-                      <span>Download .md</span>
+                      <span>{c.downloadMdBtn}</span>
                     </ActionButton>
 
                     <ActionButton
@@ -457,9 +564,9 @@ export function PdfToMarkdownWorkspace() {
                             setEditableMarkdown(val);
                           });
                         }}
-                        placeholder="Extracted Markdown appears here..."
+                        placeholder={c.mdPlaceholder}
                         spellCheck={false}
-                        aria-label="Extracted Markdown content"
+                        aria-label={c.mdAria}
                       />
                     </div>
                   )}
@@ -468,7 +575,7 @@ export function PdfToMarkdownWorkspace() {
                     <div
                       className={styles.previewPane}
                       dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
-                      aria-label="Rendered Markdown Preview"
+                      aria-label={c.previewAria}
                     />
                   )}
                 </div>

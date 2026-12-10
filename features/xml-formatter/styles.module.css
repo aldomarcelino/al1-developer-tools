@@ -1,0 +1,64 @@
+.shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-tile);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 320px;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.statusOk {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--palette-green) 18%, var(--surface));
+  border: 1px solid var(--success);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.statusErr {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--error);
+  color: var(--error);
+  font-size: 0.84rem;
+  font-weight: 700;
+}

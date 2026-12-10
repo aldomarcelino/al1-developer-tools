@@ -1,9 +1,9 @@
 .paper {
   padding: clamp(16px, 3vw, 36px);
-  border: 1px solid #d6d9dd;
+  border: 1px solid var(--surface-inset);
   border-radius: 8px;
   background: white;
-  color: #171a20;
+  color: var(--lilac-dark);
   overflow-wrap: anywhere;
   font:
     14px / 1.5 Arial,
@@ -23,6 +23,6 @@
 .paper section h3 {
   margin: 18px 0 0;
   padding-bottom: 4px;
-  border-bottom: 1px solid #d6d9dd;
+  border-bottom: 1px solid var(--surface-inset);
   font-size: 15px;
 }

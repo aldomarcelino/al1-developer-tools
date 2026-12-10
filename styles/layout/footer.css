@@ -1,5 +1,5 @@
 .site-footer {
-  --footer-line: light-dark(#000, var(--border-strong));
+  --footer-line: light-dark(var(--ink), var(--border-strong));
   background: light-dark(var(--palette-orange-hover), var(--bg));
   color: var(--text);
   border-top: 1px solid var(--footer-line);

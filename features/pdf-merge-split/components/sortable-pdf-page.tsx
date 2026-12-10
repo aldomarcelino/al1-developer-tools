@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -26,12 +27,13 @@ type PageProps = {
 };
 
 export function PdfPagePreview({ name, pageIndex }: { name: string; pageIndex: number }) {
+  const copy = useI18n().t.pdfMerge;
   return (
     <div className={styles.preview}>
       <div className={styles.paper}>
         <FileText size={26} strokeWidth={1.3} aria-hidden="true" />
         <strong>{pageIndex + 1}</strong>
-        <span>Source page</span>
+        <span>{copy.sourcePage}</span>
       </div>
       <span className={styles.fileName} title={name}>
         {name}
@@ -52,6 +54,7 @@ export function SortablePdfPage({
   onSelect,
   onMove,
 }: PageProps) {
+  const copy = useI18n().t.pdfMerge;
   const {
     attributes,
     listeners,
@@ -78,16 +81,21 @@ export function SortablePdfPage({
           {...listeners}
           className={styles.handle}
           disabled={busy}
-          aria-label={`Reorder page ${index + 1}: ${name}, source page ${pageIndex + 1}`}
+          aria-label={copy.reorder
+            .replace("{order}", String(index + 1))
+            .replace("{page}", String(pageIndex + 1))
+            .replace("{name}", () => name)}
         >
           <GripVertical size={17} aria-hidden="true" />
         </button>
         <label className={styles.selectPage}>
-          <span>Order {index + 1}</span>
+          <span>{copy.order.replace("{order}", String(index + 1))}</span>
           <Checkbox
             checked={selected}
             disabled={busy}
-            aria-label={`Include source page ${pageIndex + 1} from ${name}`}
+            aria-label={copy.included
+              .replace("{page}", String(pageIndex + 1))
+              .replace("{name}", () => name)}
             onChange={(event) => onSelect(event.target.checked)}
           />
         </label>
@@ -100,7 +108,7 @@ export function SortablePdfPage({
             className={styles.iconButton}
             disabled={busy || index === 0}
             onClick={() => onMove(-1)}
-            aria-label={`Move order ${index + 1} earlier`}
+            aria-label={copy.earlier.replace("{order}", String(index + 1))}
           >
             <ArrowLeft size={14} aria-hidden="true" />
           </button>
@@ -109,7 +117,7 @@ export function SortablePdfPage({
             className={styles.iconButton}
             disabled={busy || index === count - 1}
             onClick={() => onMove(1)}
-            aria-label={`Move order ${index + 1} later`}
+            aria-label={copy.later.replace("{order}", String(index + 1))}
           >
             <ArrowRight size={14} aria-hidden="true" />
           </button>
@@ -119,9 +127,11 @@ export function SortablePdfPage({
           target="_blank"
           rel="noopener noreferrer"
           className={styles.viewPage}
-          aria-label={`View source page ${pageIndex + 1} from ${name}`}
+          aria-label={copy.viewPage
+            .replace("{page}", String(pageIndex + 1))
+            .replace("{name}", () => name)}
         >
-          View <ExternalLink size={12} aria-hidden="true" />
+          {copy.view} <ExternalLink size={12} aria-hidden="true" />
         </a>
       </div>
     </article>

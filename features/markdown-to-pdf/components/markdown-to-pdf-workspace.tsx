@@ -22,6 +22,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { Snackbar } from "@/components/ui/snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import {
   type DocumentSettings,
   type ConversionProgress,
@@ -49,12 +50,138 @@ import {
 } from "../lib/md-to-pdf-export";
 import styles from "./markdown-to-pdf.module.css";
 
-const templateOptions = [
-  { value: "documentation", label: "Documentation" },
-  { value: "resume", label: "Resume" },
-  { value: "report", label: "Report" },
-  { value: "meeting", label: "Meeting notes" },
-];
+const copyByLocale = {
+  en: {
+    templateOptions: [
+      { value: "documentation", label: "Documentation" },
+      { value: "resume", label: "Resume" },
+      { value: "report", label: "Report" },
+      { value: "meeting", label: "Meeting notes" },
+    ],
+    emptyFileError: "This file is empty. Choose another file or start writing.",
+    loadedFile: (name: string) => `Loaded ${name}.`,
+    readError: "Could not read this file. Please try another file.",
+    preparingDoc: "Preparing document…",
+    downloadedFile: (name: string) => `${name} downloaded.`,
+    downloadedSnack: (name: string) => `Downloaded ${name}.`,
+    exportError: "Could not export the document. Please try again.",
+    dropTitle: "Start with your Markdown",
+    dropDesc: "Drop a document here, or write and paste your text.",
+    dropHint: ".md, .markdown, or .txt · Up to 10 MB · No document uploads",
+    chooseFile: "Choose file",
+    writeOrPaste: "Write or paste",
+    justExploring: "Just exploring?",
+    chooseSampleAria: "Choose sample document",
+    trySample: "Try sample",
+    statsSummary: (words: string, lines: string, size: string) =>
+      `${words} words · ${lines} lines · ${size}`,
+    openFile: "Open file",
+    newDocAria: "Start a new document",
+    newDoc: "New",
+    printBtn: "Print",
+    downloadPdf: "Download PDF",
+    pdfSettingsAria: "PDF settings",
+    docTitleLabel: "Document title",
+    untitledDoc: "Untitled document",
+    pdfFilenameLabel: "PDF filename",
+    paperLabel: "Paper",
+    paperAria: "Select paper size",
+    orientationLabel: "Orientation",
+    orientationAria: "Select page orientation",
+    themeLabel: "Theme",
+    themeAria: "Select document theme",
+    marginsLabel: "Margins",
+    marginsAria: "Select margin size",
+    fontLabel: "Font",
+    fontAria: "Select font size",
+    docHeader: "Document header",
+    pdfPageNumbers: "PDF page numbers",
+    processedLocally: "Processed on your device",
+    exportProgressAria: "PDF export progress",
+    workspaceViewAria: "Workspace view",
+    previewLabel: "Preview",
+    mdEditorAria: "Markdown editor",
+    hideMdEditorAria: "Hide Markdown editor",
+    mdSourceAria: "Markdown source",
+    mdPlaceholder: "# Your document\n\nWrite or paste Markdown here…",
+    charsCount: (n: string) => `${n} characters`,
+    docPreviewAria: "Document preview",
+    hideEditor: "Hide editor",
+    editMarkdown: "Edit Markdown",
+    fitLabel: (pct: number) => `Fit · ${pct}%`,
+    previewZoomAria: "Preview zoom",
+    updating: "Updating…",
+    continuousPreview: "Continuous preview",
+    pagesSplitNote: "Pages split on export",
+    exportNote:
+      "Download PDF saves rendered pages. Use Print for selectable text. Remote images may need an internet connection.",
+  },
+  id: {
+    templateOptions: [
+      { value: "documentation", label: "Dokumentasi" },
+      { value: "resume", label: "CV / Resume" },
+      { value: "report", label: "Laporan" },
+      { value: "meeting", label: "Catatan Rapat" },
+    ],
+    emptyFileError: "File ini kosong. Pilih file lain atau mulai menulis.",
+    loadedFile: (name: string) => `Berhasil memuat ${name}.`,
+    readError: "File tidak dapat dibaca. Silakan coba file lain.",
+    preparingDoc: "Menyiapkan dokumen…",
+    downloadedFile: (name: string) => `${name} berhasil diunduh.`,
+    downloadedSnack: (name: string) => `Berhasil mengunduh ${name}.`,
+    exportError: "Gagal mengekspor dokumen. Silakan coba lagi.",
+    dropTitle: "Mulai dari dokumen Markdown Anda",
+    dropDesc: "Taruh file di sini, atau langsung tulis dan tempel teks Anda.",
+    dropHint: ".md, .markdown, atau .txt · Maks. 10 MB · Tanpa unggah ke server",
+    chooseFile: "Pilih file",
+    writeOrPaste: "Tulis atau tempel",
+    justExploring: "Ingin coba dulu?",
+    chooseSampleAria: "Pilih contoh dokumen",
+    trySample: "Coba contoh",
+    statsSummary: (words: string, lines: string, size: string) =>
+      `${words} kata · ${lines} baris · ${size}`,
+    openFile: "Buka file",
+    newDocAria: "Buat dokumen baru",
+    newDoc: "Baru",
+    printBtn: "Cetak",
+    downloadPdf: "Unduh PDF",
+    pdfSettingsAria: "Pengaturan PDF",
+    docTitleLabel: "Judul dokumen",
+    untitledDoc: "Dokumen tanpa judul",
+    pdfFilenameLabel: "Nama file PDF",
+    paperLabel: "Kertas",
+    paperAria: "Pilih ukuran kertas",
+    orientationLabel: "Orientasi",
+    orientationAria: "Pilih orientasi halaman",
+    themeLabel: "Tema",
+    themeAria: "Pilih tema dokumen",
+    marginsLabel: "Margin",
+    marginsAria: "Pilih ukuran margin",
+    fontLabel: "Font",
+    fontAria: "Pilih ukuran font",
+    docHeader: "Header dokumen",
+    pdfPageNumbers: "Nomor halaman PDF",
+    processedLocally: "Diproses di perangkat Anda",
+    exportProgressAria: "Progres ekspor PDF",
+    workspaceViewAria: "Tampilan area kerja",
+    previewLabel: "Pratinjau",
+    mdEditorAria: "Editor Markdown",
+    hideMdEditorAria: "Sembunyikan editor Markdown",
+    mdSourceAria: "Sumber Markdown",
+    mdPlaceholder: "# Judul dokumen\n\nTulis atau tempel Markdown di sini…",
+    charsCount: (n: string) => `${n} karakter`,
+    docPreviewAria: "Pratinjau dokumen",
+    hideEditor: "Tutup editor",
+    editMarkdown: "Edit Markdown",
+    fitLabel: (pct: number) => `Pas · ${pct}%`,
+    previewZoomAria: "Zoom pratinjau",
+    updating: "Memperbarui…",
+    continuousPreview: "Pratinjau berkelanjutan",
+    pagesSplitNote: "Halaman otomatis dipisah saat ekspor",
+    exportNote:
+      "Unduh PDF menyimpan halaman sebagai PDF. Gunakan Cetak jika butuh teks yang dapat diseleksi. Gambar eksternal memerlukan koneksi internet.",
+  },
+} as const;
 
 const themes = {
   modern: styles.themeModern,
@@ -69,6 +196,8 @@ const fonts = {
 };
 
 export function MarkdownToPdfWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [documentOpen, setDocumentOpen] = useState(false);
   const [sourceName, setSourceName] = useState("Untitled.md");
   const [outputName, setOutputName] = useState("document");
@@ -153,16 +282,13 @@ export function MarkdownToPdfWorkspace() {
       const content = await selected.text();
       if (request !== loadId.current) return;
       if (!content.trim()) {
-        showSnackbar(
-          "This file is empty. Choose another file or start writing.",
-          "error"
-        );
+        showSnackbar(c.emptyFileError, "error");
         return;
       }
       openDocument(content, selected.name);
-      showSnackbar(`Loaded ${selected.name}.`);
+      showSnackbar(c.loadedFile(selected.name));
     } catch {
-      showSnackbar("Could not read this file. Please try another file.", "error");
+      showSnackbar(c.readError, "error");
     } finally {
       if (uploadRef.current) uploadRef.current.value = "";
     }
@@ -172,7 +298,7 @@ export function MarkdownToPdfWorkspace() {
     ++loadId.current;
     openDocument(
       TEMPLATES[template],
-      `${templateOptions.find((option) => option.value === template)!.label}.md`
+      `${c.templateOptions.find((option) => option.value === template)!.label}.md`
     );
   };
 
@@ -198,7 +324,7 @@ export function MarkdownToPdfWorkspace() {
       return;
     busyRef.current = true;
     setIsConverting(true);
-    setProgress({ status: "compiling", message: "Preparing document…", percent: 5 });
+    setProgress({ status: "compiling", message: c.preparingDoc, percent: 5 });
     try {
       if (mode === "print") {
         await printMarkdownDocument(paperRef.current, settings);
@@ -214,16 +340,13 @@ export function MarkdownToPdfWorkspace() {
         trackToolUsed("markdown-to-pdf");
         setProgress({
           status: "done",
-          message: `${outputPdfName} downloaded.`,
+          message: c.downloadedFile(outputPdfName),
           percent: 100,
         });
-        showSnackbar(`Downloaded ${outputPdfName}.`);
+        showSnackbar(c.downloadedSnack(outputPdfName));
       }
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Could not export the document. Please try again.";
+      const message = error instanceof Error ? error.message : c.exportError;
       setProgress({ status: "error", message, percent: 0 });
       showSnackbar(message, "error");
     } finally {
@@ -240,34 +363,34 @@ export function MarkdownToPdfWorkspace() {
         <div className={styles.intake}>
           <DropArea
             variant="stacked"
-            title="Start with your Markdown"
-            description="Drop a document here, or write and paste your text."
-            hint=".md, .markdown, or .txt · Up to 10 MB · No document uploads"
+            title={c.dropTitle}
+            description={c.dropDesc}
+            hint={c.dropHint}
             accept=".md,.markdown,.txt,text/markdown,text/plain"
             multiple={false}
-            buttonLabel="Choose file"
+            buttonLabel={c.chooseFile}
             onFiles={handleFiles}
             actions={
               <ActionButton variant="secondary" onClick={startWriting}>
                 <Code2 size={15} />
-                Write or paste
+                {c.writeOrPaste}
               </ActionButton>
             }
           />
           <div className={styles.sampleRow}>
             <div>
               <FileText size={17} />
-              <span>Just exploring?</span>
+              <span>{c.justExploring}</span>
             </div>
             <div className={styles.actionsGroup}>
               <CustomSelect
                 value={template}
                 onChange={(value) => setTemplate(value as keyof typeof TEMPLATES)}
-                options={templateOptions}
-                ariaLabel="Choose sample document"
+                options={[...c.templateOptions]}
+                ariaLabel={c.chooseSampleAria}
               />
               <ActionButton variant="secondary" size="sm" onClick={loadSample}>
-                Try sample
+                {c.trySample}
               </ActionButton>
             </div>
           </div>
@@ -284,8 +407,11 @@ export function MarkdownToPdfWorkspace() {
                   {sourceName}
                 </div>
                 <div className={styles.fileMeta}>
-                  {stats.words.toLocaleString()} words · {stats.lines.toLocaleString()}{" "}
-                  lines · {formatFileSize(new Blob([markdown]).size)}
+                  {c.statsSummary(
+                    stats.words.toLocaleString(),
+                    stats.lines.toLocaleString(),
+                    formatFileSize(new Blob([markdown]).size)
+                  )}
                 </div>
               </div>
             </div>
@@ -297,17 +423,17 @@ export function MarkdownToPdfWorkspace() {
                 disabled={isConverting}
               >
                 <Upload size={14} />
-                Open file
+                {c.openFile}
               </ActionButton>
               <ActionButton
                 variant="ghost"
                 size="sm"
                 onClick={reset}
                 disabled={isConverting}
-                aria-label="Start a new document"
+                aria-label={c.newDocAria}
               >
                 <RotateCcw size={14} />
-                New
+                {c.newDoc}
               </ActionButton>
               <ActionButton
                 variant="secondary"
@@ -316,7 +442,7 @@ export function MarkdownToPdfWorkspace() {
                 disabled={exportDisabled}
               >
                 <Printer size={14} />
-                Print
+                {c.printBtn}
               </ActionButton>
               <ActionButton
                 variant="primary"
@@ -325,7 +451,7 @@ export function MarkdownToPdfWorkspace() {
                 loading={isConverting}
               >
                 <Download size={15} />
-                Download PDF
+                {c.downloadPdf}
               </ActionButton>
             </div>
             <input
@@ -336,24 +462,24 @@ export function MarkdownToPdfWorkspace() {
               onChange={(event) => handleFiles(Array.from(event.target.files ?? []))}
             />
           </div>
-          <section className={styles.optionsCard} aria-label="PDF settings">
+          <section className={styles.optionsCard} aria-label={c.pdfSettingsAria}>
             <div className={styles.documentFields}>
               <label className={styles.optionItem}>
-                <span className={styles.optionLabel}>Document title</span>
+                <span className={styles.optionLabel}>{c.docTitleLabel}</span>
                 <input
                   className={styles.textInput}
                   value={settings.title}
                   onChange={(event) => updateSettings("title", event.target.value)}
                   disabled={isConverting}
-                  placeholder="Untitled document"
+                  placeholder={c.untitledDoc}
                 />
               </label>
               <label className={styles.optionItem}>
-                <span className={styles.optionLabel}>PDF filename</span>
+                <span className={styles.optionLabel}>{c.pdfFilenameLabel}</span>
                 <input
                   className={styles.textInput}
                   value={outputName}
-                  aria-label="PDF filename"
+                  aria-label={c.pdfFilenameLabel}
                   onChange={(event) => {
                     setOutputName(event.target.value);
                     setProgress({ status: "idle", message: "", percent: 0 });
@@ -367,58 +493,58 @@ export function MarkdownToPdfWorkspace() {
             <div className={styles.optionsGrid}>
               <CustomSelect
                 layout="stacked"
-                label="Paper"
+                label={c.paperLabel}
                 value={settings.pageSize}
                 onChange={(value) =>
                   updateSettings("pageSize", value as DocumentSettings["pageSize"])
                 }
                 options={PAGE_SIZE_OPTIONS}
                 disabled={isConverting}
-                ariaLabel="Select paper size"
+                ariaLabel={c.paperAria}
               />
               <CustomSelect
                 layout="stacked"
-                label="Orientation"
+                label={c.orientationLabel}
                 value={settings.orientation}
                 onChange={(value) =>
                   updateSettings("orientation", value as DocumentSettings["orientation"])
                 }
                 options={ORIENTATION_OPTIONS}
                 disabled={isConverting}
-                ariaLabel="Select page orientation"
+                ariaLabel={c.orientationAria}
               />
               <CustomSelect
                 layout="stacked"
-                label="Theme"
+                label={c.themeLabel}
                 value={settings.theme}
                 onChange={(value) =>
                   updateSettings("theme", value as DocumentSettings["theme"])
                 }
                 options={THEME_OPTIONS}
                 disabled={isConverting}
-                ariaLabel="Select document theme"
+                ariaLabel={c.themeAria}
               />
               <CustomSelect
                 layout="stacked"
-                label="Margins"
+                label={c.marginsLabel}
                 value={settings.margin}
                 onChange={(value) =>
                   updateSettings("margin", value as DocumentSettings["margin"])
                 }
                 options={MARGIN_OPTIONS}
                 disabled={isConverting}
-                ariaLabel="Select margin size"
+                ariaLabel={c.marginsAria}
               />
               <CustomSelect
                 layout="stacked"
-                label="Font"
+                label={c.fontLabel}
                 value={settings.fontSize}
                 onChange={(value) =>
                   updateSettings("fontSize", value as DocumentSettings["fontSize"])
                 }
                 options={FONT_SIZE_OPTIONS}
                 disabled={isConverting}
-                ariaLabel="Select font size"
+                ariaLabel={c.fontAria}
               />
             </div>
             <div className={styles.optionsToggles}>
@@ -428,7 +554,7 @@ export function MarkdownToPdfWorkspace() {
                   disabled={isConverting}
                   onChange={(event) => updateSettings("showHeader", event.target.checked)}
                 />
-                Document header
+                {c.docHeader}
               </label>
               <label className={styles.checkboxLabel}>
                 <Checkbox
@@ -438,11 +564,11 @@ export function MarkdownToPdfWorkspace() {
                     updateSettings("showPageNumbers", event.target.checked)
                   }
                 />
-                PDF page numbers
+                {c.pdfPageNumbers}
               </label>
               <span className={styles.privacyNote}>
                 <ShieldCheck size={14} />
-                Processed on your device
+                {c.processedLocally}
               </span>
             </div>
           </section>
@@ -458,12 +584,12 @@ export function MarkdownToPdfWorkspace() {
                 <progress
                   value={progress.percent}
                   max={100}
-                  aria-label="PDF export progress"
+                  aria-label={c.exportProgressAria}
                 />
               )}
             </div>
           )}
-          <div className={styles.mobileTabs} aria-label="Workspace view">
+          <div className={styles.mobileTabs} aria-label={c.workspaceViewAria}>
             <button
               type="button"
               aria-pressed={activePane === "source"}
@@ -478,7 +604,7 @@ export function MarkdownToPdfWorkspace() {
               onClick={() => setActivePane("preview")}
             >
               <Eye size={14} />
-              Preview
+              {c.previewLabel}
             </button>
           </div>
           <div
@@ -487,7 +613,7 @@ export function MarkdownToPdfWorkspace() {
             <section
               className={`${styles.sourcePanel} ${activePane === "source" ? styles.activePane : ""}`}
               id="markdown-pdf-source"
-              aria-label="Markdown editor"
+              aria-label={c.mdEditorAria}
             >
               <div className={styles.panelHeader}>
                 <span>
@@ -499,7 +625,7 @@ export function MarkdownToPdfWorkspace() {
                   size="sm"
                   iconOnly
                   className={styles.desktopEditButton}
-                  aria-label="Hide Markdown editor"
+                  aria-label={c.hideMdEditorAria}
                   onClick={() => {
                     setShowSource(false);
                     setActivePane("preview");
@@ -514,26 +640,26 @@ export function MarkdownToPdfWorkspace() {
                 value={markdown}
                 disabled={isConverting}
                 spellCheck={false}
-                aria-label="Markdown source"
-                placeholder={"# Your document\n\nWrite or paste Markdown here…"}
+                aria-label={c.mdSourceAria}
+                placeholder={c.mdPlaceholder}
                 onChange={(event) => {
                   setMarkdown(event.target.value);
                   setProgress({ status: "idle", message: "", percent: 0 });
                 }}
               />
               <div className={styles.panelFooter}>
-                {stats.characters.toLocaleString()} characters<span>Markdown</span>
+                {c.charsCount(stats.characters.toLocaleString())}<span>Markdown</span>
               </div>
             </section>
             <section
               className={`${styles.previewSection} ${activePane === "preview" ? styles.activePane : ""}`}
-              aria-label="Document preview"
+              aria-label={c.docPreviewAria}
               aria-busy={previewUpdating}
             >
               <div className={styles.panelHeader}>
                 <span>
                   <Eye size={15} />
-                  Preview
+                  {c.previewLabel}
                 </span>
                 <div className={styles.previewZoom}>
                   <ActionButton
@@ -548,7 +674,7 @@ export function MarkdownToPdfWorkspace() {
                     }}
                   >
                     <Code2 size={14} />
-                    {showSource ? "Hide editor" : "Edit Markdown"}
+                    {showSource ? c.hideEditor : c.editMarkdown}
                   </ActionButton>
                   <span className={styles.quietLabel}>
                     {settings.pageSize.toUpperCase()}
@@ -557,13 +683,13 @@ export function MarkdownToPdfWorkspace() {
                     value={zoom}
                     onChange={setZoom}
                     options={[
-                      { value: "fit", label: `Fit · ${Math.round(fitScale * 100)}%` },
+                      { value: "fit", label: c.fitLabel(Math.round(fitScale * 100)) },
                       { value: "50", label: "50%" },
                       { value: "75", label: "75%" },
                       { value: "100", label: "100%" },
                       { value: "125", label: "125%" },
                     ]}
-                    ariaLabel="Preview zoom"
+                    ariaLabel={c.previewZoomAria}
                   />
                 </div>
               </div>
@@ -587,7 +713,7 @@ export function MarkdownToPdfWorkspace() {
                   >
                     {settings.showHeader && (
                       <div className={styles.sheetHeader} data-pdf-header>
-                        <span>{settings.title || "Untitled document"}</span>
+                        <span>{settings.title || c.untitledDoc}</span>
                         <span>{settings.headerText}</span>
                       </div>
                     )}
@@ -600,15 +726,12 @@ export function MarkdownToPdfWorkspace() {
                 </div>
               </div>
               <div className={styles.panelFooter}>
-                <span>{previewUpdating ? "Updating…" : "Continuous preview"}</span>
-                <span>Pages split on export</span>
+                <span>{previewUpdating ? c.updating : c.continuousPreview}</span>
+                <span>{c.pagesSplitNote}</span>
               </div>
             </section>
           </div>
-          <p className={styles.exportNote}>
-            Download PDF saves rendered pages. Use Print for selectable text. Remote
-            images may need an internet connection.
-          </p>
+          <p className={styles.exportNote}>{c.exportNote}</p>
         </>
       )}
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

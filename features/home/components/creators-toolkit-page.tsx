@@ -9,10 +9,10 @@ import {
   Palette,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, type AudienceToolkit } from "@/config/audiences";
+import { audienceToolkits, creatorToolGroups, type AudienceToolkit } from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
-import { audienceCopy } from "../lib/audience-copy";
+import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
 import styles from "../creators-toolkit.module.css";
 
 const copy = {
@@ -39,29 +39,22 @@ const copy = {
     ],
     bentoTitle: "Studio kreator dalam satu halaman",
     visuals: {
-      badge: "6 alat",
+      badge: `${creatorToolGroups.visuals.length} alat`,
       title: "Studio Visual & Aset Gambar",
-      desc: "Optimalkan gambar untuk web, buat cuplikan kode, dan rapikan palet warna.",
-      slugs: [
-        "image-compressor",
-        "image-resizer",
-        "screenshot-studio",
-        "code-to-image",
-        "svg-optimizer",
-        "color-tools",
-      ],
+      desc: "Optimalkan gambar untuk web, beri anotasi screenshot, hapus EXIF, dan buat QR.",
+      slugs: creatorToolGroups.visuals,
     },
     social: {
-      badge: "2 alat",
+      badge: `${creatorToolGroups.social.length} alat`,
       title: "Sosial & Link Kampanye",
-      desc: "Siapkan caption siap unggah dan parameter UTM untuk newsletter atau postingan.",
-      slugs: ["caption-formatter", "utm-link-builder"],
+      desc: "Buat carousel LinkedIn, rapikan caption, dan siapkan tautan UTM kampanye.",
+      slugs: creatorToolGroups.social,
     },
     media: {
-      badge: "3 alat",
+      badge: `${creatorToolGroups.media.length} alat`,
       title: "Rekam Layar & Audio",
       desc: "Rekam demo produk, ubah rekaman suara jadi teks, atau buat narasi suara.",
-      slugs: ["screen-recorder", "speech-to-text", "text-to-speech"],
+      slugs: creatorToolGroups.media,
     },
     recipesTitle: "Alur produksi konten",
     other: "Paket alat lainnya",
@@ -89,29 +82,22 @@ const copy = {
     ],
     bentoTitle: "Your browser-based creator studio",
     visuals: {
-      badge: "6 tools",
+      badge: `${creatorToolGroups.visuals.length} tools`,
       title: "Visual & Image Studio",
-      desc: "Optimize web images, frame product screenshots, style code snippets, and pick colors.",
-      slugs: [
-        "image-compressor",
-        "image-resizer",
-        "screenshot-studio",
-        "code-to-image",
-        "svg-optimizer",
-        "color-tools",
-      ],
+      desc: "Optimize web images, frame screenshots, strip EXIF metadata, and generate QR codes.",
+      slugs: creatorToolGroups.visuals,
     },
     social: {
-      badge: "2 tools",
+      badge: `${creatorToolGroups.social.length} tools`,
       title: "Social & Campaign Links",
-      desc: "Format clean social captions and tag URLs with UTM parameters.",
-      slugs: ["caption-formatter", "utm-link-builder"],
+      desc: "Design LinkedIn carousels, format captions, and tag URLs with UTM parameters.",
+      slugs: creatorToolGroups.social,
     },
     media: {
-      badge: "3 tools",
+      badge: `${creatorToolGroups.media.length} tools`,
       title: "Screen, Speech & Audio",
       desc: "Record product demos, transcribe voice memos, and turn scripts into speech.",
-      slugs: ["screen-recorder", "speech-to-text", "text-to-speech"],
+      slugs: creatorToolGroups.media,
     },
     recipesTitle: "Content production workflows",
     other: "Other toolkits",
@@ -121,12 +107,14 @@ const copy = {
 export function CreatorsToolkitPage({
   audience,
   locale,
+  audiences,
 }: {
   audience: AudienceToolkit;
   locale: Locale;
+  audiences: AudienceDictionary;
 }) {
   const c = copy[locale];
-  const localizedAudience = audienceCopy(audience, locale);
+  const localizedAudience = applyAudienceCopy(audience, audiences);
   const toolMap = new Map<string, Tool>(
     tools.filter((t) => t.status === "available").map((t) => [t.slug, t])
   );
@@ -285,7 +273,7 @@ export function CreatorsToolkitPage({
               href={`/for/${item.slug}`}
               className={styles.otherLinkPill}
             >
-              {audienceCopy(item, locale).name}
+              {audiences[item.slug].name}
               <ArrowRight size={13} />
             </Link>
           ))}

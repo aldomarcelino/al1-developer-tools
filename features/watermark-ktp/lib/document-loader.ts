@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { DocumentCategory, DocumentPage, LoadedDocument } from "../types.ts";
 
 export const MAX_IMAGE_FILE_SIZE = 25 * 1024 * 1024;
@@ -292,24 +293,24 @@ export function createSampleKtpDocument(): LoadedDocument {
   const ctx = canvas.getContext("2d")!;
 
   // Soft geometric synthetic ID card — clearly fictional
-  ctx.fillStyle = "#D8ECF8";
+  ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.fillRect(0, 0, 1000, 630);
 
   // Subtle geometric decorative bands
-  ctx.fillStyle = "#B8D9EE";
+  ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.fillRect(0, 0, 1000, 96);
-  ctx.fillStyle = "#C5E2F3";
+  ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.beginPath();
   ctx.arc(820, 480, 190, 0, Math.PI * 2);
   ctx.fill();
 
   // Border
-  ctx.strokeStyle = "#191A15";
+  ctx.strokeStyle = BRAND_COLORS.ink;
   ctx.lineWidth = 4;
   ctx.strokeRect(16, 16, 968, 598);
 
   // Fictional header
-  ctx.fillStyle = "#191A15";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.font = "700 26px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("CONTOH KARTU IDENTITAS FIKTIF", 500, 56);
@@ -339,13 +340,13 @@ export function createSampleKtpDocument(): LoadedDocument {
   });
 
   // Photo placeholder
-  ctx.fillStyle = "#FF861F";
+  ctx.fillStyle = BRAND_COLORS.orange;
   ctx.fillRect(730, 145, 210, 265);
-  ctx.strokeStyle = "#191A15";
+  ctx.strokeStyle = BRAND_COLORS.ink;
   ctx.lineWidth = 3;
   ctx.strokeRect(730, 145, 210, 265);
 
-  ctx.fillStyle = "#191A15";
+  ctx.fillStyle = BRAND_COLORS.ink;
   ctx.beginPath();
   ctx.arc(835, 235, 42, 0, Math.PI * 2);
   ctx.fill();

@@ -15,7 +15,6 @@ import {
   type LatexResponse,
 } from "../lib/protocol";
 import { labReportTemplates } from "../lib/templates";
-import { latexCopy } from "./latex-copy";
 import { LatexPreview } from "./latex-preview";
 import styles from "./latex-workspace.module.css";
 
@@ -33,8 +32,8 @@ type Compiled = { id: number; source: string; name: string; pdf: ArrayBuffer };
 const compileTimeout = 120_000;
 
 export function LatexWorkspace() {
-  const { locale } = useI18n();
-  const labels = latexCopy[locale];
+  const { locale, t } = useI18n();
+  const labels = t.latexEditor;
   const template = labReportTemplates[locale];
   const [source, setSource] = useState(template);
   const [name, setName] = useState("lab-report");

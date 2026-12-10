@@ -23,6 +23,7 @@ import {
 import { ActionButton } from "@/components/ui/action-button";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { tokenizeCode } from "@/features/code-to-image/lib/code-highlighter";
 import type { SupportedLanguage } from "@/features/code-to-image/lib/code-to-image-types";
@@ -40,8 +41,8 @@ const sampleCss = `.card {
   margin: 40px auto;
   padding: 32px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #eea6f2 0%, #eea6f2 100%);
+  color: #ffffff;
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -52,18 +53,18 @@ p  { margin: 0 0 20px; opacity: 0.9; }
 
 button {
   padding: 10px 24px;
-  border: 2px solid #fff;
+  border: 2px solid #ffffff;
   border-radius: 999px;
   background: transparent;
-  color: #fff;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 button:hover {
-  background: #fff;
-  color: #764ba2;
+  background: #ffffff;
+  color: #eea6f2;
 }`;
 
 const sampleJs = `let count = 0;
@@ -128,7 +129,110 @@ ${consoleHook}
 </html>`;
 }
 
+const copyByLocale = {
+  en: {
+    resetNotice: "Reset to sample code.",
+    copiedFull: "Full HTML copied to clipboard.",
+    copyFailed: "Failed to copy.",
+    downloaded: "Downloaded playground.html",
+    runManualTitle: "Run code (manual)",
+    runBtn: "Run",
+    autoOn: "Auto-run is on",
+    autoOff: "Auto-run is off",
+    autoLabel: "Auto",
+    resetTitle: "Reset to sample",
+    disableWrap: "Disable text wrap",
+    enableWrap: "Enable text wrap",
+    toggleWrapAria: "Toggle text wrap",
+    copyFullTitle: "Copy full HTML",
+    downloadTitle: "Download playground.html",
+    downloadAria: "Download HTML file",
+    previewTab: "Preview",
+    codeFilesAria: "Code files",
+    linesCount: (n: number) => `${n} lines`,
+    charsCount: (n: number) => `${n} chars`,
+    editorPlaceholder: (badge: string) => `Write your ${badge} here...`,
+    editorAria: (badge: string) => `${badge} code editor`,
+    tabSpaces: "Tab = 2 spaces",
+    liveTag: "Live",
+    splitView: "Split view",
+    fullPreview: "Full preview",
+    togglePreviewAria: "Toggle full preview",
+    iframeTitle: "HTML Playground Preview",
+    consoleLabel: "Console",
+    clearConsole: "Clear console",
+    consoleEmpty: "No console output yet.",
+    docsTitle: "Your Browser Is the Runtime",
+    docsDesc:
+      "Write HTML, CSS, and JavaScript in a clean tabbed editor and see the result live. Everything runs inside a sandboxed iframe on your device — no server round-trips, no accounts, no data leaves your browser.",
+    liveTitle: "Live Preview",
+    liveDesc:
+      "The preview updates automatically as you type. Toggle auto-run off to trigger updates manually with the Run button.",
+    consoleTitle: "Built-in Console",
+    consoleDesc:
+      "Console.log, warn, error, and info calls from your JavaScript are captured and displayed in the collapsible console panel.",
+    exportTitle: "Export & Share",
+    exportDesc: (
+      <>
+        Copy the full self-contained HTML to your clipboard or download it as a single{" "}
+        <code>.html</code> file ready to open anywhere.
+      </>
+    ),
+  },
+  id: {
+    resetNotice: "Kode dikembalikan ke contoh awal.",
+    copiedFull: "Seluruh kode HTML berhasil disalin.",
+    copyFailed: "Gagal menyalin.",
+    downloaded: "Berhasil mengunduh playground.html",
+    runManualTitle: "Jalankan kode (manual)",
+    runBtn: "Jalankan",
+    autoOn: "Jalankan otomatis aktif",
+    autoOff: "Jalankan otomatis nonaktif",
+    autoLabel: "Otomatis",
+    resetTitle: "Kembalikan ke contoh awal",
+    disableWrap: "Nonaktifkan bungkus baris",
+    enableWrap: "Aktifkan bungkus baris",
+    toggleWrapAria: "Alihkan bungkus baris",
+    copyFullTitle: "Salin seluruh HTML",
+    downloadTitle: "Unduh playground.html",
+    downloadAria: "Unduh file HTML",
+    previewTab: "Pratinjau",
+    codeFilesAria: "Daftar file kode",
+    linesCount: (n: number) => `${n} baris`,
+    charsCount: (n: number) => `${n} karakter`,
+    editorPlaceholder: (badge: string) => `Tulis kode ${badge} Anda di sini...`,
+    editorAria: (badge: string) => `Editor kode ${badge}`,
+    tabSpaces: "Tab = 2 spasi",
+    liveTag: "Langsung",
+    splitView: "Tampilan terpisah",
+    fullPreview: "Pratinjau penuh",
+    togglePreviewAria: "Alihkan pratinjau penuh",
+    iframeTitle: "Pratinjau HTML Playground",
+    consoleLabel: "Konsol",
+    clearConsole: "Bersihkan konsol",
+    consoleEmpty: "Belum ada output konsol.",
+    docsTitle: "Browser Anda Adalah Runtime-nya",
+    docsDesc:
+      "Tulis HTML, CSS, dan JavaScript di editor bertab yang rapi dan lihat hasilnya secara langsung. Semuanya berjalan di dalam iframe terisolasi di perangkat Anda tanpa mengirim data ke server.",
+    liveTitle: "Pratinjau Langsung",
+    liveDesc:
+      "Pratinjau otomatis diperbarui saat Anda mengetik. Matikan mode Otomatis jika ingin menjalankan perubahan secara manual lewat tombol Jalankan.",
+    consoleTitle: "Konsol Bawaan",
+    consoleDesc:
+      "Output console.log, warn, error, dan info dari JavaScript Anda langsung tertangkap di panel konsol.",
+    exportTitle: "Ekspor & Bagikan",
+    exportDesc: (
+      <>
+        Salin kode HTML utuh ke clipboard atau unduh sebagai satu file <code>.html</code>{" "}
+        yang siap dibuka di mana saja.
+      </>
+    ),
+  },
+} as const;
+
 export function HtmlPlaygroundWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [htmlCode, setHtmlCode] = useState(sampleHtml);
   const [cssCode, setCssCode] = useState(sampleCss);
   const [jsCode, setJsCode] = useState(sampleJs);
@@ -215,7 +319,7 @@ export function HtmlPlaygroundWorkspace() {
     setCssCode(sampleCss);
     setJsCode(sampleJs);
     setConsoleLogs([]);
-    setNoticeWithTimeout("Reset to sample code.");
+    setNoticeWithTimeout(c.resetNotice);
   };
 
   const handleClearConsole = () => setConsoleLogs([]);
@@ -225,10 +329,10 @@ export function HtmlPlaygroundWorkspace() {
     try {
       await navigator.clipboard.writeText(full);
       setCopiedHtml(true);
-      setNoticeWithTimeout("Full HTML copied to clipboard.");
+      setNoticeWithTimeout(c.copiedFull);
       setTimeout(() => setCopiedHtml(false), 2000);
     } catch {
-      setNoticeWithTimeout("Failed to copy.");
+      setNoticeWithTimeout(c.copyFailed);
     }
   };
 
@@ -237,7 +341,7 @@ export function HtmlPlaygroundWorkspace() {
     const blob = new Blob([full], { type: "text/html;charset=utf-8" });
     downloadBlob(blob, "playground.html");
     trackToolUsed("html-playground");
-    setNoticeWithTimeout("Downloaded playground.html");
+    setNoticeWithTimeout(c.downloaded);
   };
 
   const currentTabMeta = EDITOR_TABS.find((t) => t.id === activeTab)!;
@@ -343,9 +447,9 @@ export function HtmlPlaygroundWorkspace() {
             variant="primary"
             className="playground-run-btn"
             onClick={handleRun}
-            title="Run code (manual)"
+            title={c.runManualTitle}
           >
-            <Play size={14} /> Run
+            <Play size={14} /> {c.runBtn}
           </ActionButton>
           <ActionButton
             variant="ghost"
@@ -354,12 +458,12 @@ export function HtmlPlaygroundWorkspace() {
             active={autoRun}
             aria-pressed={autoRun}
             onClick={() => setAutoRun(!autoRun)}
-            title={autoRun ? "Auto-run is on" : "Auto-run is off"}
+            title={autoRun ? c.autoOn : c.autoOff}
           >
             <Zap size={14} fill={autoRun ? "currentColor" : "none"} />
-            <span>Auto</span>
+            <span>{c.autoLabel}</span>
           </ActionButton>
-          <ActionButton variant="ghost" size="sm" onClick={handleReset} title="Reset to sample">
+          <ActionButton variant="ghost" size="sm" onClick={handleReset} title={c.resetTitle}>
             <RotateCcw size={14} />
           </ActionButton>
         </div>
@@ -372,8 +476,8 @@ export function HtmlPlaygroundWorkspace() {
             active={wrap}
             aria-pressed={wrap}
             onClick={() => setWrap(!wrap)}
-            title={wrap ? "Disable text wrap" : "Enable text wrap"}
-            aria-label="Toggle text wrap"
+            title={wrap ? c.disableWrap : c.enableWrap}
+            aria-label={c.toggleWrapAria}
           >
             <WrapText size={14} />
           </ActionButton>
@@ -383,8 +487,8 @@ export function HtmlPlaygroundWorkspace() {
             iconOnly
             success={copiedHtml}
             onClick={handleCopyAll}
-            title="Copy full HTML"
-            aria-label="Copy full HTML"
+            title={c.copyFullTitle}
+            aria-label={c.copyFullTitle}
           >
             {copiedHtml ? <Check size={14} /> : <Copy size={14} />}
           </ActionButton>
@@ -393,8 +497,8 @@ export function HtmlPlaygroundWorkspace() {
             size="sm"
             iconOnly
             onClick={handleDownload}
-            title="Download playground.html"
-            aria-label="Download HTML file"
+            title={c.downloadTitle}
+            aria-label={c.downloadAria}
           >
             <Download size={14} />
           </ActionButton>
@@ -416,7 +520,7 @@ export function HtmlPlaygroundWorkspace() {
           aria-pressed={mobilePane === "preview"}
           onClick={() => setMobilePane("preview")}
         >
-          Preview
+          {c.previewTab}
         </button>
       </div>
 
@@ -428,7 +532,7 @@ export function HtmlPlaygroundWorkspace() {
             mobilePane === "editor" ? "mobile-active" : ""
           }`}
         >
-          <div className="vscode-tabbar" role="tablist" aria-label="Code files">
+          <div className="vscode-tabbar" role="tablist" aria-label={c.codeFilesAria}>
             <div className="vscode-tabs">
               {EDITOR_TABS.map((t) => {
                 const isActive = activeTab === t.id;
@@ -448,7 +552,7 @@ export function HtmlPlaygroundWorkspace() {
               })}
             </div>
             <div className="vscode-tabbar-meta">
-              <small>{lineCount} lines</small>
+              <small>{c.linesCount(lineCount)}</small>
             </div>
           </div>
 
@@ -485,23 +589,23 @@ export function HtmlPlaygroundWorkspace() {
                 onScroll={handleEditorScroll}
                 onKeyDown={handleEditorKeyDown}
                 onPaste={handleEditorPaste}
-                placeholder={`Write your ${currentTabMeta.badge} here...`}
+                placeholder={c.editorPlaceholder(currentTabMeta.badge)}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoComplete="off"
                 autoCorrect="off"
                 className={`code-input-layer ${wrap ? "wrap" : ""}`}
-                aria-label={`${currentTabMeta.badge} code editor`}
+                aria-label={c.editorAria(currentTabMeta.badge)}
               />
             </div>
           </div>
 
           <div className="editor-footer">
             <span>
-              {currentTabMeta.filename} <i></i> {lineCount} lines <i></i>{" "}
-              {activeCode.length} chars
+              {currentTabMeta.filename} <i></i> {c.linesCount(lineCount)} <i></i>{" "}
+              {c.charsCount(activeCode.length)}
             </span>
-            <span>Tab = 2 spaces</span>
+            <span>{c.tabSpaces}</span>
           </div>
         </section>
 
@@ -515,7 +619,7 @@ export function HtmlPlaygroundWorkspace() {
             <div className="editor-header">
               <span>
                 <span className="pane-dot green" />
-                Preview <span className="valid-tag">Live</span>
+                {c.previewTab} <span className="valid-tag">{c.liveTag}</span>
               </span>
               <div className="editor-actions">
                 <ActionButton
@@ -525,8 +629,8 @@ export function HtmlPlaygroundWorkspace() {
                   active={previewFull}
                   aria-pressed={previewFull}
                   onClick={() => setPreviewFull(!previewFull)}
-                  title={previewFull ? "Split view" : "Full preview"}
-                  aria-label="Toggle full preview"
+                  title={previewFull ? c.splitView : c.fullPreview}
+                  aria-label={c.togglePreviewAria}
                 >
                   {previewFull ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                 </ActionButton>
@@ -537,7 +641,7 @@ export function HtmlPlaygroundWorkspace() {
                 key={runKey}
                 ref={iframeRef}
                 src="/playground-sandbox.html"
-                title="HTML Playground Preview"
+                title={c.iframeTitle}
                 sandbox="allow-scripts"
                 className="playground-iframe"
                 onLoad={() => {
@@ -556,7 +660,7 @@ export function HtmlPlaygroundWorkspace() {
                 aria-expanded={consoleOpen}
               >
                 <Terminal size={13} />
-                <span>Console</span>
+                <span>{c.consoleLabel}</span>
                 {consoleLogs.length > 0 && (
                   <span className="console-badge">{consoleLogs.length}</span>
                 )}
@@ -570,15 +674,15 @@ export function HtmlPlaygroundWorkspace() {
                       size="sm"
                       iconOnly
                       onClick={handleClearConsole}
-                      title="Clear console"
-                      aria-label="Clear console"
+                      title={c.clearConsole}
+                      aria-label={c.clearConsole}
                     >
                       <Trash2 size={13} />
                     </ActionButton>
                   </div>
                   <div className="console-entries">
                     {consoleLogs.length === 0 ? (
-                      <div className="console-empty">No console output yet.</div>
+                      <div className="console-empty">{c.consoleEmpty}</div>
                     ) : (
                       consoleLogs.map((entry, i) => (
                         <div key={i} className={`console-entry console-${entry.type}`}>
@@ -606,37 +710,29 @@ export function HtmlPlaygroundWorkspace() {
       {/* Documentation */}
       <section className="workspace-docs">
         <div>
-          <h2>Your Browser Is the Runtime</h2>
-          <p>
-            Write HTML, CSS, and JavaScript in a clean tabbed editor and see the
-            result live. Everything runs inside a sandboxed iframe on your
-            device — no server round-trips, no accounts, no data leaves your
-            browser.
-          </p>
+          <h2>{c.docsTitle}</h2>
+          <p>{c.docsDesc}</p>
         </div>
         <div className="docs-details">
           <p>
             <Play size={18} />
             <span>
-              <strong>Live Preview</strong>
-              The preview updates automatically as you type. Toggle auto-run
-              off to trigger updates manually with the Run button.
+              <strong>{c.liveTitle}</strong>
+              {c.liveDesc}
             </span>
           </p>
           <p>
             <Terminal size={18} />
             <span>
-              <strong>Built-in Console</strong>
-              Console.log, warn, error, and info calls from your JavaScript
-              are captured and displayed in the collapsible console panel.
+              <strong>{c.consoleTitle}</strong>
+              {c.consoleDesc}
             </span>
           </p>
           <p>
             <Download size={18} />
             <span>
-              <strong>Export &amp; Share</strong>
-              Copy the full self-contained HTML to your clipboard or download
-              it as a single <code>.html</code> file ready to open anywhere.
+              <strong>{c.exportTitle}</strong>
+              {c.exportDesc}
             </span>
           </p>
         </div>

@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { contrastTextColor, computeAcademicInsights, computeDayOverlapLanes } from "./engine.ts";
 import {
   formatDuration,
@@ -536,13 +537,13 @@ export async function exportSchedulePdfBlob(
         design: {
           ...schedule.design,
           templateId: "monochrome",
-          bgColor: "#ffffff",
-          textColor: "#111111",
-          accentColor: "#333333",
+          bgColor: BRAND_COLORS.surface,
+          textColor: BRAND_COLORS.ink,
+          accentColor: BRAND_COLORS.ink,
           pattern: "none",
           showShapes: false,
         },
-        courses: schedule.courses.map((c) => ({ ...c, color: "#f4f4f5" })),
+        courses: schedule.courses.map((c) => ({ ...c, color: BRAND_COLORS.mutedDark })),
       }
     : schedule;
 

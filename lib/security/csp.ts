@@ -4,14 +4,16 @@ import { analyticsMeasurementId } from "../../config/analytics.ts";
 export function contentSecurityPolicy(
   nonce?: string,
   development = false,
-  latexRuntime = false
+  latexRuntime = false,
+  wasmRuntime = false
 ): string {
   if (nonce && !/^[A-Za-z0-9+/=_-]+$/.test(nonce)) {
     throw new Error("Invalid CSP nonce.");
   }
+  const allowWasm = latexRuntime || wasmRuntime;
   return [
     "default-src 'self'",
-    `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}${latexRuntime ? " blob: 'wasm-unsafe-eval'" : nonce ? " 'strict-dynamic'" : ""}${development ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}${allowWasm ? " blob: 'wasm-unsafe-eval'" : nonce ? " 'strict-dynamic'" : ""}${development ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     // Interactive controls use React style attributes (sliders, tooltips, previews).
     "style-src 'self' 'unsafe-inline'",
@@ -24,7 +26,7 @@ export function contentSecurityPolicy(
         : ""
     }`,
     "worker-src 'self' blob:",
-    latexRuntime ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
+    allowWasm ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

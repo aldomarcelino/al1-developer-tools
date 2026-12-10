@@ -39,7 +39,6 @@ import {
   redoHistory,
   undoHistory,
 } from "../lib/history";
-import { getStudioCopy } from "../lib/i18n";
 import {
   ANNOTATION_COLORS,
   CENSOR_COLORS,
@@ -62,8 +61,8 @@ type LoadedSource = {
 };
 
 export function ScreenshotStudioWorkspace() {
-  const { locale } = useI18n();
-  const copy = getStudioCopy(locale);
+  const { t } = useI18n();
+  const copy = t.screenshotStudio;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [source, setSource] = useState<LoadedSource | null>(null);

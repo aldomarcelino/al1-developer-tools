@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   clamp,
@@ -324,9 +325,9 @@ export function AnnotationCanvas({
               }}
             >
               <span className={styles.browserDots} aria-hidden="true">
-                <span className={styles.browserDot} style={{ background: "#ef4444" }} />
-                <span className={styles.browserDot} style={{ background: "#f59e0b" }} />
-                <span className={styles.browserDot} style={{ background: "#22c55e" }} />
+                <span className={styles.browserDot} style={{ background: "var(--error)" }} />
+                <span className={styles.browserDot} style={{ background: "var(--palette-orange)" }} />
+                <span className={styles.browserDot} style={{ background: "var(--palette-green)" }} />
               </span>
               {settings.frameTitle.trim() ? (
                 <span className={styles.browserTitle}>{settings.frameTitle.trim()}</span>
@@ -371,7 +372,7 @@ export function AnnotationCanvas({
                             width={ann.width}
                             height={ann.height}
                             fill="none"
-                            stroke="#3b82f6"
+                            stroke="var(--palette-lilac)"
                             strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                             strokeDasharray={`${Math.max(4, 5 / Math.max(previewScale, 0.25))}`}
                             pointerEvents="none"
@@ -389,8 +390,8 @@ export function AnnotationCanvas({
                               cx={cx}
                               cy={cy}
                               r={handleRadius}
-                              fill="#ffffff"
-                              stroke="#3b82f6"
+                              fill={BRAND_COLORS.surface}
+                              stroke="var(--palette-lilac)"
                               strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                               style={{ cursor }}
                               onPointerDown={(e) => handleResizePointerDown(e, ann, handle)}
@@ -426,7 +427,7 @@ export function AnnotationCanvas({
                             width={ann.width}
                             height={ann.height}
                             fill="none"
-                            stroke="#3b82f6"
+                            stroke="var(--palette-lilac)"
                             strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                             strokeDasharray={`${Math.max(4, 5 / Math.max(previewScale, 0.25))}`}
                             pointerEvents="none"
@@ -444,8 +445,8 @@ export function AnnotationCanvas({
                               cx={cx}
                               cy={cy}
                               r={handleRadius}
-                              fill="#ffffff"
-                              stroke="#3b82f6"
+                              fill={BRAND_COLORS.surface}
+                              stroke="var(--palette-lilac)"
                               strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                               style={{ cursor }}
                               onPointerDown={(e) => handleResizePointerDown(e, ann, handle)}
@@ -501,8 +502,8 @@ export function AnnotationCanvas({
                           cx={ann.x1}
                           cy={ann.y1}
                           r={handleRadius}
-                          fill="#ffffff"
-                          stroke="#3b82f6"
+                          fill={BRAND_COLORS.surface}
+                          stroke="var(--palette-lilac)"
                           strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                           style={{ cursor: "grab" }}
                           onPointerDown={(e) => handleResizePointerDown(e, ann, "start")}
@@ -511,8 +512,8 @@ export function AnnotationCanvas({
                           cx={ann.x2}
                           cy={ann.y2}
                           r={handleRadius}
-                          fill="#ffffff"
-                          stroke="#3b82f6"
+                          fill={BRAND_COLORS.surface}
+                          stroke="var(--palette-lilac)"
                           strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                           style={{ cursor: "grab" }}
                           onPointerDown={(e) => handleResizePointerDown(e, ann, "end")}

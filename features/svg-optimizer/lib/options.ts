@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 export const svgLimits = {
   inputBytes: 512 * 1024,
   nodes: 10000,
@@ -72,10 +73,10 @@ export const sampleSvg = `<?xml version="1.0" encoding="UTF-8"?>
   <metadata>Sample illustration - local SVG optimization demo</metadata>
   <g>
     <g>
-      <rect x="20.0000" y="20.0000" width="200.0000" height="200.0000" rx="48.0000" fill="#E1FFC1" />
-      <path d="M 64.123456 99.987654 L 120.000000 68.000000 L 175.876543 99.987654 L 120.000000 132.000000 Z" fill="#0E363C" />
-      <path d="M 64.123456 120.000000 L 120.000000 152.000000 L 175.876543 120.000000" stroke="#0E363C" stroke-width="10.000000" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M 64.123456 144.000000 L 120.000000 176.000000 L 175.876543 144.000000" stroke="#0E363C" stroke-width="10.000000" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="20.0000" y="20.0000" width="200.0000" height="200.0000" rx="48.0000" fill="${BRAND_COLORS.lime}" />
+      <path d="M 64.123456 99.987654 L 120.000000 68.000000 L 175.876543 99.987654 L 120.000000 132.000000 Z" fill="${BRAND_COLORS.ink}" />
+      <path d="M 64.123456 120.000000 L 120.000000 152.000000 L 175.876543 120.000000" stroke="${BRAND_COLORS.ink}" stroke-width="10.000000" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 64.123456 144.000000 L 120.000000 176.000000 L 175.876543 144.000000" stroke="${BRAND_COLORS.ink}" stroke-width="10.000000" stroke-linecap="round" stroke-linejoin="round" />
       <g></g>
     </g>
   </g>

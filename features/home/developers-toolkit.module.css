@@ -44,9 +44,9 @@
   gap: 8px;
   padding: 5px 12px;
   border-radius: var(--radius-button);
-  border: 1px solid #191a15;
+  border: 1px solid var(--ink);
   background: var(--palette-green);
-  color: #191a15;
+  color: var(--ink);
   font-family: var(--font-code);
   font-size: 12px;
   font-weight: 700;
@@ -64,7 +64,7 @@
 
 .heroLead {
   margin: 16px 0 0;
-  color: #bcbcbc;
+  color: var(--border);
   font-size: clamp(14px, 1.25vw, 16px);
   line-height: 1.6;
   max-width: 48ch;
@@ -91,8 +91,8 @@
 
 .primaryBtn {
   background: var(--palette-green);
-  color: #191a15;
-  border: 1px solid #191a15;
+  color: var(--ink);
+  border: 1px solid var(--ink);
 }
 
 .primaryBtn:hover {
@@ -103,7 +103,7 @@
 .secondaryBtn {
   background: var(--section-card);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid color-mix(in srgb, #ffffff 24%, transparent);
 }
 
 .secondaryBtn:hover {
@@ -113,9 +113,9 @@
 
 /* Right Terminal Quick-Jump Card */
 .terminalCard {
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
   border-radius: 18px;
-  background: #0d0d0d;
+  background: var(--ink);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -128,7 +128,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
 }
 
 .dotsRow {
@@ -155,8 +155,8 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #171717;
+  border: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+  background: var(--ink);
   color: #ffffff;
   font-family: var(--font-code);
   font-size: 12px;
@@ -165,7 +165,7 @@
 
 .terminalCmd:hover {
   border-color: var(--palette-green);
-  background: #1f2421;
+  background: var(--ink);
 }
 
 .cmdPrompt {
@@ -217,7 +217,7 @@
   border-radius: var(--radius-button);
   border: 1px solid var(--outline);
   background: var(--palette-green);
-  color: #191a15;
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -272,7 +272,7 @@
   border-radius: 8px;
   border: 1px solid var(--outline);
   background: var(--palette-green);
-  color: #191a15;
+  color: var(--ink);
   display: grid;
   place-items: center;
   flex: none;
@@ -317,7 +317,7 @@
 
 .pipelinePill:hover {
   background: var(--palette-green);
-  color: #191a15;
+  color: var(--ink);
 }
 
 /* Other Toolkits */

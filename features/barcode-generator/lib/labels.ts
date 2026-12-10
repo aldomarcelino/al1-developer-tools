@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { BarcodeFormatId } from "./formats.ts";
 import { renderBarcodeSvg, type BarcodeAppearanceOptions } from "./render.ts";
 import { svgToRasterBlob } from "./export.ts";
@@ -183,7 +184,7 @@ export async function exportLabelSheetPdf(params: {
     const rendered = renderBarcodeSvg(formatId, barcodeValue, {
       ...appearance,
       transparentBg: false,
-      bgColor: "#ffffff",
+      bgColor: BRAND_COLORS.surface,
     });
     if ("error" in rendered) {
       throw new Error(rendered.error);
@@ -194,7 +195,7 @@ export async function exportLabelSheetPdf(params: {
       rendered.height,
       "png",
       3,
-      "#ffffff"
+      BRAND_COLORS.surface
     );
     const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
     embeddedBarcode = await doc.embedPng(pngBytes);

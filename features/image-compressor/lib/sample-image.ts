@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 // Generates a rich high-res sample image client-side for instant zero-friction testing
 export function createSampleImage(): Promise<File> {
   return new Promise((resolve) => {
@@ -12,11 +13,11 @@ export function createSampleImage(): Promise<File> {
 
     // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, 650);
-    sky.addColorStop(0, "#0c1b33");
-    sky.addColorStop(0.4, "#2b3a67");
-    sky.addColorStop(0.7, "#88498f");
-    sky.addColorStop(0.9, "#e06d53");
-    sky.addColorStop(1, "#f7a072");
+    sky.addColorStop(0, BRAND_COLORS.lilac);
+    sky.addColorStop(0.4, BRAND_COLORS.lilac);
+    sky.addColorStop(0.7, BRAND_COLORS.lilac);
+    sky.addColorStop(0.9, BRAND_COLORS.error);
+    sky.addColorStop(1, BRAND_COLORS.orange);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 1600, 1000);
 
@@ -44,7 +45,7 @@ export function createSampleImage(): Promise<File> {
       ctx.fill();
     };
 
-    drawMountain("#2c1b4d", [
+    drawMountain(BRAND_COLORS.lilac, [
       [0, 620],
       [300, 480],
       [550, 560],
@@ -54,7 +55,7 @@ export function createSampleImage(): Promise<File> {
       [1600, 580],
     ]);
 
-    drawMountain("#170f2c", [
+    drawMountain(BRAND_COLORS.lilac, [
       [0, 720],
       [220, 610],
       [480, 680],
@@ -66,8 +67,8 @@ export function createSampleImage(): Promise<File> {
 
     // Water reflection
     const water = ctx.createLinearGradient(0, 780, 0, 1000);
-    water.addColorStop(0, "#0f172a");
-    water.addColorStop(1, "#020617");
+    water.addColorStop(0, BRAND_COLORS.ink);
+    water.addColorStop(1, BRAND_COLORS.lilac);
     ctx.fillStyle = water;
     ctx.fillRect(0, 780, 1600, 220);
 

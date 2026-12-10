@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   GraphMarker,
@@ -9,6 +10,7 @@ import type {
 } from "../types";
 import { formatTickLabel, niceTickStep, type PlottedSeries } from "../lib/graph-exporter";
 import { formatMathNumber } from "../lib/numerical-engine";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
 export interface IntegralShadeOverlay {
@@ -54,6 +56,7 @@ export function GraphCanvas({
   onCanvasReady,
   emptyHint,
 }: GraphCanvasProps) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 720, height: 480 });
@@ -139,12 +142,12 @@ export function GraphCanvas({
     ctx.scale(dpr, dpr);
 
     const cs = getComputedStyle(document.documentElement);
-    const bg = cs.getPropertyValue("--surface").trim() || "#ffffff";
-    const gridColor = cs.getPropertyValue("--border").trim() || "#e5e5e5";
-    const axisColor = cs.getPropertyValue("--ink").trim() || "#191a15";
+    const bg = cs.getPropertyValue("--surface").trim() || BRAND_COLORS.surface;
+    const gridColor = cs.getPropertyValue("--border").trim() || BRAND_COLORS.mutedDark;
+    const axisColor = cs.getPropertyValue("--ink").trim() || BRAND_COLORS.ink;
     const isDark = document.documentElement.dataset.theme === "dark";
     const effectiveAxis = isDark ? "rgba(255,255,255,0.45)" : axisColor;
-    const labelColor = cs.getPropertyValue("--muted").trim() || "#525252";
+    const labelColor = cs.getPropertyValue("--muted").trim() || BRAND_COLORS.muted;
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size.width, size.height);
@@ -315,7 +318,7 @@ export function GraphCanvas({
       if (px < -15 || px > size.width + 15 || py < -15 || py > size.height + 15) continue;
       const isSelected = marker.id === selectedMarkerId;
       ctx.save();
-      ctx.fillStyle = isSelected ? "#f6fa70" : marker.color;
+      ctx.fillStyle = isSelected ? BRAND_COLORS.lime : marker.color;
       ctx.strokeStyle = bg;
       ctx.lineWidth = isSelected ? 2.5 : 1.75;
       ctx.beginPath();
@@ -332,7 +335,7 @@ export function GraphCanvas({
       ctx.save();
       ctx.strokeStyle = effectiveAxis;
       ctx.lineWidth = 2;
-      ctx.fillStyle = "#f6fa70";
+      ctx.fillStyle = BRAND_COLORS.lime;
       ctx.beginPath();
       ctx.arc(px, py, 7, 0, Math.PI * 2);
       ctx.fill();
@@ -543,7 +546,7 @@ export function GraphCanvas({
       <canvas
         ref={canvasRef}
         className={styles.graphCanvas}
-        aria-label="Interactive Cartesian coordinate graph"
+        aria-label={t.graphingCalculator.graphRegionLabel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

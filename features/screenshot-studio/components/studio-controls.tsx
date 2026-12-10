@@ -1,10 +1,11 @@
 "use client";
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RangeInput } from "@/components/ui/range-input";
 import { CustomSelect } from "@/components/ui/custom-select";
-import type { StudioCopy } from "../lib/i18n";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import {
   DEFAULT_QA_SETTINGS,
   DECORATIVE_PRESET_SETTINGS,
@@ -14,6 +15,8 @@ import {
   type StudioSettings,
 } from "../lib/types";
 import styles from "../screenshot-studio.module.css";
+
+type StudioCopy = Dictionary["screenshotStudio"];
 
 type Props = {
   copy: StudioCopy;
@@ -168,7 +171,7 @@ export function StudioControls({ copy, settings, onChange }: Props) {
             title={copy.bgCustom}
             className={styles.customColorInput}
             value={
-              settings.background.kind === "solid" ? settings.background.value : "#f1f5f9"
+              settings.background.kind === "solid" ? settings.background.value : BRAND_COLORS.lilac
             }
             onChange={(e) =>
               onChange({

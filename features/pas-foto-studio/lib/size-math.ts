@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type {
   CropTransform,
   PhotoAdjustments,
@@ -110,11 +111,11 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
 ];
 
 export const BACKGROUND_PRESETS = [
-  { id: "red", label: "Merah", hex: "#DB1514" },
-  { id: "blue", label: "Biru", hex: "#0090FF" },
-  { id: "white", label: "Putih", hex: "#FFFFFF" },
-  { id: "light-gray", label: "Abu Terang", hex: "#E5E7EB" },
-  { id: "dark-gray", label: "Abu Gelap", hex: "#4B5563" },
+  { id: "red", label: "Merah", hex: BRAND_COLORS.error },
+  { id: "blue", label: "Biru", hex: BRAND_COLORS.lilac },
+  { id: "white", label: "Putih", hex: BRAND_COLORS.surface },
+  { id: "light-gray", label: "Abu Terang", hex: BRAND_COLORS.mutedDark },
+  { id: "dark-gray", label: "Abu Gelap", hex: BRAND_COLORS.muted },
 ] as const;
 
 export function createDefaultTransform(): CropTransform {

@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type {
   BackgroundPresetId,
   LoadedPortrait,
@@ -10,7 +11,7 @@ export function resolveBackgroundHex(
   customHex: string
 ): string | null {
   if (preset === "original" || preset === "transparent") return null;
-  if (preset === "custom") return customHex || "#DB1514";
+  if (preset === "custom") return customHex || BRAND_COLORS.error;
   const found = BACKGROUND_PRESETS.find((b) => b.id === preset);
   return found ? found.hex : null;
 }

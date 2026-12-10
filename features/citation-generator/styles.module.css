@@ -121,7 +121,8 @@
   flex-wrap: wrap;
   min-width: 0;
 }
-.toolbarGroup :global(.action-button) {
+.toolbarGroup :global(.action-button),
+.bibCard .toolbarRow > :global(.action-button) {
   min-width: 0;
   max-width: 100%;
   white-space: normal;

@@ -20,6 +20,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { useNotice } from "@/hooks/use-notice";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import { generateRows } from "../lib/generate";
 import { outputFiles, serializeRows } from "../lib/format";
 import {
@@ -37,7 +38,135 @@ import { DataTypePicker } from "./data-type-picker";
 import styles from "../styles.module.css";
 
 type Generated = { rows: MockRow[]; fields: Field[]; key: string };
+
+const copyByLocale = {
+  en: {
+    generateFailed: "Could not generate data. Try again.",
+    formatFailed: "Could not format this output.",
+    fieldMovedUp: "Field moved up.",
+    fieldMovedDown: "Field moved down.",
+    title: "Fake Data & Mock Generator",
+    startTemplate: "Start with a template",
+    templateLoaded: (label: string) => `${label} template loaded.`,
+    builderAria: "Schema builder and settings",
+    stepDefine: "01 / DEFINE YOUR DATA",
+    schemaBuilder: "Schema builder",
+    fieldsCount: (n: number) => `${n} fields`,
+    addField: "Add field",
+    fieldName: "Field name",
+    fieldPlaceholder: "field_name",
+    moveUp: (name: string) => `Move ${name} up`,
+    moveDown: (name: string) => `Move ${name} down`,
+    removeField: (name: string) => `Remove ${name}`,
+    fieldFallback: "field",
+    dataType: "Data type",
+    nullPct: "Null %",
+    min: "Minimum",
+    max: "Maximum",
+    emptyHint: "Add a field or choose a template to get started.",
+    stepSettings: "02 / OUTPUT SETTINGS",
+    rowsLabel: "Rows (1–1,000)",
+    localeLabel: "Locale",
+    outputFormat: "Output format",
+    prettyPrint: "Pretty print",
+    delimiter: "Delimiter",
+    comma: "Comma (,)",
+    semicolon: "Semicolon (;)",
+    tableName: "Table name",
+    protectFormulas: "Protect spreadsheet formulas",
+    generating: "Generating…",
+    generateData: "Generate Data",
+    settingsHint:
+      "Up to 40 fields. After the first generation, preview updates as you edit. Some locale fields fall back to English.",
+    previewAria: "Live code preview",
+    stepMockData: "03 / YOUR MOCK DATA",
+    livePreview: "Live preview",
+    copied: "Copied!",
+    copyClipboard: "Copy to Clipboard",
+    outputCopied: "Output copied.",
+    clipboardUnavailable: "Clipboard unavailable. Select and copy the preview manually.",
+    download: "Download",
+    generatedCodeLabel: "Generated code",
+    loadingPlaceholder: "Loading locale and generating data…",
+    emptyPlaceholder:
+      "Define your schema, then generate data.\nYour preview will appear here.",
+    updatingPreview: "Updating preview…",
+    rowsFieldsMeta: (r: string, f: number) => `${r} rows · ${f} fields`,
+    readyHint: "Ready when you are",
+    inBrowser: "100% in your browser",
+    sqlHint:
+      "Standard SQL with double-quoted identifiers and escaped strings. Review compatibility with your database before executing.",
+    csvHint:
+      "Null becomes an empty cell. Formula protection prefixes risky text with an apostrophe.",
+    disclaimerHint:
+      "Synthetic data for testing. Generated passwords, payment numbers, and identities are not production credentials. Avatar URLs are exported as text; images are not fetched.",
+  },
+  id: {
+    generateFailed: "Gagal membuat data. Coba lagi.",
+    formatFailed: "Gagal memformat hasil output.",
+    fieldMovedUp: "Kolom digeser ke atas.",
+    fieldMovedDown: "Kolom digeser ke bawah.",
+    title: "Generator Data Dummy & Mock",
+    startTemplate: "Mulai dari template",
+    templateLoaded: (label: string) => `Template ${label} dimuat.`,
+    builderAria: "Penyusun skema dan pengaturan",
+    stepDefine: "01 / TENTUKAN STRUKTUR DATA",
+    schemaBuilder: "Penyusun skema",
+    fieldsCount: (n: number) => `${n} kolom`,
+    addField: "Tambah kolom",
+    fieldName: "Nama kolom",
+    fieldPlaceholder: "nama_kolom",
+    moveUp: (name: string) => `Geser ${name} ke atas`,
+    moveDown: (name: string) => `Geser ${name} ke bawah`,
+    removeField: (name: string) => `Hapus ${name}`,
+    fieldFallback: "kolom",
+    dataType: "Tipe data",
+    nullPct: "Null %",
+    min: "Minimum",
+    max: "Maksimum",
+    emptyHint: "Tambahkan kolom atau pilih template untuk memulai.",
+    stepSettings: "02 / PENGATURAN OUTPUT",
+    rowsLabel: "Jumlah baris (1–1.000)",
+    localeLabel: "Lokal data",
+    outputFormat: "Format output",
+    prettyPrint: "Format rapi (pretty print)",
+    delimiter: "Pemisah",
+    comma: "Koma (,)",
+    semicolon: "Titik koma (;)",
+    tableName: "Nama tabel",
+    protectFormulas: "Lindungi rumus spreadsheet",
+    generating: "Membuat data…",
+    generateData: "Buat Data",
+    settingsHint:
+      "Maksimal 40 kolom. Setelah dibuat pertama kali, pratinjau otomatis diperbarui saat mengedit. Sebagian tipe data lokal tetap memakai bahasa Inggris.",
+    previewAria: "Pratinjau kode langsung",
+    stepMockData: "03 / DATA MOCK ANDA",
+    livePreview: "Pratinjau langsung",
+    copied: "Tersalin!",
+    copyClipboard: "Salin ke Clipboard",
+    outputCopied: "Hasil berhasil disalin.",
+    clipboardUnavailable: "Clipboard tidak tersedia. Pilih dan salin pratinjau secara manual.",
+    download: "Unduh",
+    generatedCodeLabel: "Kode hasil generate",
+    loadingPlaceholder: "Memuat lokal dan membuat data…",
+    emptyPlaceholder:
+      "Tentukan skema data, lalu buat data.\nPratinjau akan muncul di sini.",
+    updatingPreview: "Memperbarui pratinjau…",
+    rowsFieldsMeta: (r: string, f: number) => `${r} baris · ${f} kolom`,
+    readyHint: "Siap digunakan",
+    inBrowser: "100% di browser Anda",
+    sqlHint:
+      "SQL standar dengan identifier kutip ganda dan string ter-escape. Periksa kompatibilitas dengan database Anda sebelum dijalankan.",
+    csvHint:
+      "Nilai null menjadi sel kosong. Proteksi rumus memberi awalan tanda petik tunggal pada teks berisiko.",
+    disclaimerHint:
+      "Data sintetis untuk pengujian. Kata sandi, nomor pembayaran, dan identitas yang dihasilkan bukan kredensial asli. URL avatar diekspor sebagai teks tanpa mengunduh gambar.",
+  },
+} as const;
+
 export function FakeDataWorkspace() {
+  const { locale: uiLocale } = useI18n();
+  const copy = copyByLocale[uiLocale];
   const [fields, setFields] = useState<Field[]>(() => loadPreset("users"));
   const [rows, setRows] = useState("10");
   const [locale, setLocale] = useState<Locale>("en_US");
@@ -72,7 +201,7 @@ export function FakeDataWorkspace() {
         if (!controller.signal.aborted) {
           setGenerated(null);
           setError(
-            cause instanceof Error ? cause.message : "Could not generate data. Try again."
+            cause instanceof Error ? cause.message : copy.generateFailed
           );
         }
       } finally {
@@ -83,7 +212,7 @@ export function FakeDataWorkspace() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [fields, rows, locale, generation, key, started]);
+  }, [fields, rows, locale, generation, key, started, copy.generateFailed]);
   const result = useMemo(() => {
     if (!current || !generated) return { output: "", error: "" };
     try {
@@ -100,10 +229,10 @@ export function FakeDataWorkspace() {
     } catch (cause) {
       return {
         output: "",
-        error: cause instanceof Error ? cause.message : "Could not format this output.",
+        error: cause instanceof Error ? cause.message : copy.formatFailed,
       };
     }
-  }, [generated, current, format, pretty, delimiter, table, safeCsv]);
+  }, [generated, current, format, pretty, delimiter, table, safeCsv, copy.formatFailed]);
   function patch(id: string, changes: Partial<Field>) {
     setError("");
     setFields((old) =>
@@ -116,7 +245,7 @@ export function FakeDataWorkspace() {
       [next[index], next[index + offset]] = [next[index + offset], next[index]];
       return next;
     });
-    showNotice(`Field moved ${offset < 0 ? "up" : "down"}.`);
+    showNotice(offset < 0 ? copy.fieldMovedUp : copy.fieldMovedDown);
   }
   const busy = started && (!current || loading) && !error;
   const activePreset = (Object.keys(presetLabels) as Preset[]).find(
@@ -124,9 +253,9 @@ export function FakeDataWorkspace() {
   );
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader toolSlug="fake-data-generator" title="Fake Data & Mock Generator" icon={<Dices size={24} />} />
+      <ToolHeader toolSlug="fake-data-generator" title={copy.title} icon={<Dices size={24} />} />
       <div className={styles.templates}>
-        <span>Start with a template</span>
+        <span>{copy.startTemplate}</span>
         {(Object.keys(presetLabels) as Preset[]).map((preset) => (
           <ActionButton
             key={preset}
@@ -138,7 +267,7 @@ export function FakeDataWorkspace() {
               setFields(loadPreset(preset));
               setTable(preset);
               setError("");
-              showNotice(`${presetLabels[preset]} template loaded.`);
+              showNotice(copy.templateLoaded(presetLabels[preset]));
             }}
           >
             {activePreset === preset && <Check size={13} aria-hidden="true" />}
@@ -147,12 +276,12 @@ export function FakeDataWorkspace() {
         ))}
       </div>
       <div className={styles.layout}>
-        <section className={styles.builder} aria-label="Schema builder and settings">
+        <section className={styles.builder} aria-label={copy.builderAria}>
           <div className={styles.panelHeading}>
             <div>
-              <span className={styles.eyebrow}>01 / DEFINE YOUR DATA</span>
+              <span className={styles.eyebrow}>{copy.stepDefine}</span>
               <h2>
-                Schema builder <span>{fields.length} fields</span>
+                {copy.schemaBuilder} <span>{copy.fieldsCount(fields.length)}</span>
               </h2>
             </div>
             <ActionButton
@@ -169,7 +298,7 @@ export function FakeDataWorkspace() {
               }}
             >
               <Plus size={14} />
-              Add field
+              {copy.addField}
             </ActionButton>
           </div>
           <div className={styles.fields}>
@@ -180,12 +309,12 @@ export function FakeDataWorkspace() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <label className={styles.nameLabel}>
-                    <span>Field name</span>
+                    <span>{copy.fieldName}</span>
                     <input
                       value={entry.name}
                       maxLength={80}
                       onChange={(event) => patch(entry.id, { name: event.target.value })}
-                      placeholder="field_name"
+                      placeholder={copy.fieldPlaceholder}
                       spellCheck={false}
                     />
                   </label>
@@ -194,7 +323,7 @@ export function FakeDataWorkspace() {
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      title={`Move ${entry.name || "field"} up`}
+                      title={copy.moveUp(entry.name || copy.fieldFallback)}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
                     >
@@ -204,7 +333,7 @@ export function FakeDataWorkspace() {
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      title={`Move ${entry.name || "field"} down`}
+                      title={copy.moveDown(entry.name || copy.fieldFallback)}
                       disabled={index === fields.length - 1}
                       onClick={() => move(index, 1)}
                     >
@@ -214,7 +343,7 @@ export function FakeDataWorkspace() {
                       size="sm"
                       variant="danger"
                       iconOnly
-                      title={`Remove ${entry.name || "field"}`}
+                      title={copy.removeField(entry.name || copy.fieldFallback)}
                       onClick={() => {
                         setError("");
                         setFields((old) => old.filter((item) => item.id !== entry.id));
@@ -226,7 +355,7 @@ export function FakeDataWorkspace() {
                 </div>
                 <div className={styles.fieldOptions}>
                   <div className={styles.typeLabel}>
-                    <span>Data type</span>
+                    <span>{copy.dataType}</span>
                     <DataTypePicker
                       value={entry.type}
                       fieldName={entry.name}
@@ -234,7 +363,7 @@ export function FakeDataWorkspace() {
                     />
                   </div>
                   <label className={styles.nullLabel}>
-                    <span>Null %</span>
+                    <span>{copy.nullPct}</span>
                     <input
                       type="number"
                       min={0}
@@ -250,7 +379,7 @@ export function FakeDataWorkspace() {
                 {entry.type === "number" && (
                   <div className={styles.range}>
                     <label>
-                      Minimum
+                      {copy.min}
                       <input
                         type="number"
                         min={-1e9}
@@ -263,7 +392,7 @@ export function FakeDataWorkspace() {
                       />
                     </label>
                     <label>
-                      Maximum
+                      {copy.max}
                       <input
                         type="number"
                         min={-1e9}
@@ -281,15 +410,15 @@ export function FakeDataWorkspace() {
             ))}
             {!fields.length && (
               <p className={styles.hint}>
-                Add a field or choose a template to get started.
+                {copy.emptyHint}
               </p>
             )}
           </div>
           <div className={styles.config}>
-            <span className={styles.eyebrow}>02 / OUTPUT SETTINGS</span>
+            <span className={styles.eyebrow}>{copy.stepSettings}</span>
             <div className={styles.configGrid}>
               <label>
-                Rows (1–1,000)
+                {copy.rowsLabel}
                 <input
                   type="number"
                   min={1}
@@ -303,7 +432,7 @@ export function FakeDataWorkspace() {
                 />
               </label>
               <CustomSelect
-                label="Locale"
+                label={copy.localeLabel}
                 layout="stacked"
                 value={locale}
                 onChange={(value) => {
@@ -317,7 +446,7 @@ export function FakeDataWorkspace() {
                 ]}
               />
               <CustomSelect
-                label="Output format"
+                label={copy.outputFormat}
                 layout="stacked"
                 value={format}
                 onChange={(value) => setFormat(value as Format)}
@@ -334,24 +463,24 @@ export function FakeDataWorkspace() {
                     checked={pretty}
                     onChange={(event) => setPretty(event.target.checked)}
                   />
-                  Pretty print
+                  {copy.prettyPrint}
                 </label>
               )}
               {format === "csv" && (
                 <CustomSelect
-                  label="Delimiter"
+                  label={copy.delimiter}
                   layout="stacked"
                   value={delimiter}
                   onChange={(value) => setDelimiter(value as "," | ";")}
                   options={[
-                    { value: ",", label: "Comma (,)" },
-                    { value: ";", label: "Semicolon (;)" },
+                    { value: ",", label: copy.comma },
+                    { value: ";", label: copy.semicolon },
                   ]}
                 />
               )}
               {format === "sql" && (
                 <label>
-                  Table name
+                  {copy.tableName}
                   <input
                     value={table}
                     maxLength={63}
@@ -367,7 +496,7 @@ export function FakeDataWorkspace() {
                   checked={safeCsv}
                   onChange={(event) => setSafeCsv(event.target.checked)}
                 />
-                Protect spreadsheet formulas
+                {copy.protectFormulas}
               </label>
             )}
             <ActionButton
@@ -379,24 +508,23 @@ export function FakeDataWorkspace() {
               }}
             >
               <Sparkles size={15} />
-              {busy ? "Generating…" : "Generate Data"}
+              {busy ? copy.generating : copy.generateData}
             </ActionButton>
             <p className={styles.hint}>
-              Up to 40 fields. After the first generation, preview updates as you edit.
-              Some locale fields fall back to English.
+              {copy.settingsHint}
             </p>
           </div>
         </section>
         <section
           className={styles.preview}
-          aria-label="Live code preview"
+          aria-label={copy.previewAria}
           aria-busy={busy}
         >
           <div className={styles.previewHeading}>
             <div>
-              <span className={styles.eyebrow}>03 / YOUR MOCK DATA</span>
+              <span className={styles.eyebrow}>{copy.stepMockData}</span>
               <h2>
-                Live preview{" "}
+                {copy.livePreview}{" "}
                 <span className={styles.formatBadge}>{format.toUpperCase()}</span>
               </h2>
             </div>
@@ -405,18 +533,16 @@ export function FakeDataWorkspace() {
                 variant="ghost"
                 size="sm"
                 iconOnly
-                title={copied ? "Copied!" : "Copy to Clipboard"}
+                title={copied ? copy.copied : copy.copyClipboard}
                 success={Boolean(copied)}
                 disabled={!result.output || busy}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(result.output);
                     showCopied("copied");
-                    showNotice("Output copied.");
+                    showNotice(copy.outputCopied);
                   } catch {
-                    showNotice(
-                      "Clipboard unavailable. Select and copy the preview manually."
-                    );
+                    showNotice(copy.clipboardUnavailable);
                   }
                 }}
               >
@@ -435,12 +561,12 @@ export function FakeDataWorkspace() {
                 }}
               >
                 <Download size={14} />
-                Download
+                {copy.download}
               </ActionButton>
             </div>
           </div>
           <label className="sr-only" htmlFor="mock-output">
-            Generated code
+            {copy.generatedCodeLabel}
           </label>
           <textarea
             id="mock-output"
@@ -448,20 +574,18 @@ export function FakeDataWorkspace() {
             readOnly
             spellCheck={false}
             placeholder={
-              busy
-                ? "Loading locale and generating data…"
-                : "Define your schema, then generate data.\nYour preview will appear here."
+              busy ? copy.loadingPlaceholder : copy.emptyPlaceholder
             }
           />
           <div className={styles.previewMeta}>
             <span>
               {busy
-                ? "Updating preview…"
+                ? copy.updatingPreview
                 : current && generated
-                  ? `${generated.rows.length.toLocaleString()} rows · ${fields.length} fields`
-                  : "Ready when you are"}
+                  ? copy.rowsFieldsMeta(generated.rows.length.toLocaleString(), fields.length)
+                  : copy.readyHint}
             </span>
-            <span>100% in your browser</span>
+            <span>{copy.inBrowser}</span>
           </div>
           {(error || result.error) && (
             <p className={styles.error} role="alert">
@@ -470,20 +594,16 @@ export function FakeDataWorkspace() {
           )}
           {format === "sql" && (
             <p className={styles.hint}>
-              Standard SQL with double-quoted identifiers and escaped strings. Review
-              compatibility with your database before executing.
+              {copy.sqlHint}
             </p>
           )}
           {format === "csv" && (
             <p className={styles.hint}>
-              Null becomes an empty cell. Formula protection prefixes risky text with an
-              apostrophe.
+              {copy.csvHint}
             </p>
           )}
           <p className={styles.hint}>
-            Synthetic data for testing. Generated passwords, payment numbers, and
-            identities are not production credentials. Avatar URLs are exported as text;
-            images are not fetched.
+            {copy.disclaimerHint}
           </p>
         </section>
       </div>

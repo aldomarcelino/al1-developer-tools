@@ -18,6 +18,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import {
   type PageSize,
   type Orientation,
@@ -37,7 +38,64 @@ import { DocumentPreview } from "./document-preview";
 import styles from "@/styles/shared/toolkit.module.css";
 import local from "../word-to-pdf.module.css";
 
+const copyByLocale = {
+  en: {
+    invalidWord: "Invalid Word document.",
+    readFailed: "Failed to read the selected file.",
+    previewNotReady: "Document preview is not ready yet. Please wait a moment.",
+    startingConversion: "Starting PDF conversion...",
+    pdfDownloaded: "PDF downloaded successfully!",
+    convertedSuccess: (name: string) => `Converted "${name}" successfully.`,
+    compileFailed: "Failed to compile PDF document.",
+    title: "Word to PDF",
+    dropLabel: "Upload Word document",
+    dropTitle: "Convert Word (.docx, .doc) to PDF",
+    dropDesc:
+      "Drop your DOCX or DOC file here. Parse and convert to PDF directly in your browser with formatting preserved.",
+    dropHint: "Supports .docx and .doc files up to 25 MB.",
+    selectFile: "Select Word File",
+    readyForConversion: "Ready for conversion",
+    convertAnother: "Convert Another Document",
+    pageSize: "Page Size",
+    pageSizeAria: "Select page paper size",
+    orientation: "Orientation",
+    orientationAria: "Select page orientation",
+    margin: "Margin",
+    marginAria: "Select page margin",
+    convertDownload: "Convert & Download PDF",
+    reset: "Reset",
+  },
+  id: {
+    invalidWord: "Dokumen Word tidak valid.",
+    readFailed: "Gagal membaca file yang dipilih.",
+    previewNotReady: "Pratinjau dokumen belum siap. Tunggu sebentar.",
+    startingConversion: "Memulai konversi ke PDF...",
+    pdfDownloaded: "PDF berhasil diunduh!",
+    convertedSuccess: (name: string) => `Berhasil mengonversi "${name}".`,
+    compileFailed: "Gagal menyusun dokumen PDF.",
+    title: "Word ke PDF",
+    dropLabel: "Unggah dokumen Word",
+    dropTitle: "Ubah Word (.docx, .doc) ke PDF",
+    dropDesc:
+      "Letakkan file DOCX atau DOC di sini. Dokumen diproses dan diubah ke PDF langsung di browser dengan format tetap terjaga.",
+    dropHint: "Mendukung file .docx dan .doc hingga 25 MB.",
+    selectFile: "Pilih File Word",
+    readyForConversion: "Siap dikonversi",
+    convertAnother: "Ubah Dokumen Lain",
+    pageSize: "Ukuran Kertas",
+    pageSizeAria: "Pilih ukuran kertas halaman",
+    orientation: "Orientasi",
+    orientationAria: "Pilih orientasi halaman",
+    margin: "Margin",
+    marginAria: "Pilih margin halaman",
+    convertDownload: "Konversi & Unduh PDF",
+    reset: "Reset",
+  },
+} as const;
+
 export function WordToPdfWorkspace() {
+  const { locale } = useI18n();
+  const copy = copyByLocale[locale];
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [settings, setSettings] = useState<PageSettings>({
@@ -71,8 +129,8 @@ export function WordToPdfWorkspace() {
     const selectedFile = files[0];
     const validation = validateDocxFile(selectedFile);
     if (!validation.valid) {
-      setError(validation.error ?? "Invalid Word document.");
-      showSnackbar(validation.error ?? "Invalid Word document.", "error");
+      setError(validation.error ?? copy.invalidWord);
+      showSnackbar(validation.error ?? copy.invalidWord, "error");
       return;
     }
 
@@ -84,14 +142,14 @@ export function WordToPdfWorkspace() {
       const buffer = await selectedFile.arrayBuffer();
       setArrayBuffer(buffer);
     } catch {
-      setError("Failed to read the selected file.");
-      showSnackbar("Failed to read the selected file.", "error");
+      setError(copy.readFailed);
+      showSnackbar(copy.readFailed, "error");
     }
   }
 
   async function handleConvertPdf() {
     if (!file || !previewContainerRef.current) {
-      setError("Document preview is not ready yet. Please wait a moment.");
+      setError(copy.previewNotReady);
       return;
     }
 
@@ -100,7 +158,7 @@ export function WordToPdfWorkspace() {
     setNotice("");
     setProgress({
       status: "compiling",
-      message: "Starting PDF conversion...",
+      message: copy.startingConversion,
       percent: 5,
     });
 
@@ -126,16 +184,16 @@ export function WordToPdfWorkspace() {
 
       setProgress({
         status: "done",
-        message: "PDF downloaded successfully!",
+        message: copy.pdfDownloaded,
         percent: 100,
       });
 
-      const successMsg = `Converted "${outputFilename}" successfully.`;
+      const successMsg = copy.convertedSuccess(outputFilename);
       setNotice(successMsg);
       showSnackbar(successMsg, "success");
     } catch (cause) {
       const errorMsg =
-        cause instanceof Error ? cause.message : "Failed to compile PDF document.";
+        cause instanceof Error ? cause.message : copy.compileFailed;
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       setProgress({
@@ -152,7 +210,7 @@ export function WordToPdfWorkspace() {
     <div className={`workspace-page page-width ${styles.toolkit}`}>
       <ToolHeader
         toolSlug="word-to-pdf"
-        title="Word to PDF"
+        title={copy.title}
         icon={<FileText size={24} />}
       />
 
@@ -163,13 +221,13 @@ export function WordToPdfWorkspace() {
             <DropArea
               variant="stacked"
               iconTone="green"
-              label="Upload Word document"
-              title="Convert Word (.docx, .doc) to PDF"
-              description="Drop your DOCX or DOC file here. Parse and convert to PDF directly in your browser with formatting preserved."
-              hint="Supports .docx and .doc files up to 25 MB."
+              label={copy.dropLabel}
+              title={copy.dropTitle}
+              description={copy.dropDesc}
+              hint={copy.dropHint}
               accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"
               multiple={false}
-              buttonLabel="Select Word File"
+              buttonLabel={copy.selectFile}
               buttonIcon={<Upload size={15} />}
               loading={false}
               disabled={isConverting}
@@ -193,7 +251,7 @@ export function WordToPdfWorkspace() {
                   <div className={local.fileMeta}>
                     <span>{formatFileSize(file.size)}</span>
                     <span>·</span>
-                    <span>Ready for conversion</span>
+                    <span>{copy.readyForConversion}</span>
                   </div>
                 </div>
               </div>
@@ -207,7 +265,7 @@ export function WordToPdfWorkspace() {
                   dangerHover
                 >
                   <X size={14} />
-                  Convert Another Document
+                  {copy.convertAnother}
                 </ActionButton>
               </div>
             </div>
@@ -216,7 +274,7 @@ export function WordToPdfWorkspace() {
             <div className={local.optionsCard}>
               <div className={local.optionsGrid}>
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Page Size</span>
+                  <span className={local.optionLabel}>{copy.pageSize}</span>
                   <CustomSelect
                     value={settings.pageSize}
                     onChange={(val) =>
@@ -224,12 +282,12 @@ export function WordToPdfWorkspace() {
                     }
                     options={PAGE_SIZE_OPTIONS}
                     disabled={isConverting}
-                    ariaLabel="Select page paper size"
+                    ariaLabel={copy.pageSizeAria}
                   />
                 </div>
 
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Orientation</span>
+                  <span className={local.optionLabel}>{copy.orientation}</span>
                   <CustomSelect
                     value={settings.orientation}
                     onChange={(val) =>
@@ -240,12 +298,12 @@ export function WordToPdfWorkspace() {
                     }
                     options={ORIENTATION_OPTIONS}
                     disabled={isConverting}
-                    ariaLabel="Select page orientation"
+                    ariaLabel={copy.orientationAria}
                   />
                 </div>
 
                 <div className={local.optionItem}>
-                  <span className={local.optionLabel}>Margin</span>
+                  <span className={local.optionLabel}>{copy.margin}</span>
                   <CustomSelect
                     value={settings.margin}
                     onChange={(val) =>
@@ -256,7 +314,7 @@ export function WordToPdfWorkspace() {
                     }
                     options={MARGIN_OPTIONS}
                     disabled={isConverting}
-                    ariaLabel="Select page margin"
+                    ariaLabel={copy.marginAria}
                   />
                 </div>
               </div>
@@ -270,7 +328,7 @@ export function WordToPdfWorkspace() {
                     loading={isConverting}
                   >
                     <Download size={15} />
-                    Convert & Download PDF
+                    {copy.convertDownload}
                   </ActionButton>
 
                   <ActionButton
@@ -280,7 +338,7 @@ export function WordToPdfWorkspace() {
                     dangerHover
                   >
                     <X size={14} />
-                    Reset
+                    {copy.reset}
                   </ActionButton>
                 </div>
               </div>

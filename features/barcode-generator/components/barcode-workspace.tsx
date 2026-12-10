@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser without server image optimization. */
 "use client";
 
@@ -51,6 +52,7 @@ import { ActionButton } from "@/components/ui/action-button";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
+import { useI18n } from "@/lib/i18n/context";
 import { BulkGenerator } from "./bulk-generator";
 import { PrintLabelDesigner } from "./print-label-designer";
 import { BarcodeGuide } from "./barcode-guide";
@@ -59,10 +61,207 @@ import styles from "../styles.module.css";
 type WorkspaceMode = "single" | "bulk" | "labels";
 
 const PREFS_STORAGE_KEY = "ramupod-barcode-prefs";
-const FG_SWATCHES = ["#191a15", "#0f172a", "#1e3a8a", "#14532d", "#7c2d12"];
-const BG_SWATCHES = ["#ffffff", "#f8fafc", "#fefce8", "#f0fdf4"];
+const FG_SWATCHES = [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.lilac, BRAND_COLORS.success, BRAND_COLORS.error];
+const BG_SWATCHES = [BRAND_COLORS.surface, BRAND_COLORS.lilac, BRAND_COLORS.lime, BRAND_COLORS.green];
+
+const copyByLocale = {
+  en: {
+    toolTitle: "Barcode Generator",
+    modeAria: "Generation mode",
+    modes: [
+      { value: "single", label: "Single Barcode" },
+      { value: "bulk", label: "Bulk Generate" },
+      { value: "labels", label: "Print Labels" },
+    ] as const,
+    snack: {
+      resetDefaults: "Appearance preferences reset to defaults.",
+      fixInvalid: "Fix invalid barcode input before downloading.",
+      downloaded: (fmt: string) => `Downloaded ${fmt} barcode.`,
+      exportFailed: "Export failed.",
+      copiedPng: "Barcode PNG copied to clipboard.",
+      copyFailed: "Clipboard copy failed.",
+    },
+    configAria: "Barcode configuration",
+    configTitle: "Configuration",
+    resetTitle: "Clear saved preferences and reset appearance",
+    resetDefaults: "Reset Defaults",
+    formatCategory: "Format Category",
+    categoryAria: "Barcode category",
+    allCategories: "All",
+    barcodeFormat: "Barcode Format",
+    useCaseLabel: "Use case:",
+    exampleLabel: "Example:",
+    barcodeContent: "Barcode Content",
+    charCount: (n: number) => `${n} chars`,
+    clearInput: "Clear input",
+    generateSample: "Generate sample data",
+    autoCheckDigit: (digit: string | number, val: string) =>
+      `Auto-calculated check digit: ${digit} (encoded as ${val})`,
+    validCheckDigit: (digit: string | number) => `Valid check digit: ${digit}`,
+    barWidth: "Bar Width",
+    height: "Height",
+    quietZone: "Quiet Zone",
+    advancedTitle: "Advanced Appearance & Typography",
+    advancedDesc: "Colors, transparency, font size, alignment, and text spacing",
+    fgColor: "Foreground Color",
+    setFgColor: (hex: string) => `Set foreground color ${hex}`,
+    bgColor: "Background Color",
+    setBgColor: (hex: string) => `Set background color ${hex}`,
+    transparentBg: "Transparent background (SVG & PNG)",
+    showText: "Show human-readable text",
+    fontSize: "Font Size",
+    textSpacing: "Text Spacing",
+    textAlignment: "Text Alignment",
+    alignOptions: [
+      { value: "left", label: "Left" },
+      { value: "center", label: "Center" },
+      { value: "right", label: "Right" },
+    ],
+    textPosition: "Text Position",
+    positionOptions: [
+      { value: "bottom", label: "Below Bars" },
+      { value: "top", label: "Above Bars" },
+    ],
+    previewAria: "Live barcode preview",
+    livePreview: "Live Preview",
+    zoomOut: "Zoom out",
+    zoomIn: "Zoom in",
+    fit: "Fit",
+    switchDarkSurface: "Switch to dark preview surface",
+    switchLightSurface: "Switch to light preview surface",
+    fullscreenPreview: "Fullscreen preview",
+    barcodeAlt: (name: string, val: string) => `${name} barcode for ${val}`,
+    cannotRender: "Cannot render barcode",
+    dimensions: "Dimensions",
+    formatLabel: "Format",
+    statusLabel: "Status",
+    valid: "Valid",
+    invalid: "Invalid",
+    filename: "Filename",
+    exportFormatOptions: [
+      { value: "png", label: "PNG (Raster)" },
+      { value: "svg", label: "SVG (Vector)" },
+      { value: "jpeg", label: "JPEG (Raster)" },
+      { value: "pdf", label: "PDF (Document)" },
+    ],
+    resolution: "Resolution",
+    resolutionOptions: [
+      { value: "1", label: "1x (Standard)" },
+      { value: "2", label: "2x (Retina)" },
+      { value: "3", label: "3x (High-Res)" },
+      { value: "4", label: "4x (Print)" },
+    ],
+    transparentWarning: (fmt: string) =>
+      `Note: ${fmt} does not support transparency; a solid white background will be used. Choose SVG or PNG for transparent backgrounds.`,
+    downloadFmt: (fmt: string) => `Download ${fmt}`,
+    copied: "Copied",
+    copyPng: "Copy PNG",
+    print: "Print",
+    fullscreenAria: "Fullscreen barcode preview",
+    closeFullscreen: "Close fullscreen",
+    fullscreenAlt: (name: string) => `${name} fullscreen preview`,
+  },
+  id: {
+    toolTitle: "Generator Barcode",
+    modeAria: "Mode pembuatan",
+    modes: [
+      { value: "single", label: "Barcode Tunggal" },
+      { value: "bulk", label: "Buat Massal" },
+      { value: "labels", label: "Cetak Label" },
+    ] as const,
+    snack: {
+      resetDefaults: "Preferensi tampilan dikembalikan ke setelan awal.",
+      fixInvalid: "Perbaiki input barcode yang tidak valid sebelum mengunduh.",
+      downloaded: (fmt: string) => `Berhasil mengunduh barcode ${fmt}.`,
+      exportFailed: "Gagal mengekspor.",
+      copiedPng: "PNG barcode disalin ke clipboard.",
+      copyFailed: "Gagal menyalin ke clipboard.",
+    },
+    configAria: "Konfigurasi barcode",
+    configTitle: "Konfigurasi",
+    resetTitle: "Hapus preferensi tersimpan dan kembalikan tampilan awal",
+    resetDefaults: "Reset Default",
+    formatCategory: "Kategori Format",
+    categoryAria: "Kategori barcode",
+    allCategories: "Semua",
+    barcodeFormat: "Format Barcode",
+    useCaseLabel: "Kegunaan:",
+    exampleLabel: "Contoh:",
+    barcodeContent: "Konten Barcode",
+    charCount: (n: number) => `${n} karakter`,
+    clearInput: "Bersihkan input",
+    generateSample: "Isi contoh data",
+    autoCheckDigit: (digit: string | number, val: string) =>
+      `Digit pemeriksa otomatis: ${digit} (dikodekan sebagai ${val})`,
+    validCheckDigit: (digit: string | number) => `Digit pemeriksa valid: ${digit}`,
+    barWidth: "Lebar Batang",
+    height: "Tinggi",
+    quietZone: "Zona Tenang",
+    advancedTitle: "Tampilan Lanjutan & Tipografi",
+    advancedDesc: "Warna, transparansi, ukuran font, perataan, dan jarak teks",
+    fgColor: "Warna Batang",
+    setFgColor: (hex: string) => `Atur warna batang ${hex}`,
+    bgColor: "Warna Latar Belakang",
+    setBgColor: (hex: string) => `Atur warna latar ${hex}`,
+    transparentBg: "Latar belakang transparan (SVG & PNG)",
+    showText: "Tampilkan teks terbaca",
+    fontSize: "Ukuran Font",
+    textSpacing: "Jarak Teks",
+    textAlignment: "Perataan Teks",
+    alignOptions: [
+      { value: "left", label: "Kiri" },
+      { value: "center", label: "Tengah" },
+      { value: "right", label: "Kanan" },
+    ],
+    textPosition: "Posisi Teks",
+    positionOptions: [
+      { value: "bottom", label: "Di Bawah Batang" },
+      { value: "top", label: "Di Atas Batang" },
+    ],
+    previewAria: "Pratinjau langsung barcode",
+    livePreview: "Pratinjau Langsung",
+    zoomOut: "Perkecil",
+    zoomIn: "Perbesar",
+    fit: "Pas",
+    switchDarkSurface: "Ubah ke permukaan pratinjau gelap",
+    switchLightSurface: "Ubah ke permukaan pratinjau terang",
+    fullscreenPreview: "Pratinjau layar penuh",
+    barcodeAlt: (name: string, val: string) => `Barcode ${name} untuk ${val}`,
+    cannotRender: "Tidak dapat merender barcode",
+    dimensions: "Dimensi",
+    formatLabel: "Format",
+    statusLabel: "Status",
+    valid: "Valid",
+    invalid: "Tidak Valid",
+    filename: "Nama File",
+    exportFormatOptions: [
+      { value: "png", label: "PNG (Raster)" },
+      { value: "svg", label: "SVG (Vektor)" },
+      { value: "jpeg", label: "JPEG (Raster)" },
+      { value: "pdf", label: "PDF (Dokumen)" },
+    ],
+    resolution: "Resolusi",
+    resolutionOptions: [
+      { value: "1", label: "1x (Standar)" },
+      { value: "2", label: "2x (Retina)" },
+      { value: "3", label: "3x (Resolusi Tinggi)" },
+      { value: "4", label: "4x (Cetak)" },
+    ],
+    transparentWarning: (fmt: string) =>
+      `Catatan: ${fmt} tidak mendukung transparansi; latar belakang putih solid akan digunakan. Pilih SVG atau PNG untuk latar transparan.`,
+    downloadFmt: (fmt: string) => `Unduh ${fmt}`,
+    copied: "Tersalin",
+    copyPng: "Salin PNG",
+    print: "Cetak",
+    fullscreenAria: "Pratinjau barcode layar penuh",
+    closeFullscreen: "Tutup layar penuh",
+    fullscreenAlt: (name: string) => `Pratinjau layar penuh ${name}`,
+  },
+} as const;
 
 export function BarcodeWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [mode, setMode] = useState<WorkspaceMode>("single");
   const [categoryFilter, setCategoryFilter] = useState<BarcodeCategory | "all">("all");
   const [formatId, setFormatId] = useState<BarcodeFormatId>("code128");
@@ -166,12 +365,12 @@ export function BarcodeWorkspace() {
     } catch {
       // Ignore
     }
-    showSnackbar("Appearance preferences reset to defaults.", "info");
+    showSnackbar(c.snack.resetDefaults, "info");
   };
 
   const handleDownload = async () => {
     if ("error" in rendered) {
-      showSnackbar("Fix invalid barcode input before downloading.", "error");
+      showSnackbar(c.snack.fixInvalid, "error");
       return;
     }
     setIsExporting(true);
@@ -183,13 +382,13 @@ export function BarcodeWorkspace() {
         format: exportFormat,
         filename: filename || `barcode-${rendered.validation.normalizedValue}`,
         scale: Number(exportScale) || 2,
-        bgColor: appearance.transparentBg ? "#ffffff" : appearance.bgColor,
+        bgColor: appearance.transparentBg ? BRAND_COLORS.surface : appearance.bgColor,
         transparentBg: appearance.transparentBg,
       });
       trackToolUsed("barcode-generator");
-      showSnackbar(`Downloaded ${exportFormat.toUpperCase()} barcode.`, "success");
+      showSnackbar(c.snack.downloaded(exportFormat.toUpperCase()), "success");
     } catch (err) {
-      showSnackbar(err instanceof Error ? err.message : "Export failed.", "error");
+      showSnackbar(err instanceof Error ? err.message : c.snack.exportFailed, "error");
     } finally {
       setIsExporting(false);
     }
@@ -202,14 +401,14 @@ export function BarcodeWorkspace() {
         rendered.svg,
         rendered.width,
         rendered.height,
-        appearance.transparentBg ? "#ffffff" : appearance.bgColor
+        appearance.transparentBg ? BRAND_COLORS.surface : appearance.bgColor
       );
       setCopiedPng(true);
       setTimeout(() => setCopiedPng(false), 1800);
       trackToolUsed("barcode-generator");
-      showSnackbar("Barcode PNG copied to clipboard.", "success");
+      showSnackbar(c.snack.copiedPng, "success");
     } catch (err) {
-      showSnackbar(err instanceof Error ? err.message : "Clipboard copy failed.", "error");
+      showSnackbar(err instanceof Error ? err.message : c.snack.copyFailed, "error");
     }
   };
 
@@ -217,7 +416,7 @@ export function BarcodeWorkspace() {
     <main className={`workspace-page page-width ${styles.workspace}`} ref={workspaceTopRef}>
       <div className={styles.noPrint}>
         <ToolHeader
-          title="Barcode Generator"
+          title={c.toolTitle}
           toolSlug="barcode-generator"
           icon={<BarcodeIcon size={20} />}
         />
@@ -225,47 +424,43 @@ export function BarcodeWorkspace() {
 
       <div className={`${styles.modeBar} ${styles.noPrint}`}>
         <SegmentedTabs<WorkspaceMode>
-          ariaLabel="Generation mode"
+          ariaLabel={c.modeAria}
           value={mode}
           onChange={setMode}
-          options={[
-            { value: "single", label: "Single Barcode" },
-            { value: "bulk", label: "Bulk Generate" },
-            { value: "labels", label: "Print Labels" },
-          ]}
+          options={c.modes}
         />
       </div>
 
       {mode === "single" && (
         <div className={styles.layoutGrid}>
           {/* Left Panel — Configuration */}
-          <section className={`${styles.panel} ${styles.noPrint}`} aria-label="Barcode configuration">
+          <section className={`${styles.panel} ${styles.noPrint}`} aria-label={c.configAria}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
                 <span className={styles.geometricAccent} aria-hidden="true" />
-                Configuration
+                {c.configTitle}
               </h2>
               <ActionButton
                 size="sm"
                 variant="ghost"
                 onClick={handleResetAppearance}
-                title="Clear saved preferences and reset appearance"
+                title={c.resetTitle}
               >
                 <RotateCcw size={14} />
-                Reset Defaults
+                {c.resetDefaults}
               </ActionButton>
             </div>
 
             {/* Category filter + Format Selector */}
             <div className={styles.field}>
-              <span className={styles.label}>Format Category</span>
-              <div className={styles.categoryPills} role="group" aria-label="Barcode category">
+              <span className={styles.label}>{c.formatCategory}</span>
+              <div className={styles.categoryPills} role="group" aria-label={c.categoryAria}>
                 <button
                   type="button"
                   className={`${styles.categoryPill} ${categoryFilter === "all" ? styles.categoryPillActive : ""}`}
                   onClick={() => setCategoryFilter("all")}
                 >
-                  All
+                  {c.allCategories}
                 </button>
                 {(Object.keys(BARCODE_CATEGORY_LABELS) as BarcodeCategory[]).map((cat) => (
                   <button
@@ -287,7 +482,7 @@ export function BarcodeWorkspace() {
             </div>
 
             <CustomSelect
-              label="Barcode Format"
+              label={c.barcodeFormat}
               layout="stacked"
               value={formatId}
               onChange={(v) => handleSelectFormat(v as BarcodeFormatId)}
@@ -304,12 +499,12 @@ export function BarcodeWorkspace() {
               <p className={styles.formatInfoDesc}>{currentFormat.description}</p>
               <div className={styles.formatMetaRow}>
                 <span>
-                  <strong>Use case:</strong> {currentFormat.useCase}
+                  <strong>{c.useCaseLabel}</strong> {currentFormat.useCase}
                 </span>
               </div>
               <div className={styles.formatMetaRow}>
                 <span>
-                  <strong>Example:</strong> <code>{currentFormat.example}</code>
+                  <strong>{c.exampleLabel}</strong> <code>{currentFormat.example}</code>
                 </span>
               </div>
             </div>
@@ -318,9 +513,9 @@ export function BarcodeWorkspace() {
             <div className={styles.field}>
               <div className={styles.fieldHeader}>
                 <label className={styles.label} htmlFor="barcode-content-input">
-                  Barcode Content
+                  {c.barcodeContent}
                 </label>
-                <span className={styles.counter}>{value.length} chars</span>
+                <span className={styles.counter}>{c.charCount(value.length)}</span>
               </div>
               <div className={styles.inputRow}>
                 <input
@@ -337,7 +532,7 @@ export function BarcodeWorkspace() {
                 {value && (
                   <ActionButton
                     iconOnly
-                    title="Clear input"
+                    title={c.clearInput}
                     onClick={() => setValue("")}
                   >
                     <X size={15} />
@@ -345,7 +540,7 @@ export function BarcodeWorkspace() {
                 )}
                 <ActionButton
                   iconOnly
-                  title="Generate sample data"
+                  title={c.generateSample}
                   onClick={() => {
                     const sample = generateSampleForFormat(formatId);
                     setValue(sample);
@@ -361,8 +556,11 @@ export function BarcodeWorkspace() {
                   <CheckCircle2 size={14} />
                   <span>
                     {rendered.validation.checkDigitAutoCalculated
-                      ? `Auto-calculated check digit: ${rendered.validation.checkDigit} (encoded as ${rendered.validation.normalizedValue})`
-                      : `Valid check digit: ${rendered.validation.checkDigit}`}
+                      ? c.autoCheckDigit(
+                          rendered.validation.checkDigit,
+                          rendered.validation.normalizedValue
+                        )
+                      : c.validCheckDigit(rendered.validation.checkDigit)}
                   </span>
                 </div>
               )}
@@ -379,7 +577,7 @@ export function BarcodeWorkspace() {
             <div className={styles.controlsGrid3}>
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-bar-width">Bar Width</label>
+                  <label className={styles.label} htmlFor="ctrl-bar-width">{c.barWidth}</label>
                   <span className={styles.sliderValue}>{appearance.barWidth}x</span>
                 </div>
                 <RangeInput
@@ -396,7 +594,7 @@ export function BarcodeWorkspace() {
 
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-height">Height</label>
+                  <label className={styles.label} htmlFor="ctrl-height">{c.height}</label>
                   <span className={styles.sliderValue}>{appearance.height} mm</span>
                 </div>
                 <RangeInput
@@ -413,7 +611,7 @@ export function BarcodeWorkspace() {
 
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-quiet">Quiet Zone</label>
+                  <label className={styles.label} htmlFor="ctrl-quiet">{c.quietZone}</label>
                   <span className={styles.sliderValue}>{appearance.quietZone}</span>
                 </div>
                 <RangeInput
@@ -431,15 +629,15 @@ export function BarcodeWorkspace() {
 
             {/* Collapsible Advanced Appearance */}
             <Accordion
-              title="Advanced Appearance & Typography"
-              description="Colors, transparency, font size, alignment, and text spacing"
+              title={c.advancedTitle}
+              description={c.advancedDesc}
               icon={<SlidersHorizontal size={16} />}
             >
               <div className={styles.field} style={{ gap: "16px" }}>
                 <div className={styles.controlsGrid2}>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="ctrl-fg-color">
-                      Foreground Color
+                      {c.fgColor}
                     </label>
                     <div className={styles.colorRow}>
                       <input
@@ -459,7 +657,7 @@ export function BarcodeWorkspace() {
                             appearance.fgColor.toLowerCase() === hex ? styles.swatchActive : ""
                           }`}
                           style={{ backgroundColor: hex }}
-                          aria-label={`Set foreground color ${hex}`}
+                          aria-label={c.setFgColor(hex)}
                           onClick={() => setAppearance((a) => ({ ...a, fgColor: hex }))}
                         />
                       ))}
@@ -468,7 +666,7 @@ export function BarcodeWorkspace() {
 
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="ctrl-bg-color">
-                      Background Color
+                      {c.bgColor}
                     </label>
                     <div className={styles.colorRow}>
                       <input
@@ -492,7 +690,7 @@ export function BarcodeWorkspace() {
                               : ""
                           }`}
                           style={{ backgroundColor: hex }}
-                          aria-label={`Set background color ${hex}`}
+                          aria-label={c.setBgColor(hex)}
                           onClick={() => setAppearance((a) => ({ ...a, bgColor: hex }))}
                         />
                       ))}
@@ -508,7 +706,7 @@ export function BarcodeWorkspace() {
                         setAppearance((a) => ({ ...a, transparentBg: e.target.checked }))
                       }
                     />
-                    <span>Transparent background (SVG & PNG)</span>
+                    <span>{c.transparentBg}</span>
                   </label>
                   <label className={styles.checkboxLabel}>
                     <Checkbox
@@ -517,7 +715,7 @@ export function BarcodeWorkspace() {
                         setAppearance((a) => ({ ...a, showText: e.target.checked }))
                       }
                     />
-                    <span>Show human-readable text</span>
+                    <span>{c.showText}</span>
                   </label>
                 </div>
 
@@ -525,7 +723,7 @@ export function BarcodeWorkspace() {
                   <div className={styles.controlsGrid2}>
                     <div className={styles.sliderField}>
                       <div className={styles.sliderHeader}>
-                        <label className={styles.label} htmlFor="ctrl-font-size">Font Size</label>
+                        <label className={styles.label} htmlFor="ctrl-font-size">{c.fontSize}</label>
                         <span className={styles.sliderValue}>{appearance.fontSize} pt</span>
                       </div>
                       <RangeInput
@@ -542,7 +740,7 @@ export function BarcodeWorkspace() {
 
                     <div className={styles.sliderField}>
                       <div className={styles.sliderHeader}>
-                        <label className={styles.label} htmlFor="ctrl-text-gap">Text Spacing</label>
+                        <label className={styles.label} htmlFor="ctrl-text-gap">{c.textSpacing}</label>
                         <span className={styles.sliderValue}>{appearance.textSpacing}</span>
                       </div>
                       <RangeInput
@@ -558,7 +756,7 @@ export function BarcodeWorkspace() {
                     </div>
 
                     <CustomSelect
-                      label="Text Alignment"
+                      label={c.textAlignment}
                       layout="stacked"
                       value={appearance.textAlign}
                       onChange={(v) =>
@@ -567,15 +765,11 @@ export function BarcodeWorkspace() {
                           textAlign: v as "left" | "center" | "right",
                         }))
                       }
-                      options={[
-                        { value: "left", label: "Left" },
-                        { value: "center", label: "Center" },
-                        { value: "right", label: "Right" },
-                      ]}
+                      options={[...c.alignOptions]}
                     />
 
                     <CustomSelect
-                      label="Text Position"
+                      label={c.textPosition}
                       layout="stacked"
                       disabled={!currentFormat.supportsTextPosition}
                       value={currentFormat.supportsTextPosition ? appearance.textPosition : "bottom"}
@@ -585,10 +779,7 @@ export function BarcodeWorkspace() {
                           textPosition: v as "bottom" | "top",
                         }))
                       }
-                      options={[
-                        { value: "bottom", label: "Below Bars" },
-                        { value: "top", label: "Above Bars" },
-                      ]}
+                      options={[...c.positionOptions]}
                     />
                   </div>
                 )}
@@ -597,18 +788,18 @@ export function BarcodeWorkspace() {
           </section>
 
           {/* Right Panel — Live Preview & Export */}
-          <section className={styles.previewColumn} aria-label="Live barcode preview">
+          <section className={styles.previewColumn} aria-label={c.previewAria}>
             <div className={styles.panel}>
               <div className={styles.previewToolbar}>
                 <h2 className={styles.panelTitle}>
                   <span className={styles.geometricAccent} aria-hidden="true" />
-                  Live Preview
+                  {c.livePreview}
                 </h2>
                 <div className={styles.zoomGroup}>
                   <ActionButton
                     size="sm"
                     iconOnly
-                    title="Zoom out"
+                    title={c.zoomOut}
                     onClick={() => {
                       setFitToBox(false);
                       setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))));
@@ -617,12 +808,12 @@ export function BarcodeWorkspace() {
                     <ZoomOut size={14} />
                   </ActionButton>
                   <span className={styles.zoomLabel}>
-                    {fitToBox ? "Fit" : `${Math.round(zoom * 100)}%`}
+                    {fitToBox ? c.fit : `${Math.round(zoom * 100)}%`}
                   </span>
                   <ActionButton
                     size="sm"
                     iconOnly
-                    title="Zoom in"
+                    title={c.zoomIn}
                     onClick={() => {
                       setFitToBox(false);
                       setZoom((z) => Math.min(2.5, Number((z + 0.25).toFixed(2))));
@@ -637,15 +828,15 @@ export function BarcodeWorkspace() {
                       setZoom(1);
                     }}
                   >
-                    Fit
+                    {c.fit}
                   </ActionButton>
                   <ActionButton
                     size="sm"
                     iconOnly
                     title={
                       previewSurface === "light"
-                        ? "Switch to dark preview surface"
-                        : "Switch to light preview surface"
+                        ? c.switchDarkSurface
+                        : c.switchLightSurface
                     }
                     onClick={() =>
                       setPreviewSurface((s) => (s === "light" ? "dark" : "light"))
@@ -656,7 +847,7 @@ export function BarcodeWorkspace() {
                   <ActionButton
                     size="sm"
                     iconOnly
-                    title="Fullscreen preview"
+                    title={c.fullscreenPreview}
                     disabled={!isValid}
                     onClick={() => setFullscreen(true)}
                   >
@@ -673,7 +864,7 @@ export function BarcodeWorkspace() {
                 {svgDataUrl ? (
                   <img
                     src={svgDataUrl}
-                    alt={`${currentFormat.name} barcode for ${rendered.validation.normalizedValue}`}
+                    alt={c.barcodeAlt(currentFormat.name, rendered.validation.normalizedValue)}
                     className={styles.barcodeImage}
                     style={
                       fitToBox
@@ -684,7 +875,7 @@ export function BarcodeWorkspace() {
                 ) : (
                   <div className={styles.previewEmpty} role="status">
                     <AlertCircle size={28} color="var(--error)" />
-                    <strong style={{ color: "var(--text)" }}>Cannot render barcode</strong>
+                    <strong style={{ color: "var(--text)" }}>{c.cannotRender}</strong>
                     <span>{"error" in rendered ? rendered.error : ""}</span>
                   </div>
                 )}
@@ -692,23 +883,23 @@ export function BarcodeWorkspace() {
 
               <div className={styles.metaStrip}>
                 <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>Dimensions</span>
+                  <span className={styles.metaLabel}>{c.dimensions}</span>
                   <span className={styles.metaValue}>
                     {isValid ? `${rendered.width} × ${rendered.height} px` : "—"}
                   </span>
                 </div>
                 <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>Format</span>
+                  <span className={styles.metaLabel}>{c.formatLabel}</span>
                   <span className={styles.metaValue}>{currentFormat.shortName}</span>
                 </div>
                 <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>Status</span>
+                  <span className={styles.metaLabel}>{c.statusLabel}</span>
                   <span
                     className={`${styles.metaValue} ${
                       isValid ? styles.statusValid : styles.statusInvalid
                     }`}
                   >
-                    {isValid ? "Valid" : "Invalid"}
+                    {isValid ? c.valid : c.invalid}
                   </span>
                 </div>
               </div>
@@ -729,7 +920,7 @@ export function BarcodeWorkspace() {
                 <div className={styles.controlsGrid3}>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="export-filename">
-                      Filename
+                      {c.filename}
                     </label>
                     <input
                       id="export-filename"
@@ -741,36 +932,25 @@ export function BarcodeWorkspace() {
                     />
                   </div>
                   <CustomSelect
-                    label="Format"
+                    label={c.formatLabel}
                     layout="stacked"
                     value={exportFormat}
                     onChange={(v) => setExportFormat(v as BarcodeExportFormat)}
-                    options={[
-                      { value: "png", label: "PNG (Raster)" },
-                      { value: "svg", label: "SVG (Vector)" },
-                      { value: "jpeg", label: "JPEG (Raster)" },
-                      { value: "pdf", label: "PDF (Document)" },
-                    ]}
+                    options={[...c.exportFormatOptions]}
                   />
                   <CustomSelect
-                    label="Resolution"
+                    label={c.resolution}
                     layout="stacked"
                     disabled={exportFormat === "svg" || exportFormat === "pdf"}
                     value={exportScale}
                     onChange={setExportScale}
-                    options={[
-                      { value: "1", label: "1x (Standard)" },
-                      { value: "2", label: "2x (Retina)" },
-                      { value: "3", label: "3x (High-Res)" },
-                      { value: "4", label: "4x (Print)" },
-                    ]}
+                    options={[...c.resolutionOptions]}
                   />
                 </div>
 
                 {appearance.transparentBg && (exportFormat === "jpeg" || exportFormat === "pdf") && (
                   <p className={styles.formatInfoDesc} style={{ fontSize: "12px" }}>
-                    Note: {exportFormat.toUpperCase()} does not support transparency; a solid white
-                    background will be used. Choose SVG or PNG for transparent backgrounds.
+                    {c.transparentWarning(exportFormat.toUpperCase())}
                   </p>
                 )}
 
@@ -783,7 +963,7 @@ export function BarcodeWorkspace() {
                     onClick={handleDownload}
                   >
                     <Download size={16} />
-                    Download {exportFormat.toUpperCase()}
+                    {c.downloadFmt(exportFormat.toUpperCase())}
                   </ActionButton>
                   <ActionButton
                     disabled={!isValid}
@@ -791,14 +971,14 @@ export function BarcodeWorkspace() {
                     onClick={handleCopyPng}
                   >
                     {copiedPng ? <Check size={15} /> : <Copy size={15} />}
-                    {copiedPng ? "Copied" : "Copy PNG"}
+                    {copiedPng ? c.copied : c.copyPng}
                   </ActionButton>
                   <ActionButton
                     disabled={!isValid}
                     onClick={() => window.print()}
                   >
                     <Printer size={15} />
-                    Print
+                    {c.print}
                   </ActionButton>
                 </div>
               </div>
@@ -832,7 +1012,7 @@ export function BarcodeWorkspace() {
           className={`${styles.fullscreenOverlay} ${styles.noPrint}`}
           role="dialog"
           aria-modal="true"
-          aria-label="Fullscreen barcode preview"
+          aria-label={c.fullscreenAria}
           onClick={() => setFullscreen(false)}
         >
           <div className={styles.fullscreenCard} onClick={(e) => e.stopPropagation()}>
@@ -840,7 +1020,7 @@ export function BarcodeWorkspace() {
               <h3 className={styles.panelTitle}>
                 {currentFormat.name} — {rendered.validation.normalizedValue}
               </h3>
-              <ActionButton size="sm" iconOnly title="Close fullscreen" onClick={() => setFullscreen(false)}>
+              <ActionButton size="sm" iconOnly title={c.closeFullscreen} onClick={() => setFullscreen(false)}>
                 <Minimize2 size={16} />
               </ActionButton>
             </div>
@@ -852,7 +1032,7 @@ export function BarcodeWorkspace() {
             >
               <img
                 src={svgDataUrl}
-                alt={`${currentFormat.name} fullscreen preview`}
+                alt={c.fullscreenAlt(currentFormat.name)}
                 style={{ width: "min(100%, 640px)", height: "auto" }}
               />
             </div>

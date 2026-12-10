@@ -113,6 +113,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/tools/video-studio/runtime",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(
+              undefined,
+              process.env.NODE_ENV === "development",
+              false,
+              true
+            ),
+          },
+        ],
+      },
+      {
         source: "/playground-sandbox.html",
         headers: [
           {

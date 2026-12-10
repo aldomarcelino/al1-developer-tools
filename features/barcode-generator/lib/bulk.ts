@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { FORMAT_MAP, type BarcodeFormatId } from "./formats.ts";
 import {
   renderBarcodeSvg,
@@ -318,7 +319,7 @@ export async function exportBulkZip(
   items: BulkResultItem[],
   format: "svg" | "png",
   scale = 2,
-  bgColor = "#ffffff",
+  bgColor = BRAND_COLORS.surface,
   onProgress?: (completed: number, total: number) => void
 ): Promise<Blob> {
   const validItems = items.filter((item) => item.valid && item.svg);

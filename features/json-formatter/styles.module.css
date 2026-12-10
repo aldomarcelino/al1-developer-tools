@@ -1,5 +1,5 @@
 .workspace {
-  --json-error: #d0443d;
+  --json-error: var(--error);
 }
 
 .editorActions {
@@ -46,7 +46,7 @@
 }
 
 :global([data-theme="dark"]) .workspace {
-  --json-error: #ff9f97;
+  --json-error: color-mix(in srgb, var(--error) 22%, var(--surface));
 }
 
 .workspace :global(.pane-dot.error-dot) {

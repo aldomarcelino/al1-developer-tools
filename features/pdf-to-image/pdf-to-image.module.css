@@ -240,14 +240,14 @@
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: #f8fafc;
+  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
   min-height: 240px;
   max-height: 320px;
   overflow: hidden;
 }
 
 :global([data-theme="dark"]) .thumbWrapper {
-  background: #18181b;
+  background: var(--ink);
 }
 
 .thumbImg {
@@ -257,7 +257,7 @@
   height: auto;
   object-fit: contain;
   border-radius: 4px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 15%, transparent);
   transition: transform 0.2s ease;
 }
 
@@ -290,13 +290,13 @@
   padding: 12px 16px;
   border-radius: 12px;
   font-size: 13px;
-  border: 1px solid #ef4444;
-  background: color-mix(in srgb, #ef4444 10%, var(--surface));
-  color: #dc2626;
+  border: 1px solid var(--error);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  color: var(--error);
 }
 
 :global([data-theme="dark"]) .errorAlert {
-  color: #f87171;
+  color: var(--error);
 }
 
 @media (max-width: 640px) {

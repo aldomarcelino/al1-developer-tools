@@ -9,7 +9,7 @@
   border-radius: 16px;
   background: var(--surface);
   padding: 18px 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@
 
 :global([data-theme="dark"] .keygen-tab-btn.active):where(.scope, .scope *) {
   color: var(--ink);
-  box-shadow: 0 2px 6px rgba(217, 245, 195, 0.25);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--palette-lime) 25%, transparent);
 }
 
 /* Custom Password Generator Box */
@@ -154,7 +154,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 2%, transparent);
   transition:
     transform 0.15s ease,
     border-color 0.15s ease,
@@ -164,7 +164,7 @@
 :global(.keygen-item-card:hover):where(.scope, .scope *) {
   border-color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 :global(.keygen-item-top):where(.scope, .scope *) {

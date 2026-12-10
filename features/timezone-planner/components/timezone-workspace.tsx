@@ -6,6 +6,7 @@ import { Globe2, Plus, X, Copy, CalendarSearch, Check, Clock3 } from "lucide-rea
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import plannerStyles from "../styles.module.css";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimePicker } from "@/components/ui/time-picker";
@@ -13,7 +14,91 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { getZoneOptions, todayInZone, zoneLabel } from "../lib/zones";
 import type { ZoneTime } from "../lib/timezone";
 import styles from "@/styles/shared/toolkit.module.css";
+
+const copyByLocale = {
+  en: {
+    compareError: "Could not compare these times.",
+    overlapFound: "Selected the next shared 30-minute work slot.",
+    overlapNone:
+      "No shared 09:00–17:00 weekday slot was found in the next seven days. Try different cities or choose a time manually.",
+    overlapError: "Could not find a meeting slot.",
+    meetingSettingsAria: "Meeting settings",
+    planTitle: "Plan a meeting",
+    planSubtitle: "Set a local time, then see how it fits across your cities.",
+    citiesCount: (n: number) => `${n} / 8 cities`,
+    refCityLabel: "Reference city",
+    dateLabel: "Date",
+    localTimeLabel: "Local time",
+    addCityLabel: "Add comparison city",
+    addCityBtn: "Add city",
+    findOverlapTitle: "Find a shared work slot",
+    findOverlapHint: "30 minutes · Weekdays, 09:00–17:00 · Next 7 days",
+    findingSlot: "Finding a slot…",
+    findOverlapBtn: "Find next work overlap",
+    dstHint:
+      "Times update automatically. Dates and daylight saving rules follow each city’s time zone.",
+    removeCityAria: (lbl: string) => `Remove ${lbl}`,
+    refBadge: "Reference",
+    sameDate: "Same date",
+    dayDiff: (diff: number) => {
+      const abs = Math.abs(diff);
+      return `${abs} day${abs === 1 ? "" : "s"} ${diff < 0 ? "earlier" : "later"}`;
+    },
+    withinWork: "Within work window",
+    outsideWork: "Outside work window",
+    shareAria: "Share meeting times",
+    shareTitle: "Share meeting times",
+    shareSubtitle: (n: number) =>
+      `One summary for all ${n} ${n === 1 ? "city" : "cities"}. Ready to paste into your invite or chat.`,
+    copiedToast: "Meeting times copied to clipboard.",
+    copyErrToast: "Could not copy meeting times. Select the summary to copy manually.",
+    copiedBtn: "Copied!",
+    copyBtn: "Copy meeting times",
+    summaryLabel: "Meeting summary",
+  },
+  id: {
+    compareError: "Tidak dapat membandingkan waktu kota-kota ini.",
+    overlapFound: "Slot kerja bersama 30 menit berikutnya berhasil dipilih.",
+    overlapNone:
+      "Tidak ada irisan jam kerja (09:00–17:00, hari kerja) dalam 7 hari ke depan. Coba ubah kota atau pilih jam secara manual.",
+    overlapError: "Gagal mencari slot pertemuan.",
+    meetingSettingsAria: "Pengaturan jadwal pertemuan",
+    planTitle: "Rencanakan pertemuan",
+    planSubtitle: "Atur waktu lokal, lalu lihat padanannya di berbagai kota.",
+    citiesCount: (n: number) => `${n} / 8 kota`,
+    refCityLabel: "Kota acuan",
+    dateLabel: "Tanggal",
+    localTimeLabel: "Waktu lokal",
+    addCityLabel: "Tambah kota pembanding",
+    addCityBtn: "Tambah kota",
+    findOverlapTitle: "Cari jam kerja yang beririsan",
+    findOverlapHint: "30 menit · Hari kerja, 09:00–17:00 · 7 hari ke depan",
+    findingSlot: "Mencari slot…",
+    findOverlapBtn: "Cari jam kerja bersama",
+    dstHint:
+      "Waktu otomatis diperbarui. Tanggal dan aturan daylight saving mengikuti zona waktu masing-masing kota.",
+    removeCityAria: (lbl: string) => `Hapus ${lbl}`,
+    refBadge: "Acuan",
+    sameDate: "Tanggal sama",
+    dayDiff: (diff: number) =>
+      `${Math.abs(diff)} hari ${diff < 0 ? "lebih awal" : "lebih lambat"}`,
+    withinWork: "Dalam jam kerja",
+    outsideWork: "Di luar jam kerja",
+    shareAria: "Bagikan jadwal pertemuan",
+    shareTitle: "Bagikan jadwal pertemuan",
+    shareSubtitle: (n: number) =>
+      `Ringkasan untuk ${n} kota sekaligus. Siap ditempel ke undangan kalender atau chat.`,
+    copiedToast: "Jadwal pertemuan berhasil disalin ke clipboard.",
+    copyErrToast: "Gagal menyalin jadwal. Pilih teks ringkasan untuk menyalin manual.",
+    copiedBtn: "Tersalin!",
+    copyBtn: "Salin jadwal",
+    summaryLabel: "Ringkasan pertemuan",
+  },
+} as const;
+
 export function TimezoneWorkspace() {
+  const { locale } = useI18n();
+  const c = copyByLocale[locale];
   const [base, setBase] = useState("Asia/Jakarta"),
     [date, setDate] = useState(""),
     [time, setTime] = useState("09:00");
@@ -56,7 +141,7 @@ export function TimezoneWorkspace() {
           setFailure({
             key,
             text:
-              error instanceof Error ? error.message : "Could not compare these times.",
+              error instanceof Error ? error.message : c.compareError,
           });
       }
     }, 120);
@@ -64,7 +149,7 @@ export function TimezoneWorkspace() {
       active = false;
       clearTimeout(timer);
     };
-  }, [key, date, time, base]);
+  }, [key, date, time, base, c.compareError]);
   async function find() {
     setSearching(true);
     setNotice("");
@@ -74,15 +159,10 @@ export function TimezoneWorkspace() {
       if (slot) {
         setDate(slot.date);
         setTime(slot.time);
-        setNotice("Selected the next shared 30-minute work slot.");
-      } else
-        setNotice(
-          "No shared 09:00–17:00 weekday slot was found in the next seven days. Try different cities or choose a time manually."
-        );
+        setNotice(c.overlapFound);
+      } else setNotice(c.overlapNone);
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "Could not find a meeting slot."
-      );
+      setNotice(error instanceof Error ? error.message : c.overlapError);
     } finally {
       setSearching(false);
     }
@@ -100,23 +180,21 @@ export function TimezoneWorkspace() {
       <ToolHeader toolSlug="timezone-planner" title="Timezone Planner" icon={<Globe2 size={24} />} />
       <section
         className={`${styles.panel} ${plannerStyles.controls}`}
-        aria-label="Meeting settings"
+        aria-label={c.meetingSettingsAria}
       >
         <div className={plannerStyles.sectionHeading}>
           <div>
-            <h2>Plan a meeting</h2>
-            <p className={styles.hint}>
-              Set a local time, then see how it fits across your cities.
-            </p>
+            <h2>{c.planTitle}</h2>
+            <p className={styles.hint}>{c.planSubtitle}</p>
           </div>
           <span className={styles.badge}>
-            <Globe2 size={13} aria-hidden="true" /> {displayed.length} / 8 cities
+            <Globe2 size={13} aria-hidden="true" /> {c.citiesCount(displayed.length)}
           </span>
         </div>
         <div className={plannerStyles.referenceFields}>
           <CustomSelect
             layout="stacked"
-            label="Reference city"
+            label={c.refCityLabel}
             value={base}
             options={options}
             disabled={searching}
@@ -127,7 +205,7 @@ export function TimezoneWorkspace() {
             }}
           />
           <DatePicker
-            label="Date"
+            label={c.dateLabel}
             value={date}
             min="1900-01-01"
             max="9999-12-31"
@@ -139,7 +217,7 @@ export function TimezoneWorkspace() {
             }}
           />
           <TimePicker
-            label="Local time"
+            label={c.localTimeLabel}
             value={time}
             disabled={searching}
             onChange={(value) => {
@@ -153,7 +231,7 @@ export function TimezoneWorkspace() {
           <div className={plannerStyles.addCity}>
             <CustomSelect
               layout="stacked"
-              label="Add comparison city"
+              label={c.addCityLabel}
               value={nextAddition}
               options={available}
               disabled={searching || displayed.length >= 8}
@@ -169,15 +247,13 @@ export function TimezoneWorkspace() {
               }}
             >
               <Plus size={14} aria-hidden="true" />
-              Add city
+              {c.addCityBtn}
             </button>
           </div>
           <div className={plannerStyles.overlap}>
             <div>
-              <strong>Find a shared work slot</strong>
-              <p className={styles.hint}>
-                30 minutes · Weekdays, 09:00–17:00 · Next 7 days
-              </p>
+              <strong>{c.findOverlapTitle}</strong>
+              <p className={styles.hint}>{c.findOverlapHint}</p>
             </div>
             <button
               type="button"
@@ -186,14 +262,11 @@ export function TimezoneWorkspace() {
               onClick={find}
             >
               <CalendarSearch size={14} aria-hidden="true" />
-              {searching ? "Finding a slot…" : "Find next work overlap"}
+              {searching ? c.findingSlot : c.findOverlapBtn}
             </button>
           </div>
         </div>
-        <p className={styles.hint}>
-          Times update automatically. Dates and daylight saving rules follow each city’s
-          time zone.
-        </p>
+        <p className={styles.hint}>{c.dstHint}</p>
       </section>
       <div className={styles.section}>
         {failure?.key === key ? (
@@ -219,7 +292,7 @@ export function TimezoneWorkspace() {
                       <button
                         className={styles.iconButton}
                         disabled={searching}
-                        aria-label={`Remove ${zoneLabel(value.zone)}`}
+                        aria-label={c.removeCityAria(zoneLabel(value.zone))}
                         onClick={() =>
                           setZones(comparisons.filter((zone) => zone !== value.zone))
                         }
@@ -227,7 +300,7 @@ export function TimezoneWorkspace() {
                         <X size={14} />
                       </button>
                     ) : (
-                      <span className={styles.badge}>Reference</span>
+                      <span className={styles.badge}>{c.refBadge}</span>
                     )}
                   </div>
                   <strong className={styles.cityTime}>{value.time}</strong>
@@ -241,29 +314,25 @@ export function TimezoneWorkspace() {
                   </div>
                   <span className={styles.badge}>
                     {value.dayDifference === 0
-                      ? "Same date"
-                      : `${Math.abs(value.dayDifference)} day${Math.abs(value.dayDifference) === 1 ? "" : "s"} ${value.dayDifference < 0 ? "earlier" : "later"}`}
+                      ? c.sameDate
+                      : c.dayDiff(value.dayDifference)}
                   </span>
                   <p
                     className={`${styles.hint} ${value.inWorkWindow ? styles.pass : ""}`}
                   >
-                    {value.inWorkWindow ? "Within work window" : "Outside work window"}
+                    {value.inWorkWindow ? c.withinWork : c.outsideWork}
                   </p>
                 </section>
               ))}
             </div>
             <section
               className={`${styles.panel} ${styles.section} ${plannerStyles.share}`}
-              aria-label="Share meeting times"
+              aria-label={c.shareAria}
             >
               <div className={plannerStyles.sectionHeading}>
                 <div>
-                  <h2>Share meeting times</h2>
-                  <p className={styles.hint}>
-                    One summary for all {latest.times.length}{" "}
-                    {latest.times.length === 1 ? "city" : "cities"}. Ready to paste into
-                    your invite or chat.
-                  </p>
+                  <h2>{c.shareTitle}</h2>
+                  <p className={styles.hint}>{c.shareSubtitle(latest.times.length)}</p>
                 </div>
                 <button
                   type="button"
@@ -272,12 +341,9 @@ export function TimezoneWorkspace() {
                     try {
                       await navigator.clipboard.writeText(meetingSummary);
                       trackToolUsed("timezone-planner");
-                      showSnackbar("Meeting times copied to clipboard.");
+                      showSnackbar(c.copiedToast);
                     } catch {
-                      showSnackbar(
-                        "Could not copy meeting times. Select the summary to copy manually.",
-                        "error"
-                      );
+                      showSnackbar(c.copyErrToast, "error");
                     }
                   }}
                 >
@@ -286,11 +352,11 @@ export function TimezoneWorkspace() {
                   ) : (
                     <Copy size={14} aria-hidden="true" />
                   )}
-                  {snackbar?.variant === "success" ? "Copied!" : "Copy meeting times"}
+                  {snackbar?.variant === "success" ? c.copiedBtn : c.copyBtn}
                 </button>
               </div>
               <label className={plannerStyles.summaryLabel}>
-                Meeting summary
+                {c.summaryLabel}
                 <textarea
                   readOnly
                   value={meetingSummary}

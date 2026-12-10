@@ -6,7 +6,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { downloadBlob } from "@/lib/browser/download";
-import type { PdfCompareCopy } from "../lib/i18n";
+import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+
+type PdfCompareCopy = Dictionary["pdfCompare"];
 import {
   generateCsvReport,
   generatePdfReport,
@@ -23,6 +26,57 @@ import type {
 } from "../types";
 import styles from "../styles.module.css";
 
+const extraCopyByLocale = {
+  en: {
+    close: "Close",
+    pageMatching: "Page matching",
+    smartMatching: "Smart matching (handles inserted/removed pages)",
+    sequentialMatching: "Page-by-page (1:1)",
+    textComparison: "Text comparison",
+    wordLevel: "Word-level",
+    lineLevel: "Line-level",
+    ignoreWhitespace: "Ignore extra whitespace",
+    ignoreCase: "Ignore case",
+    ignorePunctuation: "Ignore punctuation",
+    ignoreHeadersFooters: "Ignore repeated headers & footers",
+    visualSensitivity: "Visual sensitivity",
+    low: "Low",
+    balanced: "Balanced",
+    high: "High",
+    renderQuality: "Render quality",
+    fast: "Fast",
+    highQuality: "High quality",
+    applySettings: "Apply settings",
+    reportScope: "Report scope",
+    allPages: "All matched & unmatched pages",
+    changedPagesOnly: "Changed pages only",
+  },
+  id: {
+    close: "Tutup",
+    pageMatching: "Pencocokan halaman",
+    smartMatching: "Pencocokan cerdas (tangani halaman sisipan/dihapus)",
+    sequentialMatching: "Halaman per halaman (1:1)",
+    textComparison: "Perbandingan teks",
+    wordLevel: "Per kata",
+    lineLevel: "Per baris",
+    ignoreWhitespace: "Abaikan spasi berlebih",
+    ignoreCase: "Abaikan huruf besar/kecil",
+    ignorePunctuation: "Abaikan tanda baca",
+    ignoreHeadersFooters: "Abaikan header & footer berulang",
+    visualSensitivity: "Sensitivitas visual",
+    low: "Rendah",
+    balanced: "Seimbang",
+    high: "Tinggi",
+    renderQuality: "Kualitas render",
+    fast: "Cepat",
+    highQuality: "Kualitas tinggi",
+    applySettings: "Terapkan pengaturan",
+    reportScope: "Cakupan laporan",
+    allPages: "Semua halaman (cocok & tidak cocok)",
+    changedPagesOnly: "Hanya halaman yang berubah",
+  },
+} as const;
+
 export function ComparisonSettingsDialog({
   open,
   copy,
@@ -36,6 +90,8 @@ export function ComparisonSettingsDialog({
   onClose: () => void;
   onApply: (next: CompareSettings) => void;
 }) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(settings);
 
@@ -58,14 +114,14 @@ export function ComparisonSettingsDialog({
     >
       <div className={styles.dialogHeader}>
         <h2>{copy.settings}</h2>
-        <ActionButton iconOnly aria-label="Close" onClick={onClose}>
+        <ActionButton iconOnly aria-label={extra.close} onClick={onClose}>
           <X size={16} />
         </ActionButton>
       </div>
 
       <div className={styles.dialogBody}>
         <CustomSelect
-          label="Page matching"
+          label={extra.pageMatching}
           value={draft.pages.matchingMode}
           onChange={(v) =>
             setDraft({
@@ -74,13 +130,13 @@ export function ComparisonSettingsDialog({
             })
           }
           options={[
-            { value: "smart", label: "Smart matching (handles inserted/removed pages)" },
-            { value: "sequential", label: "Page-by-page (1:1)" },
+            { value: "smart", label: extra.smartMatching },
+            { value: "sequential", label: extra.sequentialMatching },
           ]}
         />
 
         <CustomSelect
-          label="Text comparison"
+          label={extra.textComparison}
           value={draft.text.granularity}
           onChange={(v) =>
             setDraft({
@@ -89,8 +145,8 @@ export function ComparisonSettingsDialog({
             })
           }
           options={[
-            { value: "word", label: "Word-level" },
-            { value: "line", label: "Line-level" },
+            { value: "word", label: extra.wordLevel },
+            { value: "line", label: extra.lineLevel },
           ]}
         />
 
@@ -104,7 +160,7 @@ export function ComparisonSettingsDialog({
               })
             }
           />
-          <span>Ignore extra whitespace</span>
+          <span>{extra.ignoreWhitespace}</span>
         </label>
 
         <label className={styles.footerGroup}>
@@ -117,7 +173,7 @@ export function ComparisonSettingsDialog({
               })
             }
           />
-          <span>Ignore case</span>
+          <span>{extra.ignoreCase}</span>
         </label>
 
         <label className={styles.footerGroup}>
@@ -130,7 +186,7 @@ export function ComparisonSettingsDialog({
               })
             }
           />
-          <span>Ignore punctuation</span>
+          <span>{extra.ignorePunctuation}</span>
         </label>
 
         <label className={styles.footerGroup}>
@@ -143,11 +199,11 @@ export function ComparisonSettingsDialog({
               })
             }
           />
-          <span>Ignore repeated headers & footers</span>
+          <span>{extra.ignoreHeadersFooters}</span>
         </label>
 
         <CustomSelect
-          label="Visual sensitivity"
+          label={extra.visualSensitivity}
           value={draft.visual.sensitivity}
           onChange={(v) =>
             setDraft({
@@ -156,14 +212,14 @@ export function ComparisonSettingsDialog({
             })
           }
           options={[
-            { value: "low", label: "Low" },
-            { value: "balanced", label: "Balanced" },
-            { value: "high", label: "High" },
+            { value: "low", label: extra.low },
+            { value: "balanced", label: extra.balanced },
+            { value: "high", label: extra.high },
           ]}
         />
 
         <CustomSelect
-          label="Render quality"
+          label={extra.renderQuality}
           value={draft.visual.renderQuality}
           onChange={(v) =>
             setDraft({
@@ -172,9 +228,9 @@ export function ComparisonSettingsDialog({
             })
           }
           options={[
-            { value: "fast", label: "Fast" },
-            { value: "balanced", label: "Balanced" },
-            { value: "high", label: "High quality" },
+            { value: "fast", label: extra.fast },
+            { value: "balanced", label: extra.balanced },
+            { value: "high", label: extra.highQuality },
           ]}
         />
 
@@ -186,7 +242,7 @@ export function ComparisonSettingsDialog({
               onClose();
             }}
           >
-            Apply settings
+            {extra.applySettings}
           </ActionButton>
           <ActionButton variant="ghost" onClick={onClose}>
             {copy.cancel}
@@ -220,6 +276,8 @@ export function ExportDialog({
   onClose: () => void;
   onExportCurrentPng: () => Promise<void>;
 }) {
+  const { locale } = useI18n();
+  const extra = extraCopyByLocale[locale];
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [scope, setScope] = useState<"all" | "changed">("all");
   const [copied, setCopied] = useState(false);
@@ -276,19 +334,19 @@ export function ExportDialog({
     >
       <div className={styles.dialogHeader}>
         <h2>{copy.exportBtn}</h2>
-        <ActionButton iconOnly aria-label="Close" onClick={onClose}>
+        <ActionButton iconOnly aria-label={extra.close} onClick={onClose}>
           <X size={16} />
         </ActionButton>
       </div>
 
       <div className={styles.dialogBody}>
         <CustomSelect
-          label="Report scope"
+          label={extra.reportScope}
           value={scope}
           onChange={(v) => setScope(v as "all" | "changed")}
           options={[
-            { value: "all", label: "All matched & unmatched pages" },
-            { value: "changed", label: "Changed pages only" },
+            { value: "all", label: extra.allPages },
+            { value: "changed", label: extra.changedPagesOnly },
           ]}
         />
 

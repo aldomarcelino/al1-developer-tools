@@ -1,11 +1,14 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/context";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Video, Download, Upload, Trash2, Loader2 } from "lucide-react";
+import React, { useState, useEffect, useRef, useCallback, useEffectEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Video, Download, Upload, Trash2, Loader2, Scissors } from "lucide-react";
+import { prepareToolFile } from "@/lib/browser/tool-file-handoff";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -16,7 +19,13 @@ import { generateFilename } from "../lib/media-support";
 import { downloadBlob } from "@/lib/browser/download";
 import s from "../studio.module.css";
 
+const retryTransferError =
+  "Video transfer failed. Open the extension and try Finish again; your video is retained.";
+
 export function ScreenRecorderWorkspace() {
+  const router = useRouter();
+  const { locale, t } = useI18n();
+  const copy = t.recorderWorkspace;
   const [status, setStatus] = useState<"idle" | "receiving" | "completed" | "error">(
     "idle"
   );
@@ -26,11 +35,14 @@ export function ScreenRecorderWorkspace() {
   const [fileSize, setFileSize] = useState<number>(0);
   const [mimeType, setMimeType] = useState<string>("video/webm");
   const [extension, setExtension] = useState<"webm" | "mp4">("webm");
+  const [transferError, setTransferError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const activeUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  const announceReceived = useEffectEvent(() => showSnackbar(copy.received));
 
   // Exact-origin content bridge communication with Ramupod Companion Extension
   useEffect(() => {
@@ -63,7 +75,8 @@ export function ScreenRecorderWorkspace() {
         } = event.data;
 
         if (error) {
-          setErrorMessage(error);
+          setTransferError(true);
+          setErrorMessage(typeof error === "string" ? error : retryTransferError);
           setStatus("error");
           return;
         }
@@ -93,7 +106,7 @@ export function ScreenRecorderWorkspace() {
             location.origin
           );
           history.replaceState(null, "", location.pathname);
-          showSnackbar("Recording successfully received from Ramupod extension.");
+          announceReceived();
         }
       }
     };
@@ -105,7 +118,7 @@ export function ScreenRecorderWorkspace() {
         URL.revokeObjectURL(activeUrlRef.current);
       }
     };
-  }, [showSnackbar]);
+  }, []);
 
   const handleReset = useCallback(() => {
     if (activeUrlRef.current) {
@@ -118,20 +131,20 @@ export function ScreenRecorderWorkspace() {
     setFileSize(0);
     setStatus("idle");
     setErrorMessage(null);
-    showSnackbar("Recording session cleared.");
-  }, [showSnackbar]);
+    showSnackbar(copy.cleared);
+  }, [copy.cleared, showSnackbar]);
 
   const handleDownload = useCallback(() => {
     if (recordedBlob) {
       const filename = generateFilename(extension);
       try {
         downloadBlob(recordedBlob, filename);
-        showSnackbar("Recording download started.");
+        showSnackbar(copy.downloadStarted);
       } catch {
-        showSnackbar("Failed to download recording. Please try again.", "error");
+        showSnackbar(copy.downloadFailed, "error");
       }
     }
-  }, [recordedBlob, extension, showSnackbar]);
+  }, [recordedBlob, extension, copy.downloadStarted, copy.downloadFailed, showSnackbar]);
 
   const handleFileProcess = useCallback(
     (file: File) => {
@@ -141,7 +154,8 @@ export function ScreenRecorderWorkspace() {
         !name.endsWith(".webm") &&
         !name.endsWith(".mp4")
       ) {
-        setErrorMessage("Please select a valid video recording (.webm or .mp4)");
+        setTransferError(false);
+        setErrorMessage(copy.invalidVideo);
         return;
       }
 
@@ -163,12 +177,19 @@ export function ScreenRecorderWorkspace() {
       setStatus("completed");
       trackToolUsed("screen-recorder");
       setErrorMessage(null);
-      showSnackbar("Video loaded locally for preview.");
+      showSnackbar(copy.videoLoaded);
     },
-    [showSnackbar]
+    [copy.invalidVideo, copy.videoLoaded, showSnackbar]
   );
 
   useToolFile("screen-recorder", handleFileProcess);
+
+  const displayedError =
+    transferError && errorMessage && locale === "id"
+      ? errorMessage === retryTransferError
+        ? copy.retryTransfer
+        : copy.transferError
+      : errorMessage;
 
   return (
     <div className={`workspace-page page-width ${s.scope}`}>
@@ -179,22 +200,17 @@ export function ScreenRecorderWorkspace() {
         icon={<Video size={24} />}
       />
 
-      {errorMessage ? (
+      {displayedError ? (
         <div className={s.notice} role="alert">
-          {errorMessage}
+          {displayedError}
         </div>
       ) : null}
 
       {status === "receiving" ? (
         <div className={s.receivingBanner} role="status">
-          <Loader2
-            size={16}
-            className="animate-spin"
-            style={{ color: "var(--green)" }}
-          />
+          <Loader2 size={16} className="animate-spin" style={{ color: "var(--green)" }} />
           <span>
-            <strong>Connecting to Ramupod extension...</strong> Receiving video package
-            for review.
+            <strong>{copy.connecting}</strong> {copy.receiving}
           </span>
         </div>
       ) : null}
@@ -203,8 +219,8 @@ export function ScreenRecorderWorkspace() {
         <>
           <div className={`${s.toolbar} ${s.loadedToolbar}`}>
             <span className={s.loadedLabel}>
-              Recording loaded
-              <span>Processed locally · Ready to play and export</span>
+              {copy.loaded}
+              <span>{copy.localReady}</span>
             </span>
 
             <ActionButton
@@ -212,17 +228,37 @@ export function ScreenRecorderWorkspace() {
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={14} />
-              Load another video
+              {copy.loadAnother}
             </ActionButton>
 
             <ActionButton variant="primary" onClick={handleDownload}>
               <Download size={14} />
-              Download recording
+              {copy.downloadRecording}
             </ActionButton>
+
+            {recordedBlob && (
+              <ActionButton
+                variant="secondary"
+                onClick={() => {
+                  const filename = generateFilename(extension);
+                  const file = new File([recordedBlob], filename, {
+                    type: mimeType || `video/${extension}`,
+                  });
+                  const url = prepareToolFile(
+                    { tool: "video-studio", label: "Edit in Video Studio" },
+                    file
+                  );
+                  router.push(url);
+                }}
+              >
+                <Scissors size={14} />
+                Video Studio
+              </ActionButton>
+            )}
 
             <ActionButton variant="danger" onClick={handleReset}>
               <Trash2 size={14} />
-              Clear
+              {copy.clear}
             </ActionButton>
 
             <input
