@@ -1,21 +1,29 @@
 "use client";
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle,
+  ArrowLeft,
   Camera,
+  Download,
   FileLock2,
+  FolderArchive,
+  Share2,
   Sparkles,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropArea } from "@/components/ui/drop-area";
+import { RangeInput } from "@/components/ui/range-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
+import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
 import {
   DocumentLoadError,
@@ -28,6 +36,7 @@ import {
   exportDocumentAsFlattenedPdf,
   exportPageAsImageBlob,
 } from "../lib/exporter";
+import { renderWatermarkedPage } from "../lib/renderer";
 import {
   createDefaultWatermarkConfig,
   resolveWatermarkLines,
@@ -44,7 +53,11 @@ import { ConfigPanel } from "./config-panel";
 import { PreviewExportPanel } from "./preview-export-panel";
 import styles from "../watermark.module.css";
 
-export function WatermarkWorkspace() {
+interface WatermarkWorkspaceProps {
+  toolContext?: ReactNode;
+}
+
+export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
   const { t } = useI18n();
   const copy = t.watermarkKtp;
   const [documents, setDocuments] = useState<LoadedDocument[]>([]);
@@ -61,6 +74,7 @@ export function WatermarkWorkspace() {
   const [exportFilename, setExportFilename] = useState("ktp-watermarked");
   const [applyToAllPdfPages, setApplyToAllPdfPages] = useState(true);
   const [selectedPdfPages, setSelectedPdfPages] = useState<number[]>([]);
+  const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
   const [loadingProgress, setLoadingProgress] = useState<{
     done: number;
     total: number;
@@ -113,6 +127,38 @@ export function WatermarkWorkspace() {
     activeDoc?.useCustomConfig && activeDoc.customConfig
       ? activeDoc.customConfig
       : config;
+  const activePage = activeDoc?.pages[activePageIndex] ?? null;
+
+  // Estimate output file size for JPG/PNG (debounced)
+  useEffect(() => {
+    if (!activeDoc || !activePage || exportFormat === "pdf") {
+      setEstimatedBytes(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const rendered = renderWatermarkedPage(
+        activePage.sourceCanvas,
+        effectiveConfig,
+        activePage.redactions,
+        {
+          rotation: activeDoc.rotation,
+          positionOverride: activePage.customPosition,
+        }
+      );
+      const mime = exportFormat === "png" ? "image/png" : "image/jpeg";
+      rendered.toBlob(
+        (blob) => {
+          setEstimatedBytes(blob ? blob.size : null);
+          rendered.width = 0;
+          rendered.height = 0;
+        },
+        mime,
+        exportFormat === "jpg" ? jpegQuality : undefined
+      );
+    }, 280);
+
+    return () => window.clearTimeout(timer);
+  }, [activeDoc, activePage, effectiveConfig, exportFormat, jpegQuality]);
 
   const handleLoadFiles = async (files: File[], replaceActive = false) => {
     if (files.length === 0) return;
@@ -413,25 +459,12 @@ export function WatermarkWorkspace() {
     }
   };
 
-  return (
-    <div
-      className={`workspace-page page-width ${styles.shell}`}
-      onDragOver={(e) => {
-        if (documents.length > 0) e.preventDefault();
-      }}
-      onDrop={(e) => {
-        if (documents.length > 0) {
-          e.preventDefault();
-          void handleLoadFiles(Array.from(e.dataTransfer.files), false);
-        }
-      }}
-    >
-      <ToolHeader
-        toolSlug="watermark-ktp-kk"
-        title={copy.title}
-        icon={<FileLock2 size={22} />}
-      />
+  const canShare =
+    typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const isEditorOpen = documents.length > 0 && Boolean(activeDoc);
 
+  return (
+    <>
       {/* Hidden inputs for Add More, Replace, and Mobile Camera */}
       <input
         ref={replaceInputRef}
@@ -457,66 +490,97 @@ export function WatermarkWorkspace() {
         }}
       />
 
-      {errorBanner && (
-        <div className={styles.warningBox} role="alert">
-          <AlertTriangle size={16} style={{ flex: "none", marginTop: 1 }} />
-          <span>{errorBanner}</span>
-        </div>
-      )}
-
-      {loadingProgress && (
-        <div className={`${styles.warningBox} ${styles.infoBox}`} role="status">
-          <span style={{ flex: 1 }}>
-            {copy.upload.progressLabel
-              .replace("{done}", String(loadingProgress.done))
-              .replace("{total}", String(loadingProgress.total))}
-          </span>
-          <button
-            type="button"
-            className={styles.miniBtn}
-            onClick={() => loadAbortRef.current?.abort()}
-          >
-            {copy.upload.cancelLoad}
-          </button>
-        </div>
-      )}
-
-      {/* Upload Area matching pdf-compressor (stacked + lime + drop-stage) */}
-      {documents.length === 0 ? (
-        <div className={`drop-stage ${styles.emptyStage}`}>
-          <DropArea
-            variant="stacked"
-            iconTone="lime"
-            icon={<FileLock2 size={24} />}
-            title={copy.upload.title}
-            description={copy.upload.description}
-            hint={copy.upload.hint}
-            accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
-            fileKind="image"
-            multiple
-            inputRef={fileInputRef}
-            buttonLabel={copy.upload.browse}
-            buttonVariant="primary"
-            onFiles={(files) => void handleLoadFiles(files, false)}
-            actions={
-              <>
-                <ActionButton
-                  variant="secondary"
-                  onClick={() => cameraInputRef.current?.click()}
-                >
-                  <Camera size={15} />
-                  {copy.upload.camera}
-                </ActionButton>
-                <ActionButton variant="secondary" onClick={handleTrySample}>
-                  <Sparkles size={15} />
-                  {copy.upload.trySample}
-                </ActionButton>
-              </>
-            }
-          />
-        </div>
-      ) : (
+      {!isEditorOpen ? (
         <>
+          <div className={`workspace-page page-width ${styles.shell}`}>
+            <ToolHeader
+              toolSlug="watermark-ktp-kk"
+              title={copy.title}
+              icon={<FileLock2 size={22} />}
+            />
+
+            {errorBanner && (
+              <Alert variant="error" onDismiss={() => setErrorBanner("")}>
+                {errorBanner}
+              </Alert>
+            )}
+
+            {loadingProgress && (
+              <Alert
+                variant="info"
+                action={
+                  <ActionButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => loadAbortRef.current?.abort()}
+                  >
+                    {copy.upload.cancelLoad}
+                  </ActionButton>
+                }
+              >
+                {copy.upload.progressLabel
+                  .replace("{done}", String(loadingProgress.done))
+                  .replace("{total}", String(loadingProgress.total))}
+              </Alert>
+            )}
+
+            <div className={`drop-stage ${styles.emptyStage}`}>
+              <DropArea
+                variant="stacked"
+                iconTone="lime"
+                icon={<FileLock2 size={24} />}
+                title={copy.upload.title}
+                description={copy.upload.description}
+                hint={copy.upload.hint}
+                accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                fileKind="image"
+                multiple
+                inputRef={fileInputRef}
+                buttonLabel={copy.upload.browse}
+                buttonVariant="primary"
+                onFiles={(files) => void handleLoadFiles(files, false)}
+                actions={
+                  <>
+                    <ActionButton
+                      variant="secondary"
+                      onClick={() => cameraInputRef.current?.click()}
+                    >
+                      <Camera size={15} />
+                      {copy.upload.camera}
+                    </ActionButton>
+                    <ActionButton variant="secondary" onClick={handleTrySample}>
+                      <Sparkles size={15} />
+                      {copy.upload.trySample}
+                    </ActionButton>
+                  </>
+                }
+              />
+            </div>
+
+            {/* Concise Educational FAQ (shown only before dropping an image) */}
+            <section className={styles.faqSection} aria-label={copy.faqTitle}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{copy.faqTitle}</h2>
+              <div className={styles.faqGrid}>
+                {copy.faqs.map((item) => (
+                  <article key={item.q} className={styles.faqCard}>
+                    <h3 className={styles.faqQuestion}>{item.q}</h3>
+                    <p className={styles.faqAnswer}>{item.a}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </div>
+          {toolContext}
+        </>
+      ) : (
+        <div
+          className={styles.editorStage}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            void handleLoadFiles(Array.from(e.dataTransfer.files), false);
+          }}
+        >
           <input
             ref={fileInputRef}
             type="file"
@@ -530,8 +594,141 @@ export function WatermarkWorkspace() {
             }}
           />
 
+          {/* Canva-style Header with Simplified Export Controls */}
+          <header className={styles.editorTopBar}>
+            <div className={styles.editorTopLeft}>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={() => setConfirmClearAll(true)}
+                title={copy.upload.clearAll}
+                aria-label={copy.upload.clearAll}
+              >
+                <ArrowLeft size={15} />
+              </ActionButton>
+              <span className={styles.editorBrandBadge}>
+                <FileLock2 size={15} aria-hidden="true" />
+                <span className={styles.hideOnMobile}>{copy.title}</span>
+              </span>
+              <span className={styles.toolbarDivider} aria-hidden="true" />
+              <TextField
+                variant="basic"
+                fieldClassName={styles.headerFilenameField}
+                className={styles.headerFilenameInput}
+                aria-label={copy.exportPanel.filenameLabel}
+                value={exportFilename}
+                onChange={(e) => setExportFilename(e.target.value)}
+              />
+            </div>
+
+            <div className={styles.editorTopRight}>
+              <SegmentedTabs
+                size="xs"
+                value={exportFormat}
+                onChange={(val) => setExportFormat(val as ExportFormat)}
+                ariaLabel={copy.exportPanel.formatLabel}
+                options={[
+                  { value: "jpg", label: "JPG" },
+                  { value: "png", label: "PNG" },
+                  { value: "pdf", label: "PDF" },
+                ]}
+              />
+
+              {exportFormat !== "png" ? (
+                <div className={styles.headerQualityGroup}>
+                  <RangeInput
+                    className={styles.headerQualitySlider}
+                    aria-label={copy.exportPanel.qualityLabel}
+                    min={45}
+                    max={98}
+                    value={Math.round(jpegQuality * 100)}
+                    onChange={(e) => setJpegQuality(Number(e.target.value) / 100)}
+                  />
+                  <span className={styles.headerMetaLabel}>
+                    {Math.round(jpegQuality * 100)}%
+                    {estimatedBytes !== null ? ` · ~${formatBytes(estimatedBytes)}` : ""}
+                  </span>
+                </div>
+              ) : (
+                estimatedBytes !== null && (
+                  <span className={styles.headerMetaLabel}>
+                    ~{formatBytes(estimatedBytes)}
+                  </span>
+                )
+              )}
+
+              <ActionButton
+                variant="primary"
+                size="sm"
+                disabled={isExporting}
+                loading={isExporting}
+                onClick={() => void handleDownloadOne()}
+              >
+                <Download size={14} />
+                {copy.exportPanel.downloadOne}
+              </ActionButton>
+
+              {documents.length > 1 && (
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  disabled={isExporting}
+                  onClick={() => void handleDownloadZip()}
+                >
+                  <FolderArchive size={14} />
+                  {copy.exportPanel.downloadAllZip.replace("{count}", String(documents.length))}
+                </ActionButton>
+              )}
+
+              {canShare && (
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  disabled={isExporting}
+                  onClick={() => void handleShareOne()}
+                  title={copy.exportPanel.share}
+                  aria-label={copy.exportPanel.share}
+                >
+                  <Share2 size={14} />
+                </ActionButton>
+              )}
+            </div>
+          </header>
+
+          {/* Status / Error Bar when active */}
+          {(errorBanner || loadingProgress) && (
+            <div className={styles.editorStatusBar}>
+              {errorBanner && (
+                <Alert variant="error" onDismiss={() => setErrorBanner("")}>
+                  {errorBanner}
+                </Alert>
+              )}
+              {loadingProgress && (
+                <Alert
+                  variant="info"
+                  action={
+                    <ActionButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => loadAbortRef.current?.abort()}
+                    >
+                      {copy.upload.cancelLoad}
+                    </ActionButton>
+                  }
+                >
+                  {copy.upload.progressLabel
+                    .replace("{done}", String(loadingProgress.done))
+                    .replace("{total}", String(loadingProgress.total))}
+                </Alert>
+              )}
+            </div>
+          )}
+
+          {/* Focused 2-Column Studio Body */}
           {activeDoc && (
-            <div className={styles.workspaceGrid}>
+            <div className={styles.editorBody}>
               <ConfigPanel
                 documents={documents}
                 activeDoc={activeDoc}
@@ -583,8 +780,6 @@ export function WatermarkWorkspace() {
                 redactionMode={redactionMode}
                 redactionColor={redactionColor}
                 exportFormat={exportFormat}
-                jpegQuality={jpegQuality}
-                exportFilename={exportFilename}
                 isExporting={isExporting}
                 exportProgress={exportProgress}
                 selectedPdfPages={selectedPdfPages}
@@ -608,9 +803,6 @@ export function WatermarkWorkspace() {
                 }
                 onMoveWatermarkPosition={(pos) => updateActiveConfig({ position: pos })}
                 onAddRedactionBox={handleAddRedactionBox}
-                onChangeExportFormat={setExportFormat}
-                onChangeJpegQuality={setJpegQuality}
-                onChangeFilename={setExportFilename}
                 onToggleApplyAllPdfPages={setApplyToAllPdfPages}
                 onTogglePdfPageSelection={(pageIdx) =>
                   setSelectedPdfPages((prev) =>
@@ -619,28 +811,12 @@ export function WatermarkWorkspace() {
                       : [...prev, pageIdx].sort((a, b) => a - b)
                   )
                 }
-                onDownloadOne={() => void handleDownloadOne()}
-                onDownloadZip={() => void handleDownloadZip()}
-                onShareOne={() => void handleShareOne()}
                 onCancelExport={() => exportAbortRef.current?.abort()}
               />
             </div>
           )}
-        </>
-      )}
-
-      {/* Concise Educational FAQ */}
-      <section className={styles.faqSection} aria-label={copy.faqTitle}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{copy.faqTitle}</h2>
-        <div className={styles.faqGrid}>
-          {copy.faqs.map((item) => (
-            <article key={item.q} className={styles.faqCard}>
-              <h3 className={styles.faqQuestion}>{item.q}</h3>
-              <p className={styles.faqAnswer}>{item.a}</p>
-            </article>
-          ))}
         </div>
-      </section>
+      )}
 
       <ConfirmDialog
         open={confirmClearAll}
@@ -653,6 +829,6 @@ export function WatermarkWorkspace() {
       />
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-    </div>
+    </>
   );
 }

@@ -8,39 +8,15 @@ import { useI18n } from "@/lib/i18n/context";
 import { formatFileSize, type RenderedPage } from "../lib/pdf-to-image";
 import styles from "../pdf-to-image.module.css";
 
-const copyByLocale = {
-  en: {
-    page: (n: number) => `Page ${n}`,
-    copiedTitle: "Copied image to clipboard",
-    copyTitle: "Copy image",
-    copyAria: (n: number) => `Copy page ${n}`,
-    copied: "Copied",
-    copy: "Copy",
-    downloadTitle: (name: string) => `Download ${name}`,
-    downloadAria: (n: number) => `Download page ${n}`,
-    download: "Download",
-  },
-  id: {
-    page: (n: number) => `Halaman ${n}`,
-    copiedTitle: "Gambar disalin ke clipboard",
-    copyTitle: "Salin gambar",
-    copyAria: (n: number) => `Salin halaman ${n}`,
-    copied: "Disalin",
-    copy: "Salin",
-    downloadTitle: (name: string) => `Unduh ${name}`,
-    downloadAria: (n: number) => `Unduh halaman ${n}`,
-    download: "Unduh",
-  },
-} as const;
-
 interface PagePreviewCardProps {
   page: RenderedPage;
   onDownload: (page: RenderedPage) => void;
+  onCopied?: (page: RenderedPage) => void;
 }
 
-export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+export function PagePreviewCard({ page, onDownload, onCopied }: PagePreviewCardProps) {
+  const { t } = useI18n();
+  const copy = t.pdfToImage.pagePreviewCard;
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -73,6 +49,7 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
         new ClipboardItem({ [blobToCopy.type]: blobToCopy }),
       ]);
       setCopied(true);
+      onCopied?.(page);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Fallback if clipboard copying fails
@@ -82,7 +59,9 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
   return (
     <div className={styles.pageCard}>
       <div className={styles.cardTop}>
-        <span className={styles.pageBadge}>{copy.page(page.pageNumber)}</span>
+        <span className={styles.pageBadge}>
+          {copy.page.replace("{n}", String(page.pageNumber))}
+        </span>
         <span className={styles.cardDimensions}>
           {page.width} x {page.height}
         </span>
@@ -91,7 +70,7 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
       <div className={styles.thumbWrapper}>
         <img
           src={page.previewUrl}
-          alt={copy.page(page.pageNumber)}
+          alt={copy.page.replace("{n}", String(page.pageNumber))}
           className={styles.thumbImg}
           loading="lazy"
         />
@@ -107,7 +86,7 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
               size="sm"
               onClick={handleCopy}
               title={copied ? copy.copiedTitle : copy.copyTitle}
-              aria-label={copy.copyAria(page.pageNumber)}
+              aria-label={copy.copyAria.replace("{n}", String(page.pageNumber))}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
               {copied ? copy.copied : copy.copy}
@@ -118,8 +97,8 @@ export function PagePreviewCard({ page, onDownload }: PagePreviewCardProps) {
             variant="primary"
             size="sm"
             onClick={() => onDownload(page)}
-            title={copy.downloadTitle(page.filename)}
-            aria-label={copy.downloadAria(page.pageNumber)}
+            title={copy.downloadTitle.replace("{name}", page.filename)}
+            aria-label={copy.downloadAria.replace("{n}", String(page.pageNumber))}
           >
             <Download size={14} />
             {copy.download}

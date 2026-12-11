@@ -21,121 +21,6 @@ import { curlFor } from "../lib/report";
 import { ScreenshotGallery } from "./screenshot-gallery";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    exceedsLimit:
-      "Capture exceeds 12 MiB. Remove screenshots in the detailed report before exporting.",
-    syntheticSample: "SYNTHETIC SAMPLE",
-    captureInProgress: "CAPTURE IN PROGRESS",
-    capturePaused: "CAPTURE PAUSED",
-    sessionOverview: "SESSION OVERVIEW",
-    sectionAria: "Capture summary",
-    defaultTitle: "Review your capture.",
-    subtitle: "Keep the useful evidence. Add a detailed report when you need one.",
-    addReport: "Add a detailed report",
-    downloadCapture: "Download capture",
-    notFinished: "Not finished",
-    manual: "(manual)",
-    statCaptured: "Captured requests",
-    statMarked: "Marked for report",
-    statErrors: "HTTP / network errors",
-    statScreenshots: "Screenshots",
-    requestReviewAria: "Request review",
-    requestEvidence: "Request evidence",
-    requestEvidenceHint: "Flags selected in the extension are ready here.",
-    openInspector: "Open inspector",
-    filterAria: "Summary request filter",
-    tabMarked: (n: number) => `Marked (${n})`,
-    tabErrors: (n: number) => `HTTP errors (${n})`,
-    tabAll: (n: number) => `All (${n})`,
-    failed: "Failed",
-    noTiming: "No timing",
-    markAria: (id: string) => `Mark request ${id}`,
-    removeFromReport: "Remove from report evidence",
-    markForReport: "Mark for report",
-    copyCurlAria: (id: string) => `Copy cURL for ${id}`,
-    copyCurlTooltip: "Copy cURL · POSIX shell",
-    curlUnavailable: "cURL unavailable for this payload",
-    inspect: "Inspect",
-    responsePreview: "Response preview",
-    emptyResponseBody: "Empty response body.",
-    notCapturedResponseBody: "Response body not captured.",
-    previewTruncated:
-      "Preview limited to 2,000 characters. Inspect for the complete captured body.",
-    emptyMarkedTitle: "No requests marked yet",
-    emptyErrorsTitle: "No HTTP errors captured",
-    emptyAllTitle: "No completed requests captured",
-    emptyMarkedBody: "Open All and flag the requests that belong in your report.",
-    emptyErrorsBody:
-      "HTTP 200 can still contain a business error. Review the evidence when needed.",
-    emptyAllBody: "Screenshots can still be used as report evidence.",
-    viewAllRequests: "View all requests",
-    showingLimit: (n: number) =>
-      `Showing 20 of ${n} matching requests. Open the inspector to search the full session.`,
-    footnote:
-      "HTTP errors are candidates to review, not confirmed bugs. cURL targets POSIX shells and may need fresh credentials or replacement of redacted values.",
-    privacyLine: (n: number) =>
-      `On-device review · ${n} redaction records · Downloads include reviewed images only. Automatic redaction can miss sensitive data.`,
-    sessionNotes: (n: number) => `Session notes (${n})`,
-  },
-  id: {
-    exceedsLimit:
-      "Hasil tangkapan melebihi 12 MiB. Hapus screenshot di laporan terperinci sebelum mengekspor.",
-    syntheticSample: "SAMPEL SINTETIS",
-    captureInProgress: "PEREKAMAN BERLANGSUNG",
-    capturePaused: "PEREKAMAN DIJEDA",
-    sessionOverview: "RINGKASAN SESI",
-    sectionAria: "Ringkasan tangkapan",
-    defaultTitle: "Tinjau hasil tangkapan Anda.",
-    subtitle: "Simpan bukti yang berguna. Tambahkan laporan terperinci bila diperlukan.",
-    addReport: "Tambah laporan terperinci",
-    downloadCapture: "Unduh tangkapan",
-    notFinished: "Belum selesai",
-    manual: "(manual)",
-    statCaptured: "Request terekam",
-    statMarked: "Ditandai untuk laporan",
-    statErrors: "Error HTTP / jaringan",
-    statScreenshots: "Screenshot",
-    requestReviewAria: "Tinjauan request",
-    requestEvidence: "Bukti request",
-    requestEvidenceHint: "Request yang ditandai di ekstensi sudah siap di sini.",
-    openInspector: "Buka inspektor",
-    filterAria: "Filter ringkasan request",
-    tabMarked: (n: number) => `Ditandai (${n})`,
-    tabErrors: (n: number) => `Error HTTP (${n})`,
-    tabAll: (n: number) => `Semua (${n})`,
-    failed: "Gagal",
-    noTiming: "Tanpa durasi",
-    markAria: (id: string) => `Tandai request ${id}`,
-    removeFromReport: "Hapus dari bukti laporan",
-    markForReport: "Tandai untuk laporan",
-    copyCurlAria: (id: string) => `Salin cURL untuk ${id}`,
-    copyCurlTooltip: "Salin cURL · shell POSIX",
-    curlUnavailable: "cURL tidak tersedia untuk payload ini",
-    inspect: "Periksa",
-    responsePreview: "Pratinjau respons",
-    emptyResponseBody: "Body respons kosong.",
-    notCapturedResponseBody: "Body respons tidak terekam.",
-    previewTruncated:
-      "Pratinjau dibatasi hingga 2.000 karakter. Periksa untuk melihat isi lengkap yang terekam.",
-    emptyMarkedTitle: "Belum ada request yang ditandai",
-    emptyErrorsTitle: "Tidak ada error HTTP yang terekam",
-    emptyAllTitle: "Tidak ada request selesai yang terekam",
-    emptyMarkedBody:
-      "Buka Semua lalu tandai request yang perlu masuk ke laporan Anda.",
-    emptyErrorsBody:
-      "HTTP 200 tetap bisa berisi error bisnis. Tinjau bukti bila diperlukan.",
-    emptyAllBody: "Screenshot tetap bisa digunakan sebagai bukti laporan.",
-    viewAllRequests: "Lihat semua request",
-    showingLimit: (n: number) =>
-      `Menampilkan 20 dari ${n} request yang cocok. Buka inspektor untuk mencari di seluruh sesi.`,
-    footnote:
-      "Error HTTP adalah kandidat untuk ditinjau, bukan bug yang sudah pasti. cURL ditujukan untuk shell POSIX dan mungkin memerlukan kredensial baru atau penggantian nilai yang disensor.",
-    privacyLine: (n: number) =>
-      `Tinjauan di perangkat · ${n} catatan penyensoran · Unduhan hanya menyertakan gambar yang sudah ditinjau. Penyensoran otomatis bisa saja melewatkan data sensitif.`,
-    sessionNotes: (n: number) => `Catatan sesi (${n})`,
-  },
-} as const;
 export function CaptureSummary({
   session,
   copy,
@@ -153,8 +38,8 @@ export function CaptureSummary({
   onToggleRequest: (id: string) => void;
   onReviewImage: (id: string, reviewed: boolean) => void;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.captureSummary;
   const errors = session.requests.filter(
       (r) => r.response.status === 0 || r.response.status >= 400
     ),
@@ -277,9 +162,18 @@ export function CaptureSummary({
             value={view}
             onChange={setView}
             options={[
-              { value: "marked", label: c.tabMarked(marked.length) },
-              { value: "errors", label: c.tabErrors(errors.length) },
-              { value: "all", label: c.tabAll(session.requests.length) },
+              {
+                value: "marked",
+                label: c.tabMarked.replace("{count}", String(marked.length)),
+              },
+              {
+                value: "errors",
+                label: c.tabErrors.replace("{count}", String(errors.length)),
+              },
+              {
+                value: "all",
+                label: c.tabAll.replace("{count}", String(session.requests.length)),
+              },
             ]}
           />
           <div className={styles.summaryRequestList}>
@@ -314,7 +208,7 @@ export function CaptureSummary({
                     <div className={styles.requestActions}>
                       <ActionButton
                         iconOnly
-                        aria-label={c.markAria(r.id)}
+                        aria-label={c.markAria.replace("{id}", r.id)}
                         aria-pressed={selected}
                         tooltip={selected ? c.removeFromReport : c.markForReport}
                         active={selected}
@@ -324,7 +218,7 @@ export function CaptureSummary({
                       </ActionButton>
                       <ActionButton
                         iconOnly
-                        aria-label={c.copyCurlAria(r.id)}
+                        aria-label={c.copyCurlAria.replace("{id}", r.id)}
                         tooltip={curl.command ? c.copyCurlTooltip : c.curlUnavailable}
                         disabled={!curl.command}
                         onClick={() => curl.command && copy(curl.command, "cURL")}
@@ -381,7 +275,9 @@ export function CaptureSummary({
             )}
           </div>
           {matches.length > 20 && (
-            <p className={styles.hint}>{c.showingLimit(matches.length)}</p>
+            <p className={styles.hint}>
+              {c.showingLimit.replace("{count}", String(matches.length))}
+            </p>
           )}
           <p className={styles.reviewFootnote}>{c.footnote}</p>
         </section>
@@ -393,13 +289,16 @@ export function CaptureSummary({
       </div>
       <div className={styles.privacyLine}>
         <ShieldCheck size={15} />
-        <span>{c.privacyLine(session.redactions.length)}</span>
+        <span>
+          {c.privacyLine.replace("{count}", String(session.redactions.length))}
+        </span>
       </div>
       {session.markers.some((m) => m.source !== "navigation") && (
         <Accordion
           variant="inline"
-          title={c.sessionNotes(
-            session.markers.filter((m) => m.source !== "navigation").length
+          title={c.sessionNotes.replace(
+            "{count}",
+            String(session.markers.filter((m) => m.source !== "navigation").length)
           )}
         >
           <div className={styles.summaryMarkers}>

@@ -1,81 +1,238 @@
-.shell {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+.workspace {
+  min-height: calc(100dvh - 84px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
 .card {
+  flex: 1;
+  min-height: 0;
   background: var(--surface);
-  border: 1.5px solid var(--border-strong);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  padding: 20px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.cardDragging {
+  background: color-mix(in srgb, var(--palette-lime) 14%, var(--surface));
+  box-shadow: 0 3px 0 var(--outline);
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
 }
 
-.input {
-  padding: 8px 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
+.fileGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.filePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--soft);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.fileDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--palette-green);
+  border: 1px solid var(--outline);
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileSize {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.searchGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.searchField {
+  flex: 1;
+  min-width: 0;
 }
 
 .hexTableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--border-strong);
+  flex: 1;
+  min-height: clamp(360px, 52dvh, 640px);
+  overflow: auto;
+  border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   background: var(--surface-inset);
-  padding: 12px;
   font-family: var(--font-code);
-  font-size: 0.8rem;
-  line-height: 1.65;
+  font-size: 0.8125rem;
+  line-height: 1.75;
 }
 
+.hexHeader,
 .hexRow {
   display: grid;
-  grid-template-columns: 90px minmax(360px, 1fr) 160px;
-  gap: 14px;
+  grid-template-columns: 88px minmax(416px, 1fr) 168px;
+  gap: 16px;
+  align-items: center;
+  padding: 2px 14px;
   white-space: pre;
+}
+
+.hexHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 9px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.hexHeaderBytes {
+  display: flex;
+  gap: 2px;
+}
+
+.hexHeaderByte {
+  display: inline-block;
+  width: 24px;
+  text-align: center;
+}
+
+.hexBody {
+  padding: 8px 0;
+}
+
+.hexRow:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.offsetCell {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bytesCell {
+  display: flex;
+  gap: 2px;
 }
 
 .byteCell {
   display: inline-block;
   width: 24px;
   text-align: center;
-  border-radius: 4px;
+  border-radius: 5px;
+  border: 1px solid transparent;
   cursor: pointer;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.byteCell:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--outline);
 }
 
 .byteCellActive {
   background: var(--palette-lime);
   color: var(--ink);
+  border-color: var(--ink);
   font-weight: 800;
+}
+
+.asciiCell {
+  display: flex;
+  letter-spacing: 0.02em;
+}
+
+.asciiChar {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.asciiCharActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.offsetBadge {
+  padding: 6px 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--soft);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .inspectorGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
 }
 
-.statBox {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-inset);
+@media (max-width: 760px) {
+  .workspace {
+    min-height: calc(100dvh - 76px);
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .searchGroup {
+    max-width: none;
+    flex-basis: 100%;
+  }
 }

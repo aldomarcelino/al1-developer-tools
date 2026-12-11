@@ -1,6 +1,6 @@
 {
   "name": "ramupod",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Thoughtful online tools for documents, text, data, and everyday tasks.",
   "main": "index.js",
   "scripts": {
@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,css,md,json}\"",
-    "test": "node scripts/test.mjs",
+    "format": "prettier --write \"**/*.{ts,tsx,mjs,css,md,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,mjs,css,md,json}\"",
+    "check": "npm run format:check && npm run lint && npm run typecheck",
     "dev:vinext": "vite dev --port 43188",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",

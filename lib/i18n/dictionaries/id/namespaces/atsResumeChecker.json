@@ -1,0 +1,50 @@
+{
+  "bands": {
+    "strong": {
+      "label": "Kompatibilitas kuat",
+      "summary": "Struktur dan teks CV Anda terbaca bersih dengan risiko pemrosesan minimal."
+    },
+    "good": {
+      "label": "Kompatibilitas baik",
+      "summary": "Dasar yang baik. Memperbaiki beberapa poin terarah akan meningkatkan keterbacaan mesin."
+    },
+    "needs_improvement": {
+      "label": "Perlu perbaikan",
+      "summary": "Beberapa masalah format atau struktur dapat membuat pemrosesan otomatis kurang akurat."
+    },
+    "significant_concerns": {
+      "label": "Perlu perhatian serius",
+      "summary": "Bagian penting atau keterbacaan teks perlu diperbaiki sebelum melamar."
+    },
+    "unavailable": {
+      "label": "Analisis tidak tersedia",
+      "summary": "Teks yang dapat dibaca tidak mencukupi untuk menghitung skor yang andal."
+    }
+  },
+  "faqs": [
+    {
+      "q": "Apa itu ATS (Applicant Tracking System)?",
+      "a": "ATS adalah perangkat lunak yang digunakan perekrut untuk menerima, memindai, dan mengorganisasi lamaran kerja. Sistem ini mengekstrak teks CV Anda agar perekrut dapat mencari kandidat berdasarkan pengalaman dan kata kunci."
+    },
+    {
+      "q": "Bagaimana Ramupod menghitung skor kompatibilitas CV?",
+      "a": "Ramupod menggunakan rubrik diagnostik transparan: keterbacaan teks & urutan baca (30%), struktur & pengenalan bagian (25%), kompatibilitas format (25%), keterdeteksian kontak (10%), dan konsistensi (10%)."
+    },
+    {
+      "q": "Apakah skor ini menjamin CV saya lolos ATS perusahaan?",
+      "a": "Tidak. Setiap perusahaan menggunakan konfigurasi ATS yang berbeda. Skor Ramupod adalah panduan diagnostik untuk mengurangi risiko teknis pemrosesan dokumen, bukan jaminan lolos seleksi."
+    },
+    {
+      "q": "Apakah CV saya dikirim ke server?",
+      "a": "Tidak pernah. Seluruh ekstraksi PDF/DOCX dan pencocokan lowongan berjalan 100% secara lokal di browser Anda tanpa unggahan server atau API AI berbayar."
+    },
+    {
+      "q": "Bisakah saya memeriksa CV berbahasa Indonesia?",
+      "a": "Ya. Mesin kami mengenali judul bagian bahasa Indonesia (seperti Pengalaman Kerja, Pendidikan, Keahlian, Sertifikasi) maupun bahasa Inggris."
+    },
+    {
+      "q": "Apa perbedaan skor ATS dan skor Kecocokan Lowongan?",
+      "a": "Skor ATS mengukur apakah mesin dapat membaca struktur dan format CV Anda. Skor Kecocokan Lowongan mengukur seberapa banyak kata kunci dan persyaratan spesifik dari lowongan yang muncul di CV Anda."
+    }
+  ]
+}

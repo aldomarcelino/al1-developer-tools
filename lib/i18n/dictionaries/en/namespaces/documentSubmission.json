@@ -1,0 +1,20 @@
+{
+  "faqs": [
+    {
+      "q": "Are my sensitive documents (ID card, transcript, diploma) uploaded to a server?",
+      "a": "Never. All file signature checks, size/page inspections, PDF compression, image cropping, renaming, and ZIP packaging run 100% locally in your browser."
+    },
+    {
+      "q": "Are my uploaded files stored in browser storage?",
+      "a": "By default, only your checklist configuration is saved locally. Sensitive document files stay in memory for the active session only and are never persisted automatically."
+    },
+    {
+      "q": "Are the CPNS, Scholarship, or Job templates official institution requirements?",
+      "a": "No. Starter templates are editable suggestions. Always confirm exact file-size limits, photo specifications, and naming rules with the receiving organization."
+    },
+    {
+      "q": "How are signatures, stamps, or watermarks verified?",
+      "a": "Checks that cannot be reliably verified by code are flagged as Manual Review so you can visually inspect and confirm them before packaging your submission."
+    }
+  ]
+}

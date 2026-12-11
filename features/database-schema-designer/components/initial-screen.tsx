@@ -1,14 +1,17 @@
 "use client";
 
 import React from "react";
-import { Database, Plus, LayoutTemplate, Upload, KeyRound, Link2 } from "lucide-react";
+import { Database, Plus, LayoutTemplate, Upload, KeyRound, Link2, ArrowRight } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
+import { SCHEMA_TEMPLATES } from "../lib/templates";
+import type { SchemaProject } from "../lib/types";
 import s from "../styles.module.css";
 
 interface InitialScreenProps {
   onCreateBlank: () => void;
   onOpenTemplates: () => void;
+  onSelectTemplate: (project: SchemaProject) => void;
   onOpenImport: () => void;
   hasSavedProject: boolean;
   onRestoreLast: () => void;
@@ -17,40 +20,50 @@ interface InitialScreenProps {
 export function InitialScreen({
   onCreateBlank,
   onOpenTemplates,
+  onSelectTemplate,
   onOpenImport,
   hasSavedProject,
   onRestoreLast,
 }: InitialScreenProps) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.initial;
+  const starterTemplates = SCHEMA_TEMPLATES.slice(1, 9);
 
   return (
-    <section className={s.heroCard} aria-label={copy.ariaLabel}>
-      <div>
-        <span className={s.heroEyebrow}>
-          <Database size={13} />
-          {copy.eyebrow}
-        </span>
-        <h1 className={s.heroTitle}>{copy.title}</h1>
-        <p className={s.heroSub}>{copy.subtitle}</p>
+    <div className={s.initialStack}>
+      <section className={s.heroCard} aria-label={copy.ariaLabel}>
+        <div>
+          <span className={s.heroEyebrow}>
+            <Database size={13} />
+            {copy.eyebrow}
+          </span>
+          <h1 className={s.heroTitle}>{copy.title}</h1>
+          <p className={s.heroSub}>{copy.subtitle}</p>
 
-        <div className={s.heroActions}>
-          <ActionButton variant="primary" onClick={onCreateBlank}>
-            <Plus size={15} /> {copy.createBlank}
-          </ActionButton>
-          <ActionButton variant="secondary" onClick={onOpenTemplates}>
-            <LayoutTemplate size={15} /> {copy.startTemplate}
-          </ActionButton>
-          <ActionButton variant="secondary" onClick={onOpenImport}>
-            <Upload size={15} /> {copy.importSqlDbml}
-          </ActionButton>
-          {hasSavedProject && (
-            <ActionButton variant="secondary" onClick={onRestoreLast}>
-              {copy.restoreLast}
+          <div className={s.heroActions}>
+            <ActionButton variant="primary" onClick={onCreateBlank}>
+              <Plus size={15} /> {copy.createBlank}
             </ActionButton>
-          )}
+            <ActionButton variant="secondary" onClick={onOpenTemplates}>
+              <LayoutTemplate size={15} /> {copy.startTemplate}
+            </ActionButton>
+            <ActionButton variant="secondary" onClick={onOpenImport}>
+              <Upload size={15} /> {copy.importSqlDbml}
+            </ActionButton>
+            {hasSavedProject && (
+              <ActionButton variant="secondary" onClick={onRestoreLast}>
+                {copy.restoreLast}
+              </ActionButton>
+            )}
+          </div>
+
+          <div className={s.dialectRow} aria-hidden="true">
+            <span className={s.dialectChip}>PostgreSQL</span>
+            <span className={s.dialectChip}>MySQL</span>
+            <span className={s.dialectChip}>SQLite</span>
+            <span className={s.dialectChip}>SQL Server</span>
+          </div>
         </div>
-      </div>
 
       {/* Interactive Mini ERD Preview */}
       <div className={s.miniErdPreview} aria-hidden="true">
@@ -131,6 +144,39 @@ export function InitialScreen({
           </div>
         </div>
       </div>
-    </section>
+      </section>
+
+      <section className={s.starterSection} aria-label={copy.quickTemplatesHeading}>
+        <div className={s.starterHeader}>
+          <h2 className={s.starterTitle}>{copy.quickTemplatesHeading}</h2>
+          <button
+            type="button"
+            className={s.starterMoreBtn}
+            onClick={onOpenTemplates}
+          >
+            <span>{copy.viewAllTemplates}</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className={s.starterGrid}>
+          {starterTemplates.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              className={s.starterCard}
+              onClick={() => onSelectTemplate(tpl.build())}
+            >
+              <div className={s.starterCardTop}>
+                <span className={s.starterName}>{tpl.name}</span>
+                <span className={s.starterBadge}>{tpl.tableCount}T</span>
+              </div>
+              <p className={s.starterDesc}>{tpl.description}</p>
+              <span className={s.starterMeta}>{tpl.complexity}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

@@ -131,7 +131,9 @@ export type ToolIcon =
   | "researchManager"
   | "teleprompter"
   | "pipette"
-  | "scale";
+  | "scale"
+  | "coverletter"
+  | "subtitlestudio";
 
 export type Tool = {
   slug: string;

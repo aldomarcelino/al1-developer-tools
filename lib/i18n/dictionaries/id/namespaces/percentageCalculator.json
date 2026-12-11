@@ -1,0 +1,55 @@
+{
+  "copiedNotice": "Hasil sudah disalin dengan presisi penuh.",
+  "invalid": "Perhitungan gagal.",
+  "settings": "Pengaturan persentase",
+  "calculation": "Jenis hitungan",
+  "exampleNotice": "Contoh sudah dimasukkan.",
+  "result": "Hasil perhitungan",
+  "empty": "Masukkan kedua angka untuk melihat hasil.",
+  "increase": "Naik",
+  "decrease": "Turun",
+  "noChange": "Tetap",
+  "copyFailed": "Gagal menyalin. Blok hasilnya untuk menyalin secara manual.",
+  "copied": "Sudah disalin",
+  "copy": "Salin hasil",
+  "tryExample": "Coba contoh",
+  "clear": "Hapus",
+  "hint": "Gunakan titik untuk angka desimal. Hasil langsung diperbarui dengan hingga 12 angka penting.",
+  "fields": {
+    "of": [
+      "Persentase (%)",
+      "Angka",
+      "Hasil"
+    ],
+    "ratio": [
+      "Bagian",
+      "Total",
+      "Persentase"
+    ],
+    "change": [
+      "Nilai awal",
+      "Nilai baru",
+      "Perubahan persen"
+    ],
+    "discount": [
+      "Harga awal",
+      "Diskon (%)",
+      "Harga setelah diskon"
+    ]
+  },
+  "modes": {
+    "of": "Persentase dari angka",
+    "ratio": "Bagian dari total",
+    "change": "Perubahan persentase",
+    "discount": "Hitung diskon"
+  },
+  "errors": {
+    "Enter both values to calculate.": "Masukkan kedua angka.",
+    "Enter valid, finite numbers using a dot for decimals.": "Masukkan angka yang valid. Gunakan titik untuk desimal.",
+    "The total cannot be zero.": "Total tidak boleh nol.",
+    "The original value must be greater than zero.": "Nilai awal harus lebih besar dari nol.",
+    "The original price cannot be negative.": "Harga awal tidak boleh negatif.",
+    "The discount must be between 0 and 100%.": "Masukkan diskon antara 0 dan 100%.",
+    "The result is too large. Try smaller values.": "Hasil terlalu besar. Coba angka yang lebih kecil."
+  }
+}

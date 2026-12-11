@@ -73,13 +73,6 @@ interface QrResult {
   svg: string;
 }
 
-interface TypeOption {
-  id: ContentType;
-  label: string;
-  description: string;
-  icon: React.ReactNode;
-}
-
 const TYPE_ICONS: Record<ContentType, React.ReactNode> = {
   url: <Globe size={18} />,
   text: <FileText size={18} />,
@@ -109,356 +102,9 @@ const BG_SWATCH_COLORS = [
   BRAND_COLORS.lilac,
 ] as const;
 
-const copyByLocale = {
-  en: {
-    toolTitle: "QR Code Generator",
-    types: [
-      { id: "url", label: "URL Link", description: "Open websites, portfolios, or app deeplinks" },
-      { id: "text", label: "Plain Text", description: "Display notes, serial numbers, or raw messages" },
-      { id: "wifi", label: "Wi-Fi Network", description: "Connect to Wi-Fi automatically without passwords" },
-      { id: "vcard", label: "Contact vCard", description: "Digital business card saved straight to contacts" },
-      { id: "whatsapp", label: "WhatsApp Chat", description: "Open chat with a pre-filled starting message" },
-      { id: "email", label: "Email (mailto)", description: "Draft an email with pre-filled subject and body" },
-      { id: "phone", label: "Phone Call", description: "Open dialer ready to place a voice phone call" },
-      { id: "sms", label: "SMS Message", description: "Send pre-formatted SMS to a recipient number" },
-      { id: "event", label: "Calendar Event", description: "Add meetings directly to Google or Apple Calendar" },
-      { id: "geo", label: "Map Location", description: "Open Google Maps navigation to exact coordinates" },
-      { id: "crypto", label: "Crypto Wallet", description: "Bitcoin, Ethereum, or Solana wallet addresses" },
-    ] as const satisfies readonly Omit<TypeOption, "icon">[],
-    fgLabels: ["Black", "Teal Forest", "Navy Blue", "Crimson", "Charcoal"] as const,
-    bgLabels: ["White", "Transparent", "Cream", "Soft Gray"] as const,
-    qrError:
-      "Could not generate QR code. Content is too long for this capacity or error correction level.",
-    snack: {
-      downloadedPng: "QR code PNG downloaded successfully.",
-      downloadedSvg: "QR code SVG downloaded successfully.",
-      clipboardUnsupported:
-        "Your browser does not support copying images to clipboard. Please download PNG instead.",
-      copiedImage: "QR code image copied to clipboard!",
-      clipboardDenied:
-        "Clipboard access was denied. Please allow clipboard permission or download PNG.",
-      copyImageFailed: "Failed to copy image to clipboard. Please download PNG instead.",
-      copiedPayload: "Raw payload string copied to clipboard!",
-      copyTextFailed: "Failed to copy text to clipboard.",
-      geoUnsupported: "Geolocation is not supported by your browser.",
-      geoSuccess: "Location coordinates detected successfully.",
-      geoDenied: "Location access was denied or unavailable.",
-      sampleUrl: "Sample website URL loaded.",
-      sampleText: "Sample text loaded.",
-      sampleWifi: "Sample Wi-Fi credentials loaded.",
-      sampleVcard: "Sample vCard contact data loaded.",
-      sampleWhatsapp: "Sample WhatsApp message loaded.",
-      sampleEmail: "Sample email draft loaded.",
-      samplePhone: "Sample phone number loaded.",
-      sampleSms: "Sample SMS loaded.",
-      sampleEvent: "Sample calendar event loaded.",
-      sampleGeo: "Sample coordinates loaded (San Francisco, CA).",
-      sampleCrypto: "Sample crypto wallet loaded.",
-      switchedTo: (label: string) => `Switched to ${label}.`,
-    },
-    sampleValues: {
-      text: "Ramupod Developer Tools: 100% private, on-device utilities for developers and designers.",
-      vcardNote: "Feel free to reach out via WhatsApp or email.",
-      waMessage: "Hello! I would like to inquire about your product pricing and availability.",
-      emailSubject: "Inquiry regarding Developer Tools",
-      emailBody:
-        "Hi team,\n\nI love your privacy-first developer tools. Could you share more information about upcoming features?\n\nBest regards,",
-      eventTitle: "Ramupod Developer Workshop",
-      eventLocation: "Convention Center & Online",
-      eventDescription: "In-depth modern web architecture and developer tools.",
-    },
-    formAria: "Content Form",
-    generateSampleTitle: "Generate sample data",
-    chooseTypeTitle: "Choose QR Code Content Type",
-    urlLabel: "Website URL",
-    urlPlaceholder: "https://example.com/portfolio",
-    urlHint: "When scanned with a camera, the link opens automatically in the browser.",
-    textLabel: "Text Content",
-    textCount: (len: number) => `${len} / 2,500 characters`,
-    textPlaceholder: "Enter confidential notes, serial numbers, or any message you want to encode...",
-    textHint: "Text is decoded and displayed directly on the device screen without an internet connection.",
-    wifiSsidLabel: "Network Name (SSID)",
-    wifiSsidPlaceholder: "e.g. Office_Guest_5G",
-    wifiSecurityLabel: "Security Type",
-    wifiSecurityOptions: [
-      { value: "WPA", label: "WPA / WPA2 / WPA3 (Standard)" },
-      { value: "WEP", label: "WEP (Legacy)" },
-      { value: "nopass", label: "Open (No Password)" },
-    ],
-    wifiPasswordLabel: "Wi-Fi Password",
-    wifiPasswordPlaceholder: "Network Password",
-    hidePassword: "Hide password",
-    showPassword: "Show password",
-    wifiHiddenLabel: "Hidden Network (Hidden SSID)",
-    wifiHint: "Guests point their phone camera to instantly connect without typing passwords.",
-    firstName: "First Name",
-    lastName: "Last Name",
-    organization: "Company / Organization",
-    jobTitle: "Job Title",
-    mobilePhone: "Mobile Phone",
-    workEmail: "Work Email",
-    websitePortfolio: "Website / Portfolio",
-    cityState: "City & State",
-    shortNote: "Short Note",
-    shortNotePlaceholder: "e.g. Available for consultation via WhatsApp or email",
-    vcardHint: 'iPhone and Android cameras will display an "Add to Contacts" prompt.',
-    waNumberLabel: "WhatsApp Number (with Country Code)",
-    waNumberPlaceholder: "e.g. 6281234567890 (digits only, no +, dashes or spaces)",
-    waNumberHint:
-      "International format without leading plus or symbols. Customers do not need to save your contact first.",
-    waMessageLabel: "Pre-filled Message (Optional)",
-    waMessagePlaceholder: "Hello, I would like to inquire about your services...",
-    emailToLabel: "Recipient Email Address",
-    emailSubjectLabel: "Email Subject (Optional)",
-    emailSubjectPlaceholder: "Inquiry about services",
-    emailBodyLabel: "Message Body Draft (Optional)",
-    emailBodyPlaceholder: "Write an email draft template here...",
-    phoneLabel: "Phone Number",
-    phonePlaceholder: "e.g. +1 555 123 4567",
-    phoneHint: "When scanned, smartphones launch the phone dialer ready to place a call.",
-    smsPhoneLabel: "Recipient Phone Number",
-    smsBodyLabel: "SMS Text Message",
-    smsHint: "Universal barcode and QR format supported across all mobile platforms.",
-    eventTitleLabel: "Event Title",
-    eventTitlePlaceholder: "Ramupod Product Launch",
-    eventLocationLabel: "Event Location",
-    eventLocationPlaceholder: "Convention Center / Google Meet Link",
-    startDate: "Start Date",
-    endDate: "End Date",
-    allDayEvent: "All-Day Event",
-    eventDescriptionLabel: "Event Description",
-    eventDescriptionPlaceholder: "Detailed event information...",
-    eventHint: 'Triggers a direct "Add to Google / Apple Calendar" option on smartphones.',
-    latitude: "Latitude",
-    longitude: "Longitude",
-    detecting: "Detecting…",
-    useCurrentLocation: "Use My Current Location",
-    geoHint: "Scanning opens Google Maps or Apple Maps with turn-by-turn navigation to these coordinates.",
-    coinType: "Coin Type",
-    amountOptional: "Amount (Optional)",
-    walletAddress: "Public Wallet Address",
-    walletPlaceholder: "e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-    cryptoHint: "Prevents errors when copying long hexadecimal wallet addresses.",
-    appearanceAria: "Appearance Customization",
-    appearanceHeading: "QR Colors & Visual Appearance",
-    fgLabel: "Dot Color (Foreground)",
-    fgCustomAria: "Custom Foreground Color",
-    bgLabel: "Background Color",
-    bgCustomAria: "Custom Background Color",
-    resolutionLabel: "Resolution Size",
-    resolutionOptions: [
-      { value: "256", label: "256 × 256 px (Small)" },
-      { value: "512", label: "512 × 512 px (Standard)" },
-      { value: "1024", label: "1024 × 1024 px (HD)" },
-      { value: "2048", label: "2048 × 2048 px (Print)" },
-    ],
-    errorCorrectionLabel: "Error Correction",
-    errorCorrectionOptions: [
-      { value: "L", label: "Low · 7%" },
-      { value: "M", label: "Medium · 15% (Recommended)" },
-      { value: "Q", label: "Quartile · 25%" },
-      { value: "H", label: "High · 30% (Damage-Resistant)" },
-    ],
-    marginLabel: "Margin (Quiet Zone)",
-    marginOptions: [
-      { value: "0", label: "0 (No Margin)" },
-      { value: "1", label: "1 Module" },
-      { value: "2", label: "2 Modules" },
-      { value: "4", label: "4 Modules (Standard)" },
-      { value: "6", label: "6 Modules (Wide)" },
-    ],
-    previewAria: "QR Code Preview",
-    preparingPreview: "Preparing preview…",
-    emptyPreview: "Fill in content on the left to generate your QR code.",
-    downloadPng: "Download PNG",
-    downloadSvg: "Download SVG",
-    copied: "Copied!",
-    copyImage: "Copy Image",
-    textCopied: "Text Copied!",
-    copyText: "Copy Text",
-    localNote: "100% processed locally in your browser. Never sent to any server.",
-    modalTitle: "Choose QR Code Content Type",
-    modalSubtitle: "Select what kind of information you want to encode into this QR code.",
-    closeModalTitle: "Close modal",
-    closeModalAria: "Close dialog",
-  },
-  id: {
-    toolTitle: "Generator Kode QR",
-    types: [
-      { id: "url", label: "Tautan URL", description: "Buka situs web, portofolio, atau tautan aplikasi" },
-      { id: "text", label: "Teks Biasa", description: "Tampilkan catatan, nomor seri, atau pesan singkat" },
-      { id: "wifi", label: "Jaringan Wi-Fi", description: "Terhubung ke Wi-Fi otomatis tanpa ketik kata sandi" },
-      { id: "vcard", label: "Kartu Kontak (vCard)", description: "Kartu nama digital yang langsung tersimpan ke kontak" },
-      { id: "whatsapp", label: "Chat WhatsApp", description: "Buka chat dengan pesan pembuka yang sudah terisi" },
-      { id: "email", label: "Email (mailto)", description: "Siapkan draf email lengkap dengan subjek dan isi" },
-      { id: "phone", label: "Panggilan Telepon", description: "Buka layar panggilan untuk langsung menelepon" },
-      { id: "sms", label: "Pesan SMS", description: "Kirim SMS terformat ke nomor tujuan" },
-      { id: "event", label: "Acara Kalender", description: "Tambahkan jadwal langsung ke Google atau Apple Calendar" },
-      { id: "geo", label: "Lokasi Peta", description: "Buka navigasi Google Maps ke titik koordinat persis" },
-      { id: "crypto", label: "Dompet Kripto", description: "Alamat dompet Bitcoin, Ethereum, atau Solana" },
-    ] as const satisfies readonly Omit<TypeOption, "icon">[],
-    fgLabels: ["Hitam", "Hijau Tua", "Biru Dongker", "Merah Marun", "Abu Arang"] as const,
-    bgLabels: ["Putih", "Transparan", "Krem", "Abu Lembut"] as const,
-    qrError:
-      "Gagal membuat kode QR. Konten terlalu panjang untuk kapasitas atau tingkat koreksi error saat ini.",
-    snack: {
-      downloadedPng: "Kode QR PNG berhasil diunduh.",
-      downloadedSvg: "Kode QR SVG berhasil diunduh.",
-      clipboardUnsupported:
-        "Browser Anda belum mendukung salin gambar ke clipboard. Silakan unduh PNG saja.",
-      copiedImage: "Gambar kode QR disalin ke clipboard!",
-      clipboardDenied:
-        "Akses clipboard ditolak. Izinkan akses clipboard atau unduh file PNG.",
-      copyImageFailed: "Gagal menyalin gambar ke clipboard. Silakan unduh PNG saja.",
-      copiedPayload: "Teks payload mentah disalin ke clipboard!",
-      copyTextFailed: "Gagal menyalin teks ke clipboard.",
-      geoUnsupported: "Geolokasi tidak didukung oleh browser Anda.",
-      geoSuccess: "Koordinat lokasi berhasil dideteksi.",
-      geoDenied: "Akses lokasi ditolak atau tidak tersedia.",
-      sampleUrl: "Contoh URL situs web dimuat.",
-      sampleText: "Contoh teks dimuat.",
-      sampleWifi: "Contoh kredensial Wi-Fi dimuat.",
-      sampleVcard: "Contoh data kontak vCard dimuat.",
-      sampleWhatsapp: "Contoh pesan WhatsApp dimuat.",
-      sampleEmail: "Contoh draf email dimuat.",
-      samplePhone: "Contoh nomor telepon dimuat.",
-      sampleSms: "Contoh SMS dimuat.",
-      sampleEvent: "Contoh acara kalender dimuat.",
-      sampleGeo: "Contoh koordinat dimuat (San Francisco, CA).",
-      sampleCrypto: "Contoh dompet kripto dimuat.",
-      switchedTo: (label: string) => `Beralih ke ${label}.`,
-    },
-    sampleValues: {
-      text: "Ramupod Developer Tools: utilitas 100% privat yang berjalan langsung di perangkat untuk developer dan desainer.",
-      vcardNote: "Silakan hubungi saya lewat WhatsApp atau email.",
-      waMessage: "Halo! Saya ingin menanyakan harga dan ketersediaan layanan Anda.",
-      emailSubject: "Pertanyaan terkait Developer Tools",
-      emailBody:
-        "Halo tim,\n\nSaya suka dengan koleksi tool yang menjaga privasi ini. Boleh minta info fitur berikutnya?\n\nSalam,",
-      eventTitle: "Lokakarya Developer Ramupod",
-      eventLocation: "Balai Sidang & Daring",
-      eventDescription: "Pendalaman arsitektur web modern dan perkakas developer.",
-    },
-    formAria: "Formulir Konten",
-    generateSampleTitle: "Isi contoh data",
-    chooseTypeTitle: "Pilih Jenis Konten Kode QR",
-    urlLabel: "URL Situs Web",
-    urlPlaceholder: "https://contoh.com/portofolio",
-    urlHint: "Saat dipindai kamera, tautan akan otomatis terbuka di browser.",
-    textLabel: "Isi Teks",
-    textCount: (len: number) => `${len} / 2.500 karakter`,
-    textPlaceholder: "Masukkan catatan rahasia, nomor seri, atau pesan apa pun yang ingin dikodekan...",
-    textHint: "Teks didekode dan ditampilkan langsung di layar perangkat tanpa koneksi internet.",
-    wifiSsidLabel: "Nama Jaringan (SSID)",
-    wifiSsidPlaceholder: "mis. Tamu_Kantor_5G",
-    wifiSecurityLabel: "Jenis Keamanan",
-    wifiSecurityOptions: [
-      { value: "WPA", label: "WPA / WPA2 / WPA3 (Standar)" },
-      { value: "WEP", label: "WEP (Lama)" },
-      { value: "nopass", label: "Terbuka (Tanpa Kata Sandi)" },
-    ],
-    wifiPasswordLabel: "Kata Sandi Wi-Fi",
-    wifiPasswordPlaceholder: "Kata Sandi Jaringan",
-    hidePassword: "Sembunyikan kata sandi",
-    showPassword: "Tampilkan kata sandi",
-    wifiHiddenLabel: "Jaringan Tersembunyi (Hidden SSID)",
-    wifiHint: "Tamu cukup mengarahkan kamera ponsel untuk langsung terhubung tanpa mengetik kata sandi.",
-    firstName: "Nama Depan",
-    lastName: "Nama Belakang",
-    organization: "Perusahaan / Organisasi",
-    jobTitle: "Jabatan",
-    mobilePhone: "Nomor Ponsel",
-    workEmail: "Email Kantor",
-    websitePortfolio: "Situs Web / Portofolio",
-    cityState: "Kota & Provinsi",
-    shortNote: "Catatan Singkat",
-    shortNotePlaceholder: "mis. Tersedia untuk konsultasi via WhatsApp atau email",
-    vcardHint: 'Kamera iPhone dan Android akan menampilkan pilihan "Tambah ke Kontak".',
-    waNumberLabel: "Nomor WhatsApp (dengan Kode Negara)",
-    waNumberPlaceholder: "mis. 6281234567890 (hanya angka, tanpa +, tanda hubung, atau spasi)",
-    waNumberHint:
-      "Format internasional tanpa tanda plus atau simbol. Pelanggan tidak perlu menyimpan nomor Anda terlebih dahulu.",
-    waMessageLabel: "Pesan Pembuka Otomatis (Opsional)",
-    waMessagePlaceholder: "Halo, saya ingin bertanya tentang layanan Anda...",
-    emailToLabel: "Alamat Email Tujuan",
-    emailSubjectLabel: "Subjek Email (Opsional)",
-    emailSubjectPlaceholder: "Pertanyaan tentang layanan",
-    emailBodyLabel: "Draf Isi Pesan (Opsional)",
-    emailBodyPlaceholder: "Tulis templat draf email di sini...",
-    phoneLabel: "Nomor Telepon",
-    phonePlaceholder: "mis. +62 812 3456 7890",
-    phoneHint: "Saat dipindai, ponsel langsung membuka layar panggilan untuk menelepon.",
-    smsPhoneLabel: "Nomor Telepon Tujuan",
-    smsBodyLabel: "Isi Pesan SMS",
-    smsHint: "Format QR universal yang didukung di seluruh platform ponsel.",
-    eventTitleLabel: "Judul Acara",
-    eventTitlePlaceholder: "Peluncuran Produk Ramupod",
-    eventLocationLabel: "Lokasi Acara",
-    eventLocationPlaceholder: "Gedung Pertemuan / Tautan Google Meet",
-    startDate: "Tanggal Mulai",
-    endDate: "Tanggal Selesai",
-    allDayEvent: "Acara Seharian",
-    eventDescriptionLabel: "Deskripsi Acara",
-    eventDescriptionPlaceholder: "Informasi detail acara...",
-    eventHint: 'Memunculkan opsi langsung "Tambahkan ke Google / Apple Calendar" di ponsel.',
-    latitude: "Lintang (Latitude)",
-    longitude: "Bujur (Longitude)",
-    detecting: "Mendeteksi…",
-    useCurrentLocation: "Gunakan Lokasi Saya Saat Ini",
-    geoHint: "Pemindaian akan membuka Google Maps atau Apple Maps dengan petunjuk arah ke koordinat ini.",
-    coinType: "Jenis Koin",
-    amountOptional: "Jumlah (Opsional)",
-    walletAddress: "Alamat Dompet Publik",
-    walletPlaceholder: "mis. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
-    cryptoHint: "Mencegah kesalahan ketik saat menyalin alamat dompet heksadesimal yang panjang.",
-    appearanceAria: "Kustomisasi Tampilan",
-    appearanceHeading: "Warna & Tampilan Visual QR",
-    fgLabel: "Warna Titik (Depan)",
-    fgCustomAria: "Warna Depan Kustom",
-    bgLabel: "Warna Latar Belakang",
-    bgCustomAria: "Warna Latar Kustom",
-    resolutionLabel: "Ukuran Resolusi",
-    resolutionOptions: [
-      { value: "256", label: "256 × 256 px (Kecil)" },
-      { value: "512", label: "512 × 512 px (Standar)" },
-      { value: "1024", label: "1024 × 1024 px (HD)" },
-      { value: "2048", label: "2048 × 2048 px (Cetak)" },
-    ],
-    errorCorrectionLabel: "Koreksi Error",
-    errorCorrectionOptions: [
-      { value: "L", label: "Rendah · 7%" },
-      { value: "M", label: "Sedang · 15% (Disarankan)" },
-      { value: "Q", label: "Kuartil · 25%" },
-      { value: "H", label: "Tinggi · 30% (Tahan Kerusakan)" },
-    ],
-    marginLabel: "Margin (Zona Tenang)",
-    marginOptions: [
-      { value: "0", label: "0 (Tanpa Margin)" },
-      { value: "1", label: "1 Modul" },
-      { value: "2", label: "2 Modul" },
-      { value: "4", label: "4 Modul (Standar)" },
-      { value: "6", label: "6 Modul (Lebar)" },
-    ],
-    previewAria: "Pratinjau Kode QR",
-    preparingPreview: "Menyiapkan pratinjau…",
-    emptyPreview: "Isi konten di sebelah kiri untuk membuat kode QR Anda.",
-    downloadPng: "Unduh PNG",
-    downloadSvg: "Unduh SVG",
-    copied: "Tersalin!",
-    copyImage: "Salin Gambar",
-    textCopied: "Teks Tersalin!",
-    copyText: "Salin Teks",
-    localNote: "100% diproses secara lokal di browser Anda. Tidak pernah dikirim ke server.",
-    modalTitle: "Pilih Jenis Konten Kode QR",
-    modalSubtitle: "Pilih jenis informasi yang ingin Anda sematkan ke dalam kode QR ini.",
-    closeModalTitle: "Tutup modal",
-    closeModalAria: "Tutup dialog",
-  },
-} as const;
-
 export function QrCodeWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qrCodeGenerator;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   // Active Type & Modal
@@ -867,7 +513,7 @@ export function QrCodeWorkspace() {
             {/* Form Header with title on left, and actions (WandSparkles + Type Trigger) on right */}
             <div className={styles.formHeader}>
               <div className={styles.formHeaderTitle}>
-                {TYPE_ICONS[activeTypeItem.id]}
+                {TYPE_ICONS[activeTypeItem.id as ContentType]}
                 <h3>{activeTypeItem.label}</h3>
               </div>
 
@@ -892,7 +538,7 @@ export function QrCodeWorkspace() {
                   title={c.chooseTypeTitle}
                 >
                   <span className={styles.typeTriggerBadge}>
-                    {TYPE_ICONS[activeTypeItem.id]}
+                    {TYPE_ICONS[activeTypeItem.id as ContentType]}
                     <span>{activeTypeItem.label}</span>
                   </span>
                   <ChevronDown size={14} className={styles.typeTriggerChevron} />
@@ -922,7 +568,7 @@ export function QrCodeWorkspace() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>{c.textLabel}</span>
                   <span className={styles.badgeMuted}>
-                    {c.textCount(text.length)}
+                    {c.textCount.replace("{len}", String(text.length))}
                   </span>
                 </div>
                 <textarea
@@ -1556,7 +1202,8 @@ export function QrCodeWorkspace() {
 
             <div className={styles.modalBody}>
               {c.types.map((item) => {
-                const isSelected = mode === item.id;
+                const itemId = item.id as ContentType;
+                const isSelected = mode === itemId;
                 return (
                   <button
                     key={item.id}
@@ -1565,12 +1212,12 @@ export function QrCodeWorkspace() {
                       isSelected ? styles.modalTypeCardActive : ""
                     }`}
                     onClick={() => {
-                      setMode(item.id);
+                      setMode(itemId);
                       setIsTypeModalOpen(false);
-                      showSnackbar(c.snack.switchedTo(item.label));
+                      showSnackbar(c.snack.switchedTo.replace("{label}", item.label));
                     }}
                   >
-                    <div className={styles.modalTypeIcon}>{TYPE_ICONS[item.id]}</div>
+                    <div className={styles.modalTypeIcon}>{TYPE_ICONS[itemId]}</div>
                     <div className={styles.modalTypeInfo}>
                       <h4 className={styles.modalTypeLabel}>{item.label}</h4>
                       <p className={styles.modalTypeDesc}>{item.description}</p>

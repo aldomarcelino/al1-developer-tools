@@ -1,0 +1,55 @@
+{
+  "skippedMsg": "{n} file(s) skipped. Limit: 20 files and 100 MB total.",
+  "batchExceeds": "Batch output exceeds 150 MB. Remove some files and retry.",
+  "conversionFailed": "Conversion failed.",
+  "decoderError": "Could not load the local decoder. Reload the page and try again.",
+  "zipError": "Could not create the ZIP. Download files individually or try a smaller batch.",
+  "introHint": "Make iPhone and HEIF photos easier to share. Convert one image or a batch, entirely on your device.",
+  "dropLabel": "Add HEIC images",
+  "dropTitle": "Drop HEIC or HEIF photos here",
+  "dropDesc": "Up to 20 files · 20 MB per file · 100 MB combined",
+  "chooseFiles": "Choose files",
+  "settingsAria": "Conversion settings",
+  "settingsTitle": "Conversion settings",
+  "outputFormat": "Output format",
+  "formatOptions": [
+    {
+      "value": "image/jpeg",
+      "label": "JPG · smaller, easy to share"
+    },
+    {
+      "value": "image/png",
+      "label": "PNG · lossless output"
+    }
+  ],
+  "jpgQuality": "JPG quality · {q}%",
+  "qualityHint": "PNG is generally larger and ignores JPG quality. Conversion exports the primary still image; photo metadata and Live Photo motion are not preserved.",
+  "convertSingle": "Convert image",
+  "convertMultiple": "Convert {n} files",
+  "stopConversion": "Stop conversion",
+  "serialHint": "One file is processed at a time. The decoder does not report a precise per-file percentage.",
+  "queueAria": "File queue",
+  "queueTitle": "File queue · {n}",
+  "clearAll": "Clear all",
+  "clearAllFiles": "Clear all files",
+  "emptyQueue": "Your selected photos and converted downloads will appear here.",
+  "statusSummary": "{ready} ready · {failed} failed",
+  "statusSummaryBusy": "{ready} ready · {failed} failed · Converting…",
+  "progressAria": "Batch conversion progress",
+  "statuses": {
+    "queued": "Queued",
+    "converting": "Converting…",
+    "ready": "Ready",
+    "error": "Failed"
+  },
+  "removeFile": "Remove {name}",
+  "download": "Download",
+  "downloadAllZip": "Download all ({n}) · ZIP",
+  "downloadSingle": "Download converted image",
+  "privacyNote": "Your files are processed locally in your browser. They are not uploaded to our server.",
+  "addedNotice": "Added {n} file(s) to queue.",
+  "convertedNotice": "Converted {ready} file(s).",
+  "clearedNotice": "Queue cleared.",
+  "formatJpg": "JPG",
+  "formatPng": "PNG"
+}

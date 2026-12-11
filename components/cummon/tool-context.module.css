@@ -2,13 +2,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 56px;
-  padding-top: 28px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 30px;
   padding-bottom: 48px;
 }
 :global(.tool-context h2):where(.scope, .scope *),
 :global(.tool-context h3):where(.scope, .scope *) {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 750;
+  letter-spacing: -0.02em;
   margin: 0 0 10px;
 }
 :global(.tool-context p):where(.scope, .scope *) {
@@ -41,6 +44,7 @@
   border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   background: var(--surface-inset);
+  box-shadow: var(--shadow-sm);
   color: var(--text);
   font-family: var(--font-code);
   font-size: 13px;
@@ -81,7 +85,7 @@
   height: 26px;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   background: var(--surface-inset);
   color: var(--text);
   transition:

@@ -1,0 +1,39 @@
+{
+  "preview": {
+    "parseError": "Gagal membaca dokumen Word.",
+    "documentPreview": "Pratinjau Dokumen",
+    "sectionSingular": "Bagian",
+    "sectionPlural": "Bagian",
+    "parsingDoc": "Memproses dan merender dokumen Word..."
+  },
+  "workspace": {
+    "invalidWord": "Dokumen Word tidak valid.",
+    "readFailed": "Gagal membaca file yang dipilih.",
+    "previewNotReady": "Pratinjau dokumen belum siap. Tunggu sebentar.",
+    "startingConversion": "Memulai konversi ke PDF...",
+    "pdfDownloaded": "PDF berhasil diunduh!",
+    "convertedSuccess": "Berhasil mengonversi \"{name}\".",
+    "compileFailed": "Gagal menyusun dokumen PDF.",
+    "title": "Word ke PDF",
+    "dropLabel": "Unggah dokumen Word",
+    "dropTitle": "Ubah Word (.docx, .doc) ke PDF",
+    "dropDesc": "Letakkan file DOCX atau DOC di sini. Dokumen diproses dan diubah ke PDF langsung di browser dengan format tetap terjaga.",
+    "dropHint": "Mendukung file .docx dan .doc hingga 25 MB.",
+    "selectFile": "Pilih File Word",
+    "readyForConversion": "Siap dikonversi",
+    "convertAnother": "Ubah Dokumen Lain",
+    "pageSize": "Ukuran Kertas",
+    "pageSizeAria": "Pilih ukuran kertas halaman",
+    "orientation": "Orientasi",
+    "orientationAria": "Pilih orientasi halaman",
+    "margin": "Margin",
+    "marginAria": "Pilih margin halaman",
+    "convertDownload": "Konversi & Unduh PDF",
+    "reset": "Reset",
+    "configHeading": "Pengaturan Halaman",
+    "replaceFile": "Ganti",
+    "resetMsg": "Dokumen dihapus.",
+    "fileLoadedMsg": "\"{name}\" dimuat.",
+    "privacyNote": "Dokumen Anda tetap di perangkat Anda. Konversi berjalan lokal di browser."
+  }
+}

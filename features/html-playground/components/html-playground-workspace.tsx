@@ -129,110 +129,9 @@ ${consoleHook}
 </html>`;
 }
 
-const copyByLocale = {
-  en: {
-    resetNotice: "Reset to sample code.",
-    copiedFull: "Full HTML copied to clipboard.",
-    copyFailed: "Failed to copy.",
-    downloaded: "Downloaded playground.html",
-    runManualTitle: "Run code (manual)",
-    runBtn: "Run",
-    autoOn: "Auto-run is on",
-    autoOff: "Auto-run is off",
-    autoLabel: "Auto",
-    resetTitle: "Reset to sample",
-    disableWrap: "Disable text wrap",
-    enableWrap: "Enable text wrap",
-    toggleWrapAria: "Toggle text wrap",
-    copyFullTitle: "Copy full HTML",
-    downloadTitle: "Download playground.html",
-    downloadAria: "Download HTML file",
-    previewTab: "Preview",
-    codeFilesAria: "Code files",
-    linesCount: (n: number) => `${n} lines`,
-    charsCount: (n: number) => `${n} chars`,
-    editorPlaceholder: (badge: string) => `Write your ${badge} here...`,
-    editorAria: (badge: string) => `${badge} code editor`,
-    tabSpaces: "Tab = 2 spaces",
-    liveTag: "Live",
-    splitView: "Split view",
-    fullPreview: "Full preview",
-    togglePreviewAria: "Toggle full preview",
-    iframeTitle: "HTML Playground Preview",
-    consoleLabel: "Console",
-    clearConsole: "Clear console",
-    consoleEmpty: "No console output yet.",
-    docsTitle: "Your Browser Is the Runtime",
-    docsDesc:
-      "Write HTML, CSS, and JavaScript in a clean tabbed editor and see the result live. Everything runs inside a sandboxed iframe on your device — no server round-trips, no accounts, no data leaves your browser.",
-    liveTitle: "Live Preview",
-    liveDesc:
-      "The preview updates automatically as you type. Toggle auto-run off to trigger updates manually with the Run button.",
-    consoleTitle: "Built-in Console",
-    consoleDesc:
-      "Console.log, warn, error, and info calls from your JavaScript are captured and displayed in the collapsible console panel.",
-    exportTitle: "Export & Share",
-    exportDesc: (
-      <>
-        Copy the full self-contained HTML to your clipboard or download it as a single{" "}
-        <code>.html</code> file ready to open anywhere.
-      </>
-    ),
-  },
-  id: {
-    resetNotice: "Kode dikembalikan ke contoh awal.",
-    copiedFull: "Seluruh kode HTML berhasil disalin.",
-    copyFailed: "Gagal menyalin.",
-    downloaded: "Berhasil mengunduh playground.html",
-    runManualTitle: "Jalankan kode (manual)",
-    runBtn: "Jalankan",
-    autoOn: "Jalankan otomatis aktif",
-    autoOff: "Jalankan otomatis nonaktif",
-    autoLabel: "Otomatis",
-    resetTitle: "Kembalikan ke contoh awal",
-    disableWrap: "Nonaktifkan bungkus baris",
-    enableWrap: "Aktifkan bungkus baris",
-    toggleWrapAria: "Alihkan bungkus baris",
-    copyFullTitle: "Salin seluruh HTML",
-    downloadTitle: "Unduh playground.html",
-    downloadAria: "Unduh file HTML",
-    previewTab: "Pratinjau",
-    codeFilesAria: "Daftar file kode",
-    linesCount: (n: number) => `${n} baris`,
-    charsCount: (n: number) => `${n} karakter`,
-    editorPlaceholder: (badge: string) => `Tulis kode ${badge} Anda di sini...`,
-    editorAria: (badge: string) => `Editor kode ${badge}`,
-    tabSpaces: "Tab = 2 spasi",
-    liveTag: "Langsung",
-    splitView: "Tampilan terpisah",
-    fullPreview: "Pratinjau penuh",
-    togglePreviewAria: "Alihkan pratinjau penuh",
-    iframeTitle: "Pratinjau HTML Playground",
-    consoleLabel: "Konsol",
-    clearConsole: "Bersihkan konsol",
-    consoleEmpty: "Belum ada output konsol.",
-    docsTitle: "Browser Anda Adalah Runtime-nya",
-    docsDesc:
-      "Tulis HTML, CSS, dan JavaScript di editor bertab yang rapi dan lihat hasilnya secara langsung. Semuanya berjalan di dalam iframe terisolasi di perangkat Anda tanpa mengirim data ke server.",
-    liveTitle: "Pratinjau Langsung",
-    liveDesc:
-      "Pratinjau otomatis diperbarui saat Anda mengetik. Matikan mode Otomatis jika ingin menjalankan perubahan secara manual lewat tombol Jalankan.",
-    consoleTitle: "Konsol Bawaan",
-    consoleDesc:
-      "Output console.log, warn, error, dan info dari JavaScript Anda langsung tertangkap di panel konsol.",
-    exportTitle: "Ekspor & Bagikan",
-    exportDesc: (
-      <>
-        Salin kode HTML utuh ke clipboard atau unduh sebagai satu file <code>.html</code>{" "}
-        yang siap dibuka di mana saja.
-      </>
-    ),
-  },
-} as const;
-
 export function HtmlPlaygroundWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.htmlPlayground;
   const [htmlCode, setHtmlCode] = useState(sampleHtml);
   const [cssCode, setCssCode] = useState(sampleCss);
   const [jsCode, setJsCode] = useState(sampleJs);
@@ -552,7 +451,7 @@ export function HtmlPlaygroundWorkspace() {
               })}
             </div>
             <div className="vscode-tabbar-meta">
-              <small>{c.linesCount(lineCount)}</small>
+              <small>{c.linesCount.replace("{n}", String(lineCount))}</small>
             </div>
           </div>
 
@@ -589,21 +488,21 @@ export function HtmlPlaygroundWorkspace() {
                 onScroll={handleEditorScroll}
                 onKeyDown={handleEditorKeyDown}
                 onPaste={handleEditorPaste}
-                placeholder={c.editorPlaceholder(currentTabMeta.badge)}
+                placeholder={c.editorPlaceholder.replace("{badge}", currentTabMeta.badge)}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoComplete="off"
                 autoCorrect="off"
                 className={`code-input-layer ${wrap ? "wrap" : ""}`}
-                aria-label={c.editorAria(currentTabMeta.badge)}
+                aria-label={c.editorAria.replace("{badge}", currentTabMeta.badge)}
               />
             </div>
           </div>
 
           <div className="editor-footer">
             <span>
-              {currentTabMeta.filename} <i></i> {c.linesCount(lineCount)} <i></i>{" "}
-              {c.charsCount(activeCode.length)}
+              {currentTabMeta.filename} <i></i> {c.linesCount.replace("{n}", String(lineCount))} <i></i>{" "}
+              {c.charsCount.replace("{n}", String(activeCode.length))}
             </span>
             <span>{c.tabSpaces}</span>
           </div>
@@ -732,7 +631,9 @@ export function HtmlPlaygroundWorkspace() {
             <Download size={18} />
             <span>
               <strong>{c.exportTitle}</strong>
-              {c.exportDesc}
+              {c.exportDescPrefix}
+              <code>.html</code>
+              {c.exportDescSuffix}
             </span>
           </p>
         </div>

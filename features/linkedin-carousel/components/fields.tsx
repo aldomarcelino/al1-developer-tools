@@ -1,6 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import styles from "../studio.module.css";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -11,6 +15,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
     </label>
   );
 }
+
 export function Entry({
   label,
   value,
@@ -24,25 +29,29 @@ export function Entry({
   multiline?: boolean;
   maxLength?: number;
 }) {
+  if (multiline) {
+    return (
+      <TextAreaField
+        variant="basic"
+        label={label}
+        rows={4}
+        value={value}
+        maxLength={maxLength}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    );
+  }
   return (
-    <Field label={label}>
-      {multiline ? (
-        <textarea
-          rows={4}
-          value={value}
-          maxLength={maxLength}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      ) : (
-        <input
-          value={value}
-          maxLength={maxLength}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </Field>
+    <TextField
+      variant="basic"
+      label={label}
+      value={value}
+      maxLength={maxLength}
+      onChange={(event) => onChange(event.target.value)}
+    />
   );
 }
+
 export function Choice<T extends string>({
   label,
   value,
@@ -55,21 +64,18 @@ export function Choice<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Field label={label}>
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <CustomSelect
+      variant="basic"
+      layout="stacked"
+      label={label}
+      ariaLabel={label}
+      value={value}
+      options={options}
+      onChange={(next) => onChange(next as T)}
+    />
   );
 }
+
 export function Check({
   label,
   checked,
@@ -81,15 +87,15 @@ export function Check({
 }) {
   return (
     <label className={styles.check}>
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />
-      {label}
+      <span>{label}</span>
     </label>
   );
 }
+
 export function Slider({
   label,
   value,
@@ -106,8 +112,7 @@ export function Slider({
   return (
     <Field label={label}>
       <div className={styles.range}>
-        <input
-          type="range"
+        <RangeInput
           min={min}
           max={max}
           value={value}
@@ -118,6 +123,7 @@ export function Slider({
     </Field>
   );
 }
+
 export function options<T extends string>(values: readonly T[]) {
   return values.map((value) => ({
     value,

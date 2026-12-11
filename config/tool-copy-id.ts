@@ -608,4 +608,14 @@ export const indonesianTools: Record<
     description: "Bandingkan beberapa job offer secara menyeluruh: gaji bersih, biaya kerja, waktu perjalanan, tunjangan, dan prioritas karier.",
     highlights: ["Pendapatan Riil Bulanan", "Biaya Kerja & Komuter", "Matriks Prioritas"],
   },
+  "cover-letter-builder": {
+    name: "Pembuat Cover Letter & Surat Lamaran Kerja",
+    description: "Buat cover letter dan surat lamaran kerja personal dengan panduan terstruktur, pencocokan kata kunci lowongan, dan ekspor PDF atau Word.",
+    highlights: ["Mode Terpandu & Template", "Pencocokan Kata Kunci", "Ekspor PDF & DOCX"],
+  },
+  "subtitle-studio": {
+    name: "Subtitle Studio",
+    description: "Buat, edit, sinkronkan, atur gaya, validasi, dan konversi subtitle SRT, VTT, serta ASS atau tempel permanen ke video langsung di browser.",
+    highlights: ["Timeline Interaktif", "SRT / VTT / ASS", "Ekspor Video Subtitle"],
+  },
 };

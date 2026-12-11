@@ -1,0 +1,54 @@
+{
+  "modes": [
+    {
+      "value": "every",
+      "label": "Setiap nilai"
+    },
+    {
+      "value": "value",
+      "label": "Nilai tertentu"
+    },
+    {
+      "value": "interval",
+      "label": "Interval"
+    },
+    {
+      "value": "range",
+      "label": "Rentang"
+    }
+  ],
+  "settingsAria": "Pengaturan cron",
+  "buildHeading": "Atur jadwal cron",
+  "modeAria": "Mode input cron",
+  "builderTab": "Builder",
+  "expressionTab": "Ekspresi",
+  "cannotRepresent": "Ekspresi ini terlalu kompleks untuk mode Builder. Lanjutkan mengedit di mode Ekspresi atau pilih preset yang tersedia.",
+  "presetLabel": "Preset",
+  "customSchedule": "Jadwal kustom",
+  "sunNote": " · Minggu = 0 atau 7",
+  "everyPrefix": "Setiap",
+  "intervalPrefix": "Setiap",
+  "toWord": "sampai",
+  "cronExprLabel": "Ekspresi cron",
+  "cronHint": "menit · jam · tanggal · bulan · hari",
+  "copyTitle": "Salin ekspresi cron",
+  "copiedMsg": "Ekspresi cron tersalin.",
+  "copyError": "Gagal menyalin. Pilih ekspresi secara manual untuk menyalin.",
+  "numericHint": "Cron numerik 5 kolom: *, daftar, rentang, dan langkah /. Tidak mendukung detik, Quartz, atau ekstensi lain.",
+  "semanticsSummary": "Aturan pencocokan hari & DST",
+  "semanticsP1": "Jika tanggal dan hari sama-sama bukan *, keduanya berlaku sebagai OR (salah satu cocok). Jika hanya salah satu yang diisi, kolom tersebut wajib cocok. Bulan selalu berlaku. Minggu bernilai 0 atau 7.",
+  "semanticsP2": "Waktu mengikuti zona IANA yang dipilih. Alat ini hanya mempratinjau jadwal di browser dan tidak menjalankan job secara nyata.",
+  "nextExecAria": "Jadwal eksekusi berikutnya",
+  "nextExecTitle": "10 eksekusi berikutnya",
+  "timezoneLabel": "Zona waktu:",
+  "refreshTitle": "Muat ulang pratinjau dari sekarang",
+  "refreshAria": "Muat ulang jadwal berikutnya dari sekarang",
+  "previewTzLabel": "Zona waktu pratinjau",
+  "afterLabel": "Setelah",
+  "loadingText": "memuat…",
+  "fixExprHint": "Perbaiki ekspresi cron untuk melihat pratinjau jadwalnya.",
+  "calculating": "Menghitung jadwal berikutnya…",
+  "noFurther": "Tidak ada jadwal lagi dalam batas pratinjau.",
+  "noExecFound": "Tidak ada jadwal yang cocok dalam batas pratinjau. Periksa kembali pilihan hari dan bulan.",
+  "limitHint": "Pratinjau mencari hingga 50 tahun ke depan dengan batas komputasi 3 detik. Semua perhitungan berjalan lokal di browser."
+}

@@ -1070,5 +1070,25 @@
     "example": "Bandingkan tawaran on-site Rp15.000.000 dengan biaya kerja Rp2.500.000/bulan melawan tawaran remote Rp13.000.000 dengan biaya kerja Rp300.000/bulan.",
     "result": "Tawaran remote menghasilkan pendapatan riil Rp12.000.000/bulan dibanding Rp11.500.000/bulan on-site, unggul Rp6.000.000 per tahun.",
     "note": "Seluruh perhitungan gaji, potongan, dan prioritas diproses lokal di browser tanpa pengiriman data ke server. Potongan pajak menggunakan input manual atau persentase efektif yang Anda tentukan."
+  },
+  "cover-letter-builder": {
+    "steps": [
+      "Pilih Mode Terpandu, Mulai dari Template, atau Mulai dari Kosong, atau muat contoh bawaan.",
+      "Isi informasi kontak, perusahaan dan posisi tujuan, deskripsi pekerjaan, keahlian terverifikasi, dan motivasi Anda.",
+      "Sunting paragraf langsung pada pratinjau A4 atau Letter, periksa cakupan kata kunci, lalu ekspor ke PDF, DOCX, TXT, atau Email Lamaran."
+    ],
+    "example": "Gunakan contoh Lulusan Baru dengan keahlian HTML, CSS, dan JavaScript untuk menyusun surat lamaran Junior Frontend Engineer.",
+    "result": "Dokumen PDF berteks atau DOCX siap edit yang menonjolkan proyek asli Anda tanpa mengarang keahlian yang tidak dimiliki.",
+    "note": "Seluruh penyusunan draf, pencocokan kata kunci, dan ekspor PDF/DOCX berjalan lokal di browser Anda tanpa unggahan ke server."
+  },
+  "subtitle-studio": {
+    "steps": [
+      "Unggah file video atau audio, impor file subtitle SRT/VTT/ASS, atau coba proyek contoh bawaan.",
+      "Buat dan sinkronkan subtitle di timeline waveform interaktif, pilih preset gaya, dan jalankan pemeriksa kualitas.",
+      "Ekspor ke SRT, VTT, ASS, atau transkrip teks, maupun render video dengan subtitle permanen (MP4/WebM) secara lokal."
+    ],
+    "example": "Impor subtitle 00:00:02,000 hingga 00:00:05,000, geser waktu +1500 ms, terapkan preset Aksesibel, lalu ekspor VTT.",
+    "result": "Semua subtitle bergeser akurat ke 00:00:03,500 - 00:00:06,500 dengan durasi 3.000 ms tetap terjaga di pratinjau dan file ekspor.",
+    "note": "Seluruh ekstraksi waveform, sinkronisasi timeline, validasi, dan rendering video berjalan lokal di browser tanpa mengunggah media ke server."
   }
 }

@@ -9,6 +9,8 @@ export interface SelectOption {
   label: string;
   disabled?: boolean;
 }
+export type CustomSelectVariant = "default" | "basic";
+
 export interface CustomSelectProps {
   value: string;
   onChange: (value: string) => void;
@@ -19,6 +21,7 @@ export interface CustomSelectProps {
   disabled?: boolean;
   layout?: "inline" | "stacked" | "side";
   labelPosition?: "side" | "top";
+  variant?: CustomSelectVariant;
 }
 
 export function CustomSelect({
@@ -31,6 +34,7 @@ export function CustomSelect({
   disabled = false,
   layout = "inline",
   labelPosition,
+  variant = "default",
 }: CustomSelectProps) {
   const isSide = labelPosition === "side" || layout === "side";
   const isStacked = (layout === "stacked" || labelPosition === "top") && !isSide;
@@ -158,12 +162,12 @@ export function CustomSelect({
   }
   return (
     <div
-      className={`indent-control select-control ${isStacked ? "select-stacked" : ""} ${isSide ? "select-side" : ""} ${className}`.trim()}
+      className={`indent-control select-control ${isStacked ? "select-stacked" : ""} ${isSide ? "select-side" : ""} ${variant === "basic" ? "select-basic" : ""} ${className}`.trim()}
     >
       {label && (
-        <label className="indent-label" htmlFor={`${id}-trigger`}>
+        <span id={`${id}-label`} className="indent-label">
           {label}
-        </label>
+        </span>
       )}
       <button
         ref={trigger}
@@ -172,7 +176,8 @@ export function CustomSelect({
         role="combobox"
         className={`select-trigger${expanded ? " is-open" : ""}`}
         disabled={disabled}
-        aria-label={name}
+        aria-label={ariaLabel ?? (label ? undefined : "Select option")}
+        aria-labelledby={label && !ariaLabel ? `${id}-label` : undefined}
         aria-haspopup="listbox"
         aria-expanded={expanded}
         aria-controls={expanded ? `${id}-listbox` : undefined}
@@ -191,7 +196,7 @@ export function CustomSelect({
             id={`${id}-listbox`}
             role="listbox"
             aria-label={name}
-            className="select-dropdown"
+            className={`select-dropdown${variant === "basic" ? " select-dropdown--basic" : ""}`}
             style={position}
           >
             {options.map((option, index) => (

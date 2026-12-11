@@ -23,107 +23,6 @@ import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    pdfExported: "Print-ready PDF exported.",
-    pdfFailed: "Failed to export label PDF.",
-    setupTitle: "Label Sheet Setup",
-    paperLayout: "Paper / Thermal Layout",
-    labelTemplate: "Label Template",
-    templateOptions: [
-      { value: "retail-tag", label: "Retail Price Tag" },
-      { value: "compact", label: "Compact Inventory" },
-      { value: "shipping", label: "Shipping / Carton" },
-      { value: "minimal", label: "Barcode Only" },
-    ],
-    paperWidth: "Paper Width (mm)",
-    paperHeight: "Paper Height (mm)",
-    labelWidth: "Label Width (mm)",
-    labelHeight: "Label Height (mm)",
-    alignment: "Alignment",
-    alignOptions: [
-      { value: "left", label: "Left" },
-      { value: "center", label: "Center" },
-      { value: "right", label: "Right" },
-    ],
-    columns: "Columns",
-    rows: "Rows",
-    copies: "Copies",
-    hSpacing: "H-Spacing (mm)",
-    vSpacing: "V-Spacing (mm)",
-    startSlot: "Start Slot",
-    topMargin: "Top Margin (mm)",
-    leftMargin: "Left Margin (mm)",
-    labelContent: "Label Content",
-    includeBarcode: "Include Barcode",
-    productName: "Product Name",
-    sku: "SKU",
-    price: "Price",
-    customText: "Custom Text",
-    customPlaceholder: "Optional footer note",
-    printPreview: (pages: number) => `Print Preview (Page 1 of ${pages})`,
-    perPage: "Per Page",
-    totalLabels: "Total Labels",
-    paperMm: "Paper (mm)",
-    barcodeErrorPrefix: "Barcode error:",
-    sheetPreviewAria: "Label sheet preview",
-    printTip1: "Print at ",
-    printTipScale: "100% scale",
-    printTip2: ' (Actual Size) and disable "Fit to Page" in your printer dialog to preserve exact millimeter dimensions.',
-    exportPdf: "Export Print-Ready PDF",
-    printSheet: "Print Sheet",
-  },
-  id: {
-    pdfExported: "PDF siap cetak berhasil diekspor.",
-    pdfFailed: "Gagal mengekspor PDF label.",
-    setupTitle: "Pengaturan Lembar Label",
-    paperLayout: "Tata Letak Kertas / Termal",
-    labelTemplate: "Templat Label",
-    templateOptions: [
-      { value: "retail-tag", label: "Label Harga Ritel" },
-      { value: "compact", label: "Inventaris Ringkas" },
-      { value: "shipping", label: "Pengiriman / Kardus" },
-      { value: "minimal", label: "Hanya Barcode" },
-    ],
-    paperWidth: "Lebar Kertas (mm)",
-    paperHeight: "Tinggi Kertas (mm)",
-    labelWidth: "Lebar Label (mm)",
-    labelHeight: "Tinggi Label (mm)",
-    alignment: "Perataan",
-    alignOptions: [
-      { value: "left", label: "Kiri" },
-      { value: "center", label: "Tengah" },
-      { value: "right", label: "Kanan" },
-    ],
-    columns: "Kolom",
-    rows: "Baris",
-    copies: "Salinan",
-    hSpacing: "Jarak Horizontal (mm)",
-    vSpacing: "Jarak Vertikal (mm)",
-    startSlot: "Slot Awal",
-    topMargin: "Margin Atas (mm)",
-    leftMargin: "Margin Kiri (mm)",
-    labelContent: "Konten Label",
-    includeBarcode: "Sertakan Barcode",
-    productName: "Nama Produk",
-    sku: "SKU",
-    price: "Harga",
-    customText: "Teks Kustom",
-    customPlaceholder: "Catatan kaki opsional",
-    printPreview: (pages: number) => `Pratinjau Cetak (Halaman 1 dari ${pages})`,
-    perPage: "Per Halaman",
-    totalLabels: "Total Label",
-    paperMm: "Kertas (mm)",
-    barcodeErrorPrefix: "Kesalahan barcode:",
-    sheetPreviewAria: "Pratinjau lembar label",
-    printTip1: "Cetak pada ",
-    printTipScale: "skala 100%",
-    printTip2: ' (Ukuran Asli) dan matikan opsi "Fit to Page" pada dialog printer agar ukuran milimeter tetap presisi.',
-    exportPdf: "Ekspor PDF Siap Cetak",
-    printSheet: "Cetak Lembar",
-  },
-} as const;
-
 interface PrintLabelDesignerProps {
   formatId: BarcodeFormatId;
   barcodeValue: string;
@@ -137,8 +36,8 @@ export function PrintLabelDesigner({
   appearance,
   onNotify,
 }: PrintLabelDesignerProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.barcodeGenerator.printLabel;
   const [config, setConfig] = useState<LabelSheetConfig>(DEFAULT_LABEL_CONFIG);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
@@ -461,7 +360,7 @@ export function PrintLabelDesigner({
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
               <span className={styles.geometricAccent} aria-hidden="true" />
-              {c.printPreview(metrics.totalPages)}
+              {c.printPreview.replace("{pages}", String(metrics.totalPages))}
             </h2>
           </div>
 

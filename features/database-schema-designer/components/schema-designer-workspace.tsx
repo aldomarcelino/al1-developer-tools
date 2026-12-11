@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Undo2,
   Redo2,
   Upload,
@@ -16,9 +17,13 @@ import {
   LayoutTemplate,
   PanelLeftOpen,
   PanelRightOpen,
-  X,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
@@ -44,7 +49,7 @@ import { validateSchema } from "../lib/validation";
 import { CodePanel } from "./code-panel";
 import { ErdCanvas } from "./erd-canvas";
 import { InitialScreen } from "./initial-screen";
-import { ExportModal, ImportModal, TemplatesModal, ValidationModal } from "./modals";
+import { ExportModal, ImportModal, ShortcutsModal, TemplatesModal, ValidationModal } from "./modals";
 import { PropertiesInspector } from "./properties-inspector";
 import { SchemaExplorer } from "./schema-explorer";
 import s from "../styles.module.css";
@@ -52,7 +57,11 @@ import s from "../styles.module.css";
 const STORAGE_KEY = "ramupod_db_schema_designer_v1";
 const COLORS: TableColorKey[] = ["lime", "orange", "lilac", "green", "pink"];
 
-export function SchemaDesignerWorkspace() {
+interface SchemaDesignerWorkspaceProps {
+  toolContext?: ReactNode;
+}
+
+export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspaceProps) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.workspace;
   const [entered, setEntered] = useState(false);
@@ -64,7 +73,7 @@ export function SchemaDesignerWorkspace() {
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [learningMode, setLearningMode] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(true);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
 
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
   const [selectedColumnId, setSelectedColumnId] = useState<string | null>(null);
@@ -89,6 +98,25 @@ export function SchemaDesignerWorkspace() {
       }
     } catch {
       // Ignore storage errors
+    }
+  }, []);
+
+  // Sync browser fullscreen state
+  useEffect(() => {
+    const onFsChange = () => setIsBrowserFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleBrowserFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen API unavailable or blocked
     }
   }, []);
 
@@ -174,8 +202,8 @@ export function SchemaDesignerWorkspace() {
       description: "",
       color: COLORS[(idx - 1) % COLORS.length],
       groupId: null,
-      x: snapToGrid(80 + ((idx - 1) % 4) * 300),
-      y: snapToGrid(80 + Math.floor((idx - 1) / 4) * 240),
+      x: snapToGrid(320 + ((idx - 1) % 3) * 300),
+      y: snapToGrid(120 + Math.floor((idx - 1) / 3) * 240),
       columns: [
         {
           id: `col-${newId}-id`,
@@ -271,13 +299,14 @@ export function SchemaDesignerWorkspace() {
         setSelectedTableIds([]);
         setSelectedColumnId(null);
         setSelectedRelId(null);
-        setShortcutsOpen(false);
       } else if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
+        const w = typeof window !== "undefined" ? window.innerWidth : 1200;
+        const h = typeof window !== "undefined" ? window.innerHeight : 760;
         updateProject(
           (p) => ({
             ...p,
-            viewport: fitViewportToTables(p.tables, p.displayMode, 900, 560),
+            viewport: fitViewportToTables(p.tables, p.displayMode, w, h),
           }),
           false
         );
@@ -429,111 +458,260 @@ export function SchemaDesignerWorkspace() {
     showSnackbar(copy.createdJunction.replace("{name}", junction.name), "success");
   };
 
-  const gridClass =
-    showLeft && showRight
-      ? s.workspaceGrid
-      : !showLeft && showRight
-        ? `${s.workspaceGrid} ${s.workspaceGridNoLeft}`
-        : showLeft && !showRight
-          ? `${s.workspaceGrid} ${s.workspaceGridNoRight}`
-          : `${s.workspaceGrid} ${s.workspaceGridCanvasOnly}`;
+  const canvasProps = {
+    project,
+    selectedTableIds,
+    selectedColumnId,
+    selectedRelId,
+    snapEnabled,
+    onSelectTable: (id: string, additive?: boolean) => {
+      setSelectedRelId(null);
+      setSelectedColumnId(null);
+      setSelectedTableIds((prev) =>
+        additive ? (prev.includes(id) ? prev : [...prev, id]) : [id]
+      );
+    },
+    onSelectColumn: (tId: string, cId: string) => {
+      setSelectedRelId(null);
+      setSelectedTableIds([tId]);
+      setSelectedColumnId(cId);
+    },
+    onSelectRel: (rId: string) => {
+      setSelectedTableIds([]);
+      setSelectedColumnId(null);
+      setSelectedRelId(rId);
+    },
+    onClearSelection: () => {
+      setSelectedTableIds([]);
+      setSelectedColumnId(null);
+      setSelectedRelId(null);
+    },
+    onMoveTables: (moves: { id: string; x: number; y: number }[], commit: boolean) => {
+      const map = new Map(moves.map((m) => [m.id, m]));
+      updateProject(
+        (p) => ({
+          ...p,
+          tables: p.tables.map((t) => {
+            const m = map.get(t.id);
+            return m ? { ...t, x: m.x, y: m.y } : t;
+          }),
+        }),
+        commit
+      );
+    },
+    onCreateRelationship: (sT: string, sC: string, tT: string, tC: string) => {
+      const newRel: RelationshipDef = {
+        id: `rel-${Date.now()}`,
+        sourceTableId: sT,
+        sourceColumnIds: [sC],
+        targetTableId: tT,
+        targetColumnIds: [tC],
+        cardinality: "1:n",
+        onDelete: "NO ACTION",
+        onUpdate: "NO ACTION",
+      };
+      updateProject((p) => ({ ...p, relationships: [...p.relationships, newRel] }));
+      setSelectedRelId(newRel.id);
+    },
+    onDuplicateTable: handleDuplicateTable,
+    onDeleteTable: handleDeleteTable,
+    onViewportChange: (vp: SchemaProject["viewport"]) =>
+      updateProject((p) => ({ ...p, viewport: vp }), false),
+    onDisplayModeChange: (dm: SchemaProject["displayMode"]) =>
+      updateProject((p) => ({ ...p, displayMode: dm })),
+  };
 
   return (
-    <div className={`${s.shell} ${fullscreen ? s.shellFullscreen : ""}`}>
+    <>
       {!entered ? (
-        <InitialScreen
-          onCreateBlank={() => {
-            setProject(SCHEMA_TEMPLATES[0].build());
-            setEntered(true);
-          }}
-          onOpenTemplates={() => setTemplatesOpen(true)}
-          onOpenImport={() => setImportOpen(true)}
-          hasSavedProject={hasSavedProject}
-          onRestoreLast={() => {
-            try {
-              const raw = localStorage.getItem(STORAGE_KEY);
-              const parsed = raw ? parseSchemaProject(raw) : null;
-              if (parsed) {
-                setProject(parsed);
-                setEntered(true);
-              }
-            } catch {
-              showSnackbar(copy.restoreError, "error");
-            }
-          }}
-        />
-      ) : (
         <>
-          {/* Top Toolbar */}
-          <header className={s.topBar}>
-            <div className={s.barGroup}>
-              {!showLeft && workspaceMode !== "code" && (
-                <button
-                  type="button"
-                  className={s.iconBtn}
+          <div className={`workspace-page page-width ${s.shell}`}>
+            <InitialScreen
+              onCreateBlank={() => {
+                setProject(SCHEMA_TEMPLATES[0].build());
+                setEntered(true);
+              }}
+              onOpenTemplates={() => setTemplatesOpen(true)}
+              onSelectTemplate={(tpl) => {
+                setProject(tpl);
+                setEntered(true);
+              }}
+              onOpenImport={() => setImportOpen(true)}
+              hasSavedProject={hasSavedProject}
+              onRestoreLast={() => {
+                try {
+                  const raw = localStorage.getItem(STORAGE_KEY);
+                  const parsed = raw ? parseSchemaProject(raw) : null;
+                  if (parsed) {
+                    setProject(parsed);
+                    setEntered(true);
+                  }
+                } catch {
+                  showSnackbar(copy.restoreError, "error");
+                }
+              }}
+            />
+          </div>
+          {toolContext}
+        </>
+      ) : (
+        <div className={s.designStage}>
+          {/* Full-screen Board Layer */}
+          {workspaceMode === "design" && (
+            <ErdCanvas
+              {...canvasProps}
+              className={s.canvasFullscreen}
+              minimapShiftedLeft={showRight}
+            />
+          )}
+
+          {workspaceMode === "split" && (
+            <div className={s.splitStage}>
+              <ErdCanvas {...canvasProps} className={s.canvasFullscreen} />
+              <div className={s.floatingSplitCode}>
+                <CodePanel
+                  project={project}
+                  stacked
+                  onApplyDbml={(parsed) =>
+                    updateProject((p) => ({
+                      ...p,
+                      tables: parsed.tables,
+                      relationships: parsed.relationships,
+                      groups: parsed.groups,
+                    }))
+                  }
+                  onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
+                />
+              </div>
+            </div>
+          )}
+
+          {workspaceMode === "code" && (
+            <div className={s.codeStage}>
+              <CodePanel
+                project={project}
+                onApplyDbml={(parsed) =>
+                  updateProject((p) => ({
+                    ...p,
+                    tables: parsed.tables,
+                    relationships: parsed.relationships,
+                    groups: parsed.groups,
+                  }))
+                }
+                onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
+              />
+            </div>
+          )}
+
+          {/* Floating Top Bar (Figma-style floating islands) */}
+          <header className={s.floatingTopBar}>
+            <div className={s.floatingIsland}>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={() => {
+                  if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                  }
+                  setEntered(false);
+                }}
+                title={copy.backToStart}
+                aria-label={copy.backToStart}
+              >
+                <ArrowLeft size={15} />
+              </ActionButton>
+              {!showLeft && workspaceMode === "design" && (
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   onClick={() => setShowLeft(true)}
                   title={copy.showExplorer}
+                  aria-label={copy.showExplorer}
                 >
-                  <PanelLeftOpen size={14} />
-                </button>
+                  <PanelLeftOpen size={15} />
+                </ActionButton>
               )}
-              <input
-                className={s.projectInput}
+              <TextField
+                variant="basic"
+                fieldClassName={s.projectNameField}
+                className={s.projectNameInput}
                 value={project.name}
                 onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
                 aria-label={copy.projectNameAria}
               />
-              <select
-                className={s.selectInput}
+              <CustomSelect
+                className={s.dialectSelect}
                 value={project.dialect}
-                onChange={(e) => {
-                  const nextDialect = e.target.value as DatabaseDialect;
+                ariaLabel={copy.dialectAria}
+                options={[
+                  { value: "postgresql", label: "PostgreSQL" },
+                  { value: "mysql", label: "MySQL" },
+                  { value: "sqlite", label: "SQLite" },
+                  { value: "mssql", label: "SQL Server" },
+                ]}
+                onChange={(value) => {
+                  const nextDialect = value as DatabaseDialect;
                   const compat = checkDialectCompatibility(project, nextDialect);
                   if (compat.length > 0) {
                     showSnackbar(compat[0], "info");
                   }
                   updateProject((p) => ({ ...p, dialect: nextDialect }));
                 }}
-                aria-label={copy.dialectAria}
+              />
+            </div>
+
+            <div className={`${s.floatingIsland} ${s.floatingIslandCenter}`}>
+              <SegmentedTabs
+                size="sm"
+                value={workspaceMode}
+                onChange={(m) => setWorkspaceMode(m)}
+                options={[
+                  { value: "design", label: copy.modeDesign },
+                  { value: "split", label: copy.modeSplit },
+                  { value: "code", label: copy.modeCode },
+                ]}
+              />
+            </div>
+
+            <div className={s.floatingIsland}>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={handleUndo}
+                disabled={!canUndo}
+                title={copy.undo}
+                aria-label={copy.undo}
               >
-                <option value="postgresql">PostgreSQL</option>
-                <option value="mysql">MySQL</option>
-                <option value="sqlite">SQLite</option>
-                <option value="mssql">SQL Server</option>
-              </select>
-            </div>
-
-            <div className={s.segmented}>
-              {(["design", "split", "code"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`${s.segBtn} ${workspaceMode === m ? s.segBtnActive : ""}`}
-                  onClick={() => setWorkspaceMode(m)}
-                >
-                  {m === "design" ? copy.modeDesign : m === "split" ? copy.modeSplit : copy.modeCode}
-                </button>
-              ))}
-            </div>
-
-            <div className={s.barGroup}>
-              <button type="button" className={s.iconBtn} onClick={handleUndo} disabled={!canUndo} title={copy.undo}>
                 <Undo2 size={14} />
-              </button>
-              <button type="button" className={s.iconBtn} onClick={handleRedo} disabled={!canRedo} title={copy.redo}>
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={handleRedo}
+                disabled={!canRedo}
+                title={copy.redo}
+                aria-label={copy.redo}
+              >
                 <Redo2 size={14} />
-              </button>
-              <button
-                type="button"
-                className={`${s.iconBtn} ${snapEnabled ? s.iconBtnActive : ""}`}
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                active={snapEnabled}
                 onClick={() => setSnapEnabled((v) => !v)}
                 title={copy.snapToGrid}
+                aria-label={copy.snapToGrid}
               >
                 <Grid size={14} />
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
                 onClick={() =>
                   updateProject((p) => ({
                     ...p,
@@ -541,12 +719,14 @@ export function SchemaDesignerWorkspace() {
                   }))
                 }
                 title={copy.autoLayout}
+                aria-label={copy.autoLayout}
               >
-                <Sparkles size={14} /> {copy.layoutBtn}
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
+                <Sparkles size={14} />
+                <span className={s.hideOnNarrow}>{copy.layoutBtn}</span>
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
                 onClick={() => setValidationOpen(true)}
               >
                 {errorCount > 0 ? (
@@ -557,371 +737,228 @@ export function SchemaDesignerWorkspace() {
                 {copy.healthBadge
                   .replace("{errors}", String(errorCount))
                   .replace("{warnings}", String(warningCount))}
-              </button>
-              <button type="button" className={s.iconBtn} onClick={() => setTemplatesOpen(true)} title={copy.templates}>
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={() => setTemplatesOpen(true)}
+                title={copy.templates}
+                aria-label={copy.templates}
+              >
                 <LayoutTemplate size={14} />
-              </button>
-              <button type="button" className={s.iconBtn} onClick={() => setImportOpen(true)}>
-                <Upload size={14} /> {copy.importBtn}
-              </button>
-              <button
-                type="button"
-                className={`${s.iconBtn} ${s.iconBtnActive}`}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setImportOpen(true)}
+                title={copy.importBtn}
+                aria-label={copy.importBtn}
+              >
+                <Upload size={14} />
+                <span className={s.hideOnNarrow}>{copy.importBtn}</span>
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
                 onClick={() => setExportOpen(true)}
+                title={copy.exportBtn}
+                aria-label={copy.exportBtn}
               >
-                <Download size={14} /> {copy.exportBtn}
-              </button>
-              <button type="button" className={s.iconBtn} onClick={() => setShortcutsOpen(true)} title={copy.shortcuts}>
+                <Download size={14} />
+                <span className={s.hideOnNarrow}>{copy.exportBtn}</span>
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={() => setShortcutsOpen(true)}
+                title={copy.shortcuts}
+                aria-label={copy.shortcuts}
+              >
                 <Keyboard size={14} />
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
-                onClick={() => setFullscreen((f) => !f)}
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={toggleBrowserFullscreen}
                 title={copy.toggleFullscreen}
+                aria-label={copy.toggleFullscreen}
               >
-                {fullscreen ? <Minimize size={14} /> : <Maximize size={14} />}
-              </button>
-              {!showRight && workspaceMode !== "code" && (
-                <button
-                  type="button"
-                  className={s.iconBtn}
+                {isBrowserFullscreen ? <Minimize size={14} /> : <Maximize size={14} />}
+              </ActionButton>
+              {!showRight && workspaceMode === "design" && (
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
                   onClick={() => setShowRight(true)}
                   title={copy.showInspector}
+                  aria-label={copy.showInspector}
                 >
-                  <PanelRightOpen size={14} />
-                </button>
+                  <PanelRightOpen size={15} />
+                </ActionButton>
               )}
             </div>
           </header>
 
-          {/* Beginner 5-Step Onboarding Strip */}
+          {/* Floating Beginner 5-Step Onboarding Strip */}
           {learningMode && showOnboarding && (
-            <div
-              style={{
-                padding: "8px 14px",
-                borderRadius: 10,
-                border: "1.5px solid var(--ink)",
-                background: "var(--palette-lime)",
-                color: "var(--ink)",
-                fontSize: "0.78rem",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <span>{copy.learningChecklist}</span>
-              <button
-                type="button"
-                onClick={() => setShowOnboarding(false)}
-                style={{ background: "transparent", border: 0, cursor: "pointer" }}
-              >
-                <X size={14} />
-              </button>
+            <div className={s.floatingOnboarding}>
+              <Alert variant="info" onDismiss={() => setShowOnboarding(false)}>
+                {copy.learningChecklist}
+              </Alert>
             </div>
           )}
 
-          {/* Main Workspace */}
-          {workspaceMode === "code" ? (
-            <div style={{ height: "calc(100vh - 180px)", minHeight: 500 }}>
-              <CodePanel
-                project={project}
-                onApplyDbml={(parsed) =>
-                  updateProject((p) => ({
-                    ...p,
-                    tables: parsed.tables,
-                    relationships: parsed.relationships,
-                    groups: parsed.groups,
-                  }))
-                }
-                onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
-              />
-            </div>
-          ) : workspaceMode === "split" ? (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, height: "calc(100vh - 180px)", minHeight: 500 }}>
-              <ErdCanvas
-                project={project}
-                selectedTableIds={selectedTableIds}
-                selectedColumnId={selectedColumnId}
-                selectedRelId={selectedRelId}
-                snapEnabled={snapEnabled}
-                onSelectTable={(id, additive) => {
-                  setSelectedRelId(null);
-                  setSelectedColumnId(null);
-                  setSelectedTableIds((prev) =>
-                    additive ? (prev.includes(id) ? prev : [...prev, id]) : [id]
-                  );
-                }}
-                onSelectColumn={(tId, cId) => {
-                  setSelectedRelId(null);
-                  setSelectedTableIds([tId]);
-                  setSelectedColumnId(cId);
-                }}
-                onSelectRel={(rId) => {
-                  setSelectedTableIds([]);
-                  setSelectedColumnId(null);
-                  setSelectedRelId(rId);
-                }}
-                onClearSelection={() => {
-                  setSelectedTableIds([]);
-                  setSelectedColumnId(null);
-                  setSelectedRelId(null);
-                }}
-                onMoveTables={(moves, commit) => {
-                  const map = new Map(moves.map((m) => [m.id, m]));
-                  updateProject(
-                    (p) => ({
-                      ...p,
-                      tables: p.tables.map((t) => {
-                        const m = map.get(t.id);
-                        return m ? { ...t, x: m.x, y: m.y } : t;
-                      }),
-                    }),
-                    commit
-                  );
-                }}
-                onCreateRelationship={(sT, sC, tT, tC) => {
-                  const newRel: RelationshipDef = {
-                    id: `rel-${Date.now()}`,
-                    sourceTableId: sT,
-                    sourceColumnIds: [sC],
-                    targetTableId: tT,
-                    targetColumnIds: [tC],
-                    cardinality: "1:n",
-                    onDelete: "NO ACTION",
-                    onUpdate: "NO ACTION",
-                  };
-                  updateProject((p) => ({ ...p, relationships: [...p.relationships, newRel] }));
-                  setSelectedRelId(newRel.id);
-                }}
-                onDuplicateTable={handleDuplicateTable}
-                onDeleteTable={handleDeleteTable}
-                onViewportChange={(vp) => updateProject((p) => ({ ...p, viewport: vp }), false)}
-                onDisplayModeChange={(dm) => updateProject((p) => ({ ...p, displayMode: dm }))}
-              />
-              <CodePanel
-                project={project}
-                onApplyDbml={(parsed) =>
-                  updateProject((p) => ({
-                    ...p,
-                    tables: parsed.tables,
-                    relationships: parsed.relationships,
-                    groups: parsed.groups,
-                  }))
-                }
-                onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
-              />
-            </div>
-          ) : (
-            <div className={gridClass}>
-              {showLeft && (
-                <SchemaExplorer
-                  project={project}
-                  selectedTableId={selectedTableIds[0] ?? null}
-                  selectedRelId={selectedRelId}
-                  onSelectTable={(id) => {
-                    setSelectedRelId(null);
-                    setSelectedTableIds([id]);
-                  }}
-                  onSelectRel={(id) => {
-                    setSelectedTableIds([]);
-                    setSelectedRelId(id);
-                  }}
-                  onAddTable={handleAddTable}
-                  onCollapse={() => setShowLeft(false)}
-                />
-              )}
+          {/* Floating Left Explorer & Right Inspector in Design Mode */}
+          {workspaceMode === "design" && showLeft && (
+            <SchemaExplorer
+              className={s.floatingLeftPanel}
+              project={project}
+              selectedTableId={selectedTableIds[0] ?? null}
+              selectedRelId={selectedRelId}
+              onSelectTable={(id) => {
+                setSelectedRelId(null);
+                setSelectedTableIds([id]);
+              }}
+              onSelectRel={(id) => {
+                setSelectedTableIds([]);
+                setSelectedRelId(id);
+              }}
+              onAddTable={handleAddTable}
+              onCollapse={() => setShowLeft(false)}
+            />
+          )}
 
-              <ErdCanvas
-                project={project}
-                selectedTableIds={selectedTableIds}
-                selectedColumnId={selectedColumnId}
-                selectedRelId={selectedRelId}
-                snapEnabled={snapEnabled}
-                onSelectTable={(id, additive) => {
-                  setSelectedRelId(null);
-                  setSelectedColumnId(null);
-                  setSelectedTableIds((prev) =>
-                    additive ? (prev.includes(id) ? prev : [...prev, id]) : [id]
-                  );
-                }}
-                onSelectColumn={(tId, cId) => {
-                  setSelectedRelId(null);
-                  setSelectedTableIds([tId]);
-                  setSelectedColumnId(cId);
-                }}
-                onSelectRel={(rId) => {
-                  setSelectedTableIds([]);
-                  setSelectedColumnId(null);
-                  setSelectedRelId(rId);
-                }}
-                onClearSelection={() => {
-                  setSelectedTableIds([]);
-                  setSelectedColumnId(null);
-                  setSelectedRelId(null);
-                }}
-                onMoveTables={(moves, commit) => {
-                  const map = new Map(moves.map((m) => [m.id, m]));
-                  updateProject(
-                    (p) => ({
-                      ...p,
-                      tables: p.tables.map((t) => {
-                        const m = map.get(t.id);
-                        return m ? { ...t, x: m.x, y: m.y } : t;
-                      }),
-                    }),
-                    commit
-                  );
-                }}
-                onCreateRelationship={(sT, sC, tT, tC) => {
-                  const newRel: RelationshipDef = {
-                    id: `rel-${Date.now()}`,
-                    sourceTableId: sT,
-                    sourceColumnIds: [sC],
-                    targetTableId: tT,
-                    targetColumnIds: [tC],
-                    cardinality: "1:n",
-                    onDelete: "NO ACTION",
-                    onUpdate: "NO ACTION",
-                  };
-                  updateProject((p) => ({ ...p, relationships: [...p.relationships, newRel] }));
-                  setSelectedRelId(newRel.id);
-                }}
-                onDuplicateTable={handleDuplicateTable}
-                onDeleteTable={handleDeleteTable}
-                onViewportChange={(vp) => updateProject((p) => ({ ...p, viewport: vp }), false)}
-                onDisplayModeChange={(dm) => updateProject((p) => ({ ...p, displayMode: dm }))}
-              />
-
-              {showRight && (
-                <PropertiesInspector
-                  project={project}
-                  selectedTable={selectedTable}
-                  selectedColumn={selectedColumn}
-                  selectedRel={selectedRel}
-                  learningMode={learningMode}
-                  onToggleLearningMode={() => setLearningMode((v) => !v)}
-                  onCollapse={() => setShowRight(false)}
-                  onUpdateTable={(tId, updater) =>
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) => (t.id === tId ? updater(t) : t)),
-                    }))
-                  }
-                  onAddColumn={(tId) => {
-                    const colId = `col-${Date.now()}`;
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) =>
-                        t.id === tId
-                          ? {
-                              ...t,
-                              columns: [
-                                ...t.columns,
-                                {
-                                  id: colId,
-                                  name: copy.defaultColumnName.replace("{count}", String(t.columns.length + 1)),
-                                  type: p.dialect === "sqlite" ? "text" : "varchar",
-                                  length: p.dialect === "sqlite" ? undefined : 255,
-                                  nullable: true,
-                                  primaryKey: false,
-                                  unique: false,
-                                  autoIncrement: false,
-                                  defaultValue: "",
-                                  description: "",
-                                },
-                              ],
-                            }
-                          : t
-                      ),
-                    }));
-                    setSelectedColumnId(colId);
-                  }}
-                  onUpdateColumn={(tId, cId, updater) =>
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) =>
-                        t.id === tId
-                          ? {
-                              ...t,
-                              columns: t.columns.map((c: ColumnDef) =>
-                                c.id === cId ? updater(c) : c
-                              ),
-                            }
-                          : t
-                      ),
-                    }))
-                  }
-                  onMoveColumn={(tId, idx, delta) =>
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) => {
-                        if (t.id !== tId) return t;
-                        const nextIdx = idx + delta;
-                        if (nextIdx < 0 || nextIdx >= t.columns.length) return t;
-                        const cols = [...t.columns];
-                        const [moved] = cols.splice(idx, 1);
-                        cols.splice(nextIdx, 0, moved);
-                        return { ...t, columns: cols };
-                      }),
-                    }))
-                  }
-                  onDeleteColumn={(tId, cId) =>
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) =>
-                        t.id === tId
-                          ? { ...t, columns: t.columns.filter((c) => c.id !== cId) }
-                          : t
-                      ),
-                      relationships: p.relationships.filter(
-                        (r) =>
-                          !r.sourceColumnIds.includes(cId) && !r.targetColumnIds.includes(cId)
-                      ),
-                    }))
-                  }
-                  onUpdateRel={(rId, updater) =>
-                    updateProject((p) => ({
-                      ...p,
-                      relationships: p.relationships.map((r) => (r.id === rId ? updater(r) : r)),
-                    }))
-                  }
-                  onDeleteRel={(rId) => {
-                    updateProject((p) => ({
-                      ...p,
-                      relationships: p.relationships.filter((r) => r.id !== rId),
-                    }));
-                    setSelectedRelId(null);
-                  }}
-                  onConvertManyToMany={handleConvertManyToMany}
-                  onAddIndex={(tId, cId) =>
-                    updateProject((p) => ({
-                      ...p,
-                      tables: p.tables.map((t) => {
-                        if (t.id !== tId) return t;
-                        const col = t.columns.find((c) => c.id === cId);
-                        if (!col) return t;
-                        return {
+          {workspaceMode === "design" && showRight && (
+            <PropertiesInspector
+              className={s.floatingRightPanel}
+              project={project}
+              selectedTable={selectedTable}
+              selectedColumn={selectedColumn}
+              selectedRel={selectedRel}
+              learningMode={learningMode}
+              onToggleLearningMode={() => setLearningMode((v) => !v)}
+              onCollapse={() => setShowRight(false)}
+              onUpdateTable={(tId, updater) =>
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) => (t.id === tId ? updater(t) : t)),
+                }))
+              }
+              onAddColumn={(tId) => {
+                const colId = `col-${Date.now()}`;
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) =>
+                    t.id === tId
+                      ? {
                           ...t,
-                          indexes: [
-                            ...t.indexes,
+                          columns: [
+                            ...t.columns,
                             {
-                              id: `idx-${Date.now()}`,
-                              name: `idx_${t.name}_${col.name}`,
-                              columnIds: [col.id],
+                              id: colId,
+                              name: copy.defaultColumnName.replace("{count}", String(t.columns.length + 1)),
+                              type: p.dialect === "sqlite" ? "text" : "varchar",
+                              length: p.dialect === "sqlite" ? undefined : 255,
+                              nullable: true,
+                              primaryKey: false,
                               unique: false,
+                              autoIncrement: false,
+                              defaultValue: "",
+                              description: "",
                             },
                           ],
-                        };
-                      }),
-                    }))
-                  }
-                />
-              )}
-            </div>
+                        }
+                      : t
+                  ),
+                }));
+                setSelectedColumnId(colId);
+              }}
+              onUpdateColumn={(tId, cId, updater) =>
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) =>
+                    t.id === tId
+                      ? {
+                          ...t,
+                          columns: t.columns.map((c: ColumnDef) =>
+                            c.id === cId ? updater(c) : c
+                          ),
+                        }
+                      : t
+                  ),
+                }))
+              }
+              onMoveColumn={(tId, idx, delta) =>
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) => {
+                    if (t.id !== tId) return t;
+                    const nextIdx = idx + delta;
+                    if (nextIdx < 0 || nextIdx >= t.columns.length) return t;
+                    const cols = [...t.columns];
+                    const [moved] = cols.splice(idx, 1);
+                    cols.splice(nextIdx, 0, moved);
+                    return { ...t, columns: cols };
+                  }),
+                }))
+              }
+              onDeleteColumn={(tId, cId) =>
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) =>
+                    t.id === tId
+                      ? { ...t, columns: t.columns.filter((c) => c.id !== cId) }
+                      : t
+                  ),
+                  relationships: p.relationships.filter(
+                    (r) =>
+                      !r.sourceColumnIds.includes(cId) && !r.targetColumnIds.includes(cId)
+                  ),
+                }))
+              }
+              onUpdateRel={(rId, updater) =>
+                updateProject((p) => ({
+                  ...p,
+                  relationships: p.relationships.map((r) => (r.id === rId ? updater(r) : r)),
+                }))
+              }
+              onDeleteRel={(rId) => {
+                updateProject((p) => ({
+                  ...p,
+                  relationships: p.relationships.filter((r) => r.id !== rId),
+                }));
+                setSelectedRelId(null);
+              }}
+              onConvertManyToMany={handleConvertManyToMany}
+              onAddIndex={(tId, cId) =>
+                updateProject((p) => ({
+                  ...p,
+                  tables: p.tables.map((t) => {
+                    if (t.id !== tId) return t;
+                    const col = t.columns.find((c) => c.id === cId);
+                    if (!col) return t;
+                    return {
+                      ...t,
+                      indexes: [
+                        ...t.indexes,
+                        {
+                          id: `idx-${Date.now()}`,
+                          name: `idx_${t.name}_${col.name}`,
+                          columnIds: [col.id],
+                          unique: false,
+                        },
+                      ],
+                    };
+                  }),
+                }))
+              }
+            />
           )}
-        </>
+        </div>
       )}
 
       <TemplatesModal
@@ -975,33 +1012,9 @@ export function SchemaDesignerWorkspace() {
         onApplyQuickFix={handleApplyQuickFix}
       />
 
-      {shortcutsOpen && (
-        <div className={s.modalBackdrop} role="dialog" aria-modal="true" onClick={() => setShortcutsOpen(false)}>
-          <div className={s.modalCard} style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong>{copy.shortcutsTitle}</strong>
-              <button type="button" className={s.iconBtn} onClick={() => setShortcutsOpen(false)}>
-                <X size={15} />
-              </button>
-            </div>
-            {[
-              ["Ctrl/Cmd + Z", copy.shortcutUndo],
-              ["Ctrl/Cmd + Shift + Z", copy.shortcutRedo],
-              ["Ctrl/Cmd + D", copy.shortcutDuplicate],
-              ["Delete / Backspace", copy.shortcutDelete],
-              ["F", copy.shortcutFit],
-              ["Escape", copy.shortcutClear],
-            ].map(([k, desc]) => (
-              <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem" }}>
-                <span>{desc}</span>
-                <kbd style={{ fontFamily: "var(--font-code)", fontWeight: 700 }}>{k}</kbd>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-    </div>
+    </>
   );
 }

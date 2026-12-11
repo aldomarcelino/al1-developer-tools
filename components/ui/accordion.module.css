@@ -9,15 +9,19 @@
 .section {
   margin: 18px 0;
   border: 1px solid var(--outline);
-  border-radius: var(--radius-popup);
+  border-radius: var(--radius-tile);
   background: var(--surface);
+  transition: box-shadow 160ms ease;
+}
+.section[open] {
+  box-shadow: 0 3px 0 var(--outline);
 }
 .trigger {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 18px 20px;
-  border-radius: calc(var(--radius-popup) - 1px);
+  border-radius: calc(var(--radius-tile) - 1px);
   list-style: none;
   cursor: pointer;
   transition: background-color 160ms ease;
@@ -51,9 +55,9 @@
   min-width: 0;
 }
 .title {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .description {
@@ -66,17 +70,27 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  color: var(--muted);
-  transition: transform 200ms ease;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-inset);
+  color: var(--text);
+  transition:
+    transform 200ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 .root[open] > .trigger .indicator {
   transform: rotate(180deg);
+  background: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .section[open] > .trigger {
-  border-radius: calc(var(--radius-popup) - 1px) calc(var(--radius-popup) - 1px) 0 0;
-  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius-tile) - 1px) calc(var(--radius-tile) - 1px) 0 0;
+  border-bottom: 1px solid var(--outline);
 }
 .content {
   min-width: 0;

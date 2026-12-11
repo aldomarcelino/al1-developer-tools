@@ -1,99 +1,631 @@
-.shell {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+/* ==========================================================================
+   TOTP Generator — Playful Minimalism / Geometric Minimalism (Ramupod Palette)
+   ========================================================================== */
+
+.workspace {
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
 
-.grid {
+.bentoGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
+.columnStack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.columnStack > section:first-child {
+  flex: 1;
+}
+
+@media (min-width: 981px) {
+  .workspace {
+    min-height: calc(100dvh - 54px);
+    padding-bottom: 40px;
+  }
+
+  .bentoGrid {
+    flex: 1;
+    max-height: 760px;
+    gap: 22px;
+  }
+
+  .columnStack {
+    gap: 22px;
+  }
+
+  .card {
+    padding: 26px;
+    gap: 20px;
+  }
+
+  .columnStack > section:first-child {
+    justify-content: space-between;
+  }
+
+  .heroCard {
+    padding: 26px;
+    gap: 20px;
+    justify-content: space-between;
+  }
+
+  .codeButton {
+    padding: 24px 16px;
+  }
+
+  .codeDigits {
+    font-size: clamp(2.5rem, 4.6vw, 3.6rem);
+  }
+
+  .qrFrame img {
+    width: 172px;
+    height: 172px;
+  }
+}
+
+/* Shared Bento Surface Card */
 .card {
   background: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-tile);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.input,
-.select {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 0.88rem;
-}
-
-.mono {
-  font-family: var(--font-code);
-}
-
-.codeDisplay {
-  background: var(--palette-lime);
-  color: var(--ink);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   padding: 20px;
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cardTitleGroup {
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.headerBadge {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.badgeMint {
+  background: var(--palette-green);
+}
+
+.badgeLilac {
+  background: var(--palette-lilac);
+}
+
+.badgeOrange {
+  background: var(--palette-orange);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Secret Input Row */
+.secretRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.secretField {
+  flex: 1 1 220px;
+}
+
+.secretActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+
+.spinIcon {
+  animation: totp-spin 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes totp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Parameters Section */
+.paramsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 16px;
+  padding-top: 2px;
+}
+
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.controlLabel {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.periodRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.periodInput {
+  box-sizing: border-box;
+  width: 104px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.periodInput:is(:hover, :focus, :focus-visible) {
+  outline: none;
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--outline);
+}
+
+.presetGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statsStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Import URI Form */
+.importForm {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.importField {
+  flex: 1 1 auto;
+}
+
+/* Hero Live TOTP Card */
+.heroCard {
+  position: relative;
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-tile);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+  transition: border-color 180ms ease;
+}
+
+.heroCardUrgent {
+  background: color-mix(in srgb, var(--palette-lime) 76%, var(--palette-orange));
+}
+
+.heroTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.livePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--palette-green);
+  flex-shrink: 0;
+}
+
+.liveDotUrgent {
+  background: var(--palette-orange);
+}
+
+.countdownRingWrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.countdownSvg {
+  transform: rotate(-90deg);
+}
+
+.ringTrack {
+  fill: color-mix(in srgb, #ffffff 42%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
+  stroke-width: 3.5;
+}
+
+.ringProgress {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 220ms linear;
+}
+
+.ringProgressUrgent {
+  stroke: var(--palette-orange);
+}
+
+.countdownNumber {
+  position: absolute;
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.codeButton {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: var(--radius-popup);
+  background: color-mix(in srgb, #ffffff 44%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
   text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.codeButton:hover:not(:disabled) {
+  background: color-mix(in srgb, #ffffff 66%, transparent);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.codeButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.codeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .codeDigits {
+  display: block;
   font-family: var(--font-code);
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.15rem);
   font-weight: 900;
-  letter-spacing: 0.14em;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .progressTrack {
   width: 100%;
-  height: 8px;
-  border-radius: 999px;
+  height: 7px;
+  border-radius: var(--radius-button);
   background: color-mix(in srgb, var(--ink) 16%, transparent);
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
+  border-radius: var(--radius-button);
   background: var(--ink);
-  transition: width 200ms linear;
+  transition: width 220ms linear;
 }
 
-.qrBox {
+.progressFillUrgent {
+  background: var(--palette-orange);
+}
+
+.heroFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nextCodeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
   background: #ffffff;
-  padding: 12px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.nextCodeChip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.nextCodeChip:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.nextCodeChip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.nextCodeChip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nextCodeLabel {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nextCodeValue {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* Authenticator QR Setup Card */
+.qrLayout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.qrFrame {
+  background: #ffffff;
+  padding: 10px;
   border-radius: var(--radius-control);
   border: 1.5px solid var(--ink);
-  align-self: center;
+  box-shadow: 0 2px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-@media (max-width: 780px) {
-  .grid {
+.qrFrame img {
+  display: block;
+  border-radius: 6px;
+}
+
+.qrEmpty {
+  width: 156px;
+  height: 156px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--surface-inset);
+  border-radius: 6px;
+}
+
+.qrDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.identityPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.identityIssuer {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
+  background: var(--palette-lilac);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.identityAccount {
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.qrCaption {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.uriBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  min-width: 0;
+}
+
+.uriLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.uriValue {
+  width: 100%;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text);
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 980px) {
+  .bentoGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .card,
+  .heroCard {
+    padding: 16px;
+  }
+
+  .twoCol,
+  .paramsGrid,
+  .statsStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .qrLayout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .qrDetails {
+    width: 100%;
+  }
+
+  .importForm {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinIcon,
+  .ringProgress,
+  .progressFill,
+  .codeButton,
+  .nextCodeChip,
+  .periodInput,
+  .heroCard {
+    animation: none;
+    transition: none;
   }
 }

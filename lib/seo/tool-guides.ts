@@ -1126,4 +1126,28 @@ export const toolGuides = {
       "The remote offer delivers IDR 12,000,000/month in real income versus IDR 11,500,000/month on-site, a IDR 6,000,000 annual advantage.",
     related: ["job-application-tracker", "real-cost-calculator", "ats-resume-checker"],
   },
+  "cover-letter-builder": {
+    steps: [
+      "Choose Guided Builder, Start from Template, or Start from Scratch, or load the built-in example.",
+      "Enter your contact info, target company and role, job description, verified skills, and motivation.",
+      "Refine paragraphs directly on the live A4 or Letter preview, check keyword coverage, and export as PDF, DOCX, TXT, or Application Email.",
+    ],
+    example:
+      "Use the Fresh Graduate example with HTML, CSS, and JavaScript skills to generate a tailored application for a Junior Frontend Engineer role.",
+    result:
+      "A clean, selectable-text PDF or editable DOCX cover letter that highlights your real projects without fabricating unsupported skills.",
+    related: ["cv-builder", "ats-resume-checker", "job-application-tracker"],
+  },
+  "subtitle-studio": {
+    steps: [
+      "Upload a video or audio file, import an existing SRT/VTT/ASS subtitle file, or try the built-in sample project.",
+      "Create and synchronize cues on the interactive waveform timeline, adjust styling presets, and run quality validation.",
+      "Export clean SRT, VTT, ASS, or timestamped transcripts, or render burned-in subtitles into MP4 or WebM locally.",
+    ],
+    example:
+      "Import a 00:00:02,000 to 00:00:05,000 SRT cue, shift timing by +1500 ms, apply the Accessible style preset, and export VTT.",
+    result:
+      "All cues shift cleanly to 00:00:03,500 - 00:00:06,500 while preserving the 3,000 ms duration across timeline, preview, and export.",
+    related: ["video-studio", "screen-recorder", "video-compressor"],
+  },
 } as const satisfies Record<ToolSlug, ToolGuide>;

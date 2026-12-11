@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AlertTriangle,
   Aperture,
-  CheckCircle2,
   ClipboardPaste,
   Download,
-  Info,
+  Image as ImageIcon,
   MapPin,
   ShieldCheck,
   Trash2,
@@ -15,6 +13,7 @@ import {
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -32,7 +31,6 @@ import {
 } from "../lib/jpeg-cleaner";
 import { parseJpegMetadata, type JpegMetadataReport } from "../lib/jpeg-metadata";
 import styles from "../styles.module.css";
-import ui from "@/styles/shared/toolkit.module.css";
 
 type LoadedPhoto = {
   name: string;
@@ -235,7 +233,6 @@ export function ExifWorkspace() {
         new Blob([new Uint8Array(result.bytes)], { type: "image/jpeg" }),
         cleanJpegFilename(photo.name)
       );
-      // Privacy: send only the tool slug to analytics; never filename, coords, or metadata.
       trackToolUsed("exif-viewer-remover");
       showSnackbar(copy.cleanSuccessToast, "success");
     } catch (err) {
@@ -263,30 +260,33 @@ export function ExifWorkspace() {
     : [];
 
   return (
-    <div className={`workspace-page page-width ${ui.toolkit}`}>
-      <ToolHeader title={copy.title} icon={<Aperture size={22} />} />
+    <div className={`workspace-page page-width ${styles.scope}`}>
+      <ToolHeader title={copy.title} icon={<Aperture size={24} />} />
 
-      <div className={styles.workspace}>
-        <input
-          ref={replaceInputRef}
-          type="file"
-          accept=".jpg,.jpeg,image/jpeg"
-          hidden
-          onChange={(e) => {
-            const list = e.target.files ? Array.from(e.target.files) : [];
-            e.target.value = "";
-            handleFiles(list);
-          }}
-        />
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept=".jpg,.jpeg,image/jpeg"
+        hidden
+        onChange={(e) => {
+          const list = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = "";
+          handleFiles(list);
+        }}
+      />
 
-        {!photo || !report ? (
+      {!photo || !report ? (
+        <div className="drop-stage">
           <DropArea
+            variant="stacked"
+            iconTone="lime"
+            fileKind="image"
             title={copy.dropTitle}
             description={copy.dropDescription}
             hint={copy.dropHint}
-            icon={<Aperture size={26} />}
             accept=".jpg,.jpeg,image/jpeg"
             buttonLabel={copy.chooseFile}
+            buttonIcon={<Upload size={15} />}
             loading={loading}
             onFiles={handleFiles}
             actions={
@@ -300,192 +300,213 @@ export function ExifWorkspace() {
               </ActionButton>
             }
           />
-        ) : (
+          {error ? (
+            <div style={{ marginTop: 14 }}>
+              <Alert variant="error">{error}</Alert>
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <div className={styles.workspace}>
+          <div className={styles.topBar}>
+            <div className={styles.topBarGroup}>
+              <span className={styles.fileBadge}>
+                <span className={styles.fileBadgeIcon} aria-hidden="true">
+                  <ImageIcon size={13} />
+                </span>
+                {photo.name} · {formatBytes(photo.size)}
+              </span>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                disabled={cleaning}
+                onClick={() => replaceInputRef.current?.click()}
+              >
+                <Upload size={14} />
+                {copy.replaceFile}
+              </ActionButton>
+            </div>
+
+            <div className={styles.topBarGroup}>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                loading={cleaning}
+                onClick={handleDownloadClean}
+              >
+                <Download size={14} />
+                {cleaning ? copy.cleaning : copy.downloadClean}
+              </ActionButton>
+              <ActionButton
+                variant="danger"
+                size="sm"
+                disabled={cleaning}
+                onClick={() => {
+                  setPhoto(null);
+                  setCleanResult(null);
+                  setError("");
+                  showSnackbar(copy.clearedToast, "info");
+                }}
+              >
+                <Trash2 size={14} />
+                {copy.clear}
+              </ActionButton>
+            </div>
+          </div>
+
           <div className={styles.layoutGrid}>
-            <section className={styles.card} aria-label="Photo preview">
-              <div className={styles.previewFrame}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- Local JPEG preview stays in browser memory. */}
-                <img src={photo.url} alt={photo.name} className={styles.previewImg} />
+            <section className={styles.card} aria-label={copy.previewSectionTitle}>
+              <div className={styles.cardHeader}>
+                <span className={styles.cardTitleGroup}>
+                  <span className={`${styles.partDot} ${styles.partDotPreview}`} aria-hidden="true" />
+                  <h2>{copy.previewSectionTitle}</h2>
+                </span>
               </div>
 
-              <div className={styles.quickStats}>
-                <div className={styles.statItem}>
-                  <span className={styles.statLabel}>{copy.dimensionsLabel}</span>
-                  <span className={styles.statValue}>
-                    {report.visualWidth}×{report.visualHeight}
-                  </span>
+              <div className={styles.cardBody}>
+                <div className={styles.previewFrame}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Local JPEG preview stays in browser memory. */}
+                  <img src={photo.url} alt={photo.name} className={styles.previewImg} />
                 </div>
-                <div className={styles.statItem}>
-                  <span className={styles.statLabel}>{copy.fileSizeLabel}</span>
-                  <span className={styles.statValue}>{formatBytes(photo.size)}</span>
-                </div>
-                <div className={styles.statItem}>
-                  <span className={styles.statLabel}>{copy.iccLabel}</span>
-                  <span className={styles.statValue}>
-                    {report.hasIccProfile
-                      ? copy.iccPresent.replace("{desc}", report.iccDescription || copy.iccEmbedded)
-                      : copy.iccMissing}
-                  </span>
-                </div>
-              </div>
 
-              <div className={styles.actionsRow}>
-                <ActionButton
-                  variant="primary"
-                  loading={cleaning}
-                  onClick={handleDownloadClean}
-                >
-                  <Download size={15} />
-                  {cleaning ? copy.cleaning : copy.downloadClean}
-                </ActionButton>
-                <ActionButton
-                  variant="secondary"
-                  disabled={cleaning}
-                  onClick={() => replaceInputRef.current?.click()}
-                >
-                  <Upload size={14} />
-                  {copy.replaceFile}
-                </ActionButton>
-                <ActionButton
-                  variant="ghost"
-                  disabled={cleaning}
-                  onClick={() => {
-                    setPhoto(null);
-                    setCleanResult(null);
-                    setError("");
-                  }}
-                >
-                  <Trash2 size={14} />
-                  {copy.clear}
-                </ActionButton>
-              </div>
-
-              {needsOrientationNormalization && (
-                <div className={styles.banner} role="status">
-                  <Info size={16} aria-hidden="true" />
-                  <div className={styles.bannerContent}>
-                    <p>{copy.orientationReencodeNotice}</p>
+                <div className={styles.quickStats}>
+                  <div className={styles.statItem}>
+                    <span className={styles.statLabel}>{copy.dimensionsLabel}</span>
+                    <span className={styles.statValue}>
+                      {report.visualWidth}×{report.visualHeight}
+                    </span>
+                  </div>
+                  <div className={styles.statItem}>
+                    <span className={styles.statLabel}>{copy.fileSizeLabel}</span>
+                    <span className={styles.statValue}>{formatBytes(photo.size)}</span>
+                  </div>
+                  <div className={styles.statItem}>
+                    <span className={styles.statLabel}>{copy.iccLabel}</span>
+                    <span className={styles.statValue}>
+                      {report.hasIccProfile
+                        ? copy.iccPresent.replace("{desc}", report.iccDescription || copy.iccEmbedded)
+                        : copy.iccMissing}
+                    </span>
                   </div>
                 </div>
-              )}
 
-              {cleanResult && (
-                <div className={styles.cleanSummary} role="status">
-                  <strong>
-                    <CheckCircle2 size={16} aria-hidden="true" />
-                    {copy.cleanSummaryTitle}
-                  </strong>
-                  <ul>
-                    <li>
-                      {cleanResult.removedCategories.length
-                        ? `${copy.cleanRemovedPrefix}: ${cleanResult.removedCategories.join(", ")}`
-                        : copy.cleanNoneRemoved}
-                    </li>
-                    {cleanResult.iccPreserved && <li>{copy.cleanIccKept}</li>}
-                    <li>
-                      {cleanResult.reencoded
-                        ? copy.cleanReencodedNote
-                        : copy.cleanLosslessNote}
-                    </li>
-                    <li>{copy.cleanVerifiedNote}</li>
-                  </ul>
-                </div>
-              )}
+                {needsOrientationNormalization && (
+                  <Alert variant="info">{copy.orientationReencodeNotice}</Alert>
+                )}
+
+                {cleanResult && (
+                  <Alert variant="success" title={copy.cleanSummaryTitle}>
+                    <ul className={styles.cleanList}>
+                      <li>
+                        {cleanResult.removedCategories.length
+                          ? `${copy.cleanRemovedPrefix}: ${cleanResult.removedCategories.join(", ")}`
+                          : copy.cleanNoneRemoved}
+                      </li>
+                      {cleanResult.iccPreserved && <li>{copy.cleanIccKept}</li>}
+                      <li>
+                        {cleanResult.reencoded
+                          ? copy.cleanReencodedNote
+                          : copy.cleanLosslessNote}
+                      </li>
+                      <li>{copy.cleanVerifiedNote}</li>
+                    </ul>
+                  </Alert>
+                )}
+              </div>
             </section>
 
             <section className={styles.card} aria-label={copy.metadataSectionTitle}>
-              <h2 className={styles.sectionTitle}>{copy.metadataSectionTitle}</h2>
+              <div className={styles.cardHeader}>
+                <span className={styles.cardTitleGroup}>
+                  <span className={`${styles.partDot} ${styles.partDotMetadata}`} aria-hidden="true" />
+                  <h2>{copy.metadataSectionTitle}</h2>
+                </span>
+              </div>
 
-              {report.hasGps && report.gps && (
-                <div className={styles.banner} data-tone="warning" role="alert">
-                  <MapPin size={17} aria-hidden="true" />
-                  <div className={styles.bannerContent}>
-                    <strong>{copy.gpsAlertTitle}</strong>
-                    <p>{copy.gpsAlertBody}</p>
-                  </div>
-                </div>
-              )}
+              <div className={styles.cardBody}>
+                {report.hasGps && report.gps && (
+                  <Alert
+                    variant="warning"
+                    title={copy.gpsAlertTitle}
+                    icon={<MapPin size={16} />}
+                  >
+                    {copy.gpsAlertBody}
+                  </Alert>
+                )}
 
-              {report.metadataParseError && (
-                <div className={styles.banner} data-tone="error" role="alert">
-                  <AlertTriangle size={17} aria-hidden="true" />
-                  <div className={styles.bannerContent}>
-                    <strong>{copy.parseErrorTitle}</strong>
-                    <p>{copy.parseErrorBody}</p>
-                  </div>
-                </div>
-              )}
+                {report.metadataParseError && (
+                  <Alert variant="error" title={copy.parseErrorTitle}>
+                    {copy.parseErrorBody}
+                  </Alert>
+                )}
 
-              {!report.hasAnyMetadata && !report.metadataParseError && (
-                <div className={styles.banner} role="status">
-                  <ShieldCheck size={17} aria-hidden="true" />
-                  <div className={styles.bannerContent}>
-                    <strong>{copy.noMetadataTitle}</strong>
-                    <p>{copy.noMetadataBody}</p>
-                  </div>
-                </div>
-              )}
+                {!report.hasAnyMetadata && !report.metadataParseError && (
+                  <Alert
+                    variant="success"
+                    title={copy.noMetadataTitle}
+                    icon={<ShieldCheck size={16} />}
+                  >
+                    {copy.noMetadataBody}
+                  </Alert>
+                )}
 
-              {detectedBlocks.length > 0 && (
-                <div className={styles.badgeList} aria-label={copy.detectedBlocks}>
-                  {detectedBlocks.map((b) => (
-                    <span
-                      key={b.label}
-                      className={styles.badge}
-                      data-sensitive={b.sensitive}
-                    >
-                      {b.label}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <dl className={styles.metaGrid}>
-                <div className={styles.metaRow}>
-                  <dt>{copy.cameraMake}</dt>
-                  <dd>{report.make ?? copy.notAvailable}</dd>
-                </div>
-                <div className={styles.metaRow}>
-                  <dt>{copy.cameraModel}</dt>
-                  <dd>{report.model ?? copy.notAvailable}</dd>
-                </div>
-                <div className={styles.metaRow}>
-                  <dt>{copy.captureTime}</dt>
-                  <dd>{report.dateTime ?? copy.notAvailable}</dd>
-                </div>
-                <div className={styles.metaRow}>
-                  <dt>{copy.orientation}</dt>
-                  <dd>{report.orientationLabel ?? copy.notAvailable}</dd>
-                </div>
-                <div className={styles.metaRow}>
-                  <dt>{copy.gpsCoords}</dt>
-                  <dd>
-                    {report.gps
-                      ? `${report.gps.latitude.toFixed(6)}, ${report.gps.longitude.toFixed(6)}`
-                      : copy.notAvailable}
-                  </dd>
-                </div>
-                <div className={styles.metaRow}>
-                  <dt>{copy.software}</dt>
-                  <dd>{report.software ?? copy.notAvailable}</dd>
-                </div>
-                {report.commentPreview && (
-                  <div className={styles.metaRow}>
-                    <dt>{copy.comment}</dt>
-                    <dd>{report.commentPreview}</dd>
+                {detectedBlocks.length > 0 && (
+                  <div className={styles.badgeList} aria-label={copy.detectedBlocks}>
+                    {detectedBlocks.map((b) => (
+                      <span
+                        key={b.label}
+                        className={styles.badge}
+                        data-sensitive={b.sensitive}
+                      >
+                        {b.label}
+                      </span>
+                    ))}
                   </div>
                 )}
-              </dl>
+
+                <dl className={styles.metaGrid}>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.cameraMake}</dt>
+                    <dd>{report.make ?? copy.notAvailable}</dd>
+                  </div>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.cameraModel}</dt>
+                    <dd>{report.model ?? copy.notAvailable}</dd>
+                  </div>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.captureTime}</dt>
+                    <dd>{report.dateTime ?? copy.notAvailable}</dd>
+                  </div>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.orientation}</dt>
+                    <dd>{report.orientationLabel ?? copy.notAvailable}</dd>
+                  </div>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.gpsCoords}</dt>
+                    <dd>
+                      {report.gps
+                        ? `${report.gps.latitude.toFixed(6)}, ${report.gps.longitude.toFixed(6)}`
+                        : copy.notAvailable}
+                    </dd>
+                  </div>
+                  <div className={styles.metaRow}>
+                    <dt>{copy.software}</dt>
+                    <dd>{report.software ?? copy.notAvailable}</dd>
+                  </div>
+                  {report.commentPreview && (
+                    <div className={styles.metaRow}>
+                      <dt>{copy.comment}</dt>
+                      <dd>{report.commentPreview}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
             </section>
           </div>
-        )}
 
-        {error && (
-          <p className={`${ui.notice} ${ui.error}`} role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+          {error ? <Alert variant="error">{error}</Alert> : null}
+        </div>
+      )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

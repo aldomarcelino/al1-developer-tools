@@ -16,133 +16,234 @@
   }
 }
 
-.introRow {
+/* Focused Canva-style Image Editor Studio (active once image/PDF is dropped) */
+.editorStage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  inline-size: 100%;
+  block-size: 100dvh;
+  background: var(--surface-inset);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.editorTopBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: -12px;
+  gap: 10px 14px;
+  min-block-size: 56px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
-.subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+.editorTopLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
 }
 
-.privacyBar {
-  display: flex;
+.editorTopRight {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin-inline-start: auto;
 }
 
-.privacyPill {
+.headerFilenameField {
+  inline-size: 190px;
+}
+
+.headerFilenameInput {
+  min-block-size: 34px !important;
+  padding: 5px 10px !important;
+  font-size: 0.82rem !important;
+  font-weight: 650 !important;
+}
+
+.headerQualityGroup {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: color-mix(in srgb, var(--palette-mint) 22%, var(--surface));
-  color: var(--text);
-  font-size: 12px;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.headerQualitySlider {
+  inline-size: 76px;
+}
+
+.headerMetaLabel {
+  font-size: 11.5px;
   font-weight: 700;
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-:global(:root[data-theme="dark"]) .privacyPill {
-  background: color-mix(in srgb, var(--palette-mint) 14%, var(--surface-elevated));
+.editorBrandBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
 }
 
-/* Upload Empty Workspace */
-.uploadHero {
+.editorStatusBar {
+  padding: 8px 14px 0;
+  background: var(--surface-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.editorBody {
   flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: 368px minmax(0, 1fr);
+}
+
+/* Left Docked Config Sidebar (Canva-style) */
+.configSidebar {
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebarHeader {
+  min-block-size: 52px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.sidebarTitle {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.sidebarHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.configSidebarBody {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 14px;
 }
 
-.categoryRow {
+.configGroup {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-}
-
-/* Two-Column Workspace matching Ramupod toolkit.module.css */
-.workspaceGrid {
-  display: grid;
-  grid-template-columns: minmax(320px, 39%) minmax(0, 61%);
-  gap: 24px;
-  align-items: start;
-}
-
-.configPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.previewColumn {
-  position: sticky;
-  top: 76px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.panel {
-  min-width: 0;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-tile);
-  background: var(--surface);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 
 .panelSection {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
-.panelTitle {
+.sectionHeading {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.82rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.docControlsRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.inlineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.accordionStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fullSelect {
+  inline-size: 100%;
+}
+
+.fullSelect :global(.select-trigger) {
+  inline-size: 100%;
 }
 
 /* Document List Chips */
 .docList {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .docChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-strong);
   background: var(--surface-elevated);
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
-  max-width: 220px;
+  max-inline-size: 200px;
 }
 
 .docChipActive {
@@ -151,10 +252,32 @@
   border-color: var(--selected-border);
 }
 
+.docChipBtn {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .docChipName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.docChipRemove {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 2px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
 /* Preset Pills */
@@ -199,7 +322,7 @@
   align-items: center;
   text-align: center;
   gap: 6px;
-  padding: 10px 8px;
+  padding: 9px 6px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -222,11 +345,11 @@
 }
 
 .layoutTitle {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
 }
 
-/* Fields matching toolkit.module.css */
+/* Fields */
 .field {
   display: flex;
   flex-direction: column;
@@ -243,27 +366,15 @@
   gap: 8px;
 }
 
-.input,
-.textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+.compactNumInput {
+  inline-size: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
-  font-family: inherit;
-}
-
-.textarea {
-  min-height: 92px;
-  resize: vertical;
-}
-
-.input:focus,
-.textarea:focus {
-  outline: none;
-  border-color: var(--focus-ring);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .sliderRow {
@@ -293,13 +404,61 @@
   box-shadow: 0 0 0 2px var(--palette-lime);
 }
 
-/* Preview Canvas Stage */
-.previewToolbar {
+.colorNativeInput {
+  width: 30px;
+  height: 26px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Right Canva-style Studio Canvas & Export Dock */
+.previewWorkspace {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: 100%;
+  background: var(--surface-inset);
+}
+
+.canvasToolbar {
+  min-block-size: 52px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.activeDocTitle {
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: var(--text);
+  max-inline-size: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.toolbarDivider {
+  inline-size: 1px;
+  block-size: 18px;
+  background: var(--border-strong);
+  margin-inline: 2px;
 }
 
 .toolGroup {
@@ -309,121 +468,99 @@
   gap: 6px;
 }
 
-.miniBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
+.zoomLabel {
   font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 40px;
+  text-align: center;
 }
 
-.miniBtn:hover {
-  border-color: var(--border-hover);
+.canvasStageWrapper {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 24px 12px;
+  gap: 10px;
+  overflow: hidden;
 }
 
-.miniBtnActive {
-  background: var(--selected-bg);
-  color: var(--selected-text);
-  border-color: var(--selected-border);
+.stageBanner {
+  max-inline-size: 680px;
+  inline-size: 100%;
+  margin-inline: auto;
+  flex-shrink: 0;
 }
 
 .canvasStage {
+  flex: 1;
+  min-block-size: 0;
   position: relative;
-  border-radius: var(--radius-popup);
-  border: 1px solid var(--border);
-  background: repeating-conic-gradient(
-      var(--surface-inset) 0% 25%,
-      var(--surface) 0% 50%
-    )
-    50% / 20px 20px;
-  min-height: 360px;
-  max-height: 64vh;
   overflow: auto;
+  overscroll-behavior: contain;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
 }
 
 .previewCanvas {
   display: block;
   max-width: 100%;
+  max-height: 100%;
   height: auto;
+  object-fit: contain;
   border-radius: 6px;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   touch-action: none;
 }
 
-.sampleBanner {
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--outline);
-  background: var(--palette-lime);
-  color: var(--ink);
+.stageHint {
   font-size: 12px;
-  font-weight: 800;
+  color: var(--muted);
+  margin: 0;
   text-align: center;
+  flex-shrink: 0;
 }
 
-.warningBox {
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--outline);
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 35%, var(--surface));
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
+.warningsStack {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+  max-inline-size: 760px;
+  inline-size: 100%;
+  margin-inline: auto;
+  flex-shrink: 0;
 }
 
-:global(:root[data-theme="dark"]) .warningBox {
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 14%, var(--surface));
-}
-
-.infoBox {
-  background: color-mix(in srgb, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)) 35%, var(--surface));
-}
-
-:global(:root[data-theme="dark"]) .infoBox {
-  background: color-mix(in srgb, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)) 14%, var(--surface));
+/* Multi-page PDF export strip */
+.pdfPagesBar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .hintText {
   font-size: 12px;
   color: var(--muted);
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
-/* Fullscreen Preview Modal */
-.fullscreenBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: color-mix(in srgb, var(--ink) 85%, transparent);
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  gap: 12px;
-}
-
-.fullscreenBody {
-  flex: 1;
-  overflow: auto;
-  display: flex;
+.fullscreenModalBody {
   align-items: center;
   justify-content: center;
+  background: var(--surface-inset);
 }
 
-/* FAQ Section */
+/* FAQ Section (visible only on landing screen) */
 .faqSection {
   margin-top: 12px;
   display: flex;
@@ -460,28 +597,62 @@
   line-height: 1.55;
 }
 
+@media (max-width: 1180px) {
+  .exportGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
-  .workspaceGrid {
+  .editorStage {
+    overflow-y: auto;
+  }
+
+  .editorBody {
     grid-template-columns: 1fr;
+    overflow: visible;
   }
-  .previewColumn {
-    position: static;
+
+  .previewWorkspace {
     order: -1;
+    block-size: auto;
   }
+
+  .canvasStageWrapper {
+    padding: 12px;
+  }
+
+  .canvasStage {
+    min-block-size: 300px;
+    max-block-size: 56dvh;
+  }
+
+  .configSidebar {
+    block-size: auto;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+  }
+
   .faqGrid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 640px) {
-  .panel {
-    padding: 16px;
+  .hideOnMobile {
+    display: none;
   }
+
+  .exportGrid {
+    grid-template-columns: 1fr;
+  }
+
   .layoutGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .canvasStage {
-    min-height: 260px;
-    padding: 8px;
+    min-block-size: 240px;
+    padding: 6px;
   }
 }

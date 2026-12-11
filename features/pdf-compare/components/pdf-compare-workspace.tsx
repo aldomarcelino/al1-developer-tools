@@ -3,22 +3,25 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useState } from "react";
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
   Download,
   GitCompareArrows,
-  Maximize2,
-  Minimize2,
-  RotateCcw,
+  PanelRightClose,
+  PanelRightOpen,
   Settings,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
@@ -33,7 +36,6 @@ import { PageNavigator, type PageFilter } from "./page-navigator";
 import { ComparisonSettingsDialog, ExportDialog } from "./settings-export-dialogs";
 import { UploadWorkspace } from "./upload-workspace";
 import styles from "../styles.module.css";
-import ui from "@/styles/shared/toolkit.module.css";
 
 const ALL_MODES: CompareMode[] = [
   "side-by-side",
@@ -73,9 +75,8 @@ export function PdfCompareWorkspace() {
   const [activePairId, setActivePairId] = useState<string>("");
   const [activeChangeId, setActiveChangeId] = useState<string | null>(null);
   const [pageFilter, setPageFilter] = useState<PageFilter>("all");
-  const [leftCollapsed, setLeftCollapsed] = useState(false);
+  const [sidebarTab, setSidebarTab] = useState<"changes" | "pages">("changes");
   const [rightCollapsed, setRightCollapsed] = useState(false);
-  const [focusMode, setFocusMode] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [syncScroll, setSyncScroll] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -114,6 +115,15 @@ export function PdfCompareWorkspace() {
 
   useEffect(() => {
     if (!summary) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [summary]);
+
+  useEffect(() => {
+    if (!summary) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (
@@ -139,8 +149,6 @@ export function PdfCompareWorkspace() {
         setZoom((z) => Math.min(2, Math.round((z + 0.2) * 10) / 10));
       } else if (e.key === "-") {
         setZoom((z) => Math.max(0.6, Math.round((z - 0.2) * 10) / 10));
-      } else if (e.key === "Escape" && focusMode) {
-        setFocusMode(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -181,7 +189,7 @@ export function PdfCompareWorkspace() {
     );
     if (blob) {
       downloadBlob(blob, `pdf-compare-p${activePair.originalPage ?? activePair.revisedPage}.png`);
-      showSnackbar("PNG snapshot downloaded.", "success");
+      showSnackbar(copy.pngDownloaded, "success");
     }
   };
 
@@ -194,7 +202,7 @@ export function PdfCompareWorkspace() {
     progress.stage === "preparing";
 
   return (
-    <div className={`workspace-page page-width ${ui.toolkit} ${styles.workspacePage}`}>
+    <div className={`workspace-page page-width ${styles.workspacePage}`}>
       <ToolHeader title={copy.title} icon={<GitCompareArrows size={22} />} />
 
       {!summary ? (
@@ -223,86 +231,89 @@ export function PdfCompareWorkspace() {
                   {copy.cancel}
                 </ActionButton>
               </div>
-              <progress
-                className={styles.progressBar}
-                value={progress.indeterminate ? undefined : progress.current}
-                max={progress.indeterminate ? undefined : Math.max(1, progress.total)}
-              />
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-label={copy.stages[progress.stage]}
+                aria-busy={progress.indeterminate || undefined}
+                aria-valuenow={progress.indeterminate ? undefined : progress.current}
+                aria-valuemin={0}
+                aria-valuemax={progress.indeterminate ? undefined : Math.max(1, progress.total)}
+              >
+                {progress.indeterminate ? (
+                  <div className={styles.progressFillIndeterminate} />
+                ) : (
+                  <div
+                    className={styles.progressFill}
+                    style={{
+                      width: `${Math.max(4, Math.min(100, (progress.current / Math.max(1, progress.total)) * 100))}%`,
+                    }}
+                  />
+                )}
+              </div>
             </div>
           )}
         </div>
       ) : (
-        <div className={styles.workspaceShell} data-focus={focusMode}>
-          <div className={styles.toolbar}>
-            <div className={styles.modeTabs} role="group" aria-label="Comparison modes">
-              {ALL_MODES.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={styles.modeBtn}
-                  aria-pressed={mode === m}
-                  onClick={() => setMode(m)}
-                >
-                  {copy.modes[m]}
-                </button>
-              ))}
+        <div className={styles.workspaceShell}>
+          <header className={styles.toolbar}>
+            <div className={styles.toolbarLeft}>
+              <ActionButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  resetAll();
+                  showSnackbar(copy.resetNotice, "info");
+                }}
+              >
+                <ArrowLeft size={14} />
+                {copy.startOver}
+              </ActionButton>
+
+              <SegmentedTabs
+                value={mode}
+                onChange={setMode}
+                size="sm"
+                ariaLabel="Comparison modes"
+                className={styles.modeTabsGroup}
+                options={ALL_MODES.map((m) => ({
+                  value: m,
+                  label: copy.modes[m],
+                }))}
+              />
             </div>
 
             <div className={styles.toolbarRight}>
-              <ActionButton variant="secondary" onClick={swapDocuments}>
+              <ActionButton
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  swapDocuments();
+                  showSnackbar(copy.swappedNotice, "info");
+                }}
+              >
                 <ArrowLeftRight size={14} />
                 {copy.swapDocs}
               </ActionButton>
               <ActionButton
+                size="sm"
                 variant="secondary"
                 onClick={() => setSettingsOpen(true)}
               >
                 <Settings size={14} />
                 {copy.settings}
               </ActionButton>
-              <ActionButton
-                variant="secondary"
-                onClick={() => setFocusMode((f) => !f)}
-              >
-                {focusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                {focusMode ? copy.exitFocus : copy.focusMode}
-              </ActionButton>
-              <ActionButton variant="primary" onClick={() => setExportOpen(true)}>
+              <ActionButton size="sm" variant="primary" onClick={() => setExportOpen(true)}>
                 <Download size={14} />
                 {copy.exportBtn}
               </ActionButton>
-              <ActionButton variant="ghost" onClick={resetAll}>
-                <RotateCcw size={14} />
-                {copy.startOver}
-              </ActionButton>
             </div>
-          </div>
-
-          <ComparisonSummaryStrip
-            copy={copy}
-            summary={summary}
-            onFilterPages={(f) => {
-              setPageFilter(f);
-              setLeftCollapsed(false);
-            }}
-          />
+          </header>
 
           <div
             className={styles.mainGrid}
-            data-left-collapsed={leftCollapsed}
             data-right-collapsed={rightCollapsed}
           >
-            <PageNavigator
-              copy={copy}
-              pairs={pairs}
-              activePairId={activePairId}
-              filter={pageFilter}
-              collapsed={leftCollapsed}
-              onToggleCollapse={() => setLeftCollapsed((c) => !c)}
-              onChangeFilter={setPageFilter}
-              onSelectPair={setActivePairId}
-            />
-
             <section className={styles.viewerCard} aria-label="Document viewer">
               <div className={styles.viewerSubbar}>
                 <span>
@@ -342,13 +353,16 @@ export function PdfCompareWorkspace() {
                     <ChevronLeft size={14} />
                     {copy.prevPage}
                   </ActionButton>
-                  <input
+                  <TextField
+                    variant="basic"
+                    mono
+                    hideLabel
+                    label="Page pair number"
                     type="number"
                     min={1}
                     max={pairs.length}
                     value={activeIndex + 1}
-                    aria-label="Page pair number"
-                    className={styles.pageInput}
+                    fieldClassName={styles.pageField}
                     onChange={(e) => {
                       const n = Number(e.target.value);
                       if (n >= 1 && n <= pairs.length) {
@@ -394,32 +408,96 @@ export function PdfCompareWorkspace() {
               </div>
             </section>
 
-            <ChangeListPanel
-              copy={copy}
-              changes={changes}
-              activeChangeId={activeChangeId}
-              collapsed={rightCollapsed}
-              onToggleCollapse={() => setRightCollapsed((c) => !c)}
-              onSelectChange={(chg: DetectedChange) => {
-                setActiveChangeId(chg.id);
-                setActivePairId(chg.pairId);
-              }}
-              onPrevChange={() => navigateChange(-1)}
-              onNextChange={() => navigateChange(1)}
-              onCopyChange={(chg) => {
-                const text = `[Orig ${chg.originalPage ?? "-"} -> Rev ${chg.revisedPage ?? "-"}] ${chg.beforeText} -> ${chg.afterText}`;
-                void navigator.clipboard.writeText(text);
-                showSnackbar(copy.copied, "success");
-              }}
-            />
+            {rightCollapsed ? (
+              <aside className={styles.collapsedRail} aria-label={copy.changesTitle}>
+                <ActionButton
+                  iconOnly
+                  aria-label={copy.changesTitle}
+                  onClick={() => setRightCollapsed(false)}
+                >
+                  <PanelRightOpen size={15} />
+                </ActionButton>
+              </aside>
+            ) : (
+              <aside className={styles.rightSidebar} aria-label={copy.changesTitle}>
+                <div className={styles.sidebarTop}>
+                  <SegmentedTabs
+                    value={sidebarTab}
+                    onChange={setSidebarTab}
+                    size="xs"
+                    ariaLabel="Inspector tabs"
+                    className={styles.sidebarTabsGroup}
+                    options={[
+                      { value: "changes", label: copy.changesTitle, badge: changes.length },
+                      { value: "pages", label: copy.navigatorTitle, badge: pairs.length },
+                    ]}
+                  />
+                  <ActionButton
+                    iconOnly
+                    size="sm"
+                    aria-label="Collapse sidebar"
+                    onClick={() => setRightCollapsed(true)}
+                  >
+                    <PanelRightClose size={14} />
+                  </ActionButton>
+                </div>
+
+                <div className={styles.sidebarSummary}>
+                  <ComparisonSummaryStrip
+                    copy={copy}
+                    summary={summary}
+                    onFilterPages={(f) => {
+                      setPageFilter(f);
+                      setSidebarTab("pages");
+                    }}
+                  />
+                </div>
+
+                <div className={styles.sidebarBody}>
+                  {sidebarTab === "changes" ? (
+                    <ChangeListPanel
+                      copy={copy}
+                      changes={changes}
+                      activeChangeId={activeChangeId}
+                      collapsed={false}
+                      embedded
+                      onToggleCollapse={() => setRightCollapsed(true)}
+                      onSelectChange={(chg: DetectedChange) => {
+                        setActiveChangeId(chg.id);
+                        setActivePairId(chg.pairId);
+                      }}
+                      onPrevChange={() => navigateChange(-1)}
+                      onNextChange={() => navigateChange(1)}
+                      onCopyChange={(chg) => {
+                        const text = `[Orig ${chg.originalPage ?? "-"} -> Rev ${chg.revisedPage ?? "-"}] ${chg.beforeText} -> ${chg.afterText}`;
+                        void navigator.clipboard.writeText(text);
+                        showSnackbar(copy.copied, "success");
+                      }}
+                    />
+                  ) : (
+                    <PageNavigator
+                      copy={copy}
+                      pairs={pairs}
+                      activePairId={activePairId}
+                      filter={pageFilter}
+                      collapsed={false}
+                      embedded
+                      onToggleCollapse={() => setRightCollapsed(true)}
+                      onChangeFilter={setPageFilter}
+                      onSelectPair={setActivePairId}
+                    />
+                  )}
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       )}
 
       {error && (
-        <p className={`${ui.notice} ${ui.error}`} role="alert">
+        <Alert variant="error" className={styles.statusAlert}>
           {error}
-        </p>
+        </Alert>
       )}
 
       {passwordNeeded && (
@@ -428,11 +506,13 @@ export function PdfCompareWorkspace() {
             <h2>{copy.passwordTitle}</h2>
           </div>
           <div className={styles.dialogBody}>
-            <input
+            <TextField
+              variant="basic"
               type="password"
+              hideLabel
+              label={copy.passwordTitle}
               value={passwordInput}
               placeholder={copy.passwordPlaceholder}
-              className={styles.colFilterInput}
               onChange={(e) => setPasswordInput(e.target.value)}
             />
             <div className={styles.cardActions}>

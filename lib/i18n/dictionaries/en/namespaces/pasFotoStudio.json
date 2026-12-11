@@ -1,0 +1,375 @@
+{
+  "camera": {
+    "noCameraSupport": "Your browser does not support direct camera access. Use the Upload Photo button.",
+    "cameraDenied": "Camera permission was denied or no camera is available. Allow camera access in your browser or upload a photo from your gallery.",
+    "dialogAria": "Camera Capture",
+    "heading": "Take ID Photo",
+    "closeAria": "Close",
+    "previewAlt": "Camera photo preview",
+    "tip1": "Face the camera straight at eye level with even lighting.",
+    "tip2": "Avoid harsh shadows on your face or background, and keep a neutral expression if required.",
+    "frontCamera": "Front Camera",
+    "rearCamera": "Rear Camera",
+    "timerOptions": [
+      {
+        "value": "0",
+        "label": "Instant"
+      },
+      {
+        "value": "3",
+        "label": "3s"
+      },
+      {
+        "value": "5",
+        "label": "5s"
+      }
+    ],
+    "takePhoto": "Take Photo",
+    "retake": "Retake",
+    "usePhoto": "Use This Photo"
+  },
+  "exportStage": {
+    "targetPresets": [
+      {
+        "value": "none",
+        "label": "No limit"
+      },
+      {
+        "value": "100",
+        "label": "< 100 KB"
+      },
+      {
+        "value": "200",
+        "label": "< 200 KB"
+      },
+      {
+        "value": "300",
+        "label": "< 300 KB"
+      },
+      {
+        "value": "500",
+        "label": "< 500 KB"
+      },
+      {
+        "value": "1024",
+        "label": "< 1 MB"
+      },
+      {
+        "value": "custom",
+        "label": "Custom"
+      }
+    ],
+    "targetWarning": "Smallest achievable size is {actual} at {w}×{h} px.",
+    "downloadedFile": "Downloaded {name}.{ext} ({size}).",
+    "downloadedZip": "Downloaded {count} ID photos in ZIP.",
+    "copiedClipboard": "ID photo copied to clipboard.",
+    "clipboardUnsupported": "Image clipboard is not supported in this browser.",
+    "shareTitle": "ID Photo Studio",
+    "printPdfDownloaded": "Print-ready PDF sheet downloaded.",
+    "printImageDownloaded": "Print sheet {fmt} downloaded.",
+    "printDocTitle": "Print ID Photo",
+    "backToEditor": "Back to Editor",
+    "digitalAria": "Download Digital File",
+    "digitalTitle": "1. Digital ID Photo File",
+    "estimatedSize": "Estimated size:",
+    "exifHint": "EXIF & GPS metadata are stripped automatically.",
+    "fileFormat": "File Format",
+    "imageQuality": "Image Quality",
+    "targetSizeOptional": "Target File Size (Optional)",
+    "targetAchieved": "Target achieved ({actual}) without resizing {w}×{h} px.",
+    "filename": "File Name",
+    "processingBatch": "Processing {done}/{total}...",
+    "cancel": "Cancel",
+    "downloadFmt": "Download {fmt}",
+    "downloadAllZip": "Download All ({count} ZIP)",
+    "copy": "Copy",
+    "share": "Share",
+    "printAria": "Print-Ready Sheet",
+    "printTitle": "2. Print-Ready Sheet ({paper})",
+    "configureSheet": "Configure Sheet",
+    "paperLabel": "Paper:",
+    "totalPhotosLabel": "Total photos:",
+    "pagesSuffixSingular": "({n} page)",
+    "pagesSuffixPlural": "({n} pages)",
+    "efficiencyLabel": "Paper efficiency:",
+    "overflowWarning": "{count} photo(s) exceed the selected paper size. Reduce margins or pick a larger paper.",
+    "downloadPrintPdf": "Download Print-Ready PDF",
+    "browserPrint": "Browser Print",
+    "printTipStrong": "Print Tip:",
+    "printTip1": " Print at 100% scale or ",
+    "printTipActual": "Actual Size",
+    "printTip2": ". Disable ",
+    "printTipFit": "Fit to Page",
+    "printTip3": " so ID photo dimensions stay exact. Printer margins may affect paper edges."
+  },
+  "landing": {
+    "illusFrame1": "Regular Photo",
+    "illusFrame2": "Change Background",
+    "illusFrame3": "Print-Ready Sheet",
+    "dropTitle": "Upload a portrait photo for your ID photo",
+    "dropDesc": "Supports JPG, PNG, WebP, and HEIC/HEIF from your gallery or camera.",
+    "dropHint": "All photos are processed locally in your browser — up to 30 MB per photo.",
+    "uploadBtn": "Upload Photo",
+    "takePhotoBtn": "Take Photo",
+    "trySampleBtn": "Try Sample Photo",
+    "heroAria": "Pas Foto Studio workflow overview",
+    "heroLead": "Turn ordinary portraits into official ID photos, swap background colors, adjust sizes, and print in minutes.",
+    "trustBadges": [
+      {
+        "key": "device",
+        "label": "Processed on your device"
+      },
+      {
+        "key": "noreg",
+        "label": "No registration"
+      },
+      {
+        "key": "free",
+        "label": "Free to use"
+      },
+      {
+        "key": "print",
+        "label": "Print-ready"
+      }
+    ],
+    "faqTitle": "Quick Guide to Pas Foto Studio",
+    "faqs": [
+      {
+        "q": "How do I create an ID photo online here?",
+        "a": "Upload a portrait or take one with your camera, pick a size (such as 2x3, 3x4, or 4x6 cm), remove and replace the background color, then download a digital file or print-ready sheet."
+      },
+      {
+        "q": "What is the difference between 4×6 cm and 4R paper?",
+        "a": "4×6 cm is the ID photo size (40×60 mm), while 4R is a photo print paper size (4×6 inches or ~10.16×15.24 cm) that can fit multiple ID photos on one sheet."
+      },
+      {
+        "q": "Are my photos sent to a server?",
+        "a": "No. All image processing, background removal, color adjustments, and PDF generation run 100% in temporary browser memory without uploading photos anywhere."
+      },
+      {
+        "q": "Are the photos guaranteed to pass CPNS or passport checks?",
+        "a": "Every institution has its own detailed rules (background color, face proportion, or lighting). Always verify official requirements before submitting or printing."
+      }
+    ]
+  },
+  "workspace": {
+    "toolTitle": "ID Photo Studio",
+    "errors": {
+      "UNSUPPORTED_FORMAT": "Unsupported photo format. Use JPG, PNG, WebP, or HEIC.",
+      "EMPTY_FILE": "Photo file is empty (0 bytes). Choose another photo.",
+      "FILE_TOO_LARGE": "File size exceeds the 30 MB limit per photo.",
+      "MEMORY_ERROR": "Not enough device memory to process this photo.",
+      "DEFAULT": "Photo is corrupted or cannot be opened in the browser.",
+      "GENERIC": "Failed to load photo. Please try another file."
+    },
+    "resetSnack": "Studio reset. All temporary photos have been cleared.",
+    "stepsAria": "ID Photo Studio steps",
+    "steps": [
+      [
+        "upload",
+        "1. Upload Photo"
+      ],
+      [
+        "edit",
+        "2. Edit Photo"
+      ],
+      [
+        "export",
+        "3. Download & Print"
+      ]
+    ],
+    "resetStudio": "Reset Studio",
+    "confirmTitle": "Reset ID Photo Studio?",
+    "confirmDesc": "All uploaded photos and temporary edits will be removed from browser memory."
+  },
+  "editor": {
+    "toolLabels": {
+      "size": "Size",
+      "background": "Background",
+      "position": "Position",
+      "adjust": "Adjust",
+      "refine": "Refine",
+      "print": "Print"
+    },
+    "notices": {
+      "reset": "Photo settings restored to defaults.",
+      "bgRemoved": "Background separated locally.",
+      "bgFailed": "Failed to process background. Try refining manually.",
+      "autoEnhance": "Light auto-enhancement applied.",
+      "smartFit": "Face position adjusted automatically."
+    },
+    "uploadBtn": "Upload",
+    "selectPhotoAria": "Select photo",
+    "undo": "Undo",
+    "redo": "Redo",
+    "reset": "Reset",
+    "showResult": "Show Result",
+    "original": "Original",
+    "fullscreenAria": "Fullscreen",
+    "downloadPrintBtn": "Download & Print",
+    "toolRailAria": "ID photo editing tools",
+    "paperMeta": "Paper {paper} · {w} × {h} cm",
+    "guidesBtn": "Guides",
+    "guideLabels": [
+      [
+        "centerLine",
+        "Center line"
+      ],
+      [
+        "eyeLevel",
+        "Eye level line"
+      ],
+      [
+        "headBoundary",
+        "Head top boundary"
+      ],
+      [
+        "shoulderLine",
+        "Shoulder line"
+      ],
+      [
+        "ruleOfThirds",
+        "Rule of thirds"
+      ],
+      [
+        "safeArea",
+        "Cut safe area"
+      ]
+    ],
+    "prevPage": "Previous",
+    "pageOf": "Page {cur} / {total}",
+    "nextPage": "Next",
+    "kindDimension": "Dimension check",
+    "kindVisual": "Visual estimate",
+    "propsAria": "Active tool settings",
+    "sizeTitle": "ID Photo Size & DPI",
+    "customSize": "Custom Size",
+    "customUnitsHint": "cm / mm / inch / px",
+    "widthLabel": "Width",
+    "heightLabel": "Height",
+    "unitOptions": [
+      {
+        "value": "cm",
+        "label": "cm"
+      },
+      {
+        "value": "mm",
+        "label": "mm"
+      },
+      {
+        "value": "in",
+        "label": "in"
+      },
+      {
+        "value": "px",
+        "label": "px"
+      }
+    ],
+    "dpiLabel": "Print Resolution (DPI)",
+    "sizeHint": "Physical print dimensions and pixel sizes vary by institution. Make sure to match your target institution's requirements.",
+    "bgTitle": "ID Photo Background",
+    "removingBg": "Removing background... {pct}%",
+    "cancel": "Cancel",
+    "reprocessBg": "Reprocess Background Removal",
+    "autoRemoveBg": "Auto Remove Background",
+    "bgColorLabel": "Background Color",
+    "transparentAria": "Transparent",
+    "transparentTitle": "Transparent (PNG)",
+    "customColorAria": "Choose custom color",
+    "recentColors": "Recently Used Colors",
+    "bgHint": "Red (#ff0000) and Blue (#eea6f2) are popular defaults, though exact color requirements always depend on the receiving institution.",
+    "positionTitle": "Position & Framing",
+    "smartFitBtn": "Smart Fit Face",
+    "zoomLabel": "Zoom",
+    "straightenLabel": "Straighten",
+    "rotate90": "Rotate 90°",
+    "flipHorizontal": "Flip Horizontal",
+    "recenter": "Recenter",
+    "dragHint": "Drag the photo directly on the canvas to adjust face position.",
+    "adjustTitle": "Photo Adjustments",
+    "autoEnhanceBtn": "Light Auto Enhance",
+    "adjustSliders": [
+      [
+        "brightness",
+        "Brightness",
+        -60,
+        60
+      ],
+      [
+        "contrast",
+        "Contrast",
+        -60,
+        60
+      ],
+      [
+        "exposure",
+        "Exposure",
+        -60,
+        60
+      ],
+      [
+        "saturation",
+        "Saturation",
+        -80,
+        80
+      ],
+      [
+        "warmth",
+        "Warmth",
+        -60,
+        60
+      ],
+      [
+        "highlights",
+        "Highlights",
+        -60,
+        60
+      ],
+      [
+        "shadows",
+        "Shadows",
+        -60,
+        60
+      ],
+      [
+        "sharpness",
+        "Sharpness",
+        0,
+        100
+      ]
+    ],
+    "resetAdjustments": "Reset Adjustments",
+    "refineTitle": "Refine Mask Edges",
+    "refineNeedBg": "Remove the background first to enable the refine brush.",
+    "removeBgBtn": "Remove Background",
+    "eraseBgBtn": "Erase Background",
+    "restoreSubjectBtn": "Restore Subject",
+    "brushSize": "Brush Size",
+    "edgeHardness": "Edge Hardness",
+    "inspectMask": "View Black-White Mask",
+    "resetMask": "Reset Mask",
+    "printDesignerTitle": "Print Sheet Designer",
+    "paperSizeLabel": "Paper Size",
+    "customCm": "Custom (cm)",
+    "widthCmLabel": "Width (cm)",
+    "heightCmLabel": "Height (cm)",
+    "orientations": [
+      {
+        "value": "portrait",
+        "label": "Portrait"
+      },
+      {
+        "value": "landscape",
+        "label": "Landscape"
+      }
+    ],
+    "sizeQtyMix": "Size & Quantity Mix",
+    "cutGuides": "Cut guide lines",
+    "cropMarks": "Corner crop marks",
+    "autoRotatePack": "Auto-rotate photos to save paper",
+    "continueExport": "Continue to Download & Print",
+    "mobileNavAria": "Mobile editor navigation",
+    "fullscreenDialogAria": "Fullscreen Preview",
+    "close": "Close"
+  }
+}

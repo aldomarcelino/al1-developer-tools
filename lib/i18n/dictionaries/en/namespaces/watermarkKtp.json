@@ -1,0 +1,222 @@
+{
+  "title": "Watermark KTP & KK",
+  "description": "Protect your personal ID documents with a watermark before sharing them with third parties.",
+  "privacyBadges": [
+    "100% processed on your device",
+    "Documents never leave your browser",
+    "Free, no sign-up required"
+  ],
+  "steps": [
+    "1. Upload document",
+    "2. Customize watermark",
+    "3. Download document"
+  ],
+  "upload": {
+    "title": "Drag & drop ID photos, family cards, or PDFs here",
+    "description": "Supports JPG, PNG, WebP, and multi-page PDFs. Everything runs locally in your browser.",
+    "hint": "Max 25 MB per image or 50 MB per PDF (up to 30 pages).",
+    "browse": "Choose files",
+    "camera": "Take photo",
+    "trySample": "Try sample mock ID",
+    "addMore": "Add document",
+    "replace": "Replace file",
+    "clearAll": "Clear All Documents",
+    "clearConfirmTitle": "Clear all documents from memory?",
+    "clearConfirmDesc": "All loaded documents, redactions, and previews will be immediately cleared from browser memory.",
+    "clearConfirmBtn": "Clear all",
+    "categoryLabel": "Document type (optional)",
+    "sampleBadge": "Fictional Sample — Not a Real Document",
+    "progressLabel": "Processing page {done} of {total}...",
+    "cancelLoad": "Cancel",
+    "removeDocAria": "Remove {name}"
+  },
+  "categories": {
+    "ktp": "ID Card (KTP)",
+    "kk": "Family Card (KK)",
+    "sim": "Driver's License (SIM)",
+    "npwp": "Tax ID (NPWP)",
+    "paspor": "Passport",
+    "ijazah": "Diploma / Certificate",
+    "other": "Other document"
+  },
+  "presets": {
+    "lamaran-kerja": "Job application",
+    "verifikasi-akun": "Account verification",
+    "pembukaan-rekening": "Bank account opening",
+    "pengajuan-kredit": "Loan / credit application",
+    "administrasi-kampus": "University administration",
+    "pendaftaran-sekolah": "School enrollment",
+    "administrasi-pernikahan": "Marriage registration",
+    "sewa-properti": "Property rental",
+    "administrasi-pemerintahan": "Government administration",
+    "verifikasi-pelanggan": "Customer verification",
+    "lainnya": "Other purpose"
+  },
+  "layouts": {
+    "diagonal": {
+      "title": "Diagonal",
+      "desc": "A single angled watermark across the document."
+    },
+    "repeated": {
+      "title": "Repeated",
+      "desc": "Tiled pattern that is harder to crop out."
+    },
+    "centered": {
+      "title": "Centered",
+      "desc": "One focused watermark in the center of the document."
+    },
+    "horizontal": {
+      "title": "Horizontal",
+      "desc": "Straight horizontal text positioned where you choose."
+    },
+    "border": {
+      "title": "Border",
+      "desc": "Placed along the edges (easier to crop out)."
+    }
+  },
+  "editor": {
+    "docsSummary": "Documents ({count})",
+    "perDocCustom": "Use custom watermark for this document",
+    "modeAriaLabel": "Watermark text mode",
+    "modeQuick": "Quick Mode",
+    "modeCustom": "Custom Mode",
+    "purposeLabel": "Purpose",
+    "recipientLabel": "Company or organization name",
+    "recipientPlaceholder": "e.g. Acme Corp / Example Bank",
+    "dateLabel": "Date of use",
+    "includeDate": "Include date in watermark",
+    "notesLabel": "Additional notes (optional)",
+    "notesPlaceholder": "e.g. For HR verification only",
+    "customTextLabel": "Watermark text (multi-line supported)",
+    "customTextPlaceholder": "FOR JOB APPLICATION ONLY\nACME CORP\n07 DECEMBER 2026",
+    "uppercase": "All uppercase",
+    "insertDate": "Insert today's date",
+    "layoutTitle": "Layout Style",
+    "appearanceTitle": "Basic Appearance",
+    "colorLabel": "Text color",
+    "pickColorAria": "Choose color {color}",
+    "opacityLabel": "Opacity",
+    "fontSizeLabel": "Font size",
+    "rotationLabel": "Rotation",
+    "rotationDegreesAria": "Rotation (degrees)",
+    "fontWeightLabel": "Font weight",
+    "fontWeights": {
+      "500": "Medium",
+      "600": "Semibold",
+      "700": "Bold",
+      "800": "Extra"
+    },
+    "textAlignLabel": "Text alignment",
+    "textAlignOptions": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "advancedTitle": "Advanced Settings",
+    "horizontalSpacing": "Horizontal spacing",
+    "verticalSpacing": "Vertical spacing",
+    "patternDensity": "Pattern density",
+    "patternDensityOptions": {
+      "1": "Sparse",
+      "2": "Medium",
+      "3": "Dense"
+    },
+    "lineHeight": "Line height",
+    "letterSpacing": "Letter spacing",
+    "textOutline": "White text outline",
+    "textBackground": "Subtle text background",
+    "fontFamily": "Font family",
+    "resetDefaults": "Reset to defaults",
+    "redactionTitle": "Redact / Hide Sensitive Info (Optional)",
+    "redactionDesc": "Drag a box on the preview to permanently cover sensitive details. Note: some institutions require unredacted documents.",
+    "redactionDraw": "Draw redaction box",
+    "redactionStop": "Done drawing",
+    "redactionColor": "Redaction color",
+    "redactionColorAria": "Redaction color {color}",
+    "redactionUndo": "Undo",
+    "redactionRedo": "Redo",
+    "redactionClear": "Clear page redactions"
+  },
+  "preview": {
+    "title": "Document Preview",
+    "compareBefore": "View Original",
+    "compareAfter": "View Watermarked",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom",
+    "fullscreen": "Fullscreen",
+    "closeFullscreen": "Close",
+    "rotate": "Rotate 90°",
+    "dragHint": "Drag the watermark text directly on the preview to reposition it.",
+    "redactHint": "Redaction mode active: drag a box over any area to cover permanently.",
+    "prevPageAria": "Previous page",
+    "nextPageAria": "Next page",
+    "prevDocAria": "Previous document",
+    "nextDocAria": "Next document",
+    "pageOf": "Page {current} of {total}",
+    "docOf": "Document {current} of {total}",
+    "pageShort": "Pg. {num}",
+    "pdfPagesApplyAll": "Apply to all PDF pages",
+    "pdfPagesSelect": "Select pages for PDF export"
+  },
+  "exportPanel": {
+    "title": "Download Document",
+    "formatLabel": "Format",
+    "qualityLabel": "JPG quality",
+    "estimatedSize": "Estimated size",
+    "filenameLabel": "Filename",
+    "downloadOne": "Download this document",
+    "downloadAllZip": "Download all ({count} files ZIP)",
+    "share": "Share",
+    "processing": "Preparing file...",
+    "successDownload": "Document downloaded.",
+    "flattenedNote": "Watermarks and redactions are permanently flattened into image pixels. PDF export rasterizes pages so text is no longer searchable, and original file metadata is stripped.",
+    "legalNote": "Watermarking helps deter misuse, though it cannot guarantee immunity against advanced image manipulation."
+  },
+  "warnings": {
+    "empty-text": "Watermark text is empty. Enter a purpose or custom text to protect your document.",
+    "too-faint": "Opacity below 10% makes the watermark too faint and easy to overlook.",
+    "too-opaque": "Opacity above 70% may obscure important document details and cause rejection.",
+    "outside-bounds": "The watermark position is too close to or outside the document edges.",
+    "border-croppable": "Edge-only watermarks are easier to crop out. Consider Diagonal or Repeated layouts."
+  },
+  "errors": {
+    "UNSUPPORTED_TYPE": "Unsupported file format. Use JPG, PNG, WebP, or PDF.",
+    "EMPTY_FILE": "File is empty (0 bytes). Choose another document.",
+    "FILE_TOO_LARGE": "File size exceeds the limit (max 25 MB image / 50 MB PDF).",
+    "CORRUPT_IMAGE": "Image is corrupted or cannot be read by the browser.",
+    "CORRUPT_PDF": "PDF file is corrupted or has an invalid format.",
+    "PASSWORD_PDF": "PDF is password-protected. Unlock the PDF before uploading.",
+    "TOO_MANY_PAGES": "PDF has too many pages (maximum 30 pages).",
+    "CANCELLED": "Operation cancelled.",
+    "MEMORY_ERROR": "Not enough device memory to process this document. Try a smaller resolution.",
+    "EXPORT_FAILED": "Failed to export document. Please try again."
+  },
+  "faqTitle": "ID Watermarking Guide & FAQ",
+  "faqs": [
+    {
+      "q": "What is an ID watermark?",
+      "a": "An ID watermark is a semi-transparent text overlay added to a photo or scan of an ID card to state the intended purpose, recipient name, and date shared."
+    },
+    {
+      "q": "Why should I watermark personal documents?",
+      "a": "Watermarking helps prevent unauthorized reuse of your ID card, family card, or driver's license photos—for example, fraudulent loan or account sign-ups."
+    },
+    {
+      "q": "What details should I include in the watermark?",
+      "a": "Include the specific purpose (e.g., FOR JOB APPLICATION ONLY), the recipient company or institution, and the date. Avoid putting your ID number or extra sensitive data in the watermark text."
+    },
+    {
+      "q": "Are my documents uploaded to a server?",
+      "a": "No. Reading files, rendering watermarks, applying redactions, and generating exports happen 100% in your browser's temporary memory and disappear as soon as you close or reload the page."
+    },
+    {
+      "q": "Can a watermark be removed?",
+      "a": "Watermarks flattened into image pixels cannot be removed with standard PDF or document editors, though they are not an absolute guarantee against advanced image editing. Always verify the recipient before sending."
+    },
+    {
+      "q": "Do all institutions accept watermarked IDs?",
+      "a": "Many companies and platforms accept watermarked IDs as long as your ID number, photo, and key details remain clearly legible. Some banks or government agencies may require unredacted documents or have specific rules."
+    }
+  ]
+}

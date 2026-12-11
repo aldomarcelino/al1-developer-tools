@@ -132,6 +132,7 @@ export function RegexWorkspace() {
 
       {/* Quick Pattern Template Chips Bar */}
       <div className="regex-template-chips">
+        <span className="sample-bar-label">{copy.examplesLabel}</span>
         {patternLibrary.map((tmpl) => (
           <button
             key={templateCopy[tmpl.name].name}

@@ -3,13 +3,16 @@
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
-import { useEffect, useRef, useState } from "react";
-import { Download, ImageUp, Trash2, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Download, Images, ImageUp, Plus, Trash2, Upload } from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { Alert } from "@/components/ui/alert";
+import { SegmentedTabs, type TabOption } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
 import { createZip } from "@/lib/browser/zip";
 import { formatBytes } from "@/lib/format/file-size";
@@ -21,107 +24,7 @@ import {
   HEIC_MAX_RESULT_BYTES,
   validateHeicFile,
 } from "../lib/validation";
-import ui from "@/styles/shared/toolkit.module.css";
 import styles from "../styles.module.css";
-
-const copyByLocale = {
-  en: {
-    skippedMsg: (n: number) => `${n} file(s) skipped. Limit: 20 files and 100 MB total.`,
-    batchExceeds: "Batch output exceeds 150 MB. Remove some files and retry.",
-    conversionFailed: "Conversion failed.",
-    decoderError: "Could not load the local decoder. Reload the page and try again.",
-    zipError:
-      "Could not create the ZIP. Download files individually or try a smaller batch.",
-    introHint:
-      "Make iPhone and HEIF photos easier to share. Convert one image or a batch, entirely on your device.",
-    dropLabel: "Add HEIC images",
-    dropTitle: "Drop HEIC or HEIF photos here",
-    dropDesc: "Up to 20 files · 20 MB per file · 100 MB combined",
-    chooseFiles: "Choose files",
-    settingsAria: "Conversion settings",
-    settingsTitle: "Conversion settings",
-    outputFormat: "Output format",
-    formatOptions: [
-      { value: "image/jpeg", label: "JPG · smaller, easy to share" },
-      { value: "image/png", label: "PNG · lossless output" },
-    ],
-    jpgQuality: (q: number) => `JPG quality · ${q}%`,
-    qualityHint:
-      "PNG is generally larger and ignores JPG quality. Conversion exports the primary still image; photo metadata and Live Photo motion are not preserved.",
-    convertFiles: (n: number) => `Convert ${n > 1 ? `${n} files` : "image"}`,
-    stopConversion: "Stop conversion",
-    serialHint:
-      "One file is processed at a time. The decoder does not report a precise per-file percentage.",
-    queueAria: "File queue",
-    queueTitle: (n: number) => `File queue · ${n}`,
-    clearAll: "Clear all",
-    clearAllFiles: "Clear all files",
-    emptyQueue: "Your selected photos and converted downloads will appear here.",
-    statusSummary: (ready: number, failed: number, busy: boolean) =>
-      `${ready} ready · ${failed} failed${busy ? " · Converting…" : ""}`,
-    progressAria: "Batch conversion progress",
-    statuses: {
-      queued: "Queued",
-      converting: "Converting…",
-      ready: "Ready",
-      error: "Failed",
-    },
-    removeFile: (name: string) => `Remove ${name}`,
-    download: "Download",
-    downloadAllZip: (n: number) => `Download all (${n}) · ZIP`,
-    downloadSingle: "Download converted image",
-    privacyNote:
-      "Your files are processed locally in your browser. They are not uploaded to our server.",
-  },
-  id: {
-    skippedMsg: (n: number) => `${n} file dilewati. Batas: maks. 20 file dan total 100 MB.`,
-    batchExceeds: "Total hasil melebihi 150 MB. Hapus beberapa file lalu coba lagi.",
-    conversionFailed: "Konversi gagal.",
-    decoderError: "Decoder lokal gagal dimuat. Muat ulang halaman lalu coba lagi.",
-    zipError:
-      "Gagal membuat arsip ZIP. Unduh file satu per satu atau kurangi jumlah file.",
-    introHint:
-      "Ubah foto HEIC iPhone atau HEIF agar mudah dibuka di mana saja. Konversi satuan maupun sekaligus langsung di perangkat Anda.",
-    dropLabel: "Tambah gambar HEIC",
-    dropTitle: "Taruh foto HEIC atau HEIF di sini",
-    dropDesc: "Maks. 20 file · 20 MB per file · total 100 MB",
-    chooseFiles: "Pilih file",
-    settingsAria: "Pengaturan konversi",
-    settingsTitle: "Pengaturan konversi",
-    outputFormat: "Format hasil",
-    formatOptions: [
-      { value: "image/jpeg", label: "JPG · ukuran ringkas, mudah dibagikan" },
-      { value: "image/png", label: "PNG · kualitas tanpa kompresi" },
-    ],
-    jpgQuality: (q: number) => `Kualitas JPG · ${q}%`,
-    qualityHint:
-      "PNG umumnya berukuran lebih besar dan mengabaikan setelan kualitas JPG. Hanya frame foto utama yang diekspor; metadata dan animasi Live Photo tidak ikut tersimpan.",
-    convertFiles: (n: number) => (n > 1 ? `Konversi ${n} file` : "Konversi gambar"),
-    stopConversion: "Hentikan proses",
-    serialHint:
-      "File diproses satu per satu secara berurutan agar tetap ringan di memori browser.",
-    queueAria: "Antrean file",
-    queueTitle: (n: number) => `Antrean file · ${n}`,
-    clearAll: "Bersihkan semua",
-    clearAllFiles: "Hapus semua file",
-    emptyQueue: "Foto yang dipilih dan hasil konversinya akan muncul di sini.",
-    statusSummary: (ready: number, failed: number, busy: boolean) =>
-      `${ready} siap · ${failed} gagal${busy ? " · Sedang mengonversi…" : ""}`,
-    progressAria: "Progres konversi batch",
-    statuses: {
-      queued: "Menunggu",
-      converting: "Mengonversi…",
-      ready: "Selesai",
-      error: "Gagal",
-    },
-    removeFile: (name: string) => `Hapus ${name}`,
-    download: "Unduh",
-    downloadAllZip: (n: number) => `Unduh semua (${n}) · ZIP`,
-    downloadSingle: "Unduh gambar hasil konversi",
-    privacyNote:
-      "Semua file diproses langsung di browser Anda tanpa pernah diunggah ke server.",
-  },
-} as const;
 
 type Item = {
   id: string;
@@ -130,22 +33,27 @@ type Item = {
   error?: string;
   result?: { blob: Blob; name: string; url: string };
 };
+
 export function HeicWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.heicConverter;
   const [items, setItems] = useState<Item[]>([]);
   const [format, setFormat] = useState<ImageMime>("image/jpeg");
   const [quality, setQuality] = useState(90);
-  const [busy, setBusy] = useState(false),
-    [zipping, setZipping] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [zipping, setZipping] = useState(false);
   const [message, setMessage] = useState("");
-  const queue = useRef<Item[]>([]),
-    controller = useRef<AbortController | null>(null);
+  const queue = useRef<Item[]>([]);
+  const controller = useRef<AbortController | null>(null);
   const mounted = useRef(true);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
   const update = (next: Item[]) => {
     queue.current = next;
     setItems(next);
   };
+
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -156,11 +64,13 @@ export function HeicWorkspace() {
       });
     };
   }, []);
+
   function add(files: File[]) {
     if (controller.current || zipping) return;
     const next = [...queue.current];
-    let bytes = next.reduce((n, i) => n + i.file.size, 0),
-      skipped = 0;
+    let bytes = next.reduce((n, i) => n + i.file.size, 0);
+    let skipped = 0;
+    let added = 0;
     for (const file of files) {
       if (next.length >= HEIC_MAX_FILES || bytes + file.size > HEIC_MAX_TOTAL_BYTES) {
         skipped++;
@@ -179,10 +89,21 @@ export function HeicWorkspace() {
         error,
       });
       bytes += file.size;
+      added++;
     }
     update(next);
-    setMessage(skipped ? c.skippedMsg(skipped) : "");
+    if (skipped) {
+      const msg = c.skippedMsg.replace("{n}", String(skipped));
+      setMessage(msg);
+      showSnackbar(msg, "error");
+    } else {
+      setMessage("");
+      if (added > 0) {
+        showSnackbar(c.addedNotice.replace("{n}", String(added)), "success");
+      }
+    }
   }
+
   useToolFile("heic-to-jpg", (source) => add([source]));
 
   function remove(id?: string) {
@@ -192,14 +113,15 @@ export function HeicWorkspace() {
     });
     update(id ? queue.current.filter((i) => i.id !== id) : []);
     setMessage("");
+    if (!id) showSnackbar(c.clearedNotice, "info");
   }
+
   async function convert() {
     if (controller.current) return;
     const abort = new AbortController();
     controller.current = abort;
     setBusy(true);
     setMessage("");
-    // Start fresh on explicit conversion, keeping every file tied to one settings snapshot.
     queue.current.forEach((i) => {
       if (i.result) URL.revokeObjectURL(i.result.url);
     });
@@ -213,6 +135,7 @@ export function HeicWorkspace() {
     );
     const used = new Set<string>();
     let bytes = 0;
+    let readyCount = 0;
     try {
       const { convertHeic } = await import("../lib/convert");
       for (const item of [...queue.current]) {
@@ -228,6 +151,7 @@ export function HeicWorkspace() {
           if (bytes + blob.size > HEIC_MAX_RESULT_BYTES)
             throw new Error(c.batchExceeds);
           bytes += blob.size;
+          readyCount++;
           trackToolUsed("heic-to-jpg");
           const result = {
             blob,
@@ -254,8 +178,14 @@ export function HeicWorkspace() {
           );
         }
       }
+      if (mounted.current && readyCount > 0 && !abort.signal.aborted) {
+        showSnackbar(c.convertedNotice.replace("{ready}", String(readyCount)), "success");
+      }
     } catch {
-      if (mounted.current) setMessage(c.decoderError);
+      if (mounted.current) {
+        setMessage(c.decoderError);
+        showSnackbar(c.decoderError, "error");
+      }
     } finally {
       if (mounted.current) {
         update(
@@ -268,13 +198,28 @@ export function HeicWorkspace() {
       if (controller.current === abort) controller.current = null;
     }
   }
+
   const results = items.flatMap((i) => (i.result ? [i.result] : []));
+  const totalBytes = useMemo(
+    () => items.reduce((sum, item) => sum + item.file.size, 0),
+    [items]
+  );
+
+  const formatTabOptions: TabOption<ImageMime>[] = useMemo(
+    () => [
+      { value: "image/jpeg", label: c.formatJpg },
+      { value: "image/png", label: c.formatPng },
+    ],
+    [c.formatJpg, c.formatPng]
+  );
+
   async function downloadAll() {
     setZipping(true);
     setMessage("");
     try {
-      if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
-      else {
+      if (results.length === 1) {
+        downloadBlob(results[0].blob, results[0].name);
+      } else {
         const files = [];
         for (const r of results)
           files.push({ name: r.name, bytes: new Uint8Array(await r.blob.arrayBuffer()) });
@@ -285,167 +230,276 @@ export function HeicWorkspace() {
           );
       }
     } catch {
-      if (mounted.current) setMessage(c.zipError);
+      if (mounted.current) {
+        setMessage(c.zipError);
+        showSnackbar(c.zipError, "error");
+      }
     } finally {
       if (mounted.current) setZipping(false);
     }
   }
+
   return (
-    <div className={`workspace-page page-width ${ui.toolkit} ${styles.scope}`}>
-      <ToolHeader toolSlug="heic-to-jpg" title="HEIC to JPG / PNG Converter" icon={<ImageUp size={24} />} />
-      <p className={ui.hint}>{c.introHint}</p>
-      <DropArea
-        className={styles.upload}
-        label={c.dropLabel}
-        title={c.dropTitle}
-        description={c.dropDesc}
-        icon={<Upload size={26} />}
-        accept=".heic,.heif,image/heic,image/heif"
-        multiple
-        disabled={busy || zipping}
-        buttonLabel={c.chooseFiles}
-        buttonIcon={null}
-        onFiles={add}
+    <div className={`workspace-page page-width ${styles.scope}`}>
+      <ToolHeader
+        toolSlug="heic-to-jpg"
+        title="HEIC to JPG / PNG Converter"
+        icon={<ImageUp size={24} />}
       />
-      <div className={`${ui.layout} ${styles.content}`}>
-        <section
-          className={`${ui.panel} ${ui.stack} ${styles.panel}`}
-          aria-label={c.settingsAria}
-        >
-          <h2>{c.settingsTitle}</h2>
-          <CustomSelect
-            layout="stacked"
-            className={styles.formatSelect}
-            label={c.outputFormat}
-            value={format}
+
+      {!items.length ? (
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="lime"
+            fileKind="image"
+            label={c.dropLabel}
+            title={c.dropTitle}
+            description={c.dropDesc}
+            accept=".heic,.heif,image/heic,image/heif"
+            multiple
             disabled={busy || zipping}
-            onChange={(v) => setFormat(v as ImageMime)}
-            options={[...c.formatOptions]}
+            buttonLabel={c.chooseFiles}
+            buttonIcon={<Upload size={15} />}
+            inputRef={fileInputRef}
+            onFiles={add}
           />
-          <label className={ui.field}>
-            {c.jpgQuality(quality)}
-            <RangeInput
-              min={10}
-              max={100}
-              value={quality}
-              disabled={format === "image/png" || busy || zipping}
-              onChange={(e) => setQuality(Number(e.target.value))}
-            />
-          </label>
-          <p className={ui.hint}>{c.qualityHint}</p>
-          <div className={ui.row}>
-            <ActionButton
-              variant="primary"
-              loading={busy}
-              disabled={!items.length || zipping}
-              onClick={() => void convert()}
-            >
-              {c.convertFiles(items.length)}
-            </ActionButton>
-            {busy && (
-              <ActionButton onClick={() => controller.current?.abort()}>
-                {c.stopConversion}
+        </div>
+      ) : (
+        <>
+          <DropArea
+            hidden
+            title={c.dropTitle}
+            accept=".heic,.heif,image/heic,image/heif"
+            multiple
+            disabled={busy || zipping}
+            inputRef={fileInputRef}
+            onFiles={add}
+          />
+
+          <div className={styles.workspaceBody}>
+            <div className={styles.topBar}>
+              <div className={styles.topBarGroup}>
+                <span className={styles.fileBadge}>
+                  <span className={styles.fileBadgeIcon} aria-hidden="true">
+                    <Images size={13} />
+                  </span>
+                  {items.length} file · {formatBytes(totalBytes)}
+                </span>
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy || zipping}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  {c.dropLabel}
+                </ActionButton>
+              </div>
+              <ActionButton
+                variant="danger"
+                size="sm"
+                disabled={busy || zipping}
+                onClick={() => remove()}
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                {c.clearAll}
               </ActionButton>
-            )}
-          </div>
-          <p className={ui.hint}>{c.serialHint}</p>
-        </section>
-        <section
-          className={`${ui.panel} ${ui.stack} ${styles.panel}`}
-          aria-label={c.queueAria}
-        >
-          <div className={`${ui.row} ${styles.queueHeading}`}>
-            <h2>{c.queueTitle(items.length)}</h2>
-            <ActionButton
-              size="sm"
-              iconOnly
-              variant="danger"
-              aria-label={c.clearAll}
-              tooltip={c.clearAllFiles}
-              disabled={!items.length || busy || zipping}
-              onClick={() => remove()}
-            >
-              <Trash2 size={15} />
-            </ActionButton>
-          </div>
-          {!items.length ? (
-            <p className={ui.hint}>{c.emptyQueue}</p>
-          ) : (
-            <>
-              <p className={ui.hint} role="status">
-                {c.statusSummary(
-                  results.length,
-                  items.filter((i) => i.status === "error").length,
-                  busy
-                )}
-              </p>
-              <progress
-                aria-label={c.progressAria}
-                max={items.length}
-                value={items.filter((i) => ["ready", "error"].includes(i.status)).length}
-                className={styles.progress}
-              />
-            </>
-          )}
-          <ul className={styles.queue} hidden={!items.length}>
-            {items.map((item) => (
-              <li key={item.id} className={styles.item}>
-                <div className={styles.file}>
-                  <strong>{item.file.name}</strong>
-                  <span>
-                    {formatBytes(item.file.size)} · {c.statuses[item.status]}
+            </div>
+
+            <div className={styles.layout}>
+              {/* Left Column: Conversion Settings */}
+              <section className={styles.panel} aria-label={c.settingsAria}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitleGroup}>
+                    <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+                    <h2>{c.settingsTitle}</h2>
                   </span>
                 </div>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={c.removeFile(item.file.name)}
-                  disabled={busy || zipping}
-                  onClick={() => remove(item.id)}
-                >
-                  <Trash2 size={15} />
-                </ActionButton>
-                {item.error && (
-                  <p className={`${ui.hint} ${ui.error} ${styles.full}`} role="alert">
-                    {item.error}
-                  </p>
-                )}
-                {item.result && (
-                  <div className={`${styles.result} ${styles.full}`}>
-                    <span>
-                      {item.result.name} · {formatBytes(item.result.blob.size)}
-                    </span>
-                    <ActionButton
+
+                <div className={styles.cardBody}>
+                  <div className={styles.fieldGroup}>
+                    <span className={styles.fieldLabel}>{c.outputFormat}</span>
+                    <SegmentedTabs
+                      value={format}
+                      onChange={setFormat}
+                      options={formatTabOptions}
                       size="sm"
-                      onClick={() => downloadBlob(item.result!.blob, item.result!.name)}
-                    >
-                      <Download size={14} />
-                      {c.download}
-                    </ActionButton>
+                      ariaLabel={c.outputFormat}
+                    />
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {!!results.length && (
-            <ActionButton
-              variant="primary"
-              loading={zipping}
-              disabled={busy}
-              onClick={() => void downloadAll()}
-            >
-              <Download size={15} />
-              {results.length > 1 ? c.downloadAllZip(results.length) : c.downloadSingle}
-            </ActionButton>
-          )}
-        </section>
-      </div>
-      {message && (
-        <p role="alert" className={`${ui.notice} ${ui.error}`}>
-          {message}
-        </p>
+
+                  <label className={styles.fieldGroup}>
+                    <span className={styles.fieldLabel}>
+                      {c.jpgQuality.replace("{q}", String(quality))}
+                    </span>
+                    <RangeInput
+                      min={10}
+                      max={100}
+                      value={quality}
+                      disabled={format === "image/png" || busy || zipping}
+                      onChange={(e) => setQuality(Number(e.target.value))}
+                    />
+                  </label>
+                  <p className={styles.hint}>{c.qualityHint}</p>
+
+                  <div className={styles.actionsRow}>
+                    <ActionButton
+                      variant="primary"
+                      loading={busy}
+                      disabled={!items.length || zipping}
+                      onClick={() => void convert()}
+                    >
+                      {items.length > 1
+                        ? c.convertMultiple.replace("{n}", String(items.length))
+                        : c.convertSingle}
+                    </ActionButton>
+                    {busy && (
+                      <ActionButton
+                        variant="secondary"
+                        onClick={() => controller.current?.abort()}
+                      >
+                        {c.stopConversion}
+                      </ActionButton>
+                    )}
+                  </div>
+                  <p className={styles.hint}>{c.serialHint}</p>
+                </div>
+              </section>
+
+              {/* Right Column: File Queue & Downloads */}
+              <section className={styles.panel} aria-label={c.queueAria}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitleGroup}>
+                    <span className={`${styles.partDot} ${styles.partDotQueue}`} aria-hidden="true" />
+                    <h2>{c.queueTitle.replace("{n}", String(items.length))}</h2>
+                  </span>
+                  <ActionButton
+                    size="sm"
+                    iconOnly
+                    variant="danger"
+                    aria-label={c.clearAll}
+                    tooltip={c.clearAllFiles}
+                    disabled={!items.length || busy || zipping}
+                    onClick={() => remove()}
+                  >
+                    <Trash2 size={15} />
+                  </ActionButton>
+                </div>
+
+                <div className={styles.cardBody}>
+                  {(() => {
+                    const doneCount = items.filter((i) =>
+                      ["ready", "error"].includes(i.status)
+                    ).length;
+                    const pct = items.length
+                      ? Math.round((doneCount / items.length) * 100)
+                      : 0;
+                    return (
+                      <div className={styles.progressWrap}>
+                        <div className={styles.progressHeader}>
+                          <p className={styles.hint} role="status">
+                            {(busy ? c.statusSummaryBusy : c.statusSummary)
+                              .replace("{ready}", String(results.length))
+                              .replace(
+                                "{failed}",
+                                String(items.filter((i) => i.status === "error").length)
+                              )}
+                          </p>
+                          <span className={styles.progressPct}>
+                            {doneCount}/{items.length} ({pct}%)
+                          </span>
+                        </div>
+                        <div
+                          className={styles.progressTrack}
+                          role="progressbar"
+                          aria-label={c.progressAria}
+                          aria-valuemin={0}
+                          aria-valuemax={items.length}
+                          aria-valuenow={doneCount}
+                        >
+                          <div
+                            className={styles.progressFill}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  <ul className={styles.queue}>
+                    {items.map((item) => (
+                      <li key={item.id} className={styles.item}>
+                        <div className={styles.file}>
+                          <strong>{item.file.name}</strong>
+                          <span className={styles.fileMeta}>
+                            <span>{formatBytes(item.file.size)}</span>
+                            <span className={styles.statusPill} data-status={item.status}>
+                              {c.statuses[item.status]}
+                            </span>
+                          </span>
+                        </div>
+                        <ActionButton
+                          iconOnly
+                          variant="danger"
+                          size="sm"
+                          aria-label={c.removeFile.replace("{name}", item.file.name)}
+                          disabled={busy || zipping}
+                          onClick={() => remove(item.id)}
+                        >
+                          <Trash2 size={14} />
+                        </ActionButton>
+                        {item.error && (
+                          <div className={styles.full}>
+                            <Alert variant="error">{item.error}</Alert>
+                          </div>
+                        )}
+                        {item.result && (
+                          <div className={`${styles.result} ${styles.full}`}>
+                            <span>
+                              {item.result.name} · {formatBytes(item.result.blob.size)}
+                            </span>
+                            <ActionButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => downloadBlob(item.result!.blob, item.result!.name)}
+                            >
+                              <Download size={14} />
+                              {c.download}
+                            </ActionButton>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {!!results.length && (
+                    <ActionButton
+                      variant="primary"
+                      loading={zipping}
+                      disabled={busy}
+                      onClick={() => void downloadAll()}
+                    >
+                      <Download size={15} />
+                      {results.length > 1
+                        ? c.downloadAllZip.replace("{n}", String(results.length))
+                        : c.downloadSingle}
+                    </ActionButton>
+                  )}
+                </div>
+              </section>
+            </div>
+
+            {message ? (
+              <Alert variant="error">{message}</Alert>
+            ) : (
+              <Alert variant="info">{c.privacyNote}</Alert>
+            )}
+          </div>
+        </>
       )}
-      <p className={`${ui.hint} ${styles.privacy}`}>{c.privacyNote}</p>
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

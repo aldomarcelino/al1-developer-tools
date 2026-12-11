@@ -33,136 +33,9 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    initialNotice: "Base64 encoder ready.",
-    swappedNotice: "Swapped input with output and toggled direction.",
-    cannotSwapNotice: "Cannot swap: output is empty or has error.",
-    copiedNotice: "Copied output to clipboard.",
-    copyErrorNotice: "Failed to copy output.",
-    downloadedNotice: "Downloaded output file.",
-    fileTooLarge: "Please choose a file smaller than 2 MB.",
-    loadedFile: (name: string) => `Loaded "${name}".`,
-    readError: "Could not read uploaded file.",
-    switchedMode: (dir: EncodingDirection) =>
-      `Switched to ${dir === "encode" ? "Encode" : "Decode"} mode.`,
-    encodeLabel: "Encode",
-    encodeTitle: "Encode plaintext to encoded format",
-    decodeLabel: "Decode",
-    decodeTitle: "Decode encoded format back to plaintext",
-    formatLabel: "Format",
-    formatChanged: (val: string) => `Format set to ${val.toUpperCase()}.`,
-    formatOptions: [
-      { value: "base64", label: "Base64 Standard" },
-      { value: "base64url", label: "Base64URL (URL-Safe)" },
-      { value: "url", label: "URL Percent-Encoding" },
-      { value: "hex", label: "Hexadecimal (Hex)" },
-    ],
-    swapTitle: "Swap input and output values",
-    swap: "Swap",
-    copyTitle: "Copy output to clipboard",
-    copied: "Copied!",
-    copy: "Copy",
-    downloadTitle: "Download result as text file",
-    download: "Download",
-    lineByLine: "Process line-by-line",
-    stripPadding: "Strip padding (=)",
-    encodeAllChars: "Encode all special characters (Component mode)",
-    inputTab: (lines: number) => `Input (${lines} lines)`,
-    outputTab: (lines: number) => `Output (${lines} lines)`,
-    inputHeader: "Input",
-    plainText: "PLAIN TEXT",
-    uploadTitle: "Upload file into input",
-    clearTitle: "Clear input",
-    encodePlaceholder: "Type or paste text to encode...",
-    decodePlaceholder: (mode: string) => `Paste ${mode.toUpperCase()} encoded string to decode...`,
-    inputAria: "Input content",
-    statsLine: (bytes: number, chars: number, lines: number) =>
-      `${bytes} bytes · ${chars} chars · ${lines} lines`,
-    outputHeader: "Output",
-    decodedText: "DECODED TEXT",
-    copiedOutput: "Copied output",
-    copyOutput: "Copy output",
-    outputPlaceholder: "Encoded or decoded output will appear here...",
-    outputAria: "Output content",
-    decodingError: "Decoding Error",
-    docsTitle: "Safe, Fast & UTF-8 Compliant Encoding",
-    docsDesc:
-      "Standard browser encoding tools often fail on non-ASCII characters or corrupt emojis. This workspace implements full UTF-8 byte streams, ensuring your accents, symbols, and multilingual payloads stay intact.",
-    base64UrlTitle: "Base64URL Safe (RFC 4648 §5)",
-    base64UrlDesc:
-      "Converts standard Base64 characters into URL and filename safe representations by substituting + with - and / with _, preventing accidental URL parsing breaks.",
-    privacyTitle: "100% Client-Side Privacy",
-    privacyDesc:
-      "None of your sensitive payloads or API keys are transmitted across the network. All conversions occur locally in your browser memory.",
-  },
-  id: {
-    initialNotice: "Encoder Base64 siap digunakan.",
-    swappedNotice: "Input dan output ditukar serta arah konversi dibalik.",
-    cannotSwapNotice: "Tidak dapat menukar: output kosong atau terdapat error.",
-    copiedNotice: "Output berhasil disalin ke clipboard.",
-    copyErrorNotice: "Gagal menyalin output.",
-    downloadedNotice: "File output berhasil diunduh.",
-    fileTooLarge: "Pilih file yang lebih kecil dari 2 MB.",
-    loadedFile: (name: string) => `Berhasil memuat "${name}".`,
-    readError: "Tidak dapat membaca file yang diunggah.",
-    switchedMode: (dir: EncodingDirection) =>
-      `Beralih ke mode ${dir === "encode" ? "Encode" : "Decode"}.`,
-    encodeLabel: "Encode",
-    encodeTitle: "Ubah teks biasa ke format terenkode",
-    decodeLabel: "Decode",
-    decodeTitle: "Kembalikan format terenkode ke teks biasa",
-    formatLabel: "Format",
-    formatChanged: (val: string) => `Format diatur ke ${val.toUpperCase()}.`,
-    formatOptions: [
-      { value: "base64", label: "Base64 Standar" },
-      { value: "base64url", label: "Base64URL (Aman untuk URL)" },
-      { value: "url", label: "URL Percent-Encoding" },
-      { value: "hex", label: "Heksadesimal (Hex)" },
-    ],
-    swapTitle: "Tukar nilai input dan output",
-    swap: "Tukar",
-    copyTitle: "Salin output ke clipboard",
-    copied: "Tersalin!",
-    copy: "Salin",
-    downloadTitle: "Unduh hasil sebagai file teks",
-    download: "Unduh",
-    lineByLine: "Proses baris demi baris",
-    stripPadding: "Hapus padding (=)",
-    encodeAllChars: "Encode semua karakter khusus (Mode komponen)",
-    inputTab: (lines: number) => `Input (${lines} baris)`,
-    outputTab: (lines: number) => `Output (${lines} baris)`,
-    inputHeader: "Input",
-    plainText: "TEKS BIASA",
-    uploadTitle: "Unggah file ke input",
-    clearTitle: "Bersihkan input",
-    encodePlaceholder: "Ketik atau tempel teks untuk di-encode...",
-    decodePlaceholder: (mode: string) => `Tempel string ${mode.toUpperCase()} untuk di-decode...`,
-    inputAria: "Konten input",
-    statsLine: (bytes: number, chars: number, lines: number) =>
-      `${bytes} byte · ${chars} karakter · ${lines} baris`,
-    outputHeader: "Output",
-    decodedText: "TEKS HASIL DECODE",
-    copiedOutput: "Output tersalin",
-    copyOutput: "Salin output",
-    outputPlaceholder: "Hasil encode atau decode akan muncul di sini...",
-    outputAria: "Konten output",
-    decodingError: "Error Decode",
-    docsTitle: "Encoding Aman, Cepat & Mendukung Penuh UTF-8",
-    docsDesc:
-      "Alat encoding browser standar sering gagal menangani karakter non-ASCII atau merusak emoji. Workspace ini memakai aliran byte UTF-8 penuh agar aksen, simbol, dan teks multibahasa tetap utuh.",
-    base64UrlTitle: "Base64URL Aman (RFC 4648 §5)",
-    base64UrlDesc:
-      "Mengubah karakter Base64 standar menjadi format aman untuk URL dan nama file dengan mengganti + menjadi - dan / menjadi _.",
-    privacyTitle: "100% Privasi di Sisi Klien",
-    privacyDesc:
-      "Tidak ada payload sensitif atau API key Anda yang dikirim melalui jaringan. Semua konversi berjalan lokal di memori browser.",
-  },
-} as const;
-
 export function Base64Workspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.base64Url;
   const [mode, setMode] = useState<EncodingMode>("base64");
   const [direction, setDirection] = useState<EncodingDirection>("encode");
   const [input, setInput] = useState(sampleBase64Plain);
@@ -233,7 +106,7 @@ export function Base64Workspace() {
     try {
       const text = await file.text();
       setInput(text);
-      setNoticeWithTimeout(c.loadedFile(file.name));
+      setNoticeWithTimeout(c.loadedFile.replace("{name}", file.name));
     } catch {
       setNoticeWithTimeout(c.readError);
     } finally {
@@ -266,7 +139,9 @@ export function Base64Workspace() {
             value={direction}
             onChange={(val) => {
               setDirection(val);
-              setNoticeWithTimeout(c.switchedMode(val));
+              setNoticeWithTimeout(
+                c.switchedMode.replace("{dir}", val === "encode" ? "Encode" : "Decode")
+              );
             }}
             options={[
               {
@@ -288,7 +163,7 @@ export function Base64Workspace() {
             value={mode}
             onChange={(val) => {
               setMode(val as EncodingMode);
-              setNoticeWithTimeout(c.formatChanged(val));
+              setNoticeWithTimeout(c.formatChanged.replace("{val}", val.toUpperCase()));
             }}
             options={[...c.formatOptions]}
           />
@@ -366,13 +241,13 @@ export function Base64Workspace() {
           aria-pressed={mobileTab === "input"}
           onClick={() => setMobileTab("input")}
         >
-          {c.inputTab(inputLineCount)}
+          {c.inputTab.replace("{lines}", String(inputLineCount))}
         </button>
         <button
           aria-pressed={mobileTab === "output"}
           onClick={() => setMobileTab("output")}
         >
-          {c.outputTab(outputLineCount)}
+          {c.outputTab.replace("{lines}", String(outputLineCount))}
         </button>
       </div>
 
@@ -411,6 +286,7 @@ export function Base64Workspace() {
           </div>
           <div className="editor-body" style={{ height: "100%", flex: 1 }}>
             <textarea
+              className="wrap"
               value={input}
               onChange={(event) => {
                 setInput(event.target.value);
@@ -419,7 +295,7 @@ export function Base64Workspace() {
               placeholder={
                 direction === "encode"
                   ? c.encodePlaceholder
-                  : c.decodePlaceholder(mode)
+                  : c.decodePlaceholder.replace("{mode}", mode.toUpperCase())
               }
               spellCheck={false}
               aria-label={c.inputAria}
@@ -427,7 +303,10 @@ export function Base64Workspace() {
           </div>
           <div className="editor-footer">
             <span>
-              {c.statsLine(result.inputBytes, inputCharCount, inputLineCount)}
+              {c.statsLine
+                .replace("{bytes}", String(result.inputBytes))
+                .replace("{chars}", String(inputCharCount))
+                .replace("{lines}", String(inputLineCount))}
             </span>
             <span>{c.inputHeader}</span>
           </div>
@@ -472,6 +351,7 @@ export function Base64Workspace() {
           >
             {result.success ? (
               <textarea
+                className="wrap"
                 value={result.output}
                 readOnly
                 placeholder={c.outputPlaceholder}
@@ -491,7 +371,10 @@ export function Base64Workspace() {
 
           <div className="editor-footer">
             <span>
-              {c.statsLine(result.outputBytes, outputCharCount, outputLineCount)}
+              {c.statsLine
+                .replace("{bytes}", String(result.outputBytes))
+                .replace("{chars}", String(outputCharCount))
+                .replace("{lines}", String(outputLineCount))}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
               {result.success && result.inputBytes > 0 && (

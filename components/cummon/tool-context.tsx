@@ -35,9 +35,10 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
         .slice(0, 3);
   return (
     <section
-      className={`tool-context page-width ${styles.scope}`}
+      className="page-width"
       aria-label={copy.using.replace("{tool}", toolName)}
     >
+      <div className={`tool-context ${styles.scope}`}>
       <div className={styles.guide}>
         <h2>{copy.howTo.replace("{tool}", toolName)}</h2>
         <ol>
@@ -67,6 +68,7 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
             ))}
           </div>
         </nav>
+      </div>
       </div>
     </section>
   );

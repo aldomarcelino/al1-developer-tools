@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import styles from "../styles.module.css";
@@ -70,17 +71,16 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
     <div className={styles.tableSection}>
       <div className={styles.tableToolbar}>
         <div className={styles.searchWrap}>
-          <Search size={14} className={styles.searchIcon} aria-hidden="true" />
-          <input
+          <TextField
+            hideLabel
             type="search"
+            label={copy.searchPlaceholder}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setPage(1);
             }}
             placeholder={copy.searchPlaceholder}
-            aria-label={copy.searchPlaceholder}
-            className={styles.searchInput}
           />
         </div>
 

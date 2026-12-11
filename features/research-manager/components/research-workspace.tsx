@@ -17,7 +17,6 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
-  Search,
   Sparkles,
   Star,
   Table2,
@@ -26,8 +25,14 @@ import {
   X,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
-import shared from "@/styles/shared/toolkit.module.css";
 import {
   formatBibliographyBatch,
   formatSingleCitation,
@@ -132,7 +137,7 @@ export function ResearchWorkspace() {
   const [smartFilter, setSmartFilter] = useState<SmartCollectionId | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<ReadingStatus | "all">("all");
-  const [toast, setToast] = useState<string | null>(null);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   // Import / Add Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -202,8 +207,7 @@ export function ResearchWorkspace() {
   };
 
   const notify = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(null), 2500);
+    showSnackbar(msg, "info");
   };
 
   const projectRefs = useMemo(
@@ -376,40 +380,40 @@ export function ResearchWorkspace() {
     projectRefs.length === 0 && !ws.onboardingDismissed && area === "dashboard";
 
   return (
-    <div className={`${shared.shell} page-width ${styles.shell}`}>
+    <div className={`workspace-page page-width ${styles.shell}`}>
       <ToolHeader
         title={t("Research & Citation Manager", "Manajer Riset & Sitasi")}
         toolSlug="research-citation-manager"
         icon={<LibraryBig size={22} />}
-        showBreadcrumbs
       />
 
       {/* Top Toolbar */}
       <div className={styles.topbar}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className={styles.btn} onClick={() => setLeftOpen((v) => !v)} aria-label={t("Toggle sidebar", "Ubah sidebar")}>
-            <PanelLeft size={15} />
-          </button>
-
-          <select
-            className={styles.select}
-            style={{ width: "auto", fontWeight: 800 }}
-            aria-label={t("Research project", "Proyek riset")}
-            value={project.id}
-            onChange={(e) =>
-              updateWs((prev) => ({ ...prev, activeProjectId: e.target.value }))
-            }
+          <ActionButton
+            iconOnly
+            size="sm"
+            variant="secondary"
+            onClick={() => setLeftOpen((v) => !v)}
+            aria-label={t("Toggle sidebar", "Ubah sidebar")}
           >
-            {ws.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+            <PanelLeft size={15} />
+          </ActionButton>
 
-          <button
-            type="button"
-            className={styles.btn}
+          <CustomSelect
+            variant="basic"
+            className={styles.compactSelect}
+            ariaLabel={t("Research project", "Proyek riset")}
+            value={project.id}
+            onChange={(value) =>
+              updateWs((prev) => ({ ...prev, activeProjectId: value }))
+            }
+            options={ws.projects.map((p) => ({ value: p.id, label: p.title }))}
+          />
+
+          <ActionButton
+            size="sm"
+            variant="secondary"
             onClick={() => {
               const np = createEmptyProject(`${t("Project", "Proyek")} ${ws.projects.length + 1}`);
               updateWs((prev) => ({
@@ -420,56 +424,50 @@ export function ResearchWorkspace() {
             }}
           >
             <Plus size={14} /> {t("New Project", "Proyek Baru")}
-          </button>
+          </ActionButton>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <div style={{ position: "relative" }}>
-            <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: "var(--muted)" }} />
-            <input
-              type="search"
-              className={styles.input}
-              style={{ paddingLeft: 30, width: 190 }}
-              placeholder={t("Search references...", "Cari referensi...")}
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (area === "dashboard" && e.target.value.trim()) setArea("library");
-              }}
-            />
-          </div>
+          <TextField
+            variant="basic"
+            type="search"
+            hideLabel
+            label={t("Search references", "Cari referensi")}
+            fieldClassName={styles.searchField}
+            placeholder={t("Search references...", "Cari referensi...")}
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (area === "dashboard" && e.target.value.trim()) setArea("library");
+            }}
+          />
 
-          <select
-            className={styles.select}
-            style={{ width: "auto" }}
-            aria-label={t("Citation style", "Gaya sitasi")}
+          <CustomSelect
+            variant="basic"
+            className={styles.compactSelect}
+            ariaLabel={t("Citation style", "Gaya sitasi")}
             value={project.preferredStyleId}
-            onChange={(e) =>
-              updateProject((p) => ({ ...p, preferredStyleId: e.target.value }))
+            onChange={(value) =>
+              updateProject((p) => ({ ...p, preferredStyleId: value }))
             }
-          >
-            {BUILTIN_CITATION_STYLES.map((st) => (
-              <option key={st.id} value={st.id}>
-                {st.name}
-              </option>
-            ))}
-          </select>
+            options={BUILTIN_CITATION_STYLES.map((st) => ({ value: st.id, label: st.name }))}
+          />
 
-          <button type="button" className={styles.primaryBtn} onClick={() => setShowAddModal(true)}>
+          <ActionButton size="sm" variant="primary" onClick={() => setShowAddModal(true)}>
             <Plus size={15} /> {t("Add Reference", "Tambah Referensi")}
-          </button>
+          </ActionButton>
 
-          <button type="button" className={styles.btn} onClick={() => setRightOpen((v) => !v)} aria-label={t("Toggle inspector", "Ubah inspektor")}>
+          <ActionButton
+            iconOnly
+            size="sm"
+            variant="secondary"
+            onClick={() => setRightOpen((v) => !v)}
+            aria-label={t("Toggle inspector", "Ubah inspektor")}
+          >
             <PanelRight size={15} />
-          </button>
+          </ActionButton>
         </div>
       </div>
-
-      {toast && (
-        <div className={styles.badge} style={{ alignSelf: "flex-end", padding: "6px 12px" }}>
-          {toast}
-        </div>
-      )}
 
       {/* 3-Panel Workspace */}
       <div className={gridClass}>
@@ -1474,46 +1472,55 @@ export function ResearchWorkspace() {
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h3 style={{ margin: 0, fontWeight: 800 }}>{t("Add or Import Reference", "Tambah atau Impor Referensi")}</h3>
-              <button type="button" className={styles.btn} onClick={() => setShowAddModal(false)}>
+              <ActionButton iconOnly size="sm" variant="secondary" onClick={() => setShowAddModal(false)} aria-label={t("Close", "Tutup")}>
                 <X size={15} />
-              </button>
+              </ActionButton>
             </div>
 
-            <div style={{ display: "flex", gap: 6 }}>
-              <button type="button" className={styles.btn} onClick={() => setAddTab("lookup")}>DOI / ISBN / URL</button>
-              <button type="button" className={styles.btn} onClick={() => setAddTab("bibtex")}>BibTeX / RIS</button>
-              <button type="button" className={styles.btn} onClick={() => setAddTab("manual")}>{t("Manual", "Manual")}</button>
-            </div>
+            <SegmentedTabs
+              value={addTab}
+              onChange={setAddTab}
+              size="sm"
+              ariaLabel={t("Add reference mode", "Mode tambah referensi")}
+              options={[
+                { value: "lookup", label: "DOI / ISBN / URL" },
+                { value: "bibtex", label: "BibTeX / RIS" },
+                { value: "manual", label: t("Manual", "Manual") },
+              ]}
+            />
 
             {addTab === "lookup" ? (
               <>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    type="text"
-                    className={styles.input}
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <TextField
+                    variant="basic"
+                    hideLabel
+                    label={t("DOI, ISBN, or URL", "DOI, ISBN, atau URL")}
+                    fieldClassName={styles.searchField}
+                    style={{ flex: 1, width: "100%" }}
                     placeholder={t("Paste a DOI, ISBN, or URL...", "Tempel DOI, ISBN, atau URL...")}
                     value={lookupInput}
                     onChange={(e) => setLookupInput(e.target.value)}
                   />
-                  <button type="button" className={styles.primaryBtn} disabled={lookupBusy} onClick={handleLookup}>
+                  <ActionButton variant="primary" size="sm" loading={lookupBusy} onClick={handleLookup}>
                     {lookupBusy ? t("Looking up...", "Mencari...") : t("Lookup", "Cari")}
-                  </button>
+                  </ActionButton>
                 </div>
-                {lookupError && <div style={{ color: "var(--error)", fontSize: "0.82rem" }}>{lookupError}</div>}
+                {lookupError && <Alert variant="error">{lookupError}</Alert>}
                 {lookupPreview && (
-                  <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <strong>{lookupPreview.title}</strong>
                     <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
                       {formatAuthorsShort(lookupPreview)} ({lookupPreview.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
                     </span>
                     {dupWarning && (
-                      <div style={{ color: "var(--palette-orange)", fontSize: "0.78rem", fontWeight: 700 }}>
+                      <Alert variant="warning">
                         {t("Possible duplicate of:", "Kemungkinan duplikat dari:")} {dupWarning.csl.title}
-                      </div>
+                      </Alert>
                     )}
-                    <button
-                      type="button"
-                      className={styles.primaryBtn}
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
                       style={{ alignSelf: "flex-start" }}
                       onClick={() => {
                         addCslToProject(lookupPreview);
@@ -1522,25 +1529,27 @@ export function ResearchWorkspace() {
                       }}
                     >
                       {t("Save to Project", "Simpan ke Proyek")}
-                    </button>
+                    </ActionButton>
                   </div>
                 )}
               </>
             ) : addTab === "bibtex" ? (
               <>
-                <textarea
-                  className={styles.textarea}
+                <TextAreaField
+                  variant="basic"
+                  hideLabel
+                  label="BibTeX / RIS"
                   placeholder={t("Paste BibTeX (@article{...}) or RIS (TY  - JOUR)...", "Tempel BibTeX atau RIS di sini...")}
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                 />
-                <button type="button" className={styles.primaryBtn} onClick={handleImportBibRis}>
+                <ActionButton variant="primary" size="sm" onClick={handleImportBibRis}>
                   {t("Import References", "Impor Referensi")}
-                </button>
+                </ActionButton>
               </>
             ) : (
               <form
-                style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                style={{ display: "flex", flexDirection: "column", gap: 10 }}
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!manualTitle.trim()) return;
@@ -1563,19 +1572,20 @@ export function ResearchWorkspace() {
                   setShowAddModal(false);
                 }}
               >
-                <input type="text" required className={styles.input} placeholder={t("Title *", "Judul *")} value={manualTitle} onChange={(e) => setManualTitle(e.target.value)} />
-                <input type="text" className={styles.input} placeholder={t("Author(s)", "Penulis")} value={manualAuthor} onChange={(e) => setManualAuthor(e.target.value)} />
+                <TextField variant="basic" required label={t("Title", "Judul")} placeholder={t("Title *", "Judul *")} value={manualTitle} onChange={(e) => setManualTitle(e.target.value)} />
+                <TextField variant="basic" label={t("Author(s)", "Penulis")} placeholder={t("Author(s)", "Penulis")} value={manualAuthor} onChange={(e) => setManualAuthor(e.target.value)} />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <input type="text" className={styles.input} placeholder={t("Year", "Tahun")} value={manualYear} onChange={(e) => setManualYear(e.target.value)} />
-                  <input type="text" className={styles.input} placeholder={t("Journal / Publisher", "Jurnal / Penerbit")} value={manualJournal} onChange={(e) => setManualJournal(e.target.value)} />
+                  <TextField variant="basic" label={t("Year", "Tahun")} placeholder={t("Year", "Tahun")} value={manualYear} onChange={(e) => setManualYear(e.target.value)} />
+                  <TextField variant="basic" label={t("Journal / Publisher", "Jurnal / Penerbit")} placeholder={t("Journal / Publisher", "Jurnal / Penerbit")} value={manualJournal} onChange={(e) => setManualJournal(e.target.value)} />
                 </div>
-                <input type="text" className={styles.input} placeholder="DOI" value={manualDoi} onChange={(e) => setManualDoi(e.target.value)} />
-                <button type="submit" className={styles.primaryBtn}>{t("Save Reference", "Simpan Referensi")}</button>
+                <TextField variant="basic" label="DOI" placeholder="DOI" value={manualDoi} onChange={(e) => setManualDoi(e.target.value)} />
+                <ActionButton type="submit" variant="primary" size="sm">{t("Save Reference", "Simpan Referensi")}</ActionButton>
               </form>
             )}
           </div>
         </div>
       )}
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

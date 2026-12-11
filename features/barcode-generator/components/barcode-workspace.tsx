@@ -64,204 +64,9 @@ const PREFS_STORAGE_KEY = "ramupod-barcode-prefs";
 const FG_SWATCHES = [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.lilac, BRAND_COLORS.success, BRAND_COLORS.error];
 const BG_SWATCHES = [BRAND_COLORS.surface, BRAND_COLORS.lilac, BRAND_COLORS.lime, BRAND_COLORS.green];
 
-const copyByLocale = {
-  en: {
-    toolTitle: "Barcode Generator",
-    modeAria: "Generation mode",
-    modes: [
-      { value: "single", label: "Single Barcode" },
-      { value: "bulk", label: "Bulk Generate" },
-      { value: "labels", label: "Print Labels" },
-    ] as const,
-    snack: {
-      resetDefaults: "Appearance preferences reset to defaults.",
-      fixInvalid: "Fix invalid barcode input before downloading.",
-      downloaded: (fmt: string) => `Downloaded ${fmt} barcode.`,
-      exportFailed: "Export failed.",
-      copiedPng: "Barcode PNG copied to clipboard.",
-      copyFailed: "Clipboard copy failed.",
-    },
-    configAria: "Barcode configuration",
-    configTitle: "Configuration",
-    resetTitle: "Clear saved preferences and reset appearance",
-    resetDefaults: "Reset Defaults",
-    formatCategory: "Format Category",
-    categoryAria: "Barcode category",
-    allCategories: "All",
-    barcodeFormat: "Barcode Format",
-    useCaseLabel: "Use case:",
-    exampleLabel: "Example:",
-    barcodeContent: "Barcode Content",
-    charCount: (n: number) => `${n} chars`,
-    clearInput: "Clear input",
-    generateSample: "Generate sample data",
-    autoCheckDigit: (digit: string | number, val: string) =>
-      `Auto-calculated check digit: ${digit} (encoded as ${val})`,
-    validCheckDigit: (digit: string | number) => `Valid check digit: ${digit}`,
-    barWidth: "Bar Width",
-    height: "Height",
-    quietZone: "Quiet Zone",
-    advancedTitle: "Advanced Appearance & Typography",
-    advancedDesc: "Colors, transparency, font size, alignment, and text spacing",
-    fgColor: "Foreground Color",
-    setFgColor: (hex: string) => `Set foreground color ${hex}`,
-    bgColor: "Background Color",
-    setBgColor: (hex: string) => `Set background color ${hex}`,
-    transparentBg: "Transparent background (SVG & PNG)",
-    showText: "Show human-readable text",
-    fontSize: "Font Size",
-    textSpacing: "Text Spacing",
-    textAlignment: "Text Alignment",
-    alignOptions: [
-      { value: "left", label: "Left" },
-      { value: "center", label: "Center" },
-      { value: "right", label: "Right" },
-    ],
-    textPosition: "Text Position",
-    positionOptions: [
-      { value: "bottom", label: "Below Bars" },
-      { value: "top", label: "Above Bars" },
-    ],
-    previewAria: "Live barcode preview",
-    livePreview: "Live Preview",
-    zoomOut: "Zoom out",
-    zoomIn: "Zoom in",
-    fit: "Fit",
-    switchDarkSurface: "Switch to dark preview surface",
-    switchLightSurface: "Switch to light preview surface",
-    fullscreenPreview: "Fullscreen preview",
-    barcodeAlt: (name: string, val: string) => `${name} barcode for ${val}`,
-    cannotRender: "Cannot render barcode",
-    dimensions: "Dimensions",
-    formatLabel: "Format",
-    statusLabel: "Status",
-    valid: "Valid",
-    invalid: "Invalid",
-    filename: "Filename",
-    exportFormatOptions: [
-      { value: "png", label: "PNG (Raster)" },
-      { value: "svg", label: "SVG (Vector)" },
-      { value: "jpeg", label: "JPEG (Raster)" },
-      { value: "pdf", label: "PDF (Document)" },
-    ],
-    resolution: "Resolution",
-    resolutionOptions: [
-      { value: "1", label: "1x (Standard)" },
-      { value: "2", label: "2x (Retina)" },
-      { value: "3", label: "3x (High-Res)" },
-      { value: "4", label: "4x (Print)" },
-    ],
-    transparentWarning: (fmt: string) =>
-      `Note: ${fmt} does not support transparency; a solid white background will be used. Choose SVG or PNG for transparent backgrounds.`,
-    downloadFmt: (fmt: string) => `Download ${fmt}`,
-    copied: "Copied",
-    copyPng: "Copy PNG",
-    print: "Print",
-    fullscreenAria: "Fullscreen barcode preview",
-    closeFullscreen: "Close fullscreen",
-    fullscreenAlt: (name: string) => `${name} fullscreen preview`,
-  },
-  id: {
-    toolTitle: "Generator Barcode",
-    modeAria: "Mode pembuatan",
-    modes: [
-      { value: "single", label: "Barcode Tunggal" },
-      { value: "bulk", label: "Buat Massal" },
-      { value: "labels", label: "Cetak Label" },
-    ] as const,
-    snack: {
-      resetDefaults: "Preferensi tampilan dikembalikan ke setelan awal.",
-      fixInvalid: "Perbaiki input barcode yang tidak valid sebelum mengunduh.",
-      downloaded: (fmt: string) => `Berhasil mengunduh barcode ${fmt}.`,
-      exportFailed: "Gagal mengekspor.",
-      copiedPng: "PNG barcode disalin ke clipboard.",
-      copyFailed: "Gagal menyalin ke clipboard.",
-    },
-    configAria: "Konfigurasi barcode",
-    configTitle: "Konfigurasi",
-    resetTitle: "Hapus preferensi tersimpan dan kembalikan tampilan awal",
-    resetDefaults: "Reset Default",
-    formatCategory: "Kategori Format",
-    categoryAria: "Kategori barcode",
-    allCategories: "Semua",
-    barcodeFormat: "Format Barcode",
-    useCaseLabel: "Kegunaan:",
-    exampleLabel: "Contoh:",
-    barcodeContent: "Konten Barcode",
-    charCount: (n: number) => `${n} karakter`,
-    clearInput: "Bersihkan input",
-    generateSample: "Isi contoh data",
-    autoCheckDigit: (digit: string | number, val: string) =>
-      `Digit pemeriksa otomatis: ${digit} (dikodekan sebagai ${val})`,
-    validCheckDigit: (digit: string | number) => `Digit pemeriksa valid: ${digit}`,
-    barWidth: "Lebar Batang",
-    height: "Tinggi",
-    quietZone: "Zona Tenang",
-    advancedTitle: "Tampilan Lanjutan & Tipografi",
-    advancedDesc: "Warna, transparansi, ukuran font, perataan, dan jarak teks",
-    fgColor: "Warna Batang",
-    setFgColor: (hex: string) => `Atur warna batang ${hex}`,
-    bgColor: "Warna Latar Belakang",
-    setBgColor: (hex: string) => `Atur warna latar ${hex}`,
-    transparentBg: "Latar belakang transparan (SVG & PNG)",
-    showText: "Tampilkan teks terbaca",
-    fontSize: "Ukuran Font",
-    textSpacing: "Jarak Teks",
-    textAlignment: "Perataan Teks",
-    alignOptions: [
-      { value: "left", label: "Kiri" },
-      { value: "center", label: "Tengah" },
-      { value: "right", label: "Kanan" },
-    ],
-    textPosition: "Posisi Teks",
-    positionOptions: [
-      { value: "bottom", label: "Di Bawah Batang" },
-      { value: "top", label: "Di Atas Batang" },
-    ],
-    previewAria: "Pratinjau langsung barcode",
-    livePreview: "Pratinjau Langsung",
-    zoomOut: "Perkecil",
-    zoomIn: "Perbesar",
-    fit: "Pas",
-    switchDarkSurface: "Ubah ke permukaan pratinjau gelap",
-    switchLightSurface: "Ubah ke permukaan pratinjau terang",
-    fullscreenPreview: "Pratinjau layar penuh",
-    barcodeAlt: (name: string, val: string) => `Barcode ${name} untuk ${val}`,
-    cannotRender: "Tidak dapat merender barcode",
-    dimensions: "Dimensi",
-    formatLabel: "Format",
-    statusLabel: "Status",
-    valid: "Valid",
-    invalid: "Tidak Valid",
-    filename: "Nama File",
-    exportFormatOptions: [
-      { value: "png", label: "PNG (Raster)" },
-      { value: "svg", label: "SVG (Vektor)" },
-      { value: "jpeg", label: "JPEG (Raster)" },
-      { value: "pdf", label: "PDF (Dokumen)" },
-    ],
-    resolution: "Resolusi",
-    resolutionOptions: [
-      { value: "1", label: "1x (Standar)" },
-      { value: "2", label: "2x (Retina)" },
-      { value: "3", label: "3x (Resolusi Tinggi)" },
-      { value: "4", label: "4x (Cetak)" },
-    ],
-    transparentWarning: (fmt: string) =>
-      `Catatan: ${fmt} tidak mendukung transparansi; latar belakang putih solid akan digunakan. Pilih SVG atau PNG untuk latar transparan.`,
-    downloadFmt: (fmt: string) => `Unduh ${fmt}`,
-    copied: "Tersalin",
-    copyPng: "Salin PNG",
-    print: "Cetak",
-    fullscreenAria: "Pratinjau barcode layar penuh",
-    closeFullscreen: "Tutup layar penuh",
-    fullscreenAlt: (name: string) => `Pratinjau layar penuh ${name}`,
-  },
-} as const;
-
 export function BarcodeWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.barcodeGenerator.workspace;
   const [mode, setMode] = useState<WorkspaceMode>("single");
   const [categoryFilter, setCategoryFilter] = useState<BarcodeCategory | "all">("all");
   const [formatId, setFormatId] = useState<BarcodeFormatId>("code128");
@@ -386,7 +191,7 @@ export function BarcodeWorkspace() {
         transparentBg: appearance.transparentBg,
       });
       trackToolUsed("barcode-generator");
-      showSnackbar(c.snack.downloaded(exportFormat.toUpperCase()), "success");
+      showSnackbar(c.snack.downloaded.replace("{fmt}", exportFormat.toUpperCase()), "success");
     } catch (err) {
       showSnackbar(err instanceof Error ? err.message : c.snack.exportFailed, "error");
     } finally {
@@ -427,7 +232,7 @@ export function BarcodeWorkspace() {
           ariaLabel={c.modeAria}
           value={mode}
           onChange={setMode}
-          options={c.modes}
+          options={[...c.modes] as { value: WorkspaceMode; label: string }[]}
         />
       </div>
 
@@ -515,7 +320,7 @@ export function BarcodeWorkspace() {
                 <label className={styles.label} htmlFor="barcode-content-input">
                   {c.barcodeContent}
                 </label>
-                <span className={styles.counter}>{c.charCount(value.length)}</span>
+                <span className={styles.counter}>{c.charCount.replace("{n}", String(value.length))}</span>
               </div>
               <div className={styles.inputRow}>
                 <input
@@ -556,11 +361,10 @@ export function BarcodeWorkspace() {
                   <CheckCircle2 size={14} />
                   <span>
                     {rendered.validation.checkDigitAutoCalculated
-                      ? c.autoCheckDigit(
-                          rendered.validation.checkDigit,
-                          rendered.validation.normalizedValue
-                        )
-                      : c.validCheckDigit(rendered.validation.checkDigit)}
+                      ? c.autoCheckDigit
+                          .replace("{digit}", String(rendered.validation.checkDigit))
+                          .replace("{val}", rendered.validation.normalizedValue)
+                      : c.validCheckDigit.replace("{digit}", String(rendered.validation.checkDigit))}
                   </span>
                 </div>
               )}
@@ -657,7 +461,7 @@ export function BarcodeWorkspace() {
                             appearance.fgColor.toLowerCase() === hex ? styles.swatchActive : ""
                           }`}
                           style={{ backgroundColor: hex }}
-                          aria-label={c.setFgColor(hex)}
+                          aria-label={c.setFgColor.replace("{hex}", hex)}
                           onClick={() => setAppearance((a) => ({ ...a, fgColor: hex }))}
                         />
                       ))}
@@ -690,7 +494,7 @@ export function BarcodeWorkspace() {
                               : ""
                           }`}
                           style={{ backgroundColor: hex }}
-                          aria-label={c.setBgColor(hex)}
+                          aria-label={c.setBgColor.replace("{hex}", hex)}
                           onClick={() => setAppearance((a) => ({ ...a, bgColor: hex }))}
                         />
                       ))}
@@ -864,7 +668,9 @@ export function BarcodeWorkspace() {
                 {svgDataUrl ? (
                   <img
                     src={svgDataUrl}
-                    alt={c.barcodeAlt(currentFormat.name, rendered.validation.normalizedValue)}
+                    alt={c.barcodeAlt
+                      .replace("{name}", currentFormat.name)
+                      .replace("{val}", rendered.validation.normalizedValue)}
                     className={styles.barcodeImage}
                     style={
                       fitToBox
@@ -950,7 +756,7 @@ export function BarcodeWorkspace() {
 
                 {appearance.transparentBg && (exportFormat === "jpeg" || exportFormat === "pdf") && (
                   <p className={styles.formatInfoDesc} style={{ fontSize: "12px" }}>
-                    {c.transparentWarning(exportFormat.toUpperCase())}
+                    {c.transparentWarning.replace("{fmt}", exportFormat.toUpperCase())}
                   </p>
                 )}
 
@@ -963,7 +769,7 @@ export function BarcodeWorkspace() {
                     onClick={handleDownload}
                   >
                     <Download size={16} />
-                    {c.downloadFmt(exportFormat.toUpperCase())}
+                    {c.downloadFmt.replace("{fmt}", exportFormat.toUpperCase())}
                   </ActionButton>
                   <ActionButton
                     disabled={!isValid}
@@ -1032,7 +838,7 @@ export function BarcodeWorkspace() {
             >
               <img
                 src={svgDataUrl}
-                alt={c.fullscreenAlt(currentFormat.name)}
+                alt={c.fullscreenAlt.replace("{name}", currentFormat.name)}
                 style={{ width: "min(100%, 640px)", height: "auto" }}
               />
             </div>

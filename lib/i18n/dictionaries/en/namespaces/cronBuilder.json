@@ -1,0 +1,54 @@
+{
+  "modes": [
+    {
+      "value": "every",
+      "label": "Every value"
+    },
+    {
+      "value": "value",
+      "label": "Specific value"
+    },
+    {
+      "value": "interval",
+      "label": "Interval"
+    },
+    {
+      "value": "range",
+      "label": "Range"
+    }
+  ],
+  "settingsAria": "Cron settings",
+  "buildHeading": "Build your schedule",
+  "modeAria": "Cron input mode",
+  "builderTab": "Builder",
+  "expressionTab": "Expression",
+  "cannotRepresent": "This expression cannot be represented by Builder. It is unchanged; keep editing in Expression or choose a preset.",
+  "presetLabel": "Preset",
+  "customSchedule": "Custom schedule",
+  "sunNote": " · Sun = 0 or 7",
+  "everyPrefix": "Every",
+  "intervalPrefix": "Every",
+  "toWord": "to",
+  "cronExprLabel": "Cron expression",
+  "cronHint": "minute · hour · day of month · month · day of week",
+  "copyTitle": "Copy cron expression",
+  "copiedMsg": "Cron expression copied.",
+  "copyError": "Could not copy. Select the expression to copy manually.",
+  "numericHint": "Numeric five-field cron: *, lists, ranges, and / steps. No seconds, Quartz, or extensions.",
+  "semanticsSummary": "Day matching & daylight saving",
+  "semanticsP1": "If day of month and day of week both differ from *, either may match (OR). Otherwise the restricted field must match. Month always applies. Sunday is 0 or 7.",
+  "semanticsP2": "Times use the selected IANA zone. The parser moves a skipped DST hour forward and avoids executing a repeated hour twice. Actual schedulers may use different DST rules. This tool only previews schedules; it does not run jobs.",
+  "nextExecAria": "Next executions",
+  "nextExecTitle": "Next 10 executions",
+  "timezoneLabel": "Timezone:",
+  "refreshTitle": "Refresh preview from now",
+  "refreshAria": "Refresh next executions from now",
+  "previewTzLabel": "Preview timezone",
+  "afterLabel": "After",
+  "loadingText": "loading…",
+  "fixExprHint": "Correct the expression to preview its schedule.",
+  "calculating": "Calculating next executions…",
+  "noFurther": "No further executions found within the preview limits.",
+  "noExecFound": "No executions found within the preview limits. Check the selected days and months.",
+  "limitHint": "Preview searches up to 50 years ahead, with a 3-second processing limit. All calculations stay in your browser."
+}

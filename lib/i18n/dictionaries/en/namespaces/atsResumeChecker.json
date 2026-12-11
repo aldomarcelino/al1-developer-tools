@@ -1,0 +1,50 @@
+{
+  "bands": {
+    "strong": {
+      "label": "Strong compatibility",
+      "summary": "Your resume structure and text extract cleanly with minimal parsing risks."
+    },
+    "good": {
+      "label": "Good compatibility",
+      "summary": "Solid foundation. Resolving a few targeted items will improve machine readability."
+    },
+    "needs_improvement": {
+      "label": "Needs improvement",
+      "summary": "Some formatting or structural issues may make automated parsing less reliable."
+    },
+    "significant_concerns": {
+      "label": "Significant compatibility concerns",
+      "summary": "Critical sections or text readability need attention before applying."
+    },
+    "unavailable": {
+      "label": "Analysis unavailable",
+      "summary": "Not enough readable text could be extracted to calculate a reliable score."
+    }
+  },
+  "faqs": [
+    {
+      "q": "What is an ATS (Applicant Tracking System)?",
+      "a": "An ATS is software employers use to collect, parse, and organize job applications. It extracts text from your resume so recruiters can search and review candidates."
+    },
+    {
+      "q": "How does Ramupod calculate resume compatibility?",
+      "a": "Ramupod uses an open, weighted diagnostic rubric: text extractability & reading order (30%), structure & section recognition (25%), formatting compatibility (25%), contact detectability (10%), and consistency (10%)."
+    },
+    {
+      "q": "Does a high score guarantee I will pass an employer's ATS?",
+      "a": "No. Different employers use different ATS vendors and human review criteria. Ramupod's score helps you catch technical parsing risks before applying, not guarantee an interview."
+    },
+    {
+      "q": "Is my resume uploaded to a server?",
+      "a": "Never. All PDF, DOCX, and text parsing happens locally in your browser with zero server uploads and no external AI APIs."
+    },
+    {
+      "q": "Can I analyze an Indonesian resume?",
+      "a": "Yes. Our extractor recognizes both English and Indonesian section headings (such as Pengalaman Kerja, Pendidikan, Keahlian, and Sertifikasi) and bilingual job requirements."
+    },
+    {
+      "q": "What is the difference between ATS compatibility and Job Match?",
+      "a": "ATS compatibility measures whether your document's text and structure can be parsed cleanly. Job Match measures how well your resume covers the specific skills and requirements in a target job description."
+    }
+  ]
+}

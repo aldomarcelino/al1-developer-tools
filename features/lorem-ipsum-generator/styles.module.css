@@ -1,98 +1,201 @@
-.workspace {
+/* ==========================================================================
+   Lorem Ipsum Generator Styles (Geometric Minimalism)
+   ========================================================================== */
+
+.scope {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+}
+
+.scope :global(.workspace-heading) {
+  margin-bottom: 16px;
+}
+
+.layout {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(17rem, 1fr) minmax(0, 2.5fr);
+  grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: 0;
 }
 
-.settings {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 12px;
-  padding: 20px 24px;
-  border-inline-end: 1px solid var(--border);
+.card {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.settings .field {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  width: min(100%, 17rem);
-  margin-inline: 0;
-}
-
-.settings .field :global(.select-trigger) {
-  min-height: 42px;
-}
-
-.amountControl {
+.cardHeader {
+  min-height: 46px;
+  border-bottom: 1px solid var(--outline);
+  background: var(--soft);
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-weight: 400;
-  white-space: nowrap;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 16px;
 }
 
-.amount .amountControl input {
+.cardHeader h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.partDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  flex-shrink: 0;
+}
+
+.partDotSettings {
+  background: var(--palette-orange);
+}
+
+.partDotOutput {
+  background: var(--palette-green);
+}
+
+.cardBody {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.amountRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.amountInputField {
+  width: 92px;
+  flex-shrink: 0;
+}
+
+.amountRange {
+  flex: 1;
   min-width: 0;
-  max-width: 72px;
 }
 
 .opening {
-  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
   cursor: pointer;
 }
 
-.opening input {
-  flex: none;
-}
-
-.actions {
+.previewField {
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
+  flex-direction: column;
 }
 
-.output {
+.previewTextarea {
+  flex: 1;
+  min-height: 300px;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.statCard {
   min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s;
 }
 
-.output > .preview {
-  display: block;
-  width: 100%;
-  min-height: 420px;
-  padding: 16px 20px;
-  border: 0;
-  resize: vertical;
-  background: var(--surface);
-  color: var(--text);
-  font: 15px / 1.8 var(--font-ui);
-}
-
-.workspace .preview:focus-visible {
-  outline: none;
+.statCard:hover {
   background: var(--soft);
 }
 
-@media (max-width: 760px) {
-  .workspace {
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--font-code);
+}
+
+.statusAlert {
+  margin-top: 14px;
+}
+
+@media (max-width: 859px) {
+  .layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .settings {
-    border-inline-end: 0;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-@media (max-width: 480px) {
-  .settings {
-    padding: 16px;
+  .previewTextarea {
+    min-height: 240px;
   }
 
-  .output > .preview {
-    padding: 12px 16px;
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   }
 }

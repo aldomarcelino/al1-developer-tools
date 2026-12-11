@@ -10,6 +10,7 @@ import {
   Check,
   Copy,
   Download,
+  FileDown,
   FileText,
   Info,
   Loader2,
@@ -26,7 +27,14 @@ import {
 import { NotesIconButton } from "./notes-icon-button";
 import { NotesRichEditor } from "./notes-rich-editor";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import { useLocalNotes } from "@/features/notes/hooks/use-local-notes";
 import {
@@ -58,254 +66,41 @@ function downloadText(text: string, name: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const copyByLocale = {
-  en: {
-    toolTitle: "Notes",
-    actionFailed: "This action could not be completed.",
-    exportNotice: "JSON export downloaded. Keep your backup somewhere safe.",
-    fileTooLarge: "Choose a JSON export smaller than 5 MB.",
-    readFailed: "Could not read this file.",
-    importApplied: "Import applied to the editor.",
-    status: {
-      loading: "Opening local notes…",
-      pending: "Unsaved changes · saving shortly…",
-      saved: "Saved in this browser",
-      error: "Not saved · action needed",
-      ready: "Ready · no notes saved yet",
-    },
-    newNote: "New note",
-    importJson: "Import JSON",
-    exportJson: "Export JSON",
-    recovery: {
-      loadOtherTab: "Load other tab’s version",
-      keepThisTab: "Keep this tab’s version",
-      retrySave: "Retry saving",
-      retryOpen: "Retry opening notes",
-      downloadRaw: "Download original data",
-      resetLocal: "Reset local notes",
-      exportUnsaved: "Export unsaved notes",
-    },
-    panelsAria: "Notes panels",
-    tabNotes: "Notes",
-    tabEditor: "Editor",
-    yourNotesAria: "Your notes",
-    yourNotes: "Your notes",
-    pinnedFirst: "Pinned first",
-    searchAria: "Search notes",
-    searchPlaceholder: "Search title or content…",
-    clearSearchAria: "Clear notes search",
-    openingNotes: "Opening your notes…",
-    resolveStorageIssue: "Resolve the storage issue above to continue.",
-    noMatchingNotes: "No matching notes",
-    cleanSlate: "A clean slate.",
-    tryDifferentWord: "Try a different word or clear your search.",
-    saveFirstThought: "Save your first thought. It doesn’t need to be polished.",
-    clearSearch: "Clear search",
-    createFirstNote: "Create your first note",
-    untitledNote: "Untitled note",
-    pinnedAria: "Pinned",
-    noContentYet: "No content yet",
-    lastUpdated: (time: string) => `Last updated ${time}`,
-    noteActionsAria: "Note actions",
-    unpinNote: "Unpin note",
-    pinNote: "Pin note",
-    duplicateNote: "Duplicate note",
-    deleteNote: "Delete note",
-    notesStayOnDevice: "Your notes stay on this device.",
-    noteEditorAria: "Note editor",
-    backToNotesAria: "Back to notes",
-    allNotes: "All notes",
-    noteTitleAria: "Note title",
-    charactersLimit: (count: string) => `${count} / 100,000 characters`,
-    createdAt: (time: string) => `Created ${time}`,
-    emptyEyebrow: "A LITTLE SPACE TO THINK",
-    emptyHeading: "Keep the useful bits.",
-    emptyBody:
-      "Meeting notes, a checklist, or your next idea. Pick a note, or start a fresh one.",
-    createNote: "Create a note",
-    privacyStrong: "Local means local.",
-    privacyBody:
-      " Notes are stored only in this browser, are not encrypted by this tool, and do not sync across devices. Clearing site data removes them. Export backups, and avoid passwords, API keys, or other sensitive credentials.",
-    modal: {
-      eyebrowImport: "Import notes",
-      eyebrowSync: "Sync conflict",
-      eyebrowNotes: "Notes",
-      titleDelete: "Delete this note?",
-      titleImport: "Import your notes",
-      titleReset: "Reset local notes?",
-      titleReload: "Load the other version?",
-      titleKeep: "Keep this tab’s version?",
-      descDelete: (title: string) =>
-        `“${title}” will be permanently removed from this browser. Export a backup first if you need to keep it.`,
-      descImportValid: (count: number) =>
-        `${count} valid ${count === 1 ? "note" : "notes"}`,
-      descImportFound: (name: string, existing: number) =>
-        ` found in ${name}. You currently have ${existing}.`,
-      descReset:
-        "This permanently replaces unreadable stored data with an empty collection. Download the original data above before resetting.",
-      descReload:
-        "Unsaved changes in this tab will be discarded and the stored version will be loaded.",
-      descKeep:
-        "This overwrites the stored version with the notes currently open in this tab. Changes from the other tab will be replaced.",
-      confirmDelete: "Delete note",
-      confirmReplace: "Replace all notes",
-      confirmImport: "Import notes",
-      confirmReset: "Reset notes",
-      confirmReload: "Discard & load",
-      confirmKeep: "Overwrite with this tab",
-      importLegend: "How should these notes be imported?",
-      importModes: [
-        [
-          "copies",
-          "Add as copies",
-          "Keep every existing note. Imported notes receive new IDs.",
-        ],
-        [
-          "merge",
-          "Merge by ID",
-          "Add new IDs. Matching IDs are overwritten with the imported version.",
-        ],
-        [
-          "replace",
-          "Replace all notes",
-          "Remove your current collection and use only the imported notes.",
-        ],
-      ] as const,
-      replaceWarning: (count: number) =>
-        `This replaces all ${count} existing notes. Export a backup before continuing.`,
-    },
-  },
-  id: {
-    toolTitle: "Catatan",
-    actionFailed: "Tindakan ini tidak dapat diselesaikan.",
-    exportNotice: "Ekspor JSON berhasil diunduh. Simpan cadangan Anda di tempat yang aman.",
-    fileTooLarge: "Pilih file ekspor JSON yang lebih kecil dari 5 MB.",
-    readFailed: "Gagal membaca file ini.",
-    importApplied: "Hasil impor diterapkan ke editor.",
-    status: {
-      loading: "Membuka catatan lokal…",
-      pending: "Perubahan belum tersimpan · segera menyimpan…",
-      saved: "Tersimpan di browser ini",
-      error: "Belum tersimpan · perlu tindakan",
-      ready: "Siap · belum ada catatan tersimpan",
-    },
-    newNote: "Catatan baru",
-    importJson: "Impor JSON",
-    exportJson: "Ekspor JSON",
-    recovery: {
-      loadOtherTab: "Muat versi tab lain",
-      keepThisTab: "Pertahankan versi tab ini",
-      retrySave: "Coba simpan lagi",
-      retryOpen: "Coba buka catatan lagi",
-      downloadRaw: "Unduh data asli",
-      resetLocal: "Reset catatan lokal",
-      exportUnsaved: "Ekspor catatan yang belum tersimpan",
-    },
-    panelsAria: "Panel catatan",
-    tabNotes: "Catatan",
-    tabEditor: "Editor",
-    yourNotesAria: "Catatan Anda",
-    yourNotes: "Catatan Anda",
-    pinnedFirst: "Disematkan di atas",
-    searchAria: "Cari catatan",
-    searchPlaceholder: "Cari judul atau isi…",
-    clearSearchAria: "Bersihkan pencarian catatan",
-    openingNotes: "Membuka catatan Anda…",
-    resolveStorageIssue: "Selesaikan masalah penyimpanan di atas untuk melanjutkan.",
-    noMatchingNotes: "Tidak ada catatan yang cocok",
-    cleanSlate: "Mulai dari lembar baru.",
-    tryDifferentWord: "Coba kata kunci lain atau bersihkan pencarian.",
-    saveFirstThought: "Simpan ide pertama Anda. Tidak perlu langsung rapi.",
-    clearSearch: "Bersihkan pencarian",
-    createFirstNote: "Buat catatan pertama",
-    untitledNote: "Catatan tanpa judul",
-    pinnedAria: "Disematkan",
-    noContentYet: "Belum ada isi",
-    lastUpdated: (time: string) => `Terakhir diperbarui ${time}`,
-    noteActionsAria: "Aksi catatan",
-    unpinNote: "Lepas sematan",
-    pinNote: "Sematkan catatan",
-    duplicateNote: "Duplikat catatan",
-    deleteNote: "Hapus catatan",
-    notesStayOnDevice: "Catatan Anda tetap tersimpan di perangkat ini.",
-    noteEditorAria: "Editor catatan",
-    backToNotesAria: "Kembali ke daftar catatan",
-    allNotes: "Semua catatan",
-    noteTitleAria: "Judul catatan",
-    charactersLimit: (count: string) => `${count} / 100.000 karakter`,
-    createdAt: (time: string) => `Dibuat ${time}`,
-    emptyEyebrow: "RUANG TENANG UNTUK BERPIKIR",
-    emptyHeading: "Simpan hal-hal penting.",
-    emptyBody:
-      "Catatan rapat, daftar periksa, atau ide berikutnya. Pilih catatan yang ada atau buat yang baru.",
-    createNote: "Buat catatan",
-    privacyStrong: "Lokal berarti tetap lokal.",
-    privacyBody:
-      " Catatan hanya disimpan di browser ini, tidak dienkripsi oleh alat ini, dan tidak disinkronkan antar perangkat. Menghapus data situs akan menghapusnya. Ekspor cadangan secara berkala, dan hindari menyimpan kata sandi, kunci API, atau kredensial sensitif lainnya.",
-    modal: {
-      eyebrowImport: "Impor catatan",
-      eyebrowSync: "Konflik sinkronisasi",
-      eyebrowNotes: "Catatan",
-      titleDelete: "Hapus catatan ini?",
-      titleImport: "Impor catatan Anda",
-      titleReset: "Reset catatan lokal?",
-      titleReload: "Muat versi yang lain?",
-      titleKeep: "Pertahankan versi tab ini?",
-      descDelete: (title: string) =>
-        `“${title}” akan dihapus permanen dari browser ini. Ekspor cadangan terlebih dahulu jika masih diperlukan.`,
-      descImportValid: (count: number) => `${count} catatan valid`,
-      descImportFound: (name: string, existing: number) =>
-        ` ditemukan di ${name}. Saat ini Anda memiliki ${existing} catatan.`,
-      descReset:
-        "Tindakan ini mengganti data tersimpan yang tidak terbaca dengan koleksi kosong secara permanen. Unduh data asli di atas sebelum mereset.",
-      descReload:
-        "Perubahan yang belum disimpan di tab ini akan dibuang dan versi tersimpan akan dimuat.",
-      descKeep:
-        "Tindakan ini menimpa versi tersimpan dengan catatan yang sedang terbuka di tab ini. Perubahan dari tab lain akan tergantikan.",
-      confirmDelete: "Hapus catatan",
-      confirmReplace: "Ganti semua catatan",
-      confirmImport: "Impor catatan",
-      confirmReset: "Reset catatan",
-      confirmReload: "Buang & muat",
-      confirmKeep: "Timpa dengan tab ini",
-      importLegend: "Bagaimana cara mengimpor catatan ini?",
-      importModes: [
-        [
-          "copies",
-          "Tambahkan sebagai salinan",
-          "Pertahankan semua catatan yang ada. Catatan yang diimpor mendapat ID baru.",
-        ],
-        [
-          "merge",
-          "Gabungkan berdasarkan ID",
-          "Tambahkan ID baru. ID yang cocok akan ditimpa oleh versi yang diimpor.",
-        ],
-        [
-          "replace",
-          "Ganti semua catatan",
-          "Hapus koleksi Anda saat ini dan gunakan hanya catatan yang diimpor.",
-        ],
-      ] as const,
-      replaceWarning: (count: number) =>
-        `Ini akan mengganti seluruh ${count} catatan yang ada. Ekspor cadangan sebelum melanjutkan.`,
-    },
-  },
-} as const;
+
+function extractNoteTitle(content: string, explicitTitle: string): string {
+  const custom = explicitTitle.trim();
+  if (custom) return custom.slice(0, NOTES_LIMITS.title);
+  const firstLine = content
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+  return firstLine ? firstLine.slice(0, NOTES_LIMITS.title) : "";
+}
+
+function extractNotePreview(content: string, explicitTitle: string): string {
+  const lines = content
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+  if (explicitTitle.trim()) return lines.join(" ");
+  return lines.length > 1 ? lines.slice(1).join(" ") : "";
+}
 
 export function NotesWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.notesApp.workspace;
   const store = useLocalNotes();
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [autoFocusNoteId, setAutoFocusNoteId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [panel, setPanel] = useState<"list" | "editor">("list");
   const [modal, setModal] = useState<Modal | null>(null);
   const [importMode, setImportMode] = useState<ImportMode>("copies");
   const [actionError, setActionError] = useState("");
-  const [notice, setNotice] = useState("");
   const [reading, setReading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const titleInput = useRef<HTMLInputElement>(null);
   const editorPane = useRef<HTMLElement>(null);
   const listPane = useRef<HTMLElement>(null);
   const dialogReturnFocus = useRef<HTMLElement | null>(null);
@@ -332,12 +127,11 @@ export function NotesWorkspace() {
   function act(action: () => void) {
     try {
       setActionError("");
-      setNotice("");
       action();
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : c.actionFailed
-      );
+      const msg = error instanceof Error ? error.message : c.actionFailed;
+      setActionError(msg);
+      showSnackbar(msg, "error");
     }
   }
   function newNote() {
@@ -346,9 +140,9 @@ export function NotesWorkspace() {
       store.change((notes) => addNote(notes, note));
       trackToolUsed("notes");
       setSelectedId(note.id);
+      setAutoFocusNoteId(note.id);
       setQuery("");
       setPanel("editor");
-      requestAnimationFrame(() => titleInput.current?.focus());
     });
   }
   function showList() {
@@ -362,13 +156,12 @@ export function NotesWorkspace() {
     setActionError("");
     store.change((notes) => {
       const latest = notes.find((n) => n.id === selected.id);
-      return latest
-        ? updateNote(notes, latest.id, {
-            title: changes.title ?? latest.title,
-            content: changes.content ?? latest.content,
-            ...(changes.richText ? { richText: changes.richText } : {}),
-          })
-        : notes;
+      if (!latest) return notes;
+      return updateNote(notes, latest.id, {
+        title: changes.title ?? latest.title,
+        content: changes.content ?? latest.content,
+        ...(changes.richText ? { richText: changes.richText } : {}),
+      });
     });
   }
   function duplicate(noteId = selected?.id) {
@@ -387,13 +180,36 @@ export function NotesWorkspace() {
         serializeNotes(store.notes),
         `ramupod-notes-${new Date().toISOString().slice(0, 10)}.json`
       );
-      setNotice(c.exportNotice);
+      showSnackbar(c.exportNotice, "success");
     });
+  }
+  async function copySelectedNote() {
+    if (!selected) return;
+    try {
+      const text = [selected.title.trim(), selected.content.trim()]
+        .filter(Boolean)
+        .join("\n\n");
+      await navigator.clipboard.writeText(text);
+      showSnackbar(c.copiedNote, "success");
+    } catch {
+      showSnackbar(c.actionFailed, "error");
+    }
+  }
+  function exportSelectedMarkdown() {
+    if (!selected) return;
+    const title = selected.title.trim() || c.untitledNote;
+    const slug =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "note";
+    const md = `# ${title}\n\n${selected.content}\n`;
+    downloadBlob(new Blob([md], { type: "text/markdown;charset=utf-8" }), `${slug}.md`);
+    showSnackbar(c.exportedMarkdown, "success");
   }
   async function readImport(file?: File) {
     if (!file) return;
     setActionError("");
-    setNotice("");
     setReading(true);
     try {
       if (file.size > NOTES_LIMITS.fileBytes)
@@ -402,9 +218,9 @@ export function NotesWorkspace() {
       setImportMode("copies");
       setModal({ kind: "import", notes: data.notes, name: file.name });
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : c.readFailed
-      );
+      const msg = error instanceof Error ? error.message : c.readFailed;
+      setActionError(msg);
+      showSnackbar(msg, "error");
     } finally {
       setReading(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -421,7 +237,7 @@ export function NotesWorkspace() {
         store.change((notes) => importNotes(notes, modal.notes, importMode));
         setSelectedId(null);
         setQuery("");
-        setNotice(c.importApplied);
+        showSnackbar(c.importApplied, "success");
       }
       if (modal.kind === "reset") store.reset();
       if (modal.kind === "reload") store.reload();
@@ -445,31 +261,34 @@ export function NotesWorkspace() {
       <ToolHeader toolSlug="notes" title={c.toolTitle} icon={<StickyNote size={24} />} />
       <div className="notes-toolbar">
         <div className="toolbar-group">
-          <button className="button primary" onClick={newNote} disabled={!store.loaded}>
-            <Plus size={16} />
+          <ActionButton
+            variant="primary"
+            size="sm"
+            onClick={newNote}
+            disabled={!store.loaded}
+          >
+            <Plus size={15} />
             {c.newNote}
-          </button>
-          <button
-            className="button"
-            ref={importButton}
+          </ActionButton>
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            loading={reading}
             onClick={() => fileInput.current?.click()}
             disabled={!store.loaded || reading}
           >
-            {reading ? (
-              <Loader2 className="notes-spin" size={15} />
-            ) : (
-              <Upload size={15} />
-            )}
+            <Upload size={14} />
             {c.importJson}
-          </button>
-          <button
-            className="button"
+          </ActionButton>
+          <ActionButton
+            variant="secondary"
+            size="sm"
             onClick={exportNotes}
             disabled={!store.loaded || !store.notes.length}
           >
-            <Download size={15} />
+            <Download size={14} />
             {c.exportJson}
-          </button>
+          </ActionButton>
           <input
             ref={fileInput}
             type="file"
@@ -537,26 +356,26 @@ export function NotesWorkspace() {
         </div>
       )}
       {actionError && (
-        <p className="notes-action-message is-error" role="alert">
-          {actionError}
-        </p>
-      )}
-      {notice && (
-        <p className="notes-action-message" role="status">
-          {notice}
-        </p>
+        <div className="notes-inline-alert">
+          <Alert variant="error" onDismiss={() => setActionError("")}>
+            {actionError}
+          </Alert>
+        </div>
       )}
       <div className="notes-mobile-switch" aria-label={c.panelsAria}>
-        <button aria-pressed={panel === "list"} onClick={() => setPanel("list")}>
-          {c.tabNotes} <span>{store.notes.length}</span>
-        </button>
-        <button
-          aria-pressed={panel === "editor"}
-          disabled={!selected}
-          onClick={() => setPanel("editor")}
-        >
-          {c.tabEditor}
-        </button>
+        <SegmentedTabs
+          size="sm"
+          value={panel}
+          ariaLabel={c.panelsAria}
+          onChange={(next) => {
+            if (next === "editor" && !selected) return;
+            setPanel(next);
+          }}
+          options={[
+            { value: "list", label: c.tabNotes, badge: store.notes.length },
+            { value: "editor", label: c.tabEditor },
+          ]}
+        />
       </div>
       <div
         className={`notes-workspace notes-show-${panel}`}
@@ -622,18 +441,24 @@ export function NotesWorkspace() {
                 )}
               </div>
             ) : (
-              visible.map((note) => (
+              visible.map((note) => {
+                const displayTitle =
+                  extractNoteTitle(note.content, note.title) || c.untitledNote;
+                const displayPreview =
+                  extractNotePreview(note.content, note.title) || c.noContentYet;
+                return (
                 <div
                   key={note.id}
                   className={`notes-list-item ${selected?.id === note.id ? "is-selected" : ""}`}
                   role="group"
-                  aria-label={note.title.trim() || c.untitledNote}
+                  aria-label={displayTitle}
                 >
                   <button
                     className="notes-select-note"
                     aria-current={selected?.id === note.id ? "true" : undefined}
                     onClick={() => {
                       setSelectedId(note.id);
+                      setAutoFocusNoteId(null);
                       setPanel("editor");
                       requestAnimationFrame(() =>
                         editorPane.current?.focus({ preventScroll: true })
@@ -642,15 +467,16 @@ export function NotesWorkspace() {
                   >
                     <span className="notes-list-title">
                       {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
-                      <strong>{note.title.trim() || c.untitledNote}</strong>
+                      <strong>{displayTitle}</strong>
                     </span>
-                    <span className="notes-list-preview">
-                      {note.content.trim().replace(/\s+/g, " ") || c.noContentYet}
-                    </span>
+                    <span className="notes-list-preview">{displayPreview}</span>
                   </button>
                   <div className="notes-list-item-footer">
-                    <time dateTime={new Date(note.updatedAt).toISOString()}>
-                      {c.lastUpdated(formatNoteTime(note.updatedAt))}
+                    <time
+                      dateTime={new Date(note.updatedAt).toISOString()}
+                      title={c.lastUpdated.replace("{time}", formatNoteTime(note.updatedAt))}
+                    >
+                      {formatNoteTime(note.updatedAt)}
                     </time>
                     <div className="notes-row-actions" aria-label={c.noteActionsAria}>
                       <NotesIconButton
@@ -676,7 +502,8 @@ export function NotesWorkspace() {
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
           <div className="notes-list-footer">
@@ -701,35 +528,96 @@ export function NotesWorkspace() {
                   <ArrowLeft size={15} />
                   {c.allNotes}
                 </button>
-              </div>
-              <div className="notes-editor-fields">
-                <input
-                  ref={titleInput}
-                  className="notes-title-input"
+                <InlineTitleInput
+                  size="md"
+                  className="notes-header-title-input"
                   aria-label={c.noteTitleAria}
-                  placeholder={c.untitledNote}
+                  placeholder={
+                    extractNoteTitle(selected.content, "") || c.untitledNote
+                  }
                   value={selected.title}
                   maxLength={NOTES_LIMITS.title}
                   onChange={(e) => edit({ title: e.target.value })}
                 />
-                <time
-                  className="notes-updated"
-                  dateTime={new Date(selected.updatedAt).toISOString()}
-                >
-                  {c.lastUpdated(formatNoteTime(selected.updatedAt))}
-                </time>
+                <div className="notes-editor-quick-actions" aria-label={c.noteActionsAria}>
+                  <ActionButton
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    active={selected.pinned}
+                    onClick={() => store.change((notes) => pinNote(notes, selected.id))}
+                    title={selected.pinned ? c.unpinNote : c.pinNote}
+                    aria-label={selected.pinned ? c.unpinNote : c.pinNote}
+                  >
+                    {selected.pinned ? <PinOff size={14} /> : <Pin size={14} />}
+                  </ActionButton>
+                  <ActionButton
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    onClick={() => void copySelectedNote()}
+                    title={c.copyNote}
+                    aria-label={c.copyNote}
+                  >
+                    <Copy size={14} />
+                  </ActionButton>
+                  <ActionButton
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    onClick={exportSelectedMarkdown}
+                    title={c.exportMarkdown}
+                    aria-label={c.exportMarkdown}
+                  >
+                    <FileDown size={14} />
+                  </ActionButton>
+                  <ActionButton
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    dangerHover
+                    onClick={() => setModal({ kind: "delete", note: selected })}
+                    title={c.deleteNote}
+                    aria-label={c.deleteNote}
+                  >
+                    <Trash2 size={14} />
+                  </ActionButton>
+                </div>
+              </div>
+              <div className="notes-editor-fields notes-editor-fields--direct">
                 <NotesRichEditor
                   key={selected.id}
                   note={selected}
+                  autoFocus={autoFocusNoteId === selected.id}
                   onChange={(content, richText) => edit({ content, richText })}
                   onError={setActionError}
                 />
               </div>
               <div className="notes-editor-footer">
                 <span>
-                  {c.charactersLimit(selected.content.length.toLocaleString())}
+                  {c.wordsCount.replace(
+                    "{count}",
+                    String(
+                      selected.content.trim()
+                        ? selected.content.trim().split(/\s+/).length
+                        : 0
+                    )
+                  )}{" "}
+                  ·{" "}
+                  {c.charactersLimit.replace(
+                    "{count}",
+                    selected.content.length.toLocaleString()
+                  )}
                 </span>
-                <span>{c.createdAt(formatNoteTime(selected.createdAt))}</span>
+                <span className="notes-footer-dates">
+                  <time dateTime={new Date(selected.updatedAt).toISOString()}>
+                    {c.lastUpdated.replace("{time}", formatNoteTime(selected.updatedAt))}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {c.createdAt.replace("{time}", formatNoteTime(selected.createdAt))}
+                  </span>
+                </span>
               </div>
             </>
           ) : (
@@ -740,14 +628,14 @@ export function NotesWorkspace() {
               <span className="notes-eyebrow">{c.emptyEyebrow}</span>
               <h2>{c.emptyHeading}</h2>
               <p>{c.emptyBody}</p>
-              <button
-                className="button primary"
+              <ActionButton
+                variant="primary"
                 onClick={newNote}
                 disabled={!store.loaded}
               >
                 <Plus size={16} />
                 {c.createNote}
-              </button>
+              </ActionButton>
             </div>
           )}
         </section>
@@ -791,11 +679,21 @@ export function NotesWorkspace() {
         }
         description={
           modal?.kind === "delete" ? (
-            c.modal.descDelete(modal.note.title.trim() || c.untitledNote)
+            c.modal.descDelete.replace(
+              "{title}",
+              modal.note.title.trim() || c.untitledNote
+            )
           ) : modal?.kind === "import" ? (
             <>
-              <strong>{c.modal.descImportValid(modal.notes.length)}</strong>
-              {c.modal.descImportFound(modal.name, store.notes.length)}
+              <strong>
+                {(modal.notes.length === 1
+                  ? c.modal.descImportValidSingular
+                  : c.modal.descImportValidPlural
+                ).replace("{count}", String(modal.notes.length))}
+              </strong>
+              {c.modal.descImportFound
+                .replace("{name}", modal.name)
+                .replace("{existing}", String(store.notes.length))}
             </>
           ) : modal?.kind === "reset" ? (
             c.modal.descReset
@@ -823,7 +721,13 @@ export function NotesWorkspace() {
           <>
             <fieldset className="notes-import-options">
               <legend>{c.modal.importLegend}</legend>
-              {c.modal.importModes.map(([value, label, description]) => (
+              {(
+                c.modal.importModes as unknown as readonly [
+                  ImportMode,
+                  string,
+                  string,
+                ][]
+              ).map(([value, label, description]) => (
                 <label key={value}>
                   <input
                     type="radio"
@@ -841,7 +745,7 @@ export function NotesWorkspace() {
             </fieldset>
             {importMode === "replace" && (
               <p className="notes-import-warning">
-                {c.modal.replaceWarning(store.notes.length)}
+                {c.modal.replaceWarning.replace("{count}", String(store.notes.length))}
               </p>
             )}
           </>
@@ -852,6 +756,7 @@ export function NotesWorkspace() {
           </p>
         )}
       </ConfirmDialog>
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

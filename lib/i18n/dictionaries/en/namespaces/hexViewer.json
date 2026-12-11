@@ -1,0 +1,12 @@
+{
+  "maxFileSizeError": "Please choose a file up to 20 MB for instant hex inspection.",
+  "notFound": "Pattern not found.",
+  "foundAt": "Found at offset 0x{hex}.",
+  "title": "Hex & Binary File Viewer",
+  "openFile": "Open File",
+  "bytesUnit": "bytes",
+  "searchPlaceholder": "Search hex (4D5A) or text",
+  "find": "Find",
+  "prev512": "Previous 512B",
+  "next512": "Next 512B"
+}

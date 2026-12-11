@@ -64,208 +64,11 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    enterDeckTitle: "Enter a deck title first.",
-    generalStudy: "General Study",
-    createdDeck: (title: string) => `Created deck "${title}".`,
-    loadedTemplate: (title: string, n: number) => `Loaded "${title}" (${n} cards).`,
-    copySuffix: "Copy",
-    duplicatedDeck: (title: string) => `Duplicated "${title}".`,
-    deletedDeck: (title: string) => `Deleted "${title}".`,
-    selectDeckAndExam: "Select a deck and enter an exam name.",
-    addedExamTarget: (title: string) => `Added exam target "${title}".`,
-    exportedBackup: "Exported full flashcard JSON backup.",
-    noDecksInBackup: "No decks found in backup file.",
-    importedDecks: (n: number) => `Imported ${n} deck(s).`,
-    invalidBackup: "Invalid JSON backup file.",
-    clearedAllData: "Cleared all local flashcard data.",
-    navDecks: (n: number) => `Decks (${n})`,
-    navEditor: "Editor",
-    navStudy: "Study",
-    navReview: (n: number) => `Review (${n})`,
-    navQuiz: "Quiz",
-    navProgressPrint: "Progress & Print",
-    heroAria: "Flashcard Maker overview",
-    tagline: "Flip. Recall. Remember.",
-    heroTitle: "Flashcard Maker",
-    heroDesc:
-      "Create tactile decks, drill active recall with deterministic SM-2 spaced repetition, test yourself with quizzes, and export duplex printable PDFs — all stored privately in your browser.",
-    reviewDue: (n: number) => `Review Due (${n})`,
-    startStudying: "Start Studying",
-    editDeckTitleBtn: (title: string) => `Edit "${title}"`,
-    createFirstDeck: "Create First Deck",
-    activeRecall: "Active Recall",
-    readyToFlip: "Ready to Flip?",
-    heroStats: (cards: number, due: number) => `${cards} cards · ${due} due today`,
-    activeBadge: (title: string, count: number) => `Active: ${title} (${count})`,
-    quickCreateDeck: "Quick Create Deck",
-    deckTitle: "Deck Title",
-    deckTitlePlaceholder: "e.g., Basic Anatomy, JLPT N5 Verbs, React Hooks",
-    subject: "Subject",
-    subjectPlaceholder: "e.g., Biology, Japanese, CS",
-    color: "Color",
-    selectColorAria: (color: string) => `Select color ${color}`,
-    createDeckBtn: "Create Deck",
-    myDecks: "My Decks",
-    searchPlaceholder: "Search decks or subjects...",
-    showArchived: "Show archived",
-    emptyDecksMsg: "No decks yet. Create one above or load a starter deck below.",
-    favoriteDeckAria: "Favorite deck",
-    duplicateDeckAria: "Duplicate deck",
-    unarchiveDeckAria: "Unarchive deck",
-    archiveDeckAria: "Archive deck",
-    deleteDeckAria: "Delete deck",
-    deckMeta: (cards: number, due: number, pct: number) =>
-      `${cards} cards · ${due} due · ${pct}% mastered`,
-    studyBtn: "Study",
-    editBtn: "Edit",
-    quizBtn: "Quiz",
-    starterTemplates: "Starter Templates (1-Click Load)",
-    cardsCount: (n: number) => `${n} cards`,
-    addTemplateDeck: "Add Template Deck",
-    needDeckForEditor: "Create or select a deck first to add flashcards.",
-    goToDecks: "Go to Decks",
-    needDeckForStudy: "Select or create a deck to start studying.",
-    browseDecks: "Browse Decks",
-    needDeckForQuiz: "Select or create a deck to start a quiz.",
-    progressTitle: "Learning Progress & Forecast",
-    backupJson: "Backup JSON",
-    restoreJson: "Restore JSON",
-    clearLocalData: "Clear Local Data",
-    totalCardsDecks: "Total Cards / Decks",
-    dueTodayNext7: "Due Today / Next 7 Days",
-    recentRecallRate: "Recent Recall Rate",
-    memoryStateDist: "Memory State Distribution",
-    stateNew: "New",
-    stateLearning: "Learning",
-    stateReview: "Review",
-    stateRelearning: "Relearning",
-    last14Days: "Last 14 Days Activity",
-    reviewsTooltip: (dateKey: string, count: number) => `${dateKey}: ${count} reviews`,
-    prefsAndExamTitle: "Study Preferences & Exam Prep Planner",
-    dailyNewLimit: "Daily New Cards Limit",
-    simpleRecallButtons: "Simple recall buttons (Still Learning / Got It)",
-    enableShortcuts: "Enable study keyboard shortcuts (Space, 1-4, Arrows)",
-    examNameLabel: "Exam / Test Name",
-    examNamePlaceholder: "e.g., Cell Biology Final",
-    examDateLabel: "Exam Date",
-    planDailyPace: (title: string) => `Plan Daily Pace for ${title}`,
-    deckFallback: "Deck",
-    examPlanSummary: (date: string, nNew: number, nRev: number) =>
-      `(${date}) — ${nNew} new/day, ${nRev} reviews/day`,
-    removeExamPlanAria: "Remove exam plan",
-    mobileNavAria: "Mobile navigation",
-    mobileDecks: "Decks",
-    mobileEdit: "Edit",
-    mobileStudy: "Study",
-    mobileQuiz: "Quiz",
-    mobilePrint: "Print",
-  },
-  id: {
-    enterDeckTitle: "Masukkan judul dek terlebih dahulu.",
-    generalStudy: "Belajar Umum",
-    createdDeck: (title: string) => `Dek "${title}" berhasil dibuat.`,
-    loadedTemplate: (title: string, n: number) => `Memuat "${title}" (${n} kartu).`,
-    copySuffix: "Salinan",
-    duplicatedDeck: (title: string) => `"${title}" berhasil diduplikat.`,
-    deletedDeck: (title: string) => `"${title}" dihapus.`,
-    selectDeckAndExam: "Pilih dek dan masukkan nama ujian.",
-    addedExamTarget: (title: string) => `Target ujian "${title}" ditambahkan.`,
-    exportedBackup: "Cadangan JSON seluruh flashcard diekspor.",
-    noDecksInBackup: "Tidak ada dek yang ditemukan di file cadangan.",
-    importedDecks: (n: number) => `Berhasil mengimpor ${n} dek.`,
-    invalidBackup: "File cadangan JSON tidak valid.",
-    clearedAllData: "Semua data flashcard lokal dibersihkan.",
-    navDecks: (n: number) => `Dek (${n})`,
-    navEditor: "Editor",
-    navStudy: "Belajar",
-    navReview: (n: number) => `Ulasan (${n})`,
-    navQuiz: "Kuis",
-    navProgressPrint: "Progres & Cetak",
-    heroAria: "Ringkasan Pembuat Flashcard",
-    tagline: "Balik. Ingat. Kuasai.",
-    heroTitle: "Pembuat Flashcard",
-    heroDesc:
-      "Buat dek belajar interaktif, latih daya ingat aktif dengan penjadwalan SM-2 deterministik, uji diri lewat kuis, dan ekspor PDF siap cetak bolak-balik — semua tersimpan privat di browser Anda.",
-    reviewDue: (n: number) => `Ulas Sekarang (${n})`,
-    startStudying: "Mulai Belajar",
-    editDeckTitleBtn: (title: string) => `Edit "${title}"`,
-    createFirstDeck: "Buat Dek Pertama",
-    activeRecall: "Ingatan Aktif",
-    readyToFlip: "Siap Membalik Kartu?",
-    heroStats: (cards: number, due: number) => `${cards} kartu · ${due} jatuh tempo hari ini`,
-    activeBadge: (title: string, count: number) => `Aktif: ${title} (${count})`,
-    quickCreateDeck: "Buat Dek Cepat",
-    deckTitle: "Judul Dek",
-    deckTitlePlaceholder: "mis., Anatomi Dasar, Kosakata JLPT N5, React Hooks",
-    subject: "Mata Kuliah / Topik",
-    subjectPlaceholder: "mis., Biologi, Bahasa Jepang, Pemrograman",
-    color: "Warna",
-    selectColorAria: (color: string) => `Pilih warna ${color}`,
-    createDeckBtn: "Buat Dek",
-    myDecks: "Dek Saya",
-    searchPlaceholder: "Cari dek atau topik...",
-    showArchived: "Tampilkan arsip",
-    emptyDecksMsg: "Belum ada dek. Buat satu di atas atau muat templat pemula di bawah.",
-    favoriteDeckAria: "Favoritkan dek",
-    duplicateDeckAria: "Duplikat dek",
-    unarchiveDeckAria: "Keluarkan dari arsip",
-    archiveDeckAria: "Arsipkan dek",
-    deleteDeckAria: "Hapus dek",
-    deckMeta: (cards: number, due: number, pct: number) =>
-      `${cards} kartu · ${due} jatuh tempo · ${pct}% dikuasai`,
-    studyBtn: "Belajar",
-    editBtn: "Edit",
-    quizBtn: "Kuis",
-    starterTemplates: "Templat Pemula (Muat Sekali Klik)",
-    cardsCount: (n: number) => `${n} kartu`,
-    addTemplateDeck: "Tambahkan Dek Templat",
-    needDeckForEditor: "Buat atau pilih dek terlebih dahulu untuk menambah kartu.",
-    goToDecks: "Ke Daftar Dek",
-    needDeckForStudy: "Pilih atau buat dek untuk mulai belajar.",
-    browseDecks: "Lihat Daftar Dek",
-    needDeckForQuiz: "Pilih atau buat dek untuk memulai kuis.",
-    progressTitle: "Progres Belajar & Perkiraan",
-    backupJson: "Cadangkan JSON",
-    restoreJson: "Pulihkan JSON",
-    clearLocalData: "Hapus Data Lokal",
-    totalCardsDecks: "Total Kartu / Dek",
-    dueTodayNext7: "Jatuh Tempo Hari Ini / 7 Hari",
-    recentRecallRate: "Tingkat Keberhasilan Terbaru",
-    memoryStateDist: "Distribusi Status Memori",
-    stateNew: "Baru",
-    stateLearning: "Diproses",
-    stateReview: "Ulasan",
-    stateRelearning: "Ulang",
-    last14Days: "Aktivitas 14 Hari Terakhir",
-    reviewsTooltip: (dateKey: string, count: number) => `${dateKey}: ${count} ulasan`,
-    prefsAndExamTitle: "Preferensi Belajar & Perencana Ujian",
-    dailyNewLimit: "Batas Kartu Baru Harian",
-    simpleRecallButtons: "Tombol penilaian sederhana (Masih Belajar / Sudah Paham)",
-    enableShortcuts: "Aktifkan pintasan keyboard belajar (Spasi, 1-4, Panah)",
-    examNameLabel: "Nama Ujian / Tes",
-    examNamePlaceholder: "mis., UAS Biologi Sel",
-    examDateLabel: "Tanggal Ujian",
-    planDailyPace: (title: string) => `Atur Target Harian untuk ${title}`,
-    deckFallback: "Dek",
-    examPlanSummary: (date: string, nNew: number, nRev: number) =>
-      `(${date}) — ${nNew} baru/hari, ${nRev} ulasan/hari`,
-    removeExamPlanAria: "Hapus rencana ujian",
-    mobileNavAria: "Navigasi seluler",
-    mobileDecks: "Dek",
-    mobileEdit: "Edit",
-    mobileStudy: "Belajar",
-    mobileQuiz: "Kuis",
-    mobilePrint: "Cetak",
-  },
-} as const;
-
 type WorkspaceView = "decks" | "editor" | "study" | "review" | "test" | "progress";
 
 export function FlashcardWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.flashcardMaker.workspace;
   const [store, setStore] = useState<FlashcardStoreState>(() =>
     createEmptyFlashcardStore()
   );
@@ -411,7 +214,7 @@ export function FlashcardWorkspace() {
     setNewDeckSubject("");
     setView("editor");
     trackToolUsed("flashcard-maker");
-    showSnackbar(c.createdDeck(deck.title), "success");
+    showSnackbar(c.createdDeck.replace("{title}", deck.title), "success");
   };
 
   const handleLoadTemplate = (templateId: string) => {
@@ -432,7 +235,12 @@ export function FlashcardWorkspace() {
     setActiveDeckId(deck.id);
     setView("study");
     trackToolUsed("flashcard-maker");
-    showSnackbar(c.loadedTemplate(deck.title, cards.length), "success");
+    showSnackbar(
+      c.loadedTemplate
+        .replace("{title}", deck.title)
+        .replace("{n}", String(cards.length)),
+      "success"
+    );
   };
 
   const handleUpdateDeck = (nextDeck: Deck) => {
@@ -485,7 +293,7 @@ export function FlashcardWorkspace() {
       reviewItems: [...prev.reviewItems, ...clonedItems],
     }));
     setActiveDeckId(newDeckId);
-    showSnackbar(c.duplicatedDeck(deck.title), "success");
+    showSnackbar(c.duplicatedDeck.replace("{title}", deck.title), "success");
   };
 
   const handleDeleteDeck = (deckId: string) => {
@@ -504,7 +312,7 @@ export function FlashcardWorkspace() {
       };
     });
     if (target) {
-      showSnackbar(c.deletedDeck(target.title), "info");
+      showSnackbar(c.deletedDeck.replace("{title}", target.title), "info");
     }
   };
 
@@ -604,7 +412,7 @@ export function FlashcardWorkspace() {
       examPlans: [plan, ...prev.examPlans],
     }));
     setExamTitle("");
-    showSnackbar(c.addedExamTarget(plan.title), "success");
+    showSnackbar(c.addedExamTarget.replace("{title}", plan.title), "success");
   };
 
   const handleExportAllJson = () => {
@@ -662,7 +470,7 @@ export function FlashcardWorkspace() {
           ],
         };
       });
-      showSnackbar(c.importedDecks(migrated.decks.length), "success");
+      showSnackbar(c.importedDecks.replace("{n}", String(migrated.decks.length)), "success");
     } catch {
       showSnackbar(c.invalidBackup, "error");
     } finally {
@@ -697,10 +505,16 @@ export function FlashcardWorkspace() {
   };
 
   const navOptions = [
-    { value: "decks", label: c.navDecks(store.decks.filter((d) => !d.archivedAt).length) },
+    {
+      value: "decks",
+      label: c.navDecks.replace(
+        "{n}",
+        String(store.decks.filter((d) => !d.archivedAt).length)
+      ),
+    },
     { value: "editor", label: c.navEditor },
     { value: "study", label: c.navStudy },
-    { value: "review", label: c.navReview(progressSummary.dueToday) },
+    { value: "review", label: c.navReview.replace("{n}", String(progressSummary.dueToday)) },
     { value: "test", label: c.navQuiz },
     { value: "progress", label: c.navProgressPrint },
   ];
@@ -728,7 +542,7 @@ export function FlashcardWorkspace() {
             >
               <Play size={16} />
               {progressSummary.dueToday > 0
-                ? c.reviewDue(progressSummary.dueToday)
+                ? c.reviewDue.replace("{n}", String(progressSummary.dueToday))
                 : c.startStudying}
             </ActionButton>
             <ActionButton
@@ -736,7 +550,9 @@ export function FlashcardWorkspace() {
               onClick={() => setView(activeDeck ? "editor" : "decks")}
             >
               <Plus size={16} />
-              {activeDeck ? c.editDeckTitleBtn(activeDeck.title) : c.createFirstDeck}
+              {activeDeck
+                ? c.editDeckTitleBtn.replace("{title}", activeDeck.title)
+                : c.createFirstDeck}
             </ActionButton>
           </div>
         </div>
@@ -760,7 +576,9 @@ export function FlashcardWorkspace() {
               {activeDeck ? activeDeck.title : c.readyToFlip}
             </strong>
             <span style={{ fontSize: "0.82rem", opacity: 0.78 }}>
-              {c.heroStats(store.cards.length, progressSummary.dueToday)}
+              {c.heroStats
+                .replace("{cards}", String(store.cards.length))
+                .replace("{due}", String(progressSummary.dueToday))}
             </span>
           </div>
         </div>
@@ -787,7 +605,9 @@ export function FlashcardWorkspace() {
                 color: "var(--ink)",
               }}
             >
-              {c.activeBadge(activeDeck.title, activeDeckCards.length)}
+              {c.activeBadge
+                .replace("{title}", activeDeck.title)
+                .replace("{count}", String(activeDeckCards.length))}
             </span>
           </div>
         )}
@@ -841,7 +661,7 @@ export function FlashcardWorkspace() {
                       key={color}
                       type="button"
                       onClick={() => setNewDeckColor(color)}
-                      aria-label={c.selectColorAria(color)}
+                      aria-label={c.selectColorAria.replace("{color}", color)}
                       style={{
                         width: "28px",
                         height: "28px",
@@ -986,7 +806,10 @@ export function FlashcardWorkspace() {
                       <div className={styles.deckBody}>
                         <h3 className={styles.deckTitle}>{deck.title}</h3>
                         <p className={styles.deckDesc}>
-                          {c.deckMeta(stats.cardCount, stats.dueCount, stats.masteredPercent)}
+                          {c.deckMeta
+                            .replace("{cards}", String(stats.cardCount))
+                            .replace("{due}", String(stats.dueCount))
+                            .replace("{pct}", String(stats.masteredPercent))}
                         </p>
                         <div className={styles.progressTrack} style={{ height: "8px" }}>
                           <div
@@ -1058,7 +881,7 @@ export function FlashcardWorkspace() {
                   >
                     <span className={styles.deckSubjectPill}>{tpl.subject}</span>
                     <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--ink)" }}>
-                      {c.cardsCount(tpl.cards.length)}
+                      {c.cardsCount.replace("{n}", String(tpl.cards.length))}
                     </span>
                   </div>
                   <div className={styles.deckBody}>
@@ -1268,7 +1091,9 @@ export function FlashcardWorkspace() {
                     return (
                       <div
                         key={day.dateKey}
-                        title={c.reviewsTooltip(day.dateKey, day.count)}
+                        title={c.reviewsTooltip
+                          .replace("{dateKey}", day.dateKey)
+                          .replace("{count}", String(day.count))}
                         style={{
                           height: `${pct}%`,
                           borderRadius: "4px",
@@ -1371,7 +1196,11 @@ export function FlashcardWorkspace() {
                   </div>
                 </div>
                 <ActionButton type="submit" variant="secondary" disabled={!activeDeck}>
-                  <Calendar size={15} /> {c.planDailyPace(activeDeck ? activeDeck.title : c.deckFallback)}
+                  <Calendar size={15} />{" "}
+                  {c.planDailyPace.replace(
+                    "{title}",
+                    activeDeck ? activeDeck.title : c.deckFallback
+                  )}
                 </ActionButton>
 
                 {store.examPlans.slice(0, 3).map((plan) => (
@@ -1389,7 +1218,10 @@ export function FlashcardWorkspace() {
                   >
                     <span>
                       <strong>{plan.title}</strong>{" "}
-                      {c.examPlanSummary(plan.examDate, plan.targetNewPerDay, plan.targetReviewsPerDay)}
+                      {c.examPlanSummary
+                        .replace("{date}", plan.examDate)
+                        .replace("{nNew}", String(plan.targetNewPerDay))
+                        .replace("{nRev}", String(plan.targetReviewsPerDay))}
                     </span>
                     <ActionButton
                       size="sm"

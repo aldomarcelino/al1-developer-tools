@@ -1,0 +1,338 @@
+{
+  "guide": {
+    "guideAria": "Barcode Format Guide",
+    "guideTitle": "Barcode Format Guide",
+    "filterAria": "Filter formats by category",
+    "allCount": "All (11)",
+    "exampleAlt": "{name} example barcode",
+    "charsLabel": "Chars:",
+    "lengthLabel": "Length:",
+    "checksumLabel": "Checksum:",
+    "useCasesLabel": "Use cases:",
+    "currentlySelected": "Currently Selected",
+    "useThisFormat": "Use This Format",
+    "faqTitle": "Frequently Asked Questions",
+    "faq1Q": "What is a barcode?",
+    "faq1A": "A barcode is a machine-readable pattern of parallel bars and spaces (1D) that encodes letters or numbers so laser or camera scanners can read SKUs, prices, and tracking IDs instantly without manual typing.",
+    "faq2Q": "How to create a barcode?",
+    "faq2A": "Choose a format (CODE 128 is best for general text and SKUs), type your value, adjust size or colors if needed, and download as SVG, PNG, JPEG, or PDF. For multiple items, switch to Bulk Generate.",
+    "faq3Q": "Which barcode format should I use?",
+    "faq3A_1": "Use ",
+    "faq3A_2": " for internal SKUs, inventory, and shipping labels; ",
+    "faq3A_3": " (international) or ",
+    "faq3A_4": " (North America) for retail products; and ",
+    "faq3A_5": " for outer shipping cartons.",
+    "faq4Q": "What is the difference between a barcode and a QR code?",
+    "faq4A_1": "1D barcodes store short IDs like product numbers horizontally. 2D QR codes store URLs, Wi-Fi credentials, or paragraphs in a square grid. Need a 2D code? Try our ",
+    "faq4A_link": "QR Code Generator",
+    "faq5Q": "Can I create barcodes for my products?",
+    "faq5A_1": "Yes. For internal store inventory, warehouse shelves, or local POS systems, CODE 128 or CODE 39 works immediately. You can also generate matching invoices with our ",
+    "faq5A_link": "Invoice Generator",
+    "faq6Q": "How do I print barcode labels?",
+    "faq6A_1": "Switch to the ",
+    "faq6A_bold1": "Print Labels",
+    "faq6A_2": " tab, pick A4, US Letter, or a thermal label size, enter your product details, and export a PDF or print directly at ",
+    "faq6A_bold2": "100% scale",
+    "faq6A_3": " (disable Fit to Page).",
+    "faq7Q": "Do I need GS1 registration?",
+    "faq7A": "Generating an EAN-13, UPC-A, or ITF-14 barcode here validates its structure and check digit, but it does not register a product with GS1. Official retail marketplaces and supermarkets require an officially licensed GS1 GTIN."
+  },
+  "workspace": {
+    "toolTitle": "Barcode Generator",
+    "modeAria": "Generation mode",
+    "modes": [
+      {
+        "value": "single",
+        "label": "Single Barcode"
+      },
+      {
+        "value": "bulk",
+        "label": "Bulk Generate"
+      },
+      {
+        "value": "labels",
+        "label": "Print Labels"
+      }
+    ],
+    "snack": {
+      "resetDefaults": "Appearance preferences reset to defaults.",
+      "fixInvalid": "Fix invalid barcode input before downloading.",
+      "downloaded": "Downloaded {fmt} barcode.",
+      "exportFailed": "Export failed.",
+      "copiedPng": "Barcode PNG copied to clipboard.",
+      "copyFailed": "Clipboard copy failed."
+    },
+    "configAria": "Barcode configuration",
+    "configTitle": "Configuration",
+    "resetTitle": "Clear saved preferences and reset appearance",
+    "resetDefaults": "Reset Defaults",
+    "formatCategory": "Format Category",
+    "categoryAria": "Barcode category",
+    "allCategories": "All",
+    "barcodeFormat": "Barcode Format",
+    "useCaseLabel": "Use case:",
+    "exampleLabel": "Example:",
+    "barcodeContent": "Barcode Content",
+    "charCount": "{n} chars",
+    "clearInput": "Clear input",
+    "generateSample": "Generate sample data",
+    "autoCheckDigit": "Auto-calculated check digit: {digit} (encoded as {val})",
+    "validCheckDigit": "Valid check digit: {digit}",
+    "barWidth": "Bar Width",
+    "height": "Height",
+    "quietZone": "Quiet Zone",
+    "advancedTitle": "Advanced Appearance & Typography",
+    "advancedDesc": "Colors, transparency, font size, alignment, and text spacing",
+    "fgColor": "Foreground Color",
+    "setFgColor": "Set foreground color {hex}",
+    "bgColor": "Background Color",
+    "setBgColor": "Set background color {hex}",
+    "transparentBg": "Transparent background (SVG & PNG)",
+    "showText": "Show human-readable text",
+    "fontSize": "Font Size",
+    "textSpacing": "Text Spacing",
+    "textAlignment": "Text Alignment",
+    "alignOptions": [
+      {
+        "value": "left",
+        "label": "Left"
+      },
+      {
+        "value": "center",
+        "label": "Center"
+      },
+      {
+        "value": "right",
+        "label": "Right"
+      }
+    ],
+    "textPosition": "Text Position",
+    "positionOptions": [
+      {
+        "value": "bottom",
+        "label": "Below Bars"
+      },
+      {
+        "value": "top",
+        "label": "Above Bars"
+      }
+    ],
+    "previewAria": "Live barcode preview",
+    "livePreview": "Live Preview",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fit": "Fit",
+    "switchDarkSurface": "Switch to dark preview surface",
+    "switchLightSurface": "Switch to light preview surface",
+    "fullscreenPreview": "Fullscreen preview",
+    "barcodeAlt": "{name} barcode for {val}",
+    "cannotRender": "Cannot render barcode",
+    "dimensions": "Dimensions",
+    "formatLabel": "Format",
+    "statusLabel": "Status",
+    "valid": "Valid",
+    "invalid": "Invalid",
+    "filename": "Filename",
+    "exportFormatOptions": [
+      {
+        "value": "png",
+        "label": "PNG (Raster)"
+      },
+      {
+        "value": "svg",
+        "label": "SVG (Vector)"
+      },
+      {
+        "value": "jpeg",
+        "label": "JPEG (Raster)"
+      },
+      {
+        "value": "pdf",
+        "label": "PDF (Document)"
+      }
+    ],
+    "resolution": "Resolution",
+    "resolutionOptions": [
+      {
+        "value": "1",
+        "label": "1x (Standard)"
+      },
+      {
+        "value": "2",
+        "label": "2x (Retina)"
+      },
+      {
+        "value": "3",
+        "label": "3x (High-Res)"
+      },
+      {
+        "value": "4",
+        "label": "4x (Print)"
+      }
+    ],
+    "transparentWarning": "Note: {fmt} does not support transparency; a solid white background will be used. Choose SVG or PNG for transparent backgrounds.",
+    "downloadFmt": "Download {fmt}",
+    "copied": "Copied",
+    "copyPng": "Copy PNG",
+    "print": "Print",
+    "fullscreenAria": "Fullscreen barcode preview",
+    "closeFullscreen": "Close fullscreen",
+    "fullscreenAlt": "{name} fullscreen preview"
+  },
+  "bulk": {
+    "notify": {
+      "loadedCsv": "Loaded {rows} rows from {name}.",
+      "csvReadFailed": "Could not read CSV file.",
+      "enterManual": "Enter at least one barcode value (one per line).",
+      "uploadCsv": "Upload a valid CSV file with at least one data row.",
+      "mapValueCol": "Map a column for the Barcode Value.",
+      "noNonEmptyCsv": "No non-empty barcode values found in the mapped column.",
+      "generatedOne": "Generated 1 valid barcode.",
+      "generated": "Generated {valid} valid barcodes.",
+      "generatedOneWithInvalid": "Generated 1 valid barcode ({invalid} invalid).",
+      "generatedWithInvalid": "Generated {valid} valid barcodes ({invalid} invalid).",
+      "bulkFailed": "Bulk generation failed.",
+      "selectAtLeastOne": "Select at least one valid barcode to export.",
+      "exportedZip": "Exported {count} {fmt} barcodes as ZIP.",
+      "zipFailed": "ZIP export failed."
+    },
+    "noneSkip": "None (Skip)",
+    "colPrefix": "Column {n}",
+    "colShort": "Col {n}",
+    "bulkInputTitle": "Bulk Barcode Input",
+    "methodAria": "Bulk input method",
+    "methodManual": "Manual Lines",
+    "methodCsv": "CSV Import",
+    "methodSequential": "Sequential",
+    "defaultFormat": "Default Barcode Format",
+    "manualLabel": "Barcode Values (one per line)",
+    "manualLinesCount": "{n} lines",
+    "csvLoadedTitle": "Loaded: {name}",
+    "csvDropTitle": "Drop CSV file or click to browse",
+    "csvLoadedHint": "Loaded: {name} ({rows} rows)",
+    "csvDropHint": "Upload a .csv file with columns like value, format, name, sku, price",
+    "colValue": "Value Column *",
+    "colFormat": "Format Column",
+    "colName": "Product Name Column",
+    "colSku": "SKU Column",
+    "colPrice": "Price Column",
+    "seqPrefix": "Prefix",
+    "seqSuffix": "Suffix",
+    "seqPadding": "Zero Padding",
+    "seqStart": "Starting Number",
+    "seqRangeMode": "Range Mode",
+    "seqRangeOptions": [
+      {
+        "value": "quantity",
+        "label": "Quantity"
+      },
+      {
+        "value": "end",
+        "label": "Ending Number"
+      }
+    ],
+    "seqQuantity": "Quantity",
+    "seqEnd": "Ending Number",
+    "seqIncrement": "Increment",
+    "outputPreview": "Output Preview",
+    "generateBtn": "Generate Barcodes",
+    "processingBatch": "Processing batch...",
+    "resultsTitle": "Generated Barcodes ({n})",
+    "zipFormatAria": "ZIP file format",
+    "zipOptions": [
+      {
+        "value": "png",
+        "label": "PNG in ZIP"
+      },
+      {
+        "value": "svg",
+        "label": "SVG in ZIP"
+      }
+    ],
+    "downloadZip": "Download ZIP ({n})",
+    "searchPlaceholder": "Search values, SKU, or product name...",
+    "searchAria": "Search bulk results",
+    "statusFilterAria": "Filter by validation status",
+    "allCount": "All ({n})",
+    "validCount": "Valid ({n})",
+    "invalidCount": "Invalid ({n})",
+    "validLabel": "Valid",
+    "invalidLabel": "Invalid",
+    "editAria": "Edit barcode value",
+    "save": "Save",
+    "cancel": "Cancel",
+    "editTitle": "Edit value",
+    "downloadPng": "Download PNG",
+    "removeTitle": "Remove"
+  },
+  "printLabel": {
+    "pdfExported": "Print-ready PDF exported.",
+    "pdfFailed": "Failed to export label PDF.",
+    "setupTitle": "Label Sheet Setup",
+    "paperLayout": "Paper / Thermal Layout",
+    "labelTemplate": "Label Template",
+    "templateOptions": [
+      {
+        "value": "retail-tag",
+        "label": "Retail Price Tag"
+      },
+      {
+        "value": "compact",
+        "label": "Compact Inventory"
+      },
+      {
+        "value": "shipping",
+        "label": "Shipping / Carton"
+      },
+      {
+        "value": "minimal",
+        "label": "Barcode Only"
+      }
+    ],
+    "paperWidth": "Paper Width (mm)",
+    "paperHeight": "Paper Height (mm)",
+    "labelWidth": "Label Width (mm)",
+    "labelHeight": "Label Height (mm)",
+    "alignment": "Alignment",
+    "alignOptions": [
+      {
+        "value": "left",
+        "label": "Left"
+      },
+      {
+        "value": "center",
+        "label": "Center"
+      },
+      {
+        "value": "right",
+        "label": "Right"
+      }
+    ],
+    "columns": "Columns",
+    "rows": "Rows",
+    "copies": "Copies",
+    "hSpacing": "H-Spacing (mm)",
+    "vSpacing": "V-Spacing (mm)",
+    "startSlot": "Start Slot",
+    "topMargin": "Top Margin (mm)",
+    "leftMargin": "Left Margin (mm)",
+    "labelContent": "Label Content",
+    "includeBarcode": "Include Barcode",
+    "productName": "Product Name",
+    "sku": "SKU",
+    "price": "Price",
+    "customText": "Custom Text",
+    "customPlaceholder": "Optional footer note",
+    "printPreview": "Print Preview (Page 1 of {pages})",
+    "perPage": "Per Page",
+    "totalLabels": "Total Labels",
+    "paperMm": "Paper (mm)",
+    "barcodeErrorPrefix": "Barcode error:",
+    "sheetPreviewAria": "Label sheet preview",
+    "printTip1": "Print at ",
+    "printTipScale": "100% scale",
+    "printTip2": " (Actual Size) and disable \"Fit to Page\" in your printer dialog to preserve exact millimeter dimensions.",
+    "exportPdf": "Export Print-Ready PDF",
+    "printSheet": "Print Sheet"
+  }
+}

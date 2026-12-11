@@ -18,158 +18,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    brs: {
-      title: (months: number) => `Buy vs Rent vs Subscribe (${months} months)`,
-      periodLabel: "Comparison Period (months)",
-      usesPerMonth: "Uses Per Month",
-      buy: "Buy",
-      purchasePrice: "Purchase Price",
-      monthlyMaintenance: "Monthly Maintenance",
-      resaleValue: "Resale Value",
-      rent: "Rent",
-      rentalPrice: "Rental Price (/month)",
-      refundableDeposit: "Refundable Deposit",
-      setupFee: "Setup Fee",
-      subscribe: "Subscribe",
-      monthlySubscription: "Monthly Subscription",
-      annualIncrease: "Annual Price Increase (%)",
-      cancellationFee: "Cancellation Fee",
-      optionLabels: {
-        Buy: "Buy",
-        Rent: "Rent",
-        Subscribe: "Subscribe",
-      },
-      lowestCostTag: "· Lowest Estimated Cost",
-      perMonthUpfront: (monthly: string, upfront: string) => `${monthly}/mo · Upfront: ${upfront}`,
-      depositNote: (deposit: string) =>
-        `Includes ${deposit} refundable deposit (excluded from permanent cost)`,
-    },
-    installment: {
-      title: "Installment vs Cash Comparison",
-      productPrice: "Product Price",
-      cashDiscount: "Cash Upfront Discount",
-      interestMethod: "Interest Method",
-      methods: {
-        flat: "Flat Interest",
-        "reducing-balance": "Reducing-Balance (Effective)",
-        "zero-interest": "0% Interest",
-        "known-payment": "Known Monthly Payment",
-      },
-      downPayment: "Down Payment (DP)",
-      durationMonths: "Duration (Months)",
-      monthlyInstallment: "Monthly Installment",
-      annualInterestRate: "Annual Interest Rate (%)",
-      adminServiceFees: "Admin & Service Fees",
-      totalCashCost: "Total Cash Cost",
-      totalInstallmentCost: "Total Installment Cost",
-      perMonth: (val: string) => `${val} / month`,
-      additionalPaid: "Additional Amount Paid",
-      interestAndFees: (interest: string, fees: string) =>
-        `Interest: ${interest} · Fees: ${fees}`,
-    },
-    subs: {
-      title: "Subscription Lifetime Cost",
-      projectionAria: "Projection period",
-      horizons: {
-        "1": "1 Month",
-        "12": "1 Year",
-        "36": "3 Years",
-        "60": "5 Years",
-        "120": "10 Years",
-      },
-      defaultName: "New Subscription",
-      addBtn: "Add Subscription",
-      billing: {
-        monthly: "Monthly",
-        annual: "Annual",
-        quarterly: "Quarterly",
-        weekly: "Weekly",
-      },
-      removeTitle: "Remove subscription",
-      monthlyEquivalent: "Monthly Equivalent",
-      annualEquivalent: "Annual Equivalent",
-      projected: (months: number) => `Projected (${months} mo)`,
-    },
-  },
-  id: {
-    brs: {
-      title: (months: number) => `Beli vs Sewa vs Langganan (${months} bulan)`,
-      periodLabel: "Periode Perbandingan (bulan)",
-      usesPerMonth: "Pemakaian per Bulan",
-      buy: "Beli",
-      purchasePrice: "Harga Beli",
-      monthlyMaintenance: "Perawatan Bulanan",
-      resaleValue: "Nilai Jual Kembali",
-      rent: "Sewa",
-      rentalPrice: "Harga Sewa (/bulan)",
-      refundableDeposit: "Deposit (Dapat Kembali)",
-      setupFee: "Biaya Awal / Pemasangan",
-      subscribe: "Langganan",
-      monthlySubscription: "Biaya Langganan Bulanan",
-      annualIncrease: "Kenaikan Harga Tahunan (%)",
-      cancellationFee: "Biaya Pembatalan",
-      optionLabels: {
-        Buy: "Beli",
-        Rent: "Sewa",
-        Subscribe: "Langganan",
-      },
-      lowestCostTag: "· Estimasi Biaya Terendah",
-      perMonthUpfront: (monthly: string, upfront: string) =>
-        `${monthly}/bln · Bayar Awal: ${upfront}`,
-      depositNote: (deposit: string) =>
-        `Termasuk deposit ${deposit} yang dapat kembali (tidak dihitung sebagai biaya permanen)`,
-    },
-    installment: {
-      title: "Perbandingan Cicilan vs Tunai",
-      productPrice: "Harga Produk",
-      cashDiscount: "Diskon Pembayaran Tunai",
-      interestMethod: "Metode Bunga",
-      methods: {
-        flat: "Bunga Flat",
-        "reducing-balance": "Bunga Efektif / Menurun",
-        "zero-interest": "Cicilan 0%",
-        "known-payment": "Cicilan Bulanan Diketahui",
-      },
-      downPayment: "Uang Muka (DP)",
-      durationMonths: "Tenor (Bulan)",
-      monthlyInstallment: "Cicilan per Bulan",
-      annualInterestRate: "Suku Bunga Tahunan (%)",
-      adminServiceFees: "Biaya Admin & Layanan",
-      totalCashCost: "Total Bayar Tunai",
-      totalInstallmentCost: "Total Bayar Cicilan",
-      perMonth: (val: string) => `${val} / bulan`,
-      additionalPaid: "Selisih Biaya Tambahan",
-      interestAndFees: (interest: string, fees: string) =>
-        `Bunga: ${interest} · Biaya Admin: ${fees}`,
-    },
-    subs: {
-      title: "Total Biaya Langganan Jangka Panjang",
-      projectionAria: "Periode proyeksi",
-      horizons: {
-        "1": "1 Bulan",
-        "12": "1 Tahun",
-        "36": "3 Tahun",
-        "60": "5 Tahun",
-        "120": "10 Tahun",
-      },
-      defaultName: "Langganan Baru",
-      addBtn: "Tambah Langganan",
-      billing: {
-        monthly: "Bulanan",
-        annual: "Tahunan",
-        quarterly: "Triwulanan",
-        weekly: "Mingguan",
-      },
-      removeTitle: "Hapus langganan",
-      monthlyEquivalent: "Rata-rata per Bulan",
-      annualEquivalent: "Rata-rata per Tahun",
-      projected: (months: number) => `Proyeksi (${months} bln)`,
-    },
-  },
-} as const;
-
 export function BuyRentSubPanel({
   currency,
   defaultPrice,
@@ -179,8 +27,9 @@ export function BuyRentSubPanel({
   defaultPrice: number;
   defaultDurationMonths: number;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale].brs;
+  const { t } = useI18n();
+  const c = t.realCostCalculator.secondary;
+  const copy = c.brs;
   const [input, setInput] = useState<BuyRentSubInput>({
     durationMonths: defaultDurationMonths || 24,
     usesPerMonth: 12,
@@ -207,7 +56,7 @@ export function BuyRentSubPanel({
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geoSquare} aria-hidden="true" />
-          {copy.title(input.durationMonths)}
+          {copy.title.replace("{months}", String(input.durationMonths))}
         </h2>
       </div>
 
@@ -339,14 +188,16 @@ export function BuyRentSubPanel({
               {formatCurrency(opt.totalPermanentCost, currency)}
             </span>
             <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-              {copy.perMonthUpfront(
-                formatCurrency(opt.monthlyEquivalent, currency),
-                formatCurrency(opt.upfrontCash, currency)
-              )}
+              {copy.perMonthUpfront
+                .replace("{monthly}", formatCurrency(opt.monthlyEquivalent, currency))
+                .replace("{upfront}", formatCurrency(opt.upfrontCash, currency))}
             </span>
             {opt.refundableDepositHeld > 0 && (
               <span style={{ fontSize: "11.5px", color: "var(--success)" }}>
-                {copy.depositNote(formatCurrency(opt.refundableDepositHeld, currency))}
+                {copy.depositNote.replace(
+                  "{deposit}",
+                  formatCurrency(opt.refundableDepositHeld, currency)
+                )}
               </span>
             )}
           </div>
@@ -363,8 +214,9 @@ export function InstallmentVsCashPanel({
   currency: CurrencyCode;
   defaultPrice: number;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale].installment;
+  const { t } = useI18n();
+  const c = t.realCostCalculator.secondary;
+  const copy = c.installment;
   const [cashPrice, setCashPrice] = useState(defaultPrice || 15_000_000);
   const [cashDiscount, setCashDiscount] = useState(0);
   const [plan, setPlan] = useState<FinancingPlan>({
@@ -488,7 +340,7 @@ export function InstallmentVsCashPanel({
             {formatCurrency(fin.totalInstallmentOutlay, currency)}
           </span>
           <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-            {copy.perMonth(formatCurrency(fin.monthlyPayment, currency))}
+            {copy.perMonth.replace("{val}", formatCurrency(fin.monthlyPayment, currency))}
           </span>
         </div>
         <div className={styles.metricCard}>
@@ -497,10 +349,9 @@ export function InstallmentVsCashPanel({
             {formatCurrency(extraPaid, currency)} ({extraPct.toFixed(1)}%)
           </span>
           <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-            {copy.interestAndFees(
-              formatCurrency(fin.totalInterest, currency),
-              formatCurrency(fin.totalFees, currency)
-            )}
+            {copy.interestAndFees
+              .replace("{interest}", formatCurrency(fin.totalInterest, currency))
+              .replace("{fees}", formatCurrency(fin.totalFees, currency))}
           </span>
         </div>
       </div>
@@ -509,8 +360,9 @@ export function InstallmentVsCashPanel({
 }
 
 export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale].subs;
+  const { t } = useI18n();
+  const c = t.realCostCalculator.secondary;
+  const copy = c.subs;
   const [subs, setSubs] = useState<SubscriptionEntry[]>(DEFAULT_SUBSCRIPTIONS);
   const [horizonMonths, setHorizonMonths] = useState(36);
 
@@ -639,7 +491,9 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
           </span>
         </div>
         <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.projected(horizonMonths)}</span>
+          <span className={styles.metricLabel}>
+            {copy.projected.replace("{months}", String(horizonMonths))}
+          </span>
           <span className={styles.metricValue} style={{ color: "var(--accent-orange)" }}>
             {formatCurrency(summary.totalProjected, currency)}
           </span>

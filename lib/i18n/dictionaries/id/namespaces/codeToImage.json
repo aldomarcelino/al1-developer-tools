@@ -1,0 +1,118 @@
+{
+  "loadedTemplate": "Template {t} dimuat.",
+  "detectedLang": "Bahasa terdeteksi: {lang}",
+  "resetDone": "Pengaturan dikembalikan ke setelan awal.",
+  "copiedImg": "Gambar tersalin ke clipboard! Siap ditempel ke X, Discord, atau Slack.",
+  "copyImgErr": "Gagal menyalin gambar.",
+  "pngDown": "Gambar PNG ({s}x) diunduh.",
+  "pngErr": "Gagal mengekspor PNG.",
+  "svgDown": "Vektor SVG diunduh.",
+  "svgErr": "Gagal mengekspor SVG.",
+  "webpDown": "Gambar WebP diunduh.",
+  "webpErr": "Gagal mengekspor WebP.",
+  "darkLabel": "Gelap",
+  "lightLabel": "Terang",
+  "aspectRatioOptions": [
+    {
+      "value": "auto",
+      "label": "Rasio Otomatis"
+    },
+    {
+      "value": "16:9",
+      "label": "16:9 (X / YouTube)"
+    },
+    {
+      "value": "1:1",
+      "label": "1:1 (Persegi / Instagram)"
+    },
+    {
+      "value": "4:5",
+      "label": "4:5 (Feed Potret)"
+    }
+  ],
+  "shadowOptions": [
+    {
+      "value": "soft",
+      "label": "Bayangan Halus"
+    },
+    {
+      "value": "medium",
+      "label": "Bayangan Sedang"
+    },
+    {
+      "value": "dramatic",
+      "label": "Bayangan Tegas"
+    },
+    {
+      "value": "glow",
+      "label": "Cahaya Neon"
+    },
+    {
+      "value": "none",
+      "label": "Tanpa Bayangan"
+    }
+  ],
+  "windowStyleOptions": [
+    {
+      "value": "macos",
+      "label": "Mac"
+    },
+    {
+      "value": "windows",
+      "label": "Win"
+    },
+    {
+      "value": "minimal",
+      "label": "Titik"
+    },
+    {
+      "value": "none",
+      "label": "Polos"
+    }
+  ],
+  "codeLangAria": "Bahasa pemrograman",
+  "editorThemeAria": "Tema editor",
+  "paddingLabel": "Jarak:",
+  "paddingAria": "Opsi padding",
+  "windowLabel": "Jendela:",
+  "windowAria": "Opsi gaya jendela",
+  "toggleLinesTitle": "Tampilkan atau sembunyikan nomor baris",
+  "linesLabel": "Baris",
+  "toggleWrapTitle": "Aktifkan bungkus baris otomatis untuk baris panjang",
+  "autoWrapLabel": "Bungkus Baris",
+  "aspectRatioAria": "Rasio aspek",
+  "shadowAria": "Bayangan",
+  "resetTitle": "Kembalikan ke cuplikan kode awal",
+  "copyImgTitle": "Salin gambar resolusi tinggi langsung ke clipboard",
+  "copiedBtn": "Tersalin!",
+  "copyImgBtn": "Salin Gambar",
+  "downloadTitle": "Pilih format dan unduh gambar",
+  "downloadBtn": "Unduh",
+  "downloadMenuAria": "Pilihan format unduhan",
+  "pngTitle": "Gambar PNG (.png)",
+  "pngDesc": "Gambar tajam untuk X, LinkedIn, Slack & slide presentasi",
+  "scaleLabel": "Skala:",
+  "svgTitle": "Vektor SVG (.svg)",
+  "svgDesc": "Grafis vektor fleksibel untuk desain web, Figma & Illustrator",
+  "webpTitle": "Gambar WebP (.webp)",
+  "webpDesc": "Format gambar web modern dengan ukuran ringan",
+  "bgLabel": "Latar:",
+  "bgPresetAria": "Preset latar belakang",
+  "noBgTitle": "Tanpa latar belakang (Transparan)",
+  "customBgTitle": "Warna Kustom: {hex} (klik untuk pilih)",
+  "pickBgAria": "Pilih warna latar belakang kustom",
+  "templatesLabel": "Contoh:",
+  "loadTemplateTitle": "Muat {t}",
+  "detectLangTitle": "Deteksi bahasa pemrograman secara otomatis",
+  "detectLangBtn": "Deteksi Bahasa",
+  "untitled": "Tanpa Judul",
+  "renameTitle": "Klik untuk mengubah judul file/jendela",
+  "fileTitleAria": "Judul file",
+  "codePlaceholder": "Ketik atau tempel kode Anda langsung di sini...",
+  "codeEditorAria": "Editor kode langsung",
+  "tipDirect": "Edit Langsung:",
+  "tipBody1": "Klik bagian kode atau judul di atas untuk mengedit langsung. Tekan",
+  "tipBody2": "untuk indentasi. Baris panjang otomatis dibungkus rapi.",
+  "resolutionLabel": "Resolusi:",
+  "statsSummary": "{lines} baris · {chars} karakter"
+}

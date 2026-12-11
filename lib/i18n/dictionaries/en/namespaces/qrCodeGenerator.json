@@ -1,0 +1,270 @@
+{
+  "toolTitle": "QR Code Generator",
+  "types": [
+    {
+      "id": "url",
+      "label": "URL Link",
+      "description": "Open websites, portfolios, or app deeplinks"
+    },
+    {
+      "id": "text",
+      "label": "Plain Text",
+      "description": "Display notes, serial numbers, or raw messages"
+    },
+    {
+      "id": "wifi",
+      "label": "Wi-Fi Network",
+      "description": "Connect to Wi-Fi automatically without passwords"
+    },
+    {
+      "id": "vcard",
+      "label": "Contact vCard",
+      "description": "Digital business card saved straight to contacts"
+    },
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp Chat",
+      "description": "Open chat with a pre-filled starting message"
+    },
+    {
+      "id": "email",
+      "label": "Email (mailto)",
+      "description": "Draft an email with pre-filled subject and body"
+    },
+    {
+      "id": "phone",
+      "label": "Phone Call",
+      "description": "Open dialer ready to place a voice phone call"
+    },
+    {
+      "id": "sms",
+      "label": "SMS Message",
+      "description": "Send pre-formatted SMS to a recipient number"
+    },
+    {
+      "id": "event",
+      "label": "Calendar Event",
+      "description": "Add meetings directly to Google or Apple Calendar"
+    },
+    {
+      "id": "geo",
+      "label": "Map Location",
+      "description": "Open Google Maps navigation to exact coordinates"
+    },
+    {
+      "id": "crypto",
+      "label": "Crypto Wallet",
+      "description": "Bitcoin, Ethereum, or Solana wallet addresses"
+    }
+  ],
+  "fgLabels": [
+    "Black",
+    "Teal Forest",
+    "Navy Blue",
+    "Crimson",
+    "Charcoal"
+  ],
+  "bgLabels": [
+    "White",
+    "Transparent",
+    "Cream",
+    "Soft Gray"
+  ],
+  "qrError": "Could not generate QR code. Content is too long for this capacity or error correction level.",
+  "snack": {
+    "downloadedPng": "QR code PNG downloaded successfully.",
+    "downloadedSvg": "QR code SVG downloaded successfully.",
+    "clipboardUnsupported": "Your browser does not support copying images to clipboard. Please download PNG instead.",
+    "copiedImage": "QR code image copied to clipboard!",
+    "clipboardDenied": "Clipboard access was denied. Please allow clipboard permission or download PNG.",
+    "copyImageFailed": "Failed to copy image to clipboard. Please download PNG instead.",
+    "copiedPayload": "Raw payload string copied to clipboard!",
+    "copyTextFailed": "Failed to copy text to clipboard.",
+    "geoUnsupported": "Geolocation is not supported by your browser.",
+    "geoSuccess": "Location coordinates detected successfully.",
+    "geoDenied": "Location access was denied or unavailable.",
+    "sampleUrl": "Sample website URL loaded.",
+    "sampleText": "Sample text loaded.",
+    "sampleWifi": "Sample Wi-Fi credentials loaded.",
+    "sampleVcard": "Sample vCard contact data loaded.",
+    "sampleWhatsapp": "Sample WhatsApp message loaded.",
+    "sampleEmail": "Sample email draft loaded.",
+    "samplePhone": "Sample phone number loaded.",
+    "sampleSms": "Sample SMS loaded.",
+    "sampleEvent": "Sample calendar event loaded.",
+    "sampleGeo": "Sample coordinates loaded (San Francisco, CA).",
+    "sampleCrypto": "Sample crypto wallet loaded.",
+    "switchedTo": "Switched to {label}."
+  },
+  "sampleValues": {
+    "text": "Ramupod Developer Tools: 100% private, on-device utilities for developers and designers.",
+    "vcardNote": "Feel free to reach out via WhatsApp or email.",
+    "waMessage": "Hello! I would like to inquire about your product pricing and availability.",
+    "emailSubject": "Inquiry regarding Developer Tools",
+    "emailBody": "Hi team,\n\nI love your privacy-first developer tools. Could you share more information about upcoming features?\n\nBest regards,",
+    "eventTitle": "Ramupod Developer Workshop",
+    "eventLocation": "Convention Center & Online",
+    "eventDescription": "In-depth modern web architecture and developer tools."
+  },
+  "formAria": "Content Form",
+  "generateSampleTitle": "Generate sample data",
+  "chooseTypeTitle": "Choose QR Code Content Type",
+  "urlLabel": "Website URL",
+  "urlPlaceholder": "https://example.com/portfolio",
+  "urlHint": "When scanned with a camera, the link opens automatically in the browser.",
+  "textLabel": "Text Content",
+  "textCount": "{len} / 2,500 characters",
+  "textPlaceholder": "Enter confidential notes, serial numbers, or any message you want to encode...",
+  "textHint": "Text is decoded and displayed directly on the device screen without an internet connection.",
+  "wifiSsidLabel": "Network Name (SSID)",
+  "wifiSsidPlaceholder": "e.g. Office_Guest_5G",
+  "wifiSecurityLabel": "Security Type",
+  "wifiSecurityOptions": [
+    {
+      "value": "WPA",
+      "label": "WPA / WPA2 / WPA3 (Standard)"
+    },
+    {
+      "value": "WEP",
+      "label": "WEP (Legacy)"
+    },
+    {
+      "value": "nopass",
+      "label": "Open (No Password)"
+    }
+  ],
+  "wifiPasswordLabel": "Wi-Fi Password",
+  "wifiPasswordPlaceholder": "Network Password",
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "wifiHiddenLabel": "Hidden Network (Hidden SSID)",
+  "wifiHint": "Guests point their phone camera to instantly connect without typing passwords.",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "organization": "Company / Organization",
+  "jobTitle": "Job Title",
+  "mobilePhone": "Mobile Phone",
+  "workEmail": "Work Email",
+  "websitePortfolio": "Website / Portfolio",
+  "cityState": "City & State",
+  "shortNote": "Short Note",
+  "shortNotePlaceholder": "e.g. Available for consultation via WhatsApp or email",
+  "vcardHint": "iPhone and Android cameras will display an \"Add to Contacts\" prompt.",
+  "waNumberLabel": "WhatsApp Number (with Country Code)",
+  "waNumberPlaceholder": "e.g. 6281234567890 (digits only, no +, dashes or spaces)",
+  "waNumberHint": "International format without leading plus or symbols. Customers do not need to save your contact first.",
+  "waMessageLabel": "Pre-filled Message (Optional)",
+  "waMessagePlaceholder": "Hello, I would like to inquire about your services...",
+  "emailToLabel": "Recipient Email Address",
+  "emailSubjectLabel": "Email Subject (Optional)",
+  "emailSubjectPlaceholder": "Inquiry about services",
+  "emailBodyLabel": "Message Body Draft (Optional)",
+  "emailBodyPlaceholder": "Write an email draft template here...",
+  "phoneLabel": "Phone Number",
+  "phonePlaceholder": "e.g. +1 555 123 4567",
+  "phoneHint": "When scanned, smartphones launch the phone dialer ready to place a call.",
+  "smsPhoneLabel": "Recipient Phone Number",
+  "smsBodyLabel": "SMS Text Message",
+  "smsHint": "Universal barcode and QR format supported across all mobile platforms.",
+  "eventTitleLabel": "Event Title",
+  "eventTitlePlaceholder": "Ramupod Product Launch",
+  "eventLocationLabel": "Event Location",
+  "eventLocationPlaceholder": "Convention Center / Google Meet Link",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "allDayEvent": "All-Day Event",
+  "eventDescriptionLabel": "Event Description",
+  "eventDescriptionPlaceholder": "Detailed event information...",
+  "eventHint": "Triggers a direct \"Add to Google / Apple Calendar\" option on smartphones.",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "detecting": "Detecting…",
+  "useCurrentLocation": "Use My Current Location",
+  "geoHint": "Scanning opens Google Maps or Apple Maps with turn-by-turn navigation to these coordinates.",
+  "coinType": "Coin Type",
+  "amountOptional": "Amount (Optional)",
+  "walletAddress": "Public Wallet Address",
+  "walletPlaceholder": "e.g. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+  "cryptoHint": "Prevents errors when copying long hexadecimal wallet addresses.",
+  "appearanceAria": "Appearance Customization",
+  "appearanceHeading": "QR Colors & Visual Appearance",
+  "fgLabel": "Dot Color (Foreground)",
+  "fgCustomAria": "Custom Foreground Color",
+  "bgLabel": "Background Color",
+  "bgCustomAria": "Custom Background Color",
+  "resolutionLabel": "Resolution Size",
+  "resolutionOptions": [
+    {
+      "value": "256",
+      "label": "256 × 256 px (Small)"
+    },
+    {
+      "value": "512",
+      "label": "512 × 512 px (Standard)"
+    },
+    {
+      "value": "1024",
+      "label": "1024 × 1024 px (HD)"
+    },
+    {
+      "value": "2048",
+      "label": "2048 × 2048 px (Print)"
+    }
+  ],
+  "errorCorrectionLabel": "Error Correction",
+  "errorCorrectionOptions": [
+    {
+      "value": "L",
+      "label": "Low · 7%"
+    },
+    {
+      "value": "M",
+      "label": "Medium · 15% (Recommended)"
+    },
+    {
+      "value": "Q",
+      "label": "Quartile · 25%"
+    },
+    {
+      "value": "H",
+      "label": "High · 30% (Damage-Resistant)"
+    }
+  ],
+  "marginLabel": "Margin (Quiet Zone)",
+  "marginOptions": [
+    {
+      "value": "0",
+      "label": "0 (No Margin)"
+    },
+    {
+      "value": "1",
+      "label": "1 Module"
+    },
+    {
+      "value": "2",
+      "label": "2 Modules"
+    },
+    {
+      "value": "4",
+      "label": "4 Modules (Standard)"
+    },
+    {
+      "value": "6",
+      "label": "6 Modules (Wide)"
+    }
+  ],
+  "previewAria": "QR Code Preview",
+  "preparingPreview": "Preparing preview…",
+  "emptyPreview": "Fill in content on the left to generate your QR code.",
+  "downloadPng": "Download PNG",
+  "downloadSvg": "Download SVG",
+  "copied": "Copied!",
+  "copyImage": "Copy Image",
+  "textCopied": "Text Copied!",
+  "copyText": "Copy Text",
+  "localNote": "100% processed locally in your browser. Never sent to any server.",
+  "modalTitle": "Choose QR Code Content Type",
+  "modalSubtitle": "Select what kind of information you want to encode into this QR code.",
+  "closeModalTitle": "Close modal",
+  "closeModalAria": "Close dialog"
+}

@@ -1,0 +1,29 @@
+{
+  "backToToolkit": "Back to the toolkit",
+  "titlePrefix": "About",
+  "lead": "Useful tools. Less effort.",
+  "p1": "Ramupod brings useful online tools together in one place. Write notes, work with text and data, and make everyday tasks a little easier without creating an account.",
+  "p2Prefix": "Created and maintained by",
+  "p2Suffix": ", an independent full-stack software engineer. The product stands on a simple idea: good tools should be easy for anyone to use.",
+  "viewPortfolio": "View portfolio",
+  "connectLinkedIn": "Connect on LinkedIn",
+  "getInTouch": "Get in touch",
+  "p1Title": "Small tasks deserve good tools.",
+  "p1Desc": "Taking notes, checking text length, formatting data, or comparing changes should take a moment. Each tool has a focused workspace for that task.",
+  "p2Title": "Thoughtful at every layer.",
+  "p2Desc": "This toolkit brings together TypeScript, reusable interfaces, browser-side processing, and automated tests. Most utilities process input locally; IP inspection explains its Cloudflare endpoint and optional external network checks separately.",
+  "p3Title": "Let’s build something useful.",
+  "p3Desc": "For product feedback, questions, or collaborations, reach the creator through LinkedIn or email.",
+  "contactTitle": "Have a question or an idea?",
+  "exploreGithub": "Explore the creator’s GitHub",
+  "makerCard": {
+    "emailCopied": "Email copied.",
+    "copyUnavailable": "Copy unavailable. Use the email link instead.",
+    "vcardDownloaded": "Contact card downloaded.",
+    "makerPass": "MAKER PASS",
+    "backToProfile": "Back to profile",
+    "connect": "Connect",
+    "makeConnection": "Make a connection",
+    "designedAndBuiltBy": "DESIGNED & BUILT BY"
+  }
+}

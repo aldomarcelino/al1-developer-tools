@@ -14,6 +14,8 @@
   overflow: hidden;
   transition:
     border-color 160ms ease,
+    border-style 160ms ease,
+    box-shadow 160ms ease,
     background-color 160ms ease;
 }
 .root[hidden] {
@@ -21,8 +23,10 @@
 }
 .root:not([data-disabled="true"]):hover,
 .root[data-dragging="true"] {
+  border-style: solid;
   border-color: var(--outline);
   background: var(--control-hover-bg);
+  box-shadow: 0 3px 0 var(--outline);
 }
 .root[data-disabled="true"] {
   cursor: not-allowed;

@@ -36,7 +36,7 @@ export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps)
       <div role="status" aria-live="polite" aria-atomic="true">
         {snackbar ? (
           <div className={styles.snackbar} data-variant={snackbar.variant}>
-            <Icon className={styles.icon} size={20} aria-hidden="true" />
+            <Icon className={styles.icon} size={16} aria-hidden="true" />
             <span className={styles.message}>{snackbar.message}</span>
             {snackbar.action ? (
               <button

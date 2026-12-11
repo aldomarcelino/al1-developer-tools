@@ -5,18 +5,18 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   CopyPlus,
   Download,
   Layers,
-  Lock,
   Plus,
   Presentation,
   RotateCcw,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import type {
@@ -34,9 +34,12 @@ import {
 } from "@/lib/pptx-engine/workers/client";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
@@ -51,6 +54,15 @@ const SOURCE_ACCENTS = [
   BRAND_COLORS.lilac,
   BRAND_COLORS.green,
 ];
+
+const STAGE_PROGRESS: Record<PptxProcessingStage, number> = {
+  reading: 15,
+  analyzing: 32,
+  "resolving-dependencies": 52,
+  building: 74,
+  validating: 90,
+  "preparing-download": 98,
+};
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -85,11 +97,15 @@ export function MergePptxWorkspace() {
   const ingestFile = async (file: File, allowDuplicate: boolean) => {
     const metaErr = validatePptxFileMeta(file.name, file.size);
     if (metaErr) {
+      setErrorMsg(metaErr);
       showSnackbar(metaErr, "error");
       return;
     }
 
-    if (!allowDuplicate && sources.some((s) => s.fileName === file.name && s.fileSize === file.size)) {
+    if (
+      !allowDuplicate &&
+      sources.some((s) => s.fileName === file.name && s.fileSize === file.size)
+    ) {
       setDuplicatePromptFile(file);
       return;
     }
@@ -124,6 +140,13 @@ export function MergePptxWorkspace() {
           slideIndex: s.index,
         })),
       ]);
+
+      showSnackbar(
+        copy.merge.fileLoadedMsg
+          .replace("{name}", file.name)
+          .replace("{count}", String(inspection.slideCount)),
+        "success"
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load presentation.";
       setErrorMsg(msg);
@@ -171,10 +194,21 @@ export function MergePptxWorkspace() {
     setResult(null);
   };
 
-  const removeSource = (sourceId: string) => {
+  const removeSource = (sourceId: string, sourceName: string) => {
     setSources((prev) => prev.filter((s) => s.id !== sourceId));
     setCustomSelections((prev) => prev.filter((item) => item.sourceId !== sourceId));
     setResult(null);
+    showSnackbar(copy.merge.sourceRemovedMsg.replace("{name}", sourceName), "info");
+  };
+
+  const handleClearAll = () => {
+    abortRef.current?.abort();
+    setSources([]);
+    setCustomSelections([]);
+    setDuplicatePromptFile(null);
+    setResult(null);
+    setErrorMsg(null);
+    showSnackbar(copy.merge.clearedAllMsg, "info");
   };
 
   const moveCustomSlide = (idx: number, delta: -1 | 1) => {
@@ -187,6 +221,11 @@ export function MergePptxWorkspace() {
       return next;
     });
     setResult(null);
+  };
+
+  const handleDownload = (blob: Blob, name: string) => {
+    downloadBlob(blob, name);
+    showSnackbar(copy.merge.downloadStartedMsg.replace("{name}", name), "success");
   };
 
   const handleMerge = async () => {
@@ -229,64 +268,48 @@ export function MergePptxWorkspace() {
     }
   };
 
+  const progressPct = stage ? STAGE_PROGRESS[stage] : 0;
+
   return (
-    <div className={`workspace-page page-width ${styles.workspace}`}>
-      <ToolHeader title={copy.merge.title} toolSlug="merge-pptx" />
-
-      <div className={styles.privacyBanner}>
-        <Lock size={14} />
-        <span>{copy.privacyNote}</span>
-      </div>
-
-      {errorMsg && (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          <strong>{errorMsg}</strong>
-        </div>
-      )}
-
-      {duplicatePromptFile && (
-        <div className={`${styles.alertBox} ${styles.alertWarn}`}>
-          <div>{copy.merge.duplicateWarning.replace("{name}", duplicatePromptFile.name)}</div>
-          <div className={styles.toolbarGroup}>
-            <ActionButton
-              size="sm"
-              variant="primary"
-              onClick={async () => {
-                const file = duplicatePromptFile;
-                setDuplicatePromptFile(null);
-                await ingestFile(file, true);
-              }}
-            >
-              {copy.merge.keepDuplicate}
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              variant="secondary"
-              onClick={() => setDuplicatePromptFile(null)}
-            >
-              {copy.cancel}
-            </ActionButton>
-          </div>
-        </div>
-      )}
+    <div className={`workspace-page page-width ${styles.scope}`}>
+      <ToolHeader
+        title={copy.merge.title}
+        toolSlug="merge-pptx"
+        icon={<Layers size={24} />}
+      />
 
       {sources.length === 0 ? (
-        <DropArea
-          variant="centered"
-          accept=".pptx"
-          fileKind="doc"
-          multiple
-          title={copy.merge.dropTitle}
-          hint={copy.merge.dropHint}
-          buttonLabel={copy.merge.browseLabel}
-          privacyLabel={copy.privacyNote}
-          loading={loadingFiles}
-          onFiles={handleFiles}
-        />
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="orange"
+            accept=".pptx"
+            fileKind="doc"
+            multiple
+            title={copy.merge.dropTitle}
+            description={copy.merge.subtitle}
+            hint={copy.merge.dropHint}
+            buttonLabel={copy.merge.browseLabel}
+            buttonIcon={<Upload size={15} />}
+            privacyLabel={copy.privacyNote}
+            loading={loadingFiles}
+            onFiles={handleFiles}
+          />
+          {errorMsg && (
+            <div className={styles.dropAlerts}>
+              <Alert variant="error" onDismiss={() => setErrorMsg(null)}>
+                {errorMsg}
+              </Alert>
+            </div>
+          )}
+        </div>
       ) : (
-        <>
+        <div className={styles.workspaceBody}>
           <div className={styles.toolbar}>
             <SegmentedTabs
+              size="sm"
+              mobileSize="xs"
+              ariaLabel={copy.merge.title}
               value={mode}
               onChange={(val) => {
                 setMode(val as MergeMode);
@@ -319,188 +342,169 @@ export function MergePptxWorkspace() {
               >
                 <Plus size={15} /> {copy.merge.addMore}
               </ActionButton>
-              <ActionButton
-                size="sm"
-                dangerHover
-                onClick={() => {
-                  abortRef.current?.abort();
-                  setSources([]);
-                  setCustomSelections([]);
-                  setResult(null);
-                  setErrorMsg(null);
-                }}
-              >
+              <ActionButton size="sm" dangerHover onClick={handleClearAll}>
                 <Trash2 size={15} /> {copy.merge.clearAll}
               </ActionButton>
             </div>
           </div>
-
-          {!compatibility.compatible && compatibility.blockingReason && (
-            <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-              <strong>{compatibility.blockingReason}</strong>
-            </div>
-          )}
 
           <div className={styles.mergeLayout}>
             {/* Left: Source Presentations */}
             <section className={styles.panel} aria-label={copy.merge.sourcesHeading}>
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
-                  <span className={styles.geoAccent} style={{ background: "var(--palette-orange)" }} />
+                  <span className={`${styles.geoAccent} ${styles.accentOrange}`} />
                   {copy.merge.sourcesHeading} ({sources.length})
                 </h2>
               </div>
 
-              {sources.map((src, idx) => {
-                const isExpanded = Boolean(expandedSourceIds[src.id]);
-                return (
-                  <article key={src.id} className={styles.sourceDeckCard}>
-                    <div
-                      className={styles.sourceDeckTop}
-                      style={{
-                        borderBottom: isExpanded ? "1.5px solid var(--outline)" : "none",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
-                        <span
-                          className={styles.geoAccent}
-                          style={{ background: src.accentColor }}
-                        />
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 800, fontSize: "0.92rem" }}>
-                            {src.fileName}
+              <div className={styles.sourceList}>
+                {sources.map((src, idx) => {
+                  const isExpanded = Boolean(expandedSourceIds[src.id]);
+                  return (
+                    <article key={src.id} className={styles.sourceDeckCard}>
+                      <div
+                        className={[
+                          styles.sourceDeckTop,
+                          mode === "custom" && isExpanded ? styles.sourceDeckTopExpanded : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                      >
+                        <div className={styles.sourceInfo}>
+                          <span
+                            className={styles.geoAccent}
+                            style={{ background: src.accentColor }}
+                          />
+                          <div className={styles.sourceText}>
+                            <div className={styles.sourceName}>{src.fileName}</div>
+                            <div className={styles.sourceMeta}>
+                              {src.inspection.slideCount} {copy.slidesUnit} ·{" "}
+                              {formatBytes(src.fileSize)} ·{" "}
+                              {src.inspection.dimensions.aspectLabel}
+                            </div>
                           </div>
-                          <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                            {src.inspection.slideCount} {copy.slidesUnit} ·{" "}
-                            {formatBytes(src.fileSize)} · {src.inspection.dimensions.aspectLabel}
-                          </div>
+                        </div>
+
+                        <div className={styles.toolbarGroup}>
+                          {mode === "whole" ? (
+                            <>
+                              <ActionButton
+                                size="sm"
+                                iconOnly
+                                disabled={idx === 0}
+                                aria-label={copy.merge.moveUp}
+                                onClick={() => moveSource(idx, -1)}
+                              >
+                                <ArrowUp size={14} />
+                              </ActionButton>
+                              <ActionButton
+                                size="sm"
+                                iconOnly
+                                disabled={idx === sources.length - 1}
+                                aria-label={copy.merge.moveDown}
+                                onClick={() => moveSource(idx, 1)}
+                              >
+                                <ArrowDown size={14} />
+                              </ActionButton>
+                            </>
+                          ) : (
+                            <>
+                              <ActionButton
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  setCustomSelections((prev) => [
+                                    ...prev,
+                                    ...src.inspection.slides.map((s) => ({
+                                      uid: `${src.id}-s${s.index}-${Math.random().toString(36).slice(2, 6)}`,
+                                      sourceId: src.id,
+                                      slideIndex: s.index,
+                                    })),
+                                  ])
+                                }
+                              >
+                                {copy.merge.selectAllFromSource}
+                              </ActionButton>
+                              <ActionButton
+                                size="sm"
+                                iconOnly
+                                aria-label={copy.merge.toggleSlidesAria.replace(
+                                  "{name}",
+                                  src.fileName
+                                )}
+                                onClick={() =>
+                                  setExpandedSourceIds((prev) => ({
+                                    ...prev,
+                                    [src.id]: !isExpanded,
+                                  }))
+                                }
+                              >
+                                {isExpanded ? (
+                                  <ChevronDown size={15} />
+                                ) : (
+                                  <ChevronRight size={15} />
+                                )}
+                              </ActionButton>
+                            </>
+                          )}
+                          <ActionButton
+                            size="sm"
+                            iconOnly
+                            dangerHover
+                            aria-label={copy.merge.removeSlide}
+                            onClick={() => removeSource(src.id, src.fileName)}
+                          >
+                            <Trash2 size={14} />
+                          </ActionButton>
                         </div>
                       </div>
 
-                      <div className={styles.toolbarGroup}>
-                        {mode === "whole" ? (
-                          <>
-                            <ActionButton
-                              size="sm"
-                              iconOnly
-                              disabled={idx === 0}
-                              aria-label={copy.merge.moveUp}
-                              onClick={() => moveSource(idx, -1)}
-                            >
-                              <ArrowUp size={14} />
-                            </ActionButton>
-                            <ActionButton
-                              size="sm"
-                              iconOnly
-                              disabled={idx === sources.length - 1}
-                              aria-label={copy.merge.moveDown}
-                              onClick={() => moveSource(idx, 1)}
-                            >
-                              <ArrowDown size={14} />
-                            </ActionButton>
-                          </>
-                        ) : (
-                          <>
-                            <ActionButton
-                              size="sm"
-                              variant="secondary"
-                              onClick={() =>
-                                setCustomSelections((prev) => [
-                                  ...prev,
-                                  ...src.inspection.slides.map((s) => ({
-                                    uid: `${src.id}-s${s.index}-${Math.random().toString(36).slice(2, 6)}`,
-                                    sourceId: src.id,
-                                    slideIndex: s.index,
-                                  })),
-                                ])
-                              }
-                            >
-                              {copy.merge.selectAllFromSource}
-                            </ActionButton>
-                            <ActionButton
-                              size="sm"
-                              iconOnly
-                              aria-label="Toggle slides"
-                              onClick={() =>
-                                setExpandedSourceIds((prev) => ({
-                                  ...prev,
-                                  [src.id]: !isExpanded,
-                                }))
-                              }
-                            >
-                              {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                            </ActionButton>
-                          </>
-                        )}
-                        <ActionButton
-                          size="sm"
-                          iconOnly
-                          dangerHover
-                          aria-label={copy.merge.removeSlide}
-                          onClick={() => removeSource(src.id)}
-                        >
-                          <Trash2 size={14} />
-                        </ActionButton>
-                      </div>
-                    </div>
-
-                    {mode === "custom" && isExpanded && (
-                      <div style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                        {src.inspection.slides.map((s) => (
-                          <div
-                            key={s.index}
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              gap: "8px",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              border: "1px solid var(--outline)",
-                              background: "var(--surface)",
-                              fontSize: "0.82rem",
-                            }}
-                          >
-                            <span style={{ fontWeight: 650 }}>
-                              #{s.index} — {s.title}
-                            </span>
-                            <ActionButton
-                              size="sm"
-                              variant="secondary"
-                              onClick={() =>
-                                setCustomSelections((prev) => [
-                                  ...prev,
-                                  {
-                                    uid: `${src.id}-s${s.index}-${Math.random().toString(36).slice(2, 6)}`,
-                                    sourceId: src.id,
-                                    slideIndex: s.index,
-                                  },
-                                ])
-                              }
-                            >
-                              <Plus size={13} /> {copy.merge.addSlide}
-                            </ActionButton>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
+                      {mode === "custom" && isExpanded && (
+                        <div className={styles.sourceSlidesList}>
+                          {src.inspection.slides.map((s) => (
+                            <div key={s.index} className={styles.sourceSlideItem}>
+                              <span className={styles.sourceSlideTitle}>
+                                #{s.index} — {s.title}
+                              </span>
+                              <ActionButton
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  setCustomSelections((prev) => [
+                                    ...prev,
+                                    {
+                                      uid: `${src.id}-s${s.index}-${Math.random().toString(36).slice(2, 6)}`,
+                                      sourceId: src.id,
+                                      slideIndex: s.index,
+                                    },
+                                  ])
+                                }
+                              >
+                                <Plus size={13} /> {copy.merge.addSlide}
+                              </ActionButton>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
             </section>
 
             {/* Right: Final Presentation & Export */}
             <section className={styles.panel} aria-label={copy.merge.finalHeading}>
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
-                  <span className={styles.geoAccent} style={{ background: "var(--palette-green)" }} />
+                  <span className={`${styles.geoAccent} ${styles.accentGreen}`} />
                   {copy.merge.finalHeading} ({effectiveSelections.length} {copy.slidesUnit})
                 </h2>
                 {mode === "custom" && (
                   <ActionButton
                     size="sm"
                     variant="secondary"
-                    onClick={() =>
+                    onClick={() => {
                       setCustomSelections(
                         sources.flatMap((src) =>
                           src.inspection.slides.map((s) => ({
@@ -509,8 +513,10 @@ export function MergePptxWorkspace() {
                             slideIndex: s.index,
                           }))
                         )
-                      )
-                    }
+                      );
+                      setResult(null);
+                      showSnackbar(copy.merge.orderResetMsg, "info");
+                    }}
                   >
                     <RotateCcw size={14} /> {copy.merge.resetOrder}
                   </ActionButton>
@@ -518,9 +524,9 @@ export function MergePptxWorkspace() {
               </div>
 
               {mode === "custom" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "360px", overflowY: "auto" }}>
+                <div className={styles.sequenceList}>
                   {customSelections.length === 0 ? (
-                    <div className={styles.alertBox}>{copy.merge.emptyFinal}</div>
+                    <Alert variant="info">{copy.merge.emptyFinal}</Alert>
                   ) : (
                     customSelections.map((item, idx) => {
                       const src = sources.find((s) => s.id === item.sourceId);
@@ -528,24 +534,20 @@ export function MergePptxWorkspace() {
                       if (!src || !slide) return null;
                       return (
                         <div key={item.uid} className={styles.outputSlideRow}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                          <div className={styles.outputSlideMeta}>
                             <span className={styles.slideNumberPill}>
                               <span
-                                style={{
-                                  width: "8px",
-                                  height: "8px",
-                                  borderRadius: "999px",
-                                  background: src.accentColor,
-                                }}
+                                className={styles.accentDot}
+                                style={{ background: src.accentColor }}
                               />
                               #{idx + 1}
                             </span>
-                            <div style={{ minWidth: 0 }}>
-                              <div style={{ fontWeight: 750, fontSize: "0.85rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                {slide.title}
-                              </div>
-                              <div style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
-                                {src.fileName} (Slide {slide.index})
+                            <div className={styles.outputSlideText}>
+                              <div className={styles.outputSlideTitle}>{slide.title}</div>
+                              <div className={styles.outputSlideSub}>
+                                {copy.merge.slideNumberMeta
+                                  .replace("{file}", src.fileName)
+                                  .replace("{index}", String(slide.index))}
                               </div>
                             </div>
                           </div>
@@ -592,7 +594,9 @@ export function MergePptxWorkspace() {
                               dangerHover
                               aria-label={copy.merge.removeSlide}
                               onClick={() =>
-                                setCustomSelections((prev) => prev.filter((x) => x.uid !== item.uid))
+                                setCustomSelections((prev) =>
+                                  prev.filter((x) => x.uid !== item.uid)
+                                )
                               }
                             >
                               <Trash2 size={13} />
@@ -606,26 +610,20 @@ export function MergePptxWorkspace() {
               )}
 
               {mode === "whole" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div className={styles.sequenceList}>
                   {sources.map((src, idx) => (
                     <div key={src.id} className={styles.outputSlideRow}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <div className={styles.outputSlideMeta}>
                         <span className={styles.slideNumberPill}>
                           <span
-                            style={{
-                              width: "8px",
-                              height: "8px",
-                              borderRadius: "999px",
-                              background: src.accentColor,
-                            }}
+                            className={styles.accentDot}
+                            style={{ background: src.accentColor }}
                           />
                           #{idx + 1}
                         </span>
-                        <span style={{ fontWeight: 750, fontSize: "0.86rem" }}>
-                          {src.fileName}
-                        </span>
+                        <span className={styles.outputSlideTitle}>{src.fileName}</span>
                       </div>
-                      <span style={{ fontSize: "0.8rem", color: "var(--muted)", fontWeight: 700 }}>
+                      <span className={styles.deckSlideCount}>
                         {src.inspection.slideCount} {copy.slidesUnit}
                       </span>
                     </div>
@@ -633,24 +631,24 @@ export function MergePptxWorkspace() {
                 </div>
               )}
 
-              <div className={styles.field}>
-                <label className={styles.label}>{copy.merge.outputNameLabel}</label>
-                <input
-                  className={styles.input}
-                  value={outputName}
-                  onChange={(e) => setOutputName(e.target.value)}
-                />
-              </div>
+              <TextField
+                variant="basic"
+                mono
+                label={copy.merge.outputNameLabel}
+                placeholder={copy.merge.outputNamePlaceholder}
+                value={outputName}
+                onChange={(e) => setOutputName(e.target.value)}
+              />
 
-              <div style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
-                <Presentation size={14} style={{ verticalAlign: "text-bottom", marginRight: "6px" }} />
-                {copy.merge.preserveNote}
+              <div className={styles.preserveNote}>
+                <Presentation size={15} className={styles.preserveIcon} aria-hidden="true" />
+                <span>{copy.merge.preserveNote}</span>
               </div>
 
               {processing && stage ? (
-                <div className={`${styles.alertBox} ${styles.alertWarn}`}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong>{copy.stages[stage]}</strong>
+                <div className={styles.progressCard} role="status" aria-live="polite">
+                  <div className={styles.progressHeader}>
+                    <span className={styles.progressTitle}>{copy.stages[stage]}</span>
                     <ActionButton
                       size="sm"
                       dangerHover
@@ -659,7 +657,15 @@ export function MergePptxWorkspace() {
                       <X size={14} /> {copy.cancel}
                     </ActionButton>
                   </div>
-                  {stageDetail && <span style={{ fontSize: "0.8rem" }}>{stageDetail}</span>}
+                  <div className={styles.progressTrack} aria-hidden="true">
+                    <div
+                      className={styles.progressFill}
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  {stageDetail && (
+                    <span className={styles.progressDetail}>{stageDetail}</span>
+                  )}
                 </div>
               ) : (
                 <ActionButton
@@ -676,55 +682,95 @@ export function MergePptxWorkspace() {
               )}
 
               {result && (
-                <div className={`${styles.alertBox} ${styles.alertSuccess}`}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 800 }}>
-                    <CheckCircle2 size={18} />
-                    <span>{copy.merge.resultTitle}</span>
-                  </div>
+                <div className={styles.resultSection}>
+                  <Alert variant="success" title={copy.merge.resultTitle}>
+                    {result.fileName}
+                  </Alert>
 
                   <div className={styles.statsGrid}>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.merge.totalSlides}</span>
-                      <span className={styles.statValue}>{result.totalSlides}</span>
-                    </div>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.merge.sourceDecks}</span>
-                      <span className={styles.statValue}>{result.sourceCount}</span>
-                    </div>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.merge.outputSize}</span>
-                      <span className={styles.statValue}>{formatBytes(result.size)}</span>
-                    </div>
+                    <StatTile
+                      label={copy.merge.totalSlides}
+                      value={result.totalSlides}
+                      tone="mint"
+                    />
+                    <StatTile
+                      label={copy.merge.sourceDecks}
+                      value={result.sourceCount}
+                    />
+                    <StatTile
+                      label={copy.merge.outputSize}
+                      value={formatBytes(result.size)}
+                      tone="lime"
+                    />
                   </div>
 
                   <ActionButton
                     variant="primary"
-                    onClick={() => downloadBlob(result.blob, result.fileName)}
+                    onClick={() => handleDownload(result.blob, result.fileName)}
                   >
                     <Download size={16} /> {copy.download} ({result.fileName})
                   </ActionButton>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-                    <ActionButton
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        setSources([]);
-                        setCustomSelections([]);
-                        setResult(null);
-                      }}
-                    >
+                  <div className={styles.resultFooter}>
+                    <ActionButton size="sm" variant="secondary" onClick={handleClearAll}>
                       {copy.startOver}
                     </ActionButton>
-                    <Link href="/tools/split-pptx" style={{ fontSize: "0.82rem", fontWeight: 700 }}>
-                      {copy.merge.crossLinkLabel} →
+                    <Link href="/tools/split-pptx" className={styles.crossLink}>
+                      {copy.merge.crossLinkLabel} <ArrowRight size={14} />
                     </Link>
                   </div>
                 </div>
               )}
             </section>
           </div>
-        </>
+
+          {/* Inline status/validation alerts placed below the two-column workspace */}
+          {(errorMsg ||
+            duplicatePromptFile ||
+            (!compatibility.compatible && compatibility.blockingReason)) && (
+            <div className={styles.alertsStack}>
+              {errorMsg && (
+                <Alert variant="error" onDismiss={() => setErrorMsg(null)}>
+                  {errorMsg}
+                </Alert>
+              )}
+
+              {!compatibility.compatible && compatibility.blockingReason && (
+                <Alert variant="error">{compatibility.blockingReason}</Alert>
+              )}
+
+              {duplicatePromptFile && (
+                <Alert
+                  variant="warning"
+                  action={
+                    <div className={styles.toolbarGroup}>
+                      <ActionButton
+                        size="sm"
+                        variant="primary"
+                        onClick={async () => {
+                          const file = duplicatePromptFile;
+                          setDuplicatePromptFile(null);
+                          await ingestFile(file, true);
+                        }}
+                      >
+                        {copy.merge.keepDuplicate}
+                      </ActionButton>
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setDuplicatePromptFile(null)}
+                      >
+                        {copy.cancel}
+                      </ActionButton>
+                    </div>
+                  }
+                >
+                  {copy.merge.duplicateWarning.replace("{name}", duplicatePromptFile.name)}
+                </Alert>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

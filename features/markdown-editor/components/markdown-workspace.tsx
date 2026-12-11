@@ -6,11 +6,17 @@ import { MarkdownFormatToolbar } from "./markdown-format-toolbar";
 import styles from "../styles.module.css";
 
 import { ActionButton } from "@/components/ui/action-button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
 import { exportMarkdownToPdf } from "@/features/markdown-editor/lib/markdown-pdf";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowUpDown,
   BookOpen,
   Check,
   ChevronDown,
@@ -21,7 +27,6 @@ import {
   NotebookPen,
   FileDown,
   FileText,
-  Info,
   Maximize2,
   Minimize2,
   ShieldCheck,
@@ -36,199 +41,36 @@ import {
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    toolTitle: "Markdown Editor & Preview",
-    words: "words",
-    chars: "chars",
-    minRead: "min read",
-    filenamePlaceholder: "document",
-    filenameTitle: "Custom file name",
-    filenameAria: "Export file name",
-    download: "Download",
-    downloadTitle: "Download Markdown, HTML, or PDF",
-    downloadMd: "Download Markdown (.md)",
-    downloadHtml: "Download HTML (.html)",
-    downloadPdf: "Download PDF (.pdf)",
-    tabEditor: "Editor",
-    tabPreview: "Preview",
-    sourceHeading: "Markdown Source",
-    disableWrap: "Disable text wrap",
-    enableWrap: "Enable text wrap",
-    toggleWrapAria: "Toggle text wrap",
-    copyMarkdown: "Copy Markdown",
-    exitFullEditor: "Exit full editor (Split view)",
-    fullEditorMode: "Full editor mode",
-    toggleFullEditorAria: "Toggle full editor mode",
-    editorPlaceholder: "Type or paste markdown content here...",
-    editorAria: "Markdown input code",
-    linesLabel: "lines",
-    gfmSyntax: "GFM Syntax",
-    previewHeading: "Live HTML Preview",
-    renderedTag: "Rendered",
-    copyHtml: "Copy rendered HTML",
-    exitFullPreview: "Exit full preview (Split view)",
-    fullPreviewMode: "Full preview mode",
-    toggleFullPreviewAria: "Toggle full preview mode",
-    readingTime: (mins: number) => `Estimated reading time: ~${mins} min`,
-    html5Compat: "HTML5 Compatible",
-    notices: {
-      copiedMd: "Markdown source copied to clipboard.",
-      copyMdFailed: "Failed to copy markdown.",
-      copiedHtml: "Rendered HTML copied to clipboard.",
-      copyHtmlFailed: "Failed to copy HTML.",
-      downloadedFile: (name: string) => `Downloaded ${name}`,
-      generatingPdf: "Generating PDF document...",
-      pdfFailed: "Failed to generate PDF. Please try again.",
-      fileTooLarge: "Please choose a file smaller than 2 MB.",
-      loadedFile: (name: string, bytes: number) => `Loaded "${name}" (${bytes} bytes).`,
-      readFailed: "Failed to read file.",
-      cleared: "Editor cleared.",
-    },
-    docsTitle: "Master Markdown in Minutes",
-    docsIntro:
-      "Markdown is a lightweight markup language that lets you format plain text into structured HTML documents. Everything is processed entirely inside your browser with zero latency.",
-    cheatsheetAria: "Markdown syntax cheatsheet",
-    thElement: "Element",
-    thSyntax: "Syntax",
-    thResult: "Result",
-    rowHeading: "Heading",
-    rowHeadingResult: "Large document title",
-    rowBoldItalic: "Bold & Italic",
-    rowBoldSyntax: "**bold** & *italic*",
-    rowBoldWord: "bold",
-    rowItalicWord: "italic",
-    rowChecklist: "Checklist",
-    rowChecklistSyntax: "- [x] done - [ ] todo",
-    rowChecklistResult: "Interactive task boxes",
-    rowCodeBlock: "Code Block",
-    rowCodeBlockResult: "Syntax highlighted block",
-    rowCallout: "Callout Alert",
-    rowCalloutResult: "Colored highlight box",
-    rowTable: "Table",
-    rowTableSyntax: "| Col 1 | Col 2 |",
-    rowTableResult: "Structured data grid",
-    detailGfmTitle: "GitHub Flavored Markdown (GFM)",
-    detailGfmBefore: "Supports tables with column alignment (",
-    detailGfmMid: "), task lists, strikethrough (",
-    detailGfmAfter: "), and auto-slug heading IDs.",
-    detailPrivateTitle: "100% Private & Client-Side",
-    detailPrivateBody:
-      "Your articles, notes, and documentation never leave your browser. Perfect for private internal documentation, credentials notes, and offline drafting.",
-    detailExportTitle: "One-Click Exporting",
-    detailExportBefore: "Download clean ",
-    detailExportMid: " files for your repositories or fully self-contained ",
-    detailExportAfter: " files ready for publishing or emailing.",
-  },
-  id: {
-    toolTitle: "Editor & Pratinjau Markdown",
-    words: "kata",
-    chars: "karakter",
-    minRead: "menit baca",
-    filenamePlaceholder: "dokumen",
-    filenameTitle: "Nama file kustom",
-    filenameAria: "Nama file ekspor",
-    download: "Unduh",
-    downloadTitle: "Unduh Markdown, HTML, atau PDF",
-    downloadMd: "Unduh Markdown (.md)",
-    downloadHtml: "Unduh HTML (.html)",
-    downloadPdf: "Unduh PDF (.pdf)",
-    tabEditor: "Editor",
-    tabPreview: "Pratinjau",
-    sourceHeading: "Sumber Markdown",
-    disableWrap: "Matikan bungkus teks",
-    enableWrap: "Aktifkan bungkus teks",
-    toggleWrapAria: "Alihkan bungkus teks",
-    copyMarkdown: "Salin Markdown",
-    exitFullEditor: "Keluar dari editor penuh (Tampilan belah)",
-    fullEditorMode: "Mode editor penuh",
-    toggleFullEditorAria: "Alihkan mode editor penuh",
-    editorPlaceholder: "Ketik atau tempel konten Markdown di sini...",
-    editorAria: "Kode input Markdown",
-    linesLabel: "baris",
-    gfmSyntax: "Sintaks GFM",
-    previewHeading: "Pratinjau HTML Langsung",
-    renderedTag: "Terender",
-    copyHtml: "Salin HTML terender",
-    exitFullPreview: "Keluar dari pratinjau penuh (Tampilan belah)",
-    fullPreviewMode: "Mode pratinjau penuh",
-    toggleFullPreviewAria: "Alihkan mode pratinjau penuh",
-    readingTime: (mins: number) => `Estimasi waktu baca: ~${mins} menit`,
-    html5Compat: "Kompatibel HTML5",
-    notices: {
-      copiedMd: "Sumber Markdown disalin ke clipboard.",
-      copyMdFailed: "Gagal menyalin Markdown.",
-      copiedHtml: "HTML hasil render disalin ke clipboard.",
-      copyHtmlFailed: "Gagal menyalin HTML.",
-      downloadedFile: (name: string) => `Berhasil mengunduh ${name}`,
-      generatingPdf: "Membuat dokumen PDF...",
-      pdfFailed: "Gagal membuat PDF. Silakan coba lagi.",
-      fileTooLarge: "Pilih file yang lebih kecil dari 2 MB.",
-      loadedFile: (name: string, bytes: number) => `Berhasil memuat "${name}" (${bytes} byte).`,
-      readFailed: "Gagal membaca file.",
-      cleared: "Editor dikosongkan.",
-    },
-    docsTitle: "Kuasai Markdown dalam Hitungan Menit",
-    docsIntro:
-      "Markdown adalah bahasa markup ringan yang memudahkan Anda memformat teks biasa menjadi dokumen HTML terstruktur. Semuanya diproses langsung di browser tanpa jeda.",
-    cheatsheetAria: "Contekan sintaks Markdown",
-    thElement: "Elemen",
-    thSyntax: "Sintaks",
-    thResult: "Hasil",
-    rowHeading: "Judul",
-    rowHeadingResult: "Judul dokumen besar",
-    rowBoldItalic: "Tebal & Miring",
-    rowBoldSyntax: "**tebal** & *miring*",
-    rowBoldWord: "tebal",
-    rowItalicWord: "miring",
-    rowChecklist: "Daftar Tugas",
-    rowChecklistSyntax: "- [x] selesai - [ ] belum",
-    rowChecklistResult: "Kotak tugas interaktif",
-    rowCodeBlock: "Blok Kode",
-    rowCodeBlockResult: "Blok dengan pewarnaan sintaks",
-    rowCallout: "Kotak Sorotan",
-    rowCalloutResult: "Kotak informasi berwarna",
-    rowTable: "Tabel",
-    rowTableSyntax: "| Kolom 1 | Kolom 2 |",
-    rowTableResult: "Kisi data terstruktur",
-    detailGfmTitle: "GitHub Flavored Markdown (GFM)",
-    detailGfmBefore: "Mendukung tabel dengan perataan kolom (",
-    detailGfmMid: "), daftar tugas, teks dicoret (",
-    detailGfmAfter: "), dan ID slug otomatis untuk judul.",
-    detailPrivateTitle: "100% Privat & Sisi Klien",
-    detailPrivateBody:
-      "Artikel, catatan, dan dokumentasi Anda tidak pernah keluar dari browser. Cocok untuk dokumentasi internal, catatan kredensial, dan draf offline.",
-    detailExportTitle: "Ekspor Sekali Klik",
-    detailExportBefore: "Unduh file ",
-    detailExportMid: " bersih untuk repositori Anda atau file ",
-    detailExportAfter: " mandiri yang siap dipublikasikan maupun dikirim lewat email.",
-  },
-} as const;
-
 export function MarkdownWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.markdownEditor.workspace;
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
   const [input, setInput] = useState(sampleMarkdown);
   const [filename, setFilename] = useState("document");
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [tab, setTab] = useState<"editor" | "preview">("editor");
   const [wrap, setWrap] = useState(true);
+  const [syncScroll, setSyncScroll] = useState(true);
   const [viewMode, setViewMode] = useState<"split" | "editor" | "preview">("split");
   const [copiedMd, setCopiedMd] = useState(false);
   const [copiedHtml, setCopiedHtml] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const downloadMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close menus on outside click or Escape
+  // Close download menu on outside click or Escape
   useEffect(() => {
     if (!downloadMenuOpen) return;
     const handleClick = (e: MouseEvent) => {
-      if (downloadMenuOpen && !downloadMenuRef.current?.contains(e.target as Node)) {
+      if (!downloadMenuRef.current?.contains(e.target as Node)) {
         setDownloadMenuOpen(false);
       }
     };
@@ -245,20 +87,35 @@ export function MarkdownWorkspace() {
     };
   }, [downloadMenuOpen]);
 
+  // Exit fullscreen on Escape (when no menu/dialog is open)
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !downloadMenuOpen && !confirmClearOpen) {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen, downloadMenuOpen, confirmClearOpen]);
+
   // Memoize rendered HTML and text stats
   const html = useMemo(() => renderMarkdownToHtml(input), [input]);
   const stats = useMemo(() => calculateMarkdownStats(input), [input]);
 
-  const setNoticeWithTimeout = (msg: string) => {
-    setNotice(msg);
-    setTimeout(() => {
-      setNotice("");
-    }, 3500);
-  };
-
   const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
     if (lineNumbersRef.current) {
-      lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop;
+      lineNumbersRef.current.scrollTop = el.scrollTop;
+    }
+    if (syncScroll && previewRef.current) {
+      const maxSourceScroll = el.scrollHeight - el.clientHeight;
+      const maxPreviewScroll =
+        previewRef.current.scrollHeight - previewRef.current.clientHeight;
+      if (maxSourceScroll > 0 && maxPreviewScroll > 0) {
+        const ratio = el.scrollTop / maxSourceScroll;
+        previewRef.current.scrollTop = ratio * maxPreviewScroll;
+      }
     }
   };
 
@@ -279,7 +136,6 @@ export function MarkdownWorkspace() {
     const updated = input.substring(0, start) + replacement + input.substring(end);
     setInput(updated);
 
-    // Restore focus and selection
     setTimeout(() => {
       el.focus();
       const cursorStart = start + prefix.length;
@@ -288,15 +144,36 @@ export function MarkdownWorkspace() {
     }, 10);
   };
 
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      insertSnippet("  ", "", "");
+      return;
+    }
+    if (e.metaKey || e.ctrlKey) {
+      const key = e.key.toLowerCase();
+      if (key === "b") {
+        e.preventDefault();
+        insertSnippet("**", "**", "bold text");
+      } else if (key === "i") {
+        e.preventDefault();
+        insertSnippet("*", "*", "italic text");
+      } else if (key === "k") {
+        e.preventDefault();
+        insertSnippet("[", "](https://example.com)", "link title");
+      }
+    }
+  };
+
   const handleCopyMarkdown = async () => {
     try {
       await navigator.clipboard.writeText(input);
       trackToolUsed("markdown-editor");
       setCopiedMd(true);
-      setNoticeWithTimeout(c.notices.copiedMd);
+      showSnackbar(c.notices.copiedMd, "success");
       setTimeout(() => setCopiedMd(false), 2000);
     } catch {
-      setNoticeWithTimeout(c.notices.copyMdFailed);
+      showSnackbar(c.notices.copyMdFailed, "error");
     }
   };
 
@@ -305,10 +182,10 @@ export function MarkdownWorkspace() {
       await navigator.clipboard.writeText(html);
       trackToolUsed("markdown-editor");
       setCopiedHtml(true);
-      setNoticeWithTimeout(c.notices.copiedHtml);
+      showSnackbar(c.notices.copiedHtml, "success");
       setTimeout(() => setCopiedHtml(false), 2000);
     } catch {
-      setNoticeWithTimeout(c.notices.copyHtmlFailed);
+      showSnackbar(c.notices.copyHtmlFailed, "error");
     }
   };
 
@@ -316,7 +193,7 @@ export function MarkdownWorkspace() {
     const cleanName = sanitizeMarkdownFilename(filename);
     const blob = new Blob([input], { type: "text/markdown;charset=utf-8" });
     downloadBlob(blob, `${cleanName}.md`);
-    setNoticeWithTimeout(c.notices.downloadedFile(`${cleanName}.md`));
+    showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.md`), "success");
   };
 
   const handleDownloadHtml = () => {
@@ -329,13 +206,14 @@ export function MarkdownWorkspace() {
   <title>${cleanName} · Ramupod</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.7; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #191a15; background: #ffffff; }
-    h1, h2, h3 { border-bottom: 1px solid #bcbcbc; padding-bottom: 6px; }
-    pre { background: #eea6f2; padding: 16px; border-radius: 8px; border: 1px solid #bcbcbc; overflow-x: auto; }
-    code { font-family: ui-monospace, monospace; font-size: 13px; }
-    blockquote { border-left: 3px solid #191a15; margin: 16px 0; padding: 8px 16px; background: #26d88d; }
+    h1, h2, h3 { border-bottom: 1px solid #e2e4df; padding-bottom: 6px; }
+    pre { background: #f6f7f5; padding: 16px; border-radius: 8px; border: 1px solid #e2e4df; overflow-x: auto; }
+    code { font-family: ui-monospace, monospace; font-size: 13px; background: #f3f4f1; padding: 2px 5px; border-radius: 4px; }
+    pre code { background: transparent; padding: 0; }
+    blockquote { border-left: 3px solid #191a15; margin: 16px 0; padding: 8px 16px; background: #f6f7f5; }
     table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-    th, td { border: 1px solid #bcbcbc; padding: 8px 12px; text-align: left; }
-    th { background: #26d88d; }
+    th, td { border: 1px solid #d7dad4; padding: 8px 12px; text-align: left; }
+    th { background: #f3f4f1; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -344,30 +222,27 @@ ${html}
 </html>`;
     const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
     downloadBlob(blob, `${cleanName}.html`);
-    setNoticeWithTimeout(c.notices.downloadedFile(`${cleanName}.html`));
+    showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.html`), "success");
   };
 
   const handleDownloadPdf = async () => {
     try {
       setIsExportingPdf(true);
-      setNoticeWithTimeout(c.notices.generatingPdf);
+      showSnackbar(c.notices.generatingPdf, "info");
       await exportMarkdownToPdf(html, filename);
       const cleanName = sanitizeMarkdownFilename(filename);
-      setNoticeWithTimeout(c.notices.downloadedFile(`${cleanName}.pdf`));
+      showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.pdf`), "success");
     } catch (err) {
       console.error("PDF generation failed:", err);
-      setNoticeWithTimeout(c.notices.pdfFailed);
+      showSnackbar(c.notices.pdfFailed, "error");
     } finally {
       setIsExportingPdf(false);
     }
   };
 
-  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const loadMarkdownFile = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
-      setNoticeWithTimeout(c.notices.fileTooLarge);
-      if (uploadInputRef.current) uploadInputRef.current.value = "";
+      showSnackbar(c.notices.fileTooLarge, "error");
       return;
     }
     try {
@@ -377,17 +252,34 @@ ${html}
       if (baseName) {
         setFilename(baseName);
       }
-      setNoticeWithTimeout(c.notices.loadedFile(file.name, file.size));
+      showSnackbar(
+        c.notices.loadedFile
+          .replace("{name}", file.name)
+          .replace("{bytes}", String(file.size)),
+        "success"
+      );
     } catch {
-      setNoticeWithTimeout(c.notices.readFailed);
-    } finally {
-      if (uploadInputRef.current) uploadInputRef.current.value = "";
+      showSnackbar(c.notices.readFailed, "error");
     }
   };
 
-  const handleClear = () => {
+  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await loadMarkdownFile(file);
+    if (uploadInputRef.current) uploadInputRef.current.value = "";
+  };
+
+  const handleConfirmClear = () => {
     setInput("");
-    setNoticeWithTimeout(c.notices.cleared);
+    setConfirmClearOpen(false);
+    showSnackbar(c.notices.cleared, "info");
+    textareaRef.current?.focus();
+  };
+
+  const handleLoadSample = () => {
+    setInput(sampleMarkdown);
+    showSnackbar(c.sampleLoaded, "info");
     textareaRef.current?.focus();
   };
 
@@ -406,43 +298,58 @@ ${html}
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
       <ToolHeader toolSlug="markdown-editor" title={c.toolTitle} icon={<NotebookPen size={24} />} />
 
+      <div className={`markdown-studio-shell ${isFullscreen ? "is-fullscreen" : ""}`}>
       {/* Top Action Toolbar */}
-      <div className="workspace-toolbar">
-        {/* Stats bar on the left */}
-        <div className="markdown-stats-bar">
-          <span className="stat-item">
-            <strong>{stats.words.toLocaleString()}</strong> {c.words}
-          </span>
-          <span className="stat-item">
-            <strong>{stats.characters.toLocaleString()}</strong> {c.chars}
-          </span>
-          <span className="stat-item">
-            <Clock size={13} />
-            <strong>~{stats.readingTimeMinutes}</strong> {c.minRead}
-          </span>
+      <div className="workspace-toolbar markdown-top-toolbar">
+        {/* View mode switcher + live stats on the left */}
+        <div className="markdown-toolbar-left">
+          <div className="desktop-view-tabs">
+            <SegmentedTabs
+              size="sm"
+              value={viewMode}
+              ariaLabel={c.viewModeAria}
+              onChange={(mode) => setViewMode(mode)}
+              options={[
+                { value: "editor", label: c.tabEditor },
+                { value: "split", label: c.tabSplit },
+                { value: "preview", label: c.tabPreview },
+              ]}
+            />
+          </div>
+
+          <div className="markdown-stats-bar">
+            <span className="stat-item">
+              <strong>{stats.words.toLocaleString()}</strong> {c.words}
+            </span>
+            <span className="stat-item">
+              <strong>{stats.characters.toLocaleString()}</strong> {c.chars}
+            </span>
+            <span className="stat-item">
+              <Clock size={13} aria-hidden="true" />
+              <strong>~{stats.readingTimeMinutes}</strong> {c.minRead}
+            </span>
+          </div>
         </div>
 
         {/* Filename input & Download dropdown on the right */}
         <div className="toolbar-group markdown-export-group">
-          <div className="markdown-filename-wrapper">
-            <input
-              type="text"
-              className="markdown-filename-input"
-              value={filename}
-              onChange={(e) => setFilename(e.target.value)}
-              placeholder={c.filenamePlaceholder}
-              title={c.filenameTitle}
-              aria-label={c.filenameAria}
-              spellCheck={false}
-            />
-          </div>
+          <TextField
+            variant="basic"
+            fieldClassName="markdown-filename-field"
+            className="markdown-filename-input"
+            value={filename}
+            onChange={(e) => setFilename(e.target.value)}
+            placeholder={c.filenamePlaceholder}
+            title={c.filenameTitle}
+            aria-label={c.filenameAria}
+            spellCheck={false}
+          />
 
           <div className="action-dropdown-wrapper" ref={downloadMenuRef}>
             <ActionButton
               variant="primary"
-              onClick={() => {
-                setDownloadMenuOpen(!downloadMenuOpen);
-              }}
+              size="sm"
+              onClick={() => setDownloadMenuOpen(!downloadMenuOpen)}
               title={c.downloadTitle}
               aria-expanded={downloadMenuOpen}
               aria-haspopup="menu"
@@ -455,6 +362,7 @@ ${html}
             {downloadMenuOpen && (
               <div className="action-dropdown-menu" role="menu">
                 <button
+                  type="button"
                   className="action-dropdown-item"
                   onClick={() => {
                     handleDownloadMd();
@@ -466,6 +374,7 @@ ${html}
                   <span>{c.downloadMd}</span>
                 </button>
                 <button
+                  type="button"
                   className="action-dropdown-item"
                   onClick={() => {
                     handleDownloadHtml();
@@ -477,9 +386,10 @@ ${html}
                   <span>{c.downloadHtml}</span>
                 </button>
                 <button
+                  type="button"
                   className="action-dropdown-item"
                   onClick={() => {
-                    handleDownloadPdf();
+                    void handleDownloadPdf();
                     setDownloadMenuOpen(false);
                   }}
                   role="menuitem"
@@ -491,27 +401,70 @@ ${html}
               </div>
             )}
           </div>
+
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            iconOnly
+            active={isFullscreen}
+            aria-pressed={isFullscreen}
+            onClick={() => setIsFullscreen((prev) => !prev)}
+            title={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+            aria-label={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+          >
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </ActionButton>
         </div>
       </div>
 
+      {/* Formatting Toolbar */}
       <MarkdownFormatToolbar
         insertSnippet={insertSnippet}
         onUpload={() => uploadInputRef.current?.click()}
-        onClear={handleClear}
+        onLoadSample={handleLoadSample}
+        onClear={() => {
+          if (input.trim().length > 0) setConfirmClearOpen(true);
+        }}
+        hasContent={input.trim().length > 0}
       />
 
       {/* Mobile Tab Switcher */}
-      <div className="mobile-editor-tabs">
-        <button aria-pressed={tab === "editor"} onClick={() => setTab("editor")}>
-          {c.tabEditor}
-        </button>
-        <button aria-pressed={tab === "preview"} onClick={() => setTab("preview")}>
-          {c.tabPreview}
-        </button>
+      <div className="mobile-editor-tabs-wrap">
+        <SegmentedTabs
+          size="sm"
+          value={tab}
+          ariaLabel={c.viewModeAria}
+          onChange={(next) => setTab(next)}
+          options={[
+            { value: "editor", label: c.tabEditor },
+            { value: "preview", label: c.tabPreview },
+          ]}
+        />
       </div>
 
       {/* Split View Editor & Preview */}
-      <div className={`editor-layout markdown-editor-layout view-${viewMode}`}>
+      <div
+        className={`editor-layout markdown-editor-layout view-${viewMode} ${
+          isDraggingFile ? "is-drag-over" : ""
+        }`}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes("Files")) {
+            e.preventDefault();
+            setIsDraggingFile(true);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsDraggingFile(false);
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDraggingFile(false);
+          const file = e.dataTransfer.files?.[0];
+          if (file) void loadMarkdownFile(file);
+        }}
+      >
         {/* Left Pane: Markdown Source Editor */}
         <section
           className={`editor-pane markdown-source-pane ${tab === "editor" ? "mobile-active" : ""}`}
@@ -533,6 +486,18 @@ ${html}
                 aria-label={c.toggleWrapAria}
               >
                 <WrapText size={14} />
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                active={syncScroll}
+                aria-pressed={syncScroll}
+                onClick={() => setSyncScroll(!syncScroll)}
+                title={c.syncScroll}
+                aria-label={c.syncScroll}
+              >
+                <ArrowUpDown size={14} />
               </ActionButton>
               <ActionButton
                 variant="ghost"
@@ -579,6 +544,7 @@ ${html}
                 setInput(event.target.value);
                 if (event.target.value) trackToolUsed("markdown-editor");
               }}
+              onKeyDown={handleEditorKeyDown}
               onScroll={handleScroll}
               placeholder={c.editorPlaceholder}
               spellCheck={false}
@@ -640,22 +606,19 @@ ${html}
             </div>
           </div>
 
-          <div className="markdown-preview" dangerouslySetInnerHTML={{ __html: html }} />
+          <div
+            ref={previewRef}
+            className="markdown-preview"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
 
           <div className="editor-footer">
-            <span>{c.readingTime(stats.readingTimeMinutes)}</span>
+            <span>{c.readingTime.replace("{mins}", String(stats.readingTimeMinutes))}</span>
             <span>{c.html5Compat}</span>
           </div>
         </section>
       </div>
-
-      {/* Feedback banner */}
-      {notice && (
-        <div className="feedback success">
-          <Info size={15} />
-          <span>{notice}</span>
-        </div>
-      )}
+      </div>
 
       {/* Documentation & Cheatsheet Section */}
       <section className="workspace-docs">
@@ -759,6 +722,18 @@ ${html}
           </p>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        onClose={() => setConfirmClearOpen(false)}
+        onConfirm={handleConfirmClear}
+        title={c.clearConfirmTitle}
+        description={c.clearConfirmDesc}
+        confirmLabel={c.clearConfirmBtn}
+        tone="danger"
+      />
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

@@ -4,15 +4,16 @@ import { useToolFile } from "@/hooks/use-tool-file";
 
 import styles from "../styles.module.css";
 
-import { useNotice } from "@/hooks/use-notice";
-
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImageIcon, Upload, Sparkles, FolderOpen, AlertCircle } from "lucide-react";
+import { ImageIcon, Upload, Sparkles, FolderOpen } from "lucide-react";
 
 import { downloadBlob } from "@/lib/browser/download";
 import { DropArea } from "@/components/ui/drop-area";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Snackbar } from "@/components/ui/snackbar";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useSnackbar } from "@/hooks/use-snackbar";
 
 import { useImageBatch, type BatchItem } from "../hooks/use-image-batch";
 import { ImageBatchQueue } from "./image-batch-queue";
@@ -25,40 +26,9 @@ import { ImageComparison } from "./image-comparison";
 
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    downloadedZip: (count: number) => `Downloaded ${count} images as ZIP.`,
-    zipError: "Could not create ZIP. Download images individually.",
-    title: "Image Compressor & Converter",
-    dropLabel: "Add images to compress",
-    dropTitle: "Drop images here, paste from clipboard, or browse",
-    dropDesc:
-      "Fast, lossy & lossless compression directly inside your browser. No data leaves your computer.",
-    dropHint: "Up to 20 images · 30 MB each · 150 MB total · Or press Cmd+V / Ctrl+V anywhere",
-    browseImages: "Browse images",
-    samplesAdded: "Three sample images added. Select any image to compare.",
-    trySample: "Try sample batch",
-    comparing: "Comparing",
-  },
-  id: {
-    downloadedZip: (count: number) => `${count} gambar berhasil diunduh sebagai ZIP.`,
-    zipError: "Gagal membuat file ZIP. Coba unduh gambar satu per satu.",
-    title: "Kompresor & Konverter Gambar",
-    dropLabel: "Tambah gambar untuk dikompres",
-    dropTitle: "Letakkan gambar di sini, tempel dari clipboard, atau pilih file",
-    dropDesc:
-      "Kompresi cepat, lossy maupun lossless langsung di browser. Tidak ada data yang dikirim keluar.",
-    dropHint: "Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan Cmd+V / Ctrl+V di mana saja",
-    browseImages: "Pilih gambar",
-    samplesAdded: "Tiga gambar contoh ditambahkan. Pilih gambar mana saja untuk membandingkan.",
-    trySample: "Coba contoh batch",
-    comparing: "Membandingkan",
-  },
-} as const;
-
 export function ImageCompressorWorkspace() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.imageCompressor.workspace;
   const [settings, setSettings] = useState<ExportSettings>({
     format: "image/webp",
     quality: 80,
@@ -72,7 +42,7 @@ export function ImageCompressorWorkspace() {
   const [nonGifFormat, setNonGifFormat] = useState<ImageFormat>("image/webp");
   const [gifFormat, setGifFormat] = useState<ImageFormat>("image/gif");
   const [zipping, setZipping] = useState(false);
-  const [notice, setNoticeWithTimeout] = useNotice("");
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -154,12 +124,13 @@ export function ImageCompressorWorkspace() {
         new Blob([archive], { type: "application/zip" }),
         "ramupod-images.zip"
       );
-      setNoticeWithTimeout(copy.downloadedZip(ready.length));
+      showSnackbar(c.downloadedZip.replace("{count}", String(ready.length)), "success");
     } catch (error) {
-      setNoticeWithTimeout(
+      showSnackbar(
         error instanceof Error
           ? error.message
-          : copy.zipError
+          : c.zipError,
+        "error"
       );
     } finally {
       setZipping(false);
@@ -195,7 +166,7 @@ export function ImageCompressorWorkspace() {
         }
       }}
     >
-      <ToolHeader toolSlug="image-compressor" title="Image Compressor & Converter" icon={<ImageIcon size={24} />} />
+      <ToolHeader toolSlug="image-compressor" title={c.title} icon={<ImageIcon size={24} />} />
 
       {batch.items.length > 0 ? (
         <ImageBatchQueue
@@ -216,86 +187,83 @@ export function ImageCompressorWorkspace() {
         />
       ) : null}
       {batch.notice ? (
-        <p className="utility-notice" role="status">
+        <Alert variant="info" className={styles.statusAlert}>
           {batch.notice}
-        </p>
+        </Alert>
       ) : null}
-      <DropArea
-        variant="stacked"
-        className={styles.dropArea}
-        hidden={batch.items.length > 0}
-        label={copy.dropLabel}
-        inputRef={fileInputRef}
-        accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif"
-        multiple
-        icon={<Upload size={28} />}
-        title={copy.dropTitle}
-        description={copy.dropDesc}
-        hint={
-          locale === "id" ? (
-            <>
-              Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan <kbd>Cmd+V</kbd> /{" "}
-              <kbd>Ctrl+V</kbd> di mana saja
-            </>
-          ) : (
-            <>
-              Up to 20 images · 30 MB each · 150 MB total · Or press <kbd>Cmd+V</kbd> /{" "}
-              <kbd>Ctrl+V</kbd> anywhere
-            </>
-          )
-        }
-        buttonLabel={copy.browseImages}
-        buttonIcon={<FolderOpen size={14} />}
-        onFiles={addFiles}
-        actions={
-          <ActionButton
-            onClick={async () => {
-              const sample = await createSampleImage();
-              addFiles([
-                sample,
-                new File([sample], "sample-mountains.jpg", { type: sample.type }),
-                new File([sample], "sample-sunset.jpg", { type: sample.type }),
-              ]);
-              setNoticeWithTimeout(copy.samplesAdded);
-            }}
-          >
-            <Sparkles size={14} />
-            {copy.trySample}
-          </ActionButton>
-        }
-      />
+      {batch.items.length === 0 ? (
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            className={styles.dropArea}
+            label={c.dropLabel}
+            inputRef={fileInputRef}
+            accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif"
+            multiple
+            icon={<Upload size={28} />}
+            title={c.dropTitle}
+            description={c.dropDesc}
+            hint={c.dropHint}
+            buttonLabel={c.browseImages}
+            buttonIcon={<FolderOpen size={14} />}
+            onFiles={addFiles}
+            actions={
+              <ActionButton
+                onClick={async () => {
+                  const sample = await createSampleImage();
+                  addFiles([
+                    sample,
+                    new File([sample], "sample-mountains.jpg", { type: sample.type }),
+                    new File([sample], "sample-sunset.jpg", { type: sample.type }),
+                  ]);
+                  showSnackbar(c.samplesAdded, "success");
+                }}
+              >
+                <Sparkles size={14} />
+                {c.trySample}
+              </ActionButton>
+            }
+          />
+        </div>
+      ) : (
+        <DropArea
+          hidden
+          inputRef={fileInputRef}
+          accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif"
+          multiple
+          title={c.dropTitle}
+          onFiles={addFiles}
+        />
+      )}
       {batch.items.length > 0 && source ? (
-        /* Image Loaded View */
+        /* Image Loaded View: Two-column editor (Preview left, Export Settings right) */
         <>
           <p className="compressor-selected-label">
-            {copy.comparing} <strong>{source.file.name}</strong>
+            {c.comparing} <strong>{source.file.name}</strong>
           </p>
 
-          <ImageExportSettings
-            settings={{ ...settings, format: activeFormat }}
-            onChange={handleSettingsChange}
-            source={source}
-            result={result}
-            busy={busy}
-            error={error}
-          />
+          <div className={styles.editorGrid}>
+            <ImageComparison source={source} result={result} busy={busy} error={error} />
 
-          <ImageComparison source={source} result={result} busy={busy} error={error} />
+            <ImageExportSettings
+              settings={{ ...settings, format: activeFormat }}
+              onChange={handleSettingsChange}
+              source={source}
+              result={result}
+              busy={busy}
+              error={error}
+            />
+          </div>
         </>
       ) : null}
 
       {error && (
-        <div className="compressor-error-banner" role="alert">
-          <AlertCircle size={16} />
-          <span>{error}</span>
-        </div>
+        <Alert variant="error" className={styles.statusAlert}>
+          {error}
+        </Alert>
       )}
 
-      {notice && (
-        <p className="utility-notice" role="status" style={{ marginTop: "16px" }}>
-          {notice}
-        </p>
-      )}
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

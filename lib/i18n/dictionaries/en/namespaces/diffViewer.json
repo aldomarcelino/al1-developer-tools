@@ -1,0 +1,79 @@
+{
+  "initialNotice": "Sample comparison loaded. Click 'Compare Diff' to view changes.",
+  "compareError": "Could not compare these inputs.",
+  "swappedNotice": "Swapped original and modified contents.",
+  "modeSwitched": "Switched to {m} comparison mode.",
+  "copiedDiff": "Unified diff copied to clipboard.",
+  "copyFailed": "Failed to copy diff.",
+  "fileTooLarge": "Please choose a file smaller than 2 MB.",
+  "loadedFile": "Loaded \"{name}\".",
+  "readError": "Could not read uploaded file.",
+  "typeLabel": "Type",
+  "typeOptions": [
+    {
+      "value": "text",
+      "label": "Plain Text"
+    },
+    {
+      "value": "json",
+      "label": "JSON Data"
+    }
+  ],
+  "viewLabel": "View",
+  "viewOptions": [
+    {
+      "value": "split",
+      "label": "Side-by-side"
+    },
+    {
+      "value": "unified",
+      "label": "Unified"
+    }
+  ],
+  "swapTitle": "Swap Original & Modified inputs",
+  "swap": "Swap",
+  "clearedBoth": "Cleared both inputs.",
+  "clearTitle": "Clear both inputs",
+  "clear": "Clear",
+  "diffGenerated": "Diff generated.",
+  "compareTitle": "Compare inputs and view diff",
+  "compareBtn": "Compare Diff ({n} changes)",
+  "identicalPill": "✓ Identical",
+  "copyDiffTitle": "Copy unified diff output",
+  "copied": "Copied!",
+  "copyDiff": "Copy Diff",
+  "backTitle": "Return to edit inputs",
+  "backBtn": "Back to Inputs",
+  "ignoreWhitespace": "Ignore whitespace",
+  "ignoreCase": "Ignore letter case",
+  "sortJson": "Sort JSON keys (Semantic)",
+  "origTab": "Original ({n} lines)",
+  "modTab": "Modified ({n} lines)",
+  "origHeader": "Original (Before)",
+  "modHeader": "Modified (After)",
+  "uploadOrigTitle": "Upload original file",
+  "clearOrigTitle": "Clear original text",
+  "uploadModTitle": "Upload modified file",
+  "clearModTitle": "Clear modified text",
+  "origPlaceholder": "Paste or type original text / JSON...",
+  "modPlaceholder": "Paste or type modified text / JSON...",
+  "origAria": "Original text input",
+  "modAria": "Modified text input",
+  "linesCount": "{n} lines",
+  "origLabel": "Original",
+  "modLabel": "Modified",
+  "splitTitle": "Side-by-Side Comparison (50 / 50)",
+  "unifiedTitle": "Unified Diff Sequence",
+  "identicalMsg": "Content is 100% identical",
+  "modifiedMsg": "{n} line(s) modified",
+  "statsFooter": {
+    "add": "Additions: +{add}",
+    "del": "Deletions: -{del}"
+  },
+  "docsTitle": "Compare Text and JSON with Confidence",
+  "docsDesc": "Whether debugging API payload changes, reviewing config files, or inspecting prose modifications, the Diff Viewer gives you precision at line level.",
+  "semanticTitle": "Semantic JSON Sorting",
+  "semanticDesc": "When enabled, JSON keys are sorted alphabetically before comparison. This prevents false positives caused solely by reordered keys in your objects.",
+  "privacyTitle": "100% Client-Side Privacy",
+  "privacyDesc": "Your sensitive tokens, secret configs, and proprietary code never touch our servers. All diff calculations run locally in your browser."
+}

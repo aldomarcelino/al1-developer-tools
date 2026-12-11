@@ -1,0 +1,375 @@
+{
+  "camera": {
+    "noCameraSupport": "Browser tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.",
+    "cameraDenied": "Izin kamera ditolak atau kamera tidak tersedia. Izinkan akses kamera di browser atau unggah foto dari galeri.",
+    "dialogAria": "Ambil Foto Kamera",
+    "heading": "Ambil Foto Pas Foto",
+    "closeAria": "Tutup",
+    "previewAlt": "Pratinjau foto kamera",
+    "tip1": "Hadapkan wajah lurus ke kamera setinggi mata dengan pencahayaan merata.",
+    "tip2": "Hindari bayangan tajam di wajah atau latar belakang, gunakan ekspresi netral bila diperlukan.",
+    "frontCamera": "Kamera Depan",
+    "rearCamera": "Kamera Belakang",
+    "timerOptions": [
+      {
+        "value": "0",
+        "label": "Langsung"
+      },
+      {
+        "value": "3",
+        "label": "3 dtk"
+      },
+      {
+        "value": "5",
+        "label": "5 dtk"
+      }
+    ],
+    "takePhoto": "Ambil Foto",
+    "retake": "Foto Ulang",
+    "usePhoto": "Gunakan Foto Ini"
+  },
+  "exportStage": {
+    "targetPresets": [
+      {
+        "value": "none",
+        "label": "Tanpa batas"
+      },
+      {
+        "value": "100",
+        "label": "< 100 KB"
+      },
+      {
+        "value": "200",
+        "label": "< 200 KB"
+      },
+      {
+        "value": "300",
+        "label": "< 300 KB"
+      },
+      {
+        "value": "500",
+        "label": "< 500 KB"
+      },
+      {
+        "value": "1024",
+        "label": "< 1 MB"
+      },
+      {
+        "value": "custom",
+        "label": "Kustom"
+      }
+    ],
+    "targetWarning": "Ukuran terkecil yang tercapai {actual} pada dimensi {w}×{h} px.",
+    "downloadedFile": "Berhasil mengunduh {name}.{ext} ({size}).",
+    "downloadedZip": "Berhasil mengunduh {count} pas foto dalam ZIP.",
+    "copiedClipboard": "Pas foto disalin ke clipboard.",
+    "clipboardUnsupported": "Clipboard gambar tidak didukung di browser ini.",
+    "shareTitle": "Pas Foto Studio",
+    "printPdfDownloaded": "PDF lembar siap cetak berhasil diunduh.",
+    "printImageDownloaded": "Lembar cetak {fmt} berhasil diunduh.",
+    "printDocTitle": "Cetak Pas Foto",
+    "backToEditor": "Kembali ke Editor",
+    "digitalAria": "Unduh File Digital",
+    "digitalTitle": "1. File Digital Pas Foto",
+    "estimatedSize": "Perkiraan ukuran:",
+    "exifHint": "Metadata EXIF & GPS otomatis dihapus.",
+    "fileFormat": "Format File",
+    "imageQuality": "Kualitas Gambar",
+    "targetSizeOptional": "Target Ukuran File (Opsional)",
+    "targetAchieved": "Target tercapai ({actual}) tanpa mengubah dimensi {w}×{h} px.",
+    "filename": "Nama File",
+    "processingBatch": "Memproses {done}/{total}...",
+    "cancel": "Batalkan",
+    "downloadFmt": "Unduh {fmt}",
+    "downloadAllZip": "Unduh Semua ({count} ZIP)",
+    "copy": "Salin",
+    "share": "Bagikan",
+    "printAria": "Lembar Siap Cetak",
+    "printTitle": "2. Lembar Siap Cetak ({paper})",
+    "configureSheet": "Atur Lembar",
+    "paperLabel": "Kertas:",
+    "totalPhotosLabel": "Total foto:",
+    "pagesSuffixSingular": "({n} halaman)",
+    "pagesSuffixPlural": "({n} halaman)",
+    "efficiencyLabel": "Efisiensi kertas:",
+    "overflowWarning": "{count} foto melebihi ukuran kertas yang dipilih. Perkecil margin atau pilih kertas lebih besar.",
+    "downloadPrintPdf": "Unduh PDF Siap Cetak",
+    "browserPrint": "Cetak Browser",
+    "printTipStrong": "Tips Cetak:",
+    "printTip1": " Cetak dengan skala 100% atau ",
+    "printTipActual": "Actual Size",
+    "printTip2": ". Nonaktifkan ",
+    "printTipFit": "Fit to Page",
+    "printTip3": " agar ukuran pas foto tidak berubah. Margin cetak printer dapat memengaruhi tepi kertas."
+  },
+  "landing": {
+    "illusFrame1": "Foto Biasa",
+    "illusFrame2": "Ganti Background",
+    "illusFrame3": "Lembar Siap Cetak",
+    "dropTitle": "Upload foto potret untuk dibuat pas foto",
+    "dropDesc": "Mendukung JPG, PNG, WebP, dan HEIC/HEIF dari galeri atau kamera.",
+    "dropHint": "Semua foto diproses lokal di browser — maksimal 30 MB per foto.",
+    "uploadBtn": "Upload Foto",
+    "takePhotoBtn": "Ambil Foto",
+    "trySampleBtn": "Coba Foto Contoh",
+    "heroAria": "Ringkasan alur Pas Foto Studio",
+    "heroLead": "Ubah foto biasa menjadi pas foto profesional, ganti warna background, atur ukuran, dan cetak dalam hitungan menit.",
+    "trustBadges": [
+      {
+        "key": "device",
+        "label": "Diproses di perangkatmu"
+      },
+      {
+        "key": "noreg",
+        "label": "Tanpa registrasi"
+      },
+      {
+        "key": "free",
+        "label": "Gratis digunakan"
+      },
+      {
+        "key": "print",
+        "label": "Siap cetak"
+      }
+    ],
+    "faqTitle": "Panduan Singkat Pas Foto Studio",
+    "faqs": [
+      {
+        "q": "Bagaimana cara membuat pas foto online di sini?",
+        "a": "Unggah foto potret atau ambil lewat kamera, pilih ukuran (misalnya 2x3, 3x4, atau 4x6 cm), hapus lalu ganti warna background, dan unduh file digital atau lembar siap cetak."
+      },
+      {
+        "q": "Apa perbedaan ukuran 4×6 cm dan kertas 4R?",
+        "a": "4×6 cm adalah ukuran pas foto (40×60 mm), sedangkan 4R adalah ukuran kertas cetak foto (4×6 inci atau sekitar 10,16×15,24 cm) yang dapat menampung beberapa pas foto sekaligus."
+      },
+      {
+        "q": "Apakah foto saya dikirim ke server?",
+        "a": "Tidak. Seluruh pemrosesan gambar, penghapusan background, penyesuaian warna, hingga pembuatan PDF berjalan 100% di memori sementara browser tanpa mengunggah foto ke server."
+      },
+      {
+        "q": "Apakah hasil foto dijamin diterima untuk CPNS atau paspor?",
+        "a": "Setiap instansi memiliki aturan detail tersendiri (warna background, proporsi wajah, atau ketentuan pencahayaan). Selalu periksa syarat resmi instansi tujuan sebelum mengirim atau mencetak."
+      }
+    ]
+  },
+  "workspace": {
+    "toolTitle": "Pas Foto Studio",
+    "errors": {
+      "UNSUPPORTED_FORMAT": "Format foto tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC.",
+      "EMPTY_FILE": "File foto kosong (0 byte). Pilih foto lain.",
+      "FILE_TOO_LARGE": "Ukuran file melebihi batas 30 MB per foto.",
+      "MEMORY_ERROR": "Memori perangkat tidak cukup untuk memproses foto ini.",
+      "DEFAULT": "Foto rusak atau tidak dapat dibuka di browser.",
+      "GENERIC": "Gagal memuat foto. Silakan coba file lain."
+    },
+    "resetSnack": "Studio berhasil direset. Semua foto sementara telah dihapus.",
+    "stepsAria": "Tahapan Pas Foto Studio",
+    "steps": [
+      [
+        "upload",
+        "1. Upload Foto"
+      ],
+      [
+        "edit",
+        "2. Edit Foto"
+      ],
+      [
+        "export",
+        "3. Unduh & Cetak"
+      ]
+    ],
+    "resetStudio": "Reset Studio",
+    "confirmTitle": "Reset Pas Foto Studio?",
+    "confirmDesc": "Semua foto yang diunggah dan hasil edit sementara akan dihapus dari memori browser."
+  },
+  "editor": {
+    "toolLabels": {
+      "size": "Ukuran",
+      "background": "Background",
+      "position": "Posisi",
+      "adjust": "Edit",
+      "refine": "Rapikan",
+      "print": "Cetak"
+    },
+    "notices": {
+      "reset": "Pengaturan foto dikembalikan ke kondisi awal.",
+      "bgRemoved": "Background berhasil dipisahkan secara lokal.",
+      "bgFailed": "Gagal memproses background. Coba rapikan secara manual.",
+      "autoEnhance": "Penyesuaian pencahayaan otomatis diterapkan.",
+      "smartFit": "Posisi wajah disesuaikan otomatis."
+    },
+    "uploadBtn": "Upload",
+    "selectPhotoAria": "Pilih foto",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "reset": "Reset",
+    "showResult": "Lihat Hasil",
+    "original": "Asli",
+    "fullscreenAria": "Layar penuh",
+    "downloadPrintBtn": "Unduh & Cetak",
+    "toolRailAria": "Alat edit pas foto",
+    "paperMeta": "Kertas {paper} · {w} × {h} cm",
+    "guidesBtn": "Garis Bantu",
+    "guideLabels": [
+      [
+        "centerLine",
+        "Garis tengah"
+      ],
+      [
+        "eyeLevel",
+        "Garis sejajar mata"
+      ],
+      [
+        "headBoundary",
+        "Batas atas kepala"
+      ],
+      [
+        "shoulderLine",
+        "Garis bahu"
+      ],
+      [
+        "ruleOfThirds",
+        "Rule of thirds"
+      ],
+      [
+        "safeArea",
+        "Zona aman potong"
+      ]
+    ],
+    "prevPage": "Sebelumnya",
+    "pageOf": "Halaman {cur} / {total}",
+    "nextPage": "Berikutnya",
+    "kindDimension": "Cek dimensi",
+    "kindVisual": "Perkiraan visual",
+    "propsAria": "Pengaturan alat aktif",
+    "sizeTitle": "Ukuran Pas Foto & DPI",
+    "customSize": "Ukuran Kustom",
+    "customUnitsHint": "cm / mm / inci / px",
+    "widthLabel": "Lebar",
+    "heightLabel": "Tinggi",
+    "unitOptions": [
+      {
+        "value": "cm",
+        "label": "cm"
+      },
+      {
+        "value": "mm",
+        "label": "mm"
+      },
+      {
+        "value": "in",
+        "label": "inci"
+      },
+      {
+        "value": "px",
+        "label": "px"
+      }
+    ],
+    "dpiLabel": "Resolusi Cetak (DPI)",
+    "sizeHint": "Dimensi cetak fisik & ukuran piksel dapat berbeda di tiap instansi. Pastikan menyesuaikan syarat instansi tujuan.",
+    "bgTitle": "Background Pas Foto",
+    "removingBg": "Menghapus background... {pct}%",
+    "cancel": "Batalkan",
+    "reprocessBg": "Proses Ulang Hapus Background",
+    "autoRemoveBg": "Hapus Background Otomatis",
+    "bgColorLabel": "Warna Background",
+    "transparentAria": "Transparan",
+    "transparentTitle": "Transparan (PNG)",
+    "customColorAria": "Pilih warna kustom",
+    "recentColors": "Warna Terakhir Dipakai",
+    "bgHint": "Merah (#ff0000) dan Biru (#eea6f2) adalah warna awal populer, namun ketentuan warna selalu bergantung pada instansi penerima.",
+    "positionTitle": "Posisi & Pembingkaian",
+    "smartFitBtn": "Smart Fit Wajah",
+    "zoomLabel": "Zoom",
+    "straightenLabel": "Luruskan (Straighten)",
+    "rotate90": "Putar 90°",
+    "flipHorizontal": "Balik Horizontal",
+    "recenter": "Pusatkan Ulang",
+    "dragHint": "Seret langsung foto pada kanvas untuk menggeser posisi wajah.",
+    "adjustTitle": "Penyesuaian Foto",
+    "autoEnhanceBtn": "Auto Enhance Ringan",
+    "adjustSliders": [
+      [
+        "brightness",
+        "Kecerahan",
+        -60,
+        60
+      ],
+      [
+        "contrast",
+        "Kontras",
+        -60,
+        60
+      ],
+      [
+        "exposure",
+        "Eksposur",
+        -60,
+        60
+      ],
+      [
+        "saturation",
+        "Saturasi",
+        -80,
+        80
+      ],
+      [
+        "warmth",
+        "Kehangatan",
+        -60,
+        60
+      ],
+      [
+        "highlights",
+        "Sorotan (Highlights)",
+        -60,
+        60
+      ],
+      [
+        "shadows",
+        "Bayangan (Shadows)",
+        -60,
+        60
+      ],
+      [
+        "sharpness",
+        "Ketajaman",
+        0,
+        100
+      ]
+    ],
+    "resetAdjustments": "Reset Penyesuaian",
+    "refineTitle": "Rapikan Tepi Mask",
+    "refineNeedBg": "Hapus background terlebih dahulu agar kuas perapian aktif.",
+    "removeBgBtn": "Hapus Background",
+    "eraseBgBtn": "Hapus Background",
+    "restoreSubjectBtn": "Pulihkan Subjek",
+    "brushSize": "Ukuran Kuas",
+    "edgeHardness": "Kekerasan Tepi",
+    "inspectMask": "Lihat Mask Hitam-Putih",
+    "resetMask": "Reset Mask",
+    "printDesignerTitle": "Desainer Lembar Cetak",
+    "paperSizeLabel": "Ukuran Kertas",
+    "customCm": "Kustom (cm)",
+    "widthCmLabel": "Lebar (cm)",
+    "heightCmLabel": "Tinggi (cm)",
+    "orientations": [
+      {
+        "value": "portrait",
+        "label": "Potret"
+      },
+      {
+        "value": "landscape",
+        "label": "Lanskap"
+      }
+    ],
+    "sizeQtyMix": "Kombinasi Ukuran & Jumlah",
+    "cutGuides": "Garis panduan potong",
+    "cropMarks": "Tanda sudut potong (crop marks)",
+    "autoRotatePack": "Putar foto otomatis untuk hemat kertas",
+    "continueExport": "Lanjut ke Unduh & Cetak",
+    "mobileNavAria": "Navigasi editor mobile",
+    "fullscreenDialogAria": "Pratinjau Layar Penuh",
+    "close": "Tutup"
+  }
+}

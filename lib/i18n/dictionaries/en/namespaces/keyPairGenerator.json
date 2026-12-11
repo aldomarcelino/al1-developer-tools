@@ -1,0 +1,21 @@
+{
+  "ed25519Rec": "Ed25519 (Recommended)",
+  "generatedLocal": "Key pair generated locally using Web Crypto.",
+  "genFailed": "Failed to generate key pair in this browser.",
+  "copied": "{label} copied.",
+  "title": "Key Pair & SSH Key Generator",
+  "localBadge": "Generated locally via Web Crypto API — private keys never leave your device.",
+  "algorithm": "Algorithm",
+  "keyComment": "Key Comment (for OpenSSH)",
+  "outputFormat": "Output Format",
+  "generateKeyPair": "Generate Key Pair",
+  "fingerprint": "SHA-256 Fingerprint:",
+  "publicKey": "Public Key",
+  "privateKey": "Private Key",
+  "publicKeyLabel": "Public key",
+  "privateKeyLabel": "Private key",
+  "fingerprintLabel": "Fingerprint",
+  "download": "Download",
+  "copy": "Copy",
+  "generating": "Generating…"
+}

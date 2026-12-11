@@ -1,0 +1,396 @@
+{
+  "editor": {
+    "needFrontBack": "Enter both front and back content.",
+    "cardAdded": "Flashcard added.",
+    "noValidBulk": "No valid flashcards to import.",
+    "importedCards": "Imported {n} flashcard(s).",
+    "loadedIntoBulk": "Loaded {name} into bulk preview.",
+    "tabCards": "Cards ({n})",
+    "tabBulk": "Bulk Create & Import",
+    "tabDeckStyle": "Deck & Cover Style",
+    "studyDeck": "Study Deck",
+    "addFlashcardTitle": "Add Flashcard",
+    "cardTypeAria": "Card type",
+    "cardTypeOptions": [
+      {
+        "value": "qa",
+        "label": "Question & Answer"
+      },
+      {
+        "value": "term",
+        "label": "Term & Definition"
+      },
+      {
+        "value": "vocab",
+        "label": "Vocabulary"
+      },
+      {
+        "value": "cloze",
+        "label": "Cloze {{blank}}"
+      },
+      {
+        "value": "code",
+        "label": "Code Snippet"
+      },
+      {
+        "value": "math",
+        "label": "Math Formula"
+      },
+      {
+        "value": "image",
+        "label": "Image Card"
+      }
+    ],
+    "frontCloze": "Front (use {{word}} to hide)",
+    "frontNormal": "Front (Question / Term)",
+    "frontClozePlaceholder": "The process is called {{photosynthesis}}.",
+    "frontNormalPlaceholder": "Enter question, term, or prompt...",
+    "backLabel": "Back (Answer / Definition)",
+    "swap": "Swap",
+    "backPlaceholder": "Enter answer or definition...",
+    "hintOptional": "Hint (Optional)",
+    "pronunciationOptional": "Pronunciation (Optional)",
+    "exampleOptional": "Example Sentence / Note (Optional)",
+    "addCardToDeck": "Add Card to Deck",
+    "cardsInDeck": "Cards in {title}",
+    "emptyDeckHint": "No cards in this deck yet. Add your first card on the left or use Bulk Create.",
+    "duplicateCard": "Duplicate card",
+    "deleteCard": "Delete card",
+    "cardFrontAria": "Card {n} front",
+    "cardBackAria": "Card {n} back",
+    "bulkTitle": "Bulk Create & Import (CSV, TSV, Pipe, Q&A)",
+    "delimiterAria": "Delimiter",
+    "delimiterOptions": [
+      {
+        "value": "auto",
+        "label": "Auto Detect"
+      },
+      {
+        "value": "tab",
+        "label": "Tab-Separated (Excel/Sheets)"
+      },
+      {
+        "value": "pipe",
+        "label": "Pipe (|)"
+      },
+      {
+        "value": "comma",
+        "label": "CSV (Comma)"
+      },
+      {
+        "value": "qa",
+        "label": "Question: / Answer:"
+      }
+    ],
+    "uploadStudyFileTitle": "Upload CSV, TSV, or TXT study file",
+    "bulkPlaceholder": "Paste rows from Excel/Google Sheets, CSV, or Question: ... / Answer: ...",
+    "parsedSummary": "Parsed {total} row(s): {valid} valid, {dup} duplicate(s), {err} error(s).",
+    "importValidCards": "Import Valid Cards",
+    "customizeDeckTitle": "Customize Deck & Cover",
+    "deckTitle": "Deck Title",
+    "subject": "Subject",
+    "description": "Description",
+    "coverColor": "Cover Color",
+    "coverColorAria": "Cover color {hex}",
+    "coverPattern": "Cover Pattern",
+    "patternOptions": [
+      {
+        "value": "blocks",
+        "label": "Geometric Blocks"
+      },
+      {
+        "value": "circles",
+        "label": "Abstract Circles"
+      },
+      {
+        "value": "grid",
+        "label": "Grid Pattern"
+      },
+      {
+        "value": "stripes",
+        "label": "Colorful Stripes"
+      },
+      {
+        "value": "mono",
+        "label": "Minimal Monochrome"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      }
+    ]
+  },
+  "guide": {
+    "aria": "Study Science & Flashcard Guide",
+    "title": "How to Get More Out of Flashcards",
+    "c1Title": "Active Recall Beats Re-Reading",
+    "c1Body": "Reading notes feels fluent, but pulling an answer from memory before flipping strengthens neural retrieval pathways. Say or type the answer first, then flip to check yourself.",
+    "c2Title": "Why Spaced Repetition Works",
+    "c2Body": "Ramupod uses deterministic SM-2 scheduling: cards you miss reset to short minute-level intervals, while cards you recall easily stretch from days to weeks so you spend time only where it matters.",
+    "c3Title": "Keep One Idea Per Card",
+    "c3Body1": "Short, atomic prompts prevent false confidence. For formulas, dates, or definitions in context, switch the card type to Cloze Deletion using ",
+    "c3Body2": " syntax.",
+    "c4Title": "Free Practice vs Review Mode",
+    "c4Body": "Use Spaced Review for daily memory maintenance. Before an exam, use Free Practice or Cram Mode to drill all cards without distorting your long-term SM-2 intervals.",
+    "c5Title": "Duplex Printable PDFs & Anki TSV",
+    "c5Body": "Print physical index cards with mirrored duplex alignment for long-edge or short-edge printers, or export your deck to CSV, JSON backup, or Anki-ready TSV anytime with zero account lock-in.",
+    "c6Title": "Pair With Your Study Workflow",
+    "c6_1": "Combine focused card blocks with the ",
+    "c6_pomo": "Pomodoro Timer",
+    "c6_2": ", plan weekly blocks in the ",
+    "c6_sched": "Class Schedule Maker",
+    "c6_3": ", track theses in ",
+    "c6_thesis": "Thesis Planner",
+    "c6_4": ", format sources in ",
+    "c6_cite": "Citation Generator",
+    "c6_5": ", build consistency with ",
+    "c6_habit": "Habit Tracker",
+    "c6_6": ", and draft summaries in ",
+    "c6_notes": "Notes"
+  },
+  "workspace": {
+    "enterDeckTitle": "Enter a deck title first.",
+    "generalStudy": "General Study",
+    "createdDeck": "Created deck \"{title}\".",
+    "loadedTemplate": "Loaded \"{title}\" ({n} cards).",
+    "copySuffix": "Copy",
+    "duplicatedDeck": "Duplicated \"{title}\".",
+    "deletedDeck": "Deleted \"{title}\".",
+    "selectDeckAndExam": "Select a deck and enter an exam name.",
+    "addedExamTarget": "Added exam target \"{title}\".",
+    "exportedBackup": "Exported full flashcard JSON backup.",
+    "noDecksInBackup": "No decks found in backup file.",
+    "importedDecks": "Imported {n} deck(s).",
+    "invalidBackup": "Invalid JSON backup file.",
+    "clearedAllData": "Cleared all local flashcard data.",
+    "navDecks": "Decks ({n})",
+    "navEditor": "Editor",
+    "navStudy": "Study",
+    "navReview": "Review ({n})",
+    "navQuiz": "Quiz",
+    "navProgressPrint": "Progress & Print",
+    "heroAria": "Flashcard Maker overview",
+    "tagline": "Flip. Recall. Remember.",
+    "heroTitle": "Flashcard Maker",
+    "heroDesc": "Create tactile decks, drill active recall with deterministic SM-2 spaced repetition, test yourself with quizzes, and export duplex printable PDFs — all stored privately in your browser.",
+    "reviewDue": "Review Due ({n})",
+    "startStudying": "Start Studying",
+    "editDeckTitleBtn": "Edit \"{title}\"",
+    "createFirstDeck": "Create First Deck",
+    "activeRecall": "Active Recall",
+    "readyToFlip": "Ready to Flip?",
+    "heroStats": "{cards} cards · {due} due today",
+    "activeBadge": "Active: {title} ({count})",
+    "quickCreateDeck": "Quick Create Deck",
+    "deckTitle": "Deck Title",
+    "deckTitlePlaceholder": "e.g., Basic Anatomy, JLPT N5 Verbs, React Hooks",
+    "subject": "Subject",
+    "subjectPlaceholder": "e.g., Biology, Japanese, CS",
+    "color": "Color",
+    "selectColorAria": "Select color {color}",
+    "createDeckBtn": "Create Deck",
+    "myDecks": "My Decks",
+    "searchPlaceholder": "Search decks or subjects...",
+    "showArchived": "Show archived",
+    "emptyDecksMsg": "No decks yet. Create one above or load a starter deck below.",
+    "favoriteDeckAria": "Favorite deck",
+    "duplicateDeckAria": "Duplicate deck",
+    "unarchiveDeckAria": "Unarchive deck",
+    "archiveDeckAria": "Archive deck",
+    "deleteDeckAria": "Delete deck",
+    "deckMeta": "{cards} cards · {due} due · {pct}% mastered",
+    "studyBtn": "Study",
+    "editBtn": "Edit",
+    "quizBtn": "Quiz",
+    "starterTemplates": "Starter Templates (1-Click Load)",
+    "cardsCount": "{n} cards",
+    "addTemplateDeck": "Add Template Deck",
+    "needDeckForEditor": "Create or select a deck first to add flashcards.",
+    "goToDecks": "Go to Decks",
+    "needDeckForStudy": "Select or create a deck to start studying.",
+    "browseDecks": "Browse Decks",
+    "needDeckForQuiz": "Select or create a deck to start a quiz.",
+    "progressTitle": "Learning Progress & Forecast",
+    "backupJson": "Backup JSON",
+    "restoreJson": "Restore JSON",
+    "clearLocalData": "Clear Local Data",
+    "totalCardsDecks": "Total Cards / Decks",
+    "dueTodayNext7": "Due Today / Next 7 Days",
+    "recentRecallRate": "Recent Recall Rate",
+    "memoryStateDist": "Memory State Distribution",
+    "stateNew": "New",
+    "stateLearning": "Learning",
+    "stateReview": "Review",
+    "stateRelearning": "Relearning",
+    "last14Days": "Last 14 Days Activity",
+    "reviewsTooltip": "{dateKey}: {count} reviews",
+    "prefsAndExamTitle": "Study Preferences & Exam Prep Planner",
+    "dailyNewLimit": "Daily New Cards Limit",
+    "simpleRecallButtons": "Simple recall buttons (Still Learning / Got It)",
+    "enableShortcuts": "Enable study keyboard shortcuts (Space, 1-4, Arrows)",
+    "examNameLabel": "Exam / Test Name",
+    "examNamePlaceholder": "e.g., Cell Biology Final",
+    "examDateLabel": "Exam Date",
+    "planDailyPace": "Plan Daily Pace for {title}",
+    "deckFallback": "Deck",
+    "examPlanSummary": "({date}) — {nNew} new/day, {nRev} reviews/day",
+    "removeExamPlanAria": "Remove exam plan",
+    "mobileNavAria": "Mobile navigation",
+    "mobileDecks": "Decks",
+    "mobileEdit": "Edit",
+    "mobileStudy": "Study",
+    "mobileQuiz": "Quiz",
+    "mobilePrint": "Print"
+  },
+  "printStudio": {
+    "needCardError": "Add at least one card before generating a printable PDF.",
+    "pdfGenerated": "Printable PDF generated.",
+    "pdfFailed": "Failed to generate PDF.",
+    "title": "Printable Flashcards & Duplex PDF",
+    "downloadPdfOne": "Download PDF ({pages} page)",
+    "downloadPdfOther": "Download PDF ({pages} pages)",
+    "paperSize": "Paper Size",
+    "customMm": "Custom (mm)",
+    "orientation": "Orientation",
+    "orientations": [
+      {
+        "value": "portrait",
+        "label": "Portrait"
+      },
+      {
+        "value": "landscape",
+        "label": "Landscape"
+      }
+    ],
+    "paperWidth": "Paper Width (mm)",
+    "paperHeight": "Paper Height (mm)",
+    "cardSize": "Card Size",
+    "duplexLayout": "Duplex & Fold Layout",
+    "layoutOptions": [
+      {
+        "value": "duplex-long-edge",
+        "label": "Duplex (Flip on Long Edge)"
+      },
+      {
+        "value": "duplex-short-edge",
+        "label": "Duplex (Flip on Short Edge)"
+      },
+      {
+        "value": "same-page",
+        "label": "Same-Page Foldable (Front + Back)"
+      }
+    ],
+    "cardWidth": "Card Width (mm)",
+    "cardHeight": "Card Height (mm)",
+    "marginMm": "Margin (mm)",
+    "gapMm": "Gap (mm)",
+    "fontSizePt": "Font Size (pt)",
+    "showCutLines": "Show cut guides",
+    "showDeckTitle": "Show deck title",
+    "showCardNumbers": "Show card numbers",
+    "gridSheet": "Grid / Sheet",
+    "cardsSheet": "Cards / Sheet",
+    "totalPages": "Total Pages",
+    "previewTitle": "Sheet Layout Preview ({w} × {h} mm)",
+    "cardWord": "Card",
+    "emptySlot": "Empty slot",
+    "hintSamePage": "Same-page mode prints front and back side-by-side so you can cut, fold in half, and glue or tape without a duplex printer.",
+    "hintLongEdge": "Duplex long-edge mirrors columns horizontally on the back page so fronts and backs align cleanly when printed double-sided.",
+    "hintShortEdge": "Duplex short-edge flips rows vertically on the back page for short-edge double-sided printing."
+  },
+  "studySession": {
+    "summaryAria": "Session Summary",
+    "completedHeadingOne": "{n} card closer to knowing it.",
+    "completedHeadingOther": "{n} cards closer to knowing it.",
+    "completedStats": "Recalled: {recalled} · Needs practice: {again} · Session time: ~{mins} min",
+    "studyAgain": "Study Again",
+    "backToDecks": "Back to Decks",
+    "noCardsDue": "No cards due right now",
+    "noCardsMatch": "No cards match this mode",
+    "switchToFreeHint": "Switch to Free Practice to review all cards without changing your spaced repetition schedule.",
+    "freePracticeAll": "Free Practice (All Cards)",
+    "studySessionAria": "Study session",
+    "exit": "Exit",
+    "studyModes": [
+      {
+        "value": "spaced",
+        "label": "Spaced Review"
+      },
+      {
+        "value": "free",
+        "label": "Free Practice"
+      },
+      {
+        "value": "cram",
+        "label": "Cram"
+      },
+      {
+        "value": "difficult",
+        "label": "Difficult"
+      }
+    ],
+    "shuffleCards": "Shuffle cards",
+    "reverseSides": "Reverse front & back",
+    "exitFocus": "Exit focus mode",
+    "fullscreenFocus": "Fullscreen focus mode",
+    "progressAria": "Session progress {pct}%",
+    "cardAriaFlipped": "Showing answer. Click to show question.",
+    "cardAriaPrompt": "Showing question. Click to reveal answer.",
+    "answerSide": "Answer",
+    "questionSide": "Question",
+    "hintBtn": "Hint",
+    "pronounceTitle": "Pronounce text (browser speech)",
+    "bookmarkTitle": "Bookmark difficult card",
+    "visualAlt": "Flashcard visual",
+    "hintPrefix": "Hint:",
+    "pronunciationPrefix": "Pronunciation:",
+    "examplePrefix": "Example:",
+    "rateBelow": "Rate your recall below",
+    "tapToReveal": "Tap card or press Space to reveal answer",
+    "previous": "Previous",
+    "revealAnswer": "Reveal Answer",
+    "next": "Next",
+    "stillLearning": "Still Learning",
+    "gotIt": "Got It",
+    "again": "1 · Again",
+    "hard": "2 · Hard",
+    "good": "3 · Good",
+    "easy": "4 · Easy",
+    "practiceLabel": "Practice"
+  },
+  "testMode": {
+    "emptyBefore": "Add cards to ",
+    "emptyAfter": " before starting a quiz or matching game.",
+    "title": "Test & Practice: {deckTitle}",
+    "formats": [
+      {
+        "value": "multiple-choice",
+        "label": "Multiple Choice"
+      },
+      {
+        "value": "written",
+        "label": "Written Recall"
+      },
+      {
+        "value": "matching",
+        "label": "Matching Game"
+      }
+    ],
+    "score": "Score: {correct} / {total}",
+    "newQuiz": "New Quiz",
+    "questionOf": "Question {idx} of {total}",
+    "correct": "Correct",
+    "correctAnswer": "Correct answer: {ans}",
+    "finishQuiz": "Finish Quiz",
+    "nextQuestion": "Next Question",
+    "cardOfScore": "Card {idx} of {total} · Score: {correct} / {wTotal}",
+    "typeAnswerPlaceholder": "Type your answer...",
+    "checkAnswer": "Check Answer",
+    "exactMatch": "Exact / Normalized Match!",
+    "expected": "Expected:",
+    "iWasRight": "I Was Right",
+    "nextCard": "Next Card",
+    "matchedMistakes": "Matched: {matched} / {total} · Mistakes: {mistakes}",
+    "newBoard": "New Board"
+  }
+}

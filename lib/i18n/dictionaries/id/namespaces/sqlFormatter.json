@@ -1,0 +1,90 @@
+{
+  "options": {
+    "dialectLabel": "Dialek",
+    "dialectAria": "Dialek SQL",
+    "casingLabel": "Huruf",
+    "casingAria": "Format Huruf Keyword",
+    "indentLabel": "Indentasi",
+    "indentAria": "Ukuran Indentasi",
+    "caseOptions": [
+      {
+        "value": "upper",
+        "label": "KAPITAL"
+      },
+      {
+        "value": "lower",
+        "label": "huruf kecil"
+      },
+      {
+        "value": "preserve",
+        "label": "Pertahankan"
+      }
+    ],
+    "indentOptions": [
+      {
+        "value": "2",
+        "label": "2 Spasi"
+      },
+      {
+        "value": "4",
+        "label": "4 Spasi"
+      },
+      {
+        "value": "tab",
+        "label": "Tab"
+      }
+    ]
+  },
+  "workspace": {
+    "initialNotice": "Contoh kueri SQL sudah dimuat dan siap dirapikan.",
+    "formattedNotice": "Kueri SQL berhasil dirapikan.",
+    "minifiedNotice": "Kueri SQL diringkas menjadi satu baris.",
+    "copiedNotice": "SQL yang sudah rapi berhasil disalin ke clipboard!",
+    "copyError": "Gagal menyalin ke clipboard.",
+    "clearedNotice": "Editor dibersihkan.",
+    "downloadedNotice": "Berhasil mengunduh \"{name}\".",
+    "fileTooLarge": "Pilih file dengan ukuran di bawah 2 MB.",
+    "loadedFile": "Berhasil memuat \"{name}\".",
+    "readError": "File SQL yang diunggah tidak dapat dibaca.",
+    "formatTitle": "Rapikan kueri SQL",
+    "formatBtn": "Rapikan SQL",
+    "minifyTitle": "Ringkas kueri SQL",
+    "minifyBtn": "Ringkas",
+    "presetsLabel": "Contoh:",
+    "loadedCte": "Contoh kueri CTE & Window Function dimuat.",
+    "loadedSchema": "Contoh kueri Schema DDL dimuat.",
+    "loadedCrud": "Contoh kueri CRUD dimuat.",
+    "ctePreset": "CTE & Analitik",
+    "schemaPreset": "Skema DDL",
+    "crudPreset": "Operasi CRUD",
+    "rawTab": "SQL Mentah ({n} baris)",
+    "formattedTab": "SQL Rapi ({n} baris)",
+    "rawHeader": "Input SQL Mentah",
+    "uploadTitle": "Unggah file SQL",
+    "clearTitle": "Bersihkan input",
+    "sqlPlaceholder": "Tempel kueri SQL mentah di sini (mis. SELECT * FROM users)...",
+    "sqlAria": "Input SQL",
+    "charsCount": "{n} karakter",
+    "linesCount": "{n} baris",
+    "formattedHeader": "Hasil SQL Rapi",
+    "wrapTitle": "Alihkan pembungkusan baris",
+    "downloadTitle": "Unduh file .sql yang sudah rapi",
+    "downloadAria": "Unduh file SQL",
+    "copyTitle": "Salin hasil SQL",
+    "outputAria": "Output SQL yang dirapikan",
+    "emptyTitle": "SQL Terstruktur & Mudah Dibaca",
+    "emptyDesc": "Ketik atau tempel kueri SQL di sebelah kiri untuk merapikannya seketika.",
+    "queriesStatSingular": "{n} kueri",
+    "queriesStatPlural": "{n} kueri",
+    "clientSide": "100% di Browser",
+    "syntaxNotice": "Catatan Sintaks SQL",
+    "docsTitle": "Pemformat SQL Rapi untuk Kebutuhan Produksi",
+    "docsDesc": "Rapikan dan standarkan kueri database yang kompleks langsung di browser. Menangani subquery, window function, CTE, serta skrip multi-pernyataan dengan presisi.",
+    "dialectTitle": "Mendukung Berbagai Dialek",
+    "dialectDesc": "Disesuaikan untuk PostgreSQL, MySQL, SQLite, dan ANSI SQL standar dengan penulisan keyword, perataan, dan indentasi subquery yang konsisten.",
+    "cteTitle": "Logika Bersarang & CTE",
+    "cteDesc": "Subquery, CTE (WITH), ekspresi CASE, dan JOIN disusun bertingkat agar mudah dibaca saat code review maupun pull request.",
+    "privacyTitle": "100% Privasi di Browser",
+    "privacyDesc": "Skema database, kueri, maupun nama tabel sensitif Anda tidak pernah dikirim ke server. Semuanya berjalan lokal di browser."
+  }
+}

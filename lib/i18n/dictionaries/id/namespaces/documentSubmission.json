@@ -1,0 +1,20 @@
+{
+  "faqs": [
+    {
+      "q": "Apakah berkas KTP, Ijazah, atau Transkrip saya dikirim ke server?",
+      "a": "Tidak pernah. Seluruh pemeriksaan format, ukuran, jumlah halaman PDF, kompresi, pengubahan nama, dan pembuatan arsip ZIP berjalan 100% lokal di browser Anda."
+    },
+    {
+      "q": "Apakah file dokumen saya disimpan di penyimpanan browser?",
+      "a": "Secara default, hanya konfigurasi daftar persyaratan yang disimpan secara lokal agar Anda tidak perlu mengetik ulang. File sensitif Anda hanya berada di memori sesi saat ini dan hilang saat tab ditutup."
+    },
+    {
+      "q": "Apakah template CPNS atau Beasiswa di sini merupakan syarat resmi?",
+      "a": "Tidak. Template disediakan sebagai titik awal yang dapat diedit. Selalu periksa ketentuan resmi terbaru dari instansi, universitas, atau perusahaan tujuan Anda."
+    },
+    {
+      "q": "Bagaimana jika portal meminta pemeriksaan tanda tangan atau stempel?",
+      "a": "Pemeriksaan yang tidak dapat diverifikasi secara otomatis ditandai sebagai Pemeriksaan Manual agar Anda meninjaunya secara visual sebelum mengunduh paket ZIP."
+    }
+  ]
+}

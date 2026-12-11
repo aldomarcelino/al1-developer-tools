@@ -1,23 +1,24 @@
 "use client";
 
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import styles from "../styles.module.css";
-
 import { useMemo, useRef, useState } from "react";
 import {
   Check,
   ClipboardPaste,
   Copy,
-  LoaderCircle,
   Sparkles,
   TextCursorInput,
   Trash2,
   Undo2,
 } from "lucide-react";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { countText } from "@/features/character-counter/lib/character-count";
 import { useI18n } from "@/lib/i18n/context";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Snackbar } from "@/components/ui/snackbar";
+import styles from "../styles.module.css";
 
 const sample =
   "Hello, Ramupod! 👋\nA little clarity. More room to build.\nTry café, 你好, or a family emoji: 👨‍👩‍👧‍👦";
@@ -26,13 +27,14 @@ const maxLength = 200_000;
 export function CharacterCounterWorkspace() {
   const { locale, t } = useI18n();
   const labels = t.characterCounter;
-  const format = (value: number) => value.toLocaleString(locale === "id" ? "id-ID" : "en-US");
+  const format = (value: number) =>
+    value.toLocaleString(locale === "id" ? "id-ID" : "en-US");
   const [text, setText] = useState("");
-  const [notice, setNotice] = useState("");
+  const [copied, setCopied] = useState(false);
   const [clearedText, setClearedText] = useState<string | null>(null);
   const [pending, setPending] = useState<"paste" | "copy" | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const copied = notice === labels.copiedNotice;
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const counts = useMemo(() => countText(text), [text]);
 
   async function paste() {
@@ -40,20 +42,20 @@ export function CharacterCounterWorkspace() {
     try {
       const value = await navigator.clipboard.readText();
       if (!value) {
-        setNotice(labels.emptyClipboard);
+        showSnackbar(labels.emptyClipboard, "info");
         return;
       }
       setText(value.slice(0, maxLength));
-      if (value) trackToolUsed("character-counter");
+      trackToolUsed("character-counter");
       setClearedText(null);
+      setCopied(false);
       input.current?.focus();
-      setNotice(
-        value.length > maxLength
-          ? labels.pasteTruncated
-          : labels.pasted
+      showSnackbar(
+        value.length > maxLength ? labels.pasteTruncated : labels.pasted,
+        value.length > maxLength ? "info" : "success"
       );
     } catch {
-      setNotice(labels.pasteFailed);
+      showSnackbar(labels.pasteFailed, "error");
       input.current?.focus();
     } finally {
       setPending(null);
@@ -65,9 +67,10 @@ export function CharacterCounterWorkspace() {
     try {
       await navigator.clipboard.writeText(text);
       trackToolUsed("character-counter");
-      setNotice(labels.copiedNotice);
+      setCopied(true);
+      showSnackbar(labels.copiedNotice, "success");
     } catch {
-      setNotice(labels.copyFailed);
+      showSnackbar(labels.copyFailed, "error");
     } finally {
       setPending(null);
     }
@@ -75,57 +78,62 @@ export function CharacterCounterWorkspace() {
 
   return (
     <div className={`workspace-page page-width character-counter ${styles.scope}`}>
-      <ToolHeader toolSlug="character-counter" title="Character Counter" icon={<TextCursorInput size={24} />} />
+      <ToolHeader
+        toolSlug="character-counter"
+        title="Character Counter"
+        icon={<TextCursorInput size={22} />}
+      />
+
       <div className="counter-layout">
         <section className="counter-editor" aria-label={labels.input}>
           <div className="counter-toolbar">
-            <label htmlFor="counter-text">{labels.text}</label>
+            <label htmlFor="counter-text" className="counter-section-pill">
+              {labels.text}
+            </label>
             <div className="counter-actions" role="group" aria-label={labels.actions}>
-              <button
-                type="button"
-                className="button primary counter-action"
-                onClick={paste}
+              <ActionButton
+                variant="primary"
+                size="sm"
+                loading={pending === "paste"}
                 disabled={pending !== null}
-                aria-busy={pending === "paste"}
+                onClick={paste}
               >
-                {pending === "paste" ? (
-                  <LoaderCircle size={15} className="counter-spinner" />
-                ) : (
-                  <ClipboardPaste size={15} />
-                )}
+                <ClipboardPaste size={14} aria-hidden="true" />
                 {labels.paste}
-              </button>
-              <button
-                type="button"
-                className={`button counter-action${copied ? " is-copied" : ""}`}
-                onClick={copy}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                loading={pending === "copy"}
+                success={copied && !!snackbar}
                 disabled={!text || pending !== null}
-                aria-busy={pending === "copy"}
+                onClick={copy}
               >
-                {pending === "copy" ? (
-                  <LoaderCircle size={15} className="counter-spinner" />
-                ) : copied ? (
-                  <Check size={15} />
+                {copied && snackbar ? (
+                  <Check size={14} aria-hidden="true" />
                 ) : (
-                  <Copy size={15} />
+                  <Copy size={14} aria-hidden="true" />
                 )}
-                {copied ? labels.copied : labels.copy}
-              </button>
-              <button
-                type="button"
-                className="button counter-action counter-clear"
-
+                {copied && snackbar ? labels.copied : labels.copy}
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                dangerHover
+                disabled={!text || pending !== null}
                 onClick={() => {
                   setClearedText(text);
                   setText("");
-                  setNotice(labels.cleared);
+                  setCopied(false);
+                  showSnackbar(labels.cleared, "info");
                 }}
-                disabled={!text || pending !== null}
               >
-                <Trash2 size={15} /> {labels.clear}
-              </button>
+                <Trash2 size={14} aria-hidden="true" />
+                {labels.clear}
+              </ActionButton>
             </div>
           </div>
+
           <textarea
             id="counter-text"
             ref={input}
@@ -133,7 +141,7 @@ export function CharacterCounterWorkspace() {
             onChange={(event) => {
               setText(event.target.value);
               if (event.target.value) trackToolUsed("character-counter");
-              setNotice("");
+              setCopied(false);
               setClearedText(null);
             }}
             maxLength={maxLength}
@@ -141,23 +149,29 @@ export function CharacterCounterWorkspace() {
             spellCheck={false}
             aria-describedby="counter-limit"
           />
+
           <div className="counter-editor-footer">
-            <span id="counter-limit">{format(text.length)} / {format(maxLength)} {labels.utf16}</span>
-            <button
-              type="button"
-              className="counter-example"
+            <span id="counter-limit">
+              {format(text.length)} / {format(maxLength)} {labels.utf16}
+            </span>
+            <ActionButton
+              variant="ghost"
+              size="sm"
               disabled={pending !== null}
               onClick={() => {
                 setText(locale === "id" ? labels.sample : sample);
                 setClearedText(null);
+                setCopied(false);
                 input.current?.focus();
-                setNotice(labels.sampleLoaded);
+                showSnackbar(labels.sampleLoaded, "success");
               }}
             >
-              <Sparkles size={14} /> {labels.tryExample}
-            </button>
+              <Sparkles size={14} aria-hidden="true" />
+              {labels.tryExample}
+            </ActionButton>
           </div>
         </section>
+
         <aside className="counter-results" aria-label={labels.results}>
           <div className="counter-total">
             <span className="counter-eyebrow">{labels.eyebrow}</span>
@@ -192,25 +206,31 @@ export function CharacterCounterWorkspace() {
           </div>
         </aside>
       </div>
-      <div className="counter-feedback">
-        <p className="counter-notice" role="status">
-          {notice}
-        </p>
-        {clearedText !== null && !text && (
-          <button
-            type="button"
-            className="counter-undo"
-            onClick={() => {
-              setText(clearedText);
-              setClearedText(null);
-              setNotice(labels.restored);
-              input.current?.focus();
-            }}
-          >
-            <Undo2 size={14} /> {labels.undo}
-          </button>
-        )}
-      </div>
+
+      {clearedText !== null && !text && (
+        <Alert
+          variant="info"
+          className={styles.undoAlert}
+          action={
+            <ActionButton
+              size="sm"
+              onClick={() => {
+                setText(clearedText);
+                setClearedText(null);
+                showSnackbar(labels.restored, "success");
+                input.current?.focus();
+              }}
+            >
+              <Undo2 size={14} aria-hidden="true" />
+              {labels.undo}
+            </ActionButton>
+          }
+        >
+          {labels.cleared}
+        </Alert>
+      )}
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

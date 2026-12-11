@@ -4,56 +4,10 @@ import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, RefreshCw, RotateCcw, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
-
-const copyByLocale = {
-  en: {
-    noCameraSupport:
-      "Your browser does not support direct camera access. Use the Upload Photo button.",
-    cameraDenied:
-      "Camera permission was denied or no camera is available. Allow camera access in your browser or upload a photo from your gallery.",
-    dialogAria: "Camera Capture",
-    heading: "Take ID Photo",
-    closeAria: "Close",
-    previewAlt: "Camera photo preview",
-    tip1: "Face the camera straight at eye level with even lighting.",
-    tip2: "Avoid harsh shadows on your face or background, and keep a neutral expression if required.",
-    frontCamera: "Front Camera",
-    rearCamera: "Rear Camera",
-    timerOptions: [
-      { value: "0", label: "Instant" },
-      { value: "3", label: "3s" },
-      { value: "5", label: "5s" },
-    ],
-    takePhoto: "Take Photo",
-    retake: "Retake",
-    usePhoto: "Use This Photo",
-  },
-  id: {
-    noCameraSupport:
-      "Browser tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.",
-    cameraDenied:
-      "Izin kamera ditolak atau kamera tidak tersedia. Izinkan akses kamera di browser atau unggah foto dari galeri.",
-    dialogAria: "Ambil Foto Kamera",
-    heading: "Ambil Foto Pas Foto",
-    closeAria: "Tutup",
-    previewAlt: "Pratinjau foto kamera",
-    tip1: "Hadapkan wajah lurus ke kamera setinggi mata dengan pencahayaan merata.",
-    tip2: "Hindari bayangan tajam di wajah atau latar belakang, gunakan ekspresi netral bila diperlukan.",
-    frontCamera: "Kamera Depan",
-    rearCamera: "Kamera Belakang",
-    timerOptions: [
-      { value: "0", label: "Langsung" },
-      { value: "3", label: "3 dtk" },
-      { value: "5", label: "5 dtk" },
-    ],
-    takePhoto: "Ambil Foto",
-    retake: "Foto Ulang",
-    usePhoto: "Gunakan Foto Ini",
-  },
-} as const;
 
 interface CameraModalProps {
   open: boolean;
@@ -62,8 +16,8 @@ interface CameraModalProps {
 }
 
 export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pasFotoStudio.camera;
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
@@ -179,15 +133,13 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
       <div className={styles.cameraModal}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{c.heading}</h2>
-          <button type="button" className={styles.miniBtn} onClick={onClose} aria-label={c.closeAria}>
+          <ActionButton iconOnly size="sm" variant="secondary" onClick={onClose} aria-label={c.closeAria}>
             <X size={15} />
-          </button>
+          </ActionButton>
         </div>
 
         {errorMsg ? (
-          <div className={styles.noticeBox} role="alert">
-            <span>{errorMsg}</span>
-          </div>
+          <Alert variant="error">{errorMsg}</Alert>
         ) : (
           <div className={styles.cameraViewport}>
             {capturedUrl ? (
@@ -293,7 +245,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
                 <SegmentedTabs
                   size="sm"
                   value={timerSec}
-                  onChange={setTimerSec}
+                  onChange={(v) => setTimerSec(v as "0" | "3" | "5")}
                   options={[...c.timerOptions]}
                 />
               </div>

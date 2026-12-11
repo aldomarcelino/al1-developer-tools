@@ -278,6 +278,24 @@ export function ImageCanvasStage({
     ctx.strokeRect(rx + 1, ry + 1, span * cell - 2, span * cell - 2);
   }, [hoverState, asset.imageData, samplingSize]);
 
+  const clampTransform = useCallback(
+    (next: { scale: number; offsetX: number; offsetY: number }, vpWidth: number, vpHeight: number) => {
+      const margin = 48;
+      const imgW = asset.width * next.scale;
+      const imgH = asset.height * next.scale;
+      const minX = margin - imgW;
+      const maxX = vpWidth - margin;
+      const minY = margin - imgH;
+      const maxY = vpHeight - margin;
+      return {
+        scale: next.scale,
+        offsetX: Math.max(minX, Math.min(maxX, next.offsetX)),
+        offsetY: Math.max(minY, Math.min(maxY, next.offsetY)),
+      };
+    },
+    [asset.width, asset.height]
+  );
+
   const zoomAtCenter = (factor: number) => {
     const vp = viewportRef.current;
     if (!vp) return;
@@ -287,11 +305,15 @@ export function ImageCanvasStage({
     setTransform((prev) => {
       const nextScale = Math.max(0.05, Math.min(32, prev.scale * factor));
       const ratio = nextScale / prev.scale;
-      return {
-        scale: nextScale,
-        offsetX: cx - (cx - prev.offsetX) * ratio,
-        offsetY: cy - (cy - prev.offsetY) * ratio,
-      };
+      return clampTransform(
+        {
+          scale: nextScale,
+          offsetX: cx - (cx - prev.offsetX) * ratio,
+          offsetY: cy - (cy - prev.offsetY) * ratio,
+        },
+        rect.width,
+        rect.height
+      );
     });
   };
 
@@ -306,25 +328,37 @@ export function ImageCanvasStage({
     });
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
+  useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
-    const rect = vp.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const onWheel = (e: WheelEvent) => {
+      // Allow normal page scrolling unless Ctrl/Cmd is held (or pinch-to-zoom) or in fullscreen
+      if (!e.ctrlKey && !e.metaKey && !fullscreen) return;
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const clampedDelta = Math.max(-120, Math.min(120, e.deltaY));
+      const factor = Math.exp(-clampedDelta * 0.004);
 
-    setTransform((prev) => {
-      const nextScale = Math.max(0.05, Math.min(32, prev.scale * factor));
-      const ratio = nextScale / prev.scale;
-      return {
-        scale: nextScale,
-        offsetX: mx - (mx - prev.offsetX) * ratio,
-        offsetY: my - (my - prev.offsetY) * ratio,
-      };
-    });
-  };
+      setTransform((prev) => {
+        const nextScale = Math.max(0.05, Math.min(32, prev.scale * factor));
+        const ratio = nextScale / prev.scale;
+        return clampTransform(
+          {
+            scale: nextScale,
+            offsetX: mx - (mx - prev.offsetX) * ratio,
+            offsetY: my - (my - prev.offsetY) * ratio,
+          },
+          rect.width,
+          rect.height
+        );
+      });
+    };
+
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
+  }, [fullscreen, clampTransform]);
 
   const updateHoverAndOptionallyPick = (
     clientX: number,
@@ -424,11 +458,17 @@ export function ImageCanvasStage({
     const rect = vp.getBoundingClientRect();
 
     if (drag?.type === "pan") {
-      setTransform((prev) => ({
-        ...prev,
-        offsetX: drag.startOffsetX + (e.clientX - drag.startX),
-        offsetY: drag.startOffsetY + (e.clientY - drag.startY),
-      }));
+      setTransform((prev) =>
+        clampTransform(
+          {
+            ...prev,
+            offsetX: drag.startOffsetX + (e.clientX - drag.startX),
+            offsetY: drag.startOffsetY + (e.clientY - drag.startY),
+          },
+          rect.width,
+          rect.height
+        )
+      );
       return;
     }
 
@@ -651,7 +691,6 @@ export function ImageCanvasStage({
                 ? "crosshair"
                 : "crosshair",
         }}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

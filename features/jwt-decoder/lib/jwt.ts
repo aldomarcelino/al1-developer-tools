@@ -270,14 +270,57 @@ export function parseJwt(token: string): JwtTokenInfo {
   }
 }
 
+function base64UrlEncodeBytes(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  const base64 =
+    typeof btoa === "function" ? btoa(binary) : Buffer.from(bytes).toString("base64");
+  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlEncodeJson(data: Record<string, unknown>): string {
+  return base64UrlEncodeBytes(new TextEncoder().encode(JSON.stringify(data)));
+}
+
 /**
- * Sample JWT tokens for quick exploration.
+ * Generates an HS256 JWT dynamically from header/payload objects using Web Crypto.
+ */
+export async function generateSampleJwt(): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "HS256", typ: "JWT" };
+  const payload = {
+    sub: String(Math.floor(1000000000 + Math.random() * 9000000000)),
+    name: "John Doe",
+    admin: true,
+    iat: now,
+    exp: now + 86400,
+  };
+  const unsigned = `${base64UrlEncodeJson(header)}.${base64UrlEncodeJson(payload)}`;
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode("your-256-bit-secret"),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(unsigned));
+    return `${unsigned}.${base64UrlEncodeBytes(new Uint8Array(sig))}`;
+  }
+  return `${unsigned}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`;
+}
+
+/**
+ * Initial deterministic sample JWT built from structured objects (safe for SSR hydration).
  */
 export const sampleTokens = {
-  valid:
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsZG8gTWFyY2VsaW5vIiwiZW1haWwiOiJhbGRvQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE5ODcyMzkwMjJ9.4zC4m_k4uQ0xP1E7N3bH0bL1nK8vC3tF6sE9wA2zL5Y",
-  expired:
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzk5OSIsIm5hbWUiOiJKb2huIERvZSIsImVtYWlsIjoiam9obkBkb2UubG9jYWwiLCJyb2xlIjoidXNlciIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjoxNjAwMDAzNjAwfQ.dbP61kOaZf-uO0j7N2yqE4mP8sT0wB5cK1rL4vF7xH8",
-  custom:
-    "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImF1dGgwLWtleS0wMSJ9.eyJpc3MiOiJodHRwczovL2F1dGguYWwxZGV2LnRvby8iLCJzdWIiOiJhdXRoMHw2NWQ4OTc1Zjk5ODcwMSIsImF1ZCI6WyJodHRwczovL2FwaS5hbDFkZXYudG9vLyIsImh0dHBzOi8vYWwxZGV2LnRvby91c2VyaW5mbyJdLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MjAwMDAwMDAwMCwic2NvcGUiOiJvcGVuaWQgcHJvZmlsZSBlbWFpbCByZWFkOm1lc3NhZ2VzIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+  valid: `${base64UrlEncodeJson({ alg: "HS256", typ: "JWT" })}.${base64UrlEncodeJson({
+    sub: "1234567890",
+    name: "John Doe",
+    admin: true,
+    iat: 1516239022,
+    exp: 1987239022,
+  })}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`,
 };

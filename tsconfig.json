@@ -31,5 +31,13 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist", ".next", "artifacts"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".next",
+    ".cloudflare",
+    ".vinext",
+    ".wrangler",
+    "artifacts"
+  ]
 }

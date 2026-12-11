@@ -1,0 +1,55 @@
+{
+  "skippedMsg": "{n} file dilewati. Batas: maks. 20 file dan total 100 MB.",
+  "batchExceeds": "Total hasil melebihi 150 MB. Hapus beberapa file lalu coba lagi.",
+  "conversionFailed": "Konversi gagal.",
+  "decoderError": "Decoder lokal gagal dimuat. Muat ulang halaman lalu coba lagi.",
+  "zipError": "Gagal membuat arsip ZIP. Unduh file satu per satu atau kurangi jumlah file.",
+  "introHint": "Ubah foto HEIC iPhone atau HEIF agar mudah dibuka di mana saja. Konversi satuan maupun sekaligus langsung di perangkat Anda.",
+  "dropLabel": "Tambah gambar HEIC",
+  "dropTitle": "Taruh foto HEIC atau HEIF di sini",
+  "dropDesc": "Maks. 20 file · 20 MB per file · total 100 MB",
+  "chooseFiles": "Pilih file",
+  "settingsAria": "Pengaturan konversi",
+  "settingsTitle": "Pengaturan konversi",
+  "outputFormat": "Format hasil",
+  "formatOptions": [
+    {
+      "value": "image/jpeg",
+      "label": "JPG · ukuran ringkas, mudah dibagikan"
+    },
+    {
+      "value": "image/png",
+      "label": "PNG · kualitas tanpa kompresi"
+    }
+  ],
+  "jpgQuality": "Kualitas JPG · {q}%",
+  "qualityHint": "PNG umumnya berukuran lebih besar dan mengabaikan setelan kualitas JPG. Hanya frame foto utama yang diekspor; metadata dan animasi Live Photo tidak ikut tersimpan.",
+  "convertSingle": "Konversi gambar",
+  "convertMultiple": "Konversi {n} file",
+  "stopConversion": "Hentikan proses",
+  "serialHint": "File diproses satu per satu secara berurutan agar tetap ringan di memori browser.",
+  "queueAria": "Antrean file",
+  "queueTitle": "Antrean file · {n}",
+  "clearAll": "Bersihkan semua",
+  "clearAllFiles": "Hapus semua file",
+  "emptyQueue": "Foto yang dipilih dan hasil konversinya akan muncul di sini.",
+  "statusSummary": "{ready} siap · {failed} gagal",
+  "statusSummaryBusy": "{ready} siap · {failed} gagal · Sedang mengonversi…",
+  "progressAria": "Progres konversi batch",
+  "statuses": {
+    "queued": "Menunggu",
+    "converting": "Mengonversi…",
+    "ready": "Selesai",
+    "error": "Gagal"
+  },
+  "removeFile": "Hapus {name}",
+  "download": "Unduh",
+  "downloadAllZip": "Unduh semua ({n}) · ZIP",
+  "downloadSingle": "Unduh gambar hasil konversi",
+  "privacyNote": "Semua file diproses langsung di browser Anda tanpa pernah diunggah ke server.",
+  "addedNotice": "{n} file ditambahkan ke antrean.",
+  "convertedNotice": "{ready} file berhasil dikonversi.",
+  "clearedNotice": "Antrean dibersihkan.",
+  "formatJpg": "JPG",
+  "formatPng": "PNG"
+}

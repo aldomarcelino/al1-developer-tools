@@ -1,0 +1,38 @@
+{
+  "exported": "Berhasil mengekspor {fmt} {dims}.",
+  "title": "Pembuat Gambar Open Graph (OG)",
+  "theme": "Tema",
+  "themeLabels": {
+    "lime": "Hijau Lime",
+    "dark": "Hitam Pekat",
+    "orange": "Oranye Cerah",
+    "lilac": "Lilac Lembut"
+  },
+  "contentTitle": "Konten & Gaya",
+  "previewTitle": "Pratinjau Langsung",
+  "eyebrowBadge": "Badge Atas",
+  "headline": "Judul Utama",
+  "subtitle": "Subjudul",
+  "domainAuthor": "Domain / Penulis",
+  "downloadPng": "Unduh PNG",
+  "copyImage": "Salin PNG",
+  "imageCopied": "Gambar OG disalin ke clipboard.",
+  "copyFailed": "Gagal menyalin gambar ke clipboard.",
+  "reset": "Reset",
+  "resetNotice": "Konten dan tema gambar OG dikembalikan ke default.",
+  "sizeLabel": "Ukuran Kanvas",
+  "sizeOptions": {
+    "og": "1200×630 (Open Graph)",
+    "twitter": "1200×675 (X / 16:9)",
+    "square": "1080×1080 (Persegi)"
+  },
+  "patternLabel": "Pola Latar",
+  "patternDots": "Titik",
+  "patternGrid": "Kisi",
+  "patternNone": "Polos",
+  "statDimensions": "Dimensi",
+  "statTheme": "Tema",
+  "statRatio": "Rasio Aspek",
+  "statusReady": "Dirender secara lokal di HTML5 Canvas. Ekspor PNG, WebP, atau JPG tajam tanpa unggah ke server.",
+  "emptyHeadlineWarn": "Tambahkan judul utama agar kartu Open Graph Anda memiliki fokus yang jelas."
+}

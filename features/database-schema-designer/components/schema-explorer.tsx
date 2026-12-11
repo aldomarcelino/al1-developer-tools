@@ -2,6 +2,9 @@
 
 import React, { useState } from "react";
 import { Plus, Search, Table2, Link2, ChevronLeft } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { FloatingPanel } from "@/components/ui/floating-panel";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import type { SchemaProject } from "../lib/types";
 import s from "../styles.module.css";
@@ -14,6 +17,7 @@ interface SchemaExplorerProps {
   onSelectRel: (relId: string) => void;
   onAddTable: () => void;
   onCollapse: () => void;
+  className?: string;
 }
 
 export function SchemaExplorer({
@@ -24,6 +28,7 @@ export function SchemaExplorer({
   onSelectRel,
   onAddTable,
   onCollapse,
+  className = "",
 }: SchemaExplorerProps) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.explorer;
@@ -36,89 +41,89 @@ export function SchemaExplorer({
   );
 
   return (
-    <aside className={s.sidebarCard} aria-label={copy.ariaLabel}>
-      <div className={s.sidebarHeader}>
-        <span>
-          {copy.header
-            .replace("{tables}", String(project.tables.length))
-            .replace("{columns}", String(totalColumns))}
-        </span>
-        <button type="button" className={s.iconBtn} onClick={onCollapse} title={copy.collapseTitle}>
+    <FloatingPanel
+      className={className}
+      ariaLabel={copy.ariaLabel}
+      title={copy.header
+        .replace("{tables}", String(project.tables.length))
+        .replace("{columns}", String(totalColumns))}
+      headerActions={
+        <ActionButton
+          variant="ghost"
+          size="sm"
+          iconOnly
+          onClick={onCollapse}
+          title={copy.collapseTitle}
+          aria-label={copy.collapseTitle}
+        >
           <ChevronLeft size={14} />
-        </button>
+        </ActionButton>
+      }
+    >
+      <ActionButton variant="primary" size="sm" className={s.fullWidthBtn} onClick={onAddTable}>
+        <Plus size={14} /> {copy.addTable}
+      </ActionButton>
+
+      <div className={s.searchBox}>
+        <Search size={13} className={s.searchIcon} aria-hidden="true" />
+        <TextField
+          variant="basic"
+          className={s.searchInput}
+          placeholder={copy.searchPlaceholder}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </div>
 
-      <div className={s.sidebarBody}>
-        <button type="button" className={`${s.iconBtn} ${s.iconBtnActive}`} onClick={onAddTable}>
-          <Plus size={14} /> {copy.addTable}
-        </button>
+      <div className={s.sectionLabel}>
+        {copy.tablesCount.replace("{count}", String(filteredTables.length))}
+      </div>
+      <div className={s.explorerList}>
+        {filteredTables.map((tbl) => (
+          <button
+            key={tbl.id}
+            type="button"
+            className={`${s.explorerItem} ${selectedTableId === tbl.id ? s.explorerItemActive : ""}`}
+            onClick={() => onSelectTable(tbl.id)}
+          >
+            <span className={s.explorerItemLabel}>
+              <Table2 size={13} aria-hidden="true" />
+              <span className={s.truncate}>{tbl.name}</span>
+            </span>
+            <span className={s.explorerItemMeta}>{tbl.columns.length}</span>
+          </button>
+        ))}
+      </div>
 
-        <div style={{ position: "relative" }}>
-          <Search
-            size={13}
-            style={{ position: "absolute", left: 9, top: 9, color: "var(--muted)" }}
-          />
-          <input
-            className={s.textInput}
-            style={{ width: "100%", paddingLeft: 28 }}
-            placeholder={copy.searchPlaceholder}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-
-        <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--muted)", textTransform: "uppercase" }}>
-          {copy.tablesCount.replace("{count}", String(filteredTables.length))}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {filteredTables.map((tbl) => (
-            <button
-              key={tbl.id}
-              type="button"
-              className={`${s.iconBtn} ${selectedTableId === tbl.id ? s.iconBtnActive : ""}`}
-              style={{ justifyContent: "space-between", width: "100%" }}
-              onClick={() => onSelectTable(tbl.id)}
-            >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, overflow: "hidden", textOverflow: "ellipsis" }}>
-                <Table2 size={13} />
-                {tbl.name}
-              </span>
-              <span style={{ fontFamily: "var(--font-code)", fontSize: "0.72rem" }}>
-                {tbl.columns.length}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {project.relationships.length > 0 && (
-          <>
-            <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--muted)", textTransform: "uppercase", marginTop: 6 }}>
-              {copy.relationshipsCount.replace("{count}", String(project.relationships.length))}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {project.relationships.map((rel) => {
-                const src = tableMap.get(rel.sourceTableId)?.name ?? "?";
-                const tgt = tableMap.get(rel.targetTableId)?.name ?? "?";
-                return (
-                  <button
-                    key={rel.id}
-                    type="button"
-                    className={`${s.iconBtn} ${selectedRelId === rel.id ? s.iconBtnActive : ""}`}
-                    style={{ justifyContent: "space-between", width: "100%", fontSize: "0.74rem" }}
-                    onClick={() => onSelectRel(rel.id)}
-                  >
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, overflow: "hidden", textOverflow: "ellipsis" }}>
-                      <Link2 size={12} />
+      {project.relationships.length > 0 && (
+        <>
+          <div className={s.sectionLabel} style={{ marginTop: 4 }}>
+            {copy.relationshipsCount.replace("{count}", String(project.relationships.length))}
+          </div>
+          <div className={s.explorerList}>
+            {project.relationships.map((rel) => {
+              const src = tableMap.get(rel.sourceTableId)?.name ?? "?";
+              const tgt = tableMap.get(rel.targetTableId)?.name ?? "?";
+              return (
+                <button
+                  key={rel.id}
+                  type="button"
+                  className={`${s.explorerItem} ${selectedRelId === rel.id ? s.explorerItemActive : ""}`}
+                  onClick={() => onSelectRel(rel.id)}
+                >
+                  <span className={s.explorerItemLabel}>
+                    <Link2 size={12} aria-hidden="true" />
+                    <span className={s.truncate}>
                       {src} → {tgt}
                     </span>
-                    <span style={{ fontFamily: "var(--font-code)" }}>{rel.cardinality}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
-    </aside>
+                  </span>
+                  <span className={s.explorerItemMeta}>{rel.cardinality}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </FloatingPanel>
   );
 }

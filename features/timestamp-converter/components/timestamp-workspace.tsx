@@ -29,128 +29,9 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    initialNotice: "Timestamp Converter ready. Live epoch active.",
-    copiedNotice: (key: string) => `Copied ${key} to clipboard.`,
-    copyFailed: "Failed to copy value.",
-    jumpApplied: "Applied relative time offset.",
-    resetNotice: "Reset inputs to current time.",
-    currentEpoch: "CURRENT UNIX EPOCH TIME",
-    resume: "Resume",
-    pause: "Pause",
-    copied: "Copied!",
-    copyEpoch: "Copy Epoch",
-    quickJump: "QUICK JUMP:",
-    now: "Now",
-    plus1h: "+1 Hour",
-    plus1d: "+1 Day",
-    plus1w: "+1 Week",
-    plus1m: "+1 Month",
-    plus1y: "+1 Year",
-    minus1h: "-1 Hour",
-    minus1d: "-1 Day",
-    tsToDate: "Timestamp → Human Date",
-    unitLabel: "Unit",
-    unitOptions: [
-      { value: "auto", label: "Auto Detect" },
-      { value: "seconds", label: "Seconds (s)" },
-      { value: "milliseconds", label: "Milliseconds (ms)" },
-    ],
-    enterUnix: "ENTER UNIX TIMESTAMP",
-    tsPlaceholder: "e.g. 1792825437 or 1792825437000...",
-    copyUtcTitle: "Copy UTC string",
-    localTime: (tz: string) => `Local Time (${tz})`,
-    copyLocalTitle: "Copy local string",
-    copyIsoTitle: "Copy ISO 8601",
-    relativeTime: "Relative Time",
-    calDetails: "Calendar Details",
-    calFormat: (dow: string, doy: number, week: number, leap: boolean) =>
-      `${dow} · Day ${doy} of year · Week ${week}${leap ? " · Leap Year" : ""}`,
-    dateToTs: "Human Date → Timestamp",
-    reset: "Reset",
-    enterDate: "ENTER DATE & TIME (ISO / LOCAL)",
-    datePlaceholder: "YYYY-MM-DD HH:mm:ss or ISO 8601 string...",
-    epochSec: "Epoch Seconds (10 digits)",
-    copySecTitle: "Copy seconds",
-    epochMs: "Epoch Milliseconds (13 digits)",
-    copyMsTitle: "Copy milliseconds",
-    isoNorm: "ISO 8601 Normalized",
-    copyIsoNormTitle: "Copy ISO string",
-    relative: "Relative",
-    docsTitle: "Precision Unix Epoch & ISO 8601 Conversion",
-    docsDesc:
-      "Convert effortlessly between Unix timestamps (seconds, milliseconds, microseconds) and human-readable dates across local and UTC timezones.",
-    autoTitle: "Auto-Detection Engine",
-    autoDesc:
-      "Automatically identifies whether your input is in seconds (10 digits), milliseconds (13 digits), or higher precision timestamps.",
-    privacyTitle: "100% Client-Side Timekeeping",
-    privacyDesc:
-      "Runs locally in your browser with zero latency and full timezone integrity without sending your data to external servers.",
-  },
-  id: {
-    initialNotice: "Konverter Timestamp siap. Jam epoch berjalan langsung.",
-    copiedNotice: (key: string) => `${key} berhasil disalin ke clipboard.`,
-    copyFailed: "Gagal menyalin nilai.",
-    jumpApplied: "Offset waktu relatif diterapkan.",
-    resetNotice: "Input diatur ulang ke waktu saat ini.",
-    currentEpoch: "WAKTU UNIX EPOCH SAAT INI",
-    resume: "Lanjutkan",
-    pause: "Jeda",
-    copied: "Tersalin!",
-    copyEpoch: "Salin Epoch",
-    quickJump: "GESER CEPAT:",
-    now: "Sekarang",
-    plus1h: "+1 Jam",
-    plus1d: "+1 Hari",
-    plus1w: "+1 Minggu",
-    plus1m: "+1 Bulan",
-    plus1y: "+1 Tahun",
-    minus1h: "-1 Jam",
-    minus1d: "-1 Hari",
-    tsToDate: "Timestamp → Tanggal",
-    unitLabel: "Satuan",
-    unitOptions: [
-      { value: "auto", label: "Deteksi Otomatis" },
-      { value: "seconds", label: "Detik (s)" },
-      { value: "milliseconds", label: "Milidetik (ms)" },
-    ],
-    enterUnix: "MASUKKAN UNIX TIMESTAMP",
-    tsPlaceholder: "mis. 1792825437 atau 1792825437000...",
-    copyUtcTitle: "Salin format UTC",
-    localTime: (tz: string) => `Waktu Lokal (${tz})`,
-    copyLocalTitle: "Salin waktu lokal",
-    copyIsoTitle: "Salin ISO 8601",
-    relativeTime: "Selisih Waktu",
-    calDetails: "Detail Kalender",
-    calFormat: (dow: string, doy: number, week: number, leap: boolean) =>
-      `${dow} · Hari ke-${doy} · Minggu ke-${week}${leap ? " · Tahun Kabisat" : ""}`,
-    dateToTs: "Tanggal → Timestamp",
-    reset: "Reset",
-    enterDate: "MASUKKAN TANGGAL & WAKTU (ISO / LOKAL)",
-    datePlaceholder: "YYYY-MM-DD HH:mm:ss atau string ISO 8601...",
-    epochSec: "Epoch Detik (10 digit)",
-    copySecTitle: "Salin detik",
-    epochMs: "Epoch Milidetik (13 digit)",
-    copyMsTitle: "Salin milidetik",
-    isoNorm: "ISO 8601 Ternormalisasi",
-    copyIsoNormTitle: "Salin string ISO",
-    relative: "Relatif",
-    docsTitle: "Konversi Unix Epoch & ISO 8601 yang Presisi",
-    docsDesc:
-      "Ubah Unix timestamp (detik, milidetik, mikrodetik) ke format tanggal yang mudah dibaca maupun sebaliknya, lengkap untuk zona waktu lokal dan UTC.",
-    autoTitle: "Deteksi Satuan Otomatis",
-    autoDesc:
-      "Mengenali otomatis apakah input Anda berformat detik (10 digit), milidetik (13 digit), atau presisi lebih tinggi.",
-    privacyTitle: "100% Berjalan Lokal di Browser",
-    privacyDesc:
-      "Beroperasi instan tanpa latensi server dan menjaga akurasi zona waktu perangkat tanpa mengirim data keluar.",
-  },
-} as const;
-
 export function TimestampWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.timestampConverter;
   const [nowSec, setNowSec] = useState<number | null>(null);
   const [clockPaused, setClockPaused] = useState(false);
   const [resetTurns, setResetTurns] = useState(0);
@@ -190,7 +71,7 @@ export function TimestampWorkspace() {
       await navigator.clipboard.writeText(text);
       trackToolUsed("timestamp-converter");
       setCopiedKey(key);
-      setNoticeWithTimeout(c.copiedNotice(key));
+      setNoticeWithTimeout(c.copiedNotice.replace("{key}", key));
       setTimeout(() => setCopiedKey(null), 2000);
     } catch {
       setNoticeWithTimeout(c.copyFailed);
@@ -396,7 +277,7 @@ export function TimestampWorkspace() {
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">
                     <Clock size={13} />
-                    {c.localTime(tsResult.timezoneOffset)}
+                    {c.localTime.replace("{tz}", tsResult.timezoneOffset)}
                   </span>
                   <span className="timestamp-result-val">
                     {tsResult.localString}
@@ -453,12 +334,11 @@ export function TimestampWorkspace() {
                 <div className="timestamp-result-row">
                   <span className="timestamp-result-label">{c.calDetails}</span>
                   <span className="timestamp-result-val">
-                    {c.calFormat(
-                      tsResult.dayOfWeek,
-                      tsResult.dayOfYear,
-                      tsResult.weekNumber,
-                      tsResult.isLeapYear
-                    )}
+                    {c.calFormat
+                      .replace("{dow}", tsResult.dayOfWeek)
+                      .replace("{doy}", String(tsResult.dayOfYear))
+                      .replace("{week}", String(tsResult.weekNumber)) +
+                      (tsResult.isLeapYear ? c.leapYearSuffix : "")}
                   </span>
                 </div>
               </div>

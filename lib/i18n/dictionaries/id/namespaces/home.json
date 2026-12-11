@@ -1,0 +1,175 @@
+{
+  "heroLead": "Alat praktis.",
+  "heroClosing": "Cepat beres.",
+  "heroSummary": "Gabungkan PDF, kecilkan ukuran foto, atau rapikan JSON langsung di browser.",
+  "browseAllTools": "Lihat semua alat",
+  "freeNoAccount": "Gratis, tanpa akun.",
+  "pillars": {
+    "studentsAudience": "Pelajar dan mahasiswa",
+    "studentsTitle": "Rencana Lulus dan Skripsi",
+    "studentsDesc": "Susun rencana SKS dan pantau tahapan skripsi.",
+    "jobSeekersAudience": "Pencari kerja",
+    "jobSeekersTitle": "Kompres gambar",
+    "jobSeekersDesc": "Kecilkan ukuran file pasfoto atau KTP agar lolos batas unggahan.",
+    "creatorsAudience": "Kreator",
+    "creatorsTitle": "Rekam layar",
+    "creatorsDesc": "Rekam demo atau tutorial, lengkap dengan suara.",
+    "developersAudience": "Developer",
+    "developersTitle": "Rapikan JSON",
+    "developersDesc": "Rapikan struktur JSON dan temukan kesalahan sintaks."
+  },
+  "quickAccess": {
+    "favorites": "Favorit",
+    "recents": "Baru dibuka",
+    "clearInSettings": "Hapus lewat pengaturan",
+    "emptyFavorites": "Belum ada favorit. Klik ikon bintang saat membuka alat agar muncul di sini.",
+    "emptyRecents": "Alat yang baru dibuka akan muncul di sini."
+  },
+  "toolkits": {
+    "allToolkits": "Semua paket alat",
+    "switchToolkit": "Pilih paket alat",
+    "workflows": "Contoh penggunaan",
+    "availableTools": "Alat yang tersedia",
+    "shortcuts": "Akses cepat",
+    "title": "Alat untuk berbagai kebutuhan",
+    "subtitle": "Siapkan tugas kuliah, berkas lamaran, konten, atau proyek coding.",
+    "openPrefix": "Buka"
+  },
+  "discovery": {
+    "title": "Semua alat",
+    "subtitleTemplate": "{count} alat dalam {categories} kategori"
+  },
+  "principles": {
+    "titleLine1": "Buka, kerjakan,",
+    "titleLine2": "lalu lanjut.",
+    "intro": "Ramupod dibuat untuk pekerjaan kecil yang sering bikin waktu habis, dari merapikan teks sampai menyiapkan file.",
+    "cta": "Cari alat",
+    "privacyTitle": "File tetap di perangkat",
+    "privacyDesc": "Sebagian besar alat bekerja langsung di browser. Pemeriksa IP menjelaskan kapan perlu mengakses jaringan, misalnya untuk pencarian IP atau tes WebRTC.",
+    "localHeading": "Diproses di browser",
+    "localDesc": "Alat berikut mengolah file atau teks tanpa mengunggahnya ke server.",
+    "privacyLinkPrefix": "Lihat",
+    "privacyLinkLabel": "kebijakan privasi",
+    "privacyLinkSuffix": "untuk tahu kapan alat mengakses jaringan atau menyimpan data di browser.",
+    "speedTitle": "Langsung bisa dipakai",
+    "speedDesc": "Buka alat yang dibutuhkan dan mulai bekerja. Gratis, tanpa daftar akun.",
+    "calmTitle": "Ruang kerja yang ringkas",
+    "calmDesc": "Pintasan keyboard dan tampilan yang konsisten memudahkan berpindah antaralat."
+  },
+  "smartDrop": {
+    "title": "Bingung mulai dari mana? Seret file ke sini.",
+    "description": "File tetap berada di perangkat ini.",
+    "label": "Pencari alat berdasarkan jenis file",
+    "buttonLabel": "Pilih file",
+    "chooseAction": "Pilih tindakan",
+    "removeFile": "Hapus file",
+    "droppedFiles": "File yang dipilih",
+    "unnamedFile": "File tanpa nama",
+    "checksumNote": "Checksum bisa dibuat untuk file ini.",
+    "availableActions": "Yang bisa dilakukan"
+  },
+  "audiences": {
+    "students": {
+      "name": "Tugas dan kuliah",
+      "shortLabel": "Pelajar dan mahasiswa",
+      "headline": "Dari tugas sampai skripsi.",
+      "description": "Siapkan PDF untuk dikumpulkan, tulis laporan praktikum, dan susun rencana kuliah sampai lulus, langsung di browser.",
+      "workflows": [
+        {
+          "title": "Tulis dan sitasi laporan praktikum",
+          "description": "Susun persamaan di LaTeX, rapikan daftar pustaka, lalu bandingkan revisi PDF.",
+          "labels": [
+            "Editor LaTeX",
+            "Generator Sitasi",
+            "Bandingkan PDF"
+          ]
+        },
+        {
+          "title": "Simpan catatan kuliah sebagai PDF",
+          "description": "Tulis catatan dalam Markdown, lalu ekspor menjadi PDF yang rapi.",
+          "labels": [
+            "Tulis Markdown",
+            "Markdown ke PDF",
+            "Catatan"
+          ]
+        }
+      ]
+    },
+    "job-seekers": {
+      "name": "Berkas lamaran",
+      "shortLabel": "Pencari kerja",
+      "headline": "Siapkan CV, pasfoto, dan dokumen pendukung",
+      "description": "Sesuaikan ukuran pasfoto, gabungkan sertifikat, atau ubah CV Word ke PDF yang siap diunggah.",
+      "workflows": [
+        {
+          "title": "Satukan berkas lamaran",
+          "description": "Ubah CV ke PDF, gabungkan dengan dokumen pendukung, lalu cek batas ukuran file.",
+          "labels": [
+            "Word ke PDF",
+            "Gabung PDF",
+            "Kompres PDF"
+          ]
+        },
+        {
+          "title": "Sesuaikan pasfoto dengan syarat unggahan",
+          "description": "Ubah foto iPhone ke JPG, atur dimensi, lalu cetak di Pas Foto Studio.",
+          "labels": [
+            "HEIC ke JPG",
+            "Ubah ukuran foto",
+            "Pas Foto Studio"
+          ]
+        }
+      ]
+    },
+    "creators": {
+      "name": "Konten dan rekaman",
+      "shortLabel": "Kreator",
+      "headline": "Siapkan gambar, rekaman, dan materi untuk dibagikan",
+      "description": "Kecilkan ukuran gambar, rapikan SVG, buat gambar dari kode, atau rekam layar langsung di browser.",
+      "workflows": [
+        {
+          "title": "Siapkan gambar untuk web",
+          "description": "Anotasi screenshot, kompres gambar, dan optimalkan SVG sebelum publikasi.",
+          "labels": [
+            "Screenshot Studio",
+            "Kompres gambar",
+            "Optimalkan SVG"
+          ]
+        },
+        {
+          "title": "Rekam dan tulis transkrip demo",
+          "description": "Rekam langkah-langkah di layar, lalu ubah narasi menjadi teks.",
+          "labels": [
+            "Rekam layar",
+            "Ubah suara ke teks"
+          ]
+        }
+      ]
+    },
+    "developers": {
+      "name": "Coding dan debugging",
+      "shortLabel": "Developer",
+      "headline": "Periksa data, kode, dan laporan bug di browser",
+      "description": "Rapikan JSON dan SQL, cek isi JWT, uji regex, bandingkan teks, atau siapkan bukti bug.",
+      "workflows": [
+        {
+          "title": "Cek token atau payload API",
+          "description": "Baca data URL atau Base64, periksa klaim JWT, dan rapikan JSON.",
+          "labels": [
+            "Base64 dan URL",
+            "Baca isi JWT",
+            "Rapikan JSON"
+          ]
+        },
+        {
+          "title": "Dokumentasikan bug agar mudah diulang",
+          "description": "Periksa konteks jaringan dan siapkan laporan bug yang lengkap.",
+          "labels": [
+            "Cek IP & Sistem",
+            "Buat laporan bug"
+          ]
+        }
+      ]
+    }
+  }
+}

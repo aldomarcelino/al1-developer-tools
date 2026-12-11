@@ -20,156 +20,6 @@ import { defaultSecretKeys, type RedactionRules } from "../lib/redact";
 import { CopyAction, type CopyEvidence } from "./evidence-detail";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    curlPosixBadge: "POSIX shell",
-    curlCopyLabel: "POSIX cURL",
-    curlUnavailable: "Body-faithful cURL is not available for this evidence.",
-    errMaxScreenshots: "Up to two screenshots per session.",
-    errScreenshotSize: "Screenshot exceeds 2 MiB.",
-    errScreenshotType: "Choose a PNG, JPEG, or WebP screenshot.",
-    screenshotAdded:
-      "Screenshot added. Review it separately; text redaction does not modify images.",
-    errAddScreenshot: "Could not add screenshot.",
-    markdownReportLabel: "Markdown report",
-    errExportFailed: "Export failed.",
-    sectionAria: "Report builder",
-    eyebrow: "THE HANDOFF",
-    heading: "Bug report",
-    modeAria: "Report mode",
-    tabWrite: "Write",
-    tabPreview: "Preview",
-    tabPrivacy: "Privacy review",
-    titleLabel: "Title *",
-    envLabel: "Environment (manual)",
-    buildLabel: "Application build (manual)",
-    fields: {
-      description: "Description",
-      preconditions: "Preconditions",
-      steps: "Steps to reproduce",
-      expected: "Expected result *",
-      actual: "Actual result *",
-    },
-    frequencyLabel: "Frequency",
-    frequencyOptions: {
-      always: "always",
-      intermittent: "intermittent",
-      once: "once",
-      unknown: "unknown",
-    },
-    severityLabel: "Severity (optional)",
-    severityNotSpecified: "Not specified",
-    severityOptions: {
-      Critical: "Critical",
-      High: "High",
-      Medium: "Medium",
-      Low: "Low",
-    },
-    attachedRequests: (n: number) => `Attached requests (${n})`,
-    attachedRequestsHint:
-      "Select request checkboxes in the request list to attach technical evidence.",
-    optionalScreenshots: "Optional screenshots",
-    addScreenshot: "Add screenshot",
-    attachedScreenshotAlt: (name: string) => `Attached screenshot: ${name}`,
-    reviewedCheckbox: "I reviewed this image for sensitive data",
-    removeScreenshotTitle: (name: string) => `Remove screenshot ${name}`,
-    screenshotsHint:
-      "PNG/JPEG/WebP, up to 2 MiB each. Screenshots are never automatically redacted. Remove or edit sensitive images externally before adding them.",
-    previewHint:
-      "Plain-text Markdown preview. No links, HTML, or remote images execute here. Only selected requests are exported; screenshots default to excluded.",
-    privacyWarning:
-      "The view and all copy/export actions use sanitized evidence. Source request data remains unchanged in page memory. Redaction is a best-effort aid, not a guarantee. Images require separate review.",
-    defaultPatternsHint: (keys: string) =>
-      `Default sensitive key patterns: ${keys}. Also scans bearer/JWT and common raw key-value patterns.`,
-    extraKeysLabel: "Additional sensitive key names (comma-separated)",
-    errExtraKeys:
-      "Use up to 20 simple key names (letters, digits, underscores, hyphens).",
-    rulesApplied: "Redaction rules applied to the sanitized view.",
-    applyRules: "Apply redaction rules",
-    redactionSummary: (n: number) => `Redaction summary (${n})`,
-    noRedactionsHint:
-      "No fields matched the active rules. Check evidence manually before sharing.",
-    includeScreenshots: "Include reviewed screenshots in package",
-    markdownBtn: "Markdown",
-    exportBtn: "Export evidence package",
-    exportHint:
-      "Export validates title, expected/actual results and selected evidence. The package includes a manifest, selected requests, session markers, report, and optionally reviewed screenshots. Open it locally in this viewer without an account.",
-  },
-  id: {
-    curlPosixBadge: "Shell POSIX",
-    curlCopyLabel: "cURL POSIX",
-    curlUnavailable: "cURL dengan body yang persis tidak tersedia untuk bukti ini.",
-    errMaxScreenshots: "Maksimal dua screenshot per sesi.",
-    errScreenshotSize: "Ukuran screenshot melebihi 2 MiB.",
-    errScreenshotType: "Pilih screenshot PNG, JPEG, atau WebP.",
-    screenshotAdded:
-      "Screenshot ditambahkan. Tinjau secara terpisah; penyensoran teks tidak mengubah gambar.",
-    errAddScreenshot: "Gagal menambahkan screenshot.",
-    markdownReportLabel: "laporan Markdown",
-    errExportFailed: "Ekspor gagal.",
-    sectionAria: "Penyusun laporan",
-    eyebrow: "SERAH TERIMA",
-    heading: "Laporan bug",
-    modeAria: "Mode laporan",
-    tabWrite: "Tulis",
-    tabPreview: "Pratinjau",
-    tabPrivacy: "Tinjauan privasi",
-    titleLabel: "Judul *",
-    envLabel: "Lingkungan (manual)",
-    buildLabel: "Build aplikasi (manual)",
-    fields: {
-      description: "Deskripsi",
-      preconditions: "Prasyarat",
-      steps: "Langkah reproduksi",
-      expected: "Hasil yang diharapkan *",
-      actual: "Hasil aktual *",
-    },
-    frequencyLabel: "Frekuensi",
-    frequencyOptions: {
-      always: "Selalu",
-      intermittent: "Kadang-kadang",
-      once: "Sekali",
-      unknown: "Tidak diketahui",
-    },
-    severityLabel: "Tingkat keparahan (opsional)",
-    severityNotSpecified: "Tidak ditentukan",
-    severityOptions: {
-      Critical: "Kritis",
-      High: "Tinggi",
-      Medium: "Sedang",
-      Low: "Rendah",
-    },
-    attachedRequests: (n: number) => `Request terlampir (${n})`,
-    attachedRequestsHint:
-      "Centang request di daftar request untuk melampirkan bukti teknis.",
-    optionalScreenshots: "Screenshot opsional",
-    addScreenshot: "Tambah screenshot",
-    attachedScreenshotAlt: (name: string) => `Screenshot terlampir: ${name}`,
-    reviewedCheckbox: "Saya sudah meninjau gambar ini dari data sensitif",
-    removeScreenshotTitle: (name: string) => `Hapus screenshot ${name}`,
-    screenshotsHint:
-      "PNG/JPEG/WebP, maksimal 2 MiB per gambar. Screenshot tidak pernah disensor otomatis. Hapus atau edit gambar sensitif di luar alat ini sebelum menambahkannya.",
-    previewHint:
-      "Pratinjau Markdown teks polos. Tidak ada tautan, HTML, atau gambar eksternal yang dijalankan di sini. Hanya request terpilih yang diekspor; screenshot secara bawaan tidak disertakan.",
-    privacyWarning:
-      "Tampilan dan semua aksi salin/ekspor memakai bukti yang sudah disensor. Data request asli tetap tidak berubah di memori halaman. Penyensoran adalah alat bantu terbaik, bukan jaminan. Gambar perlu ditinjau terpisah.",
-    defaultPatternsHint: (keys: string) =>
-      `Pola nama kunci sensitif bawaan: ${keys}. Juga memindai bearer/JWT dan pola key-value mentah yang umum.`,
-    extraKeysLabel: "Nama kunci sensitif tambahan (dipisahkan koma)",
-    errExtraKeys:
-      "Gunakan maksimal 20 nama kunci sederhana (huruf, angka, garis bawah, tanda hubung).",
-    rulesApplied: "Aturan penyensoran diterapkan ke tampilan tersensor.",
-    applyRules: "Terapkan aturan penyensoran",
-    redactionSummary: (n: number) => `Ringkasan penyensoran (${n})`,
-    noRedactionsHint:
-      "Tidak ada field yang cocok dengan aturan aktif. Periksa bukti secara manual sebelum dibagikan.",
-    includeScreenshots: "Sertakan screenshot yang sudah ditinjau ke dalam paket",
-    markdownBtn: "Markdown",
-    exportBtn: "Ekspor paket bukti",
-    exportHint:
-      "Ekspor memvalidasi judul, hasil diharapkan/aktual, dan bukti terpilih. Paket berisi manifes, request terpilih, penanda sesi, laporan, dan opsional screenshot yang sudah ditinjau. Buka secara lokal di viewer ini tanpa perlu akun.",
-  },
-} as const;
 export function CurlPanel({
   session,
   requestId,
@@ -179,8 +29,8 @@ export function CurlPanel({
   requestId: string;
   copy: CopyEvidence;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.reportBuilder;
   const request = session.requests.find((r) => r.id === requestId);
   if (!request) return null;
   const result = curlFor(request);
@@ -222,8 +72,8 @@ export function ReportBuilder({
   copy: CopyEvidence;
   notify: (text: string, error?: boolean) => void;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.reportBuilder;
   const [tab, setTab] = useState("write");
   const [includeScreenshots, setIncludeScreenshots] = useState(false);
   const [extra, setExtra] = useState(rules.extraKeys.join(", "));
@@ -384,7 +234,7 @@ export function ReportBuilder({
             />
           </div>
           <h3 className={styles.smallHeading}>
-            {c.attachedRequests(session.report.requestIds.length)}
+            {c.attachedRequests.replace("{count}", String(session.report.requestIds.length))}
           </h3>
           {session.report.requestIds.length ? (
             <ul className={styles.notes}>
@@ -429,7 +279,7 @@ export function ReportBuilder({
                 {/* eslint-disable-next-line @next/next/no-img-element -- Reviewed local raster data must bypass remote image optimization. */}
                 <img
                   src={`data:${a.mimeType};base64,${a.base64}`}
-                  alt={c.attachedScreenshotAlt(a.name)}
+                  alt={c.attachedScreenshotAlt.replace("{name}", a.name)}
                 />
                 <span>{a.name}</span>
                 <label className={styles.check}>
@@ -451,7 +301,7 @@ export function ReportBuilder({
                   iconOnly
                   size="sm"
                   variant="danger"
-                  title={c.removeScreenshotTitle(a.name)}
+                  title={c.removeScreenshotTitle.replace("{name}", a.name)}
                   onClick={() =>
                     onChange({
                       attachments: session.attachments.filter((item) => item.id !== a.id),
@@ -478,7 +328,7 @@ export function ReportBuilder({
         <>
           <p className={styles.warning}>{c.privacyWarning}</p>
           <p className={styles.hint}>
-            {c.defaultPatternsHint(defaultSecretKeys.join(", "))}
+            {c.defaultPatternsHint.replace("{keys}", defaultSecretKeys.join(", "))}
           </p>
           <label>
             {c.extraKeysLabel}
@@ -510,7 +360,7 @@ export function ReportBuilder({
             {c.applyRules}
           </ActionButton>
           <h3 className={styles.smallHeading}>
-            {c.redactionSummary(session.redactions.length)}
+            {c.redactionSummary.replace("{count}", String(session.redactions.length))}
           </h3>
           {session.redactions.length ? (
             <ul className={`${styles.notes} ${styles.audit}`}>

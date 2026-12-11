@@ -2,7 +2,7 @@
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImagePlus, Pipette, Sparkles, Trash2 } from "lucide-react";
+import { ClipboardPaste, ImagePlus, Pipette, Sparkles, Trash2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
@@ -47,10 +47,9 @@ import local from "../styles.module.css";
 const FLOATING_PALETTE = [
   BRAND_COLORS.orange,
   BRAND_COLORS.lilac,
-  BRAND_COLORS.error,
-  BRAND_COLORS.success,
-  BRAND_COLORS.lilac,
   BRAND_COLORS.lime,
+  BRAND_COLORS.green,
+  BRAND_COLORS.ink,
 ];
 
 function releaseAsset(asset: LoadedImageAsset | null) {
@@ -324,7 +323,7 @@ export function ImageColorPickerWorkspace() {
   const activeSwatch = swatches.find((s) => s.id === activeSwatchId) ?? null;
 
   return (
-    <div className="workspace-page page-width">
+    <div className={`workspace-page page-width ${local.shell}`}>
       <ToolHeader
         toolSlug="image-color-picker"
         title={copy.title}
@@ -334,6 +333,7 @@ export function ImageColorPickerWorkspace() {
       {!asset ? (
         <div className={local.emptyHero}>
           <DropArea
+            variant="stacked"
             accept={SUPPORTED_IMAGE_ACCEPT}
             fileKind="image"
             iconTone="lime"
@@ -342,7 +342,7 @@ export function ImageColorPickerWorkspace() {
             title={copy.dropTitle}
             description={copy.dropDescription}
             hint={
-              <div style={{ display: "grid", gap: "12px", justifyItems: "center" }}>
+              <div className={local.emptyHint}>
                 <div className={local.floatingSwatches} aria-hidden="true">
                   {FLOATING_PALETTE.map((hex) => (
                     <span
@@ -353,8 +353,17 @@ export function ImageColorPickerWorkspace() {
                   ))}
                 </div>
                 <span className={local.shortcutPill}>
-                  {copy.pasteHint}{" "}
-                  <kbd className={local.shortcutKbd}>{modifier} + V</kbd>
+                  <ClipboardPaste
+                    size={13}
+                    className={local.shortcutIcon}
+                    aria-hidden="true"
+                  />
+                  <span className={local.shortcutText}>{copy.pasteHint}</span>
+                  <span className={local.shortcutKeys}>
+                    <kbd className={local.shortcutKbd}>{modifier}</kbd>
+                    <span className={local.shortcutPlus} aria-hidden="true">+</span>
+                    <kbd className={local.shortcutKbd}>V</kbd>
+                  </span>
                 </span>
               </div>
             }

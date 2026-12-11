@@ -1,8 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Copy, PanelRightClose, PanelRightOpen } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  PanelRightClose,
+  PanelRightOpen,
+} from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { ChangeCategory, DetectedChange } from "../types";
@@ -44,6 +52,7 @@ type Props = {
   changes: DetectedChange[];
   activeChangeId: string | null;
   collapsed: boolean;
+  embedded?: boolean;
   onToggleCollapse: () => void;
   onSelectChange: (change: DetectedChange) => void;
   onPrevChange: () => void;
@@ -56,6 +65,7 @@ export function ChangeListPanel({
   changes,
   activeChangeId,
   collapsed,
+  embedded = false,
   onToggleCollapse,
   onSelectChange,
   onPrevChange,
@@ -80,7 +90,7 @@ export function ChangeListPanel({
     });
   }, [changes, query, categoryFilter]);
 
-  if (collapsed) {
+  if (collapsed && !embedded) {
     return (
       <aside className={styles.collapsedRail} aria-label={copy.changesTitle}>
         <ActionButton
@@ -95,59 +105,97 @@ export function ChangeListPanel({
   }
 
   return (
-    <aside className={styles.sidePanel} aria-label={copy.changesTitle}>
-      <div className={styles.panelHeader}>
-        <span>
-          {copy.changesTitle} ({filtered.length})
-        </span>
-        <div className={styles.footerGroup}>
-          <ActionButton
-            iconOnly
-            aria-label={copy.prevChange}
-            disabled={!changes.length}
-            onClick={onPrevChange}
-          >
-            <ChevronLeft size={14} />
-          </ActionButton>
-          <ActionButton
-            iconOnly
-            aria-label={copy.nextChange}
-            disabled={!changes.length}
-            onClick={onNextChange}
-          >
-            <ChevronRight size={14} />
-          </ActionButton>
-          <ActionButton iconOnly aria-label={extra.collapse} onClick={onToggleCollapse}>
-            <PanelRightClose size={14} />
-          </ActionButton>
+    <aside
+      className={embedded ? styles.sidePanelEmbedded : styles.sidePanel}
+      aria-label={copy.changesTitle}
+    >
+      {!embedded ? (
+        <div className={styles.panelHeader}>
+          <span>
+            {copy.changesTitle} ({filtered.length})
+          </span>
+          <div className={styles.footerGroup}>
+            <ActionButton
+              iconOnly
+              size="sm"
+              aria-label={copy.prevChange}
+              disabled={!changes.length}
+              onClick={onPrevChange}
+            >
+              <ChevronLeft size={14} />
+            </ActionButton>
+            <ActionButton
+              iconOnly
+              size="sm"
+              aria-label={copy.nextChange}
+              disabled={!changes.length}
+              onClick={onNextChange}
+            >
+              <ChevronRight size={14} />
+            </ActionButton>
+            <ActionButton iconOnly size="sm" aria-label={extra.collapse} onClick={onToggleCollapse}>
+              <PanelRightClose size={14} />
+            </ActionButton>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className={styles.filterBar}>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={copy.searchChangesPlaceholder}
-          aria-label={copy.searchChangesPlaceholder}
-          className={styles.colFilterInput}
-        />
-        {(["all", "modified", "added", "removed", "visual"] as const).map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            className={styles.filterPill}
-            aria-pressed={categoryFilter === cat}
-            onClick={() => setCategoryFilter(cat)}
-          >
-            {extra.categories[cat]}
-          </button>
-        ))}
+        <div className={styles.searchRow}>
+          <TextField
+            variant="basic"
+            type="search"
+            hideLabel
+            label={copy.searchChangesPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={copy.searchChangesPlaceholder}
+            fieldClassName={styles.searchField}
+          />
+          {embedded ? (
+            <div className={styles.footerGroup}>
+              <ActionButton
+                iconOnly
+                size="sm"
+                aria-label={copy.prevChange}
+                disabled={!changes.length}
+                onClick={onPrevChange}
+              >
+                <ChevronLeft size={14} />
+              </ActionButton>
+              <ActionButton
+                iconOnly
+                size="sm"
+                aria-label={copy.nextChange}
+                disabled={!changes.length}
+                onClick={onNextChange}
+              >
+                <ChevronRight size={14} />
+              </ActionButton>
+            </div>
+          ) : null}
+        </div>
+        <div className={styles.filterPillsRow}>
+          {(["all", "modified", "added", "removed", "visual"] as const).map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={styles.filterPill}
+              aria-pressed={categoryFilter === cat}
+              onClick={() => setCategoryFilter(cat)}
+            >
+              {extra.categories[cat]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.panelScroll}>
         {!filtered.length ? (
-          <p className={styles.dropDesc}>{copy.noChangesFound}</p>
+          <div className={styles.emptyState}>
+            <CheckCircle2 size={20} aria-hidden="true" />
+            <span>{copy.noChangesFound}</span>
+          </div>
         ) : (
           filtered.map((chg) => (
             <div
@@ -170,6 +218,7 @@ export function ChangeListPanel({
                 </span>
                 <ActionButton
                   iconOnly
+                  size="sm"
                   aria-label={extra.copyChange}
                   onClick={(e) => {
                     e.stopPropagation();

@@ -1,0 +1,73 @@
+.root {
+  flex: 1;
+  min-width: 0;
+  min-height: 400px;
+  max-height: 78vh;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--text);
+  font: 12px / 1.8 var(--font-code);
+  tab-size: 2;
+}
+
+.root:focus-visible {
+  outline: none;
+}
+
+.empty {
+  padding: 20px;
+}
+
+.placeholder {
+  margin: 0;
+  white-space: pre-line;
+  color: var(--muted);
+}
+
+.pre {
+  margin: 0;
+  padding: 16px 20px 16px 0;
+  font: inherit;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+}
+
+.lineNum {
+  user-select: none;
+  text-align: right;
+  padding-right: 14px;
+  color: var(--muted);
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineCode {
+  white-space: pre;
+}
+
+.csvHeader {
+  font-weight: 700;
+}
+
+.key,
+.keyword {
+  color: var(--syntax-key);
+  font-weight: 600;
+}
+
+.string {
+  color: var(--syntax-string);
+}
+
+.number {
+  color: var(--syntax-number);
+  font-weight: 600;
+}
+
+.null,
+.punct {
+  color: var(--muted);
+}

@@ -1,7 +1,15 @@
 .next
+.cloudflare
+.vinext
+.wrangler
 node_modules
 dist
 build
 coverage
+artifacts
+public/vendor
+extensions/*/dist
+next-env.d.ts
+worker-configuration.d.ts
 *.tsbuildinfo
 package-lock.json

@@ -41,130 +41,9 @@ import { useI18n } from "@/lib/i18n/context";
 import styles from "@/features/json-formatter/styles.module.css";
 import { collectJsonErrors } from "@/features/json-formatter/lib/json-diagnostics";
 
-const copyByLocale = {
-  en: {
-    indentOptions: [
-      { value: "2", label: "2 spaces" },
-      { value: "4", label: "4 spaces" },
-      { value: "tab", label: "Tabs" },
-    ],
-    clipboardError: "Clipboard unavailable. Select the output and copy it manually.",
-    fileTooLarge: "Please choose a JSON file smaller than 2 MB.",
-    fileReadError: "Could not read this file. Please try again.",
-    formatJson: "Format JSON",
-    minify: "Minify",
-    indent: "Indent",
-    chooseIndent: "Choose indentation format",
-    fullEditor: "Full editor",
-    exitFullEditor: "Exit full editor (Esc)",
-    inputTab: "Input",
-    outputTab: "Output",
-    errorsCount: (n: number) => `${n} errors`,
-    goToFirstError: (n: number, line: number) => `${n} errors. Go to first error at line ${line}`,
-    goToError: (line: number, col?: number | null) => `Go to error at line ${line}${col ? `, column ${col}` : ""}`,
-    lnCol: (line: number, col?: number | null) => `Ln ${line}${col ? `, Col ${col}` : ""}`,
-    unescapeAria: "Unescape stringified JSON",
-    unescapeTitle: "Unescape stringified JSON into editor",
-    unescape: "Unescape",
-    uploadJson: "Upload JSON file",
-    clearJson: "Clear JSON",
-    errorOnLine: (line: number) => `Error on line ${line}`,
-    jsonInputAria: "JSON input",
-    linesLabel: (n: number) => `${n} lines`,
-    bytesLabel: (b: string) => `${b} bytes`,
-    validJson: "Valid JSON",
-    syntaxWarning: "Syntax warning",
-    toggleWrapAria: "Toggle output line wrapping",
-    wrapLines: "Wrap lines",
-    downloadJson: "Download JSON",
-    copyOutput: "Copy output",
-    formattedOutputAria: "Formatted JSON output",
-    emptyErrorTitle: "Let’s fix that JSON.",
-    emptyIdleTitle: "A little structure goes a long way.",
-    emptyErrorDesc: "Check the error below and try again.",
-    emptyIdleDesc: "Your formatted JSON will appear here.",
-    waitingInput: "Waiting for input",
-    syntaxErrorSingle: "1 syntax error",
-    syntaxErrorsPlural: (n: number) => `${n} syntax errors`,
-    syntaxErrorsAria: "JSON syntax errors",
-    autoFixAria: "Auto-fix JSON errors",
-    autoFixTitle: "Automatically fix common JSON formatting errors",
-    fixJson: "Fix JSON",
-    docsTitle: "Readable JSON. In seconds.",
-    docsDesc:
-      "Paste your JSON or upload a file, choose your indentation, and hit Format. Minify removes whitespace; Validate checks the syntax.",
-    privacyTitle: "Stays on your device",
-    privacyDesc: "Your JSON is processed in this browser and is never sent to a server.",
-    numbersTitle: "A note on numbers",
-    numbersDesc:
-      "Uses native JavaScript JSON parsing. Very large integers may lose precision; encode them as strings to preserve exact values.",
-    shortcutTitle: "Keep your hands on the keyboard",
-    shortcutDesc: (mod: string) => `Use ${mod} + Enter to format from anywhere on this page.`,
-  },
-  id: {
-    indentOptions: [
-      { value: "2", label: "2 spasi" },
-      { value: "4", label: "4 spasi" },
-      { value: "tab", label: "Tab" },
-    ],
-    clipboardError: "Clipboard tidak tersedia. Pilih hasil output dan salin secara manual.",
-    fileTooLarge: "Pilih file JSON yang lebih kecil dari 2 MB.",
-    fileReadError: "Tidak dapat membaca file ini. Silakan coba lagi.",
-    formatJson: "Rapikan JSON",
-    minify: "Perkecil",
-    indent: "Indentasi",
-    chooseIndent: "Pilih format indentasi",
-    fullEditor: "Editor penuh",
-    exitFullEditor: "Keluar dari editor penuh (Esc)",
-    inputTab: "Input",
-    outputTab: "Output",
-    errorsCount: (n: number) => `${n} error`,
-    goToFirstError: (n: number, line: number) => `${n} error. Lompat ke error pertama di baris ${line}`,
-    goToError: (line: number, col?: number | null) => `Lompat ke error di baris ${line}${col ? `, kolom ${col}` : ""}`,
-    lnCol: (line: number, col?: number | null) => `Brs ${line}${col ? `, Kol ${col}` : ""}`,
-    unescapeAria: "Unescape JSON dalam string",
-    unescapeTitle: "Ubah string JSON menjadi objek JSON di editor",
-    unescape: "Unescape",
-    uploadJson: "Unggah file JSON",
-    clearJson: "Bersihkan JSON",
-    errorOnLine: (line: number) => `Error di baris ${line}`,
-    jsonInputAria: "Input JSON",
-    linesLabel: (n: number) => `${n} baris`,
-    bytesLabel: (b: string) => `${b} byte`,
-    validJson: "JSON Valid",
-    syntaxWarning: "Peringatan sintaks",
-    toggleWrapAria: "Alihkan pembungkusan baris output",
-    wrapLines: "Bungkus baris",
-    downloadJson: "Unduh JSON",
-    copyOutput: "Salin output",
-    formattedOutputAria: "Output JSON yang dirapikan",
-    emptyErrorTitle: "Mari perbaiki JSON ini.",
-    emptyIdleTitle: "Struktur rapi dalam sekejap.",
-    emptyErrorDesc: "Periksa error di bawah lalu coba lagi.",
-    emptyIdleDesc: "Hasil JSON yang dirapikan akan muncul di sini.",
-    waitingInput: "Menunggu input",
-    syntaxErrorSingle: "1 error sintaks",
-    syntaxErrorsPlural: (n: number) => `${n} error sintaks`,
-    syntaxErrorsAria: "Daftar error sintaks JSON",
-    autoFixAria: "Perbaiki error JSON otomatis",
-    autoFixTitle: "Perbaiki otomatis kesalahan format JSON yang umum",
-    fixJson: "Perbaiki JSON",
-    docsTitle: "JSON Rapi dalam Hitungan Detik.",
-    docsDesc:
-      "Tempel JSON atau unggah file, pilih indentasi, lalu klik Rapikan JSON. Perkecil menghapus spasi; validasi memeriksa sintaks.",
-    privacyTitle: "Tetap di perangkat Anda",
-    privacyDesc: "JSON Anda diproses di browser ini dan tidak pernah dikirim ke server.",
-    numbersTitle: "Catatan tentang angka",
-    numbersDesc:
-      "Menggunakan parser JSON bawaan JavaScript. Bilangan bulat yang sangat besar dapat kehilangan presisi; simpan sebagai string untuk nilai persis.",
-    shortcutTitle: "Tetap cepat dengan keyboard",
-    shortcutDesc: (mod: string) => `Gunakan ${mod} + Enter untuk merapikan dari mana saja di halaman ini.`,
-  },
-} as const;
-
 export function JsonWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.jsonFormatter;
   const modifier = useShortcutModifier();
   const [input, setInput] = useState(sampleJson);
   const [output, setOutput] = useState(() => transformJson(sampleJson));
@@ -392,7 +271,7 @@ export function JsonWorkspace() {
             label={c.indent}
             value={indent}
             onChange={setIndent}
-            options={c.indentOptions}
+            options={[...c.indentOptions]}
             ariaLabel={c.chooseIndent}
           />
           <ActionButton
@@ -434,13 +313,23 @@ export function JsonWorkspace() {
                   onClick={() => jumpToLine(errorInfo.line!, errorInfo.column ?? 1)}
                   aria-label={
                     errors.length > 1
-                      ? c.goToFirstError(errors.length, errorInfo.line)
-                      : c.goToError(errorInfo.line, errorInfo.column)
+                      ? c.goToFirstError
+                          .replace("{n}", String(errors.length))
+                          .replace("{line}", String(errorInfo.line))
+                      : errorInfo.column
+                        ? c.goToErrorLineCol
+                            .replace("{line}", String(errorInfo.line))
+                            .replace("{col}", String(errorInfo.column))
+                        : c.goToErrorLine.replace("{line}", String(errorInfo.line))
                   }
                 >
                   {errors.length > 1
-                    ? c.errorsCount(errors.length)
-                    : c.lnCol(errorInfo.line, errorInfo.column)}
+                    ? c.errorsCount.replace("{n}", String(errors.length))
+                    : errorInfo.column
+                      ? c.lnCol
+                          .replace("{line}", String(errorInfo.line))
+                          .replace("{col}", String(errorInfo.column))
+                      : c.lnOnly.replace("{line}", String(errorInfo.line))}
                 </button>
               )}
             </span>
@@ -500,7 +389,7 @@ export function JsonWorkspace() {
                   <span
                     key={i}
                     className={isError ? "line-error" : ""}
-                    title={isError ? c.errorOnLine(i + 1) : undefined}
+                    title={isError ? c.errorOnLine.replace("{line}", String(i + 1)) : undefined}
                   >
                     {i + 1}
                   </span>
@@ -527,8 +416,8 @@ export function JsonWorkspace() {
           </div>
           <div className="editor-footer">
             <span>
-              {c.linesLabel(input.split("\n").length)} <i />{" "}
-              {c.bytesLabel(bytes.toLocaleString())}
+              {c.linesLabel.replace("{n}", String(input.split("\n").length))} <i />{" "}
+              {c.bytesLabel.replace("{b}", bytes.toLocaleString())}
             </span>
             <span>UTF-8</span>
           </div>
@@ -641,7 +530,9 @@ export function JsonWorkspace() {
           </div>
           <div className="editor-footer">
             <span>
-              {output ? c.linesLabel(output.split("\n").length) : c.waitingInput}
+              {output
+                ? c.linesLabel.replace("{n}", String(output.split("\n").length))
+                : c.waitingInput}
             </span>
             <span>JSON</span>
           </div>
@@ -652,7 +543,9 @@ export function JsonWorkspace() {
           <AlertCircle className={styles.errorIcon} size={17} aria-hidden="true" />
           <div className={styles.errorDetails}>
             <span className={styles.errorLabel}>
-              {errors.length === 1 ? c.syntaxErrorSingle : c.syntaxErrorsPlural(errors.length)}
+              {errors.length === 1
+                ? c.syntaxErrorSingle
+                : c.syntaxErrorsPlural.replace("{n}", String(errors.length))}
             </span>
             <ul className={styles.errorList} aria-label={c.syntaxErrorsAria}>
               {errors.map((item, index) => (
@@ -662,9 +555,13 @@ export function JsonWorkspace() {
                       type="button"
                       className={styles.diagnosticLocation}
                       onClick={() => jumpToLine(item.line!, item.column ?? 1)}
-                      aria-label={`${c.goToError(item.line, item.column ?? 1)}: ${item.message}`}
+                      aria-label={`${c.goToErrorLineCol
+                        .replace("{line}", String(item.line))
+                        .replace("{col}", String(item.column ?? 1))}: ${item.message}`}
                     >
-                      {c.lnCol(item.line, item.column ?? 1)}
+                      {c.lnCol
+                        .replace("{line}", String(item.line))
+                        .replace("{col}", String(item.column ?? 1))}
                     </button>
                   ) : null}
                   <span>{item.message}</span>
@@ -717,7 +614,7 @@ export function JsonWorkspace() {
             <span className="shortcut-key">{modifier} ↵</span>
             <span>
               <strong>{c.shortcutTitle}</strong>
-              {c.shortcutDesc(modifier)}
+              {c.shortcutDesc.replace("{mod}", modifier)}
             </span>
           </p>
         </div>

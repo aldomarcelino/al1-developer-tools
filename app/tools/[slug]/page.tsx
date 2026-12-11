@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { getLocalizedMetadata } from "@/lib/i18n/metadata";
 import { toolCopy, tools } from "@/config/tools";
 import { WebhookComingSoon } from "@/features/webhook-inspector/components/webhook-coming-soon";
+import { I18nNamespaces } from "@/lib/i18n/scope";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -29,5 +30,9 @@ export async function generateMetadata({
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (slug !== "webhook-inspector") notFound();
-  return <WebhookComingSoon />;
+  return (
+    <I18nNamespaces namespaces={["webhookPreview"]}>
+      <WebhookComingSoon />
+    </I18nNamespaces>
+  );
 }

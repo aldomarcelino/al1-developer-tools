@@ -1,13 +1,11 @@
 "use client";
 
-import { useI18n } from "@/lib/i18n/context";
-
-import { useToolFile } from "@/hooks/use-tool-file";
-
-import { trackToolUsed } from "@/lib/browser/analytics";
-
 import { useEffect, useRef, useState } from "react";
-import { Hash, Copy, LoaderCircle } from "lucide-react";
+import { Check, Copy, Hash, Sparkles, Trash2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
+import { useToolFile } from "@/hooks/use-tool-file";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import {
   hashAlgorithms,
   hashBuffer,
@@ -15,79 +13,110 @@ import {
   type HashAlgorithm,
 } from "@/features/hash-generator/lib/hash";
 import { formatBytes } from "@/lib/format/file-size";
-import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert, type AlertVariant } from "@/components/ui/alert";
+import { DropArea } from "@/components/ui/drop-area";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import shared from "@/styles/shared/toolkit.module.css";
+import s from "../styles.module.css";
+
+const SAMPLE_TEXT = "ramupod-dev-tools";
+
 export function HashWorkspace() {
   const { locale, t } = useI18n();
   const copy = t.hashGenerator;
-  const [mode, setMode] = useState("text");
+  const [mode, setMode] = useState<"text" | "file">("text");
   const [algorithm, setAlgorithm] = useState<HashAlgorithm>("SHA-256");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [hash, setHash] = useState("");
   const [expected, setExpected] = useState("");
-  const [notice, setNotice] = useState("");
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const job = useRef(0);
+
   useEffect(
     () => () => {
       job.current++;
     },
     []
   );
+
   function invalidate() {
     job.current++;
     setHash("");
-    setNotice("");
+    setCopied(false);
     setBusy(false);
   }
+
   function selectFile(source: File | null) {
     invalidate();
     if (source && source.size > 50 * 1024 ** 2) {
       setFile(null);
-      setNotice(copy.fileLimit);
+      showSnackbar(copy.fileLimit, "error");
       return;
     }
     setFile(source);
   }
+
   useToolFile("hash-generator", (source) => {
     setMode("file");
     selectFile(source);
   });
 
-  async function generate() {
+  async function generate(overrideText?: string) {
     const id = ++job.current;
     setHash("");
-    setNotice("");
+    setCopied(false);
     setBusy(true);
     try {
       if (!crypto.subtle) {
-        setNotice(copy.secure);
+        showSnackbar(copy.secure, "error");
         return;
       }
       if (mode === "file" && !file) {
-        setNotice(copy.noFile);
+        showSnackbar(copy.noFile, "info");
         return;
       }
+      const sourceText = overrideText ?? text;
       const bytes =
         mode === "file" && file
           ? await file.arrayBuffer()
-          : new TextEncoder().encode(text).buffer;
+          : new TextEncoder().encode(sourceText).buffer;
       const output = await hashBuffer(bytes, algorithm);
       if (id === job.current) {
         setHash(output);
         trackToolUsed("hash-generator");
-        setNotice(copy.generated);
+        showSnackbar(copy.generated, "success");
       }
     } catch (error) {
-      if (id === job.current)
-        setNotice(
-          locale === "en" && error instanceof Error ? error.message : copy.failed
+      if (id === job.current) {
+        showSnackbar(
+          locale === "en" && error instanceof Error ? error.message : copy.failed,
+          "error"
         );
+      }
     } finally {
       if (id === job.current) setBusy(false);
     }
   }
+
+  const handleCopy = async () => {
+    if (!hash) return;
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopied(true);
+      showSnackbar(copy.copied, "success");
+    } catch {
+      showSnackbar(copy.copyFailed, "error");
+    }
+  };
+
+  const byteCount = new TextEncoder().encode(text).byteLength;
   const comparison = hash ? compareChecksum(hash, expected) : "empty";
   const compareMessage = {
     empty: copy.compare,
@@ -95,132 +124,184 @@ export function HashWorkspace() {
     match: copy.match,
     different: copy.different,
   }[comparison];
+
+  const compareVariant: AlertVariant = !hash
+    ? "info"
+    : comparison === "match"
+      ? "success"
+      : comparison === "different"
+        ? "error"
+        : comparison === "invalid"
+          ? "warning"
+          : "info";
+
   return (
-    <div className="workspace-page page-width utility-tool">
-      <ToolHeader toolSlug="hash-generator" title="Hash & Checksum Generator" icon={<Hash size={24} />} />
-      <div className="utility-grid">
-        <section className="utility-panel utility-form" aria-label={copy.settings}>
-          <div className="utility-columns">
-            <CustomSelect
-              layout="stacked"
-              label={copy.input}
-              value={mode}
-              onChange={(value) => {
-                invalidate();
-                setMode(value);
-                setFile(null);
-              }}
-              options={[
-                { value: "text", label: copy.text },
-                { value: "file", label: copy.file },
-              ]}
-            />
-            <CustomSelect
-              layout="stacked"
-              label={copy.algorithm}
-              value={algorithm}
-              onChange={(value) => {
-                invalidate();
-                setAlgorithm(value as HashAlgorithm);
-              }}
-              options={hashAlgorithms.map((value) => ({ value, label: value }))}
-            />
-          </div>
+    <div className={`workspace-page page-width ${shared.toolkit} ${s.shell}`}>
+      <ToolHeader
+        toolSlug="hash-generator"
+        title={copy.toolTitle}
+        icon={<Hash size={22} />}
+      />
+
+      <div className="workspace-toolbar">
+        <div className="toolbar-group">
+          <SegmentedTabs
+            size="sm"
+            value={mode}
+            ariaLabel={copy.input}
+            options={[
+              { value: "text", label: copy.text },
+              { value: "file", label: copy.file },
+            ]}
+            onChange={(value) => {
+              invalidate();
+              setMode(value);
+              setFile(null);
+            }}
+          />
+          <SegmentedTabs
+            size="sm"
+            value={algorithm}
+            ariaLabel={copy.algorithm}
+            options={hashAlgorithms.map((value) => ({ value, label: value }))}
+            onChange={(value) => {
+              invalidate();
+              setAlgorithm(value as HashAlgorithm);
+            }}
+          />
+        </div>
+
+        <div className="toolbar-group">
           {mode === "text" ? (
-            <label className="utility-field">
-              {copy.inputLabel}
-              <textarea
-                value={text}
-                maxLength={200000}
-                onChange={(e) => {
-                  invalidate();
-                  setText(e.target.value);
-                }}
-                placeholder={copy.placeholder}
-                spellCheck={false}
-              />
-              <span className="utility-hint">
-                UTF-8 encoding ·{" "}
-                {new TextEncoder().encode(text).byteLength.toLocaleString(locale === "id" ? "id-ID" : "en-US")} {copy.bytes} ·
-                {copy.spacing}
-              </span>
-            </label>
-          ) : (
-            <label className="utility-field">
-              {copy.fileLabel}
-              <input
-                type="file"
-                onChange={(event) => {
-                  const selected = event.target.files?.[0] ?? null;
-                  selectFile(selected);
-                  if (selected && selected.size > 50 * 1024 ** 2) event.target.value = "";
-                }}
-              />
-              <span className="utility-hint">
-                {file
-                  ? `${file.name} · ${formatBytes(file.size)}`
-                  : copy.fileHint}
-              </span>
-            </label>
-          )}
-          <button
-            className="button primary"
-            disabled={busy || (mode === "file" && !file)}
-            onClick={generate}
-          >
-            {busy ? (
-              <LoaderCircle size={15} className="counter-spinner" />
-            ) : (
-              <Hash size={15} />
-            )}
-            {busy ? copy.generating : copy.generate}
-          </button>
-        </section>
-        <section className="utility-panel utility-form" aria-label={copy.result}>
-          <label className="utility-field">
-            {copy.outputLabel.replace("{algorithm}", algorithm)}
-            <textarea
-              readOnly
-              value={hash}
-              placeholder={copy.resultPlaceholder}
-              spellCheck={false}
-            />
-          </label>
-          <button
-            className="button"
-            disabled={!hash}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(hash);
-                setNotice(copy.copied);
-              } catch {
-                setNotice(copy.copyFailed);
-              }
+            <ActionButton
+              onClick={() => {
+                setText(SAMPLE_TEXT);
+                void generate(SAMPLE_TEXT);
+              }}
+            >
+              <Sparkles size={15} aria-hidden="true" /> {copy.tryExample}
+            </ActionButton>
+          ) : null}
+          <ActionButton
+            variant="danger"
+            disabled={!text && !file && !hash && !expected}
+            onClick={() => {
+              invalidate();
+              setText("");
+              setFile(null);
+              setExpected("");
             }}
           >
-            <Copy size={14} />
-            {copy.copyChecksum}
-          </button>
-          <label className="utility-field">
-            {copy.expected}
-            <input
-              type="text"
-              value={expected}
-              maxLength={256}
-              onChange={(e) => setExpected(e.target.value)}
-              placeholder={copy.verifyPlaceholder}
+            <Trash2 size={15} aria-hidden="true" /> {copy.clear}
+          </ActionButton>
+        </div>
+      </div>
+
+      <div className={s.grid2}>
+        <section className={s.panel} aria-label={copy.settings}>
+          <div className={s.panelHeader}>
+            <span className={s.sectionPill}>
+              {mode === "text" ? copy.text : copy.file}
+            </span>
+            <span className={s.metaPill}>
+              {mode === "text"
+                ? `${byteCount.toLocaleString(locale === "id" ? "id-ID" : "en-US")} ${copy.bytes}`
+                : file
+                  ? formatBytes(file.size)
+                  : "≤ 50 MB"}
+            </span>
+          </div>
+
+          {mode === "text" ? (
+            <TextAreaField
+              variant="basic"
+              label={copy.inputLabel}
+              mono
+              className={s.textAreaControl}
+              value={text}
+              maxLength={200000}
+              onChange={(e) => {
+                invalidate();
+                setText(e.target.value);
+              }}
+              placeholder={copy.placeholder}
               spellCheck={false}
-              autoComplete="off"
+              hint={`${copy.utf8} ${byteCount.toLocaleString(locale === "id" ? "id-ID" : "en-US")} ${copy.bytes} · ${copy.spacing}`}
             />
-          </label>
-          <p className={`utility-hint checksum-${comparison}`} role="status">
+          ) : (
+            <DropArea
+              variant="compact"
+              accept="*"
+              iconTone="lime"
+              title={file ? file.name : copy.fileLabel}
+              description={file ? formatBytes(file.size) : copy.fileHint}
+              onFiles={(files) => selectFile(files[0] ?? null)}
+            />
+          )}
+
+          <div className={s.panelActions}>
+            <ActionButton
+              variant="primary"
+              loading={busy}
+              disabled={busy || (mode === "file" && !file)}
+              onClick={() => void generate()}
+            >
+              <Hash size={15} aria-hidden="true" />
+              {busy ? copy.generating : copy.generate}
+            </ActionButton>
+          </div>
+        </section>
+
+        <section className={s.panel} aria-label={copy.result}>
+          <div className={s.panelHeader}>
+            <span className={[s.sectionPill, s.sectionPillOutput].join(" ")}>
+              {copy.outputLabel.replace("{algorithm}", algorithm)}
+            </span>
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              disabled={!hash}
+              success={copied}
+              onClick={() => void handleCopy()}
+            >
+              {copied ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
+              {copy.copyChecksum}
+            </ActionButton>
+          </div>
+
+          <TextAreaField
+            variant="basic"
+            mono
+            readOnly
+            className={s.textAreaControl}
+            value={hash}
+            placeholder={copy.resultPlaceholder}
+            spellCheck={false}
+            aria-label={copy.outputLabel.replace("{algorithm}", algorithm)}
+          />
+
+          <TextField
+            variant="basic"
+            label={copy.expected}
+            mono
+            value={expected}
+            maxLength={256}
+            onChange={(e) => setExpected(e.target.value)}
+            placeholder={copy.verifyPlaceholder}
+            spellCheck={false}
+          />
+
+          <Alert variant={compareVariant} role="status">
             {hash ? compareMessage : copy.emptyResult}
-          </p>
+          </Alert>
         </section>
       </div>
-      <p className="utility-notice" role="status">
-        {notice}
-      </p>
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

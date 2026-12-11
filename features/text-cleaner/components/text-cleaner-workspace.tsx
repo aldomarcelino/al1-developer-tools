@@ -1,32 +1,33 @@
 "use client";
 
-import { useI18n } from "@/lib/i18n/context";
-
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import styles from "../styles.module.css";
-
-import { ActionButton } from "@/components/ui/action-button";
-
 import { useMemo, useState } from "react";
 import {
+  ArrowLeftRight,
   BrushCleaning,
   Check,
   ClipboardPaste,
   Copy,
   Download,
-  ArrowLeftRight,
-  Trash2,
+  RotateCcw,
   Sparkles,
+  Trash2,
 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
+import { trackToolUsed } from "@/lib/browser/analytics";
+import { downloadBlob } from "@/lib/browser/download";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import {
   cleanText,
   defaultCleanOptions,
   type CaseStyle,
 } from "@/features/text-cleaner/lib/text-cleaner";
-import { downloadBlob } from "@/lib/browser/download";
-import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import styles from "../styles.module.css";
 
 export function TextCleanerWorkspace() {
   const { locale, t } = useI18n();
@@ -34,15 +35,10 @@ export function TextCleanerWorkspace() {
   const format = new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US").format;
   const [text, setText] = useState("");
   const [options, setOptions] = useState(defaultCleanOptions);
-  const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const output = useMemo(() => cleanText(text, options), [text, options]);
-
-  const setNoticeWithTimeout = (msg: string) => {
-    setNotice(msg);
-    setTimeout(() => setNotice(""), 3500);
-  };
 
   const handleCopy = async () => {
     if (!output) return;
@@ -50,10 +46,9 @@ export function TextCleanerWorkspace() {
       await navigator.clipboard.writeText(output);
       trackToolUsed("text-cleaner");
       setCopied(true);
-      setNoticeWithTimeout(copy.copied);
-      setTimeout(() => setCopied(false), 2000);
+      showSnackbar(copy.copied, "success");
     } catch {
-      setNoticeWithTimeout(copy.copyFailed);
+      showSnackbar(copy.copyFailed, "error");
     }
   };
 
@@ -62,23 +57,33 @@ export function TextCleanerWorkspace() {
       const clipText = await navigator.clipboard.readText();
       if (clipText) {
         setText(clipText);
-        setNoticeWithTimeout(copy.pasted);
+        setCopied(false);
+        showSnackbar(copy.pasted, "success");
       }
     } catch {
-      setNoticeWithTimeout(copy.pasteFailed);
+      showSnackbar(copy.pasteFailed, "error");
     }
   };
 
   const handleClear = () => {
     setText("");
-    setNoticeWithTimeout(copy.cleared);
+    setCopied(false);
+    showSnackbar(copy.cleared, "info");
+  };
+
+  const handleReset = () => {
+    setText("");
+    setOptions(defaultCleanOptions);
+    setCopied(false);
+    showSnackbar(copy.cleared, "info");
   };
 
   const handleUseAsInput = () => {
     if (!output) return;
     setText(output);
+    setCopied(false);
     trackToolUsed("text-cleaner");
-    setNoticeWithTimeout(copy.moved);
+    showSnackbar(copy.moved, "success");
   };
 
   const handleDownload = () => {
@@ -87,71 +92,89 @@ export function TextCleanerWorkspace() {
       new Blob([output], { type: "text/plain;charset=utf-8" }),
       "cleaned-text.txt"
     );
-    setNoticeWithTimeout(copy.downloaded);
+    showSnackbar(copy.downloaded, "success");
   };
 
   const inputLines = text ? text.split("\n").length : 0;
   const outputLines = output ? output.split("\n").length : 0;
   const charDiff = text.length - output.length;
+  const diffLabel =
+    charDiff > 0
+      ? copy.removed.replace("{count}", format(charDiff))
+      : charDiff < 0
+        ? copy.added.replace("{count}", format(Math.abs(charDiff)))
+        : copy.same;
 
   return (
     <div className={`workspace-page page-width utility-tool ${styles.scope}`}>
       <ToolHeader
         toolSlug="text-cleaner"
         title="Text Cleaner & Case Converter"
-        icon={<BrushCleaning size={24} />}
+        icon={<BrushCleaning size={22} />}
       />
 
-      {/* Primary Toolbar with side-by-side labels */}
-      <div className="cleaner-toolbar">
-        <CustomSelect
-          labelPosition="side"
-          label={copy.caseStyle}
-          value={options.caseStyle}
-          onChange={(value) => setOptions({ ...options, caseStyle: value as CaseStyle })}
-          options={[
-            { value: "original", label: copy.keepOriginal },
-            { value: "lower", label: copy.lower },
-            { value: "upper", label: copy.upper },
-            { value: "title", label: copy.titleCase },
-            { value: "camel", label: "camelCase" },
-            { value: "snake", label: "snake_case" },
-            { value: "kebab", label: "kebab-case" },
-          ]}
-        />
+      <div className="workspace-toolbar cleaner-toolbar">
+        <div className="toolbar-group">
+          <CustomSelect
+            labelPosition="side"
+            label={copy.caseStyle}
+            value={options.caseStyle}
+            onChange={(value) => setOptions({ ...options, caseStyle: value as CaseStyle })}
+            options={[
+              { value: "original", label: copy.keepOriginal },
+              { value: "lower", label: copy.lower },
+              { value: "upper", label: copy.upper },
+              { value: "title", label: copy.titleCase },
+              { value: "camel", label: "camelCase" },
+              { value: "snake", label: "snake_case" },
+              { value: "kebab", label: "kebab-case" },
+            ]}
+          />
 
-        <CustomSelect
-          labelPosition="side"
-          label={copy.sort}
-          value={options.sort}
-          onChange={(value) =>
-            setOptions({ ...options, sort: value as typeof options.sort })
-          }
-          options={[
-            { value: "none", label: copy.keepOrder },
-            { value: "asc", label: copy.ascending },
-            { value: "desc", label: copy.descending },
-          ]}
-        />
+          <SegmentedTabs
+            size="sm"
+            ariaLabel={copy.sort}
+            value={options.sort}
+            onChange={(value) =>
+              setOptions({ ...options, sort: value as typeof options.sort })
+            }
+            options={[
+              { value: "none", label: copy.keepOrder },
+              { value: "asc", label: copy.ascending },
+              { value: "desc", label: copy.descending },
+            ]}
+          />
+        </div>
 
-        <ActionButton
-          type="button"
-          variant="secondary"
-          size="sm"
-
-          onClick={() => {
-            setText(
-              "  helloWorld  \n\n  HTTPResponse  \n  helloWorld  \n  a little   clarity  "
-            );
-            setNoticeWithTimeout(copy.exampleLoaded);
-          }}
-        >
-          <Sparkles size={14} strokeWidth={1.8} />
-          {copy.example}
-        </ActionButton>
+        <div className="toolbar-group">
+          <ActionButton
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setText(
+                "  helloWorld  \n\n  HTTPResponse  \n  helloWorld  \n  a little   clarity  "
+              );
+              setCopied(false);
+              showSnackbar(copy.exampleLoaded, "success");
+            }}
+          >
+            <Sparkles size={14} strokeWidth={1.8} />
+            {copy.example}
+          </ActionButton>
+          <ActionButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            aria-label={copy.clearInput}
+            title={copy.clearInput}
+          >
+            <RotateCcw size={14} strokeWidth={1.8} />
+          </ActionButton>
+        </div>
       </div>
 
-      {/* Cleaning Options Toggle Pills */}
       <div className="cleaner-pills-bar">
         {(
           [
@@ -167,9 +190,10 @@ export function TextCleanerWorkspace() {
               key={key}
               type="button"
               className={`cleaner-pill-btn ${active ? "active" : ""}`}
+              aria-pressed={active}
               onClick={() => setOptions({ ...options, [key]: !active })}
             >
-              <span className="cleaner-pill-check">
+              <span className="cleaner-pill-check" aria-hidden="true">
                 {active ? <Check size={11} strokeWidth={2.5} /> : null}
               </span>
               <span>{label}</span>
@@ -178,16 +202,15 @@ export function TextCleanerWorkspace() {
         })}
       </div>
 
-      {/* Main Dual Editor Layout */}
       <div className="cleaner-grid">
-        {/* Original Text Pane */}
-        <section className="cleaner-panel">
+        <section className="cleaner-panel" aria-label={copy.original}>
           <div className="cleaner-panel-header">
             <div className="cleaner-panel-title">
-              <span className="pane-dot" />
-              <span>{copy.original}</span>
+              <span className="cleaner-section-pill">{copy.original}</span>
               <span className="cleaner-badge">
-                {copy.counts.replace("{chars}", format(text.length)).replace("{lines}", format(inputLines))}
+                {copy.counts
+                  .replace("{chars}", format(text.length))
+                  .replace("{lines}", format(inputLines))}
               </span>
             </div>
 
@@ -204,7 +227,8 @@ export function TextCleanerWorkspace() {
               </ActionButton>
               <ActionButton
                 type="button"
-                variant="danger"
+                variant="ghost"
+                dangerHover
                 size="sm"
                 disabled={!text}
                 onClick={handleClear}
@@ -224,26 +248,30 @@ export function TextCleanerWorkspace() {
             onChange={(e) => {
               setText(e.target.value);
               if (e.target.value) trackToolUsed("text-cleaner");
-              setNotice("");
+              setCopied(false);
             }}
             placeholder={copy.inputPlaceholder}
             spellCheck={false}
           />
 
           <div className="cleaner-footer">
-            <span>{format(text.length)} / {format(200_000)} {copy.utf16}</span>
+            <span>
+              {format(text.length)} / {format(200_000)} {copy.utf16}
+            </span>
             <span>{copy.input}</span>
           </div>
         </section>
 
-        {/* Cleaned Result Pane */}
-        <section className="cleaner-panel">
+        <section className="cleaner-panel" aria-label={copy.cleaned}>
           <div className="cleaner-panel-header">
             <div className="cleaner-panel-title">
-              <span className="pane-dot green" />
-              <span>{copy.cleaned}</span>
+              <span className="cleaner-section-pill cleaner-section-pill-green">
+                {copy.cleaned}
+              </span>
               <span className="cleaner-badge">
-                {copy.counts.replace("{chars}", format(output.length)).replace("{lines}", format(outputLines))}
+                {copy.counts
+                  .replace("{chars}", format(output.length))
+                  .replace("{lines}", format(outputLines))}
               </span>
             </div>
 
@@ -263,13 +291,13 @@ export function TextCleanerWorkspace() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                success={copied}
+                success={copied && !!snackbar}
                 disabled={!output}
                 onClick={handleCopy}
                 title={copy.copy}
                 iconOnly
               >
-                {copied ? (
+                {copied && snackbar ? (
                   <Check size={14} strokeWidth={2.2} />
                 ) : (
                   <Copy size={14} strokeWidth={1.8} />
@@ -299,23 +327,22 @@ export function TextCleanerWorkspace() {
           />
 
           <div className="cleaner-footer">
-            <span>
-              {charDiff > 0
-                ? copy.removed.replace("{count}", format(charDiff))
-                : charDiff < 0
-                  ? copy.added.replace("{count}", format(Math.abs(charDiff)))
-                  : copy.same}
-            </span>
+            <span>{diffLabel}</span>
             <span>{copy.result}</span>
           </div>
         </section>
       </div>
 
-      {notice && (
-        <p className="utility-notice" role="status" style={{ marginTop: "16px" }}>
-          {notice}
-        </p>
+      {text && (
+        <Alert
+          variant={charDiff > 0 ? "success" : "info"}
+          className={styles.statusAlert}
+        >
+          {diffLabel}
+        </Alert>
       )}
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

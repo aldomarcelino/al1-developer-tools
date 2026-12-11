@@ -1,0 +1,276 @@
+{
+  "unit": "credits",
+  "professionDefense": "Final professional assessment",
+  "titlesByDegree": {
+    "profession": "Professional Graduation Planner",
+    "s2": "Graduation & Master's Thesis Planner",
+    "s3": "Graduation & Dissertation Planner"
+  },
+  "messages": {
+    "title": "Graduation & Thesis Planner",
+    "hero": "Plan your road to graduation.",
+    "intro": "Count your remaining credits, choose a semester workload, and plan your thesis.",
+    "overview": "Overview",
+    "roadmap": "Roadmap",
+    "timeline": "Timeline",
+    "views": "Planner views",
+    "settings": "Academic setup",
+    "degree": "Academic level",
+    "degreeHint": "Adjust the sample credits and workload to your program.",
+    "degreeError": "Choose an academic level.",
+    "deletePlan": "Delete plan",
+    "deleteTitle": "Delete this graduation plan?",
+    "deleteDescription": "This removes your academic settings, dates, notes, and milestone progress from this browser.",
+    "deleteError": "The browser could not delete the saved plan.",
+    "startPlan": "Build graduation roadmap",
+    "example": "Try an example",
+    "savePlan": "Update plan",
+    "advanced": "Academic rules & schedule",
+    "credits": "Credit completion",
+    "completed": "Completed credits",
+    "total": "Required credits",
+    "semester": "Semester",
+    "limit": "Credit limit per semester",
+    "lightLimit": "Lighter workload per semester",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "academicYear": "Academic year starts in",
+    "term": "Academic term",
+    "termOne": "First term",
+    "termTwo": "Second term",
+    "target": "Target semester for credit completion",
+    "defenseTarget": "Target defense date",
+    "minimum": "Minimum completed credits for thesis registration",
+    "optional": "Optional",
+    "pathway": "Thesis pathway",
+    "traditional": "Traditional thesis",
+    "journal": "Journal-based thesis",
+    "custom": "Custom final project",
+    "seminarRequired": "Proposal seminar required",
+    "approvalRequired": "Proposal approval required before data collection",
+    "acceptanceRequired": "Article acceptance required for academic clearance",
+    "requirements": "Confirmed university requirements",
+    "requirementsHint": "Add required courses, internships, KKN, or other rules verified with your university.",
+    "requirementName": "Requirement name",
+    "gateLabel": "Required before",
+    "collection": "Data collection",
+    "registration": "Thesis registration",
+    "defense": "Thesis defense",
+    "audit": "Academic clearance",
+    "addRequirement": "Add requirement",
+    "overrides": "Semester credit limits",
+    "overridesHint": "Use a limit of 0 for a semester with no coursework.",
+    "addOverride": "Add semester limit",
+    "customTasks": "Custom milestones",
+    "taskName": "Milestone name",
+    "taskDays": "Estimated days",
+    "addTask": "Add milestone",
+    "remove": "Remove",
+    "prerequisites": "Prerequisites",
+    "pathwayChange": "Change thesis pathway?",
+    "pathwayWarning": "Shared milestones keep their history. Steps unique to this pathway are hidden and restored if you switch back.",
+    "removeWarning": "Remove this item from the plan?",
+    "removeDescription": "Its saved progress and any links to it will be removed when you update the plan.",
+    "creditsError": "Enter whole credits. Completed credits must be between 0 and the required total (1–300).",
+    "semesterError": "Enter a semester from 1–40, a valid start date, and an academic year from 1900–2200.",
+    "limitsError": "Enter a credit limit from 1–40 and a lighter workload within that limit.",
+    "targetError": "Choose a target between the current semester and 100 semesters ahead.",
+    "minimumError": "Enter a registration minimum between 0 and the required credits.",
+    "pathError": "Choose a thesis pathway.",
+    "requirementError": "Enter a name for each requirement. The plan supports up to 40 requirements.",
+    "overrideError": "Use unique future or current semesters and limits between 0 and your general limit.",
+    "customError": "Enter a name and 1–365 days for each custom milestone. The plan supports up to 60.",
+    "cycleError": "Milestone prerequisites contain a cycle or refer to a missing milestone.",
+    "dateError": "Enter valid dates with the end on or after the start.",
+    "storageError": "Changes are available for this visit. The browser could not save them.",
+    "progress": "Academic progress",
+    "remaining": "Credits remaining",
+    "estimate": "Estimated credit completion",
+    "allCredits": "Credit total met",
+    "estimateHelp": "Thesis and university milestones have separate dates.",
+    "next": "Next step",
+    "allTasks": "All applicable tasks completed.",
+    "scenarios": "Choose your semester workload",
+    "fast": "Faster path",
+    "light": "Lighter path",
+    "scenario": "Credit scenario",
+    "tasks": "Roadmap tasks",
+    "thesis": "Thesis progress",
+    "compareHelp": "Planned credits / credit limit, on the same scale for both paths.",
+    "targetMet": "Credit target fits this workload.",
+    "shortfall": "credits short at the target semester",
+    "current": "Current semester",
+    "jumpNext": "Jump to next step",
+    "collapse": "Collapse semesters",
+    "expand": "Expand semesters",
+    "incomplete": "Incomplete only",
+    "list": "List view",
+    "graph": "Graph view",
+    "fullscreen": "Fullscreen roadmap",
+    "exitFullscreen": "Exit fullscreen",
+    "required": "Required",
+    "suggested": "Suggested sequence",
+    "parallel": "Parallel activity",
+    "none": "None",
+    "today": "Today",
+    "day": "day",
+    "days": "days",
+    "details": "Milestone details",
+    "close": "Close details",
+    "notes": "Notes",
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "locked": "Dates locked",
+    "estimateDates": "Use estimated dates",
+    "markStarted": "Mark started",
+    "markDone": "Mark complete",
+    "reset": "Reset status",
+    "completedOn": "Completed on",
+    "blocks": "Blocking requirements",
+    "related": "Related milestones",
+    "affected": "Affected milestones",
+    "conflict": "Scheduling conflict",
+    "conflictHelp": "This activity starts before these activities are scheduled to finish.",
+    "inconsistent": "Completion recorded with unresolved prerequisites.",
+    "confirmHelp": "Confirm this step or date with your university.",
+    "approximate": "Estimated dates",
+    "targetMiss": "Estimated defense falls after the target date.",
+    "upcoming": "Upcoming dates",
+    "status": "Status",
+    "start": "You are here",
+    "preparationPreview": "Thesis preparation",
+    "pathPreview": "Academic journey preview",
+    "privacy": "Your plan is saved on this device."
+  },
+  "statuses": {
+    "idle": "Not started",
+    "planned": "Planned",
+    "started": "In progress",
+    "done": "Completed",
+    "blocked": "Blocked",
+    "overdue": "Overdue",
+    "confirm": "Needs confirmation"
+  },
+  "milestones": {
+    "pathway": {
+      "title": "Thesis pathway",
+      "description": "Choose the pathway your program accepts in Academic setup."
+    },
+    "topic": {
+      "title": "Explore research topics",
+      "description": "Shortlist questions you can answer with the time, data, and support you have."
+    },
+    "literature": {
+      "title": "Review literature",
+      "description": "Collect relevant sources and identify the gap your research could address."
+    },
+    "supervisor": {
+      "title": "Discuss with a supervisor",
+      "description": "Discuss your topic and scope with a potential supervisor."
+    },
+    "registration": {
+      "title": "Thesis registration",
+      "description": "Check the required documents and confirm eligibility with your program."
+    },
+    "minimum": {
+      "title": "Registration credit minimum",
+      "description": "Only completed credits count toward this university requirement."
+    },
+    "proposal": {
+      "title": "Prepare proposal",
+      "description": "Define your question, methodology, and research schedule."
+    },
+    "seminar": {
+      "title": "Proposal seminar",
+      "description": "Present your proposal and record feedback for revisions."
+    },
+    "approval": {
+      "title": "Proposal approval",
+      "description": "Record approval before beginning data collection."
+    },
+    "preparation": {
+      "title": "Prepare research",
+      "description": "Prepare instruments, permissions, and data collection logistics."
+    },
+    "method": {
+      "title": "Plan research methods",
+      "description": "Document a method that fits the question and the intended journal."
+    },
+    "collection": {
+      "title": "Collect data",
+      "description": "Collect and organize the evidence needed to answer your question."
+    },
+    "analysis": {
+      "title": "Analyze data",
+      "description": "Check the data and record your findings and limitations."
+    },
+    "manuscript": {
+      "title": "Draft manuscript",
+      "description": "Prepare an article draft for your chosen journal."
+    },
+    "writing": {
+      "title": "Write thesis",
+      "description": "Turn your methods and findings into a draft."
+    },
+    "review": {
+      "title": "Supervisor review",
+      "description": "Send the draft for feedback and agree on next steps."
+    },
+    "journal": {
+      "title": "Choose a journal",
+      "description": "Check the scope and author guidelines of potential journals."
+    },
+    "submission": {
+      "title": "Submit manuscript",
+      "description": "Submit the draft and confirm receipt."
+    },
+    "reviewers": {
+      "title": "Address reviewer feedback",
+      "description": "Track reviewer comments and revisions when requested."
+    },
+    "publication": {
+      "title": "Article acceptance",
+      "description": "Record the acceptance decision and keep the confirmation."
+    },
+    "credits": {
+      "title": "Credit completion",
+      "description": "This milestone is calculated from the completed credits in Academic setup."
+    },
+    "defense": {
+      "title": "Thesis defense",
+      "description": "Confirm eligibility and the official defense date with your university."
+    },
+    "revisions": {
+      "title": "Final revisions",
+      "description": "Complete the revisions and prepare the final submission."
+    },
+    "audit": {
+      "title": "Academic clearance",
+      "description": "Confirm your academic record and clearance schedule with your university."
+    },
+    "practice": {
+      "title": "Plan professional practice",
+      "description": "Check placement dates, supervision, and the competencies your program expects."
+    },
+    "portfolio": {
+      "title": "Prepare a competency portfolio",
+      "description": "Collect the evidence and documentation your program requests for assessment."
+    },
+    "ceremony": {
+      "title": "Graduation ceremony",
+      "description": "Check the official ceremony schedule and registration deadlines."
+    }
+  },
+  "degreeNames": {
+    "s1": "S1 · Bachelor's",
+    "s2": "S2 · Master's",
+    "s3": "S3 · Doctorate",
+    "profession": "Professional program"
+  },
+  "finalWork": {
+    "s1": "thesis",
+    "s2": "master's thesis",
+    "s3": "dissertation",
+    "profession": "professional project"
+  }
+}

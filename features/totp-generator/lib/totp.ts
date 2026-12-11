@@ -95,10 +95,41 @@ export function buildOtpAuthUri(params: TotpParams): string {
   return `otpauth://totp/${cleanLabel}?${query.toString()}`;
 }
 
-export async function generateTotpCode(
+export interface TotpSnapshot {
+  code: string;
+  nextCode: string;
+  remainingSeconds: number;
+  period: number;
+  counter: number;
+  keyBits: number;
+}
+
+async function computeHotp(
+  cryptoKey: CryptoKey,
+  counter: number,
+  digits: 6 | 8
+): Promise<string> {
+  const counterBuf = new ArrayBuffer(8);
+  const view = new DataView(counterBuf);
+  view.setUint32(0, Math.floor(counter / 0x100000000), false);
+  view.setUint32(4, counter >>> 0, false);
+
+  const sig = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", cryptoKey, counterBuf));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binary =
+    ((sig[offset] & 0x7f) << 24) |
+    ((sig[offset + 1] & 0xff) << 16) |
+    ((sig[offset + 2] & 0xff) << 8) |
+    (sig[offset + 3] & 0xff);
+
+  const mod = Math.pow(10, digits);
+  return String(binary % mod).padStart(digits, "0");
+}
+
+export async function generateTotpSnapshot(
   params: Pick<TotpParams, "secret" | "algorithm" | "digits" | "period">,
   timestampMs = Date.now()
-): Promise<{ code: string; remainingSeconds: number; period: number }> {
+): Promise<TotpSnapshot> {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new Error("Web Crypto API is unavailable.");
 
@@ -108,11 +139,6 @@ export async function generateTotpCode(
   const counter = Math.floor(epochSeconds / period);
   const remainingSeconds = period - (epochSeconds % period);
 
-  const counterBuf = new ArrayBuffer(8);
-  const view = new DataView(counterBuf);
-  view.setUint32(0, Math.floor(counter / 0x100000000), false);
-  view.setUint32(4, counter >>> 0, false);
-
   const cryptoKey = await subtle.importKey(
     "raw",
     keyBytes.slice().buffer,
@@ -120,15 +146,30 @@ export async function generateTotpCode(
     false,
     ["sign"]
   );
-  const sig = new Uint8Array(await subtle.sign("HMAC", cryptoKey, counterBuf));
-  const offset = sig[sig.length - 1] & 0x0f;
-  const binary =
-    ((sig[offset] & 0x7f) << 24) |
-    ((sig[offset + 1] & 0xff) << 16) |
-    ((sig[offset + 2] & 0xff) << 8) |
-    (sig[offset + 3] & 0xff);
 
-  const mod = Math.pow(10, params.digits);
-  const code = String(binary % mod).padStart(params.digits, "0");
-  return { code, remainingSeconds, period };
+  const [code, nextCode] = await Promise.all([
+    computeHotp(cryptoKey, counter, params.digits),
+    computeHotp(cryptoKey, counter + 1, params.digits),
+  ]);
+
+  return {
+    code,
+    nextCode,
+    remainingSeconds,
+    period,
+    counter,
+    keyBits: keyBytes.length * 8,
+  };
+}
+
+export async function generateTotpCode(
+  params: Pick<TotpParams, "secret" | "algorithm" | "digits" | "period">,
+  timestampMs = Date.now()
+): Promise<{ code: string; remainingSeconds: number; period: number }> {
+  const snapshot = await generateTotpSnapshot(params, timestampMs);
+  return {
+    code: snapshot.code,
+    remainingSeconds: snapshot.remainingSeconds,
+    period: snapshot.period,
+  };
 }

@@ -5,53 +5,6 @@ import { ActionButton } from "@/components/ui/action-button";
 import { formatBytes } from "@/lib/format/file-size";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
-
-const copyByLocale = {
-  en: {
-    queueAria: "Image queue",
-    imageSingular: "image",
-    imagePlural: "images",
-    processing: (done: number, total: number) => `Processing · ${done} of ${total} finished`,
-    readyCount: (ready: number, failed: number) =>
-      `${ready} ready${failed ? ` · ${failed} failed` : ""}`,
-    settingsApplyAll: "Settings apply to every image",
-    addImages: "Add images",
-    retry: "Retry",
-    clearTitle: "Clear image queue",
-    creatingZip: "Creating ZIP…",
-    downloadAllZip: "Download all (.zip)",
-    processedAria: "Images processed",
-    statusReady: "Ready",
-    statusProcessing: "Processing…",
-    statusQueued: "Queued",
-    downloadTitle: (name: string) => `Download ${name}`,
-    removeTitle: (name: string) => `Remove ${name}`,
-    footerHint: "Click an image to compare its original and result.",
-    summaryReady: (ready: number) => `${ready} ready`,
-  },
-  id: {
-    queueAria: "Antrean gambar",
-    imageSingular: "gambar",
-    imagePlural: "gambar",
-    processing: (done: number, total: number) => `Memproses · ${done} dari ${total} selesai`,
-    readyCount: (ready: number, failed: number) =>
-      `${ready} siap${failed ? ` · ${failed} gagal` : ""}`,
-    settingsApplyAll: "Pengaturan berlaku untuk semua gambar",
-    addImages: "Tambah gambar",
-    retry: "Coba lagi",
-    clearTitle: "Kosongkan antrean gambar",
-    creatingZip: "Membuat ZIP…",
-    downloadAllZip: "Unduh semua (.zip)",
-    processedAria: "Gambar diproses",
-    statusReady: "Siap",
-    statusProcessing: "Memproses…",
-    statusQueued: "Dalam antrean",
-    downloadTitle: (name: string) => `Unduh ${name}`,
-    removeTitle: (name: string) => `Hapus ${name}`,
-    footerHint: "Klik gambar untuk membandingkan versi asli dan hasilnya.",
-    summaryReady: (ready: number) => `${ready} siap`,
-  },
-} as const;
 import type { BatchItem, BatchStatus } from "../hooks/use-image-batch";
 import type { ImageSource, ImageResult } from "../lib/process-image";
 
@@ -72,8 +25,8 @@ type Props = {
   onDownloadAll: () => void;
 };
 export function ImageBatchQueue(props: Props) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.imageCompressor.batchQueue;
   const { items, sources, results, statuses, errors, selectedId, busy } = props;
   const ready = Object.keys(results).length;
   const failed = Object.keys(errors).length;
@@ -86,33 +39,39 @@ export function ImageBatchQueue(props: Props) {
     0
   );
   return (
-    <section className="compressor-batch" aria-label={copy.queueAria}>
+    <section className="compressor-batch" aria-label={c.queueAria}>
       <div className="compressor-batch-heading">
         <div>
           <h2>
-            <Images size={17} /> {items.length} {items.length === 1 ? copy.imageSingular : copy.imagePlural}
+            <Images size={17} /> {items.length} {items.length === 1 ? c.imageSingular : c.imagePlural}
           </h2>
           <p role="status">
             {busy
-              ? copy.processing(ready + failed, items.length)
-              : copy.readyCount(ready, failed)}{" "}
-            · {copy.settingsApplyAll}
+              ? c.processing
+                  .replace("{done}", String(ready + failed))
+                  .replace("{total}", String(items.length))
+              : failed > 0
+                ? c.readyCountWithFailed
+                    .replace("{ready}", String(ready))
+                    .replace("{failed}", String(failed))
+                : c.readyCount.replace("{ready}", String(ready))}{" "}
+            · {c.settingsApplyAll}
           </p>
         </div>
         <div className="compressor-batch-actions">
           <ActionButton size="sm" onClick={props.onAdd}>
-            <Plus /> {copy.addImages}
+            <Plus /> {c.addImages}
           </ActionButton>
           {failed > 0 && !busy ? (
             <ActionButton size="sm" onClick={props.onRetry}>
-              <RotateCcw /> {copy.retry}
+              <RotateCcw /> {c.retry}
             </ActionButton>
           ) : null}
           <ActionButton
             size="sm"
             variant="danger"
             iconOnly
-            title={copy.clearTitle}
+            title={c.clearTitle}
             onClick={props.onClear}
           >
             <Trash2 />
@@ -124,7 +83,7 @@ export function ImageBatchQueue(props: Props) {
             onClick={props.onDownloadAll}
           >
             {props.zipping ? <LoaderCircle className="counter-spinner" /> : <Download />}{" "}
-            {props.zipping ? copy.creatingZip : copy.downloadAllZip}
+            {props.zipping ? c.creatingZip : c.downloadAllZip}
           </ActionButton>
         </div>
       </div>
@@ -132,7 +91,7 @@ export function ImageBatchQueue(props: Props) {
         className="compressor-batch-progress"
         max={items.length}
         value={ready + failed}
-        aria-label={copy.processedAria}
+        aria-label={c.processedAria}
       />
       <div className="compressor-batch-list">
         {items.map((item) => {
@@ -175,17 +134,17 @@ export function ImageBatchQueue(props: Props) {
                 {status === "error"
                   ? errors[item.id]
                   : status === "ready"
-                    ? copy.statusReady
+                    ? c.statusReady
                     : status === "processing"
-                      ? copy.statusProcessing
-                      : copy.statusQueued}
+                      ? c.statusProcessing
+                      : c.statusQueued}
               </span>
               <div className="compressor-batch-actions">
                 <ActionButton
                   size="sm"
                   variant="ghost"
                   iconOnly
-                  title={copy.downloadTitle(item.file.name)}
+                  title={c.downloadTitle.replace("{name}", item.file.name)}
                   disabled={!result}
                   onClick={() => result && downloadBlob(result.blob, result.name)}
                 >
@@ -195,7 +154,7 @@ export function ImageBatchQueue(props: Props) {
                   size="sm"
                   variant="danger"
                   iconOnly
-                  title={copy.removeTitle(item.file.name)}
+                  title={c.removeTitle.replace("{name}", item.file.name)}
                   onClick={() => props.onRemove(item.id)}
                 >
                   <Trash2 />
@@ -206,10 +165,11 @@ export function ImageBatchQueue(props: Props) {
         })}
       </div>
       <div className="compressor-batch-summary">
-        <span>{copy.footerHint}</span>
+        <span>{c.footerHint}</span>
         {ready ? (
           <strong>
-            {formatBytes(originalSize)} → {formatBytes(outputSize)} · {copy.summaryReady(ready)}
+            {formatBytes(originalSize)} → {formatBytes(outputSize)} ·{" "}
+            {c.summaryReady.replace("{ready}", String(ready))}
           </strong>
         ) : null}
       </div>

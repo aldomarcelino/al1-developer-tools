@@ -1,0 +1,12 @@
+{
+  "maxFileSizeError": "Pilih file maksimal 20 MB agar inspeksi hex tetap instan.",
+  "notFound": "Pola tidak ditemukan.",
+  "foundAt": "Ditemukan pada offset 0x{hex}.",
+  "title": "Penampil File Hex & Biner",
+  "openFile": "Buka File",
+  "bytesUnit": "byte",
+  "searchPlaceholder": "Cari hex (4D5A) atau teks",
+  "find": "Cari",
+  "prev512": "512B Sebelumnya",
+  "next512": "512B Berikutnya"
+}

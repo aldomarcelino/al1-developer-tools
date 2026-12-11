@@ -4,16 +4,16 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Archive,
-  CheckCircle2,
+  ArrowRight,
   Download,
   FileSliders,
   Grid2x2,
   List,
-  Lock,
   Presentation,
   RefreshCw,
   Scissors,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import type {
@@ -33,16 +33,27 @@ import {
 } from "@/lib/pptx-engine/workers/client";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
-import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
-import styles from "../styles.module.css";
+import styles from "../split-pptx.module.css";
+
+const STAGE_PROGRESS: Record<PptxProcessingStage, number> = {
+  reading: 15,
+  analyzing: 32,
+  "resolving-dependencies": 52,
+  building: 74,
+  validating: 90,
+  "preparing-download": 98,
+};
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -123,6 +134,12 @@ export function SplitPptxWorkspace() {
         setRangeInput("1");
       }
       setAllowOverlap(false);
+      showSnackbar(
+        copy.split.fileLoadedMsg
+          .replace("{name}", file.name)
+          .replace("{count}", String(info.slideCount)),
+        "success"
+      );
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not read presentation.";
       setErrorMsg(msg);
@@ -143,12 +160,18 @@ export function SplitPptxWorkspace() {
     setSelectedSlides([]);
     setResult(null);
     setErrorMsg(null);
+    showSnackbar(copy.split.fileRemovedMsg, "info");
   };
 
   const toggleSlide = (idx: number) => {
     setSelectedSlides((prev) =>
       prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx].sort((a, b) => a - b)
     );
+  };
+
+  const handleDownload = (blob: Blob, name: string) => {
+    downloadBlob(blob, name);
+    showSnackbar(copy.split.downloadStartedMsg.replace("{name}", name), "success");
   };
 
   const parsedRange = useMemo(() => {
@@ -218,81 +241,80 @@ export function SplitPptxWorkspace() {
     }
   };
 
+  const progressPct = stage ? STAGE_PROGRESS[stage] : 0;
+
   return (
-    <div className={`workspace-page page-width ${styles.workspace}`}>
-      <ToolHeader title={copy.split.title} toolSlug="split-pptx" />
+    <div className={`workspace-page page-width ${styles.scope}`}>
+      <ToolHeader
+        title={copy.split.title}
+        toolSlug="split-pptx"
+        icon={<Scissors size={24} />}
+      />
 
-      <div className={styles.privacyBanner}>
-        <Lock size={14} />
-        <span>{copy.privacyNote}</span>
-      </div>
-
-      {errorMsg && (
-        <div className={`${styles.alertBox} ${styles.alertError}`} role="alert">
-          <strong>{errorMsg}</strong>
-        </div>
-      )}
-
-      {/* Upload / File Summary */}
       {!inspection ? (
-        <DropArea
-          variant="centered"
-          accept=".pptx"
-          fileKind="doc"
-          title={copy.split.dropTitle}
-          hint={copy.split.dropHint}
-          buttonLabel={copy.split.browseLabel}
-          privacyLabel={copy.privacyNote}
-          loading={loadingFile}
-          onFiles={handleLoadFiles}
-        />
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="orange"
+            accept=".pptx"
+            fileKind="doc"
+            title={copy.split.dropTitle}
+            description={copy.split.subtitle}
+            hint={copy.split.dropHint}
+            buttonLabel={copy.split.browseLabel}
+            buttonIcon={<Upload size={15} />}
+            privacyLabel={copy.privacyNote}
+            loading={loadingFile}
+            onFiles={handleLoadFiles}
+          />
+          {errorMsg && (
+            <div className={styles.dropErrorWrap}>
+              <Alert variant="error" onDismiss={() => setErrorMsg(null)}>
+                {errorMsg}
+              </Alert>
+            </div>
+          )}
+        </div>
       ) : (
-        <>
-          <div className={styles.panel}>
-            <div className={styles.toolbar}>
-              <div className={styles.toolbarGroup}>
-                <Presentation size={20} />
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: "0.96rem" }}>{fileName}</div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                    {formatBytes(fileSize)} · {inspection.slideCount} {copy.slidesUnit} ·{" "}
-                    {inspection.dimensions.aspectLabel}
-                  </div>
+        <div className={styles.workspaceBody}>
+          {/* Loaded File Summary Bar */}
+          <div className={styles.fileBar}>
+            <div className={styles.fileMeta}>
+              <span className={styles.fileIconBadge} aria-hidden="true">
+                <Presentation size={18} />
+              </span>
+              <div className={styles.fileText}>
+                <div className={styles.fileName}>{fileName}</div>
+                <div className={styles.fileSub}>
+                  {formatBytes(fileSize)} · {inspection.slideCount} {copy.slidesUnit} ·{" "}
+                  {inspection.dimensions.aspectLabel}
                 </div>
-              </div>
-
-              <div className={styles.toolbarGroup}>
-                <input
-                  ref={replaceInputRef}
-                  type="file"
-                  accept=".pptx"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    const list = e.target.files ? Array.from(e.target.files) : [];
-                    if (list.length > 0) handleLoadFiles(list);
-                    e.target.value = "";
-                  }}
-                />
-                <ActionButton
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => replaceInputRef.current?.click()}
-                >
-                  <RefreshCw size={14} /> {copy.split.replaceFile}
-                </ActionButton>
-                <ActionButton size="sm" dangerHover onClick={handleRemoveFile}>
-                  <Trash2 size={14} /> {copy.split.removeFile}
-                </ActionButton>
               </div>
             </div>
 
-            {inspection.warnings.length > 0 && (
-              <div className={`${styles.alertBox} ${styles.alertWarn}`}>
-                {inspection.warnings.map((w, i) => (
-                  <div key={i}>{w}</div>
-                ))}
-              </div>
-            )}
+            <div className={styles.toolbarGroup}>
+              <input
+                ref={replaceInputRef}
+                type="file"
+                accept=".pptx"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const list = e.target.files ? Array.from(e.target.files) : [];
+                  if (list.length > 0) handleLoadFiles(list);
+                  e.target.value = "";
+                }}
+              />
+              <ActionButton
+                size="sm"
+                variant="secondary"
+                onClick={() => replaceInputRef.current?.click()}
+              >
+                <RefreshCw size={14} /> {copy.split.replaceFile}
+              </ActionButton>
+              <ActionButton size="sm" dangerHover onClick={handleRemoveFile}>
+                <Trash2 size={14} /> {copy.split.removeFile}
+              </ActionButton>
+            </div>
           </div>
 
           <div className={styles.splitLayout}>
@@ -300,10 +322,10 @@ export function SplitPptxWorkspace() {
             <section className={styles.panel} aria-label="Slide Organizer">
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
-                  <span className={styles.geoAccent} style={{ background: "var(--palette-orange)" }} />
+                  <span className={`${styles.geoAccent} ${styles.accentOrange}`} />
                   {inspection.slideCount} {copy.slidesUnit}
                   {mode === "extract" && (
-                    <span style={{ fontWeight: 600, color: "var(--muted)", fontSize: "0.85rem" }}>
+                    <span className={styles.selectedHint}>
                       ({selectedSlides.length} {copy.split.selectedCount})
                     </span>
                   )}
@@ -388,20 +410,25 @@ export function SplitPptxWorkspace() {
               <div className={viewMode === "grid" ? styles.slideGrid : styles.slideList}>
                 {inspection.slides.map((slide) => {
                   const isSelected = selectedSlides.includes(slide.index);
+                  const isSelectable = mode === "extract";
                   return (
                     <div
                       key={slide.index}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={mode === "extract" ? isSelected : undefined}
-                      className={`${styles.slideCard} ${
-                        mode === "extract" && isSelected ? styles.slideCardSelected : ""
-                      }`}
+                      role={isSelectable ? "button" : undefined}
+                      tabIndex={isSelectable ? 0 : undefined}
+                      aria-pressed={isSelectable ? isSelected : undefined}
+                      className={[
+                        styles.slideCard,
+                        isSelectable ? styles.slideCardSelectable : "",
+                        isSelectable && isSelected ? styles.slideCardSelected : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       onClick={() => {
-                        if (mode === "extract") toggleSlide(slide.index);
+                        if (isSelectable) toggleSlide(slide.index);
                       }}
                       onKeyDown={(e) => {
-                        if (mode === "extract" && (e.key === "Enter" || e.key === " ")) {
+                        if (isSelectable && (e.key === "Enter" || e.key === " ")) {
                           e.preventDefault();
                           toggleSlide(slide.index);
                         }
@@ -411,11 +438,14 @@ export function SplitPptxWorkspace() {
                         <span className={styles.slideNumberPill}>
                           <Presentation size={12} /> #{slide.index}
                         </span>
-                        {mode === "extract" && (
+                        {isSelectable && (
                           <Checkbox
                             checked={isSelected}
                             onChange={() => toggleSlide(slide.index)}
-                            aria-label={`Select slide ${slide.index}`}
+                            aria-label={copy.split.selectSlideAria.replace(
+                              "{index}",
+                              String(slide.index)
+                            )}
                           />
                         )}
                       </div>
@@ -449,103 +479,111 @@ export function SplitPptxWorkspace() {
             </section>
 
             {/* Right: Split Configuration & Output */}
-            <aside className={styles.panel} aria-label="Split Configuration">
+            <aside
+              className={`${styles.panel} ${styles.configPanel}`}
+              aria-label={copy.split.configHeading}
+            >
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
-                  <span className={styles.geoAccent} style={{ background: "var(--palette-green)" }} />
+                  <span className={`${styles.geoAccent} ${styles.accentGreen}`} />
                   <FileSliders size={16} />
-                  {copy.split.title}
+                  {copy.split.configHeading}
                 </h2>
               </div>
 
-              <SegmentedTabs
-                value={mode}
-                onChange={(val) => {
-                  setMode(val as SplitMode);
-                  setResult(null);
-                }}
-                options={[
-                  { value: "extract", label: copy.split.modes.extract },
-                  { value: "ranges", label: copy.split.modes.ranges },
-                  { value: "every-n", label: copy.split.modes.everyN },
-                  { value: "all", label: copy.split.modes.all },
-                ]}
-              />
+              <div className={styles.tabsWrap}>
+                <SegmentedTabs
+                  size="sm"
+                  mobileSize="xs"
+                  ariaLabel={copy.split.configHeading}
+                  value={mode}
+                  onChange={(val) => {
+                    setMode(val as SplitMode);
+                    setResult(null);
+                  }}
+                  options={[
+                    { value: "extract", label: copy.split.modes.extract },
+                    { value: "ranges", label: copy.split.modes.ranges },
+                    { value: "every-n", label: copy.split.modes.everyN },
+                    { value: "all", label: copy.split.modes.all },
+                  ]}
+                />
+              </div>
 
               {mode === "ranges" && (
-                <div className={styles.field}>
-                  <label className={styles.label}>{copy.split.rangeLabel}</label>
-                  <input
-                    className={styles.input}
+                <div className={styles.fieldBlock}>
+                  <TextField
+                    variant="basic"
+                    mono
+                    label={copy.split.rangeLabel}
+                    hint={copy.split.rangeHint}
                     value={rangeInput}
                     onChange={(e) => setRangeInput(e.target.value)}
                     placeholder={copy.split.rangePlaceholder}
+                    error={parsedRange.errors.length > 0 ? parsedRange.errors.join(" ") : null}
                   />
-                  {parsedRange.errors.length > 0 && (
-                    <div className={`${styles.alertBox} ${styles.alertError}`}>
-                      {parsedRange.errors.map((err, i) => (
-                        <div key={i}>{err}</div>
-                      ))}
-                    </div>
-                  )}
+
                   {parsedRange.overlaps.length > 0 && (
-                    <div className={`${styles.alertBox} ${styles.alertWarn}`}>
-                      <div>{parsedRange.overlaps.join("; ")}</div>
-                      <label className={styles.checkboxLabel}>
-                        <Checkbox
-                          checked={allowOverlap}
-                          onChange={(e) => setAllowOverlap(e.target.checked)}
-                        />
-                        {copy.split.allowOverlapLabel}
-                      </label>
-                    </div>
+                    <Alert variant="warning">
+                      <div className={styles.fieldBlock}>
+                        <span>{parsedRange.overlaps.join("; ")}</span>
+                        <label className={styles.checkboxLabel}>
+                          <Checkbox
+                            checked={allowOverlap}
+                            onChange={(e) => setAllowOverlap(e.target.checked)}
+                          />
+                          {copy.split.allowOverlapLabel}
+                        </label>
+                      </div>
+                    </Alert>
                   )}
                 </div>
               )}
 
               {mode === "every-n" && (
-                <div className={styles.field}>
-                  <label className={styles.label}>{copy.split.everyNLabel}</label>
-                  <NumberInput
-                    value={everyN}
-                    min={1}
-                    max={inspection.slideCount}
-                    step={1}
-                    onChange={(e) => setEveryN(Math.max(1, Number(e.target.value) || 1))}
-                  />
-                  <div style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
-                    {(everyNFileCount === 1
-                      ? copy.split.everyNPreviewSingular
-                      : copy.split.everyNPreviewPlural
-                    )
-                      .replace("{files}", String(everyNFileCount))
-                      .replace("{perFile}", String(everyN))}
-                  </div>
-                </div>
+                <TextField
+                  variant="basic"
+                  mono
+                  type="number"
+                  className={styles.numberFieldClean}
+                  label={copy.split.everyNLabel}
+                  value={everyN}
+                  min={1}
+                  max={inspection.slideCount}
+                  step={1}
+                  onWheel={(e) => e.currentTarget.blur()}
+                  onChange={(e) => setEveryN(Math.max(1, Number(e.target.value) || 1))}
+                  hint={(everyNFileCount === 1
+                    ? copy.split.everyNPreviewSingular
+                    : copy.split.everyNPreviewPlural
+                  )
+                    .replace("{files}", String(everyNFileCount))
+                    .replace("{perFile}", String(everyN))}
+                />
               )}
 
               {mode === "all" && (
-                <div className={`${styles.alertBox}`}>
+                <Alert variant="info">
                   {(inspection.slideCount === 1
                     ? copy.split.allPreviewSingular
                     : copy.split.allPreviewPlural
                   ).replace("{total}", String(inspection.slideCount))}
-                </div>
+                </Alert>
               )}
 
-              <div className={styles.field}>
-                <label className={styles.label}>{copy.split.outputPrefixLabel}</label>
-                <input
-                  className={styles.input}
-                  value={outputPrefix}
-                  onChange={(e) => setOutputPrefix(e.target.value)}
-                />
-              </div>
+              <TextField
+                variant="basic"
+                mono
+                label={copy.split.outputPrefixLabel}
+                value={outputPrefix}
+                placeholder={copy.split.outputPrefixPlaceholder}
+                onChange={(e) => setOutputPrefix(e.target.value)}
+              />
 
               {processing && stage ? (
-                <div className={`${styles.alertBox} ${styles.alertWarn}`}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong>{copy.stages[stage]}</strong>
+                <div className={styles.progressCard} role="status" aria-live="polite">
+                  <div className={styles.progressHeader}>
+                    <span className={styles.progressTitle}>{copy.stages[stage]}</span>
                     <ActionButton
                       size="sm"
                       dangerHover
@@ -554,7 +592,15 @@ export function SplitPptxWorkspace() {
                       <X size={14} /> {copy.cancel}
                     </ActionButton>
                   </div>
-                  {stageDetail && <span style={{ fontSize: "0.8rem" }}>{stageDetail}</span>}
+                  <div className={styles.progressTrack} aria-hidden="true">
+                    <div
+                      className={styles.progressFill}
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  {stageDetail && (
+                    <span className={styles.progressDetail}>{stageDetail}</span>
+                  )}
                 </div>
               ) : (
                 <ActionButton
@@ -568,59 +614,50 @@ export function SplitPptxWorkspace() {
 
               {/* Completion Summary */}
               {result && (
-                <div className={`${styles.alertBox} ${styles.alertSuccess}`}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 800 }}>
-                    <CheckCircle2 size={18} />
-                    <span>{copy.split.resultTitle}</span>
-                  </div>
+                <div className={styles.resultSection}>
+                  <Alert variant="success" title={copy.split.resultTitle}>
+                    {result.artifacts.length} {copy.split.generatedFiles.toLowerCase()}
+                  </Alert>
 
                   <div className={styles.statsGrid}>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.split.originalSlides}</span>
-                      <span className={styles.statValue}>{result.originalSlideCount}</span>
-                    </div>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.split.outputSlides}</span>
-                      <span className={styles.statValue}>{result.totalOutputSlides}</span>
-                    </div>
-                    <div className={styles.statCard}>
-                      <span className={styles.statLabel}>{copy.split.generatedFiles}</span>
-                      <span className={styles.statValue}>{result.artifacts.length}</span>
-                    </div>
+                    <StatTile
+                      label={copy.split.originalSlides}
+                      value={result.originalSlideCount}
+                    />
+                    <StatTile
+                      label={copy.split.outputSlides}
+                      value={result.totalOutputSlides}
+                      tone="mint"
+                    />
+                    <StatTile
+                      label={copy.split.generatedFiles}
+                      value={result.artifacts.length}
+                      tone="lime"
+                    />
                   </div>
 
                   {result.zipBlob && result.zipFileName && (
                     <ActionButton
                       variant="primary"
-                      onClick={() => downloadBlob(result.zipBlob!, result.zipFileName!)}
+                      onClick={() => handleDownload(result.zipBlob!, result.zipFileName!)}
                     >
                       <Archive size={16} /> {copy.downloadZip} ({formatBytes(result.zipBlob.size)})
                     </ActionButton>
                   )}
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <div className={styles.artifactList}>
                     {result.artifacts.map((art) => (
-                      <div
-                        key={art.fileName}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: "8px",
-                          padding: "6px 8px",
-                          borderRadius: "8px",
-                          background: "var(--surface)",
-                          border: "1px solid var(--outline)",
-                          fontSize: "0.8rem",
-                        }}
-                      >
-                        <span style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {art.fileName} ({art.slideCount} {copy.slidesUnit} · {formatBytes(art.size)})
-                        </span>
+                      <div key={art.fileName} className={styles.artifactRow}>
+                        <div className={styles.artifactInfo}>
+                          <span className={styles.artifactName}>{art.fileName}</span>
+                          <span className={styles.artifactMeta}>
+                            {art.slideCount} {copy.slidesUnit} · {formatBytes(art.size)}
+                          </span>
+                        </div>
                         <ActionButton
                           size="sm"
                           variant="secondary"
-                          onClick={() => downloadBlob(art.blob, art.fileName)}
+                          onClick={() => handleDownload(art.blob, art.fileName)}
                         >
                           <Download size={14} /> {copy.download}
                         </ActionButton>
@@ -628,19 +665,37 @@ export function SplitPptxWorkspace() {
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                  <div className={styles.resultFooter}>
                     <ActionButton size="sm" variant="secondary" onClick={handleRemoveFile}>
                       {copy.startOver}
                     </ActionButton>
-                    <Link href="/tools/merge-pptx" style={{ fontSize: "0.82rem", fontWeight: 700 }}>
-                      {copy.split.crossLinkLabel} →
+                    <Link href="/tools/merge-pptx" className={styles.crossLink}>
+                      {copy.split.crossLinkLabel} <ArrowRight size={14} />
                     </Link>
                   </div>
                 </div>
               )}
             </aside>
           </div>
-        </>
+
+          {/* Inline status/validation alerts placed below the two-column workspace */}
+          {(errorMsg || inspection.warnings.length > 0) && (
+            <div className={styles.alertsStack}>
+              {errorMsg && (
+                <Alert variant="error" onDismiss={() => setErrorMsg(null)}>
+                  {errorMsg}
+                </Alert>
+              )}
+              {inspection.warnings.length > 0 && (
+                <Alert variant="warning">
+                  {inspection.warnings.map((w, i) => (
+                    <div key={i}>{w}</div>
+                  ))}
+                </Alert>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

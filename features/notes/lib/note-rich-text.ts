@@ -2,7 +2,10 @@ export interface NoteRichNode {
   type: string;
   text?: string;
   attrs?: Record<string, string | number | boolean | null>;
-  marks?: { type: string }[];
+  marks?: {
+    type: string;
+    attrs?: Record<string, string | number | boolean | null>;
+  }[];
   content?: NoteRichNode[];
 }
 export interface NoteRichDocument extends NoteRichNode {
@@ -21,7 +24,29 @@ const blocks = new Set([
   "image",
 ]);
 const inline = new Set(["text", "hardBreak"]);
-const marks = new Set(["bold", "italic", "strike", "underline", "code"]);
+const marks = new Set(["bold", "italic", "strike", "underline", "code", "link"]);
+
+export function isSafeLinkHref(href: unknown): href is string {
+  if (typeof href !== "string") return false;
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  try {
+    const url = new URL(trimmed);
+    return ["http:", "https:", "mailto:", "tel:"].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeLinkHref(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) {
+    return isSafeLinkHref(trimmed) ? trimmed : null;
+  }
+  const withProto = `https://${trimmed}`;
+  return isSafeLinkHref(withProto) ? withProto : null;
+}
 
 export function isSafeImageSrc(src: unknown): src is string {
   if (typeof src !== "string") return false;
@@ -92,7 +117,7 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
         type !== "text" ||
         parent === "codeBlock" ||
         !Array.isArray(n.marks) ||
-        n.marks.length > 5
+        n.marks.length > 6
       )
         throw new Error("Invalid text formatting.");
       node.marks = n.marks.map((m: unknown) => {
@@ -101,9 +126,25 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
           typeof m !== "object" ||
           !("type" in m) ||
           typeof m.type !== "string" ||
-          !marks.has(m.type) ||
-          Object.keys(m).some((key) => key !== "type")
+          !marks.has(m.type)
         )
+          throw new Error("Unsupported text formatting.");
+        if (m.type === "link") {
+          const markObj = m as Record<string, unknown>;
+          const markAttrs = markObj.attrs as Record<string, unknown> | undefined;
+          if (!markAttrs || !isSafeLinkHref(markAttrs.href)) {
+            throw new Error("Invalid or unsafe link URL.");
+          }
+          return {
+            type: "link",
+            attrs: {
+              href: (markAttrs.href as string).trim(),
+              target: "_blank",
+              rel: "noopener noreferrer nofollow",
+            },
+          };
+        }
+        if (Object.keys(m).some((key) => key !== "type"))
           throw new Error("Unsupported text formatting.");
         return { type: m.type };
       });

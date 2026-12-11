@@ -5,6 +5,8 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { Snackbar } from "@/components/ui/snackbar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
@@ -36,146 +38,9 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    initialNotice: "Sample comparison loaded. Click 'Compare Diff' to view changes.",
-    compareError: "Could not compare these inputs.",
-    swappedNotice: "Swapped original and modified contents.",
-    modeSwitched: (m: string) => `Switched to ${m.toUpperCase()} comparison mode.`,
-    copiedDiff: "Unified diff copied to clipboard.",
-    copyFailed: "Failed to copy diff.",
-    fileTooLarge: "Please choose a file smaller than 2 MB.",
-    loadedFile: (name: string) => `Loaded "${name}".`,
-    readError: "Could not read uploaded file.",
-    typeLabel: "Type",
-    typeOptions: [
-      { value: "text", label: "Plain Text" },
-      { value: "json", label: "JSON Data" },
-    ],
-    viewLabel: "View",
-    viewOptions: [
-      { value: "split", label: "Side-by-side" },
-      { value: "unified", label: "Unified" },
-    ],
-    swapTitle: "Swap Original & Modified inputs",
-    swap: "Swap",
-    clearedBoth: "Cleared both inputs.",
-    clearTitle: "Clear both inputs",
-    clear: "Clear",
-    diffGenerated: "Diff generated.",
-    compareTitle: "Compare inputs and view diff",
-    compareBtn: (n: number) => `Compare Diff (${n} changes)`,
-    identicalPill: "✓ Identical",
-    copyDiffTitle: "Copy unified diff output",
-    copied: "Copied!",
-    copyDiff: "Copy Diff",
-    backTitle: "Return to edit inputs",
-    backBtn: "Back to Inputs",
-    ignoreWhitespace: "Ignore whitespace",
-    ignoreCase: "Ignore letter case",
-    sortJson: "Sort JSON keys (Semantic)",
-    origTab: (n: number) => `Original (${n} lines)`,
-    modTab: (n: number) => `Modified (${n} lines)`,
-    origHeader: "Original (Before)",
-    modHeader: "Modified (After)",
-    uploadOrigTitle: "Upload original file",
-    clearOrigTitle: "Clear original text",
-    uploadModTitle: "Upload modified file",
-    clearModTitle: "Clear modified text",
-    origPlaceholder: "Paste or type original text / JSON...",
-    modPlaceholder: "Paste or type modified text / JSON...",
-    origAria: "Original text input",
-    modAria: "Modified text input",
-    linesCount: (n: number) => `${n} lines`,
-    origLabel: "Original",
-    modLabel: "Modified",
-    splitTitle: "Side-by-Side Comparison (50 / 50)",
-    unifiedTitle: "Unified Diff Sequence",
-    identicalMsg: "Content is 100% identical",
-    modifiedMsg: (n: number) => `${n} line${n > 1 ? "s" : ""} modified`,
-    statsFooter: (add: number, del: number) => ({ add: `Additions: +${add}`, del: `Deletions: -${del}` }),
-    docsTitle: "Compare Text and JSON with Confidence",
-    docsDesc:
-      "Whether debugging API payload changes, reviewing config files, or inspecting prose modifications, the Diff Viewer gives you precision at line level.",
-    semanticTitle: "Semantic JSON Sorting",
-    semanticDesc:
-      "When enabled, JSON keys are sorted alphabetically before comparison. This prevents false positives caused solely by reordered keys in your objects.",
-    privacyTitle: "100% Client-Side Privacy",
-    privacyDesc:
-      "Your sensitive tokens, secret configs, and proprietary code never touch our servers. All diff calculations run locally in your browser.",
-  },
-  id: {
-    initialNotice: "Contoh perbandingan sudah dimuat. Klik 'Bandingkan' untuk melihat perbedaannya.",
-    compareError: "Input ini tidak dapat dibandingkan.",
-    swappedNotice: "Teks awal dan teks revisi berhasil ditukar.",
-    modeSwitched: (m: string) => `Beralih ke mode perbandingan ${m.toUpperCase()}.`,
-    copiedDiff: "Hasil diff berhasil disalin ke clipboard.",
-    copyFailed: "Gagal menyalin hasil diff.",
-    fileTooLarge: "Pilih file dengan ukuran di bawah 2 MB.",
-    loadedFile: (name: string) => `Berhasil memuat "${name}".`,
-    readError: "File yang diunggah tidak dapat dibaca.",
-    typeLabel: "Format",
-    typeOptions: [
-      { value: "text", label: "Teks Biasa" },
-      { value: "json", label: "Data JSON" },
-    ],
-    viewLabel: "Tampilan",
-    viewOptions: [
-      { value: "split", label: "Berdampingan" },
-      { value: "unified", label: "Menyatu" },
-    ],
-    swapTitle: "Tukar isi Teks Awal & Teks Revisi",
-    swap: "Tukar",
-    clearedBoth: "Kedua kolom input sudah dibersihkan.",
-    clearTitle: "Bersihkan kedua input",
-    clear: "Bersihkan",
-    diffGenerated: "Perbandingan selesai dibuat.",
-    compareTitle: "Bandingkan kedua input dan lihat perubahannya",
-    compareBtn: (n: number) => `Bandingkan (${n} perubahan)`,
-    identicalPill: "✓ Identik",
-    copyDiffTitle: "Salin hasil unified diff",
-    copied: "Tersalin!",
-    copyDiff: "Salin Diff",
-    backTitle: "Kembali untuk mengubah input",
-    backBtn: "Edit Input",
-    ignoreWhitespace: "Abaikan spasi",
-    ignoreCase: "Abaikan huruf besar/kecil",
-    sortJson: "Urutkan key JSON (Semantik)",
-    origTab: (n: number) => `Awal (${n} baris)`,
-    modTab: (n: number) => `Revisi (${n} baris)`,
-    origHeader: "Teks Awal (Sebelum)",
-    modHeader: "Teks Revisi (Sesudah)",
-    uploadOrigTitle: "Unggah file awal",
-    clearOrigTitle: "Bersihkan teks awal",
-    uploadModTitle: "Unggah file revisi",
-    clearModTitle: "Bersihkan teks revisi",
-    origPlaceholder: "Tempel atau ketik teks / JSON awal...",
-    modPlaceholder: "Tempel atau ketik teks / JSON revisi...",
-    origAria: "Input teks awal",
-    modAria: "Input teks revisi",
-    linesCount: (n: number) => `${n} baris`,
-    origLabel: "Awal",
-    modLabel: "Revisi",
-    splitTitle: "Perbandingan Berdampingan (50 / 50)",
-    unifiedTitle: "Urutan Diff Menyatu",
-    identicalMsg: "Kedua isi sama persis (100% identik)",
-    modifiedMsg: (n: number) => `${n} baris berubah`,
-    statsFooter: (add: number, del: number) => ({ add: `Penambahan: +${add}`, del: `Penghapusan: -${del}` }),
-    docsTitle: "Bandingkan Teks dan JSON dengan Akurat",
-    docsDesc:
-      "Baik saat melacak perubahan payload API, meninjau file konfigurasi, maupun memeriksa revisi naskah, Diff Viewer menampilkan perbedaan hingga tingkat baris.",
-    semanticTitle: "Pengurutan JSON Semantik",
-    semanticDesc:
-      "Saat diaktifkan, key JSON diurutkan sesuai abjad sebelum dibandingkan agar perubahan urutan key saja tidak terbaca sebagai perbedaan.",
-    privacyTitle: "100% Diproses di Browser",
-    privacyDesc:
-      "Token, konfigurasi rahasia, maupun kode internal Anda tidak pernah dikirim ke server. Semua perbandingan berjalan lokal di perangkat Anda.",
-  },
-} as const;
-
 export function DiffWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.diffViewer;
   const [screen, setScreen] = useState<"input" | "diff">("input");
   const [mode, setMode] = useState<"text" | "json">("text");
   const [view, setView] = useState<"split" | "unified">("split");
@@ -187,6 +52,7 @@ export function DiffWorkspace() {
   const [copied, setCopied] = useState(false);
   const [mobileTab, setMobileTab] = useState<"original" | "modified">("original");
   const [notice, setNoticeWithTimeout] = useNotice(c.initialNotice);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const uploadOrigRef = useRef<HTMLInputElement>(null);
   const uploadModRef = useRef<HTMLInputElement>(null);
@@ -233,7 +99,7 @@ export function DiffWorkspace() {
       setOriginal(sampleOriginalText);
       setModified(sampleModifiedText);
     }
-    setNoticeWithTimeout(c.modeSwitched(m));
+    setNoticeWithTimeout(c.modeSwitched.replace("{m}", m.toUpperCase()));
   };
 
   const handleCopyDiff = async () => {
@@ -271,7 +137,7 @@ export function DiffWorkspace() {
       const text = await file.text();
       if (target === "orig") setOriginal(text);
       else setModified(text);
-      setNoticeWithTimeout(c.loadedFile(file.name));
+      setNoticeWithTimeout(c.loadedFile.replace("{name}", file.name));
     } catch {
       setNoticeWithTimeout(c.readError);
     } finally {
@@ -303,64 +169,77 @@ export function DiffWorkspace() {
 
       {/* Unified Workspace Toolbar */}
       <div className="workspace-toolbar">
+        {/* Left Action Group - Primary & Editor Actions */}
         <div className="toolbar-group">
-          <CustomSelect
-            label={c.typeLabel}
-            value={mode}
-            onChange={handleModeChange}
-            options={[...c.typeOptions]}
-          />
-
-          {screen === "diff" && (
-            <CustomSelect
-              label={c.viewLabel}
-              value={view}
-              onChange={(v) => setView(v as "split" | "unified")}
-              options={[...c.viewOptions]}
-            />
-          )}
-
-          <ActionButton
-            variant="secondary"
-            onClick={handleSwap}
-            title={c.swapTitle}
-          >
-            <ArrowLeftRight size={14} />
-            {c.swap}
-          </ActionButton>
-
-          {screen === "input" && (
-            <ActionButton
-              variant="danger"
-              onClick={() => {
-                setOriginal("");
-                setModified("");
-                setNoticeWithTimeout(c.clearedBoth);
-              }}
-              title={c.clearTitle}
-            >
-              <Trash2 size={14} />
-              {c.clear}
-            </ActionButton>
+          {screen === "input" ? (
+            <>
+              <ActionButton
+                variant="primary"
+                disabled={Boolean(comparison.error)}
+                onClick={() => {
+                  setScreen("diff");
+                  showSnackbar(c.diffGenerated, "success");
+                }}
+                title={c.compareTitle}
+              >
+                <Play size={14} />
+                {c.compareBtn.replace("{n}", String(stats.totalChanges))}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                onClick={handleSwap}
+                title={c.swapTitle}
+              >
+                <ArrowLeftRight size={14} />
+                {c.swap}
+              </ActionButton>
+              <ActionButton
+                variant="danger"
+                onClick={() => {
+                  setOriginal("");
+                  setModified("");
+                  setNoticeWithTimeout(c.clearedBoth);
+                }}
+                title={c.clearTitle}
+              >
+                <Trash2 size={14} />
+                {c.clear}
+              </ActionButton>
+            </>
+          ) : (
+            <>
+              <ActionButton
+                variant="primary"
+                onClick={() => setScreen("input")}
+                title={c.backTitle}
+              >
+                <ArrowLeft size={14} />
+                {c.backBtn}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                success={copied}
+                onClick={handleCopyDiff}
+                title={c.copyDiffTitle}
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? c.copied : c.copyDiff}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                onClick={handleSwap}
+                title={c.swapTitle}
+              >
+                <ArrowLeftRight size={14} />
+                {c.swap}
+              </ActionButton>
+            </>
           )}
         </div>
 
-        {/* Right Action Group - Consistent Positions */}
+        {/* Right Group - Stats & Configuration */}
         <div className="toolbar-group">
-          {screen === "input" ? (
-            <ActionButton
-              variant="primary"
-              disabled={Boolean(comparison.error)}
-              onClick={() => {
-                setScreen("diff");
-                setNoticeWithTimeout(c.diffGenerated);
-              }}
-              title={c.compareTitle}
-            >
-              <Play size={14} />
-              {c.compareBtn(stats.totalChanges)}
-            </ActionButton>
-          ) : (
+          {screen === "diff" && (
             <>
               <div className="diff-stats-pills">
                 {stats.totalChanges === 0 ? (
@@ -372,25 +251,21 @@ export function DiffWorkspace() {
                   </>
                 )}
               </div>
-              <ActionButton
-                variant="secondary"
-                success={copied}
-                onClick={handleCopyDiff}
-                title={c.copyDiffTitle}
-              >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                {copied ? c.copied : c.copyDiff}
-              </ActionButton>
-              <ActionButton
-                variant="primary"
-                onClick={() => setScreen("input")}
-                title={c.backTitle}
-              >
-                <ArrowLeft size={14} />
-                {c.backBtn}
-              </ActionButton>
+              <CustomSelect
+                label={c.viewLabel}
+                value={view}
+                onChange={(v) => setView(v as "split" | "unified")}
+                options={[...c.viewOptions]}
+              />
             </>
           )}
+
+          <CustomSelect
+            label={c.typeLabel}
+            value={mode}
+            onChange={handleModeChange}
+            options={[...c.typeOptions]}
+          />
         </div>
       </div>
 
@@ -432,13 +307,13 @@ export function DiffWorkspace() {
               aria-pressed={mobileTab === "original"}
               onClick={() => setMobileTab("original")}
             >
-              {c.origTab(origLineCount)}
+              {c.origTab.replace("{n}", String(origLineCount))}
             </button>
             <button
               aria-pressed={mobileTab === "modified"}
               onClick={() => setMobileTab("modified")}
             >
-              {c.modTab(modLineCount)}
+              {c.modTab.replace("{n}", String(modLineCount))}
             </button>
           </div>
 
@@ -487,7 +362,7 @@ export function DiffWorkspace() {
                 />
               </div>
               <div className="editor-footer">
-                <span>{c.linesCount(origLineCount)}</span>
+                <span>{c.linesCount.replace("{n}", String(origLineCount))}</span>
                 <span>{c.origLabel}</span>
               </div>
             </section>
@@ -535,7 +410,7 @@ export function DiffWorkspace() {
                 />
               </div>
               <div className="editor-footer">
-                <span>{c.linesCount(modLineCount)}</span>
+                <span>{c.linesCount.replace("{n}", String(modLineCount))}</span>
                 <span>{c.modLabel}</span>
               </div>
             </section>
@@ -555,12 +430,14 @@ export function DiffWorkspace() {
               <span>
                 {stats.totalChanges === 0
                   ? c.identicalMsg
-                  : c.modifiedMsg(stats.totalChanges)}
+                  : c.modifiedMsg.replace("{n}", String(stats.totalChanges))}
               </span>
             </div>
           </div>
 
-          <div className="diff-table-wrapper">
+          <div
+            className={`diff-table-wrapper ${view === "split" ? "diff-table-wrapper--split" : ""}`}
+          >
             {view === "split" ? (
               /* Side By Side Table with Fixed 50/50 Colgroup */
               <table className="diff-table">
@@ -688,8 +565,8 @@ export function DiffWorkspace() {
 
           <div className="editor-footer" style={{ justifyContent: "space-between" }}>
             <span>
-              {c.statsFooter(stats.additions, stats.deletions).add} <i></i>{" "}
-              {c.statsFooter(stats.additions, stats.deletions).del}
+              {c.statsFooter.add.replace("{add}", String(stats.additions))} <i></i>{" "}
+              {c.statsFooter.del.replace("{del}", String(stats.deletions))}
             </span>
           </div>
         </section>
@@ -732,6 +609,7 @@ export function DiffWorkspace() {
           </p>
         </div>
       </section>
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

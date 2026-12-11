@@ -14,42 +14,13 @@ import { SUPPORTED_LANGUAGES } from "../lib/voice-languages";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../voice-studio.module.css";
 
-const copyByLocale = {
-  en: {
-    sttTitle: "Speech to Text & Voice Dictation",
-    sttFull: "Speech to Text",
-    sttShort: "Dictation",
-    sttSuffix: " (Dictation)",
-    ttsTitle: "Text to Speech & Voice Reader",
-    ttsFull: "Text to Speech",
-    ttsShort: "Reader",
-    ttsSuffix: " (Reader)",
-    modeAria: "Voice Studio Mode",
-    langLabel: "Language:",
-    langAria: "Dictation and voice reading language",
-  },
-  id: {
-    sttTitle: "Suara ke Teks & Dikte Suara",
-    sttFull: "Suara ke Teks",
-    sttShort: "Dikte",
-    sttSuffix: " (Dikte)",
-    ttsTitle: "Teks ke Suara & Pembaca Teks",
-    ttsFull: "Teks ke Suara",
-    ttsShort: "Pembaca",
-    ttsSuffix: " (Pembaca)",
-    modeAria: "Mode Voice Studio",
-    langLabel: "Bahasa:",
-    langAria: "Bahasa dikte dan pembacaan suara",
-  },
-} as const;
-
 export interface VoiceStudioCoreProps {
   defaultMode?: "stt" | "tts";
 }
 
 export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.voiceStudio.core;
   const [mode, setMode] = useState<"stt" | "tts">(defaultMode);
   const [text, setText] = useState<string>("");
   const [selectedText, setSelectedText] = useState<string>("");
@@ -64,25 +35,25 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
   const modeOptions: TabOption<"stt" | "tts">[] = [
     {
       value: "stt",
-      title: copy.sttTitle,
+      title: c.sttTitle,
       label: (
         <span className={styles.tabContent}>
           <Mic size={15} className={styles.tabIcon} />
-          <span className={styles.tabLabelFull}>{copy.sttFull}</span>
-          <span className={styles.tabLabelShort}>{copy.sttShort}</span>
-          <span className={styles.tabSuffix}>{copy.sttSuffix}</span>
+          <span className={styles.tabLabelFull}>{c.sttFull}</span>
+          <span className={styles.tabLabelShort}>{c.sttShort}</span>
+          <span className={styles.tabSuffix}>{c.sttSuffix}</span>
         </span>
       ),
     },
     {
       value: "tts",
-      title: copy.ttsTitle,
+      title: c.ttsTitle,
       label: (
         <span className={styles.tabContent}>
           <Volume2 size={15} className={styles.tabIcon} />
-          <span className={styles.tabLabelFull}>{copy.ttsFull}</span>
-          <span className={styles.tabLabelShort}>{copy.ttsShort}</span>
-          <span className={styles.tabSuffix}>{copy.ttsSuffix}</span>
+          <span className={styles.tabLabelFull}>{c.ttsFull}</span>
+          <span className={styles.tabLabelShort}>{c.ttsShort}</span>
+          <span className={styles.tabSuffix}>{c.ttsSuffix}</span>
         </span>
       ),
     },
@@ -188,7 +159,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
 
       <ToolHeader
-        title={mode === "stt" ? copy.sttTitle : copy.ttsTitle}
+        title={mode === "stt" ? c.sttTitle : c.ttsTitle}
         icon={mode === "stt" ? <Mic size={24} /> : <Volume2 size={24} />}
       />
 
@@ -200,7 +171,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
             onChange={handleModeSwitch}
             options={modeOptions}
             size="md"
-            ariaLabel={copy.modeAria}
+            ariaLabel={c.modeAria}
           />
         </div>
 
@@ -213,8 +184,8 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
               setLanguage(val);
             }}
             options={languageOptions}
-            label={copy.langLabel}
-            ariaLabel={copy.langAria}
+            label={c.langLabel}
+            ariaLabel={c.langAria}
           />
         </div>
       </div>

@@ -11,6 +11,12 @@ import {
   ChevronRight,
   GitMerge,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { FloatingPanel } from "@/components/ui/floating-panel";
+import { TextField } from "@/components/ui/text-field";
 import { DIALECTS } from "../lib/dialects";
 import { useI18n } from "@/lib/i18n/context";
 import type {
@@ -41,6 +47,7 @@ interface PropertiesInspectorProps {
   onDeleteRel: (relId: string) => void;
   onConvertManyToMany: (relId: string) => void;
   onAddIndex: (tableId: string, colId: string) => void;
+  className?: string;
 }
 
 const COLORS: { key: TableColorKey; hex: string }[] = [
@@ -69,450 +76,432 @@ export function PropertiesInspector({
   onDeleteRel,
   onConvertManyToMany,
   onAddIndex,
+  className = "",
 }: PropertiesInspectorProps) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.inspector;
   const dialectSpec = DIALECTS[project.dialect];
   const tableMap = new Map(project.tables.map((tbl) => [tbl.id, tbl]));
 
+  const refActionOptions = dialectSpec.supportedReferentialActions.map((act) => ({
+    value: act,
+    label: act,
+  }));
+
   return (
-    <aside className={s.sidebarCard} aria-label={copy.ariaLabel}>
-      <div className={s.sidebarHeader}>
-        <span>{copy.title}</span>
-        <div style={{ display: "flex", gap: 4 }}>
-          <button
-            type="button"
-            className={`${s.iconBtn} ${learningMode ? s.iconBtnActive : ""}`}
+    <FloatingPanel
+      className={className}
+      ariaLabel={copy.ariaLabel}
+      title={copy.title}
+      headerActions={
+        <>
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            active={learningMode}
             onClick={onToggleLearningMode}
             title={copy.toggleLearnTitle}
           >
             <GraduationCap size={13} />
             {copy.learn}
-          </button>
-          <button type="button" className={s.iconBtn} onClick={onCollapse} title={copy.collapseTitle}>
+          </ActionButton>
+          <ActionButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            onClick={onCollapse}
+            title={copy.collapseTitle}
+            aria-label={copy.collapseTitle}
+          >
             <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
-
-      <div className={s.sidebarBody}>
-        {/* Relationship Inspector */}
-        {selectedRel && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>{copy.relationshipTitle}</div>
-            <div style={{ fontFamily: "var(--font-code)", fontSize: "0.78rem" }}>
-              {tableMap.get(selectedRel.sourceTableId)?.name} →{" "}
-              {tableMap.get(selectedRel.targetTableId)?.name}
-            </div>
-
-            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-              {copy.cardinalityLabel}
-              <select
-                className={s.selectInput}
-                style={{ width: "100%", marginTop: 4 }}
-                value={selectedRel.cardinality}
-                onChange={(e) =>
-                  onUpdateRel(selectedRel.id, (r) => ({
-                    ...r,
-                    cardinality: e.target.value as Cardinality,
-                  }))
-                }
-              >
-                <option value="1:n">{copy.oneToMany}</option>
-                <option value="1:1">{copy.oneToOne}</option>
-                <option value="n:m">{copy.manyToMany}</option>
-              </select>
-            </label>
-
-            {selectedRel.cardinality === "n:m" && (
-              <button
-                type="button"
-                className={`${s.iconBtn} ${s.iconBtnActive}`}
-                onClick={() => onConvertManyToMany(selectedRel.id)}
-              >
-                <GitMerge size={14} /> {copy.generateJunction}
-              </button>
-            )}
-
-            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-              {copy.onDelete}
-              <select
-                className={s.selectInput}
-                style={{ width: "100%", marginTop: 4 }}
-                value={selectedRel.onDelete}
-                onChange={(e) =>
-                  onUpdateRel(selectedRel.id, (r) => ({
-                    ...r,
-                    onDelete: e.target.value as ReferentialAction,
-                  }))
-                }
-              >
-                {dialectSpec.supportedReferentialActions.map((act) => (
-                  <option key={act} value={act}>
-                    {act}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-              {copy.onUpdate}
-              <select
-                className={s.selectInput}
-                style={{ width: "100%", marginTop: 4 }}
-                value={selectedRel.onUpdate}
-                onChange={(e) =>
-                  onUpdateRel(selectedRel.id, (r) => ({
-                    ...r,
-                    onUpdate: e.target.value as ReferentialAction,
-                  }))
-                }
-              >
-                {dialectSpec.supportedReferentialActions.map((act) => (
-                  <option key={act} value={act}>
-                    {act}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {learningMode && (
-              <div
-                style={{
-                  padding: 10,
-                  borderRadius: 8,
-                  background: "var(--surface-inset)",
-                  border: "1px solid var(--border)",
-                  fontSize: "0.76rem",
-                  lineHeight: 1.45,
-                }}
-              >
-                {copy.cardinalityTip}
-              </div>
-            )}
-
-            <button
-              type="button"
-              className={s.iconBtn}
-              style={{ color: "var(--error)" }}
-              onClick={() => onDeleteRel(selectedRel.id)}
-            >
-              <Trash2 size={13} /> {copy.deleteRelationship}
-            </button>
+          </ActionButton>
+        </>
+      }
+    >
+      {/* Relationship Inspector */}
+      {selectedRel && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>{copy.relationshipTitle}</div>
+          <div style={{ fontFamily: "var(--font-code)", fontSize: "0.78rem" }}>
+            {tableMap.get(selectedRel.sourceTableId)?.name} →{" "}
+            {tableMap.get(selectedRel.targetTableId)?.name}
           </div>
-        )}
 
-        {/* Table & Column Inspector */}
-        {selectedTable && !selectedRel && (
-          <>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-                {copy.tableName}
-                <input
-                  className={`${s.textInput} ${s.monoInput}`}
-                  style={{ width: "100%", marginTop: 4 }}
-                  value={selectedTable.name}
-                  onChange={(e) =>
-                    onUpdateTable(selectedTable.id, (tbl) => ({ ...tbl, name: e.target.value }))
-                  }
-                />
-              </label>
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            className={s.fullSelect}
+            label={copy.cardinalityLabel}
+            value={selectedRel.cardinality}
+            options={[
+              { value: "1:n", label: copy.oneToMany },
+              { value: "1:1", label: copy.oneToOne },
+              { value: "n:m", label: copy.manyToMany },
+            ]}
+            onChange={(value) =>
+              onUpdateRel(selectedRel.id, (r) => ({
+                ...r,
+                cardinality: value as Cardinality,
+              }))
+            }
+          />
 
-              {dialectSpec.supportsSchemas && (
-                <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-                  {copy.schemaNamespace}
-                  <input
-                    className={`${s.textInput} ${s.monoInput}`}
-                    style={{ width: "100%", marginTop: 4 }}
-                    placeholder={copy.schemaPlaceholder}
-                    value={selectedTable.schema ?? ""}
-                    onChange={(e) =>
-                      onUpdateTable(selectedTable.id, (tbl) => ({
-                        ...tbl,
-                        schema: e.target.value || undefined,
-                      }))
-                    }
-                  />
-                </label>
-              )}
+          {selectedRel.cardinality === "n:m" && (
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={() => onConvertManyToMany(selectedRel.id)}
+            >
+              <GitMerge size={14} /> {copy.generateJunction}
+            </ActionButton>
+          )}
 
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
-                  {copy.colorLabel}
-                </span>
-                {COLORS.map((c) => (
-                  <button
-                    key={c.key}
-                    type="button"
-                    aria-label={copy.colorAria.replace("{key}", c.key)}
-                    onClick={() =>
-                      onUpdateTable(selectedTable.id, (tbl) => ({ ...tbl, color: c.key }))
-                    }
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: 999,
-                      background: c.hex,
-                      border:
-                        selectedTable.color === c.key
-                          ? "2.5px solid var(--ink)"
-                          : "1px solid var(--border-strong)",
-                      cursor: "pointer",
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            className={s.fullSelect}
+            label={copy.onDelete}
+            value={selectedRel.onDelete}
+            options={refActionOptions}
+            onChange={(value) =>
+              onUpdateRel(selectedRel.id, (r) => ({
+                ...r,
+                onDelete: value as ReferentialAction,
+              }))
+            }
+          />
 
-            {/* Columns List */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-              <span style={{ fontSize: "0.78rem", fontWeight: 800 }}>
-                {copy.columnsCount.replace("{count}", String(selectedTable.columns.length))}
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            className={s.fullSelect}
+            label={copy.onUpdate}
+            value={selectedRel.onUpdate}
+            options={refActionOptions}
+            onChange={(value) =>
+              onUpdateRel(selectedRel.id, (r) => ({
+                ...r,
+                onUpdate: value as ReferentialAction,
+              }))
+            }
+          />
+
+          {learningMode && <Alert variant="info">{copy.cardinalityTip}</Alert>}
+
+          <ActionButton
+            variant="danger"
+            size="sm"
+            onClick={() => onDeleteRel(selectedRel.id)}
+          >
+            <Trash2 size={13} /> {copy.deleteRelationship}
+          </ActionButton>
+        </div>
+      )}
+
+      {/* Table & Column Inspector */}
+      {selectedTable && !selectedRel && (
+        <>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <TextField
+              variant="basic"
+              label={copy.tableName}
+              mono
+              value={selectedTable.name}
+              onChange={(e) =>
+                onUpdateTable(selectedTable.id, (tbl) => ({ ...tbl, name: e.target.value }))
+              }
+            />
+
+            {dialectSpec.supportsSchemas && (
+              <TextField
+                variant="basic"
+                label={copy.schemaNamespace}
+                mono
+                placeholder={copy.schemaPlaceholder}
+                value={selectedTable.schema ?? ""}
+                onChange={(e) =>
+                  onUpdateTable(selectedTable.id, (tbl) => ({
+                    ...tbl,
+                    schema: e.target.value || undefined,
+                  }))
+                }
+              />
+            )}
+
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
+                {copy.colorLabel}
               </span>
-              <button
-                type="button"
-                className={`${s.iconBtn} ${s.iconBtnActive}`}
-                onClick={() => onAddColumn(selectedTable.id)}
-              >
-                <Plus size={13} /> {copy.addColumn}
-              </button>
+              {COLORS.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  aria-label={copy.colorAria.replace("{key}", c.key)}
+                  onClick={() =>
+                    onUpdateTable(selectedTable.id, (tbl) => ({ ...tbl, color: c.key }))
+                  }
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 999,
+                    background: c.hex,
+                    border:
+                      selectedTable.color === c.key
+                        ? "2.5px solid var(--ink)"
+                        : "1px solid var(--border-strong)",
+                    cursor: "pointer",
+                  }}
+                />
+              ))}
             </div>
+          </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {selectedTable.columns.map((col, idx) => {
-                const isActive = selectedColumn?.id === col.id;
-                return (
-                  <div
-                    key={col.id}
-                    style={{
-                      padding: 8,
-                      borderRadius: 8,
-                      border: isActive ? "1.5px solid var(--ink)" : "1px solid var(--border)",
-                      background: "var(--surface-inset)",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 6,
-                    }}
-                  >
-                    <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                      <input
-                        className={`${s.textInput} ${s.monoInput}`}
-                        style={{ flex: 1, minWidth: 0 }}
-                        value={col.name}
-                        onChange={(e) =>
-                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                            ...c,
-                            name: e.target.value,
-                          }))
-                        }
-                      />
-                      <select
-                        className={`${s.selectInput} ${s.monoInput}`}
-                        style={{ width: 105 }}
-                        value={col.type}
-                        onChange={(e) =>
-                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                            ...c,
-                            type: e.target.value,
-                          }))
-                        }
-                      >
-                        {!dialectSpec.allTypes.includes(col.type) && (
-                          <option value={col.type}>{col.type}</option>
-                        )}
-                        {dialectSpec.allTypes.map((dt) => (
-                          <option key={dt} value={dt}>
-                            {dt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+          {/* Columns List */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
+            <span style={{ fontSize: "0.78rem", fontWeight: 800 }}>
+              {copy.columnsCount.replace("{count}", String(selectedTable.columns.length))}
+            </span>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={() => onAddColumn(selectedTable.id)}
+            >
+              <Plus size={13} /> {copy.addColumn}
+            </ActionButton>
+          </div>
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: "0.74rem", alignItems: "center" }}>
-                      <label style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                        <input
-                          type="checkbox"
-                          checked={col.primaryKey}
-                          onChange={(e) =>
-                            onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                              ...c,
-                              primaryKey: e.target.checked,
-                              nullable: e.target.checked ? false : c.nullable,
-                            }))
-                          }
-                        />
-                        {copy.pk}
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                        <input
-                          type="checkbox"
-                          checked={!col.nullable}
-                          disabled={col.primaryKey}
-                          onChange={(e) =>
-                            onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                              ...c,
-                              nullable: !e.target.checked,
-                            }))
-                          }
-                        />
-                        {copy.nn}
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                        <input
-                          type="checkbox"
-                          checked={col.unique}
-                          onChange={(e) =>
-                            onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                              ...c,
-                              unique: e.target.checked,
-                            }))
-                          }
-                        />
-                        {copy.uq}
-                      </label>
-                      <label style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                        <input
-                          type="checkbox"
-                          checked={col.autoIncrement}
-                          onChange={(e) =>
-                            onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                              ...c,
-                              autoIncrement: e.target.checked,
-                            }))
-                          }
-                        />
-                        {copy.ai}
-                      </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {selectedTable.columns.map((col, idx) => {
+              const isActive = selectedColumn?.id === col.id;
+              const typeOptions = (
+                dialectSpec.allTypes.includes(col.type)
+                  ? dialectSpec.allTypes
+                  : [col.type, ...dialectSpec.allTypes]
+              ).map((dt) => ({ value: dt, label: dt }));
 
-                      <div style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
-                        <button
-                          type="button"
-                          className={s.iconBtn}
-                          style={{ padding: 3 }}
-                          disabled={idx === 0}
-                          onClick={() => onMoveColumn(selectedTable.id, idx, -1)}
-                          aria-label={copy.moveColumnUp}
-                        >
-                          <ArrowUp size={11} />
-                        </button>
-                        <button
-                          type="button"
-                          className={s.iconBtn}
-                          style={{ padding: 3 }}
-                          disabled={idx === selectedTable.columns.length - 1}
-                          onClick={() => onMoveColumn(selectedTable.id, idx, 1)}
-                          aria-label={copy.moveColumnDown}
-                        >
-                          <ArrowDown size={11} />
-                        </button>
-                        <button
-                          type="button"
-                          className={s.iconBtn}
-                          style={{ padding: 3 }}
-                          onClick={() => onAddIndex(selectedTable.id, col.id)}
-                          title={copy.addIndexTitle}
-                        >
-                          {copy.idx}
-                        </button>
-                        <button
-                          type="button"
-                          className={s.iconBtn}
-                          style={{ padding: 3 }}
-                          onClick={() => onDeleteColumn(selectedTable.id, col.id)}
-                          aria-label={copy.deleteColumn}
-                        >
-                          <Trash2 size={11} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {isActive && (
-                      <input
-                        className={`${s.textInput} ${s.monoInput}`}
-                        placeholder={copy.defaultPlaceholder}
-                        value={col.defaultValue}
-                        onChange={(e) =>
-                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
-                            ...c,
-                            defaultValue: e.target.value,
-                          }))
-                        }
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {selectedTable.indexes.length > 0 && (
-              <div style={{ marginTop: 6 }}>
-                <div style={{ fontSize: "0.76rem", fontWeight: 800, marginBottom: 4 }}>
-                  {copy.indexesCount.replace("{count}", String(selectedTable.indexes.length))}
-                </div>
-                {selectedTable.indexes.map((idx) => (
-                  <div
-                    key={idx.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      fontFamily: "var(--font-code)",
-                      fontSize: "0.72rem",
-                      padding: "4px 8px",
-                      borderRadius: 6,
-                      background: "var(--surface-inset)",
-                      marginBottom: 4,
-                    }}
-                  >
-                    <span>
-                      {idx.name} {idx.unique ? copy.uniqueSuffix : ""}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateTable(selectedTable.id, (tbl) => ({
-                          ...tbl,
-                          indexes: tbl.indexes.filter((x) => x.id !== idx.id),
+              return (
+                <div
+                  key={col.id}
+                  style={{
+                    padding: 8,
+                    borderRadius: 10,
+                    border: isActive ? "1.5px solid var(--ink)" : "1px solid var(--border)",
+                    background: "var(--surface-inset)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <TextField
+                      variant="basic"
+                      mono
+                      fieldClassName={s.colNameField}
+                      className={s.compactFieldInput}
+                      value={col.name}
+                      aria-label={col.name}
+                      onChange={(e) =>
+                        onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                          ...c,
+                          name: e.target.value,
                         }))
                       }
-                      style={{ background: "transparent", border: 0, cursor: "pointer" }}
-                    >
-                      <Trash2 size={11} />
-                    </button>
+                    />
+                    <CustomSelect
+                      variant="basic"
+                      className={s.colTypeSelect}
+                      ariaLabel="Column type"
+                      value={col.type}
+                      options={typeOptions}
+                      onChange={(value) =>
+                        onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                          ...c,
+                          type: value,
+                        }))
+                      }
+                    />
                   </div>
-                ))}
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: "0.72rem", alignItems: "center" }}>
+                    <label className={s.checkLabel}>
+                      <Checkbox
+                        checked={col.primaryKey}
+                        onChange={(e) =>
+                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                            ...c,
+                            primaryKey: e.target.checked,
+                            nullable: e.target.checked ? false : c.nullable,
+                          }))
+                        }
+                      />
+                      <span>{copy.pk}</span>
+                    </label>
+                    <label className={s.checkLabel}>
+                      <Checkbox
+                        checked={!col.nullable}
+                        disabled={col.primaryKey}
+                        onChange={(e) =>
+                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                            ...c,
+                            nullable: !e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>{copy.nn}</span>
+                    </label>
+                    <label className={s.checkLabel}>
+                      <Checkbox
+                        checked={col.unique}
+                        onChange={(e) =>
+                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                            ...c,
+                            unique: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>{copy.uq}</span>
+                    </label>
+                    <label className={s.checkLabel}>
+                      <Checkbox
+                        checked={col.autoIncrement}
+                        onChange={(e) =>
+                          onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                            ...c,
+                            autoIncrement: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>{copy.ai}</span>
+                    </label>
+
+                    <div style={{ marginInlineStart: "auto", display: "flex", gap: 2 }}>
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
+                        className={s.miniIconBtn}
+                        disabled={idx === 0}
+                        onClick={() => onMoveColumn(selectedTable.id, idx, -1)}
+                        aria-label={copy.moveColumnUp}
+                      >
+                        <ArrowUp size={12} />
+                      </ActionButton>
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
+                        className={s.miniIconBtn}
+                        disabled={idx === selectedTable.columns.length - 1}
+                        onClick={() => onMoveColumn(selectedTable.id, idx, 1)}
+                        aria-label={copy.moveColumnDown}
+                      >
+                        <ArrowDown size={12} />
+                      </ActionButton>
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        className={s.miniTextBtn}
+                        onClick={() => onAddIndex(selectedTable.id, col.id)}
+                        title={copy.addIndexTitle}
+                      >
+                        {copy.idx}
+                      </ActionButton>
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
+                        dangerHover
+                        className={s.miniIconBtn}
+                        onClick={() => onDeleteColumn(selectedTable.id, col.id)}
+                        aria-label={copy.deleteColumn}
+                      >
+                        <Trash2 size={12} />
+                      </ActionButton>
+                    </div>
+                  </div>
+
+                  {isActive && (
+                    <TextField
+                      variant="basic"
+                      mono
+                      className={s.compactFieldInput}
+                      placeholder={copy.defaultPlaceholder}
+                      value={col.defaultValue}
+                      onChange={(e) =>
+                        onUpdateColumn(selectedTable.id, col.id, (c) => ({
+                          ...c,
+                          defaultValue: e.target.value,
+                        }))
+                      }
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {selectedTable.indexes.length > 0 && (
+            <div style={{ marginTop: 4 }}>
+              <div style={{ fontSize: "0.76rem", fontWeight: 800, marginBottom: 4 }}>
+                {copy.indexesCount.replace("{count}", String(selectedTable.indexes.length))}
               </div>
-            )}
-          </>
-        )}
+              {selectedTable.indexes.map((idx) => (
+                <div
+                  key={idx.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    fontFamily: "var(--font-code)",
+                    fontSize: "0.72rem",
+                    padding: "4px 8px",
+                    borderRadius: 6,
+                    background: "var(--surface-inset)",
+                    marginBottom: 4,
+                  }}
+                >
+                  <span>
+                    {idx.name} {idx.unique ? copy.uniqueSuffix : ""}
+                  </span>
+                  <ActionButton
+                    variant="ghost"
+                    size="sm"
+                    iconOnly
+                    dangerHover
+                    className={s.miniIconBtn}
+                    aria-label="Delete index"
+                    onClick={() =>
+                      onUpdateTable(selectedTable.id, (tbl) => ({
+                        ...tbl,
+                        indexes: tbl.indexes.filter((x) => x.id !== idx.id),
+                      }))
+                    }
+                  >
+                    <Trash2 size={11} />
+                  </ActionButton>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
-        {!selectedTable && !selectedRel && (
-          <div style={{ fontSize: "0.82rem", color: "var(--muted)", lineHeight: 1.5 }}>
-            {copy.emptyState}
-          </div>
-        )}
+      {!selectedTable && !selectedRel && (
+        <div style={{ fontSize: "0.82rem", color: "var(--muted)", lineHeight: 1.5 }}>
+          {copy.emptyState}
+        </div>
+      )}
 
-        {learningMode && (
-          <div
-            style={{
-              marginTop: "auto",
-              padding: 10,
-              borderRadius: 10,
-              border: "1px solid var(--border-strong)",
-              background: "var(--surface-inset)",
-              fontSize: "0.75rem",
-              lineHeight: 1.45,
-            }}
-          >
-            <strong>{copy.quickGuideTitle}</strong>
-            <ul style={{ margin: "4px 0 0", paddingLeft: 16 }}>
-              <li>{copy.quickGuidePk}</li>
-              <li>{copy.quickGuideNn}</li>
-              <li>{copy.quickGuideUq}</li>
-              <li>{copy.quickGuideIdx}</li>
-            </ul>
-          </div>
-        )}
-      </div>
-    </aside>
+      {learningMode && (
+        <Alert variant="info" title={copy.quickGuideTitle}>
+          <ul style={{ margin: "4px 0 0", paddingLeft: 16 }}>
+            <li>{copy.quickGuidePk}</li>
+            <li>{copy.quickGuideNn}</li>
+            <li>{copy.quickGuideUq}</li>
+            <li>{copy.quickGuideIdx}</li>
+          </ul>
+        </Alert>
+      )}
+    </FloatingPanel>
   );
 }

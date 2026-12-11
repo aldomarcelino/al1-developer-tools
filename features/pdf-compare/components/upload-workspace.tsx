@@ -147,16 +147,13 @@ function DocumentSlot({
 
   return (
     <section className={styles.selectedPanel} aria-label={label}>
-      <input
-        ref={replaceRef}
-        type="file"
-        accept=".pdf,application/pdf"
+      <DropArea
         hidden
-        onChange={(e) => {
-          const files = e.target.files ? Array.from(e.target.files) : [];
-          e.target.value = "";
-          handleFiles(files);
-        }}
+        inputRef={replaceRef}
+        accept=".pdf,application/pdf"
+        multiple
+        title={label}
+        onFiles={handleFiles}
       />
       <div className={styles.selectedHeader}>
         <span className={styles.sideBadge} data-side={side}>
@@ -188,6 +185,7 @@ function DocumentSlot({
           </span>
           <div className={styles.cardActions}>
             <ActionButton
+              size="sm"
               variant="secondary"
               disabled={busy}
               onClick={() => replaceRef.current?.click()}
@@ -196,6 +194,7 @@ function DocumentSlot({
               {copy.replaceFile}
             </ActionButton>
             <ActionButton
+              size="sm"
               variant="ghost"
               disabled={busy}
               onClick={() => onRemoveFile(side)}

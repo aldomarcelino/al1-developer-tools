@@ -1,0 +1,20 @@
+{
+  "faqs": [
+    {
+      "q": "How are Semester GPA (IPS) and Cumulative GPA (IPK) calculated?",
+      "a": "Semester GPA divides total weighted grade points (Credits × Grade Points) by GPA-bearing credits for that semester. Cumulative GPA divides total weighted grade points across semesters by total GPA-bearing credits—never a simple unweighted average of semester GPAs."
+    },
+    {
+      "q": "Is the Indonesian 4.0 preset universal across all universities?",
+      "a": "No. The A=4.00 / A-=3.70 / B+=3.30 preset is provided as a common example. You can switch to the AB/BC scale, Standard 4.0, or customize every grade point to match your university's official policy."
+    },
+    {
+      "q": "Why does the Target GPA simulator sometimes show an impossible target?",
+      "a": "If reaching your target requires a future semester GPA above your maximum grading scale (e.g., > 4.00), it is mathematically unreachable within those credits. We show the exact required GPA and your maximum achievable GPA instead of silently capping it."
+    },
+    {
+      "q": "How does the Course Retake Simulator handle university policies?",
+      "a": "You can test Grade Replacement, Latest Attempt, Highest Grade, or Both Attempts Counted. Earned credits are never double-counted for repeated courses."
+    }
+  ]
+}

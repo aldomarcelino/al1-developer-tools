@@ -1,0 +1,21 @@
+{
+  "ed25519Rec": "Ed25519 (Disarankan)",
+  "generatedLocal": "Pasangan kunci berhasil dibuat secara lokal via Web Crypto.",
+  "genFailed": "Gagal membuat pasangan kunci di browser ini.",
+  "copied": "{label} berhasil disalin.",
+  "title": "Generator Key Pair & Kunci SSH",
+  "localBadge": "Dibuat secara lokal lewat Web Crypto API — private key tidak pernah keluar dari perangkat Anda.",
+  "algorithm": "Algoritma",
+  "keyComment": "Komentar Kunci (untuk OpenSSH)",
+  "outputFormat": "Format Output",
+  "generateKeyPair": "Buat Pasangan Kunci",
+  "fingerprint": "Sidik Jari SHA-256:",
+  "publicKey": "Public Key",
+  "privateKey": "Private Key",
+  "publicKeyLabel": "Public key",
+  "privateKeyLabel": "Private key",
+  "fingerprintLabel": "Sidik jari",
+  "download": "Unduh",
+  "copy": "Salin",
+  "generating": "Membuat…"
+}

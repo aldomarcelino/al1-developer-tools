@@ -638,5 +638,17 @@ export const toolSeo = {
       "Compare job offers, salaries, take-home pay, employee benefits, commuting costs, and work-life balance. Find which job offer best matches your financial and career priorities.",
     note: "All salary, deduction, work expense, and priority calculations run locally in your browser without server uploads. Manual deduction inputs (including PPh 21 and BPJS fields) are used instead of unverified statutory tax brackets. Negotiation targets reflect financial equivalence rather than market salary data.",
   },
+  "cover-letter-builder": {
+    title: "Cover Letter Builder - Create a Professional Cover Letter for Free",
+    description:
+      "Create personalized cover letters for job applications with professional templates, job description matching, live editing, and PDF or Word export. Free and private.",
+    note: "All drafting, job description keyword matching, document quality checks, and PDF/DOCX/TXT exports run locally in your browser without server uploads. Saved cover letters and applicant profiles stay in your local browser storage.",
+  },
+  "subtitle-studio": {
+    title: "Subtitle Studio - Free Online Subtitle Editor & Caption Maker",
+    description:
+      "Create, edit, synchronize, style, and convert subtitles online. Edit SRT, VTT, and ASS files, add captions to videos, and export subtitles directly from your browser.",
+    note: "Supports browser-decodable video and audio plus SRT, VTT, ASS, TXT, CSV, and JSON subtitle files. All waveform extraction, timeline synchronization, validation, and FFmpeg.wasm burned-in video rendering run locally in your browser without uploading media to external servers.",
+  },
 } as const;
 export type ToolSlug = keyof typeof toolSeo;

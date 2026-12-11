@@ -39,151 +39,9 @@ import {
 } from "../lib/correlation";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    errSessionAlreadyOpen:
-      "Another session is already open. Download and import the quick capture instead.",
-    errReceiveCapture: "Could not receive capture.",
-    errFileSize: "File exceeds 12 MiB. Choose a smaller session.",
-    loadedLocally: "Evidence loaded locally. Source file remains unchanged.",
-    errReadEvidence: "Could not read evidence.",
-    copied: (label: string) => `${label} copied.`,
-    clipboardUnavailable:
-      "Clipboard unavailable. Select the evidence text and copy manually.",
-    toolTitle: "QA Bug Capture & Handoff",
-    guideAccordionTitle: "Capture a new session with the Chrome extension",
-    guideAccordionDesc:
-      "Install the extension, record your test, and bring the evidence here.",
-    syntheticSample: "Synthetic sample",
-    captureLoaded: "Capture loaded",
-    evidenceStaysHint: "Evidence stays in this page until downloaded",
-    reading: "Reading…",
-    importBtn: "Import capture / HAR",
-    trySampleBtn: "Try synthetic sample",
-    sampleLoaded: "Synthetic sample loaded. No real incident data.",
-    clearBtn: "Clear session",
-    sessionCleared: "Session cleared from this page.",
-    validating: "Validating local evidence…",
-    emptyAria: "Get started with QA capture",
-    emptyTitle: "Bring the evidence. Keep the story clear.",
-    emptyBody:
-      "Finish a test in the extension to open its results here automatically, or import a capture to review.",
-    modeFlowTitle: "Test a flow",
-    modeFlowBody:
-      "Start testing → inspect requests, flag useful evidence, and save screenshots → Finish.",
-    modeFlowFooter: "Results open here · detailed report optional",
-    modeVisualTitle: "Capture a visual issue",
-    modeVisualBody:
-      "Click or drag an area, annotate the screenshot, then download the PNG.",
-    modeVisualFooter: "Standalone screenshots save directly to your device",
-    emptyLocalNote:
-      "Local processing · No upload or automatic replay · Only requests recorded during testing are available",
-    technicalTitle: "Inspect technical evidence",
-    technicalDesc: "Review requests, responses, and the event timeline.",
-    infoSession: "Session",
-    infoSource: "Source",
-    infoTime: "Time",
-    infoEnvironment: "Environment",
-    infoBuild: "Build",
-    notProvided: "Not provided",
-    sanitizedHint: (n: number) =>
-      `Sanitized view · ${n} redaction records · Original import stays unchanged in memory. No URLs are fetched.`,
-    syntheticNote: "Synthetic evidence, not a real incident.",
-    errMarkerRange: "Choose a marker time within this session (up to 100 markers).",
-    markerAdded: "Manual event marker added.",
-    requestsAria: "Session requests",
-    requestsHeading: "Requests",
-    searchAria: "Search requests",
-    searchPlaceholder: "Search method, URL, internal ID…",
-    filterLabel: "Request filter",
-    filterAll: "All requests",
-    filterMarked: "Marked for report",
-    filterErrors: "HTTP / network errors",
-    filterCandidates: "Candidates to review",
-    filterIncomplete: "Incomplete evidence",
-    attachAria: (id: string) => `Attach ${id} to report`,
-    failed: "Failed",
-    noMatchingRequests: "No matching requests.",
-    selectRequestTitle: "Select a request",
-    selectRequestBody: "Choose evidence to inspect request and response details.",
-    reportTitle: "Write a detailed report",
-    reportDesc: "Optional · Add context and prepare a handoff for the next engineer.",
-  },
-  id: {
-    errSessionAlreadyOpen:
-      "Sesi lain sudah terbuka. Unduh dan impor tangkapan cepat sebagai gantinya.",
-    errReceiveCapture: "Gagal menerima hasil tangkapan.",
-    errFileSize: "Ukuran file melebihi 12 MiB. Pilih sesi yang lebih kecil.",
-    loadedLocally: "Bukti dimuat secara lokal. File sumber tetap tidak berubah.",
-    errReadEvidence: "Gagal membaca bukti.",
-    copied: (label: string) => `${label} disalin.`,
-    clipboardUnavailable:
-      "Papan klip tidak tersedia. Pilih teks bukti lalu salin secara manual.",
-    toolTitle: "Tangkapan Bug QA & Serah Terima",
-    guideAccordionTitle: "Rekam sesi baru dengan ekstensi Chrome",
-    guideAccordionDesc:
-      "Pasang ekstensi, rekam pengujian Anda, lalu bawa buktinya ke sini.",
-    syntheticSample: "Sampel sintetis",
-    captureLoaded: "Tangkapan dimuat",
-    evidenceStaysHint: "Bukti tetap di halaman ini hingga diunduh",
-    reading: "Membaca…",
-    importBtn: "Impor tangkapan / HAR",
-    trySampleBtn: "Coba sampel sintetis",
-    sampleLoaded: "Sampel sintetis dimuat. Bukan data insiden nyata.",
-    clearBtn: "Bersihkan sesi",
-    sessionCleared: "Sesi dibersihkan dari halaman ini.",
-    validating: "Memvalidasi bukti lokal…",
-    emptyAria: "Mulai dengan tangkapan QA",
-    emptyTitle: "Bawa buktinya. Jaga alur ceritanya tetap jelas.",
-    emptyBody:
-      "Selesaikan pengujian di ekstensi untuk membuka hasilnya di sini secara otomatis, atau impor tangkapan untuk ditinjau.",
-    modeFlowTitle: "Uji sebuah alur",
-    modeFlowBody:
-      "Start testing → periksa request, tandai bukti yang berguna, dan simpan screenshot → Finish.",
-    modeFlowFooter: "Hasil terbuka di sini · laporan terperinci opsional",
-    modeVisualTitle: "Tangkap masalah visual",
-    modeVisualBody:
-      "Klik atau seret area, beri anotasi pada screenshot, lalu unduh PNG.",
-    modeVisualFooter: "Screenshot terpisah langsung tersimpan ke perangkat Anda",
-    emptyLocalNote:
-      "Pemrosesan lokal · Tanpa unggah atau putar ulang otomatis · Hanya request yang direkam selama pengujian yang tersedia",
-    technicalTitle: "Periksa bukti teknis",
-    technicalDesc: "Tinjau request, respons, dan linimasa kejadian.",
-    infoSession: "Sesi",
-    infoSource: "Sumber",
-    infoTime: "Waktu",
-    infoEnvironment: "Lingkungan",
-    infoBuild: "Build",
-    notProvided: "Tidak diisi",
-    sanitizedHint: (n: number) =>
-      `Tampilan tersensor · ${n} catatan penyensoran · Data impor asli tetap utuh di memori. Tidak ada URL yang dipanggil.`,
-    syntheticNote: "Bukti sintetis, bukan insiden nyata.",
-    errMarkerRange:
-      "Pilih waktu penanda di dalam sesi ini (maksimal 100 penanda).",
-    markerAdded: "Penanda kejadian manual ditambahkan.",
-    requestsAria: "Request sesi",
-    requestsHeading: "Request",
-    searchAria: "Cari request",
-    searchPlaceholder: "Cari metode, URL, ID internal…",
-    filterLabel: "Filter request",
-    filterAll: "Semua request",
-    filterMarked: "Ditandai untuk laporan",
-    filterErrors: "Error HTTP / jaringan",
-    filterCandidates: "Kandidat untuk ditinjau",
-    filterIncomplete: "Bukti tidak lengkap",
-    attachAria: (id: string) => `Lampirkan ${id} ke laporan`,
-    failed: "Gagal",
-    noMatchingRequests: "Tidak ada request yang cocok.",
-    selectRequestTitle: "Pilih sebuah request",
-    selectRequestBody: "Pilih bukti untuk memeriksa detail request dan respons.",
-    reportTitle: "Tulis laporan terperinci",
-    reportDesc:
-      "Opsional · Tambahkan konteks dan siapkan serah terima untuk engineer berikutnya.",
-  },
-} as const;
 export function QaWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.workspace;
   const copyRef = useRef(c);
   useEffect(() => {
     copyRef.current = c;
@@ -195,6 +53,7 @@ export function QaWorkspace() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const [activeMarker, setActiveMarker] = useState("");
   const [before, setBefore] = useState(10);
@@ -319,7 +178,7 @@ export function QaWorkspace() {
   async function copy(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
-      showSnackbar(c.copied(label));
+      showSnackbar(c.copied.replace("{label}", label));
     } catch {
       showSnackbar(c.clipboardUnavailable, "error");
     }
@@ -415,17 +274,39 @@ export function QaWorkspace() {
         </div>
       )}
       {!session ? (
-        <section className={styles.captureEmpty} aria-label={c.emptyAria}>
+        <section
+          className={`${styles.captureEmpty} ${dragging ? styles.captureEmptyDragging : ""}`}
+          aria-label={c.emptyAria}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const dropped = e.dataTransfer.files?.[0];
+            if (dropped) void load(dropped);
+          }}
+        >
           <div className={styles.emptyLead}>
-            <span className={styles.emptyIcon}>
-              <Bug size={25} />
-            </span>
+            <div className={styles.emptyGeoStage} aria-hidden="true">
+              <span className={styles.emptyIcon}>
+                <Bug size={24} />
+              </span>
+              <span className={styles.emptyPillConnector}>HAR / JSON</span>
+              <span className={styles.emptyLilacDot}>
+                <Camera size={16} />
+              </span>
+            </div>
             <h2>{c.emptyTitle}</h2>
             <p>{c.emptyBody}</p>
           </div>
           <div className={styles.emptyModes}>
             <article>
-              <Network size={20} />
+              <span className={styles.modeBadgeGreen}>
+                <Network size={19} />
+              </span>
               <h3>{c.modeFlowTitle}</h3>
               <p>{c.modeFlowBody}</p>
               <span>
@@ -433,7 +314,9 @@ export function QaWorkspace() {
               </span>
             </article>
             <article>
-              <Camera size={20} />
+              <span className={styles.modeBadgeLilac}>
+                <Camera size={19} />
+              </span>
               <h3>{c.modeVisualTitle}</h3>
               <p>{c.modeVisualBody}</p>
               <span>{c.modeVisualFooter}</span>
@@ -517,7 +400,7 @@ export function QaWorkspace() {
               </span>
             </section>
             <p className={styles.hint}>
-              {c.sanitizedHint(session.redactions.length)}{" "}
+              {c.sanitizedHint.replace("{count}", String(session.redactions.length))}{" "}
               {session.capture === "synthetic" ? c.syntheticNote : ""}
             </p>
             {session.notices.map((note, i) => (
@@ -608,7 +491,7 @@ export function QaWorkspace() {
                       className={`${styles.requestRow} ${selected === r.id ? styles.selected : ""}`}
                     >
                       <Checkbox
-                        aria-label={c.attachAria(r.id)}
+                        aria-label={c.attachAria.replace("{id}", r.id)}
                         checked={session.report.requestIds.includes(r.id)}
                         onChange={() => toggleRequest(r.id)}
                       />

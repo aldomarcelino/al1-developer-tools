@@ -74,13 +74,16 @@ export function parseColor(input: string): Rgb {
     number(parts[2].slice(0, -1))
   );
 }
-export function colorFormats({ r, g, b }: Rgb) {
-  const hex =
+export function rgbToHex({ r, g, b }: Rgb): string {
+  return (
     "#" +
     [r, g, b]
-      .map((value) => value.toString(16).padStart(2, "0"))
+      .map((value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0"))
       .join("")
-      .toUpperCase();
+      .toUpperCase()
+  );
+}
+export function rgbToHsl({ r, g, b }: Rgb): { h: number; s: number; l: number } {
   const [red, green, blue] = [r, g, b].map((value) => value / 255);
   const max = Math.max(red, green, blue),
     min = Math.min(red, green, blue),
@@ -96,11 +99,43 @@ export function colorFormats({ r, g, b }: Rgb) {
           : ((red - green) / d + 4) * 60;
   const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
   const round = (value: number) => Math.round(value * 10) / 10;
+  return { h: round(h), s: round(s * 100), l: round(l * 100) };
+}
+export function colorFormats(rgb: Rgb) {
+  const hex = rgbToHex(rgb);
+  const { h, s, l } = rgbToHsl(rgb);
   return {
     hex,
-    rgb: `rgb(${r}, ${g}, ${b})`,
-    hsl: `hsl(${round(h)}, ${round(s * 100)}%, ${round(l * 100)}%)`,
+    rgb: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
+    hsl: `hsl(${h}, ${s}%, ${l}%)`,
   };
+}
+export function getTintsAndShades(rgb: Rgb): string[] {
+  const mix = (target: Rgb, weight: number): Rgb => ({
+    r: Math.round(rgb.r + (target.r - rgb.r) * weight),
+    g: Math.round(rgb.g + (target.g - rgb.g) * weight),
+    b: Math.round(rgb.b + (target.b - rgb.b) * weight),
+  });
+  const white: Rgb = { r: 255, g: 255, b: 255 };
+  const black: Rgb = { r: 0, g: 0, b: 0 };
+  return [
+    rgbToHex(mix(white, 0.72)),
+    rgbToHex(mix(white, 0.38)),
+    rgbToHex(rgb),
+    rgbToHex(mix(black, 0.32)),
+    rgbToHex(mix(black, 0.64)),
+  ];
+}
+export function getColorHarmonies(rgb: Rgb): string[] {
+  const { h, s, l } = rgbToHsl(rgb);
+  const shift = (deg: number) => rgbToHex(hslToRgb((h + deg + 360) % 360, s, l));
+  return [
+    rgbToHex(rgb),
+    shift(30),
+    shift(180),
+    shift(120),
+    shift(240),
+  ];
 }
 export function contrastRatio(first: Rgb, second: Rgb): number {
   const luminance = ({ r, g, b }: Rgb) => {

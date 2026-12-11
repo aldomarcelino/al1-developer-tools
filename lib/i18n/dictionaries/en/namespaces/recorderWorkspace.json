@@ -1,0 +1,17 @@
+{
+  "received": "Recording successfully received from Ramupod extension.",
+  "cleared": "Recording session cleared.",
+  "downloadStarted": "Recording download started.",
+  "downloadFailed": "Failed to download recording. Please try again.",
+  "invalidVideo": "Please select a valid video recording (.webm or .mp4)",
+  "videoLoaded": "Video loaded locally for preview.",
+  "connecting": "Connecting to Ramupod extension...",
+  "receiving": "Receiving video package for review.",
+  "loaded": "Recording loaded",
+  "localReady": "Processed locally · Ready to play and export",
+  "loadAnother": "Load another video",
+  "downloadRecording": "Download recording",
+  "clear": "Clear",
+  "retryTransfer": "Video transfer failed. Open the extension and try Finish again; your video is retained.",
+  "transferError": "Could not receive the video from Ramupod Companion."
+}

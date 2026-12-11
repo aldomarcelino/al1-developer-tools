@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, RotateCcw, UserSquare2 } from "lucide-react";
+import { RotateCcw, UserSquare2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DropArea } from "@/components/ui/drop-area";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -29,53 +32,6 @@ import { StudioEditor } from "./studio-editor";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
 
-const copyByLocale = {
-  en: {
-    toolTitle: "ID Photo Studio",
-    errors: {
-      UNSUPPORTED_FORMAT: "Unsupported photo format. Use JPG, PNG, WebP, or HEIC.",
-      EMPTY_FILE: "Photo file is empty (0 bytes). Choose another photo.",
-      FILE_TOO_LARGE: "File size exceeds the 30 MB limit per photo.",
-      MEMORY_ERROR: "Not enough device memory to process this photo.",
-      DEFAULT: "Photo is corrupted or cannot be opened in the browser.",
-      GENERIC: "Failed to load photo. Please try another file.",
-    },
-    resetSnack: "Studio reset. All temporary photos have been cleared.",
-    stepsAria: "ID Photo Studio steps",
-    steps: [
-      ["upload", "1. Upload Photo"],
-      ["edit", "2. Edit Photo"],
-      ["export", "3. Download & Print"],
-    ] as const,
-    resetStudio: "Reset Studio",
-    confirmTitle: "Reset ID Photo Studio?",
-    confirmDesc:
-      "All uploaded photos and temporary edits will be removed from browser memory.",
-  },
-  id: {
-    toolTitle: "Pas Foto Studio",
-    errors: {
-      UNSUPPORTED_FORMAT: "Format foto tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC.",
-      EMPTY_FILE: "File foto kosong (0 byte). Pilih foto lain.",
-      FILE_TOO_LARGE: "Ukuran file melebihi batas 30 MB per foto.",
-      MEMORY_ERROR: "Memori perangkat tidak cukup untuk memproses foto ini.",
-      DEFAULT: "Foto rusak atau tidak dapat dibuka di browser.",
-      GENERIC: "Gagal memuat foto. Silakan coba file lain.",
-    },
-    resetSnack: "Studio berhasil direset. Semua foto sementara telah dihapus.",
-    stepsAria: "Tahapan Pas Foto Studio",
-    steps: [
-      ["upload", "1. Upload Foto"],
-      ["edit", "2. Edit Foto"],
-      ["export", "3. Unduh & Cetak"],
-    ] as const,
-    resetStudio: "Reset Studio",
-    confirmTitle: "Reset Pas Foto Studio?",
-    confirmDesc:
-      "Semua foto yang diunggah dan hasil edit sementara akan dihapus dari memori browser.",
-  },
-} as const;
-
 const DEFAULT_PRINT_CONFIG: PrintSheetConfig = {
   paper: "4r",
   customWidthCm: 10.16,
@@ -96,8 +52,8 @@ const DEFAULT_PRINT_CONFIG: PrintSheetConfig = {
 };
 
 export function PasFotoWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pasFotoStudio.workspace;
   const [stage, setStage] = useState<StudioStage>("upload");
   const [portraits, setPortraits] = useState<LoadedPortrait[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -221,48 +177,30 @@ export function PasFotoWorkspace() {
         icon={<UserSquare2 size={22} />}
       />
 
-      {/* Compact 3-Stage Stepper */}
-      <div className={styles.stepper}>
-        <nav className={styles.stepList} aria-label={c.stepsAria}>
-          {c.steps.map(([key, label]) => {
-            const isActive = stage === key;
-            const disabled = key !== "upload" && portraits.length === 0;
-            const isDone =
-              (key === "upload" && portraits.length > 0 && stage !== "upload") ||
-              (key === "edit" && stage === "export");
-            return (
-              <button
-                key={key}
-                type="button"
-                disabled={disabled}
-                className={`${styles.stepBtn} ${
-                  isActive ? styles.stepBtnActive : isDone ? styles.stepBtnDone : ""
-                }`}
-                onClick={() => setStage(key)}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {portraits.length > 0 && (
-          <button
-            type="button"
-            className={styles.miniBtn}
-            onClick={() => setConfirmReset(true)}
-          >
-            <RotateCcw size={13} /> {c.resetStudio}
-          </button>
-        )}
-      </div>
-
-      {errorMsg && (
-        <div className={styles.noticeBox} role="alert">
-          <AlertTriangle size={16} style={{ flex: "none", marginTop: 1 }} />
-          <span>{errorMsg}</span>
-        </div>
+      {portraits.length > 0 && (
+        <>
+          <DropArea
+            hidden
+            inputRef={fileInputRef}
+            accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*"
+            multiple
+            title={c.resetStudio}
+            onFiles={(files) => void handleFiles(files)}
+          />
+          <div className={styles.stepper}>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              dangerHover
+              onClick={() => setConfirmReset(true)}
+            >
+              <RotateCcw size={13} /> {c.resetStudio}
+            </ActionButton>
+          </div>
+        </>
       )}
+
+      {errorMsg && <Alert variant="error">{errorMsg}</Alert>}
 
       {stage === "upload" && (
         <LandingStage

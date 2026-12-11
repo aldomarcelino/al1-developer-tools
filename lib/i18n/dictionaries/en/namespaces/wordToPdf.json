@@ -1,0 +1,39 @@
+{
+  "preview": {
+    "parseError": "Failed to parse Word document.",
+    "documentPreview": "Document Preview",
+    "sectionSingular": "Section",
+    "sectionPlural": "Sections",
+    "parsingDoc": "Parsing and rendering Word document..."
+  },
+  "workspace": {
+    "invalidWord": "Invalid Word document.",
+    "readFailed": "Failed to read the selected file.",
+    "previewNotReady": "Document preview is not ready yet. Please wait a moment.",
+    "startingConversion": "Starting PDF conversion...",
+    "pdfDownloaded": "PDF downloaded successfully!",
+    "convertedSuccess": "Converted \"{name}\" successfully.",
+    "compileFailed": "Failed to compile PDF document.",
+    "title": "Word to PDF",
+    "dropLabel": "Upload Word document",
+    "dropTitle": "Convert Word (.docx, .doc) to PDF",
+    "dropDesc": "Drop your DOCX or DOC file here. Parse and convert to PDF directly in your browser with formatting preserved.",
+    "dropHint": "Supports .docx and .doc files up to 25 MB.",
+    "selectFile": "Select Word File",
+    "readyForConversion": "Ready for conversion",
+    "convertAnother": "Convert Another Document",
+    "pageSize": "Page Size",
+    "pageSizeAria": "Select page paper size",
+    "orientation": "Orientation",
+    "orientationAria": "Select page orientation",
+    "margin": "Margin",
+    "marginAria": "Select page margin",
+    "convertDownload": "Convert & Download PDF",
+    "reset": "Reset",
+    "configHeading": "Page Setup",
+    "replaceFile": "Replace",
+    "resetMsg": "Document cleared.",
+    "fileLoadedMsg": "Loaded \"{name}\".",
+    "privacyNote": "Your document stays on your device. Conversion runs locally in your browser."
+  }
+}

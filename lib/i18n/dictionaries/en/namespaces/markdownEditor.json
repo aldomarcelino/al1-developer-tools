@@ -1,0 +1,194 @@
+{
+  "toolbar": {
+    "uploadTitle": "Upload .md file",
+    "sampleTitle": "Load sample Markdown",
+    "clearTitle": "Clear editor",
+    "groups": [
+      [
+        {
+          "title": "Bold (**text**)",
+          "prefix": "**",
+          "suffix": "**",
+          "placeholder": "bold text"
+        },
+        {
+          "title": "Italic (*text*)",
+          "prefix": "*",
+          "suffix": "*",
+          "placeholder": "italic text"
+        },
+        {
+          "title": "Strikethrough (~~text~~)",
+          "prefix": "~~",
+          "suffix": "~~",
+          "placeholder": "strikethrough text"
+        }
+      ],
+      [
+        {
+          "title": "Heading 1",
+          "prefix": "# ",
+          "placeholder": "Heading 1"
+        },
+        {
+          "title": "Heading 2",
+          "prefix": "## ",
+          "placeholder": "Heading 2"
+        },
+        {
+          "title": "Heading 3",
+          "prefix": "### ",
+          "placeholder": "Heading 3"
+        }
+      ],
+      [
+        {
+          "title": "Blockquote (> quote)",
+          "prefix": "> ",
+          "placeholder": "Quote text"
+        },
+        {
+          "title": "Inline Code (`code`)",
+          "prefix": "`",
+          "suffix": "`",
+          "placeholder": "code"
+        },
+        {
+          "title": "Code Block (```lang)",
+          "prefix": "\n```typescript\n",
+          "suffix": "\n```\n",
+          "placeholder": "// write code here"
+        }
+      ],
+      [
+        {
+          "title": "Bullet List (- item)",
+          "prefix": "- ",
+          "placeholder": "List item"
+        },
+        {
+          "title": "Numbered List (1. item)",
+          "prefix": "1. ",
+          "placeholder": "List item"
+        },
+        {
+          "title": "Task List (- [ ] todo)",
+          "prefix": "- [ ] ",
+          "placeholder": "Todo item"
+        }
+      ],
+      [
+        {
+          "title": "Insert Link ([text](url))",
+          "prefix": "[",
+          "suffix": "](https://example.com)",
+          "placeholder": "link title"
+        },
+        {
+          "title": "Insert Image (![alt](url))",
+          "prefix": "![",
+          "suffix": "](https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=600)",
+          "placeholder": "Image alt"
+        },
+        {
+          "title": "Insert Table",
+          "prefix": "\n| Header 1 | Header 2 |\n| :--- | :--- |\n| Cell 1 | Cell 2 |\n"
+        },
+        {
+          "title": "Horizontal Rule (---)",
+          "prefix": "\n---\n"
+        }
+      ]
+    ]
+  },
+  "workspace": {
+    "toolTitle": "Markdown Editor & Preview",
+    "words": "words",
+    "chars": "chars",
+    "minRead": "min read",
+    "filenamePlaceholder": "document",
+    "filenameTitle": "Custom file name",
+    "filenameAria": "Export file name",
+    "download": "Download",
+    "downloadTitle": "Download Markdown, HTML, or PDF",
+    "downloadMd": "Download Markdown (.md)",
+    "downloadHtml": "Download HTML (.html)",
+    "downloadPdf": "Download PDF (.pdf)",
+    "tabEditor": "Editor",
+    "tabSplit": "Split",
+    "tabPreview": "Preview",
+    "viewModeAria": "Editor layout mode",
+    "syncScroll": "Sync scroll",
+    "enterFullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen (Esc)",
+    "clearConfirmTitle": "Clear Markdown editor?",
+    "clearConfirmDesc": "This will remove all current text in the editor.",
+    "clearConfirmBtn": "Clear",
+    "sampleLoaded": "Sample Markdown restored.",
+    "sourceHeading": "Markdown Source",
+    "disableWrap": "Disable text wrap",
+    "enableWrap": "Enable text wrap",
+    "toggleWrapAria": "Toggle text wrap",
+    "copyMarkdown": "Copy Markdown",
+    "exitFullEditor": "Exit full editor (Split view)",
+    "fullEditorMode": "Full editor mode",
+    "toggleFullEditorAria": "Toggle full editor mode",
+    "editorPlaceholder": "Type or paste markdown content here...",
+    "editorAria": "Markdown input code",
+    "linesLabel": "lines",
+    "gfmSyntax": "GFM Syntax",
+    "previewHeading": "Live HTML Preview",
+    "renderedTag": "Rendered",
+    "copyHtml": "Copy rendered HTML",
+    "exitFullPreview": "Exit full preview (Split view)",
+    "fullPreviewMode": "Full preview mode",
+    "toggleFullPreviewAria": "Toggle full preview mode",
+    "readingTime": "Estimated reading time: ~{mins} min",
+    "html5Compat": "HTML5 Compatible",
+    "notices": {
+      "copiedMd": "Markdown source copied to clipboard.",
+      "copyMdFailed": "Failed to copy markdown.",
+      "copiedHtml": "Rendered HTML copied to clipboard.",
+      "copyHtmlFailed": "Failed to copy HTML.",
+      "downloadedFile": "Downloaded {name}",
+      "generatingPdf": "Generating PDF document...",
+      "pdfFailed": "Failed to generate PDF. Please try again.",
+      "fileTooLarge": "Please choose a file smaller than 2 MB.",
+      "loadedFile": "Loaded \"{name}\" ({bytes} bytes).",
+      "readFailed": "Failed to read file.",
+      "cleared": "Editor cleared."
+    },
+    "docsTitle": "Master Markdown in Minutes",
+    "docsIntro": "Markdown is a lightweight markup language that lets you format plain text into structured HTML documents. Everything is processed entirely inside your browser with zero latency.",
+    "cheatsheetAria": "Markdown syntax cheatsheet",
+    "thElement": "Element",
+    "thSyntax": "Syntax",
+    "thResult": "Result",
+    "rowHeading": "Heading",
+    "rowHeadingResult": "Large document title",
+    "rowBoldItalic": "Bold & Italic",
+    "rowBoldSyntax": "**bold** & *italic*",
+    "rowBoldWord": "bold",
+    "rowItalicWord": "italic",
+    "rowChecklist": "Checklist",
+    "rowChecklistSyntax": "- [x] done - [ ] todo",
+    "rowChecklistResult": "Interactive task boxes",
+    "rowCodeBlock": "Code Block",
+    "rowCodeBlockResult": "Syntax highlighted block",
+    "rowCallout": "Callout Alert",
+    "rowCalloutResult": "Colored highlight box",
+    "rowTable": "Table",
+    "rowTableSyntax": "| Col 1 | Col 2 |",
+    "rowTableResult": "Structured data grid",
+    "detailGfmTitle": "GitHub Flavored Markdown (GFM)",
+    "detailGfmBefore": "Supports tables with column alignment (",
+    "detailGfmMid": "), task lists, strikethrough (",
+    "detailGfmAfter": "), and auto-slug heading IDs.",
+    "detailPrivateTitle": "100% Private & Client-Side",
+    "detailPrivateBody": "Your articles, notes, and documentation never leave your browser. Perfect for private internal documentation, credentials notes, and offline drafting.",
+    "detailExportTitle": "One-Click Exporting",
+    "detailExportBefore": "Download clean ",
+    "detailExportMid": " files for your repositories or fully self-contained ",
+    "detailExportAfter": " files ready for publishing or emailing."
+  }
+}

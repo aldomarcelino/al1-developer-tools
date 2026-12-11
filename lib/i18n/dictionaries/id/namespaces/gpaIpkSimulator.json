@@ -1,0 +1,20 @@
+{
+  "faqs": [
+    {
+      "q": "Bagaimana cara menghitung IP Semester (IPS) dan IPK?",
+      "a": "IPS dihitung dari jumlah (SKS × Bobot Nilai) dibagi total SKS yang diperhitungkan pada semester tersebut. IPK dihitung secara kumulatif dengan membagi total bobot nilai seluruh semester dengan total SKS kumulatif — bukan rata-rata sederhana dari IPS tiap semester."
+    },
+    {
+      "q": "Apakah skala nilai ini berlaku untuk semua universitas di Indonesia?",
+      "a": "Tidak. Skala A = 4,00, A- = 3,70, B+ = 3,30 disediakan sebagai preset contoh. Anda dapat memilih skala AB/BC atau menyesuaikan bobot nilai agar sesuai dengan peraturan akademik kampus Anda."
+    },
+    {
+      "q": "Mengapa target IPK saya terkadang dinyatakan tidak dapat dicapai?",
+      "a": "Jika nilai IPK yang dibutuhkan pada sisa SKS melebihi skala maksimum (misalnya di atas 4,00), target tersebut secara matematis tidak mungkin dicapai hanya dalam SKS yang direncanakan. Simulator tetap menampilkan angka sebenarnya serta IPK maksimum yang dapat dicapai."
+    },
+    {
+      "q": "Bagaimana cara kerja simulasi mengulang mata kuliah?",
+      "a": "Universitas memiliki kebijakan berbeda: penggantian nilai (nilai baru menggantikan nilai lama), nilai terbaru, nilai tertinggi, atau keduanya dihitung. Anda dapat memilih kebijakan yang sesuai agar SKS lulus tidak terhitung ganda."
+    }
+  ]
+}

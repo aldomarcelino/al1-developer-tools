@@ -13,70 +13,11 @@ import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    emptyBefore: "Add cards to ",
-    emptyAfter: " before starting a quiz or matching game.",
-    title: (deckTitle: string) => `Test & Practice: ${deckTitle}`,
-    formats: [
-      { value: "multiple-choice", label: "Multiple Choice" },
-      { value: "written", label: "Written Recall" },
-      { value: "matching", label: "Matching Game" },
-    ] as const,
-    score: (correct: number, total: number) => `Score: ${correct} / ${total}`,
-    newQuiz: "New Quiz",
-    questionOf: (idx: number, total: number) => `Question ${idx} of ${total}`,
-    correct: "Correct",
-    correctAnswer: (ans: string) => `Correct answer: ${ans}`,
-    finishQuiz: "Finish Quiz",
-    nextQuestion: "Next Question",
-    cardOfScore: (idx: number, total: number, correct: number, wTotal: number) =>
-      `Card ${idx} of ${total} · Score: ${correct} / ${wTotal}`,
-    typeAnswerPlaceholder: "Type your answer...",
-    checkAnswer: "Check Answer",
-    exactMatch: "Exact / Normalized Match!",
-    expected: "Expected:",
-    iWasRight: "I Was Right",
-    nextCard: "Next Card",
-    matchedMistakes: (matched: number, total: number, mistakes: number) =>
-      `Matched: ${matched} / ${total} · Mistakes: ${mistakes}`,
-    newBoard: "New Board",
-  },
-  id: {
-    emptyBefore: "Tambahkan kartu ke ",
-    emptyAfter: " sebelum memulai kuis atau permainan mencocokkan.",
-    title: (deckTitle: string) => `Uji & Latihan: ${deckTitle}`,
-    formats: [
-      { value: "multiple-choice", label: "Pilihan Ganda" },
-      { value: "written", label: "Isian Tertulis" },
-      { value: "matching", label: "Cocokkan Pasangan" },
-    ] as const,
-    score: (correct: number, total: number) => `Skor: ${correct} / ${total}`,
-    newQuiz: "Kuis Baru",
-    questionOf: (idx: number, total: number) => `Pertanyaan ${idx} dari ${total}`,
-    correct: "Benar",
-    correctAnswer: (ans: string) => `Jawaban yang benar: ${ans}`,
-    finishQuiz: "Selesaikan Kuis",
-    nextQuestion: "Pertanyaan Berikutnya",
-    cardOfScore: (idx: number, total: number, correct: number, wTotal: number) =>
-      `Kartu ${idx} dari ${total} · Skor: ${correct} / ${wTotal}`,
-    typeAnswerPlaceholder: "Ketik jawaban Anda...",
-    checkAnswer: "Periksa Jawaban",
-    exactMatch: "Cocok Sempurna!",
-    expected: "Jawaban seharusnya:",
-    iWasRight: "Jawaban Saya Benar",
-    nextCard: "Kartu Berikutnya",
-    matchedMistakes: (matched: number, total: number, mistakes: number) =>
-      `Cocok: ${matched} / ${total} · Kesalahan: ${mistakes}`,
-    newBoard: "Acak Ulang Papan",
-  },
-} as const;
-
 type TestFormat = "multiple-choice" | "written" | "matching";
 
 export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.flashcardMaker.testMode;
   const [format, setFormat] = useState<TestFormat>("multiple-choice");
 
   // Multiple-Choice state
@@ -131,7 +72,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geoSquare} aria-hidden="true" />
-          {c.title(deck.title)}
+          {c.title.replace("{deckTitle}", deck.title)}
         </h2>
         <SegmentedTabs<TestFormat>
           size="sm"
@@ -142,7 +83,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
             setMcDone(false);
             setWrittenResult({ checked: false, isMatch: false });
           }}
-          options={c.formats}
+          options={[...c.formats] as { value: TestFormat; label: string }[]}
         />
       </div>
 
@@ -152,10 +93,12 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
           {mcDone ? (
             <div style={{ textAlign: "center", padding: "16px" }}>
               <h3 style={{ margin: "0 0 6px" }}>
-                {c.score(
-                  mcQuestions.filter((q) => mcAnswers[q.id] === q.correctAnswer).length,
-                  mcQuestions.length
-                )}
+                {c.score
+                  .replace(
+                    "{correct}",
+                    String(mcQuestions.filter((q) => mcAnswers[q.id] === q.correctAnswer).length)
+                  )
+                  .replace("{total}", String(mcQuestions.length))}
               </h3>
               <ActionButton
                 variant="primary"
@@ -177,7 +120,9 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
               return (
                 <>
                   <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-                    {c.questionOf(mcIndex + 1, mcQuestions.length)}
+                    {c.questionOf
+                      .replace("{idx}", String(mcIndex + 1))
+                      .replace("{total}", String(mcQuestions.length))}
                   </div>
                   <div style={{ fontSize: "18px", fontWeight: 750 }}>{q.prompt}</div>
                   <div className={styles.grid2}>
@@ -223,7 +168,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                           </>
                         ) : (
                           <>
-                            <XCircle size={15} /> {c.correctAnswer(q.correctAnswer)}
+                            <XCircle size={15} /> {c.correctAnswer.replace("{ans}", q.correctAnswer)}
                           </>
                         )}
                       </span>
@@ -254,12 +199,11 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
             return (
               <>
                 <div style={{ fontSize: "12px", color: "var(--muted)" }}>
-                  {c.cardOfScore(
-                    (mcIndex % cards.length) + 1,
-                    cards.length,
-                    writtenScore.correct,
-                    writtenScore.total
-                  )}
+                  {c.cardOfScore
+                    .replace("{idx}", String((mcIndex % cards.length) + 1))
+                    .replace("{total}", String(cards.length))
+                    .replace("{correct}", String(writtenScore.correct))
+                    .replace("{wTotal}", String(writtenScore.total))}
                 </div>
                 <div style={{ fontSize: "18px", fontWeight: 750 }}>{card.front}</div>
                 <div className={styles.toolbarGroup}>
@@ -338,7 +282,10 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
             <span style={{ fontSize: "13px", color: "var(--muted)" }}>
-              {c.matchedMistakes(matchedIds.size, matchBoard.leftTiles.length, mistakes)}
+              {c.matchedMistakes
+                .replace("{matched}", String(matchedIds.size))
+                .replace("{total}", String(matchBoard.leftTiles.length))
+                .replace("{mistakes}", String(mistakes))}
             </span>
             <ActionButton
               size="sm"

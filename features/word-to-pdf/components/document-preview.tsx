@@ -2,29 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FileText, LoaderCircle } from "lucide-react";
-import {
-  type PageSettings,
-  renderDocxToElement,
-} from "../lib/word-to-pdf";
 import { useI18n } from "@/lib/i18n/context";
+import { type PageSettings, renderDocxToElement } from "../lib/word-to-pdf";
 import styles from "../word-to-pdf.module.css";
-
-const copyByLocale = {
-  en: {
-    parseError: "Failed to parse Word document.",
-    documentPreview: "Document Preview",
-    sectionSingular: "Section",
-    sectionPlural: "Sections",
-    parsingDoc: "Parsing and rendering Word document...",
-  },
-  id: {
-    parseError: "Gagal membaca dokumen Word.",
-    documentPreview: "Pratinjau Dokumen",
-    sectionSingular: "Bagian",
-    sectionPlural: "Bagian",
-    parsingDoc: "Memproses dan merender dokumen Word...",
-  },
-} as const;
 
 interface DocumentPreviewProps {
   arrayBuffer: ArrayBuffer | null;
@@ -41,8 +21,8 @@ export function DocumentPreview({
   onReady,
   onError,
 }: DocumentPreviewProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.wordToPdf.preview;
   const [loading, setLoading] = useState(false);
   const [pageCount, setPageCount] = useState(0);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -59,15 +39,13 @@ export function DocumentPreview({
         await renderDocxToElement(arrayBuffer, mountRef.current);
         if (canceled) return;
 
-        // Detect number of section elements
         const sections = mountRef.current.querySelectorAll("section.docx");
         const count = Math.max(1, sections.length);
         setPageCount(count);
         onReady?.(count);
       } catch (cause) {
         if (canceled) return;
-        const msg =
-          cause instanceof Error ? cause.message : copy.parseError;
+        const msg = cause instanceof Error ? cause.message : c.parseError;
         onError?.(msg);
       } finally {
         if (!canceled) {
@@ -81,36 +59,28 @@ export function DocumentPreview({
     return () => {
       canceled = true;
     };
-  }, [arrayBuffer, onReady, onError, copy.parseError]);
+  }, [arrayBuffer, onReady, onError, c.parseError]);
 
   return (
-    <div className={styles.previewSection}>
-      <div className={styles.previewHeader}>
-        <div className={styles.previewTitle}>
-          <FileText size={18} />
-          <span>{copy.documentPreview}</span>
+    <section className={styles.panel} aria-label={c.documentPreview}>
+      <div className={styles.panelHeader}>
+        <h2 className={styles.panelTitle}>
+          <span className={`${styles.geoAccent} ${styles.accentGreen}`} />
+          <FileText size={16} />
+          <span>{c.documentPreview}</span>
           {pageCount > 0 && (
             <span className={styles.previewBadge}>
-              {pageCount} {pageCount === 1 ? copy.sectionSingular : copy.sectionPlural}
+              {pageCount} {pageCount === 1 ? c.sectionSingular : c.sectionPlural}
             </span>
           )}
-        </div>
+        </h2>
       </div>
 
       <div className={styles.previewViewport}>
         {loading && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "40px 0",
-              color: "var(--muted)",
-              fontSize: 14,
-            }}
-          >
-            <LoaderCircle size={20} className="animate-spin" />
-            <span>{copy.parsingDoc}</span>
+          <div className={styles.previewLoading}>
+            <LoaderCircle size={18} className="animate-spin" />
+            <span>{c.parsingDoc}</span>
           </div>
         )}
 
@@ -128,6 +98,6 @@ export function DocumentPreview({
           style={{ display: loading ? "none" : "flex" }}
         />
       </div>
-    </div>
+    </section>
   );
 }

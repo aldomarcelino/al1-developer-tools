@@ -10,58 +10,6 @@ import type { Session, Marker } from "../lib/model";
 import { type CandidateRules } from "../lib/correlation";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    ariaLabel: "Event timeline",
-    heading: "Event timeline",
-    badge: "Candidates to review · Not root cause",
-    bugMarker: "Bug marker",
-    allRequests: "All session requests",
-    secondsBefore: "Seconds before",
-    secondsAfter: "Seconds after",
-    slowThreshold: "Slow threshold (ms)",
-    includeMarker: "Include marker in report",
-    businessRuleTitle: "Business error rule (opt-in, HTTP 200 JSON only)",
-    enableEquality: "Enable equality rule",
-    jsonFieldPath: "JSON field path",
-    equalsLiteral: "Equals JSON literal",
-    businessRuleHint:
-      'Exact equality only. Example: success = false, or error.code = "PAYMENT_DECLINED". No arbitrary expressions execute. An invalid path/value produces no candidate.',
-    manualMarkerTitle: "Add a manual event marker",
-    eventDescription: "Event description",
-    secondsFromStart: "Seconds from session start",
-    addMarker: "Add marker",
-    manualMarkerHint:
-      "Manually placed at a time within this session; it is not a captured UI action.",
-    footerHint:
-      "The window uses request start timestamps. Time proximity is context, not causality. A 4xx response may be expected; HTTP 200 may still carry a business error. Mark relevant requests explicitly.",
-  },
-  id: {
-    ariaLabel: "Linimasa kejadian",
-    heading: "Linimasa kejadian",
-    badge: "Kandidat untuk ditinjau · Bukan akar masalah",
-    bugMarker: "Penanda bug",
-    allRequests: "Semua request sesi",
-    secondsBefore: "Detik sebelumnya",
-    secondsAfter: "Detik sesudahnya",
-    slowThreshold: "Ambang lambat (ms)",
-    includeMarker: "Sertakan penanda di laporan",
-    businessRuleTitle: "Aturan error bisnis (opsional, khusus JSON HTTP 200)",
-    enableEquality: "Aktifkan aturan kesetaraan",
-    jsonFieldPath: "Path field JSON",
-    equalsLiteral: "Sama dengan literal JSON",
-    businessRuleHint:
-      'Hanya pencocokan persis. Contoh: success = false, atau error.code = "PAYMENT_DECLINED". Tidak ada ekspresi bebas yang dijalankan. Path/nilai yang tidak valid tidak menghasilkan kandidat.',
-    manualMarkerTitle: "Tambah penanda kejadian manual",
-    eventDescription: "Deskripsi kejadian",
-    secondsFromStart: "Detik dari awal sesi",
-    addMarker: "Tambah penanda",
-    manualMarkerHint:
-      "Ditempatkan secara manual pada waktu dalam sesi ini; bukan aksi UI yang terekam.",
-    footerHint:
-      "Rentang waktu memakai timestamp mulai request. Kedekatan waktu hanyalah konteks, bukan hubungan sebab-akibat. Respons 4xx bisa saja memang diharapkan; HTTP 200 tetap bisa membawa error bisnis. Tandai request yang relevan secara eksplisit.",
-  },
-} as const;
 export type TimelineProps = {
   session: Session;
   activeMarker: string;
@@ -86,8 +34,8 @@ export function Timeline({
   onAdd,
   onAttach,
 }: TimelineProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.timeline;
   const [description, setDescription] = useState("");
   const [offset, setOffset] = useState("0");
   const current = session.markers.find((m) => m.id === activeMarker);

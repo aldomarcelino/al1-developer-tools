@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Previews use local object URLs. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoaderCircle, MoveHorizontal, Minimize2, Maximize2 } from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -8,56 +8,6 @@ import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
 import type { ImageSource, ImageResult } from "../lib/process-image";
 
-const copyByLocale = {
-  en: {
-    compareImages: "Compare images",
-    splitHelp:
-      "Drag the divider: original on the left, result on the right. Use arrow keys when focused.",
-    sideHelp: "Check the original and result before downloading.",
-    compressing: "Compressing…",
-    viewAria: "Image comparison view",
-    dragToCompare: "Drag to compare",
-    dragDesc: "Draggable before/after split slider",
-    sideBySide: "Side by side",
-    sideDesc: "Two side-by-side viewports",
-    standardPreview: "Standard preview",
-    enlargePreview: "Enlarge preview",
-    compressedOutput: "Compressed output",
-    originalImage: "Original image",
-    original: "Original",
-    result: "Result",
-    compressedAlt: "Compressed",
-    couldNotCreateResult: "Could not create result",
-    processing: "Processing…",
-    dividerAria: "Image comparison divider",
-    visiblePct: (pct: number) => `${pct}% original image visible`,
-    sideErrorHint: "Could not create result. Check the error and adjust settings.",
-  },
-  id: {
-    compareImages: "Bandingkan gambar",
-    splitHelp:
-      "Geser pembatas: asli di kiri, hasil di kanan. Bisa juga pakai tombol panah saat fokus.",
-    sideHelp: "Periksa versi asli dan hasil sebelum mengunduh.",
-    compressing: "Mengompres…",
-    viewAria: "Tampilan perbandingan gambar",
-    dragToCompare: "Geser pembatas",
-    dragDesc: "Slider pembanding sebelum dan sesudah",
-    sideBySide: "Berdampingan",
-    sideDesc: "Dua panel berdampingan",
-    standardPreview: "Pratinjau standar",
-    enlargePreview: "Perbesar pratinjau",
-    compressedOutput: "Hasil kompresi",
-    originalImage: "Gambar asli",
-    original: "Asli",
-    result: "Hasil",
-    compressedAlt: "Hasil kompresi",
-    couldNotCreateResult: "Gagal membuat hasil",
-    processing: "Memproses…",
-    dividerAria: "Pembatas perbandingan gambar",
-    visiblePct: (pct: number) => `${pct}% gambar asli terlihat`,
-    sideErrorHint: "Gagal membuat hasil. Periksa pesan error lalu sesuaikan pengaturan.",
-  },
-} as const;
 function getFileFormatLabel(file: File): string {
   if (file.type && file.type.includes("/")) {
     const subtype = file.type.split("/")[1];
@@ -78,11 +28,20 @@ export function ImageComparison({
   busy: boolean;
   error: string;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.imageCompressor.comparison;
   const [viewMode, setViewMode] = useState<"split" | "side">("side");
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [splitPos, setSplitPos] = useState(50);
+
+  useEffect(() => {
+    if (!previewExpanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewExpanded(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [previewExpanded]);
   function updateSplit(input: HTMLInputElement, clientX: number) {
     const { left, width } = input.getBoundingClientRect();
     if (width > 0)
@@ -98,9 +57,9 @@ export function ImageComparison({
       >
         <div className="compressor-preview-header">
           <div className="compressor-preview-heading">
-            <h2>{copy.compareImages}</h2>
+            <h2>{c.compareImages}</h2>
             <p id="compressor-compare-help">
-              {viewMode === "split" ? copy.splitHelp : copy.sideHelp}
+              {viewMode === "split" ? c.splitHelp : c.sideHelp}
             </p>
             {busy && (
               <span
@@ -113,7 +72,7 @@ export function ImageComparison({
                 }}
               >
                 <LoaderCircle size={12} className="counter-spinner" />
-                {copy.compressing}
+                {c.compressing}
               </span>
             )}
           </div>
@@ -123,7 +82,7 @@ export function ImageComparison({
             <SegmentedTabs<"split" | "side">
               size="sm"
               className="compressor-fit-tabs"
-              ariaLabel={copy.viewAria}
+              ariaLabel={c.viewAria}
               value={viewMode}
               onChange={(val) => setViewMode(val)}
               options={[
@@ -133,23 +92,23 @@ export function ImageComparison({
                     <span
                       style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
                     >
-                      <MoveHorizontal size={12} /> {copy.dragToCompare}
+                      <MoveHorizontal size={12} /> {c.dragToCompare}
                     </span>
                   ),
-                  title: copy.dragDesc,
+                  title: c.dragDesc,
                 },
                 {
                   value: "side",
-                  label: copy.sideBySide,
-                  title: copy.sideDesc,
+                  label: c.sideBySide,
+                  title: c.sideDesc,
                 },
               ]}
             />
             <button
               type="button"
               className="button compressor-preview-expand"
-              aria-label={previewExpanded ? copy.standardPreview : copy.enlargePreview}
-              title={previewExpanded ? copy.standardPreview : copy.enlargePreview}
+              aria-label={previewExpanded ? c.standardPreview : c.enlargePreview}
+              title={previewExpanded ? c.standardPreview : c.enlargePreview}
               aria-pressed={previewExpanded}
               onClick={() => setPreviewExpanded((expanded) => !expanded)}
             >
@@ -164,7 +123,7 @@ export function ImageComparison({
             {/* Background: Result */}
             <img
               src={result ? result.url : source.url}
-              alt={copy.compressedOutput}
+              alt={c.compressedOutput}
               className="compressor-split-image"
             />
 
@@ -175,7 +134,7 @@ export function ImageComparison({
             >
               <img
                 src={source.url}
-                alt={copy.originalImage}
+                alt={c.originalImage}
                 className="compressor-split-image"
               />
             </div>
@@ -189,23 +148,23 @@ export function ImageComparison({
 
             {/* Tags on bottom corners */}
             <div className="compressor-badge-left">
-              {copy.original} · {formatBytes(source.file.size)}
+              {c.original} · {formatBytes(source.file.size)}
             </div>
             <div className="compressor-badge-right">
               {result
-                ? `${copy.result} · ${formatBytes(result.blob.size)}`
+                ? `${c.result} · ${formatBytes(result.blob.size)}`
                 : error
-                  ? copy.couldNotCreateResult
-                  : copy.processing}
+                  ? c.couldNotCreateResult
+                  : c.processing}
             </div>
             <RangeInput
               overlay
               min={0}
               max={100}
               value={Math.round(splitPos)}
-              aria-label={copy.dividerAria}
+              aria-label={c.dividerAria}
               aria-describedby="compressor-compare-help"
-              aria-valuetext={copy.visiblePct(Math.round(splitPos))}
+              aria-valuetext={c.visiblePct.replace("{pct}", String(Math.round(splitPos)))}
               onChange={(event) => setSplitPos(event.currentTarget.valueAsNumber)}
               onPointerDown={(event) => {
                 const input = event.currentTarget;
@@ -233,13 +192,13 @@ export function ImageComparison({
           <div className="compressor-side-by-side">
             <div className="compressor-side-card">
               <div className="compressor-side-header">
-                <span>{copy.original}</span>
+                <span>{c.original}</span>
                 <span style={{ color: "var(--muted)", fontWeight: 500 }}>
                   {formatBytes(source.file.size)}
                 </span>
               </div>
               <div className="compressor-side-body">
-                <img src={source.url} alt={copy.original} />
+                <img src={source.url} alt={c.original} />
               </div>
               <div className="compressor-side-footer">
                 <span>
@@ -251,17 +210,17 @@ export function ImageComparison({
 
             <div className="compressor-side-card">
               <div className="compressor-side-header">
-                <span>{copy.result}</span>
+                <span>{c.result}</span>
                 <span style={{ color: "var(--accent)", fontWeight: 700 }}>
                   {result ? formatBytes(result.blob.size) : "-"}
                 </span>
               </div>
               <div className="compressor-side-body">
                 {result ? (
-                  <img src={result.url} alt={copy.compressedAlt} />
+                  <img src={result.url} alt={c.compressedAlt} />
                 ) : (
                   <span style={{ color: "var(--muted)", fontSize: "12px" }}>
-                    {error ? copy.sideErrorHint : copy.compressing}
+                    {error ? c.sideErrorHint : c.compressing}
                   </span>
                 )}
               </div>

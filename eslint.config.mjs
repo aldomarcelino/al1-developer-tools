@@ -11,6 +11,11 @@ const eslintConfig = [
   {
     ignores: [
       "dist/**",
+      "build/**",
+      "coverage/**",
+      "artifacts/**",
+      "public/vendor/**",
+      "extensions/*/dist/**",
       ".cloudflare/**",
       ".vinext/**",
       ".wrangler/**",

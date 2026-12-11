@@ -1,0 +1,109 @@
+{
+  "title": "Regex Tester",
+  "examplesLabel": "Example regex:",
+  "copiedMatches": "Copied all matched texts.",
+  "copyMatchesFailed": "Failed to copy matches.",
+  "copiedReplacement": "Copied replaced string.",
+  "copyReplacementFailed": "Failed to copy replacement.",
+  "highlightTitle": "View test string with matched segments highlighted",
+  "editTitle": "Directly edit text",
+  "cleared": "Cleared test string.",
+  "clearTitle": "Clear test text",
+  "testPlaceholder": "Paste or type test string here...",
+  "testLabel": "Regex test text",
+  "clickToEdit": "Click to edit text",
+  "copied": "Copied!",
+  "copyMatches": "Copy Matches",
+  "copyOutput": "Copy Output",
+  "replacementLabel": "Replacement string",
+  "replacementPlaceholder": "e.g. $1, [REDACTED], or replacement text...",
+  "noMatches": "No matches found in the current test string.",
+  "noPattern": "Enter a regular expression pattern above or click a pattern template.",
+  "replacementPreview": "Replacement preview will appear here...",
+  "replacementPreviewLabel": "Regex replacement preview",
+  "inspector": "Inspector",
+  "replacement": "Replacement",
+  "match": "match",
+  "matches": "matches",
+  "testText": "Test String",
+  "highlight": "Live Highlight",
+  "edit": "Edit Text",
+  "clear": "Clear",
+  "inspect": "Match Inspector",
+  "substitution": "Substitution (Replace)",
+  "replacementField": "Replacement String:",
+  "executionTime": "execution time",
+  "occurrences": "total occurrences",
+  "docsHeading": "Precision Regular Expression Engine",
+  "groupHeading": "Capture Group Inspector",
+  "replaceHeading": "Real-Time String Replacement",
+  "textStats": "{chars} chars · {lines} lines",
+  "loadedPattern": "Loaded \"{pattern}\" pattern.",
+  "matchTitle": "Match #{number} at index {index}",
+  "patternError": "The pattern is invalid or could not be processed.",
+  "docsSummary": "Test, debug, and verify complex regex patterns with instant visual feedback, capture group isolation, and safe execution entirely inside your browser.",
+  "groupSummary": "Detailed breakdown of positional ($1, $2) and named (?<name>) groups per match with character span offsets.",
+  "replaceSummary": "Test replacement expressions using standard substitution tokens ($1, $2, $&) before applying them in production code.",
+  "patternLabel": "REGULAR EXPRESSION PATTERN",
+  "flagLabel": "Flags:",
+  "tokensLabel": "Quick tokens:",
+  "patternAria": "Regular expression pattern",
+  "global": "Global (g) - Find all matches",
+  "ignoreCase": "Case-insensitive (i)",
+  "multiline": "Multiline (m) - ^ and $ match line boundaries",
+  "dotAll": "DotAll (s) - . matches newline",
+  "unicode": "Unicode (u)",
+  "patternPlaceholder": "Type regex pattern (e.g. [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})...",
+  "matchNumber": "Match #{number}",
+  "matchIndex": "Index {start}..{end} ({length} chars)",
+  "group": "Group ${index}:",
+  "emptyGroup": "(empty)",
+  "templates": {
+    "Email Address": {
+      "name": "Email Address",
+      "description": "Standard RFC 5322 compliant email format"
+    },
+    "URL / Web Link": {
+      "name": "URL / Web Link",
+      "description": "HTTP and HTTPS URLs with domain and optional path/query"
+    },
+    "IPv4 Address": {
+      "name": "IPv4 Address",
+      "description": "Standard dot-decimal IPv4 address (0.0.0.0 to 255.255.255.255)"
+    },
+    "UUID (v4)": {
+      "name": "UUID (v4)",
+      "description": "128-bit universally unique identifier version 4"
+    },
+    "Date (YYYY-MM-DD)": {
+      "name": "Date (YYYY-MM-DD)",
+      "description": "ISO 8601 Date with Year, Month, and Day capture groups"
+    },
+    "Hex Color Code": {
+      "name": "Hex Color Code",
+      "description": "Hexadecimal color codes (3, 4, 6, or 8 characters)"
+    }
+  },
+  "tokens": {
+    "\\d": "Digit [0-9]",
+    "\\w": "Word char [a-zA-Z0-9_]",
+    "\\s": "Whitespace",
+    "^": "Start of string/line",
+    "$": "End of string/line",
+    "+": "1 or more times",
+    "*": "0 or more times",
+    "?": "0 or 1 time (optional)",
+    "[a-z]": "Character range",
+    "(?:)": "Non-capturing group",
+    "(?<name>)": "Named capture group"
+  },
+  "workerErrors": {
+    "Evaluating pattern…": "Evaluating pattern…",
+    "Limit patterns/replacements to 1,000 characters and test text to 1,000,000 characters.": "Limit patterns/replacements to 1,000 characters and test text to 1,000,000 characters.",
+    "Regex evaluation requires Web Worker support in your browser.": "Regex evaluation requires Web Worker support in your browser.",
+    "Regex evaluation cancelled.": "Regex evaluation cancelled.",
+    "Could not evaluate this regex.": "Could not evaluate this regex.",
+    "Regex exceeded the time limit. Simplify the pattern or shorten the text.": "Regex exceeded the time limit. Simplify the pattern or shorten the text.",
+    "Could not start regex evaluation.": "Could not start regex evaluation."
+  }
+}

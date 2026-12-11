@@ -1,0 +1,396 @@
+{
+  "editor": {
+    "needFrontBack": "Isi sisi depan dan sisi belakang kartu terlebih dahulu.",
+    "cardAdded": "Kartu flashcard ditambahkan.",
+    "noValidBulk": "Tidak ada flashcard valid untuk diimpor.",
+    "importedCards": "Berhasil mengimpor {n} flashcard.",
+    "loadedIntoBulk": "Berhasil memuat {name} ke pratinjau massal.",
+    "tabCards": "Kartu ({n})",
+    "tabBulk": "Buat Massal & Impor",
+    "tabDeckStyle": "Gaya Dek & Sampul",
+    "studyDeck": "Mulai Belajar",
+    "addFlashcardTitle": "Tambah Flashcard",
+    "cardTypeAria": "Jenis kartu",
+    "cardTypeOptions": [
+      {
+        "value": "qa",
+        "label": "Tanya & Jawab"
+      },
+      {
+        "value": "term",
+        "label": "Istilah & Definisi"
+      },
+      {
+        "value": "vocab",
+        "label": "Kosakata"
+      },
+      {
+        "value": "cloze",
+        "label": "Isian Rumpang {{kosong}}"
+      },
+      {
+        "value": "code",
+        "label": "Potongan Kode"
+      },
+      {
+        "value": "math",
+        "label": "Rumus Matematika"
+      },
+      {
+        "value": "image",
+        "label": "Kartu Gambar"
+      }
+    ],
+    "frontCloze": "Depan (gunakan {{kata}} untuk disembunyikan)",
+    "frontNormal": "Depan (Pertanyaan / Istilah)",
+    "frontClozePlaceholder": "Proses ini disebut {{fotosintesis}}.",
+    "frontNormalPlaceholder": "Masukkan pertanyaan, istilah, atau petunjuk...",
+    "backLabel": "Belakang (Jawaban / Definisi)",
+    "swap": "Tukar",
+    "backPlaceholder": "Masukkan jawaban atau definisi...",
+    "hintOptional": "Petunjuk (Opsional)",
+    "pronunciationOptional": "Pelafalan (Opsional)",
+    "exampleOptional": "Contoh Kalimat / Catatan (Opsional)",
+    "addCardToDeck": "Tambahkan ke Dek",
+    "cardsInDeck": "Kartu di {title}",
+    "emptyDeckHint": "Belum ada kartu di dek ini. Tambahkan kartu pertama Anda di sebelah kiri atau gunakan Buat Massal.",
+    "duplicateCard": "Duplikat kartu",
+    "deleteCard": "Hapus kartu",
+    "cardFrontAria": "Sisi depan kartu {n}",
+    "cardBackAria": "Sisi belakang kartu {n}",
+    "bulkTitle": "Buat Massal & Impor (CSV, TSV, Pipa, Tanya-Jawab)",
+    "delimiterAria": "Pemisah",
+    "delimiterOptions": [
+      {
+        "value": "auto",
+        "label": "Deteksi Otomatis"
+      },
+      {
+        "value": "tab",
+        "label": "Dipisah Tab (Excel/Sheets)"
+      },
+      {
+        "value": "pipe",
+        "label": "Pipa (|)"
+      },
+      {
+        "value": "comma",
+        "label": "CSV (Koma)"
+      },
+      {
+        "value": "qa",
+        "label": "Question: / Answer:"
+      }
+    ],
+    "uploadStudyFileTitle": "Unggah file belajar CSV, TSV, atau TXT",
+    "bulkPlaceholder": "Tempel baris dari Excel/Google Sheets, CSV, atau format Question: ... / Answer: ...",
+    "parsedSummary": "Memproses {total} baris: {valid} valid, {dup} duplikat, {err} galat.",
+    "importValidCards": "Impor Kartu Valid",
+    "customizeDeckTitle": "Sesuaikan Dek & Sampul",
+    "deckTitle": "Judul Dek",
+    "subject": "Mata Kuliah / Topik",
+    "description": "Deskripsi",
+    "coverColor": "Warna Sampul",
+    "coverColorAria": "Warna sampul {hex}",
+    "coverPattern": "Pola Sampul",
+    "patternOptions": [
+      {
+        "value": "blocks",
+        "label": "Blok Geometris"
+      },
+      {
+        "value": "circles",
+        "label": "Lingkaran Abstrak"
+      },
+      {
+        "value": "grid",
+        "label": "Pola Kisi"
+      },
+      {
+        "value": "stripes",
+        "label": "Garis Warna-Warni"
+      },
+      {
+        "value": "mono",
+        "label": "Monokrom Minimalis"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      }
+    ]
+  },
+  "guide": {
+    "aria": "Panduan Sains Belajar & Flashcard",
+    "title": "Cara Memaksimalkan Belajar dengan Flashcard",
+    "c1Title": "Mengingat Aktif Lebih Efektif daripada Membaca Ulang",
+    "c1Body": "Membaca catatan memang terasa lancar, tetapi menarik jawaban dari ingatan sebelum membalik kartu jauh lebih kuat melatih daya ingat. Ucapkan atau ketik jawabannya dulu, baru balik kartu untuk mengecek.",
+    "c2Title": "Mengapa Spaced Repetition Bekerja",
+    "c2Body": "Ramupod menggunakan penjadwalan SM-2 deterministik: kartu yang salah diulang dalam hitungan menit, sedangkan kartu yang mudah diingat dijadwalkan ulang beberapa hari hingga minggu kemudian agar waktu belajar lebih fokus.",
+    "c3Title": "Satu Ide untuk Satu Kartu",
+    "c3Body1": "Pertanyaan singkat mencegah rasa percaya diri palsu. Untuk rumus, tanggal, atau definisi dalam konteks kalimat, ubah tipe kartu ke Isian Rumpang (Cloze) dengan sintaks ",
+    "c3Body2": ".",
+    "c4Title": "Latihan Bebas vs Mode Ulasan",
+    "c4Body": "Gunakan Ulasan Terjadwal untuk menjaga ingatan harian. Menjelang ujian, pakai Latihan Bebas untuk melatih semua kartu tanpa mengacaukan jadwal SM-2 jangka panjang Anda.",
+    "c5Title": "PDF Cetak Bolak-Balik & TSV Anki",
+    "c5Body": "Cetak kartu fisik dengan perataan bolak-balik (duplex) untuk printer tepi panjang maupun pendek, atau ekspor dek ke CSV, cadangan JSON, maupun TSV siap pakai untuk Anki kapan saja.",
+    "c6Title": "Padukan dengan Alur Belajar Anda",
+    "c6_1": "Kombinasikan sesi kartu dengan ",
+    "c6_pomo": "Timer Pomodoro",
+    "c6_2": ", atur jadwal mingguan di ",
+    "c6_sched": "Pembuat Jadwal Kuliah",
+    "c6_3": ", pantau skripsi di ",
+    "c6_thesis": "Perencana Skripsi",
+    "c6_4": ", rapikan referensi di ",
+    "c6_cite": "Generator Sitasi",
+    "c6_5": ", bangun konsistensi dengan ",
+    "c6_habit": "Pelacak Kebiasaan",
+    "c6_6": ", dan tulis ringkasan di ",
+    "c6_notes": "Catatan"
+  },
+  "workspace": {
+    "enterDeckTitle": "Masukkan judul dek terlebih dahulu.",
+    "generalStudy": "Belajar Umum",
+    "createdDeck": "Dek \"{title}\" berhasil dibuat.",
+    "loadedTemplate": "Memuat \"{title}\" ({n} kartu).",
+    "copySuffix": "Salinan",
+    "duplicatedDeck": "\"{title}\" berhasil diduplikat.",
+    "deletedDeck": "\"{title}\" dihapus.",
+    "selectDeckAndExam": "Pilih dek dan masukkan nama ujian.",
+    "addedExamTarget": "Target ujian \"{title}\" ditambahkan.",
+    "exportedBackup": "Cadangan JSON seluruh flashcard diekspor.",
+    "noDecksInBackup": "Tidak ada dek yang ditemukan di file cadangan.",
+    "importedDecks": "Berhasil mengimpor {n} dek.",
+    "invalidBackup": "File cadangan JSON tidak valid.",
+    "clearedAllData": "Semua data flashcard lokal dibersihkan.",
+    "navDecks": "Dek ({n})",
+    "navEditor": "Editor",
+    "navStudy": "Belajar",
+    "navReview": "Ulasan ({n})",
+    "navQuiz": "Kuis",
+    "navProgressPrint": "Progres & Cetak",
+    "heroAria": "Ringkasan Pembuat Flashcard",
+    "tagline": "Balik. Ingat. Kuasai.",
+    "heroTitle": "Pembuat Flashcard",
+    "heroDesc": "Buat dek belajar interaktif, latih daya ingat aktif dengan penjadwalan SM-2 deterministik, uji diri lewat kuis, dan ekspor PDF siap cetak bolak-balik — semua tersimpan privat di browser Anda.",
+    "reviewDue": "Ulas Sekarang ({n})",
+    "startStudying": "Mulai Belajar",
+    "editDeckTitleBtn": "Edit \"{title}\"",
+    "createFirstDeck": "Buat Dek Pertama",
+    "activeRecall": "Ingatan Aktif",
+    "readyToFlip": "Siap Membalik Kartu?",
+    "heroStats": "{cards} kartu · {due} jatuh tempo hari ini",
+    "activeBadge": "Aktif: {title} ({count})",
+    "quickCreateDeck": "Buat Dek Cepat",
+    "deckTitle": "Judul Dek",
+    "deckTitlePlaceholder": "mis., Anatomi Dasar, Kosakata JLPT N5, React Hooks",
+    "subject": "Mata Kuliah / Topik",
+    "subjectPlaceholder": "mis., Biologi, Bahasa Jepang, Pemrograman",
+    "color": "Warna",
+    "selectColorAria": "Pilih warna {color}",
+    "createDeckBtn": "Buat Dek",
+    "myDecks": "Dek Saya",
+    "searchPlaceholder": "Cari dek atau topik...",
+    "showArchived": "Tampilkan arsip",
+    "emptyDecksMsg": "Belum ada dek. Buat satu di atas atau muat templat pemula di bawah.",
+    "favoriteDeckAria": "Favoritkan dek",
+    "duplicateDeckAria": "Duplikat dek",
+    "unarchiveDeckAria": "Keluarkan dari arsip",
+    "archiveDeckAria": "Arsipkan dek",
+    "deleteDeckAria": "Hapus dek",
+    "deckMeta": "{cards} kartu · {due} jatuh tempo · {pct}% dikuasai",
+    "studyBtn": "Belajar",
+    "editBtn": "Edit",
+    "quizBtn": "Kuis",
+    "starterTemplates": "Templat Pemula (Muat Sekali Klik)",
+    "cardsCount": "{n} kartu",
+    "addTemplateDeck": "Tambahkan Dek Templat",
+    "needDeckForEditor": "Buat atau pilih dek terlebih dahulu untuk menambah kartu.",
+    "goToDecks": "Ke Daftar Dek",
+    "needDeckForStudy": "Pilih atau buat dek untuk mulai belajar.",
+    "browseDecks": "Lihat Daftar Dek",
+    "needDeckForQuiz": "Pilih atau buat dek untuk memulai kuis.",
+    "progressTitle": "Progres Belajar & Perkiraan",
+    "backupJson": "Cadangkan JSON",
+    "restoreJson": "Pulihkan JSON",
+    "clearLocalData": "Hapus Data Lokal",
+    "totalCardsDecks": "Total Kartu / Dek",
+    "dueTodayNext7": "Jatuh Tempo Hari Ini / 7 Hari",
+    "recentRecallRate": "Tingkat Keberhasilan Terbaru",
+    "memoryStateDist": "Distribusi Status Memori",
+    "stateNew": "Baru",
+    "stateLearning": "Diproses",
+    "stateReview": "Ulasan",
+    "stateRelearning": "Ulang",
+    "last14Days": "Aktivitas 14 Hari Terakhir",
+    "reviewsTooltip": "{dateKey}: {count} ulasan",
+    "prefsAndExamTitle": "Preferensi Belajar & Perencana Ujian",
+    "dailyNewLimit": "Batas Kartu Baru Harian",
+    "simpleRecallButtons": "Tombol penilaian sederhana (Masih Belajar / Sudah Paham)",
+    "enableShortcuts": "Aktifkan pintasan keyboard belajar (Spasi, 1-4, Panah)",
+    "examNameLabel": "Nama Ujian / Tes",
+    "examNamePlaceholder": "mis., UAS Biologi Sel",
+    "examDateLabel": "Tanggal Ujian",
+    "planDailyPace": "Atur Target Harian untuk {title}",
+    "deckFallback": "Dek",
+    "examPlanSummary": "({date}) — {nNew} baru/hari, {nRev} ulasan/hari",
+    "removeExamPlanAria": "Hapus rencana ujian",
+    "mobileNavAria": "Navigasi seluler",
+    "mobileDecks": "Dek",
+    "mobileEdit": "Edit",
+    "mobileStudy": "Belajar",
+    "mobileQuiz": "Kuis",
+    "mobilePrint": "Cetak"
+  },
+  "printStudio": {
+    "needCardError": "Tambahkan minimal satu kartu sebelum membuat PDF cetak.",
+    "pdfGenerated": "PDF siap cetak berhasil dibuat.",
+    "pdfFailed": "Gagal membuat PDF.",
+    "title": "Kartu Flashcard Cetak & PDF Bolak-Balik",
+    "downloadPdfOne": "Unduh PDF ({pages} halaman)",
+    "downloadPdfOther": "Unduh PDF ({pages} halaman)",
+    "paperSize": "Ukuran Kertas",
+    "customMm": "Kustom (mm)",
+    "orientation": "Orientasi",
+    "orientations": [
+      {
+        "value": "portrait",
+        "label": "Potret"
+      },
+      {
+        "value": "landscape",
+        "label": "Lanskap"
+      }
+    ],
+    "paperWidth": "Lebar Kertas (mm)",
+    "paperHeight": "Tinggi Kertas (mm)",
+    "cardSize": "Ukuran Kartu",
+    "duplexLayout": "Tata Letak Bolak-Balik & Lipat",
+    "layoutOptions": [
+      {
+        "value": "duplex-long-edge",
+        "label": "Bolak-Balik (Balik Tepi Panjang)"
+      },
+      {
+        "value": "duplex-short-edge",
+        "label": "Bolak-Balik (Balik Tepi Pendek)"
+      },
+      {
+        "value": "same-page",
+        "label": "Lipat Satu Halaman (Depan + Belakang)"
+      }
+    ],
+    "cardWidth": "Lebar Kartu (mm)",
+    "cardHeight": "Tinggi Kartu (mm)",
+    "marginMm": "Margin (mm)",
+    "gapMm": "Jarak (mm)",
+    "fontSizePt": "Ukuran Font (pt)",
+    "showCutLines": "Tampilkan garis potong",
+    "showDeckTitle": "Tampilkan judul dek",
+    "showCardNumbers": "Tampilkan nomor kartu",
+    "gridSheet": "Kisi / Lembar",
+    "cardsSheet": "Kartu / Lembar",
+    "totalPages": "Total Halaman",
+    "previewTitle": "Pratinjau Tata Letak Lembar ({w} × {h} mm)",
+    "cardWord": "Kartu",
+    "emptySlot": "Slot kosong",
+    "hintSamePage": "Mode satu halaman mencetak sisi depan dan belakang berdampingan agar bisa dipotong, dilipat dua, dan direkatkan tanpa printer bolak-balik.",
+    "hintLongEdge": "Bolak-balik tepi panjang mencerminkan kolom secara horizontal di halaman belakang agar depan dan belakang sejajar rapi saat dicetak dua sisi.",
+    "hintShortEdge": "Bolak-balik tepi pendek membalik baris secara vertikal di halaman belakang untuk pencetakan dua sisi tepi pendek."
+  },
+  "studySession": {
+    "summaryAria": "Ringkasan Sesi",
+    "completedHeadingOne": "{n} kartu semakin dikuasai.",
+    "completedHeadingOther": "{n} kartu semakin dikuasai.",
+    "completedStats": "Terjawab: {recalled} · Perlu latihan lagi: {again} · Durasi sesi: ~{mins} menit",
+    "studyAgain": "Belajar Lagi",
+    "backToDecks": "Kembali ke Daftar Dek",
+    "noCardsDue": "Tidak ada kartu yang perlu diulang sekarang",
+    "noCardsMatch": "Tidak ada kartu yang cocok untuk mode ini",
+    "switchToFreeHint": "Beralih ke Latihan Bebas untuk meninjau semua kartu tanpa mengubah jadwal SM-2 Anda.",
+    "freePracticeAll": "Latihan Bebas (Semua Kartu)",
+    "studySessionAria": "Sesi belajar",
+    "exit": "Keluar",
+    "studyModes": [
+      {
+        "value": "spaced",
+        "label": "Ulasan Terjadwal"
+      },
+      {
+        "value": "free",
+        "label": "Latihan Bebas"
+      },
+      {
+        "value": "cram",
+        "label": "Kebut"
+      },
+      {
+        "value": "difficult",
+        "label": "Sulit"
+      }
+    ],
+    "shuffleCards": "Acak kartu",
+    "reverseSides": "Balik sisi depan & belakang",
+    "exitFocus": "Keluar dari mode fokus",
+    "fullscreenFocus": "Mode fokus layar penuh",
+    "progressAria": "Progres sesi {pct}%",
+    "cardAriaFlipped": "Menampilkan jawaban. Klik untuk melihat pertanyaan.",
+    "cardAriaPrompt": "Menampilkan pertanyaan. Klik untuk melihat jawaban.",
+    "answerSide": "Jawaban",
+    "questionSide": "Pertanyaan",
+    "hintBtn": "Petunjuk",
+    "pronounceTitle": "Ucapkan teks (suara browser)",
+    "bookmarkTitle": "Tandai kartu sulit",
+    "visualAlt": "Visual flashcard",
+    "hintPrefix": "Petunjuk:",
+    "pronunciationPrefix": "Pelafalan:",
+    "examplePrefix": "Contoh:",
+    "rateBelow": "Nilai ingatan Anda di bawah ini",
+    "tapToReveal": "Ketuk kartu atau tekan Spasi untuk membuka jawaban",
+    "previous": "Sebelumnya",
+    "revealAnswer": "Lihat Jawaban",
+    "next": "Berikutnya",
+    "stillLearning": "Masih Belajar",
+    "gotIt": "Sudah Paham",
+    "again": "1 · Ulangi",
+    "hard": "2 · Sulit",
+    "good": "3 · Baik",
+    "easy": "4 · Mudah",
+    "practiceLabel": "Latihan"
+  },
+  "testMode": {
+    "emptyBefore": "Tambahkan kartu ke ",
+    "emptyAfter": " sebelum memulai kuis atau permainan mencocokkan.",
+    "title": "Uji & Latihan: {deckTitle}",
+    "formats": [
+      {
+        "value": "multiple-choice",
+        "label": "Pilihan Ganda"
+      },
+      {
+        "value": "written",
+        "label": "Isian Tertulis"
+      },
+      {
+        "value": "matching",
+        "label": "Cocokkan Pasangan"
+      }
+    ],
+    "score": "Skor: {correct} / {total}",
+    "newQuiz": "Kuis Baru",
+    "questionOf": "Pertanyaan {idx} dari {total}",
+    "correct": "Benar",
+    "correctAnswer": "Jawaban yang benar: {ans}",
+    "finishQuiz": "Selesaikan Kuis",
+    "nextQuestion": "Pertanyaan Berikutnya",
+    "cardOfScore": "Kartu {idx} dari {total} · Skor: {correct} / {wTotal}",
+    "typeAnswerPlaceholder": "Ketik jawaban Anda...",
+    "checkAnswer": "Periksa Jawaban",
+    "exactMatch": "Cocok Sempurna!",
+    "expected": "Jawaban seharusnya:",
+    "iWasRight": "Jawaban Saya Benar",
+    "nextCard": "Kartu Berikutnya",
+    "matchedMistakes": "Cocok: {matched} / {total} · Kesalahan: {mistakes}",
+    "newBoard": "Acak Ulang Papan"
+  }
+}

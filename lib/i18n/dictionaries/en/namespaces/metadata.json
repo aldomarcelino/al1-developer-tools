@@ -1,0 +1,26 @@
+{
+  "home": {
+    "title": "Everyday Digital Toolkit",
+    "description": "Edit and merge PDFs, compress and convert images, and format JSON with Ramupod’s free browser-based tools. No account needed."
+  },
+  "about": {
+    "title": "About Ramupod",
+    "description": "Ramupod is an independent collection of free online tools for documents, text, data, and everyday tasks, created and maintained by Aldo Marcelino NF Lubis."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "description": "How Ramupod processes tool inputs, stores Notes in your browser, and handles hosting data and privacy requests."
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "description": "Terms for using Ramupod, including responsible use, generated results, browser-stored Notes, service availability, and contact details."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage theme, local storage, recent tools, and browser-only preferences for Ramupod."
+  },
+  "comingSoon": {
+    "title": "{tool} - Coming soon",
+    "description": "Preview the upcoming webhook debugging workspace. Capture, inspection, and replay are planned. No endpoints are active and no requests are collected."
+  }
+}

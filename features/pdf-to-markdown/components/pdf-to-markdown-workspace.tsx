@@ -1,155 +1,59 @@
 "use client";
 
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
-  FileDown,
-  Upload,
-  Copy,
   Check,
-  Download,
-  X,
-  AlertTriangle,
-  FileText,
   Clock,
-  Sparkles,
-  Columns,
   Code2,
+  Columns,
+  Copy,
+  Download,
   Eye,
+  FileDown,
+  FileText,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
   RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+  Upload,
 } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropArea } from "@/components/ui/drop-area";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { renderMarkdownToHtml } from "@/lib/markdown/render-html";
 import { useSnackbar } from "@/hooks/use-snackbar";
-import { useI18n } from "@/lib/i18n/context";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
-import { renderMarkdownToHtml } from "@/features/markdown-editor/lib/markdown";
+import { useI18n } from "@/lib/i18n/context";
 import {
-  type PdfToMarkdownOptions,
-  type PdfMarkdownResult,
   type ConversionProgress,
+  type PdfMarkdownResult,
+  type PdfToMarkdownOptions,
   PDF_MD_LIMITS,
-  validatePdfFile,
-  formatFileSize,
-  sanitizeMarkdownFilename,
-  getPdfJs,
   extractMarkdownFromPdf,
+  formatFileSize,
+  getPdfJs,
+  sanitizeMarkdownFilename,
+  validatePdfFile,
 } from "../lib/pdf-to-markdown";
 import styles from "../pdf-to-markdown.module.css";
 
-const copyByLocale = {
-  en: {
-    loadingPdf: "Loading PDF document...",
-    convertedMsg: (pages: number, words: string) =>
-      `Successfully converted ${pages} page(s) to Markdown (${words} words).`,
-    convertError: "Failed to convert PDF document.",
-    invalidPdf: "Invalid PDF file.",
-    readError: "Failed to read the selected file.",
-    copiedMd: "Markdown copied to clipboard!",
-    copyFailed: "Failed to copy to clipboard.",
-    downloadedFile: (name: string) => `Downloaded ${name}`,
-    dropLabel: "Upload PDF document",
-    dropTitle: "Convert PDF to Markdown (.md)",
-    dropDesc:
-      "Drop your PDF here. Extracts text, headings, and formatting directly into clean Markdown in your browser.",
-    dropHint: "Supports text-based PDF files up to 50 MB.",
-    selectPdf: "Select PDF File",
-    pagesUnit: (n: number) => `${n} page(s)`,
-    wordsUnit: (n: string) => `${n} words`,
-    changePdf: "Change PDF",
-    optionsTitle: "Formatting Options",
-    updating: "Updating...",
-    optHeadings: "Detect Headings (#, ##, ###)",
-    optDividers: "Page Dividers (---)",
-    optLists: "Detect Bullet & Numbered Lists",
-    optLinks: "Extract Hyperlinks",
-    optCode: "Detect Code & Monospace",
-    optComments: "Page Comments (<!-- Page N -->)",
-    optLineBreaks: "Preserve Exact Line Breaks",
-    processing: "Processing...",
-    scannedTitle: "Notice: Scanned pages detected.",
-    scannedDesc:
-      "Some pages in this document do not contain selectable text. Image-based or photocopy scans require OCR to extract text into Markdown.",
-    statPages: "Pages:",
-    statWords: "Words:",
-    statChars: "Characters:",
-    statReadTime: "Reading time:",
-    minUnit: (n: number) => `~${n} min`,
-    splitTitle: "Side-by-side Editor & Preview",
-    splitLabel: "Split",
-    mdTitle: "Raw Markdown Editor",
-    mdLabel: "Markdown",
-    previewTitle: "Rendered Document Preview",
-    previewLabel: "Preview",
-    copiedBtn: "Copied!",
-    copyMdBtn: "Copy Markdown",
-    downloadMdBtn: "Download .md",
-    mdPlaceholder: "Extracted Markdown appears here...",
-    mdAria: "Extracted Markdown content",
-    previewAria: "Rendered Markdown Preview",
-  },
-  id: {
-    loadingPdf: "Memuat dokumen PDF...",
-    convertedMsg: (pages: number, words: string) =>
-      `Berhasil mengubah ${pages} halaman ke Markdown (${words} kata).`,
-    convertError: "Gagal mengonversi dokumen PDF.",
-    invalidPdf: "File PDF tidak valid.",
-    readError: "Gagal membaca file yang dipilih.",
-    copiedMd: "Markdown berhasil disalin ke clipboard!",
-    copyFailed: "Gagal menyalin ke clipboard.",
-    downloadedFile: (name: string) => `Berhasil mengunduh ${name}`,
-    dropLabel: "Unggah dokumen PDF",
-    dropTitle: "Ubah PDF ke Markdown (.md)",
-    dropDesc:
-      "Taruh file PDF di sini. Teks, heading, dan format langsung diekstrak menjadi Markdown yang bersih di browser Anda.",
-    dropHint: "Mendukung file PDF berbasis teks hingga 50 MB.",
-    selectPdf: "Pilih File PDF",
-    pagesUnit: (n: number) => `${n} halaman`,
-    wordsUnit: (n: string) => `${n} kata`,
-    changePdf: "Ganti PDF",
-    optionsTitle: "Opsi Pemformatan",
-    updating: "Memperbarui...",
-    optHeadings: "Deteksi Heading (#, ##, ###)",
-    optDividers: "Pemisah Halaman (---)",
-    optLists: "Deteksi Daftar Poin & Bernomor",
-    optLinks: "Ekstrak Tautan (Hyperlink)",
-    optCode: "Deteksi Blok Kode & Monospace",
-    optComments: "Komentar Halaman (<!-- Page N -->)",
-    optLineBreaks: "Pertahankan Pemisah Baris Asli",
-    processing: "Memproses...",
-    scannedTitle: "Catatan: Terdeteksi halaman hasil scan.",
-    scannedDesc:
-      "Sebagian halaman di dokumen ini tidak memiliki teks yang dapat diseleksi. Dokumen berbasis gambar atau hasil fotokopi memerlukan OCR untuk diekstrak ke Markdown.",
-    statPages: "Halaman:",
-    statWords: "Kata:",
-    statChars: "Karakter:",
-    statReadTime: "Estimasi baca:",
-    minUnit: (n: number) => `~${n} mnt`,
-    splitTitle: "Editor & Pratinjau Berdampingan",
-    splitLabel: "Berdampingan",
-    mdTitle: "Editor Markdown Mentah",
-    mdLabel: "Markdown",
-    previewTitle: "Pratinjau Dokumen",
-    previewLabel: "Pratinjau",
-    copiedBtn: "Tersalin!",
-    copyMdBtn: "Salin Markdown",
-    downloadMdBtn: "Unduh .md",
-    mdPlaceholder: "Hasil Markdown akan muncul di sini...",
-    mdAria: "Konten Markdown hasil ekstraksi",
-    previewAria: "Pratinjau Markdown",
-  },
-} as const;
-
 export function PdfToMarkdownWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pdfToMarkdown;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [options, setOptions] = useState<PdfToMarkdownOptions>(PDF_MD_LIMITS.defaultOptions);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [result, setResult] = useState<PdfMarkdownResult | null>(null);
   const [editableMarkdown, setEditableMarkdown] = useState<string>("");
   const [viewMode, setViewMode] = useState<"split" | "markdown" | "preview">("split");
@@ -164,8 +68,29 @@ export function PdfToMarkdownWorkspace() {
     current: 0,
     total: 0,
   });
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !settingsOpen) {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isFullscreen, settingsOpen]);
 
   function handleReset() {
     setFile(null);
@@ -173,6 +98,8 @@ export function PdfToMarkdownWorkspace() {
     setResult(null);
     setEditableMarkdown("");
     setError("");
+    setSettingsOpen(false);
+    setIsFullscreen(false);
     setProgress({
       status: "idle",
       message: "",
@@ -181,6 +108,7 @@ export function PdfToMarkdownWorkspace() {
       total: 0,
     });
     setIsProcessing(false);
+    showSnackbar(c.resetMsg, "info");
   }
 
   async function convertDocument(buffer: ArrayBuffer, opts: PdfToMarkdownOptions) {
@@ -206,10 +134,9 @@ export function PdfToMarkdownWorkspace() {
       trackToolUsed("pdf-to-markdown");
       setEditableMarkdown(conversionResult.markdown);
 
-      const successNotice = c.convertedMsg(
-        conversionResult.totalPages,
-        conversionResult.totalWords.toLocaleString()
-      );
+      const successNotice = c.convertedMsg
+        .replace("{pages}", String(conversionResult.totalPages))
+        .replace("{words}", conversionResult.totalWords.toLocaleString());
       showSnackbar(successNotice, "success");
     } catch (cause) {
       const errorMsg = cause instanceof Error ? cause.message : c.convertError;
@@ -259,7 +186,15 @@ export function PdfToMarkdownWorkspace() {
     };
     setOptions(updated);
     if (arrayBuffer && !isProcessing) {
-      convertDocument(arrayBuffer, updated);
+      void convertDocument(arrayBuffer, updated);
+    }
+  }
+
+  function handleResetOptions() {
+    setOptions(PDF_MD_LIMITS.defaultOptions);
+    showSnackbar(c.optionsResetMsg, "info");
+    if (arrayBuffer && !isProcessing) {
+      void convertDocument(arrayBuffer, PDF_MD_LIMITS.defaultOptions);
     }
   }
 
@@ -280,7 +215,7 @@ export function PdfToMarkdownWorkspace() {
     const blob = new Blob([editableMarkdown], { type: "text/markdown;charset=utf-8" });
     const filename = sanitizeMarkdownFilename(file.name);
     downloadBlob(blob, filename);
-    showSnackbar(c.downloadedFile(filename), "success");
+    showSnackbar(c.downloadedFile.replace("{name}", filename), "success");
   }
 
   function handleDownloadTxt() {
@@ -289,24 +224,25 @@ export function PdfToMarkdownWorkspace() {
     const baseName = file.name.replace(/\.pdf$/i, "");
     const filename = `${baseName}.txt`;
     downloadBlob(blob, filename);
-    showSnackbar(c.downloadedFile(filename), "success");
+    showSnackbar(c.downloadedFile.replace("{name}", filename), "success");
   }
 
   const renderedPreviewHtml = renderMarkdownToHtml(editableMarkdown);
 
   return (
-    <div className={`workspace-page page-width ${styles.workspace}`}>
+    <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
         toolSlug="pdf-to-markdown"
         title="PDF to Markdown"
         icon={<FileDown size={24} />}
       />
 
-      {!file && (
+      {!file ? (
         <div className="drop-stage">
           <DropArea
             variant="stacked"
             iconTone="lilac"
+            fileKind="pdf"
             label={c.dropLabel}
             title={c.dropTitle}
             description={c.dropDesc}
@@ -315,132 +251,94 @@ export function PdfToMarkdownWorkspace() {
             multiple={false}
             buttonLabel={c.selectPdf}
             buttonIcon={<Upload size={15} />}
+            privacyLabel={c.privacyNote}
             loading={isProcessing}
             disabled={isProcessing}
             onFiles={handleFiles}
           />
+          {error && (
+            <div className={styles.dropErrorWrap}>
+              <Alert variant="error" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            </div>
+          )}
         </div>
-      )}
-
-      {file && (
-        <>
-          <div className={styles.fileSummary}>
+      ) : (
+        <div className={styles.workspaceBody}>
+          {/* Loaded File Summary Bar */}
+          <div className={styles.fileBar}>
             <div className={styles.fileInfo}>
-              <div className={styles.fileIcon}>
-                <FileText size={22} />
+              <div className={styles.fileIcon} aria-hidden="true">
+                <FileText size={20} />
               </div>
               <div className={styles.fileDetails}>
                 <div className={styles.fileName} title={file.name}>
                   {file.name}
                 </div>
                 <div className={styles.fileMeta}>
-                  <span>{formatFileSize(file.size)}</span>
+                  {formatFileSize(file.size)}
                   {result && (
                     <>
-                      <span>•</span>
-                      <span>{c.pagesUnit(result.totalPages)}</span>
-                      <span>•</span>
-                      <span>{c.wordsUnit(result.totalWords.toLocaleString())}</span>
+                      {" · "}
+                      {c.pagesUnit.replace("{n}", String(result.totalPages))}
+                      {" · "}
+                      {c.wordsUnit.replace("{n}", result.totalWords.toLocaleString())}
                     </>
                   )}
                 </div>
               </div>
             </div>
+
             <div className={styles.fileActions}>
+              <input
+                ref={replaceInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const list = e.target.files ? Array.from(e.target.files) : [];
+                  if (list.length > 0) void handleFiles(list);
+                  e.target.value = "";
+                }}
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setSettingsOpen(true)}
+              >
+                <SlidersHorizontal size={14} />
+                <span>{c.settingsBtn}</span>
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => replaceInputRef.current?.click()}
+                disabled={isProcessing}
+              >
+                <RefreshCw size={14} />
+                <span>{c.replacePdf}</span>
+              </ActionButton>
               <ActionButton
                 variant="secondary"
                 size="sm"
                 onClick={handleReset}
                 disabled={isProcessing}
+                dangerHover
               >
-                <RotateCcw size={14} />
-                <span>{c.changePdf}</span>
+                <Trash2 size={14} />
+                <span>{c.reset}</span>
               </ActionButton>
             </div>
           </div>
 
-          <div className={styles.optionsCard}>
-            <div className={styles.optionsHeader}>
-              <h3 className={styles.optionsTitle}>{c.optionsTitle}</h3>
-              {isProcessing && (
-                <span className={styles.fileMeta}>
-                  <Sparkles size={14} /> {c.updating}
-                </span>
-              )}
-            </div>
-            <div className={styles.optionsGrid}>
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.headingDetection}
-                  onChange={() => handleToggleOption("headingDetection")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optHeadings}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.includePageDividers}
-                  onChange={() => handleToggleOption("includePageDividers")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optDividers}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.detectLists}
-                  onChange={() => handleToggleOption("detectLists")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optLists}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.detectLinks}
-                  onChange={() => handleToggleOption("detectLinks")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optLinks}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.detectCodeBlocks}
-                  onChange={() => handleToggleOption("detectCodeBlocks")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optCode}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.includePageHeaders}
-                  onChange={() => handleToggleOption("includePageHeaders")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optComments}</span>
-              </label>
-
-              <label className={styles.optionToggle}>
-                <Checkbox
-                  checked={options.preserveLineBreaks}
-                  onChange={() => handleToggleOption("preserveLineBreaks")}
-                  disabled={isProcessing}
-                />
-                <span>{c.optLineBreaks}</span>
-              </label>
-            </div>
-          </div>
-
           {isProcessing && (
-            <div className={styles.progressCard}>
+            <div className={styles.progressCard} role="status" aria-live="polite">
               <div className={styles.progressInfo}>
                 <span>{progress.message || c.processing}</span>
-                <span>{progress.percent}%</span>
+                <span className={styles.progressPercent}>{progress.percent}%</span>
               </div>
-              <div className={styles.progressBarTrack}>
+              <div className={styles.progressBarTrack} aria-hidden="true">
                 <div
                   className={styles.progressBarFill}
                   style={{ width: `${progress.percent}%` }}
@@ -449,148 +347,275 @@ export function PdfToMarkdownWorkspace() {
             </div>
           )}
 
-          {result?.hasScannedPages && (
-            <div className={styles.alertWarning}>
-              <AlertTriangle size={18} />
-              <div>
-                <strong>{c.scannedTitle}</strong> {c.scannedDesc}
+          {result && (
+            <div
+              className={[
+                styles.resultCard,
+                isFullscreen ? styles.resultCardFullscreen : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <div className={styles.resultToolbar}>
+                <SegmentedTabs
+                  size="sm"
+                  mobileSize="xs"
+                  ariaLabel={c.mdAria}
+                  value={viewMode}
+                  onChange={(val) => setViewMode(val as "split" | "markdown" | "preview")}
+                  options={[
+                    {
+                      value: "split",
+                      title: c.splitTitle,
+                      label: (
+                        <>
+                          <Columns size={14} />
+                          <span>{c.splitLabel}</span>
+                        </>
+                      ),
+                    },
+                    {
+                      value: "markdown",
+                      title: c.mdTitle,
+                      label: (
+                        <>
+                          <Code2 size={14} />
+                          <span>{c.mdLabel}</span>
+                        </>
+                      ),
+                    },
+                    {
+                      value: "preview",
+                      title: c.previewTitle,
+                      label: (
+                        <>
+                          <Eye size={14} />
+                          <span>{c.previewLabel}</span>
+                        </>
+                      ),
+                    },
+                  ]}
+                />
+
+                <div className={styles.actionButtons}>
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    success={copied}
+                    onClick={handleCopy}
+                  >
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{copied ? c.copiedBtn : c.copyMdBtn}</span>
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
+                    onClick={handleDownloadMd}
+                  >
+                    <Download size={14} />
+                    <span>{c.downloadMdBtn}</span>
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleDownloadTxt}
+                  >
+                    <span>.txt</span>
+                  </ActionButton>
+
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    iconOnly
+                    active={isFullscreen}
+                    aria-pressed={isFullscreen}
+                    onClick={() => setIsFullscreen((prev) => !prev)}
+                    title={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+                    aria-label={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+                  >
+                    {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                  </ActionButton>
+                </div>
+              </div>
+
+              <div
+                className={`${styles.viewerContainer} ${
+                  viewMode === "split" ? styles.viewerContainerSplit : ""
+                }`}
+              >
+                {(viewMode === "split" || viewMode === "markdown") && (
+                  <div className={styles.editorPane}>
+                    <textarea
+                      className={styles.editorTextarea}
+                      value={editableMarkdown}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        startTransition(() => {
+                          setEditableMarkdown(val);
+                        });
+                      }}
+                      placeholder={c.mdPlaceholder}
+                      spellCheck={false}
+                      aria-label={c.mdAria}
+                    />
+                  </div>
+                )}
+
+                {(viewMode === "split" || viewMode === "preview") && (
+                  <div
+                    className={styles.previewPane}
+                    dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
+                    aria-label={c.previewAria}
+                  />
+                )}
+              </div>
+
+              <div className={styles.editorFooter}>
+                <span className={styles.footerStat}>
+                  <FileText size={13} aria-hidden="true" />
+                  <span>{c.statPages}</span>
+                  <strong>{result.totalPages}</strong>
+                </span>
+                <span className={styles.footerStat}>
+                  <span>{c.statWords}</span>
+                  <strong>{result.totalWords.toLocaleString()}</strong>
+                </span>
+                <span className={styles.footerStat}>
+                  <span>{c.statChars}</span>
+                  <strong>{result.totalCharacters.toLocaleString()}</strong>
+                </span>
+                <span className={styles.footerStat}>
+                  <Clock size={13} aria-hidden="true" />
+                  <span>{c.statReadTime}</span>
+                  <strong>{c.minUnit.replace("{n}", String(result.readingTimeMinutes))}</strong>
+                </span>
               </div>
             </div>
           )}
 
-          {result && (
-            <>
-              <div className={styles.statsBar}>
-                <div className={styles.statItem}>
-                  <FileText size={14} />
-                  <span>{c.statPages}</span>
-                  <strong>{result.totalPages}</strong>
-                </div>
-                <div className={styles.statItem}>
-                  <span>{c.statWords}</span>
-                  <strong>{result.totalWords.toLocaleString()}</strong>
-                </div>
-                <div className={styles.statItem}>
-                  <span>{c.statChars}</span>
-                  <strong>{result.totalCharacters.toLocaleString()}</strong>
-                </div>
-                <div className={styles.statItem}>
-                  <Clock size={14} />
-                  <span>{c.statReadTime}</span>
-                  <strong>{c.minUnit(result.readingTimeMinutes)}</strong>
-                </div>
-              </div>
+          {/* Inline status/validation alerts placed below the two-column editor/preview */}
+          {(result?.hasScannedPages || (error && !isProcessing)) && (
+            <div className={styles.alertsStack}>
+              {error && !isProcessing && (
+                <Alert variant="error" onDismiss={() => setError("")}>
+                  {error}
+                </Alert>
+              )}
 
-              <div className={styles.resultCard}>
-                <div className={styles.resultToolbar}>
-                  <div className={styles.viewModeButtons}>
-                    <button
-                      type="button"
-                      className={`${styles.modeButton} ${
-                        viewMode === "split" ? styles.modeButtonActive : ""
-                      }`}
-                      onClick={() => setViewMode("split")}
-                      title={c.splitTitle}
-                    >
-                      <Columns size={14} />
-                      <span>{c.splitLabel}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.modeButton} ${
-                        viewMode === "markdown" ? styles.modeButtonActive : ""
-                      }`}
-                      onClick={() => setViewMode("markdown")}
-                      title={c.mdTitle}
-                    >
-                      <Code2 size={14} />
-                      <span>{c.mdLabel}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.modeButton} ${
-                        viewMode === "preview" ? styles.modeButtonActive : ""
-                      }`}
-                      onClick={() => setViewMode("preview")}
-                      title={c.previewTitle}
-                    >
-                      <Eye size={14} />
-                      <span>{c.previewLabel}</span>
-                    </button>
-                  </div>
-
-                  <div className={styles.actionButtons}>
-                    <ActionButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleCopy}
-                    >
-                      {copied ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copied ? c.copiedBtn : c.copyMdBtn}</span>
-                    </ActionButton>
-
-                    <ActionButton
-                      variant="primary"
-                      size="sm"
-                      onClick={handleDownloadMd}
-                    >
-                      <Download size={14} />
-                      <span>{c.downloadMdBtn}</span>
-                    </ActionButton>
-
-                    <ActionButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleDownloadTxt}
-                    >
-                      <span>.txt</span>
-                    </ActionButton>
-                  </div>
-                </div>
-
-                <div
-                  className={`${styles.viewerContainer} ${
-                    viewMode === "split" ? styles.viewerContainerSplit : ""
-                  }`}
-                >
-                  {(viewMode === "split" || viewMode === "markdown") && (
-                    <div className={styles.editorPane}>
-                      <textarea
-                        className={styles.editorTextarea}
-                        value={editableMarkdown}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          startTransition(() => {
-                            setEditableMarkdown(val);
-                          });
-                        }}
-                        placeholder={c.mdPlaceholder}
-                        spellCheck={false}
-                        aria-label={c.mdAria}
-                      />
-                    </div>
-                  )}
-
-                  {(viewMode === "split" || viewMode === "preview") && (
-                    <div
-                      className={styles.previewPane}
-                      dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
-                      aria-label={c.previewAria}
-                    />
-                  )}
-                </div>
-              </div>
-            </>
+              {result?.hasScannedPages && (
+                <Alert variant="warning" title={c.scannedTitle}>
+                  {c.scannedDesc}
+                </Alert>
+              )}
+            </div>
           )}
-        </>
-      )}
-
-      {error && !isProcessing && (
-        <div className={styles.alertWarning}>
-          <AlertTriangle size={18} />
-          <div>{error}</div>
         </div>
       )}
+
+      {/* Formatting Options Modal */}
+      <ModalDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title={c.optionsTitle}
+        maxWidth={560}
+        footer={
+          <div className={styles.modalFooter}>
+            <div className={styles.modalStatus}>
+              {isProcessing && (
+                <>
+                  <Sparkles size={14} />
+                  <span>{c.updating}</span>
+                </>
+              )}
+            </div>
+            <div className={styles.fileActions}>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={handleResetOptions}
+                disabled={isProcessing}
+              >
+                <RotateCcw size={14} />
+                <span>{c.resetOptionsBtn}</span>
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                onClick={() => setSettingsOpen(false)}
+              >
+                <span>{c.doneBtn}</span>
+              </ActionButton>
+            </div>
+          </div>
+        }
+      >
+        <div className={styles.modalOptionsGrid}>
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.headingDetection}
+              onChange={() => handleToggleOption("headingDetection")}
+              disabled={isProcessing}
+            />
+            <span>{c.optHeadings}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.includePageDividers}
+              onChange={() => handleToggleOption("includePageDividers")}
+              disabled={isProcessing}
+            />
+            <span>{c.optDividers}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.detectLists}
+              onChange={() => handleToggleOption("detectLists")}
+              disabled={isProcessing}
+            />
+            <span>{c.optLists}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.detectLinks}
+              onChange={() => handleToggleOption("detectLinks")}
+              disabled={isProcessing}
+            />
+            <span>{c.optLinks}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.detectCodeBlocks}
+              onChange={() => handleToggleOption("detectCodeBlocks")}
+              disabled={isProcessing}
+            />
+            <span>{c.optCode}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.includePageHeaders}
+              onChange={() => handleToggleOption("includePageHeaders")}
+              disabled={isProcessing}
+            />
+            <span>{c.optComments}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.preserveLineBreaks}
+              onChange={() => handleToggleOption("preserveLineBreaks")}
+              disabled={isProcessing}
+            />
+            <span>{c.optLineBreaks}</span>
+          </label>
+        </div>
+      </ModalDialog>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

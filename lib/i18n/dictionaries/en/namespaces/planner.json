@@ -1,0 +1,54 @@
+{
+  "shortcuts": [
+    {
+      "key": "N",
+      "label": "Quick add task or event"
+    },
+    {
+      "key": "T",
+      "label": "Jump to today"
+    },
+    {
+      "key": "D",
+      "label": "Daily view"
+    },
+    {
+      "key": "W",
+      "label": "Weekly view"
+    },
+    {
+      "key": "M",
+      "label": "Monthly view"
+    },
+    {
+      "key": "A",
+      "label": "Agenda view"
+    },
+    {
+      "key": "⌘/Ctrl + K",
+      "label": "Search tasks & events"
+    },
+    {
+      "key": "Esc",
+      "label": "Close active dialog"
+    }
+  ],
+  "seoSections": [
+    {
+      "title": "What is a Daily & Weekly Planner?",
+      "body": "A daily and weekly planner brings together task management, calendar scheduling, and intentional time blocking in one calm workspace. It helps you answer what matters most today, when you will work on each task, and whether your planned schedule fits your available hours."
+    },
+    {
+      "title": "How Time Blocking & Workload Planning Work",
+      "body": "Reserve blocks of focused time directly on the timeline or drag unscheduled tasks from your Inbox into open slots. The smart workload bar calculates true occupied calendar time (merging overlapping intervals) so you can spot overcommitment early without guesswork."
+    },
+    {
+      "title": "Planner vs. Habit Tracker",
+      "body": "A Habit Tracker focuses on long-term streaks, daily consistency, and recurring routines. A Planner focuses on intentional execution: organizing deadlines, setting your top three daily priorities, scheduling time blocks, and reviewing weekly progress."
+    },
+    {
+      "title": "Printable Planner Studio & Local-First Privacy",
+      "body": "Turn your digital schedule into a crisp printable PDF or shareable PNG in A4, A5, US Letter, or mobile sizes—either blank or populated with your tasks. All planner data is stored locally in your browser via IndexedDB with full JSON backup, CSV, and ICS export."
+    }
+  ]
+}

@@ -1,13 +1,23 @@
 .shell {
   --res-card: var(--surface);
   --res-inset: var(--surface-inset);
-  --res-outline: var(--border-strong);
+  --res-outline: var(--outline);
   --res-ink: var(--text);
   --res-muted: var(--muted);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-bottom: 40px;
+  padding-bottom: 24px;
+}
+
+.shell :global(.workspace-heading) {
+  margin-bottom: 4px;
+}
+
+@media (min-width: 860px) {
+  .shell {
+    min-height: calc(100dvh - 84px);
+  }
 }
 
 .topbar {
@@ -16,10 +26,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 16px;
-  border-radius: 18px;
-  border: 1.5px solid var(--res-outline);
+  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--res-outline);
   background: var(--res-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.searchField {
+  width: 190px;
+}
+
+.searchField input {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+}
+
+.compactSelect :global(.select-trigger) {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
 }
 
 .workspaceGrid {
@@ -46,8 +73,9 @@
   flex-direction: column;
   gap: 12px;
   background: var(--res-card);
-  border: 1.5px solid var(--res-outline);
-  border-radius: 18px;
+  border: 1px solid var(--res-outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   padding: 14px;
   position: sticky;
   top: 76px;
@@ -58,8 +86,9 @@
 .mainPanel {
   min-width: 0;
   background: var(--res-card);
-  border: 1.5px solid var(--res-outline);
-  border-radius: 20px;
+  border: 1px solid var(--res-outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -158,8 +187,8 @@
 
 .statCard {
   padding: 14px;
-  border-radius: 16px;
-  border: 1.5px solid var(--border);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
   background: var(--res-inset);
 }
 
@@ -226,8 +255,8 @@
   overflow-y: auto;
   background: var(--res-card);
   color: var(--res-ink);
-  border: 1.5px solid var(--res-outline);
-  border-radius: 20px;
+  border: 1px solid var(--res-outline);
+  border-radius: var(--radius-tile);
   padding: 20px;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -239,8 +268,8 @@
   position: relative;
   width: 100%;
   height: 420px;
-  border-radius: 16px;
-  border: 1.5px solid var(--res-outline);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--res-outline);
   background: var(--res-inset);
   overflow: hidden;
 }
@@ -248,8 +277,8 @@
 .mapNode {
   position: absolute;
   padding: 8px 12px;
-  border-radius: 12px;
-  border: 1.5px solid var(--res-outline);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--res-outline);
   background: var(--res-card);
   font-size: 0.8rem;
   font-weight: 700;

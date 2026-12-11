@@ -1,0 +1,61 @@
+{
+  "toolTitle": "Generator Invoice & Kwitansi",
+  "docTypeAria": "Jenis dokumen",
+  "documentKinds": [
+    {
+      "value": "invoice",
+      "label": "Invoice"
+    },
+    {
+      "value": "receipt",
+      "label": "Kwitansi"
+    }
+  ],
+  "tryExample": "Coba contoh",
+  "exampleLoaded": "Contoh berhasil dimuat.",
+  "exampleItems": [
+    "Fotografi produk",
+    "Penyuntingan gambar"
+  ],
+  "examplePaymentReceipt": "Transfer bank - REF-001",
+  "examplePaymentInvoice": "Transfer bank. Cantumkan nomor invoice sebagai referensi.",
+  "pdfDownloaded": "PDF berhasil diunduh.",
+  "pdfFailed": "Gagal membuat PDF.",
+  "partiesHeading": "Pihak Terkait",
+  "receivedBy": "Diterima oleh",
+  "from": "Dari",
+  "receivedFrom": "Diterima dari",
+  "billTo": "Ditagihkan kepada",
+  "senderContact": "Detail kontak pengirim",
+  "customerContact": "Detail kontak pelanggan",
+  "itemsHeading": "Daftar Item",
+  "addItem": "Tambah item",
+  "descriptionLabel": "Deskripsi {n}",
+  "quantity": "Jumlah",
+  "quantityAria": "Jumlah {n}",
+  "unitPrice": "Harga satuan",
+  "unitPriceAria": "Harga satuan {n}",
+  "removeItem": "Hapus item {n}",
+  "discountPercent": "Diskon (%)",
+  "taxPercent": "Pajak (%)",
+  "paymentNotesHeading": "Pembayaran & catatan",
+  "paymentMethodRef": "Metode dan referensi pembayaran",
+  "paymentDetails": "Detail pembayaran",
+  "notes": "Catatan",
+  "documentHeading": "Dokumen",
+  "receiptNumber": "Nomor kwitansi",
+  "invoiceNumber": "Nomor invoice",
+  "currency": "Mata uang",
+  "paymentDate": "Tanggal pembayaran",
+  "issueDate": "Tanggal terbit",
+  "dueDate": "Jatuh tempo",
+  "subtotal": "Subtotal",
+  "discount": "Diskon",
+  "tax": "Pajak",
+  "amountReceived": "Jumlah diterima",
+  "totalDue": "Total tagihan",
+  "downloadPdf": "Unduh PDF",
+  "reset": "Reset",
+  "resetNotice": "Formulir invoice direset.",
+  "localNote": "PDF dibuat secara lokal di browser Anda. Tidak ada data invoice yang dikirim ke server."
+}

@@ -56,6 +56,7 @@
   border-radius: var(--radius-control);
   background: var(--palette-green);
   color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .workspace-heading p {
@@ -349,34 +350,35 @@
   background: var(--muted);
 }
 
+.editor-body textarea.wrap,
 .editor-body pre.wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .syntax-key {
-  color: var(--green-dark);
+  color: var(--syntax-key);
 }
 
 .syntax-string {
-  color: var(--accent-orange);
+  color: var(--syntax-string);
 }
 
 .syntax-bool {
-  color: var(--lilac-dark);
+  color: var(--syntax-bool);
 }
 
 .syntax-number {
-  color: var(--accent-orange);
+  color: var(--syntax-number);
 }
 
 .syntax-keyword {
-  color: var(--text);
+  color: var(--syntax-keyword);
   font-weight: 700;
 }
 
 .syntax-fn {
-  color: var(--success);
+  color: var(--syntax-fn);
 }
 
 .syntax-comment {
@@ -564,9 +566,14 @@
   font-size: 13px;
   font-weight: 550;
   color: var(--text);
-  line-height: 1.6;
+  line-height: 1.35;
   background: var(--surface);
   box-shadow: none;
+}
+
+.feedback > svg {
+  flex-shrink: 0;
+  display: block;
 }
 
 .feedback.success {
@@ -846,28 +853,28 @@
 }
 
 [data-theme="dark"] .syntax-key {
-  color: var(--palette-green);
+  color: var(--syntax-key);
 }
 
 [data-theme="dark"] .syntax-string {
-  color: var(--accent-orange);
+  color: var(--syntax-string);
 }
 
 [data-theme="dark"] .syntax-bool {
-  color: var(--palette-lilac);
+  color: var(--syntax-bool);
 }
 
 [data-theme="dark"] .syntax-number {
-  color: var(--palette-lime);
+  color: var(--syntax-number);
 }
 
 [data-theme="dark"] .syntax-keyword {
-  color: var(--palette-mint);
+  color: var(--syntax-keyword);
   font-weight: 650;
 }
 
 [data-theme="dark"] .syntax-fn {
-  color: var(--palette-green);
+  color: var(--syntax-fn);
 }
 
 [data-theme="dark"] .syntax-comment {
@@ -915,20 +922,4 @@
     flex-direction: column;
     min-height: clamp(540px, 66dvh, 680px);
   }
-}
-
-.json-formatter .syntax-bool {
-  color: var(--lilac-dark);
-}
-
-.json-formatter .syntax-number {
-  color: var(--accent-orange);
-}
-
-[data-theme="dark"] .json-formatter .syntax-bool {
-  color: var(--palette-lilac);
-}
-
-[data-theme="dark"] .json-formatter .syntax-number {
-  color: var(--palette-lime);
 }

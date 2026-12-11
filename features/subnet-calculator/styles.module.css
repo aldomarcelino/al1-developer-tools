@@ -9,57 +9,124 @@
 
 .card {
   background: var(--surface);
-  border: 1.5px solid var(--border-strong);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sectionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.sectionPillLilac {
+  background: var(--palette-lilac);
+}
+
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.presetChip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.presetChip:hover {
+  border-color: var(--focus-ring);
+}
+
+.presetChipActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: flex-end;
+  gap: 12px;
+  align-items: flex-start;
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  min-width: 180px;
+.cidrField {
+  min-width: 220px;
 }
 
-.label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--muted);
+.prefixField {
+  max-width: 190px;
+  min-width: 140px;
 }
 
-.input {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-family: var(--font-code);
-  font-size: 0.86rem;
+@media (max-width: 540px) {
+  .prefixField {
+    max-width: none;
+    min-width: 100%;
+  }
 }
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 10px;
 }
 
 .statBox {
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface-inset);
+  display: grid;
+  gap: 4px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.statBox:hover {
+  border-color: var(--focus-ring);
+  background: var(--surface);
+}
+
+.statTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .statLabel {
@@ -68,11 +135,36 @@
   color: var(--muted);
 }
 
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.copyBtn:hover {
+  border-color: var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
 .statValue {
   font-family: var(--font-code);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  margin-top: 2px;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .tableWrap {
@@ -90,13 +182,108 @@
 
 .table th,
 .table td {
-  padding: 8px 10px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--border);
   text-align: left;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
 }
 
 .table th {
   background: var(--surface-inset);
   font-family: var(--font-ui);
   font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.tableRowClick {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.tableRowClick:hover {
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+}
+
+/* 32-bit Network vs Host Visual Bar */
+.bitBarWrap {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+}
+
+.bitLegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.bitLegendGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bitLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bitDotNet {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--palette-green);
+}
+
+.bitDotHost {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--palette-lilac);
+}
+
+.bitTrack {
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  display: flex;
+  background: var(--surface);
+}
+
+.bitNet {
+  height: 100%;
+  background: var(--palette-green);
+  transition: width 0.2s ease;
+}
+
+.bitHost {
+  height: 100%;
+  background: var(--palette-lilac);
+  transition: width 0.2s ease;
+}
+
+.splitMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
 }

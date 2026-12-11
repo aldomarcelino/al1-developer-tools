@@ -35,108 +35,6 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    summaryAria: "Session Summary",
-    completedHeading: (n: number) =>
-      `${n} card${n === 1 ? "" : "s"} closer to knowing it.`,
-    completedStats: (recalled: number, again: number, mins: number) =>
-      `Recalled: ${recalled} · Needs practice: ${again} · Session time: ~${mins} min`,
-    studyAgain: "Study Again",
-    backToDecks: "Back to Decks",
-    noCardsDue: "No cards due right now",
-    noCardsMatch: "No cards match this mode",
-    switchToFreeHint:
-      "Switch to Free Practice to review all cards without changing your spaced repetition schedule.",
-    freePracticeAll: "Free Practice (All Cards)",
-    studySessionAria: "Study session",
-    exit: "Exit",
-    studyModes: [
-      { value: "spaced", label: "Spaced Review" },
-      { value: "free", label: "Free Practice" },
-      { value: "cram", label: "Cram" },
-      { value: "difficult", label: "Difficult" },
-    ] as const,
-    shuffleCards: "Shuffle cards",
-    reverseSides: "Reverse front & back",
-    exitFocus: "Exit focus mode",
-    fullscreenFocus: "Fullscreen focus mode",
-    progressAria: (pct: number) => `Session progress ${pct}%`,
-    cardAriaFlipped: "Showing answer. Click to show question.",
-    cardAriaPrompt: "Showing question. Click to reveal answer.",
-    answerSide: "Answer",
-    questionSide: "Question",
-    hintBtn: "Hint",
-    pronounceTitle: "Pronounce text (browser speech)",
-    bookmarkTitle: "Bookmark difficult card",
-    visualAlt: "Flashcard visual",
-    hintPrefix: "Hint:",
-    pronunciationPrefix: "Pronunciation:",
-    examplePrefix: "Example:",
-    rateBelow: "Rate your recall below",
-    tapToReveal: "Tap card or press Space to reveal answer",
-    previous: "Previous",
-    revealAnswer: "Reveal Answer",
-    next: "Next",
-    stillLearning: "Still Learning",
-    gotIt: "Got It",
-    again: "1 · Again",
-    hard: "2 · Hard",
-    good: "3 · Good",
-    easy: "4 · Easy",
-    practiceLabel: "Practice",
-  },
-  id: {
-    summaryAria: "Ringkasan Sesi",
-    completedHeading: (n: number) => `${n} kartu semakin dikuasai.`,
-    completedStats: (recalled: number, again: number, mins: number) =>
-      `Terjawab: ${recalled} · Perlu latihan lagi: ${again} · Durasi sesi: ~${mins} menit`,
-    studyAgain: "Belajar Lagi",
-    backToDecks: "Kembali ke Daftar Dek",
-    noCardsDue: "Tidak ada kartu yang perlu diulang sekarang",
-    noCardsMatch: "Tidak ada kartu yang cocok untuk mode ini",
-    switchToFreeHint:
-      "Beralih ke Latihan Bebas untuk meninjau semua kartu tanpa mengubah jadwal SM-2 Anda.",
-    freePracticeAll: "Latihan Bebas (Semua Kartu)",
-    studySessionAria: "Sesi belajar",
-    exit: "Keluar",
-    studyModes: [
-      { value: "spaced", label: "Ulasan Terjadwal" },
-      { value: "free", label: "Latihan Bebas" },
-      { value: "cram", label: "Kebut" },
-      { value: "difficult", label: "Sulit" },
-    ] as const,
-    shuffleCards: "Acak kartu",
-    reverseSides: "Balik sisi depan & belakang",
-    exitFocus: "Keluar dari mode fokus",
-    fullscreenFocus: "Mode fokus layar penuh",
-    progressAria: (pct: number) => `Progres sesi ${pct}%`,
-    cardAriaFlipped: "Menampilkan jawaban. Klik untuk melihat pertanyaan.",
-    cardAriaPrompt: "Menampilkan pertanyaan. Klik untuk melihat jawaban.",
-    answerSide: "Jawaban",
-    questionSide: "Pertanyaan",
-    hintBtn: "Petunjuk",
-    pronounceTitle: "Ucapkan teks (suara browser)",
-    bookmarkTitle: "Tandai kartu sulit",
-    visualAlt: "Visual flashcard",
-    hintPrefix: "Petunjuk:",
-    pronunciationPrefix: "Pelafalan:",
-    examplePrefix: "Contoh:",
-    rateBelow: "Nilai ingatan Anda di bawah ini",
-    tapToReveal: "Ketuk kartu atau tekan Spasi untuk membuka jawaban",
-    previous: "Sebelumnya",
-    revealAnswer: "Lihat Jawaban",
-    next: "Berikutnya",
-    stillLearning: "Masih Belajar",
-    gotIt: "Sudah Paham",
-    again: "1 · Ulangi",
-    hard: "2 · Sulit",
-    good: "3 · Baik",
-    easy: "4 · Mudah",
-    practiceLabel: "Latihan",
-  },
-} as const;
-
 interface StudySessionProps {
   deck: Deck;
   cards: Flashcard[];
@@ -168,8 +66,8 @@ export function StudySession({
   onEditCard,
   onExit,
 }: StudySessionProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.flashcardMaker.studySession;
   const [studyMode, setStudyMode] = useState<"spaced" | "free" | "cram" | "difficult">(
     initialStudyMode
   );
@@ -280,10 +178,16 @@ export function StudySession({
         <div className={styles.panel} style={{ textAlign: "center", padding: "32px 24px" }}>
           <CheckCircle2 size={36} color="var(--success)" style={{ margin: "0 auto" }} />
           <h2 style={{ margin: 0, fontSize: "26px", fontWeight: 850 }}>
-            {c.completedHeading(sessionStats.reviewed)}
+            {(sessionStats.reviewed === 1
+              ? c.completedHeadingOne
+              : c.completedHeadingOther
+            ).replace("{n}", String(sessionStats.reviewed))}
           </h2>
           <p style={{ margin: 0, color: "var(--muted)", fontSize: "14px" }}>
-            {c.completedStats(sessionStats.recalled, sessionStats.again, mins)}
+            {c.completedStats
+              .replace("{recalled}", String(sessionStats.recalled))
+              .replace("{again}", String(sessionStats.again))
+              .replace("{mins}", String(mins))}
           </p>
           <div className={styles.toolbarGroup} style={{ justifyContent: "center", paddingTop: "8px" }}>
             <ActionButton
@@ -400,7 +304,7 @@ export function StudySession({
               setIndex(0);
               setFlipped(false);
             }}
-            options={c.studyModes}
+            options={[...c.studyModes] as { value: "spaced" | "free" | "cram" | "difficult"; label: string }[]}
           />
           <ActionButton
             size="sm"
@@ -435,7 +339,7 @@ export function StudySession({
         </div>
       </div>
 
-      <div className={styles.progressTrack} aria-label={c.progressAria(progressPct)}>
+      <div className={styles.progressTrack} aria-label={c.progressAria.replace("{pct}", String(progressPct))}>
         <div className={styles.progressFill} style={{ width: `${progressPct}%` }} />
       </div>
 

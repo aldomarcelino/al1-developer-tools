@@ -1,0 +1,14 @@
+{
+  "label": "Page not found",
+  "lead": "A small detour.",
+  "closing": "Let’s get you back.",
+  "summary": "This page may have moved, or the link took a wrong turn. Your next useful tool is just a click away.",
+  "home": "Back to home",
+  "browse": "Browse tools",
+  "comment": "// not every path leads somewhere",
+  "terminalMessage": "No matching route found.",
+  "terminalFooter": "The toolkit is still right here.",
+  "suggested": "Suggested tools",
+  "suggestedIntro": "A few good places to start",
+  "suggestedTagline": "Less searching. More building."
+}

@@ -5,16 +5,16 @@
 
 /* Top Generator Control Bar */
 :global(.keygen-control-card):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
-  padding: 18px 24px;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
-  margin-bottom: 20px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -76,22 +76,25 @@
 
 /* Custom Password Generator Box */
 :global(.keygen-custom-card):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--soft);
-  padding: 16px 20px;
-  margin-bottom: 24px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 :global(.keygen-custom-header):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 :global(.keygen-custom-options):where(.scope, .scope *) {
@@ -114,10 +117,10 @@
 :global(.keygen-custom-output-box):where(.scope, .scope *) {
   display: flex;
   align-items: center;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  padding: 6px 12px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
   gap: 10px;
 }
 
@@ -146,25 +149,20 @@
 }
 
 :global(.keygen-item-card):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
-  padding: 14px 18px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 2%, transparent);
-  transition:
-    transform 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease;
 }
 
 :global(.keygen-item-card:hover):where(.scope, .scope *) {
-  border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 4%, transparent);
+  border-color: var(--focus-ring);
 }
 
 :global(.keygen-item-top):where(.scope, .scope *) {
@@ -176,7 +174,7 @@
 
 :global(.keygen-item-title):where(.scope, .scope *) {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -190,12 +188,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--soft);
+  background: var(--surface-inset);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 8px 12px;
   gap: 10px;
-  cursor: pointer;
   min-height: 44px;
 }
 
@@ -252,24 +249,14 @@
 }
 
 :global(.keygen-copy-pill:hover):where(.scope, .scope *) {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-
-:global([data-theme="dark"] .keygen-copy-pill:hover):where(.scope, .scope *) {
+  background: var(--palette-lime);
   color: var(--ink);
+  border-color: var(--ink);
 }
 
 :global(.keygen-copy-pill.copied):where(.scope, .scope *) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
-}
-
-:global([data-theme="dark"] .keygen-copy-pill.copied):where(.scope, .scope *) {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--palette-lime);
+  border-color: var(--ink);
   color: var(--ink);
 }
 
@@ -285,4 +272,8 @@
 
 :global(.spin-icon):where(.scope, .scope *) {
   animation: keygenSpin 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:global(.keygen-notice):where(.scope, .scope *) {
+  margin-top: 18px;
 }

@@ -18,6 +18,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { todayLocalIso } from "../lib/watermark-text";
 import {
@@ -59,10 +60,10 @@ interface ConfigPanelProps {
 }
 
 const COLOR_SWATCHES = [
-  BRAND_COLORS.ink, // Neutral dark gray (default)
+  "#3F3F46", // Neutral dark gray
   BRAND_COLORS.ink, // Ink black
   BRAND_COLORS.error, // Crimson
-  BRAND_COLORS.lilac, // Cobalt blue
+  BRAND_COLORS.lilac, // Cobalt / lilac
   BRAND_COLORS.surface, // White
 ];
 
@@ -96,23 +97,24 @@ export function ConfigPanel({
   const hasRedactions = Boolean(activePage && activePage.redactions.length > 0);
 
   return (
-    <div className={styles.configPanel}>
-      {/* Panel 1: Dokumen & Konten Watermark */}
-      <section className={styles.panel} aria-label={copy.editor.docsSummary}>
-        <h2 className={styles.panelTitle}>
-          <span>
-            {copy.editor.docsSummary.replace("{count}", String(documents.length))}
-          </span>
-          <div style={{ display: "flex", gap: 6 }}>
-            <button type="button" className={styles.miniBtn} onClick={onAddMoreClick}>
-              <Plus size={12} /> {copy.upload.addMore}
-            </button>
-            <button type="button" className={styles.miniBtn} onClick={onReplaceDocClick}>
-              {copy.upload.replace}
-            </button>
-          </div>
-        </h2>
+    <aside className={styles.configSidebar} aria-label={copy.editor.docsSummary}>
+      <div className={styles.sidebarHeader}>
+        <span className={styles.sidebarTitle}>
+          {copy.editor.docsSummary.replace("{count}", String(documents.length))}
+        </span>
+        <div className={styles.sidebarHeaderActions}>
+          <ActionButton size="sm" variant="secondary" onClick={onAddMoreClick}>
+            <Plus size={13} /> {copy.upload.addMore}
+          </ActionButton>
+          <ActionButton size="sm" variant="ghost" onClick={onReplaceDocClick}>
+            {copy.upload.replace}
+          </ActionButton>
+        </div>
+      </div>
 
+      <div className={styles.configSidebarBody}>
+      {/* Document List & Category */}
+      <div className={styles.configGroup}>
         <div className={styles.docList}>
           {documents.map((doc) => {
             const isActive = doc.id === activeDoc.id;
@@ -124,17 +126,7 @@ export function ConfigPanel({
                 <button
                   type="button"
                   onClick={() => onSelectDoc(doc.id)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "inherit",
-                    font: "inherit",
-                    padding: 0,
-                    cursor: "pointer",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
+                  className={styles.docChipBtn}
                 >
                   <span className={styles.docChipName}>{doc.name}</span>
                 </button>
@@ -142,15 +134,7 @@ export function ConfigPanel({
                   type="button"
                   onClick={() => onRemoveDoc(doc.id)}
                   aria-label={copy.upload.removeDocAria.replace("{name}", doc.name)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "inherit",
-                    padding: 2,
-                    cursor: "pointer",
-                    display: "grid",
-                    placeItems: "center",
-                  }}
+                  className={styles.docChipRemove}
                 >
                   ×
                 </button>
@@ -159,16 +143,9 @@ export function ConfigPanel({
           })}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
+        <div className={styles.docControlsRow}>
           <CustomSelect
+            variant="basic"
             ariaLabel={copy.upload.categoryLabel}
             value={activeDoc.category}
             onChange={(val) => onChangeDocCategory(val as DocumentCategory)}
@@ -184,64 +161,59 @@ export function ConfigPanel({
         </div>
 
         {documents.length > 1 && (
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+          <label className={styles.checkRow}>
             <Checkbox
               checked={Boolean(activeDoc.useCustomConfig)}
               onChange={(e) => onTogglePerDocCustom(e.target.checked)}
             />
-            {copy.editor.perDocCustom}
+            <span>{copy.editor.perDocCustom}</span>
           </label>
         )}
+      </div>
 
-        <div className={styles.panelSection}>
-          <SegmentedTabs
-            size="sm"
-            value={config.mode}
-            onChange={(mode) => onUpdateConfig({ mode })}
-            options={[
-              { value: "quick", label: copy.editor.modeQuick },
-              { value: "custom", label: copy.editor.modeCustom },
-            ]}
-            ariaLabel={copy.editor.modeAriaLabel}
-          />
+      {/* Watermark Text Content */}
+      <div className={styles.panelSection}>
+        <SegmentedTabs
+          size="sm"
+          value={config.mode}
+          onChange={(mode) => onUpdateConfig({ mode })}
+          options={[
+            { value: "quick", label: copy.editor.modeQuick },
+            { value: "custom", label: copy.editor.modeCustom },
+          ]}
+          ariaLabel={copy.editor.modeAriaLabel}
+        />
 
         {config.mode === "quick" ? (
           <>
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>{copy.editor.purposeLabel}</span>
-              <div className={styles.presetGrid}>
-                {PURPOSE_PRESETS.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    className={`${styles.presetBtn} ${
-                      config.purpose === preset ? styles.presetBtnActive : ""
-                    }`}
-                    onClick={() => onUpdateConfig({ purpose: preset as PurposePresetKey })}
-                  >
-                    {copy.presets[preset]}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              className={styles.fullSelect}
+              label={copy.editor.purposeLabel}
+              ariaLabel={copy.editor.purposeLabel}
+              value={config.purpose}
+              onChange={(val) => onUpdateConfig({ purpose: val as PurposePresetKey })}
+              options={PURPOSE_PRESETS.map((preset) => ({
+                value: preset,
+                label: copy.presets[preset],
+              }))}
+            />
 
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{copy.editor.recipientLabel}</span>
-              <input
-                type="text"
-                className={styles.input}
-                placeholder={copy.editor.recipientPlaceholder}
-                value={config.recipient}
-                onChange={(e) => onUpdateConfig({ recipient: e.target.value })}
-              />
-            </label>
+            <TextField
+              variant="basic"
+              label={copy.editor.recipientLabel}
+              placeholder={copy.editor.recipientPlaceholder}
+              value={config.recipient}
+              onChange={(e) => onUpdateConfig({ recipient: e.target.value })}
+            />
 
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700 }}>
+            <label className={styles.checkRow}>
               <Checkbox
                 checked={config.includeDate}
                 onChange={(e) => onUpdateConfig({ includeDate: e.target.checked })}
               />
-              {copy.editor.includeDate}
+              <span>{copy.editor.includeDate}</span>
             </label>
 
             {config.includeDate && (
@@ -254,41 +226,36 @@ export function ConfigPanel({
               />
             )}
 
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{copy.editor.notesLabel}</span>
-              <input
-                type="text"
-                className={styles.input}
-                placeholder={copy.editor.notesPlaceholder}
-                value={config.notes}
-                onChange={(e) => onUpdateConfig({ notes: e.target.value })}
-              />
-            </label>
+            <TextField
+              variant="basic"
+              label={copy.editor.notesLabel}
+              placeholder={copy.editor.notesPlaceholder}
+              value={config.notes}
+              onChange={(e) => onUpdateConfig({ notes: e.target.value })}
+            />
           </>
         ) : (
           <>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{copy.editor.customTextLabel}</span>
-              <textarea
-                className={styles.textarea}
-                placeholder={copy.editor.customTextPlaceholder}
-                value={config.customText}
-                onChange={(e) => onUpdateConfig({ customText: e.target.value })}
-              />
-            </label>
+            <TextAreaField
+              variant="basic"
+              label={copy.editor.customTextLabel}
+              placeholder={copy.editor.customTextPlaceholder}
+              value={config.customText}
+              onChange={(e) => onUpdateConfig({ customText: e.target.value })}
+            />
 
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
-              <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700 }}>
+            <div className={styles.inlineRow}>
+              <label className={styles.checkRow}>
                 <Checkbox
                   checked={config.uppercase}
                   onChange={(e) => onUpdateConfig({ uppercase: e.target.checked })}
                 />
-                {copy.editor.uppercase}
+                <span>{copy.editor.uppercase}</span>
               </label>
 
-              <button
-                type="button"
-                className={styles.miniBtn}
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={() => {
                   const today = todayLocalIso();
                   const sep = config.customText.trim() ? "\n" : "";
@@ -296,7 +263,7 @@ export function ConfigPanel({
                 }}
               >
                 {copy.editor.insertDate}
-              </button>
+              </ActionButton>
             </div>
 
             <div className={styles.field}>
@@ -314,12 +281,11 @@ export function ConfigPanel({
             </div>
           </>
         )}
-        </div>
-      </section>
+      </div>
 
-      {/* Panel 2: Tata Letak & Tampilan */}
-      <section className={styles.panel} aria-label={copy.editor.layoutTitle}>
-        <h2 className={styles.panelTitle}>{copy.editor.layoutTitle}</h2>
+      {/* Layout & Appearance */}
+      <div className={styles.panelSection}>
+        <h3 className={styles.sectionHeading}>{copy.editor.layoutTitle}</h3>
         <div className={styles.layoutGrid}>
           {WATERMARK_LAYOUTS.map((layout) => {
             const isActive = config.layout === layout;
@@ -338,9 +304,10 @@ export function ConfigPanel({
           })}
         </div>
         <p className={styles.hintText}>{copy.layouts[config.layout].desc}</p>
+      </div>
 
-        <div className={styles.panelSection}>
-          <h3 className={styles.panelTitle}>{copy.editor.appearanceTitle}</h3>
+      <div className={styles.panelSection}>
+        <h3 className={styles.sectionHeading}>{copy.editor.appearanceTitle}</h3>
 
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{copy.editor.colorLabel}</span>
@@ -351,7 +318,7 @@ export function ConfigPanel({
                 type="button"
                 aria-label={copy.editor.pickColorAria.replace("{color}", hex)}
                 className={`${styles.colorSwatch} ${
-                  config.color.toUpperCase() === hex ? styles.colorSwatchActive : ""
+                  config.color.toUpperCase() === hex.toUpperCase() ? styles.colorSwatchActive : ""
                 }`}
                 style={{ background: hex }}
                 onClick={() => onUpdateConfig({ color: hex })}
@@ -362,7 +329,7 @@ export function ConfigPanel({
               aria-label={copy.editor.colorLabel}
               value={config.color}
               onChange={(e) => onUpdateConfig({ color: e.target.value })}
-              style={{ width: 32, height: 28, border: "none", background: "none", cursor: "pointer" }}
+              className={styles.colorNativeInput}
             />
           </div>
         </div>
@@ -383,7 +350,7 @@ export function ConfigPanel({
             />
             <NumberInput
               aria-label={`${copy.editor.opacityLabel} (%)`}
-              className={styles.input}
+              className={styles.compactNumInput}
               min={5}
               max={85}
               value={Math.round(config.opacity * 100)}
@@ -411,7 +378,7 @@ export function ConfigPanel({
             />
             <NumberInput
               aria-label={`${copy.editor.fontSizeLabel} (%)`}
-              className={styles.input}
+              className={styles.compactNumInput}
               min={60}
               max={180}
               value={Math.round(config.fontSizeScale * 100)}
@@ -440,7 +407,7 @@ export function ConfigPanel({
               />
               <NumberInput
                 aria-label={copy.editor.rotationDegreesAria}
-                className={styles.input}
+                className={styles.compactNumInput}
                 min={-60}
                 max={60}
                 value={config.rotation}
@@ -469,12 +436,11 @@ export function ConfigPanel({
             ]}
           />
         </div>
-        </div>
-      </section>
+      </div>
 
-      {/* 5. Collapsible Advanced Settings */}
+      {/* Collapsible Advanced Settings */}
       <Accordion title={copy.editor.advancedTitle}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className={styles.accordionStack}>
           {config.layout === "repeated" && (
             <>
               <div className={styles.field}>
@@ -553,34 +519,35 @@ export function ConfigPanel({
             />
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{copy.editor.fontFamily}</span>
-            <CustomSelect
-              ariaLabel={copy.editor.fontFamily}
-              value={config.fontFamily}
-              onChange={(val) => onUpdateConfig({ fontFamily: val as WatermarkFontFamily })}
-              options={[
-                { value: "sans", label: "Manrope (Sans-serif)" },
-                { value: "mono", label: "JetBrains Mono" },
-                { value: "serif", label: "Georgia (Serif)" },
-              ]}
-            />
-          </div>
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            className={styles.fullSelect}
+            label={copy.editor.fontFamily}
+            ariaLabel={copy.editor.fontFamily}
+            value={config.fontFamily}
+            onChange={(val) => onUpdateConfig({ fontFamily: val as WatermarkFontFamily })}
+            options={[
+              { value: "sans", label: "Manrope (Sans-serif)" },
+              { value: "mono", label: "JetBrains Mono" },
+              { value: "serif", label: "Georgia (Serif)" },
+            ]}
+          />
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+          <label className={styles.checkRow}>
             <Checkbox
               checked={config.textOutline}
               onChange={(e) => onUpdateConfig({ textOutline: e.target.checked })}
             />
-            {copy.editor.textOutline}
+            <span>{copy.editor.textOutline}</span>
           </label>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+          <label className={styles.checkRow}>
             <Checkbox
               checked={config.textBackground}
               onChange={(e) => onUpdateConfig({ textBackground: e.target.checked })}
             />
-            {copy.editor.textBackground}
+            <span>{copy.editor.textBackground}</span>
           </label>
 
           <ActionButton size="sm" variant="secondary" onClick={onResetDefaults}>
@@ -589,15 +556,15 @@ export function ConfigPanel({
         </div>
       </Accordion>
 
-      {/* 6. Optional Privacy Redaction */}
+      {/* Optional Privacy Redaction */}
       <Accordion title={copy.editor.redactionTitle}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className={styles.accordionStack}>
           <p className={styles.hintText}>
             <ShieldAlert size={13} style={{ verticalAlign: "text-bottom", marginRight: 4 }} />
             {copy.editor.redactionDesc}
           </p>
 
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <div className={styles.inlineRow}>
             <ActionButton
               size="sm"
               variant={redactionMode ? "primary" : "secondary"}
@@ -607,30 +574,36 @@ export function ConfigPanel({
               {redactionMode ? copy.editor.redactionStop : copy.editor.redactionDraw}
             </ActionButton>
 
-            <button
-              type="button"
-              className={styles.miniBtn}
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              iconOnly
               disabled={!canUndo}
               onClick={onUndoRedaction}
+              title={copy.editor.redactionUndo}
+              aria-label={copy.editor.redactionUndo}
             >
-              <Undo2 size={12} /> {copy.editor.redactionUndo}
-            </button>
-            <button
-              type="button"
-              className={styles.miniBtn}
+              <Undo2 size={13} />
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              iconOnly
               disabled={!canRedo}
               onClick={onRedoRedaction}
+              title={copy.editor.redactionRedo}
+              aria-label={copy.editor.redactionRedo}
             >
-              <Redo2 size={12} /> {copy.editor.redactionRedo}
-            </button>
+              <Redo2 size={13} />
+            </ActionButton>
             {hasRedactions && (
-              <button
-                type="button"
-                className={styles.miniBtn}
+              <ActionButton
+                size="sm"
+                variant="danger"
                 onClick={onClearPageRedactions}
               >
                 <Trash2 size={12} /> {copy.editor.redactionClear}
-              </button>
+              </ActionButton>
             )}
           </div>
 
@@ -651,6 +624,7 @@ export function ConfigPanel({
           </div>
         </div>
       </Accordion>
-    </div>
+      </div>
+    </aside>
   );
 }

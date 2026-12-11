@@ -1,0 +1,82 @@
+{
+  "statuses": {
+    "done": "Selesai",
+    "exceeded": "Di atas target",
+    "partial": "Dalam proses",
+    "pending": "Belum dicatat",
+    "missed": "Terlewat",
+    "skipped": "Dilewati",
+    "rest": "Hari istirahat",
+    "future": "Akan datang"
+  },
+  "categories": {
+    "health": "Kesehatan",
+    "fitness": "Kebugaran",
+    "learning": "Belajar",
+    "productivity": "Produktivitas",
+    "personal": "Pribadi",
+    "finance": "Keuangan",
+    "spiritual": "Spiritual",
+    "digital": "Kesehatan digital"
+  },
+  "dayPeriods": {
+    "morning": "Pagi",
+    "afternoon": "Siang",
+    "evening": "Malam",
+    "anytime": "Kapan saja"
+  },
+  "schedules": {
+    "daily": "Setiap hari",
+    "days": "Hari pilihan",
+    "dates": "Tanggal tertentu",
+    "interval": "Setiap {count} hari",
+    "weekly": "{count} hari per minggu",
+    "monthly": "{count} hari per bulan"
+  },
+  "templates": [
+    {
+      "name": "Sesi belajar"
+    },
+    {
+      "name": "Tinjau catatan kuliah"
+    },
+    {
+      "name": "Baca setiap hari",
+      "unit": "halaman"
+    },
+    {
+      "name": "Latihan coding"
+    },
+    {
+      "name": "Baca dokumentasi"
+    },
+    {
+      "name": "Minum air",
+      "unit": "gelas"
+    },
+    {
+      "name": "Peregangan"
+    },
+    {
+      "name": "Jalan kaki"
+    },
+    {
+      "name": "Rencanakan hari"
+    },
+    {
+      "name": "Tulis jurnal"
+    },
+    {
+      "name": "Catat pengeluaran"
+    },
+    {
+      "name": "Luangkan waktu untuk refleksi"
+    },
+    {
+      "name": "Tanpa ponsel sebelum tidur"
+    },
+    {
+      "name": "Istirahat dari layar"
+    }
+  ]
+}

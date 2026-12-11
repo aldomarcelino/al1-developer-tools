@@ -1,0 +1,48 @@
+{
+  "title": "Kalkulator Grafik & Aljabar",
+  "subtitle": "Plot fungsi interaktif, slider parameter, aljabar simbolik, turunan, integral, dan periksa jawaban matematika langsung di browser.",
+  "examplesBtn": "Contoh",
+  "helpBtn": "Bantuan",
+  "resetBtn": "Reset",
+  "modeNavLabel": "Mode ruang kerja matematika",
+  "modes": {
+    "graphing": "Grafik",
+    "algebra": "Aljabar",
+    "calculus": "Kalkulus",
+    "calculator": "Kalkulator"
+  },
+  "mobileTabs": {
+    "graph": "Grafik",
+    "expressions": "Ekspresi",
+    "analysis": "Analisis"
+  },
+  "expressionsHeading": "Ekspresi",
+  "addExpression": "Tambah",
+  "slidersHeading": "Slider Parameter",
+  "graphRegionLabel": "Grafik Kartesius interaktif",
+  "zoomIn": "Perbesar",
+  "zoomOut": "Perkecil",
+  "resetView": "Reset tampilan",
+  "graphSettings": "Pengaturan grafik",
+  "showGrid": "Tampilkan grid",
+  "showAxes": "Tampilkan sumbu",
+  "showLabels": "Label angka",
+  "emptyCanvasHint": "Masukkan fungsi seperti f(x) = x^2 - 4 untuk mulai menggambar.",
+  "showAnalysis": "Tampilkan Analisis & Tabel",
+  "hideAnalysis": "Sembunyikan Analisis & Tabel",
+  "keyboard": {
+    "title": "Keyboard Matematika",
+    "basic": "Dasar",
+    "functions": "Fungsi",
+    "algebra": "Aljabar",
+    "calculus": "Kalkulus",
+    "close": "Tutup"
+  },
+  "helpItems": [
+    "Tulis fungsi seperti f(x) = x^2 - 4, y = sin(x), atau titik (2, 3).",
+    "Gunakan huruf parameter (a, b, c) untuk memunculkan slider interaktif otomatis.",
+    "Gulir mouse atau cubit layar untuk zoom; seret kanvas untuk menggeser grafik.",
+    "Gunakan mode Aljabar untuk menyederhanakan, memfaktorkan, menyelesaikan persamaan, dan memeriksa jawaban.",
+    "Semua perhitungan berjalan lokal di browser tanpa mengirim data ke server."
+  ]
+}

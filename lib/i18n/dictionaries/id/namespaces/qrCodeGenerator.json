@@ -1,0 +1,270 @@
+{
+  "toolTitle": "Generator Kode QR",
+  "types": [
+    {
+      "id": "url",
+      "label": "Tautan URL",
+      "description": "Buka situs web, portofolio, atau tautan aplikasi"
+    },
+    {
+      "id": "text",
+      "label": "Teks Biasa",
+      "description": "Tampilkan catatan, nomor seri, atau pesan singkat"
+    },
+    {
+      "id": "wifi",
+      "label": "Jaringan Wi-Fi",
+      "description": "Terhubung ke Wi-Fi otomatis tanpa ketik kata sandi"
+    },
+    {
+      "id": "vcard",
+      "label": "Kartu Kontak (vCard)",
+      "description": "Kartu nama digital yang langsung tersimpan ke kontak"
+    },
+    {
+      "id": "whatsapp",
+      "label": "Chat WhatsApp",
+      "description": "Buka chat dengan pesan pembuka yang sudah terisi"
+    },
+    {
+      "id": "email",
+      "label": "Email (mailto)",
+      "description": "Siapkan draf email lengkap dengan subjek dan isi"
+    },
+    {
+      "id": "phone",
+      "label": "Panggilan Telepon",
+      "description": "Buka layar panggilan untuk langsung menelepon"
+    },
+    {
+      "id": "sms",
+      "label": "Pesan SMS",
+      "description": "Kirim SMS terformat ke nomor tujuan"
+    },
+    {
+      "id": "event",
+      "label": "Acara Kalender",
+      "description": "Tambahkan jadwal langsung ke Google atau Apple Calendar"
+    },
+    {
+      "id": "geo",
+      "label": "Lokasi Peta",
+      "description": "Buka navigasi Google Maps ke titik koordinat persis"
+    },
+    {
+      "id": "crypto",
+      "label": "Dompet Kripto",
+      "description": "Alamat dompet Bitcoin, Ethereum, atau Solana"
+    }
+  ],
+  "fgLabels": [
+    "Hitam",
+    "Hijau Tua",
+    "Biru Dongker",
+    "Merah Marun",
+    "Abu Arang"
+  ],
+  "bgLabels": [
+    "Putih",
+    "Transparan",
+    "Krem",
+    "Abu Lembut"
+  ],
+  "qrError": "Gagal membuat kode QR. Konten terlalu panjang untuk kapasitas atau tingkat koreksi error saat ini.",
+  "snack": {
+    "downloadedPng": "Kode QR PNG berhasil diunduh.",
+    "downloadedSvg": "Kode QR SVG berhasil diunduh.",
+    "clipboardUnsupported": "Browser Anda belum mendukung salin gambar ke clipboard. Silakan unduh PNG saja.",
+    "copiedImage": "Gambar kode QR disalin ke clipboard!",
+    "clipboardDenied": "Akses clipboard ditolak. Izinkan akses clipboard atau unduh file PNG.",
+    "copyImageFailed": "Gagal menyalin gambar ke clipboard. Silakan unduh PNG saja.",
+    "copiedPayload": "Teks payload mentah disalin ke clipboard!",
+    "copyTextFailed": "Gagal menyalin teks ke clipboard.",
+    "geoUnsupported": "Geolokasi tidak didukung oleh browser Anda.",
+    "geoSuccess": "Koordinat lokasi berhasil dideteksi.",
+    "geoDenied": "Akses lokasi ditolak atau tidak tersedia.",
+    "sampleUrl": "Contoh URL situs web dimuat.",
+    "sampleText": "Contoh teks dimuat.",
+    "sampleWifi": "Contoh kredensial Wi-Fi dimuat.",
+    "sampleVcard": "Contoh data kontak vCard dimuat.",
+    "sampleWhatsapp": "Contoh pesan WhatsApp dimuat.",
+    "sampleEmail": "Contoh draf email dimuat.",
+    "samplePhone": "Contoh nomor telepon dimuat.",
+    "sampleSms": "Contoh SMS dimuat.",
+    "sampleEvent": "Contoh acara kalender dimuat.",
+    "sampleGeo": "Contoh koordinat dimuat (San Francisco, CA).",
+    "sampleCrypto": "Contoh dompet kripto dimuat.",
+    "switchedTo": "Beralih ke {label}."
+  },
+  "sampleValues": {
+    "text": "Ramupod Developer Tools: utilitas 100% privat yang berjalan langsung di perangkat untuk developer dan desainer.",
+    "vcardNote": "Silakan hubungi saya lewat WhatsApp atau email.",
+    "waMessage": "Halo! Saya ingin menanyakan harga dan ketersediaan layanan Anda.",
+    "emailSubject": "Pertanyaan terkait Developer Tools",
+    "emailBody": "Halo tim,\n\nSaya suka dengan koleksi tool yang menjaga privasi ini. Boleh minta info fitur berikutnya?\n\nSalam,",
+    "eventTitle": "Lokakarya Developer Ramupod",
+    "eventLocation": "Balai Sidang & Daring",
+    "eventDescription": "Pendalaman arsitektur web modern dan perkakas developer."
+  },
+  "formAria": "Formulir Konten",
+  "generateSampleTitle": "Isi contoh data",
+  "chooseTypeTitle": "Pilih Jenis Konten Kode QR",
+  "urlLabel": "URL Situs Web",
+  "urlPlaceholder": "https://contoh.com/portofolio",
+  "urlHint": "Saat dipindai kamera, tautan akan otomatis terbuka di browser.",
+  "textLabel": "Isi Teks",
+  "textCount": "{len} / 2.500 karakter",
+  "textPlaceholder": "Masukkan catatan rahasia, nomor seri, atau pesan apa pun yang ingin dikodekan...",
+  "textHint": "Teks didekode dan ditampilkan langsung di layar perangkat tanpa koneksi internet.",
+  "wifiSsidLabel": "Nama Jaringan (SSID)",
+  "wifiSsidPlaceholder": "mis. Tamu_Kantor_5G",
+  "wifiSecurityLabel": "Jenis Keamanan",
+  "wifiSecurityOptions": [
+    {
+      "value": "WPA",
+      "label": "WPA / WPA2 / WPA3 (Standar)"
+    },
+    {
+      "value": "WEP",
+      "label": "WEP (Lama)"
+    },
+    {
+      "value": "nopass",
+      "label": "Terbuka (Tanpa Kata Sandi)"
+    }
+  ],
+  "wifiPasswordLabel": "Kata Sandi Wi-Fi",
+  "wifiPasswordPlaceholder": "Kata Sandi Jaringan",
+  "hidePassword": "Sembunyikan kata sandi",
+  "showPassword": "Tampilkan kata sandi",
+  "wifiHiddenLabel": "Jaringan Tersembunyi (Hidden SSID)",
+  "wifiHint": "Tamu cukup mengarahkan kamera ponsel untuk langsung terhubung tanpa mengetik kata sandi.",
+  "firstName": "Nama Depan",
+  "lastName": "Nama Belakang",
+  "organization": "Perusahaan / Organisasi",
+  "jobTitle": "Jabatan",
+  "mobilePhone": "Nomor Ponsel",
+  "workEmail": "Email Kantor",
+  "websitePortfolio": "Situs Web / Portofolio",
+  "cityState": "Kota & Provinsi",
+  "shortNote": "Catatan Singkat",
+  "shortNotePlaceholder": "mis. Tersedia untuk konsultasi via WhatsApp atau email",
+  "vcardHint": "Kamera iPhone dan Android akan menampilkan pilihan \"Tambah ke Kontak\".",
+  "waNumberLabel": "Nomor WhatsApp (dengan Kode Negara)",
+  "waNumberPlaceholder": "mis. 6281234567890 (hanya angka, tanpa +, tanda hubung, atau spasi)",
+  "waNumberHint": "Format internasional tanpa tanda plus atau simbol. Pelanggan tidak perlu menyimpan nomor Anda terlebih dahulu.",
+  "waMessageLabel": "Pesan Pembuka Otomatis (Opsional)",
+  "waMessagePlaceholder": "Halo, saya ingin bertanya tentang layanan Anda...",
+  "emailToLabel": "Alamat Email Tujuan",
+  "emailSubjectLabel": "Subjek Email (Opsional)",
+  "emailSubjectPlaceholder": "Pertanyaan tentang layanan",
+  "emailBodyLabel": "Draf Isi Pesan (Opsional)",
+  "emailBodyPlaceholder": "Tulis templat draf email di sini...",
+  "phoneLabel": "Nomor Telepon",
+  "phonePlaceholder": "mis. +62 812 3456 7890",
+  "phoneHint": "Saat dipindai, ponsel langsung membuka layar panggilan untuk menelepon.",
+  "smsPhoneLabel": "Nomor Telepon Tujuan",
+  "smsBodyLabel": "Isi Pesan SMS",
+  "smsHint": "Format QR universal yang didukung di seluruh platform ponsel.",
+  "eventTitleLabel": "Judul Acara",
+  "eventTitlePlaceholder": "Peluncuran Produk Ramupod",
+  "eventLocationLabel": "Lokasi Acara",
+  "eventLocationPlaceholder": "Gedung Pertemuan / Tautan Google Meet",
+  "startDate": "Tanggal Mulai",
+  "endDate": "Tanggal Selesai",
+  "allDayEvent": "Acara Seharian",
+  "eventDescriptionLabel": "Deskripsi Acara",
+  "eventDescriptionPlaceholder": "Informasi detail acara...",
+  "eventHint": "Memunculkan opsi langsung \"Tambahkan ke Google / Apple Calendar\" di ponsel.",
+  "latitude": "Lintang (Latitude)",
+  "longitude": "Bujur (Longitude)",
+  "detecting": "Mendeteksi…",
+  "useCurrentLocation": "Gunakan Lokasi Saya Saat Ini",
+  "geoHint": "Pemindaian akan membuka Google Maps atau Apple Maps dengan petunjuk arah ke koordinat ini.",
+  "coinType": "Jenis Koin",
+  "amountOptional": "Jumlah (Opsional)",
+  "walletAddress": "Alamat Dompet Publik",
+  "walletPlaceholder": "mis. 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+  "cryptoHint": "Mencegah kesalahan ketik saat menyalin alamat dompet heksadesimal yang panjang.",
+  "appearanceAria": "Kustomisasi Tampilan",
+  "appearanceHeading": "Warna & Tampilan Visual QR",
+  "fgLabel": "Warna Titik (Depan)",
+  "fgCustomAria": "Warna Depan Kustom",
+  "bgLabel": "Warna Latar Belakang",
+  "bgCustomAria": "Warna Latar Kustom",
+  "resolutionLabel": "Ukuran Resolusi",
+  "resolutionOptions": [
+    {
+      "value": "256",
+      "label": "256 × 256 px (Kecil)"
+    },
+    {
+      "value": "512",
+      "label": "512 × 512 px (Standar)"
+    },
+    {
+      "value": "1024",
+      "label": "1024 × 1024 px (HD)"
+    },
+    {
+      "value": "2048",
+      "label": "2048 × 2048 px (Cetak)"
+    }
+  ],
+  "errorCorrectionLabel": "Koreksi Error",
+  "errorCorrectionOptions": [
+    {
+      "value": "L",
+      "label": "Rendah · 7%"
+    },
+    {
+      "value": "M",
+      "label": "Sedang · 15% (Disarankan)"
+    },
+    {
+      "value": "Q",
+      "label": "Kuartil · 25%"
+    },
+    {
+      "value": "H",
+      "label": "Tinggi · 30% (Tahan Kerusakan)"
+    }
+  ],
+  "marginLabel": "Margin (Zona Tenang)",
+  "marginOptions": [
+    {
+      "value": "0",
+      "label": "0 (Tanpa Margin)"
+    },
+    {
+      "value": "1",
+      "label": "1 Modul"
+    },
+    {
+      "value": "2",
+      "label": "2 Modul"
+    },
+    {
+      "value": "4",
+      "label": "4 Modul (Standar)"
+    },
+    {
+      "value": "6",
+      "label": "6 Modul (Lebar)"
+    }
+  ],
+  "previewAria": "Pratinjau Kode QR",
+  "preparingPreview": "Menyiapkan pratinjau…",
+  "emptyPreview": "Isi konten di sebelah kiri untuk membuat kode QR Anda.",
+  "downloadPng": "Unduh PNG",
+  "downloadSvg": "Unduh SVG",
+  "copied": "Tersalin!",
+  "copyImage": "Salin Gambar",
+  "textCopied": "Teks Tersalin!",
+  "copyText": "Salin Teks",
+  "localNote": "100% diproses secara lokal di browser Anda. Tidak pernah dikirim ke server.",
+  "modalTitle": "Pilih Jenis Konten Kode QR",
+  "modalSubtitle": "Pilih jenis informasi yang ingin Anda sematkan ke dalam kode QR ini.",
+  "closeModalTitle": "Tutup modal",
+  "closeModalAria": "Tutup dialog"
+}

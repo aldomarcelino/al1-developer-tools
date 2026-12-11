@@ -14,36 +14,13 @@ import { formatCountdownMs, formatStopwatchMs } from "../core/time-formatting";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    focus: "Focus",
-    break: "Break",
-    timer: "Timer",
-    stopwatch: "Stopwatch",
-    activeTimerAria: "Active timer",
-    pauseTimerAria: "Pause timer",
-    resumeTimerAria: "Resume timer",
-    dismissAria: "Dismiss indicator",
-  },
-  id: {
-    focus: "Fokus",
-    break: "Istirahat",
-    timer: "Timer",
-    stopwatch: "Stopwatch",
-    activeTimerAria: "Timer aktif",
-    pauseTimerAria: "Jeda timer",
-    resumeTimerAria: "Lanjutkan timer",
-    dismissAria: "Tutup indikator",
-  },
-} as const;
-
 /**
  * Non-intrusive global active-timer indicator shown when a timer is running
  * while the user is browsing other Ramupod pages.
  */
 export function GlobalTimerIndicator() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const copy = t.globalTimerIndicator;
   const pathname = usePathname();
   const {
     state,

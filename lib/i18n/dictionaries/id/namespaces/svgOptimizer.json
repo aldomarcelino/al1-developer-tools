@@ -1,0 +1,95 @@
+{
+  "preview": {
+    "ariaLabel": "Pratinjau visual SVG",
+    "title": "Pratinjau langsung",
+    "versionAria": "Versi pratinjau",
+    "original": "Asli",
+    "optimized": "Dioptimalkan",
+    "canvasLabel": "Kanvas",
+    "canvasOptions": [
+      {
+        "value": "checker",
+        "label": "Papan catur"
+      },
+      {
+        "value": "white",
+        "label": "Putih"
+      },
+      {
+        "value": "black",
+        "label": "Hitam"
+      },
+      {
+        "value": "custom",
+        "label": "Warna kustom"
+      }
+    ],
+    "bgLabel": "Latar belakang",
+    "inkLabel": "Warna utama",
+    "canvasAria": "Kanvas SVG. Seret atau pakai tombol panah untuk menggeser, plus/minus untuk zoom, Home untuk reset.",
+    "preparing": "Menyiapkan pratinjau…",
+    "empty": "Tambahkan SVG untuk melihat pratinjaunya.",
+    "dragToPan": "Seret untuk menggeser",
+    "zoomOut": "Perkecil",
+    "zoomIn": "Perbesar",
+    "resetView": "Reset zoom dan posisi"
+  },
+  "workspace": {
+    "chooseSvgErr": "Pilih file berformat .svg.",
+    "sizeLimitErr": "Ukuran file SVG maksimal 512 KB.",
+    "readErr": "File SVG ini tidak dapat dibaca.",
+    "dropLabel": "Unggah SVG",
+    "dropTitle": "Ringankan ukuran file SVG Anda",
+    "dropDesc": "Taruh file .svg atau tempel kodenya di bawah · Maks. 512 KB · Diproses di perangkat Anda",
+    "chooseSvgAria": "Pilih file SVG",
+    "oneAtATimeErr": "Unggah satu file SVG dalam satu waktu.",
+    "loadSample": "Muat Contoh SVG",
+    "pasteSvg": "Tempel Kode SVG",
+    "sampleLoaded": "Contoh SVG dimuat.",
+    "loadedFile": "Berhasil memuat {name}.",
+    "clearedMsg": "Kode sumber SVG dibersihkan.",
+    "resetSettingsMsg": "Pengaturan optimasi dikembalikan ke default.",
+    "downloadedMsg": "Berhasil mengunduh {name}.",
+    "original": "Asli",
+    "optimized": "Dioptimalkan",
+    "sizeIncrease": "Ukuran bertambah",
+    "saved": "Hemat",
+    "svgInputAria": "Input SVG",
+    "sourceSvg": "Kode Sumber SVG",
+    "copySourceTitle": "Salin kode sumber SVG",
+    "sourceCopied": "Kode sumber SVG disalin.",
+    "clearSource": "Bersihkan kode SVG",
+    "svgSourceAria": "Kode sumber SVG",
+    "optimizing": "Mengoptimalkan secara lokal…",
+    "svgReady": "SVG siap. Pratinjau dan kode ekspor otomatis diperbarui.",
+    "svgIdle": "Unggah file SVG, tempel kode, atau muat contoh yang tersedia.",
+    "optSettingsAria": "Pengaturan optimasi",
+    "optTitle": "Optimasi",
+    "resetSettings": "Reset pengaturan",
+    "precisionLabel": "Presisi desimal",
+    "precisionHint": "1 lebih ringkas · 5 lebih presisi",
+    "exportAria": "Ekspor SVG",
+    "exportTitle": "Ekspor",
+    "copyCodeTitle": "Salin kode output",
+    "copy": "Salin",
+    "copiedMsg": "{lbl} berhasil disalin.",
+    "copyErr": "Gagal menyalin. Pilih teks output secara manual.",
+    "download": "Unduh",
+    "outputFmtAria": "Format output SVG",
+    "reactNameLabel": "Nama komponen React",
+    "reactNameErr": "Awali dengan huruf kapital diikuti huruf atau angka; hindari nama React dan SVGProps.",
+    "outputCodeAria": "Kode output {lbl}",
+    "generatingOutput": "Menghasilkan output…",
+    "outputPlaceholder": "Kode hasil optimasi akan muncul di sini.",
+    "exportHint": "React menggunakan runtime JSX modern. Vue menyertakan v-pre agar teks SVG tetap literal. Tempel Data URI ke src img atau url(\"…\") di CSS.",
+    "options": {
+      "instructions": "Hapus instruksi XML & doctype",
+      "metadata": "Hapus komentar & metadata editor",
+      "empty": "Hapus atribut & wadah kosong",
+      "groups": "Gabungkan grup yang tidak perlu",
+      "numbers": "Ringkas angka & data path",
+      "responsive": "SVG responsif (pertahankan viewBox)",
+      "currentColor": "Ubah fill / stroke ke currentColor"
+    }
+  }
+}

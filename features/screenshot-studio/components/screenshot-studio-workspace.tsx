@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowUpRight,
   Camera,
   ClipboardPaste,
@@ -16,8 +17,11 @@ import {
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -50,7 +54,6 @@ import {
 import { AnnotationCanvas } from "./annotation-canvas";
 import { StudioControls } from "./studio-controls";
 import styles from "../screenshot-studio.module.css";
-import ui from "@/styles/shared/toolkit.module.css";
 
 type LoadedSource = {
   name: string;
@@ -60,9 +63,16 @@ type LoadedSource = {
   height: number;
 };
 
-export function ScreenshotStudioWorkspace() {
+interface ScreenshotStudioWorkspaceProps {
+  toolContext?: ReactNode;
+}
+
+export function ScreenshotStudioWorkspace({
+  toolContext,
+}: ScreenshotStudioWorkspaceProps) {
   const { t } = useI18n();
   const copy = t.screenshotStudio;
+  const modifier = useShortcutModifier();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [source, setSource] = useState<LoadedSource | null>(null);
@@ -332,184 +342,267 @@ export function ScreenshotStudioWorkspace() {
     : isCensorColorContext
       ? censorColor
       : activeColor;
+  const activeStrokeValue = String(
+    selectedAnnotation && selectedAnnotation.type !== "censor"
+      ? selectedAnnotation.strokeWidth
+      : strokeWidth
+  );
 
   return (
-    <div className={`workspace-page page-width ${ui.toolkit}`}>
-      <ToolHeader title={copy.title} icon={<Camera size={22} />} />
+    <>
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+        hidden
+        onChange={(e) => {
+          const list = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = "";
+          handleFiles(list);
+        }}
+      />
 
-      <div className={styles.workspace}>
-        <input
-          ref={replaceInputRef}
-          type="file"
-          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-          hidden
-          onChange={(e) => {
-            const list = e.target.files ? Array.from(e.target.files) : [];
-            e.target.value = "";
-            handleFiles(list);
+      {!source ? (
+        <>
+          <div className={`workspace-page page-width ${styles.shell}`}>
+            <ToolHeader
+              toolSlug="screenshot-studio"
+              title={copy.title}
+              icon={<Camera size={22} />}
+            />
+
+            {error && (
+              <Alert variant="error" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            )}
+
+            <div className={`drop-stage ${styles.emptyStage}`}>
+              <DropArea
+                variant="stacked"
+                iconTone="lime"
+                showBackgroundShapes
+                fileKind="image"
+                title={copy.dropTitle}
+                description={copy.dropDescription}
+                hint={
+                  <span className={styles.shortcutPill}>
+                    <ClipboardPaste
+                      size={13}
+                      className={styles.shortcutIcon}
+                      aria-hidden="true"
+                    />
+                    <span>{copy.dropHint}</span>
+                    <span className={styles.shortcutKeys}>
+                      <kbd className={styles.shortcutKbd}>{modifier}</kbd>
+                      <span className={styles.shortcutPlus} aria-hidden="true">+</span>
+                      <kbd className={styles.shortcutKbd}>V</kbd>
+                    </span>
+                  </span>
+                }
+                icon={<Camera size={24} />}
+                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                buttonLabel={copy.chooseImage}
+                buttonVariant="primary"
+                loading={loading}
+                onFiles={handleFiles}
+                actions={
+                  <ActionButton
+                    variant="secondary"
+                    disabled={loading}
+                    onClick={handlePasteButton}
+                  >
+                    <ClipboardPaste size={15} />
+                    {copy.pasteButton}
+                  </ActionButton>
+                }
+              />
+            </div>
+          </div>
+          {toolContext}
+        </>
+      ) : (
+        <div
+          className={styles.editorStage}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            handleFiles(Array.from(e.dataTransfer.files));
           }}
-        />
-
-        {!source ? (
-          <DropArea
-            title={copy.dropTitle}
-            description={copy.dropDescription}
-            hint={copy.dropHint}
-            icon={<Camera size={26} />}
-            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-            buttonLabel={copy.chooseImage}
-            loading={loading}
-            onFiles={handleFiles}
-            actions={
+        >
+          {/* Canva-style Studio Header */}
+          <header className={styles.editorTopBar}>
+            <div className={styles.editorTopLeft}>
               <ActionButton
-                variant="secondary"
-                disabled={loading}
-                onClick={handlePasteButton}
+                variant="ghost"
+                size="sm"
+                iconOnly
+                onClick={handleClear}
+                title={copy.clearSession}
+                aria-label={copy.clearSession}
               >
-                <ClipboardPaste size={15} />
-                {copy.pasteButton}
+                <ArrowLeft size={15} />
               </ActionButton>
-            }
-          />
-        ) : (
-          <>
-            <div className={styles.toolbarRow}>
-              <div
-                role="toolbar"
-                aria-label={copy.toolsLabel}
-                className={styles.toolbar}
-              >
-                <div role="group" aria-label={copy.toolsLabel} className={styles.toolbarGroup}>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-pressed={toolMode === "select"}
-                    onClick={() => setToolMode("select")}
-                  >
-                    <MousePointer2 size={15} aria-hidden="true" />
-                    <span>{copy.toolSelect}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-pressed={toolMode === "arrow"}
-                    onClick={() => setToolMode("arrow")}
-                  >
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                    <span>{copy.toolArrow}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-pressed={toolMode === "highlight"}
-                    onClick={() => setToolMode("highlight")}
-                  >
-                    <Highlighter size={15} aria-hidden="true" />
-                    <span>{copy.toolHighlight}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-pressed={toolMode === "censor"}
-                    onClick={() => setToolMode("censor")}
-                  >
-                    <EyeOff size={15} aria-hidden="true" />
-                    <span>{copy.toolCensor}</span>
-                  </button>
-                </div>
+              <span className={styles.editorBrandBadge}>
+                <Camera size={15} aria-hidden="true" />
+                <span className={styles.hideOnMobile}>{copy.title}</span>
+              </span>
+              <span className={styles.toolbarDivider} aria-hidden="true" />
+              <span className={styles.activeFileName} title={source.name}>
+                {source.name}
+              </span>
+            </div>
 
-                <span
-                  role="separator"
-                  aria-orientation="vertical"
-                  className={styles.toolbarSeparator}
-                />
+            <div className={styles.editorTopCenter}>
+              <SegmentedTabs
+                size="sm"
+                value={toolMode}
+                ariaLabel={copy.toolsLabel}
+                onChange={(mode) => setToolMode(mode as StudioToolMode)}
+                options={[
+                  {
+                    value: "select",
+                    label: (
+                      <span className={styles.tabLabel}>
+                        <MousePointer2 size={14} aria-hidden="true" />
+                        <span className={styles.hideOnNarrow}>{copy.toolSelect}</span>
+                      </span>
+                    ),
+                    title: copy.toolSelect,
+                  },
+                  {
+                    value: "arrow",
+                    label: (
+                      <span className={styles.tabLabel}>
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                        <span className={styles.hideOnNarrow}>{copy.toolArrow}</span>
+                      </span>
+                    ),
+                    title: copy.toolArrow,
+                  },
+                  {
+                    value: "highlight",
+                    label: (
+                      <span className={styles.tabLabel}>
+                        <Highlighter size={14} aria-hidden="true" />
+                        <span className={styles.hideOnNarrow}>{copy.toolHighlight}</span>
+                      </span>
+                    ),
+                    title: copy.toolHighlight,
+                  },
+                  {
+                    value: "censor",
+                    label: (
+                      <span className={styles.tabLabel}>
+                        <EyeOff size={14} aria-hidden="true" />
+                        <span className={styles.hideOnNarrow}>{copy.toolCensor}</span>
+                      </span>
+                    ),
+                    title: copy.toolCensor,
+                  },
+                ]}
+              />
 
-                <div role="group" aria-label="History" className={styles.toolbarGroup}>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-label={copy.undo}
-                    title={`${copy.undo} (Ctrl/Cmd+Z)`}
-                    disabled={!canUndo(history)}
-                    onClick={handleUndo}
-                  >
-                    <Undo2 size={15} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-label={copy.redo}
-                    title={`${copy.redo} (Ctrl/Cmd+Shift+Z)`}
-                    disabled={!canRedo(history)}
-                    onClick={handleRedo}
-                  >
-                    <Redo2 size={15} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.toolBtn}
-                    aria-label={copy.deleteSelected}
-                    title={`${copy.deleteSelected} (Del)`}
-                    disabled={!selectedId}
-                    onClick={handleDeleteSelected}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+              <span className={styles.toolbarDivider} aria-hidden="true" />
 
-              <div className={styles.toolbarActions}>
+              <div role="group" aria-label="History" className={styles.toolGroup}>
                 <ActionButton
-                  variant="secondary"
-                  onClick={() => replaceInputRef.current?.click()}
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  aria-label={copy.undo}
+                  title={`${copy.undo} (${modifier}+Z)`}
+                  disabled={!canUndo(history)}
+                  onClick={handleUndo}
                 >
-                  <Upload size={14} />
-                  {copy.replaceImage}
-                </ActionButton>
-                <ActionButton variant="secondary" onClick={handleClear}>
-                  {copy.clearSession}
+                  <Undo2 size={14} />
                 </ActionButton>
                 <ActionButton
-                  variant="primary"
-                  loading={exporting}
-                  onClick={handleExport}
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  aria-label={copy.redo}
+                  title={`${copy.redo} (${modifier}+Shift+Z)`}
+                  disabled={!canRedo(history)}
+                  onClick={handleRedo}
                 >
-                  <Download size={15} />
-                  {exporting ? copy.exporting : copy.exportPng}
+                  <Redo2 size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  dangerHover
+                  aria-label={copy.deleteSelected}
+                  title={`${copy.deleteSelected} (Del)`}
+                  disabled={!selectedId}
+                  onClick={handleDeleteSelected}
+                >
+                  <Trash2 size={14} />
                 </ActionButton>
               </div>
             </div>
 
-            <div className={styles.styleStrip}>
-              <span className={styles.styleLabel}>{copy.colorLabel}</span>
-              <div className={styles.colorRow} role="group" aria-label={copy.colorLabel}>
-                {palette.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className={styles.colorSwatch}
-                    style={{ background: color }}
-                    aria-label={color}
-                    aria-pressed={currentColor.toLowerCase() === color.toLowerCase()}
-                    onClick={() => updateSelectedColor(color)}
-                  />
-                ))}
-              </div>
-              {!isCensorColorContext && (
-                <>
-                  <span className={styles.styleLabel}>{copy.strokeLabel}</span>
-                  <div className={styles.colorRow}>
-                    {[2, 4, 6, 8].map((w) => (
+            <div className={styles.editorTopRight}>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => replaceInputRef.current?.click()}
+              >
+                <Upload size={14} />
+                <span className={styles.hideOnNarrow}>{copy.replaceImage}</span>
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                loading={exporting}
+                onClick={handleExport}
+              >
+                <Download size={14} />
+                {exporting ? copy.exporting : copy.exportPng}
+              </ActionButton>
+            </div>
+          </header>
+
+          {error && (
+            <div className={styles.editorStatusBar}>
+              <Alert variant="error" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            </div>
+          )}
+
+          {/* Focused 2-Column Studio Body */}
+          <div className={styles.editorBody}>
+            <div className={styles.previewWorkspace}>
+              {/* Contextual Style Sub-bar (aligned 52px with right sidebar header) */}
+              <div className={styles.canvasToolbar}>
+                <div className={styles.toolGroup}>
+                  <span className={styles.styleLabel}>{copy.colorLabel}</span>
+                  <div className={styles.colorRow} role="group" aria-label={copy.colorLabel}>
+                    {palette.map((color) => (
                       <button
-                        key={w}
+                        key={color}
                         type="button"
-                        className={styles.toolBtn}
-                        aria-pressed={
-                          (selectedAnnotation
-                            ? selectedAnnotation.strokeWidth
-                            : strokeWidth) === w
-                        }
-                        onClick={() => {
+                        className={styles.colorSwatch}
+                        style={{ background: color }}
+                        aria-label={color}
+                        aria-pressed={currentColor.toLowerCase() === color.toLowerCase()}
+                        onClick={() => updateSelectedColor(color)}
+                      />
+                    ))}
+                  </div>
+
+                  {!isCensorColorContext && (
+                    <>
+                      <span className={styles.toolbarDivider} aria-hidden="true" />
+                      <span className={styles.styleLabel}>{copy.strokeLabel}</span>
+                      <SegmentedTabs
+                        size="xs"
+                        value={activeStrokeValue}
+                        ariaLabel={copy.strokeLabel}
+                        onChange={(val) => {
+                          const w = Number(val);
                           setStrokeWidth(w);
                           if (selectedAnnotation) {
                             commitAnnotations(
@@ -521,63 +614,62 @@ export function ScreenshotStudioWorkspace() {
                             );
                           }
                         }}
-                      >
-                        {w}px
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className={styles.editorGrid}>
-              <section className={styles.stageCard} aria-label="Preview">
-                <AnnotationCanvas
-                  imageUrl={source.url}
-                  imageName={source.name}
-                  imageWidth={source.width}
-                  imageHeight={source.height}
-                  annotations={annotations}
-                  selectedId={selectedId}
-                  toolMode={toolMode}
-                  activeColor={isCensorColorContext ? censorColor : activeColor}
-                  activeStrokeWidth={strokeWidth}
-                  settings={settings}
-                  onSelect={setSelectedId}
-                  onCommitAnnotations={commitAnnotations}
-                />
-                <div className={styles.stageMeta}>
-                  <span>{copy.privacyNote}</span>
-                  {layout && (
-                    <div className={styles.metaChips}>
-                      <span>
-                        {copy.dimensionsLabel}: {source.width}×{source.height}
-                      </span>
-                      <span>
-                        {copy.exportSizeLabel}: {layout.totalWidth}×{layout.totalHeight}
-                      </span>
-                    </div>
+                        options={[
+                          { value: "2", label: "2px" },
+                          { value: "4", label: "4px" },
+                          { value: "6", label: "6px" },
+                          { value: "8", label: "8px" },
+                        ]}
+                      />
+                    </>
                   )}
                 </div>
+
+                {layout && (
+                  <div className={styles.metaChips}>
+                    <span>
+                      {source.width}×{source.height}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                    <span>
+                      {layout.totalWidth}×{layout.totalHeight}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Calm Canva-style Studio Canvas Stage */}
+              <section className={styles.canvasStageWrapper} aria-label="Preview">
+                <div className={styles.canvasStageInner}>
+                  <AnnotationCanvas
+                    imageUrl={source.url}
+                    imageName={source.name}
+                    imageWidth={source.width}
+                    imageHeight={source.height}
+                    annotations={annotations}
+                    selectedId={selectedId}
+                    toolMode={toolMode}
+                    activeColor={isCensorColorContext ? censorColor : activeColor}
+                    activeStrokeWidth={strokeWidth}
+                    settings={settings}
+                    onSelect={setSelectedId}
+                    onCommitAnnotations={commitAnnotations}
+                  />
+                </div>
+                <p className={styles.stageHint}>{copy.privacyNote}</p>
               </section>
-
-              <StudioControls
-                copy={copy}
-                settings={settings}
-                onChange={setSettings}
-              />
             </div>
-          </>
-        )}
 
-        {error && (
-          <p className={`${ui.notice} ${ui.error}`} role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+            <StudioControls
+              copy={copy}
+              settings={settings}
+              onChange={setSettings}
+            />
+          </div>
+        </div>
+      )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-    </div>
+    </>
   );
 }

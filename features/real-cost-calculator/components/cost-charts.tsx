@@ -12,55 +12,6 @@ interface BreakdownProps {
   currency: CurrencyCode;
 }
 
-const copyByLocale = {
-  en: {
-    segments: {
-      purchasePrice: "Purchase Price",
-      accessories: "Accessories",
-      maintenance: "Maintenance",
-      energy: "Energy",
-      consumables: "Consumables",
-      subscriptions: "Subscriptions",
-      financingFeesAndInterest: "Financing",
-      oneTimeCosts: "One-Time Fees",
-      other: "Other Recurring",
-    },
-    grossAria: (total: string) => `Gross spending breakdown totaling ${total}`,
-    resaleRecovery: "Resale Recovery",
-    timelineAria: (gross: string, net: string, month: number) =>
-      `Cumulative spending reaches ${gross} gross and ${net} net at month ${month}`,
-    maxLabel: (val: string) => `Max: ${val}`,
-    monthLabel: (month: number) => `Month ${month}`,
-    breakEvenAria: "Break-even cumulative cost comparison chart",
-    optionA: "● Option A",
-    optionB: "● Option B",
-    peakLabel: (val: string) => `Peak: ${val}`,
-  },
-  id: {
-    segments: {
-      purchasePrice: "Harga Beli",
-      accessories: "Aksesori",
-      maintenance: "Perawatan",
-      energy: "Energi",
-      consumables: "Bahan Habis Pakai",
-      subscriptions: "Langganan",
-      financingFeesAndInterest: "Cicilan & Bunga",
-      oneTimeCosts: "Biaya Sekali Bayar",
-      other: "Biaya Rutin Lain",
-    },
-    grossAria: (total: string) => `Rincian total pengeluaran kotor sebesar ${total}`,
-    resaleRecovery: "Nilai Jual Kembali",
-    timelineAria: (gross: string, net: string, month: number) =>
-      `Pengeluaran kumulatif mencapai ${gross} kotor dan ${net} bersih pada bulan ke-${month}`,
-    maxLabel: (val: string) => `Maks: ${val}`,
-    monthLabel: (month: number) => `Bulan ${month}`,
-    breakEvenAria: "Grafik perbandingan biaya kumulatif titik impas",
-    optionA: "● Opsi A",
-    optionB: "● Opsi B",
-    peakLabel: (val: string) => `Puncak: ${val}`,
-  },
-} as const;
-
 const SEGMENTS: Array<{
   key: keyof CalculationResult["categoryTotals"];
   color: string;
@@ -77,8 +28,8 @@ const SEGMENTS: Array<{
 ];
 
 export function CostBreakdownChart({ result, currency }: BreakdownProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.realCostCalculator.charts;
   const gross = Math.max(1, result.grossSpending);
   const active = SEGMENTS.filter((s) => result.categoryTotals[s.key] > 0);
 
@@ -87,12 +38,12 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
       <div
         className={styles.stackedBarTrack}
         role="img"
-        aria-label={copy.grossAria(formatCurrency(result.grossSpending, currency))}
+        aria-label={c.grossAria.replace("{total}", formatCurrency(result.grossSpending, currency))}
       >
         {active.map((seg) => {
           const val = result.categoryTotals[seg.key];
           const pct = (val / gross) * 100;
-          const label = copy.segments[seg.key];
+          const label = c.segments[seg.key];
           return (
             <div
               key={seg.key}
@@ -112,7 +63,7 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
           <span key={seg.key} className={styles.legendItem}>
             <span className={styles.legendDot} style={{ background: seg.color }} />
             <span>
-              {copy.segments[seg.key]}: <strong>{formatCurrency(result.categoryTotals[seg.key], currency)}</strong>
+              {c.segments[seg.key]}: <strong>{formatCurrency(result.categoryTotals[seg.key], currency)}</strong>
             </span>
           </span>
         ))}
@@ -120,7 +71,7 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
           <span className={styles.legendItem}>
             <span className={styles.legendDot} style={{ background: "var(--palette-green)" }} />
             <span>
-              {copy.resaleRecovery}: <strong>-{formatCurrency(result.resaleRecovery, currency)}</strong>
+              {c.resaleRecovery}: <strong>-{formatCurrency(result.resaleRecovery, currency)}</strong>
             </span>
           </span>
         )}
@@ -136,8 +87,8 @@ export function CumulativeTimelineChart({
   timeline: CalculationResult["cumulativeTimeline"];
   currency: CurrencyCode;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.realCostCalculator.charts;
   if (timeline.length < 2) return null;
 
   const W = 520;
@@ -161,11 +112,10 @@ export function CumulativeTimelineChart({
         viewBox={`0 0 ${W} ${H}`}
         style={{ width: "100%", height: "auto", display: "block" }}
         role="img"
-        aria-label={copy.timelineAria(
-          formatCurrency(last.cumulativeGross, currency),
-          formatCurrency(last.cumulativeNet, currency),
-          last.month
-        )}
+        aria-label={c.timelineAria
+          .replace("{gross}", formatCurrency(last.cumulativeGross, currency))
+          .replace("{net}", formatCurrency(last.cumulativeNet, currency))
+          .replace("{month}", String(last.month))}
       >
         <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="var(--border-strong)" />
         <line x1={pad} y1={pad} x2={pad} y2={H - pad} stroke="var(--border-strong)" />
@@ -178,10 +128,10 @@ export function CumulativeTimelineChart({
           points={pointsGross}
         />
         <text x={pad} y={18} fontSize="11" fill="var(--muted)">
-          {copy.maxLabel(formatCurrency(maxVal, currency, true))}
+          {c.maxLabel.replace("{val}", formatCurrency(maxVal, currency, true))}
         </text>
         <text x={W - pad} y={H - 8} textAnchor="end" fontSize="11" fill="var(--muted)">
-          {copy.monthLabel(last.month)}
+          {c.monthLabel.replace("{month}", String(last.month))}
         </text>
       </svg>
     </div>
@@ -195,8 +145,8 @@ export function BreakEvenChart({
   breakEven: BreakEvenResult;
   currency: CurrencyCode;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.realCostCalculator.charts;
   if (breakEven.series.length < 2) return null;
   const W = 520;
   const H = 190;
@@ -220,7 +170,7 @@ export function BreakEvenChart({
       viewBox={`0 0 ${W} ${H}`}
       style={{ width: "100%", height: "auto", display: "block" }}
       role="img"
-      aria-label={copy.breakEvenAria}
+      aria-label={c.breakEvenAria}
     >
       <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="var(--border-strong)" />
       <polyline
@@ -236,13 +186,13 @@ export function BreakEvenChart({
         points={toCoords(breakEven.series.map((s) => s.costB))}
       />
       <text x={pad} y={16} fontSize="11" fill="var(--palette-orange)" fontWeight="700">
-        {copy.optionA}
+        {c.optionA}
       </text>
       <text x={pad + 80} y={16} fontSize="11" fill="var(--palette-green)" fontWeight="700">
-        {copy.optionB}
+        {c.optionB}
       </text>
       <text x={W - pad} y={16} textAnchor="end" fontSize="11" fill="var(--muted)">
-        {copy.peakLabel(formatCurrency(maxCost, currency, true))}
+        {c.peakLabel.replace("{val}", formatCurrency(maxCost, currency, true))}
       </text>
     </svg>
   );

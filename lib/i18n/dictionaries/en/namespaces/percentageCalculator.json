@@ -1,0 +1,55 @@
+{
+  "copiedNotice": "Result copied with full precision.",
+  "invalid": "Could not calculate.",
+  "settings": "Percentage settings",
+  "calculation": "Calculation",
+  "exampleNotice": "Example loaded.",
+  "result": "Calculation result",
+  "empty": "Enter both values to see your result.",
+  "increase": "Increase",
+  "decrease": "Decrease",
+  "noChange": "No change",
+  "copyFailed": "Could not copy. Select and copy the result manually.",
+  "copied": "Copied!",
+  "copy": "Copy result",
+  "tryExample": "Try example",
+  "clear": "Clear",
+  "hint": "Use a dot for decimals. Results update as you type and display up to 12 significant digits.",
+  "fields": {
+    "of": [
+      "Percentage (%)",
+      "Number",
+      "Result"
+    ],
+    "ratio": [
+      "Part",
+      "Total",
+      "Percentage"
+    ],
+    "change": [
+      "Original value",
+      "New value",
+      "Percentage change"
+    ],
+    "discount": [
+      "Original price",
+      "Discount (%)",
+      "Price after discount"
+    ]
+  },
+  "modes": {
+    "of": "Percentage of a number",
+    "ratio": "What percentage is this?",
+    "change": "Percentage change",
+    "discount": "Discount calculator"
+  },
+  "errors": {
+    "Enter both values to calculate.": "Enter both values to calculate.",
+    "Enter valid, finite numbers using a dot for decimals.": "Enter valid, finite numbers using a dot for decimals.",
+    "The total cannot be zero.": "The total cannot be zero.",
+    "The original value must be greater than zero.": "The original value must be greater than zero.",
+    "The original price cannot be negative.": "The original price cannot be negative.",
+    "The discount must be between 0 and 100%.": "The discount must be between 0 and 100%.",
+    "The result is too large. Try smaller values.": "The result is too large. Try smaller values."
+  }
+}

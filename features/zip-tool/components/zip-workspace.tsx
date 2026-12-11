@@ -1,18 +1,29 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Archive, ArrowRight, Download, FolderOpen, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArrowRight,
+  Download,
+  FolderOpen,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { formatBytes } from "@/lib/format/file-size";
-import shared from "@/styles/shared/toolkit.module.css";
 import { initialRename, previewNames, type RenameOptions } from "../lib/filenames";
 import { archiveLimits } from "../lib/limits";
 import type { ArchiveItem } from "../lib/archive";
@@ -33,10 +44,12 @@ export function ZipWorkspace() {
   const errors: Record<string, string> = copy.errors;
   const localizeError = (message: string, fallback: string) =>
     locale === "en" ? message : (errors[message] ?? fallback);
+
   const modes = [
     { value: "create", label: copy.create },
     { value: "open", label: copy.open },
   ] as const;
+
   const fields = [
     { key: "find", label: copy.find, placeholder: "IMG_" },
     { key: "replacement", label: copy.replacement, placeholder: "photo-" },
@@ -52,6 +65,10 @@ export function ZipWorkspace() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const operation = useRef<AbortController>(null);
+  const addInputRef = useRef<HTMLInputElement | null>(null);
+  const openInputRef = useRef<HTMLInputElement | null>(null);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
   const names = useMemo(
     () =>
       previewNames(
@@ -61,6 +78,10 @@ export function ZipWorkspace() {
     [queue, options]
   );
   const validNames = names.every(({ error: issue }) => !issue);
+  const totalBytes = useMemo(
+    () => queue.reduce((sum, { file }) => sum + file.size, 0),
+    [queue]
+  );
 
   useEffect(() => () => operation.current?.abort(), []);
 
@@ -77,10 +98,12 @@ export function ZipWorkspace() {
       if (
         !controller.signal.aborted &&
         !(cause instanceof DOMException && cause.name === "AbortError")
-      )
-        setError(
-          cause instanceof Error ? localizeError(cause.message, fallback) : fallback
-        );
+      ) {
+        const msg =
+          cause instanceof Error ? localizeError(cause.message, fallback) : fallback;
+        setError(msg);
+        showSnackbar(msg, "error");
+      }
     } finally {
       operation.current = null;
       if (!controller.signal.aborted) setBusy(false);
@@ -97,6 +120,7 @@ export function ZipWorkspace() {
       bytes > archiveLimits.inputBytes
     ) {
       setError(copy.limit);
+      showSnackbar(copy.limit, "error");
       return;
     }
     const added = files.map((file) => ({ id: crypto.randomUUID(), file }));
@@ -109,6 +133,7 @@ export function ZipWorkspace() {
     if (operation.current || !files.length) return;
     if (files.length !== 1) {
       setError(copy.single);
+      showSnackbar(copy.single, "error");
       return;
     }
     const [file] = files;
@@ -137,6 +162,7 @@ export function ZipWorkspace() {
       signal.throwIfAborted();
       downloadBlob(blob, "ramupod-files.zip");
       setNotice(copy.created);
+      showSnackbar(copy.created, "success");
       trackToolUsed("zip-tool");
     }, copy.createFailed);
   }
@@ -148,6 +174,7 @@ export function ZipWorkspace() {
       signal.throwIfAborted();
       downloadBlob(blob, item.path?.at(-1) ?? "extracted-file");
       setNotice(copy.extracted);
+      showSnackbar(copy.extracted, "success");
       trackToolUsed("zip-tool");
     }, copy.extractFailed);
   }
@@ -170,30 +197,33 @@ export function ZipWorkspace() {
           (cause instanceof DOMException && cause.name === "AbortError")
         )
           return;
-        setError(copy.partial.replace("{name}", () => name));
+        const msg = copy.partial.replace("{name}", () => name);
+        setError(msg);
+        showSnackbar(msg, "error");
         return;
       }
-      setNotice(
-        copy.folderSuccess
-          .replace("{count}", String(plan.length))
-          .replace("{name}", () => name)
-      );
+      const okMsg = copy.folderSuccess
+        .replace("{count}", String(plan.length))
+        .replace("{name}", () => name);
+      setNotice(okMsg);
+      showSnackbar(okMsg, "success");
       trackToolUsed("zip-tool");
     }, copy.extractFolderFailed);
   }
 
   return (
-    <div className={"workspace-page page-width " + shared.toolkit}>
+    <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
         toolSlug="zip-tool"
         title="ZIP, Unzip & Bulk Renamer"
         icon={<Archive size={24} />}
       />
-      <div className={shared.stack}>
+
+      <div className={styles.topBar}>
         <SegmentedTabs
-          className={styles.tabs}
           value={mode}
           options={modes}
+          size="sm"
           ariaLabel={copy.operation}
           onChange={(value) => {
             if (operation.current) return;
@@ -202,183 +232,293 @@ export function ZipWorkspace() {
             setNotice("");
           }}
         />
-        {mode === "create" ? (
-          <>
+
+        {mode === "create" && queue.length > 0 && (
+          <div className={styles.topBarGroup}>
+            <span className={styles.fileBadge}>
+              <span className={styles.fileBadgeIcon} aria-hidden="true">
+                <Archive size={13} />
+              </span>
+              {queue.length} file · {formatBytes(totalBytes)}
+            </span>
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => addInputRef.current?.click()}
+            >
+              <Plus size={14} aria-hidden="true" /> {copy.addMoreFiles}
+            </ActionButton>
+            <ActionButton
+              variant="danger"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setQueue([]);
+                setError("");
+                setNotice("");
+              }}
+            >
+              <Trash2 size={14} aria-hidden="true" /> {copy.clearFiles}
+            </ActionButton>
+          </div>
+        )}
+
+        {mode === "open" && archive && (
+          <div className={styles.topBarGroup}>
+            <span className={styles.fileBadge}>
+              <span className={styles.fileBadgeIcon} aria-hidden="true">
+                <Archive size={13} />
+              </span>
+              {archive.name} · {copy.entries.replace("{count}", String(archive.items.length))}
+            </span>
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => openInputRef.current?.click()}
+            >
+              <Upload size={14} aria-hidden="true" /> {copy.replaceZip}
+            </ActionButton>
+            {archive.items.some(({ issue }) => !issue) && (
+              <ActionButton
+                variant="primary"
+                size="sm"
+                disabled={busy}
+                onClick={() => downloadFolder(archive.items)}
+              >
+                <FolderOpen size={14} aria-hidden="true" /> {copy.extractFolder}
+              </ActionButton>
+            )}
+            <ActionButton
+              variant="danger"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setArchive(undefined);
+                setError("");
+                setNotice("");
+              }}
+            >
+              <Trash2 size={14} aria-hidden="true" /> {copy.clearZip}
+            </ActionButton>
+          </div>
+        )}
+      </div>
+
+      {mode === "create" ? (
+        !queue.length ? (
+          <div className="drop-stage">
             <DropArea
+              variant="stacked"
+              iconTone="lime"
+              fileKind="archive"
               title={copy.addTitle}
               description={copy.addDescription}
               accept=""
               multiple
+              inputRef={addInputRef}
               onFiles={addFiles}
               disabled={busy}
             />
-            {queue.length ? (
-              <section className={shared.panel} aria-labelledby="rename-title">
-                <div className={styles.heading}>
-                  <div>
-                    <h2 id="rename-title">{copy.fileNames}</h2>
-                    <p className={shared.hint}>{copy.preview}</p>
-                  </div>
-                  <ActionButton
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => {
-                      setQueue([]);
-                      setError("");
-                      setNotice("");
-                    }}
-                  >
-                    {copy.clearFiles}
-                  </ActionButton>
-                </div>
-                <div className={styles.renameFields}>
-                  {fields.map(({ key, label, placeholder }) => (
-                    <label className={shared.field} key={key}>
-                      {label}
-                      <input
-                        value={options[key]}
-                        placeholder={placeholder}
-                        maxLength={120}
-                        disabled={busy}
-                        onChange={(event) =>
-                          setOptions({ ...options, [key]: event.target.value })
-                        }
-                      />
-                    </label>
-                  ))}
-                </div>
-                <label className={styles.numberOption}>
-                  <Checkbox
-                    checked={options.numbered}
-                    disabled={busy}
-                    onChange={(event) =>
-                      setOptions({ ...options, numbered: event.target.checked })
-                    }
-                  />
-                  {copy.numberFiles}
-                </label>
-                <ul className={styles.entries}>
-                  {queue.map(({ file, id }, index) => (
-                    <li key={id}>
-                      <span className={styles.name}>
-                        {file.name}
-                        <span className={styles.proposed}>
-                          <ArrowRight size={13} aria-hidden="true" />{" "}
-                          {names[index].name || copy.emptyName}
-                        </span>
-                        {names[index].error && (
-                          <span className={shared.error}>
-                            {localizeError(names[index].error, copy.emptyName)}
-                          </span>
-                        )}
-                      </span>
-                      <span className={styles.size}>{formatBytes(file.size)}</span>
-                      <ActionButton
-                        variant="ghost"
-                        iconOnly
-                        title={copy.remove.replace("{name}", () => file.name)}
-                        disabled={busy}
-                        onClick={() =>
-                          setQueue((current) => current.filter((item) => item.id !== id))
-                        }
-                      >
-                        <Trash2 size={15} aria-hidden="true" />
-                      </ActionButton>
-                    </li>
-                  ))}
-                </ul>
-                <div className={styles.actions}>
-                  <ActionButton
-                    variant="primary"
-                    loading={busy}
-                    disabled={!validNames}
-                    onClick={downloadArchive}
-                  >
-                    <Download size={15} aria-hidden="true" /> {copy.downloadZip}
-                  </ActionButton>
-                </div>
-              </section>
-            ) : null}
-          </>
+          </div>
         ) : (
           <>
             <DropArea
-              title={copy.openTitle}
-              description={copy.openDescription}
-              accept=".zip,application/zip,application/x-zip-compressed"
-              label={copy.openRegion}
-              buttonLabel={copy.choose}
-              onFiles={openFiles}
-              loading={busy && !archive}
+              hidden
+              title={copy.addTitle}
+              accept=""
+              multiple
+              inputRef={addInputRef}
+              onFiles={addFiles}
               disabled={busy}
             />
-            {archive ? (
-              <section className={shared.panel} aria-labelledby="archive-title">
-                <div className={styles.heading}>
-                  <div>
-                    <h2 id="archive-title" className={styles.name}>
-                      {archive.name}
-                    </h2>
-                    <p className={shared.hint}>
-                      {copy.entries.replace("{count}", String(archive.items.length))}
-                    </p>
+
+            <div className={styles.workspaceBody}>
+              <div className={styles.layout}>
+                <section className={styles.card} aria-labelledby="rename-settings-title">
+                  <div className={styles.cardHeader}>
+                    <span className={styles.cardTitleGroup}>
+                      <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+                      <h2 id="rename-settings-title">{copy.renameSettingsTitle}</h2>
+                    </span>
                   </div>
-                  {archive.items.some(({ issue }) => !issue) && (
-                    <ActionButton
-                      disabled={busy}
-                      onClick={() => downloadFolder(archive.items)}
-                    >
-                      <FolderOpen size={15} aria-hidden="true" /> {copy.extractFolder}
-                    </ActionButton>
-                  )}
-                </div>
-                <ul className={styles.entries}>
-                  {archive.items.map((item, index) => (
-                    <li key={index}>
-                      <span className={styles.name}>
-                        {item.entry.filename}
-                        {item.issue && (
-                          <span className={shared.error}>
-                            {localizeError(item.issue, copy.extractFailed)}
-                          </span>
-                        )}
-                      </span>
-                      <span className={styles.size}>
-                        {item.entry.directory
-                          ? copy.folder
-                          : formatBytes(item.entry.uncompressedSize)}
-                      </span>
-                      {!item.entry.directory && !item.issue && (
-                        <ActionButton
-                          variant="ghost"
-                          size="sm"
-                          iconOnly
-                          title={copy.download.replace(
-                            "{name}",
-                            () => item.entry.filename
-                          )}
+                  <div className={styles.cardBody}>
+                    <div className={styles.renameFields}>
+                      {fields.map(({ key, label, placeholder }) => (
+                        <TextField
+                          key={key}
+                          variant="basic"
+                          mono
+                          label={label}
+                          value={options[key]}
+                          placeholder={placeholder}
+                          maxLength={120}
                           disabled={busy}
-                          onClick={() => downloadEntry(item)}
-                        >
-                          <Download size={15} aria-hidden="true" />
-                        </ActionButton>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+                          onChange={(event) =>
+                            setOptions({ ...options, [key]: event.target.value })
+                          }
+                        />
+                      ))}
+                    </div>
+
+                    <label className={styles.numberOption}>
+                      <Checkbox
+                        checked={options.numbered}
+                        disabled={busy}
+                        onChange={(event) =>
+                          setOptions({ ...options, numbered: event.target.checked })
+                        }
+                      />
+                      <span>{copy.numberFiles}</span>
+                    </label>
+
+                    <p className={styles.hint}>{copy.preview}</p>
+                  </div>
+                </section>
+
+                <section className={styles.card} aria-labelledby="rename-title">
+                  <div className={styles.cardHeader}>
+                    <span className={styles.cardTitleGroup}>
+                      <span className={`${styles.partDot} ${styles.partDotFiles}`} aria-hidden="true" />
+                      <h2 id="rename-title">{copy.fileNames}</h2>
+                    </span>
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
+                      loading={busy}
+                      disabled={!validNames}
+                      onClick={downloadArchive}
+                    >
+                      <Download size={14} aria-hidden="true" /> {copy.downloadZip}
+                    </ActionButton>
+                  </div>
+
+                  <div className={styles.cardBody}>
+                    <ul className={styles.entries}>
+                      {queue.map(({ file, id }, index) => (
+                        <li key={id}>
+                          <span className={styles.name}>
+                            <span>{file.name}</span>
+                            <span className={styles.proposed}>
+                              <ArrowRight size={13} aria-hidden="true" />
+                              {names[index].name || copy.emptyName}
+                            </span>
+                            {names[index].error && (
+                              <span className={styles.entryError}>
+                                {localizeError(names[index].error, copy.emptyName)}
+                              </span>
+                            )}
+                          </span>
+                          <span className={styles.size}>{formatBytes(file.size)}</span>
+                          <ActionButton
+                            variant="danger"
+                            size="sm"
+                            iconOnly
+                            title={copy.remove.replace("{name}", () => file.name)}
+                            disabled={busy}
+                            onClick={() =>
+                              setQueue((current) => current.filter((item) => item.id !== id))
+                            }
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </ActionButton>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </div>
           </>
+        )
+      ) : !archive ? (
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="lilac"
+            fileKind="archive"
+            title={copy.openTitle}
+            description={copy.openDescription}
+            accept=".zip,application/zip,application/x-zip-compressed"
+            label={copy.openRegion}
+            buttonLabel={copy.choose}
+            inputRef={openInputRef}
+            onFiles={openFiles}
+            loading={busy && !archive}
+            disabled={busy}
+          />
+        </div>
+      ) : (
+        <>
+          <DropArea
+            hidden
+            title={copy.openTitle}
+            accept=".zip,application/zip,application/x-zip-compressed"
+            inputRef={openInputRef}
+            onFiles={openFiles}
+            disabled={busy}
+          />
+
+          <section className={styles.card} aria-labelledby="archive-title">
+            <div className={styles.cardHeader}>
+              <span className={styles.cardTitleGroup}>
+                <span className={`${styles.partDot} ${styles.partDotFiles}`} aria-hidden="true" />
+                <h2 id="archive-title">{archive.name}</h2>
+              </span>
+            </div>
+
+            <div className={styles.cardBody}>
+              <ul className={styles.entries}>
+                {archive.items.map((item, index) => (
+                  <li key={index}>
+                    <span className={styles.name}>
+                      <span>{item.entry.filename}</span>
+                      {item.issue && (
+                        <span className={styles.entryError}>
+                          {localizeError(item.issue, copy.extractFailed)}
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.size}>
+                      {item.entry.directory
+                        ? copy.folder
+                        : formatBytes(item.entry.uncompressedSize)}
+                    </span>
+                    {!item.entry.directory && !item.issue && (
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        iconOnly
+                        title={copy.download.replace(
+                          "{name}",
+                          () => item.entry.filename
+                        )}
+                        disabled={busy}
+                        onClick={() => downloadEntry(item)}
+                      >
+                        <Download size={14} aria-hidden="true" />
+                      </ActionButton>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </>
+      )}
+
+      <div className={styles.statusAlert}>
+        {error ? (
+          <Alert variant="error">{error}</Alert>
+        ) : notice ? (
+          <Alert variant="success">{notice}</Alert>
+        ) : (
+          <Alert variant="info">{copy.localNote}</Alert>
         )}
       </div>
-      {error && (
-        <p className={shared.error} role="alert">
-          {error}
-        </p>
-      )}
-      <p className={shared.notice} role="status">
-        {notice}
-      </p>
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

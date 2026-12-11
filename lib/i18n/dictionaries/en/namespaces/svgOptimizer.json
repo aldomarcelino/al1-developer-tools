@@ -1,0 +1,95 @@
+{
+  "preview": {
+    "ariaLabel": "SVG visual preview",
+    "title": "Live preview",
+    "versionAria": "Preview version",
+    "original": "Original",
+    "optimized": "Optimized",
+    "canvasLabel": "Canvas",
+    "canvasOptions": [
+      {
+        "value": "checker",
+        "label": "Checkerboard"
+      },
+      {
+        "value": "white",
+        "label": "White"
+      },
+      {
+        "value": "black",
+        "label": "Black"
+      },
+      {
+        "value": "custom",
+        "label": "Custom color"
+      }
+    ],
+    "bgLabel": "Background",
+    "inkLabel": "Current color",
+    "canvasAria": "SVG canvas. Drag to pan, arrow keys to pan, plus or minus to zoom, Home to reset.",
+    "preparing": "Preparing preview…",
+    "empty": "Add an SVG to see its preview.",
+    "dragToPan": "Drag to pan",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetView": "Reset zoom and pan"
+  },
+  "workspace": {
+    "chooseSvgErr": "Choose a .svg file.",
+    "sizeLimitErr": "Keep SVG files within 512 KB.",
+    "readErr": "Could not read this SVG file.",
+    "dropLabel": "Upload SVG",
+    "dropTitle": "Give your SVG a lighter footprint",
+    "dropDesc": "Drop a .svg file or paste code below · Up to 512 KB · Processed on your device",
+    "chooseSvgAria": "Choose SVG file",
+    "oneAtATimeErr": "Choose one SVG at a time.",
+    "loadSample": "Load Sample SVG",
+    "pasteSvg": "Paste SVG Code",
+    "sampleLoaded": "Sample SVG loaded.",
+    "loadedFile": "Loaded {name}.",
+    "clearedMsg": "SVG source cleared.",
+    "resetSettingsMsg": "Optimization settings reset to defaults.",
+    "downloadedMsg": "Downloaded {name}.",
+    "original": "Original",
+    "optimized": "Optimized",
+    "sizeIncrease": "Size increase",
+    "saved": "Saved",
+    "svgInputAria": "SVG input",
+    "sourceSvg": "Source SVG",
+    "copySourceTitle": "Copy source SVG",
+    "sourceCopied": "Source SVG copied.",
+    "clearSource": "Clear SVG source",
+    "svgSourceAria": "SVG source code",
+    "optimizing": "Optimizing locally…",
+    "svgReady": "SVG ready. Preview and exports update automatically.",
+    "svgIdle": "Upload an SVG, paste code, or load the sample.",
+    "optSettingsAria": "Optimization settings",
+    "optTitle": "Optimization",
+    "resetSettings": "Reset settings",
+    "precisionLabel": "Decimal precision",
+    "precisionHint": "1 smaller · 5 more precise",
+    "exportAria": "SVG exports",
+    "exportTitle": "Export",
+    "copyCodeTitle": "Copy output code",
+    "copy": "Copy",
+    "copiedMsg": "{lbl} copied.",
+    "copyErr": "Could not copy. Select the output to copy manually.",
+    "download": "Download",
+    "outputFmtAria": "SVG output format",
+    "reactNameLabel": "React component name",
+    "reactNameErr": "Use an uppercase letter followed by letters or digits; avoid React and SVGProps.",
+    "outputCodeAria": "{lbl} output code",
+    "generatingOutput": "Generating output…",
+    "outputPlaceholder": "Your optimized code will appear here.",
+    "exportHint": "React uses the modern JSX runtime. Vue includes v-pre to keep SVG text literal. Paste Data URIs into an img src or CSS url(\"…\").",
+    "options": {
+      "instructions": "Remove XML instructions & doctype",
+      "metadata": "Remove comments & editor metadata",
+      "empty": "Remove empty attributes & containers",
+      "groups": "Collapse unnecessary groups",
+      "numbers": "Minify numbers & path data",
+      "responsive": "Responsive SVG (preserve viewBox)",
+      "currentColor": "Convert fill / stroke to currentColor"
+    }
+  }
+}

@@ -24,96 +24,6 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    needCardError: "Add at least one card before generating a printable PDF.",
-    pdfGenerated: "Printable PDF generated.",
-    pdfFailed: "Failed to generate PDF.",
-    title: "Printable Flashcards & Duplex PDF",
-    downloadPdf: (pages: number) =>
-      `Download PDF (${pages} ${pages === 1 ? "page" : "pages"})`,
-    paperSize: "Paper Size",
-    customMm: "Custom (mm)",
-    orientation: "Orientation",
-    orientations: [
-      { value: "portrait", label: "Portrait" },
-      { value: "landscape", label: "Landscape" },
-    ],
-    paperWidth: "Paper Width (mm)",
-    paperHeight: "Paper Height (mm)",
-    cardSize: "Card Size",
-    duplexLayout: "Duplex & Fold Layout",
-    layoutOptions: [
-      { value: "duplex-long-edge", label: "Duplex (Flip on Long Edge)" },
-      { value: "duplex-short-edge", label: "Duplex (Flip on Short Edge)" },
-      { value: "same-page", label: "Same-Page Foldable (Front + Back)" },
-    ],
-    cardWidth: "Card Width (mm)",
-    cardHeight: "Card Height (mm)",
-    marginMm: "Margin (mm)",
-    gapMm: "Gap (mm)",
-    fontSizePt: "Font Size (pt)",
-    showCutLines: "Show cut guides",
-    showDeckTitle: "Show deck title",
-    showCardNumbers: "Show card numbers",
-    gridSheet: "Grid / Sheet",
-    cardsSheet: "Cards / Sheet",
-    totalPages: "Total Pages",
-    previewTitle: (w: number, h: number) => `Sheet Layout Preview (${w} × ${h} mm)`,
-    cardWord: "Card",
-    emptySlot: "Empty slot",
-    hintSamePage:
-      "Same-page mode prints front and back side-by-side so you can cut, fold in half, and glue or tape without a duplex printer.",
-    hintLongEdge:
-      "Duplex long-edge mirrors columns horizontally on the back page so fronts and backs align cleanly when printed double-sided.",
-    hintShortEdge:
-      "Duplex short-edge flips rows vertically on the back page for short-edge double-sided printing.",
-  },
-  id: {
-    needCardError: "Tambahkan minimal satu kartu sebelum membuat PDF cetak.",
-    pdfGenerated: "PDF siap cetak berhasil dibuat.",
-    pdfFailed: "Gagal membuat PDF.",
-    title: "Kartu Flashcard Cetak & PDF Bolak-Balik",
-    downloadPdf: (pages: number) => `Unduh PDF (${pages} halaman)`,
-    paperSize: "Ukuran Kertas",
-    customMm: "Kustom (mm)",
-    orientation: "Orientasi",
-    orientations: [
-      { value: "portrait", label: "Potret" },
-      { value: "landscape", label: "Lanskap" },
-    ],
-    paperWidth: "Lebar Kertas (mm)",
-    paperHeight: "Tinggi Kertas (mm)",
-    cardSize: "Ukuran Kartu",
-    duplexLayout: "Tata Letak Bolak-Balik & Lipat",
-    layoutOptions: [
-      { value: "duplex-long-edge", label: "Bolak-Balik (Balik Tepi Panjang)" },
-      { value: "duplex-short-edge", label: "Bolak-Balik (Balik Tepi Pendek)" },
-      { value: "same-page", label: "Lipat Satu Halaman (Depan + Belakang)" },
-    ],
-    cardWidth: "Lebar Kartu (mm)",
-    cardHeight: "Tinggi Kartu (mm)",
-    marginMm: "Margin (mm)",
-    gapMm: "Jarak (mm)",
-    fontSizePt: "Ukuran Font (pt)",
-    showCutLines: "Tampilkan garis potong",
-    showDeckTitle: "Tampilkan judul dek",
-    showCardNumbers: "Tampilkan nomor kartu",
-    gridSheet: "Kisi / Lembar",
-    cardsSheet: "Kartu / Lembar",
-    totalPages: "Total Halaman",
-    previewTitle: (w: number, h: number) => `Pratinjau Tata Letak Lembar (${w} × ${h} mm)`,
-    cardWord: "Kartu",
-    emptySlot: "Slot kosong",
-    hintSamePage:
-      "Mode satu halaman mencetak sisi depan dan belakang berdampingan agar bisa dipotong, dilipat dua, dan direkatkan tanpa printer bolak-balik.",
-    hintLongEdge:
-      "Bolak-balik tepi panjang mencerminkan kolom secara horizontal di halaman belakang agar depan dan belakang sejajar rapi saat dicetak dua sisi.",
-    hintShortEdge:
-      "Bolak-balik tepi pendek membalik baris secara vertikal di halaman belakang untuk pencetakan dua sisi tepi pendek.",
-  },
-} as const;
-
 interface PrintStudioProps {
   deck: Deck;
   cards: Flashcard[];
@@ -121,8 +31,8 @@ interface PrintStudioProps {
 }
 
 export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.flashcardMaker.printStudio;
   const [config, setConfig] = useState<PrintFlashcardConfig>(DEFAULT_PRINT_CONFIG);
   const [generating, setGenerating] = useState(false);
 
@@ -202,7 +112,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
             disabled={cards.length === 0}
           >
             <Download size={16} />
-            {c.downloadPdf(metrics.totalPages)}
+            {(metrics.totalPages === 1 ? c.downloadPdfOne : c.downloadPdfOther).replace(
+              "{pages}",
+              String(metrics.totalPages)
+            )}
           </ActionButton>
         </div>
       </div>
@@ -445,10 +358,9 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
               }}
             >
               <span>
-                {c.previewTitle(
-                  Math.round(metrics.effectivePaperW),
-                  Math.round(metrics.effectivePaperH)
-                )}
+                {c.previewTitle
+                  .replace("{w}", String(Math.round(metrics.effectivePaperW)))
+                  .replace("{h}", String(Math.round(metrics.effectivePaperH)))}
               </span>
               <Printer size={16} />
             </div>

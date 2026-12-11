@@ -10,61 +10,6 @@ import { useI18n } from "@/lib/i18n/context";
 import type { Attachment } from "../lib/model";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    editLabel: "Edit in Screenshot Studio",
-    reviewFirstNotify: "Review this screenshot before downloading it.",
-    galleryAria: "Screenshot evidence",
-    heading: "Screenshots",
-    emptyTitle: "No screenshots in this capture.",
-    emptyHint:
-      "Images saved during testing appear here. Standalone screenshots download directly from the extension.",
-    openAria: (index: number, name: string) => `Open screenshot ${index + 1}: ${name}`,
-    altCaptured: (name: string) => `Captured evidence: ${name}`,
-    openPreview: "Open preview",
-    reviewed: "Visually reviewed",
-    needsReview: "Needs visual review",
-    downloadAria: (name: string) => `Download screenshot ${name}`,
-    downloadTooltip: "Download screenshot",
-    reviewFirstTooltip: "Review this screenshot first",
-    redactionHint: "Text redaction does not change image pixels.",
-    previewAria: "Screenshot preview",
-    eyebrow: "SCREENSHOT EVIDENCE",
-    closeAria: "Close screenshot preview",
-    altFull: (name: string) => `Full preview: ${name}`,
-    reviewedCheckbox: "I reviewed this screenshot for private information",
-    downloadImage: "Download image",
-    dialogHint:
-      "Text redaction does not censor this image. Review or edit sensitive pixels before sharing.",
-  },
-  id: {
-    editLabel: "Edit di Screenshot Studio",
-    reviewFirstNotify: "Tinjau screenshot ini sebelum mengunduhnya.",
-    galleryAria: "Bukti screenshot",
-    heading: "Screenshot",
-    emptyTitle: "Tidak ada screenshot dalam tangkapan ini.",
-    emptyHint:
-      "Gambar yang disimpan selama pengujian muncul di sini. Screenshot terpisah diunduh langsung dari ekstensi.",
-    openAria: (index: number, name: string) => `Buka screenshot ${index + 1}: ${name}`,
-    altCaptured: (name: string) => `Bukti tangkapan: ${name}`,
-    openPreview: "Buka pratinjau",
-    reviewed: "Sudah ditinjau secara visual",
-    needsReview: "Perlu tinjauan visual",
-    downloadAria: (name: string) => `Unduh screenshot ${name}`,
-    downloadTooltip: "Unduh screenshot",
-    reviewFirstTooltip: "Tinjau screenshot ini terlebih dahulu",
-    redactionHint: "Penyensoran teks tidak mengubah piksel gambar.",
-    previewAria: "Pratinjau screenshot",
-    eyebrow: "BUKTI SCREENSHOT",
-    closeAria: "Tutup pratinjau screenshot",
-    altFull: (name: string) => `Pratinjau penuh: ${name}`,
-    reviewedCheckbox: "Saya sudah meninjau screenshot ini dari informasi pribadi",
-    downloadImage: "Unduh gambar",
-    dialogHint:
-      "Penyensoran teks tidak menyensor gambar ini. Tinjau atau edit piksel sensitif sebelum dibagikan.",
-  },
-} as const;
-
 export function ScreenshotGallery({
   images,
   onReview,
@@ -75,8 +20,8 @@ export function ScreenshotGallery({
   notify: (message: string) => void;
 }) {
   const router = useRouter();
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.screenshotGallery;
   const [active, setActive] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const image = images.find((a) => a.id === active);
@@ -127,12 +72,14 @@ export function ScreenshotGallery({
             <button
               className={styles.imageOpen}
               onClick={() => setActive(a.id)}
-              aria-label={c.openAria(index, a.name)}
+              aria-label={c.openAria
+                .replace("{number}", String(index + 1))
+                .replace("{name}", a.name)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- Evidence is a validated local raster; never request remote image optimization. */}
               <img
                 src={`data:${a.mimeType};base64,${a.base64}`}
-                alt={c.altCaptured(a.name)}
+                alt={c.altCaptured.replace("{name}", a.name)}
               />
               <span>
                 <Expand size={14} />
@@ -155,7 +102,7 @@ export function ScreenshotGallery({
                 </ActionButton>
                 <ActionButton
                   iconOnly
-                  aria-label={c.downloadAria(a.name)}
+                  aria-label={c.downloadAria.replace("{name}", a.name)}
                   tooltip={a.reviewed ? c.downloadTooltip : c.reviewFirstTooltip}
                   disabled={!a.reviewed}
                   onClick={() => download(a)}
@@ -212,7 +159,7 @@ export function ScreenshotGallery({
               {/* eslint-disable-next-line @next/next/no-img-element -- Local raster evidence stays on-device. */}
               <img
                 src={`data:${image.mimeType};base64,${image.base64}`}
-                alt={c.altFull(image.name)}
+                alt={c.altFull.replace("{name}", image.name)}
               />
             </div>
             <footer>

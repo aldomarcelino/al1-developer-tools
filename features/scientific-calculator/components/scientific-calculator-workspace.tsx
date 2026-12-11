@@ -40,103 +40,6 @@ interface HistoryItem {
 
 const STORAGE_KEY = "ramupod_calc_history";
 
-const copyByLocale = {
-  en: {
-    calcError: "Calculation error.",
-    memAdded: (m: number) => `Added to memory (M = ${m})`,
-    memAddError: "Could not add to memory",
-    memSubtracted: (m: number) => `Subtracted from memory (M = ${m})`,
-    memSubError: "Could not subtract from memory",
-    memCleared: "Memory cleared (M = 0)",
-    copiedMsg: (t: string) => `Copied: ${t}`,
-    copyError: "Failed to copy",
-    workspaceAria: "Scientific Calculator workspace",
-    angleUnitAria: "Angle unit",
-    degLabel: "Degrees",
-    radLabel: "Radians",
-    degTitle: "Use degrees",
-    radTitle: "Use radians",
-    memTitle: (m: number) => `Current Memory: ${m}`,
-    copyTitle: "Copy current result or expression",
-    copyAria: "Copy to clipboard",
-    clearAllAc: "Clear all (AC)",
-    clearCalcAria: "Clear calculator",
-    exprAria: "Math expression input",
-    mcAria: "Memory Clear",
-    mcTitle: "Memory Clear (MC)",
-    mrAria: "Memory Recall",
-    mrTitle: "Memory Recall (MR)",
-    mPlusAria: "Memory Add",
-    mPlusTitle: "Memory Add (M+)",
-    mMinusAria: "Memory Subtract",
-    mMinusTitle: "Memory Subtract (M-)",
-    toggleHistoryAria: "Toggle calculation history",
-    history: "History",
-    keypadAria: "Calculator keypad",
-    calculate: "Calculate",
-    clear: "Clear",
-    historyAria: "Calculation history",
-    clearAllHistoryAria: "Clear all calculation history",
-    clearAll: "Clear all",
-    closeHistoryAria: "Close calculation history",
-    closeHistoryTitle: "Close history",
-    historyCleared: "History cleared.",
-    undo: "Undo",
-    historyEmpty: "No previous calculations yet.",
-    useResult: "Use result",
-    restoreEq: "Restore equation",
-    copy: "Copy",
-    tryExample: "Try an example",
-  },
-  id: {
-    calcError: "Kesalahan perhitungan.",
-    memAdded: (m: number) => `Ditambahkan ke memori (M = ${m})`,
-    memAddError: "Tidak dapat menambahkan ke memori",
-    memSubtracted: (m: number) => `Dikurangi dari memori (M = ${m})`,
-    memSubError: "Tidak dapat mengurangi dari memori",
-    memCleared: "Memori dibersihkan (M = 0)",
-    copiedMsg: (t: string) => `Tersalin: ${t}`,
-    copyError: "Gagal menyalin",
-    workspaceAria: "Area kerja Kalkulator Ilmiah",
-    angleUnitAria: "Satuan sudut",
-    degLabel: "Derajat",
-    radLabel: "Radian",
-    degTitle: "Gunakan derajat",
-    radTitle: "Gunakan radian",
-    memTitle: (m: number) => `Memori Saat Ini: ${m}`,
-    copyTitle: "Salin hasil atau ekspresi saat ini",
-    copyAria: "Salin ke clipboard",
-    clearAllAc: "Bersihkan semua (AC)",
-    clearCalcAria: "Bersihkan kalkulator",
-    exprAria: "Input ekspresi matematika",
-    mcAria: "Hapus Memori",
-    mcTitle: "Hapus Memori (MC)",
-    mrAria: "Panggil Memori",
-    mrTitle: "Panggil Memori (MR)",
-    mPlusAria: "Tambah Memori",
-    mPlusTitle: "Tambah Memori (M+)",
-    mMinusAria: "Kurangi Memori",
-    mMinusTitle: "Kurangi Memori (M-)",
-    toggleHistoryAria: "Tampilkan atau sembunyikan riwayat",
-    history: "Riwayat",
-    keypadAria: "Keypad kalkulator",
-    calculate: "Hitung",
-    clear: "Bersihkan",
-    historyAria: "Riwayat perhitungan",
-    clearAllHistoryAria: "Hapus semua riwayat perhitungan",
-    clearAll: "Hapus semua",
-    closeHistoryAria: "Tutup riwayat perhitungan",
-    closeHistoryTitle: "Tutup riwayat",
-    historyCleared: "Riwayat dibersihkan.",
-    undo: "Urungkan",
-    historyEmpty: "Belum ada riwayat perhitungan.",
-    useResult: "Pakai hasil",
-    restoreEq: "Muat ulang rumus",
-    copy: "Salin",
-    tryExample: "Coba contoh",
-  },
-} as const;
-
 function revealExpressionEnd(input: HTMLInputElement) {
   if (input.selectionStart === input.value.length) {
     // An unfocused input does not automatically scroll when setSelectionRange
@@ -148,8 +51,8 @@ function revealExpressionEnd(input: HTMLInputElement) {
 }
 
 export function ScientificCalculatorWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.scientificCalculator;
   const [expression, setExpression] = useState("");
   const [currentResult, setCurrentResult] = useState<string>("");
   const [isCalculated, setIsCalculated] = useState(false);
@@ -408,7 +311,7 @@ export function ScientificCalculatorWorkspace() {
       const res = evaluateExpression(target, { angleUnit, ans });
       const nextMem = memory + res.value;
       setMemory(nextMem);
-      showSnackbar(c.memAdded(nextMem));
+      showSnackbar(c.memAdded.replace("{m}", String(nextMem)));
     } catch (err) {
       showSnackbar(
         err instanceof Error ? err.message : c.memAddError,
@@ -423,7 +326,7 @@ export function ScientificCalculatorWorkspace() {
       const res = evaluateExpression(target, { angleUnit, ans });
       const nextMem = memory - res.value;
       setMemory(nextMem);
-      showSnackbar(c.memSubtracted(nextMem));
+      showSnackbar(c.memSubtracted.replace("{m}", String(nextMem)));
     } catch (err) {
       showSnackbar(
         err instanceof Error ? err.message : c.memSubError,
@@ -448,7 +351,7 @@ export function ScientificCalculatorWorkspace() {
       try {
         await navigator.clipboard.writeText(text);
         setCopied(true);
-        showSnackbar(c.copiedMsg(text));
+        showSnackbar(c.copiedMsg.replace("{t}", text));
         setTimeout(() => setCopied(false), 2000);
       } catch {
         showSnackbar(c.copyError, "error");
@@ -587,7 +490,7 @@ export function ScientificCalculatorWorkspace() {
                   <span className={`${styles.badge} ${styles.badgeActive}`}>2ND</span>
                 )}
                 {memory !== 0 && (
-                  <span className={styles.badge} title={c.memTitle(memory)}>
+                  <span className={styles.badge} title={c.memTitle.replace("{m}", String(memory))}>
                     M: {memory}
                   </span>
                 )}

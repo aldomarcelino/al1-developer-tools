@@ -7,35 +7,6 @@ import type { RecordingStatus } from "../hooks/use-screen-recorder";
 import { formatDuration } from "../lib/format-time";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    rec: "REC",
-    paused: "PAUSED",
-    startRecording: "Start Recording",
-    selectScreen: "Select a screen, window, or tab in your browser...",
-    packaging: "Packaging recording locally...",
-    pauseTitle: "Pause recording",
-    pause: "Pause",
-    resumeTitle: "Resume recording",
-    resume: "Resume",
-    stopTitle: "Stop recording and preview",
-    stop: "Stop Recording",
-  },
-  id: {
-    rec: "MEREKAM",
-    paused: "JEDA",
-    startRecording: "Mulai Rekam",
-    selectScreen: "Pilih layar, jendela, atau tab di browser Anda...",
-    packaging: "Menyimpan rekaman secara lokal...",
-    pauseTitle: "Jeda rekaman",
-    pause: "Jeda",
-    resumeTitle: "Lanjutkan rekaman",
-    resume: "Lanjutkan",
-    stopTitle: "Hentikan rekaman & lihat pratinjau",
-    stop: "Hentikan Rekaman",
-  },
-} as const;
-
 interface RecordingControlsProps {
   status: RecordingStatus;
   duration: number;
@@ -55,8 +26,8 @@ export function RecordingControls({
   onStop,
   disabled = false,
 }: RecordingControlsProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.screenRecorder.controls;
   const isRecording = status === "recording";
   const isPaused = status === "paused";
   const isRequesting = status === "requesting";
@@ -77,7 +48,7 @@ export function RecordingControls({
               size={14}
               className={isRecording ? styles.pulsingDot : styles.pausedDot}
             />
-            <span>{isRecording ? copy.rec : copy.paused}</span>
+            <span>{isRecording ? c.rec : c.paused}</span>
           </div>
           <div className={styles.timerDisplay} aria-live="polite">
             {formatDuration(duration)}
@@ -95,21 +66,21 @@ export function RecordingControls({
             disabled={disabled}
           >
             <Video size={17} />
-            <span>{copy.startRecording}</span>
+            <span>{c.startRecording}</span>
           </button>
         )}
 
         {isRequesting && (
           <div className={styles.requestingState}>
             <Loader2 size={20} className={styles.spinner} />
-            <span>{copy.selectScreen}</span>
+            <span>{c.selectScreen}</span>
           </div>
         )}
 
         {isProcessing && (
           <div className={styles.requestingState}>
             <Loader2 size={20} className={styles.spinner} />
-            <span>{copy.packaging}</span>
+            <span>{c.packaging}</span>
           </div>
         )}
 
@@ -120,20 +91,20 @@ export function RecordingControls({
                 type="button"
                 className={styles.controlBtnSecondary}
                 onClick={onPause}
-                title={copy.pauseTitle}
+                title={c.pauseTitle}
               >
                 <Pause size={18} />
-                <span>{copy.pause}</span>
+                <span>{c.pause}</span>
               </button>
             ) : (
               <button
                 type="button"
                 className={styles.controlBtnSecondary}
                 onClick={onResume}
-                title={copy.resumeTitle}
+                title={c.resumeTitle}
               >
                 <Play size={18} />
-                <span>{copy.resume}</span>
+                <span>{c.resume}</span>
               </button>
             )}
 
@@ -141,10 +112,10 @@ export function RecordingControls({
               type="button"
               className={styles.controlBtnStop}
               onClick={onStop}
-              title={copy.stopTitle}
+              title={c.stopTitle}
             >
               <Square size={18} fill="currentColor" />
-              <span>{copy.stop}</span>
+              <span>{c.stop}</span>
             </button>
           </>
         )}

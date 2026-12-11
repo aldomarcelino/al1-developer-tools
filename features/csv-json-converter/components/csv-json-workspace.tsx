@@ -21,6 +21,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { DropArea } from "@/components/ui/drop-area";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextAreaField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -359,12 +360,15 @@ export function CsvJsonWorkspace() {
               />
 
               <div className={styles.pastePanel}>
-                <textarea
+                <TextAreaField
+                  mono
+                  hideLabel
+                  label={copy.pastePlaceholder}
+                  fieldClassName={styles.pasteField}
+                  className={styles.pasteTextarea}
                   value={rawCsv}
                   onChange={(e) => setRawCsv(e.target.value)}
                   placeholder={copy.pastePlaceholder}
-                  aria-label={copy.pastePlaceholder}
-                  className={styles.pasteTextarea}
                 />
                 <div className={styles.pasteActions}>
                   <ActionButton
@@ -444,7 +448,11 @@ export function CsvJsonWorkspace() {
               </div>
 
               <div className={styles.cleanExportBar}>
-                <div className={styles.toolbarCluster} role="group" aria-label={copy.cleanGroupLabel}>
+                <div
+                  className={styles.toolbarCluster}
+                  role="group"
+                  aria-label={copy.cleanGroupLabel}
+                >
                   <ActionButton
                     variant="secondary"
                     onClick={() =>
@@ -482,11 +490,7 @@ export function CsvJsonWorkspace() {
                   >
                     {copy.removeDuplicatesAction}
                   </ActionButton>
-                  <ActionButton
-                    variant="ghost"
-                    disabled={!undoRows}
-                    onClick={handleUndo}
-                  >
+                  <ActionButton variant="ghost" disabled={!undoRows} onClick={handleUndo}>
                     <Undo2 size={14} />
                     {copy.undoAction}
                   </ActionButton>
@@ -530,11 +534,7 @@ export function CsvJsonWorkspace() {
                 </div>
               )}
 
-              <CsvTablePreview
-                copy={copy}
-                headers={table.headers}
-                rows={table.rows}
-              />
+              <CsvTablePreview copy={copy} headers={table.headers} rows={table.rows} />
             </>
           )}
         </div>
@@ -614,25 +614,32 @@ export function CsvJsonWorkspace() {
 
           <div className={styles.jsonGrid}>
             <div className={styles.jsonPane}>
-              <label className={styles.paneLabel}>{copy.jsonInputLabel}</label>
-              <textarea
+              <div className={styles.paneHeader}>
+                <span className={styles.paneLabel}>{copy.jsonInputLabel}</span>
+              </div>
+              <TextAreaField
+                mono
+                hideLabel
+                label={copy.jsonInputLabel}
+                fieldClassName={styles.jsonField}
+                className={styles.jsonTextarea}
                 value={jsonInput}
                 onChange={(e) => {
                   setJsonInput(e.target.value);
                   setJsonResult(null);
                 }}
                 placeholder={jsonSample}
-                className={styles.jsonTextarea}
               />
             </div>
 
             <div className={styles.jsonPane}>
               <div className={styles.paneHeader}>
-                <label className={styles.paneLabel}>{copy.csvOutputLabel}</label>
+                <span className={styles.paneLabel}>{copy.csvOutputLabel}</span>
                 {jsonResult && (
                   <div className={styles.toolbarCluster}>
                     <ActionButton
                       variant="secondary"
+                      size="sm"
                       onClick={async () => {
                         await navigator.clipboard.writeText(jsonResult.output);
                         setCopied(true);
@@ -644,6 +651,7 @@ export function CsvJsonWorkspace() {
                     </ActionButton>
                     <ActionButton
                       variant="primary"
+                      size="sm"
                       onClick={() => {
                         downloadBlob(
                           new Blob(["\uFEFF" + jsonResult.output], {
@@ -659,11 +667,15 @@ export function CsvJsonWorkspace() {
                   </div>
                 )}
               </div>
-              <textarea
+              <TextAreaField
+                mono
+                hideLabel
                 readOnly
+                label={copy.csvOutputLabel}
+                fieldClassName={styles.jsonField}
+                className={styles.jsonTextarea}
                 value={jsonResult?.output ?? ""}
                 placeholder=""
-                className={styles.jsonTextarea}
               />
             </div>
           </div>

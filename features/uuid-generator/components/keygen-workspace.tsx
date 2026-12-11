@@ -6,6 +6,8 @@ import styles from "../styles.module.css";
 
 import { useNotice } from "@/hooks/use-notice";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RangeInput } from "@/components/ui/range-input";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -16,7 +18,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Info,
   KeyRound,
   Lock,
   RefreshCw,
@@ -34,96 +35,9 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    initialNotice: "Cryptographically secure keys generated.",
-    regenAllNotice: "Generated fresh batch of cryptographically secure keys.",
-    regenSingleNotice: (title: string) => `Regenerated ${title}.`,
-    copiedMsg: (label: string) => `Copied ${label} to clipboard.`,
-    copyFailed: "Failed to copy key. Please try again.",
-    generateNew: "Generate New Keys",
-    showKeys: "Show Keys",
-    maskKeys: "Mask Keys",
-    customBuilder: "Custom Key Builder",
-    lengthPrefix: "Length:",
-    charsUnit: "chars",
-    symbolsLabel: "Symbols (!@#$)",
-    regenerate: "Regenerate",
-    customKeyLabel: "Custom Key",
-    copiedCustomAria: "Custom key copied",
-    copyCustomAria: "Copy custom key",
-    copiedTitle: "Copied!",
-    allKeys: "All Keys",
-    passwords: "Passwords & Phrases",
-    cryptoKeys: "Cryptographic & Hex Secrets",
-    tokens: "UUIDs & Tokens",
-    numeric: "PINs & Numeric",
-    clickToCopy: "Click to copy",
-    regenThisTitle: "Regenerate this key",
-    regenAria: (t: string) => `Regenerate ${t}`,
-    copiedAria: (t: string) => `${t} copied`,
-    copyAria: (t: string) => `Copy ${t}`,
-    docsTitle: "Cryptographically Strong Keys & Secrets",
-    docsDesc:
-      "Generated using high-entropy entropy pools via the Web Cryptography API (CSPRNG). Never transmitted across networks or cached on servers.",
-    csprngTitle: "Cryptographic Randomness (CSPRNG)",
-    csprngDesc: (
-      <>
-        Uses hardware-backed entropy (<code>crypto.getRandomValues</code>) ensuring true
-        unpredictability suitable for production secrets.
-      </>
-    ),
-    privacyTitle: "100% Client-Side Privacy",
-    privacyDesc:
-      "All tokens, passwords, and cryptographic keys exist solely in your local browser memory and are destroyed when you close the tab.",
-  },
-  id: {
-    initialNotice: "Key acak yang aman secara kriptografis siap digunakan.",
-    regenAllNotice: "Seluruh key berhasil dibuat ulang dengan nilai acak baru.",
-    regenSingleNotice: (title: string) => `${title} berhasil dibuat ulang.`,
-    copiedMsg: (label: string) => `${label} berhasil disalin ke clipboard.`,
-    copyFailed: "Gagal menyalin key. Silakan coba lagi.",
-    generateNew: "Buat Key Baru",
-    showKeys: "Tampilkan Key",
-    maskKeys: "Sembunyikan Key",
-    customBuilder: "Pembuat Key Kustom",
-    lengthPrefix: "Panjang:",
-    charsUnit: "karakter",
-    symbolsLabel: "Simbol (!@#$)",
-    regenerate: "Buat Ulang",
-    customKeyLabel: "Key Kustom",
-    copiedCustomAria: "Key kustom tersalin",
-    copyCustomAria: "Salin key kustom",
-    copiedTitle: "Tersalin!",
-    allKeys: "Semua Key",
-    passwords: "Kata Sandi & Frasa",
-    cryptoKeys: "Key Kriptografi & Hex",
-    tokens: "UUID & Token",
-    numeric: "PIN & Angka",
-    clickToCopy: "Klik untuk menyalin",
-    regenThisTitle: "Buat ulang key ini",
-    regenAria: (t: string) => `Buat ulang ${t}`,
-    copiedAria: (t: string) => `${t} tersalin`,
-    copyAria: (t: string) => `Salin ${t}`,
-    docsTitle: "Key & Secret Acak Berstandar Kriptografi",
-    docsDesc:
-      "Dibuat langsung dari sumber entropi tinggi Web Cryptography API (CSPRNG). Tidak pernah dikirim ke jaringan atau disimpan di server.",
-    csprngTitle: "Keacakan Kriptografis (CSPRNG)",
-    csprngDesc: (
-      <>
-        Menggunakan entropi perangkat keras (<code>crypto.getRandomValues</code>) agar
-        hasilnya benar-benar sulit ditebak dan aman untuk kebutuhan produksi.
-      </>
-    ),
-    privacyTitle: "100% Privasi di Browser",
-    privacyDesc:
-      "Semua token, kata sandi, dan key hanya berada di memori browser Anda dan otomatis hilang saat tab ditutup.",
-  },
-} as const;
-
 export function KeygenWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.uuidGenerator;
   const [keys, setKeys] = useState<KeyItem[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [masked, setMasked] = useState(false);
@@ -183,7 +97,7 @@ export function KeygenWorkspace() {
     const target = freshSuite.find((k) => k.id === id);
     if (target) {
       setKeys((prev) => prev.map((k) => (k.id === id ? target : k)));
-      setNoticeWithTimeout(c.regenSingleNotice(title));
+      setNoticeWithTimeout(c.regenSingleNotice.replace("{title}", title));
       trackToolUsed("uuid-generator");
     }
     setTimeout(() => setSpinningId(null), 550);
@@ -196,7 +110,7 @@ export function KeygenWorkspace() {
       trackToolUsed("uuid-generator");
       clearTimeout(copyTimer.current);
       setCopiedId(id);
-      showSnackbar(c.copiedMsg(label));
+      showSnackbar(c.copiedMsg.replace("{label}", label));
       copyTimer.current = setTimeout(() => setCopiedId(null), 2000);
     } catch {
       showSnackbar(c.copyFailed, "error");
@@ -217,15 +131,15 @@ export function KeygenWorkspace() {
       {/* Top Generator Control Bar */}
       <div className="keygen-control-card">
         <div className="keygen-control-left">
-          <button type="button" className="button primary" onClick={handleRegenerateAll}>
+          <ActionButton variant="primary" onClick={handleRegenerateAll}>
             <RefreshCw size={14} className={isGeneratingAll ? "spin-icon" : ""} />
             {c.generateNew}
-          </button>
+          </ActionButton>
 
-          <button type="button" className="button" onClick={() => setMasked(!masked)}>
+          <ActionButton variant="secondary" onClick={() => setMasked(!masked)}>
             {masked ? <Eye size={14} /> : <EyeOff size={14} />}
             {masked ? c.showKeys : c.maskKeys}
-          </button>
+          </ActionButton>
         </div>
 
         <span
@@ -318,20 +232,15 @@ export function KeygenWorkspace() {
             <span>{c.symbolsLabel}</span>
           </label>
 
-          <button
-            type="button"
-            className="button"
+          <ActionButton
+            variant="secondary"
+            size="sm"
             onClick={() => handleRegenerateCustom()}
-            style={{
-              padding: "3px 10px",
-              fontSize: "11px",
-              minHeight: "26px",
-              marginLeft: "auto",
-            }}
+            style={{ marginLeft: "auto" }}
           >
             <RefreshCw size={12} className={isGeneratingCustom ? "spin-icon" : ""} />
             {c.regenerate}
-          </button>
+          </ActionButton>
         </div>
 
         <div className="keygen-custom-output-box">
@@ -378,11 +287,7 @@ export function KeygenWorkspace() {
               <span className="keygen-item-desc">{item.description}</span>
             </div>
 
-            <div
-              className="keygen-item-val-box"
-              onClick={() => handleCopy(item.value, item.id, item.title)}
-              title={c.clickToCopy}
-            >
+            <div className="keygen-item-val-box">
               <span className="keygen-item-val">
                 {masked ? "•".repeat(item.value.length) : item.value}
               </span>
@@ -397,12 +302,9 @@ export function KeygenWorkspace() {
                 <button
                   type="button"
                   className="keygen-action-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRegenerateSingle(item.id, item.title);
-                  }}
+                  onClick={() => handleRegenerateSingle(item.id, item.title)}
                   title={c.regenThisTitle}
-                  aria-label={c.regenAria(item.title)}
+                  aria-label={c.regenAria.replace("{t}", item.title)}
                 >
                   <RefreshCw
                     size={12}
@@ -413,13 +315,16 @@ export function KeygenWorkspace() {
                   type="button"
                   className={`keygen-copy-pill ${copiedId === item.id ? "copied" : ""}`}
                   aria-label={
-                    copiedId === item.id ? c.copiedAria(item.title) : c.copyAria(item.title)
+                    copiedId === item.id
+                      ? c.copiedAria.replace("{t}", item.title)
+                      : c.copyAria.replace("{t}", item.title)
                   }
-                  title={copiedId === item.id ? c.copiedTitle : c.copyAria(item.title)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCopy(item.value, item.id, item.title);
-                  }}
+                  title={
+                    copiedId === item.id
+                      ? c.copiedTitle
+                      : c.copyAria.replace("{t}", item.title)
+                  }
+                  onClick={() => handleCopy(item.value, item.id, item.title)}
                 >
                   {copiedId === item.id ? (
                     <Check size={12} aria-hidden="true" />
@@ -435,10 +340,9 @@ export function KeygenWorkspace() {
 
       {/* Feedback banner */}
       {notice && (
-        <div role="status" className="feedback success" style={{ marginTop: "18px" }}>
-          <Info size={15} />
-          <span>{notice}</span>
-        </div>
+        <Alert variant="success" className="keygen-notice" role="status">
+          {notice}
+        </Alert>
       )}
 
       {/* Documentation Section (without eyebrow) */}
@@ -453,7 +357,9 @@ export function KeygenWorkspace() {
             <ShieldCheck size={18} />
             <span>
               <strong>{c.csprngTitle}</strong>
-              {c.csprngDesc}
+              {c.csprngDescPrefix}
+              <code>crypto.getRandomValues</code>
+              {c.csprngDescSuffix}
             </span>
           </p>
           <p>

@@ -1,6 +1,7 @@
 import { StudentDashboardWorkspace } from "@/features/student-dashboard/components/student-dashboard-workspace";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { I18nNamespaces } from "@/lib/i18n/scope";
 
 export async function generateMetadata() {
   const { locale } = await getRequestLocale();
@@ -17,5 +18,9 @@ export async function generateMetadata() {
 }
 
 export default function StudentDashboardPage() {
-  return <StudentDashboardWorkspace />;
+  return (
+    <I18nNamespaces namespaces={["planner","settings","studentDashboard"]}>
+      <StudentDashboardWorkspace />
+    </I18nNamespaces>
+  );
 }

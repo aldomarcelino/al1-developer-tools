@@ -1,0 +1,109 @@
+{
+  "title": "Uji Regex",
+  "examplesLabel": "Contoh regex:",
+  "copiedMatches": "Semua kecocokan sudah disalin.",
+  "copyMatchesFailed": "Kecocokan gagal disalin.",
+  "copiedReplacement": "Hasil penggantian sudah disalin.",
+  "copyReplacementFailed": "Hasil penggantian gagal disalin.",
+  "highlightTitle": "Sorot bagian teks yang cocok",
+  "editTitle": "Edit teks secara langsung",
+  "cleared": "Teks uji sudah dihapus.",
+  "clearTitle": "Hapus teks uji",
+  "testPlaceholder": "Tempel atau ketik teks uji…",
+  "testLabel": "Teks uji regex",
+  "clickToEdit": "Klik untuk mengedit teks",
+  "copied": "Sudah disalin",
+  "copyMatches": "Salin kecocokan",
+  "copyOutput": "Salin hasil",
+  "replacementLabel": "Teks pengganti",
+  "replacementPlaceholder": "Contoh: $1, [DISAMARKAN], atau teks pengganti…",
+  "noMatches": "Tidak ada bagian teks uji yang cocok.",
+  "noPattern": "Masukkan pola regex atau pilih salah satu pola contoh.",
+  "replacementPreview": "Pratinjau hasil penggantian akan muncul di sini…",
+  "replacementPreviewLabel": "Pratinjau penggantian regex",
+  "inspector": "Pemeriksa",
+  "replacement": "Hasil penggantian",
+  "match": "kecocokan",
+  "matches": "kecocokan",
+  "testText": "Teks uji",
+  "highlight": "Sorot kecocokan",
+  "edit": "Edit teks",
+  "clear": "Hapus",
+  "inspect": "Periksa kecocokan",
+  "substitution": "Ganti teks",
+  "replacementField": "Teks pengganti:",
+  "executionTime": "waktu pemrosesan",
+  "occurrences": "kecocokan",
+  "docsHeading": "Uji pola regex di browser",
+  "groupHeading": "Periksa grup tangkapan",
+  "replaceHeading": "Pratinjau penggantian langsung",
+  "textStats": "{chars} karakter · {lines} baris",
+  "loadedPattern": "Pola “{pattern}” sudah dibuka.",
+  "matchTitle": "Kecocokan #{number} pada indeks {index}",
+  "patternError": "Pola tidak valid atau gagal diproses. Periksa sintaks dan panjang teks.",
+  "docsSummary": "Coba pola, lihat bagian teks yang cocok, dan periksa grup tangkapan langsung di browser.",
+  "groupSummary": "Lihat indeks karakter serta grup bernomor ($1, $2) dan grup bernama (?<name>) pada setiap kecocokan.",
+  "replaceSummary": "Coba token pengganti ($1, $2, $&) dan periksa hasilnya sebelum mengubah kode.",
+  "patternLabel": "POLA REGEX",
+  "flagLabel": "Flag:",
+  "tokensLabel": "Token cepat:",
+  "patternAria": "Pola regex",
+  "global": "Global (g) - Cari semua kecocokan",
+  "ignoreCase": "Abaikan kapitalisasi (i)",
+  "multiline": "Multibaris (m) - ^ dan $ mengikuti batas baris",
+  "dotAll": "DotAll (s) - Titik juga cocok dengan baris baru",
+  "unicode": "Unicode (u)",
+  "patternPlaceholder": "Ketik pola regex…",
+  "matchNumber": "Kecocokan #{number}",
+  "matchIndex": "Indeks {start}–{end} ({length} karakter)",
+  "group": "Grup ${index}:",
+  "emptyGroup": "(kosong)",
+  "templates": {
+    "Email Address": {
+      "name": "Alamat email",
+      "description": "Pola untuk alamat email yang umum dipakai"
+    },
+    "URL / Web Link": {
+      "name": "URL / Tautan web",
+      "description": "URL HTTP dan HTTPS dengan domain, path, atau kueri"
+    },
+    "IPv4 Address": {
+      "name": "Alamat IPv4",
+      "description": "Alamat IPv4 bertitik dari 0.0.0.0 sampai 255.255.255.255"
+    },
+    "UUID (v4)": {
+      "name": "UUID (v4)",
+      "description": "Pengenal unik 128-bit versi 4"
+    },
+    "Date (YYYY-MM-DD)": {
+      "name": "Tanggal (YYYY-MM-DD)",
+      "description": "Tanggal ISO 8601 dengan grup tahun, bulan, dan hari"
+    },
+    "Hex Color Code": {
+      "name": "Kode warna heksadesimal",
+      "description": "Kode warna dengan 3, 4, 6, atau 8 karakter heksadesimal"
+    }
+  },
+  "tokens": {
+    "\\d": "Angka [0-9]",
+    "\\w": "Karakter kata [a-zA-Z0-9_]",
+    "\\s": "Spasi dan pemisah",
+    "^": "Awal teks atau baris",
+    "$": "Akhir teks atau baris",
+    "+": "Satu kali atau lebih",
+    "*": "Nol kali atau lebih",
+    "?": "Nol atau satu kali (opsional)",
+    "[a-z]": "Rentang karakter",
+    "(?:)": "Grup tanpa tangkapan",
+    "(?<name>)": "Grup tangkapan bernama"
+  },
+  "workerErrors": {
+    "Evaluating pattern…": "Sedang menguji pola…",
+    "Limit patterns/replacements to 1,000 characters and test text to 1,000,000 characters.": "Pola dan teks pengganti maksimal 1.000 karakter. Teks uji maksimal 1.000.000 karakter.",
+    "Regex evaluation requires Web Worker support in your browser.": "Browser perlu mendukung Web Worker untuk menjalankan regex.",
+    "Regex evaluation cancelled.": "Pengujian pola dibatalkan.",
+    "Could not evaluate this regex.": "Pola gagal dijalankan.",
+    "Regex exceeded the time limit. Simplify the pattern or shorten the text.": "Pengujian melebihi batas waktu. Sederhanakan pola atau pendekkan teks.",
+    "Could not start regex evaluation.": "Pengujian pola gagal dimulai."
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   KeyRound,
   Link2,
@@ -11,6 +11,8 @@ import {
   Copy,
   Trash2,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatColumnTypeSql } from "../lib/dialects";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -35,6 +37,8 @@ interface ErdCanvasProps {
   selectedColumnId: string | null;
   selectedRelId: string | null;
   snapEnabled: boolean;
+  minimapShiftedLeft?: boolean;
+  className?: string;
   onSelectTable: (tableId: string, additive?: boolean) => void;
   onSelectColumn: (tableId: string, columnId: string) => void;
   onSelectRel: (relId: string) => void;
@@ -67,6 +71,8 @@ export function ErdCanvas({
   selectedColumnId,
   selectedRelId,
   snapEnabled,
+  minimapShiftedLeft = false,
+  className = "",
   onSelectTable,
   onSelectColumn,
   onSelectRel,
@@ -118,14 +124,20 @@ export function ErdCanvas({
     };
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.08 : 0.92;
-      const nextZoom = Math.max(0.25, Math.min(2, Number((vp.zoom * factor).toFixed(3))));
-      onViewportChange({ ...vp, zoom: nextZoom });
-    }
-  };
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        const nextZoom = Math.max(0.25, Math.min(2, Number((vp.zoom * factor).toFixed(3))));
+        onViewportChange({ ...vp, zoom: nextZoom });
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [vp, onViewportChange]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (panDrag) {
@@ -186,8 +198,7 @@ export function ErdCanvas({
   return (
     <div
       ref={containerRef}
-      className={s.canvasViewport}
-      onWheel={handleWheel}
+      className={`${s.canvasViewport} ${className}`.trim()}
       onPointerDown={(e) => {
         if (e.target === containerRef.current) {
           onClearSelection();
@@ -337,7 +348,8 @@ export function ErdCanvas({
                       onDuplicateTable(table.id);
                     }}
                     title={copy.duplicateTable}
-                    style={{ background: "transparent", border: 0, cursor: "pointer", padding: 2 }}
+                    aria-label={copy.duplicateTable}
+                    className={s.tableHeaderIconBtn}
                   >
                     <Copy size={12} />
                   </button>
@@ -349,7 +361,8 @@ export function ErdCanvas({
                       onDeleteTable(table.id);
                     }}
                     title={copy.deleteTable}
-                    style={{ background: "transparent", border: 0, cursor: "pointer", padding: 2 }}
+                    aria-label={copy.deleteTable}
+                    className={s.tableHeaderIconBtn}
                   >
                     <Trash2 size={12} />
                   </button>
@@ -438,48 +451,60 @@ export function ErdCanvas({
         })}
       </div>
 
-      {/* Bottom-Left HUD: Zoom, Fit, Display Mode */}
-      <div className={s.canvasHudBottomLeft} onPointerDown={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className={s.iconBtn}
-          onClick={() => onViewportChange({ ...vp, zoom: Math.max(0.25, vp.zoom - 0.1) })}
-          aria-label={copy.zoomOut}
-        >
-          <ZoomOut size={13} />
-        </button>
-        <span style={{ fontFamily: "var(--font-code)", fontSize: "0.75rem", alignSelf: "center", padding: "0 4px" }}>
-          {Math.round(vp.zoom * 100)}%
-        </span>
-        <button
-          type="button"
-          className={s.iconBtn}
-          onClick={() => onViewportChange({ ...vp, zoom: Math.min(2, vp.zoom + 0.1) })}
-          aria-label={copy.zoomIn}
-        >
-          <ZoomIn size={13} />
-        </button>
-        <button type="button" className={s.iconBtn} onClick={handleFitScreen} title={copy.fitToScreen}>
-          <Maximize2 size={13} />
-        </button>
-
-        <div className={s.segmented}>
-          {(["detailed", "compact", "overview"] as const).map((dm) => (
-            <button
-              key={dm}
-              type="button"
-              className={`${s.segBtn} ${project.displayMode === dm ? s.segBtnActive : ""}`}
-              onClick={() => onDisplayModeChange(dm)}
-            >
-              {copy.modes[dm]}
-            </button>
-          ))}
+      {/* Floating Bottom-Center HUD: Zoom, Fit, Display Mode */}
+      <div className={s.canvasHudBottomCenter} onPointerDown={(e) => e.stopPropagation()}>
+        <div className={s.hudZoomGroup}>
+          <ActionButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            onClick={() => onViewportChange({ ...vp, zoom: Math.max(0.25, vp.zoom - 0.1) })}
+            aria-label={copy.zoomOut}
+          >
+            <ZoomOut size={14} />
+          </ActionButton>
+          <span className={s.hudZoomLabel}>{Math.round(vp.zoom * 100)}%</span>
+          <ActionButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            onClick={() => onViewportChange({ ...vp, zoom: Math.min(2, vp.zoom + 0.1) })}
+            aria-label={copy.zoomIn}
+          >
+            <ZoomIn size={14} />
+          </ActionButton>
+          <ActionButton
+            variant="ghost"
+            size="sm"
+            iconOnly
+            onClick={handleFitScreen}
+            title={copy.fitToScreen}
+            aria-label={copy.fitToScreen}
+          >
+            <Maximize2 size={14} />
+          </ActionButton>
         </div>
+
+        <span className={s.hudDivider} aria-hidden="true" />
+
+        <SegmentedTabs
+          size="xs"
+          value={project.displayMode}
+          onChange={onDisplayModeChange}
+          options={[
+            { value: "detailed", label: copy.modes.detailed },
+            { value: "compact", label: copy.modes.compact },
+            { value: "overview", label: copy.modes.overview },
+          ]}
+        />
       </div>
 
-      {/* Minimap */}
+      {/* Floating Minimap */}
       {project.tables.length > 0 && (
-        <div className={s.minimap} aria-hidden="true">
+        <div
+          className={`${s.minimap} ${minimapShiftedLeft ? s.minimapShiftedLeft : ""}`}
+          aria-hidden="true"
+        >
           <svg
             width="150"
             height="100"

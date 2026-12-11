@@ -1,0 +1,82 @@
+{
+  "statuses": {
+    "done": "Completed",
+    "exceeded": "Above target",
+    "partial": "In progress",
+    "pending": "Unrecorded",
+    "missed": "Missed",
+    "skipped": "Skipped",
+    "rest": "Rest day",
+    "future": "Future"
+  },
+  "categories": {
+    "health": "Health",
+    "fitness": "Fitness",
+    "learning": "Learning",
+    "productivity": "Productivity",
+    "personal": "Personal",
+    "finance": "Finance",
+    "spiritual": "Spiritual",
+    "digital": "Digital wellbeing"
+  },
+  "dayPeriods": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "anytime": "Anytime"
+  },
+  "schedules": {
+    "daily": "Every day",
+    "days": "Selected weekdays",
+    "dates": "Specific dates",
+    "interval": "Every {count} days",
+    "weekly": "{count} days per week",
+    "monthly": "{count} days per month"
+  },
+  "templates": [
+    {
+      "name": "Study session"
+    },
+    {
+      "name": "Review class notes"
+    },
+    {
+      "name": "Read daily",
+      "unit": "pages"
+    },
+    {
+      "name": "Practice coding"
+    },
+    {
+      "name": "Read documentation"
+    },
+    {
+      "name": "Drink water",
+      "unit": "glass"
+    },
+    {
+      "name": "Stretch"
+    },
+    {
+      "name": "Go for a walk"
+    },
+    {
+      "name": "Plan the day"
+    },
+    {
+      "name": "Write a journal entry"
+    },
+    {
+      "name": "Record expenses"
+    },
+    {
+      "name": "Take time to reflect"
+    },
+    {
+      "name": "Phone-free bedtime"
+    },
+    {
+      "name": "Take a screen break"
+    }
+  ]
+}

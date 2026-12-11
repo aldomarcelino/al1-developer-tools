@@ -1,3 +1,19 @@
+.scope {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+}
+
+.scope :global(.workspace-heading) {
+  margin-bottom: 16px;
+}
+
 .compatibility {
   margin-top: 12px;
   text-align: center;
@@ -5,7 +21,15 @@
 
 .organizer {
   display: grid;
-  gap: 22px;
+  gap: 20px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.noticeAlert {
+  margin-top: 14px;
 }
 
 .heading,
@@ -37,9 +61,9 @@
 }
 
 .sources {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--soft);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
   min-width: 0;
 }
 
@@ -146,18 +170,20 @@
 
 .page {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   padding: 10px;
   transition:
     border-color 160ms,
+    background-color 160ms,
     box-shadow 160ms;
 }
 
 .page[data-selected="true"] {
-  border-color: var(--selected-border);
-  box-shadow: 0 0 0 1px var(--selected-border);
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 14%, var(--surface));
 }
 
 .page[data-dragging="true"] {
@@ -317,12 +343,12 @@
   transform: translateX(-50%);
   width: max-content;
   max-width: min(900px, calc(100% - 32px));
-  padding: 16px 20px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
+  padding: 14px 18px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface-elevated);
   color: var(--text);
-  box-shadow: 0 8px 32px color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow: var(--shadow-lg);
 }
 
 .floatingExport p {
@@ -368,7 +394,19 @@
 }
 
 .modeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 16px;
+}
+
+.modeBarActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .scanOrder {

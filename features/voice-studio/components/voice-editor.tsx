@@ -8,69 +8,6 @@ import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../voice-studio.module.css";
 
-const copyByLocale = {
-  en: {
-    noTextCopy: "No text to copy.",
-    copied: "Text copied to clipboard.",
-    copyFailed: "Failed to copy text. Please copy manually.",
-    cleared: "Editor cleared.",
-    convertedCase: (label: string) => `Converted to ${label}.`,
-    noTextExport: "No text to export.",
-    downloadedAs: (fmt: string) => `Downloaded as .${fmt}`,
-    textEditor: "Text Editor",
-    copyAllTitle: "Copy all text to clipboard",
-    copy: "Copy",
-    upperTitle: "Convert to UPPERCASE",
-    lowerTitle: "Convert to lowercase",
-    titleTitle: "Convert to Title Case",
-    downloadTxtTitle: "Download as Plain Text file",
-    downloadMdTitle: "Download as Markdown file",
-    clearTitle: "Clear editor",
-    clear: "Clear",
-    listening: (interim: string) => `Listening… "${interim}"`,
-    placeholderStt:
-      "Click 'Start Dictation' and begin speaking, or type/paste your text here...",
-    placeholderTts:
-      "Type or paste your text here, then click 'Play' to hear it spoken aloud...",
-    characters: "Characters:",
-    words: "Words:",
-    sentences: "Sentences:",
-    estSpeechTime: "Est. Speech Time:",
-    switchToTts: "Listen to this text in Text-to-Speech",
-    switchToStt: "Continue dictating with Speech-to-Text",
-  },
-  id: {
-    noTextCopy: "Belum ada teks untuk disalin.",
-    copied: "Teks disalin ke clipboard.",
-    copyFailed: "Gagal menyalin teks. Silakan salin secara manual.",
-    cleared: "Editor dikosongkan.",
-    convertedCase: (label: string) => `Diubah ke ${label}.`,
-    noTextExport: "Belum ada teks untuk diekspor.",
-    downloadedAs: (fmt: string) => `Diunduh sebagai .${fmt}`,
-    textEditor: "Editor Teks",
-    copyAllTitle: "Salin semua teks ke clipboard",
-    copy: "Salin",
-    upperTitle: "Ubah ke HURUF BESAR",
-    lowerTitle: "Ubah ke huruf kecil",
-    titleTitle: "Ubah ke Kapitalisasi Judul",
-    downloadTxtTitle: "Unduh sebagai file Teks Polos",
-    downloadMdTitle: "Unduh sebagai file Markdown",
-    clearTitle: "Kosongkan editor",
-    clear: "Hapus",
-    listening: (interim: string) => `Mendengarkan… "${interim}"`,
-    placeholderStt:
-      "Klik 'Mulai Dikte' lalu mulai berbicara, atau ketik/tempel teks Anda di sini...",
-    placeholderTts:
-      "Ketik atau tempel teks di sini, lalu klik 'Putar Teks' untuk mendengarkannya...",
-    characters: "Karakter:",
-    words: "Kata:",
-    sentences: "Kalimat:",
-    estSpeechTime: "Est. Durasi Bicara:",
-    switchToTts: "Dengarkan teks ini di Text-to-Speech",
-    switchToStt: "Lanjutkan dikte dengan Speech-to-Text",
-  },
-} as const;
-
 interface VoiceEditorProps {
   text: string;
   setText: (text: string) => void;
@@ -92,8 +29,8 @@ export function VoiceEditor({
   onSelectionChange,
   onNotify,
 }: VoiceEditorProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.voiceStudio.editor;
   const metrics = useMemo(() => calculateTextMetrics(text), [text]);
 
   const handleSelect = useCallback(() => {
@@ -110,41 +47,42 @@ export function VoiceEditor({
 
   const handleCopy = useCallback(async () => {
     if (!text) {
-      onNotify(copy.noTextCopy);
+      onNotify(c.noTextCopy);
       return;
     }
     try {
       await navigator.clipboard.writeText(text);
-      onNotify(copy.copied);
+      onNotify(c.copied);
     } catch {
-      onNotify(copy.copyFailed);
+      onNotify(c.copyFailed);
     }
-  }, [text, onNotify, copy.noTextCopy, copy.copied, copy.copyFailed]);
+  }, [text, onNotify, c.noTextCopy, c.copied, c.copyFailed]);
 
   const handleClear = useCallback(() => {
     if (!text) return;
     setText("");
     onSelectionChange("");
-    onNotify(copy.cleared);
-  }, [text, setText, onSelectionChange, onNotify, copy.cleared]);
+    onNotify(c.cleared);
+  }, [text, setText, onSelectionChange, onNotify, c.cleared]);
 
   const handleCase = useCallback(
     (style: "upper" | "lower" | "title") => {
       if (!text) return;
       setText(transformCase(text, style));
       onNotify(
-        copy.convertedCase(
+        c.convertedCase.replace(
+          "{label}",
           style === "upper" ? "UPPERCASE" : style === "lower" ? "lowercase" : "Title Case"
         )
       );
     },
-    [text, setText, onNotify, copy]
+    [text, setText, onNotify, c]
   );
 
   const handleDownload = useCallback(
     (format: "txt" | "md") => {
       if (!text) {
-        onNotify(copy.noTextExport);
+        onNotify(c.noTextExport);
         return;
       }
       const timestamp = new Date().toISOString().slice(0, 10);
@@ -153,16 +91,16 @@ export function VoiceEditor({
         format === "txt" ? "text/plain;charset=utf-8" : "text/markdown;charset=utf-8";
       const blob = new Blob([text], { type: mime });
       downloadBlob(blob, filename);
-      onNotify(copy.downloadedAs(format));
+      onNotify(c.downloadedAs.replace("{fmt}", format));
     },
-    [text, onNotify, copy]
+    [text, onNotify, c]
   );
 
   return (
     <div className={styles.editorCard}>
       {/* Editor Header Toolbar */}
       <div className={styles.editorHeader}>
-        <span className={styles.editorHeaderTitle}>{copy.textEditor}</span>
+        <span className={styles.editorHeaderTitle}>{c.textEditor}</span>
 
         <div className={styles.editorActions}>
           <ActionButton
@@ -170,10 +108,10 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={handleCopy}
-            title={copy.copyAllTitle}
+            title={c.copyAllTitle}
           >
             <Copy size={13} />
-            <span>{copy.copy}</span>
+            <span>{c.copy}</span>
           </ActionButton>
 
           <ActionButton
@@ -181,7 +119,7 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={() => handleCase("upper")}
-            title={copy.upperTitle}
+            title={c.upperTitle}
           >
             <Type size={13} />
             <span>UPPER</span>
@@ -192,7 +130,7 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={() => handleCase("lower")}
-            title={copy.lowerTitle}
+            title={c.lowerTitle}
           >
             <Type size={13} />
             <span>lower</span>
@@ -203,7 +141,7 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={() => handleCase("title")}
-            title={copy.titleTitle}
+            title={c.titleTitle}
           >
             <Type size={13} />
             <span>Title</span>
@@ -214,7 +152,7 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={() => handleDownload("txt")}
-            title={copy.downloadTxtTitle}
+            title={c.downloadTxtTitle}
           >
             <Download size={13} />
             <span>.TXT</span>
@@ -225,7 +163,7 @@ export function VoiceEditor({
             variant="secondary"
             disabled={!text}
             onClick={() => handleDownload("md")}
-            title={copy.downloadMdTitle}
+            title={c.downloadMdTitle}
           >
             <FileText size={13} />
             <span>.MD</span>
@@ -236,10 +174,10 @@ export function VoiceEditor({
             variant="danger"
             disabled={!text}
             onClick={handleClear}
-            title={copy.clearTitle}
+            title={c.clearTitle}
           >
             <Trash2 size={13} />
-            <span>{copy.clear}</span>
+            <span>{c.clear}</span>
           </ActionButton>
         </div>
       </div>
@@ -247,7 +185,7 @@ export function VoiceEditor({
       {/* Interim Live Transcript Preview Banner */}
       {interimTranscript && mode === "stt" && (
         <div className={styles.interimBanner}>
-          <span>{copy.listening(interimTranscript)}</span>
+          <span>{c.listening.replace("{interim}", interimTranscript)}</span>
         </div>
       )}
 
@@ -262,7 +200,7 @@ export function VoiceEditor({
           onMouseUp={handleSelect}
           className={styles.textarea}
           placeholder={
-            mode === "stt" ? copy.placeholderStt : copy.placeholderTts
+            mode === "stt" ? c.placeholderStt : c.placeholderTts
           }
           spellCheck
         />
@@ -272,20 +210,20 @@ export function VoiceEditor({
       <div className={styles.editorFooter}>
         <div className={styles.statsBar}>
           <div className={styles.statItem}>
-            <span>{copy.characters}</span>
+            <span>{c.characters}</span>
             <strong>{metrics.characters}</strong>
           </div>
           <div className={styles.statItem}>
-            <span>{copy.words}</span>
+            <span>{c.words}</span>
             <strong>{metrics.words}</strong>
           </div>
           <div className={styles.statItem}>
-            <span>{copy.sentences}</span>
+            <span>{c.sentences}</span>
             <strong>{metrics.sentences}</strong>
           </div>
           <div className={styles.statItem}>
             <Clock size={12} style={{ color: "var(--muted)" }} />
-            <span>{copy.estSpeechTime}</span>
+            <span>{c.estSpeechTime}</span>
             <strong>{metrics.formattedSpeakingTime}</strong>
           </div>
         </div>
@@ -296,7 +234,7 @@ export function VoiceEditor({
             className={styles.quickSwitchBtn}
             onClick={() => onSwitchMode("tts")}
           >
-            <span>{copy.switchToTts}</span>
+            <span>{c.switchToTts}</span>
             <ArrowRight size={13} />
           </button>
         )}
@@ -307,7 +245,7 @@ export function VoiceEditor({
             className={styles.quickSwitchBtn}
             onClick={() => onSwitchMode("stt")}
           >
-            <span>{copy.switchToStt}</span>
+            <span>{c.switchToStt}</span>
             <ArrowRight size={13} />
           </button>
         )}

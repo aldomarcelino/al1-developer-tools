@@ -31,129 +31,9 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 
-const copyByLocale = {
-  en: {
-    initialNotice: "JSON to TypeScript converter ready.",
-    copiedNotice: "Copied TypeScript definitions to clipboard.",
-    copyFailed: "Failed to copy code.",
-    downloaded: (file: string) => `Downloaded "${file}".`,
-    fileTooLarge: "Please choose a file smaller than 2 MB.",
-    loadedFile: (name: string) => `Loaded "${name}".`,
-    readError: "Could not read uploaded file.",
-    rootNameLabel: "Root name",
-    rootPlaceholder: "e.g. UserProfile",
-    rootAria: "Root Type Name",
-    genInterfaces: "Generate interfaces",
-    genTypes: "Generate type aliases",
-    clearedInput: "Cleared input.",
-    clearTitle: "Clear JSON input",
-    clearBtn: "Clear",
-    downloadTitle: "Download as .ts file",
-    downloadBtn: "Download .ts",
-    exportDefs: (
-      <>
-        Export definitions (<code>export</code>)
-      </>
-    ),
-    readonlyProps: (
-      <>
-        Readonly properties (<code>readonly</code>)
-      </>
-    ),
-    optionalProps: (
-      <>
-        Optional properties (<code>?:</code>)
-      </>
-    ),
-    jsonInputTab: (n: number) => `JSON Input (${n} lines)`,
-    tsOutputTab: (n: number) => `TypeScript (${n} types)`,
-    jsonInputHeader: "JSON Input",
-    uploadTitle: "Upload JSON file",
-    clearShortTitle: "Clear input",
-    jsonPlaceholder: "Paste or type JSON object/array here...",
-    jsonAria: "JSON input content",
-    inputStats: (chars: number, lines: number) => `${chars} chars · ${lines} lines`,
-    tsHeader: "TypeScript Definitions",
-    copiedTs: "Copied TypeScript",
-    copyTs: "Copy TypeScript",
-    tsPlaceholder: "TypeScript definitions will appear here...",
-    tsAria: "Generated TypeScript code",
-    invalidJson: "Invalid JSON Input",
-    outputStats: (types: number, lines: number) =>
-      `${types} ${types === 1 ? "type" : "types"} · ${lines} lines`,
-    docsTitle: "Idiomatic TypeScript Schema Generation",
-    docsDesc:
-      "Turns arbitrary JSON payloads, API responses, and database schemas into structured, strongly-typed TypeScript interfaces and type aliases.",
-    extractTitle: "Deep Object & Array Extraction",
-    extractDesc:
-      "Automatically analyzes nested objects and arrays, creating clean, reusable sub-interfaces with merged properties.",
-    privacyTitle: "100% Client-Side Privacy",
-    privacyDesc:
-      "Your sensitive production JSON data is parsed and converted entirely inside your browser with zero network calls.",
-  },
-  id: {
-    initialNotice: "Konverter JSON ke TypeScript siap digunakan.",
-    copiedNotice: "Definisi TypeScript berhasil disalin ke clipboard.",
-    copyFailed: "Gagal menyalin kode.",
-    downloaded: (file: string) => `Berhasil mengunduh "${file}".`,
-    fileTooLarge: "Pilih file dengan ukuran di bawah 2 MB.",
-    loadedFile: (name: string) => `Berhasil memuat "${name}".`,
-    readError: "File yang diunggah tidak dapat dibaca.",
-    rootNameLabel: "Nama root",
-    rootPlaceholder: "mis. UserProfile",
-    rootAria: "Nama Tipe Root",
-    genInterfaces: "Buat interface",
-    genTypes: "Buat type alias",
-    clearedInput: "Input dibersihkan.",
-    clearTitle: "Bersihkan input JSON",
-    clearBtn: "Bersihkan",
-    downloadTitle: "Unduh sebagai file .ts",
-    downloadBtn: "Unduh .ts",
-    exportDefs: (
-      <>
-        Ekspor definisi (<code>export</code>)
-      </>
-    ),
-    readonlyProps: (
-      <>
-        Properti readonly (<code>readonly</code>)
-      </>
-    ),
-    optionalProps: (
-      <>
-        Properti opsional (<code>?:</code>)
-      </>
-    ),
-    jsonInputTab: (n: number) => `Input JSON (${n} baris)`,
-    tsOutputTab: (n: number) => `TypeScript (${n} tipe)`,
-    jsonInputHeader: "Input JSON",
-    uploadTitle: "Unggah file JSON",
-    clearShortTitle: "Bersihkan input",
-    jsonPlaceholder: "Tempel atau ketik objek/array JSON di sini...",
-    jsonAria: "Konten input JSON",
-    inputStats: (chars: number, lines: number) => `${chars} karakter · ${lines} baris`,
-    tsHeader: "Definisi TypeScript",
-    copiedTs: "TypeScript tersalin",
-    copyTs: "Salin TypeScript",
-    tsPlaceholder: "Definisi TypeScript akan muncul di sini...",
-    tsAria: "Kode TypeScript hasil konversi",
-    invalidJson: "Input JSON Tidak Valid",
-    outputStats: (types: number, lines: number) => `${types} tipe · ${lines} baris`,
-    docsTitle: "Pembuatan Skema TypeScript yang Rapi & Idiomatis",
-    docsDesc:
-      "Ubah payload JSON, respons API, atau skema data apa pun menjadi interface dan type alias TypeScript yang terstruktur dan bertipe kuat.",
-    extractTitle: "Ekstraksi Objek & Array Bersarang",
-    extractDesc:
-      "Menganalisis objek dan array bersarang secara otomatis untuk menghasilkan sub-interface yang bersih dan mudah dipakai ulang.",
-    privacyTitle: "100% Privasi di Browser",
-    privacyDesc:
-      "Data JSON produksi Anda diproses sepenuhnya di dalam browser tanpa mengirim data ke server.",
-  },
-} as const;
-
 export function JsonToTsWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.jsonToTypescript;
   const [jsonInput, setJsonInput] = useState(sampleJsonForTs);
   const [rootName, setRootName] = useState("Root");
   const [useInterface, setUseInterface] = useState(true);
@@ -200,7 +80,7 @@ export function JsonToTsWorkspace() {
     a.download = `${rootName.toLowerCase() || "types"}.ts`;
     a.click();
     URL.revokeObjectURL(url);
-    setNoticeWithTimeout(c.downloaded(a.download));
+    setNoticeWithTimeout(c.downloaded.replace("{file}", a.download));
   };
 
   async function loadFile(file?: File) {
@@ -213,7 +93,7 @@ export function JsonToTsWorkspace() {
     try {
       const text = await file.text();
       setJsonInput(text);
-      setNoticeWithTimeout(c.loadedFile(file.name));
+      setNoticeWithTimeout(c.loadedFile.replace("{name}", file.name));
     } catch {
       setNoticeWithTimeout(c.readError);
     } finally {
@@ -315,7 +195,9 @@ export function JsonToTsWorkspace() {
               checked={exportTypes}
               onChange={(e) => setExportTypes(e.target.checked)}
             />
-            <span>{c.exportDefs}</span>
+            <span>
+              {c.exportDefs} (<code>export</code>)
+            </span>
           </label>
 
           <label>
@@ -323,7 +205,9 @@ export function JsonToTsWorkspace() {
               checked={readonlyProps}
               onChange={(e) => setReadonlyProps(e.target.checked)}
             />
-            <span>{c.readonlyProps}</span>
+            <span>
+              {c.readonlyProps} (<code>readonly</code>)
+            </span>
           </label>
 
           <label>
@@ -331,7 +215,9 @@ export function JsonToTsWorkspace() {
               checked={optionalProps}
               onChange={(e) => setOptionalProps(e.target.checked)}
             />
-            <span>{c.optionalProps}</span>
+            <span>
+              {c.optionalProps} (<code>?:</code>)
+            </span>
           </label>
         </div>
       </div>
@@ -342,13 +228,13 @@ export function JsonToTsWorkspace() {
           aria-pressed={mobileTab === "input"}
           onClick={() => setMobileTab("input")}
         >
-          {c.jsonInputTab(inputLineCount)}
+          {c.jsonInputTab.replace("{n}", String(inputLineCount))}
         </button>
         <button
           aria-pressed={mobileTab === "output"}
           onClick={() => setMobileTab("output")}
         >
-          {c.tsOutputTab(result.typeCount)}
+          {c.tsOutputTab.replace("{n}", String(result.typeCount))}
         </button>
       </div>
 
@@ -397,7 +283,11 @@ export function JsonToTsWorkspace() {
             />
           </div>
           <div className="editor-footer">
-            <span>{c.inputStats(inputCharCount, inputLineCount)}</span>
+            <span>
+              {c.inputStats
+                .replace("{chars}", String(inputCharCount))
+                .replace("{lines}", String(inputLineCount))}
+            </span>
             <span>JSON</span>
           </div>
         </section>
@@ -456,7 +346,11 @@ export function JsonToTsWorkspace() {
           </div>
 
           <div className="editor-footer">
-            <span>{c.outputStats(result.typeCount, outputLineCount)}</span>
+            <span>
+              {c.outputStats
+                .replace("{types}", String(result.typeCount))
+                .replace("{lines}", String(outputLineCount))}
+            </span>
             <span>TypeScript</span>
           </div>
         </section>

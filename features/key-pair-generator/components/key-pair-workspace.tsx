@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import { KeyRound, Copy, Download, ShieldCheck, RefreshCw } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { KeyRound, Copy, Check, Download, RefreshCw } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -14,257 +17,284 @@ import {
   type GeneratedKeyPair,
   type KeyAlgorithmOption,
 } from "../lib/keypair";
+import shared from "@/styles/shared/toolkit.module.css";
 import s from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    ed25519Rec: "Ed25519 (Recommended)",
-    generatedLocal: "Key pair generated locally using Web Crypto.",
-    genFailed: "Failed to generate key pair in this browser.",
-    copied: (label: string) => `${label} copied.`,
-    title: "Key Pair & SSH Key Generator",
-    localBadge: "Generated locally via Web Crypto API — private keys never leave your device.",
-    algorithm: "Algorithm",
-    keyComment: "Key Comment (for OpenSSH)",
-    outputFormat: "Output Format",
-    generateKeyPair: "Generate Key Pair",
-    fingerprint: "SHA-256 Fingerprint:",
-    publicKey: "Public Key",
-    privateKey: "Private Key",
-    publicKeyLabel: "Public key",
-    privateKeyLabel: "Private key",
-  },
-  id: {
-    ed25519Rec: "Ed25519 (Disarankan)",
-    generatedLocal: "Pasangan kunci berhasil dibuat secara lokal via Web Crypto.",
-    genFailed: "Gagal membuat pasangan kunci di browser ini.",
-    copied: (label: string) => `${label} berhasil disalin.`,
-    title: "Generator Key Pair & Kunci SSH",
-    localBadge: "Dibuat secara lokal lewat Web Crypto API — private key tidak pernah keluar dari perangkat Anda.",
-    algorithm: "Algoritma",
-    keyComment: "Komentar Kunci (untuk OpenSSH)",
-    outputFormat: "Format Output",
-    generateKeyPair: "Buat Pasangan Kunci",
-    fingerprint: "Sidik Jari SHA-256:",
-    publicKey: "Public Key",
-    privateKey: "Private Key",
-    publicKeyLabel: "Public key",
-    privateKeyLabel: "Private key",
-  },
-} as const;
-
 const ALGORITHMS: { id: KeyAlgorithmOption; label: string }[] = [
-  { id: "ed25519", label: "Ed25519 (Recommended)" },
+  { id: "ed25519", label: "Ed25519" },
   { id: "ecdsa-p256", label: "ECDSA P-256" },
   { id: "ecdsa-p384", label: "ECDSA P-384" },
-  { id: "rsa-2048", label: "RSA 2048-bit" },
-  { id: "rsa-4096", label: "RSA 4096-bit" },
+  { id: "rsa-2048", label: "RSA 2048" },
+  { id: "rsa-4096", label: "RSA 4096" },
 ];
 
 export function KeyPairWorkspace() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const copy = t.keyPairGenerator;
   const [algorithm, setAlgorithm] = useState<KeyAlgorithmOption>("ed25519");
   const [comment, setComment] = useState("user@ramupod");
   const [format, setFormat] = useState<"openssh" | "pem" | "jwk">("openssh");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GeneratedKeyPair | null>(null);
+  const [copiedKey, setCopiedKey] = useState<"public" | "private" | "fp" | null>(null);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
-  const handleGenerate = async () => {
+  useEffect(() => {
+    let active = true;
+    void generateCryptoKeyPair("ed25519", "user@ramupod")
+      .then((pair) => {
+        if (active) setResult(pair);
+      })
+      .catch(() => {
+        // Ignore on unsupported browsers until user triggers generate
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleGenerate = async (
+    targetAlgo: KeyAlgorithmOption = algorithm,
+    targetComment: string = comment
+  ) => {
     setBusy(true);
+    setCopiedKey(null);
     try {
-      const pair = await generateCryptoKeyPair(algorithm, comment);
+      const pair = await generateCryptoKeyPair(targetAlgo, targetComment);
       setResult(pair);
       trackToolUsed("key-pair-generator");
       showSnackbar(copy.generatedLocal, "success");
     } catch (err) {
-      showSnackbar(
-        err instanceof Error ? err.message : copy.genFailed,
-        "error"
-      );
+      showSnackbar(err instanceof Error ? err.message : copy.genFailed, "error");
     } finally {
       setBusy(false);
     }
   };
 
-  const copyText = async (text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
-    showSnackbar(copy.copied(label), "success");
+  const copyText = async (
+    text: string,
+    label: string,
+    which: "public" | "private" | "fp"
+  ) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(which);
+      showSnackbar(copy.copied.replace("{label}", label), "success");
+    } catch {
+      // Ignore clipboard failures in restricted environments
+    }
   };
 
+  const publicText = result
+    ? format === "openssh"
+      ? result.openSshPublic
+      : format === "pem"
+        ? result.publicPem
+        : result.publicJwk
+    : "";
+
+  const privateText = result
+    ? format === "jwk"
+      ? result.privateJwk
+      : result.privatePem
+    : "";
+
+  const publicFilename =
+    format === "openssh"
+      ? `id_${algorithm}.pub`
+      : format === "pem"
+        ? `${algorithm}_public.pem`
+        : `${algorithm}_public.jwk.json`;
+
+  const privateFilename =
+    format === "jwk" ? `${algorithm}_private.jwk.json` : `${algorithm}_private.pem`;
+
   return (
-    <div className={s.shell}>
+    <div className={`workspace-page page-width ${shared.toolkit} ${s.shell}`}>
       <ToolHeader
         title={copy.title}
         toolSlug="key-pair-generator"
         icon={<KeyRound size={22} />}
       />
 
-      <section className={s.card}>
-        <div className={s.badge}>
-          <ShieldCheck size={14} />
-          {copy.localBadge}
-        </div>
+      <section className={s.controlsCard}>
+        <div className={s.controlsTop}>
+          <SegmentedTabs
+            size="sm"
+            value={algorithm}
+            ariaLabel={copy.algorithm}
+            options={ALGORITHMS.map((alg) => ({
+              value: alg.id,
+              label: alg.id === "ed25519" ? copy.ed25519Rec : alg.label,
+            }))}
+            onChange={(nextAlgo) => {
+              setAlgorithm(nextAlgo);
+              void handleGenerate(nextAlgo, comment);
+            }}
+          />
 
-        <div className={s.field}>
-          <span className={s.label}>{copy.algorithm}</span>
-          <div className={s.chips}>
-            {ALGORITHMS.map((alg) => (
-              <button
-                key={alg.id}
-                type="button"
-                className={`${s.chip} ${algorithm === alg.id ? s.chipActive : ""}`}
-                onClick={() => setAlgorithm(alg.id)}
-              >
-                {alg.id === "ed25519" ? copy.ed25519Rec : alg.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={s.controlsRow}>
-          <div className={s.field}>
-            <label className={s.label} htmlFor="ssh-comment">
-              {copy.keyComment}
-            </label>
-            <input
-              id="ssh-comment"
-              className={`${s.input} ${s.mono}`}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-            />
-          </div>
-
-          <div className={s.field}>
-            <span className={s.label}>{copy.outputFormat}</span>
-            <div className={s.chips}>
-              {(["openssh", "pem", "jwk"] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  className={`${s.chip} ${format === fmt ? s.chipActive : ""}`}
-                  onClick={() => setFormat(fmt)}
-                >
-                  {fmt.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <ActionButton variant="primary" loading={busy} onClick={() => void handleGenerate()}>
-            <RefreshCw size={15} />
-            {copy.generateKeyPair}
+          <ActionButton
+            variant="primary"
+            loading={busy}
+            onClick={() => void handleGenerate()}
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            {busy ? copy.generating : copy.generateKeyPair}
           </ActionButton>
         </div>
 
-        {result && (
-          <>
-            <div className={s.mono} style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-              {copy.fingerprint} <strong>{result.fingerprintSha256}</strong>
-            </div>
+        <div className={s.controlsRow}>
+          <TextField
+            variant="basic"
+            mono
+            id="ssh-comment"
+            fieldClassName={s.commentField}
+            label={copy.keyComment}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
 
-            <div className={s.grid2}>
-              <div className={s.outputBox}>
-                <div className={s.outputHeader}>
-                  <span className={s.outputTitle}>
-                    {copy.publicKey} ({format === "openssh" ? "OpenSSH" : format === "pem" ? "SPKI PEM" : "JWK"})
-                  </span>
-                  <div className={s.chips}>
-                    <button
-                      type="button"
-                      className={s.chip}
-                      onClick={() =>
-                        void copyText(
-                          format === "openssh"
-                            ? result.openSshPublic
-                            : format === "pem"
-                              ? result.publicPem
-                              : result.publicJwk,
-                          copy.publicKeyLabel
-                        )
-                      }
-                    >
-                      <Copy size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      className={s.chip}
-                      onClick={() =>
-                        downloadBlob(
-                          new Blob(
-                            [
-                              format === "openssh"
-                                ? result.openSshPublic
-                                : format === "pem"
-                                  ? result.publicPem
-                                  : result.publicJwk,
-                            ],
-                            { type: "text/plain" }
-                          ),
-                          format === "openssh"
-                            ? `id_${algorithm}.pub`
-                            : format === "pem"
-                              ? `${algorithm}_public.pem`
-                              : `${algorithm}_public.jwk.json`
-                        )
-                      }
-                    >
-                      <Download size={13} />
-                    </button>
-                  </div>
-                </div>
-                <pre className={s.codeBlock}>
-                  {format === "openssh"
-                    ? result.openSshPublic
-                    : format === "pem"
-                      ? result.publicPem
-                      : result.publicJwk}
-                </pre>
-              </div>
+          <div className={s.formatGroup}>
+            <span className={s.fieldLabel}>{copy.outputFormat}</span>
+            <SegmentedTabs
+              size="sm"
+              value={format}
+              ariaLabel={copy.outputFormat}
+              options={[
+                { value: "openssh", label: "OpenSSH" },
+                { value: "pem", label: "PEM" },
+                { value: "jwk", label: "JWK" },
+              ]}
+              onChange={(fmt) => {
+                setFormat(fmt);
+                setCopiedKey(null);
+              }}
+            />
+          </div>
+        </div>
 
-              <div className={s.outputBox}>
-                <div className={s.outputHeader}>
-                  <span className={s.outputTitle}>
-                    {copy.privateKey} ({format === "jwk" ? "JWK" : "PKCS#8 PEM"})
-                  </span>
-                  <div className={s.chips}>
-                    <button
-                      type="button"
-                      className={s.chip}
-                      onClick={() =>
-                        void copyText(
-                          format === "jwk" ? result.privateJwk : result.privatePem,
-                          copy.privateKeyLabel
-                        )
-                      }
-                    >
-                      <Copy size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      className={s.chip}
-                      onClick={() =>
-                        downloadBlob(
-                          new Blob([format === "jwk" ? result.privateJwk : result.privatePem], {
-                            type: "text/plain",
-                          }),
-                          format === "jwk" ? `${algorithm}_private.jwk.json` : `${algorithm}_private.pem`
-                        )
-                      }
-                    >
-                      <Download size={13} />
-                    </button>
-                  </div>
-                </div>
-                <pre className={s.codeBlock}>
-                  {format === "jwk" ? result.privateJwk : result.privatePem}
-                </pre>
-              </div>
-            </div>
-          </>
-        )}
+        {result ? (
+          <div className={s.fingerprintBar}>
+            <span>
+              {copy.fingerprint}{" "}
+              <span className={s.fingerprintVal}>{result.fingerprintSha256}</span>
+            </span>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              success={copiedKey === "fp"}
+              title={copy.copy}
+              aria-label={`${copy.copy} ${copy.fingerprintLabel}`}
+              onClick={() =>
+                void copyText(result.fingerprintSha256, copy.fingerprintLabel, "fp")
+              }
+            >
+              {copiedKey === "fp" ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
+            </ActionButton>
+          </div>
+        ) : null}
       </section>
+
+      <div className={s.grid2}>
+        <section className={s.outputBox} aria-label={copy.publicKey}>
+          <div className={s.outputHeader}>
+            <span className={s.sectionPill}>
+              {copy.publicKey} (
+              {format === "openssh" ? "OpenSSH" : format === "pem" ? "SPKI PEM" : "JWK"})
+            </span>
+            <div className={s.outputActions}>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                disabled={!publicText}
+                success={copiedKey === "public"}
+                title={copy.copy}
+                aria-label={`${copy.copy} ${copy.publicKeyLabel}`}
+                onClick={() => void copyText(publicText, copy.publicKeyLabel, "public")}
+              >
+                {copiedKey === "public" ? (
+                  <Check size={15} aria-hidden="true" />
+                ) : (
+                  <Copy size={15} aria-hidden="true" />
+                )}
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                disabled={!publicText}
+                title={copy.download}
+                aria-label={`${copy.download} ${copy.publicKeyLabel}`}
+                onClick={() =>
+                  downloadBlob(
+                    new Blob([publicText], { type: "text/plain;charset=utf-8" }),
+                    publicFilename
+                  )
+                }
+              >
+                <Download size={15} aria-hidden="true" />
+              </ActionButton>
+            </div>
+          </div>
+          <pre className={s.codeBlock}>{publicText}</pre>
+        </section>
+
+        <section className={s.outputBox} aria-label={copy.privateKey}>
+          <div className={s.outputHeader}>
+            <span className={[s.sectionPill, s.sectionPillPrivate].join(" ")}>
+              {copy.privateKey} ({format === "jwk" ? "JWK" : "PKCS#8 PEM"})
+            </span>
+            <div className={s.outputActions}>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                disabled={!privateText}
+                success={copiedKey === "private"}
+                title={copy.copy}
+                aria-label={`${copy.copy} ${copy.privateKeyLabel}`}
+                onClick={() =>
+                  void copyText(privateText, copy.privateKeyLabel, "private")
+                }
+              >
+                {copiedKey === "private" ? (
+                  <Check size={15} aria-hidden="true" />
+                ) : (
+                  <Copy size={15} aria-hidden="true" />
+                )}
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
+                iconOnly
+                disabled={!privateText}
+                title={copy.download}
+                aria-label={`${copy.download} ${copy.privateKeyLabel}`}
+                onClick={() =>
+                  downloadBlob(
+                    new Blob([privateText], { type: "text/plain;charset=utf-8" }),
+                    privateFilename
+                  )
+                }
+              >
+                <Download size={15} aria-hidden="true" />
+              </ActionButton>
+            </div>
+          </div>
+          <pre className={s.codeBlock}>{privateText}</pre>
+        </section>
+      </div>
+
+      <Alert variant="success" role="status">
+        {copy.localBadge}
+      </Alert>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

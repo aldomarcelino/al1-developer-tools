@@ -3,10 +3,8 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle,
   ArrowLeft,
   Brush,
-  CheckCircle2,
   Download,
   Eraser,
   Eye,
@@ -28,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NumberInput } from "@/components/ui/number-input";
@@ -96,241 +95,6 @@ const TOOL_ICONS: Record<EditorTool, React.ReactNode> = {
   print: <Printer size={18} />,
 };
 
-const copyByLocale = {
-  en: {
-    toolLabels: {
-      size: "Size",
-      background: "Background",
-      position: "Position",
-      adjust: "Adjust",
-      refine: "Refine",
-      print: "Print",
-    } as Record<EditorTool, string>,
-    notices: {
-      reset: "Photo settings restored to defaults.",
-      bgRemoved: "Background separated locally.",
-      bgFailed: "Failed to process background. Try refining manually.",
-      autoEnhance: "Light auto-enhancement applied.",
-      smartFit: "Face position adjusted automatically.",
-    },
-    uploadBtn: "Upload",
-    selectPhotoAria: "Select photo",
-    undo: "Undo",
-    redo: "Redo",
-    reset: "Reset",
-    showResult: "Show Result",
-    original: "Original",
-    fullscreenAria: "Fullscreen",
-    downloadPrintBtn: "Download & Print",
-    toolRailAria: "ID photo editing tools",
-    paperMeta: (paper: string, w: string, h: string) => `Paper ${paper} · ${w} × ${h} cm`,
-    guidesBtn: "Guides",
-    guideLabels: [
-      ["centerLine", "Center line"],
-      ["eyeLevel", "Eye level line"],
-      ["headBoundary", "Head top boundary"],
-      ["shoulderLine", "Shoulder line"],
-      ["ruleOfThirds", "Rule of thirds"],
-      ["safeArea", "Cut safe area"],
-    ] as const,
-    prevPage: "Previous",
-    pageOf: (cur: number, total: number) => `Page ${cur} / ${total}`,
-    nextPage: "Next",
-    kindDimension: "Dimension check",
-    kindVisual: "Visual estimate",
-    propsAria: "Active tool settings",
-    sizeTitle: "ID Photo Size & DPI",
-    customSize: "Custom Size",
-    customUnitsHint: "cm / mm / inch / px",
-    widthLabel: "Width",
-    heightLabel: "Height",
-    unitOptions: [
-      { value: "cm", label: "cm" },
-      { value: "mm", label: "mm" },
-      { value: "in", label: "in" },
-      { value: "px", label: "px" },
-    ],
-    dpiLabel: "Print Resolution (DPI)",
-    sizeHint:
-      "Physical print dimensions and pixel sizes vary by institution. Make sure to match your target institution's requirements.",
-    bgTitle: "ID Photo Background",
-    removingBg: (pct: number) => `Removing background... ${pct}%`,
-    cancel: "Cancel",
-    reprocessBg: "Reprocess Background Removal",
-    autoRemoveBg: "Auto Remove Background",
-    bgColorLabel: "Background Color",
-    transparentAria: "Transparent",
-    transparentTitle: "Transparent (PNG)",
-    customColorAria: "Choose custom color",
-    recentColors: "Recently Used Colors",
-    bgHint:
-      "Red (#ff0000) and Blue (#eea6f2) are popular defaults, though exact color requirements always depend on the receiving institution.",
-    positionTitle: "Position & Framing",
-    smartFitBtn: "Smart Fit Face",
-    zoomLabel: "Zoom",
-    straightenLabel: "Straighten",
-    rotate90: "Rotate 90°",
-    flipHorizontal: "Flip Horizontal",
-    recenter: "Recenter",
-    dragHint: "Drag the photo directly on the canvas to adjust face position.",
-    adjustTitle: "Photo Adjustments",
-    autoEnhanceBtn: "Light Auto Enhance",
-    adjustSliders: [
-      ["brightness", "Brightness", -60, 60],
-      ["contrast", "Contrast", -60, 60],
-      ["exposure", "Exposure", -60, 60],
-      ["saturation", "Saturation", -80, 80],
-      ["warmth", "Warmth", -60, 60],
-      ["highlights", "Highlights", -60, 60],
-      ["shadows", "Shadows", -60, 60],
-      ["sharpness", "Sharpness", 0, 100],
-    ] as const,
-    resetAdjustments: "Reset Adjustments",
-    refineTitle: "Refine Mask Edges",
-    refineNeedBg: "Remove the background first to enable the refine brush.",
-    removeBgBtn: "Remove Background",
-    eraseBgBtn: "Erase Background",
-    restoreSubjectBtn: "Restore Subject",
-    brushSize: "Brush Size",
-    edgeHardness: "Edge Hardness",
-    inspectMask: "View Black-White Mask",
-    resetMask: "Reset Mask",
-    printDesignerTitle: "Print Sheet Designer",
-    paperSizeLabel: "Paper Size",
-    customCm: "Custom (cm)",
-    widthCmLabel: "Width (cm)",
-    heightCmLabel: "Height (cm)",
-    orientations: [
-      { value: "portrait", label: "Portrait" },
-      { value: "landscape", label: "Landscape" },
-    ],
-    sizeQtyMix: "Size & Quantity Mix",
-    cutGuides: "Cut guide lines",
-    cropMarks: "Corner crop marks",
-    autoRotatePack: "Auto-rotate photos to save paper",
-    continueExport: "Continue to Download & Print",
-    mobileNavAria: "Mobile editor navigation",
-    fullscreenDialogAria: "Fullscreen Preview",
-    close: "Close",
-  },
-  id: {
-    toolLabels: {
-      size: "Ukuran",
-      background: "Background",
-      position: "Posisi",
-      adjust: "Edit",
-      refine: "Rapikan",
-      print: "Cetak",
-    } as Record<EditorTool, string>,
-    notices: {
-      reset: "Pengaturan foto dikembalikan ke kondisi awal.",
-      bgRemoved: "Background berhasil dipisahkan secara lokal.",
-      bgFailed: "Gagal memproses background. Coba rapikan secara manual.",
-      autoEnhance: "Penyesuaian pencahayaan otomatis diterapkan.",
-      smartFit: "Posisi wajah disesuaikan otomatis.",
-    },
-    uploadBtn: "Upload",
-    selectPhotoAria: "Pilih foto",
-    undo: "Urungkan",
-    redo: "Ulangi",
-    reset: "Reset",
-    showResult: "Lihat Hasil",
-    original: "Asli",
-    fullscreenAria: "Layar penuh",
-    downloadPrintBtn: "Unduh & Cetak",
-    toolRailAria: "Alat edit pas foto",
-    paperMeta: (paper: string, w: string, h: string) => `Kertas ${paper} · ${w} × ${h} cm`,
-    guidesBtn: "Garis Bantu",
-    guideLabels: [
-      ["centerLine", "Garis tengah"],
-      ["eyeLevel", "Garis sejajar mata"],
-      ["headBoundary", "Batas atas kepala"],
-      ["shoulderLine", "Garis bahu"],
-      ["ruleOfThirds", "Rule of thirds"],
-      ["safeArea", "Zona aman potong"],
-    ] as const,
-    prevPage: "Sebelumnya",
-    pageOf: (cur: number, total: number) => `Halaman ${cur} / ${total}`,
-    nextPage: "Berikutnya",
-    kindDimension: "Cek dimensi",
-    kindVisual: "Perkiraan visual",
-    propsAria: "Pengaturan alat aktif",
-    sizeTitle: "Ukuran Pas Foto & DPI",
-    customSize: "Ukuran Kustom",
-    customUnitsHint: "cm / mm / inci / px",
-    widthLabel: "Lebar",
-    heightLabel: "Tinggi",
-    unitOptions: [
-      { value: "cm", label: "cm" },
-      { value: "mm", label: "mm" },
-      { value: "in", label: "inci" },
-      { value: "px", label: "px" },
-    ],
-    dpiLabel: "Resolusi Cetak (DPI)",
-    sizeHint:
-      "Dimensi cetak fisik & ukuran piksel dapat berbeda di tiap instansi. Pastikan menyesuaikan syarat instansi tujuan.",
-    bgTitle: "Background Pas Foto",
-    removingBg: (pct: number) => `Menghapus background... ${pct}%`,
-    cancel: "Batalkan",
-    reprocessBg: "Proses Ulang Hapus Background",
-    autoRemoveBg: "Hapus Background Otomatis",
-    bgColorLabel: "Warna Background",
-    transparentAria: "Transparan",
-    transparentTitle: "Transparan (PNG)",
-    customColorAria: "Pilih warna kustom",
-    recentColors: "Warna Terakhir Dipakai",
-    bgHint:
-      "Merah (#ff0000) dan Biru (#eea6f2) adalah warna awal populer, namun ketentuan warna selalu bergantung pada instansi penerima.",
-    positionTitle: "Posisi & Pembingkaian",
-    smartFitBtn: "Smart Fit Wajah",
-    zoomLabel: "Zoom",
-    straightenLabel: "Luruskan (Straighten)",
-    rotate90: "Putar 90°",
-    flipHorizontal: "Balik Horizontal",
-    recenter: "Pusatkan Ulang",
-    dragHint: "Seret langsung foto pada kanvas untuk menggeser posisi wajah.",
-    adjustTitle: "Penyesuaian Foto",
-    autoEnhanceBtn: "Auto Enhance Ringan",
-    adjustSliders: [
-      ["brightness", "Kecerahan", -60, 60],
-      ["contrast", "Kontras", -60, 60],
-      ["exposure", "Eksposur", -60, 60],
-      ["saturation", "Saturasi", -80, 80],
-      ["warmth", "Kehangatan", -60, 60],
-      ["highlights", "Sorotan (Highlights)", -60, 60],
-      ["shadows", "Bayangan (Shadows)", -60, 60],
-      ["sharpness", "Ketajaman", 0, 100],
-    ] as const,
-    resetAdjustments: "Reset Penyesuaian",
-    refineTitle: "Rapikan Tepi Mask",
-    refineNeedBg: "Hapus background terlebih dahulu agar kuas perapian aktif.",
-    removeBgBtn: "Hapus Background",
-    eraseBgBtn: "Hapus Background",
-    restoreSubjectBtn: "Pulihkan Subjek",
-    brushSize: "Ukuran Kuas",
-    edgeHardness: "Kekerasan Tepi",
-    inspectMask: "Lihat Mask Hitam-Putih",
-    resetMask: "Reset Mask",
-    printDesignerTitle: "Desainer Lembar Cetak",
-    paperSizeLabel: "Ukuran Kertas",
-    customCm: "Kustom (cm)",
-    widthCmLabel: "Lebar (cm)",
-    heightCmLabel: "Tinggi (cm)",
-    orientations: [
-      { value: "portrait", label: "Potret" },
-      { value: "landscape", label: "Lanskap" },
-    ],
-    sizeQtyMix: "Kombinasi Ukuran & Jumlah",
-    cutGuides: "Garis panduan potong",
-    cropMarks: "Tanda sudut potong (crop marks)",
-    autoRotatePack: "Putar foto otomatis untuk hemat kertas",
-    continueExport: "Lanjut ke Unduh & Cetak",
-    mobileNavAria: "Navigasi editor mobile",
-    fullscreenDialogAria: "Pratinjau Layar Penuh",
-    close: "Tutup",
-  },
-} as const;
-
 export function StudioEditor({
   portraits,
   activePortrait,
@@ -354,8 +118,8 @@ export function StudioEditor({
   onGoToExport,
   onShowNotice,
 }: StudioEditorProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pasFotoStudio.editor;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fullscreenCanvasRef = useRef<HTMLCanvasElement>(null);
   const [compareBefore, setCompareBefore] = useState(false);
@@ -692,16 +456,19 @@ export function StudioEditor({
       paintMaskAtEvent(e);
       return;
     }
-    if (!draggingRef.current) return;
+    const drag = draggingRef.current;
+    if (!drag) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const dx = ((e.clientX - draggingRef.current.startX) / Math.max(100, rect.width)) * 2;
-    const dy = ((e.clientY - draggingRef.current.startY) / Math.max(100, rect.height)) * 2;
+    const dx = ((e.clientX - drag.startX) / Math.max(100, rect.width)) * 2;
+    const dy = ((e.clientY - drag.startY) / Math.max(100, rect.height)) * 2;
+    const nextX = Math.max(-1, Math.min(1, drag.origX + dx));
+    const nextY = Math.max(-1, Math.min(1, drag.origY + dy));
     onUpdatePortrait(activePortrait.id, (p) => ({
       ...p,
       transform: {
         ...p.transform,
-        x: Math.max(-1, Math.min(1, draggingRef.current!.origX + dx)),
-        y: Math.max(-1, Math.min(1, draggingRef.current!.origY + dy)),
+        x: nextX,
+        y: nextY,
       },
     }));
   };
@@ -763,31 +530,33 @@ export function StudioEditor({
         </div>
 
         <div className={styles.toolGroup}>
-          <button type="button" className={styles.miniBtn} disabled={!canUndo} onClick={handleUndo}>
+          <ActionButton size="sm" variant="secondary" disabled={!canUndo} onClick={handleUndo}>
             <Undo2 size={13} /> {c.undo}
-          </button>
-          <button type="button" className={styles.miniBtn} disabled={!canRedo} onClick={handleRedo}>
+          </ActionButton>
+          <ActionButton size="sm" variant="secondary" disabled={!canRedo} onClick={handleRedo}>
             <Redo2 size={13} /> {c.redo}
-          </button>
-          <button type="button" className={styles.miniBtn} onClick={handleReset}>
+          </ActionButton>
+          <ActionButton size="sm" variant="secondary" onClick={handleReset}>
             <RotateCcw size={13} /> {c.reset}
-          </button>
-          <button
-            type="button"
-            className={`${styles.miniBtn} ${compareBefore ? styles.miniBtnActive : ""}`}
+          </ActionButton>
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            active={compareBefore}
             onClick={() => setCompareBefore((b) => !b)}
           >
             {compareBefore ? <EyeOff size={13} /> : <Eye size={13} />}
             {compareBefore ? c.showResult : c.original}
-          </button>
-          <button
-            type="button"
-            className={styles.miniBtn}
+          </ActionButton>
+          <ActionButton
+            iconOnly
+            size="sm"
+            variant="secondary"
             onClick={() => setFullscreen(true)}
             aria-label={c.fullscreenAria}
           >
             <Maximize2 size={13} />
-          </button>
+          </ActionButton>
           <ActionButton size="sm" variant="primary" onClick={onGoToExport}>
             <Download size={14} /> {c.downloadPrintBtn}
           </ActionButton>
@@ -819,11 +588,10 @@ export function StudioEditor({
             <div className={styles.canvasMetaBar}>
               <span>
                 {activeTool === "print"
-                  ? c.paperMeta(
-                      printConfig.paper.toUpperCase(),
-                      printPlan.paperWidthCm.toFixed(1),
-                      printPlan.paperHeightCm.toFixed(1)
-                    )
+                  ? c.paperMeta
+                      .replace("{paper}", printConfig.paper.toUpperCase())
+                      .replace("{w}", printPlan.paperWidthCm.toFixed(1))
+                      .replace("{h}", printPlan.paperHeightCm.toFixed(1))
                   : `${widthCm} × ${heightCm} cm · ${widthPx} × ${heightPx} px (${dpi} DPI)`}
               </span>
 
@@ -857,7 +625,7 @@ export function StudioEditor({
                       minWidth: 185,
                     }}
                   >
-                    {c.guideLabels.map(([key, label]) => (
+                    {(c.guideLabels as [keyof CompositionGuides, string][]).map(([key, label]) => (
                       <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
                         <Checkbox
                           checked={guides[key]}
@@ -937,7 +705,9 @@ export function StudioEditor({
                   {c.prevPage}
                 </button>
                 <span style={{ fontSize: 12, fontWeight: 700 }}>
-                  {c.pageOf(printPagePreview + 1, printPlan.totalPages)}
+                  {c.pageOf
+                    .replace("{cur}", String(printPagePreview + 1))
+                    .replace("{total}", String(printPlan.totalPages))}
                 </span>
                 <button
                   type="button"
@@ -954,22 +724,15 @@ export function StudioEditor({
           {/* Photo Quality Assistant */}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {qualityChecks.map((qc) => (
-              <div
+              <Alert
                 key={qc.id}
-                className={`${styles.noticeBox} ${qc.status === "ok" ? styles.okBox : ""}`}
+                variant={qc.status === "ok" ? "success" : "warning"}
               >
-                {qc.status === "ok" ? (
-                  <CheckCircle2 size={14} style={{ flex: "none", marginTop: 2 }} />
-                ) : (
-                  <AlertTriangle size={14} style={{ flex: "none", marginTop: 2 }} />
-                )}
-                <span>
-                  {qc.message}{" "}
-                  <em style={{ opacity: 0.75 }}>
-                    ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
-                  </em>
-                </span>
-              </div>
+                {qc.message}{" "}
+                <em style={{ opacity: 0.75 }}>
+                  ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
+                </em>
+              </Alert>
             ))}
           </div>
         </div>
@@ -1096,16 +859,20 @@ export function StudioEditor({
               <h2 className={styles.propsTitle}>{c.bgTitle}</h2>
 
               {segmentingPct !== null ? (
-                <div className={styles.noticeBox} role="status">
-                  <span style={{ flex: 1 }}>{c.removingBg(segmentingPct)}</span>
-                  <button
-                    type="button"
-                    className={styles.miniBtn}
-                    onClick={() => segmentAbortRef.current?.abort()}
-                  >
-                    {c.cancel}
-                  </button>
-                </div>
+                <Alert
+                  variant="info"
+                  action={
+                    <ActionButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => segmentAbortRef.current?.abort()}
+                    >
+                      {c.cancel}
+                    </ActionButton>
+                  }
+                >
+                  {c.removingBg.replace("{pct}", String(segmentingPct))}
+                </Alert>
               ) : (
                 <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
                   <Wand2 size={15} />
@@ -1294,7 +1061,9 @@ export function StudioEditor({
                 <Sparkles size={14} /> {c.autoEnhanceBtn}
               </ActionButton>
 
-              {c.adjustSliders.map(([key, label, min, max]) => (
+              {(
+                c.adjustSliders as [keyof PhotoAdjustments, string, number, number][]
+              ).map(([key, label, min, max]) => (
                 <div key={key} className={styles.field}>
                   <span className={styles.fieldLabel}>
                     <span>{label}</span>

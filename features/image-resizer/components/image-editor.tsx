@@ -7,19 +7,6 @@ import { getShapeSvgPath, type CropShape } from "../lib/geometry";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    editorAria:
-      "Image crop editor. Tab to the crop handles and use arrow keys to adjust. Scroll to pan when zoomed in.",
-    imageAlt: "Image to crop",
-  },
-  id: {
-    editorAria:
-      "Editor potong gambar. Tekan Tab ke pegangan potong lalu gunakan tombol panah untuk menyesuaikan. Gulir untuk menggeser saat diperbesar.",
-    imageAlt: "Gambar yang akan dipotong",
-  },
-} as const;
-
 export default function ImageEditor({
   url,
   width,
@@ -41,8 +28,8 @@ export default function ImageEditor({
   cornerRadius?: number;
   onChange: (crop: PercentCrop) => void;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const copy = t.imageResizerEditor;
   const viewport = useRef<HTMLDivElement>(null);
   const [space, setSpace] = useState({ width: 0, height: 0 });
   const maskId = useId();

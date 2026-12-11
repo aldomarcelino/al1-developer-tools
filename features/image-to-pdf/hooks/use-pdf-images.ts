@@ -97,6 +97,21 @@ export function usePdfImages() {
     [items[index], items[next]] = [items[next], items[index]];
     commit(items);
   }
+  function reorder(fromIndex: number, toIndex: number) {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= current.current.length ||
+      toIndex >= current.current.length
+    ) {
+      return;
+    }
+    const items = [...current.current];
+    const [moved] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, moved);
+    commit(items);
+  }
   function clear() {
     revision.current++;
     for (const image of current.current) URL.revokeObjectURL(image.url);
@@ -104,5 +119,5 @@ export function usePdfImages() {
     setNotice("");
     setLoading(false);
   }
-  return { images, loading, notice, add, remove, move, clear };
+  return { images, loading, notice, add, remove, move, reorder, clear };
 }

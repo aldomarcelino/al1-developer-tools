@@ -5,6 +5,7 @@ import { getRequestLocale } from "@/lib/i18n/request";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { CategoryStructuredData } from "@/components/cummon/structured-data";
 import { CategoryPageView } from "@/features/home/components/category-page-view";
+import { I18nNamespaces } from "@/lib/i18n/scope";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -28,9 +29,9 @@ export default async function CategoryPage({ params }: Props) {
   const category = findToolCategory((await params).slug);
   if (!category) notFound();
   return (
-    <>
+    <I18nNamespaces namespaces={["home"]}>
       {category.tools.length > 0 && <CategoryStructuredData category={category} />}
       <CategoryPageView category={category} />
-    </>
+    </I18nNamespaces>
   );
 }

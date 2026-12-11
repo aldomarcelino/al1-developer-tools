@@ -1,0 +1,276 @@
+{
+  "unit": "SKS",
+  "professionDefense": "Asesmen akhir profesi",
+  "titlesByDegree": {
+    "profession": "Perencana Kelulusan Profesi",
+    "s2": "Perencana Kelulusan & Tesis",
+    "s3": "Perencana Kelulusan & Disertasi"
+  },
+  "messages": {
+    "title": "Perencana Kelulusan & Skripsi",
+    "hero": "Rencanakan perjalanan menuju kelulusanmu.",
+    "intro": "Hitung sisa SKS, susun strategi semester, dan siapkan skripsimu.",
+    "overview": "Ringkasan",
+    "roadmap": "Roadmap",
+    "timeline": "Timeline",
+    "views": "Tampilan perencana",
+    "settings": "Pengaturan akademik",
+    "degree": "Jenjang pendidikan",
+    "degreeHint": "Sesuaikan contoh SKS dengan aturan kampusmu.",
+    "degreeError": "Pilih jenjang pendidikan.",
+    "deletePlan": "Hapus rencana",
+    "deleteTitle": "Hapus rencana kelulusan ini?",
+    "deleteDescription": "Pengaturan akademik, tanggal, catatan, dan progres tahapan akan dihapus dari browser ini.",
+    "deleteError": "Browser tidak dapat menghapus rencana yang tersimpan.",
+    "startPlan": "Buat Roadmap Kelulusan",
+    "example": "Coba Contoh",
+    "savePlan": "Perbarui rencana",
+    "advanced": "Aturan akademik & jadwal",
+    "credits": "Penyelesaian SKS",
+    "completed": "SKS selesai",
+    "total": "Total SKS wajib",
+    "semester": "Semester",
+    "limit": "Batas SKS per semester",
+    "lightLimit": "Beban SKS jalur ringan per semester",
+    "startDate": "Tanggal mulai",
+    "endDate": "Tanggal selesai",
+    "academicYear": "Tahun ajaran mulai pada",
+    "term": "Periode akademik",
+    "termOne": "Ganjil",
+    "termTwo": "Genap",
+    "target": "Target semester penyelesaian SKS",
+    "defenseTarget": "Target tanggal sidang",
+    "minimum": "Minimal SKS selesai untuk pendaftaran skripsi",
+    "optional": "Opsional",
+    "pathway": "Jalur tugas akhir",
+    "traditional": "Skripsi reguler",
+    "journal": "Skripsi berbasis jurnal",
+    "custom": "Tugas akhir kustom",
+    "seminarRequired": "Seminar proposal wajib",
+    "approvalRequired": "Persetujuan proposal wajib sebelum pengumpulan data",
+    "acceptanceRequired": "Artikel wajib diterima sebelum yudisium",
+    "requirements": "Persyaratan kampus terkonfirmasi",
+    "requirementsHint": "Tambahkan mata kuliah wajib, magang, KKN, atau aturan lain yang sudah dikonfirmasi ke kampus.",
+    "requirementName": "Nama persyaratan",
+    "gateLabel": "Wajib sebelum",
+    "collection": "Pengumpulan data",
+    "registration": "Pendaftaran skripsi",
+    "defense": "Sidang skripsi",
+    "audit": "Yudisium",
+    "addRequirement": "Tambah persyaratan",
+    "overrides": "Batas SKS per semester",
+    "overridesHint": "Gunakan batas 0 untuk semester tanpa perkuliahan.",
+    "addOverride": "Tambah batas semester",
+    "customTasks": "Tahapan kustom",
+    "taskName": "Nama tahapan",
+    "taskDays": "Perkiraan hari",
+    "addTask": "Tambah tahapan",
+    "remove": "Hapus",
+    "prerequisites": "Prasyarat",
+    "pathwayChange": "Ubah jalur tugas akhir?",
+    "pathwayWarning": "Riwayat tahapan yang sama tetap tersimpan. Tahapan khusus disembunyikan dan muncul kembali jika kamu kembali ke jalur ini.",
+    "removeWarning": "Hapus item ini dari rencana?",
+    "removeDescription": "Progres tersimpan dan tautannya akan dihapus saat kamu memperbarui rencana.",
+    "creditsError": "Masukkan SKS sebagai bilangan bulat. SKS selesai harus antara 0 dan total SKS (1–300).",
+    "semesterError": "Masukkan semester 1–40, tanggal mulai yang valid, dan tahun ajaran 1900–2200.",
+    "limitsError": "Masukkan batas SKS 1–40 dan beban jalur ringan dalam batas tersebut.",
+    "targetError": "Pilih target dari semester saat ini hingga 100 semester ke depan.",
+    "minimumError": "Masukkan syarat pendaftaran antara 0 dan total SKS wajib.",
+    "pathError": "Pilih jalur tugas akhir.",
+    "requirementError": "Isi nama setiap persyaratan. Rencana mendukung hingga 40 persyaratan.",
+    "overrideError": "Gunakan semester saat ini atau mendatang tanpa duplikat, dan batas antara 0 dan batas umum.",
+    "customError": "Isi nama dan durasi 1–365 hari untuk setiap tahapan. Rencana mendukung hingga 60.",
+    "cycleError": "Prasyarat tahapan membentuk siklus atau merujuk ke tahapan yang sudah dihapus.",
+    "dateError": "Masukkan tanggal yang valid, dengan tanggal selesai pada atau setelah tanggal mulai.",
+    "storageError": "Perubahan tersedia selama kunjungan ini. Browser tidak dapat menyimpannya.",
+    "progress": "Progres akademik",
+    "remaining": "Sisa SKS",
+    "estimate": "Perkiraan penyelesaian SKS",
+    "allCredits": "Total SKS terpenuhi",
+    "estimateHelp": "Tahapan skripsi dan kampus memiliki tanggal tersendiri.",
+    "next": "Langkah berikutnya",
+    "allTasks": "Semua tugas yang berlaku telah selesai.",
+    "scenarios": "Pilih ritme kuliahmu",
+    "fast": "Jalur Lebih Cepat",
+    "light": "Jalur Lebih Ringan",
+    "scenario": "Skenario SKS",
+    "tasks": "Tugas roadmap",
+    "thesis": "Progres skripsi",
+    "compareHelp": "SKS direncanakan / batas SKS, dengan skala yang sama untuk kedua jalur.",
+    "targetMet": "Target SKS dapat dicapai dengan beban ini.",
+    "shortfall": "SKS kurang pada semester target",
+    "current": "Semester saat ini",
+    "jumpNext": "Ke langkah berikutnya",
+    "collapse": "Ciutkan semester",
+    "expand": "Buka semester",
+    "incomplete": "Hanya yang belum selesai",
+    "list": "Tampilan daftar",
+    "graph": "Tampilan peta",
+    "fullscreen": "Roadmap layar penuh",
+    "exitFullscreen": "Keluar layar penuh",
+    "required": "Wajib",
+    "suggested": "Urutan saran",
+    "parallel": "Aktivitas paralel",
+    "none": "Tidak ada",
+    "today": "Hari ini",
+    "day": "hari",
+    "days": "hari",
+    "details": "Detail tahapan",
+    "close": "Tutup detail",
+    "notes": "Catatan",
+    "save": "Simpan perubahan",
+    "saved": "Perubahan disimpan",
+    "locked": "Tanggal dikunci",
+    "estimateDates": "Gunakan perkiraan tanggal",
+    "markStarted": "Tandai dimulai",
+    "markDone": "Tandai selesai",
+    "reset": "Reset status",
+    "completedOn": "Diselesaikan pada",
+    "blocks": "Persyaratan penghambat",
+    "related": "Tahapan terkait",
+    "affected": "Tahapan terdampak",
+    "conflict": "Konflik jadwal",
+    "conflictHelp": "Aktivitas ini dimulai sebelum jadwal aktivitas berikut berakhir.",
+    "inconsistent": "Penyelesaian tercatat meski prasyarat belum terpenuhi.",
+    "confirmHelp": "Konfirmasikan tahapan atau jadwal ini ke kampus.",
+    "approximate": "Perkiraan tanggal",
+    "targetMiss": "Perkiraan sidang melewati tanggal target.",
+    "upcoming": "Tanggal mendatang",
+    "status": "Status",
+    "start": "Posisimu sekarang",
+    "preparationPreview": "Persiapan skripsi",
+    "pathPreview": "Pratinjau perjalanan akademik",
+    "privacy": "Rencana tersimpan di perangkat ini."
+  },
+  "statuses": {
+    "idle": "Belum dimulai",
+    "planned": "Direncanakan",
+    "started": "Sedang berjalan",
+    "done": "Selesai",
+    "blocked": "Terhambat",
+    "overdue": "Terlambat",
+    "confirm": "Perlu konfirmasi"
+  },
+  "milestones": {
+    "pathway": {
+      "title": "Jalur tugas akhir",
+      "description": "Pilih jalur yang diterima kampus di Pengaturan akademik."
+    },
+    "topic": {
+      "title": "Cari topik penelitian",
+      "description": "Susun daftar pertanyaan yang bisa diteliti dengan waktu, data, dan dukungan yang tersedia."
+    },
+    "literature": {
+      "title": "Tinjau literatur",
+      "description": "Kumpulkan sumber terkait dan cari celah penelitian yang bisa kamu isi."
+    },
+    "supervisor": {
+      "title": "Diskusi dengan pembimbing",
+      "description": "Diskusikan topik dan ruang lingkup dengan calon pembimbing."
+    },
+    "registration": {
+      "title": "Pendaftaran skripsi",
+      "description": "Periksa dokumen dan konfirmasi kelayakan dengan program studimu."
+    },
+    "minimum": {
+      "title": "Minimal SKS pendaftaran",
+      "description": "Hanya SKS selesai yang dihitung untuk persyaratan kampus ini."
+    },
+    "proposal": {
+      "title": "Susun proposal",
+      "description": "Tentukan pertanyaan, metode, dan jadwal penelitian."
+    },
+    "seminar": {
+      "title": "Seminar proposal",
+      "description": "Presentasikan proposal dan catat masukan untuk revisi."
+    },
+    "approval": {
+      "title": "Persetujuan proposal",
+      "description": "Catat persetujuan sebelum mulai mengumpulkan data."
+    },
+    "preparation": {
+      "title": "Siapkan penelitian",
+      "description": "Siapkan instrumen, perizinan, dan kebutuhan pengumpulan data."
+    },
+    "method": {
+      "title": "Rancang metode penelitian",
+      "description": "Dokumentasikan metode yang sesuai dengan pertanyaan dan jurnal tujuan."
+    },
+    "collection": {
+      "title": "Kumpulkan data",
+      "description": "Kumpulkan dan kelola data untuk menjawab pertanyaan penelitian."
+    },
+    "analysis": {
+      "title": "Analisis data",
+      "description": "Periksa data lalu catat hasil dan batasan penelitian."
+    },
+    "manuscript": {
+      "title": "Tulis draf artikel",
+      "description": "Siapkan draf artikel untuk jurnal yang kamu pilih."
+    },
+    "writing": {
+      "title": "Tulis skripsi",
+      "description": "Susun metode dan hasil menjadi draf."
+    },
+    "review": {
+      "title": "Review pembimbing",
+      "description": "Kirim draf untuk mendapatkan masukan dan sepakati langkah berikutnya."
+    },
+    "journal": {
+      "title": "Pilih jurnal",
+      "description": "Periksa cakupan dan panduan penulis jurnal tujuan."
+    },
+    "submission": {
+      "title": "Kirim naskah",
+      "description": "Kirim draf dan pastikan naskah diterima."
+    },
+    "reviewers": {
+      "title": "Tindak lanjuti ulasan",
+      "description": "Catat masukan peninjau dan revisi saat diminta."
+    },
+    "publication": {
+      "title": "Penerimaan artikel",
+      "description": "Catat keputusan penerimaan dan simpan buktinya."
+    },
+    "credits": {
+      "title": "Penyelesaian SKS",
+      "description": "Tahapan ini dihitung dari SKS selesai di Pengaturan akademik."
+    },
+    "defense": {
+      "title": "Sidang skripsi",
+      "description": "Konfirmasikan kelayakan dan tanggal resmi sidang ke kampus."
+    },
+    "revisions": {
+      "title": "Revisi akhir",
+      "description": "Selesaikan revisi dan siapkan naskah akhir."
+    },
+    "audit": {
+      "title": "Yudisium",
+      "description": "Konfirmasikan catatan akademik dan jadwal yudisium ke kampus."
+    },
+    "practice": {
+      "title": "Rencanakan praktik profesi",
+      "description": "Periksa jadwal penempatan, pembimbing, dan kompetensi yang diminta program."
+    },
+    "portfolio": {
+      "title": "Siapkan portofolio kompetensi",
+      "description": "Kumpulkan bukti dan dokumentasi yang diminta program untuk asesmen."
+    },
+    "ceremony": {
+      "title": "Wisuda",
+      "description": "Periksa jadwal resmi wisuda dan batas pendaftarannya."
+    }
+  },
+  "degreeNames": {
+    "s1": "S1 · Sarjana",
+    "s2": "S2 · Magister",
+    "s3": "S3 · Doktor",
+    "profession": "Profesi"
+  },
+  "finalWork": {
+    "s1": "skripsi",
+    "s2": "tesis",
+    "s3": "disertasi",
+    "profession": "tugas akhir profesi"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "initialNotice": "Encoder Base64 siap digunakan.",
+  "swappedNotice": "Input dan output ditukar serta arah konversi dibalik.",
+  "cannotSwapNotice": "Tidak dapat menukar: output kosong atau terdapat error.",
+  "copiedNotice": "Output berhasil disalin ke clipboard.",
+  "copyErrorNotice": "Gagal menyalin output.",
+  "downloadedNotice": "File output berhasil diunduh.",
+  "fileTooLarge": "Pilih file yang lebih kecil dari 2 MB.",
+  "loadedFile": "Berhasil memuat \"{name}\".",
+  "readError": "Tidak dapat membaca file yang diunggah.",
+  "switchedMode": "Beralih ke mode {dir}.",
+  "encodeLabel": "Encode",
+  "encodeTitle": "Ubah teks biasa ke format terenkode",
+  "decodeLabel": "Decode",
+  "decodeTitle": "Kembalikan format terenkode ke teks biasa",
+  "formatLabel": "Format",
+  "formatChanged": "Format diatur ke {val}.",
+  "formatOptions": [
+    {
+      "value": "base64",
+      "label": "Base64 Standar"
+    },
+    {
+      "value": "base64url",
+      "label": "Base64URL (Aman untuk URL)"
+    },
+    {
+      "value": "url",
+      "label": "URL Percent-Encoding"
+    },
+    {
+      "value": "hex",
+      "label": "Heksadesimal (Hex)"
+    }
+  ],
+  "swapTitle": "Tukar nilai input dan output",
+  "swap": "Tukar",
+  "copyTitle": "Salin output ke clipboard",
+  "copied": "Tersalin!",
+  "copy": "Salin",
+  "downloadTitle": "Unduh hasil sebagai file teks",
+  "download": "Unduh",
+  "lineByLine": "Proses baris demi baris",
+  "stripPadding": "Hapus padding (=)",
+  "encodeAllChars": "Encode semua karakter khusus (Mode komponen)",
+  "inputTab": "Input ({lines} baris)",
+  "outputTab": "Output ({lines} baris)",
+  "inputHeader": "Input",
+  "plainText": "TEKS BIASA",
+  "uploadTitle": "Unggah file ke input",
+  "clearTitle": "Bersihkan input",
+  "encodePlaceholder": "Ketik atau tempel teks untuk di-encode...",
+  "decodePlaceholder": "Tempel string {mode} untuk di-decode...",
+  "inputAria": "Konten input",
+  "statsLine": "{bytes} byte · {chars} karakter · {lines} baris",
+  "outputHeader": "Output",
+  "decodedText": "TEKS HASIL DECODE",
+  "copiedOutput": "Output tersalin",
+  "copyOutput": "Salin output",
+  "outputPlaceholder": "Hasil encode atau decode akan muncul di sini...",
+  "outputAria": "Konten output",
+  "decodingError": "Error Decode",
+  "docsTitle": "Encoding Aman, Cepat & Mendukung Penuh UTF-8",
+  "docsDesc": "Alat encoding browser standar sering gagal menangani karakter non-ASCII atau merusak emoji. Workspace ini memakai aliran byte UTF-8 penuh agar aksen, simbol, dan teks multibahasa tetap utuh.",
+  "base64UrlTitle": "Base64URL Aman (RFC 4648 §5)",
+  "base64UrlDesc": "Mengubah karakter Base64 standar menjadi format aman untuk URL dan nama file dengan mengganti + menjadi - dan / menjadi _.",
+  "privacyTitle": "100% Privasi di Sisi Klien",
+  "privacyDesc": "Tidak ada payload sensitif atau API key Anda yang dikirim melalui jaringan. Semua konversi berjalan lokal di memori browser."
+}

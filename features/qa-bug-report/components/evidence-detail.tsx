@@ -9,72 +9,6 @@ import type { Body, Pair, RequestEvidence } from "../lib/model";
 import { identifiers } from "../lib/correlation";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    copyTitle: (label: string) => `Copy ${label}`,
-    notCaptured: "Not captured",
-    formatAria: (label: string) => `${label} format`,
-    pretty: "Pretty",
-    raw: "Raw",
-    downloadTitle: (label: string) => `Download ${label}`,
-    mimeNotCaptured: "MIME type not captured",
-    bytesReported: (bytes: number) => `${bytes.toLocaleString()} bytes reported`,
-    emptyBody: "Empty body (no content).",
-    noBody: "No body content available.",
-    sectionAria: "Request evidence",
-    eyebrow: "REQUEST EVIDENCE",
-    networkFailure: "Network failure",
-    requestUrlLabel: "request URL",
-    internalId: "Internal ID",
-    timingUnavailable: "Timing unavailable",
-    evidenceSectionAria: "Evidence section",
-    requestTab: "Request",
-    responseTab: "Response",
-    queryParams: "Query parameters",
-    requestHeaders: "Request headers",
-    payload: "Payload",
-    responseHeaders: "Response headers",
-    responseBody: "Response body",
-    timings: "Timings",
-    identifiersHeading: "Captured identifier candidates",
-    allIdentifiersLabel: "all identifiers",
-    identifierLabel: (kind: string, source: string) => `${kind} from ${source}`,
-    noIdentifiers:
-      "Not captured. The internal tool request ID is not a backend trace or request ID.",
-  },
-  id: {
-    copyTitle: (label: string) => `Salin ${label}`,
-    notCaptured: "Tidak terekam",
-    formatAria: (label: string) => `Format ${label}`,
-    pretty: "Terformat",
-    raw: "Mentah",
-    downloadTitle: (label: string) => `Unduh ${label}`,
-    mimeNotCaptured: "Tipe MIME tidak terekam",
-    bytesReported: (bytes: number) => `${bytes.toLocaleString()} byte tercatat`,
-    emptyBody: "Body kosong (tidak ada konten).",
-    noBody: "Isi body tidak tersedia.",
-    sectionAria: "Bukti request",
-    eyebrow: "BUKTI REQUEST",
-    networkFailure: "Kegagalan jaringan",
-    requestUrlLabel: "URL request",
-    internalId: "ID internal",
-    timingUnavailable: "Durasi tidak tersedia",
-    evidenceSectionAria: "Bagian bukti",
-    requestTab: "Request",
-    responseTab: "Respons",
-    queryParams: "Parameter query",
-    requestHeaders: "Header request",
-    payload: "Payload",
-    responseHeaders: "Header respons",
-    responseBody: "Body respons",
-    timings: "Waktu proses",
-    identifiersHeading: "Kandidat identifier yang terekam",
-    allIdentifiersLabel: "semua identifier",
-    identifierLabel: (kind: string, source: string) => `${kind} dari ${source}`,
-    noIdentifiers:
-      "Tidak terekam. ID request internal alat ini bukan trace ID atau request ID dari backend.",
-  },
-} as const;
 export type CopyEvidence = (text: string, label: string) => void;
 export function CopyAction({
   text,
@@ -87,15 +21,16 @@ export function CopyAction({
   copy: CopyEvidence;
   disabled?: boolean;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.evidenceDetail;
+  const copyTitle = c.copyTitle.replace("{label}", label);
   return (
     <ActionButton
       iconOnly
       size="sm"
       variant="ghost"
-      title={c.copyTitle(label)}
-      aria-label={c.copyTitle(label)}
+      title={copyTitle}
+      aria-label={copyTitle}
       disabled={disabled || !text}
       onClick={() => copy(text, label)}
     >
@@ -112,8 +47,8 @@ export function HeaderList({
   label: string;
   copy: CopyEvidence;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.evidenceDetail;
   return (
     <div className={styles.block}>
       <div className={styles.blockHeading}>
@@ -150,8 +85,8 @@ export function BodyPanel({
   copy: CopyEvidence;
   filename: string;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.evidenceDetail;
   const [pretty, setPretty] = useState(true);
   let formatted = value.text,
     json = false;
@@ -172,7 +107,7 @@ export function BodyPanel({
           {json && (
             <SegmentedTabs
               size="sm"
-              ariaLabel={c.formatAria(label)}
+              ariaLabel={c.formatAria.replace("{label}", label)}
               value={pretty ? "pretty" : "raw"}
               onChange={(v) => setPretty(v === "pretty")}
               options={[
@@ -186,7 +121,7 @@ export function BodyPanel({
             iconOnly
             size="sm"
             variant="ghost"
-            title={c.downloadTitle(label)}
+            title={c.downloadTitle.replace("{label}", label)}
             disabled={!text}
             onClick={() =>
               downloadBlob(
@@ -202,7 +137,7 @@ export function BodyPanel({
       <p className={styles.hint}>
         {value.mimeType || c.mimeNotCaptured}
         {value.originalBytes !== null
-          ? ` · ${c.bytesReported(value.originalBytes)}`
+          ? ` · ${c.bytesReported.replace("{bytes}", value.originalBytes.toLocaleString())}`
           : ""}
         {value.reason ? ` · ${value.reason}` : ""}
       </p>
@@ -227,8 +162,8 @@ export function EvidenceDetail({
   copy: CopyEvidence;
   children?: React.ReactNode;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.qaBugReport.evidenceDetail;
   const [tab, setTab] = useState("request");
   const ids = identifiers(request);
   return (
@@ -320,7 +255,9 @@ export function EvidenceDetail({
               </div>
               <CopyAction
                 text={id.value}
-                label={c.identifierLabel(id.kind, id.source)}
+                label={c.identifierLabel
+                  .replace("{kind}", id.kind)
+                  .replace("{source}", id.source)}
                 copy={copy}
               />
             </div>

@@ -1,0 +1,48 @@
+{
+  "title": "Graphing & Algebra Calculator",
+  "subtitle": "Plot interactive functions, parameter sliders, symbolic algebra, calculus, and answer verification right in your browser.",
+  "examplesBtn": "Examples",
+  "helpBtn": "Help",
+  "resetBtn": "Reset",
+  "modeNavLabel": "Mathematics workspace modes",
+  "modes": {
+    "graphing": "Graphing",
+    "algebra": "Algebra",
+    "calculus": "Calculus",
+    "calculator": "Calculator"
+  },
+  "mobileTabs": {
+    "graph": "Graph",
+    "expressions": "Expressions",
+    "analysis": "Analysis"
+  },
+  "expressionsHeading": "Expressions",
+  "addExpression": "Add",
+  "slidersHeading": "Parameter Sliders",
+  "graphRegionLabel": "Interactive Cartesian graph",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "resetView": "Reset view",
+  "graphSettings": "Graph settings",
+  "showGrid": "Show grid",
+  "showAxes": "Show axes",
+  "showLabels": "Axis labels",
+  "emptyCanvasHint": "Enter a function like f(x) = x^2 - 4 to start plotting.",
+  "showAnalysis": "Show Analysis & Table",
+  "hideAnalysis": "Hide Analysis & Table",
+  "keyboard": {
+    "title": "Math Keyboard",
+    "basic": "Basic",
+    "functions": "Functions",
+    "algebra": "Algebra",
+    "calculus": "Calculus",
+    "close": "Close"
+  },
+  "helpItems": [
+    "Enter functions such as f(x) = x^2 - 4, y = sin(x), or coordinate points like (2, 3).",
+    "Use undefined letters (a, b, c) to automatically create interactive parameter sliders.",
+    "Scroll or pinch to zoom; drag the canvas to pan across the coordinate plane.",
+    "Switch to Algebra mode to simplify, factor, solve equations, or check your homework answers.",
+    "All calculations run locally in your browser with zero data sent to a server."
+  ]
+}

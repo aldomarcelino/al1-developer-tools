@@ -10,22 +10,6 @@ import {
 } from "../lib/studio-scene";
 import studio from "../studio.module.css";
 
-const copyByLocale = {
-  en: {
-    maxAnnotations: "Up to 100 annotations per scene. Undo or clear some to continue.",
-    enterText: "Enter a short text label before placing it on the video.",
-    previewAria: "Live composed recording preview",
-    surfaceAria:
-      "Annotation surface. Use the keyboard focus controls below as an alternative to clicking.",
-  },
-  id: {
-    maxAnnotations: "Maksimal 100 anotasi per adegan. Batalkan atau hapus sebagian untuk melanjutkan.",
-    enterText: "Masukkan teks singkat terlebih dahulu sebelum meletakkannya di video.",
-    previewAria: "Pratinjau komposisi rekaman langsung",
-    surfaceAria:
-      "Area anotasi. Gunakan kontrol fokus keyboard di bawah sebagai alternatif klik.",
-  },
-} as const;
 export function StudioStage({
   compositor,
   mode,
@@ -45,8 +29,8 @@ export function StudioStage({
   onEdit: () => void;
   onNotice: (message: string) => void;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.screenRecorder.stage;
   const video = useRef<HTMLVideoElement>(null),
     gesture = useRef<Annotation | null>(null);
   useEffect(() => {
@@ -94,12 +78,12 @@ export function StudioStage({
       }
       if (mode === "pointer") return;
       if (scene.annotations.length >= 100) {
-        onNotice(copy.maxAnnotations);
+        onNotice(c.maxAnnotations);
         return;
       }
       if (mode === "text") {
         if (!text.trim()) {
-          onNotice(copy.enterText);
+          onNotice(c.enterText);
           return;
         }
         scene.annotations.push({
@@ -152,7 +136,7 @@ export function StudioStage({
         muted
         autoPlay
         playsInline
-        aria-label={copy.previewAria}
+        aria-label={c.previewAria}
       />
       <div
         className={studio.interaction}
@@ -167,7 +151,7 @@ export function StudioStage({
           });
         }}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label={copy.surfaceAria}
+        aria-label={c.surfaceAria}
       />
     </div>
   );

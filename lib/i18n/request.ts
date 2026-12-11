@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { LOCALE_COOKIE_NAME } from "./config";
 import { resolveRequestLocale } from "./locale";
-import { loadDictionary } from "./dictionaries";
+import { loadCommonDictionary } from "./dictionaries";
 
 export const getRequestLocale = cache(async () => {
   const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
@@ -12,5 +12,5 @@ export const getRequestLocale = cache(async () => {
 
 export const getRequestMessages = cache(async () => {
   const selection = await getRequestLocale();
-  return { ...selection, messages: await loadDictionary(selection.locale) };
+  return { ...selection, messages: await loadCommonDictionary(selection.locale) };
 });

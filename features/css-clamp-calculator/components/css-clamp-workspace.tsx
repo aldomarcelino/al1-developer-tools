@@ -1,190 +1,313 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { SlidersHorizontal, Copy } from "lucide-react";
+import { Check, Copy, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { RangeInput } from "@/components/ui/range-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
 import { computeCssClamp } from "../lib/clamp";
+import shared from "@/styles/shared/toolkit.module.css";
 import s from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    invalidInputs: "Invalid inputs",
-    title: "CSS clamp() & px/rem Calculator",
-    minSize: "Min Size (px)",
-    maxSize: "Max Size (px)",
-    minViewport: "Min Viewport (px)",
-    maxViewport: "Max Viewport (px)",
-    rootFontSize: "Root font-size (px):",
-    outputInRem: "Output in rem (recommended for accessibility)",
-    formulaCopied: "clamp() formula copied.",
-    copyCss: "Copy CSS",
-    livePreview: "Live Fluid Preview (resize browser window to see scaling)",
-    previewSample: "Big ideas. Small edits.",
-    pxToRemConverter: "px → rem Converter:",
-  },
-  id: {
-    invalidInputs: "Input tidak valid",
-    title: "Kalkulator CSS clamp() & px/rem",
-    minSize: "Ukuran Min (px)",
-    maxSize: "Ukuran Maks (px)",
-    minViewport: "Viewport Min (px)",
-    maxViewport: "Viewport Maks (px)",
-    rootFontSize: "Ukuran font root (px):",
-    outputInRem: "Output dalam rem (disarankan untuk aksesibilitas)",
-    formulaCopied: "Rumus clamp() berhasil disalin.",
-    copyCss: "Salin CSS",
-    livePreview: "Pratinjau Responsif Langsung (ubah ukuran jendela browser untuk melihat perubahan)",
-    previewSample: "Ide besar. Suntingan ringkas.",
-    pxToRemConverter: "Konverter px → rem:",
-  },
-} as const;
+const PRESETS = [
+  { key: "display", minValPx: 28, maxValPx: 56, minVpPx: 375, maxVpPx: 1440 },
+  { key: "heading", minValPx: 20, maxValPx: 36, minVpPx: 375, maxVpPx: 1440 },
+  { key: "body", minValPx: 15, maxValPx: 18, minVpPx: 375, maxVpPx: 1440 },
+  { key: "spacing", minValPx: 24, maxValPx: 72, minVpPx: 375, maxVpPx: 1440 },
+] as const;
 
 export function CssClampWorkspace() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const copy = t.cssClampCalculator;
   const [minValPx, setMinValPx] = useState(16);
   const [maxValPx, setMaxValPx] = useState(40);
   const [minVpPx, setMinVpPx] = useState(375);
   const [maxVpPx, setMaxVpPx] = useState(1440);
   const [rootFontPx, setRootFontPx] = useState(16);
   const [useRem, setUseRem] = useState(true);
+  const [simViewportPx, setSimViewportPx] = useState(900);
   const [pxInput, setPxInput] = useState(24);
+  const [copiedKey, setCopiedKey] = useState<"" | "css" | "rem">("");
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const clampResult = useMemo(() => {
     try {
-      return { data: computeCssClamp({ minValPx, maxValPx, minViewportPx: minVpPx, maxViewportPx: maxVpPx, rootFontPx, useRem }), error: null };
+      return {
+        data: computeCssClamp({
+          minValPx,
+          maxValPx,
+          minViewportPx: minVpPx,
+          maxViewportPx: maxVpPx,
+          rootFontPx,
+          useRem,
+        }),
+        error: null,
+      };
     } catch (err) {
-      return { data: null, error: err instanceof Error ? err.message : copy.invalidInputs };
+      return {
+        data: null,
+        error: err instanceof Error ? err.message : copy.invalidInputs,
+      };
     }
   }, [minValPx, maxValPx, minVpPx, maxVpPx, rootFontPx, useRem, copy.invalidInputs]);
 
+  const simulatedPx = useMemo(() => {
+    const low = Math.min(minValPx, maxValPx);
+    const high = Math.max(minValPx, maxValPx);
+    if (maxVpPx === minVpPx) return low;
+    const slope = (maxValPx - minValPx) / (maxVpPx - minVpPx);
+    const raw = minValPx + (simViewportPx - minVpPx) * slope;
+    return Number(Math.max(low, Math.min(high, raw)).toFixed(2));
+  }, [minValPx, maxValPx, minVpPx, maxVpPx, simViewportPx]);
+
   const remValue = Number((pxInput / Math.max(1, rootFontPx)).toFixed(4));
 
+  const presetLabels: Record<(typeof PRESETS)[number]["key"], string> = {
+    display: copy.presetDisplay,
+    heading: copy.presetHeading,
+    body: copy.presetBody,
+    spacing: copy.presetSpacing,
+  };
+
+  async function copyText(text: string, key: "css" | "rem", message: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      trackToolUsed("css-clamp-calculator");
+      showSnackbar(message, "success");
+    } catch {
+      showSnackbar(copy.copyFailed, "error");
+    }
+  }
+
+  function handleReset() {
+    setMinValPx(16);
+    setMaxValPx(40);
+    setMinVpPx(375);
+    setMaxVpPx(1440);
+    setRootFontPx(16);
+    setUseRem(true);
+    setSimViewportPx(900);
+    setPxInput(24);
+    setCopiedKey("");
+    showSnackbar(copy.resetDone, "info");
+  }
+
   return (
-    <div className={s.shell}>
+    <div className={`workspace-page page-width ${shared.toolkit} ${s.shell}`}>
       <ToolHeader
         title={copy.title}
         toolSlug="css-clamp-calculator"
         icon={<SlidersHorizontal size={22} />}
       />
 
-      <section className={s.card}>
-        <div className={s.grid4}>
-          <div className={s.field}>
-            <label className={s.label}>{copy.minSize}</label>
-            <input
+      <div className={`workspace-toolbar ${s.toolbar}`}>
+        <div className="toolbar-group">
+          <SegmentedTabs
+            size="sm"
+            ariaLabel={copy.unitLabel}
+            value={useRem ? "rem" : "px"}
+            onChange={(val) => setUseRem(val === "rem")}
+            options={[
+              { value: "rem", label: copy.unitRem },
+              { value: "px", label: copy.unitPx },
+            ]}
+          />
+        </div>
+
+        <div className="toolbar-group">
+          <span className={s.presetLabel}>{copy.presets}</span>
+          {PRESETS.map((preset) => (
+            <ActionButton
+              key={preset.key}
+              size="sm"
+              active={
+                minValPx === preset.minValPx &&
+                maxValPx === preset.maxValPx &&
+                minVpPx === preset.minVpPx &&
+                maxVpPx === preset.maxVpPx
+              }
+              onClick={() => {
+                setMinValPx(preset.minValPx);
+                setMaxValPx(preset.maxValPx);
+                setMinVpPx(preset.minVpPx);
+                setMaxVpPx(preset.maxVpPx);
+                setCopiedKey("");
+              }}
+            >
+              {presetLabels[preset.key]}
+            </ActionButton>
+          ))}
+          <ActionButton size="sm" variant="ghost" onClick={handleReset}>
+            <RotateCcw size={14} aria-hidden="true" />
+            {copy.reset}
+          </ActionButton>
+        </div>
+      </div>
+
+      <div className={s.grid2}>
+        <section className={s.card} aria-label={copy.parametersSection}>
+          <div className={s.cardHeader}>
+            <span className={s.sectionPill}>{copy.parametersSection}</span>
+          </div>
+
+          <div className={s.grid4}>
+            <TextField
+              variant="basic"
+              mono
               type="number"
-              className={s.input}
+              label={copy.minSize}
               value={minValPx}
               onChange={(e) => setMinValPx(Number(e.target.value))}
             />
-          </div>
-          <div className={s.field}>
-            <label className={s.label}>{copy.maxSize}</label>
-            <input
+            <TextField
+              variant="basic"
+              mono
               type="number"
-              className={s.input}
+              label={copy.maxSize}
               value={maxValPx}
               onChange={(e) => setMaxValPx(Number(e.target.value))}
             />
-          </div>
-          <div className={s.field}>
-            <label className={s.label}>{copy.minViewport}</label>
-            <input
+            <TextField
+              variant="basic"
+              mono
               type="number"
-              className={s.input}
+              label={copy.minViewport}
               value={minVpPx}
               onChange={(e) => setMinVpPx(Number(e.target.value))}
             />
-          </div>
-          <div className={s.field}>
-            <label className={s.label}>{copy.maxViewport}</label>
-            <input
+            <TextField
+              variant="basic"
+              mono
               type="number"
-              className={s.input}
+              label={copy.maxViewport}
               value={maxVpPx}
               onChange={(e) => setMaxVpPx(Number(e.target.value))}
             />
           </div>
-        </div>
 
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
-          <label style={{ fontSize: "0.84rem", fontWeight: 700 }}>
-            {copy.rootFontSize}{" "}
-            <input
+          <div className={s.rootRow}>
+            <TextField
+              variant="basic"
+              mono
               type="number"
               min={8}
               max={32}
-              className={s.input}
-              style={{ width: 80 }}
+              label={copy.rootFontSize}
               value={rootFontPx}
               onChange={(e) => setRootFontPx(Number(e.target.value) || 16)}
             />
-          </label>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", fontWeight: 700 }}>
-            <input type="checkbox" checked={useRem} onChange={(e) => setUseRem(e.target.checked)} />
-            {copy.outputInRem}
-          </label>
-        </div>
+          </div>
 
-        {clampResult.error ? (
-          <p style={{ color: "var(--error)", margin: 0 }}>{clampResult.error}</p>
-        ) : (
-          clampResult.data && (
+          {clampResult.data && (
             <div className={s.resultBanner}>
               <span className={s.codeVal}>{clampResult.data.css}</span>
               <ActionButton
                 variant="secondary"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(clampResult.data!.css);
-                  trackToolUsed("css-clamp-calculator");
-                  showSnackbar(copy.formulaCopied, "success");
-                }}
+                size="sm"
+                success={copiedKey === "css" && !!snackbar}
+                onClick={() =>
+                  void copyText(clampResult.data!.css, "css", copy.formulaCopied)
+                }
               >
-                <Copy size={14} /> {copy.copyCss}
+                {copiedKey === "css" && snackbar ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+                {copiedKey === "css" && snackbar ? copy.copied : copy.copyCss}
               </ActionButton>
             </div>
-          )
-        )}
+          )}
+        </section>
 
-        <div
-          style={{
-            padding: 16,
-            borderRadius: 12,
-            border: "1px solid var(--border)",
-            background: "var(--surface-inset)",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginBottom: 6 }}>
-            {copy.livePreview}
+        <section className={s.card} aria-label={copy.previewSection}>
+          <div className={s.cardHeader}>
+            <span className={`${s.sectionPill} ${s.sectionPillLilac}`}>
+              {copy.previewSection}
+            </span>
+            <span className={s.simBadge}>
+              {copy.computedAtViewport}: {simulatedPx}px
+            </span>
           </div>
-          <div style={{ fontSize: clampResult.data?.css ?? "24px", fontWeight: 800, lineHeight: 1.2 }}>
-            {copy.previewSample}
-          </div>
-        </div>
-      </section>
 
-      <section className={s.card}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center" }}>
-          <label style={{ fontSize: "0.86rem", fontWeight: 700 }}>
-            {copy.pxToRemConverter}{" "}
-            <input
-              type="number"
-              className={s.input}
-              style={{ width: 110 }}
-              value={pxInput}
-              onChange={(e) => setPxInput(Number(e.target.value))}
-            />{" "}
-            px = <strong>{remValue}rem</strong>
-          </label>
-        </div>
-      </section>
+          <div>
+            <div className={s.simHeader}>
+              <span className={s.fieldLabel}>{copy.simulatedViewport}</span>
+              <span className={s.simBadge}>{simViewportPx}px</span>
+            </div>
+            <RangeInput
+              min={320}
+              max={1920}
+              step={1}
+              value={simViewportPx}
+              aria-label={copy.simulatedViewport}
+              onChange={(e) => setSimViewportPx(Number(e.target.value))}
+            />
+          </div>
+
+          <div className={s.previewBox}>
+            <span className={s.previewLabel}>{copy.livePreview}</span>
+            <div
+              className={s.previewText}
+              style={{ fontSize: `${simulatedPx}px` }}
+            >
+              {copy.previewSample}
+            </div>
+          </div>
+
+          <div className={s.converterCard}>
+            <span className={s.fieldLabel}>{copy.pxToRemConverter}</span>
+            <div className={s.converterRow}>
+              <TextField
+                variant="basic"
+                mono
+                type="number"
+                label={copy.pxLabel}
+                fieldClassName={s.converterInput}
+                value={pxInput}
+                onChange={(e) => setPxInput(Number(e.target.value))}
+              />
+              <div className={s.converterResult}>
+                <span className={s.remVal}>{remValue}rem</span>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  success={copiedKey === "rem" && !!snackbar}
+                  title={copy.copyCss}
+                  onClick={() =>
+                    void copyText(`${remValue}rem`, "rem", copy.remCopied)
+                  }
+                >
+                  {copiedKey === "rem" && snackbar ? (
+                    <Check size={14} aria-hidden="true" />
+                  ) : (
+                    <Copy size={14} aria-hidden="true" />
+                  )}
+                </ActionButton>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <Alert
+        variant={clampResult.error ? "error" : "info"}
+        className={s.statusAlert}
+      >
+        {clampResult.error ||
+          copy.slopeInfo
+            .replace("{slope}", String(clampResult.data?.slopeVw ?? 0))
+            .replace("{root}", String(Math.max(1, rootFontPx || 16)))}
+      </Alert>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

@@ -1,0 +1,175 @@
+{
+  "heroLead": "Useful tools.",
+  "heroClosing": "Less effort.",
+  "heroSummary": "Edit and merge PDFs, resize and convert images, or format JSON right in your browser.",
+  "browseAllTools": "Browse All Tools",
+  "freeNoAccount": "Free to use. No account needed.",
+  "pillars": {
+    "studentsAudience": "For Students",
+    "studentsTitle": "Graduation & Thesis Planner",
+    "studentsDesc": "Plan remaining credits and track thesis milestones.",
+    "jobSeekersAudience": "For Job Seekers",
+    "jobSeekersTitle": "Image Compressor",
+    "jobSeekersDesc": "Shrink photos & IDs under portal limits.",
+    "creatorsAudience": "For Creators",
+    "creatorsTitle": "Screen Recorder",
+    "creatorsDesc": "Record crisp screen demos with audio.",
+    "developersAudience": "For Developers",
+    "developersTitle": "JSON Formatter",
+    "developersDesc": "Format, validate, and inspect payloads."
+  },
+  "quickAccess": {
+    "favorites": "Favorites",
+    "recents": "Recents",
+    "clearInSettings": "Clear in Settings",
+    "emptyFavorites": "No favorite tools yet. Open any tool and click the star icon in the header to pin it here.",
+    "emptyRecents": "No recently used tools yet."
+  },
+  "toolkits": {
+    "allToolkits": "All toolkits",
+    "switchToolkit": "Switch toolkit",
+    "workflows": "Common workflows",
+    "availableTools": "Available tools",
+    "shortcuts": "Shortcuts",
+    "title": "Pick a toolkit for what you're doing",
+    "subtitle": "Four quick starting points based on what you're working on today.",
+    "openPrefix": "Open"
+  },
+  "discovery": {
+    "title": "All Tools",
+    "subtitleTemplate": "{count} tools across {categories} categories"
+  },
+  "principles": {
+    "titleLine1": "Less in your way.",
+    "titleLine2": "More in your flow.",
+    "intro": "A useful tool should feel simple. So we’re building a toolkit that gets out of your way and lets you get on with it.",
+    "cta": "Find your flow",
+    "privacyTitle": "Your input. Your business.",
+    "privacyDesc": "Local utilities process your input on your device. IP inspection explains its network requests before you use its lookup and WebRTC checks.",
+    "localHeading": "What stays on your device",
+    "localDesc": "These tools process your files or text directly in your browser.",
+    "privacyLinkPrefix": "See the",
+    "privacyLinkLabel": "Privacy Policy",
+    "privacyLinkSuffix": "for when tools use network services or browser storage.",
+    "speedTitle": "Straight to the useful part.",
+    "speedDesc": "No accounts, subscriptions, or hoops. Just the tool you need, when you need it.",
+    "calmTitle": "A calmer kind of toolkit.",
+    "calmDesc": "Considered details, familiar shortcuts, and a little more room to think."
+  },
+  "smartDrop": {
+    "title": "Drop a file to find the right tool",
+    "description": "Files stay on this device.",
+    "label": "Smart file routing",
+    "buttonLabel": "Choose files",
+    "chooseAction": "Choose an action",
+    "removeFile": "Remove file",
+    "droppedFiles": "Dropped files",
+    "unnamedFile": "Unnamed file",
+    "checksumNote": "This file type supports checksum generation.",
+    "availableActions": "Available actions"
+  },
+  "audiences": {
+    "students": {
+      "name": "Student Toolkit",
+      "shortLabel": "For Students",
+      "headline": "From assignments to graduation.",
+      "description": "Write lab reports in LaTeX, format citations, plot graphs, and plan your path to graduation in your browser.",
+      "workflows": [
+        {
+          "title": "Write and cite a lab report",
+          "description": "Compile equations in LaTeX, format references, and compare draft revisions.",
+          "labels": [
+            "LaTeX Editor",
+            "Citation Generator",
+            "PDF Compare"
+          ]
+        },
+        {
+          "title": "Export clean lecture notes",
+          "description": "Draft in Markdown and export formatted PDF pages.",
+          "labels": [
+            "Markdown Editor",
+            "Markdown to PDF",
+            "Notes"
+          ]
+        }
+      ]
+    },
+    "job-seekers": {
+      "name": "Job Application Toolkit",
+      "shortLabel": "For Job Seekers",
+      "headline": "Prepare CVs, ID photos, and application PDFs in minutes.",
+      "description": "Build a CV, resize ID photos, protect KTP/KK scans, shrink PDFs under portal size limits, and track applications.",
+      "workflows": [
+        {
+          "title": "Build a single application PDF",
+          "description": "Convert your CV and combine supporting documents under size limits.",
+          "labels": [
+            "Word to PDF",
+            "Merge PDF",
+            "Compress PDF"
+          ]
+        },
+        {
+          "title": "Prepare portal-ready ID photos",
+          "description": "Convert iPhone shots, resize dimensions, and create ID photo sheets.",
+          "labels": [
+            "HEIC to JPG",
+            "Resize Photo",
+            "Pas Foto Studio"
+          ]
+        }
+      ]
+    },
+    "creators": {
+      "name": "Creator Toolkit",
+      "shortLabel": "For Creators",
+      "headline": "Prepare visuals, captions, campaign links, and recordings in your browser.",
+      "description": "Design LinkedIn carousels, compress images, annotate screenshots, record your screen, and format captions.",
+      "workflows": [
+        {
+          "title": "Ship lightweight web assets",
+          "description": "Annotate screenshots, compress images, and optimize SVGs before publishing.",
+          "labels": [
+            "Screenshot Studio",
+            "Compress Image",
+            "Optimize SVG"
+          ]
+        },
+        {
+          "title": "Record and transcribe demos",
+          "description": "Capture screen walkthroughs and turn audio into text.",
+          "labels": [
+            "Screen Recorder",
+            "Speech to Text"
+          ]
+        }
+      ]
+    },
+    "developers": {
+      "name": "Developer Toolkit",
+      "shortLabel": "For Developers",
+      "headline": "Debug payloads, queries, regex, and bug reports locally.",
+      "description": "Format JSON and SQL, decode JWTs, test regular expressions, encode Base64, diff text, and capture reproducible bug reports.",
+      "workflows": [
+        {
+          "title": "Inspect an API token or payload",
+          "description": "Decode URL or Base64 strings, inspect JWT claims, and format JSON.",
+          "labels": [
+            "Base64 & URL",
+            "Decode JWT",
+            "Format JSON"
+          ]
+        },
+        {
+          "title": "Capture reproducible bug reports",
+          "description": "Check network context and package complete bug reports.",
+          "labels": [
+            "IP & System",
+            "QA Bug Report"
+          ]
+        }
+      ]
+    }
+  }
+}

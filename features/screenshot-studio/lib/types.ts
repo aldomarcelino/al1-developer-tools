@@ -87,13 +87,18 @@ export const DECORATIVE_PRESET_SETTINGS: StudioSettings = {
 export const ANNOTATION_COLORS = [
   BRAND_COLORS.error,
   BRAND_COLORS.orange,
-  BRAND_COLORS.orange,
+  BRAND_COLORS.lime,
   BRAND_COLORS.green,
   BRAND_COLORS.lilac,
   BRAND_COLORS.ink,
 ] as const;
 
-export const CENSOR_COLORS = [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.lilac, BRAND_COLORS.surface] as const;
+export const CENSOR_COLORS = [
+  BRAND_COLORS.ink,
+  "#3f3f46",
+  BRAND_COLORS.lilac,
+  BRAND_COLORS.surface,
+] as const;
 
 export const SOLID_BACKGROUNDS = [
   { id: "slate", label: "Slate", value: BRAND_COLORS.lilac },

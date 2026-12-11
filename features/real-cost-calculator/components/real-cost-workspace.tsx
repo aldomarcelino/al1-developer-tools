@@ -61,316 +61,9 @@ import { ComparisonStudio } from "./comparison-studio";
 import { RealCostGuide } from "./real-cost-guide";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    defaultItemName: "Maintenance / Accessory",
-    optionBSuffix: "(Option B)",
-    duplicatedToast: "Scenario duplicated for comparison.",
-    heroAria: "Real Cost Calculator",
-    tagline: "Look beyond the price tag",
-    heroTitle: "Real Cost Calculator",
-    heroDesc:
-      "Discover what things really cost — beyond the price tag. Calculate Total Cost of Ownership, cost per use, working hours, installments, and break-even points locally.",
-    calculateBtn: "Calculate Real Cost",
-    compareBtn: "Compare Two Options",
-    loadExampleAria: "Load illustrative example",
-    loadExamplePlaceholder: "Load Example Scenario...",
-    exampleLabels: {
-      smartphone: "Smartphone (Illustrative)",
-      laptop: "Work Laptop (Illustrative)",
-      "coffee-machine": "Coffee Machine (Illustrative)",
-      motorcycle: "Commuter Motorcycle (Illustrative)",
-    } as Record<string, string>,
-    tagLayers: {
-      sticker: "Sticker Price",
-      visible: "Visible",
-      accMaint: "+ Accessories & Maintenance",
-      overTime: "Over Time",
-      subsEnergy: "+ Subscriptions & Energy",
-      recurring: "Recurring",
-      resale: "- Resale Value",
-      netRealCost: "Net Real Cost",
-    },
-    modeAria: "Calculation mode",
-    modes: {
-      ownership: "Real Ownership Cost",
-      "cost-per-use": "Cost Per Use",
-      "work-hours": "Work Hours",
-      "buy-rent-sub": "Buy vs Rent vs Sub",
-      installment: "Installment vs Cash",
-      subscription: "Subscriptions",
-    },
-    currencyAria: "Currency",
-    resetToast: "Calculator reset.",
-    resetBtn: "Reset",
-    inputsAria: "Cost inputs",
-    panelTitles: {
-      workHours: "Purchase & Income Inputs",
-      costPerUse: "Price & Usage Inputs",
-      ownership: "Quick Calculate",
-    },
-    localOnly: "Local only",
-    productCategory: "Product Category",
-    categoryLabels: {
-      smartphone: "Smartphone",
-      laptop: "Laptop & Computer",
-      motorcycle: "Motorcycle",
-      car: "Car",
-      clothing: "Clothing & Shoes",
-      appliances: "Home Appliances",
-      printer: "Printer",
-      "coffee-machine": "Coffee Machine",
-      subscription: "Subscription & Software",
-      custom: "Custom Product / Service",
-    } as Record<string, string>,
-    productName: "Product or Service Name",
-    purchasePrice: (symbol: string) => `Purchase Price (${symbol})`,
-    pricePlaceholderIdr: "e.g. 15.000.000",
-    pricePlaceholderDefault: "e.g. 1,200",
-    resaleValue: (symbol: string) => `Estimated Resale Value (${symbol})`,
-    ownershipDuration: (months: number, years: string) =>
-      `Ownership Duration (${months} months / ${years} yrs)`,
-    estMonthlyRecurring: "Est. Monthly Recurring",
-    usageFrequency: "Usage Frequency",
-    usageUnit: "Usage Unit",
-    usageUnits: {
-      day: "Uses / Day",
-      week: "Uses / Week",
-      month: "Uses / Month",
-      year: "Uses / Year",
-      total: "Total Lifetime Uses",
-    },
-    workHoursTitle: "Work Hours & Savings Timeline",
-    workHoursDesc:
-      "Convert price into working hours and months to save (income not saved by default)",
-    takeHomeIncome: "Take-Home Income",
-    incomeFrequency: "Income Frequency",
-    incomeFreqs: {
-      monthly: "Monthly",
-      weekly: "Weekly",
-      annual: "Annual",
-      hourly: "Hourly",
-    },
-    workingDaysPerWeek: "Working Days / Week",
-    workingHoursPerDay: "Working Hours / Day",
-    monthlyEssentialExpenses: "Monthly Essential Expenses",
-    existingSavings: "Existing Savings",
-    rememberIncome: "Remember income locally (off by default for privacy)",
-    advancedTitle: (count: number) => `Advanced Expense Items (${count}) & Modules`,
-    advancedDesc:
-      "One-time, recurring, maintenance, electricity, transport, and hypothetical opportunity cost",
-    customCostItems: "Custom Cost Items",
-    addExpense: "Add Expense",
-    freqOptions: {
-      "one-time": "One-Time",
-      daily: "Daily",
-      weekly: "Weekly",
-      monthly: "Monthly",
-      quarterly: "Quarterly",
-      annual: "Annual",
-    },
-    catOptions: {
-      accessories: "Accessories",
-      maintenance: "Maintenance",
-      consumables: "Consumables",
-      subscription: "Subscription",
-      energy: "Energy",
-      "one-time": "Tax / Fee",
-      other: "Other",
-    },
-    removeItemTitle: "Remove item",
-    includeEnergy: "Include Electricity / Energy Cost",
-    avgPower: "Avg Power (Watts)",
-    hoursPerDay: "Hours / Day",
-    tariffKwh: "Tariff / kWh",
-    exploreOpportunity: "Explore Hypothetical Opportunity Cost (shown separately)",
-    hypotheticalReturn: "Hypothetical Annual Return (%)",
-    resultsAria: "Real Cost Results",
-    beyondPriceTag: "Beyond the Price Tag",
-    estNetOwnershipCost: "Estimated Net Ownership Cost",
-    stickerPricePrefix: "Sticker price:",
-    netDiffLabel: "Net difference:",
-    monthlyEquivalent: "Monthly Equivalent",
-    costPerUse: "Cost Per Use",
-    additionalExpenses: "Additional Expenses",
-    workHoursRequired: "Work Hours Required",
-    workHoursValue: (hrs: string, days: string) => `${hrs} hrs (${days} d)`,
-    enterIncome: "Enter income",
-    savingsTimelinePrefix: "Estimated savings timeline:",
-    savingsMonths: (months: string) => `${months} months`,
-    savingsTimelineSuffix: "based on your available monthly savings.",
-    opportunityTitle: "Hypothetical Opportunity Cost (not guaranteed):",
-    opportunityBody: (price: string, rate: number, years: string, fv: string, growth: string) =>
-      `Investing ${price} at ${rate}%/yr over ${years} yrs would equal ${fv} (forgone growth: ${growth}).`,
-    howCalculatedTitle: "How this is calculated",
-    howCalculatedDesc: "Transparent formula & breakdown",
-    formulaLabel: "Formula:",
-    formulaText: "Purchase Price + Additional Expenses - Resale Value = Net Ownership Cost",
-    formulaDisclaimer: "Results are estimates based solely on your entered assumptions.",
-    pdfToast: "PDF report exported.",
-    pdfBtn: "PDF Report",
-    csvBtn: "CSV",
-    jsonBtn: "JSON Backup",
-    clearedToast: "Local data cleared.",
-    deleteDataBtn: "Delete Data",
-  },
-  id: {
-    defaultItemName: "Perawatan / Aksesori",
-    optionBSuffix: "(Opsi B)",
-    duplicatedToast: "Skenario diduplikasi untuk perbandingan.",
-    heroAria: "Kalkulator Biaya Nyata",
-    tagline: "Lihat lebih dari sekadar label harga",
-    heroTitle: "Kalkulator Biaya Nyata",
-    heroDesc:
-      "Cari tahu berapa biaya sebenarnya — di balik label harga. Hitung Total Biaya Kepemilikan, biaya per pemakaian, jam kerja, cicilan, dan titik impas secara lokal.",
-    calculateBtn: "Hitung Biaya Nyata",
-    compareBtn: "Bandingkan Dua Opsi",
-    loadExampleAria: "Muat contoh skenario",
-    loadExamplePlaceholder: "Muat Contoh Skenario...",
-    exampleLabels: {
-      smartphone: "Smartphone (Contoh)",
-      laptop: "Laptop Kerja (Contoh)",
-      "coffee-machine": "Mesin Kopi (Contoh)",
-      motorcycle: "Motor Harian (Contoh)",
-    } as Record<string, string>,
-    tagLayers: {
-      sticker: "Harga Label",
-      visible: "Terlihat",
-      accMaint: "+ Aksesori & Perawatan",
-      overTime: "Seiring Waktu",
-      subsEnergy: "+ Langganan & Listrik",
-      recurring: "Rutin",
-      resale: "- Nilai Jual Kembali",
-      netRealCost: "Biaya Nyata Bersih",
-    },
-    modeAria: "Mode perhitungan",
-    modes: {
-      ownership: "Biaya Kepemilikan Nyata",
-      "cost-per-use": "Biaya per Pemakaian",
-      "work-hours": "Jam Kerja",
-      "buy-rent-sub": "Beli vs Sewa vs Langganan",
-      installment: "Cicilan vs Tunai",
-      subscription: "Langganan",
-    },
-    currencyAria: "Mata uang",
-    resetToast: "Kalkulator direset.",
-    resetBtn: "Reset",
-    inputsAria: "Input biaya",
-    panelTitles: {
-      workHours: "Input Pembelian & Penghasilan",
-      costPerUse: "Input Harga & Pemakaian",
-      ownership: "Hitung Cepat",
-    },
-    localOnly: "Lokal saja",
-    productCategory: "Kategori Produk",
-    categoryLabels: {
-      smartphone: "Smartphone",
-      laptop: "Laptop & Komputer",
-      motorcycle: "Sepeda Motor",
-      car: "Mobil",
-      clothing: "Pakaian & Sepatu",
-      appliances: "Peralatan Rumah Tangga",
-      printer: "Printer",
-      "coffee-machine": "Mesin Kopi",
-      subscription: "Langganan & Perangkat Lunak",
-      custom: "Produk / Layanan Kustom",
-    } as Record<string, string>,
-    productName: "Nama Produk atau Layanan",
-    purchasePrice: (symbol: string) => `Harga Beli (${symbol})`,
-    pricePlaceholderIdr: "mis. 15.000.000",
-    pricePlaceholderDefault: "mis. 1,200",
-    resaleValue: (symbol: string) => `Perkiraan Nilai Jual Kembali (${symbol})`,
-    ownershipDuration: (months: number, years: string) =>
-      `Lama Kepemilikan (${months} bulan / ${years} thn)`,
-    estMonthlyRecurring: "Perkiraan Biaya Rutin / Bln",
-    usageFrequency: "Frekuensi Pemakaian",
-    usageUnit: "Satuan Pemakaian",
-    usageUnits: {
-      day: "Pakai / Hari",
-      week: "Pakai / Minggu",
-      month: "Pakai / Bulan",
-      year: "Pakai / Tahun",
-      total: "Total Pemakaian",
-    },
-    workHoursTitle: "Jam Kerja & Estimasi Waktu Menabung",
-    workHoursDesc:
-      "Konversi harga ke jam kerja dan bulan menabung (penghasilan tidak disimpan secara default)",
-    takeHomeIncome: "Penghasilan Bersih",
-    incomeFrequency: "Periode Penghasilan",
-    incomeFreqs: {
-      monthly: "Bulanan",
-      weekly: "Mingguan",
-      annual: "Tahunan",
-      hourly: "Per Jam",
-    },
-    workingDaysPerWeek: "Hari Kerja / Minggu",
-    workingHoursPerDay: "Jam Kerja / Hari",
-    monthlyEssentialExpenses: "Pengeluaran Pokok Bulanan",
-    existingSavings: "Tabungan Saat Ini",
-    rememberIncome: "Simpan penghasilan secara lokal (nonaktif secara default demi privasi)",
-    advancedTitle: (count: number) => `Item Pengeluaran Lanjutan (${count}) & Modul`,
-    advancedDesc:
-      "Biaya sekali bayar, rutin, perawatan, listrik, transportasi, dan biaya peluang hipotetis",
-    customCostItems: "Item Biaya Kustom",
-    addExpense: "Tambah Biaya",
-    freqOptions: {
-      "one-time": "Sekali Bayar",
-      daily: "Harian",
-      weekly: "Mingguan",
-      monthly: "Bulanan",
-      quarterly: "Triwulanan",
-      annual: "Tahunan",
-    },
-    catOptions: {
-      accessories: "Aksesori",
-      maintenance: "Perawatan",
-      consumables: "Bahan Habis Pakai",
-      subscription: "Langganan",
-      energy: "Energi / Listrik",
-      "one-time": "Pajak / Biaya Admin",
-      other: "Lainnya",
-    },
-    removeItemTitle: "Hapus item",
-    includeEnergy: "Sertakan Biaya Listrik / Energi",
-    avgPower: "Daya Rata-rata (Watt)",
-    hoursPerDay: "Jam / Hari",
-    tariffKwh: "Tarif / kWh",
-    exploreOpportunity: "Hitung Biaya Peluang Hipotetis (ditampilkan terpisah)",
-    hypotheticalReturn: "Perkiraan Imbal Hasil Tahunan (%)",
-    resultsAria: "Hasil Biaya Nyata",
-    beyondPriceTag: "Di Balik Label Harga",
-    estNetOwnershipCost: "Perkiraan Biaya Kepemilikan Bersih",
-    stickerPricePrefix: "Harga label:",
-    netDiffLabel: "Selisih bersih:",
-    monthlyEquivalent: "Rata-rata per Bulan",
-    costPerUse: "Biaya per Pemakaian",
-    additionalExpenses: "Biaya Tambahan",
-    workHoursRequired: "Jam Kerja yang Dibutuhkan",
-    workHoursValue: (hrs: string, days: string) => `${hrs} jam (${days} hr)`,
-    enterIncome: "Isi penghasilan",
-    savingsTimelinePrefix: "Perkiraan waktu menabung:",
-    savingsMonths: (months: string) => `${months} bulan`,
-    savingsTimelineSuffix: "berdasarkan sisa tabungan bulanan Anda.",
-    opportunityTitle: "Biaya Peluang Hipotetis (tidak dijamin):",
-    opportunityBody: (price: string, rate: number, years: string, fv: string, growth: string) =>
-      `Menginvestasikan ${price} dengan imbal hasil ${rate}%/thn selama ${years} thn berpotensi menjadi ${fv} (potensi pertumbuhan: ${growth}).`,
-    howCalculatedTitle: "Cara perhitungannya",
-    howCalculatedDesc: "Rumus & rincian transparan",
-    formulaLabel: "Rumus:",
-    formulaText: "Harga Beli + Biaya Tambahan - Nilai Jual Kembali = Biaya Kepemilikan Bersih",
-    formulaDisclaimer: "Hasil merupakan estimasi berdasarkan asumsi yang Anda masukkan.",
-    pdfToast: "Laporan PDF berhasil diekspor.",
-    pdfBtn: "Laporan PDF",
-    csvBtn: "CSV",
-    jsonBtn: "Cadangan JSON",
-    clearedToast: "Data lokal dihapus.",
-    deleteDataBtn: "Hapus Data",
-  },
-} as const;
-
 export function RealCostWorkspace() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.realCostCalculator.workspace;
   const [store, setStore] = useState<RealCostStore>(() => {
     const def = createDefaultScenario();
     return { version: 1, activeId: def.id, scenarios: [def] };
@@ -436,7 +129,7 @@ export function RealCostWorkspace() {
   const handleAddCostItem = () => {
     const newItem: CostItem = {
       id: createScenarioId("ci"),
-      name: copy.defaultItemName,
+      name: c.defaultItemName,
       category: "maintenance",
       amount: 0,
       frequency: "annual",
@@ -449,7 +142,7 @@ export function RealCostWorkspace() {
     const copyScenario: CostScenario = {
       ...activeScenario,
       id: createScenarioId("rc"),
-      name: `${activeScenario.name} ${copy.optionBSuffix}`,
+      name: `${activeScenario.name} ${c.optionBSuffix}`,
       updatedAt: Date.now(),
     };
     setStore((prev) => ({
@@ -457,7 +150,7 @@ export function RealCostWorkspace() {
       activeId: copyScenario.id,
       scenarios: [...prev.scenarios, copyScenario],
     }));
-    showSnackbar(copy.duplicatedToast, "success");
+    showSnackbar(c.duplicatedToast, "success");
   };
 
   const cur = activeScenario.currency;
@@ -465,37 +158,37 @@ export function RealCostWorkspace() {
   return (
     <main className={`workspace-page page-width ${styles.workspace}`}>
       {/* Compact Geometric Price-Tag Hero */}
-      <section className={styles.heroCard} aria-label={copy.heroAria}>
+      <section className={styles.heroCard} aria-label={c.heroAria}>
         <div className={styles.heroCopy}>
           <span className={styles.taglinePill}>
             <Tag size={13} aria-hidden="true" />
-            {copy.tagline}
+            {c.tagline}
           </span>
-          <h1 className={styles.heroTitle}>{copy.heroTitle}</h1>
-          <p className={styles.heroDesc}>{copy.heroDesc}</p>
+          <h1 className={styles.heroTitle}>{c.heroTitle}</h1>
+          <p className={styles.heroDesc}>{c.heroDesc}</p>
           <div className={styles.heroActions}>
             <ActionButton
               variant="primary"
               size="sm"
               onClick={() => calcRef.current?.scrollIntoView({ behavior: "smooth" })}
             >
-              <Calculator size={15} /> {copy.calculateBtn}
+              <Calculator size={15} /> {c.calculateBtn}
             </ActionButton>
             <ActionButton
               size="sm"
               onClick={() => compareRef.current?.scrollIntoView({ behavior: "smooth" })}
             >
-              <Scale size={15} /> {copy.compareBtn}
+              <Scale size={15} /> {c.compareBtn}
             </ActionButton>
             <CustomSelect
-              ariaLabel={copy.loadExampleAria}
+              ariaLabel={c.loadExampleAria}
               value=""
               onChange={handleLoadExample}
               options={[
-                { value: "", label: copy.loadExamplePlaceholder },
+                { value: "", label: c.loadExamplePlaceholder },
                 ...ILLUSTRATIVE_EXAMPLES.map((ex) => ({
                   value: ex.id,
-                  label: copy.exampleLabels[ex.id] ?? ex.label,
+                  label: (c.exampleLabels as Record<string, string>)[ex.id] ?? ex.label,
                 })),
               ]}
             />
@@ -505,20 +198,20 @@ export function RealCostWorkspace() {
         {/* Geometric Layered Price Tag Illustration */}
         <div className={styles.priceTagVisual} aria-hidden="true">
           <div className={styles.tagLayer} style={{ background: "var(--palette-lime)" }}>
-            <span>{copy.tagLayers.sticker}</span>
-            <span>{copy.tagLayers.visible}</span>
+            <span>{c.tagLayers.sticker}</span>
+            <span>{c.tagLayers.visible}</span>
           </div>
           <div className={styles.tagLayer} style={{ background: "var(--palette-orange)" }}>
-            <span>{copy.tagLayers.accMaint}</span>
-            <span>{copy.tagLayers.overTime}</span>
+            <span>{c.tagLayers.accMaint}</span>
+            <span>{c.tagLayers.overTime}</span>
           </div>
           <div className={styles.tagLayer} style={{ background: "var(--palette-lilac)" }}>
-            <span>{copy.tagLayers.subsEnergy}</span>
-            <span>{copy.tagLayers.recurring}</span>
+            <span>{c.tagLayers.subsEnergy}</span>
+            <span>{c.tagLayers.recurring}</span>
           </div>
           <div className={styles.tagLayer} style={{ background: "var(--palette-green)" }}>
-            <span>{copy.tagLayers.resale}</span>
-            <span>{copy.tagLayers.netRealCost}</span>
+            <span>{c.tagLayers.resale}</span>
+            <span>{c.tagLayers.netRealCost}</span>
           </div>
         </div>
       </section>
@@ -527,27 +220,27 @@ export function RealCostWorkspace() {
       <div className={styles.toolbar} ref={calcRef}>
         <SegmentedTabs<CalculationMode>
           size="sm"
-          ariaLabel={copy.modeAria}
+          ariaLabel={c.modeAria}
           value={mode}
           onChange={setMode}
           options={[
-            { value: "ownership", label: copy.modes.ownership },
-            { value: "cost-per-use", label: copy.modes["cost-per-use"] },
-            { value: "work-hours", label: copy.modes["work-hours"] },
-            { value: "buy-rent-sub", label: copy.modes["buy-rent-sub"] },
-            { value: "installment", label: copy.modes.installment },
-            { value: "subscription", label: copy.modes.subscription },
+            { value: "ownership", label: (c.modes as Record<string, string>).ownership },
+            { value: "cost-per-use", label: (c.modes as Record<string, string>)["cost-per-use"] },
+            { value: "work-hours", label: (c.modes as Record<string, string>)["work-hours"] },
+            { value: "buy-rent-sub", label: (c.modes as Record<string, string>)["buy-rent-sub"] },
+            { value: "installment", label: (c.modes as Record<string, string>).installment },
+            { value: "subscription", label: (c.modes as Record<string, string>).subscription },
           ]}
         />
 
         <div className={styles.toolbarGroup}>
           <CustomSelect
-            ariaLabel={copy.currencyAria}
+            ariaLabel={c.currencyAria}
             value={cur}
             onChange={(v) => updateScenario((s) => ({ ...s, currency: v as CurrencyCode }))}
-            options={Object.values(CURRENCIES).map((c) => ({
-              value: c.code,
-              label: `${c.code} (${c.symbol})`,
+            options={Object.values(CURRENCIES).map((curr) => ({
+              value: curr.code,
+              label: `${curr.code} (${curr.symbol})`,
             }))}
           />
           <ActionButton
@@ -560,10 +253,10 @@ export function RealCostWorkspace() {
                 activeId: fresh.id,
                 scenarios: [fresh, ...prev.scenarios.slice(1)],
               }));
-              showSnackbar(copy.resetToast, "info");
+              showSnackbar(c.resetToast, "info");
             }}
           >
-            <RotateCcw size={14} /> {copy.resetBtn}
+            <RotateCcw size={14} /> {c.resetBtn}
           </ActionButton>
         </div>
       </div>
@@ -587,24 +280,24 @@ export function RealCostWorkspace() {
       {(mode === "ownership" || mode === "cost-per-use" || mode === "work-hours") && (
         <div className={styles.mainGrid}>
           {/* Left Panel — Inputs */}
-          <section className={styles.panel} aria-label={copy.inputsAria}>
+          <section className={styles.panel} aria-label={c.inputsAria}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
                 <span className={styles.geoSquare} aria-hidden="true" />
                 {mode === "work-hours"
-                  ? copy.panelTitles.workHours
+                  ? c.panelTitles.workHours
                   : mode === "cost-per-use"
-                    ? copy.panelTitles.costPerUse
-                    : copy.panelTitles.ownership}
+                    ? c.panelTitles.costPerUse
+                    : c.panelTitles.ownership}
               </h2>
               <span style={{ fontSize: "12px", color: "var(--muted)", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                <ShieldCheck size={13} /> {copy.localOnly}
+                <ShieldCheck size={13} /> {c.localOnly}
               </span>
             </div>
 
             <div className={styles.grid2}>
               <CustomSelect
-                label={copy.productCategory}
+                label={c.productCategory}
                 layout="stacked"
                 value={activeScenario.category}
                 onChange={(v) =>
@@ -612,11 +305,11 @@ export function RealCostWorkspace() {
                 }
                 options={CATEGORY_PRESETS.map((p) => ({
                   value: p.id,
-                  label: copy.categoryLabels[p.id] ?? p.label,
+                  label: (c.categoryLabels as Record<string, string>)[p.id] ?? p.label,
                 }))}
               />
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-name">{copy.productName}</label>
+                <label className={styles.label} htmlFor="rc-name">{c.productName}</label>
                 <input
                   id="rc-name"
                   type="text"
@@ -630,14 +323,14 @@ export function RealCostWorkspace() {
             <div className={styles.grid2}>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="rc-price">
-                  {copy.purchasePrice(CURRENCIES[cur].symbol)}
+                  {c.purchasePrice.replace("{symbol}", CURRENCIES[cur].symbol)}
                 </label>
                 <input
                   id="rc-price"
                   type="text"
                   inputMode="decimal"
                   className={styles.input}
-                  placeholder={cur === "IDR" ? copy.pricePlaceholderIdr : copy.pricePlaceholderDefault}
+                  placeholder={cur === "IDR" ? c.pricePlaceholderIdr : c.pricePlaceholderDefault}
                   value={priceDraft}
                   onChange={(e) => {
                     setPriceDraft(e.target.value);
@@ -651,7 +344,7 @@ export function RealCostWorkspace() {
 
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="rc-resale">
-                  {copy.resaleValue(CURRENCIES[cur].symbol)}
+                  {c.resaleValue.replace("{symbol}", CURRENCIES[cur].symbol)}
                 </label>
                 <input
                   id="rc-resale"
@@ -674,10 +367,9 @@ export function RealCostWorkspace() {
             <div className={styles.field}>
               <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
                 <label className={styles.label} htmlFor="rc-dur">
-                  {copy.ownershipDuration(
-                    activeScenario.durationMonths,
-                    (activeScenario.durationMonths / 12).toFixed(1)
-                  )}
+                  {c.ownershipDuration
+                    .replace("{months}", String(activeScenario.durationMonths))
+                    .replace("{years}", (activeScenario.durationMonths / 12).toFixed(1))}
                 </label>
               </div>
               <RangeInput
@@ -696,7 +388,7 @@ export function RealCostWorkspace() {
 
             <div className={styles.grid3}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-rec">{copy.estMonthlyRecurring}</label>
+                <label className={styles.label} htmlFor="rc-rec">{c.estMonthlyRecurring}</label>
                 <NumberInput
                   id="rc-rec"
                   className={styles.input}
@@ -712,7 +404,7 @@ export function RealCostWorkspace() {
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-use-q">{copy.usageFrequency}</label>
+                <label className={styles.label} htmlFor="rc-use-q">{c.usageFrequency}</label>
                 <NumberInput
                   id="rc-use-q"
                   className={styles.input}
@@ -728,7 +420,7 @@ export function RealCostWorkspace() {
               </div>
 
               <CustomSelect
-                label={copy.usageUnit}
+                label={c.usageUnit}
                 layout="stacked"
                 value={activeScenario.usage.unit}
                 onChange={(v) =>
@@ -738,11 +430,11 @@ export function RealCostWorkspace() {
                   }))
                 }
                 options={[
-                  { value: "day", label: copy.usageUnits.day },
-                  { value: "week", label: copy.usageUnits.week },
-                  { value: "month", label: copy.usageUnits.month },
-                  { value: "year", label: copy.usageUnits.year },
-                  { value: "total", label: copy.usageUnits.total },
+                  { value: "day", label: (c.usageUnits as Record<string, string>).day },
+                  { value: "week", label: (c.usageUnits as Record<string, string>).week },
+                  { value: "month", label: (c.usageUnits as Record<string, string>).month },
+                  { value: "year", label: (c.usageUnits as Record<string, string>).year },
+                  { value: "total", label: (c.usageUnits as Record<string, string>).total },
                 ]}
               />
             </div>
@@ -750,14 +442,14 @@ export function RealCostWorkspace() {
             {/* Work Hours Income Context */}
             <Accordion
               open={mode === "work-hours" ? true : undefined}
-              title={copy.workHoursTitle}
-              description={copy.workHoursDesc}
+              title={c.workHoursTitle}
+              description={c.workHoursDesc}
               icon={<Clock size={15} />}
             >
               <div className={styles.field} style={{ gap: "10px" }}>
                 <div className={styles.grid2}>
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.takeHomeIncome}</label>
+                    <label className={styles.label}>{c.takeHomeIncome}</label>
                     <NumberInput
                       className={styles.input}
                       min={0}
@@ -774,7 +466,7 @@ export function RealCostWorkspace() {
                     />
                   </div>
                   <CustomSelect
-                    label={copy.incomeFrequency}
+                    label={c.incomeFrequency}
                     layout="stacked"
                     value={activeScenario.income.incomeFrequency}
                     onChange={(v) =>
@@ -784,14 +476,14 @@ export function RealCostWorkspace() {
                       }))
                     }
                     options={[
-                      { value: "monthly", label: copy.incomeFreqs.monthly },
-                      { value: "weekly", label: copy.incomeFreqs.weekly },
-                      { value: "annual", label: copy.incomeFreqs.annual },
-                      { value: "hourly", label: copy.incomeFreqs.hourly },
+                      { value: "monthly", label: (c.incomeFreqs as Record<string, string>).monthly },
+                      { value: "weekly", label: (c.incomeFreqs as Record<string, string>).weekly },
+                      { value: "annual", label: (c.incomeFreqs as Record<string, string>).annual },
+                      { value: "hourly", label: (c.incomeFreqs as Record<string, string>).hourly },
                     ]}
                   />
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.workingDaysPerWeek}</label>
+                    <label className={styles.label}>{c.workingDaysPerWeek}</label>
                     <NumberInput
                       className={styles.input}
                       min={1}
@@ -809,7 +501,7 @@ export function RealCostWorkspace() {
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.workingHoursPerDay}</label>
+                    <label className={styles.label}>{c.workingHoursPerDay}</label>
                     <NumberInput
                       className={styles.input}
                       min={1}
@@ -827,7 +519,7 @@ export function RealCostWorkspace() {
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.monthlyEssentialExpenses}</label>
+                    <label className={styles.label}>{c.monthlyEssentialExpenses}</label>
                     <NumberInput
                       className={styles.input}
                       min={0}
@@ -844,7 +536,7 @@ export function RealCostWorkspace() {
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.existingSavings}</label>
+                    <label className={styles.label}>{c.existingSavings}</label>
                     <NumberInput
                       className={styles.input}
                       min={0}
@@ -871,21 +563,21 @@ export function RealCostWorkspace() {
                       }))
                     }
                   />
-                  <span>{copy.rememberIncome}</span>
+                  <span>{c.rememberIncome}</span>
                 </label>
               </div>
             </Accordion>
 
             {/* Advanced Mode: Custom Cost Items + Energy + Transport + Opportunity */}
             <Accordion
-              title={copy.advancedTitle(activeScenario.costItems.length)}
-              description={copy.advancedDesc}
+              title={c.advancedTitle.replace("{count}", String(activeScenario.costItems.length))}
+              description={c.advancedDesc}
             >
               <div className={styles.field} style={{ gap: "12px" }}>
                 <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
-                  <span className={styles.label}>{copy.customCostItems}</span>
+                  <span className={styles.label}>{c.customCostItems}</span>
                   <ActionButton size="sm" onClick={handleAddCostItem}>
-                    <Plus size={14} /> {copy.addExpense}
+                    <Plus size={14} /> {c.addExpense}
                   </ActionButton>
                 </div>
 
@@ -898,8 +590,8 @@ export function RealCostWorkspace() {
                       onChange={(e) =>
                         updateScenario((s) => ({
                           ...s,
-                          costItems: s.costItems.map((c) =>
-                            c.id === item.id ? { ...c, name: e.target.value } : c
+                          costItems: s.costItems.map((ci) =>
+                            ci.id === item.id ? { ...ci, name: e.target.value } : ci
                           ),
                         }))
                       }
@@ -911,8 +603,8 @@ export function RealCostWorkspace() {
                       onChange={(e) =>
                         updateScenario((s) => ({
                           ...s,
-                          costItems: s.costItems.map((c) =>
-                            c.id === item.id ? { ...c, amount: Math.max(0, Number(e.target.value) || 0) } : c
+                          costItems: s.costItems.map((ci) =>
+                            ci.id === item.id ? { ...ci, amount: Math.max(0, Number(e.target.value) || 0) } : ci
                           ),
                         }))
                       }
@@ -922,18 +614,18 @@ export function RealCostWorkspace() {
                       onChange={(v) =>
                         updateScenario((s) => ({
                           ...s,
-                          costItems: s.costItems.map((c) =>
-                            c.id === item.id ? { ...c, frequency: v as CostFrequency } : c
+                          costItems: s.costItems.map((ci) =>
+                            ci.id === item.id ? { ...ci, frequency: v as CostFrequency } : ci
                           ),
                         }))
                       }
                       options={[
-                        { value: "one-time", label: copy.freqOptions["one-time"] },
-                        { value: "daily", label: copy.freqOptions.daily },
-                        { value: "weekly", label: copy.freqOptions.weekly },
-                        { value: "monthly", label: copy.freqOptions.monthly },
-                        { value: "quarterly", label: copy.freqOptions.quarterly },
-                        { value: "annual", label: copy.freqOptions.annual },
+                        { value: "one-time", label: (c.freqOptions as Record<string, string>)["one-time"] },
+                        { value: "daily", label: (c.freqOptions as Record<string, string>).daily },
+                        { value: "weekly", label: (c.freqOptions as Record<string, string>).weekly },
+                        { value: "monthly", label: (c.freqOptions as Record<string, string>).monthly },
+                        { value: "quarterly", label: (c.freqOptions as Record<string, string>).quarterly },
+                        { value: "annual", label: (c.freqOptions as Record<string, string>).annual },
                       ]}
                     />
                     <CustomSelect
@@ -941,30 +633,30 @@ export function RealCostWorkspace() {
                       onChange={(v) =>
                         updateScenario((s) => ({
                           ...s,
-                          costItems: s.costItems.map((c) =>
-                            c.id === item.id ? { ...c, category: v as CostItemCategory } : c
+                          costItems: s.costItems.map((ci) =>
+                            ci.id === item.id ? { ...ci, category: v as CostItemCategory } : ci
                           ),
                         }))
                       }
                       options={[
-                        { value: "accessories", label: copy.catOptions.accessories },
-                        { value: "maintenance", label: copy.catOptions.maintenance },
-                        { value: "consumables", label: copy.catOptions.consumables },
-                        { value: "subscription", label: copy.catOptions.subscription },
-                        { value: "energy", label: copy.catOptions.energy },
-                        { value: "one-time", label: copy.catOptions["one-time"] },
-                        { value: "other", label: copy.catOptions.other },
+                        { value: "accessories", label: (c.catOptions as Record<string, string>).accessories },
+                        { value: "maintenance", label: (c.catOptions as Record<string, string>).maintenance },
+                        { value: "consumables", label: (c.catOptions as Record<string, string>).consumables },
+                        { value: "subscription", label: (c.catOptions as Record<string, string>).subscription },
+                        { value: "energy", label: (c.catOptions as Record<string, string>).energy },
+                        { value: "one-time", label: (c.catOptions as Record<string, string>)["one-time"] },
+                        { value: "other", label: (c.catOptions as Record<string, string>).other },
                       ]}
                     />
                     <ActionButton
                       size="sm"
                       iconOnly
                       dangerHover
-                      title={copy.removeItemTitle}
+                      title={c.removeItemTitle}
                       onClick={() =>
                         updateScenario((s) => ({
                           ...s,
-                          costItems: s.costItems.filter((c) => c.id !== item.id),
+                          costItems: s.costItems.filter((ci) => ci.id !== item.id),
                         }))
                       }
                     >
@@ -984,12 +676,12 @@ export function RealCostWorkspace() {
                       }))
                     }
                   />
-                  <span>{copy.includeEnergy}</span>
+                  <span>{c.includeEnergy}</span>
                 </label>
                 {activeScenario.energy.enabled && (
                   <div className={styles.grid3}>
                     <div className={styles.field}>
-                      <label className={styles.label}>{copy.avgPower}</label>
+                      <label className={styles.label}>{c.avgPower}</label>
                       <NumberInput
                         className={styles.input}
                         value={activeScenario.energy.watts}
@@ -1002,7 +694,7 @@ export function RealCostWorkspace() {
                       />
                     </div>
                     <div className={styles.field}>
-                      <label className={styles.label}>{copy.hoursPerDay}</label>
+                      <label className={styles.label}>{c.hoursPerDay}</label>
                       <NumberInput
                         className={styles.input}
                         value={activeScenario.energy.hoursPerDay}
@@ -1015,7 +707,7 @@ export function RealCostWorkspace() {
                       />
                     </div>
                     <div className={styles.field}>
-                      <label className={styles.label}>{copy.tariffKwh}</label>
+                      <label className={styles.label}>{c.tariffKwh}</label>
                       <NumberInput
                         className={styles.input}
                         value={activeScenario.energy.pricePerKwh}
@@ -1041,11 +733,11 @@ export function RealCostWorkspace() {
                       }))
                     }
                   />
-                  <span>{copy.exploreOpportunity}</span>
+                  <span>{c.exploreOpportunity}</span>
                 </label>
                 {activeScenario.opportunity.enabled && (
                   <div className={styles.field}>
-                    <label className={styles.label}>{copy.hypotheticalReturn}</label>
+                    <label className={styles.label}>{c.hypotheticalReturn}</label>
                     <NumberInput
                       className={styles.input}
                       value={activeScenario.opportunity.annualReturnRate}
@@ -1066,22 +758,22 @@ export function RealCostWorkspace() {
           </section>
 
           {/* Right Panel — Sticky Live Results */}
-          <section className={`${styles.panel} ${styles.stickyResults}`} aria-label={copy.resultsAria}>
+          <section className={`${styles.panel} ${styles.stickyResults}`} aria-label={c.resultsAria}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
                 <span className={styles.geoSquare} aria-hidden="true" />
-                {copy.beyondPriceTag}
+                {c.beyondPriceTag}
               </h2>
             </div>
 
             <div className={styles.realCostHeroBox}>
-              <span className={styles.realCostLabel}>{copy.estNetOwnershipCost}</span>
+              <span className={styles.realCostLabel}>{c.estNetOwnershipCost}</span>
               <span className={styles.realCostValue}>
                 {formatCurrency(result.netOwnershipCost, cur)}
               </span>
               <span className={styles.realCostDelta}>
-                {copy.stickerPricePrefix} {formatCurrency(result.purchasePrice, cur)} ·{" "}
-                {copy.netDiffLabel} {result.additionalNetCost >= 0 ? "+" : ""}
+                {c.stickerPricePrefix} {formatCurrency(result.purchasePrice, cur)} ·{" "}
+                {c.netDiffLabel} {result.additionalNetCost >= 0 ? "+" : ""}
                 {formatCurrency(result.additionalNetCost, cur)} (
                 {result.additionalCostPercent >= 0 ? "+" : ""}
                 {result.additionalCostPercent.toFixed(1)}%)
@@ -1090,32 +782,31 @@ export function RealCostWorkspace() {
 
             <div className={styles.metricsGrid}>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>{copy.monthlyEquivalent}</span>
+                <span className={styles.metricLabel}>{c.monthlyEquivalent}</span>
                 <span className={styles.metricValue}>
                   {formatCurrency(result.monthlyEquivalent, cur)}
                 </span>
               </div>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>{copy.costPerUse}</span>
+                <span className={styles.metricLabel}>{c.costPerUse}</span>
                 <span className={styles.metricValue}>
                   {result.costPerUse !== null ? formatCurrency(result.costPerUse, cur) : "—"}
                 </span>
               </div>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>{copy.additionalExpenses}</span>
+                <span className={styles.metricLabel}>{c.additionalExpenses}</span>
                 <span className={styles.metricValue}>
                   {formatCurrency(result.totalAdditionalExpenses, cur)}
                 </span>
               </div>
               <div className={styles.metricCard}>
-                <span className={styles.metricLabel}>{copy.workHoursRequired}</span>
+                <span className={styles.metricLabel}>{c.workHoursRequired}</span>
                 <span className={styles.metricValue}>
                   {result.workHoursRequired !== null
-                    ? copy.workHoursValue(
-                        result.workHoursRequired.toFixed(1),
-                        result.workDaysRequired?.toFixed(1) ?? "0.0"
-                      )
-                    : copy.enterIncome}
+                    ? c.workHoursValue
+                        .replace("{hrs}", result.workHoursRequired.toFixed(1))
+                        .replace("{days}", result.workDaysRequired?.toFixed(1) ?? "0.0")
+                    : c.enterIncome}
                 </span>
               </div>
             </div>
@@ -1127,22 +818,23 @@ export function RealCostWorkspace() {
             )}
             {result.monthsToSave !== null && (
               <div className={styles.insightItem}>
-                {copy.savingsTimelinePrefix}{" "}
-                <strong>{copy.savingsMonths(result.monthsToSave.toFixed(1))}</strong>{" "}
-                {copy.savingsTimelineSuffix}
+                {c.savingsTimelinePrefix}{" "}
+                <strong>
+                  {c.savingsMonths.replace("{months}", result.monthsToSave.toFixed(1))}
+                </strong>{" "}
+                {c.savingsTimelineSuffix}
               </div>
             )}
 
             {result.opportunitySummary && (
               <div className={styles.insightItem}>
-                <strong>{copy.opportunityTitle}</strong>{" "}
-                {copy.opportunityBody(
-                  formatCurrency(result.purchasePrice, cur),
-                  activeScenario.opportunity.annualReturnRate,
-                  (activeScenario.durationMonths / 12).toFixed(1),
-                  formatCurrency(result.opportunitySummary.futureValue, cur),
-                  formatCurrency(result.opportunitySummary.forgoneGrowth, cur)
-                )}
+                <strong>{c.opportunityTitle}</strong>{" "}
+                {c.opportunityBody
+                  .replace("{price}", formatCurrency(result.purchasePrice, cur))
+                  .replace("{rate}", String(activeScenario.opportunity.annualReturnRate))
+                  .replace("{years}", (activeScenario.durationMonths / 12).toFixed(1))
+                  .replace("{fv}", formatCurrency(result.opportunitySummary.futureValue, cur))
+                  .replace("{growth}", formatCurrency(result.opportunitySummary.forgoneGrowth, cur))}
               </div>
             )}
 
@@ -1160,10 +852,10 @@ export function RealCostWorkspace() {
               </div>
             )}
 
-            <Accordion title={copy.howCalculatedTitle} description={copy.howCalculatedDesc}>
+            <Accordion title={c.howCalculatedTitle} description={c.howCalculatedDesc}>
               <div style={{ fontSize: "12.5px", lineHeight: 1.6, color: "var(--muted)" }}>
                 <div>
-                  <strong>{copy.formulaLabel}</strong> {copy.formulaText}
+                  <strong>{c.formulaLabel}</strong> {c.formulaText}
                 </div>
                 <div>
                   {formatCurrency(result.purchasePrice, cur)} +{" "}
@@ -1171,7 +863,7 @@ export function RealCostWorkspace() {
                   {formatCurrency(result.resaleRecovery, cur)} ={" "}
                   <strong>{formatCurrency(result.netOwnershipCost, cur)}</strong>
                 </div>
-                <div style={{ marginTop: "6px" }}>{copy.formulaDisclaimer}</div>
+                <div style={{ marginTop: "6px" }}>{c.formulaDisclaimer}</div>
               </div>
             </Accordion>
 
@@ -1182,10 +874,10 @@ export function RealCostWorkspace() {
                 onClick={async () => {
                   const blob = await exportRealCostPdfBlob(activeScenario, result, insights);
                   downloadBlob(blob, `${activeScenario.name || "real-cost"}.pdf`);
-                  showSnackbar(copy.pdfToast, "success");
+                  showSnackbar(c.pdfToast, "success");
                 }}
               >
-                <FileDown size={14} /> {copy.pdfBtn}
+                <FileDown size={14} /> {c.pdfBtn}
               </ActionButton>
               <ActionButton
                 size="sm"
@@ -1194,7 +886,7 @@ export function RealCostWorkspace() {
                   downloadBlob(new Blob([csv], { type: "text/csv" }), `${activeScenario.name || "real-cost"}.csv`);
                 }}
               >
-                <Download size={14} /> {copy.csvBtn}
+                <Download size={14} /> {c.csvBtn}
               </ActionButton>
               <ActionButton
                 size="sm"
@@ -1203,7 +895,7 @@ export function RealCostWorkspace() {
                   downloadBlob(new Blob([json], { type: "application/json" }), "ramupod-real-cost-backup.json");
                 }}
               >
-                {copy.jsonBtn}
+                {c.jsonBtn}
               </ActionButton>
               <ActionButton
                 size="sm"
@@ -1212,10 +904,10 @@ export function RealCostWorkspace() {
                   clearRealCostStore();
                   const def = createDefaultScenario();
                   setStore({ version: 1, activeId: def.id, scenarios: [def] });
-                  showSnackbar(copy.clearedToast, "info");
+                  showSnackbar(c.clearedToast, "info");
                 }}
               >
-                <Trash2 size={14} /> {copy.deleteDataBtn}
+                <Trash2 size={14} /> {c.deleteDataBtn}
               </ActionButton>
             </div>
           </section>

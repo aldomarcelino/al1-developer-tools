@@ -11,13 +11,17 @@ import {
   Copy,
   Download,
   Plus,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { CodePreview } from "@/components/ui/code-preview";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { TextField } from "@/components/ui/text-field";
 import { useNotice } from "@/hooks/use-notice";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
@@ -39,134 +43,9 @@ import styles from "../styles.module.css";
 
 type Generated = { rows: MockRow[]; fields: Field[]; key: string };
 
-const copyByLocale = {
-  en: {
-    generateFailed: "Could not generate data. Try again.",
-    formatFailed: "Could not format this output.",
-    fieldMovedUp: "Field moved up.",
-    fieldMovedDown: "Field moved down.",
-    title: "Fake Data & Mock Generator",
-    startTemplate: "Start with a template",
-    templateLoaded: (label: string) => `${label} template loaded.`,
-    builderAria: "Schema builder and settings",
-    stepDefine: "01 / DEFINE YOUR DATA",
-    schemaBuilder: "Schema builder",
-    fieldsCount: (n: number) => `${n} fields`,
-    addField: "Add field",
-    fieldName: "Field name",
-    fieldPlaceholder: "field_name",
-    moveUp: (name: string) => `Move ${name} up`,
-    moveDown: (name: string) => `Move ${name} down`,
-    removeField: (name: string) => `Remove ${name}`,
-    fieldFallback: "field",
-    dataType: "Data type",
-    nullPct: "Null %",
-    min: "Minimum",
-    max: "Maximum",
-    emptyHint: "Add a field or choose a template to get started.",
-    stepSettings: "02 / OUTPUT SETTINGS",
-    rowsLabel: "Rows (1–1,000)",
-    localeLabel: "Locale",
-    outputFormat: "Output format",
-    prettyPrint: "Pretty print",
-    delimiter: "Delimiter",
-    comma: "Comma (,)",
-    semicolon: "Semicolon (;)",
-    tableName: "Table name",
-    protectFormulas: "Protect spreadsheet formulas",
-    generating: "Generating…",
-    generateData: "Generate Data",
-    settingsHint:
-      "Up to 40 fields. After the first generation, preview updates as you edit. Some locale fields fall back to English.",
-    previewAria: "Live code preview",
-    stepMockData: "03 / YOUR MOCK DATA",
-    livePreview: "Live preview",
-    copied: "Copied!",
-    copyClipboard: "Copy to Clipboard",
-    outputCopied: "Output copied.",
-    clipboardUnavailable: "Clipboard unavailable. Select and copy the preview manually.",
-    download: "Download",
-    generatedCodeLabel: "Generated code",
-    loadingPlaceholder: "Loading locale and generating data…",
-    emptyPlaceholder:
-      "Define your schema, then generate data.\nYour preview will appear here.",
-    updatingPreview: "Updating preview…",
-    rowsFieldsMeta: (r: string, f: number) => `${r} rows · ${f} fields`,
-    readyHint: "Ready when you are",
-    inBrowser: "100% in your browser",
-    sqlHint:
-      "Standard SQL with double-quoted identifiers and escaped strings. Review compatibility with your database before executing.",
-    csvHint:
-      "Null becomes an empty cell. Formula protection prefixes risky text with an apostrophe.",
-    disclaimerHint:
-      "Synthetic data for testing. Generated passwords, payment numbers, and identities are not production credentials. Avatar URLs are exported as text; images are not fetched.",
-  },
-  id: {
-    generateFailed: "Gagal membuat data. Coba lagi.",
-    formatFailed: "Gagal memformat hasil output.",
-    fieldMovedUp: "Kolom digeser ke atas.",
-    fieldMovedDown: "Kolom digeser ke bawah.",
-    title: "Generator Data Dummy & Mock",
-    startTemplate: "Mulai dari template",
-    templateLoaded: (label: string) => `Template ${label} dimuat.`,
-    builderAria: "Penyusun skema dan pengaturan",
-    stepDefine: "01 / TENTUKAN STRUKTUR DATA",
-    schemaBuilder: "Penyusun skema",
-    fieldsCount: (n: number) => `${n} kolom`,
-    addField: "Tambah kolom",
-    fieldName: "Nama kolom",
-    fieldPlaceholder: "nama_kolom",
-    moveUp: (name: string) => `Geser ${name} ke atas`,
-    moveDown: (name: string) => `Geser ${name} ke bawah`,
-    removeField: (name: string) => `Hapus ${name}`,
-    fieldFallback: "kolom",
-    dataType: "Tipe data",
-    nullPct: "Null %",
-    min: "Minimum",
-    max: "Maksimum",
-    emptyHint: "Tambahkan kolom atau pilih template untuk memulai.",
-    stepSettings: "02 / PENGATURAN OUTPUT",
-    rowsLabel: "Jumlah baris (1–1.000)",
-    localeLabel: "Lokal data",
-    outputFormat: "Format output",
-    prettyPrint: "Format rapi (pretty print)",
-    delimiter: "Pemisah",
-    comma: "Koma (,)",
-    semicolon: "Titik koma (;)",
-    tableName: "Nama tabel",
-    protectFormulas: "Lindungi rumus spreadsheet",
-    generating: "Membuat data…",
-    generateData: "Buat Data",
-    settingsHint:
-      "Maksimal 40 kolom. Setelah dibuat pertama kali, pratinjau otomatis diperbarui saat mengedit. Sebagian tipe data lokal tetap memakai bahasa Inggris.",
-    previewAria: "Pratinjau kode langsung",
-    stepMockData: "03 / DATA MOCK ANDA",
-    livePreview: "Pratinjau langsung",
-    copied: "Tersalin!",
-    copyClipboard: "Salin ke Clipboard",
-    outputCopied: "Hasil berhasil disalin.",
-    clipboardUnavailable: "Clipboard tidak tersedia. Pilih dan salin pratinjau secara manual.",
-    download: "Unduh",
-    generatedCodeLabel: "Kode hasil generate",
-    loadingPlaceholder: "Memuat lokal dan membuat data…",
-    emptyPlaceholder:
-      "Tentukan skema data, lalu buat data.\nPratinjau akan muncul di sini.",
-    updatingPreview: "Memperbarui pratinjau…",
-    rowsFieldsMeta: (r: string, f: number) => `${r} baris · ${f} kolom`,
-    readyHint: "Siap digunakan",
-    inBrowser: "100% di browser Anda",
-    sqlHint:
-      "SQL standar dengan identifier kutip ganda dan string ter-escape. Periksa kompatibilitas dengan database Anda sebelum dijalankan.",
-    csvHint:
-      "Nilai null menjadi sel kosong. Proteksi rumus memberi awalan tanda petik tunggal pada teks berisiko.",
-    disclaimerHint:
-      "Data sintetis untuk pengujian. Kata sandi, nomor pembayaran, dan identitas yang dihasilkan bukan kredensial asli. URL avatar diekspor sebagai teks tanpa mengunduh gambar.",
-  },
-} as const;
-
 export function FakeDataWorkspace() {
-  const { locale: uiLocale } = useI18n();
-  const copy = copyByLocale[uiLocale];
+  const { t } = useI18n();
+  const copy = t.fakeData.workspace;
   const [fields, setFields] = useState<Field[]>(() => loadPreset("users"));
   const [rows, setRows] = useState("10");
   const [locale, setLocale] = useState<Locale>("en_US");
@@ -176,7 +55,47 @@ export function FakeDataWorkspace() {
   const [table, setTable] = useState("users");
   const [safeCsv, setSafeCsv] = useState(true);
   const [started, setStarted] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [draftRows, setDraftRows] = useState(rows);
+  const [draftLocale, setDraftLocale] = useState<Locale>(locale);
+  const [draftFormat, setDraftFormat] = useState<Format>(format);
+  const [draftPretty, setDraftPretty] = useState(pretty);
+  const [draftDelimiter, setDraftDelimiter] = useState<"," | ";">(delimiter);
+  const [draftTable, setDraftTable] = useState(table);
+  const [draftSafeCsv, setDraftSafeCsv] = useState(safeCsv);
   const [generation, setGeneration] = useState(0);
+
+  function openSettingsModal() {
+    setDraftRows(rows);
+    setDraftLocale(locale);
+    setDraftFormat(format);
+    setDraftPretty(pretty);
+    setDraftDelimiter(delimiter);
+    setDraftTable(table);
+    setDraftSafeCsv(safeCsv);
+    setSettingsOpen(true);
+  }
+
+  const hasSettingsChanges =
+    draftRows !== rows ||
+    draftLocale !== locale ||
+    draftFormat !== format ||
+    draftPretty !== pretty ||
+    draftDelimiter !== delimiter ||
+    draftTable !== table ||
+    draftSafeCsv !== safeCsv;
+
+  function applySettingsModal() {
+    setError("");
+    setRows(draftRows);
+    setLocale(draftLocale);
+    setFormat(draftFormat);
+    setPretty(draftPretty);
+    setDelimiter(draftDelimiter);
+    setTable(draftTable);
+    setSafeCsv(draftSafeCsv);
+    setSettingsOpen(false);
+  }
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -200,9 +119,7 @@ export function FakeDataWorkspace() {
       } catch (cause) {
         if (!controller.signal.aborted) {
           setGenerated(null);
-          setError(
-            cause instanceof Error ? cause.message : copy.generateFailed
-          );
+          setError(cause instanceof Error ? cause.message : copy.generateFailed);
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -251,29 +168,52 @@ export function FakeDataWorkspace() {
   const activePreset = (Object.keys(presetLabels) as Preset[]).find(
     (preset) => JSON.stringify(loadPreset(preset)) === JSON.stringify(fields)
   );
+  const templateOptions = [
+    ...(activePreset ? [] : [{ value: "custom", label: "Custom", disabled: true }]),
+    ...(Object.keys(presetLabels) as Preset[]).map((preset) => ({
+      value: preset,
+      label: presetLabels[preset],
+    })),
+  ];
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader toolSlug="fake-data-generator" title={copy.title} icon={<Dices size={24} />} />
-      <div className={styles.templates}>
-        <span>{copy.startTemplate}</span>
-        {(Object.keys(presetLabels) as Preset[]).map((preset) => (
+      <ToolHeader
+        toolSlug="fake-data-generator"
+        title={copy.title}
+        icon={<Dices size={24} />}
+      />
+      <div className={styles.topBar}>
+        <div className={styles.topBarLeft}>
           <ActionButton
-            key={preset}
-            size="sm"
-            variant="secondary"
-            active={activePreset === preset}
-            aria-pressed={activePreset === preset}
+            variant="primary"
             onClick={() => {
-              setFields(loadPreset(preset));
-              setTable(preset);
               setError("");
-              showNotice(copy.templateLoaded(presetLabels[preset]));
+              setStarted(true);
+              setGeneration((value) => value + 1);
             }}
           >
-            {activePreset === preset && <Check size={13} aria-hidden="true" />}
-            {presetLabels[preset]}
+            <Sparkles size={15} />
+            {busy ? copy.generating : copy.generateData}
           </ActionButton>
-        ))}
+          <ActionButton variant="secondary" onClick={openSettingsModal}>
+            <SlidersHorizontal size={15} />
+            {copy.outputFormat}: {format.toUpperCase()} · {rows} · {locale}
+          </ActionButton>
+        </div>
+        <CustomSelect
+          layout="side"
+          label={copy.startTemplate}
+          value={activePreset ?? "custom"}
+          onChange={(value) => {
+            if (value === "custom") return;
+            const preset = value as Preset;
+            setFields(loadPreset(preset));
+            setTable(preset);
+            setError("");
+            showNotice(copy.templateLoaded.replace("{label}", presetLabels[preset]));
+          }}
+          options={templateOptions}
+        />
       </div>
       <div className={styles.layout}>
         <section className={styles.builder} aria-label={copy.builderAria}>
@@ -281,7 +221,8 @@ export function FakeDataWorkspace() {
             <div>
               <span className={styles.eyebrow}>{copy.stepDefine}</span>
               <h2>
-                {copy.schemaBuilder} <span>{copy.fieldsCount(fields.length)}</span>
+                {copy.schemaBuilder}{" "}
+                <span>{copy.fieldsCount.replace("{n}", String(fields.length))}</span>
               </h2>
             </div>
             <ActionButton
@@ -308,22 +249,26 @@ export function FakeDataWorkspace() {
                   <span className={styles.index}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <label className={styles.nameLabel}>
-                    <span>{copy.fieldName}</span>
-                    <input
-                      value={entry.name}
-                      maxLength={80}
-                      onChange={(event) => patch(entry.id, { name: event.target.value })}
-                      placeholder={copy.fieldPlaceholder}
-                      spellCheck={false}
-                    />
-                  </label>
+                  <TextField
+                    mono
+                    hideLabel
+                    label={copy.fieldName}
+                    fieldClassName={styles.nameField}
+                    value={entry.name}
+                    maxLength={80}
+                    onChange={(event) => patch(entry.id, { name: event.target.value })}
+                    placeholder={copy.fieldPlaceholder}
+                    spellCheck={false}
+                  />
                   <div className={styles.rowActions}>
                     <ActionButton
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      title={copy.moveUp(entry.name || copy.fieldFallback)}
+                      title={copy.moveUp.replace(
+                        "{name}",
+                        entry.name || copy.fieldFallback
+                      )}
                       disabled={index === 0}
                       onClick={() => move(index, -1)}
                     >
@@ -333,7 +278,10 @@ export function FakeDataWorkspace() {
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      title={copy.moveDown(entry.name || copy.fieldFallback)}
+                      title={copy.moveDown.replace(
+                        "{name}",
+                        entry.name || copy.fieldFallback
+                      )}
                       disabled={index === fields.length - 1}
                       onClick={() => move(index, 1)}
                     >
@@ -343,7 +291,10 @@ export function FakeDataWorkspace() {
                       size="sm"
                       variant="danger"
                       iconOnly
-                      title={copy.removeField(entry.name || copy.fieldFallback)}
+                      title={copy.removeField.replace(
+                        "{name}",
+                        entry.name || copy.fieldFallback
+                      )}
                       onClick={() => {
                         setError("");
                         setFields((old) => old.filter((item) => item.id !== entry.id));
@@ -362,157 +313,51 @@ export function FakeDataWorkspace() {
                       onChange={(type) => patch(entry.id, { type })}
                     />
                   </div>
-                  <label className={styles.nullLabel}>
-                    <span>{copy.nullPct}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={Number.isNaN(entry.nullPercent) ? "" : entry.nullPercent}
-                      onChange={(event) =>
-                        patch(entry.id, { nullPercent: event.target.valueAsNumber })
-                      }
-                    />
-                  </label>
+                  <TextField
+                    mono
+                    type="number"
+                    label={copy.nullPct}
+                    fieldClassName={styles.nullField}
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Number.isNaN(entry.nullPercent) ? "" : entry.nullPercent}
+                    onChange={(event) =>
+                      patch(entry.id, { nullPercent: event.target.valueAsNumber })
+                    }
+                  />
                 </div>
                 {entry.type === "number" && (
                   <div className={styles.range}>
-                    <label>
-                      {copy.min}
-                      <input
-                        type="number"
-                        min={-1e9}
-                        max={1e9}
-                        step={1}
-                        value={Number.isNaN(entry.min) ? "" : entry.min}
-                        onChange={(event) =>
-                          patch(entry.id, { min: event.target.valueAsNumber })
-                        }
-                      />
-                    </label>
-                    <label>
-                      {copy.max}
-                      <input
-                        type="number"
-                        min={-1e9}
-                        max={1e9}
-                        step={1}
-                        value={Number.isNaN(entry.max) ? "" : entry.max}
-                        onChange={(event) =>
-                          patch(entry.id, { max: event.target.valueAsNumber })
-                        }
-                      />
-                    </label>
+                    <TextField
+                      mono
+                      type="number"
+                      label={copy.min}
+                      min={-1e9}
+                      max={1e9}
+                      step={1}
+                      value={Number.isNaN(entry.min) ? "" : entry.min}
+                      onChange={(event) =>
+                        patch(entry.id, { min: event.target.valueAsNumber })
+                      }
+                    />
+                    <TextField
+                      mono
+                      type="number"
+                      label={copy.max}
+                      min={-1e9}
+                      max={1e9}
+                      step={1}
+                      value={Number.isNaN(entry.max) ? "" : entry.max}
+                      onChange={(event) =>
+                        patch(entry.id, { max: event.target.valueAsNumber })
+                      }
+                    />
                   </div>
                 )}
               </div>
             ))}
-            {!fields.length && (
-              <p className={styles.hint}>
-                {copy.emptyHint}
-              </p>
-            )}
-          </div>
-          <div className={styles.config}>
-            <span className={styles.eyebrow}>{copy.stepSettings}</span>
-            <div className={styles.configGrid}>
-              <label>
-                {copy.rowsLabel}
-                <input
-                  type="number"
-                  min={1}
-                  max={1000}
-                  step={1}
-                  value={rows}
-                  onChange={(event) => {
-                    setError("");
-                    setRows(event.target.value);
-                  }}
-                />
-              </label>
-              <CustomSelect
-                label={copy.localeLabel}
-                layout="stacked"
-                value={locale}
-                onChange={(value) => {
-                  setError("");
-                  setLocale(value as Locale);
-                }}
-                options={[
-                  { value: "en_US", label: "English (en_US)" },
-                  { value: "id_ID", label: "Indonesia (id_ID)" },
-                  { value: "ja", label: "Japanese (ja)" },
-                ]}
-              />
-              <CustomSelect
-                label={copy.outputFormat}
-                layout="stacked"
-                value={format}
-                onChange={(value) => setFormat(value as Format)}
-                options={[
-                  { value: "json", label: "JSON" },
-                  { value: "csv", label: "CSV" },
-                  { value: "sql", label: "SQL INSERT" },
-                  { value: "ts", label: "TypeScript" },
-                ]}
-              />
-              {(format === "json" || format === "ts") && (
-                <label className={styles.checkbox}>
-                  <Checkbox
-                    checked={pretty}
-                    onChange={(event) => setPretty(event.target.checked)}
-                  />
-                  {copy.prettyPrint}
-                </label>
-              )}
-              {format === "csv" && (
-                <CustomSelect
-                  label={copy.delimiter}
-                  layout="stacked"
-                  value={delimiter}
-                  onChange={(value) => setDelimiter(value as "," | ";")}
-                  options={[
-                    { value: ",", label: copy.comma },
-                    { value: ";", label: copy.semicolon },
-                  ]}
-                />
-              )}
-              {format === "sql" && (
-                <label>
-                  {copy.tableName}
-                  <input
-                    value={table}
-                    maxLength={63}
-                    onChange={(event) => setTable(event.target.value)}
-                    spellCheck={false}
-                  />
-                </label>
-              )}
-            </div>
-            {format === "csv" && (
-              <label className={styles.checkbox}>
-                <Checkbox
-                  checked={safeCsv}
-                  onChange={(event) => setSafeCsv(event.target.checked)}
-                />
-                {copy.protectFormulas}
-              </label>
-            )}
-            <ActionButton
-              variant="primary"
-              onClick={() => {
-                setError("");
-                setStarted(true);
-                setGeneration((value) => value + 1);
-              }}
-            >
-              <Sparkles size={15} />
-              {busy ? copy.generating : copy.generateData}
-            </ActionButton>
-            <p className={styles.hint}>
-              {copy.settingsHint}
-            </p>
+            {!fields.length && <p className={styles.hint}>{copy.emptyHint}</p>}
           </div>
         </section>
         <section
@@ -565,24 +410,21 @@ export function FakeDataWorkspace() {
               </ActionButton>
             </div>
           </div>
-          <label className="sr-only" htmlFor="mock-output">
-            {copy.generatedCodeLabel}
-          </label>
-          <textarea
+          <CodePreview
             id="mock-output"
+            ariaLabel={copy.generatedCodeLabel}
+            language={format}
             value={busy ? "" : result.output}
-            readOnly
-            spellCheck={false}
-            placeholder={
-              busy ? copy.loadingPlaceholder : copy.emptyPlaceholder
-            }
+            placeholder={busy ? copy.loadingPlaceholder : copy.emptyPlaceholder}
           />
           <div className={styles.previewMeta}>
             <span>
               {busy
                 ? copy.updatingPreview
                 : current && generated
-                  ? copy.rowsFieldsMeta(generated.rows.length.toLocaleString(), fields.length)
+                  ? copy.rowsFieldsMeta
+                      .replace("{r}", generated.rows.length.toLocaleString())
+                      .replace("{f}", String(fields.length))
                   : copy.readyHint}
             </span>
             <span>{copy.inBrowser}</span>
@@ -592,21 +434,102 @@ export function FakeDataWorkspace() {
               {error || result.error}
             </p>
           )}
-          {format === "sql" && (
-            <p className={styles.hint}>
-              {copy.sqlHint}
-            </p>
-          )}
-          {format === "csv" && (
-            <p className={styles.hint}>
-              {copy.csvHint}
-            </p>
-          )}
-          <p className={styles.hint}>
-            {copy.disclaimerHint}
-          </p>
+          {format === "sql" && <p className={styles.hint}>{copy.sqlHint}</p>}
+          {format === "csv" && <p className={styles.hint}>{copy.csvHint}</p>}
+          <p className={styles.hint}>{copy.disclaimerHint}</p>
         </section>
       </div>
+      <ConfirmDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onConfirm={applySettingsModal}
+        tone="primary"
+        eyebrow={copy.stepSettings}
+        title={copy.outputFormat}
+        confirmLabel={copy.apply}
+        confirmIcon={null}
+        confirmDisabled={!hasSettingsChanges}
+        maxWidth={520}
+      >
+        <div className={styles.modalConfig}>
+          <div className={styles.configGrid}>
+            <TextField
+              mono
+              type="number"
+              label={copy.rowsLabel}
+              min={1}
+              max={1000}
+              step={1}
+              value={draftRows}
+              onChange={(event) => setDraftRows(event.target.value)}
+            />
+            <CustomSelect
+              label={copy.localeLabel}
+              layout="stacked"
+              value={draftLocale}
+              onChange={(value) => setDraftLocale(value as Locale)}
+              options={[
+                { value: "en_US", label: "English (en_US)" },
+                { value: "id_ID", label: "Indonesia (id_ID)" },
+                { value: "ja", label: "Japanese (ja)" },
+              ]}
+            />
+            <CustomSelect
+              label={copy.outputFormat}
+              layout="stacked"
+              value={draftFormat}
+              onChange={(value) => setDraftFormat(value as Format)}
+              options={[
+                { value: "json", label: "JSON" },
+                { value: "csv", label: "CSV" },
+                { value: "sql", label: "SQL INSERT" },
+                { value: "ts", label: "TypeScript" },
+              ]}
+            />
+            {(draftFormat === "json" || draftFormat === "ts") && (
+              <label className={styles.checkbox}>
+                <Checkbox
+                  checked={draftPretty}
+                  onChange={(event) => setDraftPretty(event.target.checked)}
+                />
+                {copy.prettyPrint}
+              </label>
+            )}
+            {draftFormat === "csv" && (
+              <CustomSelect
+                label={copy.delimiter}
+                layout="stacked"
+                value={draftDelimiter}
+                onChange={(value) => setDraftDelimiter(value as "," | ";")}
+                options={[
+                  { value: ",", label: copy.comma },
+                  { value: ";", label: copy.semicolon },
+                ]}
+              />
+            )}
+            {draftFormat === "sql" && (
+              <TextField
+                mono
+                label={copy.tableName}
+                value={draftTable}
+                maxLength={63}
+                onChange={(event) => setDraftTable(event.target.value)}
+                spellCheck={false}
+              />
+            )}
+          </div>
+          {draftFormat === "csv" && (
+            <label className={styles.checkbox}>
+              <Checkbox
+                checked={draftSafeCsv}
+                onChange={(event) => setDraftSafeCsv(event.target.checked)}
+              />
+              {copy.protectFormulas}
+            </label>
+          )}
+          <p className={styles.hint}>{copy.settingsHint}</p>
+        </div>
+      </ConfirmDialog>
       <p className={styles.hint} role="status">
         {notice}
       </p>

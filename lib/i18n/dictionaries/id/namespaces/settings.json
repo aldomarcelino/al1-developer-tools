@@ -1,0 +1,43 @@
+{
+  "title": "Pengaturan",
+  "subtitle": "Pengaturan ini berlaku di browser yang sedang dipakai.",
+  "languageLabel": "Bahasa",
+  "languageDescription": "Pilih bahasa tampilan. Jika belum pernah memilih, Ramupod mengikuti bahasa browser, lalu lokasi jika perlu.",
+  "languageAutoNote": "Bahasa dipilih otomatis.",
+  "themeLabel": "Tema",
+  "themeDescription": "Pilih tampilan terang, gelap, atau ikuti tema perangkat.",
+  "themeLight": "Terang",
+  "themeDark": "Gelap",
+  "themeSystem": "Sistem",
+  "recentFilesLabel": "File yang baru dibuka",
+  "recentFilesDescription": "Simpan nama, ukuran, dan gambar mini file yang dibuka agar mudah ditemukan lagi.",
+  "keepCopiesLabel": "Simpan salinan file",
+  "keepCopiesDescription": "Simpan file hingga 25 MB di browser agar bisa dibuka lagi tanpa memilih file dari awal.",
+  "recentToolsLabel": "Alat yang baru dibuka",
+  "recentToolsDescription": "Riwayat ini membantu menampilkan alat yang sering dicari atau baru dibuka.",
+  "clearToolHistory": "Hapus riwayat alat",
+  "localDataLabel": "Data di browser",
+  "localDataDescriptionPrefix": "tersimpan di browser ini, termasuk catatan, riwayat kalkulator, dan pengaturan.",
+  "localDataPrivacyLink": "Lihat cara data disimpan →",
+  "eraseAllData": "Hapus semua data lokal",
+  "supportLabel": "Dukung Ramupod",
+  "supportDescription": "gratis dan bisa dipakai tanpa akun. Kalau Ramupod membantu, kamu bisa ikut mendukung dengan traktir kopi.",
+  "buyCoffee": "Traktir kopi",
+  "notices": {
+    "recentFilesCleared": "Riwayat file sudah dihapus.",
+    "toolHistoryCleared": "Riwayat alat sudah dihapus.",
+    "allDataErased": "Data lokal sudah dihapus.",
+    "languageUpdated": "Tampilan sekarang dalam Bahasa Indonesia.",
+    "languageUpdateFailed": "Bahasa belum bisa diubah. Coba lagi."
+  },
+  "confirmDialogs": {
+    "clearToolsEyebrow": "Riwayat alat",
+    "clearToolsTitle": "Hapus riwayat alat?",
+    "clearToolsBody": "Daftar alat yang baru dibuka akan dihapus dari beranda dan pencarian. File dan pengaturan tetap tersimpan.",
+    "clearToolsConfirm": "Hapus riwayat",
+    "eraseAllEyebrow": "Data lokal",
+    "eraseAllTitle": "Hapus semua data lokal?",
+    "eraseAllBody": "Catatan, riwayat, salinan file, dan pengaturan Ramupod di browser ini akan dihapus permanen.",
+    "eraseAllConfirm": "Hapus semua data"
+  }
+}

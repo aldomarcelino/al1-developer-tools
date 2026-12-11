@@ -5,7 +5,7 @@ import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FileStack, Upload, Download, Trash2, ChevronDown } from "lucide-react";
+import { FileStack, Plus, Upload, Download, Trash2, ChevronDown } from "lucide-react";
 import {
   DndContext,
   DragOverlay,
@@ -26,8 +26,10 @@ import { SortablePdfPage, PdfPagePreview } from "./sortable-pdf-page";
 import pdfStyles from "../styles.module.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -99,6 +101,7 @@ export function PdfWorkspace() {
   const [notice, setNotice] = useState("");
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const exportBarRef = useRef<HTMLDivElement>(null);
+  const addInputRef = useRef<HTMLInputElement | null>(null);
   const [showFloatingExport, setShowFloatingExport] = useState(false);
   const urls = useRef(new Set<string>());
   const revision = useRef({ value: 0 });
@@ -293,28 +296,26 @@ export function PdfWorkspace() {
         </p>
       </div>
       <div className={styles.row}>
-        <button
-          type="button"
-          className="button"
+        <ActionButton
+          variant="secondary"
           disabled={busy || !selected.length || selected.length > pdfLimits.splitPages}
           onClick={() => exportPdf("split")}
         >
           <Download size={14} aria-hidden="true" /> {copy.split}
-        </button>
-        <button
-          type="button"
-          className="button primary"
+        </ActionButton>
+        <ActionButton
+          variant="primary"
           disabled={busy || !selected.length}
           onClick={() => exportPdf("selection")}
         >
           <Download size={14} aria-hidden="true" />
           {sources.length > 1 ? copy.merge : copy.extract}
-        </button>
+        </ActionButton>
       </div>
     </>
   );
   return (
-    <div className={`workspace-page page-width ${styles.toolkit}`}>
+    <div className={`workspace-page page-width ${styles.toolkit} ${pdfStyles.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       <ToolHeader
         toolSlug="pdf-merge-split"
@@ -332,27 +333,60 @@ export function PdfWorkspace() {
             { value: "scans", label: scan.scans },
           ]}
         />
+        {sources.length > 0 && (
+          <div className={pdfStyles.modeBarActions}>
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              onClick={() => addInputRef.current?.click()}
+            >
+              <Plus size={14} aria-hidden="true" /> {scan.addMore}
+            </ActionButton>
+            <ActionButton variant="danger" size="sm" disabled={busy} onClick={clear}>
+              <Trash2 size={14} aria-hidden="true" /> {copy.clearAll}
+            </ActionButton>
+          </div>
+        )}
       </div>
-      <div className={!sources.length ? "drop-stage" : undefined}>
+
+      {!sources.length ? (
+        <>
+          <div className="drop-stage">
+            <DropArea
+              variant="stacked"
+              iconTone="orange"
+              label={isScanMode ? scan.choose : copy.addFiles}
+              title={isScanMode ? scan.uploadTitle : copy.dropTitle}
+              description={isScanMode ? scan.uploadHint : copy.dropHint}
+              hint={scan.limits}
+              accept="application/pdf,.pdf"
+              multiple
+              loading={busy}
+              buttonLabel={busy ? scan.busy : scan.add}
+              buttonIcon={<Upload size={16} />}
+              inputLabel={scan.choose}
+              inputRef={addInputRef}
+              onFiles={(files) => {
+                void add(files);
+              }}
+            />
+          </div>
+          <p className={`${styles.hint} ${pdfStyles.compatibility}`}>{copy.compatibility}</p>
+        </>
+      ) : (
         <DropArea
-          variant={!sources.length ? "stacked" : "centered"}
-          iconTone="orange"
-          label={isScanMode ? scan.choose : copy.addFiles}
+          hidden
           title={isScanMode ? scan.uploadTitle : copy.dropTitle}
-          description={isScanMode ? scan.uploadHint : copy.dropHint}
-          hint={scan.limits}
           accept="application/pdf,.pdf"
           multiple
-          loading={busy}
-          buttonLabel={busy ? scan.busy : sources.length ? scan.addMore : scan.add}
-          buttonIcon={<Upload size={16} />}
           inputLabel={scan.choose}
+          inputRef={addInputRef}
           onFiles={(files) => {
             void add(files);
           }}
         />
-      </div>
-      <p className={`${styles.hint} ${pdfStyles.compatibility}`}>{copy.compatibility}</p>
+      )}
       {!isScanMode && sources.length > 0 ? (
         <section
           className={`${styles.panel} ${styles.section} ${pdfStyles.organizer}`}
@@ -427,19 +461,19 @@ export function PdfWorkspace() {
                 }
               }}
             >
-              <label className={styles.field}>
-                {copy.range}
-                <input
-                  value={range}
-                  onChange={(event) => setRange(event.target.value)}
-                  placeholder={copy.rangeExample}
-                  disabled={busy}
-                  maxLength={1200}
-                />
-              </label>
-              <button type="submit" className="button" disabled={busy || !range.trim()}>
+              <TextField
+                variant="basic"
+                mono
+                label={copy.range}
+                value={range}
+                onChange={(event) => setRange(event.target.value)}
+                placeholder={copy.rangeExample}
+                disabled={busy}
+                maxLength={1200}
+              />
+              <ActionButton type="submit" variant="secondary" disabled={busy || !range.trim()}>
                 {copy.apply}
-              </button>
+              </ActionButton>
             </form>
             <label className={pdfStyles.selectAll}>
               <Checkbox
@@ -584,9 +618,13 @@ export function PdfWorkspace() {
             document.body
           )
         : null}
-      <p role="status" className={styles.notice}>
-        {notice}
-      </p>
+      {notice ? (
+        <div className={pdfStyles.noticeAlert}>
+          <Alert variant="info" onDismiss={() => setNotice("")}>
+            {notice}
+          </Alert>
+        </div>
+      ) : null}
     </div>
   );
 }

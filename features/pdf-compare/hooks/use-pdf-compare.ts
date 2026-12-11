@@ -49,6 +49,12 @@ function parsePageRange(spec: string, totalPages: number): Set<number> | null {
   return set.size ? set : null;
 }
 
+function destroyPdfDoc(doc: PdfJsDoc | null | undefined) {
+  if (doc && typeof (doc as { destroy?: unknown }).destroy === "function") {
+    void doc.destroy();
+  }
+}
+
 export function usePdfCompare() {
   const [metaA, setMetaA] = useState<PdfFileMeta | null>(null);
   const [metaB, setMetaB] = useState<PdfFileMeta | null>(null);
@@ -83,8 +89,8 @@ export function usePdfCompare() {
     const activeRunId = runIdRef;
     return () => {
       activeRunId.current++;
-      void docARef.current?.destroy();
-      void docBRef.current?.destroy();
+      destroyPdfDoc(docARef.current);
+      destroyPdfDoc(docBRef.current);
       clearRenderCache();
     };
   }, [clearRenderCache]);
@@ -474,7 +480,7 @@ export function usePdfCompare() {
 
         clearRenderCache();
         if (side === "A") {
-          void docARef.current?.destroy();
+          destroyPdfDoc(docARef.current);
           docARef.current = doc;
           setMetaA(nextMeta);
           if (metaB && docBRef.current) {
@@ -483,7 +489,7 @@ export function usePdfCompare() {
             setProgress({ stage: "idle", current: 0, total: 0 });
           }
         } else {
-          void docBRef.current?.destroy();
+          destroyPdfDoc(docBRef.current);
           docBRef.current = doc;
           setMetaB(nextMeta);
           if (metaA && docARef.current) {
@@ -518,12 +524,12 @@ export function usePdfCompare() {
       setSummary(null);
       setProgress({ stage: "idle", current: 0, total: 0 });
       if (side === "A") {
-        void docARef.current?.destroy();
+        destroyPdfDoc(docARef.current);
         docARef.current = null;
         pagesARef.current = [];
         setMetaA(null);
       } else {
-        void docBRef.current?.destroy();
+        destroyPdfDoc(docBRef.current);
         docBRef.current = null;
         pagesBRef.current = [];
         setMetaB(null);
@@ -572,8 +578,8 @@ export function usePdfCompare() {
   const resetAll = useCallback(() => {
     runIdRef.current++;
     clearRenderCache();
-    void docARef.current?.destroy();
-    void docBRef.current?.destroy();
+    destroyPdfDoc(docARef.current);
+    destroyPdfDoc(docBRef.current);
     docARef.current = null;
     docBRef.current = null;
     pagesARef.current = [];

@@ -38,12 +38,20 @@ import {
   Maximize2,
   Download,
   RefreshCw,
-  X,
+  Link2,
+  Unlink,
+  ExternalLink,
+  Pencil,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { NotesIconButton } from "./notes-icon-button";
 import {
+  isSafeLinkHref,
+  normalizeLinkHref,
   plainTextToRichDocument,
   processImageFile,
   richTextToPlainText,
@@ -66,127 +74,14 @@ declare module "@tiptap/core" {
   }
 }
 
-const copyByLocale = {
-  en: {
-    imageFormattingAria: "Image formatting",
-    setWidthTitle: (label: string) => `Set width to ${label}`,
-    widthAria: (label: string) => `Width ${label}`,
-    alignLeftTitle: "Align Left (text wraps on right)",
-    alignLeftAria: "Align Left",
-    alignCenterTitle: "Align Center (break text)",
-    alignCenterAria: "Align Center",
-    alignRightTitle: "Align Right (text wraps on left)",
-    alignRightAria: "Align Right",
-    viewFullSize: "View full size",
-    replacePhoto: "Replace photo",
-    downloadPhoto: "Download photo",
-    deletePhoto: "Delete photo",
-    dragResizeTitle: "Drag to resize photo",
-    dragLeftResizeAria: "Drag left to resize photo",
-    dragRightResizeAria: "Drag right to resize photo",
-    captionPlaceholder: "Write a caption...",
-    photoPreview: "Photo Preview",
-    downloadImageTitle: "Download image",
-    download: "Download",
-    closePreview: "Close preview",
-    noteTooLarge: "This note is too large.",
-    editorPlaceholder: "Start writing… Capture an idea, a meeting, or your next big thing.",
-    noteContentAria: "Note content",
-    pastePhotoFailed: "Failed to paste photo.",
-    dropPhotoFailed: "Failed to insert dropped photo.",
-    openingEditor: "Opening editor…",
-    hintBefore: "Tip: select text to format it, insert photos, or start a list with ",
-    hintAfter: " and a space.",
-    textFormattingAria: "Text formatting",
-    textStyleAria: "Text style",
-    styleOptions: [
-      { value: "p", label: "Paragraph" },
-      { value: "h1", label: "Heading 1" },
-      { value: "h2", label: "Heading 2" },
-      { value: "h3", label: "Heading 3" },
-    ],
-    bold: (mod: string) => `Bold (${mod}+B)`,
-    italic: (mod: string) => `Italic (${mod}+I)`,
-    underline: (mod: string) => `Underline (${mod}+U)`,
-    strikethrough: "Strikethrough",
-    bulletList: "Bullet list",
-    numberedList: "Numbered list",
-    checklist: "Checklist",
-    quote: "Quote",
-    insertPhoto: "Insert photo",
-    insertPhotoFailed: "Failed to insert photo.",
-    inlineCode: "Inline code",
-    codeBlock: "Code block",
-    divider: "Divider",
-    clearFormatting: "Clear formatting",
-    undo: (mod: string) => `Undo (${mod}+Z)`,
-    redo: (mod: string) => `Redo (${mod}+Shift+Z)`,
-  },
-  id: {
-    imageFormattingAria: "Pengaturan gambar",
-    setWidthTitle: (label: string) => `Atur lebar ke ${label}`,
-    widthAria: (label: string) => `Lebar ${label}`,
-    alignLeftTitle: "Rata Kiri (teks mengalir di kanan)",
-    alignLeftAria: "Rata Kiri",
-    alignCenterTitle: "Rata Tengah (pisahkan teks)",
-    alignCenterAria: "Rata Tengah",
-    alignRightTitle: "Rata Kanan (teks mengalir di kiri)",
-    alignRightAria: "Rata Kanan",
-    viewFullSize: "Lihat ukuran penuh",
-    replacePhoto: "Ganti foto",
-    downloadPhoto: "Unduh foto",
-    deletePhoto: "Hapus foto",
-    dragResizeTitle: "Seret untuk mengubah ukuran foto",
-    dragLeftResizeAria: "Seret kiri untuk mengubah ukuran foto",
-    dragRightResizeAria: "Seret kanan untuk mengubah ukuran foto",
-    captionPlaceholder: "Tulis keterangan gambar...",
-    photoPreview: "Pratinjau Foto",
-    downloadImageTitle: "Unduh gambar",
-    download: "Unduh",
-    closePreview: "Tutup pratinjau",
-    noteTooLarge: "Ukuran catatan ini terlalu besar.",
-    editorPlaceholder: "Mulai menulis… Tangkap ide, catatan rapat, atau rencana besar Anda.",
-    noteContentAria: "Isi catatan",
-    pastePhotoFailed: "Gagal menempelkan foto.",
-    dropPhotoFailed: "Gagal menyisipkan foto yang dijatuhkan.",
-    openingEditor: "Membuka editor…",
-    hintBefore: "Tips: pilih teks untuk memformatnya, sisipkan foto, atau mulai daftar dengan ",
-    hintAfter: " lalu spasi.",
-    textFormattingAria: "Pemformatan teks",
-    textStyleAria: "Gaya teks",
-    styleOptions: [
-      { value: "p", label: "Paragraf" },
-      { value: "h1", label: "Judul 1" },
-      { value: "h2", label: "Judul 2" },
-      { value: "h3", label: "Judul 3" },
-    ],
-    bold: (mod: string) => `Tebal (${mod}+B)`,
-    italic: (mod: string) => `Miring (${mod}+I)`,
-    underline: (mod: string) => `Garis bawah (${mod}+U)`,
-    strikethrough: "Coret",
-    bulletList: "Daftar poin",
-    numberedList: "Daftar bernomor",
-    checklist: "Daftar tugas",
-    quote: "Kutipan",
-    insertPhoto: "Sisipkan foto",
-    insertPhotoFailed: "Gagal menyisipkan foto.",
-    inlineCode: "Kode sebaris",
-    codeBlock: "Blok kode",
-    divider: "Garis pemisah",
-    clearFormatting: "Hapus format",
-    undo: (mod: string) => `Urungkan (${mod}+Z)`,
-    redo: (mod: string) => `Ulangi (${mod}+Shift+Z)`,
-  },
-} as const;
-
 export function NoteImageView({
   node,
   updateAttributes,
   deleteNode,
   selected,
 }: NodeViewProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.notesApp.richEditor;
   const {
     src,
     alt,
@@ -330,8 +225,8 @@ export function NoteImageView({
                   e.stopPropagation();
                   updateAttributes({ width: p.value });
                 }}
-                title={c.setWidthTitle(p.label)}
-                aria-label={c.widthAria(p.label)}
+                title={c.setWidthTitle.replace("{label}", p.label)}
+                aria-label={c.widthAria.replace("{label}", p.label)}
               >
                 {p.label}
               </button>
@@ -485,44 +380,22 @@ export function NoteImageView({
         />
       </div>
 
-      {showLightbox && (
-        <div
-          className="note-image-lightbox"
-          onClick={() => setShowLightbox(false)}
-          contentEditable={false}
-        >
-          <div
-            className="note-image-lightbox-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img src={src} alt={alt || ""} className="note-image-lightbox-img" />
-            <div className="note-image-lightbox-bar">
-              <span className="note-image-lightbox-caption">
-                {caption || c.photoPreview}
-              </span>
-              <div className="note-image-lightbox-actions">
-                <button
-                  type="button"
-                  className="note-image-lightbox-btn"
-                  onClick={handleDownload}
-                  title={c.downloadImageTitle}
-                >
-                  <Download size={15} />
-                  <span>{c.download}</span>
-                </button>
-                <button
-                  type="button"
-                  className="note-image-lightbox-btn note-image-lightbox-close"
-                  onClick={() => setShowLightbox(false)}
-                  title={c.closePreview}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-          </div>
+      <ModalDialog
+        open={showLightbox}
+        onClose={() => setShowLightbox(false)}
+        title={caption || c.photoPreview}
+        maxWidth={960}
+        footer={
+          <ActionButton variant="primary" size="sm" onClick={handleDownload}>
+            <Download size={14} />
+            {c.download}
+          </ActionButton>
+        }
+      >
+        <div className="note-image-lightbox-stage">
+          <img src={src} alt={alt || ""} className="note-image-lightbox-img" />
         </div>
-      )}
+      </ModalDialog>
     </NodeViewWrapper>
   );
 }
@@ -631,15 +504,38 @@ const DocumentLimit = Extension.create<{ onLimit: (message: string) => void }>({
 });
 export function NotesRichEditor({
   note,
+  autoFocus = false,
   onChange,
   onError,
 }: {
   note: Note;
+  autoFocus?: boolean;
   onChange: (content: string, richText: NoteRichDocument) => void;
   onError: (message: string) => void;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.notesApp.richEditor;
+  const modifier = useShortcutModifier();
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkText, setLinkText] = useState("");
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [isEditingExistingLink, setIsEditingExistingLink] = useState(false);
+  const [linkPopover, setLinkPopover] = useState<{
+    href: string;
+    top: number;
+    left: number;
+  } | null>(null);
+  const openLinkModalRef = useRef<() => void>(() => {});
+  const linkPopoverRef = useRef<HTMLDivElement>(null);
+  const linkUrlInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (linkModalOpen) {
+      requestAnimationFrame(() => linkUrlInputRef.current?.focus());
+    }
+  }, [linkModalOpen]);
+
   const content = useMemo(
     () => note.richText ?? plainTextToRichDocument(note.content),
     [note.richText, note.content]
@@ -650,7 +546,16 @@ export function NotesRichEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
-        link: false,
+        link: {
+          openOnClick: false,
+          autolink: true,
+          linkOnPaste: true,
+          HTMLAttributes: {
+            class: "notes-editor-link",
+            rel: "noopener noreferrer nofollow",
+            target: "_blank",
+          },
+        },
         trailingNode: false,
       }),
       Placeholder.configure({
@@ -668,6 +573,53 @@ export function NotesRichEditor({
         "aria-label": c.noteContentAria,
         "aria-multiline": "true",
         spellcheck: "true",
+      },
+      handleDOMEvents: {
+        dblclick: (_view, event) => {
+          const target = event.target as HTMLElement | null;
+          const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+          const href = anchor?.getAttribute("href");
+          if (href && isSafeLinkHref(href)) {
+            event.preventDefault();
+            window.open(href, "_blank", "noopener,noreferrer");
+            return true;
+          }
+          return false;
+        },
+        click: (_view, event) => {
+          const target = event.target as HTMLElement | null;
+          const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+          const href = anchor?.getAttribute("href");
+          if (anchor && href && isSafeLinkHref(href)) {
+            if (event.metaKey || event.ctrlKey) {
+              event.preventDefault();
+              window.open(href, "_blank", "noopener,noreferrer");
+              setLinkPopover(null);
+              return true;
+            }
+            const rect = anchor.getBoundingClientRect();
+            const popoverWidth = 340;
+            const left = Math.max(
+              12,
+              Math.min(rect.left, window.innerWidth - popoverWidth - 12)
+            );
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const top =
+              spaceBelow < 64 && rect.top > 64 ? rect.top - 48 : rect.bottom + 8;
+            setLinkPopover({ href, top, left });
+            return false;
+          }
+          setLinkPopover(null);
+          return false;
+        },
+        keydown: (_view, event) => {
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            openLinkModalRef.current();
+            return true;
+          }
+          return false;
+        },
       },
       handlePaste: (_view, event) => {
         const items = event.clipboardData?.items;
@@ -732,6 +684,144 @@ export function NotesRichEditor({
     )
       editor.commands.setContent(content, { emitUpdate: false });
   }, [editor, content]);
+  useEffect(() => {
+    if (autoFocus && editor && !editor.isDestroyed) {
+      requestAnimationFrame(() => editor.commands.focus("end"));
+    }
+  }, [autoFocus, editor]);
+
+  const openLinkModal = useCallback(() => {
+    if (!editor) return;
+    const isLink = editor.isActive("link");
+    const currentHref = isLink
+      ? ((editor.getAttributes("link").href as string | undefined) ?? "")
+      : "";
+    if (isLink) {
+      editor.chain().focus().extendMarkRange("link").run();
+    }
+    const { from, to } = editor.state.selection;
+    const selectedText = editor.state.doc.textBetween(from, to, " ");
+    setIsEditingExistingLink(isLink);
+    setLinkUrl(currentHref);
+    setLinkText(selectedText);
+    setLinkError(null);
+    setLinkModalOpen(true);
+  }, [editor]);
+
+  useEffect(() => {
+    openLinkModalRef.current = openLinkModal;
+  }, [openLinkModal]);
+
+  // Dismiss floating link popover on outside click, Escape, scroll, or editor selection change
+  useEffect(() => {
+    if (!linkPopover) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (linkPopoverRef.current?.contains(target)) return;
+      if (target?.closest("a.notes-editor-link")) return;
+      setLinkPopover(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLinkPopover(null);
+    };
+    const onScroll = () => setLinkPopover(null);
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll, true);
+    };
+  }, [linkPopover]);
+
+  useEffect(() => {
+    if (!editor) return;
+    const onSelectionUpdate = () => {
+      if (!editor.isActive("link")) {
+        setLinkPopover(null);
+      }
+    };
+    editor.on("selectionUpdate", onSelectionUpdate);
+    return () => {
+      editor.off("selectionUpdate", onSelectionUpdate);
+    };
+  }, [editor]);
+
+  const applyLink = () => {
+    if (!editor) return;
+    const normalized = normalizeLinkHref(linkUrl);
+    if (!normalized) {
+      setLinkError(c.linkInvalidUrl);
+      return;
+    }
+
+    const { from, to } = editor.state.selection;
+    const currentSelectedText = editor.state.doc.textBetween(from, to, " ");
+    const displayText = linkText.trim();
+
+    if (from === to) {
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: "text",
+          text: displayText || normalized,
+          marks: [
+            {
+              type: "link",
+              attrs: {
+                href: normalized,
+                target: "_blank",
+                rel: "noopener noreferrer nofollow",
+              },
+            },
+          ],
+        })
+        .run();
+    } else if (displayText && displayText !== currentSelectedText) {
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(
+          { from, to },
+          {
+            type: "text",
+            text: displayText,
+            marks: [
+              {
+                type: "link",
+                attrs: {
+                  href: normalized,
+                  target: "_blank",
+                  rel: "noopener noreferrer nofollow",
+                },
+              },
+            ],
+          }
+        )
+        .run();
+    } else {
+      editor
+        .chain()
+        .focus()
+        .extendMarkRange("link")
+        .setLink({
+          href: normalized,
+          target: "_blank",
+          rel: "noopener noreferrer nofollow",
+        })
+        .run();
+    }
+    setLinkModalOpen(false);
+  };
+
+  const removeActiveLink = () => {
+    if (!editor) return;
+    editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    setLinkModalOpen(false);
+  };
+
   if (!editor)
     return (
       <div className="notes-rich-loading" role="status">
@@ -740,13 +830,154 @@ export function NotesRichEditor({
     );
   return (
     <div className="notes-rich-editor">
-      <NotesFormattingToolbar editor={editor} onError={onError} />
+      <NotesFormattingToolbar
+        editor={editor}
+        onError={onError}
+        onOpenLinkModal={openLinkModal}
+      />
       <EditorContent editor={editor} className="notes-rich-content" />
       <p className="notes-format-hint">
         {c.hintBefore}
-        <kbd>-</kbd>
+        <kbd>{modifier}+K</kbd>
         {c.hintAfter}
       </p>
+
+      {linkPopover && (
+        <div
+          ref={linkPopoverRef}
+          className="notes-link-popover"
+          style={{ top: linkPopover.top, left: linkPopover.left }}
+          role="dialog"
+          aria-label={c.editLink}
+        >
+          <Link2 size={13} className="notes-link-bar-icon" aria-hidden="true" />
+          <a
+            href={linkPopover.href}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="notes-link-bar-url"
+            title={linkPopover.href}
+          >
+            {linkPopover.href}
+          </a>
+          <div className="notes-link-bar-actions">
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              onClick={() => {
+                window.open(linkPopover.href, "_blank", "noopener,noreferrer");
+                setLinkPopover(null);
+              }}
+              title={c.openLink}
+              aria-label={c.openLink}
+            >
+              <ExternalLink size={13} />
+            </ActionButton>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              onClick={() => {
+                setLinkPopover(null);
+                openLinkModal();
+              }}
+              title={c.editLink}
+              aria-label={c.editLink}
+            >
+              <Pencil size={13} />
+            </ActionButton>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              iconOnly
+              dangerHover
+              onClick={() => {
+                editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                setLinkPopover(null);
+              }}
+              title={c.unlink}
+              aria-label={c.unlink}
+            >
+              <Unlink size={13} />
+            </ActionButton>
+          </div>
+        </div>
+      )}
+
+      <ModalDialog
+        open={linkModalOpen}
+        onClose={() => setLinkModalOpen(false)}
+        title={isEditingExistingLink ? c.linkModalEditTitle : c.linkModalTitle}
+        maxWidth={460}
+        footer={
+          <div className="notes-link-modal-footer">
+            {isEditingExistingLink && (
+              <div className="notes-link-modal-footer-left">
+                {normalizeLinkHref(linkUrl) && (
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      const href = normalizeLinkHref(linkUrl);
+                      if (href) window.open(href, "_blank", "noopener,noreferrer");
+                    }}
+                  >
+                    <ExternalLink size={13} />
+                    {c.openLink}
+                  </ActionButton>
+                )}
+                <ActionButton variant="danger" size="sm" onClick={removeActiveLink}>
+                  <Unlink size={13} />
+                  {c.unlink}
+                </ActionButton>
+              </div>
+            )}
+            <div className="notes-link-modal-footer-right">
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setLinkModalOpen(false)}
+              >
+                {t.common.cancel}
+              </ActionButton>
+              <ActionButton variant="primary" size="sm" onClick={applyLink}>
+                <Link2 size={13} />
+                {c.linkApply}
+              </ActionButton>
+            </div>
+          </div>
+        }
+      >
+        <form
+          className="notes-link-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            applyLink();
+          }}
+        >
+          <TextField
+            ref={linkUrlInputRef}
+            variant="basic"
+            label={c.linkUrlLabel}
+            placeholder={c.linkUrlPlaceholder}
+            value={linkUrl}
+            error={linkError}
+            autoFocus
+            onChange={(e) => {
+              setLinkUrl(e.target.value);
+              if (linkError) setLinkError(null);
+            }}
+          />
+          <TextField
+            variant="basic"
+            label={c.linkTextLabel}
+            placeholder={c.linkTextPlaceholder}
+            value={linkText}
+            onChange={(e) => setLinkText(e.target.value)}
+          />
+        </form>
+      </ModalDialog>
     </div>
   );
 }
@@ -754,12 +985,14 @@ export function NotesRichEditor({
 function NotesFormattingToolbar({
   editor,
   onError,
+  onOpenLinkModal,
 }: {
   editor: Editor;
   onError: (message: string) => void;
+  onOpenLinkModal: () => void;
 }) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.notesApp.richEditor;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const modifier = useShortcutModifier();
   const state = useEditorState({
@@ -769,6 +1002,10 @@ function NotesFormattingToolbar({
       italic: e.isActive("italic"),
       underline: e.isActive("underline"),
       strike: e.isActive("strike"),
+      link: e.isActive("link"),
+      linkHref: e.isActive("link")
+        ? ((e.getAttributes("link").href as string | undefined) ?? "")
+        : "",
       code: e.isActive("code"),
       codeBlock: e.isActive("codeBlock"),
       bullet: e.isActive("bulletList"),
@@ -789,6 +1026,7 @@ function NotesFormattingToolbar({
   return (
     <div className="notes-format-toolbar" role="toolbar" aria-label={c.textFormattingAria}>
       <CustomSelect
+        variant="basic"
         ariaLabel={c.textStyleAria}
         value={state.style}
         onChange={(value) => {
@@ -800,21 +1038,21 @@ function NotesFormattingToolbar({
       />
       <span className="notes-format-divider" />
       <NotesIconButton
-        label={c.bold(modifier)}
+        label={c.bold.replace("{mod}", modifier)}
         active={state.bold}
         onClick={() => editor.chain().focus().toggleBold().run()}
       >
         <Bold size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={c.italic(modifier)}
+        label={c.italic.replace("{mod}", modifier)}
         active={state.italic}
         onClick={() => editor.chain().focus().toggleItalic().run()}
       >
         <Italic size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={c.underline(modifier)}
+        label={c.underline.replace("{mod}", modifier)}
         active={state.underline}
         onClick={() => editor.chain().focus().toggleUnderline().run()}
       >
@@ -827,6 +1065,21 @@ function NotesFormattingToolbar({
       >
         <Strikethrough size={16} />
       </NotesIconButton>
+      <NotesIconButton
+        label={c.insertLink.replace("{mod}", modifier)}
+        active={state.link}
+        onClick={onOpenLinkModal}
+      >
+        <Link2 size={16} />
+      </NotesIconButton>
+      {state.link && (
+        <NotesIconButton
+          label={c.unlink}
+          onClick={() => editor.chain().focus().extendMarkRange("link").unsetLink().run()}
+        >
+          <Unlink size={15} />
+        </NotesIconButton>
+      )}
       <span className="notes-format-divider" />
       <NotesIconButton
         label={c.bulletList}
@@ -913,14 +1166,14 @@ function NotesFormattingToolbar({
       </NotesIconButton>
       <span className="notes-format-divider" />
       <NotesIconButton
-        label={c.undo(modifier)}
+        label={c.undo.replace("{mod}", modifier)}
         disabled={!state.canUndo}
         onClick={() => editor.chain().focus().undo().run()}
       >
         <Undo2 size={16} />
       </NotesIconButton>
       <NotesIconButton
-        label={c.redo(modifier)}
+        label={c.redo.replace("{mod}", modifier)}
         disabled={!state.canRedo}
         onClick={() => editor.chain().focus().redo().run()}
       >

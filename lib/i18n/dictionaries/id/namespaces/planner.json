@@ -1,0 +1,54 @@
+{
+  "shortcuts": [
+    {
+      "key": "N",
+      "label": "Tambah cepat tugas atau acara"
+    },
+    {
+      "key": "T",
+      "label": "Lompat ke hari ini"
+    },
+    {
+      "key": "D",
+      "label": "Tampilan harian"
+    },
+    {
+      "key": "W",
+      "label": "Tampilan mingguan"
+    },
+    {
+      "key": "M",
+      "label": "Tampilan bulanan"
+    },
+    {
+      "key": "A",
+      "label": "Tampilan agenda"
+    },
+    {
+      "key": "⌘/Ctrl + K",
+      "label": "Cari tugas & acara"
+    },
+    {
+      "key": "Esc",
+      "label": "Tutup dialog aktif"
+    }
+  ],
+  "seoSections": [
+    {
+      "title": "Apa itu Planner Harian & Mingguan?",
+      "body": "Planner harian dan mingguan menggabungkan daftar tugas, penjadwalan kalender, dan time blocking dalam satu ruang kerja terstruktur. Anda bisa menentukan tiga prioritas utama hari ini, memetakan kapan setiap tugas dikerjakan, dan memantau beban waktu agar jadwal tetap realistis."
+    },
+    {
+      "title": "Cara Menyusun Jadwal Mingguan dengan Time Blocking",
+      "body": "Mulailah dengan memblokir waktu untuk aktivitas tetap seperti rapat atau kuliah, lalu seret tugas dari Inbox ke slot waktu kosong di kalender. Indikator beban kerja otomatis menghitung total waktu terjadwal (termasuk irisan jadwal yang tumpang tindih) dibandingkan jam kerja Anda."
+    },
+    {
+      "title": "Perbedaan Planner dan Habit Tracker",
+      "body": "Habit Tracker berfokus pada konsistensi kebiasaan berulang, streak, dan rutinitas jangka panjang. Planner berfokus pada eksekusi harian dan mingguan: menyusun prioritas, menetapkan tenggat, memblokir waktu, dan menyelesaikan tugas spesifik."
+    },
+    {
+      "title": "Membuat Planner Cetak & Penyimpanan Lokal",
+      "body": "Gunakan Planner Studio untuk mengekspor jadwal kosong maupun jadwal terisi dalam format PNG atau PDF siap cetak (A4, A5, US Letter, hingga ukuran media sosial). Seluruh data Anda disimpan secara lokal di browser menggunakan IndexedDB tanpa memerlukan akun atau pengiriman data ke server."
+    }
+  ]
+}

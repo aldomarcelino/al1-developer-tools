@@ -1,0 +1,79 @@
+{
+  "initialNotice": "Contoh perbandingan sudah dimuat. Klik 'Bandingkan' untuk melihat perbedaannya.",
+  "compareError": "Input ini tidak dapat dibandingkan.",
+  "swappedNotice": "Teks awal dan teks revisi berhasil ditukar.",
+  "modeSwitched": "Beralih ke mode perbandingan {m}.",
+  "copiedDiff": "Hasil diff berhasil disalin ke clipboard.",
+  "copyFailed": "Gagal menyalin hasil diff.",
+  "fileTooLarge": "Pilih file dengan ukuran di bawah 2 MB.",
+  "loadedFile": "Berhasil memuat \"{name}\".",
+  "readError": "File yang diunggah tidak dapat dibaca.",
+  "typeLabel": "Format",
+  "typeOptions": [
+    {
+      "value": "text",
+      "label": "Teks Biasa"
+    },
+    {
+      "value": "json",
+      "label": "Data JSON"
+    }
+  ],
+  "viewLabel": "Tampilan",
+  "viewOptions": [
+    {
+      "value": "split",
+      "label": "Berdampingan"
+    },
+    {
+      "value": "unified",
+      "label": "Menyatu"
+    }
+  ],
+  "swapTitle": "Tukar isi Teks Awal & Teks Revisi",
+  "swap": "Tukar",
+  "clearedBoth": "Kedua kolom input sudah dibersihkan.",
+  "clearTitle": "Bersihkan kedua input",
+  "clear": "Bersihkan",
+  "diffGenerated": "Perbandingan selesai dibuat.",
+  "compareTitle": "Bandingkan kedua input dan lihat perubahannya",
+  "compareBtn": "Bandingkan ({n} perubahan)",
+  "identicalPill": "✓ Identik",
+  "copyDiffTitle": "Salin hasil unified diff",
+  "copied": "Tersalin!",
+  "copyDiff": "Salin Diff",
+  "backTitle": "Kembali untuk mengubah input",
+  "backBtn": "Edit Input",
+  "ignoreWhitespace": "Abaikan spasi",
+  "ignoreCase": "Abaikan huruf besar/kecil",
+  "sortJson": "Urutkan key JSON (Semantik)",
+  "origTab": "Awal ({n} baris)",
+  "modTab": "Revisi ({n} baris)",
+  "origHeader": "Teks Awal (Sebelum)",
+  "modHeader": "Teks Revisi (Sesudah)",
+  "uploadOrigTitle": "Unggah file awal",
+  "clearOrigTitle": "Bersihkan teks awal",
+  "uploadModTitle": "Unggah file revisi",
+  "clearModTitle": "Bersihkan teks revisi",
+  "origPlaceholder": "Tempel atau ketik teks / JSON awal...",
+  "modPlaceholder": "Tempel atau ketik teks / JSON revisi...",
+  "origAria": "Input teks awal",
+  "modAria": "Input teks revisi",
+  "linesCount": "{n} baris",
+  "origLabel": "Awal",
+  "modLabel": "Revisi",
+  "splitTitle": "Perbandingan Berdampingan (50 / 50)",
+  "unifiedTitle": "Urutan Diff Menyatu",
+  "identicalMsg": "Kedua isi sama persis (100% identik)",
+  "modifiedMsg": "{n} baris berubah",
+  "statsFooter": {
+    "add": "Penambahan: +{add}",
+    "del": "Penghapusan: -{del}"
+  },
+  "docsTitle": "Bandingkan Teks dan JSON dengan Akurat",
+  "docsDesc": "Baik saat melacak perubahan payload API, meninjau file konfigurasi, maupun memeriksa revisi naskah, Diff Viewer menampilkan perbedaan hingga tingkat baris.",
+  "semanticTitle": "Pengurutan JSON Semantik",
+  "semanticDesc": "Saat diaktifkan, key JSON diurutkan sesuai abjad sebelum dibandingkan agar perubahan urutan key saja tidak terbaca sebagai perbedaan.",
+  "privacyTitle": "100% Diproses di Browser",
+  "privacyDesc": "Token, konfigurasi rahasia, maupun kode internal Anda tidak pernah dikirim ke server. Semua perbandingan berjalan lokal di perangkat Anda."
+}

@@ -1388,6 +1388,64 @@
     "status": "available"
   },
   {
+    "slug": "cover-letter-builder",
+    "name": "Cover Letter Builder",
+    "description": "Create personalized cover letters with guided writing, job description keyword matching, templates, and PDF or Word export.",
+    "highlights": [
+      "Guided & Template Modes",
+      "JD Keyword Matching",
+      "PDF & DOCX Export"
+    ],
+    "keywords": [
+      "cover letter builder",
+      "cover letter generator",
+      "surat lamaran kerja",
+      "buat surat lamaran",
+      "job application letter",
+      "application email",
+      "docx cover letter",
+      "pdf cover letter"
+    ],
+    "category": "Career",
+    "secondaryCategories": [
+      "Text",
+      "Documents"
+    ],
+    "icon": "coverletter",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "subtitle-studio",
+    "name": "Subtitle Studio",
+    "description": "Create, edit, synchronize, style, validate, and convert SRT, VTT, and ASS subtitles or burn captions into video locally.",
+    "highlights": [
+      "Interactive Timeline",
+      "SRT / VTT / ASS",
+      "Burn-In Video Export"
+    ],
+    "keywords": [
+      "subtitle studio",
+      "subtitle editor",
+      "srt editor",
+      "vtt converter",
+      "ass subtitles",
+      "burn in subtitles",
+      "caption maker",
+      "edit subtitle video",
+      "buat subtitle",
+      "sinkronisasi subtitle"
+    ],
+    "category": "Media",
+    "secondaryCategories": [
+      "Video",
+      "Text"
+    ],
+    "icon": "subtitlestudio",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "timestamp-converter",
     "name": "Timestamp Converter",
     "description": "Make time human. Convert Unix timestamps and readable dates.",

@@ -1,0 +1,14 @@
+{
+  "label": "Halaman tidak ditemukan",
+  "lead": "Halaman ini tidak ada.",
+  "closing": "Yuk, kembali.",
+  "summary": "Tautannya mungkin sudah berubah. Kembali ke beranda atau pilih alat yang kamu perlukan.",
+  "home": "Kembali ke beranda",
+  "browse": "Lihat semua alat",
+  "comment": "// rute ini tidak ditemukan",
+  "terminalMessage": "Rute tidak ditemukan.",
+  "terminalFooter": "Alat Ramupod masih bisa dipakai.",
+  "suggested": "Saran alat",
+  "suggestedIntro": "Alat yang bisa langsung dicoba",
+  "suggestedTagline": "Pilih salah satu untuk mulai."
+}

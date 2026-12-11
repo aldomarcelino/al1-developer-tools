@@ -1,0 +1,338 @@
+{
+  "guide": {
+    "guideAria": "Panduan Format Barcode",
+    "guideTitle": "Panduan Format Barcode",
+    "filterAria": "Filter format berdasarkan kategori",
+    "allCount": "Semua (11)",
+    "exampleAlt": "Contoh barcode {name}",
+    "charsLabel": "Karakter:",
+    "lengthLabel": "Panjang:",
+    "checksumLabel": "Checksum:",
+    "useCasesLabel": "Kegunaan:",
+    "currentlySelected": "Sedang Dipilih",
+    "useThisFormat": "Gunakan Format Ini",
+    "faqTitle": "Pertanyaan yang Sering Diajukan",
+    "faq1Q": "Apa itu barcode?",
+    "faq1A": "Barcode adalah pola garis dan spasi sejajar (1D) yang dapat dibaca mesin untuk menyandikan huruf atau angka, sehingga pemindai laser maupun kamera bisa membaca SKU, harga, dan ID pelacakan secara instan tanpa mengetik manual.",
+    "faq2Q": "Bagaimana cara membuat barcode?",
+    "faq2A": "Pilih format (CODE 128 paling cocok untuk teks umum dan SKU), ketik nilainya, sesuaikan ukuran atau warna bila perlu, lalu unduh sebagai SVG, PNG, JPEG, atau PDF. Untuk banyak item sekaligus, pindah ke tab Buat Massal.",
+    "faq3Q": "Format barcode mana yang harus saya pilih?",
+    "faq3A_1": "Gunakan ",
+    "faq3A_2": " untuk SKU internal, inventaris, dan label pengiriman; ",
+    "faq3A_3": " (internasional) atau ",
+    "faq3A_4": " (Amerika Utara) untuk produk ritel; dan ",
+    "faq3A_5": " untuk kardus pengiriman luar.",
+    "faq4Q": "Apa perbedaan barcode dan kode QR?",
+    "faq4A_1": "Barcode 1D menyimpan ID pendek seperti nomor produk secara horizontal. Kode QR 2D menyimpan URL, kredensial Wi-Fi, atau paragraf dalam kisi persegi. Butuh kode 2D? Coba ",
+    "faq4A_link": "Generator Kode QR",
+    "faq5Q": "Bisakah saya membuat barcode untuk produk saya sendiri?",
+    "faq5A_1": "Ya. Untuk inventaris toko, rak gudang, atau sistem kasir (POS) lokal, CODE 128 atau CODE 39 langsung siap pakai. Anda juga bisa membuat invoice yang sesuai dengan ",
+    "faq5A_link": "Generator Invoice",
+    "faq6Q": "Bagaimana cara mencetak label barcode?",
+    "faq6A_1": "Buka tab ",
+    "faq6A_bold1": "Cetak Label",
+    "faq6A_2": ", pilih ukuran A4, US Letter, atau label termal, isi detail produk, lalu ekspor ke PDF atau cetak langsung pada ",
+    "faq6A_bold2": "skala 100%",
+    "faq6A_3": " (matikan opsi Fit to Page).",
+    "faq7Q": "Apakah saya perlu registrasi GS1?",
+    "faq7A": "Membuat barcode EAN-13, UPC-A, atau ITF-14 di sini memvalidasi struktur serta digit pemeriksanya, tetapi tidak mendaftarkan produk ke GS1. Marketplace ritel resmi dan supermarket umumnya mewajibkan GTIN berlisensi resmi dari GS1."
+  },
+  "workspace": {
+    "toolTitle": "Generator Barcode",
+    "modeAria": "Mode pembuatan",
+    "modes": [
+      {
+        "value": "single",
+        "label": "Barcode Tunggal"
+      },
+      {
+        "value": "bulk",
+        "label": "Buat Massal"
+      },
+      {
+        "value": "labels",
+        "label": "Cetak Label"
+      }
+    ],
+    "snack": {
+      "resetDefaults": "Preferensi tampilan dikembalikan ke setelan awal.",
+      "fixInvalid": "Perbaiki input barcode yang tidak valid sebelum mengunduh.",
+      "downloaded": "Berhasil mengunduh barcode {fmt}.",
+      "exportFailed": "Gagal mengekspor.",
+      "copiedPng": "PNG barcode disalin ke clipboard.",
+      "copyFailed": "Gagal menyalin ke clipboard."
+    },
+    "configAria": "Konfigurasi barcode",
+    "configTitle": "Konfigurasi",
+    "resetTitle": "Hapus preferensi tersimpan dan kembalikan tampilan awal",
+    "resetDefaults": "Reset Default",
+    "formatCategory": "Kategori Format",
+    "categoryAria": "Kategori barcode",
+    "allCategories": "Semua",
+    "barcodeFormat": "Format Barcode",
+    "useCaseLabel": "Kegunaan:",
+    "exampleLabel": "Contoh:",
+    "barcodeContent": "Konten Barcode",
+    "charCount": "{n} karakter",
+    "clearInput": "Bersihkan input",
+    "generateSample": "Isi contoh data",
+    "autoCheckDigit": "Digit pemeriksa otomatis: {digit} (dikodekan sebagai {val})",
+    "validCheckDigit": "Digit pemeriksa valid: {digit}",
+    "barWidth": "Lebar Batang",
+    "height": "Tinggi",
+    "quietZone": "Zona Tenang",
+    "advancedTitle": "Tampilan Lanjutan & Tipografi",
+    "advancedDesc": "Warna, transparansi, ukuran font, perataan, dan jarak teks",
+    "fgColor": "Warna Batang",
+    "setFgColor": "Atur warna batang {hex}",
+    "bgColor": "Warna Latar Belakang",
+    "setBgColor": "Atur warna latar {hex}",
+    "transparentBg": "Latar belakang transparan (SVG & PNG)",
+    "showText": "Tampilkan teks terbaca",
+    "fontSize": "Ukuran Font",
+    "textSpacing": "Jarak Teks",
+    "textAlignment": "Perataan Teks",
+    "alignOptions": [
+      {
+        "value": "left",
+        "label": "Kiri"
+      },
+      {
+        "value": "center",
+        "label": "Tengah"
+      },
+      {
+        "value": "right",
+        "label": "Kanan"
+      }
+    ],
+    "textPosition": "Posisi Teks",
+    "positionOptions": [
+      {
+        "value": "bottom",
+        "label": "Di Bawah Batang"
+      },
+      {
+        "value": "top",
+        "label": "Di Atas Batang"
+      }
+    ],
+    "previewAria": "Pratinjau langsung barcode",
+    "livePreview": "Pratinjau Langsung",
+    "zoomOut": "Perkecil",
+    "zoomIn": "Perbesar",
+    "fit": "Pas",
+    "switchDarkSurface": "Ubah ke permukaan pratinjau gelap",
+    "switchLightSurface": "Ubah ke permukaan pratinjau terang",
+    "fullscreenPreview": "Pratinjau layar penuh",
+    "barcodeAlt": "Barcode {name} untuk {val}",
+    "cannotRender": "Tidak dapat merender barcode",
+    "dimensions": "Dimensi",
+    "formatLabel": "Format",
+    "statusLabel": "Status",
+    "valid": "Valid",
+    "invalid": "Tidak Valid",
+    "filename": "Nama File",
+    "exportFormatOptions": [
+      {
+        "value": "png",
+        "label": "PNG (Raster)"
+      },
+      {
+        "value": "svg",
+        "label": "SVG (Vektor)"
+      },
+      {
+        "value": "jpeg",
+        "label": "JPEG (Raster)"
+      },
+      {
+        "value": "pdf",
+        "label": "PDF (Dokumen)"
+      }
+    ],
+    "resolution": "Resolusi",
+    "resolutionOptions": [
+      {
+        "value": "1",
+        "label": "1x (Standar)"
+      },
+      {
+        "value": "2",
+        "label": "2x (Retina)"
+      },
+      {
+        "value": "3",
+        "label": "3x (Resolusi Tinggi)"
+      },
+      {
+        "value": "4",
+        "label": "4x (Cetak)"
+      }
+    ],
+    "transparentWarning": "Catatan: {fmt} tidak mendukung transparansi; latar belakang putih solid akan digunakan. Pilih SVG atau PNG untuk latar transparan.",
+    "downloadFmt": "Unduh {fmt}",
+    "copied": "Tersalin",
+    "copyPng": "Salin PNG",
+    "print": "Cetak",
+    "fullscreenAria": "Pratinjau barcode layar penuh",
+    "closeFullscreen": "Tutup layar penuh",
+    "fullscreenAlt": "Pratinjau layar penuh {name}"
+  },
+  "bulk": {
+    "notify": {
+      "loadedCsv": "Berhasil memuat {rows} baris dari {name}.",
+      "csvReadFailed": "Gagal membaca file CSV.",
+      "enterManual": "Masukkan minimal satu nilai barcode (satu per baris).",
+      "uploadCsv": "Unggah file CSV yang valid dengan minimal satu baris data.",
+      "mapValueCol": "Petakan kolom untuk Nilai Barcode.",
+      "noNonEmptyCsv": "Tidak ada nilai barcode yang terisi pada kolom yang dipilih.",
+      "generatedOne": "Berhasil membuat 1 barcode valid.",
+      "generated": "Berhasil membuat {valid} barcode valid.",
+      "generatedOneWithInvalid": "Berhasil membuat 1 barcode valid ({invalid} tidak valid).",
+      "generatedWithInvalid": "Berhasil membuat {valid} barcode valid ({invalid} tidak valid).",
+      "bulkFailed": "Gagal membuat barcode secara massal.",
+      "selectAtLeastOne": "Pilih minimal satu barcode valid untuk diekspor.",
+      "exportedZip": "Berhasil mengekspor {count} barcode {fmt} sebagai ZIP.",
+      "zipFailed": "Ekspor ZIP gagal."
+    },
+    "noneSkip": "Tidak ada (Lewati)",
+    "colPrefix": "Kolom {n}",
+    "colShort": "Kol {n}",
+    "bulkInputTitle": "Input Barcode Massal",
+    "methodAria": "Metode input massal",
+    "methodManual": "Baris Manual",
+    "methodCsv": "Impor CSV",
+    "methodSequential": "Berurutan",
+    "defaultFormat": "Format Barcode Default",
+    "manualLabel": "Nilai Barcode (satu per baris)",
+    "manualLinesCount": "{n} baris",
+    "csvLoadedTitle": "Dimuat: {name}",
+    "csvDropTitle": "Jatuhkan file CSV di sini atau klik untuk memilih",
+    "csvLoadedHint": "Dimuat: {name} ({rows} baris)",
+    "csvDropHint": "Unggah file .csv dengan kolom seperti value, format, name, sku, price",
+    "colValue": "Kolom Nilai *",
+    "colFormat": "Kolom Format",
+    "colName": "Kolom Nama Produk",
+    "colSku": "Kolom SKU",
+    "colPrice": "Kolom Harga",
+    "seqPrefix": "Awalan (Prefix)",
+    "seqSuffix": "Akhiran (Suffix)",
+    "seqPadding": "Padding Nol",
+    "seqStart": "Nomor Awal",
+    "seqRangeMode": "Mode Rentang",
+    "seqRangeOptions": [
+      {
+        "value": "quantity",
+        "label": "Jumlah"
+      },
+      {
+        "value": "end",
+        "label": "Nomor Akhir"
+      }
+    ],
+    "seqQuantity": "Jumlah",
+    "seqEnd": "Nomor Akhir",
+    "seqIncrement": "Kenaikan",
+    "outputPreview": "Pratinjau Output",
+    "generateBtn": "Buat Barcode",
+    "processingBatch": "Memproses batch...",
+    "resultsTitle": "Barcode Terbuat ({n})",
+    "zipFormatAria": "Format file ZIP",
+    "zipOptions": [
+      {
+        "value": "png",
+        "label": "PNG dalam ZIP"
+      },
+      {
+        "value": "svg",
+        "label": "SVG dalam ZIP"
+      }
+    ],
+    "downloadZip": "Unduh ZIP ({n})",
+    "searchPlaceholder": "Cari nilai, SKU, atau nama produk...",
+    "searchAria": "Cari hasil massal",
+    "statusFilterAria": "Filter berdasarkan status validasi",
+    "allCount": "Semua ({n})",
+    "validCount": "Valid ({n})",
+    "invalidCount": "Tidak Valid ({n})",
+    "validLabel": "Valid",
+    "invalidLabel": "Tidak Valid",
+    "editAria": "Ubah nilai barcode",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "editTitle": "Ubah nilai",
+    "downloadPng": "Unduh PNG",
+    "removeTitle": "Hapus"
+  },
+  "printLabel": {
+    "pdfExported": "PDF siap cetak berhasil diekspor.",
+    "pdfFailed": "Gagal mengekspor PDF label.",
+    "setupTitle": "Pengaturan Lembar Label",
+    "paperLayout": "Tata Letak Kertas / Termal",
+    "labelTemplate": "Templat Label",
+    "templateOptions": [
+      {
+        "value": "retail-tag",
+        "label": "Label Harga Ritel"
+      },
+      {
+        "value": "compact",
+        "label": "Inventaris Ringkas"
+      },
+      {
+        "value": "shipping",
+        "label": "Pengiriman / Kardus"
+      },
+      {
+        "value": "minimal",
+        "label": "Hanya Barcode"
+      }
+    ],
+    "paperWidth": "Lebar Kertas (mm)",
+    "paperHeight": "Tinggi Kertas (mm)",
+    "labelWidth": "Lebar Label (mm)",
+    "labelHeight": "Tinggi Label (mm)",
+    "alignment": "Perataan",
+    "alignOptions": [
+      {
+        "value": "left",
+        "label": "Kiri"
+      },
+      {
+        "value": "center",
+        "label": "Tengah"
+      },
+      {
+        "value": "right",
+        "label": "Kanan"
+      }
+    ],
+    "columns": "Kolom",
+    "rows": "Baris",
+    "copies": "Salinan",
+    "hSpacing": "Jarak Horizontal (mm)",
+    "vSpacing": "Jarak Vertikal (mm)",
+    "startSlot": "Slot Awal",
+    "topMargin": "Margin Atas (mm)",
+    "leftMargin": "Margin Kiri (mm)",
+    "labelContent": "Konten Label",
+    "includeBarcode": "Sertakan Barcode",
+    "productName": "Nama Produk",
+    "sku": "SKU",
+    "price": "Harga",
+    "customText": "Teks Kustom",
+    "customPlaceholder": "Catatan kaki opsional",
+    "printPreview": "Pratinjau Cetak (Halaman 1 dari {pages})",
+    "perPage": "Per Halaman",
+    "totalLabels": "Total Label",
+    "paperMm": "Kertas (mm)",
+    "barcodeErrorPrefix": "Kesalahan barcode:",
+    "sheetPreviewAria": "Pratinjau lembar label",
+    "printTip1": "Cetak pada ",
+    "printTipScale": "skala 100%",
+    "printTip2": " (Ukuran Asli) dan matikan opsi \"Fit to Page\" pada dialog printer agar ukuran milimeter tetap presisi.",
+    "exportPdf": "Ekspor PDF Siap Cetak",
+    "printSheet": "Cetak Lembar"
+  }
+}

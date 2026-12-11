@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   Archive,
   ArrowRight,
   CheckCircle2,
@@ -18,13 +17,19 @@ import {
   Trash2,
   Upload,
   Wand2,
-  X,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { DropArea } from "@/components/ui/drop-area";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
-import shared from "@/styles/shared/toolkit.module.css";
 import { inspectUploadedFile } from "../lib/inspector";
 import { resolveFilename, suggestRequirementForDocument } from "../lib/matcher";
 import {
@@ -86,6 +91,7 @@ function triggerDownload(blob: Blob, filename: string) {
 export function SubmissionWorkspace() {
   const { locale, t: dict } = useI18n();
   const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [projects, setProjects] = useState<SubmissionProject[]>(() => [
     createProjectFromTemplate("job_application"),
@@ -134,8 +140,7 @@ export function SubmissionWorkspace() {
     return () => URL.revokeObjectURL(url);
   }, [previewDoc]);
 
-  const project =
-    projects.find((p) => p.id === activeProjectId) ?? projects[0];
+  const project = projects.find((p) => p.id === activeProjectId) ?? projects[0];
 
   const updateProject = (updater: (prev: SubmissionProject) => SubmissionProject) => {
     setProjects((prev) => {
@@ -166,6 +171,13 @@ export function SubmissionWorkspace() {
         assignments: nextAssignments,
       };
     });
+    showSnackbar(
+      t(
+        `Added ${inspected.length} file(s).`,
+        `${inspected.length} file ditambahkan.`
+      ),
+      "success"
+    );
   };
 
   const handleAssignFileForReq = async (reqId: string, files: File[]) => {
@@ -176,6 +188,7 @@ export function SubmissionWorkspace() {
       documents: [...p.documents, doc],
       assignments: { ...p.assignments, [reqId]: doc.id },
     }));
+    showSnackbar(t(`Attached "${doc.originalName}".`, `"${doc.originalName}" dilampirkan.`), "success");
   };
 
   const runAction = async (
@@ -199,6 +212,7 @@ export function SubmissionWorkspace() {
             d.id === doc.id ? { ...d, preparedName: nextName } : d
           ),
         }));
+        showSnackbar(t(`Renamed to "${nextName}".`, `Diubah menjadi "${nextName}".`), "success");
       } else if (action === "compress_pdf") {
         const res = await compressPdfToTarget(doc, req.maxSizeBytes);
         updateProject((p) => ({
@@ -210,14 +224,23 @@ export function SubmissionWorkspace() {
           ),
         }));
         if (!res.achievedTarget && req.maxSizeBytes) {
-          setStatusNotice(
-            t(
-              `Compressed to ${formatBytes(res.blob.size)}, still above ${formatBytes(req.maxSizeBytes)}. Consider splitting pages or re-exporting from source.`,
-              `Dikompres ke ${formatBytes(res.blob.size)}, masih di atas batas ${formatBytes(req.maxSizeBytes)}. Pertimbangkan memisahkan halaman.`
-            )
+          const msg = t(
+            `Compressed to ${formatBytes(res.blob.size)}, still above ${formatBytes(req.maxSizeBytes)}. Consider splitting pages or re-exporting from source.`,
+            `Dikompres ke ${formatBytes(res.blob.size)}, masih di atas batas ${formatBytes(req.maxSizeBytes)}. Pertimbangkan memisahkan halaman.`
+          );
+          setStatusNotice(msg);
+          showSnackbar(msg, "info");
+        } else {
+          showSnackbar(
+            t(`Compressed to ${formatBytes(res.blob.size)}.`, `Dikompres ke ${formatBytes(res.blob.size)}.`),
+            "success"
           );
         }
-      } else if (action === "compress_image" || action === "convert_to_jpg" || action === "resize_crop_image") {
+      } else if (
+        action === "compress_image" ||
+        action === "convert_to_jpg" ||
+        action === "resize_crop_image"
+      ) {
         const res = await prepareImageDocument(doc, {
           targetFormat: req.acceptedFormats.includes("jpg") ? "jpg" : "png",
           aspectRatio: action === "resize_crop_image" ? req.aspectRatio : null,
@@ -241,6 +264,7 @@ export function SubmissionWorkspace() {
               : d
           ),
         }));
+        showSnackbar(t("Image prepared.", "Gambar siap."), "success");
       } else if (action === "convert_to_pdf") {
         const blob = await convertImageToPdf(doc);
         const baseStem = doc.preparedName.replace(/\.[^.]+$/, "");
@@ -259,9 +283,12 @@ export function SubmissionWorkspace() {
               : d
           ),
         }));
+        showSnackbar(t("Converted to PDF.", "Berhasil diubah ke PDF."), "success");
       }
     } catch (err) {
-      setStatusNotice(err instanceof Error ? err.message : "Preparation failed.");
+      const msg = err instanceof Error ? err.message : t("Preparation failed.", "Persiapan gagal.");
+      setStatusNotice(msg);
+      showSnackbar(msg, "error");
     } finally {
       setBusyDocId(null);
     }
@@ -287,7 +314,12 @@ export function SubmissionWorkspace() {
         ),
       };
     });
-    setStatusNotice(t("Renamed assigned documents using naming patterns.", "Nama dokumen diperbarui sesuai pola."));
+    const msg = t(
+      "Renamed assigned documents using naming patterns.",
+      "Nama dokumen diperbarui sesuai pola."
+    );
+    setStatusNotice(msg);
+    showSnackbar(msg, "success");
   };
 
   const parsedPreview = useMemo(
@@ -330,103 +362,99 @@ export function SubmissionWorkspace() {
   };
 
   return (
-    <div className={`${shared.shell} page-width ${styles.shell}`}>
+    <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
         title={t("Document Submission Assistant", "Asisten Persiapan Dokumen")}
         toolSlug="document-submission-assistant"
-        icon={<FolderCheck size={22} />}
-        showBreadcrumbs
+        icon={<FolderCheck size={24} />}
       />
 
       {/* Top Project Bar */}
       <div className={styles.topbar}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <select
-            className={styles.select}
-            style={{ width: "auto", fontWeight: 800 }}
-            aria-label={t("Active submission project", "Proyek pengajuan aktif")}
+        <div className={styles.topbarGroup}>
+          <CustomSelect
+            variant="basic"
+            ariaLabel={t("Active submission project", "Proyek pengajuan aktif")}
             value={project.id}
-            onChange={(e) => setActiveProjectId(e.target.value)}
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setActiveProjectId(val)}
+            options={projects.map((p) => ({ value: p.id, label: p.title }))}
+          />
 
-          <button type="button" className={styles.btn} onClick={() => setShowTemplateModal(true)}>
+          <ActionButton size="sm" variant="secondary" onClick={() => setShowTemplateModal(true)}>
             <Plus size={14} /> {t("New from Template", "Proyek Baru")}
-          </button>
+          </ActionButton>
 
-          <button type="button" className={styles.btn} onClick={() => setShowPasteReqModal(true)}>
+          <ActionButton size="sm" variant="secondary" onClick={() => setShowPasteReqModal(true)}>
             <ClipboardPaste size={14} /> {t("Paste Requirements", "Tempel Syarat")}
-          </button>
+          </ActionButton>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>
-            <input
-              type="checkbox"
+        <div className={styles.topbarGroup}>
+          <label className={styles.checkboxLabel}>
+            <Checkbox
               checked={privateSession}
               onChange={(e) => setPrivateSession(e.target.checked)}
             />
             {t("Private Session (No Save)", "Sesi Privat (Tanpa Simpan)")}
           </label>
-          <button
-            type="button"
-            className={styles.btn}
-            style={{ color: "var(--error)" }}
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            dangerHover
             onClick={() => {
               clearAllProjectConfigs();
               const fresh = createProjectFromTemplate("job_application");
               setProjects([fresh]);
               setActiveProjectId(fresh.id);
-              setStatusNotice(t("All project configs cleared.", "Semua konfigurasi proyek dihapus."));
+              const msg = t("All project configs cleared.", "Semua konfigurasi proyek dihapus.");
+              setStatusNotice(msg);
+              showSnackbar(msg, "info");
             }}
           >
             <Trash2 size={14} /> {t("Clear Data", "Hapus Data")}
-          </button>
+          </ActionButton>
         </div>
       </div>
 
       {/* Readiness Hero */}
       <section className={styles.readinessHero}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ fontSize: "0.78rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
+        <div className={styles.readinessCol}>
+          <div className={styles.eyebrow}>
             {t("Submission Readiness", "Kesiapan Berkas")} — {project.title}
           </div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+          <div className={styles.pctRow}>
             <span className={styles.giantPct}>
               {validation.readiness.readinessPercent !== null
                 ? `${validation.readiness.readinessPercent}%`
                 : "—"}
             </span>
-            <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--muted)" }}>
+            <span className={styles.pctSub}>
               {validation.readiness.totalRequired > 0
                 ? t(
                     `${validation.readiness.readyRequired} of ${validation.readiness.totalRequired} required documents ready`,
                     `${validation.readiness.readyRequired} dari ${validation.readiness.totalRequired} dokumen wajib siap`
                   )
-                : t("Add required documents to track readiness", "Tambahkan dokumen wajib untuk melacak kesiapan")}
+                : t(
+                    "Add required documents to track readiness",
+                    "Tambahkan dokumen wajib untuk melacak kesiapan"
+                  )}
             </span>
           </div>
 
-          <div className={styles.progressTrack}>
+          <div className={styles.progressTrack} aria-hidden="true">
             <div
-              style={{
-                width: `${validation.readiness.readinessPercent ?? 0}%`,
-                background: "var(--palette-green)",
-              }}
+              className={styles.progressFill}
+              style={{ width: `${validation.readiness.readinessPercent ?? 0}%` }}
             />
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div className={styles.topbarGroup}>
             <span className={`${styles.badge} ${styles.badgeGreen}`}>
               {t("Ready:", "Siap:")} {validation.readiness.readyRequired}
             </span>
             <span className={`${styles.badge} ${styles.badgeOrange}`}>
-              {t("Needs attention:", "Perlu diperbaiki:")} {validation.readiness.needsAttentionCount}
+              {t("Needs attention:", "Perlu diperbaiki:")}{" "}
+              {validation.readiness.needsAttentionCount}
             </span>
             <span className={`${styles.badge} ${styles.badgeYellow}`}>
               {t("Manual review:", "Cek manual:")} {validation.readiness.manualReviewCount}
@@ -437,36 +465,29 @@ export function SubmissionWorkspace() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <label className={styles.label}>
-              {t("Applicant Name (for filenames)", "Nama Lengkap (untuk nama file)")}
-              <input
-                type="text"
-                className={styles.input}
-                value={project.namingVars.fullName}
-                onChange={(e) =>
-                  updateProject((p) => ({
-                    ...p,
-                    namingVars: { ...p.namingVars, fullName: e.target.value },
-                  }))
-                }
-              />
-            </label>
-            <label className={styles.label}>
-              {t("Deadline (optional)", "Batas Waktu (opsional)")}
-              <input
-                type="date"
-                className={styles.input}
-                value={project.deadline}
-                onChange={(e) =>
-                  updateProject((p) => ({ ...p, deadline: e.target.value }))
-                }
-              />
-            </label>
+        <div className={styles.readinessSide}>
+          <div className={styles.varsGrid}>
+            <TextField
+              variant="basic"
+              label={t("Applicant Name (for filenames)", "Nama Lengkap (untuk nama file)")}
+              value={project.namingVars.fullName}
+              onChange={(e) =>
+                updateProject((p) => ({
+                  ...p,
+                  namingVars: { ...p.namingVars, fullName: e.target.value },
+                }))
+              }
+            />
+            <TextField
+              variant="basic"
+              type="date"
+              label={t("Deadline (optional)", "Batas Waktu (opsional)")}
+              value={project.deadline}
+              onChange={(e) => updateProject((p) => ({ ...p, deadline: e.target.value }))}
+            />
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.78rem", color: "var(--muted)" }}>
-            <Lock size={13} color="var(--palette-green)" />
+          <div className={styles.privacyNote}>
+            <Lock size={13} aria-hidden="true" />
             <span>
               {t(
                 "Your documents stay on your device. Preparation and validation happen locally in your browser.",
@@ -478,16 +499,16 @@ export function SubmissionWorkspace() {
       </section>
 
       {statusNotice && (
-        <div className={styles.badge} style={{ padding: "10px 14px", borderRadius: 12 }}>
-          <AlertTriangle size={14} color="var(--palette-orange)" /> {statusNotice}
-        </div>
+        <Alert variant="info" onDismiss={() => setStatusNotice(null)}>
+          {statusNotice}
+        </Alert>
       )}
 
       {/* Main Workspace */}
       <div className={styles.mainGrid}>
         {/* Left: Checklist Workspace */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <div className={styles.checklistCol}>
+          <div className={styles.checklistToolbar}>
             <div className={styles.filterBar}>
               {(
                 [
@@ -499,25 +520,29 @@ export function SubmissionWorkspace() {
                   ["optional", t("Optional", "Opsional")],
                 ] as const
               ).map(([id, lbl]) => (
-                <button
+                <ActionButton
                   key={id}
-                  type="button"
-                  className={`${styles.btn} ${filterStatus === id ? styles.badgeGreen : ""}`}
-                  style={{ minHeight: 30, padding: "4px 10px", fontSize: "0.78rem" }}
+                  size="sm"
+                  variant="secondary"
+                  active={filterStatus === id}
                   onClick={() => setFilterStatus(id)}
                 >
                   {lbl}
-                </button>
+                </ActionButton>
               ))}
             </div>
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className={styles.btn} onClick={handleBatchRename}>
+            <div className={styles.topbarGroup}>
+              <ActionButton size="sm" variant="secondary" onClick={handleBatchRename}>
                 <Wand2 size={14} /> {t("Rename All", "Ubah Nama Semua")}
-              </button>
-              <button type="button" className={styles.btn} onClick={() => setShowNewReqModal(true)}>
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="secondary"
+                onClick={() => setShowNewReqModal(true)}
+              >
                 <Plus size={14} /> {t("Add Requirement", "Tambah Syarat")}
-              </button>
+              </ActionButton>
             </div>
           </div>
 
@@ -529,10 +554,10 @@ export function SubmissionWorkspace() {
 
             return (
               <article key={req.id} className={styles.reqCard}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
+                <div className={styles.reqHeader}>
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      <strong style={{ fontSize: "0.98rem" }}>
+                    <div className={styles.reqTitleRow}>
+                      <strong className={styles.reqName}>
                         {locale === "id" && req.nameId ? req.nameId : req.name}
                       </strong>
                       <span
@@ -552,39 +577,44 @@ export function SubmissionWorkspace() {
                         {req.required ? t("Required", "Wajib") : t("Optional", "Opsional")}
                       </span>
                     </div>
-                    <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: 4 }}>
+                    <div className={styles.reqMeta}>
                       {req.acceptedFormats.map((f) => f.toUpperCase()).join("/")}
-                      {req.maxSizeBytes ? ` • <= ${formatBytes(req.maxSizeBytes)}` : ""}
-                      {req.maxPages ? ` • <= ${req.maxPages}p` : ""}
-                      {req.aspectRatio ? ` • ${req.aspectRatio}` : ""}
+                      {req.maxSizeBytes ? ` · <= ${formatBytes(req.maxSizeBytes)}` : ""}
+                      {req.maxPages ? ` · <= ${req.maxPages}p` : ""}
+                      {req.aspectRatio ? ` · ${req.aspectRatio}` : ""}
                     </div>
                   </div>
 
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <label className={styles.btn} style={{ cursor: "pointer", minHeight: 32, padding: "4px 10px" }}>
+                  <div className={styles.topbarGroup}>
+                    <label
+                      className="action-button action-button--secondary action-button--sm"
+                      style={{ cursor: "pointer" }}
+                    >
                       <Upload size={13} /> {doc ? t("Replace", "Ganti") : t("Upload", "Unggah")}
                       <input
                         type="file"
                         hidden
                         onChange={(e) => {
-                          if (e.target.files) handleAssignFileForReq(req.id, Array.from(e.target.files));
+                          if (e.target.files) {
+                            void handleAssignFileForReq(req.id, Array.from(e.target.files));
+                          }
+                          e.target.value = "";
                         }}
                       />
                     </label>
                     {doc && (
-                      <button
-                        type="button"
-                        className={styles.btn}
-                        style={{ minHeight: 32, padding: "4px 10px" }}
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
                         onClick={() => setPreviewDoc(doc)}
                       >
                         <Eye size={13} /> {t("Preview", "Pratinjau")}
-                      </button>
+                      </ActionButton>
                     )}
-                    <button
-                      type="button"
-                      className={styles.btn}
-                      style={{ minHeight: 32, padding: "4px 8px" }}
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      dangerHover
                       aria-label={t("Remove requirement", "Hapus syarat")}
                       onClick={() =>
                         updateProject((p) => ({
@@ -594,13 +624,13 @@ export function SubmissionWorkspace() {
                       }
                     >
                       <Trash2 size={13} />
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
 
                 {doc && (
-                  <div style={{ padding: 10, borderRadius: 12, background: "var(--surface-inset)", fontSize: "0.82rem", display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+                  <div className={styles.docBox}>
+                    <div className={styles.docHeader}>
                       <span>
                         <FileText size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />
                         <strong>{doc.preparedName}</strong> ({formatBytes(doc.preparedSizeBytes)}
@@ -610,31 +640,23 @@ export function SubmissionWorkspace() {
                           : ""}
                         )
                       </span>
-                      <button
-                        type="button"
-                        className={styles.btn}
-                        style={{ minHeight: 26, padding: "2px 8px", fontSize: "0.74rem" }}
-                        onClick={() =>
-                          triggerDownload(doc.preparedBlob ?? doc.file!, doc.preparedName)
-                        }
-                      >
-                        <Download size={12} /> {t("Download", "Unduh")}
-                      </button>
-                    </div>
-
-                    {/* Validation Checks */}
-                    {summary.checks.map((chk) => (
-                      <div
-                        key={chk.ruleId}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: 8,
-                          flexWrap: "wrap",
-                          fontSize: "0.78rem",
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          triggerDownload(doc.preparedBlob ?? doc.file!, doc.preparedName);
+                          showSnackbar(
+                            t(`Downloading ${doc.preparedName}...`, `Mengunduh ${doc.preparedName}...`),
+                            "success"
+                          );
                         }}
                       >
+                        <Download size={12} /> {t("Download", "Unduh")}
+                      </ActionButton>
+                    </div>
+
+                    {summary.checks.map((chk) => (
+                      <div key={chk.ruleId} className={styles.checkRow}>
                         <span>
                           {chk.status === "passed" || chk.status === "manually_confirmed"
                             ? "✓"
@@ -645,9 +667,8 @@ export function SubmissionWorkspace() {
                         </span>
 
                         {chk.status === "not_checked" && (
-                          <label style={{ display: "flex", alignItems: "center", gap: 5, fontWeight: 700, cursor: "pointer" }}>
-                            <input
-                              type="checkbox"
+                          <label className={styles.checkboxLabel}>
+                            <Checkbox
                               checked={Boolean(doc.manualConfirmations[chk.evidence])}
                               onChange={(e) =>
                                 updateProject((p) => ({
@@ -672,16 +693,15 @@ export function SubmissionWorkspace() {
                       </div>
                     ))}
 
-                    {/* Integrated Fixing Actions */}
                     {summary.recommendedActions.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                      <div className={styles.topbarGroup}>
                         {summary.recommendedActions.map((act) =>
                           act === "add_watermark" ? (
                             <Link
                               key={act}
                               href="/tools/watermark-ktp-kk"
-                              className={styles.btn}
-                              style={{ minHeight: 28, padding: "3px 10px", fontSize: "0.76rem", textDecoration: "none" }}
+                              className="action-button action-button--secondary action-button--sm"
+                              style={{ textDecoration: "none" }}
                             >
                               {actionLabel(act)} <ArrowRight size={12} />
                             </Link>
@@ -689,23 +709,24 @@ export function SubmissionWorkspace() {
                             <Link
                               key={act}
                               href="/tools/pdf-merge-split"
-                              className={styles.btn}
-                              style={{ minHeight: 28, padding: "3px 10px", fontSize: "0.76rem", textDecoration: "none" }}
+                              className="action-button action-button--secondary action-button--sm"
+                              style={{ textDecoration: "none" }}
                             >
                               {actionLabel(act)} <ArrowRight size={12} />
                             </Link>
                           ) : (
-                            <button
+                            <ActionButton
                               key={act}
-                              type="button"
-                              className={styles.primaryBtn}
-                              style={{ minHeight: 28, padding: "3px 10px", fontSize: "0.76rem" }}
+                              size="sm"
+                              variant="primary"
                               disabled={busyDocId === doc.id}
                               onClick={() => runAction(req, doc, act)}
                             >
                               <Sparkles size={12} />
-                              {busyDocId === doc.id ? t("Working...", "Memproses...") : actionLabel(act)}
-                            </button>
+                              {busyDocId === doc.id
+                                ? t("Working...", "Memproses...")
+                                : actionLabel(act)}
+                            </ActionButton>
                           )
                         )}
                       </div>
@@ -718,12 +739,14 @@ export function SubmissionWorkspace() {
         </div>
 
         {/* Right: Bulk Upload & Final Package */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className={styles.sidebarCol}>
           <div className={styles.card}>
-            <h3 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 800 }}>
+            <h3 className={styles.cardTitle}>
               {t("Bulk Document Upload", "Unggah Banyak Dokumen")}
             </h3>
             <DropArea
+              variant="centered"
+              iconTone="lime"
               title={t("Drop files to auto-match", "Letakkan file untuk dicocokkan")}
               description={t("PDF, DOCX, JPG, PNG, WebP", "PDF, DOCX, JPG, PNG, WebP")}
               accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
@@ -734,34 +757,33 @@ export function SubmissionWorkspace() {
             />
 
             {unassignedDocs.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className={styles.modalBodyStack}>
                 <strong style={{ fontSize: "0.8rem" }}>
                   {t("Unassigned Documents", "Dokumen Belum Ditetapkan")} ({unassignedDocs.length})
                 </strong>
                 {unassignedDocs.map((d) => (
-                  <div key={d.id} style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <span style={{ flex: 1, fontSize: "0.78rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {d.originalName}
-                    </span>
-                    <select
-                      className={styles.select}
-                      style={{ width: 130, minHeight: 28, fontSize: "0.74rem" }}
+                  <div key={d.id} className={styles.unassignedRow}>
+                    <span className={styles.unassignedName}>{d.originalName}</span>
+                    <CustomSelect
+                      variant="basic"
+                      className={styles.unassignedSelect}
+                      ariaLabel={t("Assign to requirement", "Tetapkan ke syarat")}
                       value=""
-                      onChange={(e) => {
-                        if (!e.target.value) return;
+                      onChange={(val) => {
+                        if (!val) return;
                         updateProject((p) => ({
                           ...p,
-                          assignments: { ...p.assignments, [e.target.value]: d.id },
+                          assignments: { ...p.assignments, [val]: d.id },
                         }));
                       }}
-                    >
-                      <option value="">{t("Assign to...", "Tetapkan ke...")}</option>
-                      {project.requirements.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {locale === "id" && r.nameId ? r.nameId : r.name}
-                        </option>
-                      ))}
-                    </select>
+                      options={[
+                        { value: "", label: t("Assign to...", "Tetapkan ke...") },
+                        ...project.requirements.map((r) => ({
+                          value: r.id,
+                          label: locale === "id" && r.nameId ? r.nameId : r.name,
+                        })),
+                      ]}
+                    />
                   </div>
                 ))}
               </div>
@@ -770,42 +792,47 @@ export function SubmissionWorkspace() {
 
           {/* Final Submission Package */}
           <div className={styles.card}>
-            <h3 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 6 }}>
-              <Archive size={16} color="var(--palette-orange)" />
+            <h3 className={styles.cardTitle}>
+              <Archive size={16} />
               {t("Final Submission Package", "Paket Pengajuan Akhir")}
             </h3>
 
             {validation.readiness.readinessPercent !== 100 && (
-              <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+              <Alert variant="warning">
                 {t(
                   "Some mandatory checks are still incomplete. You can still download attached files, or resolve remaining items first.",
                   "Beberapa syarat wajib belum selesai. Anda tetap bisa mengunduh file terlampir, atau selesaikan terlebih dahulu."
                 )}
-              </div>
+              </Alert>
             )}
 
-            <label className={styles.label}>
-              {t("ZIP Package Name", "Nama File ZIP")}
-              <input
-                type="text"
-                className={styles.input}
-                value={zipName}
-                onChange={(e) => setZipName(e.target.value)}
-              />
-            </label>
+            <TextField
+              variant="basic"
+              mono
+              label={t("ZIP Package Name", "Nama File ZIP")}
+              value={zipName}
+              onChange={(e) => setZipName(e.target.value)}
+            />
 
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", fontWeight: 600 }}>
-              <input type="checkbox" checked={includeFolder} onChange={(e) => setIncludeFolder(e.target.checked)} />
+            <label className={styles.checkboxLabel}>
+              <Checkbox
+                checked={includeFolder}
+                onChange={(e) => setIncludeFolder(e.target.checked)}
+              />
               {t("Organize inside a folder", "Susun dalam folder")}
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", fontWeight: 600 }}>
-              <input type="checkbox" checked={includeChecklist} onChange={(e) => setIncludeChecklist(e.target.checked)} />
+
+            <label className={styles.checkboxLabel}>
+              <Checkbox
+                checked={includeChecklist}
+                onChange={(e) => setIncludeChecklist(e.target.checked)}
+              />
               {t("Include Checklist.txt summary", "Sertakan ringkasan Checklist.txt")}
             </label>
 
-            <button
-              type="button"
-              className={styles.primaryBtn}
+            <ActionButton
+              variant="primary"
+              loading={busyZip}
               disabled={busyZip || Object.keys(project.assignments).length === 0}
               onClick={async () => {
                 setBusyZip(true);
@@ -814,27 +841,36 @@ export function SubmissionWorkspace() {
                     folderName: includeFolder ? zipName : undefined,
                     includeChecklist,
                   });
-                  triggerDownload(blob, `${zipName || "Submission_Package"}.zip`);
+                  const filename = `${zipName || "Submission_Package"}.zip`;
+                  triggerDownload(blob, filename);
+                  showSnackbar(
+                    t(`Downloaded ${filename}.`, `Berhasil mengunduh ${filename}.`),
+                    "success"
+                  );
                 } finally {
                   setBusyZip(false);
                 }
               }}
             >
               <Download size={15} />
-              {busyZip ? t("Building ZIP...", "Membuat ZIP...") : t("Download ZIP Package", "Unduh Paket ZIP")}
-            </button>
+              {busyZip
+                ? t("Building ZIP...", "Membuat ZIP...")
+                : t("Download ZIP Package", "Unduh Paket ZIP")}
+            </ActionButton>
 
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
-              <strong style={{ fontSize: "0.8rem" }}>{t("Related Ramupod Tools", "Alat Terkait Ramupod")}</strong>
-              <Link href="/tools/ats-resume-checker" className={styles.btn} style={{ textDecoration: "none", justifyContent: "space-between" }}>
+            <div className={styles.relatedLinks}>
+              <strong style={{ fontSize: "0.8rem" }}>
+                {t("Related Ramupod Tools", "Alat Terkait Ramupod")}
+              </strong>
+              <Link href="/tools/ats-resume-checker" className={styles.relatedLink}>
                 <span>{t("ATS Resume Checker", "Pemeriksa CV ATS")}</span>
                 <ArrowRight size={13} />
               </Link>
-              <Link href="/tools/pas-foto-studio" className={styles.btn} style={{ textDecoration: "none", justifyContent: "space-between" }}>
+              <Link href="/tools/pas-foto-studio" className={styles.relatedLink}>
                 <span>{t("Pas Foto Studio", "Studio Pas Foto")}</span>
                 <ArrowRight size={13} />
               </Link>
-              <Link href="/tools/job-application-tracker" className={styles.btn} style={{ textDecoration: "none", justifyContent: "space-between" }}>
+              <Link href="/tools/job-application-tracker" className={styles.relatedLink}>
                 <span>{t("Job Application Tracker", "Pelacak Lamaran Kerja")}</span>
                 <ArrowRight size={13} />
               </Link>
@@ -844,209 +880,254 @@ export function SubmissionWorkspace() {
       </div>
 
       {/* Template Modal */}
-      {showTemplateModal && (
-        <div className={styles.modalBackdrop} onClick={() => setShowTemplateModal(false)}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontWeight: 800 }}>{t("Start from a Suggested Template", "Mulai dari Template Awal")}</h3>
-              <button type="button" className={styles.btn} onClick={() => setShowTemplateModal(false)}>
-                <X size={15} />
-              </button>
-            </div>
-            <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--muted)" }}>
-              {t(
-                "Templates are editable starting points—always confirm official limits with the receiving organization.",
-                "Template bersifat dapat diedit—selalu konfirmasi batas resmi dengan instansi tujuan."
-              )}
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              {SUBMISSION_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  className={styles.reqCard}
-                  style={{ textAlign: "left", cursor: "pointer" }}
-                  onClick={() => {
-                    const next = createProjectFromTemplate(tpl.id);
-                    setProjects((prev) => {
-                      const list = [...prev, next];
-                      saveProjectConfigs(list, next.id, privateSession);
-                      return list;
-                    });
-                    setActiveProjectId(next.id);
-                    setShowTemplateModal(false);
-                  }}
-                >
-                  <strong>{locale === "id" ? tpl.nameId : tpl.name}</strong>
-                  <span style={{ fontSize: "0.76rem", color: "var(--muted)" }}>
-                    {locale === "id" ? tpl.descriptionId : tpl.description}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Paste Requirements Modal */}
-      {showPasteReqModal && (
-        <div className={styles.modalBackdrop} onClick={() => setShowPasteReqModal(false)}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontWeight: 800 }}>{t("Paste Submission Requirements", "Tempel Syarat Dokumen")}</h3>
-              <button type="button" className={styles.btn} onClick={() => setShowPasteReqModal(false)}>
-                <X size={15} />
-              </button>
-            </div>
-            <textarea
-              className={styles.textarea}
-              placeholder={t(
-                'e.g. "Upload your CV in PDF format, max 2 MB. Academic transcript must be PDF, max 1 MB. Passport photo must be JPG, 3x4, max 500 KB."',
-                'mis. "Unggah CV format PDF maksimal 2 MB. Transkrip nilai PDF maksimal 1 MB. Pas foto JPG 3x4 maksimal 500 KB."'
-              )}
-              value={pastedReqText}
-              onChange={(e) => setPastedReqText(e.target.value)}
-            />
-            {parsedPreview.extracted.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <strong style={{ fontSize: "0.82rem" }}>
-                  {t("Extracted Requirements Preview:", "Pratinjau Syarat Terdeteksi:")}
-                </strong>
-                {parsedPreview.extracted.map((r) => (
-                  <div key={r.id} className={styles.badge} style={{ justifyContent: "space-between", padding: "6px 10px" }}>
-                    <span>{r.name}</span>
-                    <span>
-                      {r.acceptedFormats.join("/").toUpperCase()}
-                      {r.maxSizeBytes ? ` <= ${formatBytes(r.maxSizeBytes)}` : ""}
-                      {r.aspectRatio ? ` (${r.aspectRatio})` : ""}
-                    </span>
-                  </div>
-                ))}
-              </div>
+      <ModalDialog
+        open={showTemplateModal}
+        onClose={() => setShowTemplateModal(false)}
+        title={t("Start from a Suggested Template", "Mulai dari Template Awal")}
+        maxWidth={640}
+      >
+        <div className={styles.modalBodyStack}>
+          <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--muted)" }}>
+            {t(
+              "Templates are editable starting points—always confirm official limits with the receiving organization.",
+              "Template bersifat dapat diedit—selalu konfirmasi batas resmi dengan instansi tujuan."
             )}
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button type="button" className={styles.btn} onClick={() => setShowPasteReqModal(false)}>
-                {t("Cancel", "Batal")}
-              </button>
+          </p>
+          <div className={styles.templateGrid}>
+            {SUBMISSION_TEMPLATES.map((tpl) => (
               <button
+                key={tpl.id}
                 type="button"
-                className={styles.primaryBtn}
-                disabled={parsedPreview.extracted.length === 0}
+                className={styles.templateCard}
                 onClick={() => {
-                  updateProject((p) => ({
-                    ...p,
-                    instructions: pastedReqText,
-                    requirements: [...p.requirements, ...parsedPreview.extracted],
-                  }));
-                  setShowPasteReqModal(false);
-                  setPastedReqText("");
+                  const next = createProjectFromTemplate(tpl.id);
+                  setProjects((prev) => {
+                    const list = [...prev, next];
+                    saveProjectConfigs(list, next.id, privateSession);
+                    return list;
+                  });
+                  setActiveProjectId(next.id);
+                  setShowTemplateModal(false);
+                  showSnackbar(
+                    t(`Created "${tpl.name}".`, `Proyek "${tpl.nameId}" dibuat.`),
+                    "success"
+                  );
                 }}
               >
-                <CheckCircle2 size={14} /> {t("Add Extracted Requirements", "Tambahkan Syarat")}
+                <strong>{locale === "id" ? tpl.nameId : tpl.name}</strong>
+                <span className={styles.templateDesc}>
+                  {locale === "id" ? tpl.descriptionId : tpl.description}
+                </span>
               </button>
-            </div>
+            ))}
           </div>
         </div>
-      )}
+      </ModalDialog>
+
+      {/* Paste Requirements Modal */}
+      <ModalDialog
+        open={showPasteReqModal}
+        onClose={() => setShowPasteReqModal(false)}
+        title={t("Paste Submission Requirements", "Tempel Syarat Dokumen")}
+        maxWidth={600}
+        footer={
+          <div className={styles.modalFooter}>
+            <ActionButton size="sm" variant="secondary" onClick={() => setShowPasteReqModal(false)}>
+              {t("Cancel", "Batal")}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              variant="primary"
+              disabled={parsedPreview.extracted.length === 0}
+              onClick={() => {
+                updateProject((p) => ({
+                  ...p,
+                  instructions: pastedReqText,
+                  requirements: [...p.requirements, ...parsedPreview.extracted],
+                }));
+                setShowPasteReqModal(false);
+                setPastedReqText("");
+                showSnackbar(
+                  t(
+                    `Added ${parsedPreview.extracted.length} requirement(s).`,
+                    `${parsedPreview.extracted.length} syarat ditambahkan.`
+                  ),
+                  "success"
+                );
+              }}
+            >
+              <CheckCircle2 size={14} /> {t("Add Extracted Requirements", "Tambahkan Syarat")}
+            </ActionButton>
+          </div>
+        }
+      >
+        <div className={styles.modalBodyStack}>
+          <TextAreaField
+            variant="basic"
+            label={t("Requirements Text", "Teks Persyaratan")}
+            placeholder={t(
+              'e.g. "Upload your CV in PDF format, max 2 MB. Academic transcript must be PDF, max 1 MB. Passport photo must be JPG, 3x4, max 500 KB."',
+              'mis. "Unggah CV format PDF maksimal 2 MB. Transkrip nilai PDF maksimal 1 MB. Pas foto JPG 3x4 maksimal 500 KB."'
+            )}
+            value={pastedReqText}
+            onChange={(e) => setPastedReqText(e.target.value)}
+          />
+          {parsedPreview.extracted.length > 0 && (
+            <div className={styles.modalBodyStack}>
+              <strong style={{ fontSize: "0.82rem" }}>
+                {t("Extracted Requirements Preview:", "Pratinjau Syarat Terdeteksi:")}
+              </strong>
+              {parsedPreview.extracted.map((r) => (
+                <div
+                  key={r.id}
+                  className={styles.badge}
+                  style={{ justifyContent: "space-between", padding: "6px 10px" }}
+                >
+                  <span>{r.name}</span>
+                  <span>
+                    {r.acceptedFormats.join("/").toUpperCase()}
+                    {r.maxSizeBytes ? ` <= ${formatBytes(r.maxSizeBytes)}` : ""}
+                    {r.aspectRatio ? ` (${r.aspectRatio})` : ""}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </ModalDialog>
 
       {/* New Custom Requirement Modal */}
-      {showNewReqModal && (
-        <div className={styles.modalBackdrop} onClick={() => setShowNewReqModal(false)}>
-          <form
-            className={styles.modalCard}
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!newReqName.trim()) return;
-              const mb = parseFloat(newReqMaxMb.replace(",", ".")) || 2;
-              const added: DocumentRequirement = {
-                id: makeReqId(),
-                name: newReqName.trim(),
-                description: "",
-                required: newReqRequired,
-                acceptedFormats: [newReqFormat],
-                maxSizeBytes: Math.round(mb * 1024 * 1024),
-                minSizeBytes: null,
-                minPages: null,
-                maxPages: null,
-                exactPages: null,
-                filenamePattern: `${newReqName.trim().replace(/\s+/g, "")}_{full_name}`,
-                aspectRatio: null,
-                minWidth: null,
-                minHeight: null,
-                backgroundNote: "",
-                requireWatermark: false,
-                manualChecklist: [],
-                aliases: [newReqName.trim().toLowerCase()],
-              };
-              updateProject((p) => ({
-                ...p,
-                requirements: [...p.requirements, added],
-              }));
-              setNewReqName("");
-              setShowNewReqModal(false);
-            }}
-          >
-            <h3 style={{ margin: 0, fontWeight: 800 }}>{t("Add Custom Requirement", "Tambah Syarat Dokumen")}</h3>
-            <label className={styles.label}>
-              {t("Document Name", "Nama Dokumen")}
-              <input type="text" required className={styles.input} value={newReqName} onChange={(e) => setNewReqName(e.target.value)} />
-            </label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              <label className={styles.label}>
-                {t("Accepted Format", "Format")}
-                <select className={styles.select} value={newReqFormat} onChange={(e) => setNewReqFormat(e.target.value as FileFormat)}>
-                  <option value="pdf">PDF</option>
-                  <option value="jpg">JPG / JPEG</option>
-                  <option value="png">PNG</option>
-                  <option value="docx">DOCX</option>
-                </select>
-              </label>
-              <label className={styles.label}>
-                {t("Max Size (MB)", "Ukuran Maks (MB)")}
-                <input type="text" className={styles.input} value={newReqMaxMb} onChange={(e) => setNewReqMaxMb(e.target.value)} />
-              </label>
-            </div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", fontWeight: 600 }}>
-              <input type="checkbox" checked={newReqRequired} onChange={(e) => setNewReqRequired(e.target.checked)} />
-              {t("Required document", "Dokumen wajib")}
-            </label>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button type="button" className={styles.btn} onClick={() => setShowNewReqModal(false)}>
-                {t("Cancel", "Batal")}
-              </button>
-              <button type="submit" className={styles.primaryBtn}>
-                {t("Add", "Tambah")}
-              </button>
-            </div>
-          </form>
+      <ModalDialog
+        open={showNewReqModal}
+        onClose={() => setShowNewReqModal(false)}
+        title={t("Add Custom Requirement", "Tambah Syarat Dokumen")}
+        maxWidth={520}
+        footer={
+          <div className={styles.modalFooter}>
+            <ActionButton size="sm" variant="secondary" onClick={() => setShowNewReqModal(false)}>
+              {t("Cancel", "Batal")}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              variant="primary"
+              disabled={!newReqName.trim()}
+              onClick={() => {
+                if (!newReqName.trim()) return;
+                const mb = parseFloat(newReqMaxMb.replace(",", ".")) || 2;
+                const added: DocumentRequirement = {
+                  id: makeReqId(),
+                  name: newReqName.trim(),
+                  description: "",
+                  required: newReqRequired,
+                  acceptedFormats: [newReqFormat],
+                  maxSizeBytes: Math.round(mb * 1024 * 1024),
+                  minSizeBytes: null,
+                  minPages: null,
+                  maxPages: null,
+                  exactPages: null,
+                  filenamePattern: `${newReqName.trim().replace(/\s+/g, "")}_{full_name}`,
+                  aspectRatio: null,
+                  minWidth: null,
+                  minHeight: null,
+                  backgroundNote: "",
+                  requireWatermark: false,
+                  manualChecklist: [],
+                  aliases: [newReqName.trim().toLowerCase()],
+                };
+                updateProject((p) => ({
+                  ...p,
+                  requirements: [...p.requirements, added],
+                }));
+                showSnackbar(
+                  t(`Added "${added.name}".`, `"${added.name}" ditambahkan.`),
+                  "success"
+                );
+                setNewReqName("");
+                setShowNewReqModal(false);
+              }}
+            >
+              {t("Add", "Tambah")}
+            </ActionButton>
+          </div>
+        }
+      >
+        <div className={styles.modalBodyStack}>
+          <TextField
+            variant="basic"
+            label={t("Document Name", "Nama Dokumen")}
+            value={newReqName}
+            onChange={(e) => setNewReqName(e.target.value)}
+          />
+          <div className={styles.varsGrid}>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Accepted Format", "Format")}
+              value={newReqFormat}
+              onChange={(val) => setNewReqFormat(val as FileFormat)}
+              options={[
+                { value: "pdf", label: "PDF" },
+                { value: "jpg", label: "JPG / JPEG" },
+                { value: "png", label: "PNG" },
+                { value: "docx", label: "DOCX" },
+              ]}
+            />
+            <TextField
+              variant="basic"
+              mono
+              label={t("Max Size (MB)", "Ukuran Maks (MB)")}
+              value={newReqMaxMb}
+              onChange={(e) => setNewReqMaxMb(e.target.value)}
+            />
+          </div>
+          <label className={styles.checkboxLabel}>
+            <Checkbox
+              checked={newReqRequired}
+              onChange={(e) => setNewReqRequired(e.target.checked)}
+            />
+            {t("Required document", "Dokumen wajib")}
+          </label>
         </div>
-      )}
+      </ModalDialog>
 
       {/* Preview Modal */}
-      {previewDoc && previewUrl && (
-        <div className={styles.modalBackdrop} onClick={() => setPreviewDoc(null)}>
-          <div className={styles.modalCard} style={{ width: "min(820px, 100%)" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong style={{ fontSize: "0.96rem" }}>
-                {previewDoc.preparedName} ({formatBytes(previewDoc.preparedSizeBytes)})
-              </strong>
-              <button type="button" className={styles.btn} onClick={() => setPreviewDoc(null)}>
-                <X size={15} />
-              </button>
-            </div>
+      <ModalDialog
+        open={Boolean(previewDoc && previewUrl)}
+        onClose={() => setPreviewDoc(null)}
+        title={
+          previewDoc
+            ? `${previewDoc.preparedName} (${formatBytes(previewDoc.preparedSizeBytes)})`
+            : ""
+        }
+        maxWidth={820}
+      >
+        {previewDoc && previewUrl && (
+          <>
             {previewDoc.preparedFormat === "pdf" ? (
-              <iframe src={previewUrl} title={previewDoc.preparedName} style={{ width: "100%", height: 520, border: "1px solid var(--border)", borderRadius: 12 }} />
-            ) : previewDoc.preparedFormat === "jpg" || previewDoc.preparedFormat === "png" || previewDoc.preparedFormat === "webp" ? (
-              <img src={previewUrl} alt={previewDoc.preparedName} style={{ maxWidth: "100%", maxHeight: 520, objectFit: "contain", borderRadius: 12 }} />
+              <iframe
+                src={previewUrl}
+                title={previewDoc.preparedName}
+                className={styles.previewFrame}
+              />
+            ) : previewDoc.preparedFormat === "jpg" ||
+              previewDoc.preparedFormat === "png" ||
+              previewDoc.preparedFormat === "webp" ? (
+              <img
+                src={previewUrl}
+                alt={previewDoc.preparedName}
+                className={styles.previewImg}
+              />
             ) : (
               <div style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>
-                {t("Preview is unavailable for this format. Verify file metadata above.", "Pratinjau tidak tersedia untuk format ini.")}
+                {t(
+                  "Preview is unavailable for this format. Verify file metadata above.",
+                  "Pratinjau tidak tersedia untuk format ini."
+                )}
               </div>
             )}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ModalDialog>
 
       {/* FAQs */}
       <section aria-label={t("Frequently Asked Questions", "Pertanyaan Umum")}>
@@ -1062,6 +1143,8 @@ export function SubmissionWorkspace() {
           ))}
         </div>
       </section>
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

@@ -3,20 +3,27 @@
   font-size: 12px;
 }
 .trigger {
+  box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 38px;
+  min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
   text-align: left;
   font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .trigger span {
   overflow: hidden;
@@ -27,9 +34,11 @@
   flex-shrink: 0;
   color: var(--muted);
 }
-.trigger:is(:hover, [aria-expanded="true"]):not(:disabled) {
+.trigger:is(:hover, :focus, :focus-visible, [aria-expanded="true"]):not(:disabled) {
+  outline: none;
   border-color: var(--outline);
   background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--outline);
 }
 .trigger:disabled {
   opacity: 0.5;
@@ -37,15 +46,17 @@
 }
 .popup {
   position: fixed;
-  z-index: 100;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--outline);
+  border: 1.5px solid var(--outline);
   border-radius: var(--radius-popup);
   background: var(--surface-elevated);
   color: var(--text);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 4px 0 var(--outline),
+    var(--shadow-md);
   font-size: 12px;
 }
 .popup:focus-within {

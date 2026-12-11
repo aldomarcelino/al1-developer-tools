@@ -1,0 +1,61 @@
+{
+  "toolTitle": "Invoice & Receipt Generator",
+  "docTypeAria": "Document type",
+  "documentKinds": [
+    {
+      "value": "invoice",
+      "label": "Invoice"
+    },
+    {
+      "value": "receipt",
+      "label": "Receipt"
+    }
+  ],
+  "tryExample": "Try example",
+  "exampleLoaded": "Example loaded.",
+  "exampleItems": [
+    "Product photography",
+    "Image editing"
+  ],
+  "examplePaymentReceipt": "Bank transfer - REF-001",
+  "examplePaymentInvoice": "Bank transfer. Include the invoice number as the reference.",
+  "pdfDownloaded": "PDF downloaded.",
+  "pdfFailed": "Could not generate the PDF.",
+  "partiesHeading": "Parties",
+  "receivedBy": "Received by",
+  "from": "From",
+  "receivedFrom": "Received from",
+  "billTo": "Bill to",
+  "senderContact": "Sender contact details",
+  "customerContact": "Customer contact details",
+  "itemsHeading": "Items",
+  "addItem": "Add item",
+  "descriptionLabel": "Description {n}",
+  "quantity": "Quantity",
+  "quantityAria": "Quantity {n}",
+  "unitPrice": "Unit price",
+  "unitPriceAria": "Unit price {n}",
+  "removeItem": "Remove item {n}",
+  "discountPercent": "Discount (%)",
+  "taxPercent": "Tax (%)",
+  "paymentNotesHeading": "Payment & notes",
+  "paymentMethodRef": "Payment method and reference",
+  "paymentDetails": "Payment details",
+  "notes": "Notes",
+  "documentHeading": "Document",
+  "receiptNumber": "Receipt number",
+  "invoiceNumber": "Invoice number",
+  "currency": "Currency",
+  "paymentDate": "Payment date",
+  "issueDate": "Issue date",
+  "dueDate": "Due date",
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "tax": "Tax",
+  "amountReceived": "Amount received",
+  "totalDue": "Total due",
+  "downloadPdf": "Download PDF",
+  "reset": "Reset",
+  "resetNotice": "Invoice form reset.",
+  "localNote": "Generated locally in your browser as a clean PDF. No invoice data is uploaded to any server."
+}

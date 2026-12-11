@@ -1,0 +1,38 @@
+{
+  "exported": "Exported {dims} {fmt}.",
+  "title": "Open Graph (OG) Image Maker",
+  "theme": "Theme",
+  "themeLabels": {
+    "lime": "Electric Lime",
+    "dark": "Near Black",
+    "orange": "Vibrant Orange",
+    "lilac": "Soft Lilac"
+  },
+  "contentTitle": "Content & Style",
+  "previewTitle": "Live Preview",
+  "eyebrowBadge": "Eyebrow Badge",
+  "headline": "Headline",
+  "subtitle": "Subtitle",
+  "domainAuthor": "Domain / Author",
+  "downloadPng": "Download PNG",
+  "copyImage": "Copy PNG",
+  "imageCopied": "OG image copied to clipboard.",
+  "copyFailed": "Could not copy image to clipboard.",
+  "reset": "Reset",
+  "resetNotice": "Reset OG image content and theme to defaults.",
+  "sizeLabel": "Canvas Size",
+  "sizeOptions": {
+    "og": "1200×630 (Open Graph)",
+    "twitter": "1200×675 (X / 16:9)",
+    "square": "1080×1080 (Square)"
+  },
+  "patternLabel": "Background Pattern",
+  "patternDots": "Dots",
+  "patternGrid": "Grid",
+  "patternNone": "Clean",
+  "statDimensions": "Dimensions",
+  "statTheme": "Theme",
+  "statRatio": "Aspect Ratio",
+  "statusReady": "Rendered locally on HTML5 Canvas. Export crisp PNG, WebP, or JPG without server uploads.",
+  "emptyHeadlineWarn": "Add a headline so your Open Graph card has a clear focal point."
+}

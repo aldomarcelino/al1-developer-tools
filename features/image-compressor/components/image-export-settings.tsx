@@ -11,6 +11,7 @@ import {
 import { RangeInput } from "@/components/ui/range-input";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { ActionButton } from "@/components/ui/action-button";
 import { downloadBlob } from "@/lib/browser/download";
 import { formatBytes } from "@/lib/format/file-size";
 import type { ImageSource, ImageResult } from "../lib/process-image";
@@ -18,131 +19,6 @@ import type { ImageFormat } from "../lib/image-tools";
 import type { ExportSettings } from "../lib/batch";
 import { qualityToMaxColors } from "../lib/gif";
 import { useI18n } from "@/lib/i18n/context";
-
-const copyByLocale = {
-  en: {
-    exportSettings: "Export settings",
-    changesApplyAuto: "Changes apply to all images automatically",
-    outputFormat: "Output format",
-    badges: {
-      webp: "Recommended",
-      jxl: "Next-Gen",
-      png: "Lossless",
-      gif: "Animated / Indexed",
-      jpeg: "Photo",
-    },
-    formatTitles: {
-      webp: "Best compression for web",
-      jpeg: "Standard photographic format",
-      png: "Lossless with transparency",
-      jxl: "Next-gen JPEG XL with superior compression",
-      gif: "Animated or static GIF",
-    },
-    formatHelp: {
-      webp: "Small files, with transparency support.",
-      jxl: "Next-gen JPEG XL. Ultra-efficient compression with high visual fidelity.",
-      png: "Preserves detail and transparency. May be larger.",
-      gif: "Preserves animation and transparency with indexed color palette.",
-      jpeg: "Great for photos. Transparency becomes white.",
-    },
-    quality: "Quality",
-    lossless100: "Lossless (100%)",
-    gifColors: (q: number, colors: number) => `${q}% · ${colors} colors`,
-    qualityAria: "Quality percentage",
-    presets: {
-      max: "Max (90%)",
-      balanced: "Balanced (80%)",
-      compact: "Compact (65%)",
-      small: "Small (50%)",
-    },
-    resize: "Resize",
-    custom: "Custom",
-    widthAria: "Width in pixels",
-    widthLabel: "Width",
-    widthPlaceholder: "Target width in pixels",
-    heightAria: "Height in pixels",
-    heightLabel: "Height",
-    heightPlaceholder: "Target height in pixels",
-    lockAspect: "Lock aspect ratio",
-    aspectLocked: "Aspect ratio locked",
-    aspectUnlocked: "Aspect ratio unlocked",
-    fitBoundsHelp: "Fit each image inside these bounds, preserving its aspect ratio.",
-    exactDimsHelp: "Use these exact dimensions for every image.",
-    preparing: "Preparing your image…",
-    original: "Original",
-    result: "Result",
-    sizeDecreased: "File size decreased",
-    sizeIncreased: "File size increased",
-    saved: "saved",
-    added: "added",
-    sameSize: "Same file size",
-    trySmallerHint: "Try WebP or a lower quality for a smaller file.",
-    readyToDownload: "Ready to download",
-    adjustHint: "Adjust your settings to try again.",
-    downloadImage: "Download image",
-  },
-  id: {
-    exportSettings: "Pengaturan ekspor",
-    changesApplyAuto: "Perubahan otomatis diterapkan ke semua gambar",
-    outputFormat: "Format output",
-    badges: {
-      webp: "Disarankan",
-      jxl: "Generasi Baru",
-      png: "Lossless",
-      gif: "Animasi / Terindeks",
-      jpeg: "Foto",
-    },
-    formatTitles: {
-      webp: "Kompresi terbaik untuk web",
-      jpeg: "Format foto standar",
-      png: "Lossless dengan transparansi",
-      jxl: "JPEG XL generasi baru dengan kompresi unggul",
-      gif: "GIF animasi atau statis",
-    },
-    formatHelp: {
-      webp: "Ukuran kecil dan mendukung transparansi.",
-      jxl: "JPEG XL generasi baru. Kompresi super efisien dengan ketajaman visual tinggi.",
-      png: "Menjaga detail dan transparansi. Ukuran file bisa lebih besar.",
-      gif: "Menjaga animasi dan transparansi dengan palet warna terindeks.",
-      jpeg: "Cocok untuk foto. Area transparan menjadi putih.",
-    },
-    quality: "Kualitas",
-    lossless100: "Lossless (100%)",
-    gifColors: (q: number, colors: number) => `${q}% · ${colors} warna`,
-    qualityAria: "Persentase kualitas",
-    presets: {
-      max: "Maksimal (90%)",
-      balanced: "Seimbang (80%)",
-      compact: "Ringkas (65%)",
-      small: "Kecil (50%)",
-    },
-    resize: "Ubah ukuran",
-    custom: "Kustom",
-    widthAria: "Lebar dalam piksel",
-    widthLabel: "Lebar",
-    widthPlaceholder: "Lebar target dalam piksel",
-    heightAria: "Tinggi dalam piksel",
-    heightLabel: "Tinggi",
-    heightPlaceholder: "Tinggi target dalam piksel",
-    lockAspect: "Kunci rasio aspek",
-    aspectLocked: "Rasio aspek terkunci",
-    aspectUnlocked: "Rasio aspek tidak terkunci",
-    fitBoundsHelp: "Sesuaikan tiap gambar di dalam batas ini sambil menjaga rasio aspek.",
-    exactDimsHelp: "Gunakan dimensi persis ini untuk semua gambar.",
-    preparing: "Menyiapkan gambar…",
-    original: "Asli",
-    result: "Hasil",
-    sizeDecreased: "Ukuran file berkurang",
-    sizeIncreased: "Ukuran file bertambah",
-    saved: "hemat",
-    added: "bertambah",
-    sameSize: "Ukuran file sama",
-    trySmallerHint: "Coba WebP atau turunkan kualitas untuk ukuran lebih kecil.",
-    readyToDownload: "Siap diunduh",
-    adjustHint: "Sesuaikan pengaturan lalu coba lagi.",
-    downloadImage: "Unduh gambar",
-  },
-} as const;
 
 export function ImageExportSettings({
   settings,
@@ -159,8 +35,8 @@ export function ImageExportSettings({
   busy: boolean;
   error: string;
 }) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.imageCompressor.exportSettings;
   const {
     format,
     quality,
@@ -203,82 +79,84 @@ export function ImageExportSettings({
       {/* Controls Card */}
       <div className="compressor-controls-card">
         <div className="compressor-settings-heading">
-          <h2>{copy.exportSettings}</h2>
-          <span>{copy.changesApplyAuto}</span>
+          <h2>{c.exportSettings}</h2>
+          <span>{c.changesApplyAuto}</span>
         </div>
         <div className="compressor-controls-grid">
           {/* Col 1: Format Selector */}
           <div className="compressor-control-col">
             <div className="compressor-control-label">
-              <span>{copy.outputFormat}</span>
+              <span>{c.outputFormat}</span>
               <span style={{ fontSize: "11px", color: "var(--muted)" }}>
                 {format === "image/webp"
-                  ? copy.badges.webp
+                  ? c.badges.webp
                   : format === "image/jxl"
-                    ? copy.badges.jxl
+                    ? c.badges.jxl
                     : format === "image/png"
-                      ? copy.badges.png
+                      ? c.badges.png
                       : format === "image/gif"
-                        ? copy.badges.gif
-                        : copy.badges.jpeg}
+                        ? c.badges.gif
+                        : c.badges.jpeg}
               </span>
             </div>
 
             <SegmentedTabs<ImageFormat>
               className="compressor-fit-tabs"
-              ariaLabel={copy.outputFormat}
+              ariaLabel={c.outputFormat}
               value={format}
               onChange={(val) => setFormat(val)}
               options={[
                 {
                   value: "image/webp",
                   label: "WebP",
-                  title: copy.formatTitles.webp,
+                  title: c.formatTitles.webp,
                 },
                 {
                   value: "image/jpeg",
                   label: "JPG",
-                  title: copy.formatTitles.jpeg,
+                  title: c.formatTitles.jpeg,
                 },
                 {
                   value: "image/png",
                   label: "PNG",
-                  title: copy.formatTitles.png,
+                  title: c.formatTitles.png,
                 },
                 {
                   value: "image/jxl",
                   label: "JXL",
-                  title: copy.formatTitles.jxl,
+                  title: c.formatTitles.jxl,
                 },
                 {
                   value: "image/gif",
                   label: "GIF",
-                  title: copy.formatTitles.gif,
+                  title: c.formatTitles.gif,
                 },
               ]}
             />
             <p className="compressor-control-help">
               {format === "image/webp"
-                ? copy.formatHelp.webp
+                ? c.formatHelp.webp
                 : format === "image/jxl"
-                  ? copy.formatHelp.jxl
+                  ? c.formatHelp.jxl
                   : format === "image/png"
-                    ? copy.formatHelp.png
+                    ? c.formatHelp.png
                     : format === "image/gif"
-                      ? copy.formatHelp.gif
-                      : copy.formatHelp.jpeg}
+                      ? c.formatHelp.gif
+                      : c.formatHelp.jpeg}
             </p>
           </div>
 
           {/* Col 2: Quality Slider & Presets */}
           <div className="compressor-control-col">
             <div className="compressor-control-label">
-              <span>{copy.quality}</span>
+              <span>{c.quality}</span>
               <span style={{ color: "var(--accent)", fontWeight: 700 }}>
                 {format === "image/png"
-                  ? copy.lossless100
+                  ? c.lossless100
                   : format === "image/gif"
-                    ? copy.gifColors(quality, qualityToMaxColors(quality))
+                    ? c.gifColors
+                        .replace("{q}", String(quality))
+                        .replace("{colors}", String(qualityToMaxColors(quality)))
                     : `${quality}%`}
               </span>
             </div>
@@ -290,15 +168,15 @@ export function ImageExportSettings({
                 value={quality}
                 disabled={format === "image/png"}
                 onChange={(e) => setQuality(Number(e.target.value))}
-                aria-label={copy.qualityAria}
+                aria-label={c.qualityAria}
               />
 
               <div className="compressor-presets">
                 {[
-                  { label: copy.presets.max, val: 90 },
-                  { label: copy.presets.balanced, val: 80 },
-                  { label: copy.presets.compact, val: 65 },
-                  { label: copy.presets.small, val: 50 },
+                  { label: c.presets.max, val: 90 },
+                  { label: c.presets.balanced, val: 80 },
+                  { label: c.presets.compact, val: 65 },
+                  { label: c.presets.small, val: 50 },
                 ].map((p) => (
                   <button
                     key={p.val}
@@ -318,9 +196,9 @@ export function ImageExportSettings({
           {/* Col 3: Resize / Scale */}
           <div className="compressor-control-col">
             <div className="compressor-control-label">
-              <span>{copy.resize}</span>
+              <span>{c.resize}</span>
               <span style={{ fontSize: "11px", color: "var(--muted)" }}>
-                {scaleMode !== "custom" ? `${scaleMode}%` : copy.custom}
+                {scaleMode !== "custom" ? `${scaleMode}%` : c.custom}
               </span>
             </div>
 
@@ -329,7 +207,7 @@ export function ImageExportSettings({
                 { label: "100%", val: "100" as const },
                 { label: "75%", val: "75" as const },
                 { label: "50%", val: "50" as const },
-                { label: copy.custom, val: "custom" as const },
+                { label: c.custom, val: "custom" as const },
               ].map((s) => (
                 <button
                   key={s.val}
@@ -351,11 +229,11 @@ export function ImageExportSettings({
                   <NumberInput
                     min={1}
                     max={12000}
-                    aria-label={copy.widthAria}
-                    placeholder={copy.widthLabel}
+                    aria-label={c.widthAria}
+                    placeholder={c.widthLabel}
                     value={customWidth}
                     onChange={(e) => handleWidthChange(e.target.value)}
-                    title={copy.widthPlaceholder}
+                    title={c.widthPlaceholder}
                   />
                 </div>
                 <span style={{ color: "var(--muted)", fontSize: "12px" }}>×</span>
@@ -363,11 +241,11 @@ export function ImageExportSettings({
                   <NumberInput
                     min={1}
                     max={12000}
-                    aria-label={copy.heightAria}
-                    placeholder={copy.heightLabel}
+                    aria-label={c.heightAria}
+                    placeholder={c.heightLabel}
                     value={customHeight}
                     onChange={(e) => handleHeightChange(e.target.value)}
-                    title={copy.heightPlaceholder}
+                    title={c.heightPlaceholder}
                   />
                 </div>
                 <button
@@ -375,9 +253,9 @@ export function ImageExportSettings({
                   className={`compressor-lock-btn ${lockAspectRatio ? "locked" : ""}`}
                   onClick={() => setLockAspectRatio(!lockAspectRatio)}
                   aria-pressed={lockAspectRatio}
-                  aria-label={copy.lockAspect}
+                  aria-label={c.lockAspect}
                   title={
-                    lockAspectRatio ? copy.aspectLocked : copy.aspectUnlocked
+                    lockAspectRatio ? c.aspectLocked : c.aspectUnlocked
                   }
                 >
                   {lockAspectRatio ? <Lock size={13} /> : <Unlock size={13} />}
@@ -387,8 +265,8 @@ export function ImageExportSettings({
             {scaleMode === "custom" ? (
               <p className="compressor-control-help">
                 {lockAspectRatio
-                  ? copy.fitBoundsHelp
-                  : copy.exactDimsHelp}
+                  ? c.fitBoundsHelp
+                  : c.exactDimsHelp}
               </p>
             ) : null}
           </div>
@@ -398,12 +276,12 @@ export function ImageExportSettings({
             {busy ? (
               <>
                 <LoaderCircle size={18} className="counter-spinner" />
-                <span>{copy.preparing}</span>
+                <span>{c.preparing}</span>
               </>
             ) : result ? (
               <>
                 <div className="compressor-size-stat">
-                  <span>{copy.original}</span>
+                  <span>{c.original}</span>
                   <strong>{formatBytes(source.file.size)}</strong>
                 </div>
                 <ArrowRight
@@ -412,47 +290,48 @@ export function ImageExportSettings({
                   aria-hidden="true"
                 />
                 <div className="compressor-size-stat">
-                  <span>{copy.result} · {result.format.split("/")[1].toUpperCase()}</span>
+                  <span>{c.result} · {result.format.split("/")[1].toUpperCase()}</span>
                   <strong
                     className={`compressor-result-value ${sizeDifference > 0 ? "is-reduced" : sizeDifference < 0 ? "is-increased" : ""}`}
                   >
                     {formatBytes(result.blob.size)}
                     {sizeDifference > 0 ? (
-                      <ArrowDownRight size={18} aria-label={copy.sizeDecreased} />
+                      <ArrowDownRight size={18} aria-label={c.sizeDecreased} />
                     ) : sizeDifference < 0 ? (
-                      <ArrowUpRight size={18} aria-label={copy.sizeIncreased} />
+                      <ArrowUpRight size={18} aria-label={c.sizeIncreased} />
                     ) : null}
                   </strong>
                 </div>
                 <div className="compressor-size-detail">
                   <strong>
                     {sizeDifference > 0
-                      ? `${formatBytes(sizeDifference)} ${copy.saved} · ${savingsPct.toFixed(1)}%`
+                      ? `${formatBytes(sizeDifference)} ${c.saved} · ${savingsPct.toFixed(1)}%`
                       : sizeDifference < 0
-                        ? `${formatBytes(-sizeDifference)} ${copy.added} · ${Math.abs(savingsPct).toFixed(1)}%`
-                        : copy.sameSize}
+                        ? `${formatBytes(-sizeDifference)} ${c.added} · ${Math.abs(savingsPct).toFixed(1)}%`
+                        : c.sameSize}
                   </strong>
                   <span>
                     {sizeDifference < 0
-                      ? copy.trySmallerHint
-                      : `${result.width} × ${result.height} px · ${copy.readyToDownload}`}
+                      ? c.trySmallerHint
+                      : `${result.width} × ${result.height} px · ${c.readyToDownload}`}
                   </span>
                 </div>
               </>
             ) : (
               <span>
-                {error ? copy.adjustHint : copy.preparing}
+                {error ? c.adjustHint : c.preparing}
               </span>
             )}
           </div>
-          <button
-            type="button"
-            className="button primary compressor-download"
+          <ActionButton
+            variant="primary"
+            className="compressor-download"
             disabled={busy || !result}
             onClick={() => result && downloadBlob(result.blob, result.name)}
           >
-            <Download size={15} /> {copy.downloadImage}
-          </button>
+            <Download size={15} aria-hidden="true" />
+            {c.downloadImage}
+          </ActionButton>
         </div>
       </div>
     </>

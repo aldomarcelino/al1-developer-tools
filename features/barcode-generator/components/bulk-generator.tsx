@@ -42,155 +42,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    notify: {
-      loadedCsv: (rows: number, name: string) => `Loaded ${rows} rows from ${name}.`,
-      csvReadFailed: "Could not read CSV file.",
-      enterManual: "Enter at least one barcode value (one per line).",
-      uploadCsv: "Upload a valid CSV file with at least one data row.",
-      mapValueCol: "Map a column for the Barcode Value.",
-      noNonEmptyCsv: "No non-empty barcode values found in the mapped column.",
-      generated: (valid: number, invalid: number) =>
-        `Generated ${valid} valid barcode${valid === 1 ? "" : "s"}${invalid > 0 ? ` (${invalid} invalid)` : ""}.`,
-      bulkFailed: "Bulk generation failed.",
-      selectAtLeastOne: "Select at least one valid barcode to export.",
-      exportedZip: (count: number, fmt: string) =>
-        `Exported ${count} ${fmt} barcodes as ZIP.`,
-      zipFailed: "ZIP export failed.",
-    },
-    noneSkip: "None (Skip)",
-    colPrefix: (n: number) => `Column ${n}`,
-    colShort: (n: number) => `Col ${n}`,
-    bulkInputTitle: "Bulk Barcode Input",
-    methodAria: "Bulk input method",
-    methodManual: "Manual Lines",
-    methodCsv: "CSV Import",
-    methodSequential: "Sequential",
-    defaultFormat: "Default Barcode Format",
-    manualLabel: "Barcode Values (one per line)",
-    manualLinesCount: (n: number) => `${n} lines`,
-    csvLoadedTitle: (name: string) => `Loaded: ${name}`,
-    csvDropTitle: "Drop CSV file or click to browse",
-    csvLoadedHint: (name: string, rows: number) => `Loaded: ${name} (${rows} rows)`,
-    csvDropHint: "Upload a .csv file with columns like value, format, name, sku, price",
-    colValue: "Value Column *",
-    colFormat: "Format Column",
-    colName: "Product Name Column",
-    colSku: "SKU Column",
-    colPrice: "Price Column",
-    seqPrefix: "Prefix",
-    seqSuffix: "Suffix",
-    seqPadding: "Zero Padding",
-    seqStart: "Starting Number",
-    seqRangeMode: "Range Mode",
-    seqRangeOptions: [
-      { value: "quantity", label: "Quantity" },
-      { value: "end", label: "Ending Number" },
-    ],
-    seqQuantity: "Quantity",
-    seqEnd: "Ending Number",
-    seqIncrement: "Increment",
-    outputPreview: "Output Preview",
-    generateBtn: "Generate Barcodes",
-    processingBatch: "Processing batch...",
-    resultsTitle: (n: number) => `Generated Barcodes (${n})`,
-    zipFormatAria: "ZIP file format",
-    zipOptions: [
-      { value: "png", label: "PNG in ZIP" },
-      { value: "svg", label: "SVG in ZIP" },
-    ],
-    downloadZip: (n: number) => `Download ZIP (${n})`,
-    searchPlaceholder: "Search values, SKU, or product name...",
-    searchAria: "Search bulk results",
-    statusFilterAria: "Filter by validation status",
-    allCount: (n: number) => `All (${n})`,
-    validCount: (n: number) => `Valid (${n})`,
-    invalidCount: (n: number) => `Invalid (${n})`,
-    validLabel: "Valid",
-    invalidLabel: "Invalid",
-    editAria: "Edit barcode value",
-    save: "Save",
-    cancel: "Cancel",
-    editTitle: "Edit value",
-    downloadPng: "Download PNG",
-    removeTitle: "Remove",
-  },
-  id: {
-    notify: {
-      loadedCsv: (rows: number, name: string) => `Berhasil memuat ${rows} baris dari ${name}.`,
-      csvReadFailed: "Gagal membaca file CSV.",
-      enterManual: "Masukkan minimal satu nilai barcode (satu per baris).",
-      uploadCsv: "Unggah file CSV yang valid dengan minimal satu baris data.",
-      mapValueCol: "Petakan kolom untuk Nilai Barcode.",
-      noNonEmptyCsv: "Tidak ada nilai barcode yang terisi pada kolom yang dipilih.",
-      generated: (valid: number, invalid: number) =>
-        `Berhasil membuat ${valid} barcode valid${invalid > 0 ? ` (${invalid} tidak valid)` : ""}.`,
-      bulkFailed: "Gagal membuat barcode secara massal.",
-      selectAtLeastOne: "Pilih minimal satu barcode valid untuk diekspor.",
-      exportedZip: (count: number, fmt: string) =>
-        `Berhasil mengekspor ${count} barcode ${fmt} sebagai ZIP.`,
-      zipFailed: "Ekspor ZIP gagal.",
-    },
-    noneSkip: "Tidak ada (Lewati)",
-    colPrefix: (n: number) => `Kolom ${n}`,
-    colShort: (n: number) => `Kol ${n}`,
-    bulkInputTitle: "Input Barcode Massal",
-    methodAria: "Metode input massal",
-    methodManual: "Baris Manual",
-    methodCsv: "Impor CSV",
-    methodSequential: "Berurutan",
-    defaultFormat: "Format Barcode Default",
-    manualLabel: "Nilai Barcode (satu per baris)",
-    manualLinesCount: (n: number) => `${n} baris`,
-    csvLoadedTitle: (name: string) => `Dimuat: ${name}`,
-    csvDropTitle: "Jatuhkan file CSV di sini atau klik untuk memilih",
-    csvLoadedHint: (name: string, rows: number) => `Dimuat: ${name} (${rows} baris)`,
-    csvDropHint: "Unggah file .csv dengan kolom seperti value, format, name, sku, price",
-    colValue: "Kolom Nilai *",
-    colFormat: "Kolom Format",
-    colName: "Kolom Nama Produk",
-    colSku: "Kolom SKU",
-    colPrice: "Kolom Harga",
-    seqPrefix: "Awalan (Prefix)",
-    seqSuffix: "Akhiran (Suffix)",
-    seqPadding: "Padding Nol",
-    seqStart: "Nomor Awal",
-    seqRangeMode: "Mode Rentang",
-    seqRangeOptions: [
-      { value: "quantity", label: "Jumlah" },
-      { value: "end", label: "Nomor Akhir" },
-    ],
-    seqQuantity: "Jumlah",
-    seqEnd: "Nomor Akhir",
-    seqIncrement: "Kenaikan",
-    outputPreview: "Pratinjau Output",
-    generateBtn: "Buat Barcode",
-    processingBatch: "Memproses batch...",
-    resultsTitle: (n: number) => `Barcode Terbuat (${n})`,
-    zipFormatAria: "Format file ZIP",
-    zipOptions: [
-      { value: "png", label: "PNG dalam ZIP" },
-      { value: "svg", label: "SVG dalam ZIP" },
-    ],
-    downloadZip: (n: number) => `Unduh ZIP (${n})`,
-    searchPlaceholder: "Cari nilai, SKU, atau nama produk...",
-    searchAria: "Cari hasil massal",
-    statusFilterAria: "Filter berdasarkan status validasi",
-    allCount: (n: number) => `Semua (${n})`,
-    validCount: (n: number) => `Valid (${n})`,
-    invalidCount: (n: number) => `Tidak Valid (${n})`,
-    validLabel: "Valid",
-    invalidLabel: "Tidak Valid",
-    editAria: "Ubah nilai barcode",
-    save: "Simpan",
-    cancel: "Batal",
-    editTitle: "Ubah nilai",
-    downloadPng: "Unduh PNG",
-    removeTitle: "Hapus",
-  },
-} as const;
-
 type BulkInputMethod = "manual" | "csv" | "sequential";
 type StatusFilter = "all" | "valid" | "invalid";
 
@@ -201,8 +52,8 @@ interface BulkGeneratorProps {
 }
 
 export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGeneratorProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.barcodeGenerator.bulk;
   const [method, setMethod] = useState<BulkInputMethod>("manual");
   const [batchFormat, setBatchFormat] = useState<BarcodeFormatId>(defaultFormat);
 
@@ -268,7 +119,12 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
       if (parsed.errors.length > 0) {
         onNotify(parsed.errors[0], "error");
       } else {
-        onNotify(c.notify.loadedCsv(parsed.rows.length, file.name), "info");
+        onNotify(
+          c.notify.loadedCsv
+            .replace("{rows}", String(parsed.rows.length))
+            .replace("{name}", file.name),
+          "info"
+        );
       }
     } catch {
       onNotify(c.notify.csvReadFailed, "error");
@@ -322,10 +178,17 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
       setSelectedIds(new Set(batchResults.filter((r) => r.valid).map((r) => r.id)));
       const validCount = batchResults.filter((r) => r.valid).length;
       const invalidCount = batchResults.length - validCount;
-      onNotify(
-        c.notify.generated(validCount, invalidCount),
-        invalidCount > 0 ? "info" : "success"
-      );
+      const msg =
+        validCount === 1
+          ? invalidCount > 0
+            ? c.notify.generatedOneWithInvalid.replace("{invalid}", String(invalidCount))
+            : c.notify.generatedOne
+          : invalidCount > 0
+            ? c.notify.generatedWithInvalid
+                .replace("{valid}", String(validCount))
+                .replace("{invalid}", String(invalidCount))
+            : c.notify.generated.replace("{valid}", String(validCount));
+      onNotify(msg, invalidCount > 0 ? "info" : "success");
     } catch (err) {
       onNotify(err instanceof Error ? err.message : c.notify.bulkFailed, "error");
     } finally {
@@ -411,7 +274,12 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         (done, total) => setProgress({ done, total })
       );
       downloadBlob(blob, `barcodes-${zipFormat}-${targets.length}.zip`);
-      onNotify(c.notify.exportedZip(targets.length, zipFormat.toUpperCase()), "success");
+      onNotify(
+        c.notify.exportedZip
+          .replace("{count}", String(targets.length))
+          .replace("{fmt}", zipFormat.toUpperCase()),
+        "success"
+      );
     } catch (err) {
       onNotify(err instanceof Error ? err.message : c.notify.zipFailed, "error");
     } finally {
@@ -424,7 +292,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
     if (!csvData) return [];
     return [
       { value: "-1", label: c.noneSkip },
-      ...csvData.headers.map((h, i) => ({ value: String(i), label: h || c.colPrefix(i + 1) })),
+      ...csvData.headers.map((h, i) => ({
+        value: String(i),
+        label: h || c.colPrefix.replace("{n}", String(i + 1)),
+      })),
     ];
   }, [csvData, c]);
 
@@ -487,7 +358,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 {c.manualLabel}
               </label>
               <span className={styles.counter}>
-                {c.manualLinesCount(manualText.split(/\r?\n/).filter((l) => l.trim()).length)}
+                {c.manualLinesCount.replace(
+                  "{n}",
+                  String(manualText.split(/\r?\n/).filter((l) => l.trim()).length)
+                )}
               </span>
             </div>
             <textarea
@@ -503,11 +377,13 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
         {method === "csv" && (
           <div className={styles.field} style={{ gap: "14px" }}>
             <DropArea
-              title={csvFilename ? c.csvLoadedTitle(csvFilename) : c.csvDropTitle}
+              title={csvFilename ? c.csvLoadedTitle.replace("{name}", csvFilename) : c.csvDropTitle}
               accept=".csv,text/csv"
               hint={
                 csvFilename
-                  ? c.csvLoadedHint(csvFilename, csvData?.rows.length ?? 0)
+                  ? c.csvLoadedHint
+                      .replace("{name}", csvFilename)
+                      .replace("{rows}", String(csvData?.rows.length ?? 0))
                   : c.csvDropHint
               }
               onFiles={handleCsvFile}
@@ -558,7 +434,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                     <thead>
                       <tr>
                         {csvData.headers.map((h, i) => (
-                          <th key={i}>{h || c.colShort(i + 1)}</th>
+                          <th key={i}>{h || c.colShort.replace("{n}", String(i + 1))}</th>
                         ))}
                       </tr>
                     </thead>
@@ -714,7 +590,7 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
               <span className={styles.geometricAccent} aria-hidden="true" />
-              {c.resultsTitle(results.length)}
+              {c.resultsTitle.replace("{n}", String(results.length))}
             </h2>
             <div className={styles.exportActions}>
               <CustomSelect
@@ -730,7 +606,10 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 onClick={handleDownloadZip}
               >
                 <Download size={15} />
-                {c.downloadZip(selectedIds.size > 0 ? selectedIds.size : validCount)}
+                {c.downloadZip.replace(
+                  "{n}",
+                  String(selectedIds.size > 0 ? selectedIds.size : validCount)
+                )}
               </ActionButton>
             </div>
           </div>
@@ -754,21 +633,21 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 className={`${styles.categoryPill} ${statusFilter === "all" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("all")}
               >
-                {c.allCount(results.length)}
+                {c.allCount.replace("{n}", String(results.length))}
               </button>
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "valid" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("valid")}
               >
-                {c.validCount(validCount)}
+                {c.validCount.replace("{n}", String(validCount))}
               </button>
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "invalid" ? styles.categoryPillActive : ""}`}
                 onClick={() => setStatusFilter("invalid")}
               >
-                {c.invalidCount(invalidCount)}
+                {c.invalidCount.replace("{n}", String(invalidCount))}
               </button>
             </div>
           </div>

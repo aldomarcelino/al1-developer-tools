@@ -1,0 +1,59 @@
+{
+  "toolTitle": "chmod & Unix Permissions Calculator",
+  "commandSymbolic": "Command & Symbolic",
+  "copied": "Copied: chmod {octal}",
+  "copiedValue": "Copied: {value}",
+  "copyCmd": "Copy chmod {octal}",
+  "reset": "Reset (755)",
+  "presetsLabel": "Common Presets",
+  "permissionsSection": "Permission Matrix",
+  "specialBitsSection": "Special Modes",
+  "umaskSection": "Direct Input & umask",
+  "octalValue": "Octal Mode",
+  "symbolicValue": "Symbolic Notation",
+  "commandValue": "chmod Command",
+  "recursiveValue": "Recursive Command",
+  "setuidLabel": "SetUID (4000)",
+  "setgidLabel": "SetGID (2000)",
+  "stickyLabel": "Sticky Bit (1000)",
+  "octalHint": "3 or 4 octal digits (0–7), e.g. 755 or 4755",
+  "octalError": "Enter 3 or 4 valid octal digits (0–7)",
+  "umaskHint": "3 or 4 octal digits subtracted from 666/777",
+  "umaskError": "Enter a valid octal umask (0–7)",
+  "presets": [
+    {
+      "label": "755 (Executable / Dir)",
+      "octal": "755"
+    },
+    {
+      "label": "644 (Standard File)",
+      "octal": "644"
+    },
+    {
+      "label": "600 (SSH Private Key)",
+      "octal": "600"
+    },
+    {
+      "label": "700 (Private Dir)",
+      "octal": "700"
+    },
+    {
+      "label": "777 (All Access)",
+      "octal": "777"
+    }
+  ],
+  "roles": {
+    "owner": "Owner (User)",
+    "group": "Group",
+    "others": "Others (Public)"
+  },
+  "perms": {
+    "read": "Read (4)",
+    "write": "Write (2)",
+    "execute": "Execute (1)"
+  },
+  "octalInput": "Octal Input:",
+  "umaskLabel": "umask:",
+  "defaultFile": "Default File:",
+  "defaultDir": "Dir:"
+}

@@ -1,0 +1,194 @@
+{
+  "toolbar": {
+    "uploadTitle": "Unggah file .md",
+    "sampleTitle": "Muat contoh Markdown",
+    "clearTitle": "Kosongkan editor",
+    "groups": [
+      [
+        {
+          "title": "Tebal (**teks**)",
+          "prefix": "**",
+          "suffix": "**",
+          "placeholder": "teks tebal"
+        },
+        {
+          "title": "Miring (*teks*)",
+          "prefix": "*",
+          "suffix": "*",
+          "placeholder": "teks miring"
+        },
+        {
+          "title": "Coret (~~teks~~)",
+          "prefix": "~~",
+          "suffix": "~~",
+          "placeholder": "teks dicoret"
+        }
+      ],
+      [
+        {
+          "title": "Judul 1",
+          "prefix": "# ",
+          "placeholder": "Judul 1"
+        },
+        {
+          "title": "Judul 2",
+          "prefix": "## ",
+          "placeholder": "Judul 2"
+        },
+        {
+          "title": "Judul 3",
+          "prefix": "### ",
+          "placeholder": "Judul 3"
+        }
+      ],
+      [
+        {
+          "title": "Kutipan (> kutipan)",
+          "prefix": "> ",
+          "placeholder": "Teks kutipan"
+        },
+        {
+          "title": "Kode Sebaris (`kode`)",
+          "prefix": "`",
+          "suffix": "`",
+          "placeholder": "kode"
+        },
+        {
+          "title": "Blok Kode (```bahasa)",
+          "prefix": "\n```typescript\n",
+          "suffix": "\n```\n",
+          "placeholder": "// tulis kode di sini"
+        }
+      ],
+      [
+        {
+          "title": "Daftar Poin (- item)",
+          "prefix": "- ",
+          "placeholder": "Item daftar"
+        },
+        {
+          "title": "Daftar Bernomor (1. item)",
+          "prefix": "1. ",
+          "placeholder": "Item daftar"
+        },
+        {
+          "title": "Daftar Tugas (- [ ] tugas)",
+          "prefix": "- [ ] ",
+          "placeholder": "Item tugas"
+        }
+      ],
+      [
+        {
+          "title": "Sisipkan Tautan ([teks](url))",
+          "prefix": "[",
+          "suffix": "](https://example.com)",
+          "placeholder": "judul tautan"
+        },
+        {
+          "title": "Sisipkan Gambar (![alt](url))",
+          "prefix": "![",
+          "suffix": "](https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=600)",
+          "placeholder": "Teks alternatif gambar"
+        },
+        {
+          "title": "Sisipkan Tabel",
+          "prefix": "\n| Kolom 1 | Kolom 2 |\n| :--- | :--- |\n| Sel 1 | Sel 2 |\n"
+        },
+        {
+          "title": "Garis Pemisah (---)",
+          "prefix": "\n---\n"
+        }
+      ]
+    ]
+  },
+  "workspace": {
+    "toolTitle": "Editor & Pratinjau Markdown",
+    "words": "kata",
+    "chars": "karakter",
+    "minRead": "menit baca",
+    "filenamePlaceholder": "dokumen",
+    "filenameTitle": "Nama file kustom",
+    "filenameAria": "Nama file ekspor",
+    "download": "Unduh",
+    "downloadTitle": "Unduh Markdown, HTML, atau PDF",
+    "downloadMd": "Unduh Markdown (.md)",
+    "downloadHtml": "Unduh HTML (.html)",
+    "downloadPdf": "Unduh PDF (.pdf)",
+    "tabEditor": "Editor",
+    "tabSplit": "Belah",
+    "tabPreview": "Pratinjau",
+    "viewModeAria": "Mode tampilan editor",
+    "syncScroll": "Sinkron gulir",
+    "enterFullscreen": "Layar penuh",
+    "exitFullscreen": "Keluar layar penuh (Esc)",
+    "clearConfirmTitle": "Kosongkan editor Markdown?",
+    "clearConfirmDesc": "Semua teks yang ada di editor saat ini akan dihapus.",
+    "clearConfirmBtn": "Kosongkan",
+    "sampleLoaded": "Contoh Markdown dipulihkan.",
+    "sourceHeading": "Sumber Markdown",
+    "disableWrap": "Matikan bungkus teks",
+    "enableWrap": "Aktifkan bungkus teks",
+    "toggleWrapAria": "Alihkan bungkus teks",
+    "copyMarkdown": "Salin Markdown",
+    "exitFullEditor": "Keluar dari editor penuh (Tampilan belah)",
+    "fullEditorMode": "Mode editor penuh",
+    "toggleFullEditorAria": "Alihkan mode editor penuh",
+    "editorPlaceholder": "Ketik atau tempel konten Markdown di sini...",
+    "editorAria": "Kode input Markdown",
+    "linesLabel": "baris",
+    "gfmSyntax": "Sintaks GFM",
+    "previewHeading": "Pratinjau HTML Langsung",
+    "renderedTag": "Terender",
+    "copyHtml": "Salin HTML terender",
+    "exitFullPreview": "Keluar dari pratinjau penuh (Tampilan belah)",
+    "fullPreviewMode": "Mode pratinjau penuh",
+    "toggleFullPreviewAria": "Alihkan mode pratinjau penuh",
+    "readingTime": "Estimasi waktu baca: ~{mins} menit",
+    "html5Compat": "Kompatibel HTML5",
+    "notices": {
+      "copiedMd": "Sumber Markdown disalin ke clipboard.",
+      "copyMdFailed": "Gagal menyalin Markdown.",
+      "copiedHtml": "HTML hasil render disalin ke clipboard.",
+      "copyHtmlFailed": "Gagal menyalin HTML.",
+      "downloadedFile": "Berhasil mengunduh {name}",
+      "generatingPdf": "Membuat dokumen PDF...",
+      "pdfFailed": "Gagal membuat PDF. Silakan coba lagi.",
+      "fileTooLarge": "Pilih file yang lebih kecil dari 2 MB.",
+      "loadedFile": "Berhasil memuat \"{name}\" ({bytes} byte).",
+      "readFailed": "Gagal membaca file.",
+      "cleared": "Editor dikosongkan."
+    },
+    "docsTitle": "Kuasai Markdown dalam Hitungan Menit",
+    "docsIntro": "Markdown adalah bahasa markup ringan yang memudahkan Anda memformat teks biasa menjadi dokumen HTML terstruktur. Semuanya diproses langsung di browser tanpa jeda.",
+    "cheatsheetAria": "Contekan sintaks Markdown",
+    "thElement": "Elemen",
+    "thSyntax": "Sintaks",
+    "thResult": "Hasil",
+    "rowHeading": "Judul",
+    "rowHeadingResult": "Judul dokumen besar",
+    "rowBoldItalic": "Tebal & Miring",
+    "rowBoldSyntax": "**tebal** & *miring*",
+    "rowBoldWord": "tebal",
+    "rowItalicWord": "miring",
+    "rowChecklist": "Daftar Tugas",
+    "rowChecklistSyntax": "- [x] selesai - [ ] belum",
+    "rowChecklistResult": "Kotak tugas interaktif",
+    "rowCodeBlock": "Blok Kode",
+    "rowCodeBlockResult": "Blok dengan pewarnaan sintaks",
+    "rowCallout": "Kotak Sorotan",
+    "rowCalloutResult": "Kotak informasi berwarna",
+    "rowTable": "Tabel",
+    "rowTableSyntax": "| Kolom 1 | Kolom 2 |",
+    "rowTableResult": "Kisi data terstruktur",
+    "detailGfmTitle": "GitHub Flavored Markdown (GFM)",
+    "detailGfmBefore": "Mendukung tabel dengan perataan kolom (",
+    "detailGfmMid": "), daftar tugas, teks dicoret (",
+    "detailGfmAfter": "), dan ID slug otomatis untuk judul.",
+    "detailPrivateTitle": "100% Privat & Sisi Klien",
+    "detailPrivateBody": "Artikel, catatan, dan dokumentasi Anda tidak pernah keluar dari browser. Cocok untuk dokumentasi internal, catatan kredensial, dan draf offline.",
+    "detailExportTitle": "Ekspor Sekali Klik",
+    "detailExportBefore": "Unduh file ",
+    "detailExportMid": " bersih untuk repositori Anda atau file ",
+    "detailExportAfter": " mandiri yang siap dipublikasikan maupun dikirim lewat email."
+  }
+}

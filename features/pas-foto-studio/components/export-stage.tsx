@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
   ClipboardCopy,
   Download,
   FolderArchive,
@@ -12,9 +10,11 @@ import {
   Share2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { TextField } from "@/components/ui/text-field";
 import { downloadBlob } from "@/lib/browser/download";
 import { formatBytes } from "@/lib/format/file-size";
 import {
@@ -47,121 +47,6 @@ interface ExportStageProps {
   onShowNotice: (msg: string) => void;
 }
 
-const copyByLocale = {
-  en: {
-    targetPresets: [
-      { value: "none", label: "No limit" },
-      { value: "100", label: "< 100 KB" },
-      { value: "200", label: "< 200 KB" },
-      { value: "300", label: "< 300 KB" },
-      { value: "500", label: "< 500 KB" },
-      { value: "1024", label: "< 1 MB" },
-      { value: "custom", label: "Custom" },
-    ],
-    targetWarning: (actual: string, w: number, h: number) =>
-      `Smallest achievable size is ${actual} at ${w}×${h} px.`,
-    downloadedFile: (name: string, ext: string, size: string) =>
-      `Downloaded ${name}.${ext} (${size}).`,
-    downloadedZip: (count: number) => `Downloaded ${count} ID photos in ZIP.`,
-    copiedClipboard: "ID photo copied to clipboard.",
-    clipboardUnsupported: "Image clipboard is not supported in this browser.",
-    shareTitle: "ID Photo Studio",
-    printPdfDownloaded: "Print-ready PDF sheet downloaded.",
-    printImageDownloaded: (fmt: string) => `Print sheet ${fmt} downloaded.`,
-    printDocTitle: "Print ID Photo",
-    backToEditor: "Back to Editor",
-    digitalAria: "Download Digital File",
-    digitalTitle: "1. Digital ID Photo File",
-    estimatedSize: "Estimated size:",
-    exifHint: "EXIF & GPS metadata are stripped automatically.",
-    fileFormat: "File Format",
-    imageQuality: "Image Quality",
-    targetSizeOptional: "Target File Size (Optional)",
-    targetAchieved: (actual: string, w: number, h: number) =>
-      `Target achieved (${actual}) without resizing ${w}×${h} px.`,
-    filename: "File Name",
-    processingBatch: (done: number, total: number) => `Processing ${done}/${total}...`,
-    cancel: "Cancel",
-    downloadFmt: (fmt: string) => `Download ${fmt}`,
-    downloadAllZip: (count: number) => `Download All (${count} ZIP)`,
-    copy: "Copy",
-    share: "Share",
-    printAria: "Print-Ready Sheet",
-    printTitle: (paper: string) => `2. Print-Ready Sheet (${paper})`,
-    configureSheet: "Configure Sheet",
-    paperLabel: "Paper:",
-    totalPhotosLabel: "Total photos:",
-    pagesSuffix: (n: number) => `(${n} ${n === 1 ? "page" : "pages"})`,
-    efficiencyLabel: "Paper efficiency:",
-    overflowWarning: (count: number) =>
-      `${count} photo(s) exceed the selected paper size. Reduce margins or pick a larger paper.`,
-    downloadPrintPdf: "Download Print-Ready PDF",
-    browserPrint: "Browser Print",
-    printTipStrong: "Print Tip:",
-    printTip1: " Print at 100% scale or ",
-    printTipActual: "Actual Size",
-    printTip2: ". Disable ",
-    printTipFit: "Fit to Page",
-    printTip3: " so ID photo dimensions stay exact. Printer margins may affect paper edges.",
-  },
-  id: {
-    targetPresets: [
-      { value: "none", label: "Tanpa batas" },
-      { value: "100", label: "< 100 KB" },
-      { value: "200", label: "< 200 KB" },
-      { value: "300", label: "< 300 KB" },
-      { value: "500", label: "< 500 KB" },
-      { value: "1024", label: "< 1 MB" },
-      { value: "custom", label: "Kustom" },
-    ],
-    targetWarning: (actual: string, w: number, h: number) =>
-      `Ukuran terkecil yang tercapai ${actual} pada dimensi ${w}×${h} px.`,
-    downloadedFile: (name: string, ext: string, size: string) =>
-      `Berhasil mengunduh ${name}.${ext} (${size}).`,
-    downloadedZip: (count: number) => `Berhasil mengunduh ${count} pas foto dalam ZIP.`,
-    copiedClipboard: "Pas foto disalin ke clipboard.",
-    clipboardUnsupported: "Clipboard gambar tidak didukung di browser ini.",
-    shareTitle: "Pas Foto Studio",
-    printPdfDownloaded: "PDF lembar siap cetak berhasil diunduh.",
-    printImageDownloaded: (fmt: string) => `Lembar cetak ${fmt} berhasil diunduh.`,
-    printDocTitle: "Cetak Pas Foto",
-    backToEditor: "Kembali ke Editor",
-    digitalAria: "Unduh File Digital",
-    digitalTitle: "1. File Digital Pas Foto",
-    estimatedSize: "Perkiraan ukuran:",
-    exifHint: "Metadata EXIF & GPS otomatis dihapus.",
-    fileFormat: "Format File",
-    imageQuality: "Kualitas Gambar",
-    targetSizeOptional: "Target Ukuran File (Opsional)",
-    targetAchieved: (actual: string, w: number, h: number) =>
-      `Target tercapai (${actual}) tanpa mengubah dimensi ${w}×${h} px.`,
-    filename: "Nama File",
-    processingBatch: (done: number, total: number) => `Memproses ${done}/${total}...`,
-    cancel: "Batalkan",
-    downloadFmt: (fmt: string) => `Unduh ${fmt}`,
-    downloadAllZip: (count: number) => `Unduh Semua (${count} ZIP)`,
-    copy: "Salin",
-    share: "Bagikan",
-    printAria: "Lembar Siap Cetak",
-    printTitle: (paper: string) => `2. Lembar Siap Cetak (${paper})`,
-    configureSheet: "Atur Lembar",
-    paperLabel: "Kertas:",
-    totalPhotosLabel: "Total foto:",
-    pagesSuffix: (n: number) => `(${n} halaman)`,
-    efficiencyLabel: "Efisiensi kertas:",
-    overflowWarning: (count: number) =>
-      `${count} foto melebihi ukuran kertas yang dipilih. Perkecil margin atau pilih kertas lebih besar.`,
-    downloadPrintPdf: "Unduh PDF Siap Cetak",
-    browserPrint: "Cetak Browser",
-    printTipStrong: "Tips Cetak:",
-    printTip1: " Cetak dengan skala 100% atau ",
-    printTipActual: "Actual Size",
-    printTip2: ". Nonaktifkan ",
-    printTipFit: "Fit to Page",
-    printTip3: " agar ukuran pas foto tidak berubah. Margin cetak printer dapat memengaruhi tepi kertas.",
-  },
-} as const;
-
 export function ExportStage({
   portraits,
   activePortrait,
@@ -173,8 +58,8 @@ export function ExportStage({
   onOpenPrintEditor,
   onShowNotice,
 }: ExportStageProps) {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pasFotoStudio.exportStage;
   const digitalCanvasRef = useRef<HTMLCanvasElement>(null);
   const sheetCanvasRef = useRef<HTMLCanvasElement>(null);
   const [format, setFormat] = useState<DigitalExportFormat>("jpg");
@@ -232,7 +117,12 @@ export function ExportStage({
         if (!active) return;
         setEstimatedBytes(res.actualBytes);
         if (targetMaxBytes && !res.targetAchieved) {
-          setTargetWarning(c.targetWarning(formatBytes(res.actualBytes), widthPx, heightPx));
+          setTargetWarning(
+            c.targetWarning
+              .replace("{actual}", formatBytes(res.actualBytes))
+              .replace("{w}", String(widthPx))
+              .replace("{h}", String(heightPx))
+          );
         } else {
           setTargetWarning("");
         }
@@ -280,7 +170,12 @@ export function ExportStage({
       const safeBase =
         filename.trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "pas-foto";
       downloadBlob(res.blob, `${safeBase}.${format}`);
-      onShowNotice(c.downloadedFile(safeBase, format, formatBytes(res.actualBytes)));
+      onShowNotice(
+        c.downloadedFile
+          .replace("{name}", safeBase)
+          .replace("{ext}", format)
+          .replace("{size}", formatBytes(res.actualBytes))
+      );
     } finally {
       setBusy(false);
     }
@@ -309,7 +204,7 @@ export function ExportStage({
         new Blob([new Uint8Array(zipBytes)], { type: "application/zip" }),
         "pas-foto-batch.zip"
       );
-      onShowNotice(c.downloadedZip(portraits.length));
+      onShowNotice(c.downloadedZip.replace("{count}", String(portraits.length)));
     } finally {
       setBusy(false);
       setBatchProgress(null);
@@ -394,7 +289,7 @@ export function ExportStage({
       canvas.width = 0;
       canvas.height = 0;
       downloadBlob(blob, `lembar-cetak-${printConfig.paper}.${fmt}`);
-      onShowNotice(c.printImageDownloaded(fmt.toUpperCase()));
+      onShowNotice(c.printImageDownloaded.replace("{fmt}", fmt.toUpperCase()));
     } finally {
       setBusy(false);
     }
@@ -493,20 +388,16 @@ export function ExportStage({
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>{c.targetSizeOptional}</span>
-                <div className={styles.toolGroup}>
-                  {c.targetPresets.map((tp) => (
-                    <button
-                      key={tp.value}
-                      type="button"
-                      className={`${styles.miniBtn} ${
-                        targetMode === tp.value ? styles.miniBtnActive : ""
-                      }`}
-                      onClick={() => setTargetMode(tp.value)}
-                    >
-                      {tp.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedTabs
+                  size="xs"
+                  value={targetMode}
+                  onChange={(v) => setTargetMode(v as typeof targetMode)}
+                  ariaLabel={c.targetSizeOptional}
+                  options={c.targetPresets.map((tp) => ({
+                    value: tp.value,
+                    label: tp.label,
+                  }))}
+                />
                 {targetMode === "custom" && (
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
                     <NumberInput
@@ -525,47 +416,43 @@ export function ExportStage({
           )}
 
           {targetWarning ? (
-            <div className={styles.noticeBox} role="status">
-              <AlertTriangle size={14} style={{ flex: "none", marginTop: 2 }} />
-              <span>{targetWarning}</span>
-            </div>
+            <Alert variant="warning">{targetWarning}</Alert>
           ) : targetMaxBytes && estimatedBytes !== null ? (
-            <div className={`${styles.noticeBox} ${styles.okBox}`} role="status">
-              <CheckCircle2 size={14} style={{ flex: "none", marginTop: 2 }} />
-              <span>
-                {c.targetAchieved(formatBytes(estimatedBytes), widthPx, heightPx)}
-              </span>
-            </div>
+            <Alert variant="success">
+              {c.targetAchieved
+                .replace("{actual}", formatBytes(estimatedBytes))
+                .replace("{w}", String(widthPx))
+                .replace("{h}", String(heightPx))}
+            </Alert>
           ) : null}
 
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>{c.filename}</span>
-            <input
-              type="text"
-              className={styles.input}
-              value={filename}
-              onChange={(e) => setFilename(e.target.value)}
-            />
-          </label>
+          <TextField
+            variant="basic"
+            label={c.filename}
+            value={filename}
+            onChange={(e) => setFilename(e.target.value)}
+          />
 
           {batchProgress && (
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 12, fontWeight: 700 }}>
-                {c.processingBatch(batchProgress.done, batchProgress.total)}
+                {c.processingBatch
+                  .replace("{done}", String(batchProgress.done))
+                  .replace("{total}", String(batchProgress.total))}
               </span>
-              <button
-                type="button"
-                className={styles.miniBtn}
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={() => abortRef.current?.abort()}
               >
                 {c.cancel}
-              </button>
+              </ActionButton>
             </div>
           )}
 
           <div className={styles.toolGroup}>
             <ActionButton variant="primary" disabled={busy} onClick={() => void handleDownloadDigital()}>
-              <Download size={15} /> {c.downloadFmt(format.toUpperCase())}
+              <Download size={15} /> {c.downloadFmt.replace("{fmt}", format.toUpperCase())}
             </ActionButton>
             {portraits.length > 1 && (
               <ActionButton
@@ -573,7 +460,7 @@ export function ExportStage({
                 disabled={busy}
                 onClick={() => void handleDownloadBatchZip()}
               >
-                <FolderArchive size={15} /> {c.downloadAllZip(portraits.length)}
+                <FolderArchive size={15} /> {c.downloadAllZip.replace("{count}", String(portraits.length))}
               </ActionButton>
             )}
             <ActionButton variant="secondary" disabled={busy} onClick={() => void handleCopyClipboard()}>
@@ -590,10 +477,12 @@ export function ExportStage({
         {/* Print Sheet Export */}
         <section className={styles.card} aria-label={c.printAria}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 className={styles.propsTitle}>{c.printTitle(printConfig.paper.toUpperCase())}</h2>
-            <button type="button" className={styles.miniBtn} onClick={onOpenPrintEditor}>
+            <h2 className={styles.propsTitle}>
+              {c.printTitle.replace("{paper}", printConfig.paper.toUpperCase())}
+            </h2>
+            <ActionButton size="sm" variant="secondary" onClick={onOpenPrintEditor}>
               {c.configureSheet}
-            </button>
+            </ActionButton>
           </div>
 
           <div
@@ -623,7 +512,11 @@ export function ExportStage({
               {c.paperLabel} <strong>{printPlan.paperWidthCm.toFixed(1)} × {printPlan.paperHeightCm.toFixed(1)} cm</strong>
             </span>
             <span>
-              {c.totalPhotosLabel} <strong>{printPlan.placed.length}</strong> {c.pagesSuffix(printPlan.totalPages)}
+              {c.totalPhotosLabel} <strong>{printPlan.placed.length}</strong>{" "}
+              {(printPlan.totalPages === 1 ? c.pagesSuffixSingular : c.pagesSuffixPlural).replace(
+                "{n}",
+                String(printPlan.totalPages)
+              )}
             </span>
             <span>
               {c.efficiencyLabel} <strong>{printPlan.utilizationPct}%</strong>
@@ -631,10 +524,9 @@ export function ExportStage({
           </div>
 
           {printPlan.unplacedCount > 0 && (
-            <div className={styles.noticeBox} role="alert">
-              <AlertTriangle size={14} style={{ flex: "none", marginTop: 2 }} />
-              <span>{c.overflowWarning(printPlan.unplacedCount)}</span>
-            </div>
+            <Alert variant="warning">
+              {c.overflowWarning.replace("{count}", String(printPlan.unplacedCount))}
+            </Alert>
           )}
 
           <div className={styles.toolGroup}>

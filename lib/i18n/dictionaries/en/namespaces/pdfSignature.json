@@ -1,0 +1,23 @@
+{
+  "black": "Black",
+  "navy": "Navy Blue",
+  "red": "Dark Red",
+  "fine": "Fine",
+  "medium": "Medium",
+  "thick": "Thick",
+  "missing": "Please draw your signature before adding.",
+  "empty": "Canvas is empty. Draw a signature first.",
+  "draw": "Draw Signature",
+  "instructions": "Draw your signature with your finger, stylus, or mouse pointer.",
+  "close": "Close modal",
+  "closeSignature": "Close signature dialog",
+  "penColor": "Pen Color:",
+  "thickness": "Thickness:",
+  "clearCanvas": "Clear canvas",
+  "clear": "Clear",
+  "canvas": "Signature drawing area",
+  "guide": "Sign above this line",
+  "cancel": "Cancel",
+  "apply": "Apply Signature",
+  "selectColor": "Select color {color}"
+}

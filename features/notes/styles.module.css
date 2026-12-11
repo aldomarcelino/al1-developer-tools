@@ -90,7 +90,7 @@
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
-  min-height: 570px;
+  min-height: 640px;
   overflow: hidden;
 }
 :global(.notes-list-pane):where(.scope, .scope *) {
@@ -165,8 +165,10 @@
   flex-direction: column;
   gap: 5px;
   padding: 0 10px 15px;
-  max-height: 480px;
+  max-height: 540px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
   flex: 1;
 }
 :global(.notes-list-item):where(.scope, .scope *) {
@@ -222,9 +224,13 @@
   line-height: 1.7;
 }
 :global(.notes-list-item time):where(.scope, .scope *) {
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 :global(.notes-list-footer):where(.scope, .scope *) {
   display: flex;
@@ -274,12 +280,12 @@
   flex-direction: column;
 }
 :global(.notes-editor-toolbar):where(.scope, .scope *) {
-  min-height: 62px;
+  min-height: 52px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 12px 22px;
+  padding: 8px 18px;
   border-bottom: 1px solid var(--outline);
   background: color-mix(in srgb, var(--palette-lime) 18%, var(--surface));
 }
@@ -308,7 +314,7 @@
   display: none;
 }
 :global(.notes-editor-fields):where(.scope, .scope *) {
-  padding: 27px 31px 15px;
+  padding: 14px 18px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -362,10 +368,10 @@
   align-items: center;
   gap: 10px;
   border-top: 1px solid var(--border);
-  padding: 14px 22px;
+  padding: 12px 18px;
   color: var(--muted);
-  font-size: 9px;
-  line-height: 1.8;
+  font-size: 11px;
+  line-height: 1.6;
 }
 :global(.notes-editor-empty):where(.scope, .scope *) {
   display: flex;
@@ -806,12 +812,18 @@
   box-shadow: none;
 }
 :global(.notes-editor-toolbar):where(.scope, .scope *) {
-  display: none;
-  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 :global(.notes-editor-fields):where(.scope, .scope *) {
-  padding: 30px 34px 15px;
-  min-height: 570px;
+  padding: 14px 20px 14px;
+  min-height: 500px;
 }
 :global(.notes-title-input):where(.scope, .scope *) {
   border: 0;
@@ -826,8 +838,8 @@
   margin-bottom: 19px;
 }
 :global(.notes-editor-footer):where(.scope, .scope *) {
-  border: 0;
-  padding: 14px 34px 21px;
+  border-top: 1px solid var(--border);
+  padding: 12px 20px;
 }
 :global(.notes-rich-editor):where(.scope, .scope *) {
   display: flex;
@@ -1460,4 +1472,140 @@
   :global(.notes-rich-content .tiptap h3):where(.scope, .scope *) {
     font-size: 18px;
   }
+}
+
+/* Inline Link Styling, Contextual Link Bar, Link Modal & Editor Quick Actions */
+:global(.notes-inline-alert):where(.scope, .scope *) {
+  margin-bottom: 14px;
+}
+
+:global(.notes-editor-quick-actions):where(.scope, .scope *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+:global(.tiptap a.notes-editor-link):where(.scope, .scope *),
+:global(.tiptap a):where(.scope, .scope *) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  font-weight: 550;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+:global(.tiptap a.notes-editor-link:hover):where(.scope, .scope *),
+:global(.tiptap a:hover):where(.scope, .scope *) {
+  background: color-mix(in srgb, var(--palette-lime) 35%, transparent);
+}
+
+:global(.notes-link-popover):where(.scope, .scope *) {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  max-inline-size: min(360px, calc(100vw - 24px));
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-elevated, var(--surface));
+  box-shadow: var(--shadow-lg);
+  font-size: 12px;
+}
+
+:global(.notes-link-bar-icon):where(.scope, .scope *) {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+:global(.notes-link-bar-url):where(.scope, .scope *) {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:global(.notes-link-bar-hint):where(.scope, .scope *) {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+:global(.notes-link-bar-actions):where(.scope, .scope *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+:global(.notes-link-form):where(.scope, .scope *) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:global(.notes-link-modal-footer):where(.scope, .scope *) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  inline-size: 100%;
+}
+
+:global(.notes-link-modal-footer-left):where(.scope, .scope *),
+:global(.notes-link-modal-footer-right):where(.scope, .scope *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:global(.notes-link-modal-footer-right):where(.scope, .scope *) {
+  margin-inline-start: auto;
+}
+
+:global(.note-image-lightbox-stage):where(.scope, .scope *) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:global(.note-image-lightbox-stage .note-image-lightbox-img):where(.scope, .scope *) {
+  max-width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  :global(.notes-link-bar-hint):where(.scope, .scope *) {
+    display: none;
+  }
+}
+
+:global(.notes-editor-fields--direct):where(.scope, .scope *) {
+  padding-top: 12px;
+}
+
+:global(.notes-footer-dates):where(.scope, .scope *) {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+:global(.notes-header-title-input):where(.scope, .scope *) {
+  flex: 1;
+  margin-inline-start: -8px;
 }

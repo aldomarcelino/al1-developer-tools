@@ -23,77 +23,6 @@ interface ComparisonStudioProps {
   onNotify: (msg: string, variant?: "success" | "error" | "info") => void;
 }
 
-const copyByLocale = {
-  en: {
-    compareAria: "Compare Purchase Options",
-    compareTitle: (count: number) => `Compare Options (${count}/3)`,
-    duplicateBtn: "Duplicate Active Option",
-    metricHeader: "Metric",
-    monthShort: "m",
-    perMonthSuffix: "/mo",
-    purchasePrice: "Purchase Price",
-    netOwnershipCost: "Net Ownership Cost",
-    monthlyEquivalent: "Monthly Equivalent",
-    costPerUse: "Cost Per Use",
-    breakEvenAria: "Break-Even Calculator",
-    breakEvenTitle: "Break-Even Calculator (Option A vs Option B)",
-    optAUpfront: "Option A Upfront / Fixed",
-    optACostPerUse: "Option A Cost Per Use",
-    usesPerMonth: "Uses Per Month",
-    optBUpfront: "Option B Upfront / Fixed",
-    optBCostPerUse: "Option B Cost Per Use",
-    analysisHorizon: "Analysis Horizon (Months)",
-    breakEvenSummary: (uses: number, months: string, perMonth: number) =>
-      `Break-even point: ${uses} uses (${months} months at ${perMonth} uses/mo).`,
-    shareCardAria: "Shareable Real Cost Card",
-    shareCardTitle: "Shareable Real Cost Card (PNG)",
-    cardHeadline: "Card Headline",
-    defaultCardTitle: "Beyond the Price Tag",
-    aspectRatio: "Aspect Ratio",
-    cardTheme: "Card Theme",
-    lightTheme: "Light Geometric",
-    darkTheme: "Dark Geometric",
-    includeWorkHours: "Include work hours (hidden by default for privacy)",
-    includeAttribution: "Include Ramupod link",
-    downloadSuccess: "Shareable Real Cost PNG card downloaded.",
-    downloadBtn: "Download PNG Card",
-  },
-  id: {
-    compareAria: "Bandingkan Opsi Pembelian",
-    compareTitle: (count: number) => `Bandingkan Opsi (${count}/3)`,
-    duplicateBtn: "Duplikasi Opsi Aktif",
-    metricHeader: "Metrik",
-    monthShort: " bln",
-    perMonthSuffix: "/bln",
-    purchasePrice: "Harga Beli",
-    netOwnershipCost: "Biaya Kepemilikan Bersih",
-    monthlyEquivalent: "Rata-rata per Bulan",
-    costPerUse: "Biaya per Pemakaian",
-    breakEvenAria: "Kalkulator Titik Impas",
-    breakEvenTitle: "Kalkulator Titik Impas (Opsi A vs Opsi B)",
-    optAUpfront: "Biaya Awal / Tetap Opsi A",
-    optACostPerUse: "Biaya per Pakai Opsi A",
-    usesPerMonth: "Pemakaian per Bulan",
-    optBUpfront: "Biaya Awal / Tetap Opsi B",
-    optBCostPerUse: "Biaya per Pakai Opsi B",
-    analysisHorizon: "Rentang Analisis (Bulan)",
-    breakEvenSummary: (uses: number, months: string, perMonth: number) =>
-      `Titik impas: ${uses} kali pakai (${months} bulan dengan ${perMonth} kali/bln).`,
-    shareCardAria: "Kartu Biaya Nyata yang Dapat Dibagikan",
-    shareCardTitle: "Kartu Biaya Nyata (PNG)",
-    cardHeadline: "Judul Kartu",
-    defaultCardTitle: "Di Balik Label Harga",
-    aspectRatio: "Rasio Aspek",
-    cardTheme: "Tema Kartu",
-    lightTheme: "Geometris Terang",
-    darkTheme: "Geometris Gelap",
-    includeWorkHours: "Sertakan jam kerja (disembunyikan secara default demi privasi)",
-    includeAttribution: "Sertakan tautan Ramupod",
-    downloadSuccess: "Kartu PNG Biaya Nyata berhasil diunduh.",
-    downloadBtn: "Unduh Kartu PNG",
-  },
-} as const;
-
 export function ComparisonStudio({
   scenarios,
   activeScenario,
@@ -101,8 +30,8 @@ export function ComparisonStudio({
   onDuplicateScenario,
   onNotify,
 }: ComparisonStudioProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.realCostCalculator.comparison;
 
   // Break-even inputs
   const [fixedA, setFixedA] = useState(4_500_000);
@@ -115,7 +44,7 @@ export function ComparisonStudio({
   // Share Card state
   const [cardPreset, setCardPreset] = useState<ShareCardPreset>("1:1");
   const [cardTheme, setCardTheme] = useState<"light" | "dark">("light");
-  const [cardTitle, setCardTitle] = useState<string>(copyByLocale[locale].defaultCardTitle);
+  const [cardTitle, setCardTitle] = useState<string>(c.defaultCardTitle);
   const [includeWorkHours, setIncludeWorkHours] = useState(false);
   const [includeAttribution, setIncludeAttribution] = useState(true);
 
@@ -140,13 +69,13 @@ export function ComparisonStudio({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       {/* Multi-Option Comparison */}
-      <section className={styles.panel} aria-label={copy.compareAria}>
+      <section className={styles.panel} aria-label={c.compareAria}>
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
-            <Scale size={16} /> {copy.compareTitle(compared.length)}
+            <Scale size={16} /> {c.compareTitle.replace("{count}", String(compared.length))}
           </h2>
           <ActionButton size="sm" onClick={onDuplicateScenario} disabled={scenarios.length >= 3}>
-            <Copy size={14} /> {copy.duplicateBtn}
+            <Copy size={14} /> {c.duplicateBtn}
           </ActionButton>
         </div>
 
@@ -154,18 +83,18 @@ export function ComparisonStudio({
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>
-                <th style={{ padding: "8px" }}>{copy.metricHeader}</th>
+                <th style={{ padding: "8px" }}>{c.metricHeader}</th>
                 {compared.map(({ scenario }) => (
                   <th key={scenario.id} style={{ padding: "8px" }}>
                     {scenario.name} ({scenario.durationMonths}
-                    {copy.monthShort})
+                    {c.monthShort})
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{copy.purchasePrice}</td>
+                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.purchasePrice}</td>
                 {compared.map(({ scenario, result }) => (
                   <td key={scenario.id} style={{ padding: "8px", fontWeight: 700 }}>
                     {formatCurrency(result.purchasePrice, scenario.currency)}
@@ -173,7 +102,7 @@ export function ComparisonStudio({
                 ))}
               </tr>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{copy.netOwnershipCost}</td>
+                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.netOwnershipCost}</td>
                 {compared.map(({ scenario, result }) => (
                   <td key={scenario.id} style={{ padding: "8px", fontWeight: 800 }}>
                     {formatCurrency(result.netOwnershipCost, scenario.currency)}
@@ -181,16 +110,16 @@ export function ComparisonStudio({
                 ))}
               </tr>
               <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{copy.monthlyEquivalent}</td>
+                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.monthlyEquivalent}</td>
                 {compared.map(({ scenario, result }) => (
                   <td key={scenario.id} style={{ padding: "8px" }}>
                     {formatCurrency(result.monthlyEquivalent, scenario.currency)}
-                    {copy.perMonthSuffix}
+                    {c.perMonthSuffix}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{copy.costPerUse}</td>
+                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.costPerUse}</td>
                 {compared.map(({ scenario, result }) => (
                   <td key={scenario.id} style={{ padding: "8px" }}>
                     {result.costPerUse !== null
@@ -205,17 +134,17 @@ export function ComparisonStudio({
       </section>
 
       {/* Break-Even Calculator */}
-      <section className={styles.panel} aria-label={copy.breakEvenAria}>
+      <section className={styles.panel} aria-label={c.breakEvenAria}>
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
             <span className={styles.geoSquare} aria-hidden="true" />
-            {copy.breakEvenTitle}
+            {c.breakEvenTitle}
           </h2>
         </div>
 
         <div className={styles.grid3}>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.optAUpfront}</label>
+            <label className={styles.label}>{c.optAUpfront}</label>
             <NumberInput
               className={styles.input}
               value={fixedA}
@@ -223,7 +152,7 @@ export function ComparisonStudio({
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.optACostPerUse}</label>
+            <label className={styles.label}>{c.optACostPerUse}</label>
             <NumberInput
               className={styles.input}
               value={varA}
@@ -231,7 +160,7 @@ export function ComparisonStudio({
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.usesPerMonth}</label>
+            <label className={styles.label}>{c.usesPerMonth}</label>
             <NumberInput
               className={styles.input}
               min={1}
@@ -240,7 +169,7 @@ export function ComparisonStudio({
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.optBUpfront}</label>
+            <label className={styles.label}>{c.optBUpfront}</label>
             <NumberInput
               className={styles.input}
               value={fixedB}
@@ -248,7 +177,7 @@ export function ComparisonStudio({
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.optBCostPerUse}</label>
+            <label className={styles.label}>{c.optBCostPerUse}</label>
             <NumberInput
               className={styles.input}
               value={varB}
@@ -256,7 +185,7 @@ export function ComparisonStudio({
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.analysisHorizon}</label>
+            <label className={styles.label}>{c.analysisHorizon}</label>
             <NumberInput
               className={styles.input}
               min={1}
@@ -269,11 +198,10 @@ export function ComparisonStudio({
         <div className={styles.insightItem}>
           {breakEven.exists && breakEven.breakEvenUses !== null ? (
             <strong>
-              {copy.breakEvenSummary(
-                breakEven.breakEvenUses,
-                breakEven.breakEvenMonths?.toFixed(1) ?? "0.0",
-                usesPerMonth
-              )}
+              {c.breakEvenSummary
+                .replace("{uses}", String(breakEven.breakEvenUses))
+                .replace("{months}", breakEven.breakEvenMonths?.toFixed(1) ?? "0.0")
+                .replace("{perMonth}", String(usesPerMonth))}
             </strong>
           ) : (
             <span>{breakEven.reason}</span>
@@ -284,16 +212,16 @@ export function ComparisonStudio({
       </section>
 
       {/* Shareable Real Cost Card */}
-      <section className={styles.panel} aria-label={copy.shareCardAria}>
+      <section className={styles.panel} aria-label={c.shareCardAria}>
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle}>
-            <Sparkles size={16} /> {copy.shareCardTitle}
+            <Sparkles size={16} /> {c.shareCardTitle}
           </h2>
         </div>
 
         <div className={styles.grid3}>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.cardHeadline}</label>
+            <label className={styles.label}>{c.cardHeadline}</label>
             <input
               type="text"
               className={styles.input}
@@ -302,7 +230,7 @@ export function ComparisonStudio({
             />
           </div>
           <CustomSelect
-            label={copy.aspectRatio}
+            label={c.aspectRatio}
             layout="stacked"
             value={cardPreset}
             onChange={(v) => setCardPreset(v as ShareCardPreset)}
@@ -312,13 +240,13 @@ export function ComparisonStudio({
             }))}
           />
           <CustomSelect
-            label={copy.cardTheme}
+            label={c.cardTheme}
             layout="stacked"
             value={cardTheme}
             onChange={(v) => setCardTheme(v as "light" | "dark")}
             options={[
-              { value: "light", label: copy.lightTheme },
-              { value: "dark", label: copy.darkTheme },
+              { value: "light", label: c.lightTheme },
+              { value: "dark", label: c.darkTheme },
             ]}
           />
         </div>
@@ -329,14 +257,14 @@ export function ComparisonStudio({
               checked={includeWorkHours}
               onChange={(e) => setIncludeWorkHours(e.target.checked)}
             />
-            <span>{copy.includeWorkHours}</span>
+            <span>{c.includeWorkHours}</span>
           </label>
           <label className={styles.checkboxLabel}>
             <Checkbox
               checked={includeAttribution}
               onChange={(e) => setIncludeAttribution(e.target.checked)}
             />
-            <span>{copy.includeAttribution}</span>
+            <span>{c.includeAttribution}</span>
           </label>
         </div>
 
@@ -352,10 +280,10 @@ export function ComparisonStudio({
                 includeAttribution,
               });
               downloadBlob(blob, `real-cost-${cardPreset}.png`);
-              onNotify(copy.downloadSuccess, "success");
+              onNotify(c.downloadSuccess, "success");
             }}
           >
-            <Download size={15} /> {copy.downloadBtn}
+            <Download size={15} /> {c.downloadBtn}
           </ActionButton>
         </div>
       </section>

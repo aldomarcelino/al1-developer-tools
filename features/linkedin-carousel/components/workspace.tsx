@@ -26,6 +26,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import { downloadBlob } from "@/lib/browser/download";
@@ -571,11 +572,13 @@ export function CarouselWorkspace() {
     }
   }
 
-  const noticeLine = (
-    <p className={styles.notice} role="status">
-      {notice}
-    </p>
-  );
+  const noticeLine = notice ? (
+    <div className={styles.noticeAlert}>
+      <Alert variant="info" onDismiss={() => setNotice("")}>
+        {notice}
+      </Alert>
+    </div>
+  ) : null;
   const currentIssues =
     project && slide ? checkSlide(project, slide, flags ?? undefined) : [];
   const onPickTemplate = (template: Template) => {

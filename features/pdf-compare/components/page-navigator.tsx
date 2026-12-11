@@ -30,6 +30,7 @@ type Props = {
   activePairId: string;
   filter: PageFilter;
   collapsed: boolean;
+  embedded?: boolean;
   onToggleCollapse: () => void;
   onChangeFilter: (filter: PageFilter) => void;
   onSelectPair: (pairId: string) => void;
@@ -41,13 +42,14 @@ export function PageNavigator({
   activePairId,
   filter,
   collapsed,
+  embedded = false,
   onToggleCollapse,
   onChangeFilter,
   onSelectPair,
 }: Props) {
   const { locale } = useI18n();
   const extra = extraCopyByLocale[locale];
-  if (collapsed) {
+  if (collapsed && !embedded) {
     return (
       <aside className={styles.collapsedRail} aria-label={copy.navigatorTitle}>
         <ActionButton
@@ -68,15 +70,20 @@ export function PageNavigator({
   });
 
   return (
-    <aside className={styles.sidePanel} aria-label={copy.navigatorTitle}>
-      <div className={styles.panelHeader}>
-        <span>
-          {copy.navigatorTitle} ({visiblePairs.length})
-        </span>
-        <ActionButton iconOnly aria-label={extra.collapse} onClick={onToggleCollapse}>
-          <PanelLeftClose size={14} />
-        </ActionButton>
-      </div>
+    <aside
+      className={embedded ? styles.sidePanelEmbedded : styles.sidePanel}
+      aria-label={copy.navigatorTitle}
+    >
+      {!embedded ? (
+        <div className={styles.panelHeader}>
+          <span>
+            {copy.navigatorTitle} ({visiblePairs.length})
+          </span>
+          <ActionButton iconOnly aria-label={extra.collapse} onClick={onToggleCollapse}>
+            <PanelLeftClose size={14} />
+          </ActionButton>
+        </div>
+      ) : null}
 
       <div className={styles.filterBar} role="group" aria-label={extra.pageFilters}>
         {(

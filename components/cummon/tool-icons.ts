@@ -113,6 +113,8 @@ import {
   Workflow,
   Pipette,
   Scale,
+  Mail,
+  Subtitles,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolIcon } from "@/config/tools";
@@ -233,4 +235,6 @@ export const toolIcons = {
   teleprompter: ScrollText,
   pipette: Pipette,
   scale: Scale,
+  coverletter: Mail,
+  subtitlestudio: Subtitles,
 } satisfies Record<ToolIcon, LucideIcon>;

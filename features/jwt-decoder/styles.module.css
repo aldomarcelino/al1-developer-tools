@@ -3,38 +3,148 @@
    JWT (JSON Web Token) Decoder Styles
    ========================================================================== */
 
-/* Color-coded Token Preview Display */
-:global(.jwt-token-display):where(.scope, .scope *) {
-  font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 22px;
-  word-break: break-all;
-  white-space: pre-wrap;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+.scope {
+  min-height: calc(100dvh - 84px);
+  display: flex;
+  flex-direction: column;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.topBarGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mainSplit {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 18px;
+  align-items: start;
+  min-height: clamp(540px, 70dvh, 760px);
+}
+
+.encodedCard {
+  position: sticky;
+  top: 84px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
-  margin-top: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-:global(.jwt-part-header):where(.scope, .scope *) {
-  color: var(--error);
-  font-weight: 600;
+.encodedBody {
+  padding: 16px;
 }
 
-:global(.jwt-part-payload):where(.scope, .scope *) {
-  color: var(--palette-lilac);
-  font-weight: 600;
+.tokenEditor {
+  position: relative;
+  height: 360px;
+  min-height: 260px;
+  max-height: 520px;
+  resize: vertical;
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
-:global(.jwt-part-signature):where(.scope, .scope *) {
-  color: var(--palette-lilac);
-  font-weight: 600;
+.tokenEditor:is(:hover, :focus-within) {
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--outline);
 }
 
-:global(.jwt-part-dot):where(.scope, .scope *) {
+.tokenBackdrop,
+.tokenInput {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.tokenBackdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--text);
+}
+
+.tokenInput {
+  position: relative;
+  z-index: 1;
+  display: block;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--text);
+}
+
+.tokenInput:focus,
+.tokenInput:focus-visible {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.tokenInput::placeholder {
   color: var(--muted);
-  font-weight: 700;
+  opacity: 0.75;
+}
+
+.tokenInput::selection {
+  background: var(--selection-bg);
+  color: transparent;
+}
+
+.partHeader {
+  color: var(--syntax-key);
+  font-weight: 600;
+}
+
+.partPayload {
+  color: var(--syntax-number);
+  font-weight: 600;
+}
+
+.partSignature {
+  color: var(--syntax-bool);
+  font-weight: 600;
+}
+
+.decodedCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 /* Expiry Status Banner */
@@ -43,22 +153,20 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  margin-top: 16px;
-  border: 1px solid;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--outline);
 }
 
 :global(.jwt-status-banner.valid):where(.scope, .scope *) {
-  background: color-mix(in srgb, var(--palette-green) 8%, transparent);
-  border-color: color-mix(in srgb, var(--palette-green) 28%, transparent);
+  background: color-mix(in srgb, var(--palette-green) 14%, var(--surface));
   color: var(--green-dark);
 }
 
 :global(.jwt-status-banner.expired):where(.scope, .scope *) {
-  background: color-mix(in srgb, var(--error) 8%, transparent);
-  border-color: color-mix(in srgb, var(--error) 28%, transparent);
+  background: var(--error-bg);
+  border-color: var(--error);
   color: color-mix(in srgb, var(--error) 75%, var(--ink));
 }
 
@@ -66,12 +174,12 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 :global(.jwt-status-title):where(.scope, .scope *) {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -84,94 +192,131 @@
   margin-top: 2px;
 }
 
-/* Decoded Grid Layout */
-:global(.jwt-decoded-grid):where(.scope, .scope *) {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-top: 18px;
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.decodedCards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
 }
 
 :global(.jwt-card):where(.scope, .scope *) {
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
   background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 3%, transparent);
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.payloadCard {
+  flex: 1;
 }
 
 :global(.jwt-card-header):where(.scope, .scope *) {
-  height: 48px;
-  border-bottom: 1px solid var(--border);
+  min-height: 46px;
+  border-bottom: 1px solid var(--outline);
+  background: var(--soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 6px 16px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
-:global(.jwt-card-header.header-card):where(.scope, .scope *) {
-  border-top: 3px solid var(--error);
+.cardTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-:global(.jwt-card-header.payload-card):where(.scope, .scope *) {
-  border-top: 3px solid var(--palette-lilac);
+.partDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  flex-shrink: 0;
 }
 
-:global(.jwt-card-header.signature-card):where(.scope, .scope *) {
-  border-top: 3px solid var(--palette-lilac);
+.partDotHeader {
+  background: var(--syntax-key);
+}
+
+.partDotPayload {
+  background: var(--syntax-number);
 }
 
 :global(.jwt-card-body):where(.scope, .scope *) {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow-x: auto;
+  min-height: 0;
 }
 
-:global(.jwt-json-pre):where(.scope, .scope *) {
-  margin: 0;
-  font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 22px;
-  color: var(--text);
-  tab-size: 2;
-  white-space: pre-wrap;
-  word-break: break-all;
+.headerCodeBox {
+  min-height: 110px;
+  max-height: 180px;
+}
+
+.payloadCodeBox {
+  min-height: 180px;
+  max-height: 280px;
 }
 
 /* Claims Table */
+.claimsWrap {
+  border-top: 1px solid var(--outline);
+  padding: 12px 16px 14px;
+  overflow-x: auto;
+}
+
 :global(.jwt-claims-table):where(.scope, .scope *) {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
-  margin-top: 14px;
 }
 
 :global(.jwt-claims-table th):where(.scope, .scope *) {
   text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-strong);
   color: var(--muted);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
 }
 
 :global(.jwt-claims-table td):where(.scope, .scope *) {
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+}
+
+:global(.jwt-claims-table tr:last-child td):where(.scope, .scope *) {
+  border-bottom: 0;
 }
 
 :global(.jwt-claim-key):where(.scope, .scope *) {
   font-family: var(--font-code);
   font-size: 12px;
   font-weight: 700;
-  color: var(--palette-lilac);
+  color: var(--lilac-dark);
   white-space: nowrap;
 }
 
@@ -183,34 +328,44 @@
 }
 
 :global(.jwt-claim-desc):where(.scope, .scope *) {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
-  margin-top: 3px;
+  line-height: 1.45;
 }
 
 /* Dark theme overrides */
 :global([data-theme="dark"] .jwt-status-banner.valid):where(.scope, .scope *) {
-  background: color-mix(in srgb, var(--palette-green) 12%, transparent);
+  background: color-mix(in srgb, var(--palette-green) 12%, var(--surface));
   color: var(--palette-mint);
 }
 
 :global([data-theme="dark"] .jwt-status-banner.expired):where(.scope, .scope *) {
-  background: color-mix(in srgb, var(--error) 12%, transparent);
+  background: color-mix(in srgb, var(--error) 12%, var(--surface));
   color: color-mix(in srgb, var(--error) 22%, var(--surface));
 }
 
 :global([data-theme="dark"] .jwt-claim-key):where(.scope, .scope *) {
-  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  color: var(--palette-lilac);
 }
 
-@media (max-width: 850px) {
-  :global(.jwt-decoded-grid):where(.scope, .scope *) {
-    grid-template-columns: 1fr;
+@media (max-width: 960px) {
+  .mainSplit {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .encodedCard {
+    position: static;
+  }
+
+  .tokenEditor {
+    height: 220px;
+    min-height: 180px;
   }
 }
 
-@media (max-width: 640px) {
-  :global(.editor-pane.mobile-active):where(.scope, .scope *) {
-    display: flex !important;
+@media (max-width: 480px) {
+  .scope {
+    min-height: calc(100dvh - 76px);
   }
 }

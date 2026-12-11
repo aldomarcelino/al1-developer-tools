@@ -6,7 +6,8 @@ import { personSchema } from "@/lib/seo/person-schema";
 import { siteUrl } from "@/config/site";
 import type { findToolCategory } from "@/config/tool-categories";
 import { categoryCopy, toolCopy } from "@/config/tools";
-import { getRequestMessages } from "@/lib/i18n/request";
+import { loadNamespace } from "@/lib/i18n/dictionaries";
+import { getRequestLocale, getRequestMessages } from "@/lib/i18n/request";
 
 async function JsonLd({ value }: { value: unknown }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -20,7 +21,8 @@ async function JsonLd({ value }: { value: unknown }) {
 }
 export async function SiteStructuredData() {
   if (!siteUrl) return null;
-  const { locale, messages } = await getRequestMessages();
+  const { locale } = await getRequestLocale();
+  const metadata = await loadNamespace(locale, "metadata");
   const publisher = {
     "@type": "Organization",
     "@id": new URL("/#publisher", siteUrl).href,
@@ -47,7 +49,7 @@ export async function SiteStructuredData() {
         url: siteUrl.href,
         name: siteName,
         alternateName: brand.wordmark,
-        description: messages.metadata.home.description,
+        description: metadata.home.description,
         inLanguage: locale,
         creator: personSchema(),
         publisher,
@@ -97,14 +99,15 @@ export async function ToolStructuredData({ slug }: { slug: ToolSlug }) {
   );
 }
 export async function AboutStructuredData() {
-  const { locale, messages } = await getRequestMessages();
+  const { locale } = await getRequestLocale();
+  const metadata = await loadNamespace(locale, "metadata");
   return (
     <JsonLd
       value={{
         "@context": "https://schema.org",
         "@type": "AboutPage",
         ...(siteUrl ? { url: new URL("/about", siteUrl).href } : {}),
-        name: messages.metadata.about.title,
+        name: metadata.about.title,
         inLanguage: locale,
         creator: personSchema(),
         ...(siteUrl ? { mainEntity: { "@id": new URL("/#website", siteUrl).href } } : {}),

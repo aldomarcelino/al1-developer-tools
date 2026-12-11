@@ -18,7 +18,11 @@ import {
   LOCALE_STORAGE_KEY,
   type Locale,
 } from "./config";
-import { loadDictionary, type Dictionary } from "./dictionaries";
+import {
+  loadCommonDictionary,
+  type CommonDictionary,
+  type Dictionary,
+} from "./dictionaries";
 import { normalizeLocale } from "./locale";
 
 type Selection = {
@@ -34,7 +38,7 @@ interface I18nContextValue {
   t: Dictionary;
 }
 
-const I18nContext = createContext<I18nContextValue | null>(null);
+export const I18nContext = createContext<I18nContextValue | null>(null);
 
 function persistLocaleCookie(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE_NAME}=${locale}; path=/; max-age=31536000; SameSite=Lax`;
@@ -68,7 +72,7 @@ export function I18nProvider({
 }: {
   automaticLocale: Locale;
   preferredLocale?: Locale;
-  messages: Dictionary;
+  messages: CommonDictionary;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -76,17 +80,25 @@ export function I18nProvider({
   const [selection, setSelection] = useState<Selection>({
     locale: initialLocale,
     preferredLocale,
-    messages,
+    messages: messages as Dictionary,
   });
   const selectionVersion = useRef(0);
+
+  useEffect(() => {
+    setSelection({
+      locale: initialLocale,
+      preferredLocale,
+      messages: messages as Dictionary,
+    });
+  }, [initialLocale, preferredLocale, messages]);
 
   const applyPreference = useCallback(async (preference: Locale | undefined) => {
     const version = ++selectionVersion.current;
     const locale = preference ?? automaticLocale;
-    const nextMessages = locale === initialLocale ? messages : await loadDictionary(locale);
+    const nextMessages = locale === initialLocale ? messages : await loadCommonDictionary(locale);
     if (version !== selectionVersion.current) return false;
 
-    setSelection({ locale, preferredLocale: preference, messages: nextMessages });
+    setSelection({ locale, preferredLocale: preference, messages: nextMessages as Dictionary });
     return true;
   }, [automaticLocale, initialLocale, messages]);
 
@@ -95,7 +107,7 @@ export function I18nProvider({
       const preference = readBrowserPreference();
       if (!fromEvent && preference === preferredLocale) return;
       if (await applyPreference(preference)) {
-        // Refresh metadata when the server can see the new preference through the cookie.
+        // Refresh metadata and scoped page namespaces when the server can see the new preference.
         if ((fromEvent || preference !== preferredLocale) && readLocaleCookie() === preference) {
           router.refresh();
         }

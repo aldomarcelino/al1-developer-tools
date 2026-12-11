@@ -19,6 +19,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   tone?: ConfirmDialogTone;
   confirmIcon?: ReactNode;
+  confirmDisabled?: boolean;
   maxWidth?: number;
 }
 
@@ -35,6 +36,7 @@ export function ConfirmDialog({
   cancelLabel,
   tone = "danger",
   confirmIcon,
+  confirmDisabled = false,
   maxWidth,
 }: ConfirmDialogProps) {
   const { t } = useI18n();
@@ -55,11 +57,13 @@ export function ConfirmDialog({
   const badgeLabel = eyebrow ?? t.common.confirm;
 
   const actionIcon =
-    confirmIcon !== undefined
-      ? confirmIcon
-      : tone === "danger"
-        ? <Trash2 size={14} aria-hidden="true" />
-        : <ArrowUpRight size={15} aria-hidden="true" />;
+    confirmIcon !== undefined ? (
+      confirmIcon
+    ) : tone === "danger" ? (
+      <Trash2 size={14} aria-hidden="true" />
+    ) : (
+      <ArrowUpRight size={15} aria-hidden="true" />
+    );
 
   return (
     <dialog
@@ -111,6 +115,7 @@ export function ConfirmDialog({
               type="button"
               className={styles.confirmButton}
               data-tone={tone}
+              disabled={confirmDisabled}
               autoFocus={tone === "primary"}
               onClick={onConfirm}
             >

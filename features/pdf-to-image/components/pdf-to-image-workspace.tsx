@@ -1,130 +1,55 @@
 "use client";
 
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { useToolFile } from "@/hooks/use-tool-file";
-
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Images,
-  Upload,
   Archive,
-  RefreshCw,
-  X,
+  FileSliders,
   FileText,
-  AlertCircle,
-  CheckCircle2,
+  Images,
+  RefreshCw,
+  Trash2,
+  Upload,
 } from "lucide-react";
-import { DropArea } from "@/components/ui/drop-area";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { DropArea } from "@/components/ui/drop-area";
+import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { useToolFile } from "@/hooks/use-tool-file";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
-  type ImageFormat,
-  type ScaleOption,
   type ConversionOptions,
-  type RenderedPage,
+  type ImageFormat,
   type RenderProgress,
-  PDF_LIMITS,
+  type RenderedPage,
+  type ScaleOption,
   FORMAT_OPTIONS,
+  PDF_LIMITS,
   SCALE_OPTIONS,
-  validatePdfFile,
-  sanitizeBaseFilename,
+  canvasToBlob,
+  formatFileSize,
   generatePageFilename,
   generateZipFilename,
-  getScaleFactor,
-  canvasToBlob,
-  packagePagesAsZip,
-  formatFileSize,
   getPdfJs,
+  getScaleFactor,
+  packagePagesAsZip,
+  sanitizeBaseFilename,
+  validatePdfFile,
 } from "../lib/pdf-to-image";
-import { PagePreviewCard } from "./page-preview-card";
-import styles from "@/styles/shared/toolkit.module.css";
 import local from "../pdf-to-image.module.css";
-
-const copyByLocale = {
-  en: {
-    invalidPdf: "Invalid PDF file.",
-    loadingPdf: "Loading PDF document...",
-    noPagesError: "This PDF does not contain any pages.",
-    maxPagesError: (total: number, max: number) =>
-      `This document contains ${total} pages. Ramupod is limited to ${max} pages per file for browser performance.`,
-    renderingFirst: (total: number) => `Rendering 1 of ${total} pages...`,
-    renderingPage: (page: number, total: number) =>
-      `Rendering page ${page} of ${total}...`,
-    canvasError: "Failed to initialize canvas context.",
-    finishedRendering: (total: number) => `Finished rendering ${total} pages!`,
-    convertedNotice: (total: number, format: string) =>
-      `Successfully converted ${total} page(s) to ${format} format.`,
-    convertFailed: "Failed to convert this PDF.",
-    downloadedZip: (total: number, filename: string) =>
-      `Downloaded all ${total} pages in "${filename}".`,
-    zipFailed: "Failed to create ZIP archive.",
-    title: "PDF to Image",
-    dropLabel: "Upload PDF file",
-    dropTitle: "Convert PDF to JPG, PNG, or WebP",
-    dropDesc:
-      "Drop your PDF here. Each page will be rendered into high-resolution images in your browser.",
-    dropHint: "Supports PDF files up to 50 MB and 100 pages.",
-    selectPdf: "Select PDF",
-    pagesCountMeta: (n: number) => `* ${n} page(s)`,
-    chooseAnother: "Choose Another PDF",
-    outputFormat: "Output Format",
-    outputFormatAria: "Select output image format",
-    resolutionScale: "Resolution Scale",
-    resolutionScaleAria: "Select resolution scale",
-    rerender: "Re-render Images",
-    downloadAllCount: (n: number) => `Download All as ZIP (${n})`,
-    renderedPages: "Rendered Pages",
-    pageSingular: "Page",
-    pagePlural: "Pages",
-    downloadAllZip: "Download All as ZIP",
-  },
-  id: {
-    invalidPdf: "File PDF tidak valid.",
-    loadingPdf: "Memuat dokumen PDF...",
-    noPagesError: "PDF ini tidak memiliki halaman.",
-    maxPagesError: (total: number, max: number) =>
-      `Dokumen ini berisi ${total} halaman. Ramupod membatasi hingga ${max} halaman per file agar performa browser tetap lancar.`,
-    renderingFirst: (total: number) => `Merender 1 dari ${total} halaman...`,
-    renderingPage: (page: number, total: number) =>
-      `Merender halaman ${page} dari ${total}...`,
-    canvasError: "Gagal menyiapkan konteks kanvas.",
-    finishedRendering: (total: number) => `Selesai merender ${total} halaman!`,
-    convertedNotice: (total: number, format: string) =>
-      `Berhasil mengonversi ${total} halaman ke format ${format}.`,
-    convertFailed: "Gagal mengonversi PDF ini.",
-    downloadedZip: (total: number, filename: string) =>
-      `Semua ${total} halaman berhasil diunduh dalam "${filename}".`,
-    zipFailed: "Gagal membuat arsip ZIP.",
-    title: "PDF ke Gambar",
-    dropLabel: "Unggah file PDF",
-    dropTitle: "Ubah PDF ke JPG, PNG, atau WebP",
-    dropDesc:
-      "Letakkan file PDF di sini. Setiap halaman akan dirender menjadi gambar resolusi tinggi langsung di browser.",
-    dropHint: "Mendukung file PDF hingga 50 MB dan 100 halaman.",
-    selectPdf: "Pilih PDF",
-    pagesCountMeta: (n: number) => `* ${n} halaman`,
-    chooseAnother: "Pilih PDF Lain",
-    outputFormat: "Format Output",
-    outputFormatAria: "Pilih format gambar output",
-    resolutionScale: "Skala Resolusi",
-    resolutionScaleAria: "Pilih skala resolusi",
-    rerender: "Render Ulang Gambar",
-    downloadAllCount: (n: number) => `Unduh Semua sebagai ZIP (${n})`,
-    renderedPages: "Halaman Hasil Render",
-    pageSingular: "Halaman",
-    pagePlural: "Halaman",
-    downloadAllZip: "Unduh Semua sebagai ZIP",
-  },
-} as const;
+import { PagePreviewCard } from "./page-preview-card";
 
 export function PdfToImageWorkspace() {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const copy = t.pdfToImage.workspace;
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<RenderedPage[]>([]);
   const [options, setOptions] = useState<ConversionOptions>({
@@ -144,8 +69,8 @@ export function PdfToImageWorkspace() {
 
   const activeUrls = useRef<Set<string>>(new Set());
   const abortControllerRef = useRef<AbortController | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Clean up object URLs on unmount
   useEffect(() => {
     const urls = activeUrls.current;
     return () => {
@@ -175,12 +100,15 @@ export function PdfToImageWorkspace() {
     setNotice("");
     setProgress({ current: 0, total: 0, status: "idle", message: "" });
     setIsRendering(false);
+    showSnackbar(copy.resetMsg, "info");
   }
 
   async function startConversion(pdfFile: File, currentOptions: ConversionOptions) {
     const validation = validatePdfFile(pdfFile);
     if (!validation.valid) {
-      setError(validation.error ?? copy.invalidPdf);
+      const errMsg = validation.error ?? copy.invalidPdf;
+      setError(errMsg);
+      showSnackbar(errMsg, "error");
       return;
     }
 
@@ -221,7 +149,11 @@ export function PdfToImageWorkspace() {
       }
 
       if (totalPages > PDF_LIMITS.maxPages) {
-        throw new Error(copy.maxPagesError(totalPages, PDF_LIMITS.maxPages));
+        throw new Error(
+          copy.maxPagesError
+            .replace("{total}", String(totalPages))
+            .replace("{max}", String(PDF_LIMITS.maxPages))
+        );
       }
 
       const baseName = sanitizeBaseFilename(pdfFile.name);
@@ -232,7 +164,7 @@ export function PdfToImageWorkspace() {
         current: 0,
         total: totalPages,
         status: "rendering",
-        message: copy.renderingFirst(totalPages),
+        message: copy.renderingFirst.replace("{total}", String(totalPages)),
       });
 
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
@@ -242,7 +174,9 @@ export function PdfToImageWorkspace() {
           current: pageNum,
           total: totalPages,
           status: "rendering",
-          message: copy.renderingPage(pageNum, totalPages),
+          message: copy.renderingPage
+            .replace("{page}", String(pageNum))
+            .replace("{total}", String(totalPages)),
         });
 
         const page = await pdfDoc.getPage(pageNum);
@@ -259,11 +193,9 @@ export function PdfToImageWorkspace() {
           throw new Error(copy.canvasError);
         }
 
-        // Fill background with white to avoid black background on transparent PDF pages in JPG
         context.fillStyle = BRAND_COLORS.surface;
         context.fillRect(0, 0, canvasWidth, canvasHeight);
 
-        // Render page
         const renderTask = page.render({
           canvasContext: context,
           viewport,
@@ -302,7 +234,6 @@ export function PdfToImageWorkspace() {
         };
 
         renderedList.push(pageResult);
-        // Incremental state update so pages appear progressively
         setPages([...renderedList]);
       }
 
@@ -311,18 +242,20 @@ export function PdfToImageWorkspace() {
           current: totalPages,
           total: totalPages,
           status: "done",
-          message: copy.finishedRendering(totalPages),
+          message: copy.finishedRendering.replace("{total}", String(totalPages)),
         });
         trackToolUsed("pdf-to-image");
-        setNotice(
-          copy.convertedNotice(totalPages, currentOptions.format.toUpperCase())
-        );
+        const doneMsg = copy.convertedNotice
+          .replace("{total}", String(totalPages))
+          .replace("{format}", currentOptions.format.toUpperCase());
+        setNotice(doneMsg);
+        showSnackbar(doneMsg, "success");
       }
     } catch (cause) {
       if (!abortController.signal.aborted) {
-        const errorMsg =
-          cause instanceof Error ? cause.message : copy.convertFailed;
+        const errorMsg = cause instanceof Error ? cause.message : copy.convertFailed;
         setError(errorMsg);
+        showSnackbar(errorMsg, "error");
         setProgress((prev) => ({
           ...prev,
           status: "error",
@@ -337,6 +270,13 @@ export function PdfToImageWorkspace() {
   function handleFiles(files: File[]) {
     if (!files.length) return;
     const selectedFile = files[0];
+    const validation = validatePdfFile(selectedFile);
+    if (!validation.valid) {
+      const errMsg = validation.error ?? copy.invalidPdf;
+      setError(errMsg);
+      showSnackbar(errMsg, "error");
+      return;
+    }
     setFile(selectedFile);
     void startConversion(selectedFile, options);
   }
@@ -363,6 +303,11 @@ export function PdfToImageWorkspace() {
 
   function handleDownloadPage(page: RenderedPage) {
     downloadBlob(page.blob, page.filename);
+    showSnackbar(copy.downloadStartedMsg.replace("{name}", page.filename), "success");
+  }
+
+  function handleCopiedPage(page: RenderedPage) {
+    showSnackbar(copy.copiedPageMsg.replace("{n}", String(page.pageNumber)), "success");
   }
 
   async function handleDownloadAllZip() {
@@ -376,13 +321,24 @@ export function PdfToImageWorkspace() {
       const zipFilename = generateZipFilename(baseName);
       const zipBlob = new Blob([zipBytes], { type: "application/zip" });
       downloadBlob(zipBlob, zipFilename);
-      setNotice(copy.downloadedZip(pages.length, zipFilename));
+      const zipMsg = copy.downloadedZip
+        .replace("{total}", String(pages.length))
+        .replace("{filename}", zipFilename);
+      setNotice(zipMsg);
+      showSnackbar(zipMsg, "success");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : copy.zipFailed);
+      const errMsg = cause instanceof Error ? cause.message : copy.zipFailed;
+      setError(errMsg);
+      showSnackbar(errMsg, "error");
     } finally {
       setIsZipping(false);
     }
   }
+
+  const totalRenderedSize = useMemo(
+    () => pages.reduce((acc, p) => acc + p.size, 0),
+    [pages]
+  );
 
   const progressPercentage =
     progress.total > 0
@@ -390,111 +346,154 @@ export function PdfToImageWorkspace() {
       : 0;
 
   return (
-    <div className={`workspace-page page-width ${styles.toolkit}`}>
-      <ToolHeader
-        toolSlug="pdf-to-image"
-        title={copy.title}
-        icon={<Images size={24} />}
-      />
+    <div className={`workspace-page page-width ${local.scope}`}>
+      <ToolHeader toolSlug="pdf-to-image" title={copy.title} icon={<Images size={24} />} />
 
-      <div className={local.workspace}>
-        {/* Drop area when no file is loaded */}
-        {!file && (
-          <div className="drop-stage">
-            <DropArea
-              variant="stacked"
-              iconTone="orange"
-              label={copy.dropLabel}
-              title={copy.dropTitle}
-              description={copy.dropDesc}
-              hint={copy.dropHint}
-              accept="application/pdf,.pdf"
-              multiple={false}
-              buttonLabel={copy.selectPdf}
-              buttonIcon={<Upload size={15} />}
-              loading={isRendering}
-              disabled={isRendering}
-              onFiles={handleFiles}
-            />
-          </div>
-        )}
-
-        {/* File loaded bar & options */}
-        {file && (
-          <>
-            <div className={local.fileSummary}>
-              <div className={local.fileInfo}>
-                <div className={local.fileIcon}>
-                  <FileText size={22} />
-                </div>
-                <div className={local.fileDetails}>
-                  <div className={local.fileName} title={file.name}>
-                    {file.name}
-                  </div>
-                  <div className={local.fileMeta}>
-                    <span className={local.fileMetaItem}>
-                      {formatFileSize(file.size)}
-                    </span>
-                    {pages.length > 0 && (
-                      <span className={local.fileMetaItem}>
-                        {copy.pagesCountMeta(pages.length)}
-                      </span>
-                    )}
-                  </div>
-                </div>
+      {!file ? (
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="orange"
+            fileKind="pdf"
+            label={copy.dropLabel}
+            title={copy.dropTitle}
+            description={copy.dropDesc}
+            hint={copy.dropHint}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            buttonLabel={copy.selectPdf}
+            buttonIcon={<Upload size={15} />}
+            privacyLabel={copy.privacyNote}
+            loading={isRendering}
+            disabled={isRendering}
+            onFiles={handleFiles}
+          />
+          {error && (
+            <div className={local.dropErrorWrap}>
+              <Alert variant="error" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={local.workspaceBody}>
+          {/* Loaded File Summary Bar */}
+          <div className={local.fileBar}>
+            <div className={local.fileInfo}>
+              <div className={local.fileIcon} aria-hidden="true">
+                <FileText size={20} />
               </div>
-
-              <div className={local.actionsGroup}>
-                <ActionButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleReset}
-                  disabled={isRendering}
-                  dangerHover
-                >
-                  <X size={14} />
-                  {copy.chooseAnother}
-                </ActionButton>
+              <div className={local.fileDetails}>
+                <div className={local.fileName} title={file.name}>
+                  {file.name}
+                </div>
+                <div className={local.fileMeta}>
+                  {formatFileSize(file.size)}
+                  {pages.length > 0 && (
+                    <>
+                      {" · "}
+                      {pages.length}{" "}
+                      {pages.length === 1 ? copy.pageSingular : copy.pagePlural}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Controls panel */}
-            <div className={local.optionsCard}>
-              <div className={local.optionsGrid}>
-                <div className={local.optionItem}>
-                  <span className={local.optionLabel}>{copy.outputFormat}</span>
-                  <CustomSelect
-                    value={options.format}
-                    onChange={handleFormatChange}
-                    options={FORMAT_OPTIONS}
-                    disabled={isRendering}
-                    ariaLabel={copy.outputFormatAria}
-                  />
-                </div>
+            <div className={local.actionsGroup}>
+              <input
+                ref={replaceInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const list = e.target.files ? Array.from(e.target.files) : [];
+                  if (list.length > 0) handleFiles(list);
+                  e.target.value = "";
+                }}
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => replaceInputRef.current?.click()}
+                disabled={isRendering}
+              >
+                <RefreshCw size={14} />
+                {copy.replacePdf}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={handleReset}
+                disabled={isRendering}
+                dangerHover
+              >
+                <Trash2 size={14} />
+                {copy.reset}
+              </ActionButton>
+            </div>
+          </div>
 
-                <div className={local.optionItem}>
-                  <span className={local.optionLabel}>{copy.resolutionScale}</span>
-                  <CustomSelect
-                    value={options.scale}
-                    onChange={handleScaleChange}
-                    options={SCALE_OPTIONS}
-                    disabled={isRendering}
-                    ariaLabel={copy.resolutionScaleAria}
-                  />
-                </div>
+          <div className={local.splitLayout}>
+            {/* Left: Export Settings & Actions */}
+            <aside className={`${local.panel} ${local.configPanel}`} aria-label={copy.configHeading}>
+              <div className={local.panelHeader}>
+                <h2 className={local.panelTitle}>
+                  <span className={`${local.geoAccent} ${local.accentOrange}`} />
+                  <FileSliders size={16} />
+                  {copy.configHeading}
+                </h2>
               </div>
 
-              <div className={local.actionsRow}>
-                <div className={local.actionsGroup}>
-                  <ActionButton
-                    variant="secondary"
-                    onClick={() => startConversion(file, options)}
-                    disabled={isRendering}
-                  >
-                    <RefreshCw size={15} />
-                    {copy.rerender}
-                  </ActionButton>
+              <div className={local.optionItem}>
+                <span className={local.optionLabel}>{copy.outputFormat}</span>
+                <CustomSelect
+                  variant="basic"
+                  value={options.format}
+                  onChange={handleFormatChange}
+                  options={FORMAT_OPTIONS}
+                  disabled={isRendering}
+                  ariaLabel={copy.outputFormatAria}
+                />
+              </div>
+
+              <div className={local.optionItem}>
+                <span className={local.optionLabel}>{copy.resolutionScale}</span>
+                <CustomSelect
+                  variant="basic"
+                  value={options.scale}
+                  onChange={handleScaleChange}
+                  options={SCALE_OPTIONS}
+                  disabled={isRendering}
+                  ariaLabel={copy.resolutionScaleAria}
+                />
+              </div>
+
+              {isRendering && (
+                <div className={local.progressCard} role="status" aria-live="polite">
+                  <div className={local.progressTop}>
+                    <span className={local.progressMessage}>{progress.message}</span>
+                    <span className={local.progressPercent}>{progressPercentage}%</span>
+                  </div>
+                  <div className={local.progressBar} aria-hidden="true">
+                    <div
+                      className={local.progressFill}
+                      style={{ width: `${progressPercentage}%` }}
+                    />
+                  </div>
                 </div>
+              )}
+
+              <div className={local.configActions}>
+                <ActionButton
+                  variant="secondary"
+                  onClick={() => startConversion(file, options)}
+                  disabled={isRendering}
+                >
+                  <RefreshCw size={15} />
+                  {copy.rerender}
+                </ActionButton>
 
                 {pages.length > 0 && (
                   <ActionButton
@@ -504,84 +503,92 @@ export function PdfToImageWorkspace() {
                     loading={isZipping}
                   >
                     <Archive size={15} />
-                    {copy.downloadAllCount(pages.length)}
+                    {copy.downloadAllCount.replace("{n}", String(pages.length))}
                   </ActionButton>
                 )}
               </div>
-            </div>
-          </>
-        )}
+            </aside>
 
-        {/* Real-time rendering progress bar */}
-        {isRendering && (
-          <div className={local.progressContainer}>
-            <div className={local.progressTop}>
-              <span className={local.progressMessage}>{progress.message}</span>
-              <span className={local.progressPercent}>{progressPercentage}%</span>
-            </div>
-            <div className={local.progressBar}>
-              <div
-                className={local.progressFill}
-                style={{ width: `${progressPercentage}%` }}
-              />
-            </div>
-          </div>
-        )}
+            {/* Right: Rendered Pages Gallery */}
+            <section className={local.panel} aria-label={copy.renderedPages}>
+              <div className={local.panelHeader}>
+                <h2 className={local.panelTitle}>
+                  <span className={`${local.geoAccent} ${local.accentGreen}`} />
+                  <Images size={16} />
+                  {copy.renderedPages}
+                  {pages.length > 0 && (
+                    <span className={local.resultsCount}>
+                      {pages.length}{" "}
+                      {pages.length === 1 ? copy.pageSingular : copy.pagePlural}
+                    </span>
+                  )}
+                </h2>
 
-        {/* Alerts */}
-        {error && (
-          <div className={local.errorAlert} role="alert">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <AlertCircle size={16} />
-              {error}
-            </span>
-          </div>
-        )}
-
-        {notice && !error && (
-          <div className={local.noticeAlert}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <CheckCircle2 size={16} color="var(--accent)" />
-              {notice}
-            </span>
-          </div>
-        )}
-
-        {/* Rendered pages gallery */}
-        {pages.length > 0 && (
-          <div>
-            <div className={local.resultsHeader}>
-              <div className={local.resultsHeading}>
-                <h3 className={local.resultsTitle}>{copy.renderedPages}</h3>
-                <span className={local.resultsCount}>
-                  {pages.length} {pages.length === 1 ? copy.pageSingular : copy.pagePlural}
-                </span>
+                {pages.length > 0 && (
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
+                    onClick={handleDownloadAllZip}
+                    disabled={isRendering || isZipping}
+                    loading={isZipping}
+                  >
+                    <Archive size={14} />
+                    {copy.downloadAllZip}
+                  </ActionButton>
+                )}
               </div>
 
-              <ActionButton
-                variant="primary"
-                size="sm"
-                onClick={handleDownloadAllZip}
-                disabled={isRendering || isZipping}
-                loading={isZipping}
-              >
-                <Archive size={14} />
-                {copy.downloadAllZip}
-              </ActionButton>
-            </div>
+              {pages.length > 0 && (
+                <div className={local.statsGrid}>
+                  <StatTile
+                    label={copy.renderedPages}
+                    value={pages.length}
+                    tone="mint"
+                  />
+                  <StatTile
+                    label={copy.formatStat}
+                    value={options.format.toUpperCase()}
+                    tone="lime"
+                  />
+                  <StatTile
+                    label={copy.totalSizeStat}
+                    value={formatFileSize(totalRenderedSize)}
+                  />
+                </div>
+              )}
 
-            <div className={local.previewGrid} style={{ marginTop: 16 }}>
-              {pages.map((page) => (
-                <PagePreviewCard
-                  key={page.pageIndex}
-                  page={page}
-                  onDownload={handleDownloadPage}
-                />
-              ))}
-            </div>
+              <div className={local.previewGrid}>
+                {pages.map((page) => (
+                  <PagePreviewCard
+                    key={page.pageIndex}
+                    page={page}
+                    onDownload={handleDownloadPage}
+                    onCopied={handleCopiedPage}
+                  />
+                ))}
+              </div>
+            </section>
           </div>
-        )}
-      </div>
+
+          {/* Inline status/validation alerts placed below the two-column workspace */}
+          {(error || notice) && (
+            <div className={local.alertsStack}>
+              {error && (
+                <Alert variant="error" onDismiss={() => setError("")}>
+                  {error}
+                </Alert>
+              )}
+              {notice && !error && (
+                <Alert variant="success" onDismiss={() => setNotice("")}>
+                  {notice}
+                </Alert>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

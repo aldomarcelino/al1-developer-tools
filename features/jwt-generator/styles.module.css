@@ -1,82 +1,325 @@
-.shell {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+/* ==========================================================================
+   JWT Generator & Signer Styles (Geometric Minimalism)
+   ========================================================================== */
+
+.scope {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topBarGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mainSplit {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.editorCol,
+.outputCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .card {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  padding: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  min-width: 0;
 }
 
-.grid2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 14px;
+.payloadCard,
+.outputCard {
+  flex: 1;
 }
 
-.field {
+.cardHeader {
+  min-height: 44px;
+  border-bottom: 1px solid var(--outline);
+  background: var(--soft);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.input,
-.textarea {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-family: var(--font-code);
-  font-size: 0.82rem;
-}
-
-.chips {
-  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardTitleGroup {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
 }
 
-.chip {
-  padding: 6px 12px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
+.cardActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.chipActive {
-  background: var(--palette-lime);
-  color: var(--ink);
-  border-color: var(--ink);
+.partDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  flex-shrink: 0;
 }
 
-.tokenOut {
+.partDotHeader {
+  background: var(--syntax-key);
+}
+
+.partDotPayload {
+  background: var(--syntax-number);
+}
+
+.partDotKey {
+  background: var(--palette-lilac);
+}
+
+.partDotOutput {
+  background: var(--palette-green);
+}
+
+.partDotMuted {
+  background: var(--muted);
+}
+
+.cardBody {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.headerTextarea {
+  min-height: 96px;
+}
+
+.payloadField {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.payloadTextarea {
+  flex: 1;
+  min-height: 150px;
+}
+
+.keyPairGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pemTextarea {
+  min-height: 120px;
+  font-size: 0.78rem;
+}
+
+.secretRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.secretField {
+  flex: 1;
+  min-width: 200px;
+}
+
+.fieldWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.keyLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tokenBox {
+  flex: 1;
+  min-height: 220px;
+  padding: 14px 16px;
   border-radius: var(--radius-control);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--outline);
   background: var(--surface-inset);
+  box-shadow: var(--shadow-sm);
   font-family: var(--font-code);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  line-height: 1.75;
   word-break: break-all;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  color: var(--text);
+}
+
+.tokenEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.partHeader {
+  color: var(--syntax-key);
+  font-weight: 600;
+}
+
+.partPayload {
+  color: var(--syntax-number);
+  font-weight: 600;
+}
+
+.partSignature {
+  color: var(--syntax-bool);
+  font-weight: 600;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+}
+
+.legendDotHeader {
+  background: var(--syntax-key);
+}
+
+.legendDotPayload {
+  background: var(--syntax-number);
+}
+
+.legendDotSignature {
+  background: var(--syntax-bool);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.statCard {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.statCard:hover {
+  background: var(--soft);
+}
+
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+.statusAlert {
+  margin-top: 14px;
+}
+
+@media (max-width: 859px) {
+  .mainSplit {
+    grid-template-columns: 1fr;
+  }
+
+  .keyPairGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tokenBox {
+    min-height: 160px;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
 }

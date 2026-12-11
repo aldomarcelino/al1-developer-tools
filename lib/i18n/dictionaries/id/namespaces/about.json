@@ -1,0 +1,29 @@
+{
+  "backToToolkit": "Kembali ke beranda",
+  "titlePrefix": "Tentang",
+  "lead": "Alat praktis untuk urusan sehari-hari.",
+  "p1": "Ramupod mengumpulkan alat yang sering dibutuhkan dalam satu tempat. Bisa dipakai untuk mencatat, mengolah teks atau data, dan menyiapkan file tanpa daftar akun.",
+  "p2Prefix": "Dibuat dan dikelola oleh",
+  "p2Suffix": ", pengembang perangkat lunak independen. Ramupod berawal dari tugas-tugas kecil yang seharusnya bisa selesai lebih cepat.",
+  "viewPortfolio": "Lihat portofolio",
+  "connectLinkedIn": "Lihat profil LinkedIn",
+  "getInTouch": "Hubungi pembuat",
+  "p1Title": "Urusan kecil bisa selesai cepat",
+  "p1Desc": "Mau cek jumlah kata, merapikan JSON, atau lihat beda dua teks? Setiap pekerjaan punya halaman sendiri supaya mudah dimulai.",
+  "p2Title": "Sebagian besar alat bekerja di browser",
+  "p2Desc": "Ramupod dibuat dengan TypeScript dan pengujian otomatis. Sebagian besar alat memproses file atau teks langsung di perangkat.",
+  "p3Title": "Terbuka untuk masukan dan kolaborasi",
+  "p3Desc": "Kirim saran, pertanyaan, atau ajakan kerja sama lewat LinkedIn atau email.",
+  "contactTitle": "Ada ide untuk Ramupod?",
+  "exploreGithub": "Lihat profil GitHub",
+  "makerCard": {
+    "emailCopied": "Alamat email sudah disalin.",
+    "copyUnavailable": "Alamat email gagal disalin. Buka tautan email untuk menghubungi.",
+    "vcardDownloaded": "Kartu kontak sudah diunduh.",
+    "makerPass": "Kartu pembuat",
+    "backToProfile": "Kembali ke profil",
+    "connect": "Kontak",
+    "makeConnection": "Hubungi",
+    "designedAndBuiltBy": "Dibuat oleh"
+  }
+}

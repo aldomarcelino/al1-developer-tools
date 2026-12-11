@@ -1,0 +1,23 @@
+{
+  "black": "Hitam",
+  "navy": "Biru tua",
+  "red": "Merah tua",
+  "fine": "Tipis",
+  "medium": "Sedang",
+  "thick": "Tebal",
+  "missing": "Gambar tanda tangan sebelum menambahkannya.",
+  "empty": "Kanvas masih kosong. Gambar tanda tangan terlebih dahulu.",
+  "draw": "Gambar tanda tangan",
+  "instructions": "Gunakan jari, stylus, atau mouse untuk menggambar tanda tangan.",
+  "close": "Tutup dialog",
+  "closeSignature": "Tutup dialog tanda tangan",
+  "penColor": "Warna pena",
+  "thickness": "Ketebalan",
+  "clearCanvas": "Kosongkan kanvas",
+  "clear": "Hapus",
+  "canvas": "Kanvas tanda tangan",
+  "guide": "Tanda tangani di atas garis ini",
+  "cancel": "Batal",
+  "apply": "Tambahkan tanda tangan",
+  "selectColor": "Pilih warna {color}"
+}

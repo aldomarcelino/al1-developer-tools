@@ -1,0 +1,26 @@
+{
+  "home": {
+    "title": "Alat Praktis untuk File, Teks, dan Data",
+    "description": "Gabungkan PDF, kecilkan ukuran foto, dan rapikan JSON langsung di browser. Alat Ramupod bisa dipakai gratis tanpa akun."
+  },
+  "about": {
+    "title": "Tentang Ramupod",
+    "description": "Kenali Ramupod, kumpulan alat gratis untuk mengolah file, teks, dan data di browser, buatan Aldo Marcelino NF Lubis."
+  },
+  "privacy": {
+    "title": "Kebijakan Privasi",
+    "description": "Ketahui cara Ramupod memproses data, menyimpan catatan di browser, dan menangani permintaan terkait privasi."
+  },
+  "terms": {
+    "title": "Ketentuan Penggunaan",
+    "description": "Ketentuan memakai Ramupod, termasuk tanggung jawab atas data yang dimasukkan dan hasil yang dibuat dengan alatnya."
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "description": "Ubah bahasa dan tema, kelola riwayat alat, atau hapus data Ramupod yang tersimpan di browser."
+  },
+  "comingSoon": {
+    "title": "{tool} - Segera hadir",
+    "description": "Lihat rencana fitur untuk menerima, memeriksa, dan mengirim ulang webhook. Fitur ini belum menerima request."
+  }
+}

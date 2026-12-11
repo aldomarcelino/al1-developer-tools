@@ -1,86 +1,200 @@
-.shell {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
+/* ==========================================================================
+   OG Image Maker Styles (Geometric Minimalism)
+   ========================================================================== */
+
+.scope {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  padding-bottom: 24px;
 }
 
-.grid {
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+}
+
+.scope :global(.workspace-heading) {
+  margin-bottom: 16px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topBarGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mainSplit {
+  flex: 1;
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
   gap: 16px;
+  align-items: stretch;
+  min-height: 0;
 }
 
 .card {
-  background: var(--surface);
-  border: 1.5px solid var(--border-strong);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  padding: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardHeader {
+  min-height: 46px;
+  border-bottom: 1px solid var(--outline);
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.partDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  flex-shrink: 0;
+}
+
+.partDotEditor {
+  background: var(--palette-orange);
+}
+
+.partDotPreview {
+  background: var(--palette-green);
+}
+
+.cardBody {
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  flex: 1;
+  min-height: 0;
 }
 
-.field {
+.patternRow {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.label {
-  font-size: 0.78rem;
+.fieldLabel {
+  font-size: 13px;
   font-weight: 700;
-  color: var(--muted);
-}
-
-.input,
-.textarea {
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
   color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 0.86rem;
 }
 
-.chips {
+.previewStage {
+  flex: 1;
+  min-height: 280px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  padding: 6px 11px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--border-strong);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
   background: var(--surface-inset);
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.chipActive {
-  background: var(--palette-lime);
-  color: var(--ink);
-  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
 
 .canvasPreview {
   width: 100%;
+  max-height: 460px;
   height: auto;
-  aspect-ratio: 1200 / 630;
+  object-fit: contain;
   border-radius: var(--radius-control);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--outline);
+  box-shadow: var(--shadow-sm);
   display: block;
 }
 
-@media (max-width: 860px) {
-  .grid {
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.statCard {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.statCard:hover {
+  background: var(--soft);
+}
+
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+.statusAlert {
+  margin-top: 14px;
+}
+
+@media (max-width: 859px) {
+  .mainSplit {
     grid-template-columns: 1fr;
+  }
+
+  .previewStage {
+    min-height: 220px;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   }
 }

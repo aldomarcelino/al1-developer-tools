@@ -1,24 +1,33 @@
 /* Scope preserves shared class contracts; :where adds no selector specificity. */
-:global(.counter-intro):where(.scope, .scope *) {
-  color: var(--muted);
-  margin: -12px 0 26px;
-  line-height: 1.7;
+.scope {
+  display: flex;
+  flex-direction: column;
 }
+
+.undoAlert {
+  margin-top: 16px;
+}
+
 :global(.counter-layout):where(.scope, .scope *) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: stretch;
 }
+
 :global(.counter-editor):where(.scope, .scope *) {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
+
 :global(.counter-toolbar):where(.scope, .scope *) {
-  padding: 16px 20px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,243 +35,215 @@
   gap: 12px;
   border-bottom: 1px solid var(--border);
 }
-:global(.counter-toolbar label):where(.scope, .scope *) {
-  font-weight: 650;
+
+:global(.counter-section-pill):where(.scope, .scope *) {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
+
 :global(.counter-actions):where(.scope, .scope *) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-:global(.counter-toolbar .counter-action):where(.scope, .scope *) {
-  min-height: 40px;
-  gap: 7px;
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 12px;
-}
-:global(.counter-action:disabled):where(.scope, .scope *) {
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-:global(.counter-action.is-copied):where(.scope, .scope *) {
-  color: var(--success);
-  border-color: var(--success);
-  background: var(--soft);
-}
-:global(.counter-toolbar .counter-clear):where(.scope, .scope *) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-}
-:global(.counter-toolbar .counter-clear:hover:not(:disabled)):where(.scope, .scope *) {
-  color: var(--error);
-  background: var(--soft);
-}
-:global(.counter-example):where(.scope, .scope *),
-:global(.counter-undo):where(.scope, .scope *) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: 8px;
-  min-height: 36px;
-  padding: 7px 10px;
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 600;
-}
-:global(.counter-example):where(.scope, .scope *) {
-  background: var(--soft);
-}
-:global(.counter-example:hover:not(:disabled)):where(.scope, .scope *),
-:global(.counter-undo:hover):where(.scope, .scope *) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-:global(.counter-example:focus-visible):where(.scope, .scope *),
-:global(.counter-undo:focus-visible):where(.scope, .scope *) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-:global(.counter-feedback):where(.scope, .scope *) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-height: 44px;
-}
-:global(.counter-feedback .counter-notice):where(.scope, .scope *) {
-  margin: 0;
-  min-height: 0;
-}
-:global(.counter-undo):where(.scope, .scope *) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@media (max-width: 480px) {
-  :global(.counter-toolbar > label):where(.scope, .scope *) {
-    flex-basis: 100%;
-  }
-  :global(.counter-actions):where(.scope, .scope *) {
-    width: 100%;
-    gap: 6px;
-  }
-  :global(.counter-toolbar .counter-action):where(.scope, .scope *) {
-    min-height: 44px;
-    flex: 1;
-    padding: 9px;
-  }
-}
+
 :global(.counter-editor textarea):where(.scope, .scope *) {
   display: block;
+  flex: 1;
   width: 100%;
-  min-height: 390px;
+  min-height: 360px;
   resize: vertical;
-  padding: 24px;
+  padding: 20px 22px;
   border: 0;
   outline: none;
   background: var(--surface);
   color: var(--text);
-  font: 14px / 1.9 var(--font-code);
+  font: 14px / 1.85 var(--font-code);
 }
+
 :global(.counter-editor textarea):where(.scope, .scope *):global(::placeholder) {
   color: var(--muted);
 }
+
 :global(.counter-editor textarea:focus-visible):where(.scope, .scope *) {
   outline: none;
 }
+
 :global(.counter-editor-footer):where(.scope, .scope *) {
-  padding: 15px 20px;
+  padding: 12px 18px;
   border-top: 1px solid var(--border);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
-:global(.counter-editor-footer button):where(.scope, .scope *) {
-  color: var(--green);
-  font-weight: 650;
+
+:global(.counter-results):where(.scope, .scope *) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
+
 :global(.counter-total):where(.scope, .scope *) {
-  padding: 26px;
-  border-radius: 18px;
+  padding: 22px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   background: var(--section);
   color: color-mix(in srgb, var(--palette-lime) 35%, var(--surface));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
+
 :global(.counter-eyebrow):where(.scope, .scope *) {
-  font-size: 9px;
-  letter-spacing: 1.6px;
-  color: var(--border);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: color-mix(in srgb, var(--surface) 72%, transparent);
 }
+
 :global(.counter-total > strong):where(.scope, .scope *) {
-  font-size: 64px;
-  line-height: 1.2;
-  letter-spacing: -3px;
+  font-size: 58px;
+  line-height: 1.1;
+  letter-spacing: -2.5px;
   color: var(--lime);
-  margin: 16px 0 2px;
+  margin: 14px 0 2px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+
 :global(.counter-total > span:last-of-type):where(.scope, .scope *) {
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 700;
 }
+
 :global(.counter-total p):where(.scope, .scope *) {
   font-size: 11px;
-  line-height: 1.8;
-  color: var(--border);
-  margin: 16px 0 0;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--surface) 74%, transparent);
+  margin: 12px 0 0;
 }
+
 :global(.counter-stat-grid):where(.scope, .scope *) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 14px 0;
+  gap: 10px;
+  margin: 0;
 }
+
 :global(.counter-stat-grid > div):where(.scope, .scope *) {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
 }
+
 :global(.counter-stat-grid dt):where(.scope, .scope *) {
   font-size: 11px;
+  font-weight: 700;
   color: var(--muted);
 }
+
 :global(.counter-stat-grid dd):where(.scope, .scope *) {
-  font-size: 26px;
-  font-weight: 650;
-  margin: 8px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 6px 0 0;
   font-variant-numeric: tabular-nums;
+  color: var(--text);
 }
+
 :global(.counter-technical):where(.scope, .scope *) {
-  padding: 4px 4px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   display: grid;
-  gap: 12px;
-  font-size: 11px;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
 }
+
 :global(.counter-technical > span):where(.scope, .scope *) {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
+
+:global(.counter-technical > span + span):where(.scope, .scope *) {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
 :global(.counter-technical strong):where(.scope, .scope *) {
-  font-weight: 550;
+  font-family: var(--font-code);
+  font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-:global(.counter-notice):where(.scope, .scope *) {
-  min-height: 20px;
-  color: var(--muted);
-  font-size: 12px;
+
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+
+  :global(.counter-layout):where(.scope, .scope *) {
+    flex: 1;
+  }
 }
+
 @media (max-width: 850px) {
   :global(.counter-layout):where(.scope, .scope *) {
     grid-template-columns: minmax(0, 1fr);
   }
+
   :global(.counter-results):where(.scope, .scope *) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
-  :global(.counter-stat-grid):where(.scope, .scope *) {
-    margin: 0;
-  }
+
   :global(.counter-technical):where(.scope, .scope *) {
     grid-column: 1 / -1;
   }
 }
+
 @media (max-width: 480px) {
   :global(.counter-results):where(.scope, .scope *) {
     grid-template-columns: minmax(0, 1fr);
   }
+
   :global(.counter-total > strong):where(.scope, .scope *) {
-    font-size: 54px;
+    font-size: 48px;
   }
+
   :global(.counter-editor textarea):where(.scope, .scope *) {
-    min-height: 280px;
-    padding: 18px;
+    min-height: 260px;
+    padding: 16px;
     font-size: 13px;
   }
-  :global(.counter-toolbar):where(.scope, .scope *) {
-    padding: 14px;
-  }
-  :global(.counter-editor-footer):where(.scope, .scope *) {
-    padding: 14px;
-  }
-}
 
-:global(.counter-editor:focus-within .counter-toolbar label):where(.scope, .scope *) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  :global(.counter-toolbar):where(.scope, .scope *),
+  :global(.counter-editor-footer):where(.scope, .scope *) {
+    padding: 12px 14px;
+  }
 }

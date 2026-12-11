@@ -1,0 +1,17 @@
+{
+  "received": "Rekaman dari ekstensi Ramupod sudah diterima.",
+  "cleared": "Sesi rekaman sudah dibersihkan.",
+  "downloadStarted": "Unduhan rekaman sudah dimulai.",
+  "downloadFailed": "Rekaman gagal diunduh. Coba lagi.",
+  "invalidVideo": "Pilih file rekaman yang valid (.webm atau .mp4).",
+  "videoLoaded": "Video sudah siap ditinjau di browser.",
+  "connecting": "Menghubungkan ke ekstensi Ramupod…",
+  "receiving": "Sedang menerima video untuk ditinjau.",
+  "loaded": "Rekaman siap",
+  "localReady": "Diproses di perangkat · Siap diputar dan diunduh",
+  "loadAnother": "Buka video lain",
+  "downloadRecording": "Unduh rekaman",
+  "clear": "Bersihkan",
+  "retryTransfer": "Video gagal dipindahkan. Buka ekstensi dan pilih Finish lagi. Rekaman masih tersimpan.",
+  "transferError": "Video dari Ramupod Companion gagal diterima."
+}

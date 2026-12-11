@@ -1,124 +1,51 @@
 "use client";
 
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import { useState } from "react";
-import { FileType, Upload, Download, X, AlertCircle, CheckCircle2 } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DropArea } from "@/components/ui/drop-area";
+import { useMemo, useRef, useState } from "react";
+import {
+  Check,
+  Copy,
+  Download,
+  FileSliders,
+  FileText,
+  FileType,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { DropArea } from "@/components/ui/drop-area";
 import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
 import { useSnackbar } from "@/hooks/use-snackbar";
-import { useI18n } from "@/lib/i18n/context";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
+import { useI18n } from "@/lib/i18n/context";
 import {
-  type WordOutputFormat,
-  type LayoutMode,
-  type PdfToWordOptions,
-  type PdfExtractionResult,
   type ConversionProgress,
-  PDF_WORD_LIMITS,
+  type LayoutMode,
+  type PdfExtractionResult,
+  type PdfToWordOptions,
+  type WordOutputFormat,
   FORMAT_OPTIONS,
   LAYOUT_OPTIONS,
-  validatePdfFile,
-  formatFileSize,
-  sanitizeWordFilename,
-  generateDocxBlob,
-  generateDocBlob,
-  getPdfJs,
+  PDF_WORD_LIMITS,
   extractTextFromPdf,
+  formatFileSize,
+  generateDocBlob,
+  generateDocxBlob,
+  getPdfJs,
+  sanitizeWordFilename,
+  validatePdfFile,
 } from "../lib/pdf-to-word";
-import styles from "@/styles/shared/toolkit.module.css";
 import local from "../pdf-to-word.module.css";
 
-const copyByLocale = {
-  en: {
-    readingPdf: "Reading PDF document...",
-    extractedMsg: (pages: number, words: number) =>
-      `Successfully extracted ${pages} page(s) and ${words} words.`,
-    parseError: "Failed to parse PDF document.",
-    invalidPdf: "Invalid PDF file.",
-    readError: "Failed to read the selected file.",
-    notReadyError: "Document extraction is not ready yet.",
-    generatingMsg: (fmt: string) => `Generating .${fmt.toUpperCase()} file...`,
-    downloadedProgress: (fmt: string) =>
-      `Word (.${fmt.toUpperCase()}) downloaded successfully!`,
-    downloadedNotice: (name: string) => `Downloaded "${name}" successfully.`,
-    genError: "Failed to generate Word document.",
-    dropLabel: "Upload PDF document",
-    dropTitle: "Convert PDF to Word (.DOCX, .DOC)",
-    dropDesc:
-      "Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser.",
-    dropHint: "Supports PDF files up to 50 MB and 100 pages.",
-    selectPdf: "Select PDF File",
-    pagesUnit: (n: number) => `${n} page(s)`,
-    wordsUnit: (n: number) => `${n} words`,
-    imagesUnit: (n: number) => `${n} image(s)`,
-    anotherPdf: "Convert Another PDF",
-    outputFormat: "Output Format",
-    selectFormatAria: "Select Word output format",
-    layoutMode: "Layout Mode",
-    selectLayoutAria: "Select layout reconstruction mode",
-    preserveImages: "Preserve Embedded Images, Photos & Scans",
-    convertDownload: (fmt: string) => `Convert & Download Word (.${fmt.toUpperCase()})`,
-    reset: "Reset",
-    previewTitle: "Extracted Content Preview",
-    pagesStat: (n: number) => `${n} pages`,
-    parasStat: (n: number) => `${n} paragraphs`,
-    imagesStat: (n: number) => `${n} images`,
-    charsStat: (n: number) => `${n} chars`,
-    pageBadge: (p: number, total: number) => `Page ${p} of ${total}`,
-    pageEmpty: "No text or images found on this page.",
-    extractedImgAlt: (p: number) => `Extracted graphic page ${p}`,
-    imageLabel: "Image",
-  },
-  id: {
-    readingPdf: "Membaca dokumen PDF...",
-    extractedMsg: (pages: number, words: number) =>
-      `Berhasil mengekstrak ${pages} halaman dan ${words} kata.`,
-    parseError: "Gagal membaca dokumen PDF.",
-    invalidPdf: "File PDF tidak valid.",
-    readError: "Gagal membaca file yang dipilih.",
-    notReadyError: "Ekstraksi dokumen belum selesai.",
-    generatingMsg: (fmt: string) => `Menyiapkan file .${fmt.toUpperCase()}...`,
-    downloadedProgress: (fmt: string) =>
-      `File Word (.${fmt.toUpperCase()}) berhasil diunduh!`,
-    downloadedNotice: (name: string) => `"${name}" berhasil diunduh.`,
-    genError: "Gagal membuat dokumen Word.",
-    dropLabel: "Unggah dokumen PDF",
-    dropTitle: "Ubah PDF ke Word (.DOCX, .DOC)",
-    dropDesc:
-      "Taruh file PDF di sini. Teks, judul, dan format langsung diekstrak menjadi dokumen Word yang bisa diedit di browser Anda.",
-    dropHint: "Mendukung file PDF hingga 50 MB dan 100 halaman.",
-    selectPdf: "Pilih File PDF",
-    pagesUnit: (n: number) => `${n} halaman`,
-    wordsUnit: (n: number) => `${n} kata`,
-    imagesUnit: (n: number) => `${n} gambar`,
-    anotherPdf: "Pilih PDF Lain",
-    outputFormat: "Format Hasil",
-    selectFormatAria: "Pilih format output Word",
-    layoutMode: "Mode Tata Letak",
-    selectLayoutAria: "Pilih mode tata letak dokumen",
-    preserveImages: "Sertakan Gambar, Foto & Hasil Scan",
-    convertDownload: (fmt: string) => `Konversi & Unduh Word (.${fmt.toUpperCase()})`,
-    reset: "Reset",
-    previewTitle: "Pratinjau Konten Hasil Ekstrak",
-    pagesStat: (n: number) => `${n} halaman`,
-    parasStat: (n: number) => `${n} paragraf`,
-    imagesStat: (n: number) => `${n} gambar`,
-    charsStat: (n: number) => `${n} karakter`,
-    pageBadge: (p: number, total: number) => `Halaman ${p} dari ${total}`,
-    pageEmpty: "Tidak ada teks atau gambar yang terbaca di halaman ini.",
-    extractedImgAlt: (p: number) => `Gambar dari halaman ${p}`,
-    imageLabel: "Gambar",
-  },
-} as const;
-
 export function PdfToWordWorkspace() {
-  const { locale } = useI18n();
-  const c = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.pdfToWord;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
   const [options, setOptions] = useState<PdfToWordOptions>({
@@ -139,8 +66,18 @@ export function PdfToWordWorkspace() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copied, setCopied] = useState(false);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  const plainExtractedText = useMemo(() => {
+    if (!extractionResult) return "";
+    return extractionResult.pages
+      .map((page) => page.paragraphs.map((p) => p.text).join("\n\n"))
+      .filter(Boolean)
+      .join("\n\n---\n\n");
+  }, [extractionResult]);
 
   function handleReset() {
     setFile(null);
@@ -148,6 +85,7 @@ export function PdfToWordWorkspace() {
     setExtractionResult(null);
     setError("");
     setNotice("");
+    setCopied(false);
     setProgress({
       status: "idle",
       message: "",
@@ -156,6 +94,7 @@ export function PdfToWordWorkspace() {
       total: 0,
     });
     setIsProcessing(false);
+    showSnackbar(c.resetMsg, "info");
   }
 
   async function parsePdfDocument(buffer: ArrayBuffer, currentOptions: PdfToWordOptions) {
@@ -187,7 +126,9 @@ export function PdfToWordWorkspace() {
         total: extraction.totalPages,
       });
 
-      const successMsg = c.extractedMsg(extraction.totalPages, extraction.totalWords);
+      const successMsg = c.extractedMsg
+        .replace("{pages}", String(extraction.totalPages))
+        .replace("{words}", String(extraction.totalWords));
       setNotice(successMsg);
       showSnackbar(successMsg, "success");
     } catch (cause) {
@@ -259,6 +200,18 @@ export function PdfToWordWorkspace() {
     }
   }
 
+  async function handleCopyText() {
+    if (!plainExtractedText) return;
+    try {
+      await navigator.clipboard.writeText(plainExtractedText);
+      setCopied(true);
+      showSnackbar(c.copiedMsg, "success");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      showSnackbar(c.parseError, "error");
+    }
+  }
+
   async function handleConvertAndDownload() {
     if (!file || !extractionResult) {
       setError(c.notReadyError);
@@ -269,7 +222,7 @@ export function PdfToWordWorkspace() {
     setError("");
     setProgress({
       status: "converting",
-      message: c.generatingMsg(options.format),
+      message: c.generatingMsg.replace("{fmt}", options.format.toUpperCase()),
       percent: 85,
       current: extractionResult.totalPages,
       total: extractionResult.totalPages,
@@ -289,13 +242,13 @@ export function PdfToWordWorkspace() {
 
       setProgress({
         status: "done",
-        message: c.downloadedProgress(options.format),
+        message: c.downloadedProgress.replace("{fmt}", options.format.toUpperCase()),
         percent: 100,
         current: extractionResult.totalPages,
         total: extractionResult.totalPages,
       });
 
-      const downloadedMsg = c.downloadedNotice(outputFilename);
+      const downloadedMsg = c.downloadedNotice.replace("{name}", outputFilename);
       setNotice(downloadedMsg);
       showSnackbar(downloadedMsg, "success");
     } catch (cause) {
@@ -315,101 +268,138 @@ export function PdfToWordWorkspace() {
   }
 
   return (
-    <div className={`workspace-page page-width ${styles.toolkit}`}>
+    <div className={`workspace-page page-width ${local.scope}`}>
       <ToolHeader toolSlug="pdf-to-word" title="PDF to Word" icon={<FileType size={24} />} />
 
-      <div className={local.workspace}>
-        {/* Upload drop area */}
-        {!file && (
-          <div className="drop-stage">
-            <DropArea
-              variant="stacked"
-              iconTone="lilac"
-              label={c.dropLabel}
-              title={c.dropTitle}
-              description={c.dropDesc}
-              hint={c.dropHint}
-              accept="application/pdf,.pdf"
-              multiple={false}
-              buttonLabel={c.selectPdf}
-              buttonIcon={<Upload size={15} />}
-              loading={isProcessing}
-              disabled={isProcessing}
-              onFiles={handleFiles}
-            />
-          </div>
-        )}
-
-        {/* File summary and options */}
-        {file && (
-          <>
-            <div className={local.fileSummary}>
-              <div className={local.fileInfo}>
-                <div className={local.fileIcon}>
-                  <FileType size={22} />
-                </div>
-                <div className={local.fileDetails}>
-                  <div className={local.fileName} title={file.name}>
-                    {file.name}
-                  </div>
-                  <div className={local.fileMeta}>
-                    <span>{formatFileSize(file.size)}</span>
-                    {extractionResult && (
-                      <>
-                        <span>·</span>
-                        <span>{c.pagesUnit(extractionResult.totalPages)}</span>
-                        <span>·</span>
-                        <span>{c.wordsUnit(extractionResult.totalWords)}</span>
-                        {(extractionResult.totalImages ?? 0) > 0 && (
-                          <>
-                            <span>·</span>
-                            <span>{c.imagesUnit(extractionResult.totalImages ?? 0)}</span>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
+      {!file ? (
+        <div className="drop-stage">
+          <DropArea
+            variant="stacked"
+            iconTone="lilac"
+            fileKind="pdf"
+            label={c.dropLabel}
+            title={c.dropTitle}
+            description={c.dropDesc}
+            hint={c.dropHint}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            buttonLabel={c.selectPdf}
+            buttonIcon={<Upload size={15} />}
+            privacyLabel={c.privacyNote}
+            loading={isProcessing}
+            disabled={isProcessing}
+            onFiles={handleFiles}
+          />
+          {error && (
+            <div className={local.dropErrorWrap}>
+              <Alert variant="error" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={local.workspaceBody}>
+          {/* Loaded File Summary Bar */}
+          <div className={local.fileBar}>
+            <div className={local.fileInfo}>
+              <div className={local.fileIcon} aria-hidden="true">
+                <FileType size={20} />
               </div>
-
-              <div className={local.actionsGroup}>
-                <ActionButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleReset}
-                  disabled={isProcessing}
-                  dangerHover
-                >
-                  <X size={14} />
-                  {c.anotherPdf}
-                </ActionButton>
+              <div className={local.fileDetails}>
+                <div className={local.fileName} title={file.name}>
+                  {file.name}
+                </div>
+                <div className={local.fileMeta}>
+                  {formatFileSize(file.size)}
+                  {extractionResult && (
+                    <>
+                      {" · "}
+                      {c.pagesUnit.replace("{n}", String(extractionResult.totalPages))}
+                      {" · "}
+                      {c.wordsUnit.replace("{n}", String(extractionResult.totalWords))}
+                      {(extractionResult.totalImages ?? 0) > 0 && (
+                        <>
+                          {" · "}
+                          {c.imagesUnit.replace(
+                            "{n}",
+                            String(extractionResult.totalImages ?? 0)
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Options card */}
-            <div className={local.optionsCard}>
-              <div className={local.optionsGrid}>
-                <div className={local.optionItem}>
-                  <span className={local.optionLabel}>{c.outputFormat}</span>
-                  <CustomSelect
-                    value={options.format}
-                    onChange={handleFormatChange}
-                    options={FORMAT_OPTIONS}
-                    disabled={isProcessing}
-                    ariaLabel={c.selectFormatAria}
-                  />
-                </div>
+            <div className={local.actionsGroup}>
+              <input
+                ref={replaceInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const list = e.target.files ? Array.from(e.target.files) : [];
+                  if (list.length > 0) void handleFiles(list);
+                  e.target.value = "";
+                }}
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => replaceInputRef.current?.click()}
+                disabled={isProcessing}
+              >
+                <RefreshCw size={14} />
+                {c.replacePdf}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={handleReset}
+                disabled={isProcessing}
+                dangerHover
+              >
+                <Trash2 size={14} />
+                {c.reset}
+              </ActionButton>
+            </div>
+          </div>
 
-                <div className={local.optionItem}>
-                  <span className={local.optionLabel}>{c.layoutMode}</span>
-                  <CustomSelect
-                    value={options.layout}
-                    onChange={handleLayoutChange}
-                    options={LAYOUT_OPTIONS}
-                    disabled={isProcessing}
-                    ariaLabel={c.selectLayoutAria}
-                  />
-                </div>
+          <div className={local.splitLayout}>
+            {/* Left: Conversion Settings & Actions */}
+            <aside className={`${local.panel} ${local.configPanel}`} aria-label={c.configHeading}>
+              <div className={local.panelHeader}>
+                <h2 className={local.panelTitle}>
+                  <span className={`${local.geoAccent} ${local.accentLilac}`} />
+                  <FileSliders size={16} />
+                  {c.configHeading}
+                </h2>
+              </div>
+
+              <div className={local.optionItem}>
+                <span className={local.optionLabel}>{c.outputFormat}</span>
+                <CustomSelect
+                  variant="basic"
+                  value={options.format}
+                  onChange={handleFormatChange}
+                  options={FORMAT_OPTIONS}
+                  disabled={isProcessing}
+                  ariaLabel={c.selectFormatAria}
+                />
+              </div>
+
+              <div className={local.optionItem}>
+                <span className={local.optionLabel}>{c.layoutMode}</span>
+                <CustomSelect
+                  variant="basic"
+                  value={options.layout}
+                  onChange={handleLayoutChange}
+                  options={LAYOUT_OPTIONS}
+                  disabled={isProcessing}
+                  ariaLabel={c.selectLayoutAria}
+                />
               </div>
 
               <label className={local.optionToggle}>
@@ -421,178 +411,192 @@ export function PdfToWordWorkspace() {
                 <span>{c.preserveImages}</span>
               </label>
 
-              <div className={local.actionsRow}>
-                <div className={local.actionsGroup}>
-                  <ActionButton
-                    variant="primary"
-                    onClick={handleConvertAndDownload}
-                    disabled={isProcessing || !extractionResult}
-                    loading={isProcessing}
-                  >
-                    <Download size={15} />
-                    {c.convertDownload(options.format)}
-                  </ActionButton>
-
-                  <ActionButton
-                    variant="secondary"
-                    onClick={handleReset}
-                    disabled={isProcessing}
-                    dangerHover
-                  >
-                    <X size={14} />
-                    {c.reset}
-                  </ActionButton>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* Real-time progress bar */}
-        {isProcessing && (
-          <div className={local.progressContainer}>
-            <div className={local.progressTop}>
-              <span className={local.progressMessage}>{progress.message}</span>
-              <span className={local.progressPercent}>{progress.percent}%</span>
-            </div>
-            <div className={local.progressBar}>
-              <div
-                className={local.progressFill}
-                style={{ width: `${progress.percent}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Alerts */}
-        {error && (
-          <div className={local.errorAlert} role="alert">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <AlertCircle size={16} />
-              {error}
-            </span>
-          </div>
-        )}
-
-        {notice && !error && (
-          <div className={local.noticeAlert}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <CheckCircle2 size={16} color="var(--accent)" />
-              {notice}
-            </span>
-          </div>
-        )}
-
-        {/* Extracted Content Preview */}
-        {extractionResult && (
-          <div className={local.previewCard}>
-            <div className={local.previewHeader}>
-              <h3 className={local.previewTitle}>{c.previewTitle}</h3>
-              <div className={local.previewStats}>
-                <span>{c.pagesStat(extractionResult.totalPages)}</span>
-                <span>·</span>
-                <span>{c.parasStat(extractionResult.totalParagraphs)}</span>
-                {(extractionResult.totalImages ?? 0) > 0 && (
-                  <>
-                    <span>·</span>
-                    <span>{c.imagesStat(extractionResult.totalImages ?? 0)}</span>
-                  </>
-                )}
-                <span>·</span>
-                <span>{c.charsStat(extractionResult.totalCharacters)}</span>
-              </div>
-            </div>
-
-            <div className={local.previewBody}>
-              {extractionResult.pages.map((page) => {
-                const elements =
-                  page.elements && page.elements.length > 0
-                    ? page.elements
-                    : page.paragraphs.map((p) => ({
-                        type: "paragraph" as const,
-                        paragraph: p,
-                        y: p.y ?? 0,
-                      }));
-
-                return (
-                  <div key={page.pageNumber} className={local.pageSection}>
-                    <span className={local.pageBadge}>
-                      {c.pageBadge(page.pageNumber, extractionResult.totalPages)}
-                    </span>
-
-                    {elements.length === 0 ? (
-                      <p className={local.previewEmpty}>{c.pageEmpty}</p>
-                    ) : (
-                      elements.map((elem, eIdx) => {
-                        if (elem.type === "paragraph") {
-                          const para = elem.paragraph;
-                          if (para.isHeading) {
-                            const headingClass =
-                              para.headingLevel === 1
-                                ? local.previewHeading1
-                                : para.headingLevel === 2
-                                  ? local.previewHeading2
-                                  : local.previewHeading3;
-
-                            return (
-                              <div key={`p-${eIdx}`} className={headingClass}>
-                                {para.text}
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <p key={`p-${eIdx}`} className={local.previewParagraph}>
-                              {para.runs.map((run, rIdx) => (
-                                <span
-                                  key={rIdx}
-                                  style={{
-                                    fontWeight: run.bold ? "bold" : "normal",
-                                    fontStyle: run.italic ? "italic" : "normal",
-                                  }}
-                                >
-                                  {run.text}
-                                </span>
-                              ))}
-                            </p>
-                          );
-                        }
-
-                        if (elem.type === "image") {
-                          const img = elem.image;
-                          return (
-                            <div
-                              key={`img-${eIdx}`}
-                              className={local.previewImageContainer}
-                            >
-                              {img.dataUrl && (
-                                <img
-                                  src={img.dataUrl}
-                                  alt={c.extractedImgAlt(page.pageNumber)}
-                                  className={local.previewImage}
-                                />
-                              )}
-                              <div className={local.previewImageMeta}>
-                                <span>{c.imageLabel}</span>
-                                <span>·</span>
-                                <span>
-                                  {Math.round(img.width)} × {Math.round(img.height)} pt
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        }
-
-                        return null;
-                      })
-                    )}
+              {isProcessing && (
+                <div className={local.progressCard} role="status" aria-live="polite">
+                  <div className={local.progressTop}>
+                    <span className={local.progressMessage}>{progress.message}</span>
+                    <span className={local.progressPercent}>{progress.percent}%</span>
                   </div>
-                );
-              })}
-            </div>
+                  <div className={local.progressBar} aria-hidden="true">
+                    <div
+                      className={local.progressFill}
+                      style={{ width: `${progress.percent}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <ActionButton
+                variant="primary"
+                onClick={handleConvertAndDownload}
+                disabled={isProcessing || !extractionResult}
+                loading={isProcessing}
+              >
+                <Download size={15} />
+                {c.convertDownload.replace("{fmt}", options.format.toUpperCase())}
+              </ActionButton>
+            </aside>
+
+            {/* Right: Extracted Content Preview */}
+            <section className={local.panel} aria-label={c.previewTitle}>
+              <div className={local.panelHeader}>
+                <h2 className={local.panelTitle}>
+                  <span className={`${local.geoAccent} ${local.accentGreen}`} />
+                  <FileText size={16} />
+                  {c.previewTitle}
+                </h2>
+
+                {extractionResult && plainExtractedText && (
+                  <ActionButton
+                    size="sm"
+                    variant="secondary"
+                    success={copied}
+                    onClick={handleCopyText}
+                  >
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {c.copyText}
+                  </ActionButton>
+                )}
+              </div>
+
+              {extractionResult && (
+                <>
+                  <div className={local.statsGrid}>
+                    <StatTile
+                      label={c.pagesStat.replace("{n}", "").trim()}
+                      value={extractionResult.totalPages}
+                    />
+                    <StatTile
+                      label={c.parasStat.replace("{n}", "").trim()}
+                      value={extractionResult.totalParagraphs}
+                      tone="lilac"
+                    />
+                    <StatTile
+                      label={c.wordsStat.replace("{n}", "").trim()}
+                      value={extractionResult.totalWords}
+                      tone="mint"
+                    />
+                    <StatTile
+                      label={c.charsStat.replace("{n}", "").trim()}
+                      value={extractionResult.totalCharacters}
+                      tone="lime"
+                    />
+                  </div>
+
+                  <div className={local.previewBody}>
+                    {extractionResult.pages.map((page) => {
+                      const elements =
+                        page.elements && page.elements.length > 0
+                          ? page.elements
+                          : page.paragraphs.map((p) => ({
+                              type: "paragraph" as const,
+                              paragraph: p,
+                              y: p.y ?? 0,
+                            }));
+
+                      return (
+                        <div key={page.pageNumber} className={local.pageSection}>
+                          <span className={local.pageBadge}>
+                            {c.pageBadge
+                              .replace("{p}", String(page.pageNumber))
+                              .replace("{total}", String(extractionResult.totalPages))}
+                          </span>
+
+                          {elements.length === 0 ? (
+                            <p className={local.previewEmpty}>{c.pageEmpty}</p>
+                          ) : (
+                            elements.map((elem, eIdx) => {
+                              if (elem.type === "paragraph") {
+                                const para = elem.paragraph;
+                                if (para.isHeading) {
+                                  const headingClass =
+                                    para.headingLevel === 1
+                                      ? local.previewHeading1
+                                      : para.headingLevel === 2
+                                        ? local.previewHeading2
+                                        : local.previewHeading3;
+
+                                  return (
+                                    <div key={`p-${eIdx}`} className={headingClass}>
+                                      {para.text}
+                                    </div>
+                                  );
+                                }
+
+                                return (
+                                  <p key={`p-${eIdx}`} className={local.previewParagraph}>
+                                    {para.runs.map((run, rIdx) => (
+                                      <span
+                                        key={rIdx}
+                                        style={{
+                                          fontWeight: run.bold ? "bold" : "normal",
+                                          fontStyle: run.italic ? "italic" : "normal",
+                                        }}
+                                      >
+                                        {run.text}
+                                      </span>
+                                    ))}
+                                  </p>
+                                );
+                              }
+
+                              if (elem.type === "image") {
+                                const img = elem.image;
+                                return (
+                                  <div
+                                    key={`img-${eIdx}`}
+                                    className={local.previewImageContainer}
+                                  >
+                                    {img.dataUrl && (
+                                      <img
+                                        src={img.dataUrl}
+                                        alt={c.extractedImgAlt.replace(
+                                          "{p}",
+                                          String(page.pageNumber)
+                                        )}
+                                        className={local.previewImage}
+                                      />
+                                    )}
+                                    <div className={local.previewImageMeta}>
+                                      <span>{c.imageLabel}</span>
+                                      <span>·</span>
+                                      <span>
+                                        {Math.round(img.width)} × {Math.round(img.height)} pt
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              }
+
+                              return null;
+                            })
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </section>
           </div>
-        )}
-      </div>
+
+          {/* Inline status/validation alerts placed below the two-column workspace */}
+          {(error || notice) && (
+            <div className={local.alertsStack}>
+              {error && (
+                <Alert variant="error" onDismiss={() => setError("")}>
+                  {error}
+                </Alert>
+              )}
+              {notice && !error && (
+                <Alert variant="success" onDismiss={() => setNotice("")}>
+                  {notice}
+                </Alert>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

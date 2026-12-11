@@ -8,6 +8,8 @@
 }
 .select-control .indent-label {
   font-weight: 550;
+  cursor: default;
+  user-select: none;
 }
 .select-control .select-trigger {
   display: inline-flex;
@@ -17,16 +19,16 @@
   min-height: 42px;
   max-width: 100%;
   padding: 10px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   color: var(--text);
   background: var(--surface);
   font: inherit;
-  font-weight: 550;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   transition:
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 0.15s,
     background 0.15s,
     box-shadow 0.15s;
@@ -45,6 +47,10 @@
 .select-control .select-trigger:is(:hover, .is-open):not(:disabled) {
   border-color: var(--outline);
   background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--outline);
+}
+.select-basic .select-trigger:is(:hover, .is-open):not(:disabled) {
+  box-shadow: none;
 }
 .select-trigger.is-open .select-chevron {
   transform: rotate(180deg);
@@ -92,13 +98,16 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface-elevated);
-  border: 1px solid var(--outline);
+  border: 1.5px solid var(--outline);
   border-radius: var(--radius-popup);
   padding: 6px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 4px 0 var(--outline), var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.select-dropdown--basic {
+  box-shadow: var(--shadow-md);
 }
 .select-option {
   flex: 0 0 auto;

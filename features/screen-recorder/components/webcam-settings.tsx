@@ -12,51 +12,6 @@ import type {
 } from "../lib/canvas-compositor";
 import styles from "../styles.module.css";
 
-const copyByLocale = {
-  en: {
-    heading: "Webcam Overlay (Picture-in-Picture)",
-    subtitle: "Composite your camera directly into the recorded video stream",
-    enabledText: "Webcam overlay enabled",
-    disabledText: "Enable camera overlay",
-    liveBadge: "Live in video export",
-    screenPosition: "Screen Position",
-    posBottomRight: "Bottom Right",
-    posBottomLeft: "Bottom Left",
-    posTopRight: "Top Right",
-    posTopLeft: "Top Left",
-    overlaySize: "Overlay Size",
-    sizeSmall: "Small (15%)",
-    sizeMedium: "Medium (20%)",
-    sizeLarge: "Large (25%)",
-    overlayShape: "Overlay Shape",
-    circle: "Circle",
-    rounded: "Rounded",
-    previewEmpty: "Camera preview will show here",
-    previewNote: "Camera preview adjusts to selected shape",
-  },
-  id: {
-    heading: "Overlay Webcam (Picture-in-Picture)",
-    subtitle: "Gabungkan tampilan kamera langsung ke dalam video rekaman",
-    enabledText: "Overlay webcam aktif",
-    disabledText: "Aktifkan overlay kamera",
-    liveBadge: "Tampil langsung di video",
-    screenPosition: "Posisi di Layar",
-    posBottomRight: "Kanan Bawah",
-    posBottomLeft: "Kiri Bawah",
-    posTopRight: "Kanan Atas",
-    posTopLeft: "Kiri Atas",
-    overlaySize: "Ukuran Overlay",
-    sizeSmall: "Kecil (15%)",
-    sizeMedium: "Sedang (20%)",
-    sizeLarge: "Besar (25%)",
-    overlayShape: "Bentuk Overlay",
-    circle: "Lingkaran",
-    rounded: "Sudut Membulat",
-    previewEmpty: "Pratinjau kamera akan muncul di sini",
-    previewNote: "Pratinjau kamera menyesuaikan bentuk yang dipilih",
-  },
-} as const;
-
 interface WebcamSettingsProps {
   options: WebcamOverlayOptions;
   onChange: (options: WebcamOverlayOptions) => void;
@@ -72,8 +27,8 @@ export function WebcamSettings({
   webcamPreviewStream,
   onTogglePreview,
 }: WebcamSettingsProps) {
-  const { locale } = useI18n();
-  const copy = copyByLocale[locale];
+  const { t } = useI18n();
+  const c = t.screenRecorder.webcam;
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -105,10 +60,10 @@ export function WebcamSettings({
       <div className={styles.sectionHeader}>
         <div className={styles.sectionTitleWrap}>
           <Camera size={18} className={styles.sectionHeaderIcon} />
-          <h3>{copy.heading}</h3>
+          <h3>{c.heading}</h3>
         </div>
         <span className={styles.sectionSubtitle}>
-          {copy.subtitle}
+          {c.subtitle}
         </span>
       </div>
 
@@ -122,12 +77,12 @@ export function WebcamSettings({
           />
           <span className={styles.toggleSlider} />
           <span className={styles.toggleText}>
-            {options.enabled ? copy.enabledText : copy.disabledText}
+            {options.enabled ? c.enabledText : c.disabledText}
           </span>
         </label>
         {options.enabled && (
           <span className={styles.webcamLiveBadge}>
-            <Eye size={13} /> {copy.liveBadge}
+            <Eye size={13} /> {c.liveBadge}
           </span>
         )}
       </div>
@@ -139,14 +94,14 @@ export function WebcamSettings({
             {/* Position */}
             <div className={styles.controlGroup}>
               <label className={styles.controlLabel}>
-                <LayoutGrid size={14} /> {copy.screenPosition}
+                <LayoutGrid size={14} /> {c.screenPosition}
               </label>
               <div className={styles.buttonSegment}>
                 {[
-                  { id: "bottom-right", label: copy.posBottomRight },
-                  { id: "bottom-left", label: copy.posBottomLeft },
-                  { id: "top-right", label: copy.posTopRight },
-                  { id: "top-left", label: copy.posTopLeft },
+                  { id: "bottom-right", label: c.posBottomRight },
+                  { id: "bottom-left", label: c.posBottomLeft },
+                  { id: "top-right", label: c.posTopRight },
+                  { id: "top-left", label: c.posTopLeft },
                 ].map((pos) => (
                   <button
                     key={pos.id}
@@ -165,12 +120,12 @@ export function WebcamSettings({
 
             {/* Size */}
             <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>{copy.overlaySize}</label>
+              <label className={styles.controlLabel}>{c.overlaySize}</label>
               <div className={styles.buttonSegment}>
                 {[
-                  { id: "small", label: copy.sizeSmall },
-                  { id: "medium", label: copy.sizeMedium },
-                  { id: "large", label: copy.sizeLarge },
+                  { id: "small", label: c.sizeSmall },
+                  { id: "medium", label: c.sizeMedium },
+                  { id: "large", label: c.sizeLarge },
                 ].map((s) => (
                   <button
                     key={s.id}
@@ -189,7 +144,7 @@ export function WebcamSettings({
 
             {/* Shape */}
             <div className={styles.controlGroup}>
-              <label className={styles.controlLabel}>{copy.overlayShape}</label>
+              <label className={styles.controlLabel}>{c.overlayShape}</label>
               <div className={styles.buttonSegment}>
                 <button
                   type="button"
@@ -199,7 +154,7 @@ export function WebcamSettings({
                   }`}
                   onClick={() => handleShape("circle")}
                 >
-                  <Circle size={14} /> {copy.circle}
+                  <Circle size={14} /> {c.circle}
                 </button>
                 <button
                   type="button"
@@ -209,7 +164,7 @@ export function WebcamSettings({
                   }`}
                   onClick={() => handleShape("rounded")}
                 >
-                  <Square size={14} /> {copy.rounded}
+                  <Square size={14} /> {c.rounded}
                 </button>
               </div>
             </div>
@@ -235,12 +190,12 @@ export function WebcamSettings({
               ) : (
                 <div className={styles.cameraPreviewEmpty}>
                   <VideoOff size={28} />
-                  <span>{copy.previewEmpty}</span>
+                  <span>{c.previewEmpty}</span>
                 </div>
               )}
             </div>
             <span className={styles.webcamPreviewNote}>
-              {copy.previewNote}
+              {c.previewNote}
             </span>
           </div>
         </div>
