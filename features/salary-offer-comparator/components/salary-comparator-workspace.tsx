@@ -368,8 +368,7 @@ export function SalaryComparatorWorkspace() {
             <div className={local.controlRow}>
               <div className={local.currencyWrap}>
                 <CustomSelect
-                  variant="basic"
-                  className={local.currencySelect}
+                  variant="compact"
                   value={comparisonCurrency}
                   onChange={(val) => setComparisonCurrency(val as CurrencyCode)}
                   label={`${copy.compareInLabel}:`}

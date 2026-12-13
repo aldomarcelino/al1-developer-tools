@@ -1,5 +1,7 @@
 "use client";
 
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { formatMessage } from "@/lib/i18n/format-message";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useState } from "react";
@@ -425,13 +427,14 @@ export function AtsWorkspace() {
                 />
               )
             ) : (
-              <textarea
+              <TextAreaField
                 className={styles.textarea}
                 style={{ minHeight: 200 }}
                 placeholder={copy.pasteYourResumeTextHere}
                 aria-label={copy.pasteResumeText}
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
+                standalone
               />
             )}
 
@@ -509,27 +512,30 @@ export function AtsWorkspace() {
             {showJd && (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <input
-                    type="text"
+                  <TextField
                     className={styles.input}
                     placeholder={copy.targetJobTitleOptional}
                     value={targetTitle}
                     onChange={(e) => setTargetTitle(e.target.value)}
+                    standalone
+                    aria-label={copy.targetJobTitleOptional}
                   />
-                  <input
-                    type="text"
+                  <TextField
                     className={styles.input}
                     placeholder={copy.companyNameOptional}
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
+                    standalone
+                    aria-label={copy.companyNameOptional}
                   />
                 </div>
-                <textarea
+                <TextAreaField
                   className={styles.textarea}
                   placeholder={copy.pasteRequiredAndPreferredQualifications}
                   aria-label={copy.jobDescription}
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
+                  standalone
                 />
                 <div
                   style={{
@@ -845,8 +851,7 @@ export function AtsWorkspace() {
                           </div>
                           {f.severity !== "pass" && f.severity !== "unavailable" && (
                             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", fontWeight: 600, cursor: "pointer" }}>
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 checked={addressed}
                                 onChange={() =>
                                   setAddressedIds((prev) => {
@@ -1126,13 +1131,15 @@ export function AtsWorkspace() {
               {!showPdfOriginal && (
                 <div style={{ position: "relative", maxWidth: 280 }}>
                   <Search size={14} style={{ position: "absolute", left: 10, top: 12, color: "var(--muted)" }} />
-                  <input
+                  <TextField
                     type="search"
                     className={styles.input}
                     style={{ paddingLeft: 30 }}
                     placeholder={copy.searchExtractedText}
                     value={previewSearch}
                     onChange={(e) => setPreviewSearch(e.target.value)}
+                    standalone
+                    aria-label={copy.searchExtractedText}
                   />
                 </div>
               )}

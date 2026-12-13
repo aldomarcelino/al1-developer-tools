@@ -1,5 +1,8 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox } from "@/components/ui/checkbox";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { X, Download, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -249,10 +252,7 @@ export function ExportModal({
             {/* Basic Settings */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className={s.fieldGroup}>
-                <label className={s.fieldLabel} htmlFor="export-filename">
-                  Output Filename
-                </label>
-                <input
+                <TextField
                   id="export-filename"
                   className={s.textInput}
                   value={settings.filename}
@@ -263,73 +263,73 @@ export function ExportModal({
                       exportSettings: { ...p.exportSettings, filename: e.target.value },
                     }))
                   }
+                  label={"Output Filename"}
                 />
               </div>
 
               <div className={s.fieldGroup}>
-                <label className={s.fieldLabel} htmlFor="export-format">
-                  Format
-                </label>
-                <select
+                <CustomSelect
+                  label={"Format"}
+                  layout="stacked"
                   id="export-format"
-                  className={s.selectInput}
-                  value={settings.format}
                   disabled={isRunning}
-                  onChange={(e) =>
+                  value={settings.format}
+                  onChange={(value) =>
                     onUpdateProject((p) => ({
                       ...p,
                       exportSettings: {
                         ...p.exportSettings,
-                        format: e.target.value as OutputFormat,
+                        format: value as OutputFormat,
                         videoCodec: "auto",
                         audioCodec: "auto",
                       },
                     }))
                   }
-                >
-                  <option value="mp4">MP4 (Broad compatibility)</option>
-                  <option value="webm">WebM (Web video)</option>
-                  <option value="gif">GIF (Animated image)</option>
-                  <option value="mp3">MP3 (Audio only)</option>
-                  <option value="wav">WAV (Lossless audio)</option>
-                  <option value="aac">AAC (Audio)</option>
-                  <option value="m4a">M4A (Audio)</option>
-                  <option value="ogg">OGG (Audio)</option>
-                  <option value="flac">FLAC (Lossless audio)</option>
-                </select>
+                  options={[
+                    { value: "mp4", label: "MP4 (Broad compatibility)" },
+                    { value: "webm", label: "WebM (Web video)" },
+                    { value: "gif", label: "GIF (Animated image)" },
+                    { value: "mp3", label: "MP3 (Audio only)" },
+                    { value: "wav", label: "WAV (Lossless audio)" },
+                    { value: "aac", label: "AAC (Audio)" },
+                    { value: "m4a", label: "M4A (Audio)" },
+                    { value: "ogg", label: "OGG (Audio)" },
+                    { value: "flac", label: "FLAC (Lossless audio)" },
+                  ]}
+                />
               </div>
             </div>
 
             {OUTPUT_FORMAT_INFO[settings.format]?.kind === "video" && (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <div className={s.fieldGroup}>
-                  <label className={s.fieldLabel}>Quality Preset</label>
-                  <select
-                    className={s.selectInput}
-                    value={settings.qualityPreset}
+                  <CustomSelect
+                    label={"Quality Preset"}
+                    layout="stacked"
                     disabled={isRunning}
-                    onChange={(e) =>
+                    value={settings.qualityPreset}
+                    onChange={(value) =>
                       onUpdateProject((p) => ({
                         ...p,
                         exportSettings: {
                           ...p.exportSettings,
-                          qualityPreset: e.target.value as "high" | "balanced" | "small" | "custom",
+                          qualityPreset: value as "high" | "balanced" | "small" | "custom",
                         },
                       }))
                     }
-                  >
-                    <option value="high">High quality</option>
-                    <option value="balanced">Balanced</option>
-                    <option value="small">Small file</option>
-                    <option value="custom">Custom</option>
-                  </select>
+                    options={[
+                      { value: "high", label: "High quality" },
+                      { value: "balanced", label: "Balanced" },
+                      { value: "small", label: "Small file" },
+                      { value: "custom", label: "Custom" },
+                    ]}
+                  />
                 </div>
 
                 <div className={s.fieldGroup}>
                   <label className={s.fieldLabel}>Audio Track</label>
                   <label style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 6, fontSize: "0.84rem" }}>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={settings.includeAudio}
                       disabled={isRunning}
                       onChange={(e) =>
@@ -369,48 +369,50 @@ export function ExportModal({
                 }}
               >
                 <div className={s.fieldGroup}>
-                  <label className={s.fieldLabel}>Video Codec</label>
-                  <select
-                    className={s.selectInput}
-                    value={settings.videoCodec}
+                  <CustomSelect
+                    label={"Video Codec"}
+                    layout="stacked"
                     disabled={isRunning}
-                    onChange={(e) =>
+                    value={settings.videoCodec}
+                    onChange={(value) =>
                       onUpdateProject((p) => ({
                         ...p,
                         exportSettings: {
                           ...p.exportSettings,
-                          videoCodec: e.target.value as "auto" | "libx264" | "libvpx" | "libvpx-vp9",
+                          videoCodec: value as "auto" | "libx264" | "libvpx" | "libvpx-vp9",
                         },
                       }))
                     }
-                  >
-                    <option value="auto">Auto</option>
-                    <option value="libx264">H.264 (libx264)</option>
-                    <option value="libvpx">VP8 (libvpx)</option>
-                    <option value="libvpx-vp9">VP9 (libvpx-vp9)</option>
-                  </select>
+                    options={[
+                      { value: "auto", label: "Auto" },
+                      { value: "libx264", label: "H.264 (libx264)" },
+                      { value: "libvpx", label: "VP8 (libvpx)" },
+                      { value: "libvpx-vp9", label: "VP9 (libvpx-vp9)" },
+                    ]}
+                  />
                 </div>
                 <div className={s.fieldGroup}>
-                  <label className={s.fieldLabel}>Audio Bitrate (kbps)</label>
-                  <select
-                    className={s.selectInput}
-                    value={settings.audioBitrateKbps}
+                  <CustomSelect
+                    label={"Audio Bitrate (kbps)"}
+                    layout="stacked"
                     disabled={isRunning}
-                    onChange={(e) =>
+                    value={String(settings.audioBitrateKbps)}
+                    onChange={(value) =>
                       onUpdateProject((p) => ({
                         ...p,
                         exportSettings: {
                           ...p.exportSettings,
-                          audioBitrateKbps: Number(e.target.value),
+                          audioBitrateKbps: Number(value),
                         },
                       }))
                     }
-                  >
-                    <option value={96}>96 kbps</option>
-                    <option value={128}>128 kbps</option>
-                    <option value={192}>192 kbps</option>
-                    <option value={256}>256 kbps</option>
-                  </select>
+                    options={[
+                      { value: String(96), label: "96 kbps" },
+                      { value: String(128), label: "128 kbps" },
+                      { value: String(192), label: "192 kbps" },
+                      { value: String(256), label: "256 kbps" },
+                    ]}
+                  />
                 </div>
               </div>
             )}

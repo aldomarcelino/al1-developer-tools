@@ -146,7 +146,6 @@ export function PlannerStudioModal({
           {/* Controls */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <TextField
-              variant="basic"
               label={t.plannerTitle}
               type="text"
               value={prefs.title}
@@ -154,7 +153,6 @@ export function PlannerStudioModal({
             />
 
             <CustomSelect
-              variant="basic"
               label={t.layout}
               value={prefs.layout}
               onChange={(value) => updatePref("layout", value as StudioLayout)}
@@ -179,7 +177,6 @@ export function PlannerStudioModal({
             />
 
             <CustomSelect
-              variant="basic"
               label={t.visualStyle}
               value={prefs.style}
               onChange={(value) => updatePref("style", value as StudioStyle)}
@@ -196,7 +193,6 @@ export function PlannerStudioModal({
 
             <div className={styles.fieldGrid}>
               <CustomSelect
-                variant="basic"
                 label={t.pageSize}
                 value={prefs.pageSize}
                 onChange={(value) => updatePref("pageSize", value as StudioPageSize)}
@@ -212,7 +208,6 @@ export function PlannerStudioModal({
               />
 
               <CustomSelect
-                variant="basic"
                 label={t.orientation}
                 value={prefs.orientation}
                 onChange={(value) =>
@@ -228,7 +223,6 @@ export function PlannerStudioModal({
 
             <div className={styles.fieldGrid}>
               <TextField
-                variant="basic"
                 label={t.accentColor}
                 type="color"
                 style={{ padding: 3 }}
@@ -236,7 +230,6 @@ export function PlannerStudioModal({
                 onChange={(e) => updatePref("accentColor", e.target.value)}
               />
               <TextField
-                variant="basic"
                 label={t.background}
                 type="color"
                 style={{ padding: 3 }}

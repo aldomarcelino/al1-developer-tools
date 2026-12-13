@@ -60,6 +60,15 @@ export function GraphCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 720, height: 480 });
+  const viewportRef = useRef(viewport);
+  const sizeRef = useRef(size);
+  const onViewportChangeRef = useRef(onViewportChange);
+
+  useEffect(() => {
+    viewportRef.current = viewport;
+    sizeRef.current = size;
+    onViewportChangeRef.current = onViewportChange;
+  }, [viewport, size, onViewportChange]);
   const [hoverCoord, setHoverCoord] = useState<{
     screenX: number;
     screenY: number;
@@ -389,19 +398,38 @@ export function GraphCanvas({
     toScreenY,
   ]);
 
-  function zoomAroundPoint(factor: number, mathX: number, mathY: number) {
-    const newXMin = mathX - (mathX - viewport.xMin) * factor;
-    const newXMax = mathX + (viewport.xMax - mathX) * factor;
-    const newYMin = mathY - (mathY - viewport.yMin) * factor;
-    const newYMax = mathY + (viewport.yMax - mathY) * factor;
-    if (newXMax - newXMin < 1e-4 || newXMax - newXMin > 1e6) return;
-    onViewportChange({
-      xMin: newXMin,
-      xMax: newXMax,
-      yMin: newYMin,
-      yMax: newYMax,
-    });
-  }
+  // Two-finger trackpad pinch (ctrlKey/metaKey + wheel) zooms around cursor;
+  // normal scrolling passes through to scroll the page without accidental zoom.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const vp = viewportRef.current;
+      const { width, height } = sizeRef.current;
+      const mathX = vp.xMin + (sx / width) * (vp.xMax - vp.xMin);
+      const mathY = vp.yMax - (sy / height) * (vp.yMax - vp.yMin);
+      const clampedDelta = Math.max(-40, Math.min(40, e.deltaY));
+      const factor = Math.exp(clampedDelta * 0.01);
+      const newXMin = mathX - (mathX - vp.xMin) * factor;
+      const newXMax = mathX + (vp.xMax - mathX) * factor;
+      const newYMin = mathY - (mathY - vp.yMin) * factor;
+      const newYMax = mathY + (vp.yMax - mathY) * factor;
+      if (newXMax - newXMin < 1e-4 || newXMax - newXMin > 1e6) return;
+      onViewportChangeRef.current({
+        xMin: newXMin,
+        xMax: newXMax,
+        yMin: newYMin,
+        yMax: newYMax,
+      });
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", onWheel);
+  }, []);
 
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -495,15 +523,6 @@ export function GraphCanvas({
     }
   }
 
-  function handleWheel(e: React.WheelEvent<HTMLCanvasElement>) {
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    const factor = e.deltaY > 0 ? 1.12 : 1 / 1.12;
-    zoomAroundPoint(factor, toMathX(sx), toMathY(sy));
-  }
-
   function handleTouchStart(e: React.TouchEvent<HTMLCanvasElement>) {
     if (e.touches.length === 2) {
       const t1 = e.touches[0];
@@ -554,7 +573,6 @@ export function GraphCanvas({
           dragRef.current = null;
           setHoverCoord(null);
         }}
-        onWheel={handleWheel}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={() => {

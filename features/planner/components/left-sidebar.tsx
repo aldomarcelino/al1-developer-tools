@@ -194,7 +194,7 @@ export function LeftSidebar({
             {t.taskInbox} ({inboxTasks.length})
           </h3>
           <CustomSelect
-            variant="basic"
+            variant="compact"
             value={inboxSort}
             onChange={(value) =>
               setInboxSort(value as "created" | "priority" | "duration")
@@ -205,13 +205,11 @@ export function LeftSidebar({
               { value: "priority", label: t.priority },
               { value: "duration", label: t.duration },
             ]}
-            className={styles.compactSelect}
           />
         </div>
 
         <div style={{ display: "flex", gap: 6 }}>
           <TextField
-            variant="basic"
             type="text"
             placeholder={t.captureTaskPlaceholder}
             aria-label={t.captureUnscheduledTask}
@@ -319,7 +317,6 @@ export function LeftSidebar({
         {showCatForm && (
           <div style={{ display: "flex", gap: 6 }}>
             <TextField
-              variant="basic"
               type="text"
               placeholder={t.categoryName}
               value={newCatName}

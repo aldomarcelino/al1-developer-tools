@@ -139,7 +139,6 @@ export function TemplatesModal({
               </strong>
               {hasExistingData && (
                 <CustomSelect
-                  variant="basic"
                   ariaLabel={t.howToApplyTemplate}
                   value={mode}
                   onChange={(value) => setMode(value as "merge" | "replace")}

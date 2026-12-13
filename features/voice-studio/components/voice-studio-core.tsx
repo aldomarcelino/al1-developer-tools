@@ -185,7 +185,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
           <Globe size={16} style={{ color: "var(--muted)", flexShrink: 0 }} />
           <span className={styles.langLabel}>{c.langLabel}</span>
           <SearchableSelect
-            variant="basic"
+            variant="compact"
             className={styles.langSelect}
             value={language}
             onChange={(val) => {

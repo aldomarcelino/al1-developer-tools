@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Local canvas data URLs stay in browser. */
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import React, { useEffect, useState } from "react";
 import {
   CalendarPlus,
@@ -321,24 +322,22 @@ export function ExportShareStudio({
 
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="wp-title">{ex.wallpaperTitleLabel}</label>
-                <input
+                <TextField
                   id="wp-title"
-                  type="text"
                   className={styles.input}
                   placeholder={schedule.settings.name}
                   value={wallpaper.customTitle}
                   onChange={(e) => setWallpaper((w) => ({ ...w, customTitle: e.target.value }))}
+                  label={ex.wallpaperTitleLabel}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="wp-quote">{ex.motivationalQuote}</label>
-                <input
+                <TextField
                   id="wp-quote"
-                  type="text"
                   className={styles.input}
                   value={wallpaper.quote}
                   onChange={(e) => setWallpaper((w) => ({ ...w, quote: e.target.value }))}
+                  label={ex.motivationalQuote}
                 />
               </div>
             </div>
@@ -403,13 +402,12 @@ export function ExportShareStudio({
 
             <div className={styles.grid3}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="exp-fname">{ex.filename}</label>
-                <input
+                <TextField
                   id="exp-fname"
-                  type="text"
                   className={styles.input}
                   value={filename}
                   onChange={(e) => setFilename(e.target.value)}
+                  label={ex.filename}
                 />
               </div>
               <CustomSelect
@@ -666,14 +664,12 @@ export function ExportShareStudio({
 
           <div className={styles.grid2}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="imp-manual">
-                {ex.manualPasteLabel}
-              </label>
-              <textarea
+              <TextAreaField
                 id="imp-manual"
                 className={styles.textarea}
                 value={manualText}
                 onChange={(e) => setManualText(e.target.value)}
+                label={ex.manualPasteLabel}
               />
               <div>
                 <ActionButton

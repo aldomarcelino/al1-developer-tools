@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { RegexPatternEditor } from "./regex-pattern-editor";
@@ -377,8 +378,7 @@ export function RegexWorkspace() {
               >
                 {copy.replacementField}
               </span>
-              <input
-                type="text"
+              <TextField
                 value={replaceString}
                 aria-label={copy.replacementLabel}
                 onChange={(e) => setReplaceString(e.target.value.slice(0, 1000))}
@@ -398,6 +398,7 @@ export function RegexWorkspace() {
                   color: "var(--text)",
                   outline: "none",
                 }}
+                standalone
               />
             </div>
           )}

@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type ComponentPropsWithRef } from "
 import { createPortal } from "react-dom";
 import { CalendarDays } from "lucide-react";
 import { DatePickerCalendar } from "./date-picker-calendar";
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
 import styles from "./date-picker.module.css";
 
 export interface DatePickerProps extends Omit<
@@ -18,7 +20,7 @@ export interface DatePickerProps extends Omit<
   error?: string;
   containerClassName?: string;
   locale?: "en" | "id";
-  variant?: "default" | "basic";
+  variant?: FieldVariant;
 }
 
 /** Date entry with a themed calendar, bounded selection, and keyboard navigation. */
@@ -32,7 +34,7 @@ export function DatePicker({
   className = "",
   containerClassName = "",
   locale = "en",
-  variant = "basic",
+  variant = "default",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -113,21 +115,19 @@ export function DatePicker({
   }, [expanded]);
 
   return (
-    <div
-      className={`${styles.field} ${containerClassName}`.trim()}
-      data-variant={variant}
-    >
-      <label className={styles.label} htmlFor={inputId}>
+    <div className={`${fieldStyles.field} ${containerClassName}`.trim()}>
+      <label data-field-label="" className={fieldStyles.label} htmlFor={inputId}>
         {label}
       </label>
-      <div className={styles.inputWrap}>
+      <div className={`${fieldStyles.controlGroup} ${styles.inputWrap}`}>
         <input
           {...props}
           id={inputId}
           type="date"
-          className={`${styles.input} ${className}`.trim()}
+          className={`${fieldStyles.control} ${styles.input} ${className}`.trim()}
           value={value}
           onChange={(event) => onChange(event.currentTarget.value)}
+          data-field-variant={variant}
           aria-describedby={description}
           aria-invalid={error ? true : invalid}
           onKeyDown={(event) => {

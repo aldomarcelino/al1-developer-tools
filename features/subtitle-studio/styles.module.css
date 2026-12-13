@@ -205,24 +205,19 @@
 .select,
 .textarea {
   width: 100%;
-  min-height: 36px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 6px 10px;
   background: var(--surface-inset);
   color: var(--text);
-  font: 600 13px / 1.4 var(--font-ui);
 }
 
 .inputMono {
   font-family: var(--font-code);
-  font-size: 12px;
 }
 
 .textarea {
   min-height: 64px;
   resize: vertical;
-  font-weight: 500;
 }
 
 .btnSmall {

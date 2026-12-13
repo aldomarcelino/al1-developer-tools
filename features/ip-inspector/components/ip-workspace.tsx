@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useEffect, useRef, useState } from "react";
@@ -312,14 +313,15 @@ export function IpWorkspace() {
           void customLookup();
         }}
       >
-        <label htmlFor="ip-query">{c.customLookupLabel}</label>
-        <input
+        <TextField
+          fieldClassName={styles.lookupField}
           id="ip-query"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="8.8.8.8 or 2606:4700:4700::1111"
           autoComplete="off"
           spellCheck={false}
+          label={c.customLookupLabel}
         />
         <ActionButton variant="primary" type="submit" disabled={lookupLoading}>
           {lookupLoading ? c.lookingUp : c.lookupBtn}

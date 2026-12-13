@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import React, { useMemo } from "react";
 import { Palette, RotateCcw } from "lucide-react";
 import { contrastTextColor, computeAcademicInsights, computeDayOverlapLanes } from "../lib/engine";
@@ -125,25 +126,23 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
 
         <div className={styles.grid2}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-title">{des.displayTitle}</label>
-            <input
+            <TextField
               id="des-title"
-              type="text"
               className={styles.input}
               placeholder={settings.name}
               value={design.titleOverride ?? ""}
               onChange={(e) => updateDesign({ titleOverride: e.target.value })}
+              label={des.displayTitle}
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-sub">{des.subtitle}</label>
-            <input
+            <TextField
               id="des-sub"
-              type="text"
               className={styles.input}
               placeholder={settings.semester || des.subtitlePlaceholder}
               value={design.subtitle ?? ""}
               onChange={(e) => updateDesign({ subtitle: e.target.value })}
+              label={des.subtitle}
             />
           </div>
         </div>

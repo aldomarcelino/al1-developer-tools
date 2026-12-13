@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Calculator,
@@ -136,6 +137,21 @@ export function RealCostWorkspace() {
       startMonth: 1,
     };
     updateScenario((s) => ({ ...s, costItems: [...s.costItems, newItem] }));
+  };
+
+  const editComparisonScenario = (scenarioId: string) => {
+    setStore((prev) => ({ ...prev, activeId: scenarioId }));
+    setMode("ownership");
+    calcRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const addBlankComparisonScenario = () => {
+    const scenario = createDefaultScenario();
+    setStore((prev) =>
+      prev.scenarios.length >= 3
+        ? prev
+        : { ...prev, scenarios: [...prev.scenarios, scenario] }
+    );
   };
 
   const handleDuplicateOption = () => {
@@ -309,25 +325,20 @@ export function RealCostWorkspace() {
                 }))}
               />
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-name">{c.productName}</label>
-                <input
+                <TextField
                   id="rc-name"
-                  type="text"
                   className={styles.input}
                   value={activeScenario.name}
                   onChange={(e) => updateScenario((s) => ({ ...s, name: e.target.value }))}
+                  label={c.productName}
                 />
               </div>
             </div>
 
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-price">
-                  {c.purchasePrice.replace("{symbol}", CURRENCIES[cur].symbol)}
-                </label>
-                <input
+                <TextField
                   id="rc-price"
-                  type="text"
                   inputMode="decimal"
                   className={styles.input}
                   placeholder={cur === "IDR" ? c.pricePlaceholderIdr : c.pricePlaceholderDefault}
@@ -339,16 +350,13 @@ export function RealCostWorkspace() {
                       updateScenario((s) => ({ ...s, purchasePrice: parsed }));
                     }
                   }}
+                  label={c.purchasePrice.replace("{symbol}", CURRENCIES[cur].symbol)}
                 />
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="rc-resale">
-                  {c.resaleValue.replace("{symbol}", CURRENCIES[cur].symbol)}
-                </label>
-                <input
+                <TextField
                   id="rc-resale"
-                  type="text"
                   inputMode="decimal"
                   className={styles.input}
                   placeholder="0"
@@ -360,6 +368,7 @@ export function RealCostWorkspace() {
                       updateScenario((s) => ({ ...s, resaleValue: parsed }));
                     }
                   }}
+                  label={c.resaleValue.replace("{symbol}", CURRENCIES[cur].symbol)}
                 />
               </div>
             </div>
@@ -583,8 +592,7 @@ export function RealCostWorkspace() {
 
                 {activeScenario.costItems.map((item) => (
                   <div key={item.id} className={styles.costItemRow}>
-                    <input
-                      type="text"
+                    <TextField
                       className={styles.input}
                       value={item.name}
                       onChange={(e) =>
@@ -595,6 +603,7 @@ export function RealCostWorkspace() {
                           ),
                         }))
                       }
+                      standalone
                     />
                     <NumberInput
                       className={styles.input}
@@ -920,7 +929,9 @@ export function RealCostWorkspace() {
           scenarios={store.scenarios}
           activeScenario={activeScenario}
           activeResult={result}
+          onSelectScenarioForEdit={editComparisonScenario}
           onDuplicateScenario={handleDuplicateOption}
+          onAddBlankScenario={addBlankComparisonScenario}
           onNotify={showSnackbar}
         />
       </div>

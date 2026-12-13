@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import React, { useMemo, useState } from "react";
 import { ArrowLeftRight, Copy, Download, FileUp, Plus, Trash2 } from "lucide-react";
 import {
@@ -210,10 +211,7 @@ export function FlashcardEditor({
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="fc-front">
-                {cardType === "cloze" ? c.frontCloze : c.frontNormal}
-              </label>
-              <textarea
+              <TextAreaField
                 id="fc-front"
                 className={styles.textarea}
                 value={front}
@@ -223,6 +221,7 @@ export function FlashcardEditor({
                     ? c.frontClozePlaceholder
                     : c.frontNormalPlaceholder
                 }
+                label={cardType === "cloze" ? c.frontCloze : c.frontNormal}
               />
             </div>
 
@@ -242,46 +241,44 @@ export function FlashcardEditor({
                   <ArrowLeftRight size={13} /> {c.swap}
                 </ActionButton>
               </div>
-              <textarea
+              <TextAreaField
                 id="fc-back"
                 className={styles.textarea}
                 value={back}
                 onChange={(e) => setBack(e.target.value)}
                 placeholder={c.backPlaceholder}
+                standalone
               />
             </div>
 
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="fc-hint">{c.hintOptional}</label>
-                <input
+                <TextField
                   id="fc-hint"
-                  type="text"
                   className={styles.input}
                   value={hint}
                   onChange={(e) => setHint(e.target.value)}
+                  label={c.hintOptional}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="fc-pron">{c.pronunciationOptional}</label>
-                <input
+                <TextField
                   id="fc-pron"
-                  type="text"
                   className={styles.input}
                   value={pronunciation}
                   onChange={(e) => setPronunciation(e.target.value)}
+                  label={c.pronunciationOptional}
                 />
               </div>
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="fc-ex">{c.exampleOptional}</label>
-              <input
+              <TextField
                 id="fc-ex"
-                type="text"
                 className={styles.input}
                 value={example}
                 onChange={(e) => setExample(e.target.value)}
+                label={c.exampleOptional}
               />
             </div>
 
@@ -347,19 +344,19 @@ export function FlashcardEditor({
                         </ActionButton>
                       </div>
                     </div>
-                    <input
-                      type="text"
+                    <TextField
                       className={styles.input}
                       value={card.front}
                       onChange={(e) => onUpdateCard({ ...card, front: e.target.value, updatedAt: Date.now() })}
                       aria-label={c.cardFrontAria.replace("{n}", String(idx + 1))}
+                      standalone
                     />
-                    <input
-                      type="text"
+                    <TextField
                       className={styles.input}
                       value={card.back}
                       onChange={(e) => onUpdateCard({ ...card, back: e.target.value, updatedAt: Date.now() })}
                       aria-label={c.cardBackAria.replace("{n}", String(idx + 1))}
+                      standalone
                     />
                   </div>
                 ))}
@@ -392,12 +389,14 @@ export function FlashcardEditor({
             showBackgroundShapes={false}
           />
 
-          <textarea
+          <TextAreaField
             className={styles.textarea}
             style={{ minHeight: "150px", fontFamily: "var(--font-code)" }}
             value={bulkText}
             onChange={(e) => setBulkText(e.target.value)}
             placeholder={c.bulkPlaceholder}
+            standalone
+            aria-label={c.bulkPlaceholder}
           />
 
           {bulkPreview.length > 0 && (
@@ -425,33 +424,30 @@ export function FlashcardEditor({
           </div>
           <div className={styles.grid2}>
             <div className={styles.field}>
-              <label className={styles.label}>{c.deckTitle}</label>
-              <input
-                type="text"
+              <TextField
                 className={styles.input}
                 value={deck.title}
                 onChange={(e) => onUpdateDeck({ ...deck, title: e.target.value, updatedAt: Date.now() })}
+                label={c.deckTitle}
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>{c.subject}</label>
-              <input
-                type="text"
+              <TextField
                 className={styles.input}
                 value={deck.subject}
                 onChange={(e) => onUpdateDeck({ ...deck, subject: e.target.value, updatedAt: Date.now() })}
+                label={c.subject}
               />
             </div>
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>{c.description}</label>
-            <input
-              type="text"
+            <TextField
               className={styles.input}
               value={deck.description}
               onChange={(e) =>
                 onUpdateDeck({ ...deck, description: e.target.value, updatedAt: Date.now() })
               }
+              label={c.description}
             />
           </div>
           <div className={styles.grid2}>

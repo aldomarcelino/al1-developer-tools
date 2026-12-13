@@ -98,19 +98,6 @@
   inline-size: 164px;
 }
 
-.projectNameInput {
-  min-block-size: 34px !important;
-  padding: 5px 10px !important;
-  font-size: 0.84rem !important;
-  font-weight: 800 !important;
-}
-
-.dialectSelect :global(.select-trigger) {
-  min-block-size: 34px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
-}
-
 .floatingOnboarding {
   position: absolute;
   top: 72px;
@@ -367,8 +354,6 @@
 
 .searchInput {
   padding-inline-start: 30px !important;
-  min-block-size: 34px !important;
-  font-size: 0.8rem !important;
 }
 
 .sectionLabel {
@@ -449,19 +434,11 @@
 
 .fullSelect :global(.select-trigger) {
   inline-size: 100%;
-  min-block-size: 36px;
-  font-size: 0.8rem;
 }
 
 .colNameField {
   flex: 1;
   min-inline-size: 0;
-}
-
-.compactFieldInput {
-  min-block-size: 32px !important;
-  padding: 4px 8px !important;
-  font-size: 0.78rem !important;
 }
 
 .colTypeSelect {
@@ -471,10 +448,6 @@
 
 .colTypeSelect :global(.select-trigger) {
   inline-size: 100%;
-  min-block-size: 32px;
-  padding: 4px 8px;
-  font-size: 0.75rem;
-  font-family: var(--font-code);
 }
 
 .checkLabel {

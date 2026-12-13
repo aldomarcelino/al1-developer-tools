@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
@@ -1675,16 +1676,13 @@ export function PdfEditorWorkspace() {
                 </ActionButton>
               </div>
               <div className={styles.propertyRow}>
-                <label htmlFor="pdf-watermark-input" className={styles.propertyLabel}>
-                  {copy.watermark}
-                </label>
-                <input
+                <TextField
                   id="pdf-watermark-input"
-                  type="text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
                   placeholder={copy.watermarkExample}
                   className={styles.watermarkInput}
+                  label={copy.watermark}
                 />
               </div>
 
@@ -1925,7 +1923,7 @@ export function PdfEditorWorkspace() {
                     <Check size={16} /> {copy.done}
                   </ActionButton>
                 </div>
-                <textarea
+                <TextAreaField
                   id="mobile-annotation-text"
                   aria-label={copy.annotationText}
                   autoFocus
@@ -1942,6 +1940,7 @@ export function PdfEditorWorkspace() {
                     );
                   }}
                   placeholder={copy.textPlaceholder}
+                  standalone
                 />
               </div>
             ) : (

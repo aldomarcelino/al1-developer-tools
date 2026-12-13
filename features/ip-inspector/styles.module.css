@@ -146,7 +146,7 @@
 .lookup {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
   padding: 20px;
   background: var(--surface);
@@ -183,19 +183,14 @@
   color: var(--ink);
   border-color: var(--ink);
 }
-.lookup label {
-  font-size: 12px;
-  font-weight: 600;
-}
-.lookup input {
+.lookupField {
   flex: 1;
   min-width: 160px;
-  padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
-  font: 12px var(--font-code);
+  max-width: 100%;
 }
 .lookup p {
   flex-basis: 100%;

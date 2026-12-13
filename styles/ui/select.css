@@ -1,38 +1,18 @@
 .select-control {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
-  color: var(--muted);
-  font-size: 12px;
 }
-.select-control .indent-label {
-  font-weight: 550;
-  cursor: default;
-  user-select: none;
-}
+
 .select-control .select-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 42px;
-  max-width: 100%;
-  padding: 10px 16px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-control);
-  color: var(--text);
-  background: var(--surface);
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
+  gap: 8px;
+  text-align: start;
 }
+
 .select-trigger > span {
   min-width: 0;
   overflow: hidden;
@@ -44,71 +24,35 @@
   color: var(--muted);
   transition: transform 0.18s;
 }
-.select-control .select-trigger:is(:hover, .is-open):not(:disabled) {
-  border-color: var(--outline);
-  background: var(--control-hover-bg);
-  box-shadow: 0 2px 0 var(--outline);
-}
-.select-basic .select-trigger:is(:hover, .is-open):not(:disabled) {
-  box-shadow: none;
-}
 .select-trigger.is-open .select-chevron {
   transform: rotate(180deg);
 }
-.select-trigger:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-.select-trigger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+
 .select-stacked {
   display: flex;
   align-items: stretch;
   flex-direction: column;
-  gap: 9px;
   margin-left: 0;
 }
 .select-stacked .select-trigger {
   width: 100%;
 }
-.select-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
 .select-side .indent-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
-  user-select: none;
 }
-.select-side .select-trigger {
-  min-height: 38px;
-  padding: 8px 14px;
-  font-size: 12px;
-  border-radius: var(--radius-control);
-}
+
 .select-dropdown {
   position: fixed;
   z-index: 1000;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface-elevated);
-  border: 1.5px solid var(--outline);
-  border-radius: var(--radius-popup);
   padding: 6px;
-  box-shadow: 0 4px 0 var(--outline), var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.select-dropdown--basic {
-  box-shadow: var(--shadow-md);
-}
+
 .select-option {
   flex: 0 0 auto;
   display: flex;
@@ -120,7 +64,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   color: var(--text);
-  font: 12px / 1.5 var(--font-ui);
+  font: inherit;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -154,10 +98,6 @@
 .notes-format-toolbar .select-control {
   margin-left: 0;
   flex-shrink: 0;
-}
-.notes-format-toolbar .select-trigger {
-  min-height: 36px;
-  font-size: 11px;
 }
 @media (max-width: 760px) {
   .utility-toolbar > .select-stacked {

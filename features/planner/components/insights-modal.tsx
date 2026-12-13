@@ -334,7 +334,6 @@ export function InsightsModal({
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className={styles.fieldGrid}>
               <TextAreaField
-                variant="basic"
                 label={t.whatWentWellThisWeek}
                 className={styles.notesTextarea}
                 value={reflection.wentWell}
@@ -343,7 +342,6 @@ export function InsightsModal({
                 }
               />
               <TextAreaField
-                variant="basic"
                 label={t.whatDidIAccomplish}
                 className={styles.notesTextarea}
                 value={reflection.accomplished}
@@ -352,7 +350,6 @@ export function InsightsModal({
                 }
               />
               <TextAreaField
-                variant="basic"
                 label={t.whatDidIStruggleWith}
                 className={styles.notesTextarea}
                 value={reflection.struggled}
@@ -361,7 +358,6 @@ export function InsightsModal({
                 }
               />
               <TextAreaField
-                variant="basic"
                 label={t.whatShouldIImproveNext}
                 className={styles.notesTextarea}
                 value={reflection.improveNext}

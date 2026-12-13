@@ -153,8 +153,7 @@
 .toolbar {
   margin: 18px 0;
 }
-.scope input:not([type="checkbox"]),
-.scope textarea {
+.scope input:not([type="checkbox"], [data-field-variant]), .scope textarea:not([data-field-variant]) {
   min-width: 0;
   width: 100%;
   border: 1px solid var(--border);
@@ -164,7 +163,7 @@
   color: var(--text);
   font: 12px / 1.6 var(--font-ui);
 }
-.scope label {
+.scope label:not([data-field-label]) {
   font-size: 11px;
 }
 .empty {

@@ -494,12 +494,6 @@
   flex: 1 1 360px;
 }
 
-.compactField input {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 12.5px;
-}
-
 .optionsGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -514,12 +508,6 @@
   width: 100%;
 }
 
-.optionsGrid :global(.select-trigger) {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
 .previewZoom {
   display: flex;
   align-items: center;
@@ -528,10 +516,7 @@
 
 .previewZoom :global(.select-trigger) {
   min-width: 92px;
-  min-height: 28px;
-  padding: 4px 8px;
   border-radius: 5px;
-  font-size: 10px;
 }
 
 .optionsToggles {

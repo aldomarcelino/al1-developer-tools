@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { DatePicker } from "@/components/ui/date-picker";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
@@ -67,7 +69,7 @@ import styles from "../styles.module.css";
 type WorkspaceView = "decks" | "editor" | "study" | "review" | "test" | "progress";
 
 export function FlashcardWorkspace() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const c = t.flashcardMaker.workspace;
   const [store, setStore] = useState<FlashcardStoreState>(() =>
     createEmptyFlashcardStore()
@@ -634,22 +636,22 @@ export function FlashcardWorkspace() {
               }}
             >
               <div className={styles.field}>
-                <label className={styles.label}>{c.deckTitle}</label>
-                <input
+                <TextField
                   className={styles.input}
                   value={newDeckTitle}
                   onChange={(e) => setNewDeckTitle(e.target.value)}
                   placeholder={c.deckTitlePlaceholder}
+                  label={c.deckTitle}
                 />
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label}>{c.subject}</label>
-                <input
+                <TextField
                   className={styles.input}
                   value={newDeckSubject}
                   onChange={(e) => setNewDeckSubject(e.target.value)}
                   placeholder={c.subjectPlaceholder}
+                  label={c.subject}
                 />
               </div>
 
@@ -702,12 +704,14 @@ export function FlashcardWorkspace() {
                       opacity: 0.6,
                     }}
                   />
-                  <input
+                  <TextField
                     className={styles.input}
                     style={{ paddingLeft: "32px", minWidth: "210px" }}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={c.searchPlaceholder}
+                    standalone
+                    aria-label={c.searchPlaceholder}
                   />
                 </div>
                 <label className={styles.checkboxLabel}>
@@ -1177,21 +1181,20 @@ export function FlashcardWorkspace() {
               >
                 <div className={styles.grid2}>
                   <div className={styles.field}>
-                    <label className={styles.label}>{c.examNameLabel}</label>
-                    <input
+                    <TextField
                       className={styles.input}
                       value={examTitle}
                       onChange={(e) => setExamTitle(e.target.value)}
                       placeholder={c.examNamePlaceholder}
+                      label={c.examNameLabel}
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label}>{c.examDateLabel}</label>
-                    <input
-                      type="date"
-                      className={styles.input}
+                    <DatePicker
                       value={examDate}
-                      onChange={(e) => setExamDate(e.target.value)}
+                      onChange={(value) => setExamDate(value)}
+                      label={c.examDateLabel}
+                      locale={locale}
                     />
                   </div>
                 </div>

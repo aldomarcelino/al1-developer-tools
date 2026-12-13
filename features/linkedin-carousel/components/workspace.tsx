@@ -1,5 +1,7 @@
 "use client";
 
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
   ArrowDown,
@@ -718,11 +720,12 @@ export function CarouselWorkspace() {
                 <h1 className="tool-page-title" ref={welcome} tabIndex={-1}>
                   {labels.title}
                 </h1>
-                <input
+                <InlineTitleInput
                   aria-label={labels.projectName}
                   value={project.name}
                   maxLength={120}
                   onChange={(event) => patchProject({ name: event.target.value }, "name")}
+                  size="sm"
                 />
               </div>
               <span
@@ -855,8 +858,7 @@ export function CarouselWorkspace() {
                       </span>
                     </button>
                     <label className={styles.selectSlide} title={labels.selected}>
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         aria-label={`${labels.selected} · ${labels.slide} ${i + 1}`}
                         checked={chosen.has(item.id)}
                         onChange={(event) => {

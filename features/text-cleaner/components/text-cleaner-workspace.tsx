@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
 import {
   ArrowLeftRight,
@@ -240,7 +241,7 @@ export function TextCleanerWorkspace() {
             </div>
           </div>
 
-          <textarea
+          <TextAreaField
             id="cleaner-input"
             className="cleaner-textarea"
             value={text}
@@ -252,6 +253,7 @@ export function TextCleanerWorkspace() {
             }}
             placeholder={copy.inputPlaceholder}
             spellCheck={false}
+            standalone
           />
 
           <div className="cleaner-footer">
@@ -317,13 +319,14 @@ export function TextCleanerWorkspace() {
             </div>
           </div>
 
-          <textarea
+          <TextAreaField
             id="cleaner-output"
             className="cleaner-textarea"
             value={output}
             readOnly
             placeholder={copy.outputPlaceholder}
             spellCheck={false}
+            standalone
           />
 
           <div className="cleaner-footer">

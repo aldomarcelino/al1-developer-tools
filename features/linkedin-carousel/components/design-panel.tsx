@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberInput } from "@/components/ui/number-input";
 import { useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Upload, X } from "lucide-react";
@@ -695,8 +696,7 @@ export function DesignPanel({
             <>
               <div className={styles.pair}>
                 <Field label={labels.width}>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={480}
                     max={2400}
                     value={w}
@@ -704,8 +704,7 @@ export function DesignPanel({
                   />
                 </Field>
                 <Field label={labels.height}>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={480}
                     max={2400}
                     value={h}

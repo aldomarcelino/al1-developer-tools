@@ -270,7 +270,7 @@ export function StopwatchWorkspace() {
                         <td>
                           <TextField
                             type="text"
-                            variant="basic"
+                            variant="compact"
                             aria-label={
                               isIndonesian ? `Catatan putaran ${lap.lapNumber}` : `Lap ${lap.lapNumber} label`
                             }
@@ -317,7 +317,7 @@ export function StopwatchWorkspace() {
                 <li key={sess.id} className={styles.taskRow}>
                   <TextField
                     type="text"
-                    variant="basic"
+                    variant="compact"
                     aria-label={isIndonesian ? "Nama sesi" : "Session name"}
                     fieldClassName={styles.sessionNameField}
                     value={sess.name}

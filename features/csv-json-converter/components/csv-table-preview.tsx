@@ -124,8 +124,7 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
                 <th key={colIdx} scope="col">
                   <div className={styles.thInner}>
                     <span>{header.trim() ? header : `${colCopy.col} ${colIdx + 1}`}</span>
-                    <input
-                      type="text"
+                    <TextField
                       value={columnFilters[colIdx] ?? ""}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -134,7 +133,9 @@ export function CsvTablePreview({ copy, headers, rows }: Props) {
                       }}
                       placeholder={copy.filterColumnPlaceholder}
                       aria-label={`${colCopy.filter} ${header.trim() || `${colCopy.col} ${colIdx + 1}`}`}
+                      variant="compact"
                       className={styles.colFilterInput}
+                      standalone
                     />
                   </div>
                 </th>

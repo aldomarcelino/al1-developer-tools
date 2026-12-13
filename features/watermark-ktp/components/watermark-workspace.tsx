@@ -613,9 +613,8 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
               </span>
               <span className={styles.toolbarDivider} aria-hidden="true" />
               <TextField
-                variant="basic"
+                variant="compact"
                 fieldClassName={styles.headerFilenameField}
-                className={styles.headerFilenameInput}
                 aria-label={copy.exportPanel.filenameLabel}
                 value={exportFilename}
                 onChange={(e) => setExportFilename(e.target.value)}

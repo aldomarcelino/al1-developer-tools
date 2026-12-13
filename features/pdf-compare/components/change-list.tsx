@@ -143,7 +143,7 @@ export function ChangeListPanel({
       <div className={styles.filterBar}>
         <div className={styles.searchRow}>
           <TextField
-            variant="basic"
+            variant="compact"
             type="search"
             hideLabel
             label={copy.searchChangesPlaceholder}

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import React, { useMemo, useState } from "react";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import {
@@ -207,13 +208,14 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                 </div>
                 <div style={{ fontSize: "18px", fontWeight: 750 }}>{card.front}</div>
                 <div className={styles.toolbarGroup}>
-                  <input
-                    type="text"
+                  <TextField
                     className={styles.input}
                     style={{ flex: 1 }}
                     placeholder={c.typeAnswerPlaceholder}
                     value={writtenInput}
                     onChange={(e) => setWrittenInput(e.target.value)}
+                    standalone
+                    aria-label={c.typeAnswerPlaceholder}
                   />
                   <ActionButton
                     variant="primary"

@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -49,22 +51,20 @@ export default function Settings({
       <section className={shared.panel}>
         <h2>{t.trackingPreferences}</h2>
         <div className={styles.fields}>
-          <label className={shared.field}>
-            {t.displayName}
-            <input
-              value={data.prefs.name}
-              maxLength={70}
-              onChange={(e) => preference("name", e.target.value)}
-            />
-          </label>
-          <label className={shared.field}>
-            {t.dailyIntention}
-            <input
-              value={data.prefs.intention}
-              maxLength={180}
-              onChange={(e) => preference("intention", e.target.value)}
-            />
-          </label>
+          <TextField
+            value={data.prefs.name}
+            maxLength={70}
+            onChange={(e) => preference("name", e.target.value)}
+            label={t.displayName}
+            fieldClassName={shared.field}
+          />
+          <TextField
+            value={data.prefs.intention}
+            maxLength={180}
+            onChange={(e) => preference("intention", e.target.value)}
+            label={t.dailyIntention}
+            fieldClassName={shared.field}
+          />
           <CustomSelect
             layout="stacked"
             label={t.weekBeginsOn}
@@ -92,15 +92,14 @@ export default function Settings({
               preference("grouping", value as Workspace["prefs"]["grouping"])
             }
           />
-          <label className={shared.field}>
-            {t.trackingTimezone}
-            <input
-              value={zone}
-              onChange={(e) => setZone(e.target.value)}
-              maxLength={80}
-              placeholder="Asia/Jakarta"
-            />
-          </label>
+          <TextField
+            value={zone}
+            onChange={(e) => setZone(e.target.value)}
+            maxLength={80}
+            placeholder="Asia/Jakarta"
+            label={t.trackingTimezone}
+            fieldClassName={shared.field}
+          />
           <div className={styles.actions}>
             <ActionButton
               disabled={!validZone(zone.trim())}
@@ -121,8 +120,7 @@ export default function Settings({
         {zone && !validZone(zone.trim()) && <p role="alert">{t.enterATimezoneSuchAs}</p>}
         <p className={shared.hint}>{t.timezoneChangesApplyToNew}</p>
         <label className={styles.inlineLabel}>
-          <input
-            type="checkbox"
+          <Checkbox
             checked={data.prefs.celebrations}
             onChange={(e) => preference("celebrations", e.target.checked)}
           />

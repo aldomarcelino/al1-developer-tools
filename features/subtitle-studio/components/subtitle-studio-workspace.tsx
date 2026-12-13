@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -476,12 +477,13 @@ export function SubtitleStudioWorkspace() {
           {/* Top Toolbar */}
           <div className={local.topBar}>
             <div className={local.row}>
-              <input
+              <TextField
                 className={local.input}
                 style={{ width: "200px" }}
                 value={project.name}
                 onChange={(e) => updateProject((p) => ({ ...p, name: e.target.value }), false)}
                 aria-label={copy.projectNameLabel}
+                standalone
               />
               <button type="button" className={local.btnSmall} onClick={() => videoInputRef.current?.click()}>
                 <Upload size={13} />

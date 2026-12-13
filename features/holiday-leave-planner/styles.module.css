@@ -56,13 +56,6 @@
 .commandFields .yearField {
   flex: 0 0 100px;
 }
-.commandFields .yearField :global(.select-trigger) {
-  min-height: 44px;
-  padding: 8px 12px;
-}
-.commandFields > .field button {
-  padding-block: 8px;
-}
 .commandFields .scheduleTrigger {
   flex: 0 0 auto;
 }

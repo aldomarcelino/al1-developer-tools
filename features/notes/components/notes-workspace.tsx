@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -395,13 +396,14 @@ export function NotesWorkspace() {
           </div>
           <div className="notes-search">
             <Search size={16} />
-            <input
+            <TextField
               type="search"
               aria-label={c.searchAria}
               placeholder={c.searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               disabled={!store.loaded}
+              standalone
             />
             {query && (
               <button

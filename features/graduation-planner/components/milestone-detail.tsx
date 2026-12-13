@@ -1,3 +1,4 @@
+import { TextAreaField } from "@/components/ui/text-field";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, LockKeyhole, X, Zap } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -295,11 +296,12 @@ function DetailContent({
             />
           </div>
           <Field label={t("notes")}>
-            <textarea
+            <TextAreaField
               rows={3}
               maxLength={2000}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
+              standalone
             />
           </Field>
           <div className={styles.actions}>

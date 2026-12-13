@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { NumberInput } from "@/components/ui/number-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -27,10 +29,13 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ToolFaq } from "@/components/cummon/tool-faq";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { RangeInput } from "@/components/ui/range-input";
-import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
@@ -618,37 +623,61 @@ export function GraphingCalculatorWorkspace() {
 
       {/* Mode Navigation & Action Controls */}
       <div className={styles.controlsBar}>
-        <nav className={styles.modeNav} aria-label={copy.modeNavLabel}>
-          {(
-            [
-              ["graphing", copy.modes.graphing, LineChart],
-              ["algebra", copy.modes.algebra, FunctionSquare],
-              ["calculus", copy.modes.calculus, Sigma],
-              ["calculator", copy.modes.calculator, Calculator],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              className={`${styles.modeTab} ${mode === id ? styles.modeTabActive : ""}`}
-              aria-current={mode === id ? "page" : undefined}
-              onClick={() => setMode(id)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <SegmentedTabs
+          size="md"
+          value={mode}
+          ariaLabel={copy.modeNavLabel}
+          onChange={(next) => setMode(next)}
+          options={[
+            {
+              value: "graphing",
+              label: (
+                <span className={styles.tabOptionLabel}>
+                  <LineChart size={14} aria-hidden="true" />
+                  <span>{copy.modes.graphing}</span>
+                </span>
+              ),
+            },
+            {
+              value: "algebra",
+              label: (
+                <span className={styles.tabOptionLabel}>
+                  <FunctionSquare size={14} aria-hidden="true" />
+                  <span>{copy.modes.algebra}</span>
+                </span>
+              ),
+            },
+            {
+              value: "calculus",
+              label: (
+                <span className={styles.tabOptionLabel}>
+                  <Sigma size={14} aria-hidden="true" />
+                  <span>{copy.modes.calculus}</span>
+                </span>
+              ),
+            },
+            {
+              value: "calculator",
+              label: (
+                <span className={styles.tabOptionLabel}>
+                  <Calculator size={14} aria-hidden="true" />
+                  <span>{copy.modes.calculator}</span>
+                </span>
+              ),
+            },
+          ]}
+        />
 
         <div className={styles.headerActions}>
-          <ActionButton variant="secondary" onClick={() => setShowExamples(true)}>
-            <BookOpen size={15} /> {copy.examplesBtn}
+          <ActionButton variant="secondary" size="sm" onClick={() => setShowExamples(true)}>
+            <BookOpen size={14} /> {copy.examplesBtn}
           </ActionButton>
-          <ActionButton variant="secondary" onClick={() => setShowHelp(true)}>
-            <HelpCircle size={15} /> {copy.helpBtn}
+          <ActionButton variant="secondary" size="sm" onClick={() => setShowHelp(true)}>
+            <HelpCircle size={14} /> {copy.helpBtn}
           </ActionButton>
           <ActionButton
             variant="ghost"
+            size="sm"
             onClick={() => {
               setExpressions(INITIAL_EXPRESSIONS);
               setViewport(DEFAULT_VIEWPORT);
@@ -659,29 +688,24 @@ export function GraphingCalculatorWorkspace() {
               setSelectedMarker(null);
             }}
           >
-            <RotateCcw size={15} /> {copy.resetBtn}
+            <RotateCcw size={14} /> {copy.resetBtn}
           </ActionButton>
         </div>
       </div>
 
       {/* Mobile view switcher */}
       <div className={styles.mobileSwitcher}>
-        {(
-          [
-            ["graph", copy.mobileTabs.graph],
-            ["expressions", copy.mobileTabs.expressions],
-            ["analysis", copy.mobileTabs.analysis],
-          ] as const
-        ).map(([view, label]) => (
-          <button
-            key={view}
-            type="button"
-            className={`${styles.mobileTab} ${mobileView === view ? styles.mobileTabActive : ""}`}
-            onClick={() => setMobileView(view)}
-          >
-            {label}
-          </button>
-        ))}
+        <SegmentedTabs
+          size="sm"
+          value={mobileView}
+          ariaLabel={copy.modeNavLabel}
+          onChange={(next) => setMobileView(next)}
+          options={[
+            { value: "graph", label: copy.mobileTabs.graph },
+            { value: "expressions", label: copy.mobileTabs.expressions },
+            { value: "analysis", label: copy.mobileTabs.analysis },
+          ]}
+        />
       </div>
 
       {/* Main Split Workspace */}
@@ -697,22 +721,25 @@ export function GraphingCalculatorWorkspace() {
               <div className={styles.exprHeader}>
                 <h2>{copy.expressionsHeading}</h2>
                 <div className={styles.exprHeaderBtns}>
-                  <button
-                    type="button"
-                    className={styles.smallBtn}
-                    onClick={() => setShowKeyboard(!showKeyboard)}
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    iconOnly
+                    active={showKeyboard}
                     aria-pressed={showKeyboard}
+                    onClick={() => setShowKeyboard(!showKeyboard)}
                     title={copy.keyboard.title}
+                    aria-label={copy.keyboard.title}
                   >
                     <Keyboard size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.addExprBtn}
+                  </ActionButton>
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
                     onClick={() => addExpression("")}
                   >
                     <Plus size={14} /> {copy.addExpression}
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
 
@@ -737,8 +764,9 @@ export function GraphingCalculatorWorkspace() {
                         />
                       </div>
                       <div className={styles.exprInputCol}>
-                        <input
-                          type="text"
+                        <TextField
+                          variant="compact"
+                          mono
                           value={item.raw}
                           placeholder="f(x) = x^2 - 4"
                           aria-label={`Expression ${idx + 1}`}
@@ -920,126 +948,135 @@ export function GraphingCalculatorWorkspace() {
         >
           <div className={styles.graphToolbar}>
             <div className={styles.toolbarGroup}>
-              <button
-                type="button"
-                className={styles.toolIconBtn}
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                iconOnly
                 onClick={() => zoomViewport(1 / 1.25)}
                 aria-label={copy.zoomIn}
                 title={copy.zoomIn}
               >
-                <ZoomIn size={16} />
-              </button>
-              <button
-                type="button"
-                className={styles.toolIconBtn}
+                <ZoomIn size={15} />
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                iconOnly
                 onClick={() => zoomViewport(1.25)}
                 aria-label={copy.zoomOut}
                 title={copy.zoomOut}
               >
-                <ZoomOut size={16} />
-              </button>
-              <button
-                type="button"
-                className={styles.toolIconBtn}
+                <ZoomOut size={15} />
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                iconOnly
                 onClick={() => setViewport(DEFAULT_VIEWPORT)}
                 aria-label={copy.resetView}
                 title={copy.resetView}
               >
-                <RotateCcw size={15} />
-              </button>
-              <button
-                type="button"
-                className={`${styles.pillToggle} ${settings.angleMode === "rad" ? styles.pillToggleActive : ""}`}
-                onClick={() =>
+                <RotateCcw size={14} />
+              </ActionButton>
+              <SegmentedTabs
+                size="xs"
+                value={settings.angleMode}
+                ariaLabel="Angle mode"
+                onChange={(val) =>
                   setSettings((prev) => ({
                     ...prev,
-                    angleMode: prev.angleMode === "rad" ? "deg" : "rad",
+                    angleMode: val as "rad" | "deg",
                   }))
                 }
-              >
-                {settings.angleMode.toUpperCase()}
-              </button>
+                options={[
+                  { value: "rad", label: "RAD" },
+                  { value: "deg", label: "DEG" },
+                ]}
+              />
             </div>
 
             <div className={styles.toolbarGroup}>
-              <button
-                type="button"
-                className={styles.smallBtn}
-                onClick={exportGraphPng}
-              >
-                <Download size={13} /> PNG
-              </button>
-              <button
-                type="button"
-                className={styles.smallBtn}
-                onClick={exportGraphSvg}
-              >
-                <Download size={13} /> SVG
-              </button>
-              <button
-                type="button"
-                className={styles.toolIconBtn}
-                onClick={() => setShowSettings(!showSettings)}
+              <ActionMenu
+                variant="secondary"
+                size="sm"
+                icon={<Download size={13} />}
+                label={isIndonesian ? "Ekspor" : "Export"}
+                items={[
+                  {
+                    id: "png",
+                    label: "PNG",
+                    icon: <Download size={13} />,
+                    onSelect: exportGraphPng,
+                  },
+                  {
+                    id: "svg",
+                    label: "SVG",
+                    icon: <Download size={13} />,
+                    onSelect: exportGraphSvg,
+                  },
+                ]}
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                iconOnly
+                active={showSettings}
                 aria-expanded={showSettings}
+                onClick={() => setShowSettings(!showSettings)}
                 aria-label={copy.graphSettings}
                 title={copy.graphSettings}
               >
-                <Settings2 size={16} />
-              </button>
-              <button
-                type="button"
-                className={styles.toolIconBtn}
+                <Settings2 size={15} />
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                iconOnly
+                active={isFullscreen}
                 onClick={toggleFullscreen}
                 aria-label="Fullscreen"
+                title="Fullscreen"
               >
-                {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-              </button>
+                {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </ActionButton>
             </div>
           </div>
 
           {showSettings && (
             <div className={styles.settingsPopover}>
               <div className={styles.settingsBounds}>
-                <label>
-                  <span>x min</span>
-                  <input
-                    type="number"
-                    value={viewport.xMin}
-                    onChange={(e) =>
+                <NumberInput
+                  variant="compact"
+                  value={viewport.xMin}
+                  onChange={(e) =>
                       setViewport((v) => ({ ...v, xMin: Number(e.target.value) }))
                     }
-                  />
-                </label>
-                <label>
-                  <span>x max</span>
-                  <input
-                    type="number"
-                    value={viewport.xMax}
-                    onChange={(e) =>
+                  label={"x min"}
+                />
+                <NumberInput
+                  variant="compact"
+                  value={viewport.xMax}
+                  onChange={(e) =>
                       setViewport((v) => ({ ...v, xMax: Number(e.target.value) }))
                     }
-                  />
-                </label>
-                <label>
-                  <span>y min</span>
-                  <input
-                    type="number"
-                    value={viewport.yMin}
-                    onChange={(e) =>
+                  label={"x max"}
+                />
+                <NumberInput
+                  variant="compact"
+                  value={viewport.yMin}
+                  onChange={(e) =>
                       setViewport((v) => ({ ...v, yMin: Number(e.target.value) }))
                     }
-                  />
-                </label>
-                <label>
-                  <span>y max</span>
-                  <input
-                    type="number"
-                    value={viewport.yMax}
-                    onChange={(e) =>
+                  label={"y min"}
+                />
+                <NumberInput
+                  variant="compact"
+                  value={viewport.yMax}
+                  onChange={(e) =>
                       setViewport((v) => ({ ...v, yMax: Number(e.target.value) }))
                     }
-                  />
-                </label>
+                  label={"y max"}
+                />
               </div>
               <div className={styles.settingsChecks}>
                 <label>
@@ -1162,77 +1199,45 @@ export function GraphingCalculatorWorkspace() {
       </div>
 
       {/* Examples Modal */}
-      {showExamples && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.examplesBtn}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowExamples(false);
-          }}
-        >
-          <div className={styles.modalCard}>
-            <div className={styles.modalHead}>
-              <h2>{copy.examplesBtn}</h2>
-              <button
-                type="button"
-                className={styles.smallBtn}
-                onClick={() => setShowExamples(false)}
-              >
-                {t.common.closeDialog}
-              </button>
-            </div>
-            <div className={styles.examplesGrid}>
-              {EXAMPLE_PRESETS.map((ex) => (
-                <button
-                  key={ex.id}
-                  type="button"
-                  className={styles.exampleCard}
-                  onClick={() => loadExample(ex)}
-                >
-                  <span className={styles.exampleTopic}>{ex.topic}</span>
-                  <strong>{isIndonesian ? ex.titleId : ex.titleEn}</strong>
-                  <p>{isIndonesian ? ex.descriptionId : ex.descriptionEn}</p>
-                </button>
-              ))}
-            </div>
-          </div>
+      <ModalDialog
+        open={showExamples}
+        onClose={() => setShowExamples(false)}
+        title={copy.examplesBtn}
+        ariaLabel={copy.examplesBtn}
+        maxWidth={720}
+      >
+        <div className={styles.examplesGrid}>
+          {EXAMPLE_PRESETS.map((ex) => (
+            <button
+              key={ex.id}
+              type="button"
+              className={styles.exampleCard}
+              onClick={() => loadExample(ex)}
+            >
+              <span className={styles.exampleTopic}>{ex.topic}</span>
+              <strong>{isIndonesian ? ex.titleId : ex.titleEn}</strong>
+              <p>{isIndonesian ? ex.descriptionId : ex.descriptionEn}</p>
+            </button>
+          ))}
         </div>
-      )}
+      </ModalDialog>
 
       {/* Help Modal */}
-      {showHelp && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.helpBtn}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowHelp(false);
-          }}
-        >
-          <div className={styles.modalCard}>
-            <div className={styles.modalHead}>
-              <h2>{copy.helpBtn}</h2>
-              <button
-                type="button"
-                className={styles.smallBtn}
-                onClick={() => setShowHelp(false)}
-              >
-                {t.common.closeDialog}
-              </button>
-            </div>
-            <ul className={styles.helpList}>
-              {copy.helpItems.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
+      <ModalDialog
+        open={showHelp}
+        onClose={() => setShowHelp(false)}
+        title={copy.helpBtn}
+        ariaLabel={copy.helpBtn}
+        maxWidth={560}
+      >
+        <ul className={styles.helpList}>
+          {copy.helpItems.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      </ModalDialog>
 
-      {/* Educational Guide & FAQ */}
+      {/* Educational Guide & Reusable QnA (ToolFaq) */}
       <section
         className={styles.eduSection}
         aria-label={
@@ -1287,50 +1292,40 @@ export function GraphingCalculatorWorkspace() {
           </div>
         </div>
 
-        <div className={styles.faqList}>
-          <Accordion
-            variant="inline"
-            title={
-              isIndonesian
+        <ToolFaq
+          title={
+            isIndonesian ? "Pertanyaan Umum" : "Frequently Asked Questions"
+          }
+          items={[
+            {
+              id: "sliders",
+              question: isIndonesian
                 ? "Bagaimana cara memunculkan slider parameter otomatis?"
-                : "How do parameter sliders work?"
-            }
-          >
-            <p className={styles.mutedHint}>
-              {isIndonesian
+                : "How do parameter sliders work?",
+              answer: isIndonesian
                 ? "Cukup tulis huruf selain x (misalnya a, b, c) di dalam fungsi seperti f(x) = a*sin(b*x + c). Slider untuk tiap parameter akan langsung muncul di panel kiri."
-                : "Include any undefined letter besides x (such as a, b, or c) in an expression like f(x) = a*sin(b*x + c). Interactive sliders appear automatically in the left panel."}
-            </p>
-          </Accordion>
-          <Accordion
-            variant="inline"
-            title={
-              isIndonesian
+                : "Include any undefined letter besides x (such as a, b, or c) in an expression like f(x) = a*sin(b*x + c). Interactive sliders appear automatically in the left panel.",
+            },
+            {
+              id: "check-answer",
+              question: isIndonesian
                 ? "Bagaimana cara kerja fitur Periksa Jawaban?"
-                : "How does Check My Answer verify solutions?"
-            }
-          >
-            <p className={styles.mutedHint}>
-              {isIndonesian
+                : "How does Check My Answer verify solutions?",
+              answer: isIndonesian
                 ? "Sistem membandingkan ekuivalensi simbolik dan himpunan solusi (bukan sekadar mencocokkan teks), sehingga urutan faktor berbeda seperti (x - 3)(x - 2) dan (x - 2)(x - 3) tetap diakui benar."
-                : "It checks symbolic equivalence and solution-set completeness rather than raw text equality, so equivalent factor orders like (x - 3)(x - 2) and (x - 2)(x - 3) are both marked correct."}
-            </p>
-          </Accordion>
-          <Accordion
-            variant="inline"
-            title={
-              isIndonesian
+                : "It checks symbolic equivalence and solution-set completeness rather than raw text equality, so equivalent factor orders like (x - 3)(x - 2) and (x - 2)(x - 3) are both marked correct.",
+            },
+            {
+              id: "privacy",
+              question: isIndonesian
                 ? "Apakah ekspresi dan riwayat perhitungan saya dikirim ke server?"
-                : "Are my expressions or calculation history sent to a server?"
-            }
-          >
-            <p className={styles.mutedHint}>
-              {isIndonesian
+                : "Are my expressions or calculation history sent to a server?",
+              answer: isIndonesian
                 ? "Tidak. Seluruh parsing, grafik kanvas, aljabar simbolik, dan penyimpanan workspace berjalan 100% lokal di browser Anda."
-                : "No. All expression parsing, canvas plotting, symbolic math, and workspace persistence run 100% locally in your browser."}
-            </p>
-          </Accordion>
-        </div>
+                : "No. All expression parsing, canvas plotting, symbolic math, and workspace persistence run 100% locally in your browser.",
+            },
+          ]}
+        />
       </section>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

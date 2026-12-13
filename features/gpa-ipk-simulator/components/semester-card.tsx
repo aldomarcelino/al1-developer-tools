@@ -285,8 +285,7 @@ export function SemesterCard({
             />
 
             <CustomSelect
-              variant="basic"
-              className={styles.compactSelect}
+              variant="compact"
               ariaLabel={c.status}
               value={semester.status}
               onChange={(v) =>
@@ -369,24 +368,22 @@ export function SemesterCard({
                       return (
                         <div key={course.id} className={styles.courseRow}>
                           <TextField
-                            variant="basic"
+                            variant="compact"
                             mono
                             hideLabel
                             label={c.courseCode}
                             placeholder="CS101"
                             value={course.code ?? ""}
-                            fieldClassName={styles.compactInput}
                             onChange={(e) =>
                               updateCourse(course.id, { code: e.target.value })
                             }
                           />
                           <TextField
-                            variant="basic"
+                            variant="compact"
                             hideLabel
                             label={c.courseName}
                             placeholder={c.courseNamePlaceholder}
                             value={course.name}
-                            fieldClassName={styles.compactInput}
                             onChange={(e) =>
                               updateCourse(course.id, { name: e.target.value })
                             }
@@ -399,8 +396,7 @@ export function SemesterCard({
                             }
                           />
                           <CustomSelect
-                            variant="basic"
-                            className={styles.compactSelect}
+                            variant="compact"
                             ariaLabel={c.grade}
                             value={course.grade}
                             disabled={course.status !== "graded"}
@@ -408,8 +404,7 @@ export function SemesterCard({
                             options={gradeOptions}
                           />
                           <CustomSelect
-                            variant="basic"
-                            className={styles.compactSelect}
+                            variant="compact"
                             ariaLabel={c.status}
                             value={course.status}
                             onChange={(v) =>
@@ -450,8 +445,7 @@ export function SemesterCard({
                             <div className={styles.courseSubRow}>
                               <span>{c.retakeOf}:</span>
                               <CustomSelect
-                                variant="basic"
-                                className={styles.compactSelect}
+                                variant="compact"
                                 ariaLabel={c.retakeOf}
                                 value={course.retakeOfCourseId ?? ""}
                                 onChange={(v) =>

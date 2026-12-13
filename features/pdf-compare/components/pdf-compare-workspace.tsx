@@ -354,7 +354,7 @@ export function PdfCompareWorkspace() {
                     {copy.prevPage}
                   </ActionButton>
                   <TextField
-                    variant="basic"
+                    variant="compact"
                     mono
                     hideLabel
                     label="Page pair number"

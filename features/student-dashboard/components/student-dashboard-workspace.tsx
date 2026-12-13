@@ -1,5 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { DatePicker } from "@/components/ui/date-picker";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -298,40 +302,40 @@ export function StudentDashboardWorkspace() {
           </div>
           <form className={styles.formGrid} onSubmit={handleQuickAdd}>
             <div className={styles.field}>
-              <label htmlFor="sd-task-title">{c.taskTitleLabel}</label>
-              <input
+              <TextField
                 id="sd-task-title"
                 className={styles.input}
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder={c.taskTitlePlaceholder}
                 required
+                label={c.taskTitleLabel}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="sd-task-due">{c.dueDateLabel}</label>
-              <input
+              <DatePicker
                 id="sd-task-due"
-                type="date"
-                className={styles.input}
                 value={taskDue}
-                onChange={(e) => setTaskDue(e.target.value)}
+                onChange={(value) => setTaskDue(value)}
+                label={c.dueDateLabel}
+                locale={locale}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="sd-task-priority">{c.priorityLabel}</label>
-              <select
+              <CustomSelect
+                label={c.priorityLabel}
+                layout="stacked"
                 id="sd-task-priority"
-                className={styles.select}
                 value={taskPriority}
-                onChange={(e) => setTaskPriority(e.target.value as DashboardPriority)}
-              >
-                <option value="urgent">{c.priorities.urgent}</option>
-                <option value="high">{c.priorities.high}</option>
-                <option value="medium">{c.priorities.medium}</option>
-                <option value="low">{c.priorities.low}</option>
-                <option value="none">{c.priorities.none}</option>
-              </select>
+                onChange={(value) => setTaskPriority(value as DashboardPriority)}
+                options={[
+                  { value: "urgent", label: c.priorities.urgent },
+                  { value: "high", label: c.priorities.high },
+                  { value: "medium", label: c.priorities.medium },
+                  { value: "low", label: c.priorities.low },
+                  { value: "none", label: c.priorities.none },
+                ]}
+              />
             </div>
             <div className={styles.headerActions}>
               <button type="submit" className={styles.primaryBtn} disabled={savingTask}>
@@ -366,23 +370,23 @@ export function StudentDashboardWorkspace() {
           </div>
           <div className={styles.formGrid}>
             <div className={styles.field}>
-              <label htmlFor="sd-onboard-name">{c.nameLabel}</label>
-              <input
+              <TextField
                 id="sd-onboard-name"
                 className={styles.input}
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
                 placeholder={c.namePlaceholder}
+                label={c.nameLabel}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="sd-onboard-sem">{c.semesterLabel}</label>
-              <input
+              <TextField
                 id="sd-onboard-sem"
                 className={styles.input}
                 value={draftSemester}
                 onChange={(e) => setDraftSemester(e.target.value)}
                 placeholder={c.semesterPlaceholder}
+                label={c.semesterLabel}
               />
             </div>
             <div className={styles.headerActions}>
@@ -441,40 +445,41 @@ export function StudentDashboardWorkspace() {
           </div>
           <div className={styles.formGrid}>
             <div className={styles.field}>
-              <label htmlFor="sd-pref-name">{c.nameLabel}</label>
-              <input
+              <TextField
                 id="sd-pref-name"
                 className={styles.input}
                 value={prefs.studentName}
                 onChange={(e) => updatePrefs((p) => ({ ...p, studentName: e.target.value }))}
                 placeholder={c.namePlaceholder}
+                label={c.nameLabel}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="sd-pref-sem">{c.semesterLabel}</label>
-              <input
+              <TextField
                 id="sd-pref-sem"
                 className={styles.input}
                 value={prefs.semesterLabel}
                 onChange={(e) => updatePrefs((p) => ({ ...p, semesterLabel: e.target.value }))}
                 placeholder={c.semesterPlaceholder}
+                label={c.semesterLabel}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="sd-pref-week">{c.weekStartLabel}</label>
-              <select
+              <CustomSelect
+                label={c.weekStartLabel}
+                layout="stacked"
                 id="sd-pref-week"
-                className={styles.select}
-                value={prefs.weekStartsOn}
-                onChange={(e) => {
-                  const val = Number(e.target.value) as 0 | 1;
+                value={String(prefs.weekStartsOn)}
+                onChange={(value) => {
+                  const val = Number(value) as 0 | 1;
                   updatePrefs((p) => ({ ...p, weekStartsOn: val }));
                   void refreshSnapshot(val);
                 }}
-              >
-                <option value={1}>{c.monday}</option>
-                <option value={0}>{c.sunday}</option>
-              </select>
+                options={[
+                  { value: String(1), label: c.monday },
+                  { value: String(0), label: c.sunday },
+                ]}
+              />
             </div>
           </div>
           <div className={styles.field}>
@@ -483,8 +488,7 @@ export function StudentDashboardWorkspace() {
               {(Object.keys(c.sectionNames) as Array<keyof DashboardSectionVisibility>).map(
                 (key) => (
                   <label key={key} className={styles.toggleItem}>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={prefs.visibleSections[key]}
                       onChange={() => handleToggleSection(key)}
                     />

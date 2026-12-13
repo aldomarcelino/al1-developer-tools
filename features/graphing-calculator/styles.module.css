@@ -60,15 +60,15 @@
   border-color: var(--selected-border);
 }
 
+.tabOptionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Mobile View Switcher */
 .mobileSwitcher {
   display: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 4px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-inset);
 }
 
 .mobileTab {
@@ -211,14 +211,11 @@
 .exprInput {
   width: 100%;
   min-width: 0;
-  height: 34px;
-  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 13px;
 }
 
 .exprInput:focus-visible {
@@ -492,7 +489,7 @@
   gap: 8px;
 }
 
-.settingsBounds label {
+.settingsBounds label:not([data-field-label]) {
   display: grid;
   gap: 3px;
   font-size: 11px;
@@ -501,14 +498,11 @@
 }
 
 .settingsBounds input {
-  height: 32px;
-  padding: 0 8px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 12px;
 }
 
 .settingsChecks {
@@ -663,7 +657,7 @@
   min-width: 0;
 }
 
-.fieldGrow {
+:where(.fieldGrow) {
   flex: 1 1 180px;
   min-width: 0;
   display: grid;
@@ -673,7 +667,7 @@
   color: var(--muted);
 }
 
-.fieldSmall {
+:where(.fieldSmall) {
   flex: 0 0 76px;
   width: 76px;
   min-width: 0;
@@ -690,14 +684,11 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  height: 38px;
-  padding: 0 10px;
   border-radius: 10px;
   border: 1.5px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 13px;
 }
 
 .rowBtns {
@@ -1056,14 +1047,11 @@
 
 .tableControls input {
   width: 78px;
-  height: 32px;
-  padding: 0 8px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 12px;
 }
 
 .tableExportBtns {
@@ -1080,14 +1068,11 @@
 
 .customXRow input {
   width: 150px;
-  height: 32px;
-  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 12px;
 }
 
 .tableScroll {
@@ -1288,7 +1273,7 @@
   }
 
   .mobileSwitcher {
-    display: grid;
+    display: flex;
   }
 
   .mobileHide {

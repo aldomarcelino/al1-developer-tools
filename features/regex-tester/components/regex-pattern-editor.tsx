@@ -1,4 +1,5 @@
 "use client";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { useRef } from "react";
 import { AlertCircle } from "lucide-react";
@@ -69,9 +70,8 @@ export function RegexPatternEditor({
 
         <div className={`regex-input-box ${Boolean(error) ? "has-error" : ""}`}>
           <span className="regex-slash">/</span>
-          <input
+          <TextField
             ref={patternInputRef}
-            type="text"
             className="regex-hero-input"
             value={pattern}
             onChange={(e) => {
@@ -82,6 +82,7 @@ export function RegexPatternEditor({
             placeholder={copy.patternPlaceholder}
             spellCheck={false}
             aria-label={copy.patternAria}
+            standalone
           />
           <span className="regex-slash">/</span>
 

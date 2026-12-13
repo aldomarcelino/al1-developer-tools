@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -276,16 +277,15 @@ export function CalendarView({
                 }))}
               />
             </div>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>{copy.detail.eventTitle}</span>
-              <input
-                className={styles.input}
-                required
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="e.g. Technical Interview"
-              />
-            </label>
+            <TextField
+              className={styles.input}
+              required
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="e.g. Technical Interview"
+              label={copy.detail.eventTitle}
+              fieldClassName={styles.field}
+            />
             <div className={styles.field}>
               <span className={styles.fieldLabel}>{copy.detail.eventType}</span>
               <CustomSelect
@@ -308,15 +308,14 @@ export function CalendarView({
                 variant="basic"
               />
             </div>
-            <label className={`${styles.field} ${styles.fieldFull}`}>
-              <span className={styles.fieldLabel}>{copy.detail.locationOrUrl}</span>
-              <input
-                className={styles.input}
-                value={newLocation}
-                onChange={(e) => setNewLocation(e.target.value)}
-                placeholder="https://meet.google.com/..."
-              />
-            </label>
+            <TextField
+              className={styles.input}
+              value={newLocation}
+              onChange={(e) => setNewLocation(e.target.value)}
+              placeholder="https://meet.google.com/..."
+              label={copy.detail.locationOrUrl}
+              fieldClassName={`${styles.field} ${styles.fieldFull}`}
+            />
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
             <ActionButton size="sm" variant="secondary" onClick={() => setAdding(false)}>

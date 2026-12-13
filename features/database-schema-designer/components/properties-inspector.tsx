@@ -128,7 +128,7 @@ export function PropertiesInspector({
           </div>
 
           <CustomSelect
-            variant="basic"
+            variant="compact"
             layout="stacked"
             className={s.fullSelect}
             label={copy.cardinalityLabel}
@@ -157,7 +157,7 @@ export function PropertiesInspector({
           )}
 
           <CustomSelect
-            variant="basic"
+            variant="compact"
             layout="stacked"
             className={s.fullSelect}
             label={copy.onDelete}
@@ -172,7 +172,7 @@ export function PropertiesInspector({
           />
 
           <CustomSelect
-            variant="basic"
+            variant="compact"
             layout="stacked"
             className={s.fullSelect}
             label={copy.onUpdate}
@@ -294,10 +294,9 @@ export function PropertiesInspector({
                 >
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                     <TextField
-                      variant="basic"
+                      variant="compact"
                       mono
                       fieldClassName={s.colNameField}
-                      className={s.compactFieldInput}
                       value={col.name}
                       aria-label={col.name}
                       onChange={(e) =>
@@ -308,7 +307,7 @@ export function PropertiesInspector({
                       }
                     />
                     <CustomSelect
-                      variant="basic"
+                      variant="compact"
                       className={s.colTypeSelect}
                       ariaLabel="Column type"
                       value={col.type}
@@ -422,9 +421,8 @@ export function PropertiesInspector({
 
                   {isActive && (
                     <TextField
-                      variant="basic"
+                      variant="compact"
                       mono
-                      className={s.compactFieldInput}
                       placeholder={copy.defaultPlaceholder}
                       value={col.defaultValue}
                       onChange={(e) =>

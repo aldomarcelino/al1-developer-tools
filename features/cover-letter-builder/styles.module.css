@@ -197,7 +197,7 @@
 }
 
 /* Form Elements */
-.field {
+:where(.field) {
   display: grid;
   gap: 5px;
   font-size: 12px;
@@ -222,19 +222,15 @@
 .select,
 .textarea {
   width: 100%;
-  min-height: 38px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 10px;
   background: var(--surface-inset);
   color: var(--text);
-  font: 600 13px / 1.45 var(--font-ui);
 }
 
 .textarea {
   min-height: 92px;
   resize: vertical;
-  font-weight: 500;
 }
 
 .input:focus,

@@ -1,5 +1,10 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NumberInput } from "@/components/ui/number-input";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -285,10 +290,7 @@ export function ContextualPanel({
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <div className={s.fieldGroup}>
-                <label className={s.fieldLabel} htmlFor="trim-in-input">
-                  Start
-                </label>
-                <input
+                <TextField
                   id="trim-in-input"
                   className={`${s.textInput} ${s.monoInput}`}
                   placeholder={formatTimestamp(selectedClip.inPoint, true)}
@@ -301,6 +303,7 @@ export function ContextualPanel({
                     }
                     setStartInput("");
                   }}
+                  label={"Start"}
                 />
                 <button
                   type="button"
@@ -319,10 +322,7 @@ export function ContextualPanel({
               </div>
 
               <div className={s.fieldGroup}>
-                <label className={s.fieldLabel} htmlFor="trim-out-input">
-                  End
-                </label>
-                <input
+                <TextField
                   id="trim-out-input"
                   className={`${s.textInput} ${s.monoInput}`}
                   placeholder={formatTimestamp(selectedClip.outPoint, true)}
@@ -339,6 +339,7 @@ export function ContextualPanel({
                     }
                     setEndInput("");
                   }}
+                  label={"End"}
                 />
                 <button
                   type="button"
@@ -360,8 +361,7 @@ export function ContextualPanel({
             {activeTool === "trim" && (
               <>
                 <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem" }}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={project.exportSettings.fastTrim}
                     onChange={(e) =>
                       onUpdateProject((p) => ({
@@ -415,18 +415,16 @@ export function ContextualPanel({
                 Every N seconds
               </button>
             </div>
-            <label className={s.fieldLabel}>
-              {splitMode === "equal" ? "Number of parts" : "Segment duration (seconds)"}
-              <input
-                type="number"
-                min={splitMode === "equal" ? 2 : 1}
-                max={splitMode === "equal" ? 20 : 600}
-                value={splitValue}
-                onChange={(e) => setSplitValue(Number(e.target.value) || 2)}
-                className={`${s.textInput} ${s.monoInput}`}
-                style={{ width: 90 }}
-              />
-            </label>
+            <NumberInput
+              min={splitMode === "equal" ? 2 : 1}
+              max={splitMode === "equal" ? 20 : 600}
+              value={splitValue}
+              onChange={(e) => setSplitValue(Number(e.target.value) || 2)}
+              className={`${s.textInput} ${s.monoInput}`}
+              style={{ width: 90 }}
+              label={splitMode === "equal" ? "Number of parts" : "Segment duration (seconds)"}
+              fieldClassName={s.fieldLabel}
+            />
 
             <div className={s.noticeBox}>
               <strong>Expected segments ({buildSegments().length}):</strong>
@@ -522,8 +520,7 @@ export function ContextualPanel({
                   </button>
                 ))}
               </div>
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 max={2000}
                 placeholder="Custom MB (e.g. 15)"
@@ -540,6 +537,7 @@ export function ContextualPanel({
                   }));
                 }}
                 className={`${s.textInput} ${s.monoInput}`}
+                aria-label="Custom MB (e.g. 15)"
               />
             </div>
 
@@ -699,34 +697,34 @@ export function ContextualPanel({
               ))}
             </div>
 
-            <label className={s.fieldLabel}>Resolution</label>
-            <select
-              className={s.selectInput}
+            <CustomSelect
+              label={"Resolution"}
+              layout="stacked"
               value={project.canvas.resolutionPreset}
-              onChange={(e) =>
+              onChange={(value) =>
                 onUpdateProject((p) => ({
                   ...p,
                   canvas: {
                     ...p.canvas,
-                    resolutionPreset: e.target.value as ResolutionPreset,
+                    resolutionPreset: value as ResolutionPreset,
                   },
                 }))
               }
-            >
-              <option value="original">Original (no upscaling)</option>
-              <option value="2160p">2160p / 4K</option>
-              <option value="1440p">1440p</option>
-              <option value="1080p">1080p</option>
-              <option value="720p">720p</option>
-              <option value="480p">480p</option>
-              <option value="360p">360p</option>
-              <option value="custom">Custom dimensions</option>
-            </select>
+              options={[
+                { value: "original", label: "Original (no upscaling)" },
+                { value: "2160p", label: "2160p / 4K" },
+                { value: "1440p", label: "1440p" },
+                { value: "1080p", label: "1080p" },
+                { value: "720p", label: "720p" },
+                { value: "480p", label: "480p" },
+                { value: "360p", label: "360p" },
+                { value: "custom", label: "Custom dimensions" },
+              ]}
+            />
 
             {project.canvas.resolutionPreset === "custom" && (
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                <input
-                  type="number"
+                <NumberInput
                   min={64}
                   max={3840}
                   value={project.canvas.customWidth}
@@ -739,8 +737,7 @@ export function ContextualPanel({
                   className={`${s.textInput} ${s.monoInput}`}
                   aria-label="Custom width"
                 />
-                <input
-                  type="number"
+                <NumberInput
                   min={64}
                   max={2160}
                   value={project.canvas.customHeight}
@@ -918,8 +915,7 @@ export function ContextualPanel({
             </div>
 
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem" }}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={project.exportSettings.gifLoop}
                 onChange={(e) =>
                   onUpdateProject((p) => ({
@@ -996,8 +992,7 @@ export function ContextualPanel({
             ) : (
               <>
                 <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem" }}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={selectedClip.muted || !project.exportSettings.includeAudio}
                     onChange={(e) => {
                       const mute = e.target.checked;
@@ -1014,8 +1009,7 @@ export function ContextualPanel({
                 <label className={s.fieldLabel}>
                   Clip Volume ({Math.round(selectedClip.volume * 100)}%)
                 </label>
-                <input
-                  type="range"
+                <RangeInput
                   min={0}
                   max={2}
                   step={0.05}
@@ -1060,18 +1054,16 @@ export function ContextualPanel({
             </div>
 
             {frameMode !== "current" && (
-              <label className={s.fieldLabel}>
-                {frameMode === "interval" ? "Interval (seconds)" : "Number of frames"}
-                <input
-                  type="number"
-                  min={1}
-                  max={40}
-                  value={frameParam}
-                  onChange={(e) => setFrameParam(Number(e.target.value) || 4)}
-                  className={`${s.textInput} ${s.monoInput}`}
-                  style={{ width: 90 }}
-                />
-              </label>
+              <NumberInput
+                min={1}
+                max={40}
+                value={frameParam}
+                onChange={(e) => setFrameParam(Number(e.target.value) || 4)}
+                className={`${s.textInput} ${s.monoInput}`}
+                style={{ width: 90 }}
+                label={frameMode === "interval" ? "Interval (seconds)" : "Number of frames"}
+                fieldClassName={s.fieldLabel}
+              />
             )}
 
             <div className={s.presetChips}>
@@ -1219,7 +1211,7 @@ export function ContextualPanel({
 
                 {ov.kind === "text" && (
                   <>
-                    <input
+                    <TextField
                       className={s.textInput}
                       value={ov.text}
                       onChange={(e) =>
@@ -1230,6 +1222,7 @@ export function ContextualPanel({
                           ),
                         }))
                       }
+                      standalone
                     />
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                       <input
@@ -1245,8 +1238,7 @@ export function ContextualPanel({
                         }
                         aria-label="Text color"
                       />
-                      <input
-                        type="number"
+                      <NumberInput
                         min={14}
                         max={120}
                         value={ov.fontSize}
@@ -1269,8 +1261,7 @@ export function ContextualPanel({
 
                 <label className={s.fieldLabel}>
                   Opacity ({Math.round(ov.opacity * 100)}%)
-                  <input
-                    type="range"
+                  <RangeInput
                     min={0.1}
                     max={1}
                     step={0.05}
@@ -1365,8 +1356,7 @@ export function ContextualPanel({
             {project.subtitles.length > 0 && (
               <>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <input
-                    type="number"
+                  <NumberInput
                     step={0.1}
                     value={subShift}
                     onChange={(e) => setSubShift(Number(e.target.value) || 0)}
@@ -1388,17 +1378,21 @@ export function ContextualPanel({
                 </div>
 
                 <div style={{ display: "flex", gap: 6 }}>
-                  <input
+                  <TextField
                     className={s.textInput}
                     placeholder="Find..."
                     value={subSearch}
                     onChange={(e) => setSubSearch(e.target.value)}
+                    standalone
+                    aria-label="Find..."
                   />
-                  <input
+                  <TextField
                     className={s.textInput}
                     placeholder="Replace..."
                     value={subReplace}
                     onChange={(e) => setSubReplace(e.target.value)}
+                    standalone
+                    aria-label="Replace..."
                   />
                   <button
                     type="button"
@@ -1415,8 +1409,7 @@ export function ContextualPanel({
                 </div>
 
                 <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem" }}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={project.exportSettings.burnSubtitles}
                     onChange={(e) =>
                       onUpdateProject((p) => ({
@@ -1463,7 +1456,7 @@ export function ContextualPanel({
                           <Trash2 size={12} />
                         </button>
                       </div>
-                      <textarea
+                      <TextAreaField
                         rows={2}
                         className={s.textareaInput}
                         value={seg.text}
@@ -1475,6 +1468,7 @@ export function ContextualPanel({
                             ),
                           }))
                         }
+                        standalone
                       />
                     </div>
                   ))}
@@ -1504,8 +1498,7 @@ export function ContextualPanel({
             </div>
             <label className={s.fieldLabel}>
               Brightness ({selectedClip.adjustments.brightness.toFixed(2)})
-              <input
-                type="range"
+              <RangeInput
                 min={-0.4}
                 max={0.4}
                 step={0.05}
@@ -1520,8 +1513,7 @@ export function ContextualPanel({
             </label>
             <label className={s.fieldLabel}>
               Contrast ({selectedClip.adjustments.contrast.toFixed(2)})
-              <input
-                type="range"
+              <RangeInput
                 min={0.5}
                 max={1.5}
                 step={0.05}
@@ -1536,8 +1528,7 @@ export function ContextualPanel({
             </label>
             <label className={s.fieldLabel}>
               Saturation ({selectedClip.adjustments.saturation.toFixed(2)})
-              <input
-                type="range"
+              <RangeInput
                 min={0}
                 max={2}
                 step={0.05}
@@ -1551,8 +1542,7 @@ export function ContextualPanel({
               />
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem" }}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selectedClip.adjustments.grayscale}
                 onChange={(e) =>
                   onUpdateClip(selectedClip.id, (c) => ({

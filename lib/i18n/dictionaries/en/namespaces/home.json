@@ -58,7 +58,7 @@
   },
   "smartDrop": {
     "title": "Drop a file to find the right tool",
-    "description": "Files stay on this device.",
+    "description": "PDF, images, JSON, CSV, video, or ZIP.",
     "label": "Smart file routing",
     "buttonLabel": "Choose files",
     "chooseAction": "Choose an action",

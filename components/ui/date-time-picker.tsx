@@ -3,6 +3,8 @@
 import { useId } from "react";
 import { DatePicker } from "./date-picker";
 import { TimePicker } from "./time-picker";
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
 import styles from "./date-time-picker.module.css";
 
 export interface DateTimePickerProps {
@@ -20,7 +22,7 @@ export interface DateTimePickerProps {
   timeLabel?: string;
   containerClassName?: string;
   id?: string;
-  variant?: "default" | "basic";
+  variant?: FieldVariant;
 }
 
 function splitDateTime(value: string): { datePart: string; timePart: string } {
@@ -84,14 +86,14 @@ export function DateTimePicker({
   return (
     <fieldset
       id={groupId}
-      className={`${styles.root} ${containerClassName}`.trim()}
+      className={`${fieldStyles.field} ${styles.root} ${containerClassName}`.trim()}
       aria-describedby={
         [hint ? `${groupId}-hint` : "", error ? `${groupId}-error` : ""]
           .filter(Boolean)
           .join(" ") || undefined
       }
     >
-      <legend className={styles.label}>
+      <legend data-field-label="" className={`${fieldStyles.label} ${styles.legend}`}>
         {label}
         {required ? " *" : ""}
       </legend>
@@ -102,6 +104,7 @@ export function DateTimePicker({
           value={datePart}
           onChange={handleDateChange}
           required={required}
+          aria-invalid={error ? true : undefined}
           disabled={disabled}
           readOnly={readOnly}
           locale={locale}
@@ -113,6 +116,7 @@ export function DateTimePicker({
           value={timePart}
           onChange={handleTimeChange}
           required={required}
+          aria-invalid={error ? true : undefined}
           disabled={disabled}
           readOnly={readOnly}
           variant={variant}

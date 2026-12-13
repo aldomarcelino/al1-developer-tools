@@ -58,7 +58,7 @@
   },
   "smartDrop": {
     "title": "Bingung mulai dari mana? Seret file ke sini.",
-    "description": "File tetap berada di perangkat ini.",
+    "description": "PDF, gambar, JSON, CSV, video, atau ZIP.",
     "label": "Pencari alat berdasarkan jenis file",
     "buttonLabel": "Pilih file",
     "chooseAction": "Pilih tindakan",

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -417,12 +418,15 @@ export function TrackerWorkspace() {
             <div className={styles.filterBar} role="search">
               <div className={styles.searchWrap}>
                 <Search size={15} className={styles.searchIcon} />
-                <input
+                <TextField
                   type="search"
+                  variant="compact"
                   className={styles.searchInput}
                   placeholder={copy.filters.searchPlaceholder}
                   value={filters.query}
                   onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
+                  standalone
+                  aria-label={copy.filters.searchPlaceholder}
                 />
               </div>
 

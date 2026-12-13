@@ -67,7 +67,7 @@ export function SchemaExplorer({
       <div className={s.searchBox}>
         <Search size={13} className={s.searchIcon} aria-hidden="true" />
         <TextField
-          variant="basic"
+          variant="compact"
           className={s.searchInput}
           placeholder={copy.searchPlaceholder}
           value={query}

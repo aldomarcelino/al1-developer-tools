@@ -1,3 +1,4 @@
+import { TextField } from "@/components/ui/text-field";
 import { cloneElement, useId, useMemo, useRef, useState, type ReactElement } from "react";
 import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -276,7 +277,7 @@ export function AcademicForm({
               .map((item) => (
                 <div key={item.id} className={styles.editRow}>
                   <Field label={t("requirementName")}>
-                    <input
+                    <TextField
                       value={item.title}
                       required
                       maxLength={120}
@@ -290,6 +291,7 @@ export function AcademicForm({
                           )
                         )
                       }
+                      standalone
                     />
                   </Field>
                   <CustomSelect
@@ -413,7 +415,7 @@ export function AcademicForm({
                 <div className={styles.customItem} key={item.id}>
                   <div className={styles.editRow}>
                     <Field label={t("taskName")}>
-                      <input
+                      <TextField
                         value={item.title}
                         required
                         maxLength={120}
@@ -427,6 +429,7 @@ export function AcademicForm({
                             )
                           )
                         }
+                        standalone
                       />
                     </Field>
                     <NumberField

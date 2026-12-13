@@ -366,8 +366,7 @@ export function NoteImageView({
       </div>
 
       <div className="note-image-caption-box" contentEditable={false}>
-        <input
-          type="text"
+        <TextField
           className="note-image-caption-input"
           placeholder={c.captionPlaceholder}
           value={caption}
@@ -377,6 +376,8 @@ export function NoteImageView({
             updateAttributes({ alt: next || null, title: next || null });
           }}
           onClick={(e) => e.stopPropagation()}
+          standalone
+          aria-label={c.captionPlaceholder}
         />
       </div>
 
@@ -1026,7 +1027,7 @@ function NotesFormattingToolbar({
   return (
     <div className="notes-format-toolbar" role="toolbar" aria-label={c.textFormattingAria}>
       <CustomSelect
-        variant="basic"
+        variant="compact"
         ariaLabel={c.textStyleAria}
         value={state.style}
         onChange={(value) => {

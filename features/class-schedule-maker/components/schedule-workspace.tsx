@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
@@ -343,8 +344,7 @@ export function ScheduleWorkspace() {
               label: s.settings.name,
             }))}
           />
-          <input
-            type="text"
+          <TextField
             className={styles.input}
             style={{ width: "165px", height: "36px" }}
             aria-label={w.scheduleNameAria}
@@ -358,6 +358,7 @@ export function ScheduleWorkspace() {
                 false
               )
             }
+            standalone
           />
           <ActionButton size="sm" iconOnly title={w.newScheduleTitle} onClick={() => handleCreateSchedule(false)}>
             <Plus size={14} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import React, { useState } from "react";
 import { Copy, Trash2, X } from "lucide-react";
 import { COURSE_PALETTE } from "../lib/templates";
@@ -229,12 +230,8 @@ export function ClassEditorModal({
         )}
 
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="cls-name">
-            {academicMode === "school" ? ed.subjectNameRequired : ed.courseNameRequired}
-          </label>
-          <input
+          <TextField
             id="cls-name"
-            type="text"
             className={styles.input}
             placeholder={ed.namePlaceholder}
             value={courseName}
@@ -243,6 +240,7 @@ export function ClassEditorModal({
               setError("");
             }}
             autoFocus
+            label={academicMode === "school" ? ed.subjectNameRequired : ed.courseNameRequired}
           />
         </div>
 
@@ -303,41 +301,36 @@ export function ClassEditorModal({
           <div className={styles.field} style={{ gap: "10px" }}>
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-room">{ed.room}</label>
-                <input
+                <TextField
                   id="cls-room"
-                  type="text"
                   className={styles.input}
                   placeholder={ed.roomPlaceholder}
                   value={room}
                   onChange={(e) => setRoom(e.target.value)}
+                  label={ed.room}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-lecturer">
-                  {academicMode === "school" ? ed.teacher : ed.lecturer}
-                </label>
-                <input
+                <TextField
                   id="cls-lecturer"
-                  type="text"
                   className={styles.input}
                   placeholder={ed.lecturerPlaceholder}
                   value={lecturer}
                   onChange={(e) => setLecturer(e.target.value)}
+                  label={academicMode === "school" ? ed.teacher : ed.lecturer}
                 />
               </div>
 
               {academicMode !== "school" && (
                 <>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="cls-code">{ed.courseCode}</label>
-                    <input
+                    <TextField
                       id="cls-code"
-                      type="text"
                       className={styles.input}
                       placeholder={ed.courseCodePlaceholder}
                       value={courseCode}
                       onChange={(e) => setCourseCode(e.target.value)}
+                      label={ed.courseCode}
                     />
                   </div>
                   <div className={styles.field}>
@@ -365,60 +358,56 @@ export function ClassEditorModal({
                 }))}
               />
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-group">{ed.classGroup}</label>
-                <input
+                <TextField
                   id="cls-group"
-                  type="text"
                   className={styles.input}
                   placeholder={ed.classGroupPlaceholder}
                   value={classGroup}
                   onChange={(e) => setClassGroup(e.target.value)}
+                  label={ed.classGroup}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-building">{ed.building}</label>
-                <input
+                <TextField
                   id="cls-building"
-                  type="text"
                   className={styles.input}
                   placeholder={ed.buildingPlaceholder}
                   value={building}
                   onChange={(e) => setBuilding(e.target.value)}
+                  label={ed.building}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="cls-campus">{ed.campus}</label>
-                <input
+                <TextField
                   id="cls-campus"
-                  type="text"
                   className={styles.input}
                   value={campus}
                   onChange={(e) => setCampus(e.target.value)}
+                  label={ed.campus}
                 />
               </div>
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="cls-url">{ed.meetingUrl}</label>
-              <input
+              <TextField
                 id="cls-url"
                 type="url"
                 className={styles.input}
                 placeholder="https://..."
                 value={meetingUrl}
                 onChange={(e) => setMeetingUrl(e.target.value)}
+                label={ed.meetingUrl}
               />
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="cls-notes">{ed.notes}</label>
-              <input
+              <TextField
                 id="cls-notes"
-                type="text"
                 className={styles.input}
                 placeholder={ed.notesPlaceholder}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                label={ed.notes}
               />
             </div>
 

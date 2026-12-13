@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberInput } from "@/components/ui/number-input";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -130,7 +131,6 @@ export function TaskEditorModal({
         </div>
 
         <TextField
-          variant="basic"
           label={t.title}
           type="text"
           required
@@ -141,16 +141,13 @@ export function TaskEditorModal({
 
         <div className={styles.fieldGrid}>
           <DatePicker
-            variant="basic"
             label={t.dueDate}
             value={dueDate}
             onChange={(value) => setDueDate(value)}
             locale={locale}
           />
-          <TextField
-            variant="basic"
+          <NumberInput
             label={t.estimatedDurationMin}
-            type="number"
             min={5}
             max={720}
             step={5}
@@ -158,7 +155,6 @@ export function TaskEditorModal({
             onChange={(e) => setEstimatedMinutes(parseInt(e.target.value, 10) || 30)}
           />
           <CustomSelect
-            variant="basic"
             label={t.category}
             value={categoryId}
             onChange={(value) => setCategoryId(value)}
@@ -171,7 +167,6 @@ export function TaskEditorModal({
             ]}
           />
           <CustomSelect
-            variant="basic"
             label={t.priority}
             value={priority}
             onChange={(value) => setPriority(value as Priority)}
@@ -198,7 +193,6 @@ export function TaskEditorModal({
         {showAdvanced && (
           <>
             <CustomSelect
-              variant="basic"
               label={t.status}
               value={status}
               onChange={(value) => setStatus(value as TaskStatus)}
@@ -212,7 +206,6 @@ export function TaskEditorModal({
             />
 
             <TextAreaField
-              variant="basic"
               label={t.descriptionNotes}
               className={styles.notesTextarea}
               value={notes || description}
@@ -226,7 +219,6 @@ export function TaskEditorModal({
               <span>{t.subtasks}</span>
               <div style={{ display: "flex", gap: 6 }}>
                 <TextField
-                  variant="basic"
                   type="text"
                   placeholder={t.subtaskPlaceholder}
                   value={subDraft}
@@ -495,7 +487,6 @@ export function BlockEditorModal({
         </div>
 
         <TextField
-          variant="basic"
           label={t.title}
           type="text"
           required
@@ -506,7 +497,6 @@ export function BlockEditorModal({
 
         <div className={styles.fieldGrid}>
           <DatePicker
-            variant="basic"
             label={t.date}
             required
             value={date}
@@ -514,7 +504,6 @@ export function BlockEditorModal({
             locale={locale}
           />
           <CustomSelect
-            variant="basic"
             label={t.category}
             value={categoryId}
             onChange={(value) => setCategoryId(value)}
@@ -544,13 +533,11 @@ export function BlockEditorModal({
         {!allDay && (
           <div className={styles.fieldGrid}>
             <TimePicker
-              variant="basic"
               label={t.startTime}
               value={startStr}
               onChange={(value) => setStartStr(value)}
             />
             <TimePicker
-              variant="basic"
               label={t.endTime}
               value={endStr}
               onChange={(value) => setEndStr(value)}
@@ -559,7 +546,6 @@ export function BlockEditorModal({
         )}
 
         <CustomSelect
-          variant="basic"
           label={t.recurrence}
           value={freq}
           onChange={(value) => setFreq(value as "none" | RecurrenceFreq)}
@@ -579,7 +565,6 @@ export function BlockEditorModal({
 
         {occurrence?.isRecurring && (
           <CustomSelect
-            variant="basic"
             label={t.applyChangesTo}
             value={scope}
             onChange={(value) => setScope(value as RecurrenceEditScope)}
@@ -595,7 +580,6 @@ export function BlockEditorModal({
         )}
 
         <TextAreaField
-          variant="basic"
           label={t.notes}
           className={styles.notesTextarea}
           value={notes}

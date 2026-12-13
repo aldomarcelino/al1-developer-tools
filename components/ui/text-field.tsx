@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, type ComponentPropsWithRef, type ReactNode } from "react";
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
 import styles from "./text-field.module.css";
 
-export type TextFieldVariant = "default" | "basic";
+export type TextFieldVariant = FieldVariant;
 
 type FieldCopy = {
   label?: ReactNode;
@@ -11,6 +13,8 @@ type FieldCopy = {
   hint?: ReactNode;
   error?: string | null;
   fieldClassName?: string;
+  /** Render without a wrapper when the caller already owns the field layout. */
+  standalone?: boolean;
   mono?: boolean;
   variant?: TextFieldVariant;
 };
@@ -48,14 +52,22 @@ function FieldFrame({
   const description = [errorId, hintId, describedBy].filter(Boolean).join(" ");
 
   return (
-    <div className={[styles.field, fieldClassName].filter(Boolean).join(" ")}>
+    <div
+      className={[fieldStyles.field, styles.field, fieldClassName]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {label && (
-        <span
+        <label
+          data-field-label=""
           id={labelId}
-          className={[styles.label, hideLabel && styles.srOnly].filter(Boolean).join(" ")}
+          htmlFor={controlId}
+          className={[fieldStyles.label, hideLabel && styles.srOnly]
+            .filter(Boolean)
+            .join(" ")}
         >
           {label}
-        </span>
+        </label>
       )}
       {children({
         id: controlId,
@@ -79,32 +91,37 @@ export function TextField({
   hint,
   error,
   fieldClassName,
+  standalone = false,
   mono,
   variant = "default",
   id,
   className,
+  "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
 }: TextFieldProps) {
+  const renderControl = (control: Partial<FieldControlProps>) => (
+    <input
+      autoComplete="off"
+      {...props}
+      {...control}
+      aria-labelledby={control["aria-labelledby"] ?? labelledBy}
+      aria-invalid={control["aria-invalid"] ?? invalid}
+      data-field-variant={variant}
+      className={[fieldStyles.control, styles.control, mono && styles.mono, className]
+        .filter(Boolean)
+        .join(" ")}
+    />
+  );
+
+  if (standalone && !label && !hint && !error && !fieldClassName) {
+    return renderControl({ id, "aria-describedby": describedBy });
+  }
+
   return (
     <FieldFrame {...{ label, hideLabel, hint, error, fieldClassName, id, describedBy }}>
-      {(control) => (
-        <input
-          autoComplete="off"
-          {...props}
-          {...control}
-          aria-invalid={control["aria-invalid"] ?? invalid}
-          className={[
-            styles.control,
-            variant === "basic" && styles.basic,
-            mono && styles.mono,
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-      )}
+      {renderControl}
     </FieldFrame>
   );
 }
@@ -115,32 +132,37 @@ export function TextAreaField({
   hint,
   error,
   fieldClassName,
+  standalone = false,
   mono,
   variant = "default",
   id,
   className,
+  "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
 }: TextAreaFieldProps) {
+  const renderControl = (control: Partial<FieldControlProps>) => (
+    <textarea
+      autoComplete="off"
+      {...props}
+      {...control}
+      aria-labelledby={control["aria-labelledby"] ?? labelledBy}
+      aria-invalid={control["aria-invalid"] ?? invalid}
+      data-field-variant={variant}
+      className={[fieldStyles.control, styles.control, mono && styles.mono, className]
+        .filter(Boolean)
+        .join(" ")}
+    />
+  );
+
+  if (standalone && !label && !hint && !error && !fieldClassName) {
+    return renderControl({ id, "aria-describedby": describedBy });
+  }
+
   return (
     <FieldFrame {...{ label, hideLabel, hint, error, fieldClassName, id, describedBy }}>
-      {(control) => (
-        <textarea
-          autoComplete="off"
-          {...props}
-          {...control}
-          aria-invalid={control["aria-invalid"] ?? invalid}
-          className={[
-            styles.control,
-            variant === "basic" && styles.basic,
-            mono && styles.mono,
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
-      )}
+      {renderControl}
     </FieldFrame>
   );
 }

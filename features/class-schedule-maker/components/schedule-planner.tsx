@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -273,7 +274,7 @@ export function SchedulePlanner({
 
             <div className={styles.toolbarGroup}>
               <Search size={14} color="var(--muted)" aria-hidden="true" />
-              <input
+              <TextField
                 type="search"
                 className={styles.input}
                 style={{ flex: 1, height: "34px" }}
@@ -281,6 +282,7 @@ export function SchedulePlanner({
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
                 aria-label={p.searchAria}
+                standalone
               />
             </div>
 
@@ -347,44 +349,40 @@ export function SchedulePlanner({
                   ]}
                 />
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="set-student">{p.studentName}</label>
-                  <input
+                  <TextField
                     id="set-student"
-                    type="text"
                     className={styles.input}
                     value={settings.studentName ?? ""}
                     onChange={(e) => updateSettings({ studentName: e.target.value })}
+                    label={p.studentName}
                   />
                 </div>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="set-inst">{p.institution}</label>
-                  <input
+                  <TextField
                     id="set-inst"
-                    type="text"
                     className={styles.input}
                     value={settings.institution ?? ""}
                     onChange={(e) => updateSettings({ institution: e.target.value })}
+                    label={p.institution}
                   />
                 </div>
                 <div className={styles.grid2}>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="set-sem">{p.semester}</label>
-                    <input
+                    <TextField
                       id="set-sem"
-                      type="text"
                       className={styles.input}
                       value={settings.semester ?? ""}
                       onChange={(e) => updateSettings({ semester: e.target.value })}
+                      label={p.semester}
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="set-yr">{p.academicYear}</label>
-                    <input
+                    <TextField
                       id="set-yr"
-                      type="text"
                       className={styles.input}
                       value={settings.academicYear ?? ""}
                       onChange={(e) => updateSettings({ academicYear: e.target.value })}
+                      label={p.academicYear}
                     />
                   </div>
                 </div>

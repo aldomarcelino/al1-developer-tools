@@ -133,54 +133,46 @@ export function DateSettings({
             })}
           </div>
         </fieldset>
-        <div className={styles.selectField}>
-          <span className={styles.selectLabel}>{copy.holidayCountry}</span>
-          <SearchableSelect
-            value={countryCode}
-            variant="basic"
-            ariaLabel={copy.holidayCountry}
-            placeholder={copy.selectCountry}
-            searchLabel={copy.searchCountry}
-            searchPlaceholder={copy.searchCountry}
-            emptyMessage={copy.noLocationsFound}
-            options={
-              countryCode
-                ? [{ value: "", label: copy.noCalendar }, ...countryOptions]
-                : countryOptions
-            }
-            disabled={!catalog}
-            onChange={(value) =>
-              onChange({
-                ...settings,
-                countryCode: value,
-                subdivisionCode: "",
-                excludePublicHolidays: Boolean(value),
-                excludeCollectiveLeave: false,
-              })
-            }
-          />
-        </div>
+        <SearchableSelect
+          value={countryCode}
+          label={copy.holidayCountry}
+          placeholder={copy.selectCountry}
+          searchLabel={copy.searchCountry}
+          searchPlaceholder={copy.searchCountry}
+          emptyMessage={copy.noLocationsFound}
+          options={
+            countryCode
+              ? [{ value: "", label: copy.noCalendar }, ...countryOptions]
+              : countryOptions
+          }
+          disabled={!catalog}
+          onChange={(value) =>
+            onChange({
+              ...settings,
+              countryCode: value,
+              subdivisionCode: "",
+              excludePublicHolidays: Boolean(value),
+              excludeCollectiveLeave: false,
+            })
+          }
+        />
         {regions.data?.data.length ? (
-          <div className={styles.selectField}>
-            <span className={styles.selectLabel}>{copy.subdivision}</span>
-            <SearchableSelect
-              value={settings.subdivisionCode}
-              variant="basic"
-              ariaLabel={copy.subdivision}
-              searchLabel={copy.searchSubdivision}
-              searchPlaceholder={copy.searchSubdivision}
-              emptyMessage={copy.noLocationsFound}
-              options={[
-                { value: "", label: copy.nationwide },
-                ...regions.data.data.map(({ code, name }) => ({
-                  value: code,
-                  label: name,
-                  keywords: [code],
-                })),
-              ]}
-              onChange={(value) => set("subdivisionCode", value)}
-            />
-          </div>
+          <SearchableSelect
+            value={settings.subdivisionCode}
+            label={copy.subdivision}
+            searchLabel={copy.searchSubdivision}
+            searchPlaceholder={copy.searchSubdivision}
+            emptyMessage={copy.noLocationsFound}
+            options={[
+              { value: "", label: copy.nationwide },
+              ...regions.data.data.map(({ code, name }) => ({
+                value: code,
+                label: name,
+                keywords: [code],
+              })),
+            ]}
+            onChange={(value) => set("subdivisionCode", value)}
+          />
         ) : null}
         {(countries.loading || regions.loading) && (
           <p role="status" className={styles.hintText}>

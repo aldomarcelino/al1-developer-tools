@@ -145,8 +145,7 @@ export function SimulateRetakePanel({
               <h2 className={styles.sectionTitle}>{c.whatIfTitle}</h2>
               {courseSemesters.length > 0 && activeSimSem ? (
                 <CustomSelect
-                  variant="basic"
-                  className={styles.compactSelect}
+                  variant="compact"
                   ariaLabel={c.selectSemester}
                   value={activeSimSem.id}
                   onChange={(id) => {
@@ -190,8 +189,7 @@ export function SimulateRetakePanel({
                         {crs.grade})
                       </span>
                       <CustomSelect
-                        variant="basic"
-                        className={styles.compactSelect}
+                        variant="compact"
                         ariaLabel={crs.name}
                         value={currentVal}
                         onChange={(v) =>
@@ -243,12 +241,11 @@ export function SimulateRetakePanel({
                 {activeScenario.extraCourses.map((ext) => (
                   <div key={ext.id} className={styles.opportunityRow}>
                     <TextField
-                      variant="basic"
+                      variant="compact"
                       hideLabel
                       label={t.gpaIpkSimulator.transcript.courseName}
                       placeholder={t.gpaIpkSimulator.transcript.courseNamePlaceholder}
                       value={ext.name}
-                      fieldClassName={styles.compactInput}
                       onChange={(e) =>
                         updateActiveScenario({
                           extraCourses: activeScenario.extraCourses.map((item) =>
@@ -274,8 +271,7 @@ export function SimulateRetakePanel({
                         }
                       />
                       <CustomSelect
-                        variant="basic"
-                        className={styles.compactSelect}
+                        variant="compact"
                         value={ext.grade}
                         onChange={(v) =>
                           updateActiveScenario({
@@ -433,8 +429,7 @@ export function SimulateRetakePanel({
               <label className={styles.stackCol} style={{ gap: 4 }}>
                 <span className={styles.kicker}>{c.origGrade}</span>
                 <CustomSelect
-                  variant="basic"
-                  className={styles.compactSelect}
+                  variant="compact"
                   value={origGrade}
                   onChange={setOrigGrade}
                   options={gradeOptions}
@@ -452,8 +447,7 @@ export function SimulateRetakePanel({
               <label className={styles.stackCol} style={{ gap: 4 }}>
                 <span className={styles.kicker}>{c.retakeGrade}</span>
                 <CustomSelect
-                  variant="basic"
-                  className={styles.compactSelect}
+                  variant="compact"
                   value={retakeGrade}
                   onChange={setRetakeGrade}
                   options={gradeOptions}

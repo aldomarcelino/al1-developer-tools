@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import { Maximize2, Minimize2, RefreshCw, ZoomIn, ZoomOut } from "lucide-react";
 import { BRAND_COLORS } from "@/lib/brand-colors";
@@ -186,12 +187,13 @@ export function DocumentPreview({
           {/* Greeting */}
           <div style={{ marginBottom: `${doc.styling.paragraphSpacingPx}px`, fontWeight: 700 }}>
             {editingId === "greeting" ? (
-              <input
+              <TextField
                 className={local.input}
                 value={doc.greeting}
                 autoFocus
                 onBlur={() => setEditingId(null)}
                 onChange={(e) => onEditGreeting(e.target.value)}
+                standalone
               />
             ) : (
               <div
@@ -278,12 +280,13 @@ export function DocumentPreview({
           {/* Sign-off & Signature */}
           <div style={{ marginTop: "18px" }}>
             {editingId === "signOff" ? (
-              <input
+              <TextField
                 className={local.input}
                 value={doc.signOff}
                 autoFocus
                 onBlur={() => setEditingId(null)}
                 onChange={(e) => onEditSignOff(e.target.value)}
+                standalone
               />
             ) : (
               <div

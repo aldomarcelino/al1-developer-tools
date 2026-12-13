@@ -122,7 +122,6 @@ export function QuickAddModal({
         </div>
 
         <TextField
-          variant="basic"
           label={t.describeATaskOrEvent}
           type="text"
           autoFocus
@@ -174,7 +173,6 @@ export function QuickAddModal({
 
         <div className={styles.fieldGrid}>
           <CustomSelect
-            variant="basic"
             label={t.type}
             value={kind}
             onChange={(value) => setKind(value as "auto" | "task" | "event")}
@@ -187,7 +185,6 @@ export function QuickAddModal({
           />
 
           <CustomSelect
-            variant="basic"
             label={t.category}
             value={categoryId}
             onChange={(value) => setCategoryId(value)}
@@ -201,7 +198,6 @@ export function QuickAddModal({
           />
 
           <DatePicker
-            variant="basic"
             label={t.dateOptional}
             value={manualDate}
             onChange={(value) => {
@@ -212,7 +208,6 @@ export function QuickAddModal({
           />
 
           <CustomSelect
-            variant="basic"
             label={t.priority}
             value={priority}
             onChange={(value) => setPriority(value as Priority)}

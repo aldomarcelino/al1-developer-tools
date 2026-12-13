@@ -40,11 +40,20 @@
     color: var(--surface);
     letter-spacing: 0.005em;
     paint-order: stroke fill;
-    -webkit-text-stroke: clamp(1.5px, 0.03em, 2.5px) var(--text);
+    -webkit-text-stroke: clamp(2.5px, 0.048em, 4px) var(--text);
+    /* text-shadow: 0.04em 0.055em 0 var(--text); */
   }
 
   .headlineAccent {
-    -webkit-text-stroke-color: light-dark(var(--ink), color-mix(in srgb, var(--palette-green) 24%, #ffffff));
+    -webkit-text-stroke-color: light-dark(
+      var(--ink),
+      color-mix(in srgb, var(--palette-green) 24%, #ffffff)
+    );
+    /* text-shadow: 0.04em 0.055em 0
+      light-dark(
+        var(--ink),
+        color-mix(in srgb, var(--palette-green) 24%, #ffffff)
+      ); */
   }
 }
 

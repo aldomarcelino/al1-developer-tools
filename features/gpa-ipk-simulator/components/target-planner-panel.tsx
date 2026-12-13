@@ -348,8 +348,7 @@ export function TargetPlannerPanel({
           {courseSemesters.length > 0 && activeSem ? (
             <div className={styles.toolbarGroup}>
               <CustomSelect
-                variant="basic"
-                className={styles.compactSelect}
+                variant="compact"
                 ariaLabel={c.combSemester}
                 value={activeSem.id}
                 onChange={(id) => {
@@ -410,8 +409,7 @@ export function TargetPlannerPanel({
                 <div key={crs.id} className={styles.comboChip}>
                   <span>{crs.name || crs.code || "Course"} ({crs.credits})</span>
                   <CustomSelect
-                    variant="basic"
-                    className={styles.compactSelect}
+                    variant="compact"
                     ariaLabel={crs.name || crs.code || "Grade"}
                     value={lockedGrades[crs.id] ?? ""}
                     onChange={(v) =>

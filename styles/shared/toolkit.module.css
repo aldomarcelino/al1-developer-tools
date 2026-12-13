@@ -44,8 +44,8 @@
   font-weight: 600;
   min-width: 0;
 }
-.field input:not([type="color"], [type="checkbox"], [type="range"]),
-.field textarea {
+.field input:not([data-field-variant], [type="color"], [type="checkbox"], [type="range"]),
+.field textarea:not([data-field-variant]) {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -61,12 +61,12 @@
     border-color 150ms ease,
     box-shadow 150ms ease;
 }
-.field textarea {
+.field textarea:not([data-field-variant]) {
   min-height: 110px;
   font-family: var(--font-code);
   resize: vertical;
 }
-.toolkit :is(input, textarea):focus-visible {
+.toolkit :is(input, textarea):not([data-field-variant]):focus-visible {
   outline: none;
   border-color: var(--focus-ring);
   box-shadow: inset 0 0 0 1px var(--focus-ring);

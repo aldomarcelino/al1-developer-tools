@@ -93,11 +93,6 @@
   flex-wrap: wrap;
 }
 
-.editorToolbar .scriptTitle {
-  font-size: 1rem;
-  font-weight: 800;
-}
-
 .findReplace {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -264,20 +259,14 @@
 
 .input {
   width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--tp-inset);
   color: var(--tp-ink);
-  font-family: inherit;
-  font-size: 0.85rem;
 }
 
 textarea.editorTextarea {
   min-height: clamp(340px, 52dvh, 660px);
-  padding: clamp(14px, 2.5vw, 24px);
-  font-size: 1rem;
   line-height: 1.75;
 }
 

@@ -502,13 +502,10 @@
 .selectInput,
 .textareaInput {
   width: 100%;
-  padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--surface-inset);
   color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 0.84rem;
 }
 
 .monoInput {

@@ -203,17 +203,6 @@
   padding-top: 4px;
 }
 
-.selectField {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.selectLabel {
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
 .excludedDates {
   margin-top: 4px;
 }

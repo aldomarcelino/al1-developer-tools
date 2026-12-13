@@ -1,5 +1,6 @@
 "use client";
 
+import { NumberInput } from "@/components/ui/number-input";
 import { useMemo, useState } from "react";
 import { Copy, Download, LocateFixed, Table2 } from "lucide-react";
 import type {
@@ -301,42 +302,34 @@ export function AnalysisTablePanel({
       {tab === "table" && (
         <div className={styles.analysisBody}>
           <div className={styles.tableControls}>
-            <label>
-              <span>{isIndonesian ? "Mulai" : "Start"}</span>
-              <input
-                type="number"
-                value={tableStart}
-                onChange={(e) => setTableStart(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{isIndonesian ? "Akhir" : "End"}</span>
-              <input
-                type="number"
-                value={tableEnd}
-                onChange={(e) => setTableEnd(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{isIndonesian ? "Langkah" : "Step"}</span>
-              <input
-                type="number"
-                min="0.01"
-                step="any"
-                value={tableStep}
-                onChange={(e) => setTableStep(e.target.value)}
-              />
-            </label>
-            <label>
-              <span>{isIndonesian ? "Presisi" : "Decimals"}</span>
-              <input
-                type="number"
-                min="1"
-                max="10"
-                value={tablePrecision}
-                onChange={(e) => setTablePrecision(Math.max(1, Math.min(10, Number(e.target.value) || 4)))}
-              />
-            </label>
+            <NumberInput
+              variant="compact"
+              value={tableStart}
+              onChange={(e) => setTableStart(e.target.value)}
+              label={isIndonesian ? "Mulai" : "Start"}
+            />
+            <NumberInput
+              variant="compact"
+              value={tableEnd}
+              onChange={(e) => setTableEnd(e.target.value)}
+              label={isIndonesian ? "Akhir" : "End"}
+            />
+            <NumberInput
+              variant="compact"
+              min="0.01"
+              step="any"
+              value={tableStep}
+              onChange={(e) => setTableStep(e.target.value)}
+              label={isIndonesian ? "Langkah" : "Step"}
+            />
+            <NumberInput
+              variant="compact"
+              min="1"
+              max="10"
+              value={tablePrecision}
+              onChange={(e) => setTablePrecision(Math.max(1, Math.min(10, Number(e.target.value) || 4)))}
+              label={isIndonesian ? "Presisi" : "Decimals"}
+            />
             <div className={styles.tableExportBtns}>
               <button type="button" className={styles.smallBtn} onClick={copyTableText}>
                 <Copy size={13} /> {isIndonesian ? "Salin" : "Copy"}
@@ -348,12 +341,13 @@ export function AnalysisTablePanel({
           </div>
 
           <div className={styles.customXRow}>
-            <input
-              type="number"
+            <NumberInput
+              variant="compact"
               step="any"
               placeholder={isIndonesian ? "Tambah nilai x…" : "Add custom x…"}
               value={customXInput}
               onChange={(e) => setCustomXInput(e.target.value)}
+              aria-label={isIndonesian ? "Tambah nilai x…" : "Add custom x…"}
             />
             <button
               type="button"

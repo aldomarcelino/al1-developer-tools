@@ -219,14 +219,11 @@
 .textInput {
   width: 100%;
   min-width: 0;
-  height: 42px;
-  padding: 0 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface-inset);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 14px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -242,13 +239,11 @@
 .textarea {
   width: 100%;
   min-height: 140px;
-  padding: 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface-inset);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 13px;
   line-height: 1.5;
   resize: vertical;
 }

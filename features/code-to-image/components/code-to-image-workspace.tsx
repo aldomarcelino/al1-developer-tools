@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
@@ -750,8 +751,7 @@ export function CodeToImageWorkspace() {
                   )}
 
                   {/* Inline Editable Window Title (Click directly to rename!) */}
-                  <input
-                    type="text"
+                  <InlineTitleInput
                     value={settings.title}
                     onChange={(e) => updateSetting("title", e.target.value)}
                     placeholder={c.untitled}
@@ -762,6 +762,7 @@ export function CodeToImageWorkspace() {
                     }}
                     title={c.renameTitle}
                     aria-label={c.fileTitleAria}
+                    size="sm"
                   />
 
                   {/* Right side controls/badge */}

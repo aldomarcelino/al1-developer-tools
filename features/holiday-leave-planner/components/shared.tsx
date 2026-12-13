@@ -150,39 +150,35 @@ export function LocationFields({
   return (
     <>
       <div className={fieldsClassName || styles.fields}>
-        <div className={styles.field}>
-          {!hideLabels && <span>{countryLabel}</span>}
-          <SearchableSelect
-            variant="basic"
-            value={countryCode}
-            ariaLabel={countryLabel}
-            searchLabel={copy.searchCountry}
-            searchPlaceholder={copy.searchCountry}
-            disabled={disabled}
-            options={choices.filter(({ value }) => !reserved.includes(value))}
-            onChange={(value) => onChange({ countryCode: value, subdivisionCode: "" })}
-          />
-        </div>
+        <SearchableSelect
+          className={styles.field}
+          value={countryCode}
+          ariaLabel={countryLabel}
+          label={hideLabels ? undefined : countryLabel}
+          searchLabel={copy.searchCountry}
+          searchPlaceholder={copy.searchCountry}
+          disabled={disabled}
+          options={choices.filter(({ value }) => !reserved.includes(value))}
+          onChange={(value) => onChange({ countryCode: value, subdivisionCode: "" })}
+        />
         {!!regions.data?.data.length && (
-          <div className={styles.field}>
-            {!hideLabels && <span>{copy.region}</span>}
-            <SearchableSelect
-              variant="basic"
-              value={subdivisionCode ?? ""}
-              ariaLabel={copy.region}
-              searchLabel={copy.searchRegion}
-              searchPlaceholder={copy.searchRegion}
-              options={[
-                { value: "", label: copy.nationwide },
-                ...regions.data.data.map(({ code, name }) => ({
-                  value: code,
-                  label: name,
-                  keywords: [code],
-                })),
-              ]}
-              onChange={(value) => onChange({ countryCode, subdivisionCode: value })}
-            />
-          </div>
+          <SearchableSelect
+            className={styles.field}
+            value={subdivisionCode ?? ""}
+            ariaLabel={copy.region}
+            label={hideLabels ? undefined : copy.region}
+            searchLabel={copy.searchRegion}
+            searchPlaceholder={copy.searchRegion}
+            options={[
+              { value: "", label: copy.nationwide },
+              ...regions.data.data.map(({ code, name }) => ({
+                value: code,
+                label: name,
+                keywords: [code],
+              })),
+            ]}
+            onChange={(value) => onChange({ countryCode, subdivisionCode: value })}
+          />
         )}
         {children}
       </div>

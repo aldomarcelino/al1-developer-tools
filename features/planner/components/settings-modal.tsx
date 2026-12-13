@@ -1,9 +1,9 @@
 "use client";
 
 import { formatMessage } from "@/lib/i18n/format-message";
+import { NumberInput } from "@/components/ui/number-input";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { TextField } from "@/components/ui/text-field";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { useRef, useState } from "react";
@@ -109,7 +109,6 @@ export function SettingsModal({
 
         <div className={styles.fieldGrid}>
           <CustomSelect
-            variant="basic"
             label={t.startOfWeek}
             value={String(prefs.weekStartsOn)}
             onChange={(value) => updatePref("weekStartsOn", Number(value) as 0 | 1)}
@@ -121,7 +120,6 @@ export function SettingsModal({
           />
 
           <CustomSelect
-            variant="basic"
             label={t.timeFormat}
             value={prefs.timeFormat}
             onChange={(value) => updatePref("timeFormat", value as "12h" | "24h")}
@@ -132,10 +130,8 @@ export function SettingsModal({
             ]}
           />
 
-          <TextField
-            variant="basic"
+          <NumberInput
             label={t.workingHoursStart}
-            type="number"
             min={0}
             max={22}
             value={prefs.workStartHour}
@@ -144,10 +140,8 @@ export function SettingsModal({
             }
           />
 
-          <TextField
-            variant="basic"
+          <NumberInput
             label={t.workingHoursEnd}
-            type="number"
             min={1}
             max={24}
             value={prefs.workEndHour}
@@ -157,7 +151,6 @@ export function SettingsModal({
           />
 
           <CustomSelect
-            variant="basic"
             label={t.snapInterval}
             value={String(prefs.snapMinutes)}
             onChange={(value) =>

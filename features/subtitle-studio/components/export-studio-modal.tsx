@@ -1,5 +1,7 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useRef, useState } from "react";
 import { Copy, Download, Film, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -38,7 +40,7 @@ export function ExportStudioModal({
   onClose,
   onNotify,
 }: ExportStudioModalProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.subtitleStudio;
 
   const [includeSpeakers, setIncludeSpeakers] = useState(false);
@@ -150,7 +152,10 @@ export function ExportStudioModal({
         <div style={{ display: "grid", gap: "8px" }}>
           <strong style={{ fontSize: "13px" }}>{copy.expCategorySubtitles}</strong>
           <label style={{ fontSize: "12px", display: "inline-flex", gap: "6px", alignItems: "center" }}>
-            <input type="checkbox" checked={includeSpeakers} onChange={(e) => setIncludeSpeakers(e.target.checked)} />
+            <Checkbox
+              checked={includeSpeakers}
+              onChange={(e) => setIncludeSpeakers(e.target.checked)}
+            />
             {copy.includeSpeakersLabel}
           </label>
           <div className={local.row}>
@@ -174,7 +179,10 @@ export function ExportStudioModal({
         <div style={{ display: "grid", gap: "8px", paddingTop: "10px", borderTop: "1px solid var(--border)" }}>
           <strong style={{ fontSize: "13px" }}>{copy.expCategoryTranscript}</strong>
           <label style={{ fontSize: "12px", display: "inline-flex", gap: "6px", alignItems: "center" }}>
-            <input type="checkbox" checked={includeTimestamps} onChange={(e) => setIncludeTimestamps(e.target.checked)} />
+            <Checkbox
+              checked={includeTimestamps}
+              onChange={(e) => setIncludeTimestamps(e.target.checked)}
+            />
             {copy.includeTimestampsLabel}
           </label>
           <div className={local.row}>
@@ -212,16 +220,17 @@ export function ExportStudioModal({
             {copy.expCategoryVideo}
           </strong>
           <div className={local.row}>
-            <select
-              className={local.select}
-              style={{ width: "auto" }}
-              value={videoFormat}
-              onChange={(e) => setVideoFormat(e.target.value as "mp4" | "webm")}
+            <CustomSelect
+              variant="compact"
+              ariaLabel={locale === "id" ? "Format video" : "Video format"}
               disabled={rendering}
-            >
-              <option value="mp4">MP4 (H.264 + AAC)</option>
-              <option value="webm">WebM (VP8 + Vorbis)</option>
-            </select>
+              value={videoFormat}
+              onChange={(value) => setVideoFormat(value as "mp4" | "webm")}
+              options={[
+                { value: "mp4", label: "MP4 (H.264 + AAC)" },
+                { value: "webm", label: "WebM (VP8 + Vorbis)" },
+              ]}
+            />
             <ActionButton
               type="button"
               variant="primary"

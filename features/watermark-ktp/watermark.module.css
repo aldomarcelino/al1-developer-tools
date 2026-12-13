@@ -64,13 +64,6 @@
   inline-size: 190px;
 }
 
-.headerFilenameInput {
-  min-block-size: 34px !important;
-  padding: 5px 10px !important;
-  font-size: 0.82rem !important;
-  font-weight: 650 !important;
-}
-
 .headerQualityGroup {
   display: inline-flex;
   align-items: center;
@@ -369,13 +362,10 @@
 
 .compactNumInput {
   inline-size: 100%;
-  padding: 6px 8px;
   border-radius: var(--radius-control);
   border: 1px solid var(--outline);
   background: var(--surface);
   color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .sliderRow {

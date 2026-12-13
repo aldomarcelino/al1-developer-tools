@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -125,9 +126,7 @@ export function JsonToTsWorkspace() {
         <div className="toolbar-group">
           {/* Root Interface Name */}
           <div className="jsonts-root-control">
-            <label htmlFor="jsonts-root-name">{c.rootNameLabel}</label>
-            <input
-              type="text"
+            <TextField
               id="jsonts-root-name"
               className="jsonts-root-input"
               value={rootName}
@@ -145,6 +144,7 @@ export function JsonToTsWorkspace() {
               autoCapitalize="off"
               autoCorrect="off"
               aria-label={c.rootAria}
+              label={c.rootNameLabel}
             />
           </div>
 

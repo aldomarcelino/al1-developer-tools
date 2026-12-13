@@ -1,5 +1,7 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -170,19 +172,19 @@ export function MediaPreviewStage({
       <div className={local.row} style={{ justifyContent: "space-between" }}>
         <strong style={{ fontSize: "14px" }}>{copy.mediaPreviewTitle}</strong>
         <div className={local.row}>
-          <select
-            className={local.select}
-            style={{ width: "auto" }}
+          <CustomSelect
+            variant="compact"
+            ariaLabel={copy.aspectRatioLabel}
             value={aspectRatioPreset}
-            onChange={(e) => onAspectChange(e.target.value as AspectRatioPreset)}
-            aria-label={copy.aspectRatioLabel}
-          >
-            <option value="original">{copy.aspectOriginal}</option>
-            <option value="9:16">9:16 (Reels/Shorts)</option>
-            <option value="16:9">16:9 (YouTube)</option>
-            <option value="1:1">1:1 (Square)</option>
-            <option value="4:5">4:5 (Portrait)</option>
-          </select>
+            onChange={(value) => onAspectChange(value as AspectRatioPreset)}
+            options={[
+              { value: "original", label: copy.aspectOriginal },
+              { value: "9:16", label: "9:16 (Reels/Shorts)" },
+              { value: "16:9", label: "16:9 (YouTube)" },
+              { value: "1:1", label: "1:1 (Square)" },
+              { value: "4:5", label: "4:5 (Portrait)" },
+            ]}
+          />
           <button
             type="button"
             className={`${local.btnSmall} ${showSafeArea ? local.btnActive : ""}`}
@@ -281,8 +283,7 @@ export function MediaPreviewStage({
 
       {/* Seek & Playback Controls */}
       <div style={{ display: "grid", gap: "8px" }}>
-        <input
-          type="range"
+        <RangeInput
           min={0}
           max={Math.max(100, totalDurationMs)}
           value={Math.min(currentTimeMs, totalDurationMs)}
@@ -348,23 +349,19 @@ export function MediaPreviewStage({
             >
               <Repeat size={13} />
             </button>
-            <select
-              className={local.select}
-              style={{ width: "auto" }}
-              value={playbackRate}
-              onChange={(e) => {
-                const r = Number(e.target.value);
+            <CustomSelect
+              variant="compact"
+              ariaLabel={copy.playbackSpeedLabel}
+              value={String(playbackRate)}
+              onChange={(value) => {
+                const r = Number(value);
                 setPlaybackRate(r);
                 if (mediaElementRef.current) mediaElementRef.current.playbackRate = r;
               }}
-              aria-label={copy.playbackSpeedLabel}
-            >
-              {SPEEDS.map((s) => (
-                <option key={s} value={s}>
-                  {s}×
-                </option>
-              ))}
-            </select>
+              options={[
+                ...SPEEDS.map((s) => ({ value: String(s), label: `${s}×` })),
+              ]}
+            />
             <button
               type="button"
               className={local.btnSmall}

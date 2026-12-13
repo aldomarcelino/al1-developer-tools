@@ -235,7 +235,7 @@ export function AgendaView({
     <div className={styles.agendaWrap}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
         <CustomSelect
-          variant="basic"
+          variant="compact"
           value={filterCategory}
           onChange={(value) => onFilterCategory(value)}
           ariaLabel={t.filterByCategory}
@@ -243,11 +243,10 @@ export function AgendaView({
             { value: "all", label: t.allCategories },
             ...categories.map((c) => ({ value: c.id, label: categoryLabel(c, locale) })),
           ]}
-          className={styles.compactSelect}
         />
 
         <CustomSelect
-          variant="basic"
+          variant="compact"
           value={filterPriority}
           onChange={(value) => onFilterPriority(value as Priority | "all")}
           ariaLabel={t.filterByPriority}
@@ -258,11 +257,10 @@ export function AgendaView({
             { value: "medium", label: t.medium },
             { value: "low", label: t.low },
           ]}
-          className={styles.compactSelect}
         />
 
         <CustomSelect
-          variant="basic"
+          variant="compact"
           value={filterStatus}
           onChange={(value) => onFilterStatus(value as TaskStatus | "all" | "overdue")}
           ariaLabel={t.filterByStatus}
@@ -273,7 +271,6 @@ export function AgendaView({
             { value: "overdue", label: t.overdue },
             { value: "completed", label: t.completed },
           ]}
-          className={styles.compactSelect}
         />
       </div>
 

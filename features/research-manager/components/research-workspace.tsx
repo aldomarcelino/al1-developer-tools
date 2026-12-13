@@ -1,5 +1,7 @@
 "use client";
 
+import { NumberInput } from "@/components/ui/number-input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -394,8 +396,7 @@ export function ResearchWorkspace() {
           </ActionButton>
 
           <CustomSelect
-            variant="basic"
-            className={styles.compactSelect}
+            variant="compact"
             ariaLabel={copy.researchProject}
             value={project.id}
             onChange={(value) =>
@@ -422,7 +423,7 @@ export function ResearchWorkspace() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <TextField
-            variant="basic"
+            variant="compact"
             type="search"
             hideLabel
             label={copy.searchReferences}
@@ -436,8 +437,7 @@ export function ResearchWorkspace() {
           />
 
           <CustomSelect
-            variant="basic"
-            className={styles.compactSelect}
+            variant="compact"
             ariaLabel={copy.citationStyle}
             value={project.preferredStyleId}
             onChange={(value) =>
@@ -776,18 +776,19 @@ export function ResearchWorkspace() {
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <select
-                    className={styles.select}
-                    style={{ width: "auto" }}
+                  <CustomSelect
+                    variant="compact"
+                    ariaLabel={copy.allReadingStatuses}
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as ReadingStatus | "all")}
-                  >
-                    <option value="all">{copy.allReadingStatuses}</option>
-                    <option value="to_read">{copy.toRead}</option>
-                    <option value="reading">{copy.reading}</option>
-                    <option value="completed">{copy.completedProgress}</option>
-                    <option value="needs_review">{copy.needsReview}</option>
-                  </select>
+                    onChange={(value) => setStatusFilter(value as ReadingStatus | "all")}
+                    options={[
+                      { value: "all", label: copy.allReadingStatuses },
+                      { value: "to_read", label: copy.toRead },
+                      { value: "reading", label: copy.reading },
+                      { value: "completed", label: copy.completedProgress },
+                      { value: "needs_review", label: copy.needsReview },
+                    ]}
+                  />
                 </div>
 
                 <div style={{ display: "flex", gap: 4 }}>
@@ -958,40 +959,43 @@ export function ResearchWorkspace() {
                       gap: 8,
                     }}
                   >
-                    <input
-                      type="number"
+                    <NumberInput
                       min={1}
                       className={styles.input}
                       value={annotPage}
                       onChange={(e) => setAnnotPage(e.target.value)}
                       placeholder={copy.pageNumber}
+                      aria-label={copy.pageNumber}
                     />
-                    <select
-                      className={styles.select}
+                    <CustomSelect
+                      ariaLabel={locale === "id" ? "Warna anotasi" : "Annotation color"}
                       value={annotColor}
-                      onChange={(e) => setAnnotColor(e.target.value as AnnotationColor)}
-                    >
-                      <option value="yellow">{copy.yellowKey}</option>
-                      <option value="green">{copy.greenEvidence}</option>
-                      <option value="pink">{copy.pinkGap}</option>
-                      <option value="orange">{copy.orangeMethod}</option>
-                      <option value="purple">{copy.purpleTheory}</option>
-                    </select>
-                    <input
-                      type="text"
+                      onChange={(value) => setAnnotColor(value as AnnotationColor)}
+                      options={[
+                        { value: "yellow", label: copy.yellowKey },
+                        { value: "green", label: copy.greenEvidence },
+                        { value: "pink", label: copy.pinkGap },
+                        { value: "orange", label: copy.orangeMethod },
+                        { value: "purple", label: copy.purpleTheory },
+                      ]}
+                    />
+                    <TextField
                       className={styles.input}
                       placeholder={copy.selectedQuote}
                       value={annotText}
                       onChange={(e) => setAnnotText(e.target.value)}
+                      standalone
+                      aria-label={copy.selectedQuote}
                     />
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <input
-                      type="text"
+                    <TextField
                       className={styles.input}
                       placeholder={copy.yourComment}
                       value={annotNote}
                       onChange={(e) => setAnnotNote(e.target.value)}
+                      standalone
+                      aria-label={copy.yourComment}
                     />
                     <button
                       type="button"
@@ -1040,41 +1044,44 @@ export function ResearchWorkspace() {
                     gap: 8,
                   }}
                 >
-                  <input
-                    type="text"
+                  <TextField
                     className={styles.input}
                     placeholder={copy.noteTitle}
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
+                    standalone
+                    aria-label={copy.noteTitle}
                   />
-                  <select
-                    className={styles.select}
+                  <CustomSelect
+                    ariaLabel={locale === "id" ? "Jenis catatan" : "Note type"}
                     value={noteQuoteType}
-                    onChange={(e) =>
-                      setNoteQuoteType(e.target.value as typeof noteQuoteType)
+                    onChange={(value) =>
+                      setNoteQuoteType(value as typeof noteQuoteType)
                     }
-                  >
-                    <option value="general">{copy.generalNote}</option>
-                    <option value="direct">{copy.directQuotation}</option>
-                    <option value="paraphrase">{copy.paraphrase}</option>
-                    <option value="interpretation">{copy.interpretation}</option>
-                  </select>
-                  <select
-                    className={styles.select}
+                    options={[
+                      { value: "general", label: copy.generalNote },
+                      { value: "direct", label: copy.directQuotation },
+                      { value: "paraphrase", label: copy.paraphrase },
+                      { value: "interpretation", label: copy.interpretation },
+                    ]}
+                  />
+                  <CustomSelect
+                    ariaLabel={copy.linkReferenceOptional}
                     value={noteRefId}
-                    onChange={(e) => setNoteRefId(e.target.value)}
-                  >
-                    <option value="">{copy.linkReferenceOptional}</option>
-                    {projectRefs.map((r) => (
-                      <option key={r.id} value={r.id}>{r.csl.title}</option>
-                    ))}
-                  </select>
+                    onChange={(value) => setNoteRefId(value)}
+                    options={[
+                      { value: "", label: copy.linkReferenceOptional },
+                      ...projectRefs.map((r) => ({ value: String(r.id), label: r.csl.title })),
+                    ]}
+                  />
                 </div>
-                <textarea
+                <TextAreaField
                   className={styles.textarea}
                   placeholder={copy.writeFindingsSynthesisOrQuotations}
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
+                  standalone
+                  aria-label={copy.writeFindingsSynthesisOrQuotations}
                 />
                 <button
                   type="button"
@@ -1134,26 +1141,23 @@ export function ResearchWorkspace() {
                   {copy.literatureReviewMatrix}
                 </h2>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  <select
-                    className={styles.select}
-                    style={{ width: "auto" }}
+                  <CustomSelect
+                    variant="compact"
+                    ariaLabel={locale === "id" ? "Template matriks" : "Matrix template"}
                     value={project.matrix.templateId}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       updateProject((p) => ({
                         ...p,
                         matrix: {
-                          ...createMatrixFromTemplate(e.target.value),
+                          ...createMatrixFromTemplate(value),
                           entries: p.matrix.entries,
                         },
                       }))
                     }
-                  >
-                    {Object.entries(MATRIX_TEMPLATES).map(([id, tpl]) => (
-                      <option key={id} value={id}>
-                        {locale === "id" ? tpl.labelId : tpl.label}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      ...Object.entries(MATRIX_TEMPLATES).map(([id, tpl]) => ({ value: String(id), label: locale === "id" ? tpl.labelId : tpl.label })),
+                    ]}
+                  />
                   <button
                     type="button"
                     className={styles.btn}
@@ -1214,7 +1218,7 @@ export function ResearchWorkspace() {
                           .filter((c) => c.visible)
                           .map((col) => (
                             <td key={col.id} style={{ minWidth: 170 }}>
-                              <textarea
+                              <TextAreaField
                                 className={styles.input}
                                 style={{ minHeight: 54, resize: "vertical" }}
                                 value={project.matrix.entries[r.id]?.[col.id] ?? ""}
@@ -1233,6 +1237,7 @@ export function ResearchWorkspace() {
                                     },
                                   }))
                                 }
+                                standalone
                               />
                             </td>
                           ))}
@@ -1249,25 +1254,27 @@ export function ResearchWorkspace() {
                   {copy.researchMapConceptualCitationGraph}
                 </h2>
                 <div style={{ display: "flex", gap: 6 }}>
-                  <select
-                    className={styles.select}
-                    style={{ width: "auto" }}
+                  <CustomSelect
+                    variant="compact"
+                    ariaLabel={locale === "id" ? "Jenis koneksi" : "Connection type"}
                     value={newNodeKind}
-                    onChange={(e) => setNewNodeKind(e.target.value as ResearchNodeKind)}
-                  >
-                    <option value="theme">{copy.theme}</option>
-                    <option value="question">{copy.question}</option>
-                    <option value="theory">{copy.theory}</option>
-                    <option value="finding">{copy.finding}</option>
-                    <option value="gap">{copy.gap}</option>
-                  </select>
-                  <input
-                    type="text"
+                    onChange={(value) => setNewNodeKind(value as ResearchNodeKind)}
+                    options={[
+                      { value: "theme", label: copy.theme },
+                      { value: "question", label: copy.question },
+                      { value: "theory", label: copy.theory },
+                      { value: "finding", label: copy.finding },
+                      { value: "gap", label: copy.gap },
+                    ]}
+                  />
+                  <TextField
                     className={styles.input}
                     style={{ width: 150 }}
                     placeholder={copy.nodeLabel}
                     value={newNodeLabel}
                     onChange={(e) => setNewNodeLabel(e.target.value)}
+                    standalone
+                    aria-label={copy.nodeLabel}
                   />
                   <button
                     type="button"
@@ -1470,8 +1477,7 @@ export function ResearchWorkspace() {
                 {copy.academicPaperDiscoveryOpenalex}
               </h2>
               <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  type="text"
+                <TextField
                   className={styles.input}
                   placeholder={copy.searchTopicAuthorOrTitle}
                   value={discQuery}
@@ -1487,6 +1493,8 @@ export function ResearchWorkspace() {
                         .finally(() => setDiscBusy(false));
                     }
                   }}
+                  standalone
+                  aria-label={copy.searchTopicAuthorOrTitle}
                 />
                 <button
                   type="button"
@@ -1576,29 +1584,29 @@ export function ResearchWorkspace() {
                   {selectedRef.csl.DOI ? ` • DOI: ${selectedRef.csl.DOI}` : ""}
                 </div>
 
-                <select
-                  className={styles.select}
+                <CustomSelect
+                  ariaLabel={copy.readingStatus}
                   value={selectedRef.readingStatus}
-                  aria-label={copy.readingStatus}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     updateWs((prev) => ({
                       ...prev,
                       references: {
                         ...prev.references,
                         [selectedRef.id]: {
                           ...selectedRef,
-                          readingStatus: e.target.value as ReadingStatus,
+                          readingStatus: value as ReadingStatus,
                         },
                       },
                     }))
                   }
-                >
-                  <option value="to_read">{copy.toRead}</option>
-                  <option value="reading">{copy.reading}</option>
-                  <option value="completed">{copy.completedProgress}</option>
-                  <option value="needs_review">{copy.needsReview}</option>
-                  <option value="excluded">{copy.excluded}</option>
-                </select>
+                  options={[
+                    { value: "to_read", label: copy.toRead },
+                    { value: "reading", label: copy.reading },
+                    { value: "completed", label: copy.completedProgress },
+                    { value: "needs_review", label: copy.needsReview },
+                    { value: "excluded", label: copy.excluded },
+                  ]}
+                />
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <button
@@ -1652,8 +1660,7 @@ export function ResearchWorkspace() {
                   </div>
                   {project.chapters.map((ch) => (
                     <label key={ch.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", marginBottom: 3 }}>
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={selectedRef.chapterIds.includes(ch.id)}
                         onChange={(e) => {
                           const nextIds = e.target.checked
@@ -1717,7 +1724,7 @@ export function ResearchWorkspace() {
               <>
                 <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                   <TextField
-                    variant="basic"
+                    variant="compact"
                     hideLabel
                     label={copy.doiIsbnOrUrl}
                     fieldClassName={styles.searchField}

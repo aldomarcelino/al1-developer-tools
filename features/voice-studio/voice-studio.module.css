@@ -26,12 +26,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.compactSelect :global(.select-trigger) {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
 .modeSwitchWrap {
   display: flex;
   align-items: center;
@@ -79,12 +73,6 @@
 
 .langSelect {
   min-width: 240px;
-}
-
-.langSelect button {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 12.5px;
 }
 
 /* Notice / Alert Banners */
@@ -393,21 +381,12 @@
   width: 100%;
   flex: 1;
   min-height: 280px;
-  padding: 18px 20px;
   border: none;
   outline: none;
   box-shadow: none;
   resize: vertical;
   background: var(--surface);
   color: var(--text);
-  font-family:
-    var(--font-ui),
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  font-size: 14px;
   line-height: 1.8;
   overflow-wrap: anywhere;
   tab-size: 2;

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local blob/data previews must stay in the browser without server image optimization. */
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
@@ -546,54 +547,49 @@ export function QrCodeWorkspace() {
 
             {/* 1. URL */}
             {mode === "url" && (
-              <label className="utility-field">
-                {c.urlLabel}
-                <input
-                  type="url"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder={c.urlPlaceholder}
-                  spellCheck={false}
-                  maxLength={2048}
-                />
-                <span className="utility-hint">{c.urlHint}</span>
-              </label>
+              <TextField
+                label={c.urlLabel}
+                hint={c.urlHint}
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={c.urlPlaceholder}
+                spellCheck={false}
+                maxLength={2048}
+              />
             )}
 
             {/* 2. Text */}
             {mode === "text" && (
-              <label className="utility-field">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>{c.textLabel}</span>
-                  <span className={styles.badgeMuted}>
-                    {c.textCount.replace("{len}", String(text.length))}
+              <TextAreaField
+                label={
+                  <span className={styles.textLabel}>
+                    {c.textLabel}
+                    <span className={styles.badgeMuted} aria-hidden="true">
+                      {c.textCount.replace("{len}", String(text.length))}
+                    </span>
                   </span>
-                </div>
-                <textarea
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder={c.textPlaceholder}
-                  maxLength={3000}
-                  rows={5}
-                />
-                <span className="utility-hint">{c.textHint}</span>
-              </label>
+                }
+                hint={c.textHint}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={c.textPlaceholder}
+                maxLength={3000}
+                rows={5}
+              />
             )}
 
             {/* 3. Wi-Fi */}
             {mode === "wifi" && (
               <>
-                <label className="utility-field">
-                  {c.wifiSsidLabel}
-                  <input
-                    type="text"
-                    value={ssid}
-                    onChange={(e) => setSsid(e.target.value)}
-                    placeholder={c.wifiSsidPlaceholder}
-                    maxLength={100}
-                    autoComplete="off"
-                  />
-                </label>
+                <TextField
+                  value={ssid}
+                  onChange={(e) => setSsid(e.target.value)}
+                  placeholder={c.wifiSsidPlaceholder}
+                  maxLength={100}
+                  autoComplete="off"
+                  label={c.wifiSsidLabel}
+                />
                 <div className="utility-columns">
                   <CustomSelect
                     layout="stacked"
@@ -603,27 +599,25 @@ export function QrCodeWorkspace() {
                     options={[...c.wifiSecurityOptions]}
                   />
                   {security !== "nopass" && (
-                    <label className="utility-field">
-                      {c.wifiPasswordLabel}
-                      <div className={styles.inputGroup}>
-                        <input
-                          type={showPassword ? "text" : "password"}
-                          value={wifiPassword}
-                          onChange={(e) => setWifiPassword(e.target.value)}
-                          placeholder={c.wifiPasswordPlaceholder}
-                          maxLength={128}
-                          autoComplete="new-password"
-                        />
-                        <button
-                          type="button"
-                          className={styles.inputAction}
-                          onClick={() => setShowPassword(!showPassword)}
-                          title={showPassword ? c.hidePassword : c.showPassword}
-                        >
-                          {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                        </button>
-                      </div>
-                    </label>
+                    <div className={styles.inputGroup}>
+                      <TextField
+                        label={c.wifiPasswordLabel}
+                        type={showPassword ? "text" : "password"}
+                        value={wifiPassword}
+                        onChange={(e) => setWifiPassword(e.target.value)}
+                        placeholder={c.wifiPasswordPlaceholder}
+                        maxLength={128}
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        className={styles.inputAction}
+                        onClick={() => setShowPassword(!showPassword)}
+                        title={showPassword ? c.hidePassword : c.showPassword}
+                      >
+                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
                   )}
                 </div>
                 <label className="utility-check">
@@ -641,238 +635,190 @@ export function QrCodeWorkspace() {
             {mode === "vcard" && (
               <>
                 <div className="utility-columns">
-                  <label className="utility-field">
-                    {c.firstName}
-                    <input
-                      type="text"
-                      value={vcard.firstName || ""}
-                      onChange={(e) =>
+                  <TextField
+                    value={vcard.firstName || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, firstName: e.target.value })
                       }
-                      placeholder="John"
-                    />
-                  </label>
-                  <label className="utility-field">
-                    {c.lastName}
-                    <input
-                      type="text"
-                      value={vcard.lastName || ""}
-                      onChange={(e) =>
+                    placeholder="John"
+                    label={c.firstName}
+                  />
+                  <TextField
+                    value={vcard.lastName || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, lastName: e.target.value })
                       }
-                      placeholder="Doe"
-                    />
-                  </label>
+                    placeholder="Doe"
+                    label={c.lastName}
+                  />
                 </div>
                 <div className="utility-columns">
-                  <label className="utility-field">
-                    {c.organization}
-                    <input
-                      type="text"
-                      value={vcard.organization || ""}
-                      onChange={(e) =>
+                  <TextField
+                    value={vcard.organization || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, organization: e.target.value })
                       }
-                      placeholder="Ramupod Tech"
-                    />
-                  </label>
-                  <label className="utility-field">
-                    {c.jobTitle}
-                    <input
-                      type="text"
-                      value={vcard.title || ""}
-                      onChange={(e) =>
+                    placeholder="Ramupod Tech"
+                    label={c.organization}
+                  />
+                  <TextField
+                    value={vcard.title || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, title: e.target.value })
                       }
-                      placeholder="Senior Software Engineer"
-                    />
-                  </label>
+                    placeholder="Senior Software Engineer"
+                    label={c.jobTitle}
+                  />
                 </div>
                 <div className="utility-columns">
-                  <label className="utility-field">
-                    {c.mobilePhone}
-                    <input
-                      type="tel"
-                      value={vcard.phoneCell || ""}
-                      onChange={(e) =>
+                  <TextField
+                    type="tel"
+                    value={vcard.phoneCell || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, phoneCell: e.target.value })
                       }
-                      placeholder="+1 555 123 4567"
-                    />
-                  </label>
-                  <label className="utility-field">
-                    {c.workEmail}
-                    <input
-                      type="email"
-                      value={vcard.email || ""}
-                      onChange={(e) =>
+                    placeholder="+1 555 123 4567"
+                    label={c.mobilePhone}
+                  />
+                  <TextField
+                    type="email"
+                    value={vcard.email || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, email: e.target.value })
                       }
-                      placeholder="john.doe@example.com"
-                    />
-                  </label>
+                    placeholder="john.doe@example.com"
+                    label={c.workEmail}
+                  />
                 </div>
                 <div className="utility-columns">
-                  <label className="utility-field">
-                    {c.websitePortfolio}
-                    <input
-                      type="text"
-                      value={vcard.url || ""}
-                      onChange={(e) =>
+                  <TextField
+                    value={vcard.url || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, url: e.target.value })
                       }
-                      placeholder="https://ramupod.com"
-                    />
-                  </label>
-                  <label className="utility-field">
-                    {c.cityState}
-                    <input
-                      type="text"
-                      value={vcard.city || ""}
-                      onChange={(e) =>
+                    placeholder="https://ramupod.com"
+                    label={c.websitePortfolio}
+                  />
+                  <TextField
+                    value={vcard.city || ""}
+                    onChange={(e) =>
                         setVcard({ ...vcard, city: e.target.value })
                       }
-                      placeholder="San Francisco, CA"
-                    />
-                  </label>
-                </div>
-                <label className="utility-field">
-                  {c.shortNote}
-                  <input
-                    type="text"
-                    value={vcard.note || ""}
-                    onChange={(e) =>
-                      setVcard({ ...vcard, note: e.target.value })
-                    }
-                    placeholder={c.shortNotePlaceholder}
+                    placeholder="San Francisco, CA"
+                    label={c.cityState}
                   />
-                  <span className="utility-hint">{c.vcardHint}</span>
-                </label>
+                </div>
+                <TextField
+                  label={c.shortNote}
+                  hint={c.vcardHint}
+                  value={vcard.note || ""}
+                  onChange={(e) =>
+                    setVcard({ ...vcard, note: e.target.value })
+                  }
+                  placeholder={c.shortNotePlaceholder}
+                />
               </>
             )}
 
             {/* 5. WhatsApp */}
             {mode === "whatsapp" && (
               <>
-                <label className="utility-field">
-                  {c.waNumberLabel}
-                  <input
-                    type="tel"
-                    value={waPhone}
-                    onChange={(e) => setWaPhone(e.target.value)}
-                    placeholder={c.waNumberPlaceholder}
-                  />
-                  <span className="utility-hint">{c.waNumberHint}</span>
-                </label>
-                <label className="utility-field">
-                  {c.waMessageLabel}
-                  <textarea
-                    value={waMessage}
-                    onChange={(e) => setWaMessage(e.target.value)}
-                    placeholder={c.waMessagePlaceholder}
-                    rows={3}
-                  />
-                </label>
+                <TextField
+                  label={c.waNumberLabel}
+                  hint={c.waNumberHint}
+                  type="tel"
+                  value={waPhone}
+                  onChange={(e) => setWaPhone(e.target.value)}
+                  placeholder={c.waNumberPlaceholder}
+                />
+                <TextAreaField
+                  value={waMessage}
+                  onChange={(e) => setWaMessage(e.target.value)}
+                  placeholder={c.waMessagePlaceholder}
+                  rows={3}
+                  label={c.waMessageLabel}
+                />
               </>
             )}
 
             {/* 6. Email */}
             {mode === "email" && (
               <>
-                <label className="utility-field">
-                  {c.emailToLabel}
-                  <input
-                    type="email"
-                    value={emailTo}
-                    onChange={(e) => setEmailTo(e.target.value)}
-                    placeholder="support@ramupod.com"
-                  />
-                </label>
-                <label className="utility-field">
-                  {c.emailSubjectLabel}
-                  <input
-                    type="text"
-                    value={emailSubject}
-                    onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder={c.emailSubjectPlaceholder}
-                  />
-                </label>
-                <label className="utility-field">
-                  {c.emailBodyLabel}
-                  <textarea
-                    value={emailBody}
-                    onChange={(e) => setEmailBody(e.target.value)}
-                    placeholder={c.emailBodyPlaceholder}
-                    rows={3}
-                  />
-                </label>
+                <TextField
+                  type="email"
+                  value={emailTo}
+                  onChange={(e) => setEmailTo(e.target.value)}
+                  placeholder="support@ramupod.com"
+                  label={c.emailToLabel}
+                />
+                <TextField
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder={c.emailSubjectPlaceholder}
+                  label={c.emailSubjectLabel}
+                />
+                <TextAreaField
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder={c.emailBodyPlaceholder}
+                  rows={3}
+                  label={c.emailBodyLabel}
+                />
               </>
             )}
 
             {/* 7. Phone */}
             {mode === "phone" && (
-              <label className="utility-field">
-                {c.phoneLabel}
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder={c.phonePlaceholder}
-                />
-                <span className="utility-hint">{c.phoneHint}</span>
-              </label>
+              <TextField
+                label={c.phoneLabel}
+                hint={c.phoneHint}
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                placeholder={c.phonePlaceholder}
+              />
             )}
 
             {/* 8. SMS */}
             {mode === "sms" && (
               <>
-                <label className="utility-field">
-                  {c.smsPhoneLabel}
-                  <input
-                    type="tel"
-                    value={smsPhone}
-                    onChange={(e) => setSmsPhone(e.target.value)}
-                    placeholder="+15551234567"
-                  />
-                </label>
-                <label className="utility-field">
-                  {c.smsBodyLabel}
-                  <textarea
-                    value={smsBody}
-                    onChange={(e) => setSmsBody(e.target.value)}
-                    placeholder="JOIN PROMO 2026"
-                    rows={3}
-                  />
-                  <span className="utility-hint">{c.smsHint}</span>
-                </label>
+                <TextField
+                  type="tel"
+                  value={smsPhone}
+                  onChange={(e) => setSmsPhone(e.target.value)}
+                  placeholder="+15551234567"
+                  label={c.smsPhoneLabel}
+                />
+                <TextAreaField
+                  label={c.smsBodyLabel}
+                  hint={c.smsHint}
+                  value={smsBody}
+                  onChange={(e) => setSmsBody(e.target.value)}
+                  placeholder="JOIN PROMO 2026"
+                  rows={3}
+                />
               </>
             )}
 
             {/* 9. Event / Calendar */}
             {mode === "event" && (
               <>
-                <label className="utility-field">
-                  {c.eventTitleLabel}
-                  <input
-                    type="text"
-                    value={eventData.title}
-                    onChange={(e) =>
+                <TextField
+                  value={eventData.title}
+                  onChange={(e) =>
                       setEventData({ ...eventData, title: e.target.value })
                     }
-                    placeholder={c.eventTitlePlaceholder}
-                  />
-                </label>
-                <label className="utility-field">
-                  {c.eventLocationLabel}
-                  <input
-                    type="text"
-                    value={eventData.location || ""}
-                    onChange={(e) =>
+                  placeholder={c.eventTitlePlaceholder}
+                  label={c.eventTitleLabel}
+                />
+                <TextField
+                  value={eventData.location || ""}
+                  onChange={(e) =>
                       setEventData({ ...eventData, location: e.target.value })
                     }
-                    placeholder={c.eventLocationPlaceholder}
-                  />
-                </label>
+                  placeholder={c.eventLocationPlaceholder}
+                  label={c.eventLocationLabel}
+                />
                 <div className="utility-columns">
                   <DatePicker
                     label={c.startDate}
@@ -898,18 +844,16 @@ export function QrCodeWorkspace() {
                   />
                   {c.allDayEvent}
                 </label>
-                <label className="utility-field">
-                  {c.eventDescriptionLabel}
-                  <textarea
-                    value={eventData.description || ""}
-                    onChange={(e) =>
-                      setEventData({ ...eventData, description: e.target.value })
-                    }
-                    placeholder={c.eventDescriptionPlaceholder}
-                    rows={2}
-                  />
-                  <span className="utility-hint">{c.eventHint}</span>
-                </label>
+                <TextAreaField
+                  label={c.eventDescriptionLabel}
+                  hint={c.eventHint}
+                  value={eventData.description || ""}
+                  onChange={(e) =>
+                    setEventData({ ...eventData, description: e.target.value })
+                  }
+                  placeholder={c.eventDescriptionPlaceholder}
+                  rows={2}
+                />
               </>
             )}
 
@@ -917,24 +861,18 @@ export function QrCodeWorkspace() {
             {mode === "geo" && (
               <>
                 <div className="utility-columns">
-                  <label className="utility-field">
-                    {c.latitude}
-                    <input
-                      type="text"
-                      value={geoLat}
-                      onChange={(e) => setGeoLat(e.target.value)}
-                      placeholder="37.7749"
-                    />
-                  </label>
-                  <label className="utility-field">
-                    {c.longitude}
-                    <input
-                      type="text"
-                      value={geoLng}
-                      onChange={(e) => setGeoLng(e.target.value)}
-                      placeholder="-122.4194"
-                    />
-                  </label>
+                  <TextField
+                    value={geoLat}
+                    onChange={(e) => setGeoLat(e.target.value)}
+                    placeholder="37.7749"
+                    label={c.latitude}
+                  />
+                  <TextField
+                    value={geoLng}
+                    onChange={(e) => setGeoLng(e.target.value)}
+                    placeholder="-122.4194"
+                    label={c.longitude}
+                  />
                 </div>
                 <button
                   type="button"
@@ -964,27 +902,22 @@ export function QrCodeWorkspace() {
                       { value: "SOL", label: "Solana (SOL)" },
                     ]}
                   />
-                  <label className="utility-field">
-                    {c.amountOptional}
-                    <NumberInput
-                      value={cryptoAmount}
-                      onChange={(e) => setCryptoAmount(e.target.value)}
-                      placeholder="0.05"
-                      step="any"
-                    />
-                  </label>
-                </div>
-                <label className="utility-field">
-                  {c.walletAddress}
-                  <input
-                    type="text"
-                    value={cryptoAddress}
-                    onChange={(e) => setCryptoAddress(e.target.value)}
-                    placeholder={c.walletPlaceholder}
-                    spellCheck={false}
+                  <NumberInput
+                    label={c.amountOptional}
+                    value={cryptoAmount}
+                    onChange={(e) => setCryptoAmount(e.target.value)}
+                    placeholder="0.05"
+                    step="any"
                   />
-                  <span className="utility-hint">{c.cryptoHint}</span>
-                </label>
+                </div>
+                <TextField
+                  label={c.walletAddress}
+                  hint={c.cryptoHint}
+                  value={cryptoAddress}
+                  onChange={(e) => setCryptoAddress(e.target.value)}
+                  placeholder={c.walletPlaceholder}
+                  spellCheck={false}
+                />
               </>
             )}
           </section>

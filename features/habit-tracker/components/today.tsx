@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField } from "@/components/ui/text-field";
 import { formatMessage } from "@/lib/i18n/format-message";
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, Undo2 } from "lucide-react";
@@ -221,15 +222,14 @@ function CheckRow({
               </ActionButton>
             </div>
           )}
-          <label className={shared.field}>
-            {t.checkInNote}
-            <textarea
-              rows={2}
-              maxLength={500}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </label>
+          <TextAreaField
+            rows={2}
+            maxLength={500}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            label={t.checkInNote}
+            fieldClassName={shared.field}
+          />
           <div className={styles.actions}>
             <ActionButton
               onClick={() => onRecord(habit, date, entry ?? { status: "note" }, note)}

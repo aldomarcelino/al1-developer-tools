@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -238,8 +239,7 @@ export function TimestampWorkspace() {
               >
                 {c.enterUnix}
               </label>
-              <input
-                type="text"
+              <TextField
                 className="timestamp-big-input"
                 value={tsInput}
                 onChange={(e) => {
@@ -251,6 +251,8 @@ export function TimestampWorkspace() {
                 autoComplete="off"
                 placeholder={c.tsPlaceholder}
                 spellCheck={false}
+                standalone
+                aria-label={c.tsPlaceholder}
               />
             </div>
 
@@ -385,8 +387,7 @@ export function TimestampWorkspace() {
               >
                 {c.enterDate}
               </label>
-              <input
-                type="text"
+              <TextField
                 className="timestamp-big-input"
                 value={dateInput}
                 onChange={(event) => {
@@ -397,6 +398,8 @@ export function TimestampWorkspace() {
                 autoComplete="off"
                 placeholder={c.datePlaceholder}
                 spellCheck={false}
+                standalone
+                aria-label={c.datePlaceholder}
               />
             </div>
 

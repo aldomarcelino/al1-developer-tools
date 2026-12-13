@@ -1,5 +1,6 @@
 "use client";
 
+import { RangeInput } from "@/components/ui/range-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -382,8 +383,7 @@ export function PreviewCanvas({
           </span>
         </div>
 
-        <input
-          type="range"
+        <RangeInput
           min={0}
           max={Math.max(0.1, totalDuration)}
           step={0.01}
@@ -405,8 +405,7 @@ export function PreviewCanvas({
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
-          <input
-            type="range"
+          <RangeInput
             min={0}
             max={1}
             step={0.05}

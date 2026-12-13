@@ -350,6 +350,7 @@ export function ConfigPanel({
             />
             <NumberInput
               aria-label={`${copy.editor.opacityLabel} (%)`}
+              variant="compact"
               className={styles.compactNumInput}
               min={5}
               max={85}
@@ -378,6 +379,7 @@ export function ConfigPanel({
             />
             <NumberInput
               aria-label={`${copy.editor.fontSizeLabel} (%)`}
+              variant="compact"
               className={styles.compactNumInput}
               min={60}
               max={180}
@@ -407,6 +409,7 @@ export function ConfigPanel({
               />
               <NumberInput
                 aria-label={copy.editor.rotationDegreesAria}
+                variant="compact"
                 className={styles.compactNumInput}
                 min={-60}
                 max={60}

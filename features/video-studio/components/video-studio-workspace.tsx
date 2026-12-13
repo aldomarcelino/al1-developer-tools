@@ -1,5 +1,7 @@
 "use client";
 
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
+import { TextField } from "@/components/ui/text-field";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Undo2,
@@ -465,11 +467,12 @@ export function VideoStudioWorkspace({
           {/* Top Bar */}
           <header className={s.topBar}>
             <div className={s.topBarGroup}>
-              <input
+              <InlineTitleInput
                 className={s.projectTitleInput}
                 value={project.name}
                 onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
                 aria-label="Project name"
+                size="sm"
               />
               <span className={s.privacyPill} style={{ padding: "5px 10px", fontSize: "0.75rem" }}>
                 <ShieldCheck size={14} />
@@ -579,11 +582,13 @@ export function VideoStudioWorkspace({
                       <Plus size={14} /> Add Media
                     </ActionButton>
 
-                    <input
+                    <TextField
                       className={s.textInput}
                       placeholder="Search media..."
                       value={mediaSearch}
                       onChange={(e) => setMediaSearch(e.target.value)}
+                      standalone
+                      aria-label="Search media..."
                     />
 
                     <div className={s.presetChips}>

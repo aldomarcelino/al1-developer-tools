@@ -237,12 +237,10 @@
 .colFilterInput {
   box-sizing: border-box;
   width: 100%;
-  padding: 5px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background: var(--surface-inset);
   color: var(--text);
-  font: 11px/1.3 var(--font-ui);
   transition:
     border-color 0.15s,
     background 0.15s;

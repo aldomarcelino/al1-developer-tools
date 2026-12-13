@@ -34,18 +34,6 @@
   width: 190px;
 }
 
-.searchField input {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 0.84rem;
-}
-
-.compactSelect :global(.select-trigger) {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-}
-
 .workspaceGrid {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr) 300px;
@@ -161,14 +149,10 @@
 .select,
 .textarea {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--res-inset);
   color: var(--res-ink);
-  font-family: inherit;
-  font-size: 0.84rem;
 }
 
 .textarea {

@@ -1,4 +1,5 @@
 "use client";
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useRef, useState } from "react";
 import { FileText, Download, ImagePlus, Trash2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -147,20 +148,17 @@ export function ReportBuilder({
       {tab === "write" && (
         <>
           <div className={styles.formGrid}>
-            <label className={styles.full}>
-              {c.titleLabel}
-              <input
-                value={session.report.title}
-                maxLength={10000}
-                onChange={(e) => update({ title: e.target.value })}
-              />
-            </label>
-            <label>
-              {c.envLabel}
-              <input
-                value={session.environment.value}
-                maxLength={300}
-                onChange={(e) =>
+            <TextField
+              value={session.report.title}
+              maxLength={10000}
+              onChange={(e) => update({ title: e.target.value })}
+              label={c.titleLabel}
+              fieldClassName={styles.full}
+            />
+            <TextField
+              value={session.environment.value}
+              maxLength={300}
+              onChange={(e) =>
                   onChange({
                     environment: {
                       value: e.target.value,
@@ -168,14 +166,12 @@ export function ReportBuilder({
                     },
                   })
                 }
-              />
-            </label>
-            <label>
-              {c.buildLabel}
-              <input
-                value={session.build.value}
-                maxLength={300}
-                onChange={(e) =>
+              label={c.envLabel}
+            />
+            <TextField
+              value={session.build.value}
+              maxLength={300}
+              onChange={(e) =>
                   onChange({
                     build: {
                       value: e.target.value,
@@ -183,8 +179,8 @@ export function ReportBuilder({
                     },
                   })
                 }
-              />
-            </label>
+              label={c.buildLabel}
+            />
             {(
               [
                 ["description", c.fields.description],
@@ -199,11 +195,12 @@ export function ReportBuilder({
                 className={key === "steps" || key === "description" ? styles.full : ""}
               >
                 {label}
-                <textarea
+                <TextAreaField
                   rows={key === "steps" ? 4 : 3}
                   value={session.report[key]}
                   maxLength={10000}
                   onChange={(e) => update({ [key]: e.target.value })}
+                  standalone
                 />
               </label>
             ))}
@@ -330,15 +327,13 @@ export function ReportBuilder({
           <p className={styles.hint}>
             {c.defaultPatternsHint.replace("{keys}", defaultSecretKeys.join(", "))}
           </p>
-          <label>
-            {c.extraKeysLabel}
-            <input
-              value={extra}
-              maxLength={1000}
-              placeholder="customer_id, account_number"
-              onChange={(e) => setExtra(e.target.value)}
-            />
-          </label>
+          <TextField
+            value={extra}
+            maxLength={1000}
+            placeholder="customer_id, account_number"
+            onChange={(e) => setExtra(e.target.value)}
+            label={c.extraKeysLabel}
+          />
           <ActionButton
             size="sm"
             onClick={() => {

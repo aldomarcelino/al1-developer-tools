@@ -198,31 +198,6 @@
   font-weight: 800;
   letter-spacing: -0.025em;
 }
-.selectField {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  align-content: start;
-}
-.selectField > span,
-.settings :global(.indent-label),
-.exportGroup :global(.indent-label),
-.filters :global(.indent-label) {
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-}
-.settings :global(.select-stacked),
-.exportGroup :global(.select-stacked),
-.filters :global(.select-stacked) {
-  gap: 6px;
-}
-.settings :global(.select-trigger),
-.exportGroup :global(.select-trigger),
-.filters :global(.select-trigger) {
-  min-height: 44px;
-}
-
 .authors {
   min-width: 0;
   display: grid;

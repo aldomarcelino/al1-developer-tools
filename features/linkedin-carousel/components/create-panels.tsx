@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FileUp, Layers3, Star, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -109,10 +110,11 @@ export function TemplateGallery({
     <Dialog title={labels.templates} labels={labels} onClose={onClose}>
       <div className={styles.pair}>
         <Field label={labels.searchTemplates}>
-          <input
+          <TextField
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            standalone
           />
         </Field>
         <Choice
@@ -228,7 +230,7 @@ export function PastePanel({
       <div className={styles.pasteGrid}>
         <div className={styles.stack}>
           <Field label={labels.pasteInput}>
-            <textarea
+            <TextAreaField
               rows={14}
               value={source}
               maxLength={120000}
@@ -236,6 +238,7 @@ export function PastePanel({
                 setSource(event.target.value);
                 setError(false);
               }}
+              standalone
             />
           </Field>
           <Choice

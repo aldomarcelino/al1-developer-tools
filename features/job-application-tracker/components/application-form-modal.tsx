@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -183,7 +184,7 @@ export function ApplicationFormModal({
           <div className={styles.formGrid}>
             <label className={styles.field}>
               <span className={styles.fieldLabel}>{copy.form.companyName} *</span>
-              <input
+              <TextField
                 className={styles.input}
                 required
                 autoFocus
@@ -193,12 +194,14 @@ export function ApplicationFormModal({
                   setCompanyName(e.target.value);
                   setError("");
                 }}
+                standalone
+                aria-label={copy.form.companyPlaceholder}
               />
             </label>
 
             <label className={styles.field}>
               <span className={styles.fieldLabel}>{copy.form.jobTitle} *</span>
-              <input
+              <TextField
                 className={styles.input}
                 required
                 placeholder={copy.form.jobTitlePlaceholder}
@@ -207,6 +210,8 @@ export function ApplicationFormModal({
                   setJobTitle(e.target.value);
                   setError("");
                 }}
+                standalone
+                aria-label={copy.form.jobTitlePlaceholder}
               />
             </label>
 
@@ -231,16 +236,15 @@ export function ApplicationFormModal({
               onChange={setAppliedDate}
             />
 
-            <label className={`${styles.field} ${styles.fieldFull}`}>
-              <span className={styles.fieldLabel}>{copy.form.jobUrl}</span>
-              <input
-                type="url"
-                className={styles.input}
-                placeholder="https://..."
-                value={jobUrl}
-                onChange={(e) => setJobUrl(e.target.value)}
-              />
-            </label>
+            <TextField
+              type="url"
+              className={styles.input}
+              placeholder="https://..."
+              value={jobUrl}
+              onChange={(e) => setJobUrl(e.target.value)}
+              label={copy.form.jobUrl}
+              fieldClassName={`${styles.field} ${styles.fieldFull}`}
+            />
           </div>
 
           <button
@@ -288,14 +292,13 @@ export function ApplicationFormModal({
                 />
               </div>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.location}</span>
-                <input
-                  className={styles.input}
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                label={copy.form.location}
+                fieldClassName={styles.field}
+              />
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>{copy.form.source}</span>
@@ -354,14 +357,13 @@ export function ApplicationFormModal({
                 />
               </label>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.currency}</span>
-                <input
-                  className={styles.input}
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                label={copy.form.currency}
+                fieldClassName={styles.field}
+              />
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>{copy.form.salaryPeriod}</span>
@@ -376,80 +378,72 @@ export function ApplicationFormModal({
                 />
               </div>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.recruiterName}</span>
-                <input
-                  className={styles.input}
-                  value={recruiterName}
-                  onChange={(e) => setRecruiterName(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={recruiterName}
+                onChange={(e) => setRecruiterName(e.target.value)}
+                label={copy.form.recruiterName}
+                fieldClassName={styles.field}
+              />
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.recruiterContact}</span>
-                <input
-                  className={styles.input}
-                  value={recruiterContact}
-                  onChange={(e) => setRecruiterContact(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={recruiterContact}
+                onChange={(e) => setRecruiterContact(e.target.value)}
+                label={copy.form.recruiterContact}
+                fieldClassName={styles.field}
+              />
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.companyWebsite}</span>
-                <input
-                  type="url"
-                  className={styles.input}
-                  placeholder="https://..."
-                  value={companyWebsite}
-                  onChange={(e) => setCompanyWebsite(e.target.value)}
-                />
-              </label>
+              <TextField
+                type="url"
+                className={styles.input}
+                placeholder="https://..."
+                value={companyWebsite}
+                onChange={(e) => setCompanyWebsite(e.target.value)}
+                label={copy.form.companyWebsite}
+                fieldClassName={styles.field}
+              />
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.resumeRef}</span>
-                <input
-                  className={styles.input}
-                  value={resumeRef}
-                  onChange={(e) => setResumeRef(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={resumeRef}
+                onChange={(e) => setResumeRef(e.target.value)}
+                label={copy.form.resumeRef}
+                fieldClassName={styles.field}
+              />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.form.tags}</span>
-                <input
-                  className={styles.input}
-                  placeholder={copy.form.tagsPlaceholder}
-                  value={tagsText}
-                  onChange={(e) => setTagsText(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                placeholder={copy.form.tagsPlaceholder}
+                value={tagsText}
+                onChange={(e) => setTagsText(e.target.value)}
+                label={copy.form.tags}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.form.portfolioLinks}</span>
-                <input
-                  className={styles.input}
-                  value={portfolioText}
-                  onChange={(e) => setPortfolioText(e.target.value)}
-                />
-              </label>
+              <TextField
+                className={styles.input}
+                value={portfolioText}
+                onChange={(e) => setPortfolioText(e.target.value)}
+                label={copy.form.portfolioLinks}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.form.jobDescription}</span>
-                <textarea
-                  className={styles.textarea}
-                  value={jobDescription}
-                  onChange={(e) => setJobDescription(e.target.value)}
-                />
-              </label>
+              <TextAreaField
+                className={styles.textarea}
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                label={copy.form.jobDescription}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.form.notes}</span>
-                <textarea
-                  className={styles.textarea}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </label>
+              <TextAreaField
+                className={styles.textarea}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                label={copy.form.notes}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
             </div>
           )}
         </div>

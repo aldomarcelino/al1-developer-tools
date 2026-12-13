@@ -331,8 +331,6 @@
 }
 
 .pageField input {
-  min-height: 32px;
-  padding: 4px 8px;
   text-align: center;
 }
 
@@ -535,12 +533,6 @@
   min-width: 0;
 }
 
-.searchField input {
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 12px;
-}
-
 .filterPillsRow {
   display: flex;
   flex-wrap: wrap;
@@ -549,12 +541,10 @@
 
 .colFilterInput {
   width: 100%;
-  padding: 5px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
-  font: 12px/1.3 var(--font-ui);
 }
 
 .filterPill {

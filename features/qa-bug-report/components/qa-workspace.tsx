@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -465,11 +466,12 @@ export function QaWorkspace() {
                 </div>
                 <label className={styles.search}>
                   <Search size={15} />
-                  <input
+                  <TextField
                     aria-label={c.searchAria}
                     placeholder={c.searchPlaceholder}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    standalone
                   />
                 </label>
                 <CustomSelect

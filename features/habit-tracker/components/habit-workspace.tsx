@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { lazy, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -380,8 +381,7 @@ export function HabitWorkspace() {
                         )
                         .map(({ name, index }) => (
                           <label key={index} className={styles.inlineLabel}>
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={selectedTemplates.includes(index)}
                               onChange={(e) =>
                                 setSelectedTemplates((items) =>

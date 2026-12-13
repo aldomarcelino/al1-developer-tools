@@ -151,7 +151,6 @@ export function RightSidebar({
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <div style={{ display: "flex", gap: 6 }}>
                 <TextField
-                  variant="basic"
                   type="text"
                   placeholder={t.newPriorityTaskPlaceholder}
                   value={prioDraft}
@@ -177,7 +176,6 @@ export function RightSidebar({
               </div>
               {selectableTasks.length > 0 && (
                 <CustomSelect
-                  variant="basic"
                   value=""
                   onChange={(id) => onSetPriorities([...priorityIds, id].slice(0, 3))}
                   className={styles.prioritySelect}
@@ -359,7 +357,6 @@ export function RightSidebar({
       <div className={styles.sectionCard}>
         <h3 className={styles.sectionTitle}>{t.dailyNotes}</h3>
         <TextAreaField
-          variant="basic"
           className={styles.notesTextarea}
           placeholder={t.jotDownRemindersIdeasOr}
           aria-label={t.dailyNotesLabel}

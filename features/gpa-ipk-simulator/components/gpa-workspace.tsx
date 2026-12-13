@@ -349,8 +349,7 @@ export function GpaWorkspace() {
 
         <div className={styles.toolbarGroup}>
           <CustomSelect
-            variant="basic"
-            className={styles.compactSelect}
+            variant="compact"
             ariaLabel={c.toolbar.profileAria}
             value={activeProfile.id}
             onChange={(id) => setWs((prev) => ({ ...prev, activeProfileId: id }))}

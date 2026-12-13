@@ -1,5 +1,10 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { TextField, TextAreaField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RangeInput } from "@/components/ui/range-input";
+import { NumberInput } from "@/components/ui/number-input";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -144,21 +149,17 @@ export function SubtitleEditorPanel({
       {/* Tracks & Bilingual Selector */}
       <div className={local.row} style={{ justifyContent: "space-between" }}>
         <div className={local.row}>
-          <select
-            className={local.select}
-            style={{ width: "auto" }}
+          <CustomSelect
+            variant="compact"
+            ariaLabel={copy.activeTrackLabel}
             value={activeTrack?.id ?? ""}
-            onChange={(e) =>
-              onUpdateProject((p) => ({ ...p, activeTrackId: e.target.value }))
+            onChange={(value) =>
+              onUpdateProject((p) => ({ ...p, activeTrackId: value }))
             }
-            aria-label={copy.activeTrackLabel}
-          >
-            {project.tracks.map((tr) => (
-              <option key={tr.id} value={tr.id}>
-                {tr.name} ({tr.language})
-              </option>
-            ))}
-          </select>
+            options={[
+              ...project.tracks.map((tr) => ({ value: String(tr.id), label: `${tr.name} (${tr.language})` })),
+            ]}
+          />
           <button
             type="button"
             className={local.btnSmall}
@@ -312,29 +313,39 @@ export function SubtitleEditorPanel({
           {showSearch && (
             <div style={{ padding: "10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
               <div className={local.row}>
-                <input
+                <TextField
                   className={local.input}
                   style={{ flex: 1 }}
                   placeholder={copy.searchPh}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  standalone
+                  aria-label={copy.searchPh}
                 />
-                <input
+                <TextField
                   className={local.input}
                   style={{ flex: 1 }}
                   placeholder={copy.replacePh}
                   value={replaceText}
                   onChange={(e) => setReplaceText(e.target.value)}
+                  standalone
+                  aria-label={copy.replacePh}
                 />
               </div>
               <div className={local.row} style={{ justifyContent: "space-between" }}>
                 <div className={local.row}>
                   <label style={{ fontSize: "12px", display: "inline-flex", gap: "4px", alignItems: "center" }}>
-                    <input type="checkbox" checked={caseSensitive} onChange={(e) => setCaseSensitive(e.target.checked)} />
+                    <Checkbox
+                      checked={caseSensitive}
+                      onChange={(e) => setCaseSensitive(e.target.checked)}
+                    />
                     {copy.caseSensitiveLabel}
                   </label>
                   <label style={{ fontSize: "12px", display: "inline-flex", gap: "4px", alignItems: "center" }}>
-                    <input type="checkbox" checked={wholeWord} onChange={(e) => setWholeWord(e.target.checked)} />
+                    <Checkbox
+                      checked={wholeWord}
+                      onChange={(e) => setWholeWord(e.target.checked)}
+                    />
                     {copy.wholeWordLabel}
                   </label>
                 </div>
@@ -359,11 +370,13 @@ export function SubtitleEditorPanel({
 
           {showTranscriptPaste && (
             <div style={{ padding: "10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
-              <textarea
+              <TextAreaField
                 className={local.textarea}
                 placeholder={copy.transcriptPastePh}
                 value={transcriptText}
                 onChange={(e) => setTranscriptText(e.target.value)}
+                standalone
+                aria-label={copy.transcriptPastePh}
               />
               <p className={local.disclaimer}>{copy.estimatedTimingDisclaimer}</p>
               <button
@@ -406,7 +419,7 @@ export function SubtitleEditorPanel({
                   <div className={local.cueHeader}>
                     <div className={local.row}>
                       <span className={local.cueNum}>#{idx + 1}</span>
-                      <input
+                      <TextField
                         className={`${local.input} ${local.inputMono}`}
                         style={{ width: "102px" }}
                         defaultValue={formatVttTimestamp(cue.startMs)}
@@ -421,9 +434,10 @@ export function SubtitleEditorPanel({
                         }}
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`${copy.startTimeLabel} #${idx + 1}`}
+                        standalone
                       />
                       <span>→</span>
-                      <input
+                      <TextField
                         className={`${local.input} ${local.inputMono}`}
                         style={{ width: "102px" }}
                         defaultValue={formatVttTimestamp(cue.endMs)}
@@ -438,6 +452,7 @@ export function SubtitleEditorPanel({
                         }}
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`${copy.endTimeLabel} #${idx + 1}`}
+                        standalone
                       />
                       <span style={{ fontSize: "11px", color: "var(--muted)" }}>
                         {(durMs / 1000).toFixed(1)}s • {cps.toFixed(0)} CPS
@@ -489,7 +504,7 @@ export function SubtitleEditorPanel({
                     </div>
                   </div>
 
-                  <textarea
+                  <TextAreaField
                     className={local.textarea}
                     value={cue.text}
                     onClick={(e) => e.stopPropagation()}
@@ -499,6 +514,7 @@ export function SubtitleEditorPanel({
                       )
                     }
                     aria-label={`${copy.cueTextLabel} #${idx + 1}`}
+                    standalone
                   />
                 </div>
               );
@@ -529,31 +545,29 @@ export function SubtitleEditorPanel({
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
             <label style={{ fontSize: "12px", fontWeight: 600 }}>
               {copy.fontSizeLabel} ({project.style.fontSizePx}px)
-              <input
-                type="range"
+              <RangeInput
                 min={14}
                 max={42}
                 value={project.style.fontSizePx}
                 onChange={(e) => patchStyle({ fontSizePx: Number(e.target.value) })}
               />
             </label>
-            <label style={{ fontSize: "12px", fontWeight: 600 }}>
-              {copy.bgModeLabel}
-              <select
-                className={local.select}
-                value={project.style.backgroundMode}
-                onChange={(e) =>
+            <CustomSelect
+              label={copy.bgModeLabel}
+              layout="stacked"
+              value={project.style.backgroundMode}
+              onChange={(value) =>
                   patchStyle({
-                    backgroundMode: e.target.value as SubtitleStyle["backgroundMode"],
+                    backgroundMode: value as SubtitleStyle["backgroundMode"],
                   })
                 }
-              >
-                <option value="none">{copy.bgNone}</option>
-                <option value="translucent">{copy.bgTranslucent}</option>
-                <option value="solid">{copy.bgSolid}</option>
-                <option value="boxed">{copy.bgBoxed}</option>
-              </select>
-            </label>
+              options={[
+                { value: "none", label: copy.bgNone },
+                { value: "translucent", label: copy.bgTranslucent },
+                { value: "solid", label: copy.bgSolid },
+                { value: "boxed", label: copy.bgBoxed },
+              ]}
+            />
             <label style={{ fontSize: "12px", fontWeight: 600 }}>
               {copy.textColorLabel}
               <input
@@ -608,24 +622,24 @@ export function SubtitleEditorPanel({
           <div style={{ padding: "12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
             <strong style={{ fontSize: "13px" }}>{copy.shiftTimingTitle}</strong>
             <div className={local.row}>
-              <input
-                type="number"
+              <NumberInput
                 className={`${local.input} ${local.inputMono}`}
                 style={{ width: "110px" }}
                 value={shiftMs}
                 onChange={(e) => setShiftMs(Number(e.target.value) || 0)}
               />
               <span style={{ fontSize: "12px" }}>ms</span>
-              <select
-                className={local.select}
-                style={{ width: "auto" }}
+              <CustomSelect
+                variant="compact"
+                ariaLabel={locale === "id" ? "Cakupan pergeseran" : "Shift scope"}
                 value={shiftScope}
-                onChange={(e) => setShiftScope(e.target.value as ShiftScope)}
-              >
-                <option value="all">{copy.scopeAll}</option>
-                <option value="selected">{copy.scopeSelected}</option>
-                <option value="after">{copy.scopeAfterPlayhead}</option>
-              </select>
+                onChange={(value) => setShiftScope(value as ShiftScope)}
+                options={[
+                  { value: "all", label: copy.scopeAll },
+                  { value: "selected", label: copy.scopeSelected },
+                  { value: "after", label: copy.scopeAfterPlayhead },
+                ]}
+              />
               <button
                 type="button"
                 className={local.btnSmall}
@@ -649,19 +663,39 @@ export function SubtitleEditorPanel({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
               <label style={{ fontSize: "11px" }}>
                 {copy.driftOrig1}
-                <input className={`${local.input} ${local.inputMono}`} value={driftOrig1} onChange={(e) => setDriftOrig1(e.target.value)} />
+                <TextField
+                  className={`${local.input} ${local.inputMono}`}
+                  value={driftOrig1}
+                  onChange={(e) => setDriftOrig1(e.target.value)}
+                  standalone
+                />
               </label>
               <label style={{ fontSize: "11px" }}>
                 {copy.driftCorr1}
-                <input className={`${local.input} ${local.inputMono}`} value={driftCorr1} onChange={(e) => setDriftCorr1(e.target.value)} />
+                <TextField
+                  className={`${local.input} ${local.inputMono}`}
+                  value={driftCorr1}
+                  onChange={(e) => setDriftCorr1(e.target.value)}
+                  standalone
+                />
               </label>
               <label style={{ fontSize: "11px" }}>
                 {copy.driftOrig2}
-                <input className={`${local.input} ${local.inputMono}`} value={driftOrig2} onChange={(e) => setDriftOrig2(e.target.value)} />
+                <TextField
+                  className={`${local.input} ${local.inputMono}`}
+                  value={driftOrig2}
+                  onChange={(e) => setDriftOrig2(e.target.value)}
+                  standalone
+                />
               </label>
               <label style={{ fontSize: "11px" }}>
                 {copy.driftCorr2}
-                <input className={`${local.input} ${local.inputMono}`} value={driftCorr2} onChange={(e) => setDriftCorr2(e.target.value)} />
+                <TextField
+                  className={`${local.input} ${local.inputMono}`}
+                  value={driftCorr2}
+                  onChange={(e) => setDriftCorr2(e.target.value)}
+                  standalone
+                />
               </label>
             </div>
             <button
@@ -720,22 +754,23 @@ export function SubtitleEditorPanel({
       {tab === "review" && (
         <div style={{ display: "grid", gap: "10px" }}>
           <div className={local.row} style={{ justifyContent: "space-between" }}>
-            <select
-              className={local.select}
-              style={{ width: "auto" }}
+            <CustomSelect
+              variant="compact"
+              ariaLabel={locale === "id" ? "Profil validasi" : "Validation profile"}
               value={project.validationConfig.profileId}
-              onChange={(e) =>
+              onChange={(value) =>
                 onUpdateProject((p) => ({
                   ...p,
-                  validationConfig: VALIDATION_PROFILES[e.target.value as ValidationProfileId],
+                  validationConfig: VALIDATION_PROFILES[value as ValidationProfileId],
                 }))
               }
-            >
-              <option value="general">{copy.profGeneral}</option>
-              <option value="accessibility">{copy.profAccessibility}</option>
-              <option value="short-form">{copy.profShortForm}</option>
-              <option value="educational">{copy.profEducational}</option>
-            </select>
+              options={[
+                { value: "general", label: copy.profGeneral },
+                { value: "accessibility", label: copy.profAccessibility },
+                { value: "short-form", label: copy.profShortForm },
+                { value: "educational", label: copy.profEducational },
+              ]}
+            />
 
             <button
               type="button"

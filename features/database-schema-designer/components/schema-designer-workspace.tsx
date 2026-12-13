@@ -634,15 +634,14 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
                 </ActionButton>
               )}
               <TextField
-                variant="basic"
+                variant="compact"
                 fieldClassName={s.projectNameField}
-                className={s.projectNameInput}
                 value={project.name}
                 onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
                 aria-label={copy.projectNameAria}
               />
               <CustomSelect
-                className={s.dialectSelect}
+                variant="compact"
                 value={project.dialect}
                 ariaLabel={copy.dialectAria}
                 options={[

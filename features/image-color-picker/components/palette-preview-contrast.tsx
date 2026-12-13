@@ -3,6 +3,7 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
 import { ArrowLeftRight, Eye, ShieldCheck } from "lucide-react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -34,6 +35,11 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
 
   const [fgIndex, setFgIndex] = useState(1);
   const [bgIndex, setBgIndex] = useState(0);
+
+  const colorOptions = swatches.map((swatch, index) => ({
+    value: String(index),
+    label: `#${index + 1} ${swatch.hex}`,
+  }));
 
   const safeColor = (idx: number) => {
     if (swatches.length === 0) return { hex: BRAND_COLORS.ink, rgb: { r: 25, g: 26, b: 21, a: 1 } };
@@ -235,25 +241,17 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
               ["accent", copy.roleAccent],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className={local.roleItem}>
-              <span>{label}</span>
-              <select
-                className={local.roleSelect}
-                value={roleIndices[key] % Math.max(1, swatches.length)}
-                onChange={(e) =>
-                  setRoleIndices((prev) => ({
-                    ...prev,
-                    [key]: Number(e.target.value),
-                  }))
-                }
-              >
-                {swatches.map((s, idx) => (
-                  <option key={s.id} value={idx}>
-                    #{idx + 1} {s.hex}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CustomSelect
+              key={key}
+              label={label}
+              layout="stacked"
+              variant="compact"
+              value={String(roleIndices[key] % Math.max(1, swatches.length))}
+              onChange={(value) =>
+                setRoleIndices((prev) => ({ ...prev, [key]: Number(value) }))
+              }
+              options={colorOptions}
+            />
           ))}
         </div>
       </section>
@@ -279,34 +277,20 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-          <label className={local.roleItem}>
-            <span>{copy.roleForeground}</span>
-            <select
-              className={local.roleSelect}
-              value={fgIndex % Math.max(1, swatches.length)}
-              onChange={(e) => setFgIndex(Number(e.target.value))}
-            >
-              {swatches.map((s, idx) => (
-                <option key={s.id} value={idx}>
-                  #{idx + 1} {s.hex}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={local.roleItem}>
-            <span>{copy.roleBackground}</span>
-            <select
-              className={local.roleSelect}
-              value={bgIndex % Math.max(1, swatches.length)}
-              onChange={(e) => setBgIndex(Number(e.target.value))}
-            >
-              {swatches.map((s, idx) => (
-                <option key={s.id} value={idx}>
-                  #{idx + 1} {s.hex}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CustomSelect
+            label={copy.roleForeground}
+            layout="stacked"
+            value={String(fgIndex % Math.max(1, swatches.length))}
+            onChange={(value) => setFgIndex(Number(value))}
+            options={colorOptions}
+          />
+          <CustomSelect
+            label={copy.roleBackground}
+            layout="stacked"
+            value={String(bgIndex % Math.max(1, swatches.length))}
+            onChange={(value) => setBgIndex(Number(value))}
+            options={colorOptions}
+          />
         </div>
 
         <div

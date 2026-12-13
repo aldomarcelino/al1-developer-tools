@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
 
+import { TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 
 import React, { useMemo, useState } from "react";
@@ -312,44 +313,40 @@ export function PrintLabelDesigner({
 
         <div className={styles.controlsGrid2}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-prod">{c.productName}</label>
-            <input
+            <TextField
               id="lbl-prod"
-              type="text"
               className={styles.textInput}
               value={config.productName}
               onChange={(e) => setConfig((prev) => ({ ...prev, productName: e.target.value }))}
+              label={c.productName}
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-sku">{c.sku}</label>
-            <input
+            <TextField
               id="lbl-sku"
-              type="text"
               className={styles.textInput}
               value={config.sku}
               onChange={(e) => setConfig((prev) => ({ ...prev, sku: e.target.value }))}
+              label={c.sku}
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-price">{c.price}</label>
-            <input
+            <TextField
               id="lbl-price"
-              type="text"
               className={styles.textInput}
               value={config.price}
               onChange={(e) => setConfig((prev) => ({ ...prev, price: e.target.value }))}
+              label={c.price}
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-custom">{c.customText}</label>
-            <input
+            <TextField
               id="lbl-custom"
-              type="text"
               className={styles.textInput}
               placeholder={c.customPlaceholder}
               value={config.customText}
               onChange={(e) => setConfig((prev) => ({ ...prev, customText: e.target.value }))}
+              label={c.customText}
             />
           </div>
         </div>

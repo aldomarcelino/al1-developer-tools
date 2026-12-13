@@ -395,16 +395,15 @@ export function MarkdownToPdfWorkspace() {
               <div className={styles.documentRow}>
                 <div className={styles.documentFields}>
                   <TextField
-                    variant="basic"
+                    variant="compact"
                     label={c.docTitleLabel}
                     value={settings.title}
                     onChange={(event) => updateSettings("title", event.target.value)}
                     disabled={isConverting}
                     placeholder={c.untitledDoc}
-                    fieldClassName={styles.compactField}
                   />
                   <TextField
-                    variant="basic"
+                    variant="compact"
                     label={c.pdfFilenameLabel}
                     value={outputName}
                     aria-label={c.pdfFilenameLabel}
@@ -414,7 +413,6 @@ export function MarkdownToPdfWorkspace() {
                     }}
                     disabled={isConverting}
                     placeholder="document"
-                    fieldClassName={styles.compactField}
                   />
                 </div>
                 <div className={styles.optionsToggles}>

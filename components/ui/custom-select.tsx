@@ -4,18 +4,22 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
+
 export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
 }
-export type CustomSelectVariant = "default" | "basic";
+export type CustomSelectVariant = FieldVariant;
 
 export interface CustomSelectProps {
   value: string;
   onChange: (value: string) => void;
   options: readonly SelectOption[];
   label?: string;
+  id?: string;
   ariaLabel?: string;
   className?: string;
   disabled?: boolean;
@@ -29,6 +33,7 @@ export function CustomSelect({
   onChange,
   options,
   label,
+  id: inputId,
   ariaLabel,
   className = "",
   disabled = false,
@@ -39,6 +44,7 @@ export function CustomSelect({
   const isSide = labelPosition === "side" || layout === "side";
   const isStacked = (layout === "stacked" || labelPosition === "top") && !isSide;
   const id = useId();
+  const triggerId = inputId ?? `${id}-trigger`;
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef({ value: "", time: 0 });
@@ -166,19 +172,25 @@ export function CustomSelect({
   }
   return (
     <div
-      className={`indent-control select-control ${isStacked ? "select-stacked" : ""} ${isSide ? "select-side" : ""} ${variant === "basic" ? "select-basic" : ""} ${className}`.trim()}
+      className={`indent-control select-control ${isStacked ? "select-stacked" : ""} ${isSide ? "select-side" : ""} ${className}`.trim()}
     >
       {label && (
-        <span id={`${id}-label`} className="indent-label">
+        <label
+          data-field-label=""
+          id={`${id}-label`}
+          htmlFor={triggerId}
+          className={`indent-label ${fieldStyles.label}`}
+        >
           {label}
-        </span>
+        </label>
       )}
       <button
         ref={trigger}
-        id={`${id}-trigger`}
+        id={triggerId}
         type="button"
         role="combobox"
-        className={`select-trigger${expanded ? " is-open" : ""}`}
+        className={`select-trigger ${fieldStyles.control}${expanded ? " is-open" : ""}`}
+        data-field-variant={variant}
         disabled={disabled}
         aria-label={ariaLabel ?? (label ? undefined : "Select option")}
         aria-labelledby={label && !ariaLabel ? `${id}-label` : undefined}
@@ -200,7 +212,8 @@ export function CustomSelect({
             id={`${id}-listbox`}
             role="listbox"
             aria-label={name}
-            className={`select-dropdown${variant === "basic" ? " select-dropdown--basic" : ""}`}
+            className={`select-dropdown ${fieldStyles.popup}`}
+            data-field-variant={variant}
             style={position}
           >
             {options.map((option, index) => (

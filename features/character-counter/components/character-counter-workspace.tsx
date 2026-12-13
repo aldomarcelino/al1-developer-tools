@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField } from "@/components/ui/text-field";
 import { useMemo, useRef, useState } from "react";
 import {
   Check,
@@ -134,7 +135,7 @@ export function CharacterCounterWorkspace() {
             </div>
           </div>
 
-          <textarea
+          <TextAreaField
             id="counter-text"
             ref={input}
             value={text}
@@ -148,6 +149,7 @@ export function CharacterCounterWorkspace() {
             placeholder={labels.placeholder}
             spellCheck={false}
             aria-describedby="counter-limit"
+            standalone
           />
 
           <div className="counter-editor-footer">

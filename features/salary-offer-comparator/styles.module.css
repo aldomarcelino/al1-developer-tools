@@ -143,12 +143,6 @@
   color: var(--muted);
 }
 
-.currencySelect :global(.select-trigger) {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
 .checkLabel {
   display: inline-flex;
   align-items: center;
@@ -281,11 +275,6 @@
   min-width: 0;
 }
 
-.advancedBody :global(.select-trigger),
-.fieldGrid :global(.select-trigger) {
-  min-height: 42px;
-}
-
 .dynamicRow {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.95fr) auto;
@@ -314,13 +303,10 @@
 .input,
 .select {
   width: 100%;
-  min-height: 38px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 6px 10px;
   background: var(--surface-inset);
   color: var(--text);
-  font: 600 13px / 1.4 var(--font-ui);
 }
 
 .inputMono {

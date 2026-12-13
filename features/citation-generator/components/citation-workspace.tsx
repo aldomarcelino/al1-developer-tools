@@ -544,16 +544,12 @@ export function CitationWorkspace() {
   );
   const formSettings = (
     <div className={styles.settings}>
-      <div className={styles.selectField}>
-        <span>{c.citationStyle}</span>
-        <SearchableSelect
-variant="basic"
-          ariaLabel={c.citationStyle}
-          value={project.styleId}
-          options={picks}
-          onChange={(styleId) => updateProject((entry) => ({ ...entry, styleId }))}
-        />
-      </div>
+      <SearchableSelect
+        label={c.citationStyle}
+        value={project.styleId}
+        options={picks}
+        onChange={(styleId) => updateProject((entry) => ({ ...entry, styleId }))}
+      />
       <CustomSelect
 variant="basic"
         label={c.citationLanguage}

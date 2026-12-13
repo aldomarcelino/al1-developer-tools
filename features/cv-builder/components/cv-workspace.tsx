@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useRef, useState } from "react";
 import { Download, IdCard, Printer, Sparkles } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -119,31 +120,30 @@ export function CvWorkspace() {
       <ToolHeader title={labels.title} icon={<IdCard size={24} />} />
       <div className={ui.layout}>
         <div className={`${ui.panel} ${ui.stack}`}>
-          <label className={ui.field}>
-            {labels.name}
-            <input
-              value={draft.name}
-              maxLength={100}
-              autoComplete="name"
-              onChange={(event) => update("name", event.target.value)}
-            />
-          </label>
-          <label className={ui.field}>
-            {labels.contact}
-            <input
-              value={draft.contact}
-              maxLength={240}
-              onChange={(event) => update("contact", event.target.value)}
-            />
-          </label>
+          <TextField
+            value={draft.name}
+            maxLength={100}
+            autoComplete="name"
+            onChange={(event) => update("name", event.target.value)}
+            label={labels.name}
+            fieldClassName={ui.field}
+          />
+          <TextField
+            value={draft.contact}
+            maxLength={240}
+            onChange={(event) => update("contact", event.target.value)}
+            label={labels.contact}
+            fieldClassName={ui.field}
+          />
           {cvSections.map((section) => (
             <label className={ui.field} key={section}>
               {labels.sections[section]}
-              <textarea
+              <TextAreaField
                 value={draft[section]}
                 maxLength={4000}
                 rows={3}
                 onChange={(event) => update(section, event.target.value)}
+                standalone
               />
             </label>
           ))}

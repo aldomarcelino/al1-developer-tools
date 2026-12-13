@@ -81,7 +81,7 @@
   font-size: 12px;
   font-weight: 750;
 }
-.field :is(input:not([type="range"]), textarea, select) {
+.field :is(input:not([type="range"]), textarea, select):not([data-field-variant]) {
   width: 100%;
   min-width: 0;
   min-height: 42px;
@@ -92,9 +92,6 @@
   color: var(--text);
   font: 500 13px/1.45 var(--font-ui);
 }
-.field textarea {
-  resize: vertical;
-}
 .field input[type="color"] {
   padding: 4px;
   min-height: 36px;
@@ -103,9 +100,6 @@
   width: 100%;
   min-height: 33px;
   accent-color: var(--btn-primary-bg);
-}
-.field select {
-  text-overflow: ellipsis;
 }
 .fieldset {
   margin: 0;

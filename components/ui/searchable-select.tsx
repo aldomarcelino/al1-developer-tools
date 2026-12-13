@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
 import styles from "./searchable-select.module.css";
 
 export interface SearchableSelectOption<Value extends string = string> {
@@ -17,21 +19,23 @@ export interface SearchableSelectProps<Value extends string = string> {
   value: Value;
   onChange: (value: Value) => void;
   options: readonly SearchableSelectOption<Value>[];
-  ariaLabel: string;
+  ariaLabel?: string;
+  label?: string;
   searchLabel?: string;
   searchPlaceholder?: string;
   placeholder?: string;
   emptyMessage?: string;
   disabled?: boolean;
   className?: string;
-  variant?: "default" | "basic";
+  variant?: FieldVariant;
 }
 
 export function SearchableSelect<Value extends string>({
   value,
   onChange,
   options,
-  ariaLabel,
+  label,
+  ariaLabel = label ?? "Select an option",
   searchLabel = `Search ${ariaLabel.toLowerCase()}`,
   searchPlaceholder = "Search options…",
   placeholder = "Select an option",
@@ -45,6 +49,7 @@ export function SearchableSelect<Value extends string>({
   const popup = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [portal, setPortal] = useState<Element | null>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<Value | null>(null);
   const [position, setPosition] = useState<{
@@ -70,6 +75,11 @@ export function SearchableSelect<Value extends string>({
 
   function show() {
     if (disabled) return;
+    setPortal(
+      trigger.current?.closest(
+        'dialog, [role="dialog"][aria-modal="true"], :fullscreen'
+      ) ?? document.body
+    );
     setQuery("");
     setActive(value);
     setPosition(null);
@@ -159,17 +169,26 @@ export function SearchableSelect<Value extends string>({
   }, [expanded, positioned, activeId]);
 
   return (
-    <div
-      className={[styles.root, variant === "basic" ? styles.basic : "", className]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <div className={`${fieldStyles.field} ${className}`.trim()}>
+      {label && (
+        <label
+          data-field-label=""
+          id={`${id}-label`}
+          htmlFor={`${id}-trigger`}
+          className={fieldStyles.label}
+        >
+          {label}
+        </label>
+      )}
       <button
         ref={trigger}
+        id={`${id}-trigger`}
         type="button"
-        className={styles.trigger}
+        className={`${styles.trigger} ${fieldStyles.control}`}
+        data-field-variant={variant}
         disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={label === ariaLabel ? undefined : ariaLabel}
+        aria-labelledby={label === ariaLabel ? `${id}-label` : undefined}
         aria-haspopup="dialog"
         aria-expanded={expanded}
         aria-controls={expanded ? `${id}-popup` : undefined}
@@ -187,18 +206,15 @@ export function SearchableSelect<Value extends string>({
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {expanded &&
+        portal &&
         createPortal(
           <div
             ref={popup}
             id={`${id}-popup`}
             role="dialog"
             aria-label={ariaLabel}
-            className={[
-              styles.popup,
-              variant === "basic" ? styles.popupBasic : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+            className={`${styles.popup} ${fieldStyles.popup}`}
+            data-field-variant={variant}
             style={{ ...position, visibility: positioned ? "visible" : "hidden" }}
           >
             <label className={styles.search}>
@@ -263,7 +279,7 @@ export function SearchableSelect<Value extends string>({
               </p>
             )}
           </div>,
-          document.body
+          portal
         )}
     </div>
   );

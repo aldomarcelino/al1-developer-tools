@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField } from "@/components/ui/text-field";
 import { useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import {
@@ -132,12 +133,13 @@ export function ContentPanel({
           ))}
         </div>
         <Field label={labels.body}>
-          <textarea
+          <TextAreaField
             ref={body}
             rows={6}
             value={slide.body}
             maxLength={64000}
             onChange={(event) => onField("body", event.target.value)}
+            standalone
           />
         </Field>
         <p className={styles.hint}>

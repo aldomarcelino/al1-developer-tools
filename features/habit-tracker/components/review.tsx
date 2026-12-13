@@ -1,5 +1,7 @@
 "use client";
 
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -52,7 +54,7 @@ export function Reflections({
         {(Object.keys(prompts) as (keyof Reflection)[]).map((field) => (
           <label className={shared.field} key={field}>
             {prompts[field]}
-            <textarea
+            <TextAreaField
               value={value[field]}
               maxLength={500}
               onChange={(e) => {
@@ -65,6 +67,7 @@ export function Reflections({
                   },
                 }));
               }}
+              standalone
             />
           </label>
         ))}
@@ -139,15 +142,14 @@ export function ChallengeBoard({
           }}
         >
           <div className={styles.fields}>
-            <label className={shared.field}>
-              {t.challengeName}
-              <input
-                required
-                maxLength={70}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
+            <TextField
+              required
+              maxLength={70}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              label={t.challengeName}
+              fieldClassName={shared.field}
+            />
             <DatePicker
               label={t.startDate}
               required
@@ -182,20 +184,18 @@ export function ChallengeBoard({
                 },
               ]}
             />
-            <label className={shared.field}>
-              {t.personalRewardOptional}
-              <input
-                maxLength={160}
-                value={reward}
-                onChange={(e) => setReward(e.target.value)}
-              />
-            </label>
+            <TextField
+              maxLength={160}
+              value={reward}
+              onChange={(e) => setReward(e.target.value)}
+              label={t.personalRewardOptional}
+              fieldClassName={shared.field}
+            />
           </div>
           <div className={styles.options}>
             {data.habits.map((h) => (
               <label className={styles.inlineLabel} key={h.id}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={habits.includes(h.id)}
                   onChange={(e) =>
                     setHabits((items) =>
@@ -453,14 +453,13 @@ export function ShareCard({
                 { value: "landscape", label: "16:9" },
               ]}
             />
-            <label className={shared.field}>
-              {t.cardTitle}
-              <input
-                maxLength={75}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
+            <TextField
+              maxLength={75}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              label={t.cardTitle}
+              fieldClassName={shared.field}
+            />
             <CustomSelect
               label={t.habitFilter}
               layout="stacked"
@@ -488,22 +487,20 @@ export function ShareCard({
               max={today}
               onChange={setTo}
             />
-            <label className={shared.field}>
-              {t.nameToShowOptional}
-              <input
-                maxLength={55}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className={shared.field}>
-              {t.cardMessageOptional}
-              <input
-                maxLength={80}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-              />
-            </label>
+            <TextField
+              maxLength={55}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              label={t.nameToShowOptional}
+              fieldClassName={shared.field}
+            />
+            <TextField
+              maxLength={80}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              label={t.cardMessageOptional}
+              fieldClassName={shared.field}
+            />
             <CustomSelect
               label={t.color}
               layout="stacked"
@@ -518,24 +515,21 @@ export function ShareCard({
             />
             <div className={styles.options}>
               <label className={styles.inlineLabel}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={dark}
                   onChange={(e) => setDark(e.target.checked)}
                 />
                 {t.darkCard}
               </label>
               <label className={styles.inlineLabel}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={credit}
                   onChange={(e) => setCredit(e.target.checked)}
                 />
                 {t.showRamupodCredit}
               </label>
               <label className={styles.inlineLabel}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   disabled={!habit}
                   checked={privateName}
                   onChange={(e) => setPrivateName(e.target.checked)}

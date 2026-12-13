@@ -753,7 +753,6 @@ export function TeleprompterWorkspace() {
           >
             <div className={styles.editorToolbar}>
               <TextField
-                className={styles.scriptTitle}
                 fieldClassName={styles.scriptTitleField}
                 value={script.title}
                 placeholder={copy.untitledScript}
@@ -985,7 +984,7 @@ export function TeleprompterWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={copy.speakingRateWpm}
+              ariaLabel={copy.speakingRateWpm}
               value={String(script.wpm)}
               options={[
                 { value: "100", label: copy.slow100Wpm },
@@ -1233,12 +1232,12 @@ export function TeleprompterWorkspace() {
                         alignItems: "center",
                       }}
                     >
-                      <input
-                        type="text"
+                      <TextField
                         className={styles.input}
                         style={{ width: 180 }}
                         value={recordedName}
                         onChange={(e) => setRecordedName(e.target.value)}
+                        standalone
                       />
                       <button
                         type="button"

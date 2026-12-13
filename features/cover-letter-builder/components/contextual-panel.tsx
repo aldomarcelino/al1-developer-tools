@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -98,12 +100,14 @@ export function ContextualPanel({
           </div>
 
           <div className={local.row}>
-            <input
+            <TextField
               className={local.input}
               style={{ flex: 1 }}
               placeholder={copy.addKeywordPlaceholder}
               value={customKw}
               onChange={(e) => setCustomKw(e.target.value)}
+              standalone
+              aria-label={copy.addKeywordPlaceholder}
             />
             <button
               type="button"
@@ -199,35 +203,45 @@ export function ContextualPanel({
               <Sparkles size={14} />
               {copy.achievementBuilderTitle}
             </strong>
-            <input
+            <TextField
               className={local.input}
               placeholder={copy.achActionPh}
               value={achAction}
               onChange={(e) => setAchAction(e.target.value)}
+              standalone
+              aria-label={copy.achActionPh}
             />
-            <input
+            <TextField
               className={local.input}
               placeholder={copy.achTaskPh}
               value={achTask}
               onChange={(e) => setAchTask(e.target.value)}
+              standalone
+              aria-label={copy.achTaskPh}
             />
-            <input
+            <TextField
               className={local.input}
               placeholder={copy.achToolsPh}
               value={achTools}
               onChange={(e) => setAchTools(e.target.value)}
+              standalone
+              aria-label={copy.achToolsPh}
             />
-            <input
+            <TextField
               className={local.input}
               placeholder={copy.achResultPh}
               value={achResult}
               onChange={(e) => setAchResult(e.target.value)}
+              standalone
+              aria-label={copy.achResultPh}
             />
-            <input
+            <TextField
               className={local.input}
               placeholder={copy.achMetricPh}
               value={achMetric}
               onChange={(e) => setAchMetric(e.target.value)}
+              standalone
+              aria-label={copy.achMetricPh}
             />
             {builtAchievement && (
               <div style={{ display: "grid", gap: "6px" }}>
@@ -401,8 +415,7 @@ export function ContextualPanel({
       {tab === "email" && (
         <div style={{ display: "grid", gap: "10px" }}>
           <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={includeAttachmentNote}
               onChange={(e) => setIncludeAttachmentNote(e.target.checked)}
             />
@@ -412,7 +425,13 @@ export function ContextualPanel({
           <div className={local.field}>
             <span>{copy.emailSubjectLabel}</span>
             <div className={local.row}>
-              <input className={local.input} style={{ flex: 1 }} readOnly value={emailDraft.subject} />
+              <TextField
+                className={local.input}
+                style={{ flex: 1 }}
+                readOnly
+                value={emailDraft.subject}
+                standalone
+              />
               <button
                 type="button"
                 className={local.btnSmall}
@@ -425,7 +444,13 @@ export function ContextualPanel({
 
           <div className={local.field}>
             <span>{copy.emailBodyLabel}</span>
-            <textarea className={local.textarea} style={{ minHeight: "220px" }} readOnly value={emailDraft.body} />
+            <TextAreaField
+              className={local.textarea}
+              style={{ minHeight: "220px" }}
+              readOnly
+              value={emailDraft.body}
+              standalone
+            />
             <button
               type="button"
               className={local.btnSmall}

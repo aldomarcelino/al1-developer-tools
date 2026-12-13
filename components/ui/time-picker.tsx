@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type ComponentPropsWithRef } from "
 import { createPortal } from "react-dom";
 import { Clock3 } from "lucide-react";
 import { ActionButton } from "./action-button";
+import type { FieldVariant } from "./field-control";
+import fieldStyles from "./field-control.module.css";
 import styles from "./time-picker.module.css";
 
 export interface TimePickerProps extends Omit<
@@ -17,7 +19,7 @@ export interface TimePickerProps extends Omit<
   hint?: string;
   error?: string;
   containerClassName?: string;
-  variant?: "default" | "basic";
+  variant?: FieldVariant;
 }
 
 const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
@@ -33,7 +35,7 @@ export function TimePicker({
   id,
   className = "",
   containerClassName = "",
-  variant = "basic",
+  variant = "default",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -133,21 +135,19 @@ export function TimePicker({
   }, [expanded, positioned]);
 
   return (
-    <div
-      className={`${styles.field} ${containerClassName}`.trim()}
-      data-variant={variant}
-    >
-      <label className={styles.label} htmlFor={inputId}>
+    <div className={`${fieldStyles.field} ${containerClassName}`.trim()}>
+      <label data-field-label="" className={fieldStyles.label} htmlFor={inputId}>
         {label}
       </label>
-      <div className={styles.inputWrap}>
+      <div className={`${fieldStyles.controlGroup} ${styles.inputWrap}`}>
         <input
           {...props}
           id={inputId}
           type="time"
           step={60}
           value={value}
-          className={`${styles.input} ${className}`.trim()}
+          className={`${fieldStyles.control} ${styles.input} ${className}`.trim()}
+          data-field-variant={variant}
           aria-describedby={description}
           aria-invalid={error ? true : invalid}
           onChange={(event) => onChange(event.currentTarget.value)}

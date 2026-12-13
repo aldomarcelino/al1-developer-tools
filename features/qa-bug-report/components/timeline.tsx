@@ -1,4 +1,6 @@
 "use client";
+import { NumberInput } from "@/components/ui/number-input";
+import { TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import { Flag, Plus } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -48,61 +50,49 @@ export function Timeline({
         <span className={styles.badge}>{c.badge}</span>
       </div>
       <div className={styles.timelineControls}>
-        <div>
-          <label>{c.bugMarker}</label>
-          <SearchableSelect
-            ariaLabel={c.bugMarker}
-            value={activeMarker}
-            onChange={onMarker}
-            options={[
-              { value: "", label: c.allRequests },
-              ...session.markers.map((m) => ({
-                value: m.id,
-                label: `${m.at.slice(11, 23)} · ${m.description}`,
-                group: m.source,
-              })),
-            ]}
-          />
-        </div>
-        <label>
-          {c.secondsBefore}
-          <input
-            type="number"
-            min={0}
-            max={900}
-            value={before}
-            onChange={(e) =>
+        <SearchableSelect
+          label={c.bugMarker}
+          value={activeMarker}
+          onChange={onMarker}
+          options={[
+            { value: "", label: c.allRequests },
+            ...session.markers.map((m) => ({
+              value: m.id,
+              label: `${m.at.slice(11, 23)} · ${m.description}`,
+              group: m.source,
+            })),
+          ]}
+        />
+        <NumberInput
+          min={0}
+          max={900}
+          value={before}
+          onChange={(e) =>
               onWindow(Math.max(0, Math.min(900, Number(e.target.value))), after)
             }
-          />
-        </label>
-        <label>
-          {c.secondsAfter}
-          <input
-            type="number"
-            min={0}
-            max={900}
-            value={after}
-            onChange={(e) =>
+          label={c.secondsBefore}
+        />
+        <NumberInput
+          min={0}
+          max={900}
+          value={after}
+          onChange={(e) =>
               onWindow(before, Math.max(0, Math.min(900, Number(e.target.value))))
             }
-          />
-        </label>
-        <label>
-          {c.slowThreshold}
-          <input
-            type="number"
-            min={1}
-            max={600000}
-            value={rules.slowMs}
-            onChange={(e) =>
+          label={c.secondsAfter}
+        />
+        <NumberInput
+          min={1}
+          max={600000}
+          value={rules.slowMs}
+          onChange={(e) =>
               onRules({
                 ...rules,
                 slowMs: Math.max(1, Math.min(600000, Number(e.target.value))),
               })
             }
-          />
-        </label>
+          label={c.slowThreshold}
+        />
       </div>
       {current && (
         <div className={styles.markerSummary}>
@@ -132,52 +122,43 @@ export function Timeline({
             />
             {c.enableEquality}
           </label>
-          <label>
-            {c.jsonFieldPath}
-            <input
-              value={rules.businessPath}
-              onChange={(e) => onRules({ ...rules, businessPath: e.target.value })}
-              placeholder="success"
-              maxLength={100}
-            />
-          </label>
-          <label>
-            {c.equalsLiteral}
-            <input
-              value={rules.businessValue}
-              onChange={(e) => onRules({ ...rules, businessValue: e.target.value })}
-              placeholder="false"
-              maxLength={100}
-            />
-          </label>
+          <TextField
+            value={rules.businessPath}
+            onChange={(e) => onRules({ ...rules, businessPath: e.target.value })}
+            placeholder="success"
+            maxLength={100}
+            label={c.jsonFieldPath}
+          />
+          <TextField
+            value={rules.businessValue}
+            onChange={(e) => onRules({ ...rules, businessValue: e.target.value })}
+            placeholder="false"
+            maxLength={100}
+            label={c.equalsLiteral}
+          />
         </div>
         <p className={styles.hint}>{c.businessRuleHint}</p>
       </Accordion>
       <Accordion variant="inline" title={c.manualMarkerTitle}>
         <div className={styles.timelineControls}>
-          <label>
-            {c.eventDescription}
-            <input
-              value={description}
-              maxLength={2000}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
-          <label>
-            {c.secondsFromStart}
-            <input
-              type="number"
-              value={offset}
-              min={0}
-              max={Math.max(
+          <TextField
+            value={description}
+            maxLength={2000}
+            onChange={(e) => setDescription(e.target.value)}
+            label={c.eventDescription}
+          />
+          <NumberInput
+            value={offset}
+            min={0}
+            max={Math.max(
                 0,
                 (Date.parse(session.endedAt ?? session.startedAt) -
                   Date.parse(session.startedAt)) /
                   1000
               )}
-              onChange={(e) => setOffset(e.target.value)}
-            />
-          </label>
+            onChange={(e) => setOffset(e.target.value)}
+            label={c.secondsFromStart}
+          />
           <ActionButton
             onClick={() => {
               onAdd(description, Number(offset));

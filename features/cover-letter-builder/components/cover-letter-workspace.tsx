@@ -1,5 +1,8 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
 import { useEffect, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
@@ -417,12 +420,13 @@ export function CoverLetterWorkspace() {
           {/* Top Toolbar */}
           <div className={`${local.topBar} ${local.noPrint}`}>
             <div className={local.row}>
-              <input
+              <TextField
                 className={local.input}
                 style={{ width: "220px" }}
                 value={doc.title}
                 onChange={(e) => updateDoc((p) => ({ ...p, title: e.target.value }), false)}
                 aria-label={copy.docTitleLabel}
+                standalone
               />
               <button
                 type="button"
@@ -515,31 +519,28 @@ export function CoverLetterWorkspace() {
               <h3 className={local.panelTitle}>{copy.tailorTitle}</h3>
               <p className={local.disclaimer}>{copy.tailorDesc}</p>
               <div className={local.fieldGrid}>
-                <label className={local.field}>
-                  <span>{copy.newCompanyLabel}</span>
-                  <input
-                    className={local.input}
-                    value={tailorCompany}
-                    onChange={(e) => setTailorCompany(e.target.value)}
-                  />
-                </label>
-                <label className={local.field}>
-                  <span>{copy.newRoleLabel}</span>
-                  <input
-                    className={local.input}
-                    value={tailorRole}
-                    onChange={(e) => setTailorRole(e.target.value)}
-                  />
-                </label>
-              </div>
-              <label className={local.field}>
-                <span>{copy.newJdLabel}</span>
-                <textarea
-                  className={local.textarea}
-                  value={tailorJd}
-                  onChange={(e) => setTailorJd(e.target.value)}
+                <TextField
+                  className={local.input}
+                  value={tailorCompany}
+                  onChange={(e) => setTailorCompany(e.target.value)}
+                  label={copy.newCompanyLabel}
+                  fieldClassName={local.field}
                 />
-              </label>
+                <TextField
+                  className={local.input}
+                  value={tailorRole}
+                  onChange={(e) => setTailorRole(e.target.value)}
+                  label={copy.newRoleLabel}
+                  fieldClassName={local.field}
+                />
+              </div>
+              <TextAreaField
+                className={local.textarea}
+                value={tailorJd}
+                onChange={(e) => setTailorJd(e.target.value)}
+                label={copy.newJdLabel}
+                fieldClassName={local.field}
+              />
               <div className={local.row}>
                 <ActionButton type="button" variant="primary" onClick={handleTailorApply}>
                   {copy.tailorConfirmBtn}
@@ -557,12 +558,14 @@ export function CoverLetterWorkspace() {
               <div className={local.row} style={{ justifyContent: "space-between" }}>
                 <strong style={{ fontSize: "14px" }}>{copy.savedDocsTitle}</strong>
                 <div className={local.row}>
-                  <input
+                  <TextField
                     className={local.input}
                     style={{ width: "180px" }}
                     placeholder={copy.searchDocsPh}
                     value={docSearch}
                     onChange={(e) => setDocSearch(e.target.value)}
+                    standalone
+                    aria-label={copy.searchDocsPh}
                   />
                   <button
                     type="button"
@@ -737,127 +740,117 @@ export function CoverLetterWorkspace() {
 
                     {guidedStep === 1 && (
                       <>
-                        <label className={local.field}>
-                          <span>{copy.fullNameLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.applicant.fullName}
-                            onChange={(e) =>
+                        <TextField
+                          className={local.input}
+                          value={doc.applicant.fullName}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 applicant: { ...p.applicant, fullName: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.profTitleLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.applicant.professionalTitle}
-                            onChange={(e) =>
+                          label={copy.fullNameLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          value={doc.applicant.professionalTitle}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 applicant: { ...p.applicant, professionalTitle: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.emailLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.applicant.email}
-                            onChange={(e) =>
+                          label={copy.profTitleLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          value={doc.applicant.email}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 applicant: { ...p.applicant, email: e.target.value },
                               }))
                             }
-                          />
-                        </label>
+                          label={copy.emailLabel}
+                          fieldClassName={local.field}
+                        />
                       </>
                     )}
 
                     {guidedStep === 2 && (
                       <>
-                        <label className={local.field}>
-                          <span>{copy.companyNameLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.job.companyName}
-                            onChange={(e) =>
+                        <TextField
+                          className={local.input}
+                          value={doc.job.companyName}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 job: { ...p.job, companyName: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.targetRoleLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.job.targetJobTitle}
-                            onChange={(e) =>
+                          label={copy.companyNameLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          value={doc.job.targetJobTitle}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 job: { ...p.job, targetJobTitle: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.hiringManagerLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.job.hiringManagerName}
-                            onChange={(e) =>
+                          label={copy.targetRoleLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          value={doc.job.hiringManagerName}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 job: { ...p.job, hiringManagerName: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.jobDescriptionLabel}</span>
-                          <textarea
-                            className={local.textarea}
-                            value={doc.job.jobDescription}
-                            onChange={(e) =>
+                          label={copy.hiringManagerLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextAreaField
+                          className={local.textarea}
+                          value={doc.job.jobDescription}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 job: { ...p.job, jobDescription: e.target.value },
                               }))
                             }
-                          />
-                        </label>
+                          label={copy.jobDescriptionLabel}
+                          fieldClassName={local.field}
+                        />
                       </>
                     )}
 
                     {guidedStep === 3 && (
                       <>
-                        <label className={local.field}>
-                          <span>{copy.educationLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.background.education}
-                            onChange={(e) =>
+                        <TextField
+                          className={local.input}
+                          value={doc.background.education}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 background: { ...p.background, education: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.techSkillsLabel}</span>
-                          <input
-                            className={local.input}
-                            placeholder="HTML, CSS, JavaScript"
-                            value={doc.background.technicalSkills.join(", ")}
-                            onChange={(e) =>
+                          label={copy.educationLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          placeholder="HTML, CSS, JavaScript"
+                          value={doc.background.technicalSkills.join(", ")}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 background: {
@@ -869,14 +862,13 @@ export function CoverLetterWorkspace() {
                                 },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.softSkillsLabel}</span>
-                          <input
-                            className={local.input}
-                            value={doc.background.softSkills.join(", ")}
-                            onChange={(e) =>
+                          label={copy.techSkillsLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextField
+                          className={local.input}
+                          value={doc.background.softSkills.join(", ")}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 background: {
@@ -888,111 +880,110 @@ export function CoverLetterWorkspace() {
                                 },
                               }))
                             }
-                          />
-                        </label>
+                          label={copy.softSkillsLabel}
+                          fieldClassName={local.field}
+                        />
                       </>
                     )}
 
                     {guidedStep === 4 && (
                       <>
-                        <label className={local.field}>
-                          <span>{copy.whyRoleLabel}</span>
-                          <textarea
-                            className={local.textarea}
-                            value={doc.motivation.whyRole}
-                            onChange={(e) =>
+                        <TextAreaField
+                          className={local.textarea}
+                          value={doc.motivation.whyRole}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 motivation: { ...p.motivation, whyRole: e.target.value },
                               }))
                             }
-                          />
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.whyCompanyLabel}</span>
-                          <textarea
-                            className={local.textarea}
-                            value={doc.motivation.whyCompany}
-                            onChange={(e) =>
+                          label={copy.whyRoleLabel}
+                          fieldClassName={local.field}
+                        />
+                        <TextAreaField
+                          className={local.textarea}
+                          value={doc.motivation.whyCompany}
+                          onChange={(e) =>
                               updateDoc((p) => ({
                                 ...p,
                                 motivation: { ...p.motivation, whyCompany: e.target.value },
                               }))
                             }
-                          />
-                        </label>
+                          label={copy.whyCompanyLabel}
+                          fieldClassName={local.field}
+                        />
                       </>
                     )}
 
                     {guidedStep === 5 && (
                       <>
-                        <label className={local.field}>
-                          <span>{copy.docLanguageLabel}</span>
-                          <select
-                            className={local.select}
-                            value={doc.language}
-                            onChange={(e) =>
+                        <CustomSelect
+                          label={copy.docLanguageLabel}
+                          layout="stacked"
+                          className={local.field}
+                          value={doc.language}
+                          onChange={(value) =>
                               updateDoc((p) => ({
                                 ...p,
-                                language: e.target.value as DocumentLanguage,
+                                language: value as DocumentLanguage,
                               }))
                             }
-                          >
-                            <option value="en">English</option>
-                            <option value="id">Bahasa Indonesia</option>
-                          </select>
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.toneLabel}</span>
-                          <select
-                            className={local.select}
-                            value={doc.tone}
-                            onChange={(e) =>
-                              updateDoc((p) => ({ ...p, tone: e.target.value as ToneOption }))
+                          options={[
+                            { value: "en", label: "English" },
+                            { value: "id", label: "Bahasa Indonesia" },
+                          ]}
+                        />
+                        <CustomSelect
+                          label={copy.toneLabel}
+                          layout="stacked"
+                          className={local.field}
+                          value={doc.tone}
+                          onChange={(value) =>
+                              updateDoc((p) => ({ ...p, tone: value as ToneOption }))
                             }
-                          >
-                            <option value="professional">{copy.toneProfessional}</option>
-                            <option value="formal">{copy.toneFormal}</option>
-                            <option value="confident">{copy.toneConfident}</option>
-                            <option value="friendly">{copy.toneFriendly}</option>
-                            <option value="concise">{copy.toneConcise}</option>
-                            <option value="enthusiastic">{copy.toneEnthusiastic}</option>
-                          </select>
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.lengthLabel}</span>
-                          <select
-                            className={local.select}
-                            value={doc.length}
-                            onChange={(e) =>
-                              updateDoc((p) => ({ ...p, length: e.target.value as LengthOption }))
+                          options={[
+                            { value: "professional", label: copy.toneProfessional },
+                            { value: "formal", label: copy.toneFormal },
+                            { value: "confident", label: copy.toneConfident },
+                            { value: "friendly", label: copy.toneFriendly },
+                            { value: "concise", label: copy.toneConcise },
+                            { value: "enthusiastic", label: copy.toneEnthusiastic },
+                          ]}
+                        />
+                        <CustomSelect
+                          label={copy.lengthLabel}
+                          layout="stacked"
+                          className={local.field}
+                          value={doc.length}
+                          onChange={(value) =>
+                              updateDoc((p) => ({ ...p, length: value as LengthOption }))
                             }
-                          >
-                            <option value="short">{copy.lengthShort}</option>
-                            <option value="standard">{copy.lengthStandard}</option>
-                            <option value="detailed">{copy.lengthDetailed}</option>
-                          </select>
-                        </label>
-                        <label className={local.field}>
-                          <span>{copy.situationLabel}</span>
-                          <select
-                            className={local.select}
-                            value={doc.careerSituation}
-                            onChange={(e) =>
+                          options={[
+                            { value: "short", label: copy.lengthShort },
+                            { value: "standard", label: copy.lengthStandard },
+                            { value: "detailed", label: copy.lengthDetailed },
+                          ]}
+                        />
+                        <CustomSelect
+                          label={copy.situationLabel}
+                          layout="stacked"
+                          className={local.field}
+                          value={doc.careerSituation}
+                          onChange={(value) =>
                               updateDoc((p) => ({
                                 ...p,
-                                careerSituation: e.target.value as CareerSituation,
+                                careerSituation: value as CareerSituation,
                               }))
                             }
-                          >
-                            <option value="fresh-graduate">{copy.sitFreshGrad}</option>
-                            <option value="internship">{copy.sitInternship}</option>
-                            <option value="experienced">{copy.sitExperienced}</option>
-                            <option value="career-switcher">{copy.sitSwitcher}</option>
-                            <option value="returning">{copy.sitReturning}</option>
-                            <option value="leadership">{copy.sitLeadership}</option>
-                          </select>
-                        </label>
+                          options={[
+                            { value: "fresh-graduate", label: copy.sitFreshGrad },
+                            { value: "internship", label: copy.sitInternship },
+                            { value: "experienced", label: copy.sitExperienced },
+                            { value: "career-switcher", label: copy.sitSwitcher },
+                            { value: "returning", label: copy.sitReturning },
+                            { value: "leadership", label: copy.sitLeadership },
+                          ]}
+                        />
                         <ActionButton
                           type="button"
                           variant="primary"
@@ -1016,67 +1007,65 @@ export function CoverLetterWorkspace() {
                         {copy.loadProfileBtn}
                       </button>
                     </div>
-                    <label className={local.field}>
-                      <span>{copy.fullNameLabel}</span>
-                      <input
-                        className={local.input}
-                        value={doc.applicant.fullName}
-                        onChange={(e) =>
+                    <TextField
+                      className={local.input}
+                      value={doc.applicant.fullName}
+                      onChange={(e) =>
                           updateDoc((p) => ({
                             ...p,
                             applicant: { ...p.applicant, fullName: e.target.value },
                           }))
                         }
-                      />
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.phoneLabel}</span>
-                      <input
-                        className={local.input}
-                        value={doc.applicant.phone}
-                        onChange={(e) =>
+                      label={copy.fullNameLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      className={local.input}
+                      value={doc.applicant.phone}
+                      onChange={(e) =>
                           updateDoc((p) => ({
                             ...p,
                             applicant: { ...p.applicant, phone: e.target.value },
                           }))
                         }
-                      />
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.locationLabel}</span>
-                      <input
-                        className={local.input}
-                        value={doc.applicant.location}
-                        onChange={(e) =>
+                      label={copy.phoneLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      className={local.input}
+                      value={doc.applicant.location}
+                      onChange={(e) =>
                           updateDoc((p) => ({
                             ...p,
                             applicant: { ...p.applicant, location: e.target.value },
                           }))
                         }
-                      />
-                    </label>
-                    <label className={local.field}>
-                      <span>LinkedIn</span>
-                      <input
-                        className={local.input}
-                        value={doc.applicant.linkedin}
-                        onChange={(e) =>
+                      label={copy.locationLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      className={local.input}
+                      value={doc.applicant.linkedin}
+                      onChange={(e) =>
                           updateDoc((p) => ({
                             ...p,
                             applicant: { ...p.applicant, linkedin: e.target.value },
                           }))
                         }
-                      />
-                    </label>
+                      label={"LinkedIn"}
+                      fieldClassName={local.field}
+                    />
 
                     {/* Resume Paste / TXT Import */}
                     <div style={{ paddingTop: "8px", borderTop: "1px solid var(--border)", display: "grid", gap: "8px" }}>
                       <strong style={{ fontSize: "12px" }}>{copy.resumeImportTitle}</strong>
-                      <textarea
+                      <TextAreaField
                         className={local.textarea}
                         placeholder={copy.resumePastePh}
                         value={resumePasteText}
                         onChange={(e) => setResumePasteText(e.target.value)}
+                        standalone
+                        aria-label={copy.resumePastePh}
                       />
                       <div className={local.row}>
                         <button
@@ -1153,37 +1142,34 @@ export function CoverLetterWorkspace() {
 
                 {sidebarTab === "job" && (
                   <div style={{ display: "grid", gap: "10px" }}>
-                    <label className={local.field}>
-                      <span>{copy.companyNameLabel}</span>
-                      <input
-                        className={local.input}
-                        value={doc.job.companyName}
-                        onChange={(e) =>
+                    <TextField
+                      className={local.input}
+                      value={doc.job.companyName}
+                      onChange={(e) =>
                           updateDoc((p) => ({ ...p, job: { ...p.job, companyName: e.target.value } }))
                         }
-                      />
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.targetRoleLabel}</span>
-                      <input
-                        className={local.input}
-                        value={doc.job.targetJobTitle}
-                        onChange={(e) =>
+                      label={copy.companyNameLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      className={local.input}
+                      value={doc.job.targetJobTitle}
+                      onChange={(e) =>
                           updateDoc((p) => ({ ...p, job: { ...p.job, targetJobTitle: e.target.value } }))
                         }
-                      />
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.jobDescriptionLabel}</span>
-                      <textarea
-                        className={local.textarea}
-                        style={{ minHeight: "160px" }}
-                        value={doc.job.jobDescription}
-                        onChange={(e) =>
+                      label={copy.targetRoleLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextAreaField
+                      className={local.textarea}
+                      style={{ minHeight: "160px" }}
+                      value={doc.job.jobDescription}
+                      onChange={(e) =>
                           updateDoc((p) => ({ ...p, job: { ...p.job, jobDescription: e.target.value } }))
                         }
-                      />
-                    </label>
+                      label={copy.jobDescriptionLabel}
+                      fieldClassName={local.field}
+                    />
                   </div>
                 )}
 
@@ -1217,91 +1203,86 @@ export function CoverLetterWorkspace() {
                         </span>
                       </button>
                     ))}
-                    <label className={local.field}>
-                      <span>{copy.contentStructureLabel}</span>
-                      <select
-                        className={local.select}
-                        value={doc.contentTemplate}
-                        onChange={(e) =>
+                    <CustomSelect
+                      label={copy.contentStructureLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.contentTemplate}
+                      onChange={(value) =>
                           updateDoc((p) => ({
                             ...p,
-                            contentTemplate: e.target.value as ContentTemplateId,
+                            contentTemplate: value as ContentTemplateId,
                           }))
                         }
-                      >
-                        {CONTENT_TEMPLATE_IDS.map((cid) => (
-                          <option key={cid} value={cid}>
-                            {cid}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      options={[
+                        ...CONTENT_TEMPLATE_IDS.map((cid) => ({ value: String(cid), label: cid })),
+                      ]}
+                    />
                   </div>
                 )}
 
                 {sidebarTab === "design" && (
                   <div style={{ display: "grid", gap: "10px" }}>
-                    <label className={local.field}>
-                      <span>{copy.fontFamilyLabel}</span>
-                      <select
-                        className={local.select}
-                        value={doc.styling.fontFamily}
-                        onChange={(e) =>
+                    <CustomSelect
+                      label={copy.fontFamilyLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.styling.fontFamily}
+                      onChange={(value) =>
                           updateDoc((p) => ({
                             ...p,
                             styling: {
                               ...p.styling,
-                              fontFamily: e.target.value as "sans" | "serif" | "mono",
+                              fontFamily: value as "sans" | "serif" | "mono",
                             },
                           }))
                         }
-                      >
-                        <option value="sans">Sans-serif (Manrope / Helvetica)</option>
-                        <option value="serif">Serif (Times / Georgia)</option>
-                        <option value="mono">Monospace</option>
-                      </select>
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.paperSizeLabel}</span>
-                      <select
-                        className={local.select}
-                        value={doc.styling.paperSize}
-                        onChange={(e) =>
+                      options={[
+                        { value: "sans", label: "Sans-serif (Manrope / Helvetica)" },
+                        { value: "serif", label: "Serif (Times / Georgia)" },
+                        { value: "mono", label: "Monospace" },
+                      ]}
+                    />
+                    <CustomSelect
+                      label={copy.paperSizeLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.styling.paperSize}
+                      onChange={(value) =>
                           updateDoc((p) => ({
                             ...p,
-                            styling: { ...p.styling, paperSize: e.target.value as "a4" | "letter" },
+                            styling: { ...p.styling, paperSize: value as "a4" | "letter" },
                           }))
                         }
-                      >
-                        <option value="a4">A4</option>
-                        <option value="letter">US Letter</option>
-                      </select>
-                    </label>
-                    <label className={local.field}>
-                      <span>{copy.accentColorLabel}</span>
-                      <select
-                        className={local.select}
-                        value={doc.styling.accentToken}
-                        onChange={(e) =>
+                      options={[
+                        { value: "a4", label: "A4" },
+                        { value: "letter", label: "US Letter" },
+                      ]}
+                    />
+                    <CustomSelect
+                      label={copy.accentColorLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.styling.accentToken}
+                      onChange={(value) =>
                           updateDoc((p) => ({
                             ...p,
                             styling: {
                               ...p.styling,
-                              accentToken: e.target.value as "ink" | "orange" | "green" | "lilac",
+                              accentToken: value as "ink" | "orange" | "green" | "lilac",
                             },
                           }))
                         }
-                      >
-                        <option value="ink">Ink</option>
-                        <option value="orange">Orange</option>
-                        <option value="green">Green</option>
-                        <option value="lilac">Lilac</option>
-                      </select>
-                    </label>
+                      options={[
+                        { value: "ink", label: "Ink" },
+                        { value: "orange", label: "Orange" },
+                        { value: "green", label: "Green" },
+                        { value: "lilac", label: "Lilac" },
+                      ]}
+                    />
                     <label className={local.field}>
                       <span>{copy.fontSizeLabel} ({doc.styling.fontSizePt}pt)</span>
-                      <input
-                        type="range"
+                      <RangeInput
                         min={9}
                         max={13}
                         step={0.5}

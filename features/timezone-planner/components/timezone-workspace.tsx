@@ -185,23 +185,19 @@ export function TimezoneWorkspace() {
         </div>
 
         <div className={styles.referenceFields}>
-          <div className={styles.selectField}>
-            <span className={styles.fieldLabel}>{c.refCityLabel}</span>
-            <SearchableSelect
-              variant="basic"
-              ariaLabel={c.refCityLabel}
-              searchPlaceholder={c.searchCityPlaceholder}
-              emptyMessage={c.noCityFound}
-              value={base}
-              options={options}
-              disabled={searching}
-              onChange={(value) => {
-                setBase(value);
-                trackToolUsed("timezone-planner");
-                setNotice(null);
-              }}
-            />
-          </div>
+          <SearchableSelect
+            label={c.refCityLabel}
+            searchPlaceholder={c.searchCityPlaceholder}
+            emptyMessage={c.noCityFound}
+            value={base}
+            options={options}
+            disabled={searching}
+            onChange={(value) => {
+              setBase(value);
+              trackToolUsed("timezone-planner");
+              setNotice(null);
+            }}
+          />
           <DatePicker
             locale={locale}
             label={c.dateLabel}
@@ -229,19 +225,15 @@ export function TimezoneWorkspace() {
 
         <div className={styles.comparisonRow}>
           <div className={styles.addCity}>
-            <div className={styles.selectField}>
-              <span className={styles.fieldLabel}>{c.addCityLabel}</span>
-              <SearchableSelect
-                variant="basic"
-                ariaLabel={c.addCityLabel}
-                searchPlaceholder={c.searchCityPlaceholder}
-                emptyMessage={c.noCityFound}
-                value={nextAddition}
-                options={available}
-                disabled={searching || displayed.length >= 8}
-                onChange={setAddition}
-              />
-            </div>
+            <SearchableSelect
+              label={c.addCityLabel}
+              searchPlaceholder={c.searchCityPlaceholder}
+              emptyMessage={c.noCityFound}
+              value={nextAddition}
+              options={available}
+              disabled={searching || displayed.length >= 8}
+              onChange={setAddition}
+            />
             <ActionButton
               variant="secondary"
               disabled={searching || displayed.length >= 8 || !nextAddition}

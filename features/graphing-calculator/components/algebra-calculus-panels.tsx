@@ -1,5 +1,8 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
+import { NumberInput } from "@/components/ui/number-input";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -128,36 +131,31 @@ export function AlgebraPanel({
           </div>
 
           <div className={styles.inputRow}>
-            <label className={styles.fieldGrow}>
-              <span>{isIndonesian ? "Ekspresi atau Persamaan" : "Expression or Equation"}</span>
-              <input
-                type="text"
-                value={expr}
-                onChange={(e) => setExpr(e.target.value)}
-                onKeyDown={(e) => {
+            <TextField
+              value={expr}
+              onChange={(e) => setExpr(e.target.value)}
+              onKeyDown={(e) => {
                   if (e.key === "Enter") handleRun();
                 }}
-                placeholder={operation === "solve" ? "2x + 5 = 15" : "x^2 - 5x + 6"}
-              />
-            </label>
-            <label className={styles.fieldSmall}>
-              <span>{isIndonesian ? "Variabel" : "Var"}</span>
-              <input
-                type="text"
-                maxLength={3}
-                value={variable}
-                onChange={(e) => setVariable(e.target.value || "x")}
-              />
-            </label>
+              placeholder={operation === "solve" ? "2x + 5 = 15" : "x^2 - 5x + 6"}
+              label={isIndonesian ? "Ekspresi atau Persamaan" : "Expression or Equation"}
+              fieldClassName={styles.fieldGrow}
+            />
+            <TextField
+              maxLength={3}
+              value={variable}
+              onChange={(e) => setVariable(e.target.value || "x")}
+              label={isIndonesian ? "Variabel" : "Var"}
+              fieldClassName={styles.fieldSmall}
+            />
             {operation === "substitute" && (
-              <label className={styles.fieldSmall}>
-                <span>{variable} =</span>
-                <input
-                  type="text"
-                  value={subValue}
-                  onChange={(e) => setSubValue(e.target.value)}
-                />
-              </label>
+              <TextField
+                variant="basic"
+                label={`${variable} =`}
+                fieldClassName={styles.fieldSmall}
+                value={subValue}
+                onChange={(e) => setSubValue(e.target.value)}
+              />
             )}
           </div>
 
@@ -314,25 +312,21 @@ export function AlgebraPanel({
             ))}
           </div>
 
-          <label className={styles.fieldGrow}>
-            <span>{isIndonesian ? "Soal Asli" : "Original Problem"}</span>
-            <input
-              type="text"
-              value={problemInput}
-              onChange={(e) => setProblemInput(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldGrow}>
-            <span>{isIndonesian ? "Jawaban Anda" : "Your Answer"}</span>
-            <input
-              type="text"
-              value={studentAnswer}
-              onChange={(e) => setStudentAnswer(e.target.value)}
-              onKeyDown={(e) => {
+          <TextField
+            value={problemInput}
+            onChange={(e) => setProblemInput(e.target.value)}
+            label={isIndonesian ? "Soal Asli" : "Original Problem"}
+            fieldClassName={styles.fieldGrow}
+          />
+          <TextField
+            value={studentAnswer}
+            onChange={(e) => setStudentAnswer(e.target.value)}
+            onKeyDown={(e) => {
                 if (e.key === "Enter") handleVerify();
               }}
-            />
-          </label>
+            label={isIndonesian ? "Jawaban Anda" : "Your Answer"}
+            fieldClassName={styles.fieldGrow}
+          />
 
           <div className={styles.rowBtns}>
             <ActionButton variant="primary" onClick={handleVerify}>
@@ -496,83 +490,73 @@ export function CalculusPanel({
           ))}
         </div>
 
-        <label className={styles.fieldGrow}>
-          <span>f(x)</span>
-          <input
-            type="text"
-            value={expr}
-            onChange={(e) => setExpr(e.target.value)}
-            placeholder="x^3 - 3x"
-          />
-        </label>
+        <TextField
+          value={expr}
+          onChange={(e) => setExpr(e.target.value)}
+          placeholder="x^3 - 3x"
+          label={"f(x)"}
+          fieldClassName={styles.fieldGrow}
+        />
 
         {operation === "derivative" && (
           <div className={styles.inputRow}>
-            <label className={styles.fieldSmall}>
-              <span>{isIndonesian ? "Orde" : "Order"}</span>
-              <input
-                type="number"
-                min={1}
-                max={4}
-                value={order}
-                onChange={(e) => setOrder(Math.max(1, Math.min(4, Number(e.target.value) || 1)))}
-              />
-            </label>
-            <label className={styles.fieldSmall}>
-              <span>{isIndonesian ? "Garis singgung x₀" : "Tangent x₀"}</span>
-              <input
-                type="number"
-                step="any"
-                value={tangentX}
-                onChange={(e) => setTangentX(e.target.value)}
-              />
-            </label>
+            <NumberInput
+              min={1}
+              max={4}
+              value={order}
+              onChange={(e) => setOrder(Math.max(1, Math.min(4, Number(e.target.value) || 1)))}
+              label={isIndonesian ? "Orde" : "Order"}
+              fieldClassName={styles.fieldSmall}
+            />
+            <NumberInput
+              step="any"
+              value={tangentX}
+              onChange={(e) => setTangentX(e.target.value)}
+              label={isIndonesian ? "Garis singgung x₀" : "Tangent x₀"}
+              fieldClassName={styles.fieldSmall}
+            />
           </div>
         )}
 
         {operation === "integral-definite" && (
           <div className={styles.inputRow}>
-            <label className={styles.fieldSmall}>
-              <span>{isIndonesian ? "Batas bawah (a)" : "Lower (a)"}</span>
-              <input
-                type="text"
-                value={lowerBound}
-                onChange={(e) => setLowerBound(e.target.value)}
-              />
-            </label>
-            <label className={styles.fieldSmall}>
-              <span>{isIndonesian ? "Batas atas (b)" : "Upper (b)"}</span>
-              <input
-                type="text"
-                value={upperBound}
-                onChange={(e) => setUpperBound(e.target.value)}
-              />
-            </label>
+            <TextField
+              value={lowerBound}
+              onChange={(e) => setLowerBound(e.target.value)}
+              label={isIndonesian ? "Batas bawah (a)" : "Lower (a)"}
+              fieldClassName={styles.fieldSmall}
+            />
+            <TextField
+              value={upperBound}
+              onChange={(e) => setUpperBound(e.target.value)}
+              label={isIndonesian ? "Batas atas (b)" : "Upper (b)"}
+              fieldClassName={styles.fieldSmall}
+            />
           </div>
         )}
 
         {operation === "limit" && (
           <div className={styles.inputRow}>
-            <label className={styles.fieldSmall}>
-              <span>x →</span>
-              <input
-                type="text"
-                value={limitPoint}
-                onChange={(e) => setLimitPoint(e.target.value)}
-                placeholder="0, inf, -inf"
-              />
-            </label>
-            <label className={styles.fieldGrow}>
-              <span>{isIndonesian ? "Arah" : "Direction"}</span>
-              <select
-                value={limitDir}
-                onChange={(e) => setLimitDir(e.target.value as "both" | "left" | "right")}
-              >
-                <option value="both">{isIndonesian ? "Dua sisi" : "Two-sided"}</option>
-                <option value="left">{isIndonesian ? "Kiri (x⁻)" : "Left (x⁻)"}</option>
-                <option value="right">{isIndonesian ? "Kanan (x⁺)" : "Right (x⁺)"}</option>
-              </select>
-            </label>
+            <TextField
+              value={limitPoint}
+              onChange={(e) => setLimitPoint(e.target.value)}
+              placeholder="0, inf, -inf"
+              label={"x →"}
+              fieldClassName={styles.fieldSmall}
+            />
+            <CustomSelect
+              variant="compact"
+              label={isIndonesian ? "Arah" : "Direction"}
+              layout="stacked"
+              className={styles.fieldGrow}
+              value={limitDir}
+              onChange={(value) => setLimitDir(value as "both" | "left" | "right")}
+              options={[
+                { value: "both", label: isIndonesian ? "Dua sisi" : "Two-sided" },
+                { value: "left", label: isIndonesian ? "Kiri (x⁻)" : "Left (x⁻)" },
+                { value: "right", label: isIndonesian ? "Kanan (x⁺)" : "Right (x⁺)" },
+              ]}
+            />
           </div>
         )}
 
@@ -715,18 +699,16 @@ export function CalculatorPanel({
           </span>
         </div>
 
-        <label className={styles.fieldGrow}>
-          <span>{isIndonesian ? "Ekspresi Ilmiah" : "Scientific Expression"}</span>
-          <input
-            type="text"
-            value={expr}
-            onChange={(e) => setExpr(e.target.value)}
-            onKeyDown={(e) => {
+        <TextField
+          value={expr}
+          onChange={(e) => setExpr(e.target.value)}
+          onKeyDown={(e) => {
               if (e.key === "Enter") handleEval();
             }}
-            placeholder="2 * sin(pi / 6) + sqrt(16)"
-          />
-        </label>
+          placeholder="2 * sin(pi / 6) + sqrt(16)"
+          label={isIndonesian ? "Ekspresi Ilmiah" : "Scientific Expression"}
+          fieldClassName={styles.fieldGrow}
+        />
 
         <div className={styles.rowBtns}>
           <ActionButton variant="primary" onClick={handleEval}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextAreaField } from "@/components/ui/text-field";
 import React, { useCallback, useMemo } from "react";
 import { Copy, Trash2, Download, Type, FileText, Clock } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -189,7 +190,7 @@ export function VoiceEditor({
 
       {/* Main Textarea */}
       <div className={styles.editorWrapper}>
-        <textarea
+        <TextAreaField
           ref={textareaRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -201,6 +202,10 @@ export function VoiceEditor({
             mode === "stt" ? c.placeholderStt : c.placeholderTts
           }
           spellCheck
+          standalone
+          aria-label={
+            mode === "stt" ? c.placeholderStt : c.placeholderTts
+          }
         />
       </div>
 

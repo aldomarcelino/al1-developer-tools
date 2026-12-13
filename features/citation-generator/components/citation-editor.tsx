@@ -110,16 +110,12 @@ variant="basic"
         onChange={(event) => onChange({ ...item, title: event.target.value })}
       />
       <div className={styles.grid2}>
-        <div className={styles.selectField}>
-          <span>{c.sourceType}</span>
-          <SearchableSelect
-variant="basic"
-            ariaLabel={c.sourceType}
-            value={item.type}
-            onChange={(type) => onChange({ ...item, type })}
-            options={sourceTypeOptions}
-          />
-        </div>
+        <SearchableSelect
+          label={c.sourceType}
+          value={item.type}
+          onChange={(type) => onChange({ ...item, type })}
+          options={sourceTypeOptions}
+        />
         <TextField
 variant="basic"
           name="citation-year"

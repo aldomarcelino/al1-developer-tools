@@ -493,21 +493,6 @@
   color: var(--muted);
 }
 
-.fieldCol input,
-.fieldCol select {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-code);
-  font-size: 14px;
-}
-
 .quickParseRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -555,13 +540,6 @@
   top: 0;
   background: var(--surface-inset);
   font-weight: 750;
-}
-
-.lapTable input.lapLabelInput,
-.taskRow input.lapLabelInput {
-  min-height: 32px;
-  padding: 4px 8px;
-  font-size: 12px;
 }
 
 .lapTable input.lapLabelInput {
@@ -786,14 +764,11 @@
 
 .taskEstInput {
   width: 68px;
-  height: 44px;
-  padding: 0 8px;
   border-radius: var(--radius-control);
   border: 1px solid var(--outline);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
-  font-size: 13px;
 }
 
 .taskList {

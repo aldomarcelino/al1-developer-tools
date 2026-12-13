@@ -49,21 +49,10 @@
   min-width: 0;
   font-size: 11px;
 }
-.fieldValues label {
+.fieldValues label:not([data-field-label]) {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.fieldValues input {
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--surface);
-  font: inherit;
 }
 .expressionBar {
   display: flex;

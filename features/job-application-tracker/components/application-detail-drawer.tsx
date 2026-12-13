@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useEffect, useState } from "react";
 import {
   Award,
@@ -386,14 +387,13 @@ export function ApplicationDetailDrawer({
                       variant="basic"
                     />
                   </div>
-                  <label className={`${styles.field} ${styles.fieldFull}`}>
-                    <span className={styles.fieldLabel}>{copy.form.notes}</span>
-                    <input
-                      className={styles.input}
-                      value={histNote}
-                      onChange={(e) => setHistNote(e.target.value)}
-                    />
-                  </label>
+                  <TextField
+                    className={styles.input}
+                    value={histNote}
+                    onChange={(e) => setHistNote(e.target.value)}
+                    label={copy.form.notes}
+                    fieldClassName={`${styles.field} ${styles.fieldFull}`}
+                  />
                   <div className={styles.fieldFull} style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
                     <ActionButton size="sm" variant="primary" type="submit">
                       {copy.form.save}
@@ -474,11 +474,12 @@ export function ApplicationDetailDrawer({
                 >
                   <label className={styles.field}>
                     <span className={styles.fieldLabel}>{copy.detail.eventTitle} *</span>
-                    <input
+                    <TextField
                       className={styles.input}
                       required
                       value={evtTitle}
                       onChange={(e) => setEvtTitle(e.target.value)}
+                      standalone
                     />
                   </label>
                   <div className={styles.field}>
@@ -512,30 +513,27 @@ export function ApplicationDetailDrawer({
                       variant="basic"
                     />
                   </div>
-                  <label className={styles.field}>
-                    <span className={styles.fieldLabel}>{copy.detail.locationOrUrl}</span>
-                    <input
-                      className={styles.input}
-                      value={evtLocation}
-                      onChange={(e) => setEvtLocation(e.target.value)}
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    <span className={styles.fieldLabel}>{copy.detail.interviewer}</span>
-                    <input
-                      className={styles.input}
-                      value={evtInterviewer}
-                      onChange={(e) => setEvtInterviewer(e.target.value)}
-                    />
-                  </label>
-                  <label className={`${styles.field} ${styles.fieldFull}`}>
-                    <span className={styles.fieldLabel}>{copy.detail.prepNotes}</span>
-                    <textarea
-                      className={styles.textarea}
-                      value={evtPrep}
-                      onChange={(e) => setEvtPrep(e.target.value)}
-                    />
-                  </label>
+                  <TextField
+                    className={styles.input}
+                    value={evtLocation}
+                    onChange={(e) => setEvtLocation(e.target.value)}
+                    label={copy.detail.locationOrUrl}
+                    fieldClassName={styles.field}
+                  />
+                  <TextField
+                    className={styles.input}
+                    value={evtInterviewer}
+                    onChange={(e) => setEvtInterviewer(e.target.value)}
+                    label={copy.detail.interviewer}
+                    fieldClassName={styles.field}
+                  />
+                  <TextAreaField
+                    className={styles.textarea}
+                    value={evtPrep}
+                    onChange={(e) => setEvtPrep(e.target.value)}
+                    label={copy.detail.prepNotes}
+                    fieldClassName={`${styles.field} ${styles.fieldFull}`}
+                  />
                   <div className={styles.fieldFull} style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
                     <ActionButton size="sm" variant="primary" type="submit">
                       {copy.form.save}
@@ -608,11 +606,13 @@ export function ApplicationDetailDrawer({
                 }}
                 style={{ display: "flex", gap: 8 }}
               >
-                <input
+                <TextField
                   className={styles.input}
                   placeholder={copy.detail.addTaskPlaceholder}
                   value={newTask}
                   onChange={(e) => setNewTask(e.target.value)}
+                  standalone
+                  aria-label={copy.detail.addTaskPlaceholder}
                 />
                 <ActionButton size="sm" variant="primary" type="submit">
                   <Plus size={14} />
@@ -682,12 +682,14 @@ export function ApplicationDetailDrawer({
           {tab === "notes" && (
             <div className={styles.field}>
               <span className={styles.fieldLabel}>{copy.detail.notes}</span>
-              <textarea
+              <TextAreaField
                 className={styles.textarea}
                 style={{ minHeight: 220 }}
                 placeholder={copy.detail.notesPlaceholder}
                 value={application.notes ?? ""}
                 onChange={(e) => onUpdateNotes(application.id, e.target.value)}
+                standalone
+                aria-label={copy.detail.notesPlaceholder}
               />
             </div>
           )}
@@ -708,16 +710,15 @@ export function ApplicationDetailDrawer({
                 />
               </label>
 
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>{copy.form.currency}</span>
-                <input
-                  className={styles.input}
-                  value={currentOffer.currency}
-                  onChange={(e) =>
+              <TextField
+                className={styles.input}
+                value={currentOffer.currency}
+                onChange={(e) =>
                     onUpdateOffer(application.id, { ...currentOffer, currency: e.target.value })
                   }
-                />
-              </label>
+                label={copy.form.currency}
+                fieldClassName={styles.field}
+              />
 
               <div className={styles.field}>
                 <span className={styles.fieldLabel}>{copy.form.salaryPeriod}</span>
@@ -778,30 +779,28 @@ export function ApplicationDetailDrawer({
                 }
               />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.detail.offerBenefits}</span>
-                <textarea
-                  className={styles.textarea}
-                  value={currentOffer.benefits ?? ""}
-                  onChange={(e) =>
+              <TextAreaField
+                className={styles.textarea}
+                value={currentOffer.benefits ?? ""}
+                onChange={(e) =>
                     onUpdateOffer(application.id, { ...currentOffer, benefits: e.target.value })
                   }
-                />
-              </label>
+                label={copy.detail.offerBenefits}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
 
-              <label className={`${styles.field} ${styles.fieldFull}`}>
-                <span className={styles.fieldLabel}>{copy.detail.offerNegotiation}</span>
-                <textarea
-                  className={styles.textarea}
-                  value={currentOffer.negotiationNotes ?? ""}
-                  onChange={(e) =>
+              <TextAreaField
+                className={styles.textarea}
+                value={currentOffer.negotiationNotes ?? ""}
+                onChange={(e) =>
                     onUpdateOffer(application.id, {
                       ...currentOffer,
                       negotiationNotes: e.target.value,
                     })
                   }
-                />
-              </label>
+                label={copy.detail.offerNegotiation}
+                fieldClassName={`${styles.field} ${styles.fieldFull}`}
+              />
             </div>
           )}
         </div>

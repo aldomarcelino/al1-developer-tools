@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
 
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 
 import React, { useMemo, useState } from "react";
@@ -365,12 +366,13 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
                 )}
               </span>
             </div>
-            <textarea
+            <TextAreaField
               id="bulk-manual-textarea"
               className={styles.textarea}
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
               placeholder={"SKU-00001\nSKU-00002\nSKU-00003"}
+              standalone
             />
           </div>
         )}
@@ -459,23 +461,21 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.field} style={{ gap: "14px" }}>
             <div className={styles.controlsGrid3}>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-prefix">{c.seqPrefix}</label>
-                <input
+                <TextField
                   id="seq-prefix"
-                  type="text"
                   className={styles.textInput}
                   value={seqConfig.prefix}
                   onChange={(e) => setSeqConfig((s) => ({ ...s, prefix: e.target.value }))}
+                  label={c.seqPrefix}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-suffix">{c.seqSuffix}</label>
-                <input
+                <TextField
                   id="seq-suffix"
-                  type="text"
                   className={styles.textInput}
                   value={seqConfig.suffix}
                   onChange={(e) => setSeqConfig((s) => ({ ...s, suffix: e.target.value }))}
+                  label={c.seqSuffix}
                 />
               </div>
               <div className={styles.field}>
@@ -618,13 +618,14 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
           <div className={styles.previewToolbar}>
             <div className={styles.inputRow} style={{ flex: "1 1 240px" }}>
               <Search size={16} color="var(--muted)" aria-hidden="true" />
-              <input
+              <TextField
                 type="search"
                 className={styles.textInput}
                 placeholder={c.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label={c.searchAria}
+                standalone
               />
             </div>
 
@@ -702,12 +703,12 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
 
                   {isEditing ? (
                     <div className={styles.inputRow}>
-                      <input
-                        type="text"
+                      <TextField
                         className={styles.textInput}
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
                         aria-label={c.editAria}
+                        standalone
                       />
                       <ActionButton size="sm" variant="primary" onClick={() => handleSaveEdit(item)}>
                         {c.save}

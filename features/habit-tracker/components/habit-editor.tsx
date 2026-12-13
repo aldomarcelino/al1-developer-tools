@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/ui/text-field";
 import { useState, type FormEvent } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -126,23 +127,24 @@ export function HabitEditor({
         <ActionButton onClick={onCancel}>{t.cancel}</ActionButton>
       </div>
       <div className={styles.fields}>
-        <label className={shared.field}>
-          {t.habitName}
-          <input
-            required
-            maxLength={70}
-            value={fields.name}
-            onChange={(e) => detail("name", e.target.value)}
-          />
-        </label>
+        <TextField
+          required
+          maxLength={70}
+          value={fields.name}
+          onChange={(e) => detail("name", e.target.value)}
+          label={t.habitName}
+          fieldClassName={shared.field}
+        />
         <label className={shared.field}>
           {t.category}
-          <input
+          <TextField
             list="habit-categories"
             maxLength={70}
             value={fields.category}
             placeholder={t.customCategory}
             onChange={(e) => detail("category", e.target.value)}
+            standalone
+            aria-label={t.customCategory}
           />
           <datalist id="habit-categories">
             {categoryIds.map((id) => (
@@ -152,22 +154,20 @@ export function HabitEditor({
             ))}
           </datalist>
         </label>
-        <label className={shared.field}>
-          {t.description}
-          <input
-            maxLength={400}
-            value={fields.description}
-            onChange={(e) => detail("description", e.target.value)}
-          />
-        </label>
-        <label className={shared.field}>
-          {t.routine}
-          <input
-            maxLength={70}
-            value={fields.routine}
-            onChange={(e) => detail("routine", e.target.value)}
-          />
-        </label>
+        <TextField
+          maxLength={400}
+          value={fields.description}
+          onChange={(e) => detail("description", e.target.value)}
+          label={t.description}
+          fieldClassName={shared.field}
+        />
+        <TextField
+          maxLength={70}
+          value={fields.routine}
+          onChange={(e) => detail("routine", e.target.value)}
+          label={t.routine}
+          fieldClassName={shared.field}
+        />
         <CustomSelect
           layout="stacked"
           label={t.habitType}
@@ -248,15 +248,14 @@ export function HabitEditor({
           </label>
         )}
         {(metric === "quantity" || metric === "limit") && (
-          <label className={shared.field}>
-            {t.unit}
-            <input
-              required
-              maxLength={24}
-              value={unit}
-              onChange={(e) => setUnit(e.target.value)}
-            />
-          </label>
+          <TextField
+            required
+            maxLength={24}
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+            label={t.unit}
+            fieldClassName={shared.field}
+          />
         )}
         <DatePicker
           label={t.startDate}
@@ -295,14 +294,13 @@ export function HabitEditor({
           value={fields.reminder}
           onChange={(value) => detail("reminder", value)}
         />
-        <label className={shared.field}>
-          {t.habitCueOptional}
-          <input
-            maxLength={180}
-            value={fields.cue}
-            onChange={(e) => detail("cue", e.target.value)}
-          />
-        </label>
+        <TextField
+          maxLength={180}
+          value={fields.cue}
+          onChange={(e) => detail("cue", e.target.value)}
+          label={t.habitCueOptional}
+          fieldClassName={shared.field}
+        />
       </div>
       {plan.schedule.kind === "days" && (
         <fieldset className={styles.options}>

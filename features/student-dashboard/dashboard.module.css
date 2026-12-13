@@ -230,13 +230,10 @@
 .input,
 .select {
   width: 100%;
-  padding: 9px 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 13.5px;
-  font-family: inherit;
 }
 
 .input:focus,
