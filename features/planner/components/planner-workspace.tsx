@@ -25,7 +25,6 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
-import type { Translate } from "../lib/labels";
 import {
   addDays,
   addMonths,
@@ -76,7 +75,7 @@ const InsightsModal = lazy(() =>
 
 export function PlannerWorkspace() {
   const { locale, t: i18n } = useI18n();
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const t = i18n.planner;
 
   const {
     data,
@@ -301,7 +300,7 @@ export function PlannerWorkspace() {
       {
         undoMessage:
           nextStatus === "completed"
-            ? t(`Completed "${task.title}"`, `Menyelesaikan "${task.title}"`)
+            ? t.taskCompleted.replace("{title}", () => String(task.title))
             : undefined,
       }
     );
@@ -501,7 +500,7 @@ export function PlannerWorkspace() {
           ],
         };
       },
-      { undoMessage: t(`Removed "${occ.title}"`, `Menghapus "${occ.title}"`) }
+      { undoMessage: t.eventRemoved.replace("{title}", () => String(occ.title)) }
     );
   };
 
@@ -526,7 +525,7 @@ export function PlannerWorkspace() {
 
   const headingDateText =
     view === "agenda"
-      ? t("Schedule overview", "Ringkasan jadwal")
+      ? t.scheduleOverview
       : view === "monthly"
         ? formatDateLabel(anchorDate, locale, { month: "long", year: "numeric" })
         : view === "weekly"
@@ -664,7 +663,7 @@ export function PlannerWorkspace() {
   return (
     <div className={`${shared.shell} page-width ${styles.shell}`}>
       <ToolHeader
-        title={t("Daily & Weekly Planner", "Planner Harian & Mingguan")}
+        title={t.dailyWeeklyPlanner}
         toolSlug="planner"
         icon={<CalendarCheck2 size={22} />}
       />
@@ -672,22 +671,19 @@ export function PlannerWorkspace() {
       {isDemoMode && (
         <Alert
           size="sm"
-          title={t("Sample planner", "Planner contoh")}
+          title={t.samplePlanner}
           action={
             <ActionButton size="sm" onClick={exitDemoMode}>
-              {t("Exit sample mode", "Keluar dari mode contoh")}
+              {t.exitSampleMode}
             </ActionButton>
           }
         >
-          {t(
-            "Changes here are kept separate from your personal planner.",
-            "Perubahan di sini disimpan terpisah dari planner pribadi Anda."
-          )}
+          {t.changesHereAreKeptSeparate}
         </Alert>
       )}
 
       {storageError && (
-        <Alert variant="warning" title={t("Local storage", "Penyimpanan lokal")}>
+        <Alert variant="warning" title={t.localStorage}>
           {storageError}
         </Alert>
       )}
@@ -698,15 +694,15 @@ export function PlannerWorkspace() {
             value={view}
             onChange={setView}
             idPrefix="planner"
-            ariaLabel={t("Planner views", "Tampilan planner")}
+            ariaLabel={t.plannerViews}
             className={styles.viewTabs}
             size="sm"
             mobileSize="xs"
             options={[
-              { value: "daily", label: t("Daily", "Harian") },
-              { value: "weekly", label: t("Weekly", "Mingguan") },
-              { value: "monthly", label: t("Monthly", "Bulanan") },
-              { value: "agenda", label: t("Agenda", "Agenda") },
+              { value: "daily", label: t.daily },
+              { value: "weekly", label: t.weekly },
+              { value: "monthly", label: t.monthly },
+              { value: "agenda", label: t.agenda },
             ]}
           />
 
@@ -717,8 +713,8 @@ export function PlannerWorkspace() {
                 ref={searchInputRef}
                 type="search"
                 className={styles.searchInput}
-                placeholder={t("Search planner", "Cari di planner")}
-                aria-label={t("Search tasks and events", "Cari tugas dan acara")}
+                placeholder={t.searchPlanner}
+                aria-label={t.searchTasksAndEvents}
                 aria-keyshortcuts="Meta+K Control+K"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -726,7 +722,7 @@ export function PlannerWorkspace() {
             </div>
             <ActionButton variant="primary" onClick={() => setShowQuickAdd(true)}>
               <Plus size={16} aria-hidden="true" />
-              {t("Quick add", "Tambah")}
+              {t.quickAddButton}
             </ActionButton>
           </div>
         </div>
@@ -735,26 +731,40 @@ export function PlannerWorkspace() {
           <div className={styles.toolbarDate}>
             <h2 className={styles.dateHeading}>{headingDateText}</h2>
             {view !== "agenda" && (
-              <div className={styles.toolbarGroup} role="group" aria-label={t("Date navigation", "Navigasi tanggal")}>
-                <ActionButton size="sm" iconOnly aria-label={t("Previous", "Sebelumnya")} onClick={() => navigateStep(-1)}>
+              <div
+                className={styles.toolbarGroup}
+                role="group"
+                aria-label={t.dateNavigation}
+              >
+                <ActionButton
+                  size="sm"
+                  iconOnly
+                  aria-label={t.previous}
+                  onClick={() => navigateStep(-1)}
+                >
                   <ChevronLeft size={16} aria-hidden="true" />
                 </ActionButton>
-                <ActionButton size="sm" iconOnly aria-label={t("Next", "Berikutnya")} onClick={() => navigateStep(1)}>
+                <ActionButton
+                  size="sm"
+                  iconOnly
+                  aria-label={t.next}
+                  onClick={() => navigateStep(1)}
+                >
                   <ChevronRight size={16} aria-hidden="true" />
                 </ActionButton>
                 <ActionButton size="sm" onClick={() => setAnchorDate(todayStr)}>
-                  {t("Today", "Hari ini")}
+                  {t.todayButton}
                 </ActionButton>
               </div>
             )}
           </div>
 
-          <div className={styles.toolbarGroup} role="group" aria-label={t("Planner actions", "Aksi planner")}>
+          <div className={styles.toolbarGroup} role="group" aria-label={t.plannerActions}>
             <ActionButton
               size="sm"
               iconOnly
               className={styles.leftSidebarDesktop}
-              aria-label={t("Inbox & categories", "Kotak masuk & kategori")}
+              aria-label={t.inboxCategories}
               aria-pressed={data.preferences.leftSidebarOpen}
               onClick={() =>
                 update((prev) => ({
@@ -765,23 +775,43 @@ export function PlannerWorkspace() {
             >
               <PanelLeft size={16} aria-hidden="true" />
             </ActionButton>
-            <ActionButton size="sm" iconOnly aria-label={t("Print studio", "Studio cetak")} onClick={() => setShowStudio(true)}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              aria-label={t.printStudio}
+              onClick={() => setShowStudio(true)}
+            >
               <Printer size={16} aria-hidden="true" />
             </ActionButton>
-            <ActionButton size="sm" iconOnly aria-label={t("Templates", "Template")} onClick={() => setShowTemplates(true)}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              aria-label={t.templates}
+              onClick={() => setShowTemplates(true)}
+            >
               <LayoutTemplate size={16} aria-hidden="true" />
             </ActionButton>
-            <ActionButton size="sm" iconOnly aria-label={t("Insights & weekly reflection", "Analisis & refleksi mingguan")} onClick={() => setShowInsights(true)}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              aria-label={t.insightsWeeklyReflection}
+              onClick={() => setShowInsights(true)}
+            >
               <BarChart3 size={16} aria-hidden="true" />
             </ActionButton>
-            <ActionButton size="sm" iconOnly aria-label={t("Settings", "Pengaturan")} onClick={() => setShowSettings(true)}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              aria-label={t.settings}
+              onClick={() => setShowSettings(true)}
+            >
               <Settings2 size={16} aria-hidden="true" />
             </ActionButton>
             <ActionButton
               size="sm"
               iconOnly
               className={styles.rightSidebarDesktop}
-              aria-label={t("Priorities & notes", "Prioritas & catatan")}
+              aria-label={t.prioritiesNotes}
               aria-pressed={data.preferences.rightSidebarOpen}
               onClick={() =>
                 update((prev) => ({
@@ -798,11 +828,11 @@ export function PlannerWorkspace() {
         <div className={styles.mobileNav}>
           <ActionButton size="sm" className={styles.leftDrawerButton} aria-haspopup="dialog" onClick={() => setMobileDrawer("left")}>
             <PanelLeft size={15} aria-hidden="true" />
-            {t("Inbox & categories", "Kotak masuk & kategori")}
+            {t.inboxCategories}
           </ActionButton>
           <ActionButton size="sm" aria-haspopup="dialog" onClick={() => setMobileDrawer("right")}>
             <Sparkles size={15} aria-hidden="true" />
-            {t("Priorities & notes", "Prioritas & catatan")}
+            {t.prioritiesNotes}
           </ActionButton>
         </div>
       </div>
@@ -810,7 +840,10 @@ export function PlannerWorkspace() {
       {/* 3-Region Workspace */}
       <div className={gridClass}>
         {data.preferences.leftSidebarOpen && (
-          <aside className={`${styles.sidebarPanel} ${styles.leftSidebarDesktop}`} aria-label={t("Planner navigation", "Navigasi planner")}>
+          <aside
+            className={`${styles.sidebarPanel} ${styles.leftSidebarDesktop}`}
+            aria-label={t.plannerNavigation}
+          >
             {leftSidebar}
           </aside>
         )}
@@ -892,7 +925,10 @@ export function PlannerWorkspace() {
         </section>
 
         {data.preferences.rightSidebarOpen && (
-          <aside className={`${styles.sidebarPanel} ${styles.rightSidebarDesktop}`} aria-label={t("Day context", "Konteks harian")}>
+          <aside
+            className={`${styles.sidebarPanel} ${styles.rightSidebarDesktop}`}
+            aria-label={t.dayContext}
+          >
             {rightSidebar}
           </aside>
         )}
@@ -902,11 +938,7 @@ export function PlannerWorkspace() {
         <ModalDialog
           open
           onClose={() => setMobileDrawer("none")}
-          title={
-            mobileDrawer === "left"
-              ? t("Inbox & categories", "Kotak masuk & kategori")
-              : t("Priorities, workload & notes", "Prioritas, beban waktu & catatan")
-          }
+          title={mobileDrawer === "left" ? t.inboxCategories : t.prioritiesWorkloadNotes}
           maxWidth={520}
         >
           {mobileDrawer === "left" ? leftSidebar : rightSidebar}
@@ -914,11 +946,15 @@ export function PlannerWorkspace() {
       )}
 
       <Snackbar
-        snackbar={undoLabel ? {
-          message: undoLabel,
-          variant: "info",
-          action: { label: t("Undo", "Urungkan"), onClick: undo },
-        } : null}
+        snackbar={
+          undoLabel
+            ? {
+                message: undoLabel,
+                variant: "info",
+                action: { label: t.undo, onClick: undo },
+              }
+            : null
+        }
         onDismiss={dismissUndo}
       />
 
@@ -971,7 +1007,7 @@ export function PlannerWorkspace() {
                 newTask({
                   ...tk,
                   id: undefined,
-                  title: `${tk.title} (${t("Copy", "Salinan")})`,
+                  title: `${tk.title} (${t.copy})`,
                 }),
                 ...prev.tasks,
               ],
@@ -984,7 +1020,7 @@ export function PlannerWorkspace() {
                 tasks: prev.tasks.filter((tk) => tk.id !== taskId),
                 blocks: prev.blocks.filter((b) => b.taskId !== taskId),
               }),
-              { undoMessage: t("Deleted task", "Tugas dihapus") }
+              { undoMessage: t.deletedTask }
             )
           }
           onMoveToInbox={(taskId) =>
@@ -1026,7 +1062,6 @@ export function PlannerWorkspace() {
 
       {showTemplates && (
         <TemplatesModal
-          locale={locale}
           t={t}
           hasExistingData={data.tasks.length > 0 || data.blocks.length > 0}
           onApplyTemplate={(tpl, mode) => {
@@ -1113,8 +1148,8 @@ export function PlannerWorkspace() {
 
       <ToolFaq
         className={styles.faq}
-        title={t("Planner Q&A", "Tanya jawab Planner")}
-        items={i18n.planner.seoSections.map(({ title, body }) => ({
+        title={t.plannerQA}
+        items={t.seoSections.map(({ title, body }) => ({
           question: title,
           answer: body,
         }))}

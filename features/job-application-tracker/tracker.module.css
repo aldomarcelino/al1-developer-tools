@@ -3,7 +3,8 @@
   padding-bottom: 48px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  --workspace-row-gap: 20px;
+  gap: var(--workspace-row-gap);
 }
 
 @media (min-width: 768px) {
@@ -14,6 +15,7 @@
 
 /* Header */
 .headerBar {
+  margin-block-end: calc(var(--tool-title-gap) - var(--workspace-row-gap));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -46,10 +48,6 @@
 }
 
 .headerTitle {
-  font-size: clamp(24px, 2.8vw, 36px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.12;
   margin: 0;
 }
 

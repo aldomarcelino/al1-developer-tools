@@ -49,7 +49,6 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
-import shared from "@/styles/shared/toolkit.module.css";
 import {
   aspectDimensions,
   computeScrollStep,
@@ -92,8 +91,6 @@ import type {
 } from "../lib/types";
 import styles from "../styles.module.css";
 
-type Translate = (en: string, id: string) => string;
-
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -104,8 +101,8 @@ function triggerDownload(blob: Blob, filename: string) {
 }
 
 export function TeleprompterWorkspace() {
-  const { locale } = useI18n();
-  const t: Translate = useCallback((en, id) => (locale === "id" ? id : en), [locale]);
+  const { locale, t: dict } = useI18n();
+  const copy = dict.teleprompter;
   const { snackbar, dismissSnackbar, showSnackbar } = useSnackbar();
 
   const [ws, setWs] = useState<TeleprompterWorkspaceData>(() =>
@@ -306,7 +303,7 @@ export function TeleprompterWorkspace() {
             if (rect.top <= guideY && rect.bottom >= guideY - 24) {
               triggeredCuesRef.current.add(lineIdx);
               pauseUntilRef.current = now + pauseSec * 1000;
-              setPauseCueBanner(`${t("Pause", "Jeda")} ${pauseSec}s`);
+              setPauseCueBanner(`${copy.pause} ${pauseSec}s`);
               break;
             }
           }
@@ -333,7 +330,7 @@ export function TeleprompterWorkspace() {
     script.settings.scrollSpeed,
     script.settings.targetDurationSec,
     script.settings.verticalGuidePercent,
-    t,
+    copy,
   ]);
 
   // Elapsed rehearsal clock
@@ -542,12 +539,7 @@ export function TeleprompterWorkspace() {
   const activateCamera = async () => {
     setCamError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCamError(
-        t(
-          "Camera/microphone API is unavailable in this browser.",
-          "Kamera/mikrofon tidak didukung di browser ini."
-        )
-      );
+      setCamError(copy.cameraMicrophoneApiIsUnavailable);
       return;
     }
     try {
@@ -583,12 +575,7 @@ export function TeleprompterWorkspace() {
       }
     } catch (err) {
       setCamError(
-        err instanceof Error
-          ? err.message
-          : t(
-              "Camera or microphone permission was denied.",
-              "Izin kamera atau mikrofon ditolak."
-            )
+        err instanceof Error ? err.message : copy.cameraOrMicrophonePermissionWas
       );
     }
   };
@@ -664,7 +651,7 @@ export function TeleprompterWorkspace() {
   };
 
   const saveRehearsalSession = () => {
-    showSnackbar(t("Session saved", "Sesi disimpan"));
+    showSnackbar(copy.sessionSaved);
     updateWs((prev) => ({
       ...prev,
       sessions: [
@@ -687,9 +674,9 @@ export function TeleprompterWorkspace() {
   };
 
   return (
-    <div className={`${shared.shell} page-width ${styles.shell}`}>
+    <div className={`workspace-page page-width ${styles.shell}`}>
       <ToolHeader
-        title={t("Teleprompter Studio", "Studio Teleprompter")}
+        title={copy.teleprompterStudio}
         toolSlug="teleprompter"
         icon={<ScrollText size={22} />}
       />
@@ -701,14 +688,14 @@ export function TeleprompterWorkspace() {
           size="sm"
           mobileSize="xs"
           idPrefix="teleprompter"
-          ariaLabel={t("Teleprompter modes", "Mode teleprompter")}
+          ariaLabel={copy.teleprompterModes}
           className={styles.modeTabs}
           options={[
             {
               value: "write",
               label: (
                 <>
-                  <Edit3 size={15} aria-hidden="true" /> {t("Write", "Tulis")}
+                  <Edit3 size={15} aria-hidden="true" /> {copy.write}
                 </>
               ),
             },
@@ -716,7 +703,7 @@ export function TeleprompterWorkspace() {
               value: "rehearse",
               label: (
                 <>
-                  <Play size={15} aria-hidden="true" /> {t("Rehearse", "Latihan")}
+                  <Play size={15} aria-hidden="true" /> {copy.rehearse}
                 </>
               ),
             },
@@ -724,7 +711,7 @@ export function TeleprompterWorkspace() {
               value: "record",
               label: (
                 <>
-                  <Video size={15} aria-hidden="true" /> {t("Record", "Rekam")}
+                  <Video size={15} aria-hidden="true" /> {copy.record}
                 </>
               ),
             },
@@ -733,8 +720,8 @@ export function TeleprompterWorkspace() {
         <div className={styles.sessionToolbar}>
           <span className={styles.scriptSummary}>
             {mode === "write"
-              ? `${stats.wordCount} ${t("words", "kata")} · ~${formatDurationClock(stats.estimatedDurationSec)}`
-              : script.title || t("Untitled script", "Naskah tanpa judul")}
+              ? `${stats.wordCount} ${copy.words} · ~${formatDurationClock(stats.estimatedDurationSec)}`
+              : script.title || copy.untitledScript}
           </span>
           {mode === "write" && (
             <ActionButton
@@ -746,7 +733,7 @@ export function TeleprompterWorkspace() {
               }}
             >
               <Play size={15} aria-hidden="true" />
-              {t("Start rehearsal", "Mulai latihan")}
+              {copy.startRehearsal}
             </ActionButton>
           )}
         </div>
@@ -762,15 +749,15 @@ export function TeleprompterWorkspace() {
         >
           <section
             className={`${styles.panel} ${styles.editorPanel}`}
-            aria-label={t("Script editor", "Editor naskah")}
+            aria-label={copy.scriptEditor}
           >
             <div className={styles.editorToolbar}>
               <TextField
                 className={styles.scriptTitle}
                 fieldClassName={styles.scriptTitleField}
                 value={script.title}
-                placeholder={t("Untitled script", "Naskah tanpa judul")}
-                aria-label={t("Script title", "Judul naskah")}
+                placeholder={copy.untitledScript}
+                aria-label={copy.scriptTitle}
                 onChange={(e) => updateScript((s) => ({ ...s, title: e.target.value }))}
               />
               <div className={styles.actions}>
@@ -779,10 +766,10 @@ export function TeleprompterWorkspace() {
                   aria-expanded={showFindReplace}
                   onClick={() => setShowFindReplace((v) => !v)}
                 >
-                  {t("Find & replace", "Cari & ganti")}
+                  {copy.findReplace}
                 </ActionButton>
                 <ActionButton size="sm" onClick={() => scriptImportRef.current?.click()}>
-                  <Upload size={14} aria-hidden="true" /> {t("Import", "Impor")}
+                  <Upload size={14} aria-hidden="true" /> {copy.import}
                 </ActionButton>
               </div>
               <input
@@ -809,10 +796,7 @@ export function TeleprompterWorkspace() {
                       scripts: [imported, ...prev.scripts],
                     }));
                   } catch {
-                    showSnackbar(
-                      t("Could not read this script", "Naskah ini tidak dapat dibaca"),
-                      "error"
-                    );
+                    showSnackbar(copy.couldNotReadThisScript, "error");
                   }
                 }}
               />
@@ -824,28 +808,28 @@ export function TeleprompterWorkspace() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!findText || !script.content.includes(findText)) {
-                    showSnackbar(t("No matches found", "Teks tidak ditemukan"), "info");
+                    showSnackbar(copy.noMatchesFound, "info");
                     return;
                   }
                   updateScript((s) => ({
                     ...s,
                     content: s.content.replaceAll(findText, () => replaceText),
                   }));
-                  showSnackbar(t("Matches replaced", "Teks yang cocok sudah diganti"));
+                  showSnackbar(copy.matchesReplaced);
                 }}
               >
                 <TextField
-                  label={t("Find", "Cari")}
+                  label={copy.find}
                   value={findText}
                   onChange={(e) => setFindText(e.target.value)}
                 />
                 <TextField
-                  label={t("Replace with", "Ganti dengan")}
+                  label={copy.replaceWith}
                   value={replaceText}
                   onChange={(e) => setReplaceText(e.target.value)}
                 />
                 <ActionButton type="submit" disabled={!findText}>
-                  {t("Replace all", "Ganti semua")}
+                  {copy.replaceAll}
                 </ActionButton>
               </form>
             )}
@@ -853,26 +837,15 @@ export function TeleprompterWorkspace() {
             <TextAreaField
               ref={editorRef}
               className={styles.editorTextarea}
-              placeholder={t(
-                "Write or paste your script here…",
-                "Tulis atau tempel naskah Anda di sini…"
-              )}
-              aria-label={t("Script editor", "Editor naskah")}
+              placeholder={copy.writeOrPasteYourScript}
+              aria-label={copy.scriptEditor}
               value={script.content}
               onChange={(e) => updateScript((s) => ({ ...s, content: e.target.value }))}
             />
 
             <div className={styles.editorFooter}>
-              <Accordion
-                title={t("Delivery cues", "Isyarat penyampaian")}
-                variant="inline"
-              >
-                <p className={styles.helpText}>
-                  {t(
-                    "Insert a cue at the cursor. Use # at the start of a line to add a section heading.",
-                    "Sisipkan isyarat di posisi kursor. Gunakan # di awal baris untuk judul bagian."
-                  )}
-                </p>
+              <Accordion title={copy.deliveryCues} variant="inline">
+                <p className={styles.helpText}>{copy.insertACueAtThe}</p>
                 <div className={styles.actions}>
                   {[
                     "[PAUSE 3s]",
@@ -919,21 +892,21 @@ export function TeleprompterWorkspace() {
                   }))
                 }
               >
-                {t("Clean spacing", "Rapikan spasi")}
+                {copy.cleanSpacing}
               </ActionButton>
             </div>
           </section>
 
           <aside
             className={`${styles.panel} ${styles.scriptLibrary}`}
-            aria-label={t("Script library", "Daftar naskah")}
+            aria-label={copy.scriptLibrary}
           >
             <div className={styles.sectionHeader}>
-              <h2>{t("Scripts", "Naskah")}</h2>
+              <h2>{copy.scripts}</h2>
               <ActionButton
                 size="sm"
                 onClick={() => {
-                  const created = createEmptyScript(t("New script", "Naskah baru"), "");
+                  const created = createEmptyScript(copy.newScript, "");
                   updateWs((prev) => ({
                     ...prev,
                     activeScriptId: created.id,
@@ -942,7 +915,7 @@ export function TeleprompterWorkspace() {
                   editorRef.current?.focus();
                 }}
               >
-                <Plus size={14} aria-hidden="true" /> {t("New", "Baru")}
+                <Plus size={14} aria-hidden="true" /> {copy.new}
               </ActionButton>
             </div>
             <ul className={styles.scriptList}>
@@ -960,12 +933,9 @@ export function TeleprompterWorkspace() {
                       updateWs((prev) => ({ ...prev, activeScriptId: item.id }))
                     }
                   >
-                    <span>
-                      {item.title || t("Untitled script", "Naskah tanpa judul")}
-                    </span>
+                    <span>{item.title || copy.untitledScript}</span>
                     <small>
-                      {computeScriptStats(item.content, item.wpm).wordCount}{" "}
-                      {t("words", "kata")}
+                      {computeScriptStats(item.content, item.wpm).wordCount} {copy.words}
                     </small>
                   </button>
                   {ws.scripts.length > 1 && (
@@ -974,7 +944,7 @@ export function TeleprompterWorkspace() {
                       variant="ghost"
                       iconOnly
                       dangerHover
-                      aria-label={`${t("Delete", "Hapus")} ${item.title || t("untitled script", "naskah tanpa judul")}`}
+                      aria-label={`${copy.delete} ${item.title || copy.untitledScriptInline}`}
                       onClick={() => setScriptToDelete(item)}
                     >
                       <Trash2 size={14} aria-hidden="true" />
@@ -983,7 +953,7 @@ export function TeleprompterWorkspace() {
                 </li>
               ))}
             </ul>
-            <Accordion title={t("Starter templates", "Template awal")} variant="inline">
+            <Accordion title={copy.starterTemplates} variant="inline">
               <div className={styles.templateList}>
                 {SCRIPT_TEMPLATES.map((tpl) => (
                   <ActionButton
@@ -1010,18 +980,18 @@ export function TeleprompterWorkspace() {
           {/* Right: Stats & Export */}
           <aside className={`${styles.panel} ${styles.scriptDetails}`}>
             <div className={styles.sectionHeader}>
-              <h2>{t("Speaking pace", "Kecepatan bicara")}</h2>
+              <h2>{copy.speakingPace}</h2>
             </div>
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Speaking Rate (WPM)", "Kecepatan Bicara (WPM)")}
+              label={copy.speakingRateWpm}
               value={String(script.wpm)}
               options={[
-                { value: "100", label: t("Slow (100 WPM)", "Lambat (100 WPM)") },
-                { value: "120", label: t("Relaxed (120 WPM)", "Santai (120 WPM)") },
-                { value: "150", label: t("Natural (150 WPM)", "Natural (150 WPM)") },
-                { value: "180", label: t("Fast (180 WPM)", "Cepat (180 WPM)") },
+                { value: "100", label: copy.slow100Wpm },
+                { value: "120", label: copy.relaxed120Wpm },
+                { value: "150", label: copy.natural150Wpm },
+                { value: "180", label: copy.fast180Wpm },
                 ...([100, 120, 150, 180].includes(script.wpm)
                   ? []
                   : [{ value: String(script.wpm), label: `${script.wpm} WPM` }]),
@@ -1034,17 +1004,14 @@ export function TeleprompterWorkspace() {
             <div className={styles.scriptStats}>
               <StatTile
                 tone="lime"
-                label={t("Est. duration", "Est. durasi")}
+                label={copy.estDuration}
                 value={formatDurationClock(stats.estimatedDurationSec)}
               />
-              <StatTile label={t("Words", "Kata")} value={stats.wordCount} />
-              <StatTile
-                label={t("Characters", "Karakter")}
-                value={stats.characterCount}
-              />
+              <StatTile label={copy.wordCountLabel} value={stats.wordCount} />
+              <StatTile label={copy.characters} value={stats.characterCount} />
             </div>
 
-            <Accordion title={t("Export & backup", "Ekspor & cadangan")} variant="inline">
+            <Accordion title={copy.exportBackup} variant="inline">
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 <button
                   type="button"
@@ -1102,8 +1069,7 @@ export function TeleprompterWorkspace() {
                 className={styles.restoreButton}
                 onClick={() => backupImportRef.current?.click()}
               >
-                <Upload size={14} aria-hidden="true" />{" "}
-                {t("Restore JSON backup", "Pulihkan cadangan JSON")}
+                <Upload size={14} aria-hidden="true" /> {copy.restoreJsonBackup}
               </ActionButton>
               <input
                 ref={backupImportRef}
@@ -1118,10 +1084,7 @@ export function TeleprompterWorkspace() {
                     const restored = parseTeleprompterBackupJson(await file.text());
                     setBackupToRestore(restored);
                   } catch {
-                    showSnackbar(
-                      t("Could not read this backup", "Cadangan ini tidak dapat dibaca"),
-                      "error"
-                    );
+                    showSnackbar(copy.couldNotReadThisBackup, "error");
                   }
                 }}
               />
@@ -1158,8 +1121,7 @@ export function TeleprompterWorkspace() {
                         className={styles.primaryBtn}
                         onClick={activateCamera}
                       >
-                        <Camera size={15} />{" "}
-                        {t("Enable Camera & Mic", "Aktifkan Kamera & Mikrofon")}
+                        <Camera size={15} /> {copy.enableCameraMic}
                       </button>
                     ) : (
                       <>
@@ -1169,7 +1131,7 @@ export function TeleprompterWorkspace() {
                             className={styles.primaryBtn}
                             onClick={startRecording}
                           >
-                            <Video size={15} /> {t("Start Recording", "Mulai Rekam")}
+                            <Video size={15} /> {copy.startRecording}
                           </button>
                         ) : (
                           <button
@@ -1182,7 +1144,7 @@ export function TeleprompterWorkspace() {
                             }}
                             onClick={stopRecording}
                           >
-                            <Square size={14} /> {t("Stop Recording", "Stop Rekam")}
+                            <Square size={14} /> {copy.stopRecording}
                           </button>
                         )}
                         <button
@@ -1197,16 +1159,14 @@ export function TeleprompterWorkspace() {
                           }}
                         >
                           {camMuted ? <MicOff size={14} /> : <Mic size={14} />}
-                          {camMuted
-                            ? t("Muted", "Bisukan")
-                            : `${t("Mic", "Mik")} ${micLevel}%`}
+                          {camMuted ? copy.muted : `${copy.mic} ${micLevel}%`}
                         </button>
                         <button
                           type="button"
                           className={styles.btn}
                           onClick={stopCameraTracks}
                         >
-                          <VideoOff size={14} /> {t("Turn Off", "Matikan")}
+                          <VideoOff size={14} /> {copy.turnOff}
                         </button>
                       </>
                     )}
@@ -1215,12 +1175,12 @@ export function TeleprompterWorkspace() {
                   <CustomSelect
                     variant="basic"
                     value={aspectRatio}
-                    ariaLabel={t("Recording aspect ratio", "Rasio aspek rekaman")}
+                    ariaLabel={copy.recordingAspectRatio}
                     options={[
                       { value: "16:9", label: "16:9 (YouTube)" },
                       { value: "9:16", label: "9:16 (TikTok / Reels)" },
-                      { value: "1:1", label: t("1:1 (Square)", "1:1 (Persegi)") },
-                      { value: "4:5", label: t("4:5 (Portrait)", "4:5 (Potret)") },
+                      { value: "1:1", label: copy.label11Square },
+                      { value: "4:5", label: copy.label45Portrait },
                     ]}
                     onChange={(value) => setAspectRatio(value as AspectRatioPreset)}
                   />
@@ -1247,10 +1207,7 @@ export function TeleprompterWorkspace() {
                   }}
                 />
                 <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                  {t(
-                    "Teleprompter text stays private and is never burned into your exported video.",
-                    "Teks teleprompter bersifat privat dan tidak akan ikut terekam ke dalam video ekspor."
-                  )}
+                  {copy.teleprompterTextStaysPrivateAnd}
                 </div>
 
                 {recordedUrl && recordedBlob && (
@@ -1293,7 +1250,7 @@ export function TeleprompterWorkspace() {
                           )
                         }
                       >
-                        <Download size={14} /> {t("Download", "Unduh")} .
+                        <Download size={14} /> {copy.download} .
                         {recordedExt.toUpperCase()}
                       </button>
                       <Link
@@ -1301,7 +1258,7 @@ export function TeleprompterWorkspace() {
                         className={styles.btn}
                         style={{ textDecoration: "none" }}
                       >
-                        {t("Open in Video Studio", "Buka di Studio Video")}
+                        {copy.openInVideoStudio}
                       </Link>
                     </div>
                   </div>
@@ -1375,7 +1332,7 @@ export function TeleprompterWorkspace() {
                   <div
                     className={styles.countdownOverlay}
                     role="status"
-                    aria-label={t("Starting in", "Mulai dalam")}
+                    aria-label={copy.startingIn}
                   >
                     <div className={styles.countdownCircle}>{countdownLeft}</div>
                   </div>
@@ -1406,7 +1363,7 @@ export function TeleprompterWorkspace() {
                   className={styles.prompterViewport}
                   tabIndex={0}
                   role="region"
-                  aria-label={t("Reading stage", "Layar baca")}
+                  aria-label={copy.readingStage}
                   onScroll={(e) => {
                     const vp = e.currentTarget;
                     if (
@@ -1431,15 +1388,14 @@ export function TeleprompterWorkspace() {
                   {!hasScript ? (
                     <div className={styles.emptyStage}>
                       <ScrollText size={28} aria-hidden="true" />
-                      <h2>{t("Your script is empty", "Naskah masih kosong")}</h2>
+                      <h2>{copy.yourScriptIsEmpty}</h2>
                       <ActionButton
                         onClick={() => {
                           if (isFullscreen) void toggleFullscreen();
                           changeMode("write");
                         }}
                       >
-                        <Edit3 size={15} aria-hidden="true" />{" "}
-                        {t("Write a script", "Tulis naskah")}
+                        <Edit3 size={15} aria-hidden="true" /> {copy.writeAScript}
                       </ActionButton>
                     </div>
                   ) : (
@@ -1507,7 +1463,7 @@ export function TeleprompterWorkspace() {
                   className={styles.progressTrack}
                   max={100}
                   value={scrollProgress}
-                  aria-label={t("Script progress", "Progres naskah")}
+                  aria-label={copy.scriptProgress}
                 />
                 <div className={styles.controlsBar}>
                   <div className={styles.actions}>
@@ -1523,16 +1479,16 @@ export function TeleprompterWorkspace() {
                         <Play aria-hidden="true" />
                       )}
                       {countdownLeft !== null
-                        ? t("Cancel countdown", "Batalkan hitung mundur")
+                        ? copy.cancelCountdown
                         : isPlaying
-                          ? t("Pause", "Jeda")
-                          : t("Play", "Mulai")}
+                          ? copy.pause
+                          : copy.play}
                     </ActionButton>
                     <ActionButton
                       size="sm"
                       iconOnly
                       disabled={controlsLocked || !hasScript}
-                      aria-label={t("Restart", "Ulangi")}
+                      aria-label={copy.restart}
                       onClick={restartPlayback}
                     >
                       <RotateCcw aria-hidden="true" />
@@ -1541,7 +1497,7 @@ export function TeleprompterWorkspace() {
                       <div
                         className={styles.speedControl}
                         role="group"
-                        aria-label={t("Scroll speed", "Kecepatan gulir")}
+                        aria-label={copy.scrollSpeed}
                       >
                         <ActionButton
                           size="sm"
@@ -1552,7 +1508,7 @@ export function TeleprompterWorkspace() {
                               scrollSpeed: Math.max(12, script.settings.scrollSpeed - 8),
                             })
                           }
-                          aria-label={t("Slower", "Lebih lambat")}
+                          aria-label={copy.slower}
                         >
                           <ArrowDown aria-hidden="true" />
                         </ActionButton>
@@ -1566,7 +1522,7 @@ export function TeleprompterWorkspace() {
                               scrollSpeed: Math.min(240, script.settings.scrollSpeed + 8),
                             })
                           }
-                          aria-label={t("Faster", "Lebih cepat")}
+                          aria-label={copy.faster}
                         >
                           <ArrowUp aria-hidden="true" />
                         </ActionButton>
@@ -1579,17 +1535,14 @@ export function TeleprompterWorkspace() {
                       {formatDurationClock(elapsedSec)} /{" "}
                       {formatDurationClock(script.settings.targetDurationSec)}
                       {elapsedSec > script.settings.targetDurationSec && (
-                        <strong className={styles.overtime}>
-                          {" "}
-                          {t("Overtime", "Lewat target")}
-                        </strong>
+                        <strong className={styles.overtime}> {copy.overtime}</strong>
                       )}
                     </span>
                     <ActionButton
                       size="sm"
                       iconOnly
                       aria-pressed={controlsLocked}
-                      aria-label={t("Lock playback controls", "Kunci kontrol pemutaran")}
+                      aria-label={copy.lockPlaybackControls}
                       onClick={() => setControlsLocked((v) => !v)}
                     >
                       {controlsLocked ? (
@@ -1602,11 +1555,7 @@ export function TeleprompterWorkspace() {
                       size="sm"
                       iconOnly
                       onClick={toggleFullscreen}
-                      aria-label={
-                        isFullscreen
-                          ? t("Exit fullscreen", "Keluar layar penuh")
-                          : t("Fullscreen", "Layar penuh")
-                      }
+                      aria-label={isFullscreen ? copy.exitFullscreen : copy.fullscreen}
                     >
                       {isFullscreen ? (
                         <Minimize2 aria-hidden="true" />
@@ -1623,18 +1572,18 @@ export function TeleprompterWorkspace() {
           {/* Right: Display & Playback Settings */}
           <aside className={styles.panel}>
             <div className={styles.sectionHeader}>
-              <h2>{t("Display & playback", "Tampilan & pemutaran")}</h2>
+              <h2>{copy.displayPlayback}</h2>
             </div>
 
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Starter Profile", "Profil Cepat")}
+              label={copy.starterProfile}
               value=""
               options={[
                 {
                   value: "",
-                  label: t("Apply starter profile...", "Terapkan profil..."),
+                  label: copy.applyStarterProfile,
                   disabled: true,
                 },
                 ...STARTER_PROFILES.map((profile) => ({
@@ -1651,14 +1600,14 @@ export function TeleprompterWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Scroll Mode", "Mode Gulir")}
+              label={copy.scrollMode}
               value={script.settings.scrollMode}
               options={[
-                { value: "continuous", label: t("Continuous Scroll", "Gulir Otomatis") },
-                { value: "manual", label: t("Manual Scroll", "Gulir Manual") },
+                { value: "continuous", label: copy.continuousScroll },
+                { value: "manual", label: copy.manualScroll },
                 {
                   value: "timed",
-                  label: t("Timed Delivery (Estimate)", "Durasi Target (Estimasi)"),
+                  label: copy.timedDeliveryEstimate,
                 },
               ]}
               onChange={(value) => updateSettings({ scrollMode: value as ScrollMode })}
@@ -1666,7 +1615,7 @@ export function TeleprompterWorkspace() {
 
             <TextField
               variant="basic"
-              label={t("Target Duration (seconds)", "Target Durasi (detik)")}
+              label={copy.targetDurationSeconds}
               type="number"
               min={15}
               max={3600}
@@ -1679,7 +1628,7 @@ export function TeleprompterWorkspace() {
             />
 
             <label className={styles.label}>
-              {t("Font Size", "Ukuran Teks")}: {script.settings.fontSize}px
+              {copy.fontSize}: {script.settings.fontSize}px
               <RangeInput
                 min={20}
                 max={84}
@@ -1689,7 +1638,7 @@ export function TeleprompterWorkspace() {
             </label>
 
             <label className={styles.label}>
-              {t("Text Column Width", "Lebar Kolom Teks")}: {script.settings.columnWidth}%
+              {copy.textColumnWidth}: {script.settings.columnWidth}%
               <RangeInput
                 min={35}
                 max={96}
@@ -1701,24 +1650,24 @@ export function TeleprompterWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Display Theme", "Tema Layar Baca")}
+              label={copy.displayTheme}
               value={script.settings.presetId}
               options={[
                 {
                   value: "classic",
-                  label: t("Classic (White on Black)", "Klasik (Putih di Hitam)"),
+                  label: copy.classicWhiteOnBlack,
                 },
                 {
                   value: "paper",
-                  label: t("Paper (Ink on Warm White)", "Kertas Hangat"),
+                  label: copy.paperInkOnWarmWhite,
                 },
                 {
                   value: "high_contrast",
-                  label: t("High Contrast (Yellow on Black)", "Kontras Tinggi"),
+                  label: copy.highContrastYellowOnBlack,
                 },
-                { value: "studio", label: t("Studio Charcoal", "Studio Abu Gelap") },
+                { value: "studio", label: copy.studioCharcoal },
                 ...(script.settings.presetId === "custom"
-                  ? [{ value: "custom", label: t("Custom", "Kustom"), disabled: true }]
+                  ? [{ value: "custom", label: copy.custom, disabled: true }]
                   : []),
               ]}
               onChange={(value) => {
@@ -1732,13 +1681,13 @@ export function TeleprompterWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Reading Guide", "Panduan Baca")}
+              label={copy.readingGuide}
               value={script.settings.guideStyle}
               options={[
-                { value: "arrows", label: t("Side Arrows", "Panah Samping") },
-                { value: "line", label: t("Horizontal Line", "Garis Horizontal") },
-                { value: "band", label: t("Highlighted Band", "Pita Sorotan") },
-                { value: "none", label: t("None", "Tidak ada") },
+                { value: "arrows", label: copy.sideArrows },
+                { value: "line", label: copy.horizontalLine },
+                { value: "band", label: copy.highlightedBand },
+                { value: "none", label: copy.none },
               ]}
               onChange={(value) => updateSettings({ guideStyle: value as GuideStyle })}
             />
@@ -1746,10 +1695,10 @@ export function TeleprompterWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Countdown", "Hitung Mundur")}
+              label={copy.countdown}
               value={String(script.settings.countdownSec)}
               options={[
-                { value: "0", label: t("No countdown", "Tanpa hitung mundur") },
+                { value: "0", label: copy.noCountdown },
                 { value: "3", label: "3s" },
                 { value: "5", label: "5s" },
                 { value: "10", label: "10s" },
@@ -1769,44 +1718,39 @@ export function TeleprompterWorkspace() {
                 aria-pressed={script.settings.mirrorH}
                 onClick={() => updateSettings({ mirrorH: !script.settings.mirrorH })}
               >
-                <FlipHorizontal2 size={14} aria-hidden="true" />{" "}
-                {t("Mirror", "Cerminkan")}
+                <FlipHorizontal2 size={14} aria-hidden="true" /> {copy.mirror}
               </ActionButton>
               <ActionButton
                 size="sm"
                 aria-pressed={script.settings.mirrorV}
                 onClick={() => updateSettings({ mirrorV: !script.settings.mirrorV })}
               >
-                <FlipVertical2 size={14} aria-hidden="true" />{" "}
-                {t("Flip vertically", "Balik vertikal")}
+                <FlipVertical2 size={14} aria-hidden="true" /> {copy.flipVertically}
               </ActionButton>
             </div>
 
-            <Accordion
-              title={t("Keyboard shortcuts", "Pintasan keyboard")}
-              variant="inline"
-            >
+            <Accordion title={copy.keyboardShortcuts} variant="inline">
               <dl className={styles.shortcuts}>
                 <dt>
-                  <kbd>Space</kbd>
+                  <kbd>{copy.spaceKey}</kbd>
                 </dt>
-                <dd>{t("Play or pause", "Mulai atau jeda")}</dd>
+                <dd>{copy.playOrPause}</dd>
                 <dt>
                   <kbd>←</kbd> <kbd>→</kbd>
                 </dt>
-                <dd>{t("Jump back or forward", "Mundur atau maju")}</dd>
+                <dd>{copy.jumpBackOrForward}</dd>
                 <dt>
                   <kbd>↑</kbd> <kbd>↓</kbd>
                 </dt>
-                <dd>{t("Adjust auto-scroll speed", "Atur kecepatan gulir otomatis")}</dd>
+                <dd>{copy.adjustAutoScrollSpeed}</dd>
                 <dt>
                   <kbd>F</kbd>
                 </dt>
-                <dd>{t("Toggle fullscreen", "Ubah mode layar penuh")}</dd>
+                <dd>{copy.toggleFullscreen}</dd>
                 <dt>
                   <kbd>M</kbd>
                 </dt>
-                <dd>{t("Mirror text", "Cerminkan teks")}</dd>
+                <dd>{copy.mirrorText}</dd>
               </dl>
             </Accordion>
 
@@ -1815,13 +1759,13 @@ export function TeleprompterWorkspace() {
               disabled={elapsedSec === 0}
               onClick={saveRehearsalSession}
             >
-              {t("Save session", "Simpan sesi")}
+              {copy.saveSession}
             </ActionButton>
 
             {ws.sessions.length > 0 && (
               <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
                 <strong style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                  {t("REHEARSAL HISTORY", "RIWAYAT LATIHAN")}
+                  {copy.rehearsalHistory}
                 </strong>
                 <div
                   style={{
@@ -1861,9 +1805,9 @@ export function TeleprompterWorkspace() {
       <ConfirmDialog
         open={scriptToDelete !== null}
         onClose={() => setScriptToDelete(null)}
-        title={t("Delete script?", "Hapus naskah?")}
-        description={scriptToDelete?.title || t("Untitled script", "Naskah tanpa judul")}
-        confirmLabel={t("Delete script", "Hapus naskah")}
+        title={copy.deleteScriptQuestion}
+        description={scriptToDelete?.title || copy.untitledScript}
+        confirmLabel={copy.deleteScript}
         onConfirm={() => {
           if (!scriptToDelete) return;
           updateWs((prev) => {
@@ -1884,17 +1828,14 @@ export function TeleprompterWorkspace() {
       <ConfirmDialog
         open={backupToRestore !== null}
         onClose={() => setBackupToRestore(null)}
-        title={t("Restore backup?", "Pulihkan cadangan?")}
-        description={t(
-          "This replaces the scripts and rehearsal history on this device.",
-          "Ini akan mengganti naskah dan riwayat latihan di perangkat ini."
-        )}
-        confirmLabel={t("Restore backup", "Pulihkan cadangan")}
+        title={copy.restoreBackupQuestion}
+        description={copy.thisReplacesTheScriptsAnd}
+        confirmLabel={copy.restoreBackup}
         onConfirm={() => {
           if (!backupToRestore) return;
           updateWs(() => backupToRestore);
           setBackupToRestore(null);
-          showSnackbar(t("Backup restored", "Cadangan dipulihkan"));
+          showSnackbar(copy.backupRestored);
         }}
       />
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />

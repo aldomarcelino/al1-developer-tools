@@ -1,11 +1,14 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
+import { TextAreaField } from "@/components/ui/text-field";
+import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
 import { ArrowRight, BarChart3, X } from "lucide-react";
 import { addDays, formatDateLabel, formatDuration, startOfWeek } from "../lib/dates";
 import { categoryColor, computeInsights } from "../lib/engine";
-import { categoryLabel, type Translate } from "../lib/labels";
+import { categoryLabel, type PlannerMessages } from "../lib/labels";
 import type { PlannerTask, PlannerWorkspaceData, WeeklyReflection } from "../lib/model";
 import styles from "../styles.module.css";
 
@@ -23,7 +26,7 @@ export function InsightsModal({
   todayStr: string;
   anchorDate: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   onSaveReflection: (reflection: WeeklyReflection) => void;
   onCarryForwardTasks: (taskIds: string[], targetDate: string) => void;
   onClose: () => void;
@@ -63,25 +66,31 @@ export function InsightsModal({
     unfinishedWeekTasks.map((tk) => tk.id)
   );
 
-  const maxBarMins = Math.max(
-    60,
-    ...insights.dailyBarData.map((d) => d.plannedMinutes)
-  );
+  const maxBarMins = Math.max(60, ...insights.dailyBarData.map((d) => d.plannedMinutes));
 
-  const pct = (val: number | null) =>
-    val === null ? "—" : `${Math.round(val * 100)}%`;
+  const pct = (val: number | null) => (val === null ? "—" : `${Math.round(val * 100)}%`);
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Insights & Reflection", "Analisis & Refleksi")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.insightsReflection}
+    >
       <div className={`${styles.modalCard} ${styles.modalWide}`}>
         <div className={styles.sectionHeader}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <BarChart3 size={20} color="var(--palette-orange)" />
             <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800 }}>
-              {t("Productivity Insights & Weekly Review", "Analisis Produktivitas & Evaluasi Mingguan")}
+              {t.productivityInsightsWeeklyReview}
             </h2>
           </div>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
@@ -92,14 +101,14 @@ export function InsightsModal({
             className={`${styles.viewTab} ${tab === "insights" ? styles.viewTabActive : ""}`}
             onClick={() => setTab("insights")}
           >
-            {t("Insights", "Analisis")}
+            {t.insights}
           </button>
           <button
             type="button"
             className={`${styles.viewTab} ${tab === "reflection" ? styles.viewTabActive : ""}`}
             onClick={() => setTab("reflection")}
           >
-            {t("Weekly Reflection", "Refleksi Mingguan")}
+            {t.weeklyReflection}
           </button>
         </div>
 
@@ -113,52 +122,84 @@ export function InsightsModal({
               }}
             >
               <div className={styles.seoCard}>
-                <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>
-                  {t("Completed Today", "Selesai Hari Ini")}
+                <div
+                  style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}
+                >
+                  {t.completedToday}
                 </div>
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                <div
+                  style={{
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
                   {insights.completedToday}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                  {t("Rate:", "Rasio:")} {pct(insights.dailyCompletionRate)}
+                  {t.rate} {pct(insights.dailyCompletionRate)}
                 </div>
               </div>
 
               <div className={styles.seoCard}>
-                <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>
-                  {t("Completed This Week", "Selesai Minggu Ini")}
+                <div
+                  style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}
+                >
+                  {t.completedThisWeek}
                 </div>
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                <div
+                  style={{
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
                   {insights.completedThisWeek}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                  {t("Rate:", "Rasio:")} {pct(insights.weeklyCompletionRate)}
+                  {t.rate} {pct(insights.weeklyCompletionRate)}
                 </div>
               </div>
 
               <div className={styles.seoCard}>
-                <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>
-                  {t("Top Priorities Done", "Prioritas Utama Selesai")}
+                <div
+                  style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}
+                >
+                  {t.topPrioritiesDone}
                 </div>
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                <div
+                  style={{
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
                   {insights.completedPrioritiesToday}/{insights.totalPrioritiesToday}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                  {t("Overdue tasks:", "Terlambat:")} {insights.overdueCount}
+                  {t.overdueTasks} {insights.overdueCount}
                 </div>
               </div>
 
               <div className={styles.seoCard}>
-                <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>
-                  {t("Planned Time (Week)", "Waktu Terjadwal (Minggu)")}
+                <div
+                  style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}
+                >
+                  {t.plannedTimeWeek}
                 </div>
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                <div
+                  style={{
+                    fontSize: "1.5rem",
+                    fontWeight: 800,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
                   {formatDuration(insights.totalPlannedMinutesWeek, locale)}
                 </div>
                 <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
                   {insights.busiestDay
-                    ? `${t("Busiest:", "Tersibuk:")} ${formatDateLabel(insights.busiestDay.date, locale, { weekday: "short" })}`
-                    : t("No blocks yet", "Belum ada blok")}
+                    ? `${t.busiest} ${formatDateLabel(insights.busiestDay.date, locale, { weekday: "short" })}`
+                    : t.noBlocksYet}
                 </div>
               </div>
             </div>
@@ -166,7 +207,7 @@ export function InsightsModal({
             {/* Weekly Bar Chart */}
             <div className={styles.seoCard}>
               <h3 style={{ margin: "0 0 10px", fontSize: "0.9rem", fontWeight: 800 }}>
-                {t("Planned Hours by Day", "Jam Terjadwal per Hari")}
+                {t.plannedHoursByDay}
               </h3>
               <div
                 style={{
@@ -179,7 +220,10 @@ export function InsightsModal({
                 }}
               >
                 {insights.dailyBarData.map((d) => {
-                  const hPct = Math.max(4, Math.round((d.plannedMinutes / maxBarMins) * 100));
+                  const hPct = Math.max(
+                    4,
+                    Math.round((d.plannedMinutes / maxBarMins) * 100)
+                  );
                   return (
                     <div
                       key={d.date}
@@ -192,8 +236,16 @@ export function InsightsModal({
                         justifyContent: "flex-end",
                       }}
                     >
-                      <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontVariantNumeric: "tabular-nums" }}>
-                        {d.plannedMinutes > 0 ? formatDuration(d.plannedMinutes, locale) : "—"}
+                      <span
+                        style={{
+                          fontSize: "0.7rem",
+                          color: "var(--muted)",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {d.plannedMinutes > 0
+                          ? formatDuration(d.plannedMinutes, locale)
+                          : "—"}
                       </span>
                       <div
                         style={{
@@ -201,7 +253,10 @@ export function InsightsModal({
                           maxWidth: 38,
                           height: `${hPct}%`,
                           borderRadius: 8,
-                          background: d.date === todayStr ? BRAND_COLORS.orange : BRAND_COLORS.lilac,
+                          background:
+                            d.date === todayStr
+                              ? BRAND_COLORS.orange
+                              : BRAND_COLORS.lilac,
                           border: "1.5px solid var(--border-strong)",
                         }}
                       />
@@ -218,7 +273,7 @@ export function InsightsModal({
             {insights.plannedMinutesByCategory.length > 0 && (
               <div className={styles.seoCard}>
                 <h3 style={{ margin: "0 0 10px", fontSize: "0.9rem", fontWeight: 800 }}>
-                  {t("Time Allocation by Category", "Alokasi Waktu per Kategori")}
+                  {t.timeAllocationByCategory}
                 </h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {insights.plannedMinutesByCategory.map((item) => {
@@ -227,11 +282,24 @@ export function InsightsModal({
                       (item.minutes / Math.max(1, insights.totalPlannedMinutesWeek)) * 100
                     );
                     return (
-                      <div key={item.categoryId} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ width: 110, fontSize: "0.82rem", fontWeight: 600 }}>
+                      <div
+                        key={item.categoryId}
+                        style={{ display: "flex", alignItems: "center", gap: 10 }}
+                      >
+                        <span
+                          style={{ width: 110, fontSize: "0.82rem", fontWeight: 600 }}
+                        >
                           {cat ? categoryLabel(cat, locale) : item.categoryId}
                         </span>
-                        <div style={{ flex: 1, height: 10, borderRadius: 99, background: "var(--surface-inset)", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            flex: 1,
+                            height: 10,
+                            borderRadius: 99,
+                            background: "var(--surface-inset)",
+                            overflow: "hidden",
+                          }}
+                        >
                           <div
                             style={{
                               width: `${widthPct}%`,
@@ -240,7 +308,15 @@ export function InsightsModal({
                             }}
                           />
                         </div>
-                        <span style={{ width: 64, textAlign: "right", fontSize: "0.78rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                        <span
+                          style={{
+                            width: 64,
+                            textAlign: "right",
+                            fontSize: "0.78rem",
+                            fontWeight: 700,
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
                           {formatDuration(item.minutes, locale)}
                         </span>
                       </div>
@@ -251,67 +327,74 @@ export function InsightsModal({
             )}
 
             <p style={{ margin: 0, fontSize: "0.76rem", color: "var(--muted)" }}>
-              {t(
-                "Note: Completion rate = completed tasks divided by eligible tasks (excluding cancelled tasks). Planned hours reflect scheduled calendar blocks.",
-                "Catatan: Rasio penyelesaian = tugas selesai dibagi tugas aktif (tidak termasuk tugas dibatalkan). Jam terjadwal mencerminkan blok kalender."
-              )}
+              {t.noteCompletionRateCompletedTasks}
             </p>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div className={styles.fieldGrid}>
-              <label className={styles.label}>
-                {t("What went well this week?", "Apa yang berjalan baik minggu ini?")}
-                <textarea
-                  className={styles.notesTextarea}
-                  value={reflection.wentWell}
-                  onChange={(e) =>
-                    setReflection((r) => ({ ...r, wentWell: e.target.value }))
-                  }
-                />
-              </label>
-              <label className={styles.label}>
-                {t("What did I accomplish?", "Apa yang berhasil dicapai?")}
-                <textarea
-                  className={styles.notesTextarea}
-                  value={reflection.accomplished}
-                  onChange={(e) =>
-                    setReflection((r) => ({ ...r, accomplished: e.target.value }))
-                  }
-                />
-              </label>
-              <label className={styles.label}>
-                {t("What did I struggle with?", "Apa kendala yang dihadapi?")}
-                <textarea
-                  className={styles.notesTextarea}
-                  value={reflection.struggled}
-                  onChange={(e) =>
-                    setReflection((r) => ({ ...r, struggled: e.target.value }))
-                  }
-                />
-              </label>
-              <label className={styles.label}>
-                {t("What should I improve next week?", "Apa yang perlu diperbaiki minggu depan?")}
-                <textarea
-                  className={styles.notesTextarea}
-                  value={reflection.improveNext}
-                  onChange={(e) =>
-                    setReflection((r) => ({ ...r, improveNext: e.target.value }))
-                  }
-                />
-              </label>
+              <TextAreaField
+                variant="basic"
+                label={t.whatWentWellThisWeek}
+                className={styles.notesTextarea}
+                value={reflection.wentWell}
+                onChange={(e) =>
+                  setReflection((r) => ({ ...r, wentWell: e.target.value }))
+                }
+              />
+              <TextAreaField
+                variant="basic"
+                label={t.whatDidIAccomplish}
+                className={styles.notesTextarea}
+                value={reflection.accomplished}
+                onChange={(e) =>
+                  setReflection((r) => ({ ...r, accomplished: e.target.value }))
+                }
+              />
+              <TextAreaField
+                variant="basic"
+                label={t.whatDidIStruggleWith}
+                className={styles.notesTextarea}
+                value={reflection.struggled}
+                onChange={(e) =>
+                  setReflection((r) => ({ ...r, struggled: e.target.value }))
+                }
+              />
+              <TextAreaField
+                variant="basic"
+                label={t.whatShouldIImproveNext}
+                className={styles.notesTextarea}
+                value={reflection.improveNext}
+                onChange={(e) =>
+                  setReflection((r) => ({ ...r, improveNext: e.target.value }))
+                }
+              />
             </div>
 
             {unfinishedWeekTasks.length > 0 && (
               <div className={styles.seoCard}>
                 <h3 style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}>
-                  {t("Carry forward unfinished tasks to next week?", "Pindahkan tugas yang belum selesai ke minggu depan?")}
+                  {t.carryForwardUnfinishedTasksTo}
                 </h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                    marginBottom: 10,
+                  }}
+                >
                   {unfinishedWeekTasks.map((tk) => (
-                    <label key={tk.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem" }}>
-                      <input
-                        type="checkbox"
+                    <label
+                      key={tk.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        fontSize: "0.84rem",
+                      }}
+                    >
+                      <Checkbox
                         checked={selectedCarry.includes(tk.id)}
                         onChange={(e) => {
                           if (e.target.checked) {
@@ -322,7 +405,9 @@ export function InsightsModal({
                         }}
                       />
                       <span>{tk.title}</span>
-                      <span style={{ fontSize: "0.74rem", color: "var(--muted)" }}>({tk.dueDate})</span>
+                      <span style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
+                        ({tk.dueDate})
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -333,10 +418,10 @@ export function InsightsModal({
                   onClick={() => onCarryForwardTasks(selectedCarry, nextWeekStart)}
                 >
                   <ArrowRight size={14} />
-                  {t(
-                    `Move ${selectedCarry.length} task(s) to ${nextWeekStart}`,
-                    `Pindahkan ${selectedCarry.length} tugas ke ${nextWeekStart}`
-                  )}
+                  {formatMessage(t.moveTasksToDate, {
+                    count: selectedCarry.length,
+                    date: nextWeekStart,
+                  })}
                 </button>
               </div>
             )}
@@ -346,11 +431,14 @@ export function InsightsModal({
                 type="button"
                 className={styles.primaryBtn}
                 onClick={() => {
-                  onSaveReflection({ ...reflection, updatedAt: new Date().toISOString() });
+                  onSaveReflection({
+                    ...reflection,
+                    updatedAt: new Date().toISOString(),
+                  });
                   onClose();
                 }}
               >
-                {t("Save Reflection", "Simpan Refleksi")}
+                {t.saveReflection}
               </button>
             </div>
           </div>

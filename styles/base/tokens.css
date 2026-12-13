@@ -21,6 +21,7 @@
   --lime-dark: color-mix(in srgb, var(--palette-lime) 60%, var(--ink));
   --lime-hover: color-mix(in srgb, var(--palette-lime) 78%, #ffffff);
 
+  --tool-title-gap: 28px;
   --radius-tile: 24px;
   --radius-control: 12px;
   --radius-popup: 16px;

@@ -32,7 +32,7 @@ export function ScheduleHero({
           </span>
         </div>
 
-        <h1 className={styles.heroTitle}>
+        <h1 className={`tool-page-title ${styles.heroTitle}`}>
           {isId ? "Pembuat Jadwal Kuliah & Sekolah" : "Class Schedule Maker"}
         </h1>
 

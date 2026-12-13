@@ -1,8 +1,13 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
+import { TimePicker } from "@/components/ui/time-picker";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import { Copy, Inbox, Plus, Trash2, X } from "lucide-react";
-import { categoryLabel, type Translate } from "../lib/labels";
+import { categoryLabel, type PlannerMessages } from "../lib/labels";
 import {
   makeId,
   newTask,
@@ -49,7 +54,7 @@ export function TaskEditorModal({
   task: PlannerTask | null;
   categories: Category[];
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   onClose: () => void;
   onSave: (task: PlannerTask) => void;
   onDuplicate?: (task: PlannerTask) => void;
@@ -65,9 +70,7 @@ export function TaskEditorModal({
   const [categoryId, setCategoryId] = useState(
     task?.categoryId ?? categories[0]?.id ?? "work"
   );
-  const [estimatedMinutes, setEstimatedMinutes] = useState(
-    task?.estimatedMinutes ?? 30
-  );
+  const [estimatedMinutes, setEstimatedMinutes] = useState(task?.estimatedMinutes ?? 30);
   const [subtasks, setSubtasks] = useState<Subtask[]>(task?.subtasks ?? []);
   const [subDraft, setSubDraft] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(Boolean(task));
@@ -105,79 +108,82 @@ export function TaskEditorModal({
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Edit task", "Edit tugas")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.editTask}
+    >
       <form className={styles.modalCard} onSubmit={submit}>
         <div className={styles.sectionHeader}>
           <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-            {task ? t("Edit Task", "Edit Tugas") : t("New Task", "Tugas Baru")}
+            {task ? t.editTaskTitle : t.newTask}
           </h2>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
 
-        <label className={styles.label}>
-          {t("Title", "Judul")}
-          <input
-            type="text"
-            required
-            autoFocus
-            className={styles.input}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          label={t.title}
+          type="text"
+          required
+          autoFocus
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
 
         <div className={styles.fieldGrid}>
-          <label className={styles.label}>
-            {t("Due Date", "Tenggat")}
-            <input
-              type="date"
-              className={styles.input}
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-            />
-          </label>
-          <label className={styles.label}>
-            {t("Estimated Duration (min)", "Estimasi Durasi (menit)")}
-            <input
-              type="number"
-              min={5}
-              max={720}
-              step={5}
-              className={styles.input}
-              value={estimatedMinutes}
-              onChange={(e) => setEstimatedMinutes(parseInt(e.target.value, 10) || 30)}
-            />
-          </label>
-          <label className={styles.label}>
-            {t("Category", "Kategori")}
-            <select
-              className={styles.select}
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryLabel(c, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.label}>
-            {t("Priority", "Prioritas")}
-            <select
-              className={styles.select}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Priority)}
-            >
-              <option value="none">{t("None", "Tidak ada")}</option>
-              <option value="low">{t("Low", "Rendah")}</option>
-              <option value="medium">{t("Medium", "Sedang")}</option>
-              <option value="high">{t("High", "Tinggi")}</option>
-              <option value="urgent">{t("Urgent", "Mendesak")}</option>
-            </select>
-          </label>
+          <DatePicker
+            variant="basic"
+            label={t.dueDate}
+            value={dueDate}
+            onChange={(value) => setDueDate(value)}
+            locale={locale}
+          />
+          <TextField
+            variant="basic"
+            label={t.estimatedDurationMin}
+            type="number"
+            min={5}
+            max={720}
+            step={5}
+            value={estimatedMinutes}
+            onChange={(e) => setEstimatedMinutes(parseInt(e.target.value, 10) || 30)}
+          />
+          <CustomSelect
+            variant="basic"
+            label={t.category}
+            value={categoryId}
+            onChange={(value) => setCategoryId(value)}
+            layout="stacked"
+            options={[
+              ...categories.map((c) => ({
+                value: c.id,
+                label: categoryLabel(c, locale),
+              })),
+            ]}
+          />
+          <CustomSelect
+            variant="basic"
+            label={t.priority}
+            value={priority}
+            onChange={(value) => setPriority(value as Priority)}
+            layout="stacked"
+            options={[
+              { value: "none", label: t.none },
+              { value: "low", label: t.low },
+              { value: "medium", label: t.medium },
+              { value: "high", label: t.high },
+              { value: "urgent", label: t.urgent },
+            ]}
+          />
         </div>
 
         <button
@@ -186,44 +192,43 @@ export function TaskEditorModal({
           style={{ alignSelf: "flex-start" }}
           onClick={() => setShowAdvanced((v) => !v)}
         >
-          {showAdvanced ? t("Hide details", "Sembunyikan detail") : t("More details & subtasks", "Detail & subtugas")}
+          {showAdvanced ? t.hideDetails : t.moreDetailsSubtasks}
         </button>
 
         {showAdvanced && (
           <>
-            <label className={styles.label}>
-              {t("Status", "Status")}
-              <select
-                className={styles.select}
-                value={status}
-                onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              >
-                <option value="todo">{t("To do", "Belum dikerjakan")}</option>
-                <option value="in_progress">{t("In progress", "Sedang dikerjakan")}</option>
-                <option value="completed">{t("Completed", "Selesai")}</option>
-                <option value="cancelled">{t("Cancelled", "Dibatalkan")}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              label={t.status}
+              value={status}
+              onChange={(value) => setStatus(value as TaskStatus)}
+              layout="stacked"
+              options={[
+                { value: "todo", label: t.toDo },
+                { value: "in_progress", label: t.inProgress },
+                { value: "completed", label: t.completed },
+                { value: "cancelled", label: t.cancelled },
+              ]}
+            />
 
-            <label className={styles.label}>
-              {t("Description & Notes", "Deskripsi & Catatan")}
-              <textarea
-                className={styles.notesTextarea}
-                value={notes || description}
-                onChange={(e) => {
-                  setNotes(e.target.value);
-                  setDescription(e.target.value);
-                }}
-              />
-            </label>
+            <TextAreaField
+              variant="basic"
+              label={t.descriptionNotes}
+              className={styles.notesTextarea}
+              value={notes || description}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setDescription(e.target.value);
+              }}
+            />
 
             <div className={styles.label}>
-              <span>{t("Subtasks", "Subtugas")}</span>
+              <span>{t.subtasks}</span>
               <div style={{ display: "flex", gap: 6 }}>
-                <input
+                <TextField
+                  variant="basic"
                   type="text"
-                  className={styles.input}
-                  placeholder={t("Add subtask...", "Tambah subtugas...")}
+                  placeholder={t.subtaskPlaceholder}
                   value={subDraft}
                   onChange={(e) => setSubDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -237,6 +242,8 @@ export function TaskEditorModal({
                       setSubDraft("");
                     }
                   }}
+                  fieldClassName={styles.inlineField}
+                  aria-label={t.addSubtask}
                 />
                 <button
                   type="button"
@@ -255,8 +262,8 @@ export function TaskEditorModal({
               </div>
               {subtasks.map((s) => (
                 <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    aria-label={s.title}
                     checked={s.done}
                     onChange={() =>
                       setSubtasks((prev) =>
@@ -266,13 +273,22 @@ export function TaskEditorModal({
                       )
                     }
                   />
-                  <span style={{ flex: 1, textDecoration: s.done ? "line-through" : "none" }}>
+                  <span
+                    style={{ flex: 1, textDecoration: s.done ? "line-through" : "none" }}
+                  >
                     {s.title}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSubtasks((prev) => prev.filter((i) => i.id !== s.id))}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}
+                    onClick={() =>
+                      setSubtasks((prev) => prev.filter((i) => i.id !== s.id))
+                    }
+                    style={{
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      color: "var(--muted)",
+                    }}
                   >
                     <X size={13} />
                   </button>
@@ -282,7 +298,14 @@ export function TaskEditorModal({
           </>
         )}
 
-        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
           <div style={{ display: "flex", gap: 6 }}>
             {task && onDelete && (
               <button
@@ -294,7 +317,7 @@ export function TaskEditorModal({
                 }}
               >
                 <Trash2 size={14} />
-                {t("Delete", "Hapus")}
+                {t.delete}
               </button>
             )}
             {task && onDuplicate && (
@@ -307,7 +330,7 @@ export function TaskEditorModal({
                 }}
               >
                 <Copy size={14} />
-                {t("Duplicate", "Duplikat")}
+                {t.duplicate}
               </button>
             )}
             {task && task.dueDate && onMoveToInbox && (
@@ -320,16 +343,16 @@ export function TaskEditorModal({
                 }}
               >
                 <Inbox size={14} />
-                {t("Move to Inbox", "Pindah ke Inbox")}
+                {t.moveToInbox}
               </button>
             )}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" className={styles.iconBtn} onClick={onClose}>
-              {t("Cancel", "Batal")}
+              {t.cancel}
             </button>
             <button type="submit" className={styles.primaryBtn}>
-              {t("Save", "Simpan")}
+              {t.save}
             </button>
           </div>
         </div>
@@ -359,7 +382,7 @@ export function BlockEditorModal({
   categories: Category[];
   timeZone: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   onClose: () => void;
   onSaveNew: (block: TimeBlock) => void;
   onSaveExisting: (
@@ -387,7 +410,9 @@ export function BlockEditorModal({
   const [endStr, setEndStr] = useState(
     minutesToTimeInput(
       occurrence?.endMinutes ??
-        (initialStartMinutes !== undefined ? Math.min(1440, initialStartMinutes + 60) : 600)
+        (initialStartMinutes !== undefined
+          ? Math.min(1440, initialStartMinutes + 60)
+          : 600)
     )
   );
   const [categoryId, setCategoryId] = useState(
@@ -448,122 +473,134 @@ export function BlockEditorModal({
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Schedule block", "Blok jadwal")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.scheduleBlock}
+    >
       <form className={styles.modalCard} onSubmit={handleSubmit}>
         <div className={styles.sectionHeader}>
           <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-            {occurrence ? t("Edit Time Block / Event", "Edit Blok Waktu / Acara") : t("New Time Block / Event", "Blok Waktu / Acara Baru")}
+            {occurrence ? t.editTimeBlockEvent : t.newTimeBlockEvent}
           </h2>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
 
-        <label className={styles.label}>
-          {t("Title", "Judul")}
-          <input
-            type="text"
-            required
-            autoFocus
-            className={styles.input}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          label={t.title}
+          type="text"
+          required
+          autoFocus
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
 
         <div className={styles.fieldGrid}>
-          <label className={styles.label}>
-            {t("Date", "Tanggal")}
-            <input
-              type="date"
-              required
-              className={styles.input}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
-          <label className={styles.label}>
-            {t("Category", "Kategori")}
-            <select
-              className={styles.select}
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryLabel(c, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DatePicker
+            variant="basic"
+            label={t.date}
+            required
+            value={date}
+            onChange={(value) => setDate(value)}
+            locale={locale}
+          />
+          <CustomSelect
+            variant="basic"
+            label={t.category}
+            value={categoryId}
+            onChange={(value) => setCategoryId(value)}
+            layout="stacked"
+            options={[
+              ...categories.map((c) => ({
+                value: c.id,
+                label: categoryLabel(c, locale),
+              })),
+            ]}
+          />
         </div>
 
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", fontWeight: 600 }}>
-          <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
-          {t("All-day activity", "Aktivitas seharian")}
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: "0.85rem",
+            fontWeight: 600,
+          }}
+        >
+          <Checkbox checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
+          {t.allDayActivity}
         </label>
 
         {!allDay && (
           <div className={styles.fieldGrid}>
-            <label className={styles.label}>
-              {t("Start Time", "Waktu Mulai")}
-              <input
-                type="time"
-                className={styles.input}
-                value={startStr}
-                onChange={(e) => setStartStr(e.target.value)}
-              />
-            </label>
-            <label className={styles.label}>
-              {t("End Time", "Waktu Selesai")}
-              <input
-                type="time"
-                className={styles.input}
-                value={endStr}
-                onChange={(e) => setEndStr(e.target.value)}
-              />
-            </label>
+            <TimePicker
+              variant="basic"
+              label={t.startTime}
+              value={startStr}
+              onChange={(value) => setStartStr(value)}
+            />
+            <TimePicker
+              variant="basic"
+              label={t.endTime}
+              value={endStr}
+              onChange={(value) => setEndStr(value)}
+            />
           </div>
         )}
 
-        <label className={styles.label}>
-          {t("Recurrence", "Pengulangan")}
-          <select
-            className={styles.select}
-            value={freq}
-            onChange={(e) => setFreq(e.target.value as "none" | RecurrenceFreq)}
-          >
-            <option value="none">{t("Does not repeat", "Tidak berulang")}</option>
-            <option value="daily">{t("Daily", "Harian")}</option>
-            <option value="weekdays">{t("Every weekday (Mon-Fri)", "Hari kerja (Sen-Jum)")}</option>
-            <option value="weekly">{t("Weekly", "Mingguan")}</option>
-            <option value="monthly">{t("Monthly", "Bulanan")}</option>
-            <option value="yearly">{t("Yearly", "Tahunan")}</option>
-          </select>
-        </label>
+        <CustomSelect
+          variant="basic"
+          label={t.recurrence}
+          value={freq}
+          onChange={(value) => setFreq(value as "none" | RecurrenceFreq)}
+          layout="stacked"
+          options={[
+            { value: "none", label: t.doesNotRepeat },
+            { value: "daily", label: t.daily },
+            {
+              value: "weekdays",
+              label: t.everyWeekdayMonFri,
+            },
+            { value: "weekly", label: t.weekly },
+            { value: "monthly", label: t.monthly },
+            { value: "yearly", label: t.yearly },
+          ]}
+        />
 
         {occurrence?.isRecurring && (
-          <label className={styles.label}>
-            {t("Apply changes to", "Terapkan perubahan ke")}
-            <select
-              className={styles.select}
-              value={scope}
-              onChange={(e) => setScope(e.target.value as RecurrenceEditScope)}
-            >
-              <option value="this">{t("This occurrence only", "Hanya sesi ini")}</option>
-              <option value="series">{t("Entire recurring series", "Seluruh rangkaian berulang")}</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.applyChangesTo}
+            value={scope}
+            onChange={(value) => setScope(value as RecurrenceEditScope)}
+            layout="stacked"
+            options={[
+              { value: "this", label: t.thisOccurrenceOnly },
+              {
+                value: "series",
+                label: t.entireRecurringSeries,
+              },
+            ]}
+          />
         )}
 
-        <label className={styles.label}>
-          {t("Notes", "Catatan")}
-          <textarea
-            className={styles.notesTextarea}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </label>
+        <TextAreaField
+          variant="basic"
+          label={t.notes}
+          className={styles.notesTextarea}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
 
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
           <div>
@@ -577,16 +614,16 @@ export function BlockEditorModal({
                 }}
               >
                 <Trash2 size={14} />
-                {t("Delete", "Hapus")}
+                {t.delete}
               </button>
             )}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button type="button" className={styles.iconBtn} onClick={onClose}>
-              {t("Cancel", "Batal")}
+              {t.cancel}
             </button>
             <button type="submit" className={styles.primaryBtn}>
-              {t("Save", "Simpan")}
+              {t.save}
             </button>
           </div>
         </div>

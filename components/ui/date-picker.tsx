@@ -56,7 +56,11 @@ export function DatePicker({
 
   function show() {
     // A modal or fullscreen element makes the rest of the document inert.
-    setPortal(trigger.current?.closest("dialog, :fullscreen") ?? document.body);
+    setPortal(
+      trigger.current?.closest(
+        'dialog, [role="dialog"][aria-modal="true"], :fullscreen'
+      ) ?? document.body
+    );
     setOpen(true);
   }
 

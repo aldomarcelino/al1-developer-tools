@@ -11,7 +11,8 @@
   --ats-pink: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  --workspace-row-gap: 18px;
+  gap: var(--workspace-row-gap);
   padding-bottom: 40px;
 }
 

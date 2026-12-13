@@ -74,13 +74,18 @@
   margin-bottom: 4px;
 }
 
+@media (min-width: 641px) {
+  .headerTitle {
+    margin-bottom: calc(var(--tool-title-gap) - 12px);
+  }
+}
+
 .page .headerTitle :global(.workspace-heading) {
   margin: 0;
 }
 
 .page .headerTitle :global(.workspace-heading h1) {
   margin: 0;
-  font-size: clamp(23px, 3vw, 34px);
 }
 
 .page .headerTitle :global(.tool-icon) {

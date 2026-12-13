@@ -1,8 +1,8 @@
-import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "../../../lib/i18n/config.ts";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { downloadBlob } from "../../../lib/browser/download.ts";
 import { dayKey, ordinal, monthStart } from "./dates.ts";
-import { statusLabel, type Translate } from "./labels.ts";
+import { statusLabel, type HabitMessages } from "./labels.ts";
 import type { Status } from "./engine.ts";
 import type { Workspace } from "./model.ts";
 
@@ -57,7 +57,7 @@ export function drawYear(
   x: number,
   y: number,
   width: number,
-  t: Translate
+  locale: Locale
 ) {
   const side = Math.min(28, Math.floor(width / 28));
   const column = width / 4;
@@ -70,7 +70,7 @@ export function drawYear(
     context.fillStyle = context.canvas.dataset.dark === "true" ? BRAND_COLORS.surface : BRAND_COLORS.ink;
     context.font = "bold 18px sans-serif";
     context.fillText(
-      new Intl.DateTimeFormat(t("en", "id"), { month: "short", timeZone: "UTC" }).format(
+      new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(
         new Date(start * 86400000)
       ),
       startX,
@@ -104,8 +104,8 @@ export function downloadCanvas(canvas: HTMLCanvasElement, name: string) {
 export async function exportAnnual(
   year: number,
   status: (date: string) => Status,
-  t: Translate,
-  dict: Dictionary["habitTracker"]
+  locale: Locale,
+  t: HabitMessages
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -116,14 +116,14 @@ export async function exportAnnual(
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = BRAND_COLORS.ink;
   context.font = "bold 52px sans-serif";
-  context.fillText(t("Year in Pixels", "Setahun dalam Piksel") + " · " + year, 62, 95);
-  drawYear(context, year, status, 64, 160, 960, t);
+  context.fillText(t.yearInPixels + " · " + year, 62, 95);
+  drawYear(context, year, status, 64, 160, 960, locale);
   context.font = "18px sans-serif";
   (["rest", "partial", "done", "exceeded"] as const).forEach((state, i) => {
     context.fillStyle = statusColors[state];
     context.fillRect(64 + i * 236, 718, 20, 20);
     context.fillStyle = BRAND_COLORS.ink;
-    context.fillText(statusLabel(state, dict), 91 + i * 236, 735);
+    context.fillText(statusLabel(state, t), 91 + i * 236, 735);
   });
   await downloadCanvas(canvas, "ramupod-habits-" + year + ".png");
 }

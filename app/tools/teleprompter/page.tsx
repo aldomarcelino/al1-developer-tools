@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("teleprompter");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings"]}>
+    <I18nNamespaces namespaces={["settings", "teleprompter"]}>
       <ToolStructuredData slug="teleprompter" />
       <TeleprompterWorkspace />
       <ToolContext slug="teleprompter" />

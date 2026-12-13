@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -30,6 +31,7 @@ import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { inspectUploadedFile } from "../lib/inspector";
 import { resolveFilename, suggestRequirementForDocument } from "../lib/matcher";
 import {
@@ -57,25 +59,23 @@ import type {
 import { validateProject } from "../lib/validators";
 import styles from "../styles.module.css";
 
-type Translate = (en: string, id: string) => string;
-
 function requirementStatusLabel(
   status: RequirementStatus,
-  t: Translate
+  copy: Dictionary["documentSubmission"]
 ): { label: string; tone: "green" | "orange" | "yellow" | "neutral" } {
   switch (status) {
     case "ready":
-      return { label: t("Ready", "Siap Dikirim"), tone: "green" };
+      return { label: copy.ready, tone: "green" };
     case "needs_attention":
-      return { label: t("Needs attention", "Perlu Diperbaiki"), tone: "orange" };
+      return { label: copy.needsAttention, tone: "orange" };
     case "manual_review":
-      return { label: t("Manual review", "Pemeriksaan Manual"), tone: "yellow" };
+      return { label: copy.manualReview, tone: "yellow" };
     case "uploaded":
-      return { label: t("Uploaded", "Diunggah"), tone: "neutral" };
+      return { label: copy.uploaded, tone: "neutral" };
     case "optional_empty":
-      return { label: t("Optional", "Opsional"), tone: "neutral" };
+      return { label: copy.optional, tone: "neutral" };
     case "missing":
-      return { label: t("Missing", "Belum Lengkap"), tone: "orange" };
+      return { label: copy.missing, tone: "orange" };
   }
 }
 
@@ -90,7 +90,7 @@ function triggerDownload(blob: Blob, filename: string) {
 
 export function SubmissionWorkspace() {
   const { locale, t: dict } = useI18n();
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const copy = dict.documentSubmission;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [projects, setProjects] = useState<SubmissionProject[]>(() => [
@@ -172,10 +172,7 @@ export function SubmissionWorkspace() {
       };
     });
     showSnackbar(
-      t(
-        `Added ${inspected.length} file(s).`,
-        `${inspected.length} file ditambahkan.`
-      ),
+      copy.filesAdded.replace("{count}", () => String(inspected.length)),
       "success"
     );
   };
@@ -188,7 +185,10 @@ export function SubmissionWorkspace() {
       documents: [...p.documents, doc],
       assignments: { ...p.assignments, [reqId]: doc.id },
     }));
-    showSnackbar(t(`Attached "${doc.originalName}".`, `"${doc.originalName}" dilampirkan.`), "success");
+    showSnackbar(
+      copy.fileAttached.replace("{name}", () => String(doc.originalName)),
+      "success"
+    );
   };
 
   const runAction = async (
@@ -212,7 +212,10 @@ export function SubmissionWorkspace() {
             d.id === doc.id ? { ...d, preparedName: nextName } : d
           ),
         }));
-        showSnackbar(t(`Renamed to "${nextName}".`, `Diubah menjadi "${nextName}".`), "success");
+        showSnackbar(
+          copy.fileRenamed.replace("{name}", () => String(nextName)),
+          "success"
+        );
       } else if (action === "compress_pdf") {
         const res = await compressPdfToTarget(doc, req.maxSizeBytes);
         updateProject((p) => ({
@@ -224,15 +227,17 @@ export function SubmissionWorkspace() {
           ),
         }));
         if (!res.achievedTarget && req.maxSizeBytes) {
-          const msg = t(
-            `Compressed to ${formatBytes(res.blob.size)}, still above ${formatBytes(req.maxSizeBytes)}. Consider splitting pages or re-exporting from source.`,
-            `Dikompres ke ${formatBytes(res.blob.size)}, masih di atas batas ${formatBytes(req.maxSizeBytes)}. Pertimbangkan memisahkan halaman.`
-          );
+          const msg = formatMessage(copy.compressionAboveLimit, {
+            size: formatBytes(res.blob.size),
+            limit: formatBytes(req.maxSizeBytes),
+          });
           setStatusNotice(msg);
           showSnackbar(msg, "info");
         } else {
           showSnackbar(
-            t(`Compressed to ${formatBytes(res.blob.size)}.`, `Dikompres ke ${formatBytes(res.blob.size)}.`),
+            copy.compressionResult.replace("{size}", () =>
+              String(formatBytes(res.blob.size))
+            ),
             "success"
           );
         }
@@ -264,7 +269,7 @@ export function SubmissionWorkspace() {
               : d
           ),
         }));
-        showSnackbar(t("Image prepared.", "Gambar siap."), "success");
+        showSnackbar(copy.imagePrepared, "success");
       } else if (action === "convert_to_pdf") {
         const blob = await convertImageToPdf(doc);
         const baseStem = doc.preparedName.replace(/\.[^.]+$/, "");
@@ -283,10 +288,10 @@ export function SubmissionWorkspace() {
               : d
           ),
         }));
-        showSnackbar(t("Converted to PDF.", "Berhasil diubah ke PDF."), "success");
+        showSnackbar(copy.convertedToPdf, "success");
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t("Preparation failed.", "Persiapan gagal.");
+      const msg = err instanceof Error ? err.message : copy.preparationFailed;
       setStatusNotice(msg);
       showSnackbar(msg, "error");
     } finally {
@@ -314,10 +319,7 @@ export function SubmissionWorkspace() {
         ),
       };
     });
-    const msg = t(
-      "Renamed assigned documents using naming patterns.",
-      "Nama dokumen diperbarui sesuai pola."
-    );
+    const msg = copy.renamedAssignedDocumentsUsingNaming;
     setStatusNotice(msg);
     showSnackbar(msg, "success");
   };
@@ -341,30 +343,30 @@ export function SubmissionWorkspace() {
   const actionLabel = (action: PreparationActionKind) => {
     switch (action) {
       case "compress_pdf":
-        return t("Compress PDF", "Kompres PDF");
+        return copy.compressPdf;
       case "compress_image":
-        return t("Compress Image", "Kompres Gambar");
+        return copy.compressImage;
       case "resize_crop_image":
-        return t("Crop / Fix Ratio", "Potong / Perbaiki Rasio");
+        return copy.cropFixRatio;
       case "convert_to_pdf":
-        return t("Convert to PDF", "Ubah ke PDF");
+        return copy.convertToPdf;
       case "convert_to_jpg":
-        return t("Convert to JPG", "Ubah ke JPG");
+        return copy.convertToJpg;
       case "rename_file":
-        return t("Auto-Rename", "Ubah Nama Otomatis");
+        return copy.autoRename;
       case "split_pdf":
-        return t("Split PDF", "Pisah PDF");
+        return copy.splitPdf;
       case "add_watermark":
-        return t("Watermark KTP/KK", "Tambah Watermark");
+        return copy.watermarkKtpKk;
       case "check_ats_resume":
-        return t("Check ATS CV", "Cek CV ATS");
+        return copy.checkAtsCv;
     }
   };
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
-        title={t("Document Submission Assistant", "Asisten Persiapan Dokumen")}
+        title={copy.documentSubmissionAssistant}
         toolSlug="document-submission-assistant"
         icon={<FolderCheck size={24} />}
       />
@@ -374,18 +376,26 @@ export function SubmissionWorkspace() {
         <div className={styles.topbarGroup}>
           <CustomSelect
             variant="basic"
-            ariaLabel={t("Active submission project", "Proyek pengajuan aktif")}
+            ariaLabel={copy.activeSubmissionProject}
             value={project.id}
             onChange={(val) => setActiveProjectId(val)}
             options={projects.map((p) => ({ value: p.id, label: p.title }))}
           />
 
-          <ActionButton size="sm" variant="secondary" onClick={() => setShowTemplateModal(true)}>
-            <Plus size={14} /> {t("New from Template", "Proyek Baru")}
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            onClick={() => setShowTemplateModal(true)}
+          >
+            <Plus size={14} /> {copy.newFromTemplate}
           </ActionButton>
 
-          <ActionButton size="sm" variant="secondary" onClick={() => setShowPasteReqModal(true)}>
-            <ClipboardPaste size={14} /> {t("Paste Requirements", "Tempel Syarat")}
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            onClick={() => setShowPasteReqModal(true)}
+          >
+            <ClipboardPaste size={14} /> {copy.pasteRequirements}
           </ActionButton>
         </div>
 
@@ -395,7 +405,7 @@ export function SubmissionWorkspace() {
               checked={privateSession}
               onChange={(e) => setPrivateSession(e.target.checked)}
             />
-            {t("Private Session (No Save)", "Sesi Privat (Tanpa Simpan)")}
+            {copy.privateSessionNoSave}
           </label>
           <ActionButton
             size="sm"
@@ -406,12 +416,12 @@ export function SubmissionWorkspace() {
               const fresh = createProjectFromTemplate("job_application");
               setProjects([fresh]);
               setActiveProjectId(fresh.id);
-              const msg = t("All project configs cleared.", "Semua konfigurasi proyek dihapus.");
+              const msg = copy.allProjectConfigsCleared;
               setStatusNotice(msg);
               showSnackbar(msg, "info");
             }}
           >
-            <Trash2 size={14} /> {t("Clear Data", "Hapus Data")}
+            <Trash2 size={14} /> {copy.clearData}
           </ActionButton>
         </div>
       </div>
@@ -420,7 +430,7 @@ export function SubmissionWorkspace() {
       <section className={styles.readinessHero}>
         <div className={styles.readinessCol}>
           <div className={styles.eyebrow}>
-            {t("Submission Readiness", "Kesiapan Berkas")} — {project.title}
+            {copy.submissionReadiness} — {project.title}
           </div>
           <div className={styles.pctRow}>
             <span className={styles.giantPct}>
@@ -430,14 +440,11 @@ export function SubmissionWorkspace() {
             </span>
             <span className={styles.pctSub}>
               {validation.readiness.totalRequired > 0
-                ? t(
-                    `${validation.readiness.readyRequired} of ${validation.readiness.totalRequired} required documents ready`,
-                    `${validation.readiness.readyRequired} dari ${validation.readiness.totalRequired} dokumen wajib siap`
-                  )
-                : t(
-                    "Add required documents to track readiness",
-                    "Tambahkan dokumen wajib untuk melacak kesiapan"
-                  )}
+                ? formatMessage(copy.requiredDocumentsReady, {
+                    ready: validation.readiness.readyRequired,
+                    total: validation.readiness.totalRequired,
+                  })
+                : copy.addRequiredDocumentsToTrack}
             </span>
           </div>
 
@@ -450,17 +457,16 @@ export function SubmissionWorkspace() {
 
           <div className={styles.topbarGroup}>
             <span className={`${styles.badge} ${styles.badgeGreen}`}>
-              {t("Ready:", "Siap:")} {validation.readiness.readyRequired}
+              {copy.readyCountLabel} {validation.readiness.readyRequired}
             </span>
             <span className={`${styles.badge} ${styles.badgeOrange}`}>
-              {t("Needs attention:", "Perlu diperbaiki:")}{" "}
-              {validation.readiness.needsAttentionCount}
+              {copy.needsAttentionCountLabel} {validation.readiness.needsAttentionCount}
             </span>
             <span className={`${styles.badge} ${styles.badgeYellow}`}>
-              {t("Manual review:", "Cek manual:")} {validation.readiness.manualReviewCount}
+              {copy.manualReviewCountLabel} {validation.readiness.manualReviewCount}
             </span>
             <span className={styles.badge}>
-              {t("Missing:", "Kurang:")} {validation.readiness.missingRequired}
+              {copy.missingCountLabel} {validation.readiness.missingRequired}
             </span>
           </div>
         </div>
@@ -469,7 +475,7 @@ export function SubmissionWorkspace() {
           <div className={styles.varsGrid}>
             <TextField
               variant="basic"
-              label={t("Applicant Name (for filenames)", "Nama Lengkap (untuk nama file)")}
+              label={copy.applicantNameForFilenames}
               value={project.namingVars.fullName}
               onChange={(e) =>
                 updateProject((p) => ({
@@ -481,19 +487,14 @@ export function SubmissionWorkspace() {
             <TextField
               variant="basic"
               type="date"
-              label={t("Deadline (optional)", "Batas Waktu (opsional)")}
+              label={copy.deadlineOptional}
               value={project.deadline}
               onChange={(e) => updateProject((p) => ({ ...p, deadline: e.target.value }))}
             />
           </div>
           <div className={styles.privacyNote}>
             <Lock size={13} aria-hidden="true" />
-            <span>
-              {t(
-                "Your documents stay on your device. Preparation and validation happen locally in your browser.",
-                "Dokumen Anda tetap di perangkat Anda. Validasi dan persiapan berjalan lokal di browser."
-              )}
-            </span>
+            <span>{copy.yourDocumentsStayOnYour}</span>
           </div>
         </div>
       </section>
@@ -512,12 +513,12 @@ export function SubmissionWorkspace() {
             <div className={styles.filterBar}>
               {(
                 [
-                  ["all", t("All", "Semua")],
-                  ["missing", t("Missing", "Kurang")],
-                  ["needs_attention", t("Needs attention", "Perlu Perbaikan")],
-                  ["manual_review", t("Manual review", "Cek Manual")],
-                  ["ready", t("Ready", "Siap")],
-                  ["optional", t("Optional", "Opsional")],
+                  ["all", copy.all],
+                  ["missing", copy.missingFilter],
+                  ["needs_attention", copy.needsAttentionFilter],
+                  ["manual_review", copy.manualReviewFilter],
+                  ["ready", copy.readyFilter],
+                  ["optional", copy.optional],
                 ] as const
               ).map(([id, lbl]) => (
                 <ActionButton
@@ -534,14 +535,14 @@ export function SubmissionWorkspace() {
 
             <div className={styles.topbarGroup}>
               <ActionButton size="sm" variant="secondary" onClick={handleBatchRename}>
-                <Wand2 size={14} /> {t("Rename All", "Ubah Nama Semua")}
+                <Wand2 size={14} /> {copy.renameAll}
               </ActionButton>
               <ActionButton
                 size="sm"
                 variant="secondary"
                 onClick={() => setShowNewReqModal(true)}
               >
-                <Plus size={14} /> {t("Add Requirement", "Tambah Syarat")}
+                <Plus size={14} /> {copy.addRequirement}
               </ActionButton>
             </div>
           </div>
@@ -550,7 +551,7 @@ export function SubmissionWorkspace() {
             const summary = validation.byRequirement[req.id];
             const docId = project.assignments[req.id];
             const doc = docId ? docsById.get(docId) : undefined;
-            const badge = requirementStatusLabel(summary.status, t);
+            const badge = requirementStatusLabel(summary.status, copy);
 
             return (
               <article key={req.id} className={styles.reqCard}>
@@ -574,7 +575,7 @@ export function SubmissionWorkspace() {
                         {badge.label}
                       </span>
                       <span className={styles.badge}>
-                        {req.required ? t("Required", "Wajib") : t("Optional", "Opsional")}
+                        {req.required ? copy.required : copy.optional}
                       </span>
                     </div>
                     <div className={styles.reqMeta}>
@@ -590,7 +591,7 @@ export function SubmissionWorkspace() {
                       className="action-button action-button--secondary action-button--sm"
                       style={{ cursor: "pointer" }}
                     >
-                      <Upload size={13} /> {doc ? t("Replace", "Ganti") : t("Upload", "Unggah")}
+                      <Upload size={13} /> {doc ? copy.replace : copy.upload}
                       <input
                         type="file"
                         hidden
@@ -608,14 +609,14 @@ export function SubmissionWorkspace() {
                         variant="secondary"
                         onClick={() => setPreviewDoc(doc)}
                       >
-                        <Eye size={13} /> {t("Preview", "Pratinjau")}
+                        <Eye size={13} /> {copy.preview}
                       </ActionButton>
                     )}
                     <ActionButton
                       size="sm"
                       iconOnly
                       dangerHover
-                      aria-label={t("Remove requirement", "Hapus syarat")}
+                      aria-label={copy.removeRequirement}
                       onClick={() =>
                         updateProject((p) => ({
                           ...p,
@@ -646,12 +647,14 @@ export function SubmissionWorkspace() {
                         onClick={() => {
                           triggerDownload(doc.preparedBlob ?? doc.file!, doc.preparedName);
                           showSnackbar(
-                            t(`Downloading ${doc.preparedName}...`, `Mengunduh ${doc.preparedName}...`),
+                            copy.downloadingFile.replace("{name}", () =>
+                              String(doc.preparedName)
+                            ),
                             "success"
                           );
                         }}
                       >
-                        <Download size={12} /> {t("Download", "Unduh")}
+                        <Download size={12} /> {copy.download}
                       </ActionButton>
                     </div>
 
@@ -687,7 +690,7 @@ export function SubmissionWorkspace() {
                                 }))
                               }
                             />
-                            {t("Confirm", "Konfirmasi")}
+                            {copy.confirm}
                           </label>
                         )}
                       </div>
@@ -723,9 +726,7 @@ export function SubmissionWorkspace() {
                               onClick={() => runAction(req, doc, act)}
                             >
                               <Sparkles size={12} />
-                              {busyDocId === doc.id
-                                ? t("Working...", "Memproses...")
-                                : actionLabel(act)}
+                              {busyDocId === doc.id ? copy.working : actionLabel(act)}
                             </ActionButton>
                           )
                         )}
@@ -741,25 +742,23 @@ export function SubmissionWorkspace() {
         {/* Right: Bulk Upload & Final Package */}
         <div className={styles.sidebarCol}>
           <div className={styles.card}>
-            <h3 className={styles.cardTitle}>
-              {t("Bulk Document Upload", "Unggah Banyak Dokumen")}
-            </h3>
+            <h3 className={styles.cardTitle}>{copy.bulkDocumentUpload}</h3>
             <DropArea
               variant="centered"
               iconTone="lime"
-              title={t("Drop files to auto-match", "Letakkan file untuk dicocokkan")}
-              description={t("PDF, DOCX, JPG, PNG, WebP", "PDF, DOCX, JPG, PNG, WebP")}
+              title={copy.dropFilesToAutoMatch}
+              description={copy.pdfDocxJpgPngWebp}
               accept=".pdf,.docx,.jpg,.jpeg,.png,.webp"
               fileKind="doc"
               multiple
-              buttonLabel={t("Browse files", "Pilih file")}
+              buttonLabel={copy.browseFiles}
               onFiles={handleBulkFiles}
             />
 
             {unassignedDocs.length > 0 && (
               <div className={styles.modalBodyStack}>
                 <strong style={{ fontSize: "0.8rem" }}>
-                  {t("Unassigned Documents", "Dokumen Belum Ditetapkan")} ({unassignedDocs.length})
+                  {copy.unassignedDocuments} ({unassignedDocs.length})
                 </strong>
                 {unassignedDocs.map((d) => (
                   <div key={d.id} className={styles.unassignedRow}>
@@ -767,7 +766,7 @@ export function SubmissionWorkspace() {
                     <CustomSelect
                       variant="basic"
                       className={styles.unassignedSelect}
-                      ariaLabel={t("Assign to requirement", "Tetapkan ke syarat")}
+                      ariaLabel={copy.assignToRequirement}
                       value=""
                       onChange={(val) => {
                         if (!val) return;
@@ -777,7 +776,7 @@ export function SubmissionWorkspace() {
                         }));
                       }}
                       options={[
-                        { value: "", label: t("Assign to...", "Tetapkan ke...") },
+                        { value: "", label: copy.assignTo },
                         ...project.requirements.map((r) => ({
                           value: r.id,
                           label: locale === "id" && r.nameId ? r.nameId : r.name,
@@ -794,22 +793,17 @@ export function SubmissionWorkspace() {
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>
               <Archive size={16} />
-              {t("Final Submission Package", "Paket Pengajuan Akhir")}
+              {copy.finalSubmissionPackage}
             </h3>
 
             {validation.readiness.readinessPercent !== 100 && (
-              <Alert variant="warning">
-                {t(
-                  "Some mandatory checks are still incomplete. You can still download attached files, or resolve remaining items first.",
-                  "Beberapa syarat wajib belum selesai. Anda tetap bisa mengunduh file terlampir, atau selesaikan terlebih dahulu."
-                )}
-              </Alert>
+              <Alert variant="warning">{copy.someMandatoryChecksAreStill}</Alert>
             )}
 
             <TextField
               variant="basic"
               mono
-              label={t("ZIP Package Name", "Nama File ZIP")}
+              label={copy.zipPackageName}
               value={zipName}
               onChange={(e) => setZipName(e.target.value)}
             />
@@ -819,7 +813,7 @@ export function SubmissionWorkspace() {
                 checked={includeFolder}
                 onChange={(e) => setIncludeFolder(e.target.checked)}
               />
-              {t("Organize inside a folder", "Susun dalam folder")}
+              {copy.organizeInsideAFolder}
             </label>
 
             <label className={styles.checkboxLabel}>
@@ -827,7 +821,7 @@ export function SubmissionWorkspace() {
                 checked={includeChecklist}
                 onChange={(e) => setIncludeChecklist(e.target.checked)}
               />
-              {t("Include Checklist.txt summary", "Sertakan ringkasan Checklist.txt")}
+              {copy.includeChecklistTxtSummary}
             </label>
 
             <ActionButton
@@ -844,7 +838,7 @@ export function SubmissionWorkspace() {
                   const filename = `${zipName || "Submission_Package"}.zip`;
                   triggerDownload(blob, filename);
                   showSnackbar(
-                    t(`Downloaded ${filename}.`, `Berhasil mengunduh ${filename}.`),
+                    copy.fileDownloaded.replace("{name}", () => String(filename)),
                     "success"
                   );
                 } finally {
@@ -853,25 +847,21 @@ export function SubmissionWorkspace() {
               }}
             >
               <Download size={15} />
-              {busyZip
-                ? t("Building ZIP...", "Membuat ZIP...")
-                : t("Download ZIP Package", "Unduh Paket ZIP")}
+              {busyZip ? copy.buildingZip : copy.downloadZipPackage}
             </ActionButton>
 
             <div className={styles.relatedLinks}>
-              <strong style={{ fontSize: "0.8rem" }}>
-                {t("Related Ramupod Tools", "Alat Terkait Ramupod")}
-              </strong>
+              <strong style={{ fontSize: "0.8rem" }}>{copy.relatedRamupodTools}</strong>
               <Link href="/tools/ats-resume-checker" className={styles.relatedLink}>
-                <span>{t("ATS Resume Checker", "Pemeriksa CV ATS")}</span>
+                <span>{copy.atsResumeChecker}</span>
                 <ArrowRight size={13} />
               </Link>
               <Link href="/tools/pas-foto-studio" className={styles.relatedLink}>
-                <span>{t("Pas Foto Studio", "Studio Pas Foto")}</span>
+                <span>{copy.pasFotoStudio}</span>
                 <ArrowRight size={13} />
               </Link>
               <Link href="/tools/job-application-tracker" className={styles.relatedLink}>
-                <span>{t("Job Application Tracker", "Pelacak Lamaran Kerja")}</span>
+                <span>{copy.jobApplicationTracker}</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
@@ -883,15 +873,12 @@ export function SubmissionWorkspace() {
       <ModalDialog
         open={showTemplateModal}
         onClose={() => setShowTemplateModal(false)}
-        title={t("Start from a Suggested Template", "Mulai dari Template Awal")}
+        title={copy.startFromASuggestedTemplate}
         maxWidth={640}
       >
         <div className={styles.modalBodyStack}>
           <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--muted)" }}>
-            {t(
-              "Templates are editable starting points—always confirm official limits with the receiving organization.",
-              "Template bersifat dapat diedit—selalu konfirmasi batas resmi dengan instansi tujuan."
-            )}
+            {copy.templatesAreEditableStartingPoints}
           </p>
           <div className={styles.templateGrid}>
             {SUBMISSION_TEMPLATES.map((tpl) => (
@@ -909,7 +896,9 @@ export function SubmissionWorkspace() {
                   setActiveProjectId(next.id);
                   setShowTemplateModal(false);
                   showSnackbar(
-                    t(`Created "${tpl.name}".`, `Proyek "${tpl.nameId}" dibuat.`),
+                    copy.projectCreated.replace("{name}", () =>
+                      String(locale === "id" ? tpl.nameId : tpl.name)
+                    ),
                     "success"
                   );
                 }}
@@ -928,12 +917,16 @@ export function SubmissionWorkspace() {
       <ModalDialog
         open={showPasteReqModal}
         onClose={() => setShowPasteReqModal(false)}
-        title={t("Paste Submission Requirements", "Tempel Syarat Dokumen")}
+        title={copy.pasteSubmissionRequirements}
         maxWidth={600}
         footer={
           <div className={styles.modalFooter}>
-            <ActionButton size="sm" variant="secondary" onClick={() => setShowPasteReqModal(false)}>
-              {t("Cancel", "Batal")}
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              onClick={() => setShowPasteReqModal(false)}
+            >
+              {copy.cancel}
             </ActionButton>
             <ActionButton
               size="sm"
@@ -948,15 +941,14 @@ export function SubmissionWorkspace() {
                 setShowPasteReqModal(false);
                 setPastedReqText("");
                 showSnackbar(
-                  t(
-                    `Added ${parsedPreview.extracted.length} requirement(s).`,
-                    `${parsedPreview.extracted.length} syarat ditambahkan.`
+                  copy.requirementsAdded.replace("{count}", () =>
+                    String(parsedPreview.extracted.length)
                   ),
                   "success"
                 );
               }}
             >
-              <CheckCircle2 size={14} /> {t("Add Extracted Requirements", "Tambahkan Syarat")}
+              <CheckCircle2 size={14} /> {copy.addExtractedRequirements}
             </ActionButton>
           </div>
         }
@@ -964,18 +956,15 @@ export function SubmissionWorkspace() {
         <div className={styles.modalBodyStack}>
           <TextAreaField
             variant="basic"
-            label={t("Requirements Text", "Teks Persyaratan")}
-            placeholder={t(
-              'e.g. "Upload your CV in PDF format, max 2 MB. Academic transcript must be PDF, max 1 MB. Passport photo must be JPG, 3x4, max 500 KB."',
-              'mis. "Unggah CV format PDF maksimal 2 MB. Transkrip nilai PDF maksimal 1 MB. Pas foto JPG 3x4 maksimal 500 KB."'
-            )}
+            label={copy.requirementsText}
+            placeholder={copy.eGUploadYourCv}
             value={pastedReqText}
             onChange={(e) => setPastedReqText(e.target.value)}
           />
           {parsedPreview.extracted.length > 0 && (
             <div className={styles.modalBodyStack}>
               <strong style={{ fontSize: "0.82rem" }}>
-                {t("Extracted Requirements Preview:", "Pratinjau Syarat Terdeteksi:")}
+                {copy.extractedRequirementsPreview}
               </strong>
               {parsedPreview.extracted.map((r) => (
                 <div
@@ -1000,12 +989,16 @@ export function SubmissionWorkspace() {
       <ModalDialog
         open={showNewReqModal}
         onClose={() => setShowNewReqModal(false)}
-        title={t("Add Custom Requirement", "Tambah Syarat Dokumen")}
+        title={copy.addCustomRequirement}
         maxWidth={520}
         footer={
           <div className={styles.modalFooter}>
-            <ActionButton size="sm" variant="secondary" onClick={() => setShowNewReqModal(false)}>
-              {t("Cancel", "Batal")}
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              onClick={() => setShowNewReqModal(false)}
+            >
+              {copy.cancel}
             </ActionButton>
             <ActionButton
               size="sm"
@@ -1039,14 +1032,14 @@ export function SubmissionWorkspace() {
                   requirements: [...p.requirements, added],
                 }));
                 showSnackbar(
-                  t(`Added "${added.name}".`, `"${added.name}" ditambahkan.`),
+                  copy.requirementAdded.replace("{name}", () => String(added.name)),
                   "success"
                 );
                 setNewReqName("");
                 setShowNewReqModal(false);
               }}
             >
-              {t("Add", "Tambah")}
+              {copy.add}
             </ActionButton>
           </div>
         }
@@ -1054,7 +1047,7 @@ export function SubmissionWorkspace() {
         <div className={styles.modalBodyStack}>
           <TextField
             variant="basic"
-            label={t("Document Name", "Nama Dokumen")}
+            label={copy.documentName}
             value={newReqName}
             onChange={(e) => setNewReqName(e.target.value)}
           />
@@ -1062,7 +1055,7 @@ export function SubmissionWorkspace() {
             <CustomSelect
               variant="basic"
               layout="stacked"
-              label={t("Accepted Format", "Format")}
+              label={copy.acceptedFormat}
               value={newReqFormat}
               onChange={(val) => setNewReqFormat(val as FileFormat)}
               options={[
@@ -1075,7 +1068,7 @@ export function SubmissionWorkspace() {
             <TextField
               variant="basic"
               mono
-              label={t("Max Size (MB)", "Ukuran Maks (MB)")}
+              label={copy.maxSizeMb}
               value={newReqMaxMb}
               onChange={(e) => setNewReqMaxMb(e.target.value)}
             />
@@ -1085,7 +1078,7 @@ export function SubmissionWorkspace() {
               checked={newReqRequired}
               onChange={(e) => setNewReqRequired(e.target.checked)}
             />
-            {t("Required document", "Dokumen wajib")}
+            {copy.requiredDocument}
           </label>
         </div>
       </ModalDialog>
@@ -1119,10 +1112,7 @@ export function SubmissionWorkspace() {
               />
             ) : (
               <div style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>
-                {t(
-                  "Preview is unavailable for this format. Verify file metadata above.",
-                  "Pratinjau tidak tersedia untuk format ini."
-                )}
+                {copy.previewIsUnavailableForThis}
               </div>
             )}
           </>
@@ -1130,12 +1120,12 @@ export function SubmissionWorkspace() {
       </ModalDialog>
 
       {/* FAQs */}
-      <section aria-label={t("Frequently Asked Questions", "Pertanyaan Umum")}>
+      <section aria-label={copy.frequentlyAskedQuestions}>
         <h2 style={{ fontSize: "1.15rem", fontWeight: 800, margin: "4px 0 8px" }}>
-          {t("Frequently Asked Questions", "Pertanyaan Umum")}
+          {copy.frequentlyAskedQuestions}
         </h2>
         <div className={styles.faqGrid}>
-          {dict.documentSubmission.faqs.map((item) => (
+          {copy.faqs.map((item) => (
             <article key={item.q} className={styles.faqCard}>
               <h3>{item.q}</h3>
               <p>{item.a}</p>

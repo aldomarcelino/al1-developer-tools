@@ -1,10 +1,13 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import { formatDateLabel, formatDuration, formatMinutes } from "../lib/dates";
 import { parseQuickAdd } from "../lib/engine";
-import { categoryLabel, type Translate } from "../lib/labels";
+import { categoryLabel, type PlannerMessages } from "../lib/labels";
 import {
   newTask,
   newTimeBlock,
@@ -31,7 +34,7 @@ export function QuickAddModal({
   timeFormat: "12h" | "24h";
   timeZone: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   categories: Category[];
   onClose: () => void;
   onSave: (payload: { task?: PlannerTask; block?: TimeBlock }) => void;
@@ -44,7 +47,8 @@ export function QuickAddModal({
   const [useScheduledTime, setUseScheduledTime] = useState(false);
 
   const parsed = parseQuickAdd(text, todayStr);
-  const resolvedDate = parsed.date ?? (kind === "event" || useScheduledTime ? manualDate : null);
+  const resolvedDate =
+    parsed.date ?? (kind === "event" || useScheduledTime ? manualDate : null);
   const hasTime = parsed.startMinutes !== null || useScheduledTime;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -53,7 +57,8 @@ export function QuickAddModal({
 
     const title = parsed.title || text.trim();
     const shouldCreateBlock =
-      kind === "event" || (kind === "auto" && (parsed.startMinutes !== null || parsed.recurrence !== null));
+      kind === "event" ||
+      (kind === "auto" && (parsed.startMinutes !== null || parsed.recurrence !== null));
 
     if (shouldCreateBlock) {
       const date = parsed.date ?? manualDate;
@@ -85,37 +90,51 @@ export function QuickAddModal({
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Quick add", "Tambah cepat")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.quickAdd}
+    >
       <form className={styles.modalCard} onSubmit={handleSubmit}>
         <div className={styles.sectionHeader}>
-          <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: "1.1rem",
+              fontWeight: 800,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
             <Sparkles size={18} color="var(--palette-orange)" />
-            {t("Quick Add", "Tambah Cepat")}
+            {t.quickAddTitle}
           </h2>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
 
-        <label className={styles.label}>
-          {t("Describe a task or event", "Tulis tugas atau jadwal")}
-          <input
-            type="text"
-            autoFocus
-            className={styles.input}
-            placeholder={t(
-              'e.g. "Study Math tomorrow at 2pm for 1 hour" or "Buy groceries"',
-              'mis. "Rapat tim besok jam 10:00 selama 1 jam" atau "Beli bahan makanan"'
-            )}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) {
-                e.preventDefault();
-              }
-            }}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          label={t.describeATaskOrEvent}
+          type="text"
+          autoFocus
+          placeholder={t.eGStudyMathTomorrow}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) {
+              e.preventDefault();
+            }
+          }}
+        />
 
         {text.trim() && (
           <div
@@ -131,7 +150,7 @@ export function QuickAddModal({
               alignItems: "center",
             }}
           >
-            <strong>{t("Preview:", "Pratinjau:")}</strong>
+            <strong>{t.preview}</strong>
             <span>{parsed.title}</span>
             {resolvedDate && (
               <span className={styles.badge}>
@@ -140,82 +159,80 @@ export function QuickAddModal({
             )}
             {parsed.startMinutes !== null && (
               <span className={styles.badge}>
-                {formatMinutes(parsed.startMinutes, timeFormat)} ({formatDuration(parsed.durationMinutes, locale)})
+                {formatMinutes(parsed.startMinutes, timeFormat)} (
+                {formatDuration(parsed.durationMinutes, locale)})
               </span>
             )}
             {parsed.recurrence && (
               <span className={styles.badge}>{parsed.recurrence.freq}</span>
             )}
             {!resolvedDate && !hasTime && (
-              <span className={styles.badge}>{t("Inbox task", "Tugas kotak masuk")}</span>
+              <span className={styles.badge}>{t.inboxTask}</span>
             )}
           </div>
         )}
 
         <div className={styles.fieldGrid}>
-          <label className={styles.label}>
-            {t("Type", "Jenis")}
-            <select
-              className={styles.select}
-              value={kind}
-              onChange={(e) => setKind(e.target.value as "auto" | "task" | "event")}
-            >
-              <option value="auto">{t("Auto-detect", "Deteksi otomatis")}</option>
-              <option value="task">{t("Task", "Tugas")}</option>
-              <option value="event">{t("Calendar Event", "Acara Kalender")}</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.type}
+            value={kind}
+            onChange={(value) => setKind(value as "auto" | "task" | "event")}
+            layout="stacked"
+            options={[
+              { value: "auto", label: t.autoDetect },
+              { value: "task", label: t.task },
+              { value: "event", label: t.calendarEvent },
+            ]}
+          />
 
-          <label className={styles.label}>
-            {t("Category", "Kategori")}
-            <select
-              className={styles.select}
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryLabel(c, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.category}
+            value={categoryId}
+            onChange={(value) => setCategoryId(value)}
+            layout="stacked"
+            options={[
+              ...categories.map((c) => ({
+                value: c.id,
+                label: categoryLabel(c, locale),
+              })),
+            ]}
+          />
 
-          <label className={styles.label}>
-            {t("Date (optional)", "Tanggal (opsional)")}
-            <input
-              type="date"
-              className={styles.input}
-              value={manualDate}
-              onChange={(e) => {
-                setManualDate(e.target.value);
-                setUseScheduledTime(true);
-              }}
-            />
-          </label>
+          <DatePicker
+            variant="basic"
+            label={t.dateOptional}
+            value={manualDate}
+            onChange={(value) => {
+              setManualDate(value);
+              setUseScheduledTime(true);
+            }}
+            locale={locale}
+          />
 
-          <label className={styles.label}>
-            {t("Priority", "Prioritas")}
-            <select
-              className={styles.select}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Priority)}
-            >
-              <option value="none">{t("None", "Tidak ada")}</option>
-              <option value="low">{t("Low", "Rendah")}</option>
-              <option value="medium">{t("Medium", "Sedang")}</option>
-              <option value="high">{t("High", "Tinggi")}</option>
-              <option value="urgent">{t("Urgent", "Mendesak")}</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.priority}
+            value={priority}
+            onChange={(value) => setPriority(value as Priority)}
+            layout="stacked"
+            options={[
+              { value: "none", label: t.none },
+              { value: "low", label: t.low },
+              { value: "medium", label: t.medium },
+              { value: "high", label: t.high },
+              { value: "urgent", label: t.urgent },
+            ]}
+          />
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button type="button" className={styles.iconBtn} onClick={onClose}>
-            {t("Cancel", "Batal")}
+            {t.cancel}
           </button>
           <button type="submit" className={styles.primaryBtn} disabled={!text.trim()}>
-            {t("Save", "Simpan")}
+            {t.save}
           </button>
         </div>
       </form>

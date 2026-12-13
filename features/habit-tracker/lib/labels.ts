@@ -12,7 +12,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Habit, Plan } from "./model.ts";
 import type { Status } from "./engine.ts";
 
-export type Translate = (english: string, indonesian: string) => string;
+export type HabitMessages = Dictionary["habitTracker"];
 
 export const habitIcons = {
   book: BookOpen,

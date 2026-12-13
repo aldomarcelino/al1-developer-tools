@@ -146,7 +146,7 @@
   flex-direction: column;
   justify-content: center;
   flex: 1;
-  gap: 24px;
+  gap: var(--tool-title-gap);
 }
 
 .heroCard {
@@ -321,10 +321,6 @@
 }
 
 .heroTitle {
-  font-size: clamp(1.9rem, 3.3vw, 2.7rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
   margin: 10px 0 8px;
 }
 

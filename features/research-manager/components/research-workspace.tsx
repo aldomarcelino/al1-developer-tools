@@ -105,8 +105,6 @@ type ActiveArea =
   | "discovery"
   | "trash";
 
-type Translate = (en: string, id: string) => string;
-
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -124,8 +122,8 @@ function formatAuthorsShort(csl: CslItem): string {
 }
 
 export function ResearchWorkspace() {
-  const { locale } = useI18n();
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const { locale, t: dict } = useI18n();
+  const copy = dict.researchManager;
 
   const [ws, setWs] = useState<ResearchWorkspaceData>(createEmptyWorkspace);
   const [area, setArea] = useState<ActiveArea>("dashboard");
@@ -281,7 +279,7 @@ export function ResearchWorkspace() {
       onboardingDismissed: true,
     }));
     setSelectedRefId(newRef.id);
-    notify(t("Reference added to project", "Referensi ditambahkan ke proyek"));
+    notify(copy.referenceAddedToProject);
   };
 
   const handleLookup = async () => {
@@ -303,12 +301,7 @@ export function ResearchWorkspace() {
                 ? await lookupByUrl(detected.normalized)
                 : { items: [] };
       if (res.items.length === 0) {
-        setLookupError(
-          t(
-            "No metadata found. Try manual entry instead.",
-            "Metadata tidak ditemukan. Gunakan input manual."
-          )
-        );
+        setLookupError(copy.noMetadataFoundTryManual);
       } else {
         const item = res.items[0];
         setLookupPreview(item);
@@ -326,7 +319,7 @@ export function ResearchWorkspace() {
     if (!txt) return;
     const items = txt.includes("TY  -") ? parseRis(txt) : parseBibtex(txt);
     if (items.length === 0) {
-      notify(t("No valid BibTeX or RIS entries found.", "Tidak ada entri BibTeX/RIS valid."));
+      notify(copy.noValidBibtexOrRis);
       return;
     }
     updateWs((prev) => {
@@ -350,7 +343,7 @@ export function ResearchWorkspace() {
     });
     setImportText("");
     setShowAddModal(false);
-    notify(t(`Imported ${items.length} reference(s)`, `Mengimpor ${items.length} referensi`));
+    notify(copy.referencesImported.replace("{count}", () => String(items.length)));
   };
 
   const bibBatch = useMemo(
@@ -382,7 +375,7 @@ export function ResearchWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.shell}`}>
       <ToolHeader
-        title={t("Research & Citation Manager", "Manajer Riset & Sitasi")}
+        title={copy.researchCitationManager}
         toolSlug="research-citation-manager"
         icon={<LibraryBig size={22} />}
       />
@@ -395,7 +388,7 @@ export function ResearchWorkspace() {
             size="sm"
             variant="secondary"
             onClick={() => setLeftOpen((v) => !v)}
-            aria-label={t("Toggle sidebar", "Ubah sidebar")}
+            aria-label={copy.toggleSidebar}
           >
             <PanelLeft size={15} />
           </ActionButton>
@@ -403,7 +396,7 @@ export function ResearchWorkspace() {
           <CustomSelect
             variant="basic"
             className={styles.compactSelect}
-            ariaLabel={t("Research project", "Proyek riset")}
+            ariaLabel={copy.researchProject}
             value={project.id}
             onChange={(value) =>
               updateWs((prev) => ({ ...prev, activeProjectId: value }))
@@ -415,7 +408,7 @@ export function ResearchWorkspace() {
             size="sm"
             variant="secondary"
             onClick={() => {
-              const np = createEmptyProject(`${t("Project", "Proyek")} ${ws.projects.length + 1}`);
+              const np = createEmptyProject(`${copy.project} ${ws.projects.length + 1}`);
               updateWs((prev) => ({
                 ...prev,
                 activeProjectId: np.id,
@@ -423,7 +416,7 @@ export function ResearchWorkspace() {
               }));
             }}
           >
-            <Plus size={14} /> {t("New Project", "Proyek Baru")}
+            <Plus size={14} /> {copy.newProject}
           </ActionButton>
         </div>
 
@@ -432,9 +425,9 @@ export function ResearchWorkspace() {
             variant="basic"
             type="search"
             hideLabel
-            label={t("Search references", "Cari referensi")}
+            label={copy.searchReferences}
             fieldClassName={styles.searchField}
-            placeholder={t("Search references...", "Cari referensi...")}
+            placeholder={copy.searchReferencesPlaceholder}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -445,7 +438,7 @@ export function ResearchWorkspace() {
           <CustomSelect
             variant="basic"
             className={styles.compactSelect}
-            ariaLabel={t("Citation style", "Gaya sitasi")}
+            ariaLabel={copy.citationStyle}
             value={project.preferredStyleId}
             onChange={(value) =>
               updateProject((p) => ({ ...p, preferredStyleId: value }))
@@ -454,7 +447,7 @@ export function ResearchWorkspace() {
           />
 
           <ActionButton size="sm" variant="primary" onClick={() => setShowAddModal(true)}>
-            <Plus size={15} /> {t("Add Reference", "Tambah Referensi")}
+            <Plus size={15} /> {copy.addReference}
           </ActionButton>
 
           <ActionButton
@@ -462,7 +455,7 @@ export function ResearchWorkspace() {
             size="sm"
             variant="secondary"
             onClick={() => setRightOpen((v) => !v)}
-            aria-label={t("Toggle inspector", "Ubah inspektor")}
+            aria-label={copy.toggleInspector}
           >
             <PanelRight size={15} />
           </ActionButton>
@@ -473,19 +466,22 @@ export function ResearchWorkspace() {
       <div className={gridClass}>
         {/* Left Sidebar */}
         {leftOpen && (
-          <aside className={`${styles.sidebar} ${styles.leftDesktop}`} aria-label={t("Research navigation", "Navigasi riset")}>
+          <aside
+            className={`${styles.sidebar} ${styles.leftDesktop}`}
+            aria-label={copy.researchNavigation}
+          >
             {(
               [
-                ["dashboard", t("Project Dashboard", "Dasbor Proyek"), LayoutGrid],
-                ["library", `${t("All References", "Semua Referensi")} (${projectRefs.length})`, BookOpen],
-                ["reader", t("PDF Reader", "Pembaca PDF"), FileText],
-                ["notes", `${t("Research Notes", "Catatan Riset")} (${project.notes.length})`, FileText],
-                ["matrix", t("Literature Matrix", "Matriks Literatur"), Table2],
-                ["map", t("Research Map", "Peta Riset"), GitBranch],
-                ["bibliography", t("Bibliography", "Daftar Pustaka"), Sparkles],
-                ["chapters", t("Thesis Chapters", "Bab Skripsi (BAB I-V)"), FolderOpen],
-                ["discovery", t("Paper Discovery", "Cari Paper (OpenAlex)"), Compass],
-                ["trash", `${t("Trash", "Sampah")} (${ws.trashIds.length})`, Trash2],
+                ["dashboard", copy.projectDashboard, LayoutGrid],
+                ["library", `${copy.allReferences} (${projectRefs.length})`, BookOpen],
+                ["reader", copy.pdfReader, FileText],
+                ["notes", `${copy.researchNotes} (${project.notes.length})`, FileText],
+                ["matrix", copy.literatureMatrix, Table2],
+                ["map", copy.researchMap, GitBranch],
+                ["bibliography", copy.bibliography, Sparkles],
+                ["chapters", copy.thesisChapters, FolderOpen],
+                ["discovery", copy.paperDiscovery, Compass],
+                ["trash", `${copy.trash} (${ws.trashIds.length})`, Trash2],
               ] as const
             ).map(([id, lbl, Icon]) => (
               <button
@@ -506,8 +502,15 @@ export function ResearchWorkspace() {
             ))}
 
             <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--muted)", marginBottom: 6 }}>
-                {t("COLLECTIONS", "KOLEKSI")}
+              <div
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 800,
+                  color: "var(--muted)",
+                  marginBottom: 6,
+                }}
+              >
+                {copy.collections}
               </div>
               {project.collections.map((col) => (
                 <button
@@ -529,15 +532,22 @@ export function ResearchWorkspace() {
             </div>
 
             <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--muted)", marginBottom: 6 }}>
-                {t("SMART COLLECTIONS", "KOLEKSI PINTAR")}
+              <div
+                style={{
+                  fontSize: "0.72rem",
+                  fontWeight: 800,
+                  color: "var(--muted)",
+                  marginBottom: 6,
+                }}
+              >
+                {copy.smartCollections}
               </div>
               {(
                 [
-                  ["unread", t("Unread papers", "Belum dibaca")],
-                  ["missing_metadata", t("Missing metadata", "Metadata kurang")],
-                  ["last_5_years", t("Last 5 years", "5 tahun terakhir")],
-                  ["cited_in_notes", t("Cited in notes", "Dikutip di catatan")],
+                  ["unread", copy.unreadPapers],
+                  ["missing_metadata", copy.missingMetadata],
+                  ["last_5_years", copy.last5Years],
+                  ["cited_in_notes", copy.citedInNotes],
                 ] as const
               ).map(([sid, lbl]) => (
                 <button
@@ -566,10 +576,10 @@ export function ResearchWorkspace() {
                   )
                 }
               >
-                <Download size={13} /> {t("Backup JSON", "Cadangan JSON")}
+                <Download size={13} /> {copy.backupJson}
               </button>
               <label className={styles.btn} style={{ cursor: "pointer" }}>
-                <Upload size={13} /> {t("Restore JSON", "Pulihkan JSON")}
+                <Upload size={13} /> {copy.restoreJson}
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -581,7 +591,7 @@ export function ResearchWorkspace() {
                       const restored = parseAndRestoreResearchJson(await f.text());
                       setWs(restored);
                       saveResearchWorkspace(restored);
-                      notify(t("Workspace restored", "Ruang kerja dipulihkan"));
+                      notify(copy.workspaceRestored);
                     } catch (err) {
                       notify(err instanceof Error ? err.message : "Invalid backup");
                     }
@@ -604,17 +614,32 @@ export function ResearchWorkspace() {
                 <circle cx="128" cy="26" r="14" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="2" />
               </svg>
               <h2 style={{ margin: 0, fontSize: "1.45rem", fontWeight: 900 }}>
-                {t("Good research starts here.", "Riset yang baik dimulai di sini.")}
+                {copy.goodResearchStartsHere}
               </h2>
-              <p style={{ margin: 0, maxWidth: 460, color: "var(--muted)", fontSize: "0.92rem" }}>
-                {t(
-                  "Collect papers, connect ideas, organize your findings, and build your bibliography in one local-first research workspace.",
-                  "Kumpulkan referensi, hubungkan ide, susun matriks literatur, dan buat daftar pustaka dalam satu ruang kerja lokal."
-                )}
+              <p
+                style={{
+                  margin: 0,
+                  maxWidth: 460,
+                  color: "var(--muted)",
+                  fontSize: "0.92rem",
+                }}
+              >
+                {copy.collectPapersConnectIdeasOrganize}
               </p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-                <button type="button" className={styles.primaryBtn} onClick={() => setShowAddModal(true)}>
-                  <Plus size={15} /> {t("Import references", "Impor referensi")}
+              <div
+                style={{
+                  display: "flex",
+                  gap: 10,
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                }}
+              >
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  onClick={() => setShowAddModal(true)}
+                >
+                  <Plus size={15} /> {copy.importReferences}
                 </button>
                 <button
                   type="button"
@@ -625,7 +650,7 @@ export function ResearchWorkspace() {
                     saveResearchWorkspace(demo);
                   }}
                 >
-                  <Sparkles size={15} /> {t("Explore demo project", "Coba proyek contoh")}
+                  <Sparkles size={15} /> {copy.exploreDemoProject}
                 </button>
               </div>
             </div>
@@ -641,41 +666,97 @@ export function ResearchWorkspace() {
                   )}
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button type="button" className={styles.btn} onClick={() => setArea("matrix")}>
-                    {t("Open Matrix", "Buka Matriks")}
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setArea("matrix")}
+                  >
+                    {copy.openMatrix}
                   </button>
-                  <button type="button" className={styles.btn} onClick={() => setArea("bibliography")}>
-                    {t("Bibliography", "Daftar Pustaka")}
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setArea("bibliography")}
+                  >
+                    {copy.bibliography}
                   </button>
                 </div>
               </div>
 
               <div className={styles.bentoStats}>
                 <div className={styles.statCard}>
-                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>{t("Total References", "Total Referensi")}</div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.totalReferences}
+                  </div>
                   <div className={styles.statNum}>{stats.totalReferences}</div>
                 </div>
                 <div className={styles.statCard}>
-                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>{t("Unread / Reading", "Belum / Dibaca")}</div>
-                  <div className={styles.statNum}>{stats.unreadCount} / {stats.readingCount}</div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.unreadReading}
+                  </div>
+                  <div className={styles.statNum}>
+                    {stats.unreadCount} / {stats.readingCount}
+                  </div>
                 </div>
                 <div className={styles.statCard}>
-                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>{t("Completed", "Selesai Dibaca")}</div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.completed}
+                  </div>
                   <div className={styles.statNum}>{stats.completedCount}</div>
                 </div>
                 <div className={styles.statCard}>
-                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>{t("Cited / Notes", "Dikutip / Catatan")}</div>
-                  <div className={styles.statNum}>{stats.citedCount} / {stats.notesCount}</div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.citedNotes}
+                  </div>
+                  <div className={styles.statNum}>
+                    {stats.citedCount} / {stats.notesCount}
+                  </div>
                 </div>
                 <div className={styles.statCard}>
-                  <div style={{ fontSize: "0.75rem", color: "var(--muted)", fontWeight: 700 }}>{t("Matrix Rows Filled", "Baris Matriks Terisi")}</div>
+                  <div
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.matrixRowsFilled}
+                  </div>
                   <div className={styles.statNum}>{stats.matrixCompletedRows}</div>
                 </div>
               </div>
 
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Link href="/tools/citation-generator" className={styles.btn} style={{ textDecoration: "none" }}>
-                  {t("Open Standalone Citation Generator", "Buka Generator Sitasi")}
+                <Link
+                  href="/tools/citation-generator"
+                  className={styles.btn}
+                  style={{ textDecoration: "none" }}
+                >
+                  {copy.openStandaloneCitationGenerator}
                 </Link>
                 <button
                   type="button"
@@ -687,7 +768,7 @@ export function ResearchWorkspace() {
                     setWs(fresh);
                   }}
                 >
-                  {t("Reset Workspace", "Reset Ruang Kerja")}
+                  {copy.resetWorkspace}
                 </button>
               </div>
             </>
@@ -701,39 +782,56 @@ export function ResearchWorkspace() {
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as ReadingStatus | "all")}
                   >
-                    <option value="all">{t("All reading statuses", "Semua status baca")}</option>
-                    <option value="to_read">{t("To Read", "Belum Dibaca")}</option>
-                    <option value="reading">{t("Reading", "Sedang Dibaca")}</option>
-                    <option value="completed">{t("Completed", "Selesai")}</option>
-                    <option value="needs_review">{t("Needs Review", "Perlu Tinjau")}</option>
+                    <option value="all">{copy.allReadingStatuses}</option>
+                    <option value="to_read">{copy.toRead}</option>
+                    <option value="reading">{copy.reading}</option>
+                    <option value="completed">{copy.completedProgress}</option>
+                    <option value="needs_review">{copy.needsReview}</option>
                   </select>
                 </div>
 
                 <div style={{ display: "flex", gap: 4 }}>
-                  <button type="button" className={styles.btn} onClick={() => setViewMode("table")} aria-label="Table view">
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setViewMode("table")}
+                    aria-label={copy.tableView}
+                  >
                     <Table2 size={14} />
                   </button>
-                  <button type="button" className={styles.btn} onClick={() => setViewMode("list")} aria-label="List view">
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setViewMode("list")}
+                    aria-label={copy.listView}
+                  >
                     <List size={14} />
                   </button>
-                  <button type="button" className={styles.btn} onClick={() => setViewMode("card")} aria-label="Card view">
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setViewMode("card")}
+                    aria-label={copy.cardView}
+                  >
                     <LayoutGrid size={14} />
                   </button>
                 </div>
               </div>
 
               {filteredRefs.length === 0 ? (
-                <p style={{ color: "var(--muted)" }}>{t("No references match your filters.", "Tidak ada referensi yang cocok.")}</p>
+                <p style={{ color: "var(--muted)" }}>
+                  {copy.noReferencesMatchYourFilters}
+                </p>
               ) : viewMode === "table" ? (
                 <div className={styles.tableWrap}>
                   <table className={styles.table}>
                     <thead>
                       <tr>
-                        <th>{t("Title", "Judul")}</th>
-                        <th>{t("Author", "Penulis")}</th>
-                        <th>{t("Year", "Tahun")}</th>
-                        <th>{t("Status", "Status")}</th>
-                        <th>{t("Actions", "Aksi")}</th>
+                        <th>{copy.title}</th>
+                        <th>{copy.author}</th>
+                        <th>{copy.year}</th>
+                        <th>{copy.status}</th>
+                        <th>{copy.actions}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -765,10 +863,10 @@ export function ResearchWorkspace() {
                                   locale === "id" ? "id-ID" : "en-US"
                                 );
                                 navigator.clipboard?.writeText(fmt.inTextParenthetical);
-                                notify(t("In-text citation copied", "Sitasi dalam teks disalin"));
+                                notify(copy.inTextCitationCopied);
                               }}
                             >
-                              <Copy size={12} /> {t("Cite", "Sitasi")}
+                              <Copy size={12} /> {copy.cite}
                             </button>
                           </td>
                         </tr>
@@ -798,11 +896,12 @@ export function ResearchWorkspace() {
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                  {selectedRef ? selectedRef.csl.title : t("PDF Reading Workspace", "Ruang Baca PDF")}
+                  {selectedRef ? selectedRef.csl.title : copy.pdfReadingWorkspace}
                 </h2>
                 {selectedRef && (
                   <label className={styles.btn} style={{ cursor: "pointer" }}>
-                    <Upload size={14} /> {selectedRef.hasPdfAttachment ? t("Replace PDF", "Ganti PDF") : t("Attach PDF", "Lampirkan PDF")}
+                    <Upload size={14} />{" "}
+                    {selectedRef.hasPdfAttachment ? copy.replacePdf : copy.attachPdf}
                     <input
                       type="file"
                       accept=".pdf,application/pdf"
@@ -822,7 +921,7 @@ export function ResearchWorkspace() {
                             },
                           },
                         }));
-                        notify(t("PDF attached locally", "PDF dilampirkan secara lokal"));
+                        notify(copy.pdfAttachedLocally);
                       }}
                     />
                   </label>
@@ -830,31 +929,70 @@ export function ResearchWorkspace() {
               </div>
 
               {pdfUrl ? (
-                <iframe src={pdfUrl} title="PDF Reader" style={{ width: "100%", height: 500, border: "1px solid var(--border)", borderRadius: 12 }} />
+                <iframe
+                  src={pdfUrl}
+                  title={copy.pdfReader}
+                  style={{
+                    width: "100%",
+                    height: 500,
+                    border: "1px solid var(--border)",
+                    borderRadius: 12,
+                  }}
+                />
               ) : (
                 <div className={styles.statCard}>
-                  {selectedRef
-                    ? t("Attach a PDF file to this reference to read and annotate it locally.", "Lampirkan file PDF pada referensi ini untuk membaca dan membuat anotasi secara lokal.")
-                    : t("Select a reference from the library first.", "Pilih referensi dari perpustakaan terlebih dahulu.")}
+                  {selectedRef ? copy.attachAPdfFileTo : copy.selectAReferenceFromThe}
                 </div>
               )}
 
               {selectedRef && (
-                <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <strong>{t("Add Annotation / Quotation", "Tambah Anotasi / Kutipan")}</strong>
-                  <div style={{ display: "grid", gridTemplateColumns: "90px 130px 1fr", gap: 8 }}>
-                    <input type="number" min={1} className={styles.input} value={annotPage} onChange={(e) => setAnnotPage(e.target.value)} placeholder="Page" />
-                    <select className={styles.select} value={annotColor} onChange={(e) => setAnnotColor(e.target.value as AnnotationColor)}>
-                      <option value="yellow">{t("Yellow (Key)", "Kuning (Penting)")}</option>
-                      <option value="green">{t("Green (Evidence)", "Hijau (Bukti)")}</option>
-                      <option value="pink">{t("Pink (Gap)", "Merah Muda (Celah)")}</option>
-                      <option value="orange">{t("Orange (Method)", "Oranye (Metode)")}</option>
-                      <option value="purple">{t("Purple (Theory)", "Ungu (Teori)")}</option>
+                <div
+                  className={styles.statCard}
+                  style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                >
+                  <strong>{copy.addAnnotationQuotation}</strong>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "90px 130px 1fr",
+                      gap: 8,
+                    }}
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      className={styles.input}
+                      value={annotPage}
+                      onChange={(e) => setAnnotPage(e.target.value)}
+                      placeholder={copy.pageNumber}
+                    />
+                    <select
+                      className={styles.select}
+                      value={annotColor}
+                      onChange={(e) => setAnnotColor(e.target.value as AnnotationColor)}
+                    >
+                      <option value="yellow">{copy.yellowKey}</option>
+                      <option value="green">{copy.greenEvidence}</option>
+                      <option value="pink">{copy.pinkGap}</option>
+                      <option value="orange">{copy.orangeMethod}</option>
+                      <option value="purple">{copy.purpleTheory}</option>
                     </select>
-                    <input type="text" className={styles.input} placeholder={t("Selected quote...", "Kutipan teks...")} value={annotText} onChange={(e) => setAnnotText(e.target.value)} />
+                    <input
+                      type="text"
+                      className={styles.input}
+                      placeholder={copy.selectedQuote}
+                      value={annotText}
+                      onChange={(e) => setAnnotText(e.target.value)}
+                    />
                   </div>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <input type="text" className={styles.input} placeholder={t("Your comment...", "Catatan Anda...")} value={annotNote} onChange={(e) => setAnnotNote(e.target.value)} />
+                    <input
+                      type="text"
+                      className={styles.input}
+                      placeholder={copy.yourComment}
+                      value={annotNote}
+                      onChange={(e) => setAnnotNote(e.target.value)}
+                    />
                     <button
                       type="button"
                       className={styles.primaryBtn}
@@ -880,7 +1018,7 @@ export function ResearchWorkspace() {
                         setAnnotNote("");
                       }}
                     >
-                      {t("Save", "Simpan")}
+                      {copy.save}
                     </button>
                   </div>
                 </div>
@@ -889,25 +1027,55 @@ export function ResearchWorkspace() {
           ) : area === "notes" ? (
             <>
               <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                {t("Citation-Aware Research Notes", "Catatan Riset Terhubung Sitasi")}
+                {copy.citationAwareResearchNotes}
               </h2>
-              <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 160px 180px", gap: 8 }}>
-                  <input type="text" className={styles.input} placeholder={t("Note title...", "Judul catatan...")} value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} />
-                  <select className={styles.select} value={noteQuoteType} onChange={(e) => setNoteQuoteType(e.target.value as typeof noteQuoteType)}>
-                    <option value="general">{t("General Note", "Catatan Umum")}</option>
-                    <option value="direct">{t("Direct Quotation", "Kutipan Langsung")}</option>
-                    <option value="paraphrase">{t("Paraphrase", "Parafrase")}</option>
-                    <option value="interpretation">{t("Interpretation", "Interpretasi")}</option>
+              <div
+                className={styles.statCard}
+                style={{ display: "flex", flexDirection: "column", gap: 8 }}
+              >
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 160px 180px",
+                    gap: 8,
+                  }}
+                >
+                  <input
+                    type="text"
+                    className={styles.input}
+                    placeholder={copy.noteTitle}
+                    value={noteTitle}
+                    onChange={(e) => setNoteTitle(e.target.value)}
+                  />
+                  <select
+                    className={styles.select}
+                    value={noteQuoteType}
+                    onChange={(e) =>
+                      setNoteQuoteType(e.target.value as typeof noteQuoteType)
+                    }
+                  >
+                    <option value="general">{copy.generalNote}</option>
+                    <option value="direct">{copy.directQuotation}</option>
+                    <option value="paraphrase">{copy.paraphrase}</option>
+                    <option value="interpretation">{copy.interpretation}</option>
                   </select>
-                  <select className={styles.select} value={noteRefId} onChange={(e) => setNoteRefId(e.target.value)}>
-                    <option value="">{t("Link reference (optional)", "Tautkan referensi (opsional)")}</option>
+                  <select
+                    className={styles.select}
+                    value={noteRefId}
+                    onChange={(e) => setNoteRefId(e.target.value)}
+                  >
+                    <option value="">{copy.linkReferenceOptional}</option>
                     {projectRefs.map((r) => (
                       <option key={r.id} value={r.id}>{r.csl.title}</option>
                     ))}
                   </select>
                 </div>
-                <textarea className={styles.textarea} placeholder={t("Write findings, synthesis, or quotations...", "Tulis temuan, sintesis, atau kutipan...")} value={noteContent} onChange={(e) => setNoteContent(e.target.value)} />
+                <textarea
+                  className={styles.textarea}
+                  placeholder={copy.writeFindingsSynthesisOrQuotations}
+                  value={noteContent}
+                  onChange={(e) => setNoteContent(e.target.value)}
+                />
                 <button
                   type="button"
                   className={styles.primaryBtn}
@@ -945,7 +1113,7 @@ export function ResearchWorkspace() {
                     setNoteContent("");
                   }}
                 >
-                  <Plus size={14} /> {t("Save Note", "Simpan Catatan")}
+                  <Plus size={14} /> {copy.saveNote}
                 </button>
               </div>
 
@@ -963,7 +1131,7 @@ export function ResearchWorkspace() {
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                  {t("Literature Review Matrix", "Matriks Tinjauan Pustaka")}
+                  {copy.literatureReviewMatrix}
                 </h2>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <select
@@ -1027,7 +1195,7 @@ export function ResearchWorkspace() {
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th>{t("Paper", "Artikel")}</th>
+                      <th>{copy.paper}</th>
                       {project.matrix.columns
                         .filter((c) => c.visible)
                         .map((col) => (
@@ -1078,17 +1246,29 @@ export function ResearchWorkspace() {
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                  {t("Research Map (Conceptual & Citation Graph)", "Peta Riset")}
+                  {copy.researchMapConceptualCitationGraph}
                 </h2>
                 <div style={{ display: "flex", gap: 6 }}>
-                  <select className={styles.select} style={{ width: "auto" }} value={newNodeKind} onChange={(e) => setNewNodeKind(e.target.value as ResearchNodeKind)}>
-                    <option value="theme">{t("Theme", "Tema")}</option>
-                    <option value="question">{t("Question", "Pertanyaan")}</option>
-                    <option value="theory">{t("Theory", "Teori")}</option>
-                    <option value="finding">{t("Finding", "Temuan")}</option>
-                    <option value="gap">{t("Gap", "Celah")}</option>
+                  <select
+                    className={styles.select}
+                    style={{ width: "auto" }}
+                    value={newNodeKind}
+                    onChange={(e) => setNewNodeKind(e.target.value as ResearchNodeKind)}
+                  >
+                    <option value="theme">{copy.theme}</option>
+                    <option value="question">{copy.question}</option>
+                    <option value="theory">{copy.theory}</option>
+                    <option value="finding">{copy.finding}</option>
+                    <option value="gap">{copy.gap}</option>
                   </select>
-                  <input type="text" className={styles.input} style={{ width: 150 }} placeholder={t("Node label...", "Label node...")} value={newNodeLabel} onChange={(e) => setNewNodeLabel(e.target.value)} />
+                  <input
+                    type="text"
+                    className={styles.input}
+                    style={{ width: 150 }}
+                    placeholder={copy.nodeLabel}
+                    value={newNodeLabel}
+                    onChange={(e) => setNewNodeLabel(e.target.value)}
+                  />
                   <button
                     type="button"
                     className={styles.primaryBtn}
@@ -1113,7 +1293,7 @@ export function ResearchWorkspace() {
                       setNewNodeLabel("");
                     }}
                   >
-                    <Plus size={14} /> {t("Add Node", "Tambah Node")}
+                    <Plus size={14} /> {copy.addNode}
                   </button>
                 </div>
               </div>
@@ -1174,9 +1354,9 @@ export function ResearchWorkspace() {
             <>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                  {t("Bibliography Builder", "Pembuat Daftar Pustaka")} (
-                  {BUILTIN_CITATION_STYLES.find((s) => s.id === project.preferredStyleId)?.name ??
-                    project.preferredStyleId}
+                  {copy.bibliographyBuilder} (
+                  {BUILTIN_CITATION_STYLES.find((s) => s.id === project.preferredStyleId)
+                    ?.name ?? project.preferredStyleId}
                   )
                 </h2>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -1185,10 +1365,10 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() => {
                       navigator.clipboard?.writeText(bibBatch.entriesText.join("\n\n"));
-                      notify(t("Bibliography copied", "Daftar pustaka disalin"));
+                      notify(copy.bibliographyCopied);
                     }}
                   >
-                    <Copy size={13} /> {t("Copy", "Salin")}
+                    <Copy size={13} /> {copy.copy}
                   </button>
                   <button
                     type="button"
@@ -1248,7 +1428,9 @@ export function ResearchWorkspace() {
 
               <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {bibBatch.entriesText.length === 0 ? (
-                  <span style={{ color: "var(--muted)" }}>{t("Add references to generate your bibliography.", "Tambahkan referensi untuk membuat daftar pustaka.")}</span>
+                  <span style={{ color: "var(--muted)" }}>
+                    {copy.addReferencesToGenerateYour}
+                  </span>
                 ) : (
                   bibBatch.entriesText.map((entry, idx) => (
                     <p key={idx} style={{ margin: 0, paddingLeft: 24, textIndent: -24, lineHeight: 1.6, fontSize: "0.9rem" }}>
@@ -1261,7 +1443,7 @@ export function ResearchWorkspace() {
           ) : area === "chapters" ? (
             <>
               <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                {t("Thesis Chapter Organization", "Organisasi Bab Skripsi / Tesis")}
+                {copy.thesisChapterOrganization}
               </h2>
               {project.chapters.map((ch) => {
                 const chRefs = projectRefs.filter((r) => r.chapterIds.includes(ch.id));
@@ -1269,7 +1451,9 @@ export function ResearchWorkspace() {
                   <div key={ch.id} className={styles.statCard}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <strong>{ch.title}</strong>
-                      <span className={styles.badge}>{chRefs.length} {t("refs", "ref")}</span>
+                      <span className={styles.badge}>
+                        {chRefs.length} {copy.refs}
+                      </span>
                     </div>
                     {chRefs.map((r) => (
                       <div key={r.id} style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 4 }}>
@@ -1283,13 +1467,13 @@ export function ResearchWorkspace() {
           ) : area === "discovery" ? (
             <>
               <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-                {t("Academic Paper Discovery (OpenAlex)", "Pencarian Paper Akademik (OpenAlex)")}
+                {copy.academicPaperDiscoveryOpenalex}
               </h2>
               <div style={{ display: "flex", gap: 8 }}>
                 <input
                   type="text"
                   className={styles.input}
-                  placeholder={t("Search topic, author, or title...", "Cari topik, penulis, atau judul...")}
+                  placeholder={copy.searchTopicAuthorOrTitle}
                   value={discQuery}
                   onChange={(e) => setDiscQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -1317,7 +1501,7 @@ export function ResearchWorkspace() {
                       .finally(() => setDiscBusy(false));
                   }}
                 >
-                  {discBusy ? t("Searching...", "Mencari...") : t("Search", "Cari")}
+                  {discBusy ? copy.searching : copy.search}
                 </button>
               </div>
               {discError && <div style={{ color: "var(--error)", fontSize: "0.84rem" }}>{discError}</div>}
@@ -1329,8 +1513,12 @@ export function ResearchWorkspace() {
                       {w.authors.slice(0, 3).join(", ")} ({w.year ?? "n.d."}) {w.venue ? `• ${w.venue}` : ""}
                     </div>
                   </div>
-                  <button type="button" className={styles.btn} onClick={() => addCslToProject(w.csl)}>
-                    <Plus size={13} /> {t("Save", "Simpan")}
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => addCslToProject(w.csl)}
+                  >
+                    <Plus size={13} /> {copy.save}
                   </button>
                 </div>
               ))}
@@ -1338,18 +1526,23 @@ export function ResearchWorkspace() {
           ) : (
             <div style={{ color: "var(--muted)" }}>
               {ws.trashIds.length === 0
-                ? t("Trash is empty.", "Sampah kosong.")
-                : t(`${ws.trashIds.length} deleted item(s).`, `${ws.trashIds.length} item terhapus.`)}
+                ? copy.trashIsEmpty
+                : copy.deletedItemsCount.replace("{count}", () =>
+                    String(ws.trashIds.length)
+                  )}
             </div>
           )}
         </main>
 
         {/* Right Inspector */}
         {rightOpen && (
-          <aside className={`${styles.sidebar} ${styles.rightDesktop}`} aria-label={t("Reference inspector", "Inspektor referensi")}>
+          <aside
+            className={`${styles.sidebar} ${styles.rightDesktop}`}
+            aria-label={copy.referenceInspector}
+          >
             {!selectedRef ? (
               <div style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-                {t("Select a reference to inspect metadata, reading status, citations, and evaluations.", "Pilih referensi untuk melihat metadata, status baca, sitasi, dan evaluasi.")}
+                {copy.selectAReferenceToInspect}
               </div>
             ) : (
               <>
@@ -1366,8 +1559,13 @@ export function ResearchWorkspace() {
                         },
                       }))
                     }
-                    style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}
-                    aria-label={t("Toggle favorite", "Tandai favorit")}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      padding: 0,
+                    }}
+                    aria-label={copy.toggleFavorite}
                   >
                     <Star size={16} fill={selectedRef.favorite ? BRAND_COLORS.orange : "none"} color="var(--palette-orange)" />
                   </button>
@@ -1381,7 +1579,7 @@ export function ResearchWorkspace() {
                 <select
                   className={styles.select}
                   value={selectedRef.readingStatus}
-                  aria-label={t("Reading status", "Status baca")}
+                  aria-label={copy.readingStatus}
                   onChange={(e) =>
                     updateWs((prev) => ({
                       ...prev,
@@ -1395,11 +1593,11 @@ export function ResearchWorkspace() {
                     }))
                   }
                 >
-                  <option value="to_read">{t("To Read", "Belum Dibaca")}</option>
-                  <option value="reading">{t("Reading", "Sedang Dibaca")}</option>
-                  <option value="completed">{t("Completed", "Selesai")}</option>
-                  <option value="needs_review">{t("Needs Review", "Perlu Tinjau")}</option>
-                  <option value="excluded">{t("Excluded", "Dikecualikan")}</option>
+                  <option value="to_read">{copy.toRead}</option>
+                  <option value="reading">{copy.reading}</option>
+                  <option value="completed">{copy.completedProgress}</option>
+                  <option value="needs_review">{copy.needsReview}</option>
+                  <option value="excluded">{copy.excluded}</option>
                 </select>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1413,20 +1611,27 @@ export function ResearchWorkspace() {
                         locale === "id" ? "id-ID" : "en-US"
                       );
                       navigator.clipboard?.writeText(fmt.bibliographyText);
-                      notify(t("Full reference copied", "Referensi lengkap disalin"));
+                      notify(copy.fullReferenceCopied);
                     }}
                   >
-                    <Copy size={13} /> {t("Copy Full Reference", "Salin Referensi Lengkap")}
+                    <Copy size={13} /> {copy.copyFullReference}
                   </button>
-                  <button type="button" className={styles.btn} onClick={() => setArea("reader")}>
-                    <FileText size={13} /> {t("Open PDF Workspace", "Buka Ruang PDF")}
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    onClick={() => setArea("reader")}
+                  >
+                    <FileText size={13} /> {copy.openPdfWorkspace}
                   </button>
                 </div>
 
                 {/* Metadata completeness */}
                 {evaluateCitationItem(selectedRef.csl).length > 0 && (
-                  <div className={styles.statCard} style={{ padding: 10, fontSize: "0.76rem" }}>
-                    <strong>{t("Citation Metadata Warnings:", "Peringatan Metadata:")}</strong>
+                  <div
+                    className={styles.statCard}
+                    style={{ padding: 10, fontSize: "0.76rem" }}
+                  >
+                    <strong>{copy.citationMetadataWarnings}</strong>
                     {evaluateCitationItem(selectedRef.csl).map((iss, i) => (
                       <div key={i} style={{ color: "var(--muted)" }}>• {iss.message}</div>
                     ))}
@@ -1435,8 +1640,15 @@ export function ResearchWorkspace() {
 
                 {/* Chapters assignment */}
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8 }}>
-                  <div style={{ fontSize: "0.74rem", fontWeight: 800, color: "var(--muted)", marginBottom: 4 }}>
-                    {t("ASSIGN TO CHAPTERS", "TETAPKAN KE BAB")}
+                  <div
+                    style={{
+                      fontSize: "0.74rem",
+                      fontWeight: 800,
+                      color: "var(--muted)",
+                      marginBottom: 4,
+                    }}
+                  >
+                    {copy.assignToChapters}
                   </div>
                   {project.chapters.map((ch) => (
                     <label key={ch.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", marginBottom: 3 }}>
@@ -1470,9 +1682,21 @@ export function ResearchWorkspace() {
       {showAddModal && (
         <div className={styles.modalBackdrop} onClick={() => setShowAddModal(false)}>
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontWeight: 800 }}>{t("Add or Import Reference", "Tambah atau Impor Referensi")}</h3>
-              <ActionButton iconOnly size="sm" variant="secondary" onClick={() => setShowAddModal(false)} aria-label={t("Close", "Tutup")}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <h3 style={{ margin: 0, fontWeight: 800 }}>{copy.addOrImportReference}</h3>
+              <ActionButton
+                iconOnly
+                size="sm"
+                variant="secondary"
+                onClick={() => setShowAddModal(false)}
+                aria-label={copy.close}
+              >
                 <X size={15} />
               </ActionButton>
             </div>
@@ -1481,11 +1705,11 @@ export function ResearchWorkspace() {
               value={addTab}
               onChange={setAddTab}
               size="sm"
-              ariaLabel={t("Add reference mode", "Mode tambah referensi")}
+              ariaLabel={copy.addReferenceMode}
               options={[
                 { value: "lookup", label: "DOI / ISBN / URL" },
                 { value: "bibtex", label: "BibTeX / RIS" },
-                { value: "manual", label: t("Manual", "Manual") },
+                { value: "manual", label: copy.manual },
               ]}
             />
 
@@ -1495,15 +1719,20 @@ export function ResearchWorkspace() {
                   <TextField
                     variant="basic"
                     hideLabel
-                    label={t("DOI, ISBN, or URL", "DOI, ISBN, atau URL")}
+                    label={copy.doiIsbnOrUrl}
                     fieldClassName={styles.searchField}
                     style={{ flex: 1, width: "100%" }}
-                    placeholder={t("Paste a DOI, ISBN, or URL...", "Tempel DOI, ISBN, atau URL...")}
+                    placeholder={copy.pasteADoiIsbnOr}
                     value={lookupInput}
                     onChange={(e) => setLookupInput(e.target.value)}
                   />
-                  <ActionButton variant="primary" size="sm" loading={lookupBusy} onClick={handleLookup}>
-                    {lookupBusy ? t("Looking up...", "Mencari...") : t("Lookup", "Cari")}
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
+                    loading={lookupBusy}
+                    onClick={handleLookup}
+                  >
+                    {lookupBusy ? copy.lookingUp : copy.lookup}
                   </ActionButton>
                 </div>
                 {lookupError && <Alert variant="error">{lookupError}</Alert>}
@@ -1515,7 +1744,7 @@ export function ResearchWorkspace() {
                     </span>
                     {dupWarning && (
                       <Alert variant="warning">
-                        {t("Possible duplicate of:", "Kemungkinan duplikat dari:")} {dupWarning.csl.title}
+                        {copy.possibleDuplicateOf} {dupWarning.csl.title}
                       </Alert>
                     )}
                     <ActionButton
@@ -1528,7 +1757,7 @@ export function ResearchWorkspace() {
                         setLookupPreview(null);
                       }}
                     >
-                      {t("Save to Project", "Simpan ke Proyek")}
+                      {copy.saveToProject}
                     </ActionButton>
                   </div>
                 )}
@@ -1539,12 +1768,12 @@ export function ResearchWorkspace() {
                   variant="basic"
                   hideLabel
                   label="BibTeX / RIS"
-                  placeholder={t("Paste BibTeX (@article{...}) or RIS (TY  - JOUR)...", "Tempel BibTeX atau RIS di sini...")}
+                  placeholder={copy.pasteBibtexArticleOrRis}
                   value={importText}
                   onChange={(e) => setImportText(e.target.value)}
                 />
                 <ActionButton variant="primary" size="sm" onClick={handleImportBibRis}>
-                  {t("Import References", "Impor Referensi")}
+                  {copy.importReferencesTitle}
                 </ActionButton>
               </>
             ) : (
@@ -1572,14 +1801,47 @@ export function ResearchWorkspace() {
                   setShowAddModal(false);
                 }}
               >
-                <TextField variant="basic" required label={t("Title", "Judul")} placeholder={t("Title *", "Judul *")} value={manualTitle} onChange={(e) => setManualTitle(e.target.value)} />
-                <TextField variant="basic" label={t("Author(s)", "Penulis")} placeholder={t("Author(s)", "Penulis")} value={manualAuthor} onChange={(e) => setManualAuthor(e.target.value)} />
+                <TextField
+                  variant="basic"
+                  required
+                  label={copy.title}
+                  placeholder={copy.requiredTitle}
+                  value={manualTitle}
+                  onChange={(e) => setManualTitle(e.target.value)}
+                />
+                <TextField
+                  variant="basic"
+                  label={copy.authorS}
+                  placeholder={copy.authorS}
+                  value={manualAuthor}
+                  onChange={(e) => setManualAuthor(e.target.value)}
+                />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <TextField variant="basic" label={t("Year", "Tahun")} placeholder={t("Year", "Tahun")} value={manualYear} onChange={(e) => setManualYear(e.target.value)} />
-                  <TextField variant="basic" label={t("Journal / Publisher", "Jurnal / Penerbit")} placeholder={t("Journal / Publisher", "Jurnal / Penerbit")} value={manualJournal} onChange={(e) => setManualJournal(e.target.value)} />
+                  <TextField
+                    variant="basic"
+                    label={copy.year}
+                    placeholder={copy.year}
+                    value={manualYear}
+                    onChange={(e) => setManualYear(e.target.value)}
+                  />
+                  <TextField
+                    variant="basic"
+                    label={copy.journalPublisher}
+                    placeholder={copy.journalPublisher}
+                    value={manualJournal}
+                    onChange={(e) => setManualJournal(e.target.value)}
+                  />
                 </div>
-                <TextField variant="basic" label="DOI" placeholder="DOI" value={manualDoi} onChange={(e) => setManualDoi(e.target.value)} />
-                <ActionButton type="submit" variant="primary" size="sm">{t("Save Reference", "Simpan Referensi")}</ActionButton>
+                <TextField
+                  variant="basic"
+                  label="DOI"
+                  placeholder="DOI"
+                  value={manualDoi}
+                  onChange={(e) => setManualDoi(e.target.value)}
+                />
+                <ActionButton type="submit" variant="primary" size="sm">
+                  {copy.saveReference}
+                </ActionButton>
               </form>
             )}
           </div>

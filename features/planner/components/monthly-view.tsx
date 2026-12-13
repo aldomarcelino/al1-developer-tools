@@ -3,7 +3,7 @@
 import { formatDateLabel, monthGridDates, parsePlainDate } from "../lib/dates";
 import { categoryColor, type BlockOccurrence } from "../lib/engine";
 import { contrastForeground, type Category, type PlannerTask } from "../lib/model";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import styles from "../styles.module.css";
 
 export function MonthlyView({
@@ -22,7 +22,7 @@ export function MonthlyView({
   todayStr: string;
   weekStartsOn: 0 | 1;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   occurrences: BlockOccurrence[];
   tasks: PlannerTask[];
   categories: Category[];
@@ -51,7 +51,7 @@ export function MonthlyView({
   }
 
   return (
-    <div className={styles.monthGrid} role="grid" aria-label={t("Monthly calendar", "Kalender bulanan")}>
+    <div className={styles.monthGrid} role="grid" aria-label={t.monthlyCalendar}>
       {dayNames.map((name, idx) => (
         <div key={idx} className={styles.monthHeadCell}>
           {name}
@@ -125,8 +125,10 @@ export function MonthlyView({
             })}
 
             {overflow > 0 && (
-              <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--muted)" }}>
-                +{overflow} {t("more", "lainnya")}
+              <span
+                style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--muted)" }}
+              >
+                +{overflow} {t.more}
               </span>
             )}
           </div>

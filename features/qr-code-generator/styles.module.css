@@ -5,10 +5,6 @@
   padding-bottom: 24px;
 }
 
-.workspace :global(.workspace-heading) {
-  margin-bottom: 4px;
-}
-
 @media (min-width: 860px) {
   .workspace {
     min-height: calc(100dvh - 84px);

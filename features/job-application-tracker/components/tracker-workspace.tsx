@@ -277,7 +277,7 @@ export function TrackerWorkspace() {
       <header className={styles.headerBar}>
         <div className={styles.headerTitleGroup}>
           <div className={styles.headerTitleRow}>
-            <h1 className={styles.headerTitle}>{copy.title}</h1>
+            <h1 className={`tool-page-title ${styles.headerTitle}`}>{copy.title}</h1>
             <span className={styles.headerIcon} aria-hidden="true">
               <FolderKanban size={20} />
             </span>

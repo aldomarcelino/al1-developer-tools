@@ -1,8 +1,11 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TextField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
 import { FileImage, FileText, Printer, X } from "lucide-react";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import {
   renderPlannerStudioSvg,
   svgToPdfBlob,
@@ -38,7 +41,7 @@ export function PlannerStudioModal({
   data: PlannerWorkspaceData;
   anchorDate: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   onSavePrefs: (prefs: ExportPreferences) => void;
   onClose: () => void;
 }) {
@@ -58,8 +61,8 @@ export function PlannerStudioModal({
   };
 
   const svgMarkup = useMemo(
-    () => renderPlannerStudioSvg(data, prefs, anchorDate, locale),
-    [data, prefs, anchorDate, locale]
+    () => renderPlannerStudioSvg(data, prefs, anchorDate, locale, t),
+    [data, prefs, anchorDate, locale, t]
   );
 
   const dims = useMemo(
@@ -74,7 +77,7 @@ export function PlannerStudioModal({
       const blob = await svgToPngBlob(svgMarkup, dims.width, dims.height, 2);
       triggerDownload(blob, `ramupod-planner-${anchorDate}.png`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed");
+      setError(err instanceof Error ? err.message : t.pngExportFailed);
     } finally {
       setBusy(null);
     }
@@ -87,7 +90,7 @@ export function PlannerStudioModal({
       const blob = await svgToPdfBlob(svgMarkup, prefs);
       triggerDownload(blob, `ramupod-planner-${anchorDate}.pdf`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "PDF export failed");
+      setError(err instanceof Error ? err.message : t.pdfExportFailed);
     } finally {
       setBusy(null);
     }
@@ -106,21 +109,28 @@ export function PlannerStudioModal({
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Printable Planner Studio", "Studio Cetak Planner")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.printablePlannerStudio}
+    >
       <div className={`${styles.modalCard} ${styles.modalWide}`}>
         <div className={styles.sectionHeader}>
           <div>
             <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800 }}>
-              {t("Printable & Shareable Planner Studio", "Studio Planner Siap Cetak & Bagikan")}
+              {t.printableShareablePlannerStudio}
             </h2>
             <p style={{ margin: "2px 0 0", fontSize: "0.82rem", color: "var(--muted)" }}>
-              {t(
-                "Customize layout, visual style, and page size, then export crisp PNG or PDF.",
-                "Sesuaikan tata letak, gaya visual, dan ukuran halaman, lalu ekspor PNG atau PDF."
-              )}
+              {t.customizeLayoutVisualStyleAnd}
             </p>
           </div>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
@@ -135,134 +145,165 @@ export function PlannerStudioModal({
         >
           {/* Controls */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <label className={styles.label}>
-              {t("Planner Title", "Judul Planner")}
-              <input
-                type="text"
-                className={styles.input}
-                value={prefs.title}
-                onChange={(e) => updatePref("title", e.target.value)}
+            <TextField
+              variant="basic"
+              label={t.plannerTitle}
+              type="text"
+              value={prefs.title}
+              onChange={(e) => updatePref("title", e.target.value)}
+            />
+
+            <CustomSelect
+              variant="basic"
+              label={t.layout}
+              value={prefs.layout}
+              onChange={(value) => updatePref("layout", value as StudioLayout)}
+              layout="stacked"
+              options={[
+                { value: "weekly", label: t.weeklyPlanner },
+                { value: "daily", label: t.dailyPlanner },
+                { value: "monthly", label: t.monthlyCalendar },
+                {
+                  value: "timeblock",
+                  label: t.timeBlockingSchedule,
+                },
+                {
+                  value: "priorities",
+                  label: t.dailyPrioritiesFocus,
+                },
+                {
+                  value: "blank",
+                  label: t.blankPrintableTemplate,
+                },
+              ]}
+            />
+
+            <CustomSelect
+              variant="basic"
+              label={t.visualStyle}
+              value={prefs.style}
+              onChange={(value) => updatePref("style", value as StudioStyle)}
+              layout="stacked"
+              options={[
+                { value: "geometric_pop", label: "Geometric Pop" },
+                { value: "minimal_ink", label: "Minimal Ink" },
+                { value: "soft_pastel", label: "Soft Pastel" },
+                { value: "editorial_bold", label: "Editorial Bold" },
+                { value: "retro_grid", label: "Retro Grid" },
+                { value: "clean_academic", label: "Clean Academic" },
+              ]}
+            />
+
+            <div className={styles.fieldGrid}>
+              <CustomSelect
+                variant="basic"
+                label={t.pageSize}
+                value={prefs.pageSize}
+                onChange={(value) => updatePref("pageSize", value as StudioPageSize)}
+                layout="stacked"
+                options={[
+                  { value: "a4", label: "A4" },
+                  { value: "a5", label: "A5" },
+                  { value: "letter", label: "US Letter" },
+                  { value: "square", label: "Square 1:1" },
+                  { value: "portrait_4_5", label: "Social 4:5" },
+                  { value: "wallpaper_9_16", label: "Mobile 9:16" },
+                ]}
               />
-            </label>
 
-            <label className={styles.label}>
-              {t("Layout", "Tata Letak")}
-              <select
-                className={styles.select}
-                value={prefs.layout}
-                onChange={(e) => updatePref("layout", e.target.value as StudioLayout)}
-              >
-                <option value="weekly">{t("Weekly planner", "Planner mingguan")}</option>
-                <option value="daily">{t("Daily planner", "Planner harian")}</option>
-                <option value="monthly">{t("Monthly calendar", "Kalender bulanan")}</option>
-                <option value="timeblock">{t("Time-blocking schedule", "Jadwal time-blocking")}</option>
-                <option value="priorities">{t("Daily priorities focus", "Fokus prioritas harian")}</option>
-                <option value="blank">{t("Blank printable template", "Template kosong siap cetak")}</option>
-              </select>
-            </label>
-
-            <label className={styles.label}>
-              {t("Visual Style", "Gaya Visual")}
-              <select
-                className={styles.select}
-                value={prefs.style}
-                onChange={(e) => updatePref("style", e.target.value as StudioStyle)}
-              >
-                <option value="geometric_pop">Geometric Pop</option>
-                <option value="minimal_ink">Minimal Ink</option>
-                <option value="soft_pastel">Soft Pastel</option>
-                <option value="editorial_bold">Editorial Bold</option>
-                <option value="retro_grid">Retro Grid</option>
-                <option value="clean_academic">Clean Academic</option>
-              </select>
-            </label>
-
-            <div className={styles.fieldGrid}>
-              <label className={styles.label}>
-                {t("Page Size", "Ukuran Halaman")}
-                <select
-                  className={styles.select}
-                  value={prefs.pageSize}
-                  onChange={(e) => updatePref("pageSize", e.target.value as StudioPageSize)}
-                >
-                  <option value="a4">A4</option>
-                  <option value="a5">A5</option>
-                  <option value="letter">US Letter</option>
-                  <option value="square">Square 1:1</option>
-                  <option value="portrait_4_5">Social 4:5</option>
-                  <option value="wallpaper_9_16">Mobile 9:16</option>
-                </select>
-              </label>
-
-              <label className={styles.label}>
-                {t("Orientation", "Orientasi")}
-                <select
-                  className={styles.select}
-                  value={prefs.orientation}
-                  onChange={(e) =>
-                    updatePref("orientation", e.target.value as "portrait" | "landscape")
-                  }
-                >
-                  <option value="landscape">{t("Landscape", "Lanskap")}</option>
-                  <option value="portrait">{t("Portrait", "Potret")}</option>
-                </select>
-              </label>
+              <CustomSelect
+                variant="basic"
+                label={t.orientation}
+                value={prefs.orientation}
+                onChange={(value) =>
+                  updatePref("orientation", value as "portrait" | "landscape")
+                }
+                layout="stacked"
+                options={[
+                  { value: "landscape", label: t.landscape },
+                  { value: "portrait", label: t.portrait },
+                ]}
+              />
             </div>
 
             <div className={styles.fieldGrid}>
-              <label className={styles.label}>
-                {t("Accent Color", "Warna Aksen")}
-                <input
-                  type="color"
-                  className={styles.input}
-                  style={{ padding: 3 }}
-                  value={prefs.accentColor}
-                  onChange={(e) => updatePref("accentColor", e.target.value)}
-                />
-              </label>
-              <label className={styles.label}>
-                {t("Background", "Latar")}
-                <input
-                  type="color"
-                  className={styles.input}
-                  style={{ padding: 3 }}
-                  value={prefs.bgColor}
-                  onChange={(e) => updatePref("bgColor", e.target.value)}
-                />
-              </label>
+              <TextField
+                variant="basic"
+                label={t.accentColor}
+                type="color"
+                style={{ padding: 3 }}
+                value={prefs.accentColor}
+                onChange={(e) => updatePref("accentColor", e.target.value)}
+              />
+              <TextField
+                variant="basic"
+                label={t.background}
+                type="color"
+                style={{ padding: 3 }}
+                value={prefs.bgColor}
+                onChange={(e) => updatePref("bgColor", e.target.value)}
+              />
             </div>
 
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", fontWeight: 600 }}>
-              <input
-                type="checkbox"
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
+            >
+              <Checkbox
                 checked={prefs.includeTasks}
                 onChange={(e) => updatePref("includeTasks", e.target.checked)}
               />
-              {t("Include tasks", "Sertakan tugas")}
+              {t.includeTasks}
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", fontWeight: 600 }}>
-              <input
-                type="checkbox"
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
+            >
+              <Checkbox
                 checked={prefs.includeCompleted}
                 onChange={(e) => updatePref("includeCompleted", e.target.checked)}
               />
-              {t("Include completed items", "Sertakan item selesai")}
+              {t.includeCompletedItems}
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", fontWeight: 600 }}>
-              <input
-                type="checkbox"
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
+            >
+              <Checkbox
                 checked={prefs.includeNotes}
                 onChange={(e) => updatePref("includeNotes", e.target.checked)}
               />
-              {t("Include notes section", "Sertakan area catatan")}
+              {t.includeNotesSection}
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem", fontWeight: 600 }}>
-              <input
-                type="checkbox"
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+                fontWeight: 600,
+              }}
+            >
+              <Checkbox
                 checked={prefs.inkFriendly}
                 onChange={(e) => updatePref("inkFriendly", e.target.checked)}
               />
-              {t("Ink-friendly print mode", "Mode hemat tinta")}
+              {t.inkFriendlyPrintMode}
             </label>
 
             {error && (
@@ -279,7 +320,7 @@ export function PlannerStudioModal({
                 onClick={handlePdf}
               >
                 <FileText size={15} />
-                {busy === "pdf" ? t("Exporting...", "Mengekspor...") : "PDF"}
+                {busy === "pdf" ? t.exporting : "PDF"}
               </button>
               <button
                 type="button"
@@ -288,11 +329,11 @@ export function PlannerStudioModal({
                 onClick={handlePng}
               >
                 <FileImage size={15} />
-                {busy === "png" ? t("Rendering...", "Membuat...") : "PNG"}
+                {busy === "png" ? t.rendering : "PNG"}
               </button>
               <button type="button" className={styles.iconBtn} onClick={handlePrint}>
                 <Printer size={15} />
-                {t("Print", "Cetak")}
+                {t.print}
               </button>
             </div>
           </div>

@@ -9,10 +9,6 @@
   padding-bottom: 24px;
 }
 
-.scope :global(.workspace-heading) {
-  margin-bottom: 16px;
-}
-
 .optimizeSection {
   display: flex;
   flex-direction: column;

@@ -797,12 +797,8 @@
 }
 
 /* Keep the workspace compact without shrinking touch targets. */
-.workspace :global(.workspace-heading) {
-  margin: 0 0 10px;
-  padding-bottom: 0;
-}
 .workspace :global(.workspace-heading h1) {
-  margin-block: 4px;
+  margin-block-start: 4px;
 }
 
 .angleControl {
@@ -944,12 +940,6 @@
 }
 
 @media (max-width: 480px) {
-  .workspace :global(.workspace-heading h1) {
-    font-size: 25px;
-  }
-  .workspace :global(.workspace-heading) {
-    margin-bottom: 12px;
-  }
   .displaySection {
     padding: 10px 14px;
   }
@@ -978,12 +968,6 @@
 @media (min-width: 768px) and (max-height: 850px) and (pointer: fine) {
   .workspace {
     padding-top: 16px;
-  }
-  .workspace :global(.workspace-heading) {
-    margin: 0 0 8px;
-  }
-  .workspace :global(.workspace-heading h1) {
-    margin-block: 4px;
   }
   .displaySection {
     padding-block: 10px;

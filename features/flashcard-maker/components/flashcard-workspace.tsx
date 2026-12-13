@@ -527,7 +527,7 @@ export function FlashcardWorkspace() {
           <span className={styles.taglinePill}>
             <Sparkles size={14} /> {c.tagline}
           </span>
-          <h1 className={styles.heroTitle}>{c.heroTitle}</h1>
+          <h1 className={`tool-page-title ${styles.heroTitle}`}>{c.heroTitle}</h1>
           <p className={styles.heroDesc}>{c.heroDesc}</p>
           <div className={styles.heroActions}>
             <ActionButton

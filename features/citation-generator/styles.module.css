@@ -1,6 +1,7 @@
 .workspace {
   display: grid;
-  gap: 18px;
+  --workspace-row-gap: 18px;
+  gap: var(--workspace-row-gap);
   padding-bottom: 32px;
   min-width: 0;
 }
@@ -20,9 +21,6 @@
 }
 .pageHeading {
   min-width: 0;
-}
-.pageHeading :global(.workspace-heading) {
-  margin-bottom: 8px;
 }
 .pageHeading p {
   color: var(--muted);

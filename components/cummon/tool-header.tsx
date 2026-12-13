@@ -61,7 +61,7 @@ export function ToolHeader({
       {/* Heading */}
       <div className="workspace-heading">
         <div>
-          <h1>
+          <h1 className="tool-page-title">
             {heading} {icon && <span className="tool-icon">{icon}</span>}
           </h1>
         </div>

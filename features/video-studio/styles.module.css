@@ -19,7 +19,7 @@
   padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--tool-title-gap);
 }
 
 .heroHeader {
@@ -54,10 +54,6 @@
 }
 
 .heroTitle {
-  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
   margin: 0;
 }
 

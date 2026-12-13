@@ -3,7 +3,8 @@
 .shell {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  --workspace-row-gap: 18px;
+  gap: var(--workspace-row-gap);
 }
 
 @media (min-width: 768px) {

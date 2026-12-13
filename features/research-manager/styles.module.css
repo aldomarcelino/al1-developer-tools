@@ -6,12 +6,9 @@
   --res-muted: var(--muted);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  --workspace-row-gap: 14px;
+  gap: var(--workspace-row-gap);
   padding-bottom: 24px;
-}
-
-.shell :global(.workspace-heading) {
-  margin-bottom: 4px;
 }
 
 @media (min-width: 860px) {

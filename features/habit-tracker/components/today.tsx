@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, Undo2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -14,7 +15,7 @@ import {
   percentLabel,
   scheduleLabel,
   statusLabel,
-  type Translate,
+  type HabitMessages,
 } from "../lib/labels";
 import { dayKey, displayDate, firstDay, ordinal, weekStart } from "../lib/dates";
 import {
@@ -46,7 +47,7 @@ export function DateNav({
 }: {
   date: string;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onDate: (date: string) => void;
   step?: number;
 }) {
@@ -54,14 +55,14 @@ export function DateNav({
     <div className={styles.dateNav}>
       <ActionButton
         iconOnly
-        title={t("Previous", "Sebelumnya")}
+        title={t.previous}
         disabled={ordinal(date) - step < ordinal(firstDay)}
         onClick={() => onDate(dayKey(ordinal(date) - step))}
       >
         <ChevronLeft size={18} />
       </ActionButton>
       <DatePicker
-        label={t("Tracking date", "Tanggal pencatatan")}
+        label={t.trackingDate}
         min={firstDay}
         max={today}
         value={date}
@@ -69,14 +70,14 @@ export function DateNav({
       />
       <ActionButton
         iconOnly
-        title={t("Next", "Berikutnya")}
+        title={t.next}
         disabled={ordinal(date) + step > ordinal(today)}
         onClick={() => onDate(dayKey(ordinal(date) + step))}
       >
         <ChevronRight size={18} />
       </ActionButton>
       <ActionButton disabled={date === today} onClick={() => onDate(today)}>
-        {t("Today", "Hari ini")}
+        {t.today}
       </ActionButton>
     </div>
   );
@@ -95,12 +96,10 @@ function CheckRow({
   data: Workspace;
   date: string;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onRecord: RecordChange;
   onHabit: (id: string) => void;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
   const records = data.records[habit.id] ?? {};
   const entry = records[date];
   const plan = planOn(habit, date)!;
@@ -112,7 +111,7 @@ function CheckRow({
   const amount = entry?.value ?? 0;
   const unit =
     plan.metric.kind === "duration"
-      ? t("min", "mnt")
+      ? t.min
       : "unit" in plan.metric
         ? plan.metric.unit
         : "";
@@ -136,12 +135,12 @@ function CheckRow({
         <div className={styles.habitText}>
           <strong>{habit.name}</strong>
           <small>
-            {statusLabel(status, dict)}
+            {statusLabel(status, t)}
             {measured(plan.metric) &&
               "target" in plan.metric &&
               " · " + (entry?.value ?? "—") + " / " + plan.metric.target + " " + unit}
             {goal &&
-              " · " + goal.count + " / " + goal.target + " · " + scheduleLabel(plan, dict)}
+              " · " + goal.count + " / " + goal.target + " · " + scheduleLabel(plan, t)}
             {plan.time && " · " + plan.time}
           </small>
         </div>
@@ -149,7 +148,7 @@ function CheckRow({
           <div className={styles.quick}>
             <ActionButton
               iconOnly
-              title={t("Decrease", "Kurangi") + " " + habit.name}
+              title={t.decrease + " " + habit.name}
               disabled={amount === 0}
               onClick={() => adjust(-1)}
             >
@@ -157,7 +156,7 @@ function CheckRow({
             </ActionButton>
             <ActionButton
               iconOnly
-              title={t("Increase", "Tambah") + " " + habit.name}
+              title={t.increase + " " + habit.name}
               onClick={() => adjust(1)}
             >
               <Plus size={17} />
@@ -167,11 +166,7 @@ function CheckRow({
           <ActionButton
             variant={success(status) ? "secondary" : "primary"}
             iconOnly
-            title={
-              (success(status) ? t("Undo", "Urungkan") : t("Complete", "Selesaikan")) +
-              " " +
-              habit.name
-            }
+            title={(success(status) ? t.undo : t.complete) + " " + habit.name}
             aria-pressed={success(status)}
             onClick={() =>
               onRecord(habit, date, success(status) ? null : { status: "done" })
@@ -190,24 +185,19 @@ function CheckRow({
             setOpen(!open);
           }}
         >
-          {t("Log", "Catat")}
+          {t.log}
         </ActionButton>
       </div>
       {open && (
         <div className={styles.rowDetail}>
           {habit.cue && <p className={shared.hint}>{habit.cue}</p>}
           {entry?.status === "lapse" && (
-            <p className={shared.hint}>
-              {t(
-                "Lapse recorded. Your earlier progress remains.",
-                "Kekeliruan dicatat. Progres sebelumnya tetap tersimpan."
-              )}
-            </p>
+            <p className={shared.hint}>{t.lapseRecordedYourEarlierProgress}</p>
           )}
           {measured(plan.metric) && (
             <div className={styles.actions}>
               <label className={shared.field}>
-                {t("Actual value", "Nilai aktual")} {unit}
+                {t.actualValue} {unit}
                 <NumberInput
                   min={0}
                   max={100000000}
@@ -227,12 +217,12 @@ function CheckRow({
                   onRecord(habit, date, { status: "value", value: Number(input) }, note)
                 }
               >
-                {t("Record value", "Simpan nilai")}
+                {t.recordValue}
               </ActionButton>
             </div>
           )}
           <label className={shared.field}>
-            {t("Check-in note", "Catatan check-in")}
+            {t.checkInNote}
             <textarea
               rows={2}
               maxLength={500}
@@ -244,12 +234,12 @@ function CheckRow({
             <ActionButton
               onClick={() => onRecord(habit, date, entry ?? { status: "note" }, note)}
             >
-              {t("Save note", "Simpan catatan")}
+              {t.saveNote}
             </ActionButton>
             <ActionButton
               onClick={() => onRecord(habit, date, { status: "skipped" }, note)}
             >
-              {t("Skip", "Lewati")}
+              {t.skip}
             </ActionButton>
             <ActionButton
               onClick={() =>
@@ -261,9 +251,7 @@ function CheckRow({
                 )
               }
             >
-              {plan.metric.kind === "avoidance"
-                ? t("Record lapse", "Catat kekeliruan")
-                : t("Mark missed", "Tandai terlewat")}
+              {plan.metric.kind === "avoidance" ? t.recordLapse : t.markMissed}
             </ActionButton>
             {entry && (
               <ActionButton
@@ -273,11 +261,11 @@ function CheckRow({
                   setInput("");
                 }}
               >
-                {t("Clear check-in", "Hapus check-in")}
+                {t.clearCheckIn}
               </ActionButton>
             )}
             <ActionButton variant="ghost" onClick={() => onHabit(habit.id)}>
-              {t("Habit details", "Detail kebiasaan")}
+              {t.habitDetails}
             </ActionButton>
           </div>
         </div>
@@ -300,17 +288,16 @@ export default function Today({
   data: Workspace;
   date: string;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onDate: (date: string) => void;
   onAdd: () => void;
   onCalendar: () => void;
   onRecord: RecordChange;
   onHabit: (id: string) => void;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
+  const { locale } = useI18n();
   const summary = dailySummary(data.habits, data, date, today);
-  const groupNames = dayPeriods(dict);
+  const groupNames = dayPeriods(t);
   const groups = new Map<string, Habit[]>();
   for (const habit of data.habits) {
     const status = statusOn(
@@ -324,13 +311,13 @@ export default function Today({
     const plan = planOn(habit, date)!;
     const group =
       data.prefs.grouping === "category"
-        ? categoryLabel(habit.category, dict)
+        ? categoryLabel(habit.category, t)
         : data.prefs.grouping === "routine"
           ? habit.routine
           : data.prefs.grouping === "time"
             ? plan.period
             : "";
-    const key = group || t("Other habits", "Kebiasaan lain");
+    const key = group || t.otherHabits;
     groups.set(key, [...(groups.get(key) ?? []), habit]);
   }
   const order =
@@ -385,33 +372,27 @@ export default function Today({
           }}
         >
           <div>
-            <p>{displayDate(date, t("en", "id"), { dateStyle: "full" })}</p>
+            <p>{displayDate(date, locale, { dateStyle: "full" })}</p>
             <h2 id="habit-daily">
-              {data.prefs.name
-                ? t("Hello, ", "Halo, ") + data.prefs.name
-                : t("Your check-in", "Check-in kamu")}
+              {data.prefs.name ? t.hello + data.prefs.name : t.yourCheckIn}
             </h2>
             {data.prefs.intention && <p>{data.prefs.intention}</p>}
             <p>
               {summary.scheduled
-                ? t(
-                    summary.completed + " of " + summary.scheduled + " completed",
-                    summary.completed + " dari " + summary.scheduled + " selesai"
-                  )
+                ? formatMessage(t.scheduledHabitsCompleted, {
+                    completed: summary.completed,
+                    scheduled: summary.scheduled,
+                  })
                 : summary.skipped
-                  ? t("Scheduled check-ins were skipped.", "Check-in terjadwal dilewati.")
+                  ? t.scheduledCheckInsWereSkipped
                   : groups.size
-                    ? t(
-                        "Flexible goals are tracked over their full period.",
-                        "Target fleksibel dihitung selama periodenya."
-                      )
-                    : t("No check-ins scheduled.", "Tidak ada check-in terjadwal.")}
+                    ? t.flexibleGoalsAreTrackedOver
+                    : t.noCheckInsScheduled}
             </p>
             {summary.scheduled > 0 && (
               <small>
-                {t(
-                  String(summary.scheduled - summary.completed) + " remaining",
-                  String(summary.scheduled - summary.completed) + " tersisa"
+                {t.scheduledHabitsRemaining.replace("{count}", () =>
+                  String(summary.scheduled - summary.completed)
                 )}
               </small>
             )}
@@ -424,9 +405,7 @@ export default function Today({
               } as React.CSSProperties
             }
             aria-label={
-              summary.rate === null
-                ? t("No scheduled progress", "Belum ada progres terjadwal")
-                : percentLabel(summary.rate)
+              summary.rate === null ? t.noScheduledProgress : percentLabel(summary.rate)
             }
           >
             <span>{percentLabel(summary.rate)}</span>
@@ -434,20 +413,10 @@ export default function Today({
         </section>
         {!groups.size && (
           <div className={shared.panel}>
-            <p>
-              {data.habits.length
-                ? t(
-                    "Take a rest or choose a different date.",
-                    "Istirahat dulu atau pilih tanggal lain."
-                  )
-                : t(
-                    "Start with one habit you can repeat.",
-                    "Mulai dengan satu kebiasaan yang bisa kamu ulang."
-                  )}
-            </p>
+            <p>{data.habits.length ? t.takeARestOrChoose : t.startWithOneHabitYou}</p>
             <ActionButton variant="primary" onClick={onAdd}>
               <Plus size={15} />
-              {t("Add habit", "Tambah kebiasaan")}
+              {t.addHabit}
             </ActionButton>
           </div>
         )}
@@ -485,8 +454,8 @@ export default function Today({
       <aside className={styles.main}>
         <section className={shared.panel}>
           <div className={styles.heading}>
-            <h2>{t("This week", "Minggu ini")}</h2>
-            <ActionButton onClick={onCalendar}>{t("Calendar", "Kalender")}</ActionButton>
+            <h2>{t.thisWeek}</h2>
+            <ActionButton onClick={onCalendar}>{t.calendar}</ActionButton>
           </div>
           <div className={styles.miniWeek}>
             {week.map((cell) => (
@@ -496,13 +465,13 @@ export default function Today({
                 data-active={cell.key === date}
                 disabled={cell.key > today}
                 aria-label={
-                  displayDate(cell.key, t("en", "id"), { dateStyle: "full" }) +
+                  displayDate(cell.key, locale, { dateStyle: "full" }) +
                   " · " +
                   percentLabel(cell.rate)
                 }
                 onClick={() => onDate(cell.key)}
               >
-                <span>{displayDate(cell.key, t("en", "id"), { weekday: "short" })}</span>
+                <span>{displayDate(cell.key, locale, { weekday: "short" })}</span>
                 <strong>
                   {cell.scheduled ? cell.completed + "/" + cell.scheduled : "·"}
                 </strong>
@@ -512,7 +481,7 @@ export default function Today({
         </section>
         {latest.length > 0 && (
           <section className={shared.panel}>
-            <h2>{t("Current streaks", "Streak saat ini")}</h2>
+            <h2>{t.currentStreaks}</h2>
             <ul className={styles.plainList}>
               {latest.map(({ habit: h, current }) => (
                 <li key={h.id}>

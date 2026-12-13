@@ -23,7 +23,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 8px 0 28px;
+  margin: 8px 0 0;
+  /* The workspace may already supply part of the title gap through its row gap. */
+  margin-block-end: calc(var(--tool-title-gap) - var(--workspace-row-gap, 0px));
   gap: 20px;
 }
 
@@ -35,12 +37,16 @@
   text-transform: uppercase;
 }
 
-.workspace-heading h1 {
-  font-size: clamp(28px, 3.3vw, 48px);
+.tool-page-title {
+  font-family: var(--font-ui);
+  font-size: clamp(26px, 2.6vw, 38px);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.065em;
-  margin: 12px 0;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+
+.workspace-heading h1 {
+  margin: 12px 0 0;
   display: flex;
   align-items: center;
   gap: 14px;

@@ -87,7 +87,7 @@ function Landing({
           <Layers3 size={18} aria-hidden="true" />
           {labels.title}
         </p>
-        <h1>{labels.headline}</h1>
+        <h1 className="tool-page-title">{labels.headline}</h1>
         <p className={styles.heroDescription}>{labels.description}</p>
         <div className={styles.actions}>
           <ActionButton variant="primary" onClick={onCreate}>
@@ -715,7 +715,7 @@ export function CarouselWorkspace() {
                 <ArrowLeft size={19} aria-hidden="true" />
               </ActionButton>
               <div className={styles.projectTitle}>
-                <h1 ref={welcome} tabIndex={-1}>
+                <h1 className="tool-page-title" ref={welcome} tabIndex={-1}>
                   {labels.title}
                 </h1>
                 <input

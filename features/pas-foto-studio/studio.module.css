@@ -1,12 +1,9 @@
 .shell {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  --workspace-row-gap: 16px;
+  gap: var(--workspace-row-gap);
   padding-bottom: 24px;
-}
-
-.shell :global(.workspace-heading) {
-  margin-bottom: 4px;
 }
 
 @media (min-width: 860px) {

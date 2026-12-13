@@ -1,20 +1,19 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useState } from "react";
 import { LayoutTemplate, X } from "lucide-react";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import { PLANNER_TEMPLATES, type PlannerTemplateDef } from "../lib/templates";
 import styles from "../styles.module.css";
 
 export function TemplatesModal({
-  locale,
   t,
   hasExistingData,
   onApplyTemplate,
   onClose,
 }: {
-  locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   hasExistingData: boolean;
   onApplyTemplate: (template: PlannerTemplateDef, mode: "merge" | "replace") => void;
   onClose: () => void;
@@ -23,14 +22,33 @@ export function TemplatesModal({
   const [mode, setMode] = useState<"merge" | "replace">("merge");
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Planner Templates", "Template Planner")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.plannerTemplates}
+    >
       <div className={`${styles.modalCard} ${styles.modalWide}`}>
         <div className={styles.sectionHeader}>
-          <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800, display: "flex", alignItems: "center", gap: 8 }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: "1.15rem",
+              fontWeight: 800,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
             <LayoutTemplate size={18} color="var(--palette-orange)" />
-            {t("Planner Template Gallery", "Galeri Template Planner")}
+            {t.plannerTemplateGallery}
           </h2>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
@@ -44,7 +62,7 @@ export function TemplatesModal({
         >
           {PLANNER_TEMPLATES.map((tpl) => {
             const isSelected = selected?.id === tpl.id;
-            const highlights = locale === "id" ? tpl.highlightsId : tpl.highlights;
+            const { name, description, highlights } = t.templateCards[tpl.id];
             return (
               <button
                 key={tpl.id}
@@ -54,9 +72,7 @@ export function TemplatesModal({
                   textAlign: "left",
                   padding: 14,
                   borderRadius: 16,
-                  border: isSelected
-                    ? "2px solid var(--ink)"
-                    : "1px solid var(--border)",
+                  border: isSelected ? "2px solid var(--ink)" : "1px solid var(--border)",
                   background: isSelected
                     ? "var(--control-hover-bg)"
                     : "var(--surface-inset)",
@@ -78,11 +94,18 @@ export function TemplatesModal({
                     }}
                   />
                   <strong style={{ fontSize: "0.94rem" }}>
-                    {locale === "id" ? tpl.nameId : tpl.name}
+                    {name}
                   </strong>
                 </div>
-                <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--muted)", lineHeight: 1.4 }}>
-                  {locale === "id" ? tpl.descriptionId : tpl.description}
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.8rem",
+                    color: "var(--muted)",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {description}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {highlights.map((h) => (
@@ -110,31 +133,27 @@ export function TemplatesModal({
               gap: 12,
             }}
           >
-            <div>
+            <div className={styles.label}>
               <strong>
-                {t("Apply", "Terapkan")}: {locale === "id" ? selected.nameId : selected.name}
+                {t.apply}: {t.templateCards[selected.id].name}
               </strong>
               {hasExistingData && (
-                <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: "0.82rem" }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <input
-                      type="radio"
-                      name="tpl-mode"
-                      checked={mode === "merge"}
-                      onChange={() => setMode("merge")}
-                    />
-                    {t("Add to existing schedule", "Tambahkan ke jadwal saat ini")}
-                  </label>
-                  <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <input
-                      type="radio"
-                      name="tpl-mode"
-                      checked={mode === "replace"}
-                      onChange={() => setMode("replace")}
-                    />
-                    {t("Replace current tasks & blocks", "Ganti tugas & jadwal saat ini")}
-                  </label>
-                </div>
+                <CustomSelect
+                  variant="basic"
+                  ariaLabel={t.howToApplyTemplate}
+                  value={mode}
+                  onChange={(value) => setMode(value as "merge" | "replace")}
+                  options={[
+                    {
+                      value: "merge",
+                      label: t.addToExistingSchedule,
+                    },
+                    {
+                      value: "replace",
+                      label: t.replaceCurrentTasksBlocks,
+                    },
+                  ]}
+                />
               )}
             </div>
             <button
@@ -145,7 +164,7 @@ export function TemplatesModal({
                 onClose();
               }}
             >
-              {t("Confirm & Apply", "Konfirmasi & Terapkan")}
+              {t.confirmApply}
             </button>
           </div>
         )}

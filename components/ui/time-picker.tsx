@@ -43,6 +43,7 @@ export function TimePicker({
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [portal, setPortal] = useState<Element | null>(null);
   const [position, setPosition] = useState<{
     top: number;
     left: number;
@@ -56,6 +57,16 @@ export function TimePicker({
     [describedBy, hint ? `${inputId}-hint` : "", error ? `${inputId}-error` : ""]
       .filter(Boolean)
       .join(" ") || undefined;
+
+  function show() {
+    setPortal(
+      trigger.current?.closest(
+        'dialog, [role="dialog"][aria-modal="true"], :fullscreen'
+      ) ?? document.body
+    );
+    setPosition(null);
+    setOpen(true);
+  }
 
   function close() {
     setOpen(false);
@@ -149,8 +160,7 @@ export function TimePicker({
               !props.readOnly
             ) {
               event.preventDefault();
-              setPosition(null);
-              setOpen(true);
+              show();
             }
           }}
         />
@@ -163,15 +173,13 @@ export function TimePicker({
           aria-haspopup="dialog"
           aria-expanded={expanded}
           aria-controls={expanded ? `${inputId}-popup` : undefined}
-          onClick={() => {
-            setPosition(null);
-            setOpen((current) => !current);
-          }}
+          onClick={() => (expanded ? close() : show())}
         >
           <Clock3 size={17} aria-hidden="true" />
         </button>
       </div>
       {expanded &&
+        portal &&
         createPortal(
           <div
             ref={popup}
@@ -285,7 +293,7 @@ export function TimePicker({
               </ActionButton>
             </div>
           </div>,
-          document.body
+          portal
         )}
       {hint ? (
         <p className={styles.hint} id={`${inputId}-hint`}>

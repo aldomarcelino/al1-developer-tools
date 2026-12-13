@@ -12,10 +12,6 @@
   }
 }
 
-.scope :global(.workspace-heading) {
-  margin-bottom: 16px;
-}
-
 .container {
   flex: 1;
   display: flex;

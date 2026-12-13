@@ -4,7 +4,8 @@
   padding: 20px 16px 48px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  --workspace-row-gap: 18px;
+  gap: var(--workspace-row-gap);
 }
 
 .card {

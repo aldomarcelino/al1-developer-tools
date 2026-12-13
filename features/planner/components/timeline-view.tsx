@@ -15,7 +15,7 @@ import {
   type BlockOccurrence,
 } from "../lib/engine";
 import { contrastForeground, type Category } from "../lib/model";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import styles from "../styles.module.css";
 
 const PX_PER_HOUR = 60;
@@ -58,7 +58,7 @@ export function TimelineView({
   snapMinutes: 5 | 15 | 30 | 60;
   timeZone: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   occurrences: BlockOccurrence[];
   categories: Category[];
   onSelectDate: (date: string) => void;
@@ -201,7 +201,7 @@ export function TimelineView({
             className={styles.iconBtn}
             style={{ padding: "3px 7px", minHeight: 26, fontSize: "0.7rem" }}
             onClick={() => setShowFullDay((v) => !v)}
-            title={t("Toggle full 24h hours", "Ubah tampilan 24 jam")}
+            title={t.toggleFull24hHours}
           >
             {showFullDay ? "24h" : `${workStartHour}-${workEndHour}`}
           </button>
@@ -237,7 +237,7 @@ export function TimelineView({
       {/* All-day row */}
       <div className={styles.allDayStrip} style={{ gridTemplateColumns: colTemplate }}>
         <div className={styles.timelineHeaderCorner} style={{ fontSize: "0.68rem" }}>
-          {t("All day", "Seharian")}
+          {t.allDay}
         </div>
         {days.map((d) => {
           const allDayOccs = (occByDay.get(d) ?? []).filter((o) => o.allDay);
@@ -387,7 +387,7 @@ export function TimelineView({
                       <button
                         type="button"
                         data-action="complete"
-                        aria-label={t("Toggle complete", "Ubah status selesai")}
+                        aria-label={t.toggleComplete}
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleCompleteOccurrence(occ);
@@ -417,7 +417,7 @@ export function TimelineView({
                         </span>
                         {occ.isRecurring && <Repeat size={11} />}
                         {occ.hasConflict && (
-                          <span title={t("Overlapping schedule", "Jadwal tumpang tindih")}>
+                          <span title={t.overlappingSchedule}>
                             <AlertTriangle size={11} />
                           </span>
                         )}
@@ -425,7 +425,7 @@ export function TimelineView({
                     )}
                     <div
                       className={styles.resizeHandle}
-                      title={t("Drag to resize", "Seret untuk ubah durasi")}
+                      title={t.dragToResize}
                       onPointerDown={(e) => {
                         e.stopPropagation();
                         activePointerRef.current = {

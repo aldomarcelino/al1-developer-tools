@@ -25,7 +25,6 @@ import {
   scheduleLabel,
   statusLabel,
   templateMeta,
-  type Translate,
 } from "../lib/labels";
 import { ordinal, trackingDay, validDay, weekday } from "../lib/dates";
 import { eligible, metrics, planOn, scheduled, statusOn } from "../lib/engine";
@@ -53,18 +52,17 @@ const ChallengeBoard = lazy(() =>
 );
 const ShareCard = lazy(() => import("./review").then((m) => ({ default: m.ShareCard })));
 const views = [
-  { id: "today", en: "Today", idLabel: "Hari Ini", icon: CircleCheck },
-  { id: "calendar", en: "Calendar", idLabel: "Kalender", icon: CalendarDays },
-  { id: "insights", en: "Insights", idLabel: "Analisis", icon: ChartNoAxesCombined },
-  { id: "habits", en: "Habits", idLabel: "Kebiasaan", icon: ListChecks },
-  { id: "settings", en: "Settings", idLabel: "Pengaturan", icon: Settings2 },
+  { id: "today", icon: CircleCheck },
+  { id: "calendar", icon: CalendarDays },
+  { id: "insights", icon: ChartNoAxesCombined },
+  { id: "habits", icon: ListChecks },
+  { id: "settings", icon: Settings2 },
 ] as const;
 type View = (typeof views)[number]["id"];
 
 export function HabitWorkspace() {
-  const { locale, t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const { t: i18n } = useI18n();
+  const t = i18n.habitTracker;
   const { data, state, update } = useHabitStore();
   const [instant, setInstant] = useState<Date | null>(null);
   const [selectedDate, setSelectedDate] = useState("");
@@ -115,7 +113,7 @@ export function HabitWorkspace() {
   };
   function createFromTemplate(index: number): Habit {
     const meta = templateMeta[index];
-    const text = dict.templates[index];
+    const text = t.templates[index];
     const habit = newHabit(today);
     const metric = meta.metric ?? { kind: "binary" };
     return {
@@ -236,12 +234,12 @@ export function HabitWorkspace() {
             .map((h) => ({ id: h.id, name: h.name, time: h.reminder })),
           {
             id: "daily",
-            name: t("Daily check-in", "Check-in harian"),
+            name: t.dailyCheckIn,
             time: data.prefs.dailyReminder,
           },
           {
             id: "weekly",
-            name: t("Weekly review", "Tinjauan mingguan"),
+            name: t.weeklyReview,
             time:
               weekday(ordinal(today)) === data.prefs.weekStart
                 ? data.prefs.weeklyReminder
@@ -264,48 +262,29 @@ export function HabitWorkspace() {
         icon={<ListChecks size={24} />}
       />
       <div className={styles.intro}>
-        <p>
-          {t(
-            "Small habits. Visible progress. Better every day.",
-            "Kebiasaan kecil. Progres terlihat. Lebih baik setiap hari."
-          )}
-        </p>
+        <p>{t.smallHabitsVisibleProgressBetter}</p>
         {state !== "loading" && (
           <span role="status">
             {state === "saved"
-              ? t("Saved on this device", "Tersimpan di perangkat ini")
+              ? t.savedOnThisDevice
               : state === "saving"
-                ? t("Saving…", "Menyimpan…")
-                : t("Local storage needs attention", "Penyimpanan lokal perlu diperiksa")}
+                ? t.saving
+                : t.localStorageNeedsAttention}
           </span>
         )}
       </div>
       {(state === "error" || state === "corrupt" || state === "conflict") && (
         <div role="alert" className={styles.storageError}>
           {state === "conflict"
-            ? t(
-                "Another tab saved a newer version. Back up this tab before reloading.",
-                "Tab lain menyimpan versi baru. Cadangkan tab ini sebelum memuat ulang."
-              )
+            ? t.anotherTabSavedANewer
             : state === "corrupt"
-              ? t(
-                  "Saved data could not be read. Restore a backup or explicitly clear local data in Settings.",
-                  "Data lokal tidak dapat dibaca. Pulihkan cadangan atau hapus data lokal dari Pengaturan."
-                )
-              : t(
-                  "Changes may only be available in this tab. Download a backup in Settings.",
-                  "Perubahan mungkin hanya tersedia di tab ini. Unduh cadangan dari Pengaturan."
-                )}
-          <ActionButton onClick={() => tView("settings")}>
-            {t("Settings", "Pengaturan")}
-          </ActionButton>
+              ? t.savedDataCouldNotBe
+              : t.changesMayOnlyBeAvailable}
+          <ActionButton onClick={() => tView("settings")}>{t.settings}</ActionButton>
         </div>
       )}
       <div className={styles.topbar}>
-        <nav
-          className={styles.nav}
-          aria-label={t("Habit Tracker views", "Tampilan Habit Tracker")}
-        >
+        <nav className={styles.nav} aria-label={t.habitTrackerViews}>
           {views.map((item) => (
             <button
               type="button"
@@ -314,7 +293,7 @@ export function HabitWorkspace() {
               onClick={() => tView(item.id)}
             >
               <item.icon size={17} aria-hidden="true" />
-              {t(item.en, item.idLabel)}
+              {t.views[item.id]}
             </button>
           ))}
         </nav>
@@ -324,21 +303,19 @@ export function HabitWorkspace() {
           onClick={add}
         >
           <Plus size={16} />
-          {t("Add habit", "Tambah kebiasaan")}
+          {t.addHabit}
         </ActionButton>
       </div>
       {state === "loading" || !today ? (
-        <p role="status">{t("Loading your habits…", "Memuat kebiasaan…")}</p>
+        <p role="status">{t.loadingYourHabits}</p>
       ) : (
-        <Suspense
-          fallback={<p role="status">{t("Loading view…", "Memuat tampilan…")}</p>}
-        >
+        <Suspense fallback={<p role="status">{t.loadingView}</p>}>
           {view === "today" && (
             <div className={styles.main}>
               {!data.prefs.onboarded && !data.habits.length && onboarding === 0 && (
                 <div className={styles.actions}>
                   <ActionButton onClick={() => setOnboarding(1)}>
-                    {t("Set up with suggestions", "Mulai dengan saran")}
+                    {t.setUpWithSuggestions}
                   </ActionButton>
                   <ActionButton
                     variant="ghost"
@@ -346,7 +323,7 @@ export function HabitWorkspace() {
                       update((p) => ({ ...p, prefs: { ...p.prefs, onboarded: true } }))
                     }
                   >
-                    {t("Skip setup", "Lewati pengaturan")}
+                    {t.skipSetup}
                   </ActionButton>
                 </div>
               )}
@@ -355,10 +332,10 @@ export function HabitWorkspace() {
                   <div className={styles.heading}>
                     <h2>
                       {onboarding === 1
-                        ? t("Choose a goal", "Pilih tujuan")
+                        ? t.chooseAGoal
                         : onboarding === 2
-                          ? t("Pick habits", "Pilih kebiasaan")
-                          : t("Start tracking", "Mulai mencatat")}
+                          ? t.pickHabits
+                          : t.startTracking}
                     </h2>
                     <ActionButton
                       onClick={() => {
@@ -366,7 +343,7 @@ export function HabitWorkspace() {
                         update((p) => ({ ...p, prefs: { ...p.prefs, onboarded: true } }));
                       }}
                     >
-                      {t("Skip", "Lewati")}
+                      {t.skip}
                     </ActionButton>
                   </div>
                   {onboarding === 1 && (
@@ -377,14 +354,14 @@ export function HabitWorkspace() {
                           aria-pressed={goal === id}
                           onClick={() => setGoal(id)}
                         >
-                          {categoryLabel(id, dict)}
+                          {categoryLabel(id, t)}
                         </ActionButton>
                       ))}
                       <ActionButton
                         aria-pressed={goal === "custom"}
                         onClick={() => setGoal("custom")}
                       >
-                        {t("Custom goal", "Tujuan khusus")}
+                        {t.customGoal}
                       </ActionButton>
                     </div>
                   )}
@@ -393,7 +370,7 @@ export function HabitWorkspace() {
                       {templateMeta
                         .map((template, index) => ({
                           template,
-                          name: dict.templates[index].name,
+                          name: t.templates[index].name,
                           index,
                         }))
                         .sort(
@@ -423,33 +400,28 @@ export function HabitWorkspace() {
                           add();
                         }}
                       >
-                        {t("Create custom habit", "Buat kebiasaan sendiri")}
+                        {t.createCustomHabit}
                       </ActionButton>
                     </div>
                   )}
                   {onboarding === 3 && (
                     <div className={styles.main}>
                       <CustomSelect
-                        label={t("Starting schedule", "Jadwal awal")}
+                        label={t.startingSchedule}
                         value={targetCount}
                         onChange={setTargetCount}
                         options={[
-                          { value: "daily", label: t("Every day", "Setiap hari") },
-                          { value: "weekdays", label: t("Weekdays", "Hari kerja") },
+                          { value: "daily", label: t.everyDay },
+                          { value: "weekdays", label: t.weekdays },
                         ]}
                       />
-                      <p className={shared.hint}>
-                        {t(
-                          "You can adjust suggested targets after adding the habits.",
-                          "Target saran bisa disesuaikan setelah kebiasaan ditambahkan."
-                        )}
-                      </p>
+                      <p className={shared.hint}>{t.youCanAdjustSuggestedTargets}</p>
                     </div>
                   )}
                   <div className={styles.actions}>
                     {onboarding > 1 && (
                       <ActionButton onClick={() => setOnboarding(onboarding - 1)}>
-                        {t("Back", "Kembali")}
+                        {t.back}
                       </ActionButton>
                     )}
                     <ActionButton
@@ -465,19 +437,14 @@ export function HabitWorkspace() {
                           : setOnboarding(onboarding + 1)
                       }
                     >
-                      {onboarding === 3
-                        ? t("Start tracking", "Mulai mencatat")
-                        : t("Continue", "Lanjut")}
+                      {onboarding === 3 ? t.startTracking : t.continue}
                     </ActionButton>
                   </div>
                 </section>
               )}
               {pendingReminders.length > 0 && (
-                <section
-                  className={shared.panel}
-                  aria-label={t("Reminders", "Pengingat")}
-                >
-                  <h2>{t("Reminders", "Pengingat")}</h2>
+                <section className={shared.panel} aria-label={t.reminders}>
+                  <h2>{t.reminders}</h2>
                   <ul className={styles.plainList}>
                     {pendingReminders.map((r) => (
                       <li key={r.id}>
@@ -490,7 +457,7 @@ export function HabitWorkspace() {
                             }))
                           }
                         >
-                          {t("Snooze 10 min", "Tunda 10 mnt")}
+                          {t.snooze10Min}
                         </ActionButton>
                       </li>
                     ))}
@@ -560,21 +527,19 @@ export function HabitWorkspace() {
                         <div className={styles.heading}>
                           <h2>{focused.name}</h2>
                           <ActionButton onClick={() => setDetail("")}>
-                            {t("All habits", "Semua kebiasaan")}
+                            {t.allHabits}
                           </ActionButton>
                         </div>
                         <p>
                           {[
-                            categoryLabel(focused.category, dict),
+                            categoryLabel(focused.category, t),
                             focused.routine,
-                            scheduleLabel(plan, dict),
-                            statusLabel(status, dict),
+                            scheduleLabel(plan, t),
+                            statusLabel(status, t),
                             "target" in plan.metric
                               ? plan.metric.target +
                                 " " +
-                                ("unit" in plan.metric
-                                  ? plan.metric.unit
-                                  : t("min", "mnt"))
+                                ("unit" in plan.metric ? plan.metric.unit : t.min)
                               : "",
                           ]
                             .filter(Boolean)
@@ -584,33 +549,33 @@ export function HabitWorkspace() {
                         {focused.cue && <p>{focused.cue}</p>}
                         <dl className={styles.statLine}>
                           <div>
-                            <dt>{t("Current streak", "Streak saat ini")}</dt>
+                            <dt>{t.currentStreak}</dt>
                             <dd>{stats.current}</dd>
                           </div>
                           <div>
-                            <dt>{t("Longest streak", "Streak terpanjang")}</dt>
+                            <dt>{t.longestStreak}</dt>
                             <dd>{stats.longest}</dd>
                           </div>
                           <div>
-                            <dt>{t("Previous streak", "Streak sebelumnya")}</dt>
+                            <dt>{t.previousStreak}</dt>
                             <dd>{stats.previous}</dd>
                           </div>
                           <div>
-                            <dt>{t("Consistency", "Konsistensi")}</dt>
+                            <dt>{t.consistency}</dt>
                             <dd>{percentLabel(stats.rate ?? stats.periodRate)}</dd>
                           </div>
                           <div>
-                            <dt>{t("Successful check-ins", "Check-in berhasil")}</dt>
+                            <dt>{t.successfulCheckIns}</dt>
                             <dd>{stats.completed}</dd>
                           </div>
                           <div>
-                            <dt>{t("Successful periods", "Periode berhasil")}</dt>
+                            <dt>{t.successfulPeriods}</dt>
                             <dd>{stats.achievedPeriods}</dd>
                           </div>
                         </dl>
                         <div className={styles.actions}>
                           <ActionButton onClick={() => setEditor(focused)}>
-                            {t("Edit habit", "Edit kebiasaan")}
+                            {t.editHabit}
                           </ActionButton>
                           <ActionButton
                             onClick={() => {
@@ -618,7 +583,7 @@ export function HabitWorkspace() {
                               setCalendarHabit(focused.id);
                             }}
                           >
-                            {t("Annual heatmap", "Peta tahunan")}
+                            {t.annualHeatmap}
                           </ActionButton>
                           <ActionButton
                             onClick={() =>
@@ -628,15 +593,13 @@ export function HabitWorkspace() {
                               )
                             }
                           >
-                            {plan.state === "active"
-                              ? t("Pause habit", "Jeda kebiasaan")
-                              : t("Resume habit", "Lanjutkan kebiasaan")}
+                            {plan.state === "active" ? t.pauseHabit : t.resumeHabit}
                           </ActionButton>
                           {plan.state !== "archived" && (
                             <ActionButton
                               onClick={() => changeState(focused, "archived")}
                             >
-                              {t("Archive", "Arsipkan")}
+                              {t.archive}
                             </ActionButton>
                           )}
                           <ActionButton
@@ -648,7 +611,7 @@ export function HabitWorkspace() {
                                 id: copy.id,
                                 createdAt: copy.createdAt,
                                 updatedAt: copy.updatedAt,
-                                name: focused.name.slice(0, 61) + t(" copy", " salinan"),
+                                name: focused.name.slice(0, 61) + t.copy,
                                 plans: [
                                   {
                                     ...plan,
@@ -661,53 +624,35 @@ export function HabitWorkspace() {
                               });
                             }}
                           >
-                            {t("Duplicate", "Duplikat")}
+                            {t.duplicate}
                           </ActionButton>
                           <ActionButton
                             variant="danger"
                             onClick={() => setRemove(focused)}
                           >
-                            {t("Delete", "Hapus")}
+                            {t.delete}
                           </ActionButton>
                         </div>
                         {plan.metric.kind === "duration" && (
                           <p className={shared.hint}>
-                            {t("Track time with ", "Ukur waktu dengan ")}
+                            {t.trackTimeWith}
                             <Link href="/tools/pomodoro">Pomodoro</Link> ·{" "}
                             <Link href="/tools/timer">Timer</Link> ·{" "}
                             <Link href="/tools/stopwatch">Stopwatch</Link>
-                            {t(
-                              ", then enter the minutes in your check-in.",
-                              ", lalu masukkan menit pada check-in."
-                            )}
+                            {t.thenEnterTheMinutesIn}
                           </p>
                         )}
                       </section>
                       {data.prefs.celebrations && stats.completed > 0 && (
                         <section className={shared.panel}>
-                          <h2>{t("Milestones", "Pencapaian")}</h2>
+                          <h2>{t.milestones}</h2>
                           <ul className={styles.legend}>
                             {[
-                              [
-                                stats.completed >= 1,
-                                t("First check-in", "Check-in pertama"),
-                              ],
-                              [
-                                stats.achievedPeriods >= 1,
-                                t("First target period", "Target periode pertama"),
-                              ],
-                              [
-                                stats.longest >= 7,
-                                t("7 in a row", "7 kali berturut-turut"),
-                              ],
-                              [
-                                stats.longest >= 30,
-                                t("30 in a row", "30 kali berturut-turut"),
-                              ],
-                              [
-                                stats.completed >= 100,
-                                t("100 check-ins", "100 check-in"),
-                              ],
+                              [stats.completed >= 1, t.firstCheckIn],
+                              [stats.achievedPeriods >= 1, t.firstTargetPeriod],
+                              [stats.longest >= 7, t.label7InARow],
+                              [stats.longest >= 30, t.label30InARow],
+                              [stats.completed >= 100, t.label100CheckIns],
                             ].map(
                               ([earned, label]) =>
                                 earned && (
@@ -721,11 +666,9 @@ export function HabitWorkspace() {
                         </section>
                       )}
                       <section className={shared.panel}>
-                        <h2>{t("Check-in history", "Riwayat check-in")}</h2>
+                        <h2>{t.checkInHistory}</h2>
                         {!history.length && (
-                          <p className={shared.hint}>
-                            {t("No records yet.", "Belum ada catatan.")}
-                          </p>
+                          <p className={shared.hint}>{t.noRecordsYet}</p>
                         )}
                         <ul className={styles.plainList}>
                           {history.slice(0, historyCount).map(([day, entry]) => (
@@ -734,7 +677,7 @@ export function HabitWorkspace() {
                                 {day} ·{" "}
                                 {statusLabel(
                                   statusOn(focused, records, day, today, data.vacations),
-                                  dict
+                                  t
                                 )}{" "}
                                 {entry.value ?? ""}
                                 {entry.note && <p>{entry.note}</p>}
@@ -743,7 +686,7 @@ export function HabitWorkspace() {
                                 disabled={day > today}
                                 onClick={() => openDate(day)}
                               >
-                                {t("Open day", "Buka hari")}
+                                {t.openDay}
                               </ActionButton>
                             </li>
                           ))}
@@ -752,7 +695,7 @@ export function HabitWorkspace() {
                           <ActionButton
                             onClick={() => setHistoryCount(historyCount + 14)}
                           >
-                            {t("More records", "Catatan lainnya")}
+                            {t.moreRecords}
                           </ActionButton>
                         )}
                       </section>
@@ -763,14 +706,9 @@ export function HabitWorkspace() {
               ) : (
                 <>
                   <section className={shared.panel}>
-                    <h2>{t("Manage habits", "Kelola kebiasaan")}</h2>
+                    <h2>{t.manageHabits}</h2>
                     {!data.habits.length && (
-                      <p className={shared.hint}>
-                        {t(
-                          "Create a habit or make a template your own.",
-                          "Buat kebiasaan atau sesuaikan template."
-                        )}
-                      </p>
+                      <p className={shared.hint}>{t.createAHabitOrMake}</p>
                     )}
                     <ul className={styles.plainList}>
                       {data.habits.map((h, i) => {
@@ -791,12 +729,12 @@ export function HabitWorkspace() {
                                   {h.name}
                                 </button>
                                 <small>
-                                  {scheduleLabel(plan, dict)} ·{" "}
+                                  {scheduleLabel(plan, t)} ·{" "}
                                   {plan.state === "paused"
-                                    ? t("Paused", "Dijeda")
+                                    ? t.paused
                                     : plan.state === "archived"
-                                      ? t("Archived", "Diarsipkan")
-                                      : t("Active", "Aktif")}
+                                      ? t.archived
+                                      : t.active}
                                   {h.routine ? " · " + h.routine : ""}
                                 </small>
                               </div>
@@ -804,7 +742,7 @@ export function HabitWorkspace() {
                             <div className={styles.actions}>
                               <ActionButton
                                 iconOnly
-                                title={t("Move up", "Naikkan") + " " + h.name}
+                                title={t.moveUp + " " + h.name}
                                 disabled={i === 0}
                                 onClick={() => move(h.id, -1)}
                               >
@@ -812,7 +750,7 @@ export function HabitWorkspace() {
                               </ActionButton>
                               <ActionButton
                                 iconOnly
-                                title={t("Move down", "Turunkan") + " " + h.name}
+                                title={t.moveDown + " " + h.name}
                                 disabled={i === data.habits.length - 1}
                                 onClick={() => move(h.id, 1)}
                               >
@@ -825,10 +763,10 @@ export function HabitWorkspace() {
                     </ul>
                   </section>
                   <section className={shared.panel}>
-                    <h2>{t("Habit templates", "Template kebiasaan")}</h2>
+                    <h2>{t.habitTemplates}</h2>
                     <div className={styles.templates}>
                       {templateMeta.map((_, i) => {
-                        const name = dict.templates[i].name;
+                        const name = t.templates[i].name;
                         return (
                           <ActionButton
                             disabled={data.habits.length >= 100}
@@ -857,15 +795,9 @@ export function HabitWorkspace() {
       <ConfirmDialog
         open={!!remove}
         onClose={() => setRemove(null)}
-        title={t(
-          "Permanently delete this habit?",
-          "Hapus kebiasaan ini secara permanen?"
-        )}
-        confirmLabel={t("Delete habit", "Hapus kebiasaan")}
-        description={t(
-          "Its entire check-in history will be removed. Archive it to keep the records.",
-          "Semua riwayat check-in akan dihapus. Arsipkan untuk menyimpan riwayat."
-        )}
+        title={t.permanentlyDeleteThisHabit}
+        confirmLabel={t.deleteHabit}
+        description={t.itsEntireCheckInHistory}
         onConfirm={() => {
           if (remove) {
             update((p) => {

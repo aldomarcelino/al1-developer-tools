@@ -1,5 +1,7 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
+import { TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import {
   Calendar,
@@ -21,13 +23,8 @@ import {
   monthGridDates,
   parsePlainDate,
 } from "../lib/dates";
-import { categoryLabel, type Translate } from "../lib/labels";
-import {
-  CURATED_PALETTE,
-  makeId,
-  type Category,
-  type PlannerTask,
-} from "../lib/model";
+import { categoryLabel, type PlannerMessages } from "../lib/labels";
+import { CURATED_PALETTE, makeId, type Category, type PlannerTask } from "../lib/model";
 import { CompactEmptyState } from "./empty-state";
 import styles from "../styles.module.css";
 
@@ -55,7 +52,7 @@ export function LeftSidebar({
   todayStr: string;
   weekStartsOn: 0 | 1;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   categories: Category[];
   tasks: PlannerTask[];
   scheduledDatesSet: Set<string>;
@@ -72,15 +69,17 @@ export function LeftSidebar({
 }) {
   const [miniMonthAnchor, setMiniMonthAnchor] = useState(anchorDate);
   const [inboxDraft, setInboxDraft] = useState("");
-  const [inboxSort, setInboxSort] = useState<"created" | "priority" | "duration">("created");
+  const [inboxSort, setInboxSort] = useState<"created" | "priority" | "duration">(
+    "created"
+  );
   const [newCatName, setNewCatName] = useState("");
   const [showCatForm, setShowCatForm] = useState(false);
 
   const pd = parsePlainDate(miniMonthAnchor);
   const cells = monthGridDates(pd.year, pd.month, weekStartsOn);
-  const dayHeads = cells.slice(0, 7).map((c) =>
-    formatDateLabel(c.date, locale, { weekday: "narrow" })
-  );
+  const dayHeads = cells
+    .slice(0, 7)
+    .map((c) => formatDateLabel(c.date, locale, { weekday: "narrow" }));
 
   const inboxTasks = tasks
     .filter(
@@ -133,7 +132,7 @@ export function LeftSidebar({
               type="button"
               className={styles.iconBtn}
               style={{ padding: "3px 6px", minHeight: 26 }}
-              aria-label={t("Previous month", "Bulan sebelumnya")}
+              aria-label={t.previousMonth}
               onClick={() => setMiniMonthAnchor((d) => addMonths(d, -1))}
             >
               <ChevronLeft size={14} />
@@ -142,7 +141,7 @@ export function LeftSidebar({
               type="button"
               className={styles.iconBtn}
               style={{ padding: "3px 6px", minHeight: 26 }}
-              aria-label={t("Next month", "Bulan berikutnya")}
+              aria-label={t.nextMonth}
               onClick={() => setMiniMonthAnchor((d) => addMonths(d, 1))}
             >
               <ChevronRight size={14} />
@@ -180,36 +179,42 @@ export function LeftSidebar({
           onClick={onJumpToday}
         >
           <Calendar size={14} />
-          {t("Today", "Hari Ini")}
+          {t.today}
         </button>
       </div>
 
       {/* Task Inbox */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Inbox size={13} />
-            {t("Task Inbox", "Kotak Masuk")} ({inboxTasks.length})
-          </h3>
-          <select
-            className={styles.select}
-            style={{ width: "auto", minHeight: 26, padding: "2px 6px", fontSize: "0.72rem" }}
-            aria-label={t("Sort inbox", "Urutkan kotak masuk")}
-            value={inboxSort}
-            onChange={(e) => setInboxSort(e.target.value as "created" | "priority" | "duration")}
+          <h3
+            className={styles.sectionTitle}
+            style={{ display: "flex", alignItems: "center", gap: 6 }}
           >
-            <option value="created">{t("Newest", "Terbaru")}</option>
-            <option value="priority">{t("Priority", "Prioritas")}</option>
-            <option value="duration">{t("Duration", "Durasi")}</option>
-          </select>
+            <Inbox size={13} />
+            {t.taskInbox} ({inboxTasks.length})
+          </h3>
+          <CustomSelect
+            variant="basic"
+            value={inboxSort}
+            onChange={(value) =>
+              setInboxSort(value as "created" | "priority" | "duration")
+            }
+            ariaLabel={t.sortInbox}
+            options={[
+              { value: "created", label: t.newest },
+              { value: "priority", label: t.priority },
+              { value: "duration", label: t.duration },
+            ]}
+            className={styles.compactSelect}
+          />
         </div>
 
         <div style={{ display: "flex", gap: 6 }}>
-          <input
+          <TextField
+            variant="basic"
             type="text"
-            className={styles.input}
-            placeholder={t("Capture unscheduled task...", "Catat tugas cepat...")}
-            aria-label={t("Capture unscheduled task", "Catat tugas cepat")}
+            placeholder={t.captureTaskPlaceholder}
+            aria-label={t.captureUnscheduledTask}
             value={inboxDraft}
             onChange={(e) => setInboxDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -219,11 +224,12 @@ export function LeftSidebar({
                 submitInbox();
               }
             }}
+            fieldClassName={styles.inlineField}
           />
           <button
             type="button"
             className={styles.iconBtn}
-            aria-label={t("Add to inbox", "Tambah ke kotak masuk")}
+            aria-label={t.addToInbox}
             onClick={submitInbox}
           >
             <Plus size={15} />
@@ -232,14 +238,19 @@ export function LeftSidebar({
 
         {inboxTasks.length === 0 ? (
           <CompactEmptyState
-            title={t("Inbox is clear", "Kotak masuk kosong")}
-            description={t(
-              "Capture ideas here and drag them onto the calendar.",
-              "Catat ide di sini lalu seret ke kalender."
-            )}
+            title={t.inboxIsClear}
+            description={t.captureIdeasHereAndDrag}
           />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 210, overflowY: "auto" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              maxHeight: 210,
+              overflowY: "auto",
+            }}
+          >
             {inboxTasks.map((tk) => (
               <div
                 key={tk.id}
@@ -280,7 +291,7 @@ export function LeftSidebar({
                   className={styles.iconBtn}
                   style={{ padding: "2px 7px", minHeight: 24, fontSize: "0.7rem" }}
                   onClick={() => onScheduleTask(tk)}
-                  title={t("Schedule on calendar", "Jadwalkan di kalender")}
+                  title={t.scheduleOnCalendar}
                 >
                   <Clock size={12} />
                 </button>
@@ -293,13 +304,13 @@ export function LeftSidebar({
       {/* Categories */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle}>{t("Categories", "Kategori")}</h3>
+          <h3 className={styles.sectionTitle}>{t.categories}</h3>
           <button
             type="button"
             className={styles.iconBtn}
             style={{ padding: "2px 6px", minHeight: 24 }}
             onClick={() => setShowCatForm((v) => !v)}
-            aria-label={t("Add category", "Tambah kategori")}
+            aria-label={t.addCategory}
           >
             <Plus size={13} />
           </button>
@@ -307,20 +318,21 @@ export function LeftSidebar({
 
         {showCatForm && (
           <div style={{ display: "flex", gap: 6 }}>
-            <input
+            <TextField
+              variant="basic"
               type="text"
-              className={styles.input}
-              placeholder={t("Category name", "Nama kategori")}
+              placeholder={t.categoryName}
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
+              fieldClassName={styles.inlineField}
+              aria-label={t.categoryName}
             />
             <button
               type="button"
               className={styles.iconBtn}
               onClick={() => {
                 if (!newCatName.trim()) return;
-                const color =
-                  CURATED_PALETTE[categories.length % CURATED_PALETTE.length];
+                const color = CURATED_PALETTE[categories.length % CURATED_PALETTE.length];
                 onAddCategory({
                   id: makeId("cat"),
                   name: newCatName.trim(),
@@ -334,7 +346,7 @@ export function LeftSidebar({
                 setShowCatForm(false);
               }}
             >
-              {t("Add", "Tambah")}
+              {t.add}
             </button>
           </div>
         )}
@@ -383,8 +395,14 @@ export function LeftSidebar({
                 <button
                   type="button"
                   onClick={() => onToggleCategory(cat.id)}
-                  aria-label={cat.visible ? t("Hide category", "Sembunyikan") : t("Show category", "Tampilkan")}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", padding: 4 }}
+                  aria-label={cat.visible ? t.hideCategory : t.showCategory}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    color: "var(--muted)",
+                    padding: 4,
+                  }}
                 >
                   {cat.visible ? <Eye size={13} /> : <EyeOff size={13} />}
                 </button>
@@ -392,8 +410,14 @@ export function LeftSidebar({
                   <button
                     type="button"
                     onClick={() => onDeleteCategory(cat.id)}
-                    aria-label={t("Delete category", "Hapus kategori")}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", padding: 4 }}
+                    aria-label={t.deleteCategory}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      color: "var(--muted)",
+                      padding: 4,
+                    }}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -407,20 +431,38 @@ export function LeftSidebar({
       {/* Upcoming deadlines */}
       {upcomingDeadlines.length > 0 && (
         <div className={styles.sectionCard}>
-          <h3 className={styles.sectionTitle}>{t("Upcoming Deadlines", "Tenggat Mendatang")}</h3>
+          <h3 className={styles.sectionTitle}>{t.upcomingDeadlines}</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {upcomingDeadlines.map((tk) => (
               <button
                 key={tk.id}
                 type="button"
                 className={styles.taskRow}
-                style={{ justifyContent: "space-between", cursor: "pointer", textAlign: "left" }}
+                style={{
+                  justifyContent: "space-between",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
                 onClick={() => onEditTask(tk)}
               >
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 }}>
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    fontWeight: 600,
+                  }}
+                >
                   {tk.title}
                 </span>
-                <span style={{ fontSize: "0.72rem", color: "var(--muted)", fontWeight: 700, flexShrink: 0 }}>
+                <span
+                  style={{
+                    fontSize: "0.72rem",
+                    color: "var(--muted)",
+                    fontWeight: 700,
+                    flexShrink: 0,
+                  }}
+                >
                   {tk.dueDate}
                 </span>
               </button>
@@ -439,7 +481,7 @@ export function LeftSidebar({
         >
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <CheckSquare size={14} />
-            {t("Completed tasks", "Tugas selesai")}
+            {t.completedTasks}
           </span>
           <span className={styles.badge}>{completedCount}</span>
         </button>
@@ -450,7 +492,7 @@ export function LeftSidebar({
           onClick={onOpenSettings}
         >
           <Settings2 size={14} />
-          {t("Planner settings", "Pengaturan planner")}
+          {t.plannerSettings}
         </button>
       </div>
     </div>

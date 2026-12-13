@@ -86,7 +86,7 @@ export function QuickStart({
             <Sparkles size={13} />
             {copy.eyebrow}
           </span>
-          <h1 className={s.heroTitle}>{copy.headline}</h1>
+          <h1 className={`tool-page-title ${s.heroTitle}`}>{copy.headline}</h1>
           <p className={s.heroSubtitle}>{copy.subheadline}</p>
         </div>
 

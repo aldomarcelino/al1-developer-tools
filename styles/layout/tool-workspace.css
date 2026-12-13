@@ -148,23 +148,17 @@
 
 .workspace-focused .workspace-page .workspace-heading {
   display: flex;
-  margin: 0 0 24px;
+  margin-block-start: 0;
 }
 
 .workspace-focused .workspace-page .workspace-heading h1 {
   margin: 0;
-  font-size: clamp(26px, 2.6vw, 38px);
-  line-height: 1.1;
-  letter-spacing: -0.055em;
   gap: 10px;
 }
 
 .workspace-focused .utility-tool {
-  row-gap: 16px;
-}
-
-.workspace-focused .workspace-page.utility-tool > .workspace-heading {
-  margin-bottom: 8px;
+  --workspace-row-gap: 16px;
+  row-gap: var(--workspace-row-gap);
 }
 
 .workspace-focused .json-formatter .editor-layout {

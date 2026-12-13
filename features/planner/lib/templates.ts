@@ -9,16 +9,11 @@ import {
   type PlannerWorkspaceData,
   type TimeBlock,
 } from "./model.ts";
+import type { PlannerMessages } from "./labels.ts";
 
 export interface PlannerTemplateDef {
-  id: string;
-  name: string;
-  nameId: string;
-  description: string;
-  descriptionId: string;
+  id: keyof PlannerMessages["templateCards"];
   accentColor: string;
-  highlights: string[];
-  highlightsId: string[];
   build: (anchorDate: string, locale: "en" | "id") => {
     tasks: PlannerTask[];
     blocks: TimeBlock[];
@@ -29,13 +24,7 @@ export interface PlannerTemplateDef {
 export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   {
     id: "student",
-    name: "Student Planner",
-    nameId: "Planner Mahasiswa & Pelajar",
-    description: "Class schedule, assignment deadlines, focused study blocks, and exam prep.",
-    descriptionId: "Jadwal kuliah, tenggat tugas, sesi belajar fokus, dan persiapan ujian.",
     accentColor: BRAND_COLORS.lilac,
-    highlights: ["2 study blocks", "3 academic tasks", "Exam prep routine"],
-    highlightsId: ["2 blok belajar", "3 tugas akademik", "Rutinitas persiapan ujian"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -82,13 +71,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "work",
-    name: "Work Planner",
-    nameId: "Planner Kerja Profesional",
-    description: "Deep work mornings, team meetings, admin tasks, and intentional breaks.",
-    descriptionId: "Fokus kerja pagi, rapat tim, tugas admin, dan jeda istirahat teratur.",
     accentColor: BRAND_COLORS.orange,
-    highlights: ["Deep work block", "Team standup", "3 priority tasks"],
-    highlightsId: ["Blok kerja mendalam", "Standup tim", "3 tugas prioritas"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -135,13 +118,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "freelancer",
-    name: "Freelancer Planner",
-    nameId: "Planner Freelancer",
-    description: "Client deliverables, invoice tracking, focus blocks, and personal time.",
-    descriptionId: "Deliverable klien, pencatatan faktur, blok fokus, dan waktu pribadi.",
     accentColor: BRAND_COLORS.green,
-    highlights: ["Client delivery", "Admin & finance", "Focus blocks"],
-    highlightsId: ["Deliverable klien", "Admin & keuangan", "Blok fokus"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -180,13 +157,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "creator",
-    name: "Content Creator Planner",
-    nameId: "Planner Kreator Konten",
-    description: "Research, scripting, production blocks, editing, and publishing days.",
-    descriptionId: "Riset topik, penulisan naskah, produksi, penyuntingan, dan jadwal tayang.",
     accentColor: BRAND_COLORS.lilac,
-    highlights: ["Scripting block", "Filming & editing", "Publish checklist"],
-    highlightsId: ["Blok penulisan naskah", "Rekam & sunting", "Daftar periksa tayang"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -217,13 +188,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "minimal_daily",
-    name: "Minimal Daily Planner",
-    nameId: "Planner Harian Minimalis",
-    description: "Simple structure: top three priorities, one focus block, and space to breathe.",
-    descriptionId: "Struktur ringkas: tiga prioritas utama, satu blok fokus, dan ruang bernapas.",
     accentColor: BRAND_COLORS.ink,
-    highlights: ["Top 3 structure", "Morning focus", "Zero clutter"],
-    highlightsId: ["Struktur 3 prioritas", "Fokus pagi", "Bebas distraksi"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -247,13 +212,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "balanced",
-    name: "Balanced Life Planner",
-    nameId: "Planner Hidup Seimbang",
-    description: "Harmonizes work, health, family, learning, and personal recharge time.",
-    descriptionId: "Menyeimbangkan kerja, kesehatan, keluarga, belajar, dan waktu istirahat.",
     accentColor: BRAND_COLORS.error,
-    highlights: ["Morning movement", "Work & learning", "Family dinner"],
-    highlightsId: ["Olahraga pagi", "Kerja & belajar", "Makan malam keluarga"],
     build: (today, locale) => {
       const id = locale === "id";
       const t1 = newTask({
@@ -293,13 +252,7 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
   },
   {
     id: "blank",
-    name: "Blank Planner",
-    nameId: "Planner Kosong",
-    description: "Start with a clean slate and default categories only.",
-    descriptionId: "Mulai dari halaman bersih dengan kategori bawaan saja.",
     accentColor: BRAND_COLORS.lime,
-    highlights: ["Clean slate", "8 default categories", "100% customizable"],
-    highlightsId: ["Halaman bersih", "8 kategori bawaan", "Bebas disesuaikan"],
     build: () => ({ tasks: [], blocks: [], priorities: [] }),
   },
 ];

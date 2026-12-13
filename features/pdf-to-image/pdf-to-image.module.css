@@ -9,10 +9,6 @@
   padding-bottom: 24px;
 }
 
-.scope :global(.workspace-heading) {
-  margin-bottom: 16px;
-}
-
 @media (min-width: 860px) {
   .scope {
     min-height: calc(100dvh - 84px);

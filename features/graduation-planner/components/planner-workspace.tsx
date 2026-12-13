@@ -169,7 +169,7 @@ export function PlannerWorkspace() {
       {!plan ? (
         <div className={styles.landing}>
           <header className={styles.hero}>
-            <h1 tabIndex={-1} ref={heading} className={styles.eyebrow}>
+            <h1 tabIndex={-1} ref={heading} className={`tool-page-title ${styles.heroTitle}`}>
               <GraduationCap size={21} aria-hidden="true" />
               {t("title")}
             </h1>
@@ -192,7 +192,7 @@ export function PlannerWorkspace() {
       ) : (
         <header className={styles.planHeader}>
           <div>
-            <h1 ref={heading} tabIndex={-1}>
+            <h1 className="tool-page-title" ref={heading} tabIndex={-1}>
               {t("title")}
             </h1>
             <p className={styles.degreeLabel}>{copy.degreeLabel(plan.config.degree)}</p>

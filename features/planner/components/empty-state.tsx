@@ -2,7 +2,7 @@
 
 import { CalendarCheck2, LayoutTemplate, Play, Plus } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import styles from "../styles.module.css";
 
 export function OnboardingHero({
@@ -11,7 +11,7 @@ export function OnboardingHero({
   onExploreTemplates,
   onTrySample,
 }: {
-  t: Translate;
+  t: PlannerMessages;
   onPlanFirstDay: () => void;
   onExploreTemplates: () => void;
   onTrySample: () => void;
@@ -22,26 +22,21 @@ export function OnboardingHero({
         <CalendarCheck2 size={26} aria-hidden="true" />
       </span>
       <div>
-        <h2>{t("Start planning", "Mulai menyusun rencana")}</h2>
-        <p>
-          {t(
-            "Add a task or time block, start with a template, or try the sample planner.",
-            "Tambahkan tugas atau blok waktu, mulai dari template, atau coba planner contoh."
-          )}
-        </p>
+        <h2>{t.startPlanning}</h2>
+        <p>{t.addATaskOrTime}</p>
       </div>
       <div className={styles.onboardingActions}>
         <ActionButton size="sm" variant="primary" onClick={onPlanFirstDay}>
           <Plus size={15} aria-hidden="true" />
-          {t("Add your first item", "Buat rencana pertama")}
+          {t.addYourFirstItem}
         </ActionButton>
         <ActionButton size="sm" onClick={onExploreTemplates}>
           <LayoutTemplate size={15} aria-hidden="true" />
-          {t("Browse templates", "Lihat template")}
+          {t.browseTemplates}
         </ActionButton>
         <ActionButton size="sm" onClick={onTrySample}>
           <Play size={15} aria-hidden="true" />
-          {t("Try sample planner", "Coba planner contoh")}
+          {t.trySamplePlanner}
         </ActionButton>
       </div>
     </div>

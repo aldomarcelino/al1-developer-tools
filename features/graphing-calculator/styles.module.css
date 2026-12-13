@@ -1,6 +1,7 @@
 .page {
   display: grid;
-  gap: 18px;
+  --workspace-row-gap: 18px;
+  gap: var(--workspace-row-gap);
 }
 
 .controlsBar {

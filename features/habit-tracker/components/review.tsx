@@ -7,7 +7,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { NumberInput } from "@/components/ui/number-input";
 import shared from "@/styles/shared/toolkit.module.css";
-import { percentLabel, type Translate } from "../lib/labels";
+import { percentLabel, type HabitMessages } from "../lib/labels";
 import { dayKey, firstDay, lastDay, ordinal, validDay, weekStart } from "../lib/dates";
 import { metrics, statusOn, success } from "../lib/engine";
 import type { Reflection, Workspace } from "../lib/model";
@@ -22,7 +22,7 @@ export function Reflections({
 }: {
   data: Workspace;
   date: string;
-  t: Translate;
+  t: HabitMessages;
   onUpdate: ChangeWorkspace;
 }) {
   const [weekly, setWeekly] = useState(false);
@@ -32,19 +32,19 @@ export function Reflections({
   const empty = { worked: "", difficult: "", adjust: "" };
   const value = data.reflections[key] ?? empty;
   const prompts = {
-    worked: t("What worked well?", "Apa yang berjalan baik?"),
-    difficult: t("What was difficult?", "Apa yang terasa sulit?"),
-    adjust: t("What will you adjust?", "Apa yang ingin kamu ubah?"),
+    worked: t.whatWorkedWell,
+    difficult: t.whatWasDifficult,
+    adjust: t.whatWillYouAdjust,
   };
   return (
     <details className={shared.panel}>
-      <summary>{t("Reflection", "Refleksi")}</summary>
+      <summary>{t.reflection}</summary>
       <div className={styles.actions}>
         <ActionButton aria-pressed={!weekly} onClick={() => setWeekly(false)}>
-          {t("Daily", "Harian")}
+          {t.daily}
         </ActionButton>
         <ActionButton aria-pressed={weekly} onClick={() => setWeekly(true)}>
-          {t("Weekly", "Mingguan")}
+          {t.weekly}
         </ActionButton>
         <span>{key.slice(1)}</span>
       </div>
@@ -82,7 +82,7 @@ export function ChallengeBoard({
 }: {
   data: Workspace;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onUpdate: ChangeWorkspace;
   onOpen: (date: string) => void;
 }) {
@@ -96,21 +96,16 @@ export function ChallengeBoard({
   return (
     <section className={shared.panel}>
       <div className={styles.heading}>
-        <h2>{t("Personal challenges", "Tantangan pribadi")}</h2>
+        <h2>{t.personalChallenges}</h2>
         <ActionButton
           disabled={!data.habits.length || data.challenges.length >= 100}
           onClick={() => setOpen(!open)}
         >
-          {t("New challenge", "Tantangan baru")}
+          {t.newChallenge}
         </ActionButton>
       </div>
       {!data.challenges.length && (
-        <p className={shared.hint}>
-          {t(
-            "Start a challenge when you want to try a routine for a set number of days.",
-            "Buat tantangan jika ingin mencoba rutinitas selama beberapa hari."
-          )}
-        </p>
+        <p className={shared.hint}>{t.startAChallengeWhenYou}</p>
       )}
       {open && (
         <form
@@ -145,7 +140,7 @@ export function ChallengeBoard({
         >
           <div className={styles.fields}>
             <label className={shared.field}>
-              {t("Challenge name", "Nama tantangan")}
+              {t.challengeName}
               <input
                 required
                 maxLength={70}
@@ -154,7 +149,7 @@ export function ChallengeBoard({
               />
             </label>
             <DatePicker
-              label={t("Start date", "Tanggal mulai")}
+              label={t.startDate}
               required
               min={firstDay}
               max={lastDay}
@@ -162,7 +157,7 @@ export function ChallengeBoard({
               onChange={setStart}
             />
             <label className={shared.field}>
-              {t("Length in days", "Durasi dalam hari")}
+              {t.lengthInDays}
               <NumberInput
                 required
                 min={1}
@@ -172,23 +167,23 @@ export function ChallengeBoard({
               />
             </label>
             <CustomSelect
-              label={t("Completion rule", "Aturan selesai")}
+              label={t.completionRule}
               layout="stacked"
               value={criteria}
               onChange={(value) => setCriteria(value as typeof criteria)}
               options={[
                 {
                   value: "any",
-                  label: t("Any eligible habit", "Salah satu kebiasaan terjadwal"),
+                  label: t.anyEligibleHabit,
                 },
                 {
                   value: "all",
-                  label: t("All eligible habits", "Semua kebiasaan terjadwal"),
+                  label: t.allEligibleHabits,
                 },
               ]}
             />
             <label className={shared.field}>
-              {t("Personal reward (optional)", "Hadiah pribadi (opsional)")}
+              {t.personalRewardOptional}
               <input
                 maxLength={160}
                 value={reward}
@@ -215,7 +210,7 @@ export function ChallengeBoard({
             ))}
           </div>
           <ActionButton type="submit" variant="primary" disabled={!habits.length}>
-            {t("Save challenge", "Simpan tantangan")}
+            {t.saveChallenge}
           </ActionButton>
         </form>
       )}
@@ -244,7 +239,7 @@ export function ChallengeBoard({
                     : date === today
                       ? "pending"
                       : "missed",
-          };
+          } as const;
         });
         const completed = days.filter((d) => d.met).length;
         const current = Math.min(
@@ -255,13 +250,12 @@ export function ChallengeBoard({
           <div className={styles.challenge} key={c.id}>
             <h3>{c.name}</h3>
             <p>
-              {c.start} · {completed}/{c.length} {t("days completed", "hari selesai")} ·{" "}
-              {t("Day", "Hari")} {current} · {c.length - current}{" "}
-              {t("days remaining", "hari tersisa")}
+              {c.start} · {completed}/{c.length} {t.daysCompleted} · {t.day} {current} ·{" "}
+              {c.length - current} {t.daysRemaining}
             </p>
             {c.reward && (
               <p>
-                {t("Reward", "Hadiah")} · {c.reward}
+                {t.reward} · {c.reward}
               </p>
             )}
             <div className={styles.challengeTiles}>
@@ -271,20 +265,7 @@ export function ChallengeBoard({
                   className={styles.cell}
                   key={date}
                   data-status={state}
-                  aria-label={
-                    date +
-                    " · " +
-                    t(
-                      state,
-                      {
-                        future: "Akan datang",
-                        done: "Selesai",
-                        rest: "Istirahat",
-                        pending: "Belum dicatat",
-                        missed: "Terlewat",
-                      }[state] ?? state
-                    )
-                  }
+                  aria-label={date + " · " + t.statuses[state]}
                   disabled={date > today}
                   onClick={() => onOpen(date)}
                 >
@@ -314,7 +295,7 @@ export function ShareCard({
 }: {
   data: Workspace;
   today: string;
-  t: Translate;
+  t: HabitMessages;
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState("week");
@@ -366,12 +347,12 @@ export function ShareCard({
   const headline =
     title.trim() ||
     ({
-      week: t("Weekly progress", "Progres mingguan"),
-      month: t("Monthly consistency", "Konsistensi bulanan"),
-      streak: t("Best streak", "Streak terbaik"),
-      milestone: t("Habit milestone", "Pencapaian kebiasaan"),
-      challenge: t("Challenge progress", "Progres tantangan"),
-      journey: t("Habit journey", "Perjalanan kebiasaan"),
+      week: t.weeklyProgress,
+      month: t.monthlyConsistency,
+      streak: t.bestStreak,
+      milestone: t.habitMilestone,
+      challenge: t.challengeProgress,
+      journey: t.habitJourney,
     }[kind] ??
       "");
   const number =
@@ -388,12 +369,12 @@ export function ShareCard({
           : String(completed);
   const label =
     kind === "streak"
-      ? t("consecutive successes", "keberhasilan berturut-turut")
+      ? t.consecutiveSuccesses
       : kind === "month"
-        ? t("scheduled completion", "penyelesaian terjadwal")
+        ? t.scheduledCompletionInline
         : kind === "challenge"
-          ? t("challenge days completed", "hari tantangan selesai")
-          : t("successful check-ins", "check-in berhasil");
+          ? t.challengeDaysCompleted
+          : t.successfulCheckInsInline;
   const selected = privateName && habit ? (habits[0]?.name ?? "") : "";
   const accent =
     { lime: BRAND_COLORS.lime, lilac: BRAND_COLORS.lilac, orange: BRAND_COLORS.orange, mint: BRAND_COLORS.green }[palette] ??
@@ -435,18 +416,13 @@ export function ShareCard({
   }
   return (
     <details className={shared.panel} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{t("Progress card", "Kartu progres")}</summary>
+      <summary>{t.progressCard}</summary>
       {open && (
         <>
-          <p className={shared.hint}>
-            {t(
-              "The card contains only the summary and fields you choose. Notes stay private.",
-              "Kartu hanya berisi ringkasan dan kolom yang kamu pilih. Catatan tetap pribadi."
-            )}
-          </p>
+          <p className={shared.hint}>{t.theCardContainsOnlyThe}</p>
           <div className={styles.fields}>
             <CustomSelect
-              label={t("Card type", "Jenis kartu")}
+              label={t.cardType}
               layout="stacked"
               value={kind}
               onChange={(value) => {
@@ -454,19 +430,19 @@ export function ShareCard({
                 setFrom(dayKey(ordinal(today) - (value === "month" ? 29 : 6)));
               }}
               options={[
-                { value: "week", label: t("Weekly report", "Laporan mingguan") },
+                { value: "week", label: t.weeklyReport },
                 {
                   value: "month",
-                  label: t("Monthly consistency", "Konsistensi bulanan"),
+                  label: t.monthlyConsistency,
                 },
-                { value: "streak", label: t("Streak", "Streak") },
-                { value: "milestone", label: t("Milestone", "Pencapaian") },
-                { value: "challenge", label: t("Challenge", "Tantangan") },
-                { value: "journey", label: t("Habit journey", "Perjalanan kebiasaan") },
+                { value: "streak", label: t.streak },
+                { value: "milestone", label: t.milestone },
+                { value: "challenge", label: t.challenge },
+                { value: "journey", label: t.habitJourney },
               ]}
             />
             <CustomSelect
-              label={t("Size", "Ukuran")}
+              label={t.size}
               layout="stacked"
               value={format}
               onChange={(value) => setFormat(value as typeof format)}
@@ -478,7 +454,7 @@ export function ShareCard({
               ]}
             />
             <label className={shared.field}>
-              {t("Card title", "Judul kartu")}
+              {t.cardTitle}
               <input
                 maxLength={75}
                 value={title}
@@ -486,7 +462,7 @@ export function ShareCard({
               />
             </label>
             <CustomSelect
-              label={t("Habit filter", "Filter kebiasaan")}
+              label={t.habitFilter}
               layout="stacked"
               value={habit}
               onChange={(value) => {
@@ -494,26 +470,26 @@ export function ShareCard({
                 setPrivateName(false);
               }}
               options={[
-                { value: "", label: t("All habits", "Semua kebiasaan") },
+                { value: "", label: t.allHabits },
                 ...data.habits.map((h) => ({ value: h.id, label: h.name })),
               ]}
             />
             <DatePicker
-              label={t("From", "Mulai")}
+              label={t.from}
               value={from}
               min={firstDay}
               max={today}
               onChange={setFrom}
             />
             <DatePicker
-              label={t("Through", "Hingga")}
+              label={t.through}
               value={to}
               min={from || firstDay}
               max={today}
               onChange={setTo}
             />
             <label className={shared.field}>
-              {t("Name to show (optional)", "Nama yang ditampilkan (opsional)")}
+              {t.nameToShowOptional}
               <input
                 maxLength={55}
                 value={name}
@@ -521,7 +497,7 @@ export function ShareCard({
               />
             </label>
             <label className={shared.field}>
-              {t("Card message (optional)", "Pesan kartu (opsional)")}
+              {t.cardMessageOptional}
               <input
                 maxLength={80}
                 value={message}
@@ -529,14 +505,14 @@ export function ShareCard({
               />
             </label>
             <CustomSelect
-              label={t("Color", "Warna")}
+              label={t.color}
               layout="stacked"
               value={palette}
               onChange={setPalette}
               options={[
-                { value: "lime", label: t("Lime", "Limau") },
-                { value: "lilac", label: t("Lilac", "Ungu") },
-                { value: "orange", label: t("Orange", "Jingga") },
+                { value: "lime", label: t.lime },
+                { value: "lilac", label: t.lilac },
+                { value: "orange", label: t.orange },
                 { value: "mint", label: "Mint" },
               ]}
             />
@@ -547,7 +523,7 @@ export function ShareCard({
                   checked={dark}
                   onChange={(e) => setDark(e.target.checked)}
                 />
-                {t("Dark card", "Kartu gelap")}
+                {t.darkCard}
               </label>
               <label className={styles.inlineLabel}>
                 <input
@@ -555,7 +531,7 @@ export function ShareCard({
                   checked={credit}
                   onChange={(e) => setCredit(e.target.checked)}
                 />
-                {t("Show Ramupod credit", "Tampilkan kredit Ramupod")}
+                {t.showRamupodCredit}
               </label>
               <label className={styles.inlineLabel}>
                 <input
@@ -564,7 +540,7 @@ export function ShareCard({
                   checked={privateName}
                   onChange={(e) => setPrivateName(e.target.checked)}
                 />
-                {t("Show selected habit name", "Tampilkan nama kebiasaan terpilih")}
+                {t.showSelectedHabitName}
               </label>
             </div>
           </div>
@@ -594,13 +570,9 @@ export function ShareCard({
               void exportCard().catch(() => setError(true));
             }}
           >
-            {t("Download PNG", "Unduh PNG")}
+            {t.downloadPng}
           </ActionButton>
-          {error && (
-            <p role="alert">
-              {t("Could not export the card.", "Kartu tidak bisa diekspor.")}
-            </p>
-          )}
+          {error && <p role="alert">{t.couldNotExportTheCard}</p>}
         </>
       )}
     </details>

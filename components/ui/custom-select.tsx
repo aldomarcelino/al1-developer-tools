@@ -57,7 +57,11 @@ export function CustomSelect({
   function show(index = selected >= 0 ? selected : 0) {
     if (disabled) return;
     setActive(index);
-    setPortal(trigger.current?.closest("dialog, :fullscreen") ?? document.body);
+    setPortal(
+      trigger.current?.closest(
+        'dialog, [role="dialog"][aria-modal="true"], :fullscreen'
+      ) ?? document.body
+    );
     setOpen(true);
   }
   function choose(index: number) {
@@ -137,7 +141,7 @@ export function CustomSelect({
       event.preventDefault();
       if (expanded) choose(active);
       else show();
-    } else if (event.key === "Escape") {
+    } else if (event.key === "Escape" && expanded) {
       event.preventDefault();
       setOpen(false);
     } else if (event.key === "Tab") setOpen(false);

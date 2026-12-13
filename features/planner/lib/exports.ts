@@ -1,5 +1,6 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { PDFDocument } from "pdf-lib";
+import type { PlannerMessages } from "./labels.ts";
 import { formatDateLabel, formatMinutes, monthGridDates, weekDates } from "./dates.ts";
 import { categoryColor, expandBlocksInRange, type BlockOccurrence } from "./engine.ts";
 import {
@@ -231,7 +232,8 @@ export function renderPlannerStudioSvg(
   data: PlannerWorkspaceData,
   exp: ExportPreferences,
   anchorDate: string,
-  locale: "en" | "id"
+  locale: "en" | "id",
+  copy: PlannerMessages
 ): string {
   const { width, height } = studioDimensions(exp.pageSize, exp.orientation);
   const theme = resolveStyleTheme(exp);
@@ -274,7 +276,7 @@ export function renderPlannerStudioSvg(
     year: "numeric",
     ...(exp.layout === "daily" ? { weekday: "long", day: "numeric" } : {}),
   });
-  const titleText = exp.title.trim() || (locale === "id" ? "Planner Harian & Mingguan" : "Daily & Weekly Planner");
+  const titleText = exp.title.trim() || copy.dailyWeeklyPlanner;
 
   parts.push(
     `<rect x="${pad}" y="${pad}" width="12" height="68" rx="4" fill="${theme.accent}" />`
@@ -328,9 +330,7 @@ export function renderPlannerStudioSvg(
             ? BRAND_COLORS.mutedDark
             : categoryColor(data.categories, o.categoryId, o.customColor);
           const timeStr = o.allDay
-            ? locale === "id"
-              ? "Seharian"
-              : "All day"
+            ? copy.allDay
             : formatMinutes(o.startMinutes ?? 0, data.preferences.timeFormat);
           parts.push(
             `<rect x="${x + 10}" y="${yCursor}" width="${colW - 20}" height="40" rx="8" fill="${color}" fill-opacity="${exp.inkFriendly ? "1" : "0.24"}" stroke="${theme.border}" stroke-width="1" />`
@@ -377,7 +377,7 @@ export function renderPlannerStudioSvg(
         `<rect x="${pad}" y="${ny}" width="${contentW}" height="114" rx="${theme.radius}" fill="${theme.surface}" stroke="${theme.border}" stroke-width="${theme.strokeWidth}" />`
       );
       parts.push(
-        `<text x="${pad + 16}" y="${ny + 26}" font-family="${theme.fontHeading}" font-size="14" font-weight="700" fill="${theme.ink}">${locale === "id" ? "Catatan Mingguan" : "Weekly Notes"}</text>`
+        `<text x="${pad + 16}" y="${ny + 26}" font-family="${theme.fontHeading}" font-size="14" font-weight="700" fill="${theme.ink}">${escapeXml(copy.weeklyNotes)}</text>`
       );
     }
   } else if (exp.layout === "daily" || exp.layout === "timeblock" || exp.layout === "priorities") {
@@ -431,7 +431,7 @@ export function renderPlannerStudioSvg(
       `<rect x="${rightX}" y="${contentTop}" width="${rightW}" height="${prioH}" rx="${theme.radius}" fill="${theme.surface}" stroke="${theme.border}" stroke-width="${theme.strokeWidth}" />`
     );
     parts.push(
-      `<text x="${rightX + 18}" y="${contentTop + 30}" font-family="${theme.fontHeading}" font-size="16" font-weight="800" fill="${theme.ink}">${locale === "id" ? "3 Prioritas Utama" : "Top 3 Priorities"}</text>`
+      `<text x="${rightX + 18}" y="${contentTop + 30}" font-family="${theme.fontHeading}" font-size="16" font-weight="800" fill="${theme.ink}">${escapeXml(copy.topThreePriorities)}</text>`
     );
     const prioIds = data.dailyPriorities[anchorDate] ?? [];
     for (let i = 0; i < 3; i++) {
@@ -452,7 +452,7 @@ export function renderPlannerStudioSvg(
       `<rect x="${rightX}" y="${tasksTop}" width="${rightW}" height="${tasksH}" rx="${theme.radius}" fill="${theme.surface}" stroke="${theme.border}" stroke-width="${theme.strokeWidth}" />`
     );
     parts.push(
-      `<text x="${rightX + 18}" y="${tasksTop + 30}" font-family="${theme.fontHeading}" font-size="16" font-weight="800" fill="${theme.ink}">${locale === "id" ? "Daftar Tugas" : "Tasks"}</text>`
+      `<text x="${rightX + 18}" y="${tasksTop + 30}" font-family="${theme.fontHeading}" font-size="16" font-weight="800" fill="${theme.ink}">${escapeXml(copy.printTasks)}</text>`
     );
     if (exp.includeTasks) {
       const dayTasks = data.tasks.filter(
@@ -515,7 +515,7 @@ export function renderPlannerStudioSvg(
 
   // Footer
   parts.push(
-    `<text x="${pad}" y="${height - 18}" font-family="${theme.fontBody}" font-size="11" fill="${theme.muted}">Ramupod Daily &amp; Weekly Planner</text>`
+    `<text x="${pad}" y="${height - 18}" font-family="${theme.fontBody}" font-size="11" fill="${theme.muted}">Ramupod ${escapeXml(copy.dailyWeeklyPlanner)}</text>`
   );
   parts.push(`</svg>`);
   return parts.join("\n");

@@ -5,13 +5,10 @@
 .scope {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  --workspace-row-gap: 16px;
+  gap: var(--workspace-row-gap);
   min-width: 0;
   padding-bottom: 24px;
-}
-
-.scope :global(.workspace-heading) {
-  margin-bottom: 0;
 }
 
 @media (min-width: 860px) {

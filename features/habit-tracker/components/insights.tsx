@@ -1,10 +1,16 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
 import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
-import { categoryLabel, dayPeriods, percentLabel, type Translate } from "../lib/labels";
+import {
+  categoryLabel,
+  dayPeriods,
+  percentLabel,
+  type HabitMessages,
+} from "../lib/labels";
 import {
   dayKey,
   displayDate,
@@ -72,7 +78,7 @@ export function Bars({
   t,
 }: {
   rows: { label: string; won: number; total: number }[];
-  t: Translate;
+  t: HabitMessages;
 }) {
   return rows.length ? (
     <ul className={styles.bars}>
@@ -90,12 +96,7 @@ export function Bars({
       ))}
     </ul>
   ) : (
-    <p className={shared.hint}>
-      {t(
-        "Check in on scheduled days to build this view.",
-        "Lakukan check-in pada hari terjadwal untuk mengisi tampilan ini."
-      )}
-    </p>
+    <p className={shared.hint}>{t.checkInOnScheduledDays}</p>
   );
 }
 
@@ -107,11 +108,10 @@ export default function Insights({
 }: {
   data: Workspace;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   selected?: string;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
+  const { locale } = useI18n();
   const [range, setRange] = useState<Range>("30");
   const [group, setGroup] = useState("week");
   const [category, setCategory] = useState("");
@@ -171,7 +171,7 @@ export default function Insights({
     .sort(([a], [b]) => a - b)
     .slice(-70)
     .map(([day, { won, total }]) => ({
-      label: displayDate(dayKey(day), t("en", "id"), {
+      label: displayDate(dayKey(day), locale, {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -182,41 +182,41 @@ export default function Insights({
   const timeRows = [...graphs.times]
     .filter(([key, [, total]]) => key !== "anytime" && total >= 3)
     .map(([key, [won, total]]) => ({
-      label: dayPeriods(dict)[key as keyof ReturnType<typeof dayPeriods>],
+      label: dayPeriods(t)[key as keyof ReturnType<typeof dayPeriods>],
       won,
       total,
     }));
   return (
     <div className={styles.main}>
       <div className={styles.heading}>
-        <h2>{t("Progress insights", "Ringkasan progres")}</h2>
+        <h2>{t.progressInsights}</h2>
         <div className={styles.actions}>
           <CustomSelect
-            label={t("Date range", "Rentang tanggal")}
+            label={t.dateRange}
             value={range}
             onChange={(value) => setRange(value as Range)}
             options={periods.map((value) => ({
               value,
               label:
                 value === "all"
-                  ? t("All time", "Semua waktu")
+                  ? t.allTime
                   : value === "month"
-                    ? t("This month", "Bulan ini")
+                    ? t.thisMonth
                     : value === "year"
-                      ? t("This year", "Tahun ini")
-                      : t("Last " + value + " days", value + " hari terakhir"),
+                      ? t.thisYear
+                      : t.lastNumberOfDays.replace("{value}", () => String(value)),
             }))}
           />
           {!selected && (
             <CustomSelect
-              label={t("Category", "Kategori")}
+              label={t.category}
               value={category}
               onChange={setCategory}
               options={[
-                { value: "", label: t("All categories", "Semua kategori") },
+                { value: "", label: t.allCategories },
                 ...categories
                   .filter(Boolean)
-                  .map((value) => ({ value, label: categoryLabel(value, dict) })),
+                  .map((value) => ({ value, label: categoryLabel(value, t) })),
               ]}
             />
           )}
@@ -224,34 +224,34 @@ export default function Insights({
       </div>
       <dl className={styles.statLine}>
         <div>
-          <dt>{t("Active habits", "Kebiasaan aktif")}</dt>
+          <dt>{t.activeHabits}</dt>
           <dd>{habits.filter((h) => planOn(h, today)?.state === "active").length}</dd>
         </div>
         <div>
-          <dt>{t("Successful check-ins", "Check-in berhasil")}</dt>
+          <dt>{t.successfulCheckIns}</dt>
           <dd>{completed}</dd>
         </div>
         <div>
-          <dt>{t("Scheduled completion", "Penyelesaian terjadwal")}</dt>
+          <dt>{t.scheduledCompletion}</dt>
           <dd>{percentLabel(possible ? finished / possible : null)}</dd>
         </div>
         <div>
-          <dt>{t("Longest streak", "Streak terpanjang")}</dt>
+          <dt>{t.longestStreak}</dt>
           <dd>{Math.max(0, ...rows.map((r) => r.longest))}</dd>
         </div>
       </dl>
       <section className={shared.panel}>
         <div className={styles.heading}>
-          <h2>{t("Completion trend", "Tren penyelesaian")}</h2>
+          <h2>{t.completionTrend}</h2>
           <CustomSelect
             value={group}
-            ariaLabel={t("Trend interval", "Interval tren")}
+            ariaLabel={t.trendInterval}
             onChange={setGroup}
             options={[
-              { value: "week", label: t("Weekly", "Mingguan") },
-              { value: "month", label: t("Monthly", "Bulanan") },
-              { value: "quarter", label: t("Quarterly", "Kuartalan") },
-              { value: "year", label: t("Yearly", "Tahunan") },
+              { value: "week", label: t.weekly },
+              { value: "month", label: t.monthly },
+              { value: "quarter", label: t.quarterly },
+              { value: "year", label: t.yearly },
             ]}
           />
         </div>
@@ -286,21 +286,14 @@ export default function Insights({
           </svg>
         )}
         <details>
-          <summary>{t("Trend data", "Data tren")}</summary>
+          <summary>{t.trendData}</summary>
           <Bars rows={series} t={t} />
         </details>
-        {!series.length && (
-          <p className={shared.hint}>
-            {t(
-              "There is not enough scheduled history for a trend yet.",
-              "Riwayat terjadwal belum cukup untuk menampilkan tren."
-            )}
-          </p>
-        )}
+        {!series.length && <p className={shared.hint}>{t.thereIsNotEnoughScheduled}</p>}
       </section>
       <div className={styles.analysisGrid}>
         <section className={shared.panel}>
-          <h2>{t("Habit consistency", "Konsistensi kebiasaan")}</h2>
+          <h2>{t.habitConsistency}</h2>
           <Bars
             rows={rows
               .filter((r) => r.possible)
@@ -309,7 +302,7 @@ export default function Insights({
           />
         </section>
         <section className={shared.panel}>
-          <h2>{t("Flexible goals", "Target fleksibel")}</h2>
+          <h2>{t.flexibleGoals}</h2>
           <Bars
             rows={rows
               .filter((r) => r.totalPeriods)
@@ -322,12 +315,12 @@ export default function Insights({
           />
         </section>
         <section className={shared.panel}>
-          <h2>{t("By weekday", "Menurut hari")}</h2>
+          <h2>{t.byWeekday}</h2>
           <Bars
             t={t}
             rows={graphs.weekdays
               .map(([won, total], i) => ({
-                label: displayDate(dayKey(ordinal("2026-01-04") + i), t("en", "id"), {
+                label: displayDate(dayKey(ordinal("2026-01-04") + i), locale, {
                   weekday: "long",
                 }),
                 won,
@@ -337,11 +330,11 @@ export default function Insights({
           />
         </section>
         <section className={shared.panel}>
-          <h2>{t("By category", "Menurut kategori")}</h2>
+          <h2>{t.byCategory}</h2>
           <Bars
             t={t}
             rows={[...graphs.categories].map(([key, [won, total]]) => ({
-              label: categoryLabel(key, dict) || t("Other", "Lainnya"),
+              label: categoryLabel(key, t) || t.other,
               won,
               total,
             }))}
@@ -349,38 +342,26 @@ export default function Insights({
         </section>
         {timeRows.length >= 2 && (
           <section className={shared.panel}>
-            <h2>{t("By time of day", "Menurut waktu")}</h2>
+            <h2>{t.byTimeOfDay}</h2>
             <Bars rows={timeRows} t={t} />
           </section>
         )}
         <section className={shared.panel}>
-          <h2>{t("Observations", "Pengamatan")}</h2>
+          <h2>{t.observations}</h2>
           {best ? (
             <p>
               {best.habit.name} ·{" "}
-              {t(
-                best.finished +
-                  " of " +
-                  best.possible +
-                  " scheduled check-ins completed.",
-                best.finished + " dari " + best.possible + " check-in terjadwal selesai."
-              )}
+              {formatMessage(t.scheduledCheckInsCompleted, {
+                completed: best.finished,
+                scheduled: best.possible,
+              })}
             </p>
           ) : (
-            <p>
-              {t(
-                "More observations appear after at least three eligible days for a habit.",
-                "Pengamatan muncul setelah minimal tiga hari yang dihitung untuk satu kebiasaan."
-              )}
-            </p>
+            <p>{t.moreObservationsAppearAfterAt}</p>
           )}
           {attention && (
             <p>
-              {attention.habit.name} ·{" "}
-              {t(
-                "Suggestion: consider a smaller target or a schedule that fits your week.",
-                "Saran: coba target lebih kecil atau jadwal yang lebih sesuai."
-              )}
+              {attention.habit.name} · {t.suggestionConsiderASmallerTarget}
             </p>
           )}
         </section>

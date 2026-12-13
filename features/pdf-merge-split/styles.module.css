@@ -10,10 +10,6 @@
   }
 }
 
-.scope :global(.workspace-heading) {
-  margin-bottom: 16px;
-}
-
 .compatibility {
   margin-top: 12px;
   text-align: center;

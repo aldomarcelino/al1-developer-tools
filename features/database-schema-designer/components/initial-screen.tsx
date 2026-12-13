@@ -37,7 +37,7 @@ export function InitialScreen({
             <Database size={13} />
             {copy.eyebrow}
           </span>
-          <h1 className={s.heroTitle}>{copy.title}</h1>
+          <h1 className={`tool-page-title ${s.heroTitle}`}>{copy.title}</h1>
           <p className={s.heroSub}>{copy.subtitle}</p>
 
           <div className={s.heroActions}>

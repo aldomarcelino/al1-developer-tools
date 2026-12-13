@@ -9,7 +9,7 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
 import { firstDay, lastDay } from "../lib/dates";
-import { categoryLabel, dayPeriods, habitIcons, type Translate } from "../lib/labels";
+import { categoryLabel, dayPeriods, habitIcons, type HabitMessages } from "../lib/labels";
 import {
   categoryIds,
   colors,
@@ -32,12 +32,11 @@ export function HabitEditor({
   habit: Habit;
   today: string;
   weekStarts: number;
-  t: Translate;
+  t: HabitMessages;
   onSave: (habit: Habit, plan: Plan) => void;
   onCancel: () => void;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
+  const { locale } = useI18n();
   const [fields, setFields] = useState(habit);
   const initial = latestPlan(habit);
   const [plan, setPlan] = useState(initial);
@@ -57,7 +56,7 @@ export function HabitEditor({
   const isFrequency = metric === "frequency";
   const scheduling = plan.schedule.kind;
   const weekdayNames = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(t("en", "id"), { weekday: "short", timeZone: "UTC" }).format(
+    new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
       new Date(Date.UTC(2026, 0, 4 + i))
     )
   );
@@ -115,33 +114,20 @@ export function HabitEditor({
     const next = { ...plan, metric: chosenMetric, schedule: chosenSchedule };
     const checked = habitSchema.safeParse({ ...fields, plans: [next] });
     if (!checked.success) {
-      setError(
-        t(
-          "Check the target, unit, dates and schedule before saving.",
-          "Periksa target, satuan, tanggal, dan jadwal sebelum menyimpan."
-        )
-      );
+      setError(t.checkTheTargetUnitDates);
       return;
     }
     onSave({ ...fields, name: checked.data.name }, checked.data.plans[0]);
   }
   return (
-    <form
-      className={shared.panel}
-      onSubmit={save}
-      aria-label={t("Habit editor", "Editor kebiasaan")}
-    >
+    <form className={shared.panel} onSubmit={save} aria-label={t.habitEditor}>
       <div className={styles.heading}>
-        <h2>
-          {habit.name
-            ? t("Habit settings", "Pengaturan kebiasaan")
-            : t("New habit", "Kebiasaan baru")}
-        </h2>
-        <ActionButton onClick={onCancel}>{t("Cancel", "Batal")}</ActionButton>
+        <h2>{habit.name ? t.habitSettings : t.newHabit}</h2>
+        <ActionButton onClick={onCancel}>{t.cancel}</ActionButton>
       </div>
       <div className={styles.fields}>
         <label className={shared.field}>
-          {t("Habit name", "Nama kebiasaan")}
+          {t.habitName}
           <input
             required
             maxLength={70}
@@ -150,24 +136,24 @@ export function HabitEditor({
           />
         </label>
         <label className={shared.field}>
-          {t("Category", "Kategori")}
+          {t.category}
           <input
             list="habit-categories"
             maxLength={70}
             value={fields.category}
-            placeholder={t("Custom category", "Kategori khusus")}
+            placeholder={t.customCategory}
             onChange={(e) => detail("category", e.target.value)}
           />
           <datalist id="habit-categories">
             {categoryIds.map((id) => (
               <option key={id} value={id}>
-                {categoryLabel(id, dict)}
+                {categoryLabel(id, t)}
               </option>
             ))}
           </datalist>
         </label>
         <label className={shared.field}>
-          {t("Description", "Deskripsi")}
+          {t.description}
           <input
             maxLength={400}
             value={fields.description}
@@ -175,7 +161,7 @@ export function HabitEditor({
           />
         </label>
         <label className={shared.field}>
-          {t("Routine", "Rutinitas")}
+          {t.routine}
           <input
             maxLength={70}
             value={fields.routine}
@@ -184,33 +170,33 @@ export function HabitEditor({
         </label>
         <CustomSelect
           layout="stacked"
-          label={t("Habit type", "Jenis kebiasaan")}
+          label={t.habitType}
           value={metric}
           options={[
-            { value: "binary", label: t("Yes / no", "Ya / tidak") },
-            { value: "quantity", label: t("Quantity", "Jumlah") },
-            { value: "duration", label: t("Duration", "Durasi") },
-            { value: "frequency", label: t("Flexible frequency", "Frekuensi fleksibel") },
-            { value: "limit", label: t("Maximum limit", "Batas maksimum") },
-            { value: "avoidance", label: t("Avoidance", "Menghindari") },
+            { value: "binary", label: t.yesNo },
+            { value: "quantity", label: t.quantity },
+            { value: "duration", label: t.duration },
+            { value: "frequency", label: t.flexibleFrequency },
+            { value: "limit", label: t.maximumLimit },
+            { value: "avoidance", label: t.avoidance },
           ]}
           onChange={(value) => changeMetric(value as Plan["metric"]["kind"])}
         />
         <CustomSelect
           layout="stacked"
-          label={t("Schedule", "Jadwal")}
+          label={t.schedule}
           value={scheduling}
           options={
             isFrequency
               ? [
-                  { value: "weekly", label: t("Times per week", "Kali per minggu") },
-                  { value: "monthly", label: t("Times per month", "Kali per bulan") },
+                  { value: "weekly", label: t.timesPerWeek },
+                  { value: "monthly", label: t.timesPerMonth },
                 ]
               : [
-                  { value: "daily", label: t("Every day", "Setiap hari") },
-                  { value: "days", label: t("Selected days", "Hari pilihan") },
-                  { value: "interval", label: t("Every N days", "Setiap N hari") },
-                  { value: "dates", label: t("Specific dates", "Tanggal tertentu") },
+                  { value: "daily", label: t.everyDay },
+                  { value: "days", label: t.selectedDays },
+                  { value: "interval", label: t.everyNDays },
+                  { value: "dates", label: t.specificDates },
                 ]
           }
           onChange={(value) =>
@@ -222,7 +208,7 @@ export function HabitEditor({
         />
         {isFrequency && (
           <label className={shared.field}>
-            {t("Days per period", "Jumlah hari per periode")}
+            {t.daysPerPeriod}
             <NumberInput
               required
               min={1}
@@ -234,7 +220,7 @@ export function HabitEditor({
         )}
         {scheduling === "interval" && (
           <label className={shared.field}>
-            {t("Repeat every N days", "Ulangi setiap N hari")}
+            {t.repeatEveryNDays}
             <NumberInput
               required
               min={2}
@@ -247,10 +233,10 @@ export function HabitEditor({
         {(metric === "quantity" || metric === "duration" || metric === "limit") && (
           <label className={shared.field}>
             {metric === "duration"
-              ? t("Target (minutes)", "Target (menit)")
+              ? t.targetMinutes
               : metric === "limit"
-                ? t("Maximum", "Maksimum")
-                : t("Target", "Target")}
+                ? t.maximum
+                : t.target}
             <NumberInput
               required
               min={metric === "limit" ? 0 : 0.001}
@@ -263,7 +249,7 @@ export function HabitEditor({
         )}
         {(metric === "quantity" || metric === "limit") && (
           <label className={shared.field}>
-            {t("Unit", "Satuan")}
+            {t.unit}
             <input
               required
               maxLength={24}
@@ -273,7 +259,7 @@ export function HabitEditor({
           </label>
         )}
         <DatePicker
-          label={t("Start date", "Tanggal mulai")}
+          label={t.startDate}
           min={firstDay}
           max={lastDay}
           required
@@ -281,7 +267,7 @@ export function HabitEditor({
           onChange={(start) => setPlan((p) => ({ ...p, start }))}
         />
         <DatePicker
-          label={t("End date", "Tanggal selesai")}
+          label={t.endDate}
           min={plan.start}
           max={lastDay}
           value={plan.end}
@@ -289,9 +275,9 @@ export function HabitEditor({
         />
         <CustomSelect
           layout="stacked"
-          label={t("Time of day", "Waktu rutinitas")}
+          label={t.timeOfDay}
           value={plan.period}
-          options={Object.entries(dayPeriods(dict)).map(([value, label]) => ({
+          options={Object.entries(dayPeriods(t)).map(([value, label]) => ({
             value,
             label,
           }))}
@@ -300,17 +286,17 @@ export function HabitEditor({
           }
         />
         <TimePicker
-          label={t("Preferred time", "Jam pilihan")}
+          label={t.preferredTime}
           value={plan.time}
           onChange={(time) => setPlan((p) => ({ ...p, time }))}
         />
         <TimePicker
-          label={t("Reminder while open", "Pengingat saat terbuka")}
+          label={t.reminderWhileOpen}
           value={fields.reminder}
           onChange={(value) => detail("reminder", value)}
         />
         <label className={shared.field}>
-          {t("Habit cue (optional)", "Pemicu kebiasaan (opsional)")}
+          {t.habitCueOptional}
           <input
             maxLength={180}
             value={fields.cue}
@@ -320,7 +306,7 @@ export function HabitEditor({
       </div>
       {plan.schedule.kind === "days" && (
         <fieldset className={styles.options}>
-          <legend>{t("Repeat on", "Ulangi pada")}</legend>
+          <legend>{t.repeatOn}</legend>
           <ActionButton
             onClick={() =>
               setPlan((p) => ({
@@ -329,14 +315,14 @@ export function HabitEditor({
               }))
             }
           >
-            {t("Weekdays", "Hari kerja")}
+            {t.weekdays}
           </ActionButton>
           <ActionButton
             onClick={() =>
               setPlan((p) => ({ ...p, schedule: { kind: "days", days: [0, 6] } }))
             }
           >
-            {t("Weekends", "Akhir pekan")}
+            {t.weekends}
           </ActionButton>
           {weekdayNames.map((name, i) => (
             <ActionButton
@@ -367,9 +353,9 @@ export function HabitEditor({
       )}
       {plan.schedule.kind === "dates" && (
         <fieldset className={styles.options}>
-          <legend>{t("Specific dates", "Tanggal tertentu")}</legend>
+          <legend>{t.specificDates}</legend>
           <DatePicker
-            label={t("Add a date", "Tambah tanggal")}
+            label={t.addADate}
             min={plan.start}
             max={plan.end || lastDay}
             value={date}
@@ -392,12 +378,12 @@ export function HabitEditor({
               setDate("");
             }}
           >
-            {t("Add date", "Tambah tanggal")}
+            {t.addDate}
           </ActionButton>
           {plan.schedule.dates.map((value) => (
             <ActionButton
               key={value}
-              aria-label={t("Remove " + value, "Hapus " + value)}
+              aria-label={t.removeValue.replace("{value}", () => String(value))}
               onClick={() =>
                 setPlan((p) =>
                   p.schedule.kind === "dates"
@@ -418,7 +404,7 @@ export function HabitEditor({
         </fieldset>
       )}
       <fieldset className={styles.options}>
-        <legend>{t("Icon", "Ikon")}</legend>
+        <legend>{t.icon}</legend>
         {icons.map((icon) => {
           const Icon = habitIcons[icon];
           return (
@@ -435,7 +421,7 @@ export function HabitEditor({
         })}
       </fieldset>
       <fieldset className={styles.options}>
-        <legend>{t("Color", "Warna")}</legend>
+        <legend>{t.color}</legend>
         {colors.map((color) => (
           <ActionButton
             key={color}
@@ -443,22 +429,12 @@ export function HabitEditor({
             onClick={() => detail("color", color)}
           >
             <span className={styles.swatch} data-color={color} />
-            {t(
-              color,
-              { lime: "Limau", orange: "Jingga", lilac: "Ungu", mint: "Mint" }[color]
-            )}
+            {t.colors[color]}
           </ActionButton>
         ))}
       </fieldset>
       <p className={shared.hint}>
-        {t(
-          "Edits to the schedule and target apply from " +
-            today +
-            ". Earlier records keep their original rules.",
-          "Perubahan jadwal dan target berlaku mulai " +
-            today +
-            ". Riwayat sebelumnya tetap memakai aturan awal."
-        )}
+        {t.scheduleChangeEffectiveDate.replace("{date}", () => String(today))}
       </p>
       {error && (
         <p role="alert" className={shared.error}>
@@ -467,7 +443,7 @@ export function HabitEditor({
       )}
       <div className={styles.actions}>
         <ActionButton type="submit" variant="primary">
-          {t("Save habit", "Simpan kebiasaan")}
+          {t.saveHabit}
         </ActionButton>
       </div>
     </form>

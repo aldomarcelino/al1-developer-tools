@@ -1,12 +1,10 @@
 .scope {
   display: grid;
-  gap: 16px;
+  --workspace-row-gap: 16px;
+  gap: var(--workspace-row-gap);
   min-width: 0;
 }
 
-.scope :global(.workspace-heading) {
-  margin-bottom: 0;
-}
 .scope :global(.action-button) {
   border-radius: 999px;
 }

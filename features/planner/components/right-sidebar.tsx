@@ -1,10 +1,13 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useState } from "react";
 import { CheckCircle2, Circle, Plus, Sparkles, X } from "lucide-react";
 import { formatDateLabel, formatDuration, isOverdueTask } from "../lib/dates";
 import { categoryColor, type DayWorkloadSummary } from "../lib/engine";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import type { Category, PlannerTask } from "../lib/model";
 import { CompactEmptyState } from "./empty-state";
 import styles from "../styles.module.css";
@@ -29,7 +32,7 @@ export function RightSidebar({
   anchorDate: string;
   todayStr: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   tasks: PlannerTask[];
   categories: Category[];
   priorityIds: string[];
@@ -43,7 +46,6 @@ export function RightSidebar({
   onScheduleTask: (task: PlannerTask) => void;
 }) {
   const [prioDraft, setPrioDraft] = useState("");
-  const [selectedExistingId, setSelectedExistingId] = useState("");
 
   const tasksById = new Map(tasks.map((tk) => [tk.id, tk]));
   const priorityTasks = priorityIds
@@ -75,9 +77,12 @@ export function RightSidebar({
       {/* Top 3 Priorities */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <h3
+            className={styles.sectionTitle}
+            style={{ display: "flex", alignItems: "center", gap: 6 }}
+          >
             <Sparkles size={13} />
-            {t("Make these three things happen.", "Wujudkan tiga hal ini.")}
+            {t.makeTheseThreeThingsHappen}
           </h3>
           <span className={styles.badge}>{priorityTasks.length}/3</span>
         </div>
@@ -89,8 +94,14 @@ export function RightSidebar({
               <button
                 type="button"
                 onClick={() => onToggleTask(tk)}
-                aria-label={t("Toggle priority complete", "Ubah status prioritas")}
-                style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                aria-label={t.togglePriorityComplete}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: 0,
+                  color: "inherit",
+                }}
               >
                 {tk.status === "completed" ? (
                   <CheckCircle2 size={16} color="var(--palette-green)" />
@@ -121,11 +132,15 @@ export function RightSidebar({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  onSetPriorities(priorityIds.filter((id) => id !== tk.id))
-                }
-                aria-label={t("Remove priority", "Hapus prioritas")}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", padding: 2 }}
+                onClick={() => onSetPriorities(priorityIds.filter((id) => id !== tk.id))}
+                aria-label={t.removePriority}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  color: "var(--muted)",
+                  padding: 2,
+                }}
               >
                 <X size={13} />
               </button>
@@ -135,10 +150,10 @@ export function RightSidebar({
           {priorityTasks.length < 3 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <div style={{ display: "flex", gap: 6 }}>
-                <input
+                <TextField
+                  variant="basic"
                   type="text"
-                  className={styles.input}
-                  placeholder={t("New priority task...", "Tugas prioritas baru...")}
+                  placeholder={t.newPriorityTaskPlaceholder}
                   value={prioDraft}
                   onChange={(e) => setPrioDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -148,38 +163,34 @@ export function RightSidebar({
                       submitPriority();
                     }
                   }}
+                  fieldClassName={styles.inlineField}
+                  aria-label={t.newPriorityTask}
                 />
                 <button
                   type="button"
                   className={styles.iconBtn}
                   onClick={submitPriority}
-                  aria-label={t("Add priority", "Tambah prioritas")}
+                  aria-label={t.addPriority}
                 >
                   <Plus size={14} />
                 </button>
               </div>
               {selectableTasks.length > 0 && (
-                <select
-                  className={styles.select}
-                  value={selectedExistingId}
-                  aria-label={t("Pick existing task as priority", "Pilih tugas yang ada")}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    if (id) {
-                      onSetPriorities([...priorityIds, id].slice(0, 3));
-                      setSelectedExistingId("");
-                    }
-                  }}
-                >
-                  <option value="">
-                    {t("+ Pick existing task...", "+ Pilih tugas yang ada...")}
-                  </option>
-                  {selectableTasks.map((tk) => (
-                    <option key={tk.id} value={tk.id}>
-                      {tk.title}
-                    </option>
-                  ))}
-                </select>
+                <CustomSelect
+                  variant="basic"
+                  value=""
+                  onChange={(id) => onSetPriorities([...priorityIds, id].slice(0, 3))}
+                  className={styles.prioritySelect}
+                  ariaLabel={t.pickExistingTaskAsPriority}
+                  options={[
+                    {
+                      value: "",
+                      label: t.pickExistingTask,
+                      disabled: true,
+                    },
+                    ...selectableTasks.map((tk) => ({ value: tk.id, label: tk.title })),
+                  ]}
+                />
               )}
             </div>
           )}
@@ -189,18 +200,26 @@ export function RightSidebar({
       {/* Smart Workload Planning */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitle}>{t("Workload", "Beban Waktu")}</h3>
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+          <h3 className={styles.sectionTitle}>{t.workload}</h3>
+          <span
+            style={{
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
             {formatDuration(workload.occupiedMinutes, locale)} /{" "}
             {formatDuration(workload.availableMinutes, locale)}
           </span>
         </div>
 
-        <div className={styles.workloadBar} aria-label={t("Workload bar", "Bar beban waktu")}>
+        <div className={styles.workloadBar} aria-label={t.workloadBar}>
           {workload.byCategory.map((seg) => {
             const pct = Math.min(
               100,
-              (seg.minutes / Math.max(workload.availableMinutes, workload.totalScheduledMinutes, 1)) * 100
+              (seg.minutes /
+                Math.max(workload.availableMinutes, workload.totalScheduledMinutes, 1)) *
+                100
             );
             return (
               <div
@@ -216,20 +235,29 @@ export function RightSidebar({
           })}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: "0.76rem" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 6,
+            fontSize: "0.76rem",
+          }}
+        >
           <div>
-            <span style={{ color: "var(--muted)" }}>{t("Remaining:", "Sisa:")} </span>
+            <span style={{ color: "var(--muted)" }}>{t.remaining} </span>
             <strong>{formatDuration(workload.remainingMinutes, locale)}</strong>
           </div>
           <div>
-            <span style={{ color: "var(--muted)" }}>{t("Inbox effort:", "Tugas inbox:")} </span>
-            <strong>{formatDuration(workload.unscheduledEstimatedMinutes, locale)}</strong>
+            <span style={{ color: "var(--muted)" }}>{t.inboxEffort} </span>
+            <strong>
+              {formatDuration(workload.unscheduledEstimatedMinutes, locale)}
+            </strong>
           </div>
         </div>
 
         {workload.overlappingMinutes > 0 && (
           <div style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
-            {t("Overlapping time:", "Jadwal tumpang tindih:")}{" "}
+            {t.overlappingTime}{" "}
             <strong>{formatDuration(workload.overlappingMinutes, locale)}</strong>
           </div>
         )}
@@ -237,16 +265,13 @@ export function RightSidebar({
         {workload.isOverloaded && (
           <div className={styles.warningBox}>
             <strong>
-              {t(
-                `You have planned ${formatDuration(workload.occupiedMinutes, "en")} within an ${formatDuration(workload.availableMinutes, "en")} window.`,
-                `Anda menjadwalkan ${formatDuration(workload.occupiedMinutes, "id")} dalam jendela kerja ${formatDuration(workload.availableMinutes, "id")}.`
-              )}
+              {formatMessage(t.workloadSummary, {
+                planned: formatDuration(workload.occupiedMinutes, locale),
+                available: formatDuration(workload.availableMinutes, locale),
+              })}
             </strong>
             <div style={{ marginTop: 4, color: "var(--muted)" }}>
-              {t(
-                "Consider moving lower-priority blocks or trimming flexible sessions.",
-                "Pertimbangkan memindahkan blok prioritas rendah atau memperpendek sesi fleksibel."
-              )}
+              {t.considerMovingLowerPriorityBlocks}
             </div>
           </div>
         )}
@@ -256,21 +281,19 @@ export function RightSidebar({
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <h3 className={styles.sectionTitle}>
-            {formatDateLabel(anchorDate, locale, { weekday: "short", month: "short", day: "numeric" })}
+            {formatDateLabel(anchorDate, locale, {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+            })}
           </h3>
           <span className={styles.badge}>
-            {completedDayCount}/{dayTasks.length} {t("done", "selesai")}
+            {completedDayCount}/{dayTasks.length} {t.done}
           </span>
         </div>
 
         {dayTasks.length === 0 ? (
-          <CompactEmptyState
-            title={t("No tasks due this day", "Belum ada tugas di hari ini")}
-            description={t(
-              "Add a task with a due date or schedule from your inbox.",
-              "Tambahkan tugas atau jadwalkan dari kotak masuk."
-            )}
-          />
+          <CompactEmptyState title={t.noTasksDueThisDay} description={t.addATaskWithA} />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {dayTasks.map((tk) => (
@@ -278,8 +301,14 @@ export function RightSidebar({
                 <button
                   type="button"
                   onClick={() => onToggleTask(tk)}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "inherit" }}
-                  aria-label={t("Toggle task complete", "Ubah status tugas")}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    color: "inherit",
+                  }}
+                  aria-label={t.toggleTaskComplete}
                 >
                   {tk.status === "completed" ? (
                     <CheckCircle2 size={16} color="var(--palette-green)" />
@@ -305,8 +334,10 @@ export function RightSidebar({
                 >
                   {tk.title}
                   {isOverdueTask(tk, todayStr) && (
-                    <span style={{ color: "var(--error)", marginLeft: 6, fontSize: "0.7rem" }}>
-                      ({t("Overdue", "Terlambat")})
+                    <span
+                      style={{ color: "var(--error)", marginLeft: 6, fontSize: "0.7rem" }}
+                    >
+                      ({t.overdue})
                     </span>
                   )}
                 </button>
@@ -316,7 +347,7 @@ export function RightSidebar({
                   style={{ padding: "2px 6px", minHeight: 22, fontSize: "0.7rem" }}
                   onClick={() => onScheduleTask(tk)}
                 >
-                  {t("Block", "Blok")}
+                  {t.block}
                 </button>
               </div>
             ))}
@@ -326,11 +357,12 @@ export function RightSidebar({
 
       {/* Quick Daily Notes */}
       <div className={styles.sectionCard}>
-        <h3 className={styles.sectionTitle}>{t("Daily Notes", "Catatan Harian")}</h3>
-        <textarea
+        <h3 className={styles.sectionTitle}>{t.dailyNotes}</h3>
+        <TextAreaField
+          variant="basic"
           className={styles.notesTextarea}
-          placeholder={t("Jot down reminders, ideas, or context for today...", "Catat pengingat, ide, atau konteks hari ini...")}
-          aria-label={t("Daily notes", "Catatan harian")}
+          placeholder={t.jotDownRemindersIdeasOr}
+          aria-label={t.dailyNotesLabel}
           value={noteContent}
           onChange={(e) => onUpdateNote(e.target.value)}
         />

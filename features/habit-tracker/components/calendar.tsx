@@ -6,7 +6,12 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
-import { categoryLabel, percentLabel, statusLabel, type Translate } from "../lib/labels";
+import {
+  categoryLabel,
+  percentLabel,
+  statusLabel,
+  type HabitMessages,
+} from "../lib/labels";
 import {
   dayKey,
   displayDate,
@@ -74,11 +79,10 @@ export function Annual({
   habits: Habit[];
   year: number;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onOpen: (day: string) => void;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
+  const { locale } = useI18n();
   const months = useMemo(
     () =>
       Array.from({ length: 12 }, (_, i) => {
@@ -102,13 +106,13 @@ export function Annual({
     <div className={styles.annual}>
       {months.map(({ start, days }) => (
         <section key={start}>
-          <h3>{displayDate(dayKey(start), t("en", "id"), { month: "short" })}</h3>
+          <h3>{displayDate(dayKey(start), locale, { month: "short" })}</h3>
           <div className={styles.pixels}>
             {days.map(({ date, state }) => {
               const label =
-                displayDate(date, t("en", "id"), { dateStyle: "medium" }) +
+                displayDate(date, locale, { dateStyle: "medium" }) +
                 " · " +
-                statusLabel(state, dict);
+                statusLabel(state, t);
               return (
                 <button
                   type="button"
@@ -143,14 +147,13 @@ export default function Calendar({
   data: Workspace;
   date: string;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onDate: (date: string) => void;
   onOpen: (date: string) => void;
   onRecord: RecordChange;
   initialHabit?: string;
 }) {
-  const { t: i18n } = useI18n();
-  const dict = i18n.habitTracker;
+  const { locale } = useI18n();
   const [mode, setMode] = useState<"week" | "month" | "year">(
     initialHabit ? "year" : "week"
   );
@@ -177,43 +180,43 @@ export default function Calendar({
     await exportAnnual(
       year,
       (day) => dayState(calendarSummary(data, habits, day, today), day > today),
-      t,
-      dict
+      locale,
+      t
     );
   }
   return (
     <div className={styles.main}>
       <div className={styles.heading}>
-        <h2>{t("Tracking calendar", "Kalender pencatatan")}</h2>
+        <h2>{t.trackingCalendar}</h2>
         <SegmentedTabs
           size="sm"
           value={mode}
           onChange={setMode}
-          ariaLabel={t("Calendar view", "Tampilan kalender")}
+          ariaLabel={t.calendarView}
           options={[
-            { value: "week", label: t("Week", "Minggu") },
-            { value: "month", label: t("Month", "Bulan") },
-            { value: "year", label: t("Year", "Tahun") },
+            { value: "week", label: t.week },
+            { value: "month", label: t.month },
+            { value: "year", label: t.year },
           ]}
         />
       </div>
       <div className={styles.actions}>
         <CustomSelect
-          label={t("Habit", "Kebiasaan")}
+          label={t.habit}
           value={habit}
           onChange={setHabit}
           options={[
-            { value: "", label: t("All habits", "Semua kebiasaan") },
+            { value: "", label: t.allHabits },
             ...data.habits.map((h) => ({ value: h.id, label: h.name })),
           ]}
         />
         <CustomSelect
-          label={t("Category", "Kategori")}
+          label={t.category}
           value={category}
           onChange={setCategory}
           options={[
-            { value: "", label: t("All categories", "Semua kategori") },
-            ...categories.map((value) => ({ value, label: categoryLabel(value, dict) })),
+            { value: "", label: t.allCategories },
+            ...categories.map((value) => ({ value, label: categoryLabel(value, t) })),
           ]}
         />
       </div>
@@ -230,12 +233,12 @@ export default function Calendar({
         <div
           className={styles.matrixScroll}
           tabIndex={0}
-          aria-label={t("Weekly habit matrix", "Matriks kebiasaan mingguan")}
+          aria-label={t.weeklyHabitMatrix}
         >
           <table className={styles.matrix}>
             <thead>
               <tr>
-                <th scope="col">{t("Habit", "Kebiasaan")}</th>
+                <th scope="col">{t.habit}</th>
                 {week.map((day) => (
                   <th scope="col" key={day}>
                     <button
@@ -244,14 +247,14 @@ export default function Calendar({
                       disabled={day > today || day < firstDay}
                       onClick={() => onOpen(day)}
                     >
-                      {displayDate(day, t("en", "id"), {
+                      {displayDate(day, locale, {
                         weekday: "short",
                         day: "numeric",
                       })}
                     </button>
                   </th>
                 ))}
-                <th scope="col">{t("Progress", "Progres")}</th>
+                <th scope="col">{t.progress}</th>
               </tr>
             </thead>
             <tbody>
@@ -286,7 +289,7 @@ export default function Calendar({
                     {week.map((day, i) => {
                       const status = statuses[i];
                       const plan = planOn(h, day);
-                      const label = h.name + " · " + day + " · " + statusLabel(status, dict);
+                      const label = h.name + " · " + day + " · " + statusLabel(status, t);
                       return (
                         <td key={day}>
                           <button
@@ -325,18 +328,14 @@ export default function Calendar({
               })}
             </tbody>
           </table>
-          {!habits.length && (
-            <p className={shared.hint}>
-              {t("No habits match these filters.", "Tidak ada kebiasaan yang cocok.")}
-            </p>
-          )}
+          {!habits.length && <p className={shared.hint}>{t.noHabitsMatchTheseFilters}</p>}
         </div>
       )}
       {mode === "month" && (
         <section className={shared.panel}>
           <div className={styles.heading}>
             <h2>
-              {displayDate(dayKey(month), t("en", "id"), {
+              {displayDate(dayKey(month), locale, {
                 month: "long",
                 year: "numeric",
               })}
@@ -346,20 +345,20 @@ export default function Calendar({
                 disabled={dayKey(month) <= firstDay}
                 onClick={() => onDate(dayKey(monthStart(month, -1)))}
               >
-                {t("Previous month", "Bulan sebelumnya")}
+                {t.previousMonth}
               </ActionButton>
               <ActionButton
                 disabled={dayKey(monthStart(month, 1)) > today}
                 onClick={() => onDate(dayKey(monthStart(month, 1)))}
               >
-                {t("Next month", "Bulan berikutnya")}
+                {t.nextMonth}
               </ActionButton>
             </div>
           </div>
           <div className={styles.month}>
             {week.map((day) => (
               <strong key={day}>
-                {displayDate(day, t("en", "id"), { weekday: "short" })}
+                {displayDate(day, locale, { weekday: "short" })}
               </strong>
             ))}
             {Array.from(
@@ -376,11 +375,11 @@ export default function Calendar({
                   className={styles.cell}
                   key={day}
                   type="button"
-                  title={day + " · " + statusLabel(status, dict)}
+                  title={day + " · " + statusLabel(status, t)}
                   aria-label={
                     day +
                     " · " +
-                    statusLabel(status, dict) +
+                    statusLabel(status, t) +
                     " · " +
                     percentLabel(summary.rate)
                   }
@@ -408,22 +407,22 @@ export default function Calendar({
         <section className={shared.panel}>
           <div className={styles.heading}>
             <h2>
-              {t("Year in Pixels", "Setahun dalam Piksel")} · {year}
+              {t.yearInPixels} · {year}
             </h2>
             <div className={styles.actions}>
               <ActionButton disabled={year <= 2000} onClick={() => setYear(year - 1)}>
-                {t("Previous year", "Tahun sebelumnya")}
+                {t.previousYear}
               </ActionButton>
               <ActionButton
                 disabled={year >= Number(today.slice(0, 4))}
                 onClick={() => setYear(year + 1)}
               >
-                {t("Next year", "Tahun berikutnya")}
+                {t.nextYear}
               </ActionButton>
               <ActionButton
                 onClick={() => void exportYear().catch(() => setExportError(true))}
               >
-                {t("Download PNG", "Unduh PNG")}
+                {t.downloadPng}
               </ActionButton>
             </div>
           </div>
@@ -437,16 +436,12 @@ export default function Calendar({
           />
         </section>
       )}
-      {exportError && (
-        <p role="alert">
-          {t("Could not export the image.", "Gambar tidak bisa diekspor.")}
-        </p>
-      )}
+      {exportError && <p role="alert">{t.couldNotExportTheImage}</p>}
       <ul className={styles.legend}>
         {(Object.keys(symbols) as Status[]).map((state) => (
           <li key={state}>
             <span data-status={state}>{symbols[state] || "○"}</span>
-            {statusLabel(state, dict)}
+            {statusLabel(state, t)}
           </li>
         ))}
       </ul>

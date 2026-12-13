@@ -1,9 +1,16 @@
 "use client";
 
+import { CustomSelect } from "@/components/ui/custom-select";
 import { CheckCircle2, Circle, Clock } from "lucide-react";
-import { addDays, formatDateLabel, formatDuration, formatMinutes, isOverdueTask } from "../lib/dates";
+import {
+  addDays,
+  formatDateLabel,
+  formatDuration,
+  formatMinutes,
+  isOverdueTask,
+} from "../lib/dates";
 import { categoryColor, type BlockOccurrence } from "../lib/engine";
-import { categoryLabel, priorityLabel, type Translate } from "../lib/labels";
+import { categoryLabel, priorityLabel, type PlannerMessages } from "../lib/labels";
 import type { Category, PlannerTask, Priority, TaskStatus } from "../lib/model";
 import { CompactEmptyState } from "./empty-state";
 import styles from "../styles.module.css";
@@ -28,7 +35,7 @@ export function AgendaView({
 }: {
   todayStr: string;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   timeFormat: "12h" | "24h";
   tasks: PlannerTask[];
   occurrences: BlockOccurrence[];
@@ -57,7 +64,10 @@ export function AgendaView({
   const overdue = filteredTasks.filter((tk) => isOverdueTask(tk, todayStr));
   const completed = filteredTasks.filter((tk) => tk.status === "completed");
   const active = filteredTasks.filter(
-    (tk) => tk.status !== "completed" && tk.status !== "cancelled" && !isOverdueTask(tk, todayStr)
+    (tk) =>
+      tk.status !== "completed" &&
+      tk.status !== "cancelled" &&
+      !isOverdueTask(tk, todayStr)
   );
 
   const todayTasks = active.filter((tk) => tk.dueDate === todayStr);
@@ -68,8 +78,7 @@ export function AgendaView({
 
   const todayOccs = occurrences.filter(
     (o) =>
-      o.date === todayStr &&
-      (filterCategory === "all" || o.categoryId === filterCategory)
+      o.date === todayStr && (filterCategory === "all" || o.categoryId === filterCategory)
   );
   const tomorrowOccs = occurrences.filter(
     (o) =>
@@ -93,12 +102,14 @@ export function AgendaView({
           <button
             type="button"
             onClick={() => onToggleTask(tk)}
-            aria-label={
-              tk.status === "completed"
-                ? t("Mark incomplete", "Tandai belum selesai")
-                : t("Mark complete", "Tandai selesai")
-            }
-            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+            aria-label={tk.status === "completed" ? t.markIncomplete : t.markComplete}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+              color: "inherit",
+            }}
           >
             {tk.status === "completed" ? (
               <CheckCircle2 size={18} color="var(--palette-green)" />
@@ -124,7 +135,9 @@ export function AgendaView({
             >
               {tk.title}
             </button>
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "3px" }}>
+            <div
+              style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "3px" }}
+            >
               {cat && (
                 <span className={styles.badge}>
                   <span
@@ -143,16 +156,21 @@ export function AgendaView({
               )}
               {over && (
                 <span className={`${styles.badge} ${styles.badgeOverdue}`}>
-                  {t("Overdue", "Terlambat")} ({tk.dueDate})
+                  {t.overdue} ({tk.dueDate})
                 </span>
               )}
-              {tk.dueDate && !over && (
-                <span className={styles.badge}>{tk.dueDate}</span>
-              )}
+              {tk.dueDate && !over && <span className={styles.badge}>{tk.dueDate}</span>}
             </div>
           </div>
         </div>
-        <span style={{ fontSize: "0.78rem", color: "var(--muted)", fontWeight: 700, flexShrink: 0 }}>
+        <span
+          style={{
+            fontSize: "0.78rem",
+            color: "var(--muted)",
+            fontWeight: 700,
+            flexShrink: 0,
+          }}
+        >
           {formatDuration(tk.estimatedMinutes, locale)}
         </span>
       </div>
@@ -181,10 +199,18 @@ export function AgendaView({
           />
           <div>
             <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{occ.title}</div>
-            <div style={{ fontSize: "0.76rem", color: "var(--muted)", display: "flex", gap: "8px", alignItems: "center" }}>
+            <div
+              style={{
+                fontSize: "0.76rem",
+                color: "var(--muted)",
+                display: "flex",
+                gap: "8px",
+                alignItems: "center",
+              }}
+            >
               <Clock size={12} />
               {occ.allDay
-                ? t("All day", "Seharian")
+                ? t.allDay
                 : `${formatMinutes(occ.startMinutes ?? 0, timeFormat)} - ${formatMinutes(occ.endMinutes ?? 0, timeFormat)}`}
               <span>• {formatDateLabel(occ.date, locale)}</span>
             </div>
@@ -208,66 +234,60 @@ export function AgendaView({
   return (
     <div className={styles.agendaWrap}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-        <select
-          className={styles.select}
-          style={{ width: "auto" }}
-          aria-label={t("Filter by category", "Filter kategori")}
+        <CustomSelect
+          variant="basic"
           value={filterCategory}
-          onChange={(e) => onFilterCategory(e.target.value)}
-        >
-          <option value="all">{t("All categories", "Semua kategori")}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {categoryLabel(c, locale)}
-            </option>
-          ))}
-        </select>
+          onChange={(value) => onFilterCategory(value)}
+          ariaLabel={t.filterByCategory}
+          options={[
+            { value: "all", label: t.allCategories },
+            ...categories.map((c) => ({ value: c.id, label: categoryLabel(c, locale) })),
+          ]}
+          className={styles.compactSelect}
+        />
 
-        <select
-          className={styles.select}
-          style={{ width: "auto" }}
-          aria-label={t("Filter by priority", "Filter prioritas")}
+        <CustomSelect
+          variant="basic"
           value={filterPriority}
-          onChange={(e) => onFilterPriority(e.target.value as Priority | "all")}
-        >
-          <option value="all">{t("All priorities", "Semua prioritas")}</option>
-          <option value="urgent">{t("Urgent", "Mendesak")}</option>
-          <option value="high">{t("High", "Tinggi")}</option>
-          <option value="medium">{t("Medium", "Sedang")}</option>
-          <option value="low">{t("Low", "Rendah")}</option>
-        </select>
+          onChange={(value) => onFilterPriority(value as Priority | "all")}
+          ariaLabel={t.filterByPriority}
+          options={[
+            { value: "all", label: t.allPriorities },
+            { value: "urgent", label: t.urgent },
+            { value: "high", label: t.high },
+            { value: "medium", label: t.medium },
+            { value: "low", label: t.low },
+          ]}
+          className={styles.compactSelect}
+        />
 
-        <select
-          className={styles.select}
-          style={{ width: "auto" }}
-          aria-label={t("Filter by status", "Filter status")}
+        <CustomSelect
+          variant="basic"
           value={filterStatus}
-          onChange={(e) =>
-            onFilterStatus(e.target.value as TaskStatus | "all" | "overdue")
-          }
-        >
-          <option value="all">{t("All statuses", "Semua status")}</option>
-          <option value="todo">{t("To do", "Belum dikerjakan")}</option>
-          <option value="in_progress">{t("In progress", "Sedang dikerjakan")}</option>
-          <option value="overdue">{t("Overdue", "Terlambat")}</option>
-          <option value="completed">{t("Completed", "Selesai")}</option>
-        </select>
+          onChange={(value) => onFilterStatus(value as TaskStatus | "all" | "overdue")}
+          ariaLabel={t.filterByStatus}
+          options={[
+            { value: "all", label: t.allStatuses },
+            { value: "todo", label: t.toDo },
+            { value: "in_progress", label: t.inProgress },
+            { value: "overdue", label: t.overdue },
+            { value: "completed", label: t.completed },
+          ]}
+          className={styles.compactSelect}
+        />
       </div>
 
       {!hasAny ? (
         <CompactEmptyState
-          title={t("No matching items", "Tidak ada item yang cocok")}
-          description={t(
-            "Adjust your filters or create a new task or event.",
-            "Ubah filter atau buat tugas dan jadwal baru."
-          )}
+          title={t.noMatchingItems}
+          description={t.adjustYourFiltersOrCreate}
         />
       ) : (
         <>
           {overdue.length > 0 && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle} style={{ color: "var(--error)" }}>
-                {t("Overdue", "Terlambat")} ({overdue.length})
+                {t.overdue} ({overdue.length})
               </h3>
               {overdue.map(renderTaskItem)}
             </div>
@@ -276,7 +296,7 @@ export function AgendaView({
           {(todayOccs.length > 0 || todayTasks.length > 0) && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle}>
-                {t("Today", "Hari Ini")} — {formatDateLabel(todayStr, locale)}
+                {t.today} — {formatDateLabel(todayStr, locale)}
               </h3>
               {todayOccs.map(renderOccItem)}
               {todayTasks.map(renderTaskItem)}
@@ -286,7 +306,7 @@ export function AgendaView({
           {(tomorrowOccs.length > 0 || tomorrowTasks.length > 0) && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle}>
-                {t("Tomorrow", "Besok")} — {formatDateLabel(tomorrowStr, locale)}
+                {t.tomorrow} — {formatDateLabel(tomorrowStr, locale)}
               </h3>
               {tomorrowOccs.map(renderOccItem)}
               {tomorrowTasks.map(renderTaskItem)}
@@ -295,7 +315,7 @@ export function AgendaView({
 
           {(upcomingOccs.length > 0 || upcomingTasks.length > 0) && (
             <div className={styles.agendaGroup}>
-              <h3 className={styles.agendaGroupTitle}>{t("Upcoming", "Mendatang")}</h3>
+              <h3 className={styles.agendaGroupTitle}>{t.upcoming}</h3>
               {upcomingOccs.map(renderOccItem)}
               {upcomingTasks.map(renderTaskItem)}
             </div>
@@ -304,7 +324,7 @@ export function AgendaView({
           {completed.length > 0 && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle}>
-                {t("Completed", "Selesai")} ({completed.length})
+                {t.completed} ({completed.length})
               </h3>
               {completed.map(renderTaskItem)}
             </div>

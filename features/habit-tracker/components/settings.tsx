@@ -6,8 +6,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimePicker } from "@/components/ui/time-picker";
+import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
-import type { Translate } from "../lib/labels";
+import type { HabitMessages } from "../lib/labels";
 import { firstDay, lastDay, validDay, validZone } from "../lib/dates";
 import { emptyWorkspace, restoreWorkspace, type Workspace } from "../lib/model";
 import styles from "../styles.module.css";
@@ -25,9 +26,10 @@ export default function Settings({
 }: {
   data: Workspace;
   today: string;
-  t: Translate;
+  t: HabitMessages;
   onUpdate: ChangeWorkspace;
 }) {
+  const { locale } = useI18n();
   const fileInput = useRef<HTMLInputElement>(null);
   const [zone, setZone] = useState(data.prefs.zone);
   const [from, setFrom] = useState(today);
@@ -45,10 +47,10 @@ export default function Settings({
   return (
     <div className={styles.main}>
       <section className={shared.panel}>
-        <h2>{t("Tracking preferences", "Preferensi pencatatan")}</h2>
+        <h2>{t.trackingPreferences}</h2>
         <div className={styles.fields}>
           <label className={shared.field}>
-            {t("Display name", "Nama tampilan")}
+            {t.displayName}
             <input
               value={data.prefs.name}
               maxLength={70}
@@ -56,7 +58,7 @@ export default function Settings({
             />
           </label>
           <label className={shared.field}>
-            {t("Daily intention", "Niat harian")}
+            {t.dailyIntention}
             <input
               value={data.prefs.intention}
               maxLength={180}
@@ -65,11 +67,11 @@ export default function Settings({
           </label>
           <CustomSelect
             layout="stacked"
-            label={t("Week begins on", "Awal minggu")}
+            label={t.weekBeginsOn}
             value={String(data.prefs.weekStart)}
             options={Array.from({ length: 7 }, (_, i) => ({
               value: String(i),
-              label: new Intl.DateTimeFormat(t("en", "id"), {
+              label: new Intl.DateTimeFormat(locale, {
                 weekday: "long",
                 timeZone: "UTC",
               }).format(new Date(Date.UTC(2026, 0, i + 4))),
@@ -78,20 +80,20 @@ export default function Settings({
           />
           <CustomSelect
             layout="stacked"
-            label={t("Group Today by", "Kelompokkan Hari Ini menurut")}
+            label={t.groupTodayBy}
             value={data.prefs.grouping}
             options={[
-              { value: "time", label: t("Time of day", "Waktu") },
-              { value: "category", label: t("Category", "Kategori") },
-              { value: "routine", label: t("Routine", "Rutinitas") },
-              { value: "custom", label: t("Custom order", "Urutan khusus") },
+              { value: "time", label: t.timeColumn },
+              { value: "category", label: t.category },
+              { value: "routine", label: t.routine },
+              { value: "custom", label: t.customOrder },
             ]}
             onChange={(value) =>
               preference("grouping", value as Workspace["prefs"]["grouping"])
             }
           />
           <label className={shared.field}>
-            {t("Tracking timezone", "Zona waktu pencatatan")}
+            {t.trackingTimezone}
             <input
               value={zone}
               onChange={(e) => setZone(e.target.value)}
@@ -104,7 +106,7 @@ export default function Settings({
               disabled={!validZone(zone.trim())}
               onClick={() => preference("zone", zone.trim())}
             >
-              {t("Apply timezone", "Terapkan zona waktu")}
+              {t.applyTimezone}
             </ActionButton>
             <ActionButton
               onClick={() => {
@@ -112,66 +114,49 @@ export default function Settings({
                 preference("zone", "");
               }}
             >
-              {t("Use device timezone", "Pakai zona waktu perangkat")}
+              {t.useDeviceTimezone}
             </ActionButton>
           </div>
         </div>
-        {zone && !validZone(zone.trim()) && (
-          <p role="alert">
-            {t(
-              "Enter a timezone such as Asia/Jakarta.",
-              "Masukkan zona waktu seperti Asia/Jakarta."
-            )}
-          </p>
-        )}
-        <p className={shared.hint}>
-          {t(
-            "Timezone changes apply to new check-ins. Saved dates stay the same. Existing weekly goals retain their original week start. Theme and language follow Ramupod settings.",
-            "Perubahan zona waktu berlaku untuk check-in baru. Tanggal tersimpan tetap sama. Target mingguan yang sudah ada memakai awal minggu awalnya. Tema dan bahasa mengikuti pengaturan Ramupod."
-          )}
-        </p>
+        {zone && !validZone(zone.trim()) && <p role="alert">{t.enterATimezoneSuchAs}</p>}
+        <p className={shared.hint}>{t.timezoneChangesApplyToNew}</p>
         <label className={styles.inlineLabel}>
           <input
             type="checkbox"
             checked={data.prefs.celebrations}
             onChange={(e) => preference("celebrations", e.target.checked)}
           />
-          {t("Show milestone badges", "Tampilkan lencana pencapaian")}
+          {t.showMilestoneBadges}
         </label>
       </section>
       <section className={shared.panel}>
-        <h2>{t("Reminders", "Pengingat")}</h2>
+        <h2>{t.reminders}</h2>
         <div className={styles.fields}>
           <TimePicker
-            label={t("Daily check-in", "Check-in harian")}
+            label={t.dailyCheckIn}
             value={data.prefs.dailyReminder}
             onChange={(v) => preference("dailyReminder", v)}
           />
           <TimePicker
-            label={t("Weekly review", "Tinjauan mingguan")}
+            label={t.weeklyReview}
             value={data.prefs.weeklyReminder}
             onChange={(v) => preference("weeklyReminder", v)}
           />
         </div>
-        <p className={shared.hint}>
-          {t(
-            "Reminders appear here while Habit Tracker is open. Clearing a time disables that reminder. Weekly review runs on the first day of your week.",
-            "Pengingat muncul di sini saat Habit Tracker terbuka. Kosongkan jam untuk menonaktifkannya. Tinjauan mingguan muncul pada awal minggu pilihanmu."
-          )}
-        </p>
+        <p className={shared.hint}>{t.remindersAppearHereWhileHabit}</p>
       </section>
       <section className={shared.panel}>
-        <h2>{t("Rest periods", "Masa istirahat")}</h2>
+        <h2>{t.restPeriods}</h2>
         <div className={styles.fields}>
           <DatePicker
-            label={t("Rest from", "Istirahat mulai")}
+            label={t.restFrom}
             value={from}
             min={firstDay}
             max={lastDay}
             onChange={setFrom}
           />
           <DatePicker
-            label={t("Rest through", "Istirahat hingga")}
+            label={t.restThrough}
             value={to}
             min={from || firstDay}
             max={lastDay}
@@ -186,7 +171,7 @@ export default function Settings({
             onUpdate((p) => ({ ...p, vacations: [...p.vacations, { from, to }] }))
           }
         >
-          {t("Add rest period", "Tambah masa istirahat")}
+          {t.addRestPeriod}
         </ActionButton>
         <ul className={styles.plainList}>
           {data.vacations.map((v, i) => (
@@ -200,44 +185,39 @@ export default function Settings({
                   }))
                 }
               >
-                {t("Remove", "Hapus")}
+                {t.remove}
               </ActionButton>
             </li>
           ))}
         </ul>
       </section>
       <section className={shared.panel}>
-        <h2>{t("Your data", "Data kamu")}</h2>
-        <p>
-          {t(
-            "Habits are saved in this browser. Export a backup before clearing browser data or switching devices.",
-            "Kebiasaan disimpan di browser ini. Unduh cadangan sebelum menghapus data browser atau berganti perangkat."
-          )}
-        </p>
+        <h2>{t.yourData}</h2>
+        <p>{t.habitsAreSavedInThis}</p>
         <div className={styles.actions}>
           <ActionButton
             onClick={() =>
               void import("../lib/exports")
                 .then((e) => e.backup(data))
-                .catch(() => setError(t("Export failed.", "Ekspor gagal.")))
+                .catch(() => setError(t.exportFailed))
             }
           >
-            {t("Download JSON backup", "Unduh cadangan JSON")}
+            {t.downloadJsonBackup}
           </ActionButton>
           <ActionButton
             onClick={() =>
               void import("../lib/exports")
                 .then((e) => e.csv(data))
-                .catch(() => setError(t("Export failed.", "Ekspor gagal.")))
+                .catch(() => setError(t.exportFailed))
             }
           >
-            {t("Export CSV", "Ekspor CSV")}
+            {t.exportCsv}
           </ActionButton>
           <ActionButton loading={reading} onClick={() => fileInput.current?.click()}>
-            {t("Restore backup", "Pulihkan cadangan")}
+            {t.restoreBackup}
           </ActionButton>
           <ActionButton variant="danger" onClick={() => setErase(true)}>
-            {t("Delete all data", "Hapus semua data")}
+            {t.deleteAllData}
           </ActionButton>
           <input
             hidden
@@ -255,12 +235,7 @@ export default function Settings({
                 if (file.size > 120 * 1024 * 1024) throw new Error();
                 setRestore(restoreWorkspace(JSON.parse(await file.text())));
               } catch {
-                setError(
-                  t(
-                    "This backup could not be read. Your current data is still here.",
-                    "Cadangan tidak dapat dibaca. Data saat ini tetap tersimpan."
-                  )
-                );
+                setError(t.thisBackupCouldNotBe);
               } finally {
                 setReading(false);
               }
@@ -280,12 +255,9 @@ export default function Settings({
           if (restore) onUpdate(() => restore, true);
           setRestore(null);
         }}
-        title={t("Replace local habit data?", "Ganti data kebiasaan lokal?")}
-        confirmLabel={t("Restore backup", "Pulihkan cadangan")}
-        description={t(
-          "The backup replaces the current workspace. Download a copy first if you want to keep it.",
-          "Cadangan menggantikan workspace saat ini. Unduh salinan dulu jika ingin menyimpannya."
-        )}
+        title={t.replaceLocalHabitData}
+        confirmLabel={t.restoreBackup}
+        description={t.theBackupReplacesTheCurrent}
       />
       <ConfirmDialog
         open={erase}
@@ -294,8 +266,8 @@ export default function Settings({
           onUpdate(() => emptyWorkspace, true);
           setErase(false);
         }}
-        title={t("Delete all habit data?", "Hapus semua data kebiasaan?")}
-        confirmLabel={t("Delete all data", "Hapus semua data")}
+        title={t.deleteAllHabitData}
+        confirmLabel={t.deleteAllData}
       />
     </div>
   );

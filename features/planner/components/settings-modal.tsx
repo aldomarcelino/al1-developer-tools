@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { formatMessage } from "@/lib/i18n/format-message";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TextField } from "@/components/ui/text-field";
+import { ActionButton } from "@/components/ui/action-button";
+import { DropArea } from "@/components/ui/drop-area";
+import { useRef, useState } from "react";
 import { Download, Keyboard, Shield, Trash2, Upload, X } from "lucide-react";
-import { useI18n } from "@/lib/i18n/context";
-import type { Translate } from "../lib/labels";
+import type { PlannerMessages } from "../lib/labels";
 import {
   exportTasksCsv,
   exportWorkspaceJson,
@@ -35,14 +40,15 @@ export function SettingsModal({
 }: {
   data: PlannerWorkspaceData;
   locale: "en" | "id";
-  t: Translate;
+  t: PlannerMessages;
   onUpdatePreferences: (prefs: PlannerPreferences) => void;
   onRestoreWorkspace: (next: PlannerWorkspaceData) => void;
   onImportIcsBlocks: (blocks: PlannerWorkspaceData["blocks"]) => void;
   onClearAll: () => void;
   onClose: () => void;
 }) {
-  const { t: i18n } = useI18n();
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const icsInputRef = useRef<HTMLInputElement>(null);
   const [prefs, setPrefs] = useState<PlannerPreferences>(data.preferences);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [icsPreview, setIcsPreview] = useState<IcsImportPreview | null>(null);
@@ -67,9 +73,9 @@ export function SettingsModal({
       const text = await file.text();
       const restored = parseAndValidateBackupJson(text);
       onRestoreWorkspace(restored);
-      setStatusMsg(t("Backup restored successfully.", "Cadangan berhasil dipulihkan."));
-    } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : t("Invalid backup file.", "File cadangan tidak valid."));
+      setStatusMsg(t.backupRestoredSuccessfully);
+    } catch {
+      setStatusMsg(t.invalidBackupFile);
     }
   };
 
@@ -80,89 +86,107 @@ export function SettingsModal({
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={t("Planner Settings", "Pengaturan Planner")}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.plannerSettingsTitle}
+    >
       <div className={`${styles.modalCard} ${styles.modalWide}`}>
         <div className={styles.sectionHeader}>
           <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800 }}>
-            {t("Planner Settings, Backup & Shortcuts", "Pengaturan Planner, Cadangan & Pintasan")}
+            {t.plannerSettingsBackupShortcuts}
           </h2>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t("Close", "Tutup")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onClose}
+            aria-label={t.close}
+          >
             <X size={16} />
           </button>
         </div>
 
         <div className={styles.fieldGrid}>
-          <label className={styles.label}>
-            {t("Start of week", "Awal minggu")}
-            <select
-              className={styles.select}
-              value={prefs.weekStartsOn}
-              onChange={(e) => updatePref("weekStartsOn", Number(e.target.value) as 0 | 1)}
-            >
-              <option value={1}>{t("Monday", "Senin")}</option>
-              <option value={0}>{t("Sunday", "Minggu")}</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.startOfWeek}
+            value={String(prefs.weekStartsOn)}
+            onChange={(value) => updatePref("weekStartsOn", Number(value) as 0 | 1)}
+            layout="stacked"
+            options={[
+              { value: "1", label: t.monday },
+              { value: "0", label: t.sunday },
+            ]}
+          />
 
-          <label className={styles.label}>
-            {t("Time format", "Format waktu")}
-            <select
-              className={styles.select}
-              value={prefs.timeFormat}
-              onChange={(e) => updatePref("timeFormat", e.target.value as "12h" | "24h")}
-            >
-              <option value="24h">24-hour (14:00)</option>
-              <option value="12h">12-hour (2:00 PM)</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.timeFormat}
+            value={prefs.timeFormat}
+            onChange={(value) => updatePref("timeFormat", value as "12h" | "24h")}
+            layout="stacked"
+            options={[
+              { value: "24h", label: "24-hour (14:00)" },
+              { value: "12h", label: "12-hour (2:00 PM)" },
+            ]}
+          />
 
-          <label className={styles.label}>
-            {t("Working hours start", "Jam kerja mulai")}
-            <input
-              type="number"
-              min={0}
-              max={22}
-              className={styles.input}
-              value={prefs.workStartHour}
-              onChange={(e) => updatePref("workStartHour", parseInt(e.target.value, 10) || 8)}
-            />
-          </label>
+          <TextField
+            variant="basic"
+            label={t.workingHoursStart}
+            type="number"
+            min={0}
+            max={22}
+            value={prefs.workStartHour}
+            onChange={(e) =>
+              updatePref("workStartHour", parseInt(e.target.value, 10) || 8)
+            }
+          />
 
-          <label className={styles.label}>
-            {t("Working hours end", "Jam kerja selesai")}
-            <input
-              type="number"
-              min={1}
-              max={24}
-              className={styles.input}
-              value={prefs.workEndHour}
-              onChange={(e) => updatePref("workEndHour", parseInt(e.target.value, 10) || 18)}
-            />
-          </label>
+          <TextField
+            variant="basic"
+            label={t.workingHoursEnd}
+            type="number"
+            min={1}
+            max={24}
+            value={prefs.workEndHour}
+            onChange={(e) =>
+              updatePref("workEndHour", parseInt(e.target.value, 10) || 18)
+            }
+          />
 
-          <label className={styles.label}>
-            {t("Snap interval", "Interval snap")}
-            <select
-              className={styles.select}
-              value={prefs.snapMinutes}
-              onChange={(e) =>
-                updatePref("snapMinutes", Number(e.target.value) as 5 | 15 | 30 | 60)
-              }
-            >
-              <option value={5}>5 min</option>
-              <option value={15}>15 min</option>
-              <option value={30}>30 min</option>
-              <option value={60}>60 min</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            label={t.snapInterval}
+            value={String(prefs.snapMinutes)}
+            onChange={(value) =>
+              updatePref("snapMinutes", Number(value) as 5 | 15 | 30 | 60)
+            }
+            layout="stacked"
+            options={[
+              { value: "5", label: "5 min" },
+              { value: "15", label: "15 min" },
+              { value: "30", label: "30 min" },
+              { value: "60", label: "60 min" },
+            ]}
+          />
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem", fontWeight: 600, marginTop: 18 }}>
-            <input
-              type="checkbox"
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: "0.85rem",
+              fontWeight: 600,
+              marginTop: 18,
+            }}
+          >
+            <Checkbox
               checked={prefs.showWeekends}
               onChange={(e) => updatePref("showWeekends", e.target.checked)}
             />
-            {t("Show weekends in weekly view", "Tampilkan akhir pekan")}
+            {t.showWeekendsInWeeklyView}
           </label>
         </div>
 
@@ -170,13 +194,10 @@ export function SettingsModal({
         <div className={styles.seoCard}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <Shield size={16} color="var(--palette-green)" />
-            <strong>{t("Local-First Storage & Backups", "Penyimpanan Lokal & Cadangan")}</strong>
+            <strong>{t.localFirstStorageBackups}</strong>
           </div>
           <p style={{ margin: "0 0 12px", fontSize: "0.82rem", color: "var(--muted)" }}>
-            {t(
-              "Your planner data is stored locally in this browser's IndexedDB and is never uploaded to a server. Clearing browser site data will erase local records, so export a JSON backup periodically.",
-              "Data planner disimpan secara lokal di IndexedDB browser ini dan tidak pernah dikirim ke server. Menghapus data browser akan menghapus catatan lokal, jadi ekspor cadangan JSON secara berkala."
-            )}
+            {t.yourPlannerDataIsStored}
           </p>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -192,22 +213,22 @@ export function SettingsModal({
               }
             >
               <Download size={14} />
-              {t("JSON Backup", "Cadangan JSON")}
+              {t.jsonBackup}
             </button>
 
-            <label className={styles.iconBtn} style={{ cursor: "pointer" }}>
-              <Upload size={14} />
-              {t("Restore JSON", "Pulihkan JSON")}
-              <input
-                type="file"
-                accept=".json,application/json"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleJsonUpload(file);
-                }}
-              />
-            </label>
+            <ActionButton size="sm" onClick={() => jsonInputRef.current?.click()}>
+              <Upload size={14} aria-hidden="true" />
+              {t.restoreJson}
+            </ActionButton>
+            <DropArea
+              hidden
+              inputRef={jsonInputRef}
+              accept=".json,application/json"
+              title={t.restoreJson}
+              onFiles={([file]) => {
+                if (file) void handleJsonUpload(file);
+              }}
+            />
 
             <button
               type="button"
@@ -221,7 +242,7 @@ export function SettingsModal({
               }
             >
               <Download size={14} />
-              {t("Export CSV", "Ekspor CSV")}
+              {t.exportCsv}
             </button>
 
             <button
@@ -236,45 +257,62 @@ export function SettingsModal({
               }
             >
               <Download size={14} />
-              {t("Export .ICS", "Ekspor .ICS")}
+              {t.exportIcs}
             </button>
 
-            <label className={styles.iconBtn} style={{ cursor: "pointer" }}>
-              <Upload size={14} />
-              {t("Import .ICS", "Impor .ICS")}
-              <input
-                type="file"
-                accept=".ics,text/calendar"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleIcsUpload(file);
-                }}
-              />
-            </label>
+            <ActionButton size="sm" onClick={() => icsInputRef.current?.click()}>
+              <Upload size={14} aria-hidden="true" />
+              {t.importIcs}
+            </ActionButton>
+            <DropArea
+              hidden
+              inputRef={icsInputRef}
+              accept=".ics,text/calendar"
+              title={t.importIcs}
+              onFiles={([file]) => {
+                if (file) void handleIcsUpload(file);
+              }}
+            />
           </div>
 
           {statusMsg && (
-            <div style={{ marginTop: 8, fontSize: "0.82rem", fontWeight: 700, color: "var(--palette-green)" }}>
+            <div
+              style={{
+                marginTop: 8,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                color: "var(--palette-green)",
+              }}
+            >
               {statusMsg}
             </div>
           )}
 
           {icsPreview && (
-            <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "var(--surface-inset)", border: "1px solid var(--border)" }}>
+            <div
+              style={{
+                marginTop: 10,
+                padding: 10,
+                borderRadius: 10,
+                background: "var(--surface-inset)",
+                border: "1px solid var(--border)",
+              }}
+            >
               {!icsPreview.valid ? (
-                <div style={{ color: "var(--error)", fontSize: "0.82rem" }}>{icsPreview.error}</div>
+                <div style={{ color: "var(--error)", fontSize: "0.82rem" }}>
+                  {t.invalidCalendarFile}
+                </div>
               ) : (
                 <>
                   <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>
-                    {t(
-                      `Found ${icsPreview.events.length} event(s) (${icsPreview.events.filter((e) => !e.isDuplicate).length} new).`,
-                      `Ditemukan ${icsPreview.events.length} acara (${icsPreview.events.filter((e) => !e.isDuplicate).length} baru).`
-                    )}
+                    {formatMessage(t.icsImportSummary, {
+                      count: icsPreview.events.length,
+                      newCount: icsPreview.events.filter((e) => !e.isDuplicate).length,
+                    })}
                   </div>
                   {icsPreview.unsupportedProperties.length > 0 && (
                     <div style={{ fontSize: "0.75rem", color: "var(--muted)" }}>
-                      {t("Unsupported ICS properties skipped:", "Properti ICS tidak didukung:")}{" "}
+                      {t.unsupportedIcsPropertiesSkipped}{" "}
                       {icsPreview.unsupportedProperties.join(", ")}
                     </div>
                   )}
@@ -288,17 +326,19 @@ export function SettingsModal({
                           .map((e) => e.block);
                         onImportIcsBlocks(fresh);
                         setIcsPreview(null);
-                        setStatusMsg(t(`Imported ${fresh.length} event(s).`, `Mengimpor ${fresh.length} acara.`));
+                        setStatusMsg(
+                          t.eventsImported.replace("{count}", () => String(fresh.length))
+                        );
                       }}
                     >
-                      {t("Import New Events", "Impor Acara Baru")}
+                      {t.importNewEvents}
                     </button>
                     <button
                       type="button"
                       className={styles.iconBtn}
                       onClick={() => setIcsPreview(null)}
                     >
-                      {t("Cancel", "Batal")}
+                      {t.cancel}
                     </button>
                   </div>
                 </>
@@ -311,11 +351,24 @@ export function SettingsModal({
         <div className={styles.seoCard}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <Keyboard size={16} />
-            <strong>{t("Keyboard Shortcuts", "Pintasan Keyboard")}</strong>
+            <strong>{t.keyboardShortcuts}</strong>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 6 }}>
-            {i18n.planner.shortcuts.map((s) => (
-              <div key={s.key} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: 6,
+            }}
+          >
+            {t.shortcuts.map((s) => (
+              <div
+                key={s.key}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "0.8rem",
+                }}
+              >
                 <span style={{ color: "var(--muted)" }}>{s.label}</span>
                 <kbd className={styles.badge}>{s.key}</kbd>
               </div>
@@ -324,7 +377,15 @@ export function SettingsModal({
         </div>
 
         {/* Clear all data */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
           {!confirmClear ? (
             <button
               type="button"
@@ -333,12 +394,14 @@ export function SettingsModal({
               onClick={() => setConfirmClear(true)}
             >
               <Trash2 size={14} />
-              {t("Clear all planner data", "Hapus semua data planner")}
+              {t.clearAllPlannerData}
             </button>
           ) : (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: "0.82rem", color: "var(--error)", fontWeight: 700 }}>
-                {t("Erase everything permanently?", "Hapus permanen semua data?")}
+              <span
+                style={{ fontSize: "0.82rem", color: "var(--error)", fontWeight: 700 }}
+              >
+                {t.eraseEverythingPermanently}
               </span>
               <button
                 type="button"
@@ -349,19 +412,19 @@ export function SettingsModal({
                   onClose();
                 }}
               >
-                {t("Yes, clear all", "Ya, hapus semua")}
+                {t.yesClearAll}
               </button>
               <button
                 type="button"
                 className={styles.iconBtn}
                 onClick={() => setConfirmClear(false)}
               >
-                {t("Cancel", "Batal")}
+                {t.cancel}
               </button>
             </div>
           )}
           <button type="button" className={styles.iconBtn} onClick={onClose}>
-            {t("Done", "Selesai")}
+            {t.doneButton}
           </button>
         </div>
       </div>

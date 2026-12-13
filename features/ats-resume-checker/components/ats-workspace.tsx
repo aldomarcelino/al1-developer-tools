@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -46,8 +47,6 @@ import type {
   ResumeAnalysisResult,
 } from "../lib/types";
 import styles from "../styles.module.css";
-
-type Translate = (en: string, id: string) => string;
 
 const BAND_COLORS: Record<AtsBand, string> = {
   strong: BRAND_COLORS.green,
@@ -128,7 +127,7 @@ function ScoreRing({
 
 export function AtsWorkspace() {
   const { locale, t: dict } = useI18n();
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const copy = dict.atsResumeChecker;
 
   // Input state
   const [inputMode, setInputMode] = useState<"file" | "paste">("file");
@@ -179,7 +178,7 @@ export function AtsWorkspace() {
     if (!file) return;
     const check = validateResumeFile(file);
     if (!check.valid) {
-      setErrorMsg(check.error ?? t("Invalid file.", "File tidak valid."));
+      setErrorMsg(check.error ?? copy.invalidFile);
       return;
     }
     setErrorMsg(null);
@@ -193,25 +192,20 @@ export function AtsWorkspace() {
       let parsed: ParsedResume;
       if (inputMode === "paste") {
         if (pastedText.trim().length < 20) {
-          setErrorMsg(
-            t(
-              "Please paste at least 20 characters of resume text.",
-              "Harap tempel minimal 20 karakter teks CV."
-            )
-          );
+          setErrorMsg(copy.pleasePasteAtLeast20);
           setStage("idle");
           return;
         }
         parsed = parsePlainText(pastedText, "pasted-resume.txt", pastedText.length, "pasted");
       } else {
         if (!selectedFile) {
-          setErrorMsg(t("Please select a resume file first.", "Harap pilih file CV terlebih dahulu."));
+          setErrorMsg(copy.pleaseSelectAResumeFile);
           setStage("idle");
           return;
         }
         const check = validateResumeFile(selectedFile);
         if (!check.valid || !check.sourceType) {
-          setErrorMsg(check.error ?? t("Unsupported file.", "Format file tidak didukung."));
+          setErrorMsg(check.error ?? copy.unsupportedFile);
           setStage("idle");
           return;
         }
@@ -246,14 +240,7 @@ export function AtsWorkspace() {
       setActiveTab("overview");
       setShowPdfOriginal(false);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : t(
-              "We couldn't read this document. It may be corrupted or encrypted.",
-              "Dokumen ini tidak dapat dibaca. File mungkin rusak atau terenkripsi."
-            )
-      );
+      setErrorMsg(err instanceof Error ? err.message : copy.weCouldntReadThisDocument);
     } finally {
       setStage("idle");
     }
@@ -267,15 +254,23 @@ export function AtsWorkspace() {
   const severityBadge = (sev: DiagnosticFinding["severity"]) => {
     switch (sev) {
       case "high":
-        return { icon: XCircle, label: t("High impact", "Dampak tinggi"), color: "var(--error)" };
+        return { icon: XCircle, label: copy.highImpact, color: "var(--error)" };
       case "medium":
-        return { icon: AlertTriangle, label: t("Recommended", "Disarankan"), color: "var(--palette-orange)" };
+        return {
+          icon: AlertTriangle,
+          label: copy.recommended,
+          color: "var(--palette-orange)",
+        };
       case "low":
-        return { icon: HelpCircle, label: t("Optional", "Opsional"), color: "var(--palette-lilac)" };
+        return { icon: HelpCircle, label: copy.optional, color: "var(--palette-lilac)" };
       case "pass":
-        return { icon: CheckCircle2, label: t("Passed", "Lolos"), color: "var(--palette-green)" };
+        return { icon: CheckCircle2, label: copy.passed, color: "var(--palette-green)" };
       case "unavailable":
-        return { icon: HelpCircle, label: t("Unavailable", "Tidak tersedia"), color: "var(--palette-lilac)" };
+        return {
+          icon: HelpCircle,
+          label: copy.unavailable,
+          color: "var(--palette-lilac)",
+        };
     }
   };
 
@@ -316,12 +311,12 @@ export function AtsWorkspace() {
     });
   };
 
-  const bandInfo = result ? atsBandLabel(result.atsBand, dict.atsResumeChecker.bands) : null;
+  const bandInfo = result ? atsBandLabel(result.atsBand, copy.bands) : null;
 
   return (
     <div className={`${shared.shell} page-width ${styles.shell}`}>
       <ToolHeader
-        title={t("ATS Resume Checker", "Pemeriksa CV ATS")}
+        title={copy.atsResumeChecker}
         toolSlug="ats-resume-checker"
         icon={<ScanSearch size={22} />}
       />
@@ -329,25 +324,12 @@ export function AtsWorkspace() {
       {/* Intro Hero */}
       <section className={styles.heroIntro}>
         <div>
-          <h2 className={styles.heroTitle}>
-            {t(
-              "Know what's holding your resume back before you apply.",
-              "Ketahui hambatan CV Anda sebelum melamar kerja."
-            )}
-          </h2>
-          <p className={styles.heroSub}>
-            {t(
-              "Check text extractability, section structure, formatting risks, and optional job-description keyword match. Everything runs locally in your browser.",
-              "Periksa keterbacaan teks, struktur bagian, risiko format, dan kecocokan kata kunci lowongan secara opsional. Seluruh proses berjalan lokal di browser Anda."
-            )}
-          </p>
+          <h2 className={styles.heroTitle}>{copy.knowWhatsHoldingYourResume}</h2>
+          <p className={styles.heroSub}>{copy.checkTextExtractabilitySectionStructure}</p>
           <div style={{ marginTop: 12 }}>
             <span className={styles.privacyBanner}>
               <Lock size={13} color="var(--palette-green)" />
-              {t(
-                "Your resume stays on your device. All analysis happens locally in your browser.",
-                "CV Anda tetap di perangkat Anda. Seluruh analisis berjalan lokal di browser."
-              )}
+              {copy.yourResumeStaysOnYour}
             </span>
           </div>
         </div>
@@ -375,8 +357,8 @@ export function AtsWorkspace() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800 }}>
                 {isComparing
-                  ? t("Upload Revised Resume to Compare", "Unggah CV Revisi untuk Dibandingkan")
-                  : t("1. Upload or Paste Your Resume", "1. Unggah atau Tempel CV Anda")}
+                  ? copy.uploadRevisedResumeToCompare
+                  : copy.label1UploadOrPaste}
               </h3>
               <div className={styles.tabsBar}>
                 <button
@@ -384,14 +366,14 @@ export function AtsWorkspace() {
                   className={`${styles.tabBtn} ${inputMode === "file" ? styles.tabBtnActive : ""}`}
                   onClick={() => setInputMode("file")}
                 >
-                  {t("Upload File", "Unggah File")}
+                  {copy.uploadFile}
                 </button>
                 <button
                   type="button"
                   className={`${styles.tabBtn} ${inputMode === "paste" ? styles.tabBtnActive : ""}`}
                   onClick={() => setInputMode("paste")}
                 >
-                  {t("Paste Text", "Tempel Teks")}
+                  {copy.pasteText}
                 </button>
               </div>
             </div>
@@ -428,20 +410,17 @@ export function AtsWorkspace() {
                       onClick={() => setSelectedFile(null)}
                     >
                       <Trash2 size={14} />
-                      {t("Remove", "Hapus")}
+                      {copy.remove}
                     </button>
                   </div>
                 </div>
               ) : (
                 <DropArea
-                  title={t("Drop your resume here", "Letakkan CV Anda di sini")}
-                  description={t(
-                    "Supports PDF, DOCX, and TXT files up to 20 MB.",
-                    "Mendukung file PDF, DOCX, dan TXT hingga 20 MB."
-                  )}
+                  title={copy.dropYourResumeHere}
+                  description={copy.supportsPdfDocxAndTxt}
                   accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                   fileKind="doc"
-                  buttonLabel={t("Browse resume", "Pilih file CV")}
+                  buttonLabel={copy.browseResume}
                   onFiles={handleFileSelect}
                 />
               )
@@ -449,11 +428,8 @@ export function AtsWorkspace() {
               <textarea
                 className={styles.textarea}
                 style={{ minHeight: 200 }}
-                placeholder={t(
-                  "Paste your resume text here...",
-                  "Tempel teks CV Anda di sini..."
-                )}
-                aria-label={t("Paste resume text", "Tempel teks CV")}
+                placeholder={copy.pasteYourResumeTextHere}
+                aria-label={copy.pasteResumeText}
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
               />
@@ -485,12 +461,12 @@ export function AtsWorkspace() {
               >
                 <Sparkles size={16} />
                 {stage === "parsing"
-                  ? t("Reading document...", "Membaca dokumen...")
+                  ? copy.readingDocument
                   : stage === "analyzing"
-                    ? t("Analyzing compatibility...", "Menganalisis kompatibilitas...")
+                    ? copy.analyzingCompatibility
                     : isComparing
-                      ? t("Compare Revised Resume", "Bandingkan CV Revisi")
-                      : t("Analyze Resume", "Analisis CV")}
+                      ? copy.compareRevisedResume
+                      : copy.analyzeResume}
               </button>
               {isComparing && (
                 <button
@@ -498,7 +474,7 @@ export function AtsWorkspace() {
                   className={styles.btn}
                   onClick={() => setIsComparing(false)}
                 >
-                  {t("Cancel Comparison", "Batal Bandingkan")}
+                  {copy.cancelComparison}
                 </button>
               )}
             </div>
@@ -509,13 +485,16 @@ export function AtsWorkspace() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800 }}>
-                  {t("2. Job Description (Optional)", "2. Deskripsi Lowongan (Opsional)")}
+                  {copy.label2JobDescriptionOptional}
                 </h3>
-                <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "var(--muted)" }}>
-                  {t(
-                    "Applying for a specific role? Add the job description to see how well your resume matches.",
-                    "Melamar posisi tertentu? Tambahkan deskripsi lowongan untuk melihat kesesuaian CV Anda."
-                  )}
+                <p
+                  style={{
+                    margin: "4px 0 0",
+                    fontSize: "0.82rem",
+                    color: "var(--muted)",
+                  }}
+                >
+                  {copy.applyingForASpecificRole}
                 </p>
               </div>
               <button
@@ -523,7 +502,7 @@ export function AtsWorkspace() {
                 className={styles.btn}
                 onClick={() => setShowJd((v) => !v)}
               >
-                {showJd ? t("Hide", "Tutup") : t("Add JD", "Tambah Lowongan")}
+                {showJd ? copy.hide : copy.addJd}
               </button>
             </div>
 
@@ -533,30 +512,37 @@ export function AtsWorkspace() {
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder={t("Target job title (optional)", "Judul posisi (opsional)")}
+                    placeholder={copy.targetJobTitleOptional}
                     value={targetTitle}
                     onChange={(e) => setTargetTitle(e.target.value)}
                   />
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder={t("Company name (optional)", "Nama perusahaan (opsional)")}
+                    placeholder={copy.companyNameOptional}
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                   />
                 </div>
                 <textarea
                   className={styles.textarea}
-                  placeholder={t(
-                    "Paste required and preferred qualifications here...",
-                    "Tempel kualifikasi wajib dan nilai tambah lowongan di sini..."
-                  )}
-                  aria-label={t("Job description", "Deskripsi lowongan")}
+                  placeholder={copy.pasteRequiredAndPreferredQualifications}
+                  aria-label={copy.jobDescription}
                   value={jobDescription}
                   onChange={(e) => setJobDescription(e.target.value)}
                 />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", color: "var(--muted)" }}>
-                  <span>{jobDescription.length} {t("characters", "karakter")}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    fontSize: "0.78rem",
+                    color: "var(--muted)",
+                  }}
+                >
+                  <span>
+                    {jobDescription.length} {copy.characters}
+                  </span>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button
                       type="button"
@@ -571,7 +557,7 @@ export function AtsWorkspace() {
                       }}
                     >
                       <Clipboard size={13} />
-                      {t("Paste", "Tempel")}
+                      {copy.paste}
                     </button>
                     {jobDescription && (
                       <button
@@ -579,7 +565,7 @@ export function AtsWorkspace() {
                         className={styles.btn}
                         onClick={() => setJobDescription("")}
                       >
-                        {t("Clear", "Bersihkan")}
+                        {copy.clear}
                       </button>
                     )}
                   </div>
@@ -598,7 +584,7 @@ export function AtsWorkspace() {
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>{result.fileName}</span>
               <span className={styles.chip}>
-                {t("Coverage:", "Cakupan:")} {result.coveragePercent}%
+                {copy.coverage} {result.coveragePercent}%
               </span>
               {copiedBanner && (
                 <span className={`${styles.chip} ${styles.chipMatched}`}>
@@ -617,7 +603,7 @@ export function AtsWorkspace() {
                 }}
               >
                 <GitCompareArrows size={14} />
-                {t("Compare Revised", "Bandingkan Revisi")}
+                {copy.compareRevised}
               </button>
               <button
                 type="button"
@@ -634,22 +620,22 @@ export function AtsWorkspace() {
                 }}
               >
                 <Download size={14} />
-                {exportingPdf ? t("Exporting...", "Mengekspor...") : t("PDF Report", "Laporan PDF")}
+                {exportingPdf ? copy.exporting : copy.pdfReport}
               </button>
               <button
                 type="button"
                 className={styles.btn}
                 onClick={() => {
                   navigator.clipboard?.writeText(formatChecklistText(result, locale));
-                  showToast(t("Checklist copied", "Checklist disalin"));
+                  showToast(copy.checklistCopied);
                 }}
               >
                 <Copy size={14} />
-                {t("Copy Checklist", "Salin Checklist")}
+                {copy.copyChecklist}
               </button>
               <button type="button" className={styles.btn} onClick={() => window.print()}>
                 <Printer size={14} />
-                {t("Print", "Cetak")}
+                {copy.print}
               </button>
               <button
                 type="button"
@@ -661,7 +647,7 @@ export function AtsWorkspace() {
                 }}
               >
                 <RefreshCw size={14} />
-                {t("New Check", "Cek Baru")}
+                {copy.newCheck}
               </button>
             </div>
           </div>
@@ -672,26 +658,32 @@ export function AtsWorkspace() {
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>
-                    {t("Resume Comparison Summary", "Ringkasan Perbandingan CV")}
+                    {copy.resumeComparisonSummary}
                   </h3>
-                  <p style={{ margin: "4px 0 0", fontSize: "0.84rem", color: "var(--muted)" }}>
-                    {t(
-                      `Previous: ${comparison.previousScore ?? "—"} -> Updated: ${comparison.updatedScore ?? "—"}`,
-                      `Sebelumnya: ${comparison.previousScore ?? "—"} -> Terbaru: ${comparison.updatedScore ?? "—"}`
-                    )}
+                  <p
+                    style={{
+                      margin: "4px 0 0",
+                      fontSize: "0.84rem",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    {formatMessage(copy.scoreComparison, {
+                      previous: comparison.previousScore ?? "—",
+                      updated: comparison.updatedScore ?? "—",
+                    })}
                     {comparison.scoreDelta !== null &&
                       ` (${comparison.scoreDelta >= 0 ? "+" : ""}${comparison.scoreDelta})`}
                   </p>
                 </div>
                 <div className={styles.chipGroup}>
                   <span className={`${styles.chip} ${styles.chipMatched}`}>
-                    {comparison.resolvedFindings.length} {t("resolved", "terselesaikan")}
+                    {comparison.resolvedFindings.length} {copy.resolved}
                   </span>
                   <span className={styles.chip}>
-                    {comparison.remainingFindings.length} {t("remaining", "tersisa")}
+                    {comparison.remainingFindings.length} {copy.remaining}
                   </span>
                   <span className={`${styles.chip} ${styles.chipMissing}`}>
-                    {comparison.newFindings.length} {t("new", "baru")}
+                    {comparison.newFindings.length} {copy.new}
                   </span>
                 </div>
               </div>
@@ -702,11 +694,11 @@ export function AtsWorkspace() {
           <div className={styles.tabsBar} role="tablist">
             {(
               [
-                ["overview", t("Overview", "Ringkasan")],
-                ["ats", t("ATS Compatibility", "Kompatibilitas ATS")],
-                ["job_match", t("Job Match", "Kecocokan Lowongan")],
-                ["quality", t("Resume Quality", "Kualitas Penulisan")],
-                ["extracted", t("What an ATS might read", "Yang Mungkin Dibaca ATS")],
+                ["overview", copy.overview],
+                ["ats", copy.atsCompatibility],
+                ["job_match", copy.jobMatch],
+                ["quality", copy.resumeQuality],
+                ["extracted", copy.whatAnAtsMightRead],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -729,8 +721,16 @@ export function AtsWorkspace() {
                 <div className={styles.scoreHero}>
                   <ScoreRing score={result.atsScore} color={bandInfo.color} />
                   <div>
-                    <div style={{ fontSize: "0.76rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
-                      {t("Ramupod ATS Diagnostic Score", "Skor Diagnostik ATS Ramupod")}
+                    <div
+                      style={{
+                        fontSize: "0.76rem",
+                        fontWeight: 800,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.06em",
+                        color: "var(--muted)",
+                      }}
+                    >
+                      {copy.ramupodAtsDiagnosticScore}
                     </div>
                     <div style={{ fontSize: "1.25rem", fontWeight: 900, margin: "4px 0" }}>
                       {bandInfo.label}
@@ -743,8 +743,16 @@ export function AtsWorkspace() {
 
                 {/* Separate Job Match Hero */}
                 <div className={styles.panel}>
-                  <div style={{ fontSize: "0.76rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--muted)" }}>
-                    {t("Job Description Match (Separate Metric)", "Kecocokan Lowongan (Metrik Terpisah)")}
+                  <div
+                    style={{
+                      fontSize: "0.76rem",
+                      fontWeight: 800,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    {copy.jobDescriptionMatchSeparateMetric}
                   </div>
                   {result.jobMatch ? (
                     result.jobMatch.available ? (
@@ -753,8 +761,9 @@ export function AtsWorkspace() {
                           {result.jobMatch.overallMatchScore ?? 0}%
                         </div>
                         <div style={{ fontSize: "0.84rem", color: "var(--muted)" }}>
-                          {result.jobMatch.matched.length}/{result.jobMatch.totalRequirements}{" "}
-                          {t("detected requirements found in resume", "persyaratan terdeteksi ditemukan di CV")}
+                          {result.jobMatch.matched.length}/
+                          {result.jobMatch.totalRequirements}{" "}
+                          {copy.detectedRequirementsFoundInResume}
                         </div>
                       </>
                     ) : (
@@ -766,10 +775,7 @@ export function AtsWorkspace() {
                     )
                   ) : (
                     <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)" }}>
-                      {t(
-                        "No job description provided. General ATS compatibility checks ran independently.",
-                        "Tidak ada deskripsi lowongan. Pemeriksaan ATS umum dijalankan secara terpisah."
-                      )}
+                      {copy.noJobDescriptionProvidedGeneral}
                     </p>
                   )}
                 </div>
@@ -778,7 +784,7 @@ export function AtsWorkspace() {
               {/* Category Breakdown */}
               <div className={styles.panel}>
                 <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>
-                  {t("Score Breakdown", "Rincian Skor")}
+                  {copy.scoreBreakdown}
                 </h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                   {result.categoryBreakdowns.map((cat) => (
@@ -786,7 +792,8 @@ export function AtsWorkspace() {
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem", fontWeight: 700 }}>
                         <span>{locale === "id" ? cat.labelId : cat.label}</span>
                         <span>
-                          {cat.score !== null ? `${cat.score}/100` : t("N/A", "N/A")} ({Math.round(cat.weight * 100)}%)
+                          {cat.score !== null ? `${cat.score}/100` : copy.nA} (
+                          {Math.round(cat.weight * 100)}%)
                         </span>
                       </div>
                       <div className={styles.barTrack}>
@@ -816,7 +823,7 @@ export function AtsWorkspace() {
               {/* Prioritized Checklist */}
               <div className={styles.panel}>
                 <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 800 }}>
-                  {t("Prioritized Findings & Checklist", "Temuan & Checklist Prioritas")}
+                  {copy.prioritizedFindingsChecklist}
                 </h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {result.findings.map((f) => {
@@ -850,7 +857,7 @@ export function AtsWorkspace() {
                                   })
                                 }
                               />
-                              {t("Mark addressed", "Tandai selesai")}
+                              {copy.markAddressed}
                             </label>
                           )}
                         </div>
@@ -858,10 +865,10 @@ export function AtsWorkspace() {
                           {locale === "id" ? f.explanationId : f.explanation}
                         </p>
                         <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                          <strong>{t("Evidence:", "Bukti:")}</strong> {f.evidence}
+                          <strong>{copy.evidence}</strong> {f.evidence}
                         </div>
                         <div style={{ fontSize: "0.82rem", fontWeight: 600 }}>
-                          <strong>{t("Recommended fix:", "Saran perbaikan:")}</strong>{" "}
+                          <strong>{copy.recommendedFix}</strong>{" "}
                           {locale === "id" ? f.recommendationId : f.recommendation}
                         </div>
                       </div>
@@ -876,13 +883,15 @@ export function AtsWorkspace() {
           {activeTab === "ats" && (
             <div className={styles.panel}>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
-                {t("Technical ATS Compatibility Details", "Detail Teknis Kompatibilitas ATS")}
+                {copy.technicalAtsCompatibilityDetails}
               </h3>
               {result.categoryBreakdowns.map((cat) => (
                 <div key={cat.id} className={styles.findingCard}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
                     <span>{locale === "id" ? cat.labelId : cat.label}</span>
-                    <span>{cat.score !== null ? `${cat.score}/100` : t("Unavailable", "Tidak tersedia")}</span>
+                    <span>
+                      {cat.score !== null ? `${cat.score}/100` : copy.unavailable}
+                    </span>
                   </div>
                   <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--muted)" }}>
                     {locale === "id" ? cat.explanationId : cat.explanation}
@@ -896,14 +905,11 @@ export function AtsWorkspace() {
           {activeTab === "job_match" && (
             <div className={styles.panel}>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
-                {t("Job Description Requirement Match", "Kecocokan Persyaratan Lowongan")}
+                {copy.jobDescriptionRequirementMatch}
               </h3>
               {!result.jobMatch ? (
                 <p style={{ margin: 0, color: "var(--muted)" }}>
-                  {t(
-                    "Start a new check or add a job description to compare specific skills and keywords.",
-                    "Mulai pemeriksaan baru dan tambahkan deskripsi lowongan untuk membandingkan kata kunci."
-                  )}
+                  {copy.startANewCheckOr}
                 </p>
               ) : !result.jobMatch.available ? (
                 <p style={{ margin: 0, color: "var(--muted)" }}>
@@ -916,12 +922,12 @@ export function AtsWorkspace() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                     {result.jobMatch.requiredCoverage !== null && (
                       <span className={styles.chip}>
-                        {t("Required coverage:", "Cakupan wajib:")} {result.jobMatch.requiredCoverage}%
+                        {copy.requiredCoverage} {result.jobMatch.requiredCoverage}%
                       </span>
                     )}
                     {result.jobMatch.preferredCoverage !== null && (
                       <span className={styles.chip}>
-                        {t("Preferred coverage:", "Nilai tambah:")} {result.jobMatch.preferredCoverage}%
+                        {copy.preferredCoverage} {result.jobMatch.preferredCoverage}%
                       </span>
                     )}
                     {result.jobMatch.missing.length > 0 && (
@@ -932,18 +938,20 @@ export function AtsWorkspace() {
                           navigator.clipboard?.writeText(
                             result.jobMatch!.missing.map((m) => m.requirement.canonical).join(", ")
                           );
-                          showToast(t("Missing keywords copied", "Kata kunci disalin"));
+                          showToast(copy.missingKeywordsCopied);
                         }}
                       >
                         <Copy size={13} />
-                        {t("Copy missing keywords", "Salin kata kunci belum ditemukan")}
+                        {copy.copyMissingKeywords}
                       </button>
                     )}
                   </div>
 
                   <div>
-                    <h4 style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}>
-                      {t("Matched in your resume", "Ditemukan di CV Anda")} ({result.jobMatch.matched.length})
+                    <h4
+                      style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}
+                    >
+                      {copy.matchedInYourResume} ({result.jobMatch.matched.length})
                     </h4>
                     <div className={styles.chipGroup}>
                       {result.jobMatch.matched.map((m) => (
@@ -955,8 +963,10 @@ export function AtsWorkspace() {
                   </div>
 
                   <div>
-                    <h4 style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}>
-                      {t("Not found in your resume", "Belum ditemukan di CV Anda")} ({result.jobMatch.missing.length})
+                    <h4
+                      style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}
+                    >
+                      {copy.notFoundInYourResume} ({result.jobMatch.missing.length})
                     </h4>
                     <div className={styles.chipGroup}>
                       {result.jobMatch.missing.map((m) => (
@@ -969,8 +979,11 @@ export function AtsWorkspace() {
 
                   {result.jobMatch.unverified.length > 0 && (
                     <div>
-                      <h4 style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}>
-                        {t("Requires manual verification", "Perlu verifikasi manual")} ({result.jobMatch.unverified.length})
+                      <h4
+                        style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}
+                      >
+                        {copy.requiresManualVerification} (
+                        {result.jobMatch.unverified.length})
                       </h4>
                       <div className={styles.chipGroup}>
                         {result.jobMatch.unverified.map((m) => (
@@ -990,23 +1003,35 @@ export function AtsWorkspace() {
           {activeTab === "quality" && (
             <div className={styles.panel}>
               <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
-                {t("Resume Writing Quality (Separate from ATS Score)", "Kualitas Penulisan CV (Terpisah dari Skor ATS)")}
+                {copy.resumeWritingQualitySeparateFrom}
               </h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
                 <div className={styles.findingCard}>
-                  <span style={{ fontSize: "0.78rem", color: "var(--muted)", fontWeight: 700 }}>
-                    {t("Quantified Achievements", "Pencapaian Terukur")}
+                  <span
+                    style={{
+                      fontSize: "0.78rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.quantifiedAchievements}
                   </span>
                   <strong style={{ fontSize: "1.4rem" }}>
                     {result.qualityInsights.quantifiedCount}/{result.qualityInsights.totalBullets}
                   </strong>
                   <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                    {t("bullets include measurable metrics", "poin menyertakan angka/metrik terukur")}
+                    {copy.bulletsIncludeMeasurableMetrics}
                   </span>
                 </div>
                 <div className={styles.findingCard}>
-                  <span style={{ fontSize: "0.78rem", color: "var(--muted)", fontWeight: 700 }}>
-                    {t("Overly Long Bullets (>35 words)", "Poin Terlalu Panjang (>35 kata)")}
+                  <span
+                    style={{
+                      fontSize: "0.78rem",
+                      color: "var(--muted)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {copy.overlyLongBullets35Words}
                   </span>
                   <strong style={{ fontSize: "1.4rem" }}>{result.qualityInsights.longBulletsCount}</strong>
                 </div>
@@ -1015,16 +1040,16 @@ export function AtsWorkspace() {
               {result.qualityInsights.weakBulletExamples.length > 0 && (
                 <div>
                   <h4 style={{ margin: "0 0 8px", fontSize: "0.9rem", fontWeight: 800 }}>
-                    {t("Opportunities to strengthen phrasing", "Peluang memperkuat kalimat")}
+                    {copy.opportunitiesToStrengthenPhrasing}
                   </h4>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {result.qualityInsights.weakBulletExamples.map((ex, i) => (
                       <div key={i} className={styles.findingCard}>
                         <div style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
-                          <strong>{t("Original:", "Asli:")}</strong> {ex.original}
+                          <strong>{copy.original}</strong> {ex.original}
                         </div>
                         <div style={{ fontSize: "0.84rem", fontWeight: 600 }}>
-                          <strong>{t("Suggested structure:", "Struktur saran:")}</strong>{" "}
+                          <strong>{copy.suggestedStructure}</strong>{" "}
                           {locale === "id" ? ex.suggestionId : ex.suggestion}
                         </div>
                       </div>
@@ -1041,13 +1066,16 @@ export function AtsWorkspace() {
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
-                    {t("What an ATS might read", "Yang Mungkin Dibaca ATS")}
+                    {copy.whatAnAtsMightRead}
                   </h3>
-                  <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--muted)" }}>
-                    {t(
-                      "This is Ramupod's extracted text representation in detected reading order, not the output of every ATS vendor.",
-                      "Ini adalah representasi teks hasil ekstraksi Ramupod sesuai urutan baca, bukan keluaran semua produk ATS."
-                    )}
+                  <p
+                    style={{
+                      margin: "2px 0 0",
+                      fontSize: "0.78rem",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    {copy.thisIsRamupodsExtractedText}
                   </p>
                 </div>
 
@@ -1058,9 +1086,7 @@ export function AtsWorkspace() {
                       className={styles.btn}
                       onClick={() => setShowPdfOriginal((v) => !v)}
                     >
-                      {showPdfOriginal
-                        ? t("Show Extracted Text", "Tampilkan Teks Ekstraksi")
-                        : t("Show Original PDF", "Tampilkan PDF Asli")}
+                      {showPdfOriginal ? copy.showExtractedText : copy.showOriginalPdf}
                     </button>
                   )}
                   <button
@@ -1068,20 +1094,18 @@ export function AtsWorkspace() {
                     className={styles.btn}
                     onClick={() => setHighlightPreview((v) => !v)}
                   >
-                    {highlightPreview
-                      ? t("Highlights: On", "Sorotan: Aktif")
-                      : t("Highlights: Off", "Sorotan: Nonaktif")}
+                    {highlightPreview ? copy.highlightsOn : copy.highlightsOff}
                   </button>
                   <button
                     type="button"
                     className={styles.btn}
                     onClick={() => {
                       navigator.clipboard?.writeText(result.parsed.rawText);
-                      showToast(t("Text copied", "Teks disalin"));
+                      showToast(copy.textCopied);
                     }}
                   >
                     <Copy size={13} />
-                    {t("Copy", "Salin")}
+                    {copy.copy}
                   </button>
                   <button
                     type="button"
@@ -1106,7 +1130,7 @@ export function AtsWorkspace() {
                     type="search"
                     className={styles.input}
                     style={{ paddingLeft: 30 }}
-                    placeholder={t("Search extracted text...", "Cari dalam teks...")}
+                    placeholder={copy.searchExtractedText}
                     value={previewSearch}
                     onChange={(e) => setPreviewSearch(e.target.value)}
                   />
@@ -1116,8 +1140,13 @@ export function AtsWorkspace() {
               {showPdfOriginal && pdfPreviewUrl ? (
                 <iframe
                   src={pdfPreviewUrl}
-                  title={t("Original PDF preview", "Pratinjau PDF asli")}
-                  style={{ width: "100%", height: 560, border: "1px solid var(--border)", borderRadius: 12 }}
+                  title={copy.originalPdfPreview}
+                  style={{
+                    width: "100%",
+                    height: 560,
+                    border: "1px solid var(--border)",
+                    borderRadius: 12,
+                  }}
                 />
               ) : (
                 <pre className={styles.previewPre}>{renderExtractedPreview(result)}</pre>
@@ -1130,25 +1159,33 @@ export function AtsWorkspace() {
       {/* Career Tool Cross-Links */}
       <section className={styles.panel}>
         <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 800 }}>
-          {t("Continue with Ramupod Career Tools", "Lanjutkan dengan Alat Karier Ramupod")}
+          {copy.continueWithRamupodCareerTools}
         </h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          <Link href="/tools/cv-builder" className={styles.btn} style={{ textDecoration: "none" }}>
-            {t("Build an ATS-clean CV", "Buat CV Rapi di Pembuat CV")} <ArrowRight size={14} />
+          <Link
+            href="/tools/cv-builder"
+            className={styles.btn}
+            style={{ textDecoration: "none" }}
+          >
+            {copy.buildAnAtsCleanCv} <ArrowRight size={14} />
           </Link>
-          <Link href="/tools/job-application-tracker" className={styles.btn} style={{ textDecoration: "none" }}>
-            {t("Track your job applications", "Catat Lamaran Kerja Anda")} <ArrowRight size={14} />
+          <Link
+            href="/tools/job-application-tracker"
+            className={styles.btn}
+            style={{ textDecoration: "none" }}
+          >
+            {copy.trackYourJobApplications} <ArrowRight size={14} />
           </Link>
         </div>
       </section>
 
       {/* FAQs */}
-      <section aria-label={t("Frequently Asked Questions", "Pertanyaan Umum")}>
+      <section aria-label={copy.frequentlyAskedQuestions}>
         <h2 style={{ fontSize: "1.15rem", fontWeight: 800, margin: "4px 0 8px" }}>
-          {t("Frequently Asked Questions", "Pertanyaan Umum")}
+          {copy.frequentlyAskedQuestions}
         </h2>
         <div className={styles.faqGrid}>
-          {dict.atsResumeChecker.faqs.map((item) => (
+          {copy.faqs.map((item) => (
             <article key={item.q} className={styles.faqCard}>
               <h3>{item.q}</h3>
               <p>{item.a}</p>
