@@ -324,7 +324,6 @@ export function AtsWorkspace() {
         title={t("ATS Resume Checker", "Pemeriksa CV ATS")}
         toolSlug="ats-resume-checker"
         icon={<ScanSearch size={22} />}
-        showBreadcrumbs
       />
 
       {/* Intro Hero */}

@@ -10,19 +10,17 @@ import {
   Pencil,
   ZoomIn,
   ShieldCheck,
-  Sparkles,
-  Info,
   Upload,
   FileVideo,
   Puzzle,
 } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
-import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
 import styles from "../studio.module.css";
 
 interface ScreenRecorderGuideProps {
-  onFileProcess?: (file: File) => void;
+  onFileProcess: (file: File) => void;
   fileInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -34,52 +32,67 @@ export function ScreenRecorderGuide({
   const copy = t.recorderGuide;
   return (
     <div className={styles.captureGuide}>
-      {/* Hero Download Card */}
-      <div className={styles.guideHero}>
-        <div className={styles.guideHeroContent}>
-          <div className={styles.heroBadges}>
-            <span className={styles.heroBadge}>
-              <Sparkles size={12} /> {copy.brand}
+      <div className={styles.entryGrid}>
+        <section className={styles.guideHero} aria-labelledby="capture-heading">
+          <div className={styles.guideHeroContent}>
+            <span className={styles.heroIcon} aria-hidden="true">
+              <Video size={24} />
             </span>
-            <span className={styles.badgeItem}>
-              <ShieldCheck size={12} /> {copy.private}
-            </span>
-            <span className={styles.badgeItem}>
-              <Video size={12} /> {copy.quality}
-            </span>
-            <span className={styles.badgeItem}>
-              <Puzzle size={12} /> {copy.chrome}
-            </span>
+            <div>
+              <h2 id="capture-heading">{copy.title}</h2>
+              <p>{copy.summary}</p>
+            </div>
+            <div className={styles.heroBadges}>
+              <span className={styles.badgeItem}>
+                <Puzzle size={14} aria-hidden="true" /> {copy.chrome}
+              </span>
+              <span className={styles.badgeItem}>
+                <ShieldCheck size={14} aria-hidden="true" /> {copy.private}
+              </span>
+            </div>
+            <div className={styles.heroActions}>
+              <a
+                className="action-button action-button--primary"
+                href="/ramupod-companion.zip"
+                download="ramupod-companion.zip"
+              >
+                <Download size={15} aria-hidden="true" />
+                {copy.download}
+              </a>
+              <a className={styles.installLink} href="#steps-heading">
+                {copy.install}
+              </a>
+            </div>
           </div>
+        </section>
 
-          <h2>{copy.title}</h2>
-          <p>{copy.summary}</p>
-
-          <div className={styles.heroActions}>
-            <ActionButton
-              variant="primary"
-              onClick={() => {
-                const link = document.createElement("a");
-                link.href = "/ramupod-companion.zip";
-                link.download = "ramupod-companion.zip";
-                link.click();
-              }}
-            >
-              <Download size={15} />
-              {copy.download}
-            </ActionButton>
-            <span className={styles.heroInstallNote}>
-              {copy.installVia} <code>chrome://extensions</code>
-            </span>
-          </div>
-        </div>
+        <DropArea
+          variant="centered"
+          className={styles.importPanel}
+          inputRef={fileInputRef}
+          icon={<FileVideo size={24} />}
+          iconTone="lilac"
+          label={copy.inspect}
+          title={copy.dropTitle}
+          description={copy.dropFormats}
+          hint={copy.dropHint}
+          accept=".webm,.mp4,video/webm,video/mp4,video/*"
+          buttonLabel={copy.browse}
+          buttonIcon={<Upload size={14} />}
+          buttonVariant="secondary"
+          privacyLabel={false}
+          onFiles={(files) => {
+            if (files[0]) onFileProcess(files[0]);
+          }}
+        />
       </div>
 
       {/* Step by step workflow */}
       <section className={styles.guideSection} aria-labelledby="steps-heading">
         <div className={styles.sectionHeader}>
-          <span className={styles.eyebrow}>{copy.workflow}</span>
-          <h3 id="steps-heading">{copy.howTo}</h3>
+          <h2 id="steps-heading" tabIndex={-1}>
+            {copy.howTo}
+          </h2>
           <p>{copy.stepsIntro}</p>
         </div>
 
@@ -111,8 +124,7 @@ export function ScreenRecorderGuide({
       {/* Features Grid */}
       <section className={styles.guideSection} aria-labelledby="features-heading">
         <div className={styles.sectionHeader}>
-          <span className={styles.eyebrow}>{copy.features}</span>
-          <h3 id="features-heading">{copy.capabilities}</h3>
+          <h2 id="features-heading">{copy.capabilities}</h2>
           <p>{copy.featuresIntro}</p>
         </div>
 
@@ -170,8 +182,7 @@ export function ScreenRecorderGuide({
       {/* Keyboard Shortcuts */}
       <section className={styles.guideSection} aria-labelledby="shortcuts-heading">
         <div className={styles.sectionHeader}>
-          <span className={styles.eyebrow}>{copy.shortcutsKicker}</span>
-          <h3 id="shortcuts-heading">{copy.shortcuts}</h3>
+          <h2 id="shortcuts-heading">{copy.shortcuts}</h2>
           <p>{copy.shortcutIntro}</p>
         </div>
 
@@ -230,13 +241,9 @@ export function ScreenRecorderGuide({
         </div>
       </section>
 
-      {/* Privacy Tip */}
-      <div className={styles.captureTip}>
-        <Info size={17} aria-hidden="true" />
-        <p>
-          <strong>{copy.privacy}</strong> {copy.privacyDesc}
-        </p>
-      </div>
+      <Alert size="sm" title={copy.privacy}>
+        {copy.privacyDesc}
+      </Alert>
 
       {/* Troubleshooting Accordion */}
       <Accordion variant="inline" title={copy.limits}>
@@ -251,35 +258,6 @@ export function ScreenRecorderGuide({
           </div>
         </div>
       </Accordion>
-
-      {/* Secondary: Preview an existing recording */}
-      {onFileProcess ? (
-        <Accordion
-          variant="inline"
-          title={copy.existing}
-          description={copy.existingDesc}
-          icon={<FileVideo size={18} />}
-        >
-          <div className={styles.inspectDropWrap}>
-            <DropArea
-              variant="compact"
-              className={styles.dropSection}
-              inputRef={fileInputRef}
-              icon={<FileVideo size={24} />}
-              label={copy.inspect}
-              title={copy.dropTitle}
-              description={copy.dropFormats}
-              hint={copy.dropHint}
-              accept=".webm,.mp4,video/webm,video/mp4,video/*"
-              buttonLabel={copy.browse}
-              buttonIcon={<Upload size={14} />}
-              onFiles={(files) => {
-                if (files[0]) onFileProcess(files[0]);
-              }}
-            />
-          </div>
-        </Accordion>
-      ) : null}
     </div>
   );
 }

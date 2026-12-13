@@ -1,7 +1,7 @@
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-/* eslint-disable @next/next/no-img-element -- Local blob/data previews must stay in the browser without server image optimization. */
 "use client";
+/* eslint-disable @next/next/no-img-element -- Local blob/data previews must stay in the browser without server image optimization. */
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useState, useMemo, useRef } from "react";
@@ -27,7 +27,6 @@ import {
   Palette,
   WandSparkles,
   ChevronDown,
-  X,
 } from "lucide-react";
 import {
   wifiPayload,
@@ -44,8 +43,11 @@ import {
   type EventOptions,
 } from "@/features/qr-code-generator/lib/qr-code";
 import { downloadBlob } from "@/lib/browser/download";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -89,9 +91,8 @@ const TYPE_ICONS: Record<ContentType, React.ReactNode> = {
 
 const FG_SWATCH_COLORS = [
   BRAND_COLORS.ink,
-  BRAND_COLORS.ink,
-  BRAND_COLORS.lilac,
-  BRAND_COLORS.error,
+  BRAND_COLORS.green,
+  BRAND_COLORS.orange,
   BRAND_COLORS.lilac,
 ] as const;
 
@@ -507,7 +508,7 @@ export function QrCodeWorkspace() {
 
       <div className={styles.layoutGrid}>
         {/* Left Column: Form & Settings */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        <div className={styles.leftCol}>
           {/* Form Content per Type */}
           <section className={styles.formCard} aria-label={c.formAria}>
             {/* Form Header with title on left, and actions (WandSparkles + Type Trigger) on right */}
@@ -518,31 +519,28 @@ export function QrCodeWorkspace() {
               </div>
 
               <div className={styles.formHeaderActions}>
-                {/* Generate Sample button (WandSparkles) */}
-                <button
-                  type="button"
-                  className={styles.sampleBtn}
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="secondary"
                   onClick={handleGenerateSample}
                   title={c.generateSampleTitle}
                   aria-label={c.generateSampleTitle}
                 >
-                  <WandSparkles size={16} />
-                </button>
+                  <WandSparkles size={15} />
+                </ActionButton>
 
-                {/* Content Type Trigger Button */}
-                <button
-                  type="button"
-                  className={styles.typeTriggerBtn}
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
                   onClick={() => setIsTypeModalOpen(true)}
                   aria-haspopup="dialog"
                   title={c.chooseTypeTitle}
                 >
-                  <span className={styles.typeTriggerBadge}>
-                    {TYPE_ICONS[activeTypeItem.id as ContentType]}
-                    <span>{activeTypeItem.label}</span>
-                  </span>
-                  <ChevronDown size={14} className={styles.typeTriggerChevron} />
-                </button>
+                  {TYPE_ICONS[activeTypeItem.id as ContentType]}
+                  <span>{activeTypeItem.label}</span>
+                  <ChevronDown size={14} />
+                </ActionButton>
               </div>
             </div>
 
@@ -1071,6 +1069,7 @@ export function QrCodeWorkspace() {
 
             <div className="utility-columns">
               <CustomSelect
+                variant="basic"
                 layout="stacked"
                 label={c.resolutionLabel}
                 value={String(size)}
@@ -1079,6 +1078,7 @@ export function QrCodeWorkspace() {
               />
 
               <CustomSelect
+                variant="basic"
                 layout="stacked"
                 label={c.errorCorrectionLabel}
                 value={level}
@@ -1088,6 +1088,7 @@ export function QrCodeWorkspace() {
             </div>
 
             <CustomSelect
+              variant="basic"
               layout="stacked"
               label={c.marginLabel}
               value={String(margin)}
@@ -1125,46 +1126,48 @@ export function QrCodeWorkspace() {
 
             {/* Main Action Buttons */}
             <div className={styles.previewActions}>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+              <ActionButton
+                variant="primary"
+                size="sm"
                 disabled={!current}
                 onClick={handleDownloadPng}
               >
                 <Download size={14} />
                 {c.downloadPng}
-              </button>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
                 disabled={!current}
                 onClick={handleDownloadSvg}
               >
                 <Download size={14} />
                 {c.downloadSvg}
-              </button>
+              </ActionButton>
             </div>
 
             {/* Sub Action Buttons */}
             <div className={styles.previewSubActions}>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                success={copiedImage}
                 disabled={!current}
                 onClick={handleCopyImage}
               >
                 {copiedImage ? <Check size={14} /> : <Copy size={14} />}
                 {copiedImage ? c.copied : c.copyImage}
-              </button>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                success={copiedPayload}
                 disabled={!payload}
                 onClick={handleCopyPayload}
               >
                 {copiedPayload ? <Check size={14} /> : <Copy size={14} />}
                 {copiedPayload ? c.textCopied : c.copyText}
-              </button>
+              </ActionButton>
             </div>
 
             <p className="utility-hint">{c.localNote}</p>
@@ -1172,66 +1175,49 @@ export function QrCodeWorkspace() {
         </div>
       </div>
 
-      {/* Content Type Modal Dialog */}
-      {isTypeModalOpen && (
-        <div
-          className={styles.modalBackdrop}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsTypeModalOpen(false);
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="type-modal-title"
-        >
-          <div className={styles.modalContainer}>
-            <div className={styles.modalHeader}>
-              <div className={styles.modalHeaderTitle}>
-                <h3 id="type-modal-title">{c.modalTitle}</h3>
-                <p>{c.modalSubtitle}</p>
-              </div>
-              <button
-                type="button"
-                className={styles.modalCloseBtn}
-                onClick={() => setIsTypeModalOpen(false)}
-                title={c.closeModalTitle}
-                aria-label={c.closeModalAria}
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {error ? (
+        <Alert variant="error" size="sm">
+          {error}
+        </Alert>
+      ) : null}
 
-            <div className={styles.modalBody}>
-              {c.types.map((item) => {
-                const itemId = item.id as ContentType;
-                const isSelected = mode === itemId;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`${styles.modalTypeCard} ${
-                      isSelected ? styles.modalTypeCardActive : ""
-                    }`}
-                    onClick={() => {
-                      setMode(itemId);
-                      setIsTypeModalOpen(false);
-                      showSnackbar(c.snack.switchedTo.replace("{label}", item.label));
-                    }}
-                  >
-                    <div className={styles.modalTypeIcon}>{TYPE_ICONS[itemId]}</div>
-                    <div className={styles.modalTypeInfo}>
-                      <h4 className={styles.modalTypeLabel}>{item.label}</h4>
-                      <p className={styles.modalTypeDesc}>{item.description}</p>
-                    </div>
-                    {isSelected && (
-                      <Check size={18} className={styles.modalTypeCheck} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      <ModalDialog
+        open={isTypeModalOpen}
+        onClose={() => setIsTypeModalOpen(false)}
+        eyebrow={c.modalSubtitle}
+        title={c.modalTitle}
+        maxWidth={680}
+      >
+        <div className={styles.modalBody}>
+          {c.types.map((item) => {
+            const itemId = item.id as ContentType;
+            const isSelected = mode === itemId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`${styles.modalTypeCard} ${
+                  isSelected ? styles.modalTypeCardActive : ""
+                }`}
+                onClick={() => {
+                  setMode(itemId);
+                  setIsTypeModalOpen(false);
+                  showSnackbar(c.snack.switchedTo.replace("{label}", item.label));
+                }}
+              >
+                <div className={styles.modalTypeIcon}>{TYPE_ICONS[itemId]}</div>
+                <div className={styles.modalTypeInfo}>
+                  <h4 className={styles.modalTypeLabel}>{item.label}</h4>
+                  <p className={styles.modalTypeDesc}>{item.description}</p>
+                </div>
+                {isSelected && (
+                  <Check size={18} className={styles.modalTypeCheck} />
+                )}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </ModalDialog>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

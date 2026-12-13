@@ -3,6 +3,13 @@
 import React, { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { NumberInput } from "@/components/ui/number-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import { formatCurrency } from "../lib/currency";
 import { DEFAULT_SUBSCRIPTIONS } from "../lib/presets";
 import {
@@ -11,12 +18,61 @@ import {
   calculateSubscriptionsLifetime,
   type BuyRentSubInput,
 } from "../lib/tco-engine";
-import type { CurrencyCode, FinancingPlan, InterestMethod, SubscriptionEntry } from "../lib/types";
-import { CustomSelect } from "@/components/ui/custom-select";
-import { NumberInput } from "@/components/ui/number-input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ActionButton } from "@/components/ui/action-button";
+import type {
+  CurrencyCode,
+  FinancingPlan,
+  InterestMethod,
+  SubscriptionEntry,
+} from "../lib/types";
+import type { AlternativeSubTabId } from "./real-cost-landing";
 import styles from "../styles.module.css";
+
+export function PaymentAlternativesView({
+  subTab,
+  onSubTabChange,
+  currency,
+  defaultPrice,
+  defaultDurationMonths,
+}: {
+  subTab: AlternativeSubTabId;
+  onSubTabChange: (tab: AlternativeSubTabId) => void;
+  currency: CurrencyCode;
+  defaultPrice: number;
+  defaultDurationMonths: number;
+}) {
+  const { t } = useI18n();
+  const top = t.realCostCalculator.topbar;
+
+  return (
+    <div className={styles.alternativesStack}>
+      <div className={styles.alternativesSubBar}>
+        <SegmentedTabs<AlternativeSubTabId>
+          size="xs"
+          ariaLabel={top.altTabsAria}
+          value={subTab}
+          onChange={onSubTabChange}
+          options={[
+            { value: "installment", label: top.altTabs.installment },
+            { value: "buy-rent-sub", label: top.altTabs["buy-rent-sub"] },
+            { value: "subscription", label: top.altTabs.subscription },
+          ]}
+        />
+      </div>
+
+      {subTab === "installment" ? (
+        <InstallmentVsCashPanel currency={currency} defaultPrice={defaultPrice} />
+      ) : subTab === "buy-rent-sub" ? (
+        <BuyRentSubPanel
+          currency={currency}
+          defaultPrice={defaultPrice}
+          defaultDurationMonths={defaultDurationMonths}
+        />
+      ) : (
+        <SubscriptionsPanel currency={currency} />
+      )}
+    </div>
+  );
+}
 
 export function BuyRentSubPanel({
   currency,
@@ -28,8 +84,7 @@ export function BuyRentSubPanel({
   defaultDurationMonths: number;
 }) {
   const { t } = useI18n();
-  const c = t.realCostCalculator.secondary;
-  const copy = c.brs;
+  const copy = t.realCostCalculator.secondary.brs;
   const [input, setInput] = useState<BuyRentSubInput>({
     durationMonths: defaultDurationMonths || 24,
     usesPerMonth: 12,
@@ -52,7 +107,7 @@ export function BuyRentSubPanel({
   const minCost = Math.min(...list.map((x) => x.totalPermanentCost));
 
   return (
-    <div className={styles.panel}>
+    <section className={styles.panel}>
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geoSquare} aria-hidden="true" />
@@ -62,32 +117,40 @@ export function BuyRentSubPanel({
 
       <div className={styles.grid2}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="brs-dur">{copy.periodLabel}</label>
+          <label className={styles.label} htmlFor="brs-dur">
+            {copy.periodLabel}
+          </label>
           <NumberInput
             id="brs-dur"
             className={styles.input}
             min={1}
             max={240}
             value={input.durationMonths}
-            onChange={(e) => setInput((s) => ({ ...s, durationMonths: Number(e.target.value) || 1 }))}
+            onChange={(e) =>
+              setInput((s) => ({ ...s, durationMonths: Number(e.target.value) || 1 }))
+            }
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="brs-use">{copy.usesPerMonth}</label>
+          <label className={styles.label} htmlFor="brs-use">
+            {copy.usesPerMonth}
+          </label>
           <NumberInput
             id="brs-use"
             className={styles.input}
             min={0}
             value={input.usesPerMonth}
-            onChange={(e) => setInput((s) => ({ ...s, usesPerMonth: Number(e.target.value) || 0 }))}
+            onChange={(e) =>
+              setInput((s) => ({ ...s, usesPerMonth: Number(e.target.value) || 0 }))
+            }
           />
         </div>
       </div>
 
       <div className={styles.grid3}>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.buy}</span>
-          <div className={styles.field} style={{ marginTop: "6px" }}>
+        <div className={styles.optionInputCard}>
+          <span className={styles.optionInputBadge}>{copy.buy}</span>
+          <div className={styles.field}>
             <label className={styles.label}>{copy.purchasePrice}</label>
             <NumberInput
               className={styles.input}
@@ -113,9 +176,9 @@ export function BuyRentSubPanel({
           </div>
         </div>
 
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.rent}</span>
-          <div className={styles.field} style={{ marginTop: "6px" }}>
+        <div className={styles.optionInputCard}>
+          <span className={styles.optionInputBadge}>{copy.rent}</span>
+          <div className={styles.field}>
             <label className={styles.label}>{copy.rentalPrice}</label>
             <NumberInput
               className={styles.input}
@@ -128,20 +191,24 @@ export function BuyRentSubPanel({
             <NumberInput
               className={styles.input}
               value={input.rentDeposit}
-              onChange={(e) => setInput((s) => ({ ...s, rentDeposit: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setInput((s) => ({ ...s, rentDeposit: Number(e.target.value) || 0 }))
+              }
             />
             <label className={styles.label}>{copy.setupFee}</label>
             <NumberInput
               className={styles.input}
               value={input.rentSetupFee}
-              onChange={(e) => setInput((s) => ({ ...s, rentSetupFee: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setInput((s) => ({ ...s, rentSetupFee: Number(e.target.value) || 0 }))
+              }
             />
           </div>
         </div>
 
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.subscribe}</span>
-          <div className={styles.field} style={{ marginTop: "6px" }}>
+        <div className={styles.optionInputCard}>
+          <span className={styles.optionInputBadge}>{copy.subscribe}</span>
+          <div className={styles.field}>
             <label className={styles.label}>{copy.monthlySubscription}</label>
             <NumberInput
               className={styles.input}
@@ -171,39 +238,43 @@ export function BuyRentSubPanel({
       </div>
 
       <div className={styles.grid3}>
-        {list.map((opt) => (
-          <div
-            key={opt.label}
-            className={styles.realCostHeroBox}
-            style={{
-              borderColor:
-                opt.totalPermanentCost === minCost ? "var(--palette-orange)" : "var(--border)",
-            }}
-          >
-            <span className={styles.realCostLabel}>
-              {copy.optionLabels[opt.label]}{" "}
-              {opt.totalPermanentCost === minCost ? copy.lowestCostTag : ""}
-            </span>
-            <span className={styles.metricValue} style={{ fontSize: "20px" }}>
-              {formatCurrency(opt.totalPermanentCost, currency)}
-            </span>
-            <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-              {copy.perMonthUpfront
-                .replace("{monthly}", formatCurrency(opt.monthlyEquivalent, currency))
-                .replace("{upfront}", formatCurrency(opt.upfrontCash, currency))}
-            </span>
-            {opt.refundableDepositHeld > 0 && (
-              <span style={{ fontSize: "11.5px", color: "var(--success)" }}>
-                {copy.depositNote.replace(
-                  "{deposit}",
-                  formatCurrency(opt.refundableDepositHeld, currency)
-                )}
+        {list.map((opt) => {
+          const isWinner = opt.totalPermanentCost === minCost;
+          return (
+            <div
+              key={opt.label}
+              className={[
+                styles.brsResultCard,
+                isWinner && styles.brsResultCardWinner,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <div className={styles.brsResultHeader}>
+                <span className={styles.realCostLabel}>{copy.optionLabels[opt.label]}</span>
+                {isWinner ? <span className={styles.winnerPill}>{copy.lowestCostTag}</span> : null}
+              </div>
+              <span className={styles.brsResultVal}>
+                {formatCurrency(opt.totalPermanentCost, currency)}
               </span>
-            )}
-          </div>
-        ))}
+              <span className={styles.kpiSubVal}>
+                {copy.perMonthUpfront
+                  .replace("{monthly}", formatCurrency(opt.monthlyEquivalent, currency))
+                  .replace("{upfront}", formatCurrency(opt.upfrontCash, currency))}
+              </span>
+              {opt.refundableDepositHeld > 0 ? (
+                <span className={styles.depositGoodNote}>
+                  {copy.depositNote.replace(
+                    "{deposit}",
+                    formatCurrency(opt.refundableDepositHeld, currency)
+                  )}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -215,8 +286,7 @@ export function InstallmentVsCashPanel({
   defaultPrice: number;
 }) {
   const { t } = useI18n();
-  const c = t.realCostCalculator.secondary;
-  const copy = c.installment;
+  const copy = t.realCostCalculator.secondary.installment;
   const [cashPrice, setCashPrice] = useState(defaultPrice || 15_000_000);
   const [cashDiscount, setCashDiscount] = useState(0);
   const [plan, setPlan] = useState<FinancingPlan>({
@@ -238,7 +308,7 @@ export function InstallmentVsCashPanel({
   const extraPct = cashNet > 0 ? (extraPaid / cashNet) * 100 : 0;
 
   return (
-    <div className={styles.panel}>
+    <section className={styles.panel}>
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geoSquare} aria-hidden="true" />
@@ -330,39 +400,49 @@ export function InstallmentVsCashPanel({
       </div>
 
       <div className={styles.grid3}>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.totalCashCost}</span>
-          <span className={styles.metricValue}>{formatCurrency(cashNet, currency)}</span>
-        </div>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.totalInstallmentCost}</span>
-          <span className={styles.metricValue}>
-            {formatCurrency(fin.totalInstallmentOutlay, currency)}
-          </span>
-          <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-            {copy.perMonth.replace("{val}", formatCurrency(fin.monthlyPayment, currency))}
-          </span>
-        </div>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.additionalPaid}</span>
-          <span className={styles.metricValue} style={{ color: "var(--accent-orange)" }}>
-            {formatCurrency(extraPaid, currency)} ({extraPct.toFixed(1)}%)
-          </span>
-          <span style={{ fontSize: "12px", color: "var(--muted)" }}>
-            {copy.interestAndFees
-              .replace("{interest}", formatCurrency(fin.totalInterest, currency))
-              .replace("{fees}", formatCurrency(fin.totalFees, currency))}
-          </span>
-        </div>
+        <StatTile
+          tone="mint"
+          label={copy.totalCashCost}
+          value={<span className={styles.kpiPrimaryVal}>{formatCurrency(cashNet, currency)}</span>}
+        />
+        <StatTile
+          tone="lime"
+          label={copy.totalInstallmentCost}
+          value={
+            <div className={styles.kpiValueStack}>
+              <span className={styles.kpiPrimaryVal}>
+                {formatCurrency(fin.totalInstallmentOutlay, currency)}
+              </span>
+              <span className={styles.kpiSubVal}>
+                {copy.perMonth.replace("{val}", formatCurrency(fin.monthlyPayment, currency))}
+              </span>
+            </div>
+          }
+        />
+        <StatTile
+          tone="orange"
+          label={copy.additionalPaid}
+          value={
+            <div className={styles.kpiValueStack}>
+              <span className={styles.kpiPrimaryVal}>
+                {formatCurrency(extraPaid, currency)} ({extraPct.toFixed(1)}%)
+              </span>
+              <span className={styles.kpiSubVal}>
+                {copy.interestAndFees
+                  .replace("{interest}", formatCurrency(fin.totalInterest, currency))
+                  .replace("{fees}", formatCurrency(fin.totalFees, currency))}
+              </span>
+            </div>
+          }
+        />
       </div>
-    </div>
+    </section>
   );
 }
 
 export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
   const { t } = useI18n();
-  const c = t.realCostCalculator.secondary;
-  const copy = c.subs;
+  const copy = t.realCostCalculator.secondary.subs;
   const [subs, setSubs] = useState<SubscriptionEntry[]>(DEFAULT_SUBSCRIPTIONS);
   const [horizonMonths, setHorizonMonths] = useState(36);
 
@@ -372,7 +452,7 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
   );
 
   return (
-    <div className={styles.panel}>
+    <section className={styles.panel}>
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geoSquare} aria-hidden="true" />
@@ -414,10 +494,10 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <div className={styles.costItemStack}>
         {subs.map((sub) => (
-          <div key={sub.id} className={styles.costItemRow}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div key={sub.id} className={styles.subItemRow}>
+            <div className={styles.subCheckNameCell}>
               <Checkbox
                 checked={sub.enabled}
                 onChange={(e) =>
@@ -426,9 +506,9 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
                   )
                 }
               />
-              <input
-                type="text"
-                className={styles.input}
+              <TextField
+                hideLabel
+                label={sub.name}
                 value={sub.name}
                 onChange={(e) =>
                   setSubs((prev) =>
@@ -439,6 +519,7 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
             </div>
             <NumberInput
               className={styles.input}
+              aria-label={sub.name}
               value={sub.price}
               onChange={(e) =>
                 setSubs((prev) =>
@@ -449,6 +530,7 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
               }
             />
             <CustomSelect
+              ariaLabel={sub.name}
               value={sub.billing}
               onChange={(v) =>
                 setSubs((prev) =>
@@ -478,27 +560,34 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
       </div>
 
       <div className={styles.grid3}>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.monthlyEquivalent}</span>
-          <span className={styles.metricValue}>
-            {formatCurrency(summary.monthlyEquivalent, currency)}
-          </span>
-        </div>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>{copy.annualEquivalent}</span>
-          <span className={styles.metricValue}>
-            {formatCurrency(summary.annualEquivalent, currency)}
-          </span>
-        </div>
-        <div className={styles.metricCard}>
-          <span className={styles.metricLabel}>
-            {copy.projected.replace("{months}", String(horizonMonths))}
-          </span>
-          <span className={styles.metricValue} style={{ color: "var(--accent-orange)" }}>
-            {formatCurrency(summary.totalProjected, currency)}
-          </span>
-        </div>
+        <StatTile
+          tone="lime"
+          label={copy.monthlyEquivalent}
+          value={
+            <span className={styles.kpiPrimaryVal}>
+              {formatCurrency(summary.monthlyEquivalent, currency)}
+            </span>
+          }
+        />
+        <StatTile
+          tone="lilac"
+          label={copy.annualEquivalent}
+          value={
+            <span className={styles.kpiPrimaryVal}>
+              {formatCurrency(summary.annualEquivalent, currency)}
+            </span>
+          }
+        />
+        <StatTile
+          tone="orange"
+          label={copy.projected.replace("{months}", String(horizonMonths))}
+          value={
+            <span className={styles.kpiPrimaryVal}>
+              {formatCurrency(summary.totalProjected, currency)}
+            </span>
+          }
+        />
       </div>
-    </div>
+    </section>
   );
 }

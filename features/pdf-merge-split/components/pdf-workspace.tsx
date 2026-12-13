@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
 import { FileStack, Plus, Upload, Download, Trash2, ChevronDown } from "lucide-react";
 import {
   DndContext,
-  DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   closestCenter,
   useSensor,
@@ -22,7 +22,7 @@ import {
   rectSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { SortablePdfPage, PdfPagePreview } from "./sortable-pdf-page";
+import { SortablePdfPage } from "./sortable-pdf-page";
 import pdfStyles from "../styles.module.css";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
@@ -90,10 +90,10 @@ export function PdfWorkspace() {
   const isScanMode = mode === "scans";
   const [sources, setSources] = useState<Source[]>([]);
   const [pages, setPages] = useState<Page[]>([]);
-  const [draggedId, setDraggedId] = useState<string | null>(null);
   const dndId = useId();
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
   const [busy, setBusy] = useState(false);
@@ -205,7 +205,6 @@ export function PdfWorkspace() {
     revision.current.value++;
     for (const url of urls.current) URL.revokeObjectURL(url);
     urls.current.clear();
-    setDraggedId(null);
     setSources([]);
     setPages([]);
     setScanSettings(defaultScanSettings);
@@ -219,7 +218,6 @@ export function PdfWorkspace() {
     setNotice(copy.reordered);
   }
   function handleDragEnd({ active, over }: DragEndEvent) {
-    setDraggedId(null);
     if (busy || !over || active.id === over.id) return;
     setPages((previous) => {
       const from = previous.findIndex((page) => page.id === active.id);
@@ -275,8 +273,6 @@ export function PdfWorkspace() {
       if (version === revision.current.value) setBusy(false);
     }
   }
-  const draggedPage = pages.find((page) => page.id === draggedId);
-  const draggedSource = sources.find((source) => source.id === draggedPage?.sourceId);
   function pageDescription(id: string | number) {
     const page = pages.find((page) => page.id === id);
     const source = sources.find((source) => source.id === page?.sourceId);
@@ -352,27 +348,27 @@ export function PdfWorkspace() {
 
       {!sources.length ? (
         <>
-          <div className="drop-stage">
-            <DropArea
-              variant="stacked"
-              iconTone="orange"
-              label={isScanMode ? scan.choose : copy.addFiles}
-              title={isScanMode ? scan.uploadTitle : copy.dropTitle}
-              description={isScanMode ? scan.uploadHint : copy.dropHint}
-              hint={scan.limits}
-              accept="application/pdf,.pdf"
-              multiple
-              loading={busy}
-              buttonLabel={busy ? scan.busy : scan.add}
-              buttonIcon={<Upload size={16} />}
-              inputLabel={scan.choose}
-              inputRef={addInputRef}
-              onFiles={(files) => {
-                void add(files);
-              }}
-            />
-          </div>
-          <p className={`${styles.hint} ${pdfStyles.compatibility}`}>{copy.compatibility}</p>
+          <DropArea
+            variant="stacked"
+            iconTone="orange"
+            label={isScanMode ? scan.choose : copy.addFiles}
+            title={isScanMode ? scan.uploadTitle : copy.dropTitle}
+            description={isScanMode ? scan.uploadHint : copy.dropHint}
+            hint={scan.limits}
+            accept="application/pdf,.pdf"
+            multiple
+            loading={busy}
+            buttonLabel={busy ? scan.busy : scan.add}
+            buttonIcon={<Upload size={16} />}
+            inputLabel={scan.choose}
+            inputRef={addInputRef}
+            onFiles={(files) => {
+              void add(files);
+            }}
+          />
+          <p className={`${styles.hint} ${pdfStyles.compatibility}`}>
+            {copy.compatibility}
+          </p>
         </>
       ) : (
         <DropArea
@@ -389,7 +385,7 @@ export function PdfWorkspace() {
       )}
       {!isScanMode && sources.length > 0 ? (
         <section
-          className={`${styles.panel} ${styles.section} ${pdfStyles.organizer}`}
+          className={`${styles.panel} ${pdfStyles.organizer}`}
           id={`${modeId}-panel-pages`}
           role="tabpanel"
           aria-labelledby={`${modeId}-tab-pages`}
@@ -471,7 +467,12 @@ export function PdfWorkspace() {
                 disabled={busy}
                 maxLength={1200}
               />
-              <ActionButton type="submit" variant="secondary" disabled={busy || !range.trim()}>
+              <ActionButton
+                type="submit"
+                variant="secondary"
+                className={pdfStyles.applyRange}
+                disabled={busy || !range.trim()}
+              >
                 {copy.apply}
               </ActionButton>
             </form>
@@ -528,9 +529,7 @@ export function PdfWorkspace() {
             }}
             sensors={sensors}
             collisionDetection={closestCenter}
-            onDragStart={({ active }) => setDraggedId(String(active.id))}
             onDragEnd={handleDragEnd}
-            onDragCancel={() => setDraggedId(null)}
           >
             <SortableContext
               items={pages.map((page) => page.id)}
@@ -567,14 +566,6 @@ export function PdfWorkspace() {
                 })}
               </div>
             </SortableContext>
-            <DragOverlay dropAnimation={null}>
-              {draggedPage && draggedSource ? (
-                <PdfPagePreview
-                  name={draggedSource.name}
-                  pageIndex={draggedPage.pageIndex}
-                />
-              ) : null}
-            </DragOverlay>
           </DndContext>
           <div ref={exportBarRef} className={pdfStyles.exportBar}>
             {exportContent}

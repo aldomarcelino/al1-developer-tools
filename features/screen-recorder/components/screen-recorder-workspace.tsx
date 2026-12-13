@@ -7,10 +7,10 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useState, useEffect, useRef, useCallback, useEffectEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Video, Download, Upload, Trash2, Loader2, Scissors } from "lucide-react";
+import { Video, Loader2 } from "lucide-react";
 import { prepareToolFile } from "@/lib/browser/tool-file-handoff";
 import { ToolHeader } from "@/components/cummon/tool-header";
-import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { ScreenRecorderGuide } from "./screen-recorder-guide";
@@ -146,6 +146,17 @@ export function ScreenRecorderWorkspace() {
     }
   }, [recordedBlob, extension, copy.downloadStarted, copy.downloadFailed, showSnackbar]);
 
+  const handleEditVideo = useCallback(() => {
+    if (!recordedBlob) return;
+    const filename = generateFilename(extension);
+    const file = new File([recordedBlob], filename, {
+      type: mimeType || `video/${extension}`,
+    });
+    router.push(
+      prepareToolFile({ tool: "video-studio", label: "Edit in Video Studio" }, file)
+    );
+  }, [recordedBlob, extension, mimeType, router]);
+
   const handleFileProcess = useCallback(
     (file: File) => {
       const name = file.name.toLowerCase();
@@ -201,79 +212,35 @@ export function ScreenRecorderWorkspace() {
       />
 
       {displayedError ? (
-        <div className={s.notice} role="alert">
+        <Alert size="sm" variant="error">
           {displayedError}
-        </div>
+        </Alert>
       ) : null}
 
       {status === "receiving" ? (
-        <div className={s.receivingBanner} role="status">
-          <Loader2 size={16} className="animate-spin" style={{ color: "var(--green)" }} />
-          <span>
-            <strong>{copy.connecting}</strong> {copy.receiving}
-          </span>
-        </div>
+        <Alert
+          size="sm"
+          title={copy.connecting}
+          icon={<Loader2 size={16} className="animate-spin" />}
+        >
+          {copy.receiving}
+        </Alert>
       ) : null}
 
       {previewUrl ? (
         <>
-          <div className={`${s.toolbar} ${s.loadedToolbar}`}>
-            <span className={s.loadedLabel}>
-              {copy.loaded}
-              <span>{copy.localReady}</span>
-            </span>
-
-            <ActionButton
-              variant="secondary"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload size={14} />
-              {copy.loadAnother}
-            </ActionButton>
-
-            <ActionButton variant="primary" onClick={handleDownload}>
-              <Download size={14} />
-              {copy.downloadRecording}
-            </ActionButton>
-
-            {recordedBlob && (
-              <ActionButton
-                variant="secondary"
-                onClick={() => {
-                  const filename = generateFilename(extension);
-                  const file = new File([recordedBlob], filename, {
-                    type: mimeType || `video/${extension}`,
-                  });
-                  const url = prepareToolFile(
-                    { tool: "video-studio", label: "Edit in Video Studio" },
-                    file
-                  );
-                  router.push(url);
-                }}
-              >
-                <Scissors size={14} />
-                Video Studio
-              </ActionButton>
-            )}
-
-            <ActionButton variant="danger" onClick={handleReset}>
-              <Trash2 size={14} />
-              {copy.clear}
-            </ActionButton>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              hidden
-              accept=".webm,.mp4,video/webm,video/mp4,video/*"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleFileProcess(f);
-                e.target.value = "";
-              }}
-            />
-          </div>
-
+          <input
+            ref={fileInputRef}
+            type="file"
+            hidden
+            aria-label={copy.loadAnother}
+            accept=".webm,.mp4,video/webm,video/mp4,video/*"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) handleFileProcess(file);
+            }}
+          />
           <RecordingPreview
             key={previewUrl}
             previewUrl={previewUrl}
@@ -282,6 +249,8 @@ export function ScreenRecorderWorkspace() {
             mimeType={mimeType}
             extension={extension}
             onDownload={handleDownload}
+            onLoadAnother={() => fileInputRef.current?.click()}
+            onEdit={recordedBlob ? handleEditVideo : undefined}
             onReset={handleReset}
           />
         </>

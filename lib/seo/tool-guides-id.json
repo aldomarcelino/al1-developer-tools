@@ -531,15 +531,25 @@
     "result": "Hasil UTC adalah 1970-01-01T00:00:00.000Z. Waktu lokal bergantung pada zona waktu.",
     "note": "Pastikan unit dan zona waktu cocok dengan data sumber."
   },
+  "holiday-leave-planner": {
+    "steps": [
+      "Pilih negara, wilayah, tahun, dan jadwal hari kerja.",
+      "Lihat kalender libur atau masukkan jatah cuti untuk mencari tanggal liburan.",
+      "Simpan liburan yang dipilih dan ekspor rencana ke kalender."
+    ],
+    "example": "Cari libur panjang yang membutuhkan paling banyak satu hari cuti.",
+    "result": "Setiap hasil menampilkan hari liburan berturut-turut, hari libur, dan tanggal cuti yang perlu diajukan.",
+    "note": "Data bergantung pada pengumuman resmi atau aturan kalender yang tersedia. Jadwal kerja dan kebijakan perusahaan menentukan hari libur Anda. Rencana tersimpan di browser ini."
+  },
   "date-calculator": {
     "steps": [
-      "Pilih hitung selisih tanggal atau tambah dan kurangi hari.",
-      "Masukkan tanggal dan pilih hari kalender atau hari kerja Senin sampai Jumat.",
-      "Cek apakah tanggal awal dan akhir ikut dihitung sebelum menyalin hasil."
+      "Pilih selisih tanggal atau tambah dan kurangi hari.",
+      "Buka pengaturan hari kerja untuk memilih negara, mengatur jadwal hari kerja, atau menyertakan tanggal awal dan akhir.",
+      "Periksa tanggal yang dikecualikan, lalu salin hasilnya."
     ],
-    "example": "Hitung selisih 1 hingga 8 Januari 2026 tanpa menyertakan kedua batas.",
-    "result": "Selisihnya tujuh hari kalender.",
-    "note": "Perhitungan hari kerja mengecualikan akhir pekan. Hari libur nasional tetap dihitung."
+    "example": "Tambahkan satu hari kerja dari 23 Desember 2026 dengan kalender Indonesia dan kecualikan cuti bersama.",
+    "result": "28 Desember 2026. Perhitungan melewati cuti bersama pada 24 Desember, Hari Natal, dan akhir pekan.",
+    "note": "Jadwal hari kerja dan pilihan cuti bersama bisa disesuaikan dengan aturan tempat kerja Anda."
   },
   "timezone-planner": {
     "steps": [

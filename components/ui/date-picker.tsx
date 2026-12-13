@@ -32,7 +32,7 @@ export function DatePicker({
   className = "",
   containerClassName = "",
   locale = "en",
-  variant = "default",
+  variant = "basic",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -81,8 +81,13 @@ export function DatePicker({
     }
     function outside(event: Event) {
       const target = event.target as Node;
-      if (!popup.current?.contains(target) && !trigger.current?.contains(target))
+      if (
+        !popup.current?.contains(target) &&
+        !trigger.current?.contains(target) &&
+        !(target as Element | null)?.closest?.(".select-dropdown")
+      ) {
         setOpen(false);
+      }
     }
     function scroll(event: Event) {
       if (!popup.current?.contains(event.target as Node)) place();

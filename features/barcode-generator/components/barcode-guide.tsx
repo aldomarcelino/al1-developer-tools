@@ -11,6 +11,7 @@ import {
   type BarcodeFormatId,
 } from "../lib/formats";
 import { DEFAULT_BARCODE_APPEARANCE, renderBarcodeSvg } from "../lib/render";
+import { ToolFaq } from "@/components/cummon/tool-faq";
 import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
@@ -58,22 +59,24 @@ export function BarcodeGuide({ activeFormat, onUseFormat }: BarcodeGuideProps) {
           {c.guideTitle}
         </h2>
         <div className={styles.categoryPills} role="group" aria-label={c.filterAria}>
-          <button
-            type="button"
-            className={`${styles.categoryPill} ${categoryFilter === "all" ? styles.categoryPillActive : ""}`}
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            active={categoryFilter === "all"}
             onClick={() => setCategoryFilter("all")}
           >
             {c.allCount}
-          </button>
+          </ActionButton>
           {(Object.keys(BARCODE_CATEGORY_LABELS) as BarcodeCategory[]).map((cat) => (
-            <button
+            <ActionButton
               key={cat}
-              type="button"
-              className={`${styles.categoryPill} ${categoryFilter === cat ? styles.categoryPillActive : ""}`}
+              size="sm"
+              variant="secondary"
+              active={categoryFilter === cat}
               onClick={() => setCategoryFilter(cat)}
             >
               {BARCODE_CATEGORY_LABELS[cat]}
-            </button>
+            </ActionButton>
           ))}
         </div>
       </div>
@@ -133,71 +136,64 @@ export function BarcodeGuide({ activeFormat, onUseFormat }: BarcodeGuideProps) {
       </div>
 
       {/* Educational Content / FAQ */}
-      <div className={styles.panelHeader} style={{ marginTop: "12px" }}>
-        <h2 className={styles.panelTitle}>
-          <span className={styles.geometricAccent} aria-hidden="true" />
-          {c.faqTitle}
-        </h2>
-      </div>
-
-      <div className={styles.faqGrid}>
-        <article className={styles.faqCard}>
-          <h3>{c.faq1Q}</h3>
-          <p>{c.faq1A}</p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq2Q}</h3>
-          <p>{c.faq2A}</p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq3Q}</h3>
-          <p>
-            {c.faq3A_1}
-            <strong>CODE 128</strong>
-            {c.faq3A_2}
-            <strong>EAN-13</strong>
-            {c.faq3A_3}
-            <strong>UPC-A</strong>
-            {c.faq3A_4}
-            <strong>ITF-14</strong>
-            {c.faq3A_5}
-          </p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq4Q}</h3>
-          <p>
-            {c.faq4A_1}
-            <Link href="/tools/qr-code-generator">{c.faq4A_link}</Link>.
-          </p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq5Q}</h3>
-          <p>
-            {c.faq5A_1}
-            <Link href="/tools/invoice-generator">{c.faq5A_link}</Link>.
-          </p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq6Q}</h3>
-          <p>
-            {c.faq6A_1}
-            <strong>{c.faq6A_bold1}</strong>
-            {c.faq6A_2}
-            <strong>{c.faq6A_bold2}</strong>
-            {c.faq6A_3}
-          </p>
-        </article>
-
-        <article className={styles.faqCard}>
-          <h3>{c.faq7Q}</h3>
-          <p>{c.faq7A}</p>
-        </article>
-      </div>
+      <ToolFaq
+        title={c.faqTitle}
+        items={[
+          { id: "faq1", question: c.faq1Q, answer: c.faq1A },
+          { id: "faq2", question: c.faq2Q, answer: c.faq2A },
+          {
+            id: "faq3",
+            question: c.faq3Q,
+            answer: (
+              <>
+                {c.faq3A_1}
+                <strong>CODE 128</strong>
+                {c.faq3A_2}
+                <strong>EAN-13</strong>
+                {c.faq3A_3}
+                <strong>UPC-A</strong>
+                {c.faq3A_4}
+                <strong>ITF-14</strong>
+                {c.faq3A_5}
+              </>
+            ),
+          },
+          {
+            id: "faq4",
+            question: c.faq4Q,
+            answer: (
+              <>
+                {c.faq4A_1}
+                <Link href="/tools/qr-code-generator">{c.faq4A_link}</Link>.
+              </>
+            ),
+          },
+          {
+            id: "faq5",
+            question: c.faq5Q,
+            answer: (
+              <>
+                {c.faq5A_1}
+                <Link href="/tools/invoice-generator">{c.faq5A_link}</Link>.
+              </>
+            ),
+          },
+          {
+            id: "faq6",
+            question: c.faq6Q,
+            answer: (
+              <>
+                {c.faq6A_1}
+                <strong>{c.faq6A_bold1}</strong>
+                {c.faq6A_2}
+                <strong>{c.faq6A_bold2}</strong>
+                {c.faq6A_3}
+              </>
+            ),
+          },
+          { id: "faq7", question: c.faq7Q, answer: c.faq7A },
+        ]}
+      />
     </section>
   );
 }

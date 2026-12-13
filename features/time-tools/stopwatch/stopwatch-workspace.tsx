@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { BookmarkPlus, Copy, Download, Flag, Pause, Play, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { TextField } from "@/components/ui/text-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -34,6 +35,10 @@ export function StopwatchWorkspace() {
   const { stopwatch, settings } = state;
   const now = useDisplayNow(stopwatch.status === "running", settings.stopwatchCentiseconds);
   const elapsedMs = getStopwatchElapsedMs(stopwatch, now);
+  const [elapsedTime, centiseconds] = formatStopwatchMs(
+    elapsedMs,
+    settings.stopwatchCentiseconds
+  ).split(".");
   const [confirmReset, setConfirmReset] = useState(false);
 
   const lapStats = useMemo(() => {
@@ -112,7 +117,7 @@ export function StopwatchWorkspace() {
       onShortcutReset={handleResetClick}
       onShortcutLap={stopwatchLap}
     >
-      <div className={`${styles.centerStage} ${styles.stopwatchStage}`}>
+      <div className={styles.centerStage}>
         <div className={styles.stopwatchCard}>
           <span
             className={styles.phasePill}
@@ -131,8 +136,14 @@ export function StopwatchWorkspace() {
                   : "Ready"}
           </span>
 
-          <div className={styles.stopwatchDigits} aria-live="off">
-            {formatStopwatchMs(elapsedMs, settings.stopwatchCentiseconds)}
+          <div
+            className={`${styles.stopwatchDigits} ${elapsedTime.length > 5 ? styles.stopwatchDigitsWithHours : ""}`}
+            aria-live="off"
+          >
+            {elapsedTime}
+            {centiseconds !== undefined && (
+              <span className={styles.stopwatchFraction}>.{centiseconds}</span>
+            )}
           </div>
 
           <div className={styles.primaryControls}>
@@ -172,17 +183,16 @@ export function StopwatchWorkspace() {
               <RotateCcw size={15} /> {isIndonesian ? "Reset" : "Reset"}
             </ActionButton>
 
-            {elapsedMs > 0 && (
-              <ActionButton
-                variant="secondary"
-                onClick={() => {
-                  saveStopwatchSession();
-                  showSnackbar(isIndonesian ? "Sesi disimpan." : "Session saved.", "success");
-                }}
-              >
-                <BookmarkPlus size={15} /> {isIndonesian ? "Simpan" : "Save"}
-              </ActionButton>
-            )}
+            <ActionButton
+              variant="secondary"
+              disabled={elapsedMs <= 0}
+              onClick={() => {
+                saveStopwatchSession();
+                showSnackbar(isIndonesian ? "Sesi disimpan." : "Session saved.", "success");
+              }}
+            >
+              <BookmarkPlus size={15} /> {isIndonesian ? "Simpan" : "Save"}
+            </ActionButton>
           </div>
         </div>
 
@@ -200,9 +210,8 @@ export function StopwatchWorkspace() {
                 </span>
               </div>
               <div className={styles.lapHeadActions}>
-                <button
-                  type="button"
-                  className={styles.pillBtn}
+                <ActionButton
+                  size="sm"
                   onClick={() =>
                     updateSettings({
                       stopwatchLapOrder:
@@ -219,13 +228,13 @@ export function StopwatchWorkspace() {
                     : isIndonesian
                       ? "Terlama dulu"
                       : "Oldest first"}
-                </button>
-                <button type="button" className={styles.pillBtn} onClick={() => void copyLaps()}>
+                </ActionButton>
+                <ActionButton size="sm" onClick={() => void copyLaps()}>
                   <Copy size={13} /> {isIndonesian ? "Salin" : "Copy"}
-                </button>
-                <button type="button" className={styles.pillBtn} onClick={exportLapsCsv}>
+                </ActionButton>
+                <ActionButton size="sm" onClick={exportLapsCsv}>
                   <Download size={13} /> CSV
-                </button>
+                </ActionButton>
               </div>
             </div>
 
@@ -259,8 +268,12 @@ export function StopwatchWorkspace() {
                           )}
                         </td>
                         <td>
-                          <input
+                          <TextField
                             type="text"
+                            variant="basic"
+                            aria-label={
+                              isIndonesian ? `Catatan putaran ${lap.lapNumber}` : `Lap ${lap.lapNumber} label`
+                            }
                             value={lap.label ?? ""}
                             placeholder={isIndonesian ? "Catatan…" : "Add label…"}
                             onChange={(e) => stopwatchRenameLap(lap.id, e.target.value)}
@@ -292,19 +305,21 @@ export function StopwatchWorkspace() {
               <h2>
                 {isIndonesian ? "Riwayat Sesi" : "Saved Sessions"} ({state.stopwatchHistory.length})
               </h2>
-              <button
-                type="button"
-                className={styles.pillBtn}
+              <ActionButton
+                size="sm"
                 onClick={clearStopwatchHistory}
               >
                 <Trash2 size={13} /> {isIndonesian ? "Hapus semua" : "Clear all"}
-              </button>
+              </ActionButton>
             </div>
             <ul className={styles.taskList}>
               {state.stopwatchHistory.map((sess) => (
                 <li key={sess.id} className={styles.taskRow}>
-                  <input
+                  <TextField
                     type="text"
+                    variant="basic"
+                    aria-label={isIndonesian ? "Nama sesi" : "Session name"}
+                    fieldClassName={styles.sessionNameField}
                     value={sess.name}
                     onChange={(e) => renameStopwatchSession(sess.id, e.target.value)}
                     className={styles.lapLabelInput}

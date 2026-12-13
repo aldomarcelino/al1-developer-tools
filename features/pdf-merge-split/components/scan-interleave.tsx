@@ -43,7 +43,7 @@ export function ScanInterleave({
   const previewLimit = 8;
 
   return (
-    <div className={`${styles.panel} ${styles.section} ${pdfStyles.organizer}`}>
+    <div className={`${styles.panel} ${pdfStyles.organizer}`}>
       <div className={pdfStyles.heading}>
         <h2>{copy.scans}</h2>
         <ActionButton variant="danger" disabled={busy} onClick={onClear}>

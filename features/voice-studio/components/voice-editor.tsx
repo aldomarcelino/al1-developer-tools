@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useMemo } from "react";
-import { Copy, Trash2, Download, ArrowRight, Type, FileText, Clock } from "lucide-react";
+import { Copy, Trash2, Download, Type, FileText, Clock } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { calculateTextMetrics, transformCase } from "../lib/text-metrics";
 import { downloadBlob } from "@/lib/browser/download";
@@ -13,7 +13,6 @@ interface VoiceEditorProps {
   setText: (text: string) => void;
   mode: "stt" | "tts";
   interimTranscript: string;
-  onSwitchMode: (mode: "stt" | "tts") => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   onSelectionChange: (selected: string) => void;
   onNotify: (msg: string) => void;
@@ -24,7 +23,6 @@ export function VoiceEditor({
   setText,
   mode,
   interimTranscript,
-  onSwitchMode,
   textareaRef,
   onSelectionChange,
   onNotify,
@@ -227,28 +225,6 @@ export function VoiceEditor({
             <strong>{metrics.formattedSpeakingTime}</strong>
           </div>
         </div>
-
-        {text.trim().length > 0 && mode === "stt" && (
-          <button
-            type="button"
-            className={styles.quickSwitchBtn}
-            onClick={() => onSwitchMode("tts")}
-          >
-            <span>{c.switchToTts}</span>
-            <ArrowRight size={13} />
-          </button>
-        )}
-
-        {text.trim().length > 0 && mode === "tts" && (
-          <button
-            type="button"
-            className={styles.quickSwitchBtn}
-            onClick={() => onSwitchMode("stt")}
-          >
-            <span>{c.switchToStt}</span>
-            <ArrowRight size={13} />
-          </button>
-        )}
       </div>
     </div>
   );

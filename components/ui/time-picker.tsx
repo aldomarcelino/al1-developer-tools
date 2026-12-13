@@ -33,7 +33,7 @@ export function TimePicker({
   id,
   className = "",
   containerClassName = "",
-  variant = "default",
+  variant = "basic",
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props

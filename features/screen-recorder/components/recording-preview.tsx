@@ -1,16 +1,10 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import {
-  Camera,
-  Clock3,
-  Download,
-  FileVideo,
-  HardDrive,
-  Monitor,
-  RotateCcw,
-} from "lucide-react";
+import { Camera, Download, Scissors, Trash2, Upload } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { StatTile } from "@/components/ui/stat-tile";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
@@ -27,6 +21,8 @@ interface RecordingPreviewProps {
   mimeType: string;
   extension: "webm" | "mp4";
   onDownload: () => void;
+  onLoadAnother: () => void;
+  onEdit?: () => void;
   onReset: () => void;
 }
 
@@ -37,6 +33,8 @@ export function RecordingPreview({
   mimeType,
   extension,
   onDownload,
+  onLoadAnother,
+  onEdit,
   onReset,
 }: RecordingPreviewProps) {
   const { t } = useI18n();
@@ -56,6 +54,7 @@ export function RecordingPreview({
 
   const displayDuration = mediaDuration !== null ? mediaDuration : duration;
   const copy = t.screenRecorder.preview;
+  const workspaceCopy = t.recorderWorkspace;
 
   async function handleCaptureFrame() {
     if (capturingRef.current) return;
@@ -81,9 +80,7 @@ export function RecordingPreview({
       showSnackbar(message, "success");
     } catch (error) {
       const message =
-        error instanceof Error && error.message
-          ? error.message
-          : copy.frameCaptureFailed;
+        error instanceof Error && error.message ? error.message : copy.frameCaptureFailed;
       setFrameNotice({ kind: "error", message });
       showSnackbar(message, "error");
     } finally {
@@ -96,15 +93,17 @@ export function RecordingPreview({
     <section className={styles.previewCard} aria-label={copy.title}>
       <div className={styles.previewHeader}>
         <div className={styles.previewHeaderTitle}>
-          <span className={styles.eyebrow}>{copy.eyebrow}</span>
           <h2>{copy.title}</h2>
-          <p>{copy.subtitle}</p>
+          <p>{workspaceCopy.localReady}</p>
         </div>
 
         <div className={styles.previewActions}>
           <ActionButton variant="primary" onClick={onDownload}>
             <Download size={14} />
-            {copy.downloadVideo} (.{extension.toUpperCase()})
+            <span>
+              {copy.downloadVideo}
+              <span className={styles.downloadFormat}> (.{extension.toUpperCase()})</span>
+            </span>
           </ActionButton>
 
           <ActionButton
@@ -112,101 +111,123 @@ export function RecordingPreview({
             loading={extractingFrame}
             disabled={playbackError || extractingFrame}
             onClick={() => void handleCaptureFrame()}
+            className={styles.compactPreviewAction}
+            aria-label={extractingFrame ? copy.capturingFrame : copy.captureFrame}
           >
-            <Camera size={14} />
-            {extractingFrame ? copy.capturingFrame : copy.captureFrame}
+            {!extractingFrame && <Camera size={14} />}
+            <span>{extractingFrame ? copy.capturingFrame : copy.captureFrame}</span>
           </ActionButton>
 
-          <ActionButton variant="secondary" onClick={onReset}>
-            <RotateCcw size={14} />
-            {copy.recordAnother}
+          {onEdit && (
+            <ActionButton
+              onClick={onEdit}
+              className={styles.compactPreviewAction}
+              aria-label="Video Studio"
+            >
+              <Scissors size={14} />
+              <span>Video Studio</span>
+            </ActionButton>
+          )}
+
+          <ActionButton
+            iconOnly
+            onClick={onLoadAnother}
+            aria-label={workspaceCopy.loadAnother}
+          >
+            <Upload size={14} />
+          </ActionButton>
+          <ActionButton
+            iconOnly
+            dangerHover
+            onClick={onReset}
+            aria-label={workspaceCopy.clear}
+          >
+            <Trash2 size={14} />
           </ActionButton>
         </div>
       </div>
 
-      {/* Video Player */}
-      <div className={styles.videoContainer}>
-        <video
-          ref={videoRef}
-          key={previewUrl}
-          src={previewUrl}
-          height={700}
-          controls
-          playsInline
-          className={styles.videoElement}
-          preload="metadata"
-          onLoadedMetadata={(e) => {
-            const d = e.currentTarget.duration;
-            if (Number.isFinite(d) && d > 0) {
-              setMediaDuration(Math.round(d * 1000));
+      <div className={styles.previewLayout}>
+        <div
+          className={styles.videoContainer}
+          style={
+            resolution
+              ? {
+                  aspectRatio: Math.max(
+                    1,
+                    Math.min(2.4, resolution.width / resolution.height)
+                  ),
+                }
+              : undefined
+          }
+        >
+          <video
+            ref={videoRef}
+            key={previewUrl}
+            src={previewUrl}
+            aria-label={copy.title}
+            controls
+            playsInline
+            className={styles.videoElement}
+            preload="metadata"
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) {
+                setMediaDuration(Math.round(d * 1000));
+              }
+              if (e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
+                setResolution({
+                  width: e.currentTarget.videoWidth,
+                  height: e.currentTarget.videoHeight,
+                });
+              }
+            }}
+            onLoadedData={(e) => {
+              if (e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
+                setResolution({
+                  width: e.currentTarget.videoWidth,
+                  height: e.currentTarget.videoHeight,
+                });
+              }
+            }}
+            onError={() => setPlaybackError(true)}
+          />
+        </div>
+
+        <div className={styles.statsGrid}>
+          <StatTile
+            label={copy.durationLabel}
+            value={formatDuration(displayDuration)}
+            tone="lime"
+          />
+          <StatTile
+            label={copy.resolutionLabel}
+            value={
+              resolution
+                ? `${resolution.width} × ${resolution.height}`
+                : copy.detectingResolution
             }
-            if (e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
-              setResolution({
-                width: e.currentTarget.videoWidth,
-                height: e.currentTarget.videoHeight,
-              });
-            }
-          }}
-          onLoadedData={(e) => {
-            if (e.currentTarget.videoWidth && e.currentTarget.videoHeight) {
-              setResolution({
-                width: e.currentTarget.videoWidth,
-                height: e.currentTarget.videoHeight,
-              });
-            }
-          }}
-          onError={() => setPlaybackError(true)}
-        />
+            tone="lilac"
+          />
+          <StatTile label={copy.fileSizeLabel} value={formatBytes(fileSize)} />
+          <StatTile
+            label={`${copy.formatLabel} (${mimeType ? mimeType.split(";")[0] : "video/webm"})`}
+            value={`.${extension.toUpperCase()}`}
+          />
+        </div>
       </div>
 
       {frameNotice && (
-        <p
-          className={styles.note}
-          role={frameNotice.kind === "error" ? "alert" : "status"}
-          aria-live="polite"
-        >
+        <Alert size="sm" variant={frameNotice.kind}>
           {frameNotice.message}
-        </p>
+        </Alert>
       )}
 
       {playbackError && (
-        <p className={styles.note} role="alert">
+        <Alert size="sm" variant="error">
           {copy.playbackError}
-        </p>
+        </Alert>
       )}
-
-      {/* Video Stats Grid */}
-      <div className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <Clock3 size={18} />
-          <div className={styles.statValue}>{formatDuration(displayDuration)}</div>
-          <span className={styles.statLabel}>{copy.durationLabel}</span>
-        </div>
-
-        <div className={styles.statCard}>
-          <Monitor size={18} />
-          <div className={styles.statValue}>
-            {resolution
-              ? `${resolution.width} × ${resolution.height}`
-              : copy.detectingResolution}
-          </div>
-          <span className={styles.statLabel}>{copy.resolutionLabel}</span>
-        </div>
-
-        <div className={styles.statCard}>
-          <HardDrive size={18} />
-          <div className={styles.statValue}>{formatBytes(fileSize)}</div>
-          <span className={styles.statLabel}>{copy.fileSizeLabel}</span>
-        </div>
-
-        <div className={styles.statCard}>
-          <FileVideo size={18} />
-          <div className={styles.statValue}>.{extension.toUpperCase()}</div>
-          <span className={styles.statLabel}>
-            {copy.formatLabel} ({mimeType ? mimeType.split(";")[0] : "video/webm"})
-          </span>
-        </div>
-      </div>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </section>

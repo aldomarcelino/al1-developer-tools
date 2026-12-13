@@ -9,6 +9,12 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { TextField } from "@/components/ui/text-field";
 import { formatCurrency, type CurrencyCode } from "@/lib/format/currency";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -125,70 +131,62 @@ export function InsightsNegotiationSection({
           <p className={local.disclaimer}>{copy.negotiationSubtitle}</p>
 
           <div className={local.fieldGrid}>
-            <label className={local.field}>
-              <span>{copy.referenceOffer}</span>
-              <select
-                className={local.select}
-                value={safeRefIdx}
-                onChange={(e) => setRefOfferIdx(Number(e.target.value))}
-              >
-                {offers.map((o, i) => (
-                  <option key={o.id} value={i}>
-                    {o.companyName || `Offer ${String.fromCharCode(65 + i)}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={local.field}>
-              <span>{copy.targetOffer}</span>
-              <select
-                className={local.select}
-                value={safeTargetIdx}
-                onChange={(e) => setTargetOfferIdx(Number(e.target.value))}
-              >
-                {offers.map((o, i) => (
-                  <option key={o.id} value={i}>
-                    {o.companyName || `Offer ${String.fromCharCode(65 + i)}`}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={copy.referenceOffer}
+              value={String(safeRefIdx)}
+              onChange={(val) => setRefOfferIdx(Number(val))}
+              options={offers.map((o, i) => ({
+                value: String(i),
+                label: o.companyName || `Offer ${String.fromCharCode(65 + i)}`,
+              }))}
+            />
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={copy.targetOffer}
+              value={String(safeTargetIdx)}
+              onChange={(val) => setTargetOfferIdx(Number(val))}
+              options={offers.map((o, i) => ({
+                value: String(i),
+                label: o.companyName || `Offer ${String.fromCharCode(65 + i)}`,
+              }))}
+            />
           </div>
 
           <div className={local.fieldGrid}>
-            <label className={local.field}>
-              <span>{copy.goalModeLabel}</span>
-              <select
-                className={local.select}
-                value={goalMode}
-                onChange={(e) => setGoalMode(e.target.value as "match" | "pct" | "custom")}
-              >
-                <option value="match">{copy.goalMatchRef}</option>
-                <option value="pct">{copy.goalPctIncrease}</option>
-                <option value="custom">{copy.goalCustomMonthly}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={copy.goalModeLabel}
+              value={goalMode}
+              onChange={(val) => setGoalMode(val as "match" | "pct" | "custom")}
+              options={[
+                { value: "match", label: copy.goalMatchRef },
+                { value: "pct", label: copy.goalPctIncrease },
+                { value: "custom", label: copy.goalCustomMonthly },
+              ]}
+            />
             {goalMode === "pct" ? (
-              <label className={local.field}>
-                <span>{copy.desiredPctLabel} (%)</span>
-                <input
-                  type="number"
-                  className={`${local.input} ${local.inputMono}`}
-                  value={desiredPctIncrease}
-                  onChange={(e) => setDesiredPctIncrease(Number(e.target.value) || 0)}
-                />
-              </label>
+              <TextField
+                variant="basic"
+                mono
+                type="number"
+                label={`${copy.desiredPctLabel} (%)`}
+                value={desiredPctIncrease}
+                onChange={(e) => setDesiredPctIncrease(Number(e.target.value) || 0)}
+              />
             ) : goalMode === "custom" ? (
-              <label className={local.field}>
-                <span>{copy.desiredMonthlyReal}</span>
-                <input
-                  type="number"
-                  min={0}
-                  className={`${local.input} ${local.inputMono}`}
-                  value={customMonthlyTarget || ""}
-                  onChange={(e) => setCustomMonthlyTarget(Math.max(0, Number(e.target.value) || 0))}
-                />
-              </label>
+              <TextField
+                variant="basic"
+                mono
+                type="number"
+                min={0}
+                label={copy.desiredMonthlyReal}
+                value={customMonthlyTarget || ""}
+                onChange={(e) => setCustomMonthlyTarget(Math.max(0, Number(e.target.value) || 0))}
+              />
             ) : (
               <div />
             )}
@@ -233,12 +231,12 @@ export function InsightsNegotiationSection({
           <div className={local.cardHeader}>
             <h2 className={local.cardTitle}>{copy.simulatorTitle}</h2>
             <div className={local.controlRow}>
-              <select
-                className={local.select}
-                style={{ width: "auto" }}
-                value={safeSimIdx}
-                onChange={(e) => {
-                  const idx = Number(e.target.value);
+              <CustomSelect
+                variant="basic"
+                ariaLabel={copy.simulatorTitle}
+                value={String(safeSimIdx)}
+                onChange={(val) => {
+                  const idx = Number(val);
                   setSimOfferIdx(idx);
                   const next = offers[idx];
                   if (next) {
@@ -250,16 +248,15 @@ export function InsightsNegotiationSection({
                     }));
                   }
                 }}
-              >
-                {offers.map((o, i) => (
-                  <option key={o.id} value={i}>
-                    {o.companyName || `Offer ${String.fromCharCode(65 + i)}`}
-                  </option>
-                ))}
-              </select>
-              <button
+                options={offers.map((o, i) => ({
+                  value: String(i),
+                  label: o.companyName || `Offer ${String.fromCharCode(65 + i)}`,
+                }))}
+              />
+              <ActionButton
                 type="button"
-                className={local.btnSmall}
+                size="sm"
+                variant="secondary"
                 onClick={() =>
                   setSimState({
                     salaryRaisePct: 0,
@@ -276,15 +273,14 @@ export function InsightsNegotiationSection({
               >
                 <RotateCcw size={13} />
                 {copy.resetLabel}
-              </button>
+              </ActionButton>
             </div>
           </div>
 
           <div className={local.fieldGrid}>
             <label className={local.field}>
               <span>{copy.simSalaryRaise} ({simState.salaryRaisePct}%)</span>
-              <input
-                type="range"
+              <RangeInput
                 min={-20}
                 max={50}
                 value={simState.salaryRaisePct}
@@ -293,8 +289,7 @@ export function InsightsNegotiationSection({
             </label>
             <label className={local.field}>
               <span>{copy.simOfficeDays} ({simState.officeDaysPerWeek})</span>
-              <input
-                type="range"
+              <RangeInput
                 min={0}
                 max={7}
                 value={simState.officeDaysPerWeek}
@@ -303,8 +298,7 @@ export function InsightsNegotiationSection({
             </label>
             <label className={local.field}>
               <span>{copy.simAnnualGrowth} ({simState.annualGrowthPct}%)</span>
-              <input
-                type="range"
+              <RangeInput
                 min={0}
                 max={20}
                 value={simState.annualGrowthPct}
@@ -313,8 +307,7 @@ export function InsightsNegotiationSection({
             </label>
             <label className={local.field}>
               <span>{copy.simInflation} ({simState.inflationPct}%)</span>
-              <input
-                type="range"
+              <RangeInput
                 min={0}
                 max={15}
                 value={simState.inflationPct}
@@ -324,16 +317,16 @@ export function InsightsNegotiationSection({
           </div>
 
           <div className={local.controlRow}>
-            {([1, 3, 5] as const).map((yr) => (
-              <button
-                key={yr}
-                type="button"
-                className={`${local.btnSmall} ${simState.years === yr ? local.btnActive : ""}`}
-                onClick={() => setSimState((s) => ({ ...s, years: yr }))}
-              >
-                {yr} {copy.yearsUnit}
-              </button>
-            ))}
+            <SegmentedTabs
+              size="sm"
+              ariaLabel={copy.simulatorTitle}
+              value={String(simState.years)}
+              onChange={(val) => setSimState((s) => ({ ...s, years: Number(val) as 1 | 3 | 5 }))}
+              options={([1, 3, 5] as const).map((yr) => ({
+                value: String(yr),
+                label: `${yr} ${copy.yearsUnit}`,
+              }))}
+            />
           </div>
 
           {simProjection && (
@@ -388,8 +381,7 @@ export function InsightsNegotiationSection({
                         key={flag.id}
                         style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "12px", cursor: "pointer", textDecoration: checked ? "line-through" : "none", opacity: checked ? 0.65 : 1 }}
                       >
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={checked}
                           onChange={(e) =>
                             onUpdateOffer({

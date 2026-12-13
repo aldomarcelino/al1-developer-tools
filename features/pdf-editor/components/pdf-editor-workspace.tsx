@@ -14,6 +14,8 @@ import React, {
 } from "react";
 import {
   FilePenLine,
+  FileText,
+  Scaling,
   MoreHorizontal,
   SlidersHorizontal,
   Check,
@@ -135,11 +137,11 @@ export function PdfEditorWorkspace() {
   const [numPages, setNumPages] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [scale, setScale] = useState<number>(1);
-  const [fitToWidth, setFitToWidth] = useState(true);
+  const [fitMode, setFitMode] = useState<"page" | "width" | "manual">("width");
   const [expanded, setExpanded] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const expandButtonRef = useRef<HTMLButtonElement>(null);
-  const [viewportWidth, setViewportWidth] = useState(0);
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const panStart = useRef<{ x: number; y: number; left: number; top: number } | null>(
     null
   );
@@ -253,7 +255,7 @@ export function PdfEditorWorkspace() {
       setPdfDocProxy(doc);
       setNumPages(doc.numPages);
       setCurrentPage(0);
-      setFitToWidth(true);
+      setFitMode(window.matchMedia(MOBILE_QUERY).matches ? "width" : "page");
       setPageRotations({});
       setDeletedPages([]);
       setAnnotations([]);
@@ -261,7 +263,7 @@ export function PdfEditorWorkspace() {
       setHistoryIndex(0);
       setSelectedId(null);
       setMobilePanel(null);
-      setExpanded(window.matchMedia(MOBILE_QUERY).matches);
+      setExpanded(true);
       setActiveTool(window.matchMedia(MOBILE_QUERY).matches ? "hand" : "select");
       showSnackbar(
         copy.loaded
@@ -277,15 +279,44 @@ export function PdfEditorWorkspace() {
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const observer = new ResizeObserver(() => setViewportWidth(viewport.clientWidth));
+    viewport.focus({ preventScroll: true });
+    const observer = new ResizeObserver(() => {
+      const { clientWidth: width, clientHeight: height } = viewport;
+      setViewportSize((current) =>
+        current.width === width && current.height === height ? current : { width, height }
+      );
+    });
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [file]);
 
   useEffect(() => {
     if (!expanded) return;
+    const workspace = editorRef.current?.parentElement;
+    const main = workspace?.closest("main");
+    const background = [
+      ...Array.from(workspace?.children ?? []).filter((element) =>
+        element.matches(".workspace-heading")
+      ),
+      ...Array.from(main?.children ?? []).filter((element) => element !== workspace),
+      ...Array.from(main?.parentElement?.children ?? []).filter((element) =>
+        element.matches("header, footer, nav, a[href='#main']")
+      ),
+    ].filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && !element.inert
+    );
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    for (const element of background) element.inert = true;
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      for (const element of background) element.inert = false;
+    };
+  }, [expanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
     const exit = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) {
         if (isSignatureModalOpen) return;
@@ -305,7 +336,6 @@ export function PdfEditorWorkspace() {
     };
     window.addEventListener("keydown", exit);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", exit);
     };
   }, [
@@ -393,21 +423,27 @@ export function PdfEditorWorkspace() {
     };
   }, [isMobile, mobilePanel]);
 
+  const fittingWidth = viewportSize.width;
+  const fittingHeight = expanded && fitMode === "page" ? viewportSize.height : 0;
+  const manualScale = fitMode === "manual" ? scale : undefined;
+
   useEffect(() => {
     let cancelled = false;
     let task: RenderTask | null = null;
     async function renderPage() {
-      if (!pdfDocProxy || !canvasRef.current || !viewportWidth) return;
+      if (!pdfDocProxy || !canvasRef.current || !fittingWidth) return;
       try {
         const page = await pdfDocProxy.getPage(currentPage + 1);
         if (cancelled) return;
         const rotation = (page.rotate + (pageRotations[currentPage] || 0)) % 360;
         const base = page.getViewport({ scale: 1, rotation });
-        const nextScale = fitToWidth
-          ? Math.min(2.5, Math.max(0.1, (viewportWidth - 32) / base.width))
-          : scale;
+        const widthScale = (fittingWidth - 32) / base.width;
+        const fitScale = fittingHeight
+          ? Math.min(widthScale, (fittingHeight - 32) / base.height)
+          : widthScale;
+        const nextScale = manualScale ?? Math.min(2.5, Math.max(0.1, fitScale));
         const viewport = page.getViewport({ scale: nextScale, rotation });
-        if (fitToWidth) setScale(nextScale);
+        if (manualScale === undefined) setScale(nextScale);
         await renderTaskRef.current?.promise.catch(() => {});
         if (cancelled) return;
         const canvas = canvasRef.current;
@@ -448,9 +484,9 @@ export function PdfEditorWorkspace() {
   }, [
     pdfDocProxy,
     currentPage,
-    scale,
-    fitToWidth,
-    viewportWidth,
+    manualScale,
+    fittingWidth,
+    fittingHeight,
     pageRotations,
     copy.renderFailed,
     showSnackbar,
@@ -885,7 +921,7 @@ export function PdfEditorWorkspace() {
   // Reset document
   const handleReset = () => {
     setExpanded(false);
-    setFitToWidth(true);
+    setFitMode("width");
     setMobilePanel(null);
     setFile(null);
     setPdfBytes(null);
@@ -971,161 +1007,197 @@ export function PdfEditorWorkspace() {
           className={`${styles.editorLayout} ${expanded ? styles.expanded : ""}`}
           aria-label={copy.editor}
         >
-          {/* =============================================================== */}
-          {/* LEFT COLUMN: Main Document Canvas Viewport & Navigation         */}
-          {/* =============================================================== */}
-          <div className={styles.canvasColumn}>
-            {/* Canvas Header: Metadata, Undo/Redo, Zoom, Mobile Export */}
-            <div className={styles.canvasHeader}>
-              <div className={styles.fileMeta}>
-                <span className={styles.fileName} title={file.name}>
-                  {file.name}
-                </span>
-                <span className={styles.fileBadge}>{formatFileSize(file.size)}</span>
-                <span className={styles.fileBadge}>
-                  {visiblePagesCount} {visiblePagesCount === 1 ? "page" : "pages"}
-                </span>
-              </div>
-
-              <div className={styles.mobileHeaderActions} data-pdf-view-control>
-                <ActionButton
-                  iconOnly
-                  variant="ghost"
-                  aria-label={copy.undoLabel}
-                  disabled={historyIndex <= 0}
-                  onClick={handleUndo}
-                >
-                  <Undo2 size={18} />
-                </ActionButton>
-                <ActionButton
-                  iconOnly
-                  variant="ghost"
-                  aria-label={copy.viewHistoryLabel}
-                  aria-expanded={mobilePanel === "view"}
-                  aria-controls="pdf-editor-view"
-                  active={mobilePanel === "view"}
-                  onClick={(event) => {
-                    panelTriggerRef.current = event.currentTarget;
-                    setMobilePanel((panel) => (panel === "view" ? null : "view"));
-                  }}
-                >
-                  <SlidersHorizontal size={18} />
-                </ActionButton>
-              </div>
-              <div
-                id="pdf-editor-view"
-                className={styles.canvasActions}
-                data-open={mobilePanel === "view" || undefined}
-                data-pdf-view-control
-              >
-                <div className={styles.mobileViewHeader}>
-                  <span>{copy.viewHistory}</span>
-                  <ActionButton
-                    iconOnly
-                    size="sm"
-                    variant="ghost"
-                    aria-label={copy.closeView}
-                    onClick={() => {
-                      setMobilePanel(null);
-                      panelTriggerRef.current?.focus();
-                    }}
-                  >
-                    <X size={18} />
-                  </ActionButton>
-                </div>
-                <div className={styles.historyGroup}>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={handleUndo}
-                    disabled={historyIndex <= 0}
-                    title={copy.undoShortcut}
-                    aria-label={copy.undoLabel}
-                  >
-                    <Undo2 size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={handleRedo}
-                    disabled={historyIndex >= history.length - 1}
-                    title={copy.redoShortcut}
-                    aria-label={copy.redoLabel}
-                  >
-                    <Redo2 size={15} />
-                    <span className={styles.mobileControlLabel}>{copy.redo}</span>
-                  </button>
-                </div>
-
-                <div className={styles.zoomGroup}>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={() => {
-                      setFitToWidth(false);
-                      setScale((s) => Math.max(0.25, s - 0.25));
-                    }}
-                    title={copy.zoomOut}
-                    aria-label={copy.zoomOutLabel}
-                  >
-                    <ZoomOut size={15} />
-                  </button>
-                  <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
-                  <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={() => {
-                      setFitToWidth(false);
-                      setScale((s) => Math.min(2.5, s + 0.25));
-                    }}
-                    title={copy.zoomIn}
-                    aria-label={copy.zoomInLabel}
-                  >
-                    <ZoomIn size={15} />
-                  </button>
-                </div>
-
-                <ActionButton
-                  size="sm"
-                  className={styles.fitWidthAction}
-                  aria-label={copy.fitWidth}
-                  onClick={() => setFitToWidth(true)}
-                  active={fitToWidth}
-                >
-                  <ScanLine size={15} aria-hidden="true" />
-                  <span className={styles.fitWidthLabel}>{copy.fitWidth}</span>
-                </ActionButton>
-                <button
-                  ref={expandButtonRef}
-                  type="button"
-                  className={styles.iconBtn}
-                  aria-label={expanded ? copy.collapse : copy.expand}
-                  title={expanded ? copy.collapseShortcut : copy.expand}
-                  aria-pressed={expanded}
-                  onClick={() => {
-                    setMobilePanel(null);
-                    setExpanded((value) => !value);
-                  }}
-                >
-                  {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                  <span className={styles.mobileControlLabel}>
-                    {expanded ? copy.exitFull : copy.full}
-                  </span>
-                </button>
-              </div>
-              {/* Mobile Export button (visible only on <= 960px) */}
-              <div className={styles.mobileExportBtn}>
-                <ActionButton
-                  variant="primary"
-                  loading={isExporting}
-                  onClick={handleExport}
-                >
-                  <Download size={14} />
-                  {copy.export}
-                </ActionButton>
-              </div>
+          <div className={styles.canvasHeader}>
+            <div className={styles.fileMeta}>
+              <span className={styles.fileName} title={file.name}>
+                {file.name}
+              </span>
+              <span className={styles.fileBadge}>{formatFileSize(file.size)}</span>
+              <span className={styles.fileBadge}>
+                {copy.pageIndicator
+                  .replace("{page}", String(visiblePageIndex + 1))
+                  .replace("{total}", String(visiblePagesCount))}
+              </span>
             </div>
 
+            <div className={styles.mobileHeaderActions} data-pdf-view-control>
+              <ActionButton
+                iconOnly
+                variant="ghost"
+                aria-label={copy.undoLabel}
+                disabled={historyIndex <= 0}
+                onClick={handleUndo}
+              >
+                <Undo2 size={18} />
+              </ActionButton>
+              <ActionButton
+                iconOnly
+                variant="ghost"
+                aria-label={copy.viewHistoryLabel}
+                aria-expanded={mobilePanel === "view"}
+                aria-controls="pdf-editor-view"
+                active={mobilePanel === "view"}
+                onClick={(event) => {
+                  panelTriggerRef.current = event.currentTarget;
+                  setMobilePanel((panel) => (panel === "view" ? null : "view"));
+                }}
+              >
+                <SlidersHorizontal size={18} />
+              </ActionButton>
+            </div>
+            <div
+              id="pdf-editor-view"
+              className={styles.canvasActions}
+              data-open={mobilePanel === "view" || undefined}
+              data-pdf-view-control
+            >
+              <div className={styles.mobileViewHeader}>
+                <span>{copy.viewHistory}</span>
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={copy.closeView}
+                  onClick={() => {
+                    setMobilePanel(null);
+                    panelTriggerRef.current?.focus();
+                  }}
+                >
+                  <X size={18} />
+                </ActionButton>
+              </div>
+              <div className={styles.historyGroup}>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={handleUndo}
+                  disabled={historyIndex <= 0}
+                  title={copy.undoShortcut}
+                  aria-label={copy.undoLabel}
+                >
+                  <Undo2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={handleRedo}
+                  disabled={historyIndex >= history.length - 1}
+                  title={copy.redoShortcut}
+                  aria-label={copy.redoLabel}
+                >
+                  <Redo2 size={15} />
+                  <span className={styles.mobileControlLabel}>{copy.redo}</span>
+                </button>
+              </div>
+
+              <div className={styles.zoomGroup}>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => {
+                    setFitMode("manual");
+                    setScale((s) => Math.max(0.25, s - 0.25));
+                  }}
+                  title={copy.zoomOut}
+                  aria-label={copy.zoomOutLabel}
+                >
+                  <ZoomOut size={15} />
+                </button>
+                <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => {
+                    setFitMode("manual");
+                    setScale((s) => Math.min(2.5, s + 0.25));
+                  }}
+                  title={copy.zoomIn}
+                  aria-label={copy.zoomInLabel}
+                >
+                  <ZoomIn size={15} />
+                </button>
+              </div>
+
+              <ActionButton
+                size="sm"
+                className={styles.fitWidthAction}
+                aria-label={copy.fitWidth}
+                onClick={() => setFitMode("width")}
+                active={fitMode === "width"}
+              >
+                <ScanLine size={15} aria-hidden="true" />
+                <span className={styles.fitWidthLabel}>{copy.fitWidth}</span>
+              </ActionButton>
+              {expanded && (
+                <ActionButton
+                  size="sm"
+                  iconOnly={isMobile}
+                  aria-label={copy.fitPage}
+                  active={fitMode === "page"}
+                  onClick={() => setFitMode("page")}
+                >
+                  <Scaling size={15} aria-hidden="true" />
+                  {!isMobile && copy.fitPage}
+                </ActionButton>
+              )}
+              <button
+                ref={expandButtonRef}
+                type="button"
+                className={styles.iconBtn}
+                aria-label={expanded ? copy.collapse : copy.expand}
+                title={expanded ? copy.collapseShortcut : copy.expand}
+                aria-pressed={expanded}
+                onClick={() => {
+                  setMobilePanel(null);
+                  setExpanded((value) => !value);
+                }}
+              >
+                {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                <span className={styles.mobileControlLabel}>
+                  {expanded ? copy.exitFull : copy.full}
+                </span>
+              </button>
+            </div>
+            {/* Mobile Export button (visible only on <= 960px) */}
+            <div className={styles.headerExport}>
+              <ActionButton
+                variant="primary"
+                loading={isExporting}
+                onClick={handleExport}
+              >
+                <Download size={14} />
+                {copy.export}
+              </ActionButton>
+            </div>
+          </div>
+
+          {expanded && !isMobile && (
+            <nav className={styles.pagesPanel} aria-label={copy.pagesPanel}>
+              <h2>{copy.pagesPanel}</h2>
+              <ol className={styles.pageList}>
+                {availablePages.map((page, index) => (
+                  <li key={page}>
+                    <button
+                      type="button"
+                      aria-label={copy.jumpToPage.replace("{page}", String(index + 1))}
+                      aria-current={page === currentPage ? "page" : undefined}
+                      onClick={() => {
+                        setCurrentPage(page);
+                        setSelectedId(null);
+                        setEditingTextId(null);
+                        viewportRef.current?.scrollTo(0, 0);
+                      }}
+                    >
+                      <FileText size={17} aria-hidden="true" />
+                      <span>{index + 1}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
+          <div className={styles.canvasColumn}>
             {/* Interactive Viewport */}
             <div
               ref={viewportRef}

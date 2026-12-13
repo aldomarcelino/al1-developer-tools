@@ -3,9 +3,10 @@
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { Play, Pause, Square, Volume2, AlertCircle, Sparkles } from "lucide-react";
+import { Play, Pause, Square, Volume2, Sparkles, RotateCcw, FileText } from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n/context";
 import { filterVoicesByLanguage } from "../lib/voice-languages";
@@ -17,6 +18,7 @@ interface TtsPanelProps {
   selectedText: string;
   language: string;
   onClashPrevent: () => void;
+  onLoadSample?: () => void;
   onPlayStateChange?: (playing: boolean) => void;
 }
 
@@ -25,6 +27,7 @@ export function TtsPanel({
   selectedText,
   language,
   onClashPrevent,
+  onLoadSample,
   onPlayStateChange,
 }: TtsPanelProps) {
   const { t } = useI18n();
@@ -38,6 +41,7 @@ export function TtsPanel({
     "idle"
   );
   const [spokenWord, setSpokenWord] = useState<string>("");
+  const [progress, setProgress] = useState<number>(0);
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -101,6 +105,7 @@ export function TtsPanel({
     }
     setPlaybackState("idle");
     setSpokenWord("");
+    setProgress(0);
   }, []);
 
   const handlePlay = useCallback(() => {
@@ -139,11 +144,13 @@ export function TtsPanel({
     utterance.onend = () => {
       setPlaybackState("idle");
       setSpokenWord("");
+      setProgress(0);
     };
 
     utterance.onerror = () => {
       setPlaybackState("idle");
       setSpokenWord("");
+      setProgress(0);
     };
 
     utterance.onboundary = (event) => {
@@ -153,6 +160,13 @@ export function TtsPanel({
           event.charIndex + (event.charLength || 10)
         );
         setSpokenWord(word.trim());
+        if (textToRead.length > 0) {
+          const pct = Math.min(
+            100,
+            Math.round(((event.charIndex + (event.charLength || 1)) / textToRead.length) * 100)
+          );
+          setProgress(pct);
+        }
       }
     };
 
@@ -193,15 +207,20 @@ export function TtsPanel({
     };
   }, []);
 
+  const handleResetSettings = () => {
+    setRate(1.0);
+    setPitch(1.0);
+  };
+
   const hasContentToRead = (selectedText.trim() || text.trim()).length > 0;
+  const isModifiedSettings = rate !== 1.0 || pitch !== 1.0;
 
   return (
     <div className={styles.controlPanel}>
       {!supported && (
-        <div className={`${styles.notice} ${styles.noticeWarning}`} role="alert">
-          <AlertCircle size={18} />
-          <div>{c.notSupported}</div>
-        </div>
+        <Alert variant="warning" size="sm">
+          {c.notSupported}
+        </Alert>
       )}
 
       {/* Main playback control bar */}
@@ -239,6 +258,26 @@ export function TtsPanel({
             </ActionButton>
           )}
 
+          {!hasContentToRead && onLoadSample && (
+            <ActionButton variant="secondary" size="sm" onClick={onLoadSample}>
+              <FileText size={14} />
+              <span>{c.loadSample}</span>
+            </ActionButton>
+          )}
+
+          {playbackState !== "idle" && (
+            <span
+              className={`${styles.statusBadge} ${
+                playbackState === "playing"
+                  ? styles.statusBadgePlaying
+                  : styles.statusBadgePaused
+              }`}
+            >
+              {playbackState === "playing" && <span className={styles.statusDot} />}
+              <span>{playbackState === "playing" ? c.speakingStatus : c.pausedStatus}</span>
+            </span>
+          )}
+
           {selectedText.trim().length > 0 && (
             <span className={styles.selectionBadge}>
               <Sparkles size={13} />
@@ -254,6 +293,18 @@ export function TtsPanel({
         </div>
       </div>
 
+      {playbackState !== "idle" && progress > 0 && (
+        <div
+          className={styles.ttsProgressTrack}
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className={styles.ttsProgressFill} style={{ width: `${progress}%` }} />
+        </div>
+      )}
+
       {/* Voice and Voice modulation sliders */}
       <div className={styles.ttsControlsGrid}>
         <div className={styles.ttsVoiceItem}>
@@ -265,6 +316,7 @@ export function TtsPanel({
             label={c.voiceLabel}
             ariaLabel={c.voiceAria}
             disabled={filteredVoices.length === 0}
+            variant="basic"
           />
         </div>
 
@@ -293,6 +345,18 @@ export function TtsPanel({
           />
           <span>{pitch.toFixed(1)}</span>
         </div>
+
+        {isModifiedSettings && (
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            onClick={handleResetSettings}
+            title={c.resetSettings}
+          >
+            <RotateCcw size={13} />
+            <span>{c.resetSettings}</span>
+          </ActionButton>
+        )}
       </div>
     </div>
   );

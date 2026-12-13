@@ -1,25 +1,45 @@
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
+  padding-bottom: 24px;
+}
+
+.workspace :global(.workspace-heading) {
+  margin-bottom: 4px;
+}
+
+@media (min-width: 860px) {
+  .workspace {
+    min-height: calc(100dvh - 84px);
+  }
 }
 
 .layoutGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.95fr);
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+  flex: 1;
+}
+
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
 }
 
 /* Form Card */
 .formCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 24px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .formHeader {
@@ -177,11 +197,14 @@
 /* Customization Box */
 .stylingCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   padding: 20px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
   gap: 16px;
 }
 
@@ -265,36 +288,41 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  height: 100%;
 }
 
 .previewCard {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
   padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   text-align: center;
-  gap: 18px;
+  flex: 1;
+  gap: 16px;
 }
 
 .qrContainer {
   width: 100%;
-  max-width: 290px;
+  max-width: clamp(280px, 28vw, 360px);
   aspect-ratio: 1;
-  border-radius: 14px;
-  border: 1px solid var(--border);
+  margin-block: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
   display: grid;
   place-items: center;
-  padding: 16px;
-  background: #ffffff;
+  padding: 18px;
+  background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
+  box-shadow: var(--shadow-sm);
 }
 
 .transparentBg {
-  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, #ffffff 0% 50%) 50% / 16px 16px !important;
+  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--surface) 0% 50%) 50% / 16px 16px !important;
 }
 
 .qrImage {

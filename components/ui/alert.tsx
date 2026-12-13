@@ -5,9 +5,11 @@ import { AlertTriangle, CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import styles from "./alert.module.css";
 
 export type AlertVariant = "success" | "error" | "warning" | "info";
+export type AlertSize = "xs" | "sm" | "md";
 
 export type AlertProps = {
   variant?: AlertVariant;
+  size?: AlertSize;
   title?: ReactNode;
   children: ReactNode;
   action?: ReactNode;
@@ -30,6 +32,7 @@ const defaultIcons: Record<AlertVariant, typeof Info> = {
  */
 export function Alert({
   variant = "info",
+  size = "md",
   title,
   children,
   action,
@@ -47,6 +50,7 @@ export function Alert({
     <div
       role={resolvedRole}
       data-variant={variant}
+      data-size={size}
       className={[styles.alert, title ? styles.hasTitle : "", className]
         .filter(Boolean)
         .join(" ")}
@@ -54,7 +58,7 @@ export function Alert({
       <div className={styles.main}>
         {icon !== false ? (
           <span className={styles.icon} aria-hidden="true">
-            {icon ?? <Icon size={15} strokeWidth={2.2} />}
+            {icon ?? <Icon size={size === "xs" ? 11 : size === "sm" ? 13 : 15} strokeWidth={2.2} />}
           </span>
         ) : null}
         <div className={styles.content}>

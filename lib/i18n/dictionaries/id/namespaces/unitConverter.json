@@ -17,6 +17,10 @@
   "copyLabel": "Salin hasil konversi",
   "copied": "Hasil sudah disalin.",
   "copyFailed": "Gagal menyalin. Blok hasilnya untuk menyalin secara manual.",
+  "reset": "Reset",
+  "resetNotice": "Konverter dikembalikan ke bawaan",
+  "allUnitsTitle": "Semua konversi {category}",
+  "copyUnitLabel": "Salin nilai {unit}",
   "precision": "Tampilan memakai hingga 15 angka penting. Angka yang disalin mempertahankan presisi JavaScript.",
   "invalid": "Konversi gagal.",
   "errors": {

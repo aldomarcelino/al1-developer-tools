@@ -1,13 +1,8 @@
 .page {
   display: grid;
-  gap: 20px;
-}
-
-@media (min-width: 960px) {
-  .page {
-    min-height: calc(100dvh - 55px);
-    align-content: start;
-  }
+  align-content: start;
+  gap: 16px;
+  min-height: calc(100dvh - 55px);
 }
 
 .fullscreenActive {
@@ -34,15 +29,10 @@
   max-width: 960px;
   width: 100%;
   justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.fullscreenActive .inlineIconLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ringCard,
+.fullscreenActive .ringCard,
 .fullscreenActive .stopwatchCard {
   border: none;
   box-shadow: none;
@@ -74,64 +64,86 @@
 
 .headerBlock {
   display: grid;
-  gap: 12px;
-}
-
-.toolDesc {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--muted);
-  max-width: 60ch;
-}
-
-.controlsBar {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
+}
+
+.headerTitle {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.page .headerTitle :global(.workspace-heading) {
+  margin: 0;
+}
+
+.page .headerTitle :global(.workspace-heading h1) {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 34px);
+}
+
+.page .headerTitle :global(.tool-icon) {
+  width: 34px;
+  height: 34px;
+}
+
+.page .headerTitle :global(.tool-icon svg) {
+  width: 18px;
+  height: 18px;
 }
 
 .toolNav {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
+  display: grid;
+  justify-self: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
   border-radius: var(--radius-button);
-  border: 1.5px solid var(--border-strong);
+  border: 1px solid var(--outline);
   background: var(--surface-inset);
 }
 
 .toolNavTab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 16px;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
   border-radius: var(--radius-button);
   border: 1px solid transparent;
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: all 0.15s ease;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .toolNavTab:hover {
   color: var(--text);
+  background: var(--control-hover-bg);
 }
 
-.toolNavTabActive,
-.toolNavTabActive:hover {
+.toolNavTab[aria-current="page"] {
   background: var(--selected-bg);
-  color: var(--ink);
+  color: var(--selected-text);
   border-color: var(--selected-border);
 }
 
+.toolNavIcon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
 .runningDot {
-  width: 7px;
-  height: 7px;
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--palette-orange);
   box-shadow: 0 0 0 1px var(--ink);
@@ -140,68 +152,29 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-self: end;
+  gap: 6px;
 }
 
-.iconActionBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+.headerActions :global(.action-button--icon),
+.page .fullscreenExitBtn {
+  border-radius: var(--radius-button);
 }
 
-.iconActionBtn:hover {
-  background: var(--control-hover-bg);
-  border-color: var(--outline);
-}
-
-/* Center Stage */
 .centerStage {
   display: grid;
-  gap: 20px;
-  max-width: 760px;
-  width: 100%;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
-.segmentedBar {
-  display: inline-flex;
-  justify-self: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface-inset);
-}
+@media (min-width: 860px) {
+  .splitStage {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 
-.segBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-button);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.segBtnActive {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--outline);
+  .splitStage > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
 }
 
 .inlineIconLabel {
@@ -212,39 +185,39 @@
 
 .ringCard,
 .stopwatchCard {
-  position: relative;
-  border: 1.5px solid var(--outline);
+  min-width: 0;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-tile);
   background: var(--surface);
-  padding: 32px 24px;
+  padding: 24px clamp(14px, 2.5vw, 36px);
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: 20px;
-  box-shadow: var(--shadow-sm);
+  gap: 16px;
 }
 
-.stopwatchStage {
-  max-width: 960px;
+.phaseTabs {
+  max-width: 100%;
 }
 
 .stopwatchCard {
   width: 100%;
-  min-height: 440px;
-  padding: 64px 40px;
-  gap: 32px;
-  align-content: center;
+  min-height: clamp(290px, 43dvh, 420px);
+  gap: 24px;
 }
 
 .ringWrap {
   position: relative;
   display: grid;
   place-items: center;
-  width: 264px;
-  height: 264px;
+  width: min(100%, 264px);
+  aspect-ratio: 1;
 }
 
 .progressRing {
   display: block;
+  width: 100%;
+  height: auto;
 }
 
 .ringTrack {
@@ -313,7 +286,7 @@
 
 .bigDigits {
   font-family: var(--font-code);
-  font-size: clamp(42px, 7vw, 56px);
+  font-size: clamp(44px, 7vw, 64px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -328,12 +301,21 @@
 
 .stopwatchDigits {
   font-family: var(--font-code);
-  font-size: clamp(44px, 11.5vw, 112px);
+  font-size: clamp(32px, 10vw, 108px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+}
+
+.stopwatchFraction {
+  font-size: 0.52em;
+  color: var(--muted);
+}
+
+.stopwatchDigitsWithHours {
+  font-size: clamp(28px, 7vw, 88px);
 }
 
 .cycleText {
@@ -374,6 +356,11 @@
   gap: 10px;
 }
 
+.primaryControls :global(.action-button),
+.quickAddRow :global(.action-button) {
+  border-radius: var(--radius-button);
+}
+
 .mainCtaBtn {
   min-width: 136px;
 }
@@ -383,26 +370,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-}
-
-.pillBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pillBtn:hover {
-  background: var(--control-hover-bg);
-  border-color: var(--outline);
 }
 
 .completionBanner {
@@ -437,11 +404,13 @@
 
 /* Support Card (Presets, Laps, Duration Editor) */
 .supportCard {
-  border: 1.5px solid var(--outline);
+  min-width: 0;
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--palette-orange) 4%, var(--surface));
   padding: 20px;
   display: grid;
+  align-content: start;
   gap: 14px;
 }
 
@@ -455,8 +424,9 @@
 
 .supportHead h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: clamp(16px, 2vw, 21px);
   font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 .mutedText {
@@ -467,32 +437,30 @@
 
 .presetGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.presetCard {
+.presetGrid .presetCard {
   display: grid;
+  align-content: center;
+  justify-content: start;
   gap: 4px;
-  padding: 12px;
-  border-radius: var(--radius-control);
-  border: 1.5px solid var(--border);
-  background: var(--surface-inset);
-  color: var(--text);
+  min-height: 58px;
+  padding: 10px 12px;
   text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  white-space: normal;
 }
 
-.presetCard:hover:not(.presetCardActive) {
-  border-color: var(--border-strong);
-  background: var(--control-hover-bg);
+.durationPresets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.presetCardActive {
-  background: var(--selected-bg);
-  color: var(--selected-text);
-  border-color: var(--selected-border);
+.durationPresets .presetCard {
+  min-height: 40px;
+  justify-content: center;
+  padding: 5px;
+  text-align: center;
 }
 
 .presetCard strong {
@@ -536,21 +504,9 @@
 }
 
 .quickParseRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
-}
-
-.quickParseRow input {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-code);
-  font-size: 13px;
 }
 
 .errorText {
@@ -596,22 +552,19 @@
   font-weight: 750;
 }
 
-.lapLabelInput {
-  width: 100%;
-  min-width: 90px;
+.lapTable input.lapLabelInput,
+.taskRow input.lapLabelInput {
+  min-height: 32px;
   padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-ui);
   font-size: 12px;
 }
 
-.lapLabelInput:focus {
-  border-color: var(--outline);
-  background: var(--surface);
-  outline: none;
+.lapTable input.lapLabelInput {
+  min-width: 90px;
+}
+
+.sessionNameField {
+  flex: 1;
 }
 
 .lapFastBadge,
@@ -633,62 +586,6 @@
 .lapSlowBadge {
   background: var(--palette-orange);
   color: var(--ink);
-}
-
-/* Settings Modal */
-.modalBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: color-mix(in srgb, var(--ink) 50%, transparent);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.settingsCard {
-  width: min(520px, 100%);
-  max-height: 85vh;
-  overflow-y: auto;
-  border-radius: var(--radius-tile);
-  border: 1.5px solid var(--outline);
-  background: var(--surface-elevated);
-  padding: 22px;
-  display: grid;
-  gap: 18px;
-  box-shadow: var(--shadow-lg);
-}
-
-.settingsHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.settingsHeader h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.closeBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: transparent;
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.settingsBody {
-  display: grid;
-  gap: 18px;
 }
 
 .settingsGroup {
@@ -746,18 +643,6 @@
   justify-content: flex-end;
 }
 
-.dangerPillBtn {
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--ink);
-  background: var(--palette-orange);
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
 /* Global Active Timer Indicator */
 .globalIndicator {
   position: fixed;
@@ -813,16 +698,46 @@
   }
 }
 
-@media (max-width: 600px) {
-  .inlineIconLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+@media (max-width: 560px) {
+  .toolNavTab {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+
+  .headerActions {
+    gap: 4px;
+  }
+
+  .headerActions :global(.action-button--icon) {
+    width: 36px;
+    min-height: 36px;
+  }
 }
 
-.ringCard,
-  .stopwatchCard {
-    padding: 24px 16px;
+@media (max-width: 460px) {
+  .toolNav {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .headerActions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .page .headerTitle :global(.tool-icon) {
+    display: none;
+  }
+
+  .supportCard {
+    padding: 14px;
+  }
+
+  .cycleDots {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .numGrid {
@@ -831,7 +746,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ringFill {
+  .ringFill,
+  .toolNavTab {
     transition: none;
   }
 }
@@ -855,24 +771,20 @@
   flex-wrap: wrap;
 }
 
-.taskInput {
-  flex: 1 1 180px;
-  min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
+.taskNameField {
+  flex: 1 1 110px;
+}
+
+.taskEstimateField {
+  width: 68px;
 }
 
 .taskEstInput {
   width: 68px;
-  height: 36px;
+  height: 44px;
   padding: 0 8px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-code);
@@ -941,26 +853,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-}
-
-.statBox {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  background: var(--surface-inset);
-  padding: 12px;
-  display: grid;
-  gap: 2px;
-}
-
-.statBox strong {
-  font-family: var(--font-code);
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.statBox span {
-  font-size: 11.5px;
-  color: var(--muted);
 }
 
 .weekChart {

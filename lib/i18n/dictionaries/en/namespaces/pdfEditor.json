@@ -1,4 +1,7 @@
 {
+  "pagesPanel": "Pages",
+  "jumpToPage": "Go to page {page}",
+  "fitPage": "Fit page",
   "hand": "Hand",
   "handHint": "Drag to pan the document.",
   "select": "Select",

@@ -315,6 +315,11 @@ export const indonesianTools: Record<
     description: "Ubah satuan panjang, berat, suhu, luas, dan ukuran data.",
     highlights: ["Panjang dan berat", "Suhu dan luas", "Biner dan SI"],
   },
+  "holiday-leave-planner": {
+    name: "Perencana Libur & Cuti",
+    description: "Lihat kalender libur nasional dan cuti bersama, cari libur panjang, dan buat rencana cuti tahunan.",
+    highlights: ["Kalender libur", "Rekomendasi cuti", "Libur panjang"],
+  },
   "date-calculator": {
     name: "Kalkulator Tanggal",
     description:

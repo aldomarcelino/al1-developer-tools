@@ -24,6 +24,7 @@ export interface SearchableSelectProps<Value extends string = string> {
   emptyMessage?: string;
   disabled?: boolean;
   className?: string;
+  variant?: "default" | "basic";
 }
 
 export function SearchableSelect<Value extends string>({
@@ -37,6 +38,7 @@ export function SearchableSelect<Value extends string>({
   emptyMessage = "No matching options.",
   disabled = false,
   className = "",
+  variant = "default",
 }: SearchableSelectProps<Value>) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -157,7 +159,11 @@ export function SearchableSelect<Value extends string>({
   }, [expanded, positioned, activeId]);
 
   return (
-    <div className={`${styles.root} ${className}`}>
+    <div
+      className={[styles.root, variant === "basic" ? styles.basic : "", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <button
         ref={trigger}
         type="button"
@@ -187,7 +193,12 @@ export function SearchableSelect<Value extends string>({
             id={`${id}-popup`}
             role="dialog"
             aria-label={ariaLabel}
-            className={styles.popup}
+            className={[
+              styles.popup,
+              variant === "basic" ? styles.popupBasic : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             style={{ ...position, visibility: positioned ? "visible" : "hidden" }}
           >
             <label className={styles.search}>

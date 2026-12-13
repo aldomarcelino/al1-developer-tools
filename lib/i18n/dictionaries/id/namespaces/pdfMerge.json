@@ -27,7 +27,7 @@
   "apply": "Terapkan",
   "selectAll": "Pilih semua halaman",
   "pageOrder": "Urutan halaman",
-  "dragHint": "Seret pegangan untuk mengatur ulang. Hasil ekspor mengikuti urutan ini.",
+  "dragHint": "Seret kartu halaman untuk mengubah urutan. Hasil ekspor mengikuti urutan ini.",
   "dragInstructions": "Tekan Spasi atau Enter untuk memilih halaman. Geser dengan tombol panah, lalu tekan Spasi atau Enter untuk meletakkannya. Tekan Esc untuk membatalkan.",
   "moveOver": "Pindahkan ke halaman lain untuk mengubah urutan.",
   "orderUnchanged": "Urutan halaman tetap sama.",

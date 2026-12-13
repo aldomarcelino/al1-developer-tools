@@ -12,9 +12,10 @@ import {
   Timer,
   Volume2,
   VolumeX,
-  X,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RangeInput } from "@/components/ui/range-input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -23,7 +24,7 @@ import { NumberInput } from "@/components/ui/number-input";
 import { useI18n } from "@/lib/i18n/context";
 import type { AlarmSoundId, TimeToolKind } from "../types";
 import { useTimeTools } from "../context/time-tools-context";
-import { playAlarmSound, unlockAudioOnGesture } from "../services/audio-manager";
+import { playAlarmSound, playTickSound, unlockAudioOnGesture } from "../services/audio-manager";
 import {
   getNotificationStatus,
   requestNotificationPermission,
@@ -32,10 +33,15 @@ import {
 import { isWakeLockSupported } from "../services/wake-lock";
 import styles from "../styles.module.css";
 
+const TICK_SETTINGS = {
+  pomodoro: "pomodoroTickEnabled",
+  stopwatch: "stopwatchTickEnabled",
+  timer: "timerTickEnabled",
+} as const;
+
 interface TimeWorkspaceShellProps {
   activeTool: TimeToolKind;
   title: string;
-  description?: string;
   onShortcutStartPause?: () => void;
   onShortcutReset?: () => void;
   onShortcutLap?: () => void;
@@ -45,7 +51,6 @@ interface TimeWorkspaceShellProps {
 export function TimeWorkspaceShell({
   activeTool,
   title,
-  description,
   onShortcutStartPause,
   onShortcutReset,
   onShortcutLap,
@@ -66,6 +71,55 @@ export function TimeWorkspaceShell({
   const [notifStatus, setNotifStatus] = useState<NotificationSupportStatus>("default");
 
   const workspaceRef = useRef<HTMLDivElement>(null);
+
+  const { settings, pomodoro, stopwatch, countdown, extraCountdowns } = state;
+  const tickVolume = settings[TICK_SETTINGS[activeTool]] && !settings.muted ? settings.tickVolume : 0;
+  const tickEnd =
+    activeTool === "pomodoro" && pomodoro.status === "running"
+      ? pomodoro.targetEndAt
+      : activeTool === "timer"
+        ? (countdown.status === "running" ? countdown.targetEndAt : null) ??
+          extraCountdowns.reduce<number | null>((closest, timer) => {
+            if (timer.status !== "running" || timer.targetEndAt === null) return closest;
+            return Math.min(closest ?? Infinity, timer.targetEndAt);
+          }, null)
+        : null;
+  const tickOrigin =
+    activeTool === "stopwatch" && stopwatch.status === "running" && stopwatch.startedAt !== null
+      ? stopwatch.startedAt - stopwatch.accumulatedMs
+      : tickEnd;
+
+  useEffect(() => {
+    if (tickOrigin === null || tickVolume <= 0) return;
+    let timeout: number;
+
+    function scheduleTick(origin: number) {
+      window.clearTimeout(timeout);
+      if (document.hidden) return;
+      const now = Date.now();
+      const nextTickAt = origin + (Math.floor((now - origin) / 1000) + 1) * 1000;
+      if (tickEnd !== null && nextTickAt >= tickEnd) return;
+
+      timeout = window.setTimeout(() => {
+        if (!document.hidden && document.hasFocus() && (tickEnd === null || Date.now() < tickEnd)) {
+          playTickSound(tickVolume);
+        }
+        scheduleTick(origin);
+      }, nextTickAt - now);
+    }
+
+    const handleVisibilityChange = () => scheduleTick(tickOrigin);
+    handleVisibilityChange();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("click", unlockAudioOnGesture, { once: true });
+    document.addEventListener("keydown", unlockAudioOnGesture, { once: true });
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("click", unlockAudioOnGesture);
+      document.removeEventListener("keydown", unlockAudioOnGesture);
+    };
+  }, [tickEnd, tickOrigin, tickVolume]);
 
   useEffect(() => {
     setNotifStatus(getNotificationStatus());
@@ -94,22 +148,31 @@ export function TimeWorkspaceShell({
     }
   }, [isFullscreen]);
 
-  // Keyboard shortcuts (Space, R, L, F, M, Escape) — ignore inputs/textareas
+  const toggleMute = useCallback(() => {
+    if (settings.muted && settings[TICK_SETTINGS[activeTool]]) unlockAudioOnGesture();
+    updateSettings({ muted: !settings.muted });
+  }, [activeTool, settings, updateSettings]);
+
+  // Leave native control activation and modal keyboard handling intact.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "Escape") {
+        if (isFullscreen && !document.querySelector("dialog[open]")) toggleFullscreen();
+        return;
+      }
       if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
+        settingsOpen ||
+        document.querySelector("dialog[open]") ||
+        target?.isContentEditable ||
+        target?.closest("input, textarea, select, [role='combobox']")
       ) {
         return;
       }
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       if (event.key === " ") {
+        if (target?.closest("button, a[href], [role='button'], [role='tab']")) return;
         event.preventDefault();
         onShortcutStartPause?.();
       } else if (event.key.toLowerCase() === "r") {
@@ -123,13 +186,7 @@ export function TimeWorkspaceShell({
         toggleFullscreen();
       } else if (event.key.toLowerCase() === "m") {
         event.preventDefault();
-        updateSettings({ muted: !state.settings.muted });
-      } else if (event.key === "Escape") {
-        if (settingsOpen) {
-          setSettingsOpen(false);
-        } else if (isFullscreen) {
-          toggleFullscreen();
-        }
+        toggleMute();
       }
     };
 
@@ -142,9 +199,8 @@ export function TimeWorkspaceShell({
     onShortcutReset,
     onShortcutLap,
     settingsOpen,
-    state.settings.muted,
     toggleFullscreen,
-    updateSettings,
+    toggleMute,
   ]);
 
   const navItems: Array<{
@@ -157,7 +213,7 @@ export function TimeWorkspaceShell({
     {
       id: "pomodoro",
       href: "/tools/pomodoro",
-      label: isIndonesian ? "Pomodoro" : "Pomodoro",
+      label: "Pomodoro",
       Icon: Timer,
       running: state.pomodoro.status === "running",
     },
@@ -171,14 +227,19 @@ export function TimeWorkspaceShell({
     {
       id: "timer",
       href: "/tools/timer",
-      label: isIndonesian ? "Timer" : "Timer",
+      label: "Timer",
       Icon: Hourglass,
-      running: state.countdown.status === "running",
+      running:
+        state.countdown.status === "running" ||
+        state.extraCountdowns.some((countdown) => countdown.status === "running"),
     },
   ];
 
   const ToolIcon =
     activeTool === "pomodoro" ? Timer : activeTool === "stopwatch" ? Clock : Hourglass;
+  const muteLabel = state.settings.muted
+    ? isIndonesian ? "Aktifkan suara" : "Unmute sound"
+    : isIndonesian ? "Bisukan suara" : "Mute sound";
 
   async function handleEnableNotifications(checked: boolean) {
     if (!checked) {
@@ -198,381 +259,374 @@ export function TimeWorkspaceShell({
       }`}
     >
       <div className={styles.headerBlock}>
-        <div>
+        <div className={styles.headerTitle}>
           <ToolHeader title={title} icon={<ToolIcon size={24} />} />
-          {description ? <p className={styles.toolDesc}>{description}</p> : null}
         </div>
 
-        <div className={styles.controlsBar}>
-          <nav
-            className={styles.toolNav}
-            aria-label={isIndonesian ? "Navigasi alat waktu" : "Time tools navigation"}
-          >
-            {navItems.map(({ id, href, label, Icon, running }) => {
-              const active = activeTool === id;
-              return (
-                <Link
-                  key={id}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`${styles.toolNavTab} ${active ? styles.toolNavTabActive : ""}`}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  <span>{label}</span>
-                  {running && (
-                    <span
-                      className={styles.runningDot}
-                      title={isIndonesian ? "Sedang berjalan" : "Running"}
-                      aria-label={isIndonesian ? "Sedang berjalan" : "Running"}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+        <nav
+          className={styles.toolNav}
+          aria-label={isIndonesian ? "Navigasi alat waktu" : "Time tools navigation"}
+        >
+          {navItems.map(({ id, href, label, Icon, running }) => {
+            const active = activeTool === id;
+            return (
+              <Link
+                key={id}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                aria-description={
+                  running ? (isIndonesian ? "Sedang berjalan" : "Running") : undefined
+                }
+                className={styles.toolNavTab}
+              >
+                <span className={styles.toolNavIcon} aria-hidden="true">
+                  <Icon size={16} />
+                  {running && <span className={styles.runningDot} />}
+                </span>
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.iconActionBtn}
-              onClick={() => updateSettings({ muted: !state.settings.muted })}
-              aria-label={
-                state.settings.muted
-                  ? isIndonesian
-                    ? "Aktifkan suara"
-                    : "Unmute sound"
-                  : isIndonesian
-                    ? "Bisukan suara"
-                    : "Mute sound"
-              }
-              title={state.settings.muted ? "Unmute (M)" : "Mute (M)"}
-            >
-              {state.settings.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
-            <button
-              type="button"
-              className={styles.iconActionBtn}
-              onClick={() => setSettingsOpen(true)}
-              aria-label={isIndonesian ? "Pengaturan timer" : "Timer settings"}
-              title={isIndonesian ? "Pengaturan" : "Settings"}
-            >
-              <Settings size={16} />
-            </button>
-            <button
-              type="button"
-              className={styles.iconActionBtn}
-              onClick={toggleFullscreen}
-              aria-label={
-                isFullscreen
-                  ? isIndonesian
-                    ? "Keluar layar penuh"
-                    : "Exit fullscreen"
-                  : isIndonesian
-                    ? "Layar penuh"
-                    : "Fullscreen"
-              }
-              title={isFullscreen ? "Exit Fullscreen (F)" : "Fullscreen (F)"}
-            >
-              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            </button>
-          </div>
+        <div className={styles.headerActions}>
+          <ActionButton
+            iconOnly
+            onClick={toggleMute}
+            aria-label={muteLabel}
+            tooltip={`${muteLabel} (M)`}
+          >
+            {state.settings.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </ActionButton>
+          <ActionButton
+            iconOnly
+            onClick={() => setSettingsOpen(true)}
+            aria-label={isIndonesian ? "Pengaturan timer" : "Timer settings"}
+            aria-haspopup="dialog"
+          >
+            <Settings size={16} />
+          </ActionButton>
+          <ActionButton
+            iconOnly
+            onClick={toggleFullscreen}
+            aria-label={
+              isFullscreen
+                ? isIndonesian
+                  ? "Keluar layar penuh"
+                  : "Exit fullscreen"
+                : isIndonesian
+                  ? "Layar penuh"
+                  : "Fullscreen"
+            }
+            tooltip={isIndonesian ? "Layar penuh (F)" : "Fullscreen (F)"}
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </ActionButton>
         </div>
       </div>
 
       {isFullscreen && (
-        <button
-          type="button"
-          className={`${styles.iconActionBtn} ${styles.fullscreenExitBtn}`}
+        <ActionButton
+          iconOnly
+          className={styles.fullscreenExitBtn}
           onClick={toggleFullscreen}
           aria-label={isIndonesian ? "Keluar layar penuh" : "Exit fullscreen"}
-          title={isIndonesian ? "Keluar layar penuh (Esc / F)" : "Exit Fullscreen (Esc / F)"}
+          tooltip={isIndonesian ? "Keluar layar penuh (Esc / F)" : "Exit Fullscreen (Esc / F)"}
         >
           <Minimize2 size={18} />
-        </button>
+        </ActionButton>
       )}
 
       {children}
 
-      {/* Settings Modal/Drawer */}
-      {settingsOpen && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={isIndonesian ? "Pengaturan Waktu & Fokus" : "Time & Focus Settings"}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSettingsOpen(false);
-          }}
-        >
-          <div className={styles.settingsCard}>
-            <div className={styles.settingsHeader}>
-              <h2>{isIndonesian ? "Pengaturan Timer" : "Timer Settings"}</h2>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={() => setSettingsOpen(false)}
-                aria-label={isIndonesian ? "Tutup" : "Close"}
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className={styles.settingsBody}>
-              {/* General */}
-              <div className={styles.settingsGroup}>
-                <h3>{isIndonesian ? "Umum" : "General"}</h3>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    checked={state.settings.updateTabTitle}
-                    onChange={(e) =>
-                      updateSettings({ updateTabTitle: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {isIndonesian
-                      ? "Tampilkan timer di judul tab browser"
-                      : "Show running time in browser tab title"}
-                  </span>
-                </label>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    checked={state.settings.showGlobalIndicator}
-                    onChange={(e) =>
-                      updateSettings({ showGlobalIndicator: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {isIndonesian
-                      ? "Tampilkan indikator timer aktif di halaman lain"
-                      : "Show active timer indicator on other pages"}
-                  </span>
-                </label>
-                {isWakeLockSupported() && (
-                  <label className={styles.checkRow}>
-                    <Checkbox
-                      checked={state.settings.keepScreenAwake}
-                      onChange={(e) =>
-                        updateSettings({ keepScreenAwake: e.target.checked })
-                      }
-                    />
-                    <span>
-                      {isIndonesian
-                        ? "Jaga layar tetap menyala saat timer berjalan"
-                        : "Keep screen awake while timer is running"}
-                    </span>
-                  </label>
-                )}
-              </div>
-
-              {/* Audio */}
-              <div className={styles.settingsGroup}>
-                <h3>{isIndonesian ? "Audio & Alarm" : "Audio & Alarm"}</h3>
-                <div className={styles.audioRow}>
-                  <div className={styles.fieldCol}>
-                    <CustomSelect
-                      label={isIndonesian ? "Suara alarm" : "Alarm sound"}
-                      layout="stacked"
-                      value={state.settings.alarmSound}
-                      onChange={(val) =>
-                        updateSettings({ alarmSound: val as AlarmSoundId })
-                      }
-                      options={[
-                        { value: "chime", label: "Soft Chime" },
-                        { value: "beep", label: "Digital Beep" },
-                        { value: "bell", label: "Bell" },
-                        { value: "melody", label: "Gentle Melody" },
-                        { value: "ping", label: "Minimal Ping" },
-                      ]}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.pillBtn}
-                    onClick={() => {
-                      unlockAudioOnGesture();
-                      playAlarmSound(
-                        state.settings.alarmSound,
-                        state.settings.alarmVolume,
-                        false
-                      );
-                    }}
-                  >
-                    {isIndonesian ? "Coba suara" : "Preview"}
-                  </button>
-                </div>
-                <label className={styles.fieldCol}>
-                  <span>
-                    {isIndonesian ? "Volume" : "Volume"} ·{" "}
-                    {Math.round(state.settings.alarmVolume * 100)}%
-                  </span>
-                  <RangeInput
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={state.settings.alarmVolume}
-                    onChange={(e) =>
-                      updateSettings({ alarmVolume: Number(e.target.value) })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* Notifications */}
-              <div className={styles.settingsGroup}>
-                <h3>
-                  <Bell size={13} /> {isIndonesian ? "Notifikasi Browser" : "Notifications"}
-                </h3>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    disabled={notifStatus === "unsupported"}
-                    checked={
-                      state.settings.notificationsEnabled && notifStatus === "granted"
-                    }
-                    onChange={(e) => void handleEnableNotifications(e.target.checked)}
-                  />
-                  <span>
-                    {isIndonesian
-                      ? "Kirim notifikasi saat timer selesai"
-                      : "Send browser notification when timer completes"}
-                  </span>
-                </label>
-                <p className={styles.mutedText}>
-                  {isIndonesian ? "Status izin:" : "Permission status:"}{" "}
-                  <strong>{notifStatus}</strong>
-                  {notifStatus === "denied" &&
-                    (isIndonesian
-                      ? " (aktifkan melalui pengaturan situs browser Anda)"
-                      : " (enable in your browser site settings)")}
-                </p>
-              </div>
-
-              {/* Pomodoro Durations */}
-              <div className={styles.settingsGroup}>
-                <h3>Pomodoro</h3>
-                <div className={styles.numGrid}>
-                  <label className={styles.fieldCol}>
-                    <span>{isIndonesian ? "Fokus (mnt)" : "Focus (min)"}</span>
-                    <NumberInput
-                      min={1}
-                      max={180}
-                      value={state.pomodoroConfig.focusMinutes}
-                      onChange={(e) =>
-                        pomodoroApplyConfig({
-                          focusMinutes: Math.max(1, Math.min(180, Number(e.target.value) || 25)),
-                          activePresetId: "custom",
-                        })
-                      }
-                    />
-                  </label>
-                  <label className={styles.fieldCol}>
-                    <span>{isIndonesian ? "Istirahat (mnt)" : "Short break"}</span>
-                    <NumberInput
-                      min={1}
-                      max={60}
-                      value={state.pomodoroConfig.shortBreakMinutes}
-                      onChange={(e) =>
-                        pomodoroApplyConfig({
-                          shortBreakMinutes: Math.max(1, Math.min(60, Number(e.target.value) || 5)),
-                          activePresetId: "custom",
-                        })
-                      }
-                    />
-                  </label>
-                  <label className={styles.fieldCol}>
-                    <span>{isIndonesian ? "Istirahat panjang" : "Long break"}</span>
-                    <NumberInput
-                      min={1}
-                      max={90}
-                      value={state.pomodoroConfig.longBreakMinutes}
-                      onChange={(e) =>
-                        pomodoroApplyConfig({
-                          longBreakMinutes: Math.max(1, Math.min(90, Number(e.target.value) || 15)),
-                          activePresetId: "custom",
-                        })
-                      }
-                    />
-                  </label>
-                  <label className={styles.fieldCol}>
-                    <span>{isIndonesian ? "Interval" : "Interval"}</span>
-                    <NumberInput
-                      min={2}
-                      max={10}
-                      value={state.pomodoroConfig.longBreakInterval}
-                      onChange={(e) =>
-                        pomodoroApplyConfig({
-                          longBreakInterval: Math.max(2, Math.min(10, Number(e.target.value) || 4)),
-                        })
-                      }
-                    />
-                  </label>
-                </div>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    checked={state.pomodoroConfig.autoStartBreaks}
-                    onChange={(e) =>
-                      pomodoroApplyConfig({ autoStartBreaks: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {isIndonesian ? "Mulai istirahat otomatis" : "Auto-start breaks"}
-                  </span>
-                </label>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    checked={state.pomodoroConfig.autoStartFocus}
-                    onChange={(e) =>
-                      pomodoroApplyConfig({ autoStartFocus: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {isIndonesian ? "Mulai sesi fokus otomatis" : "Auto-start focus sessions"}
-                  </span>
-                </label>
-              </div>
-
-              {/* Stopwatch */}
-              <div className={styles.settingsGroup}>
-                <h3>Stopwatch</h3>
-                <label className={styles.checkRow}>
-                  <Checkbox
-                    checked={state.settings.stopwatchCentiseconds}
-                    onChange={(e) =>
-                      updateSettings({ stopwatchCentiseconds: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {isIndonesian
-                      ? "Tampilkan seperseratus detik (.cc)"
-                      : "Show hundredths of a second (.cc)"}
-                  </span>
-                </label>
-              </div>
-
-              {/* Keyboard shortcuts */}
-              <div className={styles.settingsGroup}>
-                <h3>{isIndonesian ? "Pintasan Keyboard" : "Keyboard Shortcuts"}</h3>
-                <p className={styles.mutedText}>
-                  <code>Space</code> {isIndonesian ? "Mulai/Jeda" : "Start/Pause"} ·{" "}
-                  <code>R</code> {isIndonesian ? "Reset" : "Reset"} ·{" "}
-                  <code>L</code> {isIndonesian ? "Putaran (Stopwatch)" : "Lap"} ·{" "}
-                  <code>F</code> {isIndonesian ? "Layar penuh" : "Fullscreen"} ·{" "}
-                  <code>M</code> {isIndonesian ? "Bisukan" : "Mute"}
-                </p>
-              </div>
-
-              <div className={styles.settingsDangerRow}>
-                <button
-                  type="button"
-                  className={styles.dangerPillBtn}
-                  onClick={() => setConfirmResetAll(true)}
-                >
-                  {isIndonesian ? "Reset semua data timer" : "Reset all timer data"}
-                </button>
-              </div>
-            </div>
-          </div>
+      <ModalDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title={isIndonesian ? "Pengaturan Timer" : "Timer Settings"}
+        maxWidth={560}
+      >
+        {/* General */}
+        <div className={styles.settingsGroup}>
+          <h3>{isIndonesian ? "Umum" : "General"}</h3>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={state.settings.updateTabTitle}
+              onChange={(e) =>
+                updateSettings({ updateTabTitle: e.target.checked })
+              }
+            />
+            <span>
+              {isIndonesian
+                ? "Tampilkan timer di judul tab browser"
+                : "Show running time in browser tab title"}
+            </span>
+          </label>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={state.settings.showGlobalIndicator}
+              onChange={(e) =>
+                updateSettings({ showGlobalIndicator: e.target.checked })
+              }
+            />
+            <span>
+              {isIndonesian
+                ? "Tampilkan indikator timer aktif di halaman lain"
+                : "Show active timer indicator on other pages"}
+            </span>
+          </label>
+          {isWakeLockSupported() && (
+            <label className={styles.checkRow}>
+              <Checkbox
+                checked={state.settings.keepScreenAwake}
+                onChange={(e) =>
+                  updateSettings({ keepScreenAwake: e.target.checked })
+                }
+              />
+              <span>
+                {isIndonesian
+                  ? "Jaga layar tetap menyala saat timer berjalan"
+                  : "Keep screen awake while timer is running"}
+              </span>
+            </label>
+          )}
         </div>
-      )}
+
+        {/* Audio */}
+        <div className={styles.settingsGroup}>
+          <h3>{isIndonesian ? "Audio & Alarm" : "Audio & Alarm"}</h3>
+          <div className={styles.audioRow}>
+            <div className={styles.fieldCol}>
+              <CustomSelect
+                label={isIndonesian ? "Suara alarm" : "Alarm sound"}
+                layout="stacked"
+                value={state.settings.alarmSound}
+                onChange={(val) =>
+                  updateSettings({ alarmSound: val as AlarmSoundId })
+                }
+                options={[
+                  { value: "chime", label: "Soft Chime" },
+                  { value: "beep", label: "Digital Beep" },
+                  { value: "bell", label: "Bell" },
+                  { value: "melody", label: "Gentle Melody" },
+                  { value: "ping", label: "Minimal Ping" },
+                ]}
+              />
+            </div>
+            <ActionButton
+              size="sm"
+              onClick={() => {
+                unlockAudioOnGesture();
+                playAlarmSound(
+                  state.settings.alarmSound,
+                  state.settings.alarmVolume,
+                  false
+                );
+              }}
+            >
+              {isIndonesian ? "Coba suara" : "Preview"}
+            </ActionButton>
+          </div>
+          <label className={styles.fieldCol}>
+            <span>
+              {isIndonesian ? "Volume alarm" : "Alarm volume"} ·{" "}
+              {Math.round(state.settings.alarmVolume * 100)}%
+            </span>
+            <RangeInput
+              min={0}
+              max={1}
+              step={0.05}
+              value={state.settings.alarmVolume}
+              onChange={(e) =>
+                updateSettings({ alarmVolume: Number(e.target.value) })
+              }
+            />
+          </label>
+        </div>
+
+        <div className={styles.settingsGroup}>
+          <h3>{isIndonesian ? "Bunyi detik" : "Tick sound"}</h3>
+          {navItems.map(({ id, label }) => {
+            const setting = TICK_SETTINGS[id];
+            return (
+              <label key={id} className={styles.checkRow}>
+                <Checkbox
+                  checked={settings[setting]}
+                  onChange={(event) => {
+                    if (event.target.checked) unlockAudioOnGesture();
+                    updateSettings({ [setting]: event.target.checked });
+                  }}
+                />
+                <span>{label}</span>
+              </label>
+            );
+          })}
+          <label className={styles.fieldCol}>
+            <span>
+              {isIndonesian ? "Volume bunyi detik" : "Tick volume"} ·{" "}
+              {Math.round(settings.tickVolume * 100)}%
+            </span>
+            <RangeInput
+              min={0}
+              max={1}
+              step={0.05}
+              value={settings.tickVolume}
+              onChange={(event) => updateSettings({ tickVolume: Number(event.target.value) })}
+            />
+          </label>
+        </div>
+
+        {/* Notifications */}
+        <div className={styles.settingsGroup}>
+          <h3>
+            <Bell size={13} /> {isIndonesian ? "Notifikasi Browser" : "Notifications"}
+          </h3>
+          <label className={styles.checkRow}>
+            <Checkbox
+              disabled={notifStatus === "unsupported"}
+              checked={
+                state.settings.notificationsEnabled && notifStatus === "granted"
+              }
+              onChange={(e) => void handleEnableNotifications(e.target.checked)}
+            />
+            <span>
+              {isIndonesian
+                ? "Kirim notifikasi saat timer selesai"
+                : "Send browser notification when timer completes"}
+            </span>
+          </label>
+          <p className={styles.mutedText}>
+            {isIndonesian ? "Status izin:" : "Permission status:"}{" "}
+            <strong>{notifStatus}</strong>
+            {notifStatus === "denied" &&
+              (isIndonesian
+                ? " (aktifkan melalui pengaturan situs browser Anda)"
+                : " (enable in your browser site settings)")}
+          </p>
+        </div>
+
+        {/* Pomodoro Durations */}
+        <div className={styles.settingsGroup}>
+          <h3>Pomodoro</h3>
+          <div className={styles.numGrid}>
+            <label className={styles.fieldCol}>
+              <span>{isIndonesian ? "Fokus (mnt)" : "Focus (min)"}</span>
+              <NumberInput
+                min={1}
+                max={180}
+                value={state.pomodoroConfig.focusMinutes}
+                onChange={(e) =>
+                  pomodoroApplyConfig({
+                    focusMinutes: Math.max(1, Math.min(180, Number(e.target.value) || 25)),
+                    activePresetId: "custom",
+                  })
+                }
+              />
+            </label>
+            <label className={styles.fieldCol}>
+              <span>{isIndonesian ? "Istirahat (mnt)" : "Short break"}</span>
+              <NumberInput
+                min={1}
+                max={60}
+                value={state.pomodoroConfig.shortBreakMinutes}
+                onChange={(e) =>
+                  pomodoroApplyConfig({
+                    shortBreakMinutes: Math.max(1, Math.min(60, Number(e.target.value) || 5)),
+                    activePresetId: "custom",
+                  })
+                }
+              />
+            </label>
+            <label className={styles.fieldCol}>
+              <span>{isIndonesian ? "Istirahat panjang" : "Long break"}</span>
+              <NumberInput
+                min={1}
+                max={90}
+                value={state.pomodoroConfig.longBreakMinutes}
+                onChange={(e) =>
+                  pomodoroApplyConfig({
+                    longBreakMinutes: Math.max(1, Math.min(90, Number(e.target.value) || 15)),
+                    activePresetId: "custom",
+                  })
+                }
+              />
+            </label>
+            <label className={styles.fieldCol}>
+              <span>{isIndonesian ? "Interval" : "Interval"}</span>
+              <NumberInput
+                min={2}
+                max={10}
+                value={state.pomodoroConfig.longBreakInterval}
+                onChange={(e) =>
+                  pomodoroApplyConfig({
+                    longBreakInterval: Math.max(2, Math.min(10, Number(e.target.value) || 4)),
+                  })
+                }
+              />
+            </label>
+          </div>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={state.pomodoroConfig.autoStartBreaks}
+              onChange={(e) =>
+                pomodoroApplyConfig({ autoStartBreaks: e.target.checked })
+              }
+            />
+            <span>
+              {isIndonesian ? "Mulai istirahat otomatis" : "Auto-start breaks"}
+            </span>
+          </label>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={state.pomodoroConfig.autoStartFocus}
+              onChange={(e) =>
+                pomodoroApplyConfig({ autoStartFocus: e.target.checked })
+              }
+            />
+            <span>
+              {isIndonesian ? "Mulai sesi fokus otomatis" : "Auto-start focus sessions"}
+            </span>
+          </label>
+        </div>
+
+        {/* Stopwatch */}
+        <div className={styles.settingsGroup}>
+          <h3>Stopwatch</h3>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={state.settings.stopwatchCentiseconds}
+              onChange={(e) =>
+                updateSettings({ stopwatchCentiseconds: e.target.checked })
+              }
+            />
+            <span>
+              {isIndonesian
+                ? "Tampilkan seperseratus detik (.cc)"
+                : "Show hundredths of a second (.cc)"}
+            </span>
+          </label>
+        </div>
+
+        {/* Keyboard shortcuts */}
+        <div className={styles.settingsGroup}>
+          <h3>{isIndonesian ? "Pintasan Keyboard" : "Keyboard Shortcuts"}</h3>
+          <p className={styles.mutedText}>
+            <code>Space</code> {isIndonesian ? "Mulai/Jeda" : "Start/Pause"} ·{" "}
+            <code>R</code> {isIndonesian ? "Reset" : "Reset"} ·{" "}
+            <code>L</code> {isIndonesian ? "Putaran (Stopwatch)" : "Lap"} ·{" "}
+            <code>F</code> {isIndonesian ? "Layar penuh" : "Fullscreen"} ·{" "}
+            <code>M</code> {isIndonesian ? "Bisukan" : "Mute"}
+          </p>
+        </div>
+
+        <div className={styles.settingsDangerRow}>
+          <ActionButton
+            variant="danger"
+            onClick={() => setConfirmResetAll(true)}
+          >
+            {isIndonesian ? "Reset semua data timer" : "Reset all timer data"}
+          </ActionButton>
+        </div>
+      </ModalDialog>
 
       <ConfirmDialog
         open={confirmResetAll}

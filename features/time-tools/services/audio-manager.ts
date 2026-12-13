@@ -30,6 +30,26 @@ export function stopAlarm(): void {
   activeStopper = null;
 }
 
+/** A short click independent of the completion alarm. */
+export function playTickSound(volume: number): void {
+  const ctx = sharedCtx;
+  if (ctx?.state !== "running" || !(volume > 0)) return;
+
+  const now = ctx.currentTime;
+  const tick = ctx.createOscillator();
+  const gain = ctx.createGain();
+  tick.type = "triangle";
+  tick.frequency.setValueAtTime(900, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(volume, 1) * 0.12), now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+  tick.connect(gain);
+  gain.connect(ctx.destination);
+  tick.onended = () => gain.disconnect();
+  tick.start(now);
+  tick.stop(now + 0.04);
+}
+
 /**
  * Plays one of five locally synthesized Web Audio alarm sounds.
  */

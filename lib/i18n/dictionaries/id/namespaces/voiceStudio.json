@@ -28,7 +28,12 @@
     "voiceLabel": "Suara:",
     "voiceAria": "Pilih pembaca suara",
     "speedLabel": "Kecepatan:",
-    "pitchLabel": "Nada:"
+    "pitchLabel": "Nada:",
+    "resetSettings": "Reset",
+    "loadSample": "Muat Contoh",
+    "speakingStatus": "Membaca",
+    "pausedStatus": "Dijeda",
+    "sampleText": "Selamat datang di Text-to-Speech Ramupod. Ketik atau tempel artikel, naskah, maupun catatan belajar di sini, pilih suara yang Anda suka, lalu atur kecepatan dan nada sesuai kenyamanan."
   },
   "editor": {
     "noTextCopy": "Belum ada teks untuk disalin.",
@@ -69,6 +74,8 @@
     "ttsSuffix": " (Pembaca)",
     "modeAria": "Mode Voice Studio",
     "langLabel": "Bahasa:",
-    "langAria": "Bahasa dikte dan pembacaan suara"
+    "langAria": "Bahasa dikte dan pembacaan suara",
+    "langSearchPlaceholder": "Cari bahasa...",
+    "langEmpty": "Bahasa tidak ditemukan."
   }
 }

@@ -83,6 +83,7 @@
     "citeproc": "^2.4.63",
     "cron-parser": "^5.10.2",
     "css-tree": "^3.2.1",
+    "date-holidays": "3.39.2",
     "docx": "^9.15.1",
     "docx-preview": "^0.4.1",
     "fast-xml-parser": "^5.12.1",

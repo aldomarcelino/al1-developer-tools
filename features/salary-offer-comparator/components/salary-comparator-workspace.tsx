@@ -17,7 +17,11 @@ import {
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { CURRENCIES, type CurrencyCode } from "@/lib/format/currency";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -304,22 +308,30 @@ export function SalaryComparatorWorkspace() {
           </div>
 
           {sessions.length > 0 && (
-            <div style={{ marginTop: "12px", display: "grid", gap: "8px", width: "100%", maxWidth: "520px" }}>
+            <div className={local.sessionList}>
               <strong style={{ fontSize: "13px" }}>{copy.savedComparisonsTitle}</strong>
               {sessions.slice(0, 4).map((sess) => (
-                <div
-                  key={sess.id}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}
-                >
+                <div key={sess.id} className={local.sessionItem}>
                   <span style={{ fontSize: "13px", fontWeight: 600 }}>{sess.name}</span>
                   <div style={{ display: "flex", gap: "6px" }}>
-                    <button type="button" className={local.btnSmall} onClick={() => handleLoadSession(sess)}>
+                    <ActionButton
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => handleLoadSession(sess)}
+                    >
                       <FolderOpen size={13} />
                       {copy.loadLabel}
-                    </button>
-                    <button type="button" className={local.btnSmall} onClick={() => handleDeleteSession(sess.id)} aria-label={copy.deleteLabel}>
+                    </ActionButton>
+                    <ActionButton
+                      type="button"
+                      size="sm"
+                      variant="danger"
+                      onClick={() => handleDeleteSession(sess.id)}
+                      aria-label={copy.deleteLabel}
+                    >
                       <Trash2 size={13} />
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
               ))}
@@ -331,65 +343,57 @@ export function SalaryComparatorWorkspace() {
           {/* Top Bar */}
           <div className={local.topBar}>
             <div className={local.controlRow}>
-              <button
-                type="button"
-                className={`${local.btnSmall} ${mode === "current-vs-new" ? local.btnActive : ""}`}
-                onClick={() => setMode("current-vs-new")}
-              >
-                {copy.modeCurrentVsNew}
-              </button>
-              <button
-                type="button"
-                className={`${local.btnSmall} ${mode === "multi-offer" ? local.btnActive : ""}`}
-                onClick={() => setMode("multi-offer")}
-              >
-                {copy.modeMultiOffer}
-              </button>
-              <button
-                type="button"
-                className={`${local.btnSmall} ${inputDepth === "quick" ? local.btnActive : ""}`}
-                onClick={() => setInputDepth("quick")}
-              >
-                {copy.quickModeLabel}
-              </button>
-              <button
-                type="button"
-                className={`${local.btnSmall} ${inputDepth === "advanced" ? local.btnActive : ""}`}
-                onClick={() => setInputDepth("advanced")}
-              >
-                {copy.advancedModeLabel}
-              </button>
+              <SegmentedTabs
+                size="sm"
+                value={mode}
+                onChange={setMode}
+                ariaLabel={copy.modeCurrentVsNew}
+                options={[
+                  { value: "current-vs-new", label: copy.modeCurrentVsNew },
+                  { value: "multi-offer", label: copy.modeMultiOffer },
+                ]}
+              />
+              <SegmentedTabs
+                size="sm"
+                value={inputDepth}
+                onChange={setInputDepth}
+                ariaLabel={copy.quickModeLabel}
+                options={[
+                  { value: "quick", label: copy.quickModeLabel },
+                  { value: "advanced", label: copy.advancedModeLabel },
+                ]}
+              />
             </div>
 
             <div className={local.controlRow}>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700 }}>
-                <span>{copy.compareInLabel}:</span>
-                <select
-                  className={local.select}
-                  style={{ width: "auto" }}
+              <div className={local.currencyWrap}>
+                <CustomSelect
+                  variant="basic"
+                  className={local.currencySelect}
                   value={comparisonCurrency}
-                  onChange={(e) => setComparisonCurrency(e.target.value as CurrencyCode)}
-                >
-                  {Object.keys(CURRENCIES).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={(val) => setComparisonCurrency(val as CurrencyCode)}
+                  label={`${copy.compareInLabel}:`}
+                  ariaLabel={copy.compareInLabel}
+                  options={Object.keys(CURRENCIES).map((c) => ({
+                    value: c,
+                    label: c,
+                  }))}
+                />
+              </div>
 
-              <button type="button" className={local.btnSmall} onClick={startExample}>
+              <ActionButton type="button" size="sm" variant="secondary" onClick={startExample}>
                 <Sparkles size={13} />
                 {copy.btnTryExample}
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
-                className={local.btnSmall}
+                size="sm"
+                variant="secondary"
                 onClick={() => setHasStarted(false)}
               >
                 <RotateCcw size={13} />
                 {copy.resetLabel}
-              </button>
+              </ActionButton>
             </div>
           </div>
 
@@ -406,13 +410,14 @@ export function SalaryComparatorWorkspace() {
                 {Array.from(new Set(offers.map((o) => o.currency)))
                   .filter((cur) => cur !== comparisonCurrency)
                   .map((cur) => (
-                    <label key={cur} className={local.field} style={{ minWidth: "180px" }}>
-                      <span>1 {cur} = ? {comparisonCurrency}</span>
-                      <input
+                    <div key={cur} style={{ minWidth: "180px" }}>
+                      <TextField
+                        variant="basic"
+                        mono
                         type="number"
                         min={0}
                         step="any"
-                        className={`${local.input} ${local.inputMono}`}
+                        label={`1 ${cur} = ? ${comparisonCurrency}`}
                         value={exchangeRates.ratesToBase[cur] ?? ""}
                         onChange={(e) =>
                           setExchangeRates((prev) => ({
@@ -426,7 +431,7 @@ export function SalaryComparatorWorkspace() {
                           }))
                         }
                       />
-                    </label>
+                    </div>
                   ))}
               </div>
               <p className={local.disclaimer}>{copy.exchangeRateDisclaimer}</p>
@@ -434,25 +439,25 @@ export function SalaryComparatorWorkspace() {
           )}
 
           {/* Mobile View Switcher */}
-          <div className={local.controlRow}>
-            <button
-              type="button"
-              className={`${local.btnSmall} ${mobileView === "edit" ? local.btnActive : ""}`}
-              onClick={() => setMobileView("edit")}
-            >
-              {copy.tabEditOffers} ({offers.length})
-            </button>
-            <button
-              type="button"
-              className={`${local.btnSmall} ${mobileView === "results" ? local.btnActive : ""}`}
-              onClick={() => setMobileView("results")}
-            >
-              {copy.tabViewResults}
-            </button>
+          <div className={local.mobileOnlyRow}>
+            <SegmentedTabs
+              size="sm"
+              value={mobileView}
+              onChange={setMobileView}
+              ariaLabel={copy.tabEditOffers}
+              options={[
+                { value: "edit", label: `${copy.tabEditOffers} (${offers.length})` },
+                { value: "results", label: copy.tabViewResults },
+              ]}
+            />
           </div>
 
           {/* Offer Editor Cards */}
-          <div style={{ display: mobileView === "edit" ? "grid" : "none", gap: "14px" }}>
+          <div
+            className={`${local.offersSection} ${
+              mobileView === "results" ? local.offersSectionHiddenMobile : ""
+            }`}
+          >
             <div className={local.offersGrid}>
               {offers.map((offer, idx) => (
                 <OfferEditorCard
@@ -558,13 +563,12 @@ export function SalaryComparatorWorkspace() {
                 <Save size={18} />
                 {copy.saveAndExportTitle}
               </h2>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-                <Shield size={14} />
-                <input
-                  type="checkbox"
+              <label className={local.checkLabel}>
+                <Checkbox
                   checked={hideSensitiveExport}
                   onChange={(e) => setHideSensitiveExport(e.target.checked)}
                 />
+                <Shield size={14} />
                 <span>{copy.privacyMaskLabel}</span>
               </label>
             </div>
@@ -626,22 +630,24 @@ export function SalaryComparatorWorkspace() {
 
             {/* Local Session Save */}
             <div className={local.controlRow}>
-              <input
-                className={local.input}
-                style={{ maxWidth: "260px" }}
-                placeholder={copy.sessionNamePlaceholder}
-                value={sessionName}
-                onChange={(e) => setSessionName(e.target.value)}
-              />
-              <button type="button" className={local.btnSmall} onClick={handleSaveSession}>
+              <div className={local.sessionInput}>
+                <TextField
+                  variant="basic"
+                  placeholder={copy.sessionNamePlaceholder}
+                  aria-label={copy.sessionNamePlaceholder}
+                  value={sessionName}
+                  onChange={(e) => setSessionName(e.target.value)}
+                />
+              </div>
+              <ActionButton type="button" size="sm" variant="secondary" onClick={handleSaveSession}>
                 <Save size={13} />
                 {copy.saveLocalBtn}
-              </button>
+              </ActionButton>
               {sessions.length > 0 && (
-                <button type="button" className={local.btnSmall} onClick={handleClearAllSaved}>
+                <ActionButton type="button" size="sm" variant="danger" onClick={handleClearAllSaved}>
                   <Trash2 size={13} />
                   {copy.clearSavedBtn}
-                </button>
+                </ActionButton>
               )}
             </div>
 

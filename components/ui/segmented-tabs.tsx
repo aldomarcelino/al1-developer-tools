@@ -14,7 +14,7 @@ export interface SegmentedTabsProps<T extends string = string> {
   onChange: (value: T) => void;
   options: readonly TabOption<T>[] | TabOption<T>[];
   className?: string;
-  size?: "xs" | "sm" | "md";
+  size?: "xs" | "sm" | "md" | "lg";
   mobileSize?: "xs" | "sm" | "md";
   ariaLabel?: string;
   idPrefix?: string;

@@ -1,6 +1,5 @@
 "use client";
 
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
@@ -12,13 +11,18 @@ import {
   PanelRight,
   Plus,
   Printer,
-  RotateCcw,
   Search,
   Settings2,
   Sparkles,
-  X,
 } from "lucide-react";
+import { ToolFaq } from "@/components/cummon/tool-faq";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
 import type { Translate } from "../lib/labels";
@@ -126,7 +130,8 @@ export function PlannerWorkspace() {
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if (mobileDrawer !== "none") return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -155,6 +160,7 @@ export function PlannerWorkspace() {
       ) {
         return;
       }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key === "n") {
         e.preventDefault();
@@ -278,7 +284,6 @@ export function PlannerWorkspace() {
     if (view === "daily") setAnchorDate((d) => addDays(d, dir));
     else if (view === "weekly") setAnchorDate((d) => addDays(d, dir * 7));
     else if (view === "monthly") setAnchorDate((d) => addMonths(d, dir));
-    else setAnchorDate((d) => addDays(d, dir * 7));
   };
 
   const handleToggleTask = (task: PlannerTask) => {
@@ -520,23 +525,141 @@ export function PlannerWorkspace() {
     .join(" ");
 
   const headingDateText =
-    view === "monthly"
-      ? formatDateLabel(anchorDate, locale, { month: "long", year: "numeric" })
-      : view === "weekly"
-        ? `${formatDateLabel(startOfWeek(anchorDate, data.preferences.weekStartsOn), locale, {
-            month: "short",
-            day: "numeric",
-          })} – ${formatDateLabel(
-            addDays(startOfWeek(anchorDate, data.preferences.weekStartsOn), 6),
-            locale,
-            { month: "short", day: "numeric", year: "numeric" }
-          )}`
-        : formatDateLabel(anchorDate, locale, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          });
+    view === "agenda"
+      ? t("Schedule overview", "Ringkasan jadwal")
+      : view === "monthly"
+        ? formatDateLabel(anchorDate, locale, { month: "long", year: "numeric" })
+        : view === "weekly"
+          ? `${formatDateLabel(rangeStart, locale, { month: "short", day: "numeric" })} – ${formatDateLabel(rangeEnd, locale, { month: "short", day: "numeric", year: "numeric" })}`
+          : formatDateLabel(anchorDate, locale, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            });
+
+  const selectSidebarDate = (date: string) => {
+    setAnchorDate(date);
+    setMobileDrawer("none");
+  };
+
+  const editSidebarTask = (task: PlannerTask) => {
+    setMobileDrawer("none");
+    setEditingTask(task);
+  };
+
+  const leftSidebar = (
+    <LeftSidebar
+      anchorDate={anchorDate}
+      todayStr={todayStr}
+      weekStartsOn={data.preferences.weekStartsOn}
+      locale={locale}
+      t={t}
+      categories={data.categories}
+      tasks={filteredTasks}
+      scheduledDatesSet={scheduledDatesSet}
+      onSelectDate={selectSidebarDate}
+      onJumpToday={() => selectSidebarDate(todayStr)}
+      onQuickAddInboxTask={(title) =>
+        update((prev) => ({
+          ...prev,
+          tasks: [newTask({ title, dueDate: null }), ...prev.tasks],
+        }))
+      }
+      onScheduleTask={(tk) =>
+        handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
+      }
+      onEditTask={editSidebarTask}
+      onToggleCategory={(catId) =>
+        update((prev) => ({
+          ...prev,
+          categories: prev.categories.map((c) =>
+            c.id === catId ? { ...c, visible: !c.visible } : c
+          ),
+        }))
+      }
+      onAddCategory={(cat) =>
+        update((prev) => ({
+          ...prev,
+          categories: [...prev.categories, cat],
+        }))
+      }
+      onDeleteCategory={(catId) =>
+        update((prev) => ({
+          ...prev,
+          categories: prev.categories.filter((c) => c.id !== catId),
+        }))
+      }
+      onOpenCompleted={() => {
+        setFilterStatus("completed");
+        setView("agenda");
+        setMobileDrawer("none");
+      }}
+      onOpenSettings={() => {
+        setMobileDrawer("none");
+        setShowSettings(true);
+      }}
+    />
+  );
+
+  const rightSidebar = (
+    <RightSidebar
+      anchorDate={anchorDate}
+      todayStr={todayStr}
+      locale={locale}
+      t={t}
+      tasks={filteredTasks}
+      categories={data.categories}
+      priorityIds={data.dailyPriorities[anchorDate] ?? []}
+      workload={workload}
+      noteContent={data.dailyNotes[anchorDate]?.content ?? ""}
+      onSetPriorities={(nextIds) =>
+        update((prev) => ({
+          ...prev,
+          dailyPriorities: {
+            ...prev.dailyPriorities,
+            [anchorDate]: nextIds.slice(0, 3),
+          },
+        }))
+      }
+      onAddPriorityTask={(title) => {
+        const task = newTask({
+          title,
+          dueDate: anchorDate,
+          priority: "high",
+        });
+        update((prev) => ({
+          ...prev,
+          tasks: [task, ...prev.tasks],
+          dailyPriorities: {
+            ...prev.dailyPriorities,
+            [anchorDate]: [
+              ...(prev.dailyPriorities[anchorDate] ?? []),
+              task.id,
+            ].slice(0, 3),
+          },
+        }));
+      }}
+      onToggleTask={handleToggleTask}
+      onEditTask={editSidebarTask}
+      onUpdateNote={(content) =>
+        update((prev) => ({
+          ...prev,
+          dailyNotes: {
+            ...prev.dailyNotes,
+            [anchorDate]: {
+              date: anchorDate,
+              content,
+              updatedAt: new Date().toISOString(),
+            },
+          },
+        }))
+      }
+      onScheduleTask={(tk) =>
+        handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
+      }
+    />
+  );
 
   return (
     <div className={`${shared.shell} page-width ${styles.shell}`}>
@@ -544,267 +667,170 @@ export function PlannerWorkspace() {
         title={t("Daily & Weekly Planner", "Planner Harian & Mingguan")}
         toolSlug="planner"
         icon={<CalendarCheck2 size={22} />}
-        showBreadcrumbs
       />
 
       {isDemoMode && (
-        <div className={styles.banner}>
-          <span>
-            {t(
-              "Sample Planner Mode — sample data is isolated from your personal workspace.",
-              "Mode Planner Contoh — data contoh dipisahkan dari ruang kerja pribadi Anda."
-            )}
-          </span>
-          <button type="button" className={styles.primaryBtn} onClick={exitDemoMode}>
-            {t("Exit Sample Mode", "Keluar dari Mode Contoh")}
-          </button>
-        </div>
+        <Alert
+          size="sm"
+          title={t("Sample planner", "Planner contoh")}
+          action={
+            <ActionButton size="sm" onClick={exitDemoMode}>
+              {t("Exit sample mode", "Keluar dari mode contoh")}
+            </ActionButton>
+          }
+        >
+          {t(
+            "Changes here are kept separate from your personal planner.",
+            "Perubahan di sini disimpan terpisah dari planner pribadi Anda."
+          )}
+        </Alert>
       )}
 
       {storageError && (
-        <div className={styles.warningBox} role="alert">
-          {t("Local storage notice:", "Catatan penyimpanan lokal:")} {storageError}
-        </div>
+        <Alert variant="warning" title={t("Local storage", "Penyimpanan lokal")}>
+          {storageError}
+        </Alert>
       )}
 
-      {/* Main Toolbar */}
       <div className={styles.topbar}>
-        <div className={styles.topbarLeft}>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label={t("Toggle left sidebar", "Tampilkan/sembunyikan panel kiri")}
-            onClick={() =>
-              update((prev) => ({
-                ...prev,
-                preferences: {
-                  ...prev.preferences,
-                  leftSidebarOpen: !prev.preferences.leftSidebarOpen,
-                },
-              }))
-            }
-          >
-            <PanelLeft size={16} />
-          </button>
+        <div className={styles.toolbarRow}>
+          <SegmentedTabs<PlannerView>
+            value={view}
+            onChange={setView}
+            idPrefix="planner"
+            ariaLabel={t("Planner views", "Tampilan planner")}
+            className={styles.viewTabs}
+            size="sm"
+            mobileSize="xs"
+            options={[
+              { value: "daily", label: t("Daily", "Harian") },
+              { value: "weekly", label: t("Weekly", "Mingguan") },
+              { value: "monthly", label: t("Monthly", "Bulanan") },
+              { value: "agenda", label: t("Agenda", "Agenda") },
+            ]}
+          />
 
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setAnchorDate(todayStr)}
-          >
-            {t("Today", "Hari Ini")}
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label={t("Previous", "Sebelumnya")}
-            onClick={() => navigateStep(-1)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label={t("Next", "Berikutnya")}
-            onClick={() => navigateStep(1)}
-          >
-            <ChevronRight size={16} />
-          </button>
-
-          <h2 className={styles.dateHeading}>{headingDateText}</h2>
-        </div>
-
-        <div className={styles.topbarCenter}>
-          <div className={styles.viewSwitcher} role="tablist" aria-label={t("Planner views", "Tampilan planner")}>
-            {(
-              [
-                ["daily", t("Daily", "Harian")],
-                ["weekly", t("Weekly", "Mingguan")],
-                ["monthly", t("Monthly", "Bulanan")],
-                ["agenda", t("Agenda", "Agenda")],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={view === id}
-                className={`${styles.viewTab} ${view === id ? styles.viewTabActive : ""}`}
-                onClick={() => setView(id)}
-              >
-                {label}
-              </button>
-            ))}
+          <div className={styles.toolbarPrimary}>
+            <div className={styles.searchField}>
+              <Search size={16} aria-hidden="true" />
+              <TextField
+                ref={searchInputRef}
+                type="search"
+                className={styles.searchInput}
+                placeholder={t("Search planner", "Cari di planner")}
+                aria-label={t("Search tasks and events", "Cari tugas dan acara")}
+                aria-keyshortcuts="Meta+K Control+K"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <ActionButton variant="primary" onClick={() => setShowQuickAdd(true)}>
+              <Plus size={16} aria-hidden="true" />
+              {t("Quick add", "Tambah")}
+            </ActionButton>
           </div>
         </div>
 
-        <div className={styles.topbarRight}>
-          <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-            <Search
-              size={14}
-              style={{ position: "absolute", left: 10, color: "var(--muted)", pointerEvents: "none" }}
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              className={styles.input}
-              style={{ paddingLeft: 30, width: 170, minHeight: 34 }}
-              placeholder={t("Search (⌘K)", "Cari (⌘K)")}
-              aria-label={t("Search tasks and events", "Cari tugas dan acara")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+        <div className={styles.toolbarContext}>
+          <div className={styles.toolbarDate}>
+            <h2 className={styles.dateHeading}>{headingDateText}</h2>
+            {view !== "agenda" && (
+              <div className={styles.toolbarGroup} role="group" aria-label={t("Date navigation", "Navigasi tanggal")}>
+                <ActionButton size="sm" iconOnly aria-label={t("Previous", "Sebelumnya")} onClick={() => navigateStep(-1)}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton size="sm" iconOnly aria-label={t("Next", "Berikutnya")} onClick={() => navigateStep(1)}>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton size="sm" onClick={() => setAnchorDate(todayStr)}>
+                  {t("Today", "Hari ini")}
+                </ActionButton>
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            onClick={() => setShowQuickAdd(true)}
-          >
-            <Plus size={15} />
-            {t("Quick Add", "Tambah")}
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setShowStudio(true)}
-            title={t("Printable & Shareable Planner Studio", "Studio Cetak Planner")}
-          >
-            <Printer size={15} />
-            <span>{t("Print Studio", "Cetak")}</span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setShowTemplates(true)}
-            title={t("Templates", "Template")}
-          >
-            <LayoutTemplate size={15} />
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setShowInsights(true)}
-            title={t("Insights & Weekly Reflection", "Analisis & Refleksi")}
-          >
-            <BarChart3 size={15} />
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => setShowSettings(true)}
-            aria-label={t("Settings", "Pengaturan")}
-          >
-            <Settings2 size={15} />
-          </button>
-
-          <button
-            type="button"
-            className={styles.iconBtn}
-            aria-label={t("Toggle right sidebar", "Tampilkan/sembunyikan panel kanan")}
-            onClick={() =>
-              update((prev) => ({
-                ...prev,
-                preferences: {
-                  ...prev.preferences,
-                  rightSidebarOpen: !prev.preferences.rightSidebarOpen,
-                },
-              }))
-            }
-          >
-            <PanelRight size={16} />
-          </button>
+          <div className={styles.toolbarGroup} role="group" aria-label={t("Planner actions", "Aksi planner")}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              className={styles.leftSidebarDesktop}
+              aria-label={t("Inbox & categories", "Kotak masuk & kategori")}
+              aria-pressed={data.preferences.leftSidebarOpen}
+              onClick={() =>
+                update((prev) => ({
+                  ...prev,
+                  preferences: { ...prev.preferences, leftSidebarOpen: !prev.preferences.leftSidebarOpen },
+                }))
+              }
+            >
+              <PanelLeft size={16} aria-hidden="true" />
+            </ActionButton>
+            <ActionButton size="sm" iconOnly aria-label={t("Print studio", "Studio cetak")} onClick={() => setShowStudio(true)}>
+              <Printer size={16} aria-hidden="true" />
+            </ActionButton>
+            <ActionButton size="sm" iconOnly aria-label={t("Templates", "Template")} onClick={() => setShowTemplates(true)}>
+              <LayoutTemplate size={16} aria-hidden="true" />
+            </ActionButton>
+            <ActionButton size="sm" iconOnly aria-label={t("Insights & weekly reflection", "Analisis & refleksi mingguan")} onClick={() => setShowInsights(true)}>
+              <BarChart3 size={16} aria-hidden="true" />
+            </ActionButton>
+            <ActionButton size="sm" iconOnly aria-label={t("Settings", "Pengaturan")} onClick={() => setShowSettings(true)}>
+              <Settings2 size={16} aria-hidden="true" />
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              iconOnly
+              className={styles.rightSidebarDesktop}
+              aria-label={t("Priorities & notes", "Prioritas & catatan")}
+              aria-pressed={data.preferences.rightSidebarOpen}
+              onClick={() =>
+                update((prev) => ({
+                  ...prev,
+                  preferences: { ...prev.preferences, rightSidebarOpen: !prev.preferences.rightSidebarOpen },
+                }))
+              }
+            >
+              <PanelRight size={16} aria-hidden="true" />
+            </ActionButton>
+          </div>
         </div>
-      </div>
 
-      {/* Mobile quick-drawer controls */}
-      <div className={styles.mobileNav}>
-        <button
-          type="button"
-          className={styles.iconBtn}
-          onClick={() => setMobileDrawer("left")}
-        >
-          <PanelLeft size={14} />
-          {t("Inbox & Categories", "Inbox & Kategori")}
-        </button>
-        <button
-          type="button"
-          className={styles.iconBtn}
-          onClick={() => setMobileDrawer("right")}
-        >
-          <Sparkles size={14} />
-          {t("Priorities & Notes", "Prioritas & Catatan")}
-        </button>
+        <div className={styles.mobileNav}>
+          <ActionButton size="sm" className={styles.leftDrawerButton} aria-haspopup="dialog" onClick={() => setMobileDrawer("left")}>
+            <PanelLeft size={15} aria-hidden="true" />
+            {t("Inbox & categories", "Kotak masuk & kategori")}
+          </ActionButton>
+          <ActionButton size="sm" aria-haspopup="dialog" onClick={() => setMobileDrawer("right")}>
+            <Sparkles size={15} aria-hidden="true" />
+            {t("Priorities & notes", "Prioritas & catatan")}
+          </ActionButton>
+        </div>
       </div>
 
       {/* 3-Region Workspace */}
       <div className={gridClass}>
         {data.preferences.leftSidebarOpen && (
-          <aside className={`${styles.sidebarPanel} ${styles.sidebarPanelDesktop}`} aria-label={t("Planner navigation", "Navigasi planner")}>
-            <LeftSidebar
-              anchorDate={anchorDate}
-              todayStr={todayStr}
-              weekStartsOn={data.preferences.weekStartsOn}
-              locale={locale}
-              t={t}
-              categories={data.categories}
-              tasks={filteredTasks}
-              scheduledDatesSet={scheduledDatesSet}
-              onSelectDate={(d) => setAnchorDate(d)}
-              onJumpToday={() => setAnchorDate(todayStr)}
-              onQuickAddInboxTask={(title) =>
-                update((prev) => ({
-                  ...prev,
-                  tasks: [newTask({ title, dueDate: null }), ...prev.tasks],
-                }))
-              }
-              onScheduleTask={(tk) =>
-                handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
-              }
-              onEditTask={(tk) => setEditingTask(tk)}
-              onToggleCategory={(catId) =>
-                update((prev) => ({
-                  ...prev,
-                  categories: prev.categories.map((c) =>
-                    c.id === catId ? { ...c, visible: !c.visible } : c
-                  ),
-                }))
-              }
-              onAddCategory={(cat) =>
-                update((prev) => ({
-                  ...prev,
-                  categories: [...prev.categories, cat],
-                }))
-              }
-              onDeleteCategory={(catId) =>
-                update((prev) => ({
-                  ...prev,
-                  categories: prev.categories.filter((c) => c.id !== catId),
-                }))
-              }
-              onOpenCompleted={() => {
-                setFilterStatus("completed");
-                setView("agenda");
-              }}
-              onOpenSettings={() => setShowSettings(true)}
-            />
+          <aside className={`${styles.sidebarPanel} ${styles.leftSidebarDesktop}`} aria-label={t("Planner navigation", "Navigasi planner")}>
+            {leftSidebar}
           </aside>
         )}
 
-        <main className={styles.mainPanel}>
-          {isEmptyWorkspace ? (
+        <section
+          className={styles.mainPanel}
+          role="tabpanel"
+          id={`planner-panel-${view}`}
+          aria-labelledby={`planner-tab-${view}`}
+          tabIndex={0}
+        >
+          {isEmptyWorkspace && (
             <OnboardingHero
               t={t}
               onPlanFirstDay={() => setShowQuickAdd(true)}
               onExploreTemplates={() => setShowTemplates(true)}
               onTrySample={enterDemoMode}
             />
-          ) : view === "daily" || view === "weekly" ? (
+          )}
+          {view === "daily" || view === "weekly" ? (
             <TimelineView
               mode={view}
               anchorDate={anchorDate}
@@ -863,248 +889,38 @@ export function PlannerWorkspace() {
               onSelectOccurrence={(occ) => setEditingOcc(occ)}
             />
           )}
-        </main>
+        </section>
 
         {data.preferences.rightSidebarOpen && (
           <aside className={`${styles.sidebarPanel} ${styles.rightSidebarDesktop}`} aria-label={t("Day context", "Konteks harian")}>
-            <RightSidebar
-              anchorDate={anchorDate}
-              todayStr={todayStr}
-              locale={locale}
-              t={t}
-              tasks={filteredTasks}
-              categories={data.categories}
-              priorityIds={data.dailyPriorities[anchorDate] ?? []}
-              workload={workload}
-              noteContent={data.dailyNotes[anchorDate]?.content ?? ""}
-              onSetPriorities={(nextIds) =>
-                update((prev) => ({
-                  ...prev,
-                  dailyPriorities: {
-                    ...prev.dailyPriorities,
-                    [anchorDate]: nextIds.slice(0, 3),
-                  },
-                }))
-              }
-              onAddPriorityTask={(title) => {
-                const task = newTask({
-                  title,
-                  dueDate: anchorDate,
-                  priority: "high",
-                });
-                update((prev) => ({
-                  ...prev,
-                  tasks: [task, ...prev.tasks],
-                  dailyPriorities: {
-                    ...prev.dailyPriorities,
-                    [anchorDate]: [
-                      ...(prev.dailyPriorities[anchorDate] ?? []),
-                      task.id,
-                    ].slice(0, 3),
-                  },
-                }));
-              }}
-              onToggleTask={handleToggleTask}
-              onEditTask={(tk) => setEditingTask(tk)}
-              onUpdateNote={(content) =>
-                update((prev) => ({
-                  ...prev,
-                  dailyNotes: {
-                    ...prev.dailyNotes,
-                    [anchorDate]: {
-                      date: anchorDate,
-                      content,
-                      updatedAt: new Date().toISOString(),
-                    },
-                  },
-                }))
-              }
-              onScheduleTask={(tk) =>
-                handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
-              }
-            />
+            {rightSidebar}
           </aside>
         )}
       </div>
 
-      {/* Mobile Drawer Sheet */}
       {mobileDrawer !== "none" && (
-        <div className={styles.modalBackdrop} onClick={() => setMobileDrawer("none")}>
-          <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.sectionHeader}>
-              <strong>
-                {mobileDrawer === "left"
-                  ? t("Inbox & Categories", "Kotak Masuk & Kategori")
-                  : t("Priorities, Workload & Notes", "Prioritas, Beban Waktu & Catatan")}
-              </strong>
-              <button type="button" className={styles.iconBtn} onClick={() => setMobileDrawer("none")}>
-                <X size={15} />
-              </button>
-            </div>
-            {mobileDrawer === "left" ? (
-              <LeftSidebar
-                anchorDate={anchorDate}
-                todayStr={todayStr}
-                weekStartsOn={data.preferences.weekStartsOn}
-                locale={locale}
-                t={t}
-                categories={data.categories}
-                tasks={filteredTasks}
-                scheduledDatesSet={scheduledDatesSet}
-                onSelectDate={(d) => {
-                  setAnchorDate(d);
-                  setMobileDrawer("none");
-                }}
-                onJumpToday={() => {
-                  setAnchorDate(todayStr);
-                  setMobileDrawer("none");
-                }}
-                onQuickAddInboxTask={(title) =>
-                  update((prev) => ({
-                    ...prev,
-                    tasks: [newTask({ title, dueDate: null }), ...prev.tasks],
-                  }))
-                }
-                onScheduleTask={(tk) => handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)}
-                onEditTask={(tk) => setEditingTask(tk)}
-                onToggleCategory={(catId) =>
-                  update((prev) => ({
-                    ...prev,
-                    categories: prev.categories.map((c) =>
-                      c.id === catId ? { ...c, visible: !c.visible } : c
-                    ),
-                  }))
-                }
-                onAddCategory={(cat) =>
-                  update((prev) => ({
-                    ...prev,
-                    categories: [...prev.categories, cat],
-                  }))
-                }
-                onDeleteCategory={(catId) =>
-                  update((prev) => ({
-                    ...prev,
-                    categories: prev.categories.filter((c) => c.id !== catId),
-                  }))
-                }
-                onOpenCompleted={() => {
-                  setFilterStatus("completed");
-                  setView("agenda");
-                  setMobileDrawer("none");
-                }}
-                onOpenSettings={() => {
-                  setMobileDrawer("none");
-                  setShowSettings(true);
-                }}
-              />
-            ) : (
-              <RightSidebar
-                anchorDate={anchorDate}
-                todayStr={todayStr}
-                locale={locale}
-                t={t}
-                tasks={filteredTasks}
-                categories={data.categories}
-                priorityIds={data.dailyPriorities[anchorDate] ?? []}
-                workload={workload}
-                noteContent={data.dailyNotes[anchorDate]?.content ?? ""}
-                onSetPriorities={(nextIds) =>
-                  update((prev) => ({
-                    ...prev,
-                    dailyPriorities: {
-                      ...prev.dailyPriorities,
-                      [anchorDate]: nextIds.slice(0, 3),
-                    },
-                  }))
-                }
-                onAddPriorityTask={(title) => {
-                  const task = newTask({ title, dueDate: anchorDate, priority: "high" });
-                  update((prev) => ({
-                    ...prev,
-                    tasks: [task, ...prev.tasks],
-                    dailyPriorities: {
-                      ...prev.dailyPriorities,
-                      [anchorDate]: [
-                        ...(prev.dailyPriorities[anchorDate] ?? []),
-                        task.id,
-                      ].slice(0, 3),
-                    },
-                  }));
-                }}
-                onToggleTask={handleToggleTask}
-                onEditTask={(tk) => setEditingTask(tk)}
-                onUpdateNote={(content) =>
-                  update((prev) => ({
-                    ...prev,
-                    dailyNotes: {
-                      ...prev.dailyNotes,
-                      [anchorDate]: {
-                        date: anchorDate,
-                        content,
-                        updatedAt: new Date().toISOString(),
-                      },
-                    },
-                  }))
-                }
-                onScheduleTask={(tk) => handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)}
-              />
-            )}
-          </div>
-        </div>
+        <ModalDialog
+          open
+          onClose={() => setMobileDrawer("none")}
+          title={
+            mobileDrawer === "left"
+              ? t("Inbox & categories", "Kotak masuk & kategori")
+              : t("Priorities, workload & notes", "Prioritas, beban waktu & catatan")
+          }
+          maxWidth={520}
+        >
+          {mobileDrawer === "left" ? leftSidebar : rightSidebar}
+        </ModalDialog>
       )}
 
-      {/* Undo Snackbar */}
-      {undoLabel && (
-        <div
-          role="status"
-          style={{
-            position: "fixed",
-            bottom: 20,
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 70,
-            background: "var(--ink)",
-            color: BRAND_COLORS.surface,
-            padding: "10px 16px",
-            borderRadius: 999,
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            boxShadow: "var(--shadow-lg)",
-            fontSize: "0.85rem",
-            fontWeight: 600,
-          }}
-        >
-          <span>{undoLabel}</span>
-          <button
-            type="button"
-            onClick={undo}
-            style={{
-              background: "var(--palette-lime)",
-              color: "var(--ink)",
-              border: "none",
-              borderRadius: 999,
-              padding: "4px 10px",
-              fontWeight: 800,
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <RotateCcw size={12} />
-            {t("Undo", "Urungkan")}
-          </button>
-          <button
-            type="button"
-            onClick={dismissUndo}
-            aria-label={t("Dismiss", "Tutup")}
-            style={{ background: "none", border: "none", color: BRAND_COLORS.surface, cursor: "pointer" }}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <Snackbar
+        snackbar={undoLabel ? {
+          message: undoLabel,
+          variant: "info",
+          action: { label: t("Undo", "Urungkan"), onClick: undo },
+        } : null}
+        onDismiss={dismissUndo}
+      />
 
       {/* Modals */}
       {showQuickAdd && (
@@ -1295,15 +1111,14 @@ export function PlannerWorkspace() {
         />
       )}
 
-      {/* Supporting SEO Content */}
-      <section className={styles.seoSection} aria-label={t("About Daily & Weekly Planner", "Tentang Planner Harian & Mingguan")}>
-        {i18n.planner.seoSections.map((sec) => (
-          <article key={sec.title} className={styles.seoCard}>
-            <h2>{sec.title}</h2>
-            <p>{sec.body}</p>
-          </article>
-        ))}
-      </section>
+      <ToolFaq
+        className={styles.faq}
+        title={t("Planner Q&A", "Tanya jawab Planner")}
+        items={i18n.planner.seoSections.map(({ title, body }) => ({
+          question: title,
+          answer: body,
+        }))}
+      />
     </div>
   );
 }

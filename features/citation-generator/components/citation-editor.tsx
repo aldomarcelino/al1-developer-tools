@@ -99,6 +99,7 @@ export function CitationEditor({
   return (
     <div className={styles.editorFields}>
       <TextField
+variant="basic"
         ref={titleRef}
         name="citation-title"
         label={c.sourceTitle}
@@ -112,6 +113,7 @@ export function CitationEditor({
         <div className={styles.selectField}>
           <span>{c.sourceType}</span>
           <SearchableSelect
+variant="basic"
             ariaLabel={c.sourceType}
             value={item.type}
             onChange={(type) => onChange({ ...item, type })}
@@ -119,6 +121,7 @@ export function CitationEditor({
           />
         </div>
         <TextField
+variant="basic"
           name="citation-year"
           label={c.publicationYear}
           placeholder={c.yearPlaceholder}
@@ -177,6 +180,7 @@ export function CitationEditor({
               </label>
               {isLiteral ? (
                 <TextField
+variant="basic"
                   name={`citation-author-${index}-name`}
                   label={c.nameAsPublished}
                   value={author.literal ?? ""}
@@ -188,6 +192,7 @@ export function CitationEditor({
               ) : (
                 <div className={styles.grid2}>
                   <TextField
+variant="basic"
                     name={`citation-author-${index}-given`}
                     label={c.givenName}
                     value={author.given ?? ""}
@@ -196,6 +201,7 @@ export function CitationEditor({
                     }
                   />
                   <TextField
+variant="basic"
                     name={`citation-author-${index}-family`}
                     label={c.familyName}
                     value={author.family ?? ""}
@@ -218,6 +224,7 @@ export function CitationEditor({
         </ActionButton>
       </fieldset>
       <TextField
+variant="basic"
         name="citation-venue"
         label={venueLabel}
         value={item[venue] ?? ""}
@@ -229,6 +236,7 @@ export function CitationEditor({
         <div className={styles.editorFields}>
           <div className={styles.grid2}>
             <TextField
+variant="basic"
               name="citation-doi"
               label="DOI"
               placeholder="10.1038/…"
@@ -244,6 +252,7 @@ export function CitationEditor({
               }}
             />
             <TextField
+variant="basic"
               name="citation-url"
               label="URL"
               type="url"
@@ -267,6 +276,7 @@ export function CitationEditor({
               ] as const
             ).map(([key, label]) => (
               <TextField
+variant="basic"
                 key={key}
                 name={`citation-${key}`}
                 label={label}

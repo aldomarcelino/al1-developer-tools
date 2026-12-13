@@ -545,16 +545,27 @@ export const toolGuides = {
     result:
       "1970-01-01T00:00:00.000Z in UTC. Its local calendar date and time depend on the timezone.",
   },
+  "holiday-leave-planner": {
+    steps: [
+      "Choose a country, region, year, and working schedule.",
+      "Explore holidays or enter your leave allowance to find useful dates.",
+      "Save the vacations you want and export the plan to your calendar.",
+    ],
+    example: "Find a long weekend that uses at most one day of annual leave.",
+    result: "Each result lists consecutive days away, holidays, and the exact working date to request.",
+    related: ["date-calculator", "planner", "timezone-planner"],
+  },
   "date-calculator": {
     steps: [
-      "Choose a date difference or add/subtract operation.",
-      "Enter dates and select calendar or Monday–Friday business days.",
-      "Check endpoint inclusion and copy the calculated result.",
+      "Choose date difference or add/subtract days.",
+      "Open working day settings to choose a country, set your working week, or include either endpoint.",
+      "Review the exclusions and copy the result.",
     ],
     example:
-      "Calendar difference from 2026-01-01 to 2026-01-08, without including both endpoints.",
+      "Add one business day to 23 December 2026 using Indonesia’s calendar with Cuti Bersama excluded.",
     result:
-      "7 calendar days. Business-day calculations exclude weekends but do not exclude public holidays.",
+      "28 December 2026. The offset skips Cuti Bersama on 24 December, Christmas Day, and the weekend.",
+    related: ["holiday-leave-planner", "planner", "timezone-planner"],
   },
   "timezone-planner": {
     steps: [

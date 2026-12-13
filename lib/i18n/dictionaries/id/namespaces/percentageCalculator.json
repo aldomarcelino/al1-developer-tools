@@ -14,6 +14,9 @@
   "copy": "Salin hasil",
   "tryExample": "Coba contoh",
   "clear": "Hapus",
+  "clearedNotice": "Input dihapus.",
+  "inputsHeading": "Nilai Input",
+  "formulaLabel": "Rumus",
   "hint": "Gunakan titik untuk angka desimal. Hasil langsung diperbarui dengan hingga 12 angka penting.",
   "fields": {
     "of": [

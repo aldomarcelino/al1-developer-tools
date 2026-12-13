@@ -521,6 +521,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   // Stopwatch
   const stopwatchStartPause = useCallback(() => {
+    if (state.settings.stopwatchTickEnabled) unlockAudioOnGesture();
     const now = Date.now();
     commit((prev) => ({
       ...prev,
@@ -529,7 +530,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
           ? pauseStopwatch(prev.stopwatch, now)
           : startStopwatch(prev.stopwatch, now),
     }));
-  }, [commit]);
+  }, [commit, state.settings.stopwatchTickEnabled]);
 
   const stopwatchReset = useCallback(() => {
     commit((prev) => ({

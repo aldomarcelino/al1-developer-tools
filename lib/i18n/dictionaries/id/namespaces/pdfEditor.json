@@ -1,4 +1,7 @@
 {
+  "pagesPanel": "Halaman",
+  "jumpToPage": "Ke halaman {page}",
+  "fitPage": "Sesuaikan halaman",
   "hand": "Geser dokumen",
   "handHint": "Seret untuk menggeser tampilan dokumen.",
   "select": "Pilih",

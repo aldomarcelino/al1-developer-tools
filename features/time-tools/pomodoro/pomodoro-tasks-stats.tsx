@@ -1,5 +1,8 @@
 "use client";
 
+import { ActionButton } from "@/components/ui/action-button";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
 import {
   BarChart3,
@@ -154,12 +157,14 @@ export function PomodoroTasksStats() {
       {tab === "tasks" && (
         <div className={styles.stackGap}>
           <form className={styles.taskForm} onSubmit={handleAddTask}>
-            <input
+            <TextField
               type="text"
+              variant="basic"
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
+              aria-label={isIndonesian ? "Nama tugas" : "Task name"}
               placeholder={isIndonesian ? "Tugas yang ingin dikerjakan…" : "What are you working on?"}
-              className={styles.taskInput}
+              fieldClassName={styles.taskNameField}
             />
             <NumberInput
               min={1}
@@ -169,9 +174,9 @@ export function PomodoroTasksStats() {
               aria-label={isIndonesian ? "Estimasi sesi" : "Estimated sessions"}
               className={styles.taskEstInput}
             />
-            <button type="submit" className={styles.pillBtn}>
+            <ActionButton type="submit" size="sm">
               <Plus size={14} /> {isIndonesian ? "Tambah" : "Add"}
-            </button>
+            </ActionButton>
           </form>
 
           {state.pomodoroTasks.length === 0 ? (
@@ -225,14 +230,13 @@ export function PomodoroTasksStats() {
               </ul>
               {state.pomodoroTasks.some((t) => t.completed) && (
                 <div className={styles.rightRow}>
-                  <button
-                    type="button"
-                    className={styles.pillBtn}
+                  <ActionButton
+                    size="sm"
                     onClick={clearCompletedPomodoroTasks}
                   >
                     <Check size={13} />{" "}
                     {isIndonesian ? "Bersihkan yang selesai" : "Clear completed"}
-                  </button>
+                  </ActionButton>
                 </div>
               )}
             </>
@@ -243,18 +247,21 @@ export function PomodoroTasksStats() {
       {tab === "stats" && (
         <div className={styles.stackGap}>
           <div className={styles.statsSummaryGrid}>
-            <div className={styles.statBox}>
-              <strong>{stats.todayMinutes} {isIndonesian ? "mnt" : "min"}</strong>
-              <span>{isIndonesian ? "Fokus hari ini" : "Focus today"}</span>
-            </div>
-            <div className={styles.statBox}>
-              <strong>{stats.todaySessions}</strong>
-              <span>{isIndonesian ? "Sesi selesai" : "Completed today"}</span>
-            </div>
-            <div className={styles.statBox}>
-              <strong>{stats.completedTasks}</strong>
-              <span>{isIndonesian ? "Tugas selesai" : "Tasks done"}</span>
-            </div>
+            <StatTile
+              tone="orange"
+              label={isIndonesian ? "Fokus hari ini" : "Focus today"}
+              value={`${stats.todayMinutes} ${isIndonesian ? "mnt" : "min"}`}
+            />
+            <StatTile
+              tone="lilac"
+              label={isIndonesian ? "Sesi selesai" : "Completed today"}
+              value={stats.todaySessions}
+            />
+            <StatTile
+              tone="mint"
+              label={isIndonesian ? "Tugas selesai" : "Tasks done"}
+              value={stats.completedTasks}
+            />
           </div>
 
           <div className={styles.weekChart} aria-label={isIndonesian ? "Grafik fokus mingguan" : "Weekly focus chart"}>
@@ -276,17 +283,16 @@ export function PomodoroTasksStats() {
           </div>
 
           <div className={styles.rightRow}>
-            <button type="button" className={styles.pillBtn} onClick={exportHistoryCsv}>
+            <ActionButton size="sm" onClick={exportHistoryCsv}>
               <Download size={13} /> CSV
-            </button>
+            </ActionButton>
             {state.focusHistory.length > 0 && (
-              <button
-                type="button"
-                className={styles.pillBtn}
+              <ActionButton
+                size="sm"
                 onClick={() => setConfirmClearStats(true)}
               >
                 <Trash2 size={13} /> {isIndonesian ? "Reset statistik" : "Reset stats"}
-              </button>
+              </ActionButton>
             )}
           </div>
         </div>
@@ -304,16 +310,14 @@ export function PomodoroTasksStats() {
                 ["ocean", isIndonesian ? "Ombak Laut" : "Ocean Waves"],
               ] as const
             ).map(([id, label]) => (
-              <button
+              <ActionButton
                 key={id}
-                type="button"
-                className={`${styles.presetCard} ${
-                  state.settings.ambientSound === id ? styles.presetCardActive : ""
-                }`}
+                className={styles.presetCard}
+                aria-pressed={state.settings.ambientSound === id}
                 onClick={() => handleAmbientSelect(id)}
               >
                 <strong>{label}</strong>
-              </button>
+              </ActionButton>
             ))}
           </div>
           <label className={styles.fieldCol}>

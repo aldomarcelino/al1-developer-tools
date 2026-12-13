@@ -28,7 +28,12 @@
     "voiceLabel": "Voice:",
     "voiceAria": "Select voice reader",
     "speedLabel": "Speed:",
-    "pitchLabel": "Pitch:"
+    "pitchLabel": "Pitch:",
+    "resetSettings": "Reset",
+    "loadSample": "Load Sample",
+    "speakingStatus": "Speaking",
+    "pausedStatus": "Paused",
+    "sampleText": "Welcome to Ramupod Text-to-Speech. Type or paste any article, script, or study notes here, choose your preferred voice, and adjust the speed or pitch to listen comfortably."
   },
   "editor": {
     "noTextCopy": "No text to copy.",
@@ -69,6 +74,8 @@
     "ttsSuffix": " (Reader)",
     "modeAria": "Voice Studio Mode",
     "langLabel": "Language:",
-    "langAria": "Dictation and voice reading language"
+    "langAria": "Dictation and voice reading language",
+    "langSearchPlaceholder": "Search language...",
+    "langEmpty": "No matching language."
   }
 }

@@ -1,18 +1,16 @@
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-/* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser without server image optimization. */
 "use client";
+/* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser without server image optimization. */
 
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
-  AlertTriangle,
   Barcode as BarcodeIcon,
   Check,
   CheckCircle2,
   Copy,
   Download,
   Maximize2,
-  Minimize2,
   Moon,
   Printer,
   RotateCcw,
@@ -49,7 +47,11 @@ import { RangeInput } from "@/components/ui/range-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
@@ -61,8 +63,19 @@ import styles from "../styles.module.css";
 type WorkspaceMode = "single" | "bulk" | "labels";
 
 const PREFS_STORAGE_KEY = "ramupod-barcode-prefs";
-const FG_SWATCHES = [BRAND_COLORS.ink, BRAND_COLORS.ink, BRAND_COLORS.lilac, BRAND_COLORS.success, BRAND_COLORS.error];
-const BG_SWATCHES = [BRAND_COLORS.surface, BRAND_COLORS.lilac, BRAND_COLORS.lime, BRAND_COLORS.green];
+const FG_SWATCHES = [
+  BRAND_COLORS.ink,
+  BRAND_COLORS.orange,
+  BRAND_COLORS.lilac,
+  BRAND_COLORS.success,
+  BRAND_COLORS.error,
+];
+const BG_SWATCHES = [
+  BRAND_COLORS.surface,
+  BRAND_COLORS.lilac,
+  BRAND_COLORS.lime,
+  BRAND_COLORS.green,
+];
 
 export function BarcodeWorkspace() {
   const { t } = useI18n();
@@ -260,18 +273,20 @@ export function BarcodeWorkspace() {
             <div className={styles.field}>
               <span className={styles.label}>{c.formatCategory}</span>
               <div className={styles.categoryPills} role="group" aria-label={c.categoryAria}>
-                <button
-                  type="button"
-                  className={`${styles.categoryPill} ${categoryFilter === "all" ? styles.categoryPillActive : ""}`}
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  active={categoryFilter === "all"}
                   onClick={() => setCategoryFilter("all")}
                 >
                   {c.allCategories}
-                </button>
+                </ActionButton>
                 {(Object.keys(BARCODE_CATEGORY_LABELS) as BarcodeCategory[]).map((cat) => (
-                  <button
+                  <ActionButton
                     key={cat}
-                    type="button"
-                    className={`${styles.categoryPill} ${categoryFilter === cat ? styles.categoryPillActive : ""}`}
+                    size="sm"
+                    variant="secondary"
+                    active={categoryFilter === cat}
                     onClick={() => {
                       setCategoryFilter(cat);
                       const first = BARCODE_FORMATS.find((f) => f.category === cat);
@@ -281,12 +296,13 @@ export function BarcodeWorkspace() {
                     }}
                   >
                     {BARCODE_CATEGORY_LABELS[cat]}
-                  </button>
+                  </ActionButton>
                 ))}
               </div>
             </div>
 
             <CustomSelect
+              variant="basic"
               label={c.barcodeFormat}
               layout="stacked"
               value={formatId}
@@ -323,11 +339,13 @@ export function BarcodeWorkspace() {
                 <span className={styles.counter}>{c.charCount.replace("{n}", String(value.length))}</span>
               </div>
               <div className={styles.inputRow}>
-                <input
+                <TextField
+                  variant="basic"
+                  mono
                   id="barcode-content-input"
                   type="text"
+                  fieldClassName={styles.primaryBtnGrow}
                   inputMode={currentFormat.numericOnly ? "numeric" : "text"}
-                  className={`${styles.textInput} ${!isValid ? styles.textInputInvalid : ""}`}
                   value={value}
                   placeholder={currentFormat.placeholder}
                   onChange={(e) => setValue(e.target.value)}
@@ -370,10 +388,11 @@ export function BarcodeWorkspace() {
               )}
 
               {!isValid && (
-                <div id="barcode-error-msg" className={styles.errorBox} role="alert">
-                  <AlertCircle size={16} style={{ flex: "none", marginTop: "2px" }} />
-                  <span>{"error" in rendered ? rendered.error : ""}</span>
-                </div>
+                <Alert variant="error">
+                  <span id="barcode-error-msg">
+                    {"error" in rendered ? rendered.error : ""}
+                  </span>
+                </Alert>
               )}
             </div>
 
@@ -560,6 +579,7 @@ export function BarcodeWorkspace() {
                     </div>
 
                     <CustomSelect
+                      variant="basic"
                       label={c.textAlignment}
                       layout="stacked"
                       value={appearance.textAlign}
@@ -573,6 +593,7 @@ export function BarcodeWorkspace() {
                     />
 
                     <CustomSelect
+                      variant="basic"
                       label={c.textPosition}
                       layout="stacked"
                       disabled={!currentFormat.supportsTextPosition}
@@ -688,35 +709,24 @@ export function BarcodeWorkspace() {
               </div>
 
               <div className={styles.metaStrip}>
-                <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>{c.dimensions}</span>
-                  <span className={styles.metaValue}>
-                    {isValid ? `${rendered.width} × ${rendered.height} px` : "—"}
-                  </span>
-                </div>
-                <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>{c.formatLabel}</span>
-                  <span className={styles.metaValue}>{currentFormat.shortName}</span>
-                </div>
-                <div className={styles.metaCell}>
-                  <span className={styles.metaLabel}>{c.statusLabel}</span>
-                  <span
-                    className={`${styles.metaValue} ${
-                      isValid ? styles.statusValid : styles.statusInvalid
-                    }`}
-                  >
-                    {isValid ? c.valid : c.invalid}
-                  </span>
-                </div>
+                <StatTile
+                  label={c.dimensions}
+                  value={isValid ? `${rendered.width} × ${rendered.height} px` : "—"}
+                />
+                <StatTile label={c.formatLabel} value={currentFormat.shortName} tone="lilac" />
+                <StatTile
+                  label={c.statusLabel}
+                  value={isValid ? c.valid : c.invalid}
+                  tone={isValid ? "mint" : "orange"}
+                />
               </div>
 
               {reliabilityWarnings.length > 0 && (
                 <div className={styles.field} style={{ gap: "6px" }}>
                   {reliabilityWarnings.map((warn, i) => (
-                    <div key={i} className={styles.warningBox}>
-                      <AlertTriangle size={15} style={{ flex: "none", marginTop: "2px" }} />
-                      <span>{warn}</span>
-                    </div>
+                    <Alert key={i} variant="warning">
+                      {warn}
+                    </Alert>
                   ))}
                 </div>
               )}
@@ -724,20 +734,17 @@ export function BarcodeWorkspace() {
               {/* Download & Export */}
               <div className={`${styles.exportBox} ${styles.noPrint}`}>
                 <div className={styles.controlsGrid3}>
-                  <div className={styles.field}>
-                    <label className={styles.label} htmlFor="export-filename">
-                      {c.filename}
-                    </label>
-                    <input
-                      id="export-filename"
-                      type="text"
-                      className={styles.textInput}
-                      value={filename}
-                      onChange={(e) => setFilename(e.target.value)}
-                      placeholder="barcode"
-                    />
-                  </div>
+                  <TextField
+                    variant="basic"
+                    mono
+                    id="export-filename"
+                    label={c.filename}
+                    value={filename}
+                    onChange={(e) => setFilename(e.target.value)}
+                    placeholder="barcode"
+                  />
                   <CustomSelect
+                    variant="basic"
                     label={c.formatLabel}
                     layout="stacked"
                     value={exportFormat}
@@ -745,6 +752,7 @@ export function BarcodeWorkspace() {
                     options={[...c.exportFormatOptions]}
                   />
                   <CustomSelect
+                    variant="basic"
                     label={c.resolution}
                     layout="stacked"
                     disabled={exportFormat === "svg" || exportFormat === "pdf"}
@@ -812,39 +820,29 @@ export function BarcodeWorkspace() {
 
       <BarcodeGuide activeFormat={formatId} onUseFormat={handleUseFormatFromGuide} />
 
-      {/* Fullscreen Preview Overlay */}
-      {fullscreen && svgDataUrl && (
-        <div
-          className={`${styles.fullscreenOverlay} ${styles.noPrint}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label={c.fullscreenAria}
-          onClick={() => setFullscreen(false)}
-        >
-          <div className={styles.fullscreenCard} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.panelHeader}>
-              <h3 className={styles.panelTitle}>
-                {currentFormat.name} — {rendered.validation.normalizedValue}
-              </h3>
-              <ActionButton size="sm" iconOnly title={c.closeFullscreen} onClick={() => setFullscreen(false)}>
-                <Minimize2 size={16} />
-              </ActionButton>
-            </div>
-            <div
-              className={`${styles.previewStage} ${
-                previewSurface === "light" ? styles.previewStageLight : styles.previewStageDark
-              }`}
-              style={{ minHeight: "360px" }}
-            >
-              <img
-                src={svgDataUrl}
-                alt={c.fullscreenAlt.replace("{name}", currentFormat.name)}
-                style={{ width: "min(100%, 640px)", height: "auto" }}
-              />
-            </div>
+      {/* Fullscreen Preview Modal */}
+      <ModalDialog
+        open={Boolean(fullscreen && svgDataUrl)}
+        onClose={() => setFullscreen(false)}
+        title={`${currentFormat.name} — ${rendered.validation.normalizedValue}`}
+        ariaLabel={c.fullscreenAria}
+        maxWidth={880}
+      >
+        {svgDataUrl && (
+          <div
+            className={`${styles.previewStage} ${
+              previewSurface === "light" ? styles.previewStageLight : styles.previewStageDark
+            }`}
+            style={{ minHeight: "360px" }}
+          >
+            <img
+              src={svgDataUrl}
+              alt={c.fullscreenAlt.replace("{name}", currentFormat.name)}
+              style={{ width: "min(100%, 640px)", height: "auto" }}
+            />
           </div>
-        </div>
-      )}
+        )}
+      </ModalDialog>
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </main>

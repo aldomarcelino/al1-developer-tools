@@ -2121,6 +2121,32 @@
     "status": "available"
   },
   {
+    "slug": "holiday-leave-planner",
+    "name": "Holiday & Leave Planner",
+    "description": "Explore public holidays by country, find long weekends, and build an annual leave plan.",
+    "highlights": [
+      "Holiday Calendar",
+      "Leave Optimizer",
+      "Long Weekends"
+    ],
+    "keywords": [
+      "public holidays by country",
+      "holiday calendar",
+      "long weekend finder",
+      "annual leave optimizer",
+      "holiday comparison",
+      "kalender libur nasional",
+      "kalender cuti bersama",
+      "rekomendasi cuti",
+      "cara memaksimalkan cuti tahunan",
+      "libur panjang"
+    ],
+    "category": "Utilities",
+    "icon": "calendar",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "date-calculator",
     "name": "Date Calculator",
     "description": "Calculate date differences, add or subtract days, and count weekday business days.",

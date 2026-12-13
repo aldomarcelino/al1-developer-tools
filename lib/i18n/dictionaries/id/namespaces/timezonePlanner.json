@@ -34,5 +34,20 @@
   "dayDiffLaterOne": "{abs} hari lebih lambat",
   "dayDiffLaterMany": "{abs} hari lebih lambat",
   "shareSubtitleOne": "Ringkasan untuk {n} kota sekaligus. Siap ditempel ke undangan kalender atau chat.",
-  "shareSubtitleMany": "Ringkasan untuk {n} kota sekaligus. Siap ditempel ke undangan kalender atau chat."
+  "shareSubtitleMany": "Ringkasan untuk {n} kota sekaligus. Siap ditempel ke undangan kalender atau chat.",
+  "universalTimeLabel": "Waktu universal (UTC)",
+  "comparingTimes": "Membandingkan waktu…",
+  "chooseDatePrompt": "Pilih tanggal dan waktu untuk membandingkan kota.",
+  "cityAddedMsg": "{city} ditambahkan.",
+  "cityRemovedMsg": "{city} dihapus.",
+  "summaryFormatAria": "Format ringkasan",
+  "formatReadable": "Ringkas",
+  "formatChat": "Chat",
+  "formatCompact": "Padat",
+  "meetingTitleLabel": "Judul pertemuan (opsional)",
+  "meetingTitlePlaceholder": "mis. Weekly Sync",
+  "downloadIcs": "Unduh .ics",
+  "icsDownloaded": "Undangan kalender (.ics) diunduh.",
+  "searchCityPlaceholder": "Cari kota atau zona waktu…",
+  "noCityFound": "Kota atau zona waktu tidak ditemukan."
 }

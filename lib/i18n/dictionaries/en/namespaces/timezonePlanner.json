@@ -34,5 +34,20 @@
   "dayDiffLaterOne": "{abs} day later",
   "dayDiffLaterMany": "{abs} days later",
   "shareSubtitleOne": "One summary for all {n} city. Ready to paste into your invite or chat.",
-  "shareSubtitleMany": "One summary for all {n} cities. Ready to paste into your invite or chat."
+  "shareSubtitleMany": "One summary for all {n} cities. Ready to paste into your invite or chat.",
+  "universalTimeLabel": "Universal time (UTC)",
+  "comparingTimes": "Comparing times…",
+  "chooseDatePrompt": "Choose a date and time to compare cities.",
+  "cityAddedMsg": "Added {city}.",
+  "cityRemovedMsg": "Removed {city}.",
+  "summaryFormatAria": "Summary format",
+  "formatReadable": "Readable",
+  "formatChat": "Chat",
+  "formatCompact": "Compact",
+  "meetingTitleLabel": "Meeting title (optional)",
+  "meetingTitlePlaceholder": "e.g. Weekly Sync",
+  "downloadIcs": "Download .ics",
+  "icsDownloaded": "Calendar invite (.ics) downloaded.",
+  "searchCityPlaceholder": "Search city or timezone…",
+  "noCityFound": "No matching city or timezone."
 }

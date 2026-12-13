@@ -353,6 +353,10 @@
 }
 
 /* Sizes */
+.segmented-tabs-container.size-lg .segmented-tab-btn {
+  min-height: 36px;
+}
+
 .segmented-tabs-container.size-sm {
   padding: 2px;
 }

@@ -14,6 +14,9 @@
   "copy": "Copy result",
   "tryExample": "Try example",
   "clear": "Clear",
+  "clearedNotice": "Inputs cleared.",
+  "inputsHeading": "Values",
+  "formulaLabel": "Formula",
   "hint": "Use a dot for decimals. Results update as you type and display up to 12 significant digits.",
   "fields": {
     "of": [

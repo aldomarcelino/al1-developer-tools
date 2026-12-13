@@ -547,6 +547,7 @@ export function CitationWorkspace() {
       <div className={styles.selectField}>
         <span>{c.citationStyle}</span>
         <SearchableSelect
+variant="basic"
           ariaLabel={c.citationStyle}
           value={project.styleId}
           options={picks}
@@ -554,6 +555,7 @@ export function CitationWorkspace() {
         />
       </div>
       <CustomSelect
+variant="basic"
         label={c.citationLanguage}
         layout="stacked"
         value={project.locale}
@@ -579,7 +581,6 @@ export function CitationWorkspace() {
           toolSlug="citation-generator"
           icon={<Quote size={21} aria-hidden="true" />}
         />
-        <p>{c.toolSubtitle}</p>
       </header>
       <div className={styles.workspaceBar}>
         <SegmentedTabs
@@ -628,6 +629,7 @@ export function CitationWorkspace() {
               aria-busy={lookingUp}
             >
               <TextField
+variant="basic"
                 ref={lookupRef}
                 name="citation-lookup"
                 label={c.lookupLabel}
@@ -826,6 +828,7 @@ export function CitationWorkspace() {
           >
             <form className={styles.editorFields} onSubmit={importEntries}>
               <TextAreaField
+variant="basic"
                 ref={importRef}
                 name="bibliography-import"
                 label={c.importLabel}
@@ -851,6 +854,7 @@ export function CitationWorkspace() {
               aria-busy={bulkLoading}
             >
               <TextAreaField
+variant="basic"
                 ref={bulkRef}
                 name="bibliography-dois"
                 label={c.doisLabel}
@@ -923,6 +927,7 @@ export function CitationWorkspace() {
                   {formSettings}
                   <div className={styles.exportGroup}>
                     <CustomSelect
+variant="basic"
                       label={c.exportFormat}
                       layout="stacked"
                       value={exportFormat}
@@ -941,6 +946,7 @@ export function CitationWorkspace() {
                 </div>
                 <div className={styles.filters}>
                   <TextField
+variant="basic"
                     name="reference-search"
                     type="search"
                     label={c.searchRefs}
@@ -949,6 +955,7 @@ export function CitationWorkspace() {
                     onChange={(event) => setBibSearch(event.target.value)}
                   />
                   <CustomSelect
+variant="basic"
                     label={c.sourceType}
                     layout="stacked"
                     value={bibTypeFilter}
@@ -960,6 +967,7 @@ export function CitationWorkspace() {
                   />
                   {chapters.length > 0 && (
                     <CustomSelect
+variant="basic"
                       label={c.chapterOrTag}
                       layout="stacked"
                       value={activeChapter}
@@ -1138,6 +1146,7 @@ export function CitationWorkspace() {
                 </ActionButton>
               ))}
               <TextField
+variant="basic"
                 name="project-name"
                 label={c.activeProjectName}
                 value={project.name}

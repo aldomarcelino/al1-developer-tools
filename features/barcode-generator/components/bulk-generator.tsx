@@ -1,6 +1,7 @@
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-/* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
 "use client";
+/* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
+
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 
 import React, { useMemo, useState } from "react";
 import {

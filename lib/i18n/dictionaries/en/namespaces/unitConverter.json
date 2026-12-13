@@ -17,6 +17,10 @@
   "copyLabel": "Copy conversion result",
   "copied": "Result copied.",
   "copyFailed": "Could not copy. Select the result to copy manually.",
+  "reset": "Reset",
+  "resetNotice": "Reset converter to defaults",
+  "allUnitsTitle": "All {category} conversions",
+  "copyUnitLabel": "Copy {unit} value",
   "precision": "Display: up to 15 significant digits. Copy retains JavaScript number precision.",
   "invalid": "Conversion failed.",
   "errors": {

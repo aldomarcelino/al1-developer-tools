@@ -728,6 +728,22 @@
 :global(.notes-list):where(.scope, .scope *) {
   max-height: 610px;
 }
+@media (min-width: 641px) {
+  :global(.notes-list-pane):where(.scope, .scope *) {
+    --notes-sticky-offset: 80px;
+    position: sticky;
+    top: var(--notes-sticky-offset);
+    align-self: start;
+    height: calc(100dvh - var(--notes-sticky-offset) - 16px);
+  }
+  :global(.notes-list-pane > :not(.notes-list)):where(.scope, .scope *) {
+    flex-shrink: 0;
+  }
+  :global(.notes-list):where(.scope, .scope *) {
+    min-height: 0;
+    max-height: none;
+  }
+}
 :global(.notes-list-item):where(.scope, .scope *) {
   gap: 10px;
   padding: 14px 12px 10px;

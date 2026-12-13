@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { Gift, Plus, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import {
   BENEFIT_KEYS,
@@ -97,49 +102,54 @@ export function BenefitsPrioritiesSection({
                       };
                       return (
                         <td key={offer.id}>
-                          <div style={{ display: "flex", gap: "6px", alignItems: "center", minWidth: "150px" }}>
-                            <select
-                              className={local.select}
+                          <div style={{ display: "flex", gap: "6px", alignItems: "center", minWidth: "160px" }}>
+                            <CustomSelect
+                              variant="basic"
+                              ariaLabel={label}
                               value={entry.status}
-                              onChange={(e) =>
+                              onChange={(val) =>
                                 onUpdateOffer({
                                   ...offer,
                                   benefits: {
                                     ...offer.benefits,
                                     [key]: {
                                       ...entry,
-                                      status: e.target.value as BenefitStatus,
+                                      status: val as BenefitStatus,
                                     },
                                   },
                                 })
                               }
-                            >
-                              <option value="unknown">{copy.benUnknown}</option>
-                              <option value="available">{copy.benAvailable}</option>
-                              <option value="unavailable">{copy.benUnavailable}</option>
-                            </select>
+                              options={[
+                                { value: "unknown", label: copy.benUnknown },
+                                { value: "available", label: copy.benAvailable },
+                                { value: "unavailable", label: copy.benUnavailable },
+                              ]}
+                            />
                             {entry.status === "available" && (
-                              <input
-                                type="number"
-                                min={0}
-                                placeholder={copy.annualValShort}
-                                className={`${local.input} ${local.inputMono}`}
-                                style={{ width: "92px" }}
-                                value={entry.estimatedAnnualValue ?? ""}
-                                onChange={(e) =>
-                                  onUpdateOffer({
-                                    ...offer,
-                                    benefits: {
-                                      ...offer.benefits,
-                                      [key]: {
-                                        ...entry,
-                                        estimatedAnnualValue:
-                                          e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                              <div style={{ width: "100px", flexShrink: 0 }}>
+                                <TextField
+                                  variant="basic"
+                                  mono
+                                  type="number"
+                                  min={0}
+                                  placeholder={copy.annualValShort}
+                                  aria-label={copy.annualValShort}
+                                  value={entry.estimatedAnnualValue ?? ""}
+                                  onChange={(e) =>
+                                    onUpdateOffer({
+                                      ...offer,
+                                      benefits: {
+                                        ...offer.benefits,
+                                        [key]: {
+                                          ...entry,
+                                          estimatedAnnualValue:
+                                            e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                                        },
                                       },
-                                    },
-                                  })
-                                }
-                              />
+                                    })
+                                  }
+                                />
+                              </div>
                             )}
                           </div>
                         </td>
@@ -161,23 +171,24 @@ export function BenefitsPrioritiesSection({
             {copy.prioritiesTitle}
           </h2>
           <div className={local.controlRow}>
-            <select
-              className={local.select}
-              style={{ width: "auto" }}
+            <CustomSelect
+              variant="basic"
               value={preset}
-              onChange={(e) => applyPreset(e.target.value as PriorityPresetId)}
-              aria-label={copy.priorityPresetLabel}
-            >
-              <option value="balanced">{copy.presetBalanced}</option>
-              <option value="maximize-income">{copy.presetMaxIncome}</option>
-              <option value="career-growth">{copy.presetCareerGrowth}</option>
-              <option value="work-life-balance">{copy.presetWorkLife}</option>
-              <option value="family-stability">{copy.presetFamily}</option>
-              <option value="remote-first">{copy.presetRemoteFirst}</option>
-            </select>
-            <button
+              onChange={(val) => applyPreset(val as PriorityPresetId)}
+              ariaLabel={copy.priorityPresetLabel}
+              options={[
+                { value: "balanced", label: copy.presetBalanced },
+                { value: "maximize-income", label: copy.presetMaxIncome },
+                { value: "career-growth", label: copy.presetCareerGrowth },
+                { value: "work-life-balance", label: copy.presetWorkLife },
+                { value: "family-stability", label: copy.presetFamily },
+                { value: "remote-first", label: copy.presetRemoteFirst },
+              ]}
+            />
+            <ActionButton
               type="button"
-              className={local.btnSmall}
+              size="sm"
+              variant="secondary"
               onClick={() => {
                 setPreset("balanced");
                 onUpdatePriorities(createDefaultPriorities());
@@ -185,7 +196,7 @@ export function BenefitsPrioritiesSection({
             >
               <RotateCcw size={13} />
               {copy.resetWeights}
-            </button>
+            </ActionButton>
           </div>
         </div>
 
@@ -206,9 +217,8 @@ export function BenefitsPrioritiesSection({
               {priorities.map((cat, cIdx) => (
                 <tr key={cat.id}>
                   <td>
-                    <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
-                      <input
-                        type="checkbox"
+                    <label className={local.checkLabel}>
+                      <Checkbox
                         checked={cat.enabled}
                         onChange={(e) => {
                           const next = [...priorities];
@@ -227,13 +237,13 @@ export function BenefitsPrioritiesSection({
                     </label>
                   </td>
                   <td>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <input
-                        type="range"
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: "120px" }}>
+                      <RangeInput
                         min={1}
                         max={10}
                         value={cat.weight}
                         disabled={!cat.enabled}
+                        aria-label={getCategoryLabel(cat)}
                         onChange={(e) => {
                           const next = [...priorities];
                           next[cIdx] = { ...cat, weight: Number(e.target.value) };
@@ -257,29 +267,31 @@ export function BenefitsPrioritiesSection({
                     const rating = offer.priorityRatings[cat.id];
                     return (
                       <td key={offer.id}>
-                        <select
-                          className={local.select}
-                          style={{ width: "110px" }}
-                          disabled={!cat.enabled}
-                          value={rating ?? ""}
-                          onChange={(e) => {
-                            const val = e.target.value === "" ? null : Number(e.target.value);
-                            onUpdateOffer({
-                              ...offer,
-                              priorityRatings: {
-                                ...offer.priorityRatings,
-                                [cat.id]: val,
-                              },
-                            });
-                          }}
-                        >
-                          <option value="">{copy.benUnknown}</option>
-                          {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
-                            <option key={n} value={n}>
-                              {n} / 10
-                            </option>
-                          ))}
-                        </select>
+                        <div style={{ width: "120px" }}>
+                          <CustomSelect
+                            variant="basic"
+                            ariaLabel={`${offer.companyName || "Offer"} ${getCategoryLabel(cat)}`}
+                            disabled={!cat.enabled}
+                            value={rating !== null && rating !== undefined ? String(rating) : ""}
+                            onChange={(val) => {
+                              const nextVal = val === "" ? null : Number(val);
+                              onUpdateOffer({
+                                ...offer,
+                                priorityRatings: {
+                                  ...offer.priorityRatings,
+                                  [cat.id]: nextVal,
+                                },
+                              });
+                            }}
+                            options={[
+                              { value: "", label: copy.benUnknown },
+                              ...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => ({
+                                value: String(n),
+                                label: `${n} / 10`,
+                              })),
+                            ]}
+                          />
+                        </div>
                       </td>
                     );
                   })}
@@ -291,16 +303,19 @@ export function BenefitsPrioritiesSection({
 
         {/* Add Custom Priority Category */}
         <div className={local.controlRow}>
-          <input
-            className={local.input}
-            style={{ maxWidth: "260px" }}
-            value={customCategoryName}
-            placeholder={copy.customCategoryPlaceholder}
-            onChange={(e) => setCustomCategoryName(e.target.value)}
-          />
-          <button
+          <div className={local.sessionInput}>
+            <TextField
+              variant="basic"
+              value={customCategoryName}
+              placeholder={copy.customCategoryPlaceholder}
+              aria-label={copy.customCategoryPlaceholder}
+              onChange={(e) => setCustomCategoryName(e.target.value)}
+            />
+          </div>
+          <ActionButton
             type="button"
-            className={local.btnSmall}
+            size="sm"
+            variant="secondary"
             disabled={!customCategoryName.trim()}
             onClick={() => {
               const label = customCategoryName.trim();
@@ -319,7 +334,7 @@ export function BenefitsPrioritiesSection({
           >
             <Plus size={14} />
             {copy.addCustomCategory}
-          </button>
+          </ActionButton>
         </div>
 
         <p className={local.disclaimer}>{copy.priorityDisclaimer}</p>

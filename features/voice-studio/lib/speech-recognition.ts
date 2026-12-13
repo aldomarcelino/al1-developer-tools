@@ -79,6 +79,37 @@ export async function checkMicrophonePermission(): Promise<MicrophonePermissionS
   }
 }
 
+export function subscribeMicrophonePermission(
+  onChange: (state: MicrophonePermissionState) => void
+): () => void {
+  if (typeof navigator === "undefined" || !navigator.permissions?.query) {
+    return () => {};
+  }
+  let cancelled = false;
+  let statusRef: PermissionStatus | null = null;
+  const handleChange = () => {
+    if (!cancelled && statusRef) {
+      onChange(statusRef.state);
+    }
+  };
+
+  navigator.permissions
+    .query({ name: "microphone" as PermissionName })
+    .then((status) => {
+      if (cancelled) return;
+      statusRef = status;
+      status.addEventListener("change", handleChange);
+    })
+    .catch(() => {
+      // Ignore unsupported permission queries
+    });
+
+  return () => {
+    cancelled = true;
+    statusRef?.removeEventListener("change", handleChange);
+  };
+}
+
 export interface MicrophoneAccessResult {
   ok: boolean;
   reason?: "denied" | "not-found" | "in-use" | "system-denied" | "error";
@@ -92,8 +123,9 @@ export async function requestMicrophoneAccess(): Promise<MicrophoneAccessResult>
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    // Immediately stop tracks so we don't lock the microphone device
+    // Immediately stop tracks so we don't lock the microphone device, then let OS release audio hardware
     stream.getTracks().forEach((track) => track.stop());
+    await new Promise((resolve) => setTimeout(resolve, 120));
     return { ok: true };
   } catch (err) {
     if (err instanceof DOMException) {

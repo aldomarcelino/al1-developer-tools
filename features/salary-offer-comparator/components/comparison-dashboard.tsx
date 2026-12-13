@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Award, BarChart3, Clock, Table2, TrendingUp } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatCurrency, type CurrencyCode } from "@/lib/format/currency";
 import { useI18n } from "@/lib/i18n/context";
 import type { JobOffer, OfferMetrics } from "../lib/types";
@@ -97,30 +99,39 @@ export function ComparisonDashboard({
             {copy.dashboardTitle}
           </h2>
           <div className={local.controlRow}>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-              <input
-                type="checkbox"
+            <label className={local.checkLabel}>
+              <Checkbox
                 checked={includeCommuteInHourly}
                 onChange={(e) => onToggleIncludeCommute(e.target.checked)}
               />
               <span>{copy.includeCommuteHourly}</span>
             </label>
-            <button
-              type="button"
-              className={`${local.btnSmall} ${viewMode === "charts" ? local.btnActive : ""}`}
-              onClick={() => setViewMode("charts")}
-            >
-              <BarChart3 size={14} />
-              {copy.visualView}
-            </button>
-            <button
-              type="button"
-              className={`${local.btnSmall} ${viewMode === "table" ? local.btnActive : ""}`}
-              onClick={() => setViewMode("table")}
-            >
-              <Table2 size={14} />
-              {copy.tableView}
-            </button>
+            <SegmentedTabs
+              size="sm"
+              value={viewMode}
+              onChange={setViewMode}
+              ariaLabel={copy.dashboardTitle}
+              options={[
+                {
+                  value: "charts",
+                  label: (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <BarChart3 size={14} />
+                      <span>{copy.visualView}</span>
+                    </span>
+                  ),
+                },
+                {
+                  value: "table",
+                  label: (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <Table2 size={14} />
+                      <span>{copy.tableView}</span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
 

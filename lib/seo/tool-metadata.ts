@@ -145,11 +145,16 @@ export const toolSeo = {
       "Convert PDF documents to editable Microsoft Word files (.docx and .doc) locally in your browser with layout reconstruction and paragraph flow controls.",
     note: "Upload one PDF file up to 50 MB and 100 pages. Text, headings, formatting (bold, italic), and paragraph structure are extracted and converted directly into editable Word documents in your browser. Choose between Flow Paragraphs for comfortable editing or Exact Line Breaks to preserve original visual line boundaries. 100% private in-browser conversion without server uploads.",
   },
+  "holiday-leave-planner": {
+    title: "Holiday & Leave Planner - Public Holidays and Long Weekends",
+    description: "Find public holidays by country, compare regional calendars, discover long weekends, and optimize your annual leave.",
+    note: "Country calendars are limited to published data or available holiday rules. Your working schedule and employer decide which dates you have off. Saved plans stay in this browser.",
+  },
   "date-calculator": {
     title: "Date Calculator - Date Difference & Business Days",
     description:
-      "Calculate the difference between dates, add or subtract calendar days, and count Monday–Friday business days. Date-only calculations run locally in your browser.",
-    note: "Compare two dates or add/subtract a whole number of calendar days. Business days are Monday–Friday without public-holiday exclusions. By default, count dates after the earlier date through the later date; Include both dates also counts the earlier date. Reverse ranges return negative counts. Equal dates return zero unless both endpoints are included. Date-only calculations avoid timezone and daylight-saving shifts. Dates must be between years 0001 and 9999, with day offsets limited to −100,000 through 100,000. Use today follows your device’s local calendar date.",
+      "Count calendar and business days between dates, or add and subtract days with optional public holiday and regional calendars.",
+    note: "Compare dates or add and subtract whole calendar or business days. Set your working weekdays, choose a holiday calendar, and optionally exclude Cuti Bersama for Indonesia. Date difference skips the earlier date by default. You can include either endpoint in working day settings. Reverse ranges return negative counts. Date-only calculations avoid timezone and daylight-saving shifts.",
   },
 
   "pdf-compressor": {

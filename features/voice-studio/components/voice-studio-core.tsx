@@ -4,7 +4,10 @@ import React, { useState, useRef, useCallback, useEffect, useMemo } from "react"
 import { Mic, Volume2, Globe } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { SegmentedTabs, type TabOption } from "@/components/ui/segmented-tabs";
-import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/searchable-select";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { SttPanel } from "./stt-panel";
@@ -19,12 +22,16 @@ export interface VoiceStudioCoreProps {
 }
 
 export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const c = t.voiceStudio.core;
   const [mode, setMode] = useState<"stt" | "tts">(defaultMode);
-  const [text, setText] = useState<string>("");
+  const [text, setText] = useState<string>(() =>
+    defaultMode === "tts" ? t.voiceStudio.tts.sampleText : ""
+  );
   const [selectedText, setSelectedText] = useState<string>("");
-  const [language, setLanguage] = useState<string>("id-ID");
+  const [language, setLanguage] = useState<string>(() =>
+    locale === "id" ? "id-ID" : "en-US"
+  );
   const [isListening, setIsListening] = useState<boolean>(false);
   const [interimTranscript, setInterimTranscript] = useState<string>("");
 
@@ -145,19 +152,18 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
     });
   }, []);
 
-  const languageOptions: SelectOption[] = useMemo(
+  const languageOptions: SearchableSelectOption[] = useMemo(
     () =>
       SUPPORTED_LANGUAGES.map((item) => ({
         value: item.code,
         label: `${item.flag} ${item.name} (${item.nativeName})`,
+        keywords: [item.code, item.name, item.nativeName],
       })),
     []
   );
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-
       <ToolHeader
         title={mode === "stt" ? c.sttTitle : c.ttsTitle}
         icon={mode === "stt" ? <Mic size={24} /> : <Volume2 size={24} />}
@@ -170,22 +176,26 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
             value={mode}
             onChange={handleModeSwitch}
             options={modeOptions}
-            size="md"
+            size="sm"
             ariaLabel={c.modeAria}
           />
         </div>
 
         <div className={styles.langWrap}>
           <Globe size={16} style={{ color: "var(--muted)", flexShrink: 0 }} />
-          <CustomSelect
+          <span className={styles.langLabel}>{c.langLabel}</span>
+          <SearchableSelect
+            variant="basic"
+            className={styles.langSelect}
             value={language}
             onChange={(val) => {
               cancelAllAudio();
               setLanguage(val);
             }}
             options={languageOptions}
-            label={c.langLabel}
             ariaLabel={c.langAria}
+            searchPlaceholder={c.langSearchPlaceholder}
+            emptyMessage={c.langEmpty}
           />
         </div>
       </div>
@@ -206,6 +216,7 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
           selectedText={selectedText}
           language={language}
           onClashPrevent={handleTtsPlayClashPrevent}
+          onLoadSample={() => setText(t.voiceStudio.tts.sampleText)}
         />
       )}
 
@@ -215,11 +226,12 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
         setText={setText}
         mode={mode}
         interimTranscript={interimTranscript}
-        onSwitchMode={handleModeSwitch}
         textareaRef={textareaRef}
         onSelectionChange={setSelectedText}
         onNotify={showSnackbar}
       />
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

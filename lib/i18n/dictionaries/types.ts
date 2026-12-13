@@ -29,6 +29,7 @@ import type habitTrackerNs from "./en/namespaces/habitTracker.json";
 import type hashGeneratorNs from "./en/namespaces/hashGenerator.json";
 import type heicConverterNs from "./en/namespaces/heicConverter.json";
 import type hexViewerNs from "./en/namespaces/hexViewer.json";
+import type holidayLeavePlannerNs from "./en/namespaces/holidayLeavePlanner.json";
 import type homeNs from "./en/namespaces/home.json";
 import type htmlPlaygroundNs from "./en/namespaces/htmlPlayground.json";
 import type imageColorPickerNs from "./en/namespaces/imageColorPicker.json";
@@ -119,6 +120,7 @@ export interface NamespaceMap {
   curlToCode: typeof curlToCodeNs;
   databaseSchemaDesigner: typeof databaseSchemaDesignerNs;
   dateCalculator: typeof dateCalculatorNs;
+  holidayLeavePlanner: typeof holidayLeavePlannerNs;
   diffViewer: typeof diffViewerNs;
   documentSubmission: typeof documentSubmissionNs;
   exifViewerRemover: typeof exifViewerRemoverNs;

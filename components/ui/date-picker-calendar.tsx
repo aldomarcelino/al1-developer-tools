@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CustomSelect } from "./custom-select";
+import { TextField } from "./text-field";
 import styles from "./date-picker.module.css";
 
 const calendarCopy = {
@@ -85,12 +87,26 @@ export function DatePickerCalendar({
   const first = parse(`${view}-01`);
   const year = first.getUTCFullYear(),
     month = first.getUTCMonth();
+  const minYear = Math.max(1, Number(min.slice(0, 4)) || 1);
+  const maxYear = Math.min(9999, Number(max.slice(0, 4)) || 9999);
+  const [yearDraft, setYearDraft] = useState(String(year));
   const last = new Date(first);
   last.setUTCMonth(month + 1, 0);
   const days = last.getUTCDate();
   useEffect(() => {
+    setYearDraft(String(year));
+  }, [year]);
+  useEffect(() => {
     grid.current?.querySelector<HTMLButtonElement>(`[data-date="${focused}"]`)?.focus();
   }, [focused, view]);
+  function applyYear(nextYear: number) {
+    const clamped = Math.min(maxYear, Math.max(minYear, nextYear));
+    const next = `${String(clamped).padStart(4, "0")}-${String(month + 1).padStart(2, "0")}-01`;
+    const bounded = next < min ? min : next > max ? max : next;
+    setView(bounded.slice(0, 7));
+    setFocused(bounded);
+    setYearDraft(String(Number(bounded.slice(0, 4))));
+  }
   function moveMonth(delta: number) {
     const next = new Date(first);
     next.setUTCMonth(month + delta);
@@ -114,56 +130,68 @@ export function DatePickerCalendar({
           <ChevronLeft size={16} />
         </button>
         <div className={styles.monthControls}>
-          <select
-            aria-label={labels.month}
-            value={month}
-            onChange={(event) => {
-              const next = `${year.toString().padStart(4, "0")}-${String(Number(event.target.value) + 1).padStart(2, "0")}-01`;
+          <CustomSelect
+            variant="basic"
+            className={styles.monthSelect}
+            ariaLabel={labels.month}
+            value={String(month)}
+            onChange={(val) => {
+              const next = `${year.toString().padStart(4, "0")}-${String(Number(val) + 1).padStart(2, "0")}-01`;
               setView(next.slice(0, 7));
               setFocused(next < min ? min : next > max ? max : next);
             }}
-          >
-            {months.map((name, index) => (
-              <option
-                key={name}
-                value={index}
-                disabled={
-                  `${year.toString().padStart(4, "0")}-${String(index + 1).padStart(2, "0")}` <
-                    min.slice(0, 7) ||
-                  `${year.toString().padStart(4, "0")}-${String(index + 1).padStart(2, "0")}` >
-                    max.slice(0, 7)
-                }
-              >
-                {name}
-              </option>
-            ))}
-          </select>
-          <input
+            options={months.map((name, index) => ({
+              value: String(index),
+              label: name,
+              disabled:
+                `${year.toString().padStart(4, "0")}-${String(index + 1).padStart(2, "0")}` <
+                  min.slice(0, 7) ||
+                `${year.toString().padStart(4, "0")}-${String(index + 1).padStart(2, "0")}` >
+                  max.slice(0, 7),
+            }))}
+          />
+          <TextField
+            variant="basic"
+            mono
+            type="text"
+            inputMode="numeric"
+            maxLength={4}
+            fieldClassName={styles.yearField}
+            className={styles.yearInput}
             aria-label={labels.year}
-            type="number"
-            min={Number(min.slice(0, 4))}
-            max={Number(max.slice(0, 4))}
-            defaultValue={year}
-            key={year}
-            onBlur={(event) => {
-              const nextYear = Number(event.target.value);
-              if (
-                !Number.isInteger(nextYear) ||
-                nextYear < Number(min.slice(0, 4)) ||
-                nextYear > Number(max.slice(0, 4))
-              ) {
-                event.target.value = String(year);
+            value={yearDraft}
+            onChange={(event) => {
+              const cleaned = event.target.value.replace(/\D/g, "").slice(0, 4);
+              setYearDraft(cleaned);
+              if (cleaned.length === 4) {
+                const parsed = Number(cleaned);
+                if (parsed >= minYear && parsed <= maxYear) {
+                  applyYear(parsed);
+                }
+              }
+            }}
+            onBlur={() => {
+              const parsed = Number(yearDraft);
+              if (!yearDraft || !Number.isInteger(parsed) || parsed < 1) {
+                setYearDraft(String(year));
                 return;
               }
-              const next = `${String(nextYear).padStart(4, "0")}-${String(month + 1).padStart(2, "0")}-01`;
-              const bounded = next < min ? min : next > max ? max : next;
-              setView(bounded.slice(0, 7));
-              setFocused(bounded);
+              applyYear(parsed);
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 event.currentTarget.blur();
+              } else if (event.key === "Escape") {
+                event.stopPropagation();
+                setYearDraft(String(year));
+                event.currentTarget.blur();
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                applyYear((Number(yearDraft) || year) + 1);
+              } else if (event.key === "ArrowDown") {
+                event.preventDefault();
+                applyYear((Number(yearDraft) || year) - 1);
               }
             }}
           />

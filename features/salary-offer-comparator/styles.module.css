@@ -8,18 +8,26 @@
 .offerTone1 { --offer-accent: var(--palette-green); }
 .offerTone2 { --offer-accent: var(--palette-lilac); }
 .offerTone3 { --offer-accent: var(--palette-lime); }
-.offerTone4 { --offer-accent: var(--ink); }
+.offerTone4 { --offer-accent: var(--palette-mint); }
 
 /* Empty State */
 .emptyState {
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   padding: 40px 28px;
   display: grid;
   justify-items: center;
+  align-content: center;
   text-align: center;
   gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .emptyState {
+    min-height: calc(100dvh - 200px);
+  }
 }
 
 .emptyGeo {
@@ -89,10 +97,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border: 1px solid var(--outline);
-  border-radius: var(--radius-control);
+  border-radius: 16px;
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .controlRow {
@@ -102,12 +111,87 @@
   gap: 10px;
 }
 
+.mobileOnlyRow {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .mobileOnlyRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.offersSection {
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 859px) {
+  .offersSectionHiddenMobile {
+    display: none;
+  }
+}
+
+.currencyWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.currencySelect :global(.select-trigger) {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.checkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sessionItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.sessionList {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  text-align: left;
+}
+
+.sessionInput {
+  flex: 1;
+  min-width: 200px;
+  max-width: 300px;
+}
+
 /* Cards & Panels */
 .card {
   min-width: 0;
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   padding: 20px;
   display: grid;
   gap: 16px;
@@ -141,9 +225,10 @@
 
 .offerCard {
   min-width: 0;
-  border: 1.5px solid var(--outline);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   padding: 18px;
   display: grid;
   gap: 14px;
@@ -184,12 +269,36 @@
 .fieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
+  align-items: end;
+}
+
+.fieldGrid :global(.select-control),
+.fieldGrid :global(.select-trigger),
+.advancedBody :global(.select-control),
+.advancedBody :global(.select-trigger) {
+  width: 100%;
+  min-width: 0;
+}
+
+.advancedBody :global(.select-trigger),
+.fieldGrid :global(.select-trigger) {
+  min-height: 42px;
+}
+
+.dynamicRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.95fr) auto;
+  gap: 8px;
+  align-items: center;
 }
 
 @media (max-width: 520px) {
   .fieldGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .dynamicRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
@@ -330,8 +439,9 @@
 .resultCard {
   padding: 16px;
   border-radius: 18px;
-  border: 1.5px solid var(--outline);
+  border: 1px solid var(--outline);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   display: grid;
   gap: 10px;
 }

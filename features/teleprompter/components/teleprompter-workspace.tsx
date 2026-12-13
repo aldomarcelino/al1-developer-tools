@@ -1,7 +1,14 @@
 "use client";
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -24,11 +31,23 @@ import {
   Sparkles,
   Square,
   Trash2,
+  Unlock,
   Upload,
   Video,
   VideoOff,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
+import { Accordion } from "@/components/ui/accordion";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { RangeInput } from "@/components/ui/range-input";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
 import {
@@ -86,7 +105,8 @@ function triggerDownload(blob: Blob, filename: string) {
 
 export function TeleprompterWorkspace() {
   const { locale } = useI18n();
-  const t: Translate = (en, id) => (locale === "id" ? id : en);
+  const t: Translate = useCallback((en, id) => (locale === "id" ? id : en), [locale]);
+  const { snackbar, dismissSnackbar, showSnackbar } = useSnackbar();
 
   const [ws, setWs] = useState<TeleprompterWorkspaceData>(() =>
     createInitialTeleprompterWorkspace(locale)
@@ -95,6 +115,12 @@ export function TeleprompterWorkspace() {
   const [findText, setFindText] = useState("");
   const [replaceText, setReplaceText] = useState("");
   const [showFindReplace, setShowFindReplace] = useState(false);
+  const [backupToRestore, setBackupToRestore] =
+    useState<TeleprompterWorkspaceData | null>(null);
+  const [scriptToDelete, setScriptToDelete] = useState<TeleprompterScript | null>(null);
+  const scriptImportRef = useRef<HTMLInputElement>(null);
+  const backupImportRef = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
 
   // Playback state
   const [isPlaying, setIsPlaying] = useState(false);
@@ -109,6 +135,7 @@ export function TeleprompterWorkspace() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const scrollOffsetRef = useRef(0);
+  const hasStartedRef = useRef(false);
   const lastFrameRef = useRef<number | null>(null);
   const pauseUntilRef = useRef<number>(0);
   const triggeredCuesRef = useRef<Set<number>>(new Set());
@@ -158,9 +185,7 @@ export function TeleprompterWorkspace() {
       updateWs((prev) => ({
         ...prev,
         scripts: prev.scripts.map((s) =>
-          s.id === script.id
-            ? { ...updater(s), updatedAt: new Date().toISOString() }
-            : s
+          s.id === script.id ? { ...updater(s), updatedAt: new Date().toISOString() } : s
         ),
       }));
     },
@@ -178,10 +203,10 @@ export function TeleprompterWorkspace() {
     () => computeScriptStats(script.content, script.wpm),
     [script.content, script.wpm]
   );
-  const parsedLines = useMemo(
-    () => parseScriptLines(script.content),
-    [script.content]
-  );
+  const parsedLines = useMemo(() => parseScriptLines(script.content), [script.content]);
+
+  const hasScript = script.content.trim().length > 0;
+  const isContinuous = script.settings.scrollMode === "continuous";
 
   // Release Wake Lock on unmount or pause
   const releaseWakeLock = useCallback(() => {
@@ -222,8 +247,12 @@ export function TeleprompterWorkspace() {
     }
 
     if (typeof navigator !== "undefined" && "wakeLock" in navigator) {
-      (navigator as Navigator & { wakeLock: { request: (t: string) => Promise<{ release: () => Promise<void> }> } })
-        .wakeLock.request("screen")
+      (
+        navigator as Navigator & {
+          wakeLock: { request: (t: string) => Promise<{ release: () => Promise<void> }> };
+        }
+      ).wakeLock
+        .request("screen")
         .then((wl) => {
           wakeLockRef.current = wl;
         })
@@ -260,11 +289,15 @@ export function TeleprompterWorkspace() {
         });
         scrollOffsetRef.current = step.nextOffset;
         vp.scrollTop = step.nextOffset;
-        setScrollProgress(maxOffset > 0 ? Math.round((step.nextOffset / maxOffset) * 100) : 0);
+        setScrollProgress(
+          maxOffset > 0 ? Math.round((step.nextOffset / maxOffset) * 100) : 0
+        );
 
         // Check if a timed [PAUSE Xs] cue crossed the reading line
         const lineEls = vp.querySelectorAll<HTMLElement>("[data-pause-sec]");
-        const guideY = vp.getBoundingClientRect().top + (vp.clientHeight * script.settings.verticalGuidePercent) / 100;
+        const guideY =
+          vp.getBoundingClientRect().top +
+          (vp.clientHeight * script.settings.verticalGuidePercent) / 100;
         for (const el of lineEls) {
           const lineIdx = Number(el.dataset.lineIdx ?? -1);
           const pauseSec = Number(el.dataset.pauseSec ?? 0);
@@ -310,33 +343,10 @@ export function TeleprompterWorkspace() {
     return () => window.clearInterval(id);
   }, [isPlaying]);
 
-  const startPlaybackWithCountdown = useCallback(() => {
-    if (isPlaying) {
-      setIsPlaying(false);
-      setPauseCount((c) => c + 1);
-      return;
-    }
-    const cd = script.settings.countdownSec;
-    if (cd <= 0) {
-      setIsPlaying(true);
-      return;
-    }
-    setCountdownLeft(cd);
-  }, [isPlaying, script.settings.countdownSec]);
-
-  useEffect(() => {
-    if (countdownLeft === null) return;
-    if (countdownLeft <= 0) {
-      setCountdownLeft(null);
-      setIsPlaying(true);
-      return;
-    }
-    const id = window.setTimeout(() => setCountdownLeft((c) => (c !== null ? c - 1 : null)), 1000);
-    return () => window.clearTimeout(id);
-  }, [countdownLeft]);
-
   const restartPlayback = useCallback(() => {
     setIsPlaying(false);
+    hasStartedRef.current = false;
+    lastFrameRef.current = null;
     setCountdownLeft(null);
     setElapsedSec(0);
     setPauseCount(0);
@@ -347,6 +357,53 @@ export function TeleprompterWorkspace() {
     setPauseCueBanner(null);
     if (viewportRef.current) viewportRef.current.scrollTop = 0;
   }, []);
+
+  const startPlaybackWithCountdown = useCallback(() => {
+    if (!hasScript || controlsLocked) return;
+    if (countdownLeft !== null) {
+      setCountdownLeft(null);
+      return;
+    }
+    if (isPlaying) {
+      setIsPlaying(false);
+      setPauseCount((c) => c + 1);
+      return;
+    }
+    const vp = viewportRef.current;
+    const reachedEnd =
+      vp &&
+      vp.scrollHeight > vp.clientHeight &&
+      vp.scrollTop >= vp.scrollHeight - vp.clientHeight - 1;
+    if (reachedEnd) restartPlayback();
+    const cd = script.settings.countdownSec;
+    if (cd > 0 && !hasStartedRef.current) {
+      setCountdownLeft(cd);
+    } else {
+      hasStartedRef.current = true;
+      setIsPlaying(true);
+    }
+  }, [
+    controlsLocked,
+    countdownLeft,
+    hasScript,
+    isPlaying,
+    restartPlayback,
+    script.settings.countdownSec,
+  ]);
+
+  useEffect(() => {
+    if (countdownLeft === null) return;
+    const id = window.setTimeout(() => {
+      if (countdownLeft > 1) {
+        setCountdownLeft(countdownLeft - 1);
+      } else {
+        setCountdownLeft(null);
+        hasStartedRef.current = true;
+        setIsPlaying(true);
+      }
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [countdownLeft]);
 
   const jumpScroll = useCallback((deltaPx: number) => {
     const vp = viewportRef.current;
@@ -373,17 +430,38 @@ export function TeleprompterWorkspace() {
     }
   }, [isFullscreen]);
 
+  useEffect(() => {
+    const onFullscreenChange = () =>
+      setIsFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  const changeMode = (next: WorkspaceMode) => {
+    if (mode === next) return;
+    restartPlayback();
+    setControlsLocked(false);
+    setMode(next);
+  };
+
   // Keyboard shortcuts during Rehearse / Record
   useEffect(() => {
     if (mode === "write") return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey)
+        return;
+      if (e.key === "Escape" && isFullscreen) {
+        void toggleFullscreen();
+        return;
+      }
+      if (controlsLocked) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
+          target.closest("button, a, summary, [role=combobox]") ||
           target.isContentEditable)
       ) {
         return;
@@ -391,10 +469,10 @@ export function TeleprompterWorkspace() {
       if (e.code === "Space") {
         e.preventDefault();
         startPlaybackWithCountdown();
-      } else if (e.key === "ArrowUp") {
+      } else if (e.key === "ArrowUp" && isContinuous) {
         e.preventDefault();
         updateSettings({ scrollSpeed: Math.max(12, script.settings.scrollSpeed - 8) });
-      } else if (e.key === "ArrowDown") {
+      } else if (e.key === "ArrowDown" && isContinuous) {
         e.preventDefault();
         updateSettings({ scrollSpeed: Math.min(240, script.settings.scrollSpeed + 8) });
       } else if (e.key === "ArrowLeft") {
@@ -412,13 +490,13 @@ export function TeleprompterWorkspace() {
       } else if (e.key.toLowerCase() === "m") {
         e.preventDefault();
         updateSettings({ mirrorH: !script.settings.mirrorH });
-      } else if (e.key === "Escape" && isFullscreen) {
-        toggleFullscreen();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    controlsLocked,
+    isContinuous,
     isFullscreen,
     jumpScroll,
     mode,
@@ -464,7 +542,12 @@ export function TeleprompterWorkspace() {
   const activateCamera = async () => {
     setCamError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCamError(t("Camera/microphone API is unavailable in this browser.", "Kamera/mikrofon tidak didukung di browser ini."));
+      setCamError(
+        t(
+          "Camera/microphone API is unavailable in this browser.",
+          "Kamera/mikrofon tidak didukung di browser ini."
+        )
+      );
       return;
     }
     try {
@@ -502,7 +585,10 @@ export function TeleprompterWorkspace() {
       setCamError(
         err instanceof Error
           ? err.message
-          : t("Camera or microphone permission was denied.", "Izin kamera atau mikrofon ditolak.")
+          : t(
+              "Camera or microphone permission was denied.",
+              "Izin kamera atau mikrofon ditolak."
+            )
       );
     }
   };
@@ -578,6 +664,7 @@ export function TeleprompterWorkspace() {
   };
 
   const saveRehearsalSession = () => {
+    showSnackbar(t("Session saved", "Sesi disimpan"));
     updateWs((prev) => ({
       ...prev,
       sessions: [
@@ -605,280 +692,226 @@ export function TeleprompterWorkspace() {
         title={t("Teleprompter Studio", "Studio Teleprompter")}
         toolSlug="teleprompter"
         icon={<ScrollText size={22} />}
-        showBreadcrumbs
       />
 
-      {/* Top Mode Navigation */}
       <div className={styles.topbar}>
-        <div className={styles.modeBar} role="tablist" aria-label={t("Teleprompter modes", "Mode teleprompter")}>
-          {(
-            [
-              ["write", t("Write", "Tulis"), Edit3],
-              ["rehearse", t("Rehearse", "Latihan"), Play],
-              ["record", t("Record", "Rekam"), Video],
-            ] as const
-          ).map(([id, lbl, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={mode === id}
-              className={`${styles.modeTab} ${mode === id ? styles.modeTabActive : ""}`}
+        <SegmentedTabs<WorkspaceMode>
+          value={mode}
+          onChange={changeMode}
+          size="sm"
+          mobileSize="xs"
+          idPrefix="teleprompter"
+          ariaLabel={t("Teleprompter modes", "Mode teleprompter")}
+          className={styles.modeTabs}
+          options={[
+            {
+              value: "write",
+              label: (
+                <>
+                  <Edit3 size={15} aria-hidden="true" /> {t("Write", "Tulis")}
+                </>
+              ),
+            },
+            {
+              value: "rehearse",
+              label: (
+                <>
+                  <Play size={15} aria-hidden="true" /> {t("Rehearse", "Latihan")}
+                </>
+              ),
+            },
+            {
+              value: "record",
+              label: (
+                <>
+                  <Video size={15} aria-hidden="true" /> {t("Record", "Rekam")}
+                </>
+              ),
+            },
+          ]}
+        />
+        <div className={styles.sessionToolbar}>
+          <span className={styles.scriptSummary}>
+            {mode === "write"
+              ? `${stats.wordCount} ${t("words", "kata")} · ~${formatDurationClock(stats.estimatedDurationSec)}`
+              : script.title || t("Untitled script", "Naskah tanpa judul")}
+          </span>
+          {mode === "write" && (
+            <ActionButton
+              variant="primary"
+              disabled={!hasScript}
               onClick={() => {
-                setIsPlaying(false);
-                setMode(id);
+                setMode("rehearse");
+                startPlaybackWithCountdown();
               }}
             >
-              <Icon size={15} /> {lbl}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <span className={styles.badge}>
-            {stats.wordCount} {t("words", "kata")} • ~{formatDurationClock(stats.estimatedDurationSec)}
-          </span>
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            onClick={() => setMode("rehearse")}
-          >
-            <Play size={14} /> {t("Start Teleprompter", "Mulai Teleprompter")}
-          </button>
+              <Play size={15} aria-hidden="true" />
+              {t("Start rehearsal", "Mulai latihan")}
+            </ActionButton>
+          )}
         </div>
       </div>
 
-      {/* Onboarding Banner */}
-      {!ws.onboardingDismissed && (
-        <section
-          className={styles.panel}
-          style={{
-            background: "color-mix(in srgb, #f6fa70 28%, var(--surface))",
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div>
-            <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 900 }}>
-              {t("Say it like you mean it.", "Sampaikan dengan penuh keyakinan.")}
-            </h2>
-            <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "var(--muted)" }}>
-              {t(
-                "Write your script, find your rhythm, and speak confidently without memorizing every word.",
-                "Tulis naskah, temukan ritme bicara Anda, dan tampil percaya diri tanpa menghafal setiap kata."
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={() => updateWs((p) => ({ ...p, onboardingDismissed: true }))}
-          >
-            {t("Dismiss", "Tutup")}
-          </button>
-        </section>
-      )}
-
       {/* MODE 1: WRITE */}
       {mode === "write" && (
-        <div className={styles.writeGrid}>
-          {/* Left: Script Library & Templates */}
-          <aside className={styles.panel}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong style={{ fontSize: "0.9rem" }}>{t("Scripts", "Daftar Naskah")}</strong>
-              <button
-                type="button"
-                className={styles.btn}
-                style={{ minHeight: 28, padding: "4px 8px" }}
-                onClick={() => {
-                  const s = createEmptyScript(t("New Script", "Naskah Baru"), "");
-                  updateWs((p) => ({
-                    ...p,
-                    activeScriptId: s.id,
-                    scripts: [s, ...p.scripts],
-                  }));
-                }}
-              >
-                <Plus size={13} /> {t("New", "Baru")}
-              </button>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {ws.scripts.map((s) => (
-                <div
-                  key={s.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 6,
-                    padding: "8px 10px",
-                    borderRadius: 12,
-                    border: s.id === script.id ? "2px solid var(--ink)" : "1px solid var(--border)",
-                    background: s.id === script.id ? "var(--control-hover-bg)" : "var(--surface-inset)",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => updateWs((p) => ({ ...p, activeScriptId: s.id }))}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: "0.84rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {s.title}
-                    </div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--muted)" }}>
-                      {computeScriptStats(s.content, s.wpm).wordCount} {t("words", "kata")}
-                    </div>
-                  </div>
-                  {ws.scripts.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        updateWs((p) => {
-                          const rem = p.scripts.filter((x) => x.id !== s.id);
-                          return {
-                            ...p,
-                            scripts: rem,
-                            activeScriptId: p.activeScriptId === s.id ? rem[0].id : p.activeScriptId,
-                          };
-                        });
-                      }}
-                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}
-                      aria-label={t("Delete script", "Hapus naskah")}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-              <strong style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                {t("STARTER TEMPLATES", "TEMPLATE AWAL")}
-              </strong>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
-                {SCRIPT_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    className={styles.btn}
-                    style={{ justifyContent: "flex-start", textAlign: "left" }}
-                    onClick={() => {
-                      const created = createScriptFromTemplate(tpl, locale);
-                      updateWs((p) => ({
-                        ...p,
-                        activeScriptId: created.id,
-                        scripts: [created, ...p.scripts],
-                      }));
-                    }}
-                  >
-                    <Sparkles size={13} color={tpl.color} />
-                    {locale === "id" ? tpl.titleId : tpl.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </aside>
-
-          {/* Center: Script Editor */}
-          <section className={styles.panel}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <input
-                type="text"
-                className={styles.input}
-                style={{ flex: 1, fontWeight: 800, fontSize: "1rem" }}
+        <div
+          className={styles.writeGrid}
+          role="tabpanel"
+          id="teleprompter-panel-write"
+          aria-labelledby="teleprompter-tab-write"
+        >
+          <section
+            className={`${styles.panel} ${styles.editorPanel}`}
+            aria-label={t("Script editor", "Editor naskah")}
+          >
+            <div className={styles.editorToolbar}>
+              <TextField
+                className={styles.scriptTitle}
+                fieldClassName={styles.scriptTitleField}
                 value={script.title}
+                placeholder={t("Untitled script", "Naskah tanpa judul")}
                 aria-label={t("Script title", "Judul naskah")}
                 onChange={(e) => updateScript((s) => ({ ...s, title: e.target.value }))}
               />
-              <button
-                type="button"
-                className={styles.btn}
-                onClick={() => setShowFindReplace((v) => !v)}
-              >
-                {t("Find & Replace", "Cari & Ganti")}
-              </button>
-              <label className={styles.btn} style={{ cursor: "pointer" }}>
-                <Upload size={14} /> {t("Import", "Impor")}
-                <input
-                  type="file"
-                  accept=".txt,.md,.srt,.vtt"
-                  hidden
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const text = await f.text();
-                    const content =
-                      f.name.endsWith(".srt") || f.name.endsWith(".vtt")
-                        ? importSrtOrVtt(text, true)
-                        : text;
-                    updateScript((s) => ({
-                      ...s,
-                      title: f.name.replace(/\.[^.]+$/, ""),
-                      content,
+              <div className={styles.actions}>
+                <ActionButton
+                  size="sm"
+                  aria-expanded={showFindReplace}
+                  onClick={() => setShowFindReplace((v) => !v)}
+                >
+                  {t("Find & replace", "Cari & ganti")}
+                </ActionButton>
+                <ActionButton size="sm" onClick={() => scriptImportRef.current?.click()}>
+                  <Upload size={14} aria-hidden="true" /> {t("Import", "Impor")}
+                </ActionButton>
+              </div>
+              <input
+                ref={scriptImportRef}
+                type="file"
+                accept=".txt,.md,.srt,.vtt"
+                hidden
+                onChange={async (e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (!file) return;
+                  try {
+                    const text = await file.text();
+                    const content = /\.(srt|vtt)$/i.test(file.name)
+                      ? importSrtOrVtt(text, true)
+                      : text;
+                    const imported = createEmptyScript(
+                      file.name.replace(/\.[^.]+$/, ""),
+                      content
+                    );
+                    updateWs((prev) => ({
+                      ...prev,
+                      activeScriptId: imported.id,
+                      scripts: [imported, ...prev.scripts],
                     }));
-                  }}
-                />
-              </label>
+                  } catch {
+                    showSnackbar(
+                      t("Could not read this script", "Naskah ini tidak dapat dibaca"),
+                      "error"
+                    );
+                  }
+                }}
+              />
             </div>
 
             {showFindReplace && (
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <input
-                  type="text"
-                  className={styles.input}
-                  style={{ flex: 1 }}
-                  placeholder={t("Find...", "Cari...")}
+              <form
+                className={styles.findReplace}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!findText || !script.content.includes(findText)) {
+                    showSnackbar(t("No matches found", "Teks tidak ditemukan"), "info");
+                    return;
+                  }
+                  updateScript((s) => ({
+                    ...s,
+                    content: s.content.replaceAll(findText, () => replaceText),
+                  }));
+                  showSnackbar(t("Matches replaced", "Teks yang cocok sudah diganti"));
+                }}
+              >
+                <TextField
+                  label={t("Find", "Cari")}
                   value={findText}
                   onChange={(e) => setFindText(e.target.value)}
                 />
-                <input
-                  type="text"
-                  className={styles.input}
-                  style={{ flex: 1 }}
-                  placeholder={t("Replace with...", "Ganti dengan...")}
+                <TextField
+                  label={t("Replace with", "Ganti dengan")}
                   value={replaceText}
                   onChange={(e) => setReplaceText(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className={styles.btn}
-                  onClick={() => {
-                    if (!findText) return;
-                    updateScript((s) => ({
-                      ...s,
-                      content: s.content.replaceAll(findText, replaceText),
-                    }));
-                  }}
-                >
-                  {t("Replace All", "Ganti Semua")}
-                </button>
-              </div>
+                <ActionButton type="submit" disabled={!findText}>
+                  {t("Replace all", "Ganti semua")}
+                </ActionButton>
+              </form>
             )}
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {["[PAUSE 3s]", "[SMILE]", "[LOOK AT CAMERA]", "[BREATHE]", "[EMPHASIS]", "[NEXT SLIDE]"].map((cue) => (
-                <button
-                  key={cue}
-                  type="button"
-                  className={styles.btn}
-                  style={{ minHeight: 28, padding: "2px 8px", fontSize: "0.74rem" }}
-                  onClick={() =>
-                    updateScript((s) => ({
-                      ...s,
-                      content: s.content ? `${s.content}\n\n${cue}\n` : `${cue}\n`,
-                    }))
-                  }
-                >
-                  + {cue}
-                </button>
-              ))}
-              <button
-                type="button"
-                className={styles.btn}
-                style={{ minHeight: 28, padding: "2px 8px", fontSize: "0.74rem" }}
+            <TextAreaField
+              ref={editorRef}
+              className={styles.editorTextarea}
+              placeholder={t(
+                "Write or paste your script here…",
+                "Tulis atau tempel naskah Anda di sini…"
+              )}
+              aria-label={t("Script editor", "Editor naskah")}
+              value={script.content}
+              onChange={(e) => updateScript((s) => ({ ...s, content: e.target.value }))}
+            />
+
+            <div className={styles.editorFooter}>
+              <Accordion
+                title={t("Delivery cues", "Isyarat penyampaian")}
+                variant="inline"
+              >
+                <p className={styles.helpText}>
+                  {t(
+                    "Insert a cue at the cursor. Use # at the start of a line to add a section heading.",
+                    "Sisipkan isyarat di posisi kursor. Gunakan # di awal baris untuk judul bagian."
+                  )}
+                </p>
+                <div className={styles.actions}>
+                  {[
+                    "[PAUSE 3s]",
+                    "[SMILE]",
+                    "[LOOK AT CAMERA]",
+                    "[BREATHE]",
+                    "[EMPHASIS]",
+                    "[NEXT SLIDE]",
+                  ].map((cue) => (
+                    <ActionButton
+                      key={cue}
+                      size="sm"
+                      onClick={() => {
+                        const editor = editorRef.current;
+                        const cursor = editor?.selectionEnd ?? script.content.length;
+                        const before = script.content.slice(0, cursor);
+                        const after = script.content.slice(cursor);
+                        const prefix = before && !before.endsWith("\n") ? "\n" : "";
+                        const inserted = `${prefix}${cue}\n`;
+                        updateScript((s) => ({
+                          ...s,
+                          content: `${before}${inserted}${after}`,
+                        }));
+                        requestAnimationFrame(() => {
+                          const position = cursor + inserted.length;
+                          editor?.focus();
+                          editor?.setSelectionRange(position, position);
+                        });
+                      }}
+                    >
+                      <Plus size={14} aria-hidden="true" /> {cue}
+                    </ActionButton>
+                  ))}
+                </div>
+              </Accordion>
+              <ActionButton
+                size="sm"
+                variant="ghost"
+                disabled={!hasScript}
                 onClick={() =>
                   updateScript((s) => ({
                     ...s,
@@ -886,57 +919,132 @@ export function TeleprompterWorkspace() {
                   }))
                 }
               >
-                {t("Clean Spacing", "Rapikan Spasi")}
-              </button>
+                {t("Clean spacing", "Rapikan spasi")}
+              </ActionButton>
             </div>
-
-            <textarea
-              className={styles.editorTextarea}
-              placeholder={t(
-                "Write or paste your script here. Use # for sections and [PAUSE 3s] for delivery cues...",
-                "Tulis atau tempel naskah Anda di sini. Gunakan # untuk bagian dan [PAUSE 3s] untuk jeda..."
-              )}
-              aria-label={t("Script editor", "Editor naskah")}
-              value={script.content}
-              onChange={(e) => updateScript((s) => ({ ...s, content: e.target.value }))}
-            />
           </section>
 
-          {/* Right: Stats & Export */}
-          <aside className={styles.panel}>
-            <strong style={{ fontSize: "0.9rem" }}>{t("Speaking Pace & Stats", "Kecepatan & Statistik")}</strong>
-            <label className={styles.label}>
-              {t("Speaking Rate (WPM)", "Kecepatan Bicara (WPM)")}
-              <select
-                className={styles.select}
-                value={[100, 120, 150, 180].includes(script.wpm) ? String(script.wpm) : "custom"}
-                onChange={(e) => {
-                  if (e.target.value !== "custom") {
-                    updateScript((s) => ({ ...s, wpm: Number(e.target.value) }));
-                  }
+          <aside
+            className={`${styles.panel} ${styles.scriptLibrary}`}
+            aria-label={t("Script library", "Daftar naskah")}
+          >
+            <div className={styles.sectionHeader}>
+              <h2>{t("Scripts", "Naskah")}</h2>
+              <ActionButton
+                size="sm"
+                onClick={() => {
+                  const created = createEmptyScript(t("New script", "Naskah baru"), "");
+                  updateWs((prev) => ({
+                    ...prev,
+                    activeScriptId: created.id,
+                    scripts: [created, ...prev.scripts],
+                  }));
+                  editorRef.current?.focus();
                 }}
               >
-                <option value="100">{t("Slow (100 WPM)", "Lambat (100 WPM)")}</option>
-                <option value="120">{t("Relaxed (120 WPM)", "Santai (120 WPM)")}</option>
-                <option value="150">{t("Natural (150 WPM)", "Natural (150 WPM)")}</option>
-                <option value="180">{t("Fast (180 WPM)", "Cepat (180 WPM)")}</option>
-              </select>
-            </label>
-
-            <div style={{ fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 4 }}>
-              <div>{t("Spoken words:", "Kata diucapkan:")} <strong>{stats.wordCount}</strong></div>
-              <div>{t("Characters:", "Karakter:")} <strong>{stats.characterCount}</strong></div>
-              <div>{t("Estimated duration:", "Estimasi durasi:")} <strong>{formatDurationClock(stats.estimatedDurationSec)}</strong></div>
-              <div style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
-                {t(
-                  "Delivery cues are excluded from word count; actual timing depends on pauses and pacing.",
-                  "Isyarat penyampaian tidak dihitung sebagai kata; durasi aktual bergantung pada jeda dan intonasi."
-                )}
+                <Plus size={14} aria-hidden="true" /> {t("New", "Baru")}
+              </ActionButton>
+            </div>
+            <ul className={styles.scriptList}>
+              {ws.scripts.map((item) => (
+                <li
+                  className={styles.scriptRow}
+                  key={item.id}
+                  data-current={item.id === script.id}
+                >
+                  <button
+                    type="button"
+                    className={styles.scriptChoice}
+                    aria-current={item.id === script.id ? "true" : undefined}
+                    onClick={() =>
+                      updateWs((prev) => ({ ...prev, activeScriptId: item.id }))
+                    }
+                  >
+                    <span>
+                      {item.title || t("Untitled script", "Naskah tanpa judul")}
+                    </span>
+                    <small>
+                      {computeScriptStats(item.content, item.wpm).wordCount}{" "}
+                      {t("words", "kata")}
+                    </small>
+                  </button>
+                  {ws.scripts.length > 1 && (
+                    <ActionButton
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      dangerHover
+                      aria-label={`${t("Delete", "Hapus")} ${item.title || t("untitled script", "naskah tanpa judul")}`}
+                      onClick={() => setScriptToDelete(item)}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </ActionButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <Accordion title={t("Starter templates", "Template awal")} variant="inline">
+              <div className={styles.templateList}>
+                {SCRIPT_TEMPLATES.map((tpl) => (
+                  <ActionButton
+                    key={tpl.id}
+                    size="sm"
+                    onClick={() => {
+                      const created = createScriptFromTemplate(tpl, locale);
+                      updateWs((prev) => ({
+                        ...prev,
+                        activeScriptId: created.id,
+                        scripts: [created, ...prev.scripts],
+                      }));
+                      editorRef.current?.focus();
+                    }}
+                  >
+                    <Sparkles size={14} color={tpl.color} aria-hidden="true" />
+                    {locale === "id" ? tpl.titleId : tpl.title}
+                  </ActionButton>
+                ))}
               </div>
+            </Accordion>
+          </aside>
+
+          {/* Right: Stats & Export */}
+          <aside className={`${styles.panel} ${styles.scriptDetails}`}>
+            <div className={styles.sectionHeader}>
+              <h2>{t("Speaking pace", "Kecepatan bicara")}</h2>
+            </div>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Speaking Rate (WPM)", "Kecepatan Bicara (WPM)")}
+              value={String(script.wpm)}
+              options={[
+                { value: "100", label: t("Slow (100 WPM)", "Lambat (100 WPM)") },
+                { value: "120", label: t("Relaxed (120 WPM)", "Santai (120 WPM)") },
+                { value: "150", label: t("Natural (150 WPM)", "Natural (150 WPM)") },
+                { value: "180", label: t("Fast (180 WPM)", "Cepat (180 WPM)") },
+                ...([100, 120, 150, 180].includes(script.wpm)
+                  ? []
+                  : [{ value: String(script.wpm), label: `${script.wpm} WPM` }]),
+              ]}
+              onChange={(value) =>
+                updateScript((s) => ({ ...s, wpm: Number(value) }))
+              }
+            />
+
+            <div className={styles.scriptStats}>
+              <StatTile
+                tone="lime"
+                label={t("Est. duration", "Est. durasi")}
+                value={formatDurationClock(stats.estimatedDurationSec)}
+              />
+              <StatTile label={t("Words", "Kata")} value={stats.wordCount} />
+              <StatTile
+                label={t("Characters", "Karakter")}
+                value={stats.characterCount}
+              />
             </div>
 
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
-              <strong style={{ fontSize: "0.84rem" }}>{t("Export Script", "Ekspor Naskah")}</strong>
+            <Accordion title={t("Export & backup", "Ekspor & cadangan")} variant="inline">
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 <button
                   type="button"
@@ -955,7 +1063,9 @@ export function TeleprompterWorkspace() {
                   className={styles.btn}
                   onClick={() =>
                     triggerDownload(
-                      new Blob([`# ${script.title}\n\n${script.content}`], { type: "text/markdown" }),
+                      new Blob([`# ${script.title}\n\n${script.content}`], {
+                        type: "text/markdown",
+                      }),
                       `${script.title || "script"}.md`
                     )
                   }
@@ -977,7 +1087,9 @@ export function TeleprompterWorkspace() {
                   className={styles.btn}
                   onClick={() =>
                     triggerDownload(
-                      new Blob([exportTeleprompterJson(ws)], { type: "application/json" }),
+                      new Blob([exportTeleprompterJson(ws)], {
+                        type: "application/json",
+                      }),
                       "ramupod-teleprompter-backup.json"
                     )
                   }
@@ -985,47 +1097,91 @@ export function TeleprompterWorkspace() {
                   JSON
                 </button>
               </div>
-              <label className={styles.btn} style={{ cursor: "pointer" }}>
-                <Upload size={13} /> {t("Restore JSON Backup", "Pulihkan Cadangan JSON")}
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  hidden
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const restored = parseTeleprompterBackupJson(await f.text());
-                    setWs(restored);
-                    saveTeleprompterWorkspace(restored);
-                  }}
-                />
-              </label>
-            </div>
+              <ActionButton
+                size="sm"
+                className={styles.restoreButton}
+                onClick={() => backupImportRef.current?.click()}
+              >
+                <Upload size={14} aria-hidden="true" />{" "}
+                {t("Restore JSON backup", "Pulihkan cadangan JSON")}
+              </ActionButton>
+              <input
+                ref={backupImportRef}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={async (e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (!file) return;
+                  try {
+                    const restored = parseTeleprompterBackupJson(await file.text());
+                    setBackupToRestore(restored);
+                  } catch {
+                    showSnackbar(
+                      t("Could not read this backup", "Cadangan ini tidak dapat dibaca"),
+                      "error"
+                    );
+                  }
+                }}
+              />
+            </Accordion>
           </aside>
         </div>
       )}
 
       {/* MODE 2 & 3: REHEARSE OR RECORD */}
       {(mode === "rehearse" || mode === "record") && (
-        <div className={styles.rehearseGrid}>
+        <div
+          className={styles.rehearseGrid}
+          role="tabpanel"
+          id={`teleprompter-panel-${mode}`}
+          aria-labelledby={`teleprompter-tab-${mode}`}
+        >
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {/* Camera Setup & Preview (Record Mode) */}
             {mode === "record" && (
               <div className={styles.panel}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 8,
+                  }}
+                >
+                  <div className={styles.actions}>
                     {!camActive ? (
-                      <button type="button" className={styles.primaryBtn} onClick={activateCamera}>
-                        <Camera size={15} /> {t("Enable Camera & Mic", "Aktifkan Kamera & Mikrofon")}
+                      <button
+                        type="button"
+                        className={styles.primaryBtn}
+                        onClick={activateCamera}
+                      >
+                        <Camera size={15} />{" "}
+                        {t("Enable Camera & Mic", "Aktifkan Kamera & Mikrofon")}
                       </button>
                     ) : (
                       <>
                         {!isRecording ? (
-                          <button type="button" className={styles.primaryBtn} onClick={startRecording}>
+                          <button
+                            type="button"
+                            className={styles.primaryBtn}
+                            onClick={startRecording}
+                          >
                             <Video size={15} /> {t("Start Recording", "Mulai Rekam")}
                           </button>
                         ) : (
-                          <button type="button" className={styles.primaryBtn} style={{ background: "var(--error)", borderColor: "var(--error)", color: BRAND_COLORS.surface }} onClick={stopRecording}>
+                          <button
+                            type="button"
+                            className={styles.primaryBtn}
+                            style={{
+                              background: "var(--error)",
+                              borderColor: "var(--error)",
+                              color: BRAND_COLORS.surface,
+                            }}
+                            onClick={stopRecording}
+                          >
                             <Square size={14} /> {t("Stop Recording", "Stop Rekam")}
                           </button>
                         )}
@@ -1041,30 +1197,40 @@ export function TeleprompterWorkspace() {
                           }}
                         >
                           {camMuted ? <MicOff size={14} /> : <Mic size={14} />}
-                          {camMuted ? t("Muted", "Bisukan") : `${t("Mic", "Mik")} ${micLevel}%`}
+                          {camMuted
+                            ? t("Muted", "Bisukan")
+                            : `${t("Mic", "Mik")} ${micLevel}%`}
                         </button>
-                        <button type="button" className={styles.btn} onClick={stopCameraTracks}>
+                        <button
+                          type="button"
+                          className={styles.btn}
+                          onClick={stopCameraTracks}
+                        >
                           <VideoOff size={14} /> {t("Turn Off", "Matikan")}
                         </button>
                       </>
                     )}
                   </div>
 
-                  <select
-                    className={styles.select}
-                    style={{ width: "auto" }}
+                  <CustomSelect
+                    variant="basic"
                     value={aspectRatio}
-                    aria-label={t("Recording aspect ratio", "Rasio aspek rekaman")}
-                    onChange={(e) => setAspectRatio(e.target.value as AspectRatioPreset)}
-                  >
-                    <option value="16:9">16:9 (YouTube)</option>
-                    <option value="9:16">9:16 (TikTok / Reels)</option>
-                    <option value="1:1">1:1 (Square)</option>
-                    <option value="4:5">4:5 (Portrait)</option>
-                  </select>
+                    ariaLabel={t("Recording aspect ratio", "Rasio aspek rekaman")}
+                    options={[
+                      { value: "16:9", label: "16:9 (YouTube)" },
+                      { value: "9:16", label: "9:16 (TikTok / Reels)" },
+                      { value: "1:1", label: t("1:1 (Square)", "1:1 (Persegi)") },
+                      { value: "4:5", label: t("4:5 (Portrait)", "4:5 (Potret)") },
+                    ]}
+                    onChange={(value) => setAspectRatio(value as AspectRatioPreset)}
+                  />
                 </div>
 
-                {camError && <div style={{ color: "var(--error)", fontSize: "0.84rem" }}>{camError}</div>}
+                {camError && (
+                  <Alert variant="error" size="sm">
+                    {camError}
+                  </Alert>
+                )}
 
                 <video
                   ref={videoPreviewRef}
@@ -1088,9 +1254,28 @@ export function TeleprompterWorkspace() {
                 </div>
 
                 {recordedUrl && recordedBlob && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-                    <video src={recordedUrl} controls style={{ width: "100%", maxHeight: 280, borderRadius: 12 }} />
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 8,
+                      borderTop: "1px solid var(--border)",
+                      paddingTop: 10,
+                    }}
+                  >
+                    <video
+                      src={recordedUrl}
+                      controls
+                      style={{ width: "100%", maxHeight: 280, borderRadius: 12 }}
+                    />
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 8,
+                        alignItems: "center",
+                      }}
+                    >
                       <input
                         type="text"
                         className={styles.input}
@@ -1102,12 +1287,20 @@ export function TeleprompterWorkspace() {
                         type="button"
                         className={styles.primaryBtn}
                         onClick={() =>
-                          triggerDownload(recordedBlob, `${recordedName || "recording"}.${recordedExt}`)
+                          triggerDownload(
+                            recordedBlob,
+                            `${recordedName || "recording"}.${recordedExt}`
+                          )
                         }
                       >
-                        <Download size={14} /> {t("Download", "Unduh")} .{recordedExt.toUpperCase()}
+                        <Download size={14} /> {t("Download", "Unduh")} .
+                        {recordedExt.toUpperCase()}
                       </button>
-                      <Link href="/tools/video-studio" className={styles.btn} style={{ textDecoration: "none" }}>
+                      <Link
+                        href="/tools/video-studio"
+                        className={styles.btn}
+                        style={{ textDecoration: "none" }}
+                      >
                         {t("Open in Video Studio", "Buka di Studio Video")}
                       </Link>
                     </div>
@@ -1125,213 +1318,303 @@ export function TeleprompterWorkspace() {
                 color: script.settings.textColor,
               }}
             >
-              {/* Reading Guide Overlay */}
-              {script.settings.guideStyle !== "none" && (
-                <div
-                  className={styles.guideOverlay}
-                  style={{
-                    top: `${script.settings.verticalGuidePercent}%`,
-                    opacity: script.settings.guideOpacity,
-                    borderTop:
-                      script.settings.guideStyle === "line"
-                        ? "2px solid #ff861f"
-                        : undefined,
-                    background:
-                      script.settings.guideStyle === "band"
-                        ? "rgba(255, 130, 28, 0.16)"
-                        : undefined,
-                    height: script.settings.guideStyle === "band" ? 64 : 28,
-                    transform: "translateY(-50%)",
-                  }}
-                >
-                  {script.settings.guideStyle === "arrows" && (
-                    <>
-                      <span style={{ color: "var(--palette-orange)", fontWeight: 900, fontSize: "1.4rem" }}>▶</span>
-                      <span style={{ color: "var(--palette-orange)", fontWeight: 900, fontSize: "1.4rem" }}>◀</span>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {/* Countdown Overlay */}
-              {countdownLeft !== null && (
-                <div className={styles.countdownOverlay}>
-                  <div className={styles.countdownCircle}>{countdownLeft}</div>
-                </div>
-              )}
-
-              {pauseCueBanner && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 14,
-                    right: 14,
-                    zIndex: 12,
-                    padding: "5px 12px",
-                    borderRadius: 999,
-                    background: "var(--palette-lime)",
-                    color: "var(--ink)",
-                    fontWeight: 800,
-                    fontSize: "0.82rem",
-                  }}
-                >
-                  {pauseCueBanner}
-                </div>
-              )}
-
-              {/* Scrollable Reading Surface (Mirror applies ONLY here) */}
               <div
-                ref={viewportRef}
-                className={styles.prompterViewport}
-                onScroll={(e) => {
-                  const vp = e.currentTarget;
-                  scrollOffsetRef.current = vp.scrollTop;
-                  const maxOff = Math.max(1, vp.scrollHeight - vp.clientHeight);
-                  setScrollProgress(Math.round((vp.scrollTop / maxOff) * 100));
-                }}
-                style={{
-                  transform: mirrorTransformCss(
-                    script.settings.mirrorH,
-                    script.settings.mirrorV
-                  ),
-                }}
+                className={styles.readingArea}
+                style={
+                  {
+                    "--reading-position": script.settings.verticalGuidePercent / 100,
+                  } as CSSProperties
+                }
               >
-                <div
-                  className={styles.prompterContent}
-                  style={{
-                    width: `${script.settings.columnWidth}%`,
-                    fontSize: `${script.settings.fontSize}px`,
-                    fontWeight: script.settings.fontWeight,
-                    lineHeight: script.settings.lineHeight,
-                    letterSpacing: `${script.settings.letterSpacing}px`,
-                    textAlign: script.settings.textAlign,
-                    fontFamily:
-                      script.settings.fontFamily === "serif"
-                        ? "Georgia, serif"
-                        : script.settings.fontFamily === "mono"
-                          ? "var(--font-code)"
-                          : "var(--font-ui)",
-                  }}
-                >
-                  {parsedLines.map((tok) => {
-                    if (tok.kind === "empty") return <div key={tok.lineIndex} style={{ height: "0.5em" }} />;
-                    if (tok.kind === "heading") {
-                      return (
-                        <h3
-                          key={tok.lineIndex}
-                          id={tok.sectionId}
+                {/* Reading Guide Overlay */}
+                {script.settings.guideStyle !== "none" && (
+                  <div
+                    className={styles.guideOverlay}
+                    aria-hidden="true"
+                    style={{
+                      opacity: script.settings.guideOpacity,
+                      borderTop:
+                        script.settings.guideStyle === "line"
+                          ? "2px solid #ff861f"
+                          : undefined,
+                      background:
+                        script.settings.guideStyle === "band"
+                          ? "rgba(255, 130, 28, 0.16)"
+                          : undefined,
+                      height: script.settings.guideStyle === "band" ? 64 : 28,
+                      transform: "translateY(-50%)",
+                    }}
+                  >
+                    {script.settings.guideStyle === "arrows" && (
+                      <>
+                        <span
                           style={{
-                            margin: "0.9em 0 0.4em",
-                            fontSize: "0.75em",
-                            opacity: 0.72,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.06em",
+                            color: "var(--palette-orange)",
+                            fontWeight: 900,
+                            fontSize: "1.4rem",
                           }}
                         >
-                          {tok.raw}
-                        </h3>
-                      );
-                    }
-                    if (tok.kind === "cue") {
-                      return (
-                        <div
-                          key={tok.lineIndex}
-                          data-line-idx={tok.lineIndex}
-                          data-pause-sec={tok.pauseSeconds}
+                          ▶
+                        </span>
+                        <span
+                          style={{
+                            color: "var(--palette-orange)",
+                            fontWeight: 900,
+                            fontSize: "1.4rem",
+                          }}
                         >
-                          <span className={styles.cuePill}>{tok.raw}</span>
-                        </div>
-                      );
-                    }
-                    return (
-                      <p key={tok.lineIndex} style={{ margin: "0 0 0.75em" }}>
-                        {tok.raw}
-                      </p>
-                    );
-                  })}
+                          ◀
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Countdown Overlay */}
+                {countdownLeft !== null && (
+                  <div
+                    className={styles.countdownOverlay}
+                    role="status"
+                    aria-label={t("Starting in", "Mulai dalam")}
+                  >
+                    <div className={styles.countdownCircle}>{countdownLeft}</div>
+                  </div>
+                )}
+
+                {pauseCueBanner && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 14,
+                      right: 14,
+                      zIndex: 12,
+                      padding: "5px 12px",
+                      borderRadius: 999,
+                      background: "var(--palette-lime)",
+                      color: "var(--ink)",
+                      fontWeight: 800,
+                      fontSize: "0.82rem",
+                    }}
+                  >
+                    {pauseCueBanner}
+                  </div>
+                )}
+
+                {/* Scrollable Reading Surface (Mirror applies ONLY here) */}
+                <div
+                  ref={viewportRef}
+                  className={styles.prompterViewport}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={t("Reading stage", "Layar baca")}
+                  onScroll={(e) => {
+                    const vp = e.currentTarget;
+                    if (
+                      isPlaying &&
+                      script.settings.scrollMode !== "manual" &&
+                      Math.abs(vp.scrollTop - scrollOffsetRef.current) <= 1
+                    )
+                      return;
+                    scrollOffsetRef.current = vp.scrollTop;
+                    const maxOff = Math.max(1, vp.scrollHeight - vp.clientHeight);
+                    setScrollProgress(Math.round((vp.scrollTop / maxOff) * 100));
+                  }}
+                  style={{
+                    transform: hasScript
+                      ? mirrorTransformCss(
+                          script.settings.mirrorH,
+                          script.settings.mirrorV
+                        )
+                      : undefined,
+                  }}
+                >
+                  {!hasScript ? (
+                    <div className={styles.emptyStage}>
+                      <ScrollText size={28} aria-hidden="true" />
+                      <h2>{t("Your script is empty", "Naskah masih kosong")}</h2>
+                      <ActionButton
+                        onClick={() => {
+                          if (isFullscreen) void toggleFullscreen();
+                          changeMode("write");
+                        }}
+                      >
+                        <Edit3 size={15} aria-hidden="true" />{" "}
+                        {t("Write a script", "Tulis naskah")}
+                      </ActionButton>
+                    </div>
+                  ) : (
+                    <div
+                      className={styles.prompterContent}
+                      style={{
+                        width: `${script.settings.columnWidth}%`,
+                        fontSize: `${script.settings.fontSize}px`,
+                        fontWeight: script.settings.fontWeight,
+                        lineHeight: script.settings.lineHeight,
+                        letterSpacing: `${script.settings.letterSpacing}px`,
+                        textAlign: script.settings.textAlign,
+                        fontFamily:
+                          script.settings.fontFamily === "serif"
+                            ? "Georgia, serif"
+                            : script.settings.fontFamily === "mono"
+                              ? "var(--font-code)"
+                              : "var(--font-ui)",
+                      }}
+                    >
+                      {parsedLines.map((tok) => {
+                        if (tok.kind === "empty")
+                          return <div key={tok.lineIndex} style={{ height: "0.5em" }} />;
+                        if (tok.kind === "heading") {
+                          return (
+                            <h3
+                              key={tok.lineIndex}
+                              id={tok.sectionId}
+                              style={{
+                                margin: "0.9em 0 0.4em",
+                                fontSize: "0.75em",
+                                opacity: 0.72,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.06em",
+                              }}
+                            >
+                              {tok.raw}
+                            </h3>
+                          );
+                        }
+                        if (tok.kind === "cue") {
+                          return (
+                            <div
+                              key={tok.lineIndex}
+                              data-line-idx={tok.lineIndex}
+                              data-pause-sec={tok.pauseSeconds}
+                            >
+                              <span className={styles.cuePill}>{tok.raw}</span>
+                            </div>
+                          );
+                        }
+                        return (
+                          <p key={tok.lineIndex} style={{ margin: "0 0 0.75em" }}>
+                            {tok.raw}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Playback Controls Bar (never mirrored) */}
-              <div className={styles.controlsBar}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <button
-                    type="button"
-                    className={styles.primaryBtn}
-                    disabled={controlsLocked}
-                    onClick={startPlaybackWithCountdown}
-                  >
-                    {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                    {isPlaying ? t("Pause", "Jeda") : t("Play", "Mulai")}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    disabled={controlsLocked}
-                    onClick={restartPlayback}
-                    aria-label={t("Restart", "Ulangi")}
-                  >
-                    <RotateCcw size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    disabled={controlsLocked}
-                    onClick={() =>
-                      updateSettings({ scrollSpeed: Math.max(12, script.settings.scrollSpeed - 8) })
-                    }
-                    aria-label={t("Slower", "Lebih lambat")}
-                  >
-                    <ArrowDown size={14} />
-                  </button>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                    {script.settings.scrollSpeed} px/s
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    disabled={controlsLocked}
-                    onClick={() =>
-                      updateSettings({ scrollSpeed: Math.min(240, script.settings.scrollSpeed + 8) })
-                    }
-                    aria-label={t("Faster", "Lebih cepat")}
-                  >
-                    <ArrowUp size={14} />
-                  </button>
-                </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", fontVariantNumeric: "tabular-nums" }}>
-                  <span>
-                    {formatDurationClock(elapsedSec)} / {formatDurationClock(script.settings.targetDurationSec)}
-                    {elapsedSec > script.settings.targetDurationSec && (
-                      <strong style={{ color: "var(--palette-orange)", marginLeft: 4 }}>+OT</strong>
+              <div className={styles.playbackFooter}>
+                <progress
+                  className={styles.progressTrack}
+                  max={100}
+                  value={scrollProgress}
+                  aria-label={t("Script progress", "Progres naskah")}
+                />
+                <div className={styles.controlsBar}>
+                  <div className={styles.actions}>
+                    <ActionButton
+                      size="sm"
+                      variant="primary"
+                      disabled={controlsLocked || !hasScript}
+                      onClick={startPlaybackWithCountdown}
+                    >
+                      {isPlaying || countdownLeft !== null ? (
+                        <Pause aria-hidden="true" />
+                      ) : (
+                        <Play aria-hidden="true" />
+                      )}
+                      {countdownLeft !== null
+                        ? t("Cancel countdown", "Batalkan hitung mundur")
+                        : isPlaying
+                          ? t("Pause", "Jeda")
+                          : t("Play", "Mulai")}
+                    </ActionButton>
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      disabled={controlsLocked || !hasScript}
+                      aria-label={t("Restart", "Ulangi")}
+                      onClick={restartPlayback}
+                    >
+                      <RotateCcw aria-hidden="true" />
+                    </ActionButton>
+                    {isContinuous && (
+                      <div
+                        className={styles.speedControl}
+                        role="group"
+                        aria-label={t("Scroll speed", "Kecepatan gulir")}
+                      >
+                        <ActionButton
+                          size="sm"
+                          iconOnly
+                          disabled={controlsLocked || script.settings.scrollSpeed <= 12}
+                          onClick={() =>
+                            updateSettings({
+                              scrollSpeed: Math.max(12, script.settings.scrollSpeed - 8),
+                            })
+                          }
+                          aria-label={t("Slower", "Lebih lambat")}
+                        >
+                          <ArrowDown aria-hidden="true" />
+                        </ActionButton>
+                        <span>{script.settings.scrollSpeed} px/s</span>
+                        <ActionButton
+                          size="sm"
+                          iconOnly
+                          disabled={controlsLocked || script.settings.scrollSpeed >= 240}
+                          onClick={() =>
+                            updateSettings({
+                              scrollSpeed: Math.min(240, script.settings.scrollSpeed + 8),
+                            })
+                          }
+                          aria-label={t("Faster", "Lebih cepat")}
+                        >
+                          <ArrowUp aria-hidden="true" />
+                        </ActionButton>
+                      </div>
                     )}
-                  </span>
-                  <span>{scrollProgress}%</span>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    onClick={() => setControlsLocked((v) => !v)}
-                    title={t("Lock controls", "Kunci kontrol")}
-                  >
-                    <Lock size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    onClick={saveRehearsalSession}
-                    title={t("Save rehearsal session", "Simpan sesi latihan")}
-                  >
-                    {t("Save Log", "Simpan Sesi")}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.btn}
-                    onClick={toggleFullscreen}
-                    aria-label={t("Fullscreen", "Layar penuh")}
-                  >
-                    {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                  </button>
+                  </div>
+
+                  <div className={styles.actions}>
+                    <span className={styles.playbackTime}>
+                      {formatDurationClock(elapsedSec)} /{" "}
+                      {formatDurationClock(script.settings.targetDurationSec)}
+                      {elapsedSec > script.settings.targetDurationSec && (
+                        <strong className={styles.overtime}>
+                          {" "}
+                          {t("Overtime", "Lewat target")}
+                        </strong>
+                      )}
+                    </span>
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      aria-pressed={controlsLocked}
+                      aria-label={t("Lock playback controls", "Kunci kontrol pemutaran")}
+                      onClick={() => setControlsLocked((v) => !v)}
+                    >
+                      {controlsLocked ? (
+                        <Unlock aria-hidden="true" />
+                      ) : (
+                        <Lock aria-hidden="true" />
+                      )}
+                    </ActionButton>
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      onClick={toggleFullscreen}
+                      aria-label={
+                        isFullscreen
+                          ? t("Exit fullscreen", "Keluar layar penuh")
+                          : t("Fullscreen", "Layar penuh")
+                      }
+                    >
+                      {isFullscreen ? (
+                        <Minimize2 aria-hidden="true" />
+                      ) : (
+                        <Maximize2 aria-hidden="true" />
+                      )}
+                    </ActionButton>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1339,58 +1622,65 @@ export function TeleprompterWorkspace() {
 
           {/* Right: Display & Playback Settings */}
           <aside className={styles.panel}>
-            <strong style={{ fontSize: "0.92rem" }}>{t("Display & Playback Settings", "Pengaturan Tampilan & Putar")}</strong>
+            <div className={styles.sectionHeader}>
+              <h2>{t("Display & playback", "Tampilan & pemutaran")}</h2>
+            </div>
 
-            <label className={styles.label}>
-              {t("Starter Profile", "Profil Cepat")}
-              <select
-                className={styles.select}
-                value=""
-                onChange={(e) => {
-                  const prof = STARTER_PROFILES.find((p) => p.id === e.target.value);
-                  if (prof) updateSettings(prof.patch);
-                }}
-              >
-                <option value="">{t("Apply starter profile...", "Terapkan profil...")}</option>
-                {STARTER_PROFILES.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {locale === "id" ? p.nameId : p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Starter Profile", "Profil Cepat")}
+              value=""
+              options={[
+                {
+                  value: "",
+                  label: t("Apply starter profile...", "Terapkan profil..."),
+                  disabled: true,
+                },
+                ...STARTER_PROFILES.map((profile) => ({
+                  value: profile.id,
+                  label: locale === "id" ? profile.nameId : profile.name,
+                })),
+              ]}
+              onChange={(value) => {
+                const profile = STARTER_PROFILES.find((item) => item.id === value);
+                if (profile) updateSettings(profile.patch);
+              }}
+            />
 
-            <label className={styles.label}>
-              {t("Scroll Mode", "Mode Gulir")}
-              <select
-                className={styles.select}
-                value={script.settings.scrollMode}
-                onChange={(e) => updateSettings({ scrollMode: e.target.value as ScrollMode })}
-              >
-                <option value="continuous">{t("Continuous Scroll", "Gulir Otomatis")}</option>
-                <option value="manual">{t("Manual Scroll", "Gulir Manual")}</option>
-                <option value="timed">{t("Timed Delivery (Estimate)", "Durasi Target (Estimasi)")}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Scroll Mode", "Mode Gulir")}
+              value={script.settings.scrollMode}
+              options={[
+                { value: "continuous", label: t("Continuous Scroll", "Gulir Otomatis") },
+                { value: "manual", label: t("Manual Scroll", "Gulir Manual") },
+                {
+                  value: "timed",
+                  label: t("Timed Delivery (Estimate)", "Durasi Target (Estimasi)"),
+                },
+              ]}
+              onChange={(value) => updateSettings({ scrollMode: value as ScrollMode })}
+            />
 
-            <label className={styles.label}>
-              {t("Target Duration (seconds)", "Target Durasi (detik)")}
-              <input
-                type="number"
-                min={15}
-                max={3600}
-                className={styles.input}
-                value={script.settings.targetDurationSec}
-                onChange={(e) =>
-                  updateSettings({ targetDurationSec: Math.max(15, parseInt(e.target.value, 10) || 180) })
-                }
-              />
-            </label>
+            <TextField
+              variant="basic"
+              label={t("Target Duration (seconds)", "Target Durasi (detik)")}
+              type="number"
+              min={15}
+              max={3600}
+              value={script.settings.targetDurationSec}
+              onChange={(e) =>
+                updateSettings({
+                  targetDurationSec: Math.max(15, parseInt(e.target.value, 10) || 180),
+                })
+              }
+            />
 
             <label className={styles.label}>
               {t("Font Size", "Ukuran Teks")}: {script.settings.fontSize}px
-              <input
-                type="range"
+              <RangeInput
                 min={20}
                 max={84}
                 value={script.settings.fontSize}
@@ -1400,8 +1690,7 @@ export function TeleprompterWorkspace() {
 
             <label className={styles.label}>
               {t("Text Column Width", "Lebar Kolom Teks")}: {script.settings.columnWidth}%
-              <input
-                type="range"
+              <RangeInput
                 min={35}
                 max={96}
                 value={script.settings.columnWidth}
@@ -1409,84 +1698,155 @@ export function TeleprompterWorkspace() {
               />
             </label>
 
-            <label className={styles.label}>
-              {t("Display Theme", "Tema Layar Baca")}
-              <select
-                className={styles.select}
-                value={script.settings.presetId}
-                onChange={(e) => {
-                  const pid = e.target.value as DisplayPresetId;
-                  if (pid !== "custom") {
-                    const p = DISPLAY_PRESETS[pid];
-                    updateSettings({ presetId: pid, textColor: p.textColor, bgColor: p.bgColor });
-                  }
-                }}
-              >
-                <option value="classic">{t("Classic (White on Black)", "Klasik (Putih di Hitam)")}</option>
-                <option value="paper">{t("Paper (Ink on Warm White)", "Kertas Hangat")}</option>
-                <option value="high_contrast">{t("High Contrast (Yellow on Black)", "Kontras Tinggi")}</option>
-                <option value="studio">{t("Studio Charcoal", "Studio Abu Gelap")}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Display Theme", "Tema Layar Baca")}
+              value={script.settings.presetId}
+              options={[
+                {
+                  value: "classic",
+                  label: t("Classic (White on Black)", "Klasik (Putih di Hitam)"),
+                },
+                {
+                  value: "paper",
+                  label: t("Paper (Ink on Warm White)", "Kertas Hangat"),
+                },
+                {
+                  value: "high_contrast",
+                  label: t("High Contrast (Yellow on Black)", "Kontras Tinggi"),
+                },
+                { value: "studio", label: t("Studio Charcoal", "Studio Abu Gelap") },
+                ...(script.settings.presetId === "custom"
+                  ? [{ value: "custom", label: t("Custom", "Kustom"), disabled: true }]
+                  : []),
+              ]}
+              onChange={(value) => {
+                const presetId = value as DisplayPresetId;
+                if (presetId === "custom") return;
+                const { textColor, bgColor } = DISPLAY_PRESETS[presetId];
+                updateSettings({ presetId, textColor, bgColor });
+              }}
+            />
 
-            <label className={styles.label}>
-              {t("Reading Guide", "Panduan Baca")}
-              <select
-                className={styles.select}
-                value={script.settings.guideStyle}
-                onChange={(e) => updateSettings({ guideStyle: e.target.value as GuideStyle })}
-              >
-                <option value="arrows">{t("Side Arrows", "Panah Samping")}</option>
-                <option value="line">{t("Horizontal Line", "Garis Horizontal")}</option>
-                <option value="band">{t("Highlighted Band", "Pita Sorotan")}</option>
-                <option value="none">{t("None", "Tidak ada")}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Reading Guide", "Panduan Baca")}
+              value={script.settings.guideStyle}
+              options={[
+                { value: "arrows", label: t("Side Arrows", "Panah Samping") },
+                { value: "line", label: t("Horizontal Line", "Garis Horizontal") },
+                { value: "band", label: t("Highlighted Band", "Pita Sorotan") },
+                { value: "none", label: t("None", "Tidak ada") },
+              ]}
+              onChange={(value) => updateSettings({ guideStyle: value as GuideStyle })}
+            />
 
-            <label className={styles.label}>
-              {t("Countdown", "Hitung Mundur")}
-              <select
-                className={styles.select}
-                value={script.settings.countdownSec}
-                onChange={(e) =>
-                  updateSettings({ countdownSec: Number(e.target.value) as 0 | 3 | 5 | 10 })
-                }
-              >
-                <option value={0}>{t("No countdown", "Tanpa hitung mundur")}</option>
-                <option value={3}>3s</option>
-                <option value={5}>5s</option>
-                <option value={10}>10s</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={t("Countdown", "Hitung Mundur")}
+              value={String(script.settings.countdownSec)}
+              options={[
+                { value: "0", label: t("No countdown", "Tanpa hitung mundur") },
+                { value: "3", label: "3s" },
+                { value: "5", label: "5s" },
+                { value: "10", label: "10s" },
+              ]}
+              onChange={(value) =>
+                updateSettings({
+                  countdownSec: Number(
+                    value
+                  ) as TeleprompterDisplaySettings["countdownSec"],
+                })
+              }
+            />
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                className={styles.btn}
-                style={{ flex: 1, borderColor: script.settings.mirrorH ? BRAND_COLORS.orange : undefined }}
+            <div className={styles.actions}>
+              <ActionButton
+                size="sm"
+                aria-pressed={script.settings.mirrorH}
                 onClick={() => updateSettings({ mirrorH: !script.settings.mirrorH })}
               >
-                <FlipHorizontal2 size={14} /> {t("Mirror H", "Cermin H")}
-              </button>
-              <button
-                type="button"
-                className={styles.btn}
-                style={{ flex: 1, borderColor: script.settings.mirrorV ? BRAND_COLORS.orange : undefined }}
+                <FlipHorizontal2 size={14} aria-hidden="true" />{" "}
+                {t("Mirror", "Cerminkan")}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                aria-pressed={script.settings.mirrorV}
                 onClick={() => updateSettings({ mirrorV: !script.settings.mirrorV })}
               >
-                <FlipVertical2 size={14} /> {t("Flip V", "Balik V")}
-              </button>
+                <FlipVertical2 size={14} aria-hidden="true" />{" "}
+                {t("Flip vertically", "Balik vertikal")}
+              </ActionButton>
             </div>
+
+            <Accordion
+              title={t("Keyboard shortcuts", "Pintasan keyboard")}
+              variant="inline"
+            >
+              <dl className={styles.shortcuts}>
+                <dt>
+                  <kbd>Space</kbd>
+                </dt>
+                <dd>{t("Play or pause", "Mulai atau jeda")}</dd>
+                <dt>
+                  <kbd>←</kbd> <kbd>→</kbd>
+                </dt>
+                <dd>{t("Jump back or forward", "Mundur atau maju")}</dd>
+                <dt>
+                  <kbd>↑</kbd> <kbd>↓</kbd>
+                </dt>
+                <dd>{t("Adjust auto-scroll speed", "Atur kecepatan gulir otomatis")}</dd>
+                <dt>
+                  <kbd>F</kbd>
+                </dt>
+                <dd>{t("Toggle fullscreen", "Ubah mode layar penuh")}</dd>
+                <dt>
+                  <kbd>M</kbd>
+                </dt>
+                <dd>{t("Mirror text", "Cerminkan teks")}</dd>
+              </dl>
+            </Accordion>
+
+            <ActionButton
+              size="sm"
+              disabled={elapsedSec === 0}
+              onClick={saveRehearsalSession}
+            >
+              {t("Save session", "Simpan sesi")}
+            </ActionButton>
 
             {ws.sessions.length > 0 && (
               <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
                 <strong style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
                   {t("REHEARSAL HISTORY", "RIWAYAT LATIHAN")}
                 </strong>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 4,
+                    marginTop: 6,
+                  }}
+                >
                   {ws.sessions.slice(0, 4).map((ses) => (
-                    <div key={ses.id} style={{ fontSize: "0.76rem", display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <div
+                      key={ses.id}
+                      style={{
+                        fontSize: "0.76rem",
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <span
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
                         {ses.scriptTitle}
                       </span>
                       <strong>{formatDurationClock(ses.actualDurationSec)}</strong>
@@ -1498,6 +1858,46 @@ export function TeleprompterWorkspace() {
           </aside>
         </div>
       )}
+      <ConfirmDialog
+        open={scriptToDelete !== null}
+        onClose={() => setScriptToDelete(null)}
+        title={t("Delete script?", "Hapus naskah?")}
+        description={scriptToDelete?.title || t("Untitled script", "Naskah tanpa judul")}
+        confirmLabel={t("Delete script", "Hapus naskah")}
+        onConfirm={() => {
+          if (!scriptToDelete) return;
+          updateWs((prev) => {
+            const scripts = prev.scripts.filter((item) => item.id !== scriptToDelete.id);
+            if (scripts.length === 0) return prev;
+            return {
+              ...prev,
+              scripts,
+              activeScriptId:
+                prev.activeScriptId === scriptToDelete.id
+                  ? scripts[0].id
+                  : prev.activeScriptId,
+            };
+          });
+          setScriptToDelete(null);
+        }}
+      />
+      <ConfirmDialog
+        open={backupToRestore !== null}
+        onClose={() => setBackupToRestore(null)}
+        title={t("Restore backup?", "Pulihkan cadangan?")}
+        description={t(
+          "This replaces the scripts and rehearsal history on this device.",
+          "Ini akan mengganti naskah dan riwayat latihan di perangkat ini."
+        )}
+        confirmLabel={t("Restore backup", "Pulihkan cadangan")}
+        onConfirm={() => {
+          if (!backupToRestore) return;
+          updateWs(() => backupToRestore);
+          setBackupToRestore(null);
+          showSnackbar(t("Backup restored", "Cadangan dipulihkan"));
+        }}
+      />
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

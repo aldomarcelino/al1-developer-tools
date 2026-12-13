@@ -40,6 +40,9 @@
   background: var(--control-hover-bg);
   box-shadow: 0 2px 0 var(--outline);
 }
+.basic .trigger:is(:hover, :focus, :focus-visible, [aria-expanded="true"]):not(:disabled) {
+  box-shadow: none;
+}
 .trigger:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -58,6 +61,10 @@
     0 4px 0 var(--outline),
     var(--shadow-md);
   font-size: 12px;
+}
+.popupBasic {
+  border-width: 1px;
+  box-shadow: var(--shadow-md);
 }
 .popup:focus-within {
   border-color: var(--outline);

@@ -27,7 +27,7 @@
   "apply": "Apply",
   "selectAll": "Select all pages",
   "pageOrder": "Page order",
-  "dragHint": "Drag the handle to reorder. Export follows this order.",
+  "dragHint": "Drag a page card to reorder. Export follows this order.",
   "dragInstructions": "Press Space or Enter to pick up a page. Use the arrow keys to change its position, then press Space or Enter to drop it. Press Escape to cancel.",
   "moveOver": "Move over a page to reorder.",
   "orderUnchanged": "Page order unchanged.",

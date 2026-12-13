@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Date Calculator Workspace Styles (Geometric Minimalism)
+   ========================================================================== */
+
+.scope {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.scope :global(.workspace-heading) {
+  margin-bottom: 0;
+}
+
+@media (min-width: 860px) {
+  .scope {
+    min-height: calc(100dvh - 84px);
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.splitLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.geoAccent {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--outline);
+  flex-shrink: 0;
+}
+
+.accentOrange {
+  background: var(--palette-orange);
+}
+
+.accentGreen {
+  background: var(--palette-green);
+}
+
+.actionsRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.numberFieldClean {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.numberFieldClean::-webkit-outer-spin-button,
+.numberFieldClean::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.heroResult {
+  padding: 18px 20px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heroValue {
+  font-family: var(--font-code);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroSub {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.emptyState {
+  padding: 28px 18px;
+  border-radius: var(--radius-control);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.resultFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.hintText {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .splitLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .statsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel .accordion {
+  margin: 0;
+}
+
+.accordionTitle {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.settings,
+.weekdays,
+.excludedDates {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.settings {
+  padding-top: 4px;
+}
+
+.selectField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.selectLabel {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.excludedDates {
+  margin-top: 4px;
+}
+
+.checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.weekdays {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.weekdays legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.breakdown,
+.excludedDates {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: 0.84rem;
+}
+
+.breakdown {
+  margin-top: 0;
+}
+
+.breakdown div,
+.excludedDates li {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+
+.breakdown div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdown dd {
+  margin: 0;
+  font-family: var(--font-code);
+  font-weight: 700;
+}
+
+.excludedDates li {
+  display: grid;
+  gap: 4px;
+}
+
+.excludedDates li span + span {
+  color: var(--muted);
+}
+
+.excludedDates + button {
+  margin-top: 10px;
+}
+
+.sources {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font-size: 0.78rem;
+}

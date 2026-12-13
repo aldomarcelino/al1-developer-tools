@@ -18,9 +18,11 @@ import {
   Clock,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
-import { useI18n } from "@/lib/i18n/context";
-import { useSnackbar } from "@/hooks/use-snackbar";
+import { ActionButton } from "@/components/ui/action-button";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import {
   evaluateExpression,
   safeLivePreview,
@@ -462,30 +464,20 @@ export function ScientificCalculatorWorkspace() {
           <div className={styles.displaySection}>
             <div className={styles.statusBar}>
               <div className={styles.badges}>
-                <div
-                  className={`${styles.angleControl} ${angleUnit === "rad" ? styles.angleControlRad : ""}`}
-                  role="group"
-                  aria-label={c.angleUnitAria}
-                >
-                  <span className={styles.angleIndicator} aria-hidden="true" />
-                  {(["deg", "rad"] as const).map((unit) => (
-                    <button
-                      key={unit}
-                      type="button"
-                      className={`${styles.angleOption} ${angleUnit === unit ? styles.angleSelected : ""}`}
-                      onClick={() => {
-                        setAngleUnit(unit);
-                        setIsCalculated(false);
-                        setCalcError(null);
-                      }}
-                      aria-pressed={angleUnit === unit}
-                      aria-label={unit === "deg" ? c.degLabel : c.radLabel}
-                      title={unit === "deg" ? c.degTitle : c.radTitle}
-                    >
-                      {unit.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedTabs
+                  size="xs"
+                  ariaLabel={c.angleUnitAria}
+                  value={angleUnit}
+                  onChange={(unit) => {
+                    setAngleUnit(unit as AngleUnit);
+                    setIsCalculated(false);
+                    setCalcError(null);
+                  }}
+                  options={[
+                    { value: "deg", label: "DEG", title: c.degTitle },
+                    { value: "rad", label: "RAD", title: c.radTitle },
+                  ]}
+                />
                 {isSecond && (
                   <span className={`${styles.badge} ${styles.badgeActive}`}>2ND</span>
                 )}
@@ -497,9 +489,11 @@ export function ScientificCalculatorWorkspace() {
               </div>
 
               <div className={styles.statusActions}>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  iconOnly
+                  success={copied}
                   onClick={() =>
                     handleCopy(
                       isCalculated
@@ -510,17 +504,19 @@ export function ScientificCalculatorWorkspace() {
                   title={c.copyTitle}
                   aria-label={c.copyAria}
                 >
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
-                </button>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  iconOnly
+                  dangerHover
                   onClick={handleClear}
                   title={c.clearAllAc}
                   aria-label={c.clearCalcAria}
                 >
-                  <RotateCcw size={16} />
-                </button>
+                  <RotateCcw size={15} />
+                </ActionButton>
               </div>
             </div>
 
@@ -581,51 +577,50 @@ export function ScientificCalculatorWorkspace() {
           {/* Memory & Function Controls Bar */}
           <div className={styles.controlBar}>
             <div className={styles.memoryGroup}>
-              <button
-                type="button"
-                className={styles.memBtn}
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={handleMemoryClear}
                 disabled={memory === 0}
                 aria-label={c.mcAria}
                 title={c.mcTitle}
               >
                 MC
-              </button>
-              <button
-                type="button"
-                className={styles.memBtn}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={handleMemoryRecall}
                 disabled={memory === 0}
                 aria-label={c.mrAria}
                 title={c.mrTitle}
               >
                 MR
-              </button>
-              <button
-                type="button"
-                className={styles.memBtn}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={handleMemoryAdd}
                 aria-label={c.mPlusAria}
                 title={c.mPlusTitle}
               >
                 M+
-              </button>
-              <button
-                type="button"
-                className={styles.memBtn}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="secondary"
                 onClick={handleMemorySub}
                 aria-label={c.mMinusAria}
                 title={c.mMinusTitle}
               >
                 M-
-              </button>
+              </ActionButton>
             </div>
 
-            <button
-              type="button"
-              className={`${styles.historyToggle} ${
-                showHistory ? styles.historyToggleActive : ""
-              }`}
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              active={showHistory}
               onClick={handleToggleHistory}
               aria-label={c.toggleHistoryAria}
               aria-expanded={showHistory}
@@ -635,7 +630,7 @@ export function ScientificCalculatorWorkspace() {
               {history.length > 0 && (
                 <span className={styles.historyBadge}>{history.length}</span>
               )}
-            </button>
+            </ActionButton>
           </div>
 
           {/* 5-Column Scientific Keypad */}
@@ -955,9 +950,10 @@ export function ScientificCalculatorWorkspace() {
               </span>
               <div className={styles.historyHeaderActions}>
                 {history.length > 0 && (
-                  <button
-                    type="button"
-                    className={styles.clearHistoryBtn}
+                  <ActionButton
+                    size="sm"
+                    variant="ghost"
+                    dangerHover
                     onClick={() => {
                       setClearedHistory(history);
                       saveHistory([]);
@@ -965,17 +961,18 @@ export function ScientificCalculatorWorkspace() {
                     aria-label={c.clearAllHistoryAria}
                   >
                     {c.clearAll}
-                  </button>
+                  </ActionButton>
                 )}
-                <button
-                  type="button"
-                  className={styles.closeHistoryBtn}
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  iconOnly
                   onClick={() => setShowHistory(false)}
                   aria-label={c.closeHistoryAria}
                   title={c.closeHistoryTitle}
                 >
                   <X size={15} />
-                </button>
+                </ActionButton>
               </div>
             </div>
 
@@ -1004,30 +1001,30 @@ export function ScientificCalculatorWorkspace() {
                       <span>{item.result}</span>
                     </div>
                     <div className={styles.historyActions}>
-                      <button
-                        type="button"
-                        className={styles.historyActionBtn}
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
                         onClick={() => insertText(item.result)}
                       >
                         {c.useResult}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.historyActionBtn}
+                      </ActionButton>
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
                         onClick={() => replaceExpression(item.expression)}
                       >
                         {c.restoreEq}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.historyActionBtn}
+                      </ActionButton>
+                      <ActionButton
+                        size="sm"
+                        variant="secondary"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopy(item.result);
                         }}
                       >
                         {c.copy}
-                      </button>
+                      </ActionButton>
                     </div>
                   </div>
                 ))
@@ -1039,21 +1036,30 @@ export function ScientificCalculatorWorkspace() {
 
       <div className={styles.examples} role="group" aria-label={c.tryExample}>
         <span>{c.tryExample}</span>
-        <button
-          type="button"
+        <ActionButton
+          size="sm"
+          variant="secondary"
           onClick={() => {
             setAngleUnit("deg");
             replaceExpression("sin(45)*sqrt(100)");
           }}
         >
           sin(45°) × √100
-        </button>
-        <button type="button" onClick={() => replaceExpression("(12+8)*5")}>
+        </ActionButton>
+        <ActionButton
+          size="sm"
+          variant="secondary"
+          onClick={() => replaceExpression("(12+8)*5")}
+        >
           (12 + 8) × 5
-        </button>
-        <button type="button" onClick={() => replaceExpression("ln(e^2)")}>
+        </ActionButton>
+        <ActionButton
+          size="sm"
+          variant="secondary"
+          onClick={() => replaceExpression("ln(e^2)")}
+        >
           ln(e²)
-        </button>
+        </ActionButton>
       </div>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

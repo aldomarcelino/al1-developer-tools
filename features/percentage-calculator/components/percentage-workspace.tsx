@@ -1,27 +1,34 @@
 "use client";
 
-import { trackToolUsed } from "@/lib/browser/analytics";
-
 import { useState } from "react";
 import { Check, Copy, Percent, RotateCcw, Sparkles } from "lucide-react";
+import { ToolHeader } from "@/components/cummon/tool-header";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { Snackbar } from "@/components/ui/snackbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { TextField } from "@/components/ui/text-field";
 import {
+  type PercentageMode,
   calculatePercentage,
   percentageModes,
-  type PercentageMode,
 } from "@/features/percentage-calculator/lib/percentage";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
-import { ToolHeader } from "@/components/cummon/tool-header";
-import { NumberInput } from "@/components/ui/number-input";
-import { ActionButton } from "@/components/ui/action-button";
+import styles from "../styles.module.css";
+
 export function PercentageWorkspace() {
   const { locale, t } = useI18n();
   const copy = t.percentageCalculator;
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
   const [mode, setMode] = useState<PercentageMode>("of");
-  const [first, setFirst] = useState("");
-  const [second, setSecond] = useState("");
-  const [notice, setNotice] = useState("");
-  const copied = notice === copy.copiedNotice;
+  const [first, setFirst] = useState("20");
+  const [second, setSecond] = useState("250");
+  const [copied, setCopied] = useState(false);
+
   let result: ReturnType<typeof calculatePercentage> | undefined;
   let error = "";
   if (first.trim() && second.trim()) {
@@ -32,120 +39,186 @@ export function PercentageWorkspace() {
       error = (copy.errors as Record<string, string>)[message] ?? copy.invalid;
     }
   }
+
   const formatted = result
-    ? `${new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { maximumSignificantDigits: 12 }).format(result.value)}${result.suffix}`
-    : "-";
+    ? `${new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", {
+        maximumSignificantDigits: 12,
+      }).format(result.value)}${result.suffix}`
+    : "—";
+
   return (
-    <div className="workspace-page page-width utility-tool percentage-workspace">
-      <ToolHeader toolSlug="percentage-calculator" title="Percentage Calculator" icon={<Percent size={24} />} />
-      <div className="utility-grid">
-        <section className="utility-panel utility-form" aria-label={copy.settings}>
-          <CustomSelect
-            layout="stacked"
-            label={copy.calculation}
-            value={mode}
-            onChange={(value) => {
-              setMode(value as PercentageMode);
-              setNotice("");
+    <div className={`workspace-page page-width ${styles.scope}`}>
+      <ToolHeader
+        toolSlug="percentage-calculator"
+        title="Percentage Calculator"
+        icon={<Percent size={24} />}
+      />
+
+      <div className={styles.toolbar}>
+        <SegmentedTabs
+          size="sm"
+          mobileSize="xs"
+          ariaLabel={copy.calculation}
+          value={mode}
+          onChange={(value) => {
+            setMode(value as PercentageMode);
+            setCopied(false);
+          }}
+          options={percentageModes.map((entry) => ({
+            value: entry.value,
+            label: copy.modes[entry.value],
+          }))}
+        />
+      </div>
+
+      <div className={styles.splitLayout}>
+        {/* Left: Inputs */}
+        <section className={styles.panel} aria-label={copy.settings}>
+          <div className={styles.panelHeader}>
+            <h2 className={styles.panelTitle}>
+              <span className={`${styles.geoAccent} ${styles.accentOrange}`} />
+              {copy.inputsHeading}
+            </h2>
+          </div>
+
+          <TextField
+            variant="basic"
+            mono
+            type="number"
+            step="any"
+            className={styles.numberFieldClean}
+            label={copy.fields[mode][0]}
+            value={first}
+            placeholder={mode === "of" ? "20" : "100"}
+            onWheel={(e) => e.currentTarget.blur()}
+            onChange={(e) => {
+              setFirst(e.target.value);
+              setCopied(false);
+              if (e.target.value && second) trackToolUsed("percentage-calculator");
             }}
-            options={percentageModes.map((entry) => ({ ...entry, label: copy.modes[entry.value] }))}
           />
-          <label className="utility-field">
-            {copy.fields[mode][0]}
-            <NumberInput
-              step="any"
-              value={first}
-              onChange={(e) => {
-                setFirst(e.target.value);
-                if (e.target.value && second) trackToolUsed("percentage-calculator");
-                setNotice("");
-              }}
-              placeholder={mode === "of" ? "20" : "100"}
-            />
-          </label>
-          <label className="utility-field">
-            {copy.fields[mode][1]}
-            <NumberInput
-              step="any"
-              value={second}
-              onChange={(e) => {
-                setSecond(e.target.value);
-                if (e.target.value && first) trackToolUsed("percentage-calculator");
-                setNotice("");
-              }}
-              placeholder={mode === "discount" ? "20" : "250"}
-            />
-          </label>
-          <div className="utility-toolbar percentage-actions">
+
+          <TextField
+            variant="basic"
+            mono
+            type="number"
+            step="any"
+            className={styles.numberFieldClean}
+            label={copy.fields[mode][1]}
+            value={second}
+            placeholder={mode === "discount" ? "20" : "250"}
+            onWheel={(e) => e.currentTarget.blur()}
+            onChange={(e) => {
+              setSecond(e.target.value);
+              setCopied(false);
+              if (e.target.value && first) trackToolUsed("percentage-calculator");
+            }}
+          />
+
+          <p className={styles.hintText}>{copy.hint}</p>
+
+          <div className={styles.actionsRow}>
             <ActionButton
+              size="sm"
+              variant="secondary"
               onClick={() => {
                 setFirst(mode === "of" ? "20" : "100");
                 setSecond(mode === "discount" ? "20" : "250");
-                setNotice(copy.exampleNotice);
+                setCopied(false);
+                showSnackbar(copy.exampleNotice, "info");
               }}
             >
-              <Sparkles aria-hidden="true" />
+              <Sparkles size={14} aria-hidden="true" />
               {copy.tryExample}
             </ActionButton>
+
             <ActionButton
-              variant="ghost"
+              size="sm"
+              variant="secondary"
+              dangerHover
               disabled={!first && !second}
               onClick={() => {
                 setFirst("");
                 setSecond("");
-                setNotice("");
+                setCopied(false);
+                showSnackbar(copy.clearedNotice, "info");
               }}
             >
-              <RotateCcw aria-hidden="true" />
+              <RotateCcw size={14} aria-hidden="true" />
               {copy.clear}
             </ActionButton>
           </div>
-          <p className="utility-hint">
-            {copy.hint}
-          </p>
         </section>
-        <section
-          className="utility-panel percentage-result"
-          aria-label={copy.result}
-          aria-live="polite"
-        >
-          <span className="percentage-label">{copy.fields[mode][2]}</span>
-          <strong>{formatted}</strong>
-          <p className="utility-hint">
-            {error || (result ? result.formula : copy.empty)}
-          </p>
-          {mode === "change" && result && (
-            <p className="percentage-direction">
-              {result.value > 0
-                ? copy.increase
-                : result.value < 0
-                  ? copy.decrease
-                  : copy.noChange}
-            </p>
+
+        {/* Right: Result */}
+        <section className={styles.panel} aria-label={copy.result} aria-live="polite">
+          <div className={styles.panelHeader}>
+            <h2 className={styles.panelTitle}>
+              <span className={`${styles.geoAccent} ${styles.accentGreen}`} />
+              {copy.result}
+            </h2>
+
+            <ActionButton
+              size="sm"
+              variant="primary"
+              success={copied}
+              disabled={!result}
+              onClick={async () => {
+                if (!result) return;
+                try {
+                  await navigator.clipboard.writeText(`${result.value}${result.suffix}`);
+                  trackToolUsed("percentage-calculator");
+                  setCopied(true);
+                  showSnackbar(copy.copiedNotice, "success");
+                  setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  showSnackbar(copy.copyFailed, "error");
+                }
+              }}
+            >
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span>{copied ? copy.copied : copy.copy}</span>
+            </ActionButton>
+          </div>
+
+          {result && !error ? (
+            <>
+              <div className={styles.heroResult}>
+                <span className={styles.heroLabel}>{copy.fields[mode][2]}</span>
+                <strong className={styles.heroValue}>{formatted}</strong>
+                {mode === "change" && (
+                  <div className={styles.badgeRow}>
+                    <span
+                      className={`${styles.pill} ${
+                        result.value > 0
+                          ? styles.pillIncrease
+                          : result.value < 0
+                            ? styles.pillDecrease
+                            : ""
+                      }`}
+                    >
+                      {result.value > 0
+                        ? copy.increase
+                        : result.value < 0
+                          ? copy.decrease
+                          : copy.noChange}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <StatTile label={copy.formulaLabel} value={result.formula} tone="mint" />
+            </>
+          ) : (
+            <div className={styles.emptyState}>{copy.empty}</div>
           )}
-          <ActionButton
-            variant="primary"
-            success={copied}
-            disabled={!result}
-            onClick={async () => {
-              if (!result) return;
-              try {
-                await navigator.clipboard.writeText(`${result.value}${result.suffix}`);
-                trackToolUsed("percentage-calculator");
-                setNotice(copy.copiedNotice);
-              } catch {
-                setNotice(copy.copyFailed);
-              }
-            }}
-          >
-            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            {copied ? copy.copied : copy.copy}
-          </ActionButton>
         </section>
       </div>
-      <p className="utility-notice" role="status">
-        {notice}
-      </p>
+
+      {/* Inline validation alert below the two-column workspace */}
+      {error && <Alert variant="error">{error}</Alert>}
+
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

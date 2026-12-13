@@ -1,25 +1,25 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Copy, Download, Scale, Sparkles } from "lucide-react";
+import { ArrowUpRight, Copy, Plus, RefreshCw, Scale } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { NumberInput } from "@/components/ui/number-input";
 import { formatCurrency } from "../lib/currency";
-import { exportShareCardPngBlob, SHARE_CARD_DIMENSIONS, type ShareCardPreset } from "../lib/export";
 import { calculateLinearBreakEven, calculateRealCost } from "../lib/tco-engine";
 import type { CalculationResult, CostScenario } from "../lib/types";
-import { downloadBlob } from "@/lib/browser/download";
-import { CustomSelect } from "@/components/ui/custom-select";
-import { NumberInput } from "@/components/ui/number-input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ActionButton } from "@/components/ui/action-button";
 import { BreakEvenChart } from "./cost-charts";
+import { ProductIllustration } from "./product-illustration";
 import styles from "../styles.module.css";
 
-interface ComparisonStudioProps {
+export interface ComparisonStudioProps {
   scenarios: CostScenario[];
   activeScenario: CostScenario;
   activeResult: CalculationResult;
+  onSelectScenarioForEdit: (scenarioId: string) => void;
   onDuplicateScenario: () => void;
+  onAddBlankScenario: () => void;
   onNotify: (msg: string, variant?: "success" | "error" | "info") => void;
 }
 
@@ -27,7 +27,9 @@ export function ComparisonStudio({
   scenarios,
   activeScenario,
   activeResult,
+  onSelectScenarioForEdit,
   onDuplicateScenario,
+  onAddBlankScenario,
   onNotify,
 }: ComparisonStudioProps) {
   const { t } = useI18n();
@@ -40,13 +42,6 @@ export function ComparisonStudio({
   const [varB, setVarB] = useState(35_000);
   const [usesPerMonth, setUsesPerMonth] = useState(25);
   const [maxMonths, setMaxMonths] = useState(24);
-
-  // Share Card state
-  const [cardPreset, setCardPreset] = useState<ShareCardPreset>("1:1");
-  const [cardTheme, setCardTheme] = useState<"light" | "dark">("light");
-  const [cardTitle, setCardTitle] = useState<string>(c.defaultCardTitle);
-  const [includeWorkHours, setIncludeWorkHours] = useState(false);
-  const [includeAttribution, setIncludeAttribution] = useState(true);
 
   const breakEven = useMemo(
     () =>
@@ -66,26 +61,108 @@ export function ComparisonStudio({
     [scenarios]
   );
 
+  const lowestNetCost = useMemo(() => {
+    const funded = compared.filter(({ result }) => result.purchasePrice > 0 || result.netOwnershipCost > 0);
+    if (funded.length < 2) return null;
+    return Math.min(...funded.map(({ result }) => result.netOwnershipCost));
+  }, [compared]);
+
+  const handleSyncOptionA = () => {
+    setFixedA(Math.max(0, activeScenario.purchasePrice - activeScenario.resaleValue));
+    const perUseVar =
+      activeResult.totalExpectedUses > 0
+        ? Math.round(activeResult.totalAdditionalExpenses / activeResult.totalExpectedUses)
+        : 0;
+    setVarA(perUseVar);
+    setMaxMonths(activeScenario.durationMonths);
+    onNotify(c.syncedToast, "info");
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      {/* Multi-Option Comparison */}
+    <div className={styles.compareStack}>
+      {/* Multi-Option Side-by-Side Scenario Comparison */}
       <section className={styles.panel} aria-label={c.compareAria}>
         <div className={styles.panelHeader}>
-          <h2 className={styles.panelTitle}>
-            <Scale size={16} /> {c.compareTitle.replace("{count}", String(compared.length))}
-          </h2>
-          <ActionButton size="sm" onClick={onDuplicateScenario} disabled={scenarios.length >= 3}>
-            <Copy size={14} /> {c.duplicateBtn}
-          </ActionButton>
+          <div>
+            <h2 className={styles.panelTitle}>
+              <Scale size={16} aria-hidden="true" />
+              {c.compareTitle.replace("{count}", String(compared.length))}
+            </h2>
+            <p className={styles.panelSubtitle}>{c.compareSubtitle}</p>
+          </div>
+          <div className={styles.toolbarGroup}>
+            <ActionButton size="sm" onClick={onDuplicateScenario} disabled={scenarios.length >= 3}>
+              <Copy size={14} /> {c.duplicateBtn}
+            </ActionButton>
+            <ActionButton size="sm" onClick={onAddBlankScenario} disabled={scenarios.length >= 3}>
+              <Plus size={14} /> {c.addBlankCompareBtn}
+            </ActionButton>
+          </div>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+        {/* Visual Option Cards */}
+        <div className={styles.compareCardsGrid}>
+          {compared.map(({ scenario, result }) => {
+            const isLowest =
+              lowestNetCost !== null && result.netOwnershipCost === lowestNetCost;
+            const isActive = scenario.id === activeScenario.id;
+            return (
+              <div
+                key={scenario.id}
+                className={[
+                  styles.compareOptionCard,
+                  isLowest && styles.compareOptionWinner,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <div className={styles.compareOptionTop}>
+                  <ProductIllustration category={scenario.category} size="sm" />
+                  <div className={styles.compareOptionBadges}>
+                    {isLowest ? (
+                      <span className={styles.winnerPill}>{c.lowestNetBadge}</span>
+                    ) : null}
+                    {isActive ? (
+                      <span className={styles.activeEditPill}>{c.activeBadge}</span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <h3 className={styles.compareOptionTitle}>{scenario.name}</h3>
+                <span className={styles.compareOptionCost}>
+                  {formatCurrency(result.netOwnershipCost, scenario.currency)}
+                </span>
+                <span className={styles.compareOptionSub}>
+                  {formatCurrency(result.monthlyEquivalent, scenario.currency)}
+                  {c.perMonthSuffix} · {scenario.durationMonths}
+                  {c.monthShort}
+                </span>
+
+                <ActionButton
+                  size="sm"
+                  variant={isActive ? "primary" : "secondary"}
+                  onClick={() => onSelectScenarioForEdit(scenario.id)}
+                >
+                  {c.editScenarioBtn} <ArrowUpRight size={14} />
+                </ActionButton>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Accessible Responsive Data Table */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={c.compareAria}
+          className={styles.tableWrapper}
+        >
+          <table className={styles.compareTable}>
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--border)", textAlign: "left" }}>
-                <th style={{ padding: "8px" }}>{c.metricHeader}</th>
+              <tr>
+                <th scope="col">{c.metricHeader}</th>
                 {compared.map(({ scenario }) => (
-                  <th key={scenario.id} style={{ padding: "8px" }}>
+                  <th key={scenario.id} scope="col">
                     {scenario.name} ({scenario.durationMonths}
                     {c.monthShort})
                   </th>
@@ -93,35 +170,51 @@ export function ComparisonStudio({
               </tr>
             </thead>
             <tbody>
-              <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.purchasePrice}</td>
+              <tr>
+                <th scope="row">{c.purchasePrice}</th>
                 {compared.map(({ scenario, result }) => (
-                  <td key={scenario.id} style={{ padding: "8px", fontWeight: 700 }}>
+                  <td key={scenario.id} className={styles.tableMono}>
                     {formatCurrency(result.purchasePrice, scenario.currency)}
                   </td>
                 ))}
               </tr>
-              <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.netOwnershipCost}</td>
+              <tr>
+                <th scope="row">{c.additionalExpenses}</th>
                 {compared.map(({ scenario, result }) => (
-                  <td key={scenario.id} style={{ padding: "8px", fontWeight: 800 }}>
+                  <td key={scenario.id} className={styles.tableMono}>
+                    +{formatCurrency(result.totalAdditionalExpenses, scenario.currency)}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">{c.resaleValue}</th>
+                {compared.map(({ scenario, result }) => (
+                  <td key={scenario.id} className={styles.tableMono}>
+                    −{formatCurrency(result.resaleRecovery, scenario.currency)}
+                  </td>
+                ))}
+              </tr>
+              <tr className={styles.tableHighlightRow}>
+                <th scope="row">{c.netOwnershipCost}</th>
+                {compared.map(({ scenario, result }) => (
+                  <td key={scenario.id} className={`${styles.tableMono} ${styles.tableStrong}`}>
                     {formatCurrency(result.netOwnershipCost, scenario.currency)}
                   </td>
                 ))}
               </tr>
-              <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.monthlyEquivalent}</td>
+              <tr>
+                <th scope="row">{c.monthlyEquivalent}</th>
                 {compared.map(({ scenario, result }) => (
-                  <td key={scenario.id} style={{ padding: "8px" }}>
+                  <td key={scenario.id} className={styles.tableMono}>
                     {formatCurrency(result.monthlyEquivalent, scenario.currency)}
                     {c.perMonthSuffix}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td style={{ padding: "8px", color: "var(--muted)" }}>{c.costPerUse}</td>
+                <th scope="row">{c.costPerUse}</th>
                 {compared.map(({ scenario, result }) => (
-                  <td key={scenario.id} style={{ padding: "8px" }}>
+                  <td key={scenario.id} className={styles.tableMono}>
                     {result.costPerUse !== null
                       ? formatCurrency(result.costPerUse, scenario.currency)
                       : "—"}
@@ -133,13 +226,19 @@ export function ComparisonStudio({
         </div>
       </section>
 
-      {/* Break-Even Calculator */}
+      {/* Break-Even Crossover Analyzer */}
       <section className={styles.panel} aria-label={c.breakEvenAria}>
         <div className={styles.panelHeader}>
-          <h2 className={styles.panelTitle}>
-            <span className={styles.geoSquare} aria-hidden="true" />
-            {c.breakEvenTitle}
-          </h2>
+          <div>
+            <h2 className={styles.panelTitle}>
+              <span className={styles.geoSquare} aria-hidden="true" />
+              {c.breakEvenTitle}
+            </h2>
+            <p className={styles.panelSubtitle}>{c.breakEvenSubtitle}</p>
+          </div>
+          <ActionButton size="sm" onClick={handleSyncOptionA}>
+            <RefreshCw size={14} /> {c.syncFromActiveBtn}
+          </ActionButton>
         </div>
 
         <div className={styles.grid3}>
@@ -195,7 +294,7 @@ export function ComparisonStudio({
           </div>
         </div>
 
-        <div className={styles.insightItem}>
+        <Alert variant={breakEven.exists ? "success" : "info"} size="sm">
           {breakEven.exists && breakEven.breakEvenUses !== null ? (
             <strong>
               {c.breakEvenSummary
@@ -206,86 +305,9 @@ export function ComparisonStudio({
           ) : (
             <span>{breakEven.reason}</span>
           )}
-        </div>
+        </Alert>
 
         <BreakEvenChart breakEven={breakEven} currency={activeScenario.currency} />
-      </section>
-
-      {/* Shareable Real Cost Card */}
-      <section className={styles.panel} aria-label={c.shareCardAria}>
-        <div className={styles.panelHeader}>
-          <h2 className={styles.panelTitle}>
-            <Sparkles size={16} /> {c.shareCardTitle}
-          </h2>
-        </div>
-
-        <div className={styles.grid3}>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.cardHeadline}</label>
-            <input
-              type="text"
-              className={styles.input}
-              value={cardTitle}
-              onChange={(e) => setCardTitle(e.target.value)}
-            />
-          </div>
-          <CustomSelect
-            label={c.aspectRatio}
-            layout="stacked"
-            value={cardPreset}
-            onChange={(v) => setCardPreset(v as ShareCardPreset)}
-            options={Object.entries(SHARE_CARD_DIMENSIONS).map(([id, spec]) => ({
-              value: id,
-              label: spec.label,
-            }))}
-          />
-          <CustomSelect
-            label={c.cardTheme}
-            layout="stacked"
-            value={cardTheme}
-            onChange={(v) => setCardTheme(v as "light" | "dark")}
-            options={[
-              { value: "light", label: c.lightTheme },
-              { value: "dark", label: c.darkTheme },
-            ]}
-          />
-        </div>
-
-        <div className={styles.toolbarGroup}>
-          <label className={styles.checkboxLabel}>
-            <Checkbox
-              checked={includeWorkHours}
-              onChange={(e) => setIncludeWorkHours(e.target.checked)}
-            />
-            <span>{c.includeWorkHours}</span>
-          </label>
-          <label className={styles.checkboxLabel}>
-            <Checkbox
-              checked={includeAttribution}
-              onChange={(e) => setIncludeAttribution(e.target.checked)}
-            />
-            <span>{c.includeAttribution}</span>
-          </label>
-        </div>
-
-        <div>
-          <ActionButton
-            variant="primary"
-            onClick={async () => {
-              const blob = await exportShareCardPngBlob(activeScenario, activeResult, {
-                preset: cardPreset,
-                theme: cardTheme,
-                cardTitle,
-                includeWorkHours,
-                includeAttribution,
-              });
-              downloadBlob(blob, `real-cost-${cardPreset}.png`);
-              onNotify(c.downloadSuccess, "success");
-            }}
-          >
-            <Download size={15} /> {c.downloadBtn}
-          </ActionButton>
-        </div>
       </section>
     </div>
   );

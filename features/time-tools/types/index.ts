@@ -98,6 +98,10 @@ export interface CountdownState {
 export interface TimeToolsSettings {
   alarmSound: AlarmSoundId;
   alarmVolume: number; // 0..1
+  tickVolume: number; // 0..1
+  pomodoroTickEnabled: boolean;
+  stopwatchTickEnabled: boolean;
+  timerTickEnabled: boolean;
   muted: boolean;
   notificationsEnabled: boolean;
   updateTabTitle: boolean;

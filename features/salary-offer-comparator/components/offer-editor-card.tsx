@@ -10,6 +10,10 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { TextField } from "@/components/ui/text-field";
 import { CURRENCIES, type CurrencyCode } from "@/lib/format/currency";
 import { useI18n } from "@/lib/i18n/context";
 import type {
@@ -83,247 +87,244 @@ export function OfferEditorCard({
           {isBaseline && <span className={local.baselineTag}>{baselineLabel}</span>}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}>
           {!isBaseline && (
-            <button
+            <ActionButton
               type="button"
-              className={local.btnSmall}
+              size="sm"
+              variant="secondary"
               onClick={onSetBaseline}
               title={copy.setBaseline}
             >
               {copy.setBaseline}
-            </button>
+            </ActionButton>
           )}
-          <button
+          <ActionButton
             type="button"
-            className={local.btnSmall}
+            size="sm"
+            variant="secondary"
             onClick={() => onMove(-1)}
             disabled={index === 0}
             aria-label={copy.moveLeft}
           >
             <ArrowLeft size={13} />
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
-            className={local.btnSmall}
+            size="sm"
+            variant="secondary"
             onClick={() => onMove(1)}
             disabled={index === totalOffers - 1}
             aria-label={copy.moveRight}
           >
             <ArrowRight size={13} />
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
-            className={local.btnSmall}
+            size="sm"
+            variant="secondary"
             onClick={onDuplicate}
             disabled={totalOffers >= 5}
             title={copy.duplicateOffer}
             aria-label={copy.duplicateOffer}
           >
             <CopyPlus size={13} />
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
-            className={local.btnSmall}
+            size="sm"
+            variant="danger"
             onClick={onRemove}
             disabled={totalOffers <= 2}
             title={copy.removeOffer}
             aria-label={copy.removeOffer}
           >
             <Trash2 size={13} />
-          </button>
+          </ActionButton>
         </div>
       </div>
 
       {/* Quick Mode Inputs */}
       <div className={local.fieldGrid}>
-        <label className={local.field}>
-          <span>{copy.companyName}</span>
-          <input
-            className={local.input}
-            value={offer.companyName}
-            onChange={(e) => patch({ companyName: e.target.value })}
-            placeholder={`${copy.offerLabel} ${letter}`}
-          />
-        </label>
-        <label className={local.field}>
-          <span>{copy.jobTitle}</span>
-          <input
-            className={local.input}
-            value={offer.jobTitle}
-            onChange={(e) => patch({ jobTitle: e.target.value })}
-            placeholder={copy.jobTitlePlaceholder}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          label={copy.companyName}
+          value={offer.companyName}
+          onChange={(e) => patch({ companyName: e.target.value })}
+          placeholder={`${copy.offerLabel} ${letter}`}
+        />
+        <TextField
+          variant="basic"
+          label={copy.jobTitle}
+          value={offer.jobTitle}
+          onChange={(e) => patch({ jobTitle: e.target.value })}
+          placeholder={copy.jobTitlePlaceholder}
+        />
       </div>
 
       <div className={local.fieldGrid}>
-        <label className={local.field}>
-          <span>{copy.baseSalary} ({offer.currency})</span>
-          <input
-            type="number"
-            min={0}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.baseSalary || ""}
-            onChange={(e) => patch({ baseSalary: Math.max(0, Number(e.target.value) || 0) })}
-          />
-        </label>
-        <label className={local.field}>
-          <span>{copy.salaryPeriod}</span>
-          <select
-            className={local.select}
-            value={offer.salaryPeriod}
-            onChange={(e) => patch({ salaryPeriod: e.target.value as SalaryPeriod })}
-          >
-            <option value="monthly">{copy.periodMonthly}</option>
-            <option value="annual">{copy.periodAnnual}</option>
-            <option value="weekly">{copy.periodWeekly}</option>
-            <option value="daily">{copy.periodDaily}</option>
-            <option value="hourly">{copy.periodHourly}</option>
-          </select>
-        </label>
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={0}
+          label={`${copy.baseSalary} (${offer.currency})`}
+          value={offer.baseSalary || ""}
+          onChange={(e) => patch({ baseSalary: Math.max(0, Number(e.target.value) || 0) })}
+        />
+        <CustomSelect
+          variant="basic"
+          layout="stacked"
+          label={copy.salaryPeriod}
+          value={offer.salaryPeriod}
+          onChange={(val) => patch({ salaryPeriod: val as SalaryPeriod })}
+          options={[
+            { value: "monthly", label: copy.periodMonthly },
+            { value: "annual", label: copy.periodAnnual },
+            { value: "weekly", label: copy.periodWeekly },
+            { value: "daily", label: copy.periodDaily },
+            { value: "hourly", label: copy.periodHourly },
+          ]}
+        />
       </div>
 
       <div className={local.fieldGrid}>
-        <label className={local.field}>
-          <span>{copy.grossOrNet}</span>
-          <select
-            className={local.select}
-            value={offer.salaryGrossNet}
-            onChange={(e) => patch({ salaryGrossNet: e.target.value as SalaryGrossNet })}
-          >
-            <option value="gross">{copy.grossLabel}</option>
-            <option value="net">{copy.netLabel}</option>
-          </select>
-        </label>
-        <label className={local.field}>
-          <span>{copy.workArrangement}</span>
-          <select
-            className={local.select}
-            value={offer.workArrangement}
-            onChange={(e) => {
-              const next = e.target.value as WorkArrangement;
-              patch({
-                workArrangement: next,
-                officeDaysPerWeek: next === "remote" ? 0 : next === "onsite" ? offer.workingDaysPerWeek : 3,
-              });
-            }}
-          >
-            <option value="remote">{copy.arrRemote}</option>
-            <option value="hybrid">{copy.arrHybrid}</option>
-            <option value="onsite">{copy.arrOnsite}</option>
-          </select>
-        </label>
+        <CustomSelect
+          variant="basic"
+          layout="stacked"
+          label={copy.grossOrNet}
+          value={offer.salaryGrossNet}
+          onChange={(val) => patch({ salaryGrossNet: val as SalaryGrossNet })}
+          options={[
+            { value: "gross", label: copy.grossLabel },
+            { value: "net", label: copy.netLabel },
+          ]}
+        />
+        <CustomSelect
+          variant="basic"
+          layout="stacked"
+          label={copy.workArrangement}
+          value={offer.workArrangement}
+          onChange={(val) => {
+            const next = val as WorkArrangement;
+            patch({
+              workArrangement: next,
+              officeDaysPerWeek: next === "remote" ? 0 : next === "onsite" ? offer.workingDaysPerWeek : 3,
+            });
+          }}
+          options={[
+            { value: "remote", label: copy.arrRemote },
+            { value: "hybrid", label: copy.arrHybrid },
+            { value: "onsite", label: copy.arrOnsite },
+          ]}
+        />
       </div>
 
       {offer.workArrangement === "hybrid" && (
-        <label className={local.field}>
-          <span>{copy.officeDaysPerWeek}</span>
-          <input
-            type="number"
-            min={0}
-            max={7}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.officeDaysPerWeek}
-            onChange={(e) => patch({ officeDaysPerWeek: Math.max(0, Math.min(7, Number(e.target.value) || 0)) })}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={0}
+          max={7}
+          label={copy.officeDaysPerWeek}
+          value={offer.officeDaysPerWeek}
+          onChange={(e) =>
+            patch({ officeDaysPerWeek: Math.max(0, Math.min(7, Number(e.target.value) || 0)) })
+          }
+        />
       )}
 
       <div className={local.fieldGrid}>
-        <label className={local.field}>
-          <span>{copy.workingHoursWeek}</span>
-          <input
-            type="number"
-            min={1}
-            max={100}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.workingHoursPerWeek}
-            onChange={(e) => patch({ workingHoursPerWeek: Math.max(0, Number(e.target.value) || 0) })}
-          />
-        </label>
-        <label className={local.field}>
-          <span>{copy.commuteMinutesDay}</span>
-          <input
-            type="number"
-            min={0}
-            max={360}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.commuteMinutesPerDay}
-            onChange={(e) => patch({ commuteMinutesPerDay: Math.max(0, Number(e.target.value) || 0) })}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={1}
+          max={100}
+          label={copy.workingHoursWeek}
+          value={offer.workingHoursPerWeek}
+          onChange={(e) => patch({ workingHoursPerWeek: Math.max(0, Number(e.target.value) || 0) })}
+        />
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={0}
+          max={360}
+          label={copy.commuteMinutesDay}
+          value={offer.commuteMinutesPerDay}
+          onChange={(e) => patch({ commuteMinutesPerDay: Math.max(0, Number(e.target.value) || 0) })}
+        />
       </div>
 
       <div className={local.fieldGrid}>
-        <label className={local.field}>
-          <span>{copy.quickMonthlyExpenses}</span>
-          <input
-            type="number"
-            min={0}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.quickMonthlyExpenses || ""}
-            onChange={(e) => patch({ quickMonthlyExpenses: Math.max(0, Number(e.target.value) || 0) })}
-            disabled={offer.useDetailedExpenses}
-          />
-        </label>
-        <label className={local.field}>
-          <span>{copy.quickAnnualBonus}</span>
-          <input
-            type="number"
-            min={0}
-            className={`${local.input} ${local.inputMono}`}
-            value={offer.quickAnnualBonus || ""}
-            onChange={(e) => patch({ quickAnnualBonus: Math.max(0, Number(e.target.value) || 0) })}
-          />
-        </label>
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={0}
+          label={copy.quickMonthlyExpenses}
+          value={offer.quickMonthlyExpenses || ""}
+          onChange={(e) => patch({ quickMonthlyExpenses: Math.max(0, Number(e.target.value) || 0) })}
+          disabled={offer.useDetailedExpenses}
+        />
+        <TextField
+          variant="basic"
+          mono
+          type="number"
+          min={0}
+          label={copy.quickAnnualBonus}
+          value={offer.quickAnnualBonus || ""}
+          onChange={(e) => patch({ quickAnnualBonus: Math.max(0, Number(e.target.value) || 0) })}
+        />
       </div>
 
       {/* Quick Tax / Deductions */}
       {offer.salaryGrossNet === "gross" && (
         <div className={local.fieldGrid}>
-          <label className={local.field}>
-            <span>{copy.taxMethodLabel}</span>
-            <select
-              className={local.select}
-              value={offer.taxMethod}
-              onChange={(e) => patch({ taxMethod: e.target.value as TaxMethod })}
-            >
-              <option value="manual-deductions">{copy.taxManual}</option>
-              <option value="effective-percent">{copy.taxEffectivePct}</option>
-              <option value="net-direct">{copy.taxNetDirect}</option>
-            </select>
-          </label>
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            label={copy.taxMethodLabel}
+            value={offer.taxMethod}
+            onChange={(val) => patch({ taxMethod: val as TaxMethod })}
+            options={[
+              { value: "manual-deductions", label: copy.taxManual },
+              { value: "effective-percent", label: copy.taxEffectivePct },
+              { value: "net-direct", label: copy.taxNetDirect },
+            ]}
+          />
           {offer.taxMethod === "effective-percent" ? (
-            <label className={local.field}>
-              <span>{copy.effectiveDeductionPct} (%)</span>
-              <input
-                type="number"
-                min={0}
-                max={90}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.effectiveDeductionPct || ""}
-                onChange={(e) => patch({ effectiveDeductionPct: Math.max(0, Math.min(90, Number(e.target.value) || 0)) })}
-              />
-            </label>
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              max={90}
+              label={`${copy.effectiveDeductionPct} (%)`}
+              value={offer.effectiveDeductionPct || ""}
+              onChange={(e) =>
+                patch({ effectiveDeductionPct: Math.max(0, Math.min(90, Number(e.target.value) || 0)) })
+              }
+            />
           ) : offer.taxMethod === "manual-deductions" ? (
-            <label className={local.field}>
-              <span>{copy.pph21Monthly}</span>
-              <input
-                type="number"
-                min={0}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.manualDeductions.pph21Monthly || ""}
-                onChange={(e) =>
-                  patch({
-                    manualDeductions: {
-                      ...offer.manualDeductions,
-                      pph21Monthly: Math.max(0, Number(e.target.value) || 0),
-                    },
-                  })
-                }
-              />
-            </label>
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              label={copy.pph21Monthly}
+              value={offer.manualDeductions.pph21Monthly || ""}
+              onChange={(e) =>
+                patch({
+                  manualDeductions: {
+                    ...offer.manualDeductions,
+                    pph21Monthly: Math.max(0, Number(e.target.value) || 0),
+                  },
+                })
+              }
+            />
           ) : (
             <div />
           )}
@@ -331,174 +332,167 @@ export function OfferEditorCard({
       )}
 
       {/* Expandable Advanced Section */}
-      <button
+      <ActionButton
         type="button"
-        className={local.advancedToggle}
+        variant="secondary"
+        size="sm"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={showAdvanced}
+        style={{ width: "100%", justifyContent: "space-between" }}
       >
         <span>{copy.advancedDetails}</span>
         {showAdvanced ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-      </button>
+      </ActionButton>
 
       {showAdvanced && (
         <div className={local.advancedBody}>
           {/* Currency, Employment Type, Payments/Year */}
           <div className={local.fieldGrid}>
-            <label className={local.field}>
-              <span>{copy.currencyLabel}</span>
-              <select
-                className={local.select}
-                value={offer.currency}
-                onChange={(e) => patch({ currency: e.target.value as CurrencyCode })}
-              >
-                {Object.keys(CURRENCIES).map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={local.field}>
-              <span>{copy.employmentType}</span>
-              <select
-                className={local.select}
-                value={offer.employmentType}
-                onChange={(e) => patch({ employmentType: e.target.value as EmploymentType })}
-              >
-                <option value="permanent">{copy.empPermanent}</option>
-                <option value="contract">{copy.empContract}</option>
-                <option value="freelance">{copy.empFreelance}</option>
-                <option value="contractor">{copy.empContractor}</option>
-                <option value="internship">{copy.empInternship}</option>
-                <option value="other">{copy.empOther}</option>
-              </select>
-            </label>
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={copy.currencyLabel}
+              value={offer.currency}
+              onChange={(val) => patch({ currency: val as CurrencyCode })}
+              options={Object.keys(CURRENCIES).map((code) => ({
+                value: code,
+                label: code,
+              }))}
+            />
+            <CustomSelect
+              variant="basic"
+              layout="stacked"
+              label={copy.employmentType}
+              value={offer.employmentType}
+              onChange={(val) => patch({ employmentType: val as EmploymentType })}
+              options={[
+                { value: "permanent", label: copy.empPermanent },
+                { value: "contract", label: copy.empContract },
+                { value: "freelance", label: copy.empFreelance },
+                { value: "contractor", label: copy.empContractor },
+                { value: "internship", label: copy.empInternship },
+                { value: "other", label: copy.empOther },
+              ]}
+            />
           </div>
 
           <div className={local.fieldGrid}>
-            <label className={local.field}>
-              <span>{copy.paymentsPerYear}</span>
-              <input
-                type="number"
-                min={1}
-                max={24}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.paymentsPerYear}
-                onChange={(e) => patch({ paymentsPerYear: Math.max(1, Number(e.target.value) || 12) })}
-              />
-            </label>
-            <label className={local.field}>
-              <span>{copy.locationLabel}</span>
-              <input
-                className={local.input}
-                value={offer.location}
-                onChange={(e) => patch({ location: e.target.value })}
-              />
-            </label>
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={1}
+              max={24}
+              label={copy.paymentsPerYear}
+              value={offer.paymentsPerYear}
+              onChange={(e) => patch({ paymentsPerYear: Math.max(1, Number(e.target.value) || 12) })}
+            />
+            <TextField
+              variant="basic"
+              label={copy.locationLabel}
+              value={offer.location}
+              onChange={(e) => patch({ location: e.target.value })}
+            />
           </div>
 
           {/* BPJS & Other Manual Deductions */}
           {offer.salaryGrossNet === "gross" && offer.taxMethod === "manual-deductions" && (
             <div className={local.fieldGrid}>
-              <label className={local.field}>
-                <span>{copy.bpjsKesehatanMonthly}</span>
-                <input
-                  type="number"
-                  min={0}
-                  className={`${local.input} ${local.inputMono}`}
-                  value={offer.manualDeductions.bpjsKesehatanMonthly || ""}
-                  onChange={(e) =>
-                    patch({
-                      manualDeductions: {
-                        ...offer.manualDeductions,
-                        bpjsKesehatanMonthly: Math.max(0, Number(e.target.value) || 0),
-                      },
-                    })
-                  }
-                />
-              </label>
-              <label className={local.field}>
-                <span>{copy.bpjsKetenagakerjaanMonthly}</span>
-                <input
-                  type="number"
-                  min={0}
-                  className={`${local.input} ${local.inputMono}`}
-                  value={offer.manualDeductions.bpjsKetenagakerjaanMonthly || ""}
-                  onChange={(e) =>
-                    patch({
-                      manualDeductions: {
-                        ...offer.manualDeductions,
-                        bpjsKetenagakerjaanMonthly: Math.max(0, Number(e.target.value) || 0),
-                      },
-                    })
-                  }
-                />
-              </label>
+              <TextField
+                variant="basic"
+                mono
+                type="number"
+                min={0}
+                label={copy.bpjsKesehatanMonthly}
+                value={offer.manualDeductions.bpjsKesehatanMonthly || ""}
+                onChange={(e) =>
+                  patch({
+                    manualDeductions: {
+                      ...offer.manualDeductions,
+                      bpjsKesehatanMonthly: Math.max(0, Number(e.target.value) || 0),
+                    },
+                  })
+                }
+              />
+              <TextField
+                variant="basic"
+                mono
+                type="number"
+                min={0}
+                label={copy.bpjsKetenagakerjaanMonthly}
+                value={offer.manualDeductions.bpjsKetenagakerjaanMonthly || ""}
+                onChange={(e) =>
+                  patch({
+                    manualDeductions: {
+                      ...offer.manualDeductions,
+                      bpjsKetenagakerjaanMonthly: Math.max(0, Number(e.target.value) || 0),
+                    },
+                  })
+                }
+              />
             </div>
           )}
 
           {/* Working Calendar & Unpaid Overtime */}
           <div className={local.fieldGrid}>
-            <label className={local.field}>
-              <span>{copy.paidLeaveDays}</span>
-              <input
-                type="number"
-                min={0}
-                max={60}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.annualPaidLeaveDays}
-                onChange={(e) => patch({ annualPaidLeaveDays: Math.max(0, Number(e.target.value) || 0) })}
-              />
-            </label>
-            <label className={local.field}>
-              <span>{copy.publicHolidays}</span>
-              <input
-                type="number"
-                min={0}
-                max={40}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.publicHolidaysPerYear}
-                onChange={(e) => patch({ publicHolidaysPerYear: Math.max(0, Number(e.target.value) || 0) })}
-              />
-            </label>
-            <label className={local.field}>
-              <span>{copy.unpaidOvertimeWeek}</span>
-              <input
-                type="number"
-                min={0}
-                max={40}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.expectedUnpaidOvertimeWeekly}
-                onChange={(e) => patch({ expectedUnpaidOvertimeWeekly: Math.max(0, Number(e.target.value) || 0) })}
-              />
-            </label>
-            <label className={local.field}>
-              <span>{copy.annualVestedEquity}</span>
-              <input
-                type="number"
-                min={0}
-                className={`${local.input} ${local.inputMono}`}
-                value={offer.equity.annualVestedValue || ""}
-                onChange={(e) =>
-                  patch({
-                    equity: {
-                      ...offer.equity,
-                      annualVestedValue: Math.max(0, Number(e.target.value) || 0),
-                    },
-                  })
-                }
-              />
-            </label>
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              max={60}
+              label={copy.paidLeaveDays}
+              value={offer.annualPaidLeaveDays}
+              onChange={(e) => patch({ annualPaidLeaveDays: Math.max(0, Number(e.target.value) || 0) })}
+            />
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              max={40}
+              label={copy.publicHolidays}
+              value={offer.publicHolidaysPerYear}
+              onChange={(e) => patch({ publicHolidaysPerYear: Math.max(0, Number(e.target.value) || 0) })}
+            />
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              max={40}
+              label={copy.unpaidOvertimeWeek}
+              value={offer.expectedUnpaidOvertimeWeekly}
+              onChange={(e) =>
+                patch({ expectedUnpaidOvertimeWeekly: Math.max(0, Number(e.target.value) || 0) })
+              }
+            />
+            <TextField
+              variant="basic"
+              mono
+              type="number"
+              min={0}
+              label={copy.annualVestedEquity}
+              value={offer.equity.annualVestedValue || ""}
+              onChange={(e) =>
+                patch({
+                  equity: {
+                    ...offer.equity,
+                    annualVestedValue: Math.max(0, Number(e.target.value) || 0),
+                  },
+                })
+              }
+            />
           </div>
 
           {/* Additional Compensation Items */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
               <strong style={{ fontSize: "12px" }}>{copy.additionalCompTitle}</strong>
-              <button
+              <ActionButton
                 type="button"
-                className={local.btnSmall}
+                size="sm"
+                variant="secondary"
                 onClick={() =>
                   patch({
                     additionalComp: [
@@ -517,16 +511,14 @@ export function OfferEditorCard({
               >
                 <Plus size={13} />
                 {copy.addItem}
-              </button>
+              </ActionButton>
             </div>
 
             {offer.additionalComp.map((item, idx) => (
-              <div
-                key={item.id}
-                style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 0.9fr auto", gap: "6px", alignItems: "center" }}
-              >
-                <input
-                  className={local.input}
+              <div key={item.id} className={local.dynamicRow}>
+                <TextField
+                  variant="basic"
+                  aria-label={copy.additionalCompTitle}
                   value={item.label}
                   onChange={(e) => {
                     const next = [...offer.additionalComp];
@@ -534,10 +526,12 @@ export function OfferEditorCard({
                     patch({ additionalComp: next });
                   }}
                 />
-                <input
+                <TextField
+                  variant="basic"
+                  mono
                   type="number"
                   min={0}
-                  className={`${local.input} ${local.inputMono}`}
+                  aria-label={copy.costAmount}
                   value={item.amount || ""}
                   onChange={(e) => {
                     const next = [...offer.additionalComp];
@@ -545,22 +539,25 @@ export function OfferEditorCard({
                     patch({ additionalComp: next });
                   }}
                 />
-                <select
-                  className={local.select}
+                <CustomSelect
+                  variant="basic"
+                  ariaLabel={copy.salaryPeriod}
                   value={item.frequency}
-                  onChange={(e) => {
+                  onChange={(val) => {
                     const next = [...offer.additionalComp];
-                    next[idx] = { ...item, frequency: e.target.value as "monthly" | "annual" | "one-time" };
+                    next[idx] = { ...item, frequency: val as "monthly" | "annual" | "one-time" };
                     patch({ additionalComp: next });
                   }}
-                >
-                  <option value="monthly">{copy.freqMonthly}</option>
-                  <option value="annual">{copy.freqAnnual}</option>
-                  <option value="one-time">{copy.freqOneTime}</option>
-                </select>
-                <button
+                  options={[
+                    { value: "monthly", label: copy.freqMonthly },
+                    { value: "annual", label: copy.freqAnnual },
+                    { value: "one-time", label: copy.freqOneTime },
+                  ]}
+                />
+                <ActionButton
                   type="button"
-                  className={local.btnSmall}
+                  size="sm"
+                  variant="danger"
                   onClick={() =>
                     patch({
                       additionalComp: offer.additionalComp.filter((_, i) => i !== idx),
@@ -569,26 +566,26 @@ export function OfferEditorCard({
                   aria-label={copy.removeOffer}
                 >
                   <Trash2 size={13} />
-                </button>
+                </ActionButton>
               </div>
             ))}
           </div>
 
           {/* Detailed Recurring Expenses */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>
-                <input
-                  type="checkbox"
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+              <label className={local.checkLabel}>
+                <Checkbox
                   checked={offer.useDetailedExpenses}
                   onChange={(e) => patch({ useDetailedExpenses: e.target.checked })}
                 />
                 <span>{copy.useDetailedExpenses}</span>
               </label>
               {offer.useDetailedExpenses && (
-                <button
+                <ActionButton
                   type="button"
-                  className={local.btnSmall}
+                  size="sm"
+                  variant="secondary"
                   onClick={() =>
                     patch({
                       detailedExpenses: [
@@ -606,18 +603,16 @@ export function OfferEditorCard({
                 >
                   <Plus size={13} />
                   {copy.addExpense}
-                </button>
+                </ActionButton>
               )}
             </div>
 
             {offer.useDetailedExpenses &&
               offer.detailedExpenses.map((exp, idx) => (
-                <div
-                  key={exp.id}
-                  style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr auto", gap: "6px", alignItems: "center" }}
-                >
-                  <input
-                    className={local.input}
+                <div key={exp.id} className={local.dynamicRow}>
+                  <TextField
+                    variant="basic"
+                    aria-label={copy.useDetailedExpenses}
                     value={exp.label}
                     onChange={(e) => {
                       const next = [...offer.detailedExpenses];
@@ -625,10 +620,12 @@ export function OfferEditorCard({
                       patch({ detailedExpenses: next });
                     }}
                   />
-                  <input
+                  <TextField
+                    variant="basic"
+                    mono
                     type="number"
                     min={0}
-                    className={`${local.input} ${local.inputMono}`}
+                    aria-label={copy.costAmount}
                     value={exp.amount || ""}
                     onChange={(e) => {
                       const next = [...offer.detailedExpenses];
@@ -636,24 +633,27 @@ export function OfferEditorCard({
                       patch({ detailedExpenses: next });
                     }}
                   />
-                  <select
-                    className={local.select}
+                  <CustomSelect
+                    variant="basic"
+                    ariaLabel={copy.salaryPeriod}
                     value={exp.frequency}
-                    onChange={(e) => {
+                    onChange={(val) => {
                       const next = [...offer.detailedExpenses];
-                      next[idx] = { ...exp, frequency: e.target.value as ExpenseFrequency };
+                      next[idx] = { ...exp, frequency: val as ExpenseFrequency };
                       patch({ detailedExpenses: next });
                     }}
-                  >
-                    <option value="per-office-day">{copy.freqOfficeDay}</option>
-                    <option value="per-working-day">{copy.freqWorkingDay}</option>
-                    <option value="weekly">{copy.freqWeekly}</option>
-                    <option value="monthly">{copy.freqMonthly}</option>
-                    <option value="annual">{copy.freqAnnual}</option>
-                  </select>
-                  <button
+                    options={[
+                      { value: "per-office-day", label: copy.freqOfficeDay },
+                      { value: "per-working-day", label: copy.freqWorkingDay },
+                      { value: "weekly", label: copy.freqWeekly },
+                      { value: "monthly", label: copy.freqMonthly },
+                      { value: "annual", label: copy.freqAnnual },
+                    ]}
+                  />
+                  <ActionButton
                     type="button"
-                    className={local.btnSmall}
+                    size="sm"
+                    variant="danger"
                     onClick={() =>
                       patch({
                         detailedExpenses: offer.detailedExpenses.filter((_, i) => i !== idx),
@@ -662,18 +662,19 @@ export function OfferEditorCard({
                     aria-label={copy.removeOffer}
                   >
                     <Trash2 size={13} />
-                  </button>
+                  </ActionButton>
                 </div>
               ))}
           </div>
 
           {/* One-Time Switching Costs */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
               <strong style={{ fontSize: "12px" }}>{copy.switchingCostsTitle}</strong>
-              <button
+              <ActionButton
                 type="button"
-                className={local.btnSmall}
+                size="sm"
+                variant="secondary"
                 onClick={() =>
                   patch({
                     oneTimeSwitchingCosts: [
@@ -685,15 +686,13 @@ export function OfferEditorCard({
               >
                 <Plus size={13} />
                 {copy.addItem}
-              </button>
+              </ActionButton>
             </div>
             {offer.oneTimeSwitchingCosts.map((cost, idx) => (
-              <div
-                key={cost.id}
-                style={{ display: "grid", gridTemplateColumns: "1.1fr 1fr 1fr auto", gap: "6px", alignItems: "center" }}
-              >
-                <input
-                  className={local.input}
+              <div key={cost.id} className={local.dynamicRow}>
+                <TextField
+                  variant="basic"
+                  aria-label={copy.switchingCostsTitle}
                   value={cost.label}
                   onChange={(e) => {
                     const next = [...offer.oneTimeSwitchingCosts];
@@ -701,11 +700,13 @@ export function OfferEditorCard({
                     patch({ oneTimeSwitchingCosts: next });
                   }}
                 />
-                <input
+                <TextField
+                  variant="basic"
+                  mono
                   type="number"
                   min={0}
                   placeholder={copy.costAmount}
-                  className={`${local.input} ${local.inputMono}`}
+                  aria-label={copy.costAmount}
                   value={cost.amount || ""}
                   onChange={(e) => {
                     const next = [...offer.oneTimeSwitchingCosts];
@@ -713,11 +714,13 @@ export function OfferEditorCard({
                     patch({ oneTimeSwitchingCosts: next });
                   }}
                 />
-                <input
+                <TextField
+                  variant="basic"
+                  mono
                   type="number"
                   min={0}
                   placeholder={copy.reimbursementLabel}
-                  className={`${local.input} ${local.inputMono}`}
+                  aria-label={copy.reimbursementLabel}
                   value={cost.reimbursement || ""}
                   onChange={(e) => {
                     const next = [...offer.oneTimeSwitchingCosts];
@@ -725,9 +728,10 @@ export function OfferEditorCard({
                     patch({ oneTimeSwitchingCosts: next });
                   }}
                 />
-                <button
+                <ActionButton
                   type="button"
-                  className={local.btnSmall}
+                  size="sm"
+                  variant="danger"
                   onClick={() =>
                     patch({
                       oneTimeSwitchingCosts: offer.oneTimeSwitchingCosts.filter((_, i) => i !== idx),
@@ -736,7 +740,7 @@ export function OfferEditorCard({
                   aria-label={copy.removeOffer}
                 >
                   <Trash2 size={13} />
-                </button>
+                </ActionButton>
               </div>
             ))}
           </div>

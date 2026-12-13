@@ -3,14 +3,16 @@
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Mic, MicOff, AlertCircle, MessageSquareCode, RotateCcw } from "lucide-react";
+import { Mic, MicOff, MessageSquareCode, RotateCcw } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
 import { useI18n } from "@/lib/i18n/context";
 import {
   getSpeechRecognitionClass,
   isSpeechRecognitionSupported,
   checkMicrophonePermission,
+  subscribeMicrophonePermission,
   requestMicrophoneAccess,
   type ISpeechRecognition,
 } from "../lib/speech-recognition";
@@ -59,9 +61,14 @@ export function SttPanel({
     punctuationEnabledRef.current = punctuationEnabled;
   });
 
-  // Check Web Speech API support
+  // Check Web Speech API support & listen for browser mic permission changes
   useEffect(() => {
     setSupported(isSpeechRecognitionSupported());
+    return subscribeMicrophonePermission((state) => {
+      if (state === "granted") {
+        setErrorMessage(null);
+      }
+    });
   }, []);
 
   // Timer counter when listening
@@ -116,11 +123,14 @@ export function SttPanel({
     onInterimChangeRef.current("");
   }, [cleanupActiveRecognition, setIsListening]);
 
+  const prevIsListeningRef = useRef(isListening);
+
   // If external state turns off isListening (e.g., TTS playback starts or mode switches), stop recognition
   useEffect(() => {
-    if (!isListening && shouldListenRef.current) {
+    if (prevIsListeningRef.current && !isListening && shouldListenRef.current) {
       stopListening();
     }
+    prevIsListeningRef.current = isListening;
   }, [isListening, stopListening]);
 
   const startListening = useCallback(async () => {
@@ -241,11 +251,22 @@ export function SttPanel({
               return;
             }
 
-            // Genuinely not allowed by user or operating system
+            // Check if permission is actually denied in browser settings vs prompt/unsupported
+            if (perm === "denied") {
+              shouldListenRef.current = false;
+              setIsListening(false);
+              isStartingRef.current = false;
+              setErrorMessage(c.micDeniedSettings);
+              onInterimChangeRef.current("");
+              return;
+            }
+
+            // Permission is "prompt" or "unsupported" (e.g. Safari or OS-level block)
+            const micCheck = await requestMicrophoneAccess();
             shouldListenRef.current = false;
             setIsListening(false);
             isStartingRef.current = false;
-            setErrorMessage(c.micDeniedSettings);
+            setErrorMessage(micCheck.ok ? c.micDeniedInit : micCheck.message || c.micDeniedInit);
             onInterimChangeRef.current("");
             return;
           }
@@ -347,40 +368,30 @@ export function SttPanel({
   return (
     <div className={styles.controlPanel}>
       {!supported && (
-        <div className={`${styles.notice} ${styles.noticeWarning}`} role="alert">
-          <AlertCircle size={18} />
-          <div>
-            <strong>{c.notSupportedTitle}</strong>
-            <br />
-            {c.notSupportedBody}
-          </div>
-        </div>
+        <Alert variant="warning" size="sm" title={c.notSupportedTitle}>
+          {c.notSupportedBody}
+        </Alert>
       )}
 
       {errorMessage && (
-        <div className={`${styles.notice} ${styles.noticeWarning}`} role="alert">
-          <AlertCircle size={18} />
-          <div style={{ flex: 1 }}>
-            <div>{errorMessage}</div>
-            <div className={styles.noticeActions}>
-              <button
-                type="button"
-                className={styles.noticeButton}
-                onClick={startListening}
-              >
-                <RotateCcw size={13} />
-                <span>{c.tryAgain}</span>
-              </button>
-              <button
-                type="button"
-                className={styles.noticeButton}
-                onClick={() => setErrorMessage(null)}
-              >
-                <span>{c.dismiss}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <Alert
+          variant="error"
+          size="sm"
+          onDismiss={() => setErrorMessage(null)}
+          dismissLabel={c.dismiss}
+          action={
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              onClick={startListening}
+            >
+              <RotateCcw size={13} />
+              <span>{c.tryAgain}</span>
+            </ActionButton>
+          }
+        >
+          {errorMessage}
+        </Alert>
       )}
 
       <div className={styles.panelRow}>

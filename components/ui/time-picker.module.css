@@ -1,12 +1,16 @@
 .field {
   display: grid;
-  gap: 9px;
+  gap: 6px;
   min-width: 0;
+  align-content: start;
 }
 .label {
   color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: default;
+  user-select: none;
 }
 .inputWrap {
   position: relative;
@@ -15,14 +19,21 @@
 .input {
   box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 11px 48px 11px 13px;
-  border: 1px solid var(--border);
+  padding: 10px 44px 10px 12px;
+  border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
-  font: 13px / 1.5 var(--font-ui);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .input::-webkit-calendar-picker-indicator {
   display: none;
@@ -59,15 +70,15 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.field .input:focus,
-.field .input:focus-visible,
+.field .input:is(:hover, :focus, :focus-visible):not(:disabled),
 .field .inputWrap:focus-within .input,
 .field .inputWrap:has(.trigger[aria-expanded="true"]) .input {
   outline: none;
   outline-offset: 0;
   border-width: 1px;
-  border-color: var(--focus-ring);
-  box-shadow: none;
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
+  box-shadow: 0 2px 0 var(--outline);
 }
 .field .trigger:focus,
 .field .trigger:focus-visible {
@@ -76,20 +87,14 @@
   background: var(--control-hover-bg);
   color: var(--text);
 }
-.field[data-variant="basic"] .input {
-  min-height: 38px;
-  padding: 8px 40px 8px 11px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-elevated);
-}
-.field[data-variant="basic"] .input:focus,
-.field[data-variant="basic"] .input:focus-visible,
+.field[data-variant="basic"] .input:is(:hover, :focus, :focus-visible):not(:disabled),
 .field[data-variant="basic"] .inputWrap:focus-within .input,
 .field[data-variant="basic"] .inputWrap:has(.trigger[aria-expanded="true"]) .input {
   outline: none;
   outline-offset: 0;
   border-width: 1px;
-  border-color: var(--focus-ring);
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
   box-shadow: none;
 }
 .field[data-variant="basic"] .trigger:focus,

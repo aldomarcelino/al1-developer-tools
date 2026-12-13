@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Pause, Play, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { NumberInput } from "@/components/ui/number-input";
+import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { useDisplayNow, useTimeTools } from "../context/time-tools-context";
 import { getCountdownRemainingMs } from "../core/time-engine";
@@ -100,7 +101,7 @@ export function CountdownWorkspace() {
       onShortcutStartPause={countdownStartPause}
       onShortcutReset={countdownReset}
     >
-      <div className={styles.centerStage}>
+      <div className={`${styles.centerStage} ${styles.splitStage}`}>
         <div className={styles.ringCard}>
           <TimerRingDisplay
             progress={progress}
@@ -157,14 +158,13 @@ export function CountdownWorkspace() {
               { label: "+1m", ms: 60_000 },
               { label: "+5m", ms: 300_000 },
             ].map((item) => (
-              <button
+              <ActionButton
                 key={item.label}
-                type="button"
-                className={styles.pillBtn}
+                size="sm"
                 onClick={() => countdownAddTime(item.ms)}
               >
                 <Plus size={12} /> {item.label.slice(1)}
-              </button>
+              </ActionButton>
             ))}
           </div>
 
@@ -195,14 +195,13 @@ export function CountdownWorkspace() {
               <RotateCcw size={15} /> {isIndonesian ? "Reset" : "Reset"}
             </ActionButton>
 
-            <button
-              type="button"
-              className={`${styles.pillBtn} ${countdown.repeat ? styles.presetCardActive : ""}`}
+            <ActionButton
+              active={Boolean(countdown.repeat)}
               aria-pressed={Boolean(countdown.repeat)}
               onClick={toggleCountdownRepeat}
             >
-              <Repeat size={13} /> {isIndonesian ? "Ulangi" : "Repeat"}
-            </button>
+              <Repeat size={15} /> {isIndonesian ? "Ulangi" : "Repeat"}
+            </ActionButton>
           </div>
         </div>
 
@@ -246,9 +245,12 @@ export function CountdownWorkspace() {
           </div>
 
           <div className={styles.quickParseRow}>
-            <input
+            <TextField
               type="text"
+              variant="basic"
+              mono
               value={quickInput}
+              aria-label={isIndonesian ? "Durasi timer dalam teks" : "Timer duration as text"}
               placeholder={
                 isIndonesian ? "Tempel durasi: 10:00, 5m, 1h 20m…" : "Paste duration: 10:00, 5m, 1h 20m…"
               }
@@ -257,9 +259,9 @@ export function CountdownWorkspace() {
                 if (e.key === "Enter") handleQuickParse();
               }}
             />
-            <button type="button" className={styles.pillBtn} onClick={handleQuickParse}>
+            <ActionButton onClick={handleQuickParse}>
               {isIndonesian ? "Terapkan" : "Set"}
-            </button>
+            </ActionButton>
           </div>
 
           {durationError && (
@@ -268,14 +270,14 @@ export function CountdownWorkspace() {
             </p>
           )}
 
-          <div className={styles.presetGrid}>
+          <div className={`${styles.presetGrid} ${styles.durationPresets}`}>
             {COUNTDOWN_PRESETS.map((preset) => {
               const active = countdown.durationMs === preset.durationMs;
               return (
-                <button
+                <ActionButton
                   key={preset.id}
-                  type="button"
-                  className={`${styles.presetCard} ${active ? styles.presetCardActive : ""}`}
+                  aria-pressed={active}
+                  className={styles.presetCard}
                   onClick={() => {
                     setDurationError("");
                     countdownSetDuration(
@@ -285,8 +287,7 @@ export function CountdownWorkspace() {
                   }}
                 >
                   <strong>{isIndonesian ? preset.labelId : preset.labelEn}</strong>
-                  <span>{formatCountdownMs(preset.durationMs)}</span>
-                </button>
+                </ActionButton>
               );
             })}
           </div>
@@ -303,20 +304,19 @@ export function CountdownWorkspace() {
             </h2>
             {extraCountdowns.length > 0 && (
               <div className={styles.lapHeadActions}>
-                <button type="button" className={styles.pillBtn} onClick={pauseAllCountdowns}>
+                <ActionButton size="sm" onClick={pauseAllCountdowns}>
                   {isIndonesian ? "Jeda semua" : "Pause all"}
-                </button>
-                <button type="button" className={styles.pillBtn} onClick={resumeAllCountdowns}>
+                </ActionButton>
+                <ActionButton size="sm" onClick={resumeAllCountdowns}>
                   {isIndonesian ? "Lanjut semua" : "Resume all"}
-                </button>
+                </ActionButton>
                 {extraCountdowns.some((c) => c.status === "completed") && (
-                  <button
-                    type="button"
-                    className={styles.pillBtn}
+                  <ActionButton
+                    size="sm"
                     onClick={clearCompletedCountdowns}
                   >
                     {isIndonesian ? "Hapus selesai" : "Clear done"}
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             )}
@@ -324,24 +324,27 @@ export function CountdownWorkspace() {
 
           {extraCountdowns.length < 5 && (
             <div className={styles.taskForm}>
-              <input
+              <TextField
                 type="text"
+                variant="basic"
                 value={extraLabel}
                 onChange={(e) => setExtraLabel(e.target.value)}
+                aria-label={isIndonesian ? "Nama timer tambahan" : "Additional timer name"}
                 placeholder={isIndonesian ? "Nama timer (mis. Kopi)…" : "Timer label (e.g. Tea)…"}
-                className={styles.taskInput}
+                fieldClassName={styles.taskNameField}
               />
-              <input
+              <TextField
                 type="text"
+                variant="basic"
+                mono
                 value={extraDuration}
                 onChange={(e) => setExtraDuration(e.target.value)}
                 placeholder="5m"
-                className={styles.taskEstInput}
-                aria-label="Duration"
+                fieldClassName={styles.taskEstimateField}
+                aria-label={isIndonesian ? "Durasi timer tambahan" : "Additional timer duration"}
               />
-              <button
-                type="button"
-                className={styles.pillBtn}
+              <ActionButton
+                size="sm"
                 onClick={() => {
                   const ms = parseDurationInput(extraDuration);
                   if (!ms) {
@@ -358,7 +361,7 @@ export function CountdownWorkspace() {
                 }}
               >
                 <Plus size={14} /> {isIndonesian ? "Tambah" : "Add"}
-              </button>
+              </ActionButton>
             </div>
           )}
 
@@ -381,9 +384,8 @@ export function CountdownWorkspace() {
                     </div>
                     <div className={styles.extraTimerDigits}>{formatCountdownMs(rem)}</div>
                     <div className={styles.extraTimerActions}>
-                      <button
-                        type="button"
-                        className={styles.pillBtn}
+                      <ActionButton
+                        size="sm"
                         onClick={() => toggleExtraCountdown(item.id)}
                       >
                         {item.status === "running"
@@ -393,14 +395,13 @@ export function CountdownWorkspace() {
                           : isIndonesian
                             ? "Mulai"
                             : "Start"}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.pillBtn}
+                      </ActionButton>
+                      <ActionButton
+                        size="sm"
                         onClick={() => resetExtraCountdown(item.id)}
                       >
                         Reset
-                      </button>
+                      </ActionButton>
                     </div>
                   </div>
                 );

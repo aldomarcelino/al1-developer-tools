@@ -19,32 +19,70 @@
 }
 
 .topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
   background: var(--pln-card);
   border: 1.5px solid var(--pln-outline);
   border-radius: 18px;
 }
 
-.topbarLeft,
-.topbarCenter,
-.topbarRight {
+.toolbarRow,
+.toolbarContext,
+.toolbarDate,
+.toolbarPrimary,
+.toolbarGroup {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.toolbarRow,
+.toolbarContext {
+  justify-content: space-between;
+}
+
+.toolbarContext {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
   flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.toolbarDate {
+  flex-wrap: wrap;
+  column-gap: 12px;
 }
 
 .dateHeading {
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
-  margin: 0 6px;
+  margin: 0;
+}
+
+.searchField {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  width: clamp(150px, 24vw, 280px);
+}
+
+.searchField > svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pln-muted);
+  pointer-events: none;
+}
+
+.searchField .searchInput {
+  min-height: 40px;
+  padding-block: 7px;
+  padding-inline-start: 35px;
+  font-size: 0.875rem;
 }
 
 .iconBtn {
@@ -123,26 +161,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--pln-lemon) 45%, var(--pln-card));
-  border: 1.5px solid var(--pln-outline);
-  color: var(--ink);
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-:global(:root[data-theme="dark"]) .banner {
-  background: color-mix(in srgb, var(--pln-lemon) 18%, var(--pln-card));
-  color: var(--text);
-}
-
 .workspaceGrid {
   display: grid;
   grid-template-columns: 268px minmax(0, 1fr) 304px;
@@ -182,6 +200,53 @@
   border: 1.5px solid var(--pln-outline);
   border-radius: 20px;
   overflow: hidden;
+}
+
+.mainPanel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.onboarding {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(20px, 4vw, 36px) 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(155deg, var(--pln-periwinkle), var(--pln-card) 72%);
+  text-align: center;
+}
+
+.onboardingIcon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid var(--outline);
+  border-radius: 16px;
+  background: var(--pln-card);
+  box-shadow: 0 3px 0 var(--outline);
+}
+
+.onboarding h2 {
+  margin: 0 0 4px;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.onboarding p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--pln-muted);
+  font-size: 0.9rem;
+}
+
+.onboardingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .sectionCard {
@@ -790,15 +855,16 @@
   color: var(--error);
 }
 
-.mobileNav {
+.mobileNav,
+.mobileNav .leftDrawerButton {
   display: none;
 }
 
-.seoSection {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+.faq {
+  inline-size: 100%;
+  max-inline-size: 680px;
+  margin-block-start: 24px;
+  margin-inline: auto;
 }
 
 .seoCard {
@@ -825,27 +891,71 @@
   .workspaceGrid {
     grid-template-columns: 240px minmax(0, 1fr);
   }
-  .rightSidebarDesktop {
+
+  .workspaceGridNoLeft,
+  .workspaceGridFocus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebarPanel.rightSidebarDesktop,
+  .toolbarGroup .rightSidebarDesktop {
     display: none;
+  }
+
+  .mobileNav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 }
 
 @media (max-width: 820px) {
-  .workspaceGrid,
-  .workspaceGridNoLeft,
-  .workspaceGridNoRight {
+  .workspaceGrid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sidebarPanelDesktop {
+
+  .sidebarPanel.leftSidebarDesktop,
+  .toolbarGroup .leftSidebarDesktop {
     display: none;
   }
-  .fieldGrid,
-  .seoSection {
+
+  .mobileNav .leftDrawerButton {
+    display: inline-flex;
+  }
+
+  .fieldGrid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .mobileNav {
-    display: flex;
-    gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    padding-inline: 12px;
+  }
+
+  .toolbarRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .toolbarPrimary {
+    width: 100%;
+  }
+
+  .toolbarRow .viewTabs {
+    width: 100%;
+  }
+
+  .viewTabs > button {
+    flex: 1;
+  }
+
+  .toolbarDate {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .toolbarGroup {
     flex-wrap: wrap;
   }
 }
@@ -864,7 +974,7 @@
   .topbar,
   .sidebarPanel,
   .mobileNav,
-  .seoSection {
+  .faq {
     display: none !important;
   }
 }

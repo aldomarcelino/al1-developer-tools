@@ -98,21 +98,22 @@ export function PomodoroWorkspace() {
       onShortcutStartPause={pomodoroStartPause}
       onShortcutReset={pomodoroReset}
     >
-      <div className={styles.centerStage}>
-        {/* Phase Selector */}
-        <SegmentedTabs
-          value={pomodoro.phase}
-          onChange={handlePhaseClick}
-          ariaLabel={isIndonesian ? "Mode sesi Pomodoro" : "Pomodoro session mode"}
-          options={[
-            { value: "focus", label: isIndonesian ? "Fokus" : "Focus" },
-            { value: "short-break", label: isIndonesian ? "Istirahat Singkat" : "Short Break" },
-            { value: "long-break", label: isIndonesian ? "Istirahat Panjang" : "Long Break" },
-          ]}
-        />
-
-        {/* Main Timer Ring & Digits */}
+      <div className={`${styles.centerStage} ${styles.splitStage}`}>
         <div className={styles.ringCard}>
+          <SegmentedTabs
+            value={pomodoro.phase}
+            onChange={handlePhaseClick}
+            size="sm"
+            mobileSize="xs"
+            className={styles.phaseTabs}
+            ariaLabel={isIndonesian ? "Mode sesi Pomodoro" : "Pomodoro session mode"}
+            options={[
+              { value: "focus", label: isIndonesian ? "Fokus" : "Focus" },
+              { value: "short-break", label: isIndonesian ? "Istirahat Singkat" : "Short Break" },
+              { value: "long-break", label: isIndonesian ? "Istirahat Panjang" : "Long Break" },
+            ]}
+          />
+
           <TimerRingDisplay
             progress={progress}
             accent={accent}
@@ -225,17 +226,17 @@ export function PomodoroWorkspace() {
             <span className={styles.mutedText}>
               {isIndonesian
                 ? "Preset dapat disesuaikan di Pengaturan"
-                : "Configurable routines, not fixed rules"}
+                : "Adjust durations in Settings"}
             </span>
           </div>
           <div className={styles.presetGrid}>
             {POMODORO_PRESETS.map((preset) => {
               const active = pomodoroConfig.activePresetId === preset.id;
               return (
-                <button
+                <ActionButton
                   key={preset.id}
-                  type="button"
-                  className={`${styles.presetCard} ${active ? styles.presetCardActive : ""}`}
+                  aria-pressed={active}
+                  className={styles.presetCard}
                   onClick={() => applyPreset(preset.id)}
                 >
                   <strong>{isIndonesian ? preset.labelId : preset.labelEn}</strong>
@@ -243,7 +244,7 @@ export function PomodoroWorkspace() {
                     {preset.focusMinutes} / {preset.shortBreakMinutes} / {preset.longBreakMinutes}{" "}
                     {isIndonesian ? "mnt" : "min"}
                   </span>
-                </button>
+                </ActionButton>
               );
             })}
           </div>
