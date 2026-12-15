@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useMemo, useRef, useState, type DragEvent } from "react";
 import {
   SearchCode,
@@ -7,9 +8,9 @@ import {
   Check,
   Download,
   Upload,
-  Sparkles,
+  FileJson,
   Trash2,
-  Wand2,
+  AlignLeft,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -147,6 +148,8 @@ export function JsonPathWorkspace() {
   const inputLines = jsonInput ? jsonInput.split(/\r\n|\r|\n/).length : 0;
   const outputLines = output.text ? output.text.split(/\r\n|\r|\n/).length : 0;
 
+  useToolFile("json-path", (file) => void loadFile(file));
+
   return (
     <div className={`workspace-page page-width ${shared.toolkit}`}>
       <ToolHeader
@@ -173,7 +176,7 @@ export function JsonPathWorkspace() {
             <Upload size={15} aria-hidden="true" /> {copy.openFile}
           </ActionButton>
           <ActionButton disabled={!jsonInput.trim()} onClick={handleFormatJson}>
-            <Wand2 size={15} aria-hidden="true" /> {copy.formatJson}
+            <AlignLeft size={15} aria-hidden="true" /> {copy.formatJson}
           </ActionButton>
           <ActionButton
             onClick={() => {
@@ -182,7 +185,7 @@ export function JsonPathWorkspace() {
               setCopiedSide(null);
             }}
           >
-            <Sparkles size={15} aria-hidden="true" /> {copy.tryExample}
+            <FileJson size={15} aria-hidden="true" /> {copy.tryExample}
           </ActionButton>
           <ActionButton
             variant="danger"

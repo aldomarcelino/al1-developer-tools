@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser without server image optimization. */
 
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -16,7 +17,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sun,
-  WandSparkles,
+  Dices,
   X,
   ZoomIn,
   ZoomOut,
@@ -81,6 +82,12 @@ export function BarcodeWorkspace() {
   const { t } = useI18n();
   const c = t.barcodeGenerator.workspace;
   const [mode, setMode] = useState<WorkspaceMode>("single");
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("barcode-generator", (file) => {
+    setStagedFile(stageToolFile(file));
+    setMode("bulk");
+  });
+
   const [categoryFilter, setCategoryFilter] = useState<BarcodeCategory | "all">("all");
   const [formatId, setFormatId] = useState<BarcodeFormatId>("code128");
   const [value, setValue] = useState("RAMUPOD-2026");
@@ -251,7 +258,7 @@ export function BarcodeWorkspace() {
 
       {mode === "single" && (
         <div className={styles.layoutGrid}>
-          {/* Left Panel — Configuration */}
+          {/* Configuration */}
           <section className={`${styles.panel} ${styles.noPrint}`} aria-label={c.configAria}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
@@ -370,7 +377,7 @@ export function BarcodeWorkspace() {
                     setFilename(`barcode-${sample}`);
                   }}
                 >
-                  <WandSparkles size={15} />
+                  <Dices size={15} />
                 </ActionButton>
               </div>
 
@@ -612,7 +619,7 @@ export function BarcodeWorkspace() {
             </Accordion>
           </section>
 
-          {/* Right Panel — Live Preview & Export */}
+          {/* Preview and export */}
           <section className={styles.previewColumn} aria-label={c.previewAria}>
             <div className={styles.panel}>
               <div className={styles.previewToolbar}>
@@ -711,7 +718,7 @@ export function BarcodeWorkspace() {
               <div className={styles.metaStrip}>
                 <StatTile
                   label={c.dimensions}
-                  value={isValid ? `${rendered.width} × ${rendered.height} px` : "—"}
+                  value={isValid ? `${rendered.width} × ${rendered.height} px` : "-"}
                 />
                 <StatTile label={c.formatLabel} value={currentFormat.shortName} tone="lilac" />
                 <StatTile
@@ -803,6 +810,7 @@ export function BarcodeWorkspace() {
 
       {mode === "bulk" && (
         <BulkGenerator
+          stagedFile={stagedFile}
           defaultFormat={formatId}
           appearance={appearance}
           onNotify={showSnackbar}
@@ -824,7 +832,7 @@ export function BarcodeWorkspace() {
       <ModalDialog
         open={Boolean(fullscreen && svgDataUrl)}
         onClose={() => setFullscreen(false)}
-        title={`${currentFormat.name} — ${rendered.validation.normalizedValue}`}
+        title={`${currentFormat.name}: ${rendered.validation.normalizedValue}`}
         ariaLabel={c.fullscreenAria}
         maxWidth={880}
       >

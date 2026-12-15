@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Download, RotateCcw, Shapes, Trash2, Upload } from "lucide-react";
 import { BRAND_COLORS } from "@/lib/brand-colors";
@@ -211,6 +212,8 @@ export function FaviconWorkspace() {
   };
 
   const tabLabel = copy.tabTitle.replace("{name}", appName.trim() || "App");
+
+  useToolFile("favicon-generator", handleImageFile);
 
   return (
     <div className={`workspace-page page-width ${shared.toolkit} ${s.shell}`}>

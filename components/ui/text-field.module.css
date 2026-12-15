@@ -22,6 +22,11 @@
   width: 100%;
 }
 
+.control[data-field-variant] {
+  --field-focus-border: var(--field-border);
+  border-color: var(--field-border);
+}
+
 textarea.control {
   min-height: 110px;
   padding-block: 10px;

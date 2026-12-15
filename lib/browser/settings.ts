@@ -1,4 +1,3 @@
-import { LOCALE_COOKIE_NAME, LOCALE_RESET_EVENT } from "../i18n/config.ts";
 export type ThemePreference = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "al1-theme";
@@ -6,6 +5,7 @@ export const RECENT_FILES_ENABLED_KEY = "ramupod-recent-files-enabled";
 export const RECENT_FILES_DATA_KEY = "ramupod-recent-files";
 export const KEEP_FILE_COPIES_KEY = "ramupod-keep-file-copies";
 export const RECENT_TOOLS_KEY = "ramupod-recent-tools";
+export const TOOL_USAGE_COUNTS_KEY = "ramupod-tool-usage-counts";
 export const FAVORITE_TOOLS_KEY = "ramupod-favorite-tools";
 export const SETTINGS_CHANGE_EVENT = "ramupod:settings-change";
 export const MAX_RECENT_TOOLS_STORED = 20;
@@ -101,12 +101,42 @@ export function getRecentTools(): string[] {
   }
 }
 
+export function getToolUsageCounts(): Record<string, number> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(TOOL_USAGE_COUNTS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const counts: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+        counts[k] = v;
+      }
+    }
+    return counts;
+  } catch {
+    return {};
+  }
+}
+
+export function getTopUsedTools(): Array<{ slug: string; count: number }> {
+  return Object.entries(getToolUsageCounts())
+    .map(([slug, count]) => ({ slug, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
 export function recordRecentTool(slug: string): void {
   if (!slug || typeof window === "undefined") return;
   try {
     const current = getRecentTools().filter((item) => item !== slug);
     const next = [slug, ...current].slice(0, MAX_RECENT_TOOLS_STORED);
     localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(next));
+
+    const counts = getToolUsageCounts();
+    counts[slug] = (counts[slug] ?? 0) + 1;
+    localStorage.setItem(TOOL_USAGE_COUNTS_KEY, JSON.stringify(counts));
+
     window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
   } catch {
     /* Storage may be disabled. */
@@ -116,6 +146,7 @@ export function recordRecentTool(slug: string): void {
 export function clearRecentTools(): void {
   try {
     localStorage.removeItem(RECENT_TOOLS_KEY);
+    localStorage.removeItem(TOOL_USAGE_COUNTS_KEY);
   } catch {
     /* Storage may be disabled. */
   }
@@ -189,44 +220,4 @@ export function clearRecentFiles(): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
   }
-}
-
-export function getLocalStorageBytes(): number {
-  if (typeof window === "undefined") return 0;
-  try {
-    let totalBytes = 0;
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const key = localStorage.key(i);
-      if (key === null) continue;
-      const value = localStorage.getItem(key) ?? "";
-      // UTF-16 code units * 2 approximates browser storage footprint.
-      totalBytes += (key.length + value.length) * 2;
-    }
-    return totalBytes;
-  } catch {
-    return 0;
-  }
-}
-
-export function formatStorageBytes(bytes: number): string {
-  if (bytes <= 0) return "0 B";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-export function eraseAllLocalData(): void {
-  if (typeof window === "undefined") return;
-  if (typeof document !== "undefined") {
-    document.cookie = `${LOCALE_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
-  }
-  try {
-    localStorage.clear();
-    sessionStorage.clear();
-  } catch {
-    /* Storage may be disabled. */
-  }
-  window.dispatchEvent(new Event(LOCALE_RESET_EVENT));
-  applyThemePreference("light");
-  window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
 }

@@ -143,7 +143,10 @@ function generateOccurrenceDates(
     let step = 0;
     let emitted = 0;
     while (emitted < maxCount) {
-      const shifted = anchorPd.add({ months: step * interval }, { overflow: "constrain" });
+      const shifted = anchorPd.add(
+        { months: step * interval },
+        { overflow: "constrain" }
+      );
       const clampedDay = Math.min(desiredDay, shifted.daysInMonth);
       const candidate = shifted.with({ day: clampedDay }).toString();
       if (candidate > effectiveEnd) break;
@@ -190,7 +193,12 @@ export function expandBlocksInRange(
 
   for (const block of blocks) {
     const linkedTask = block.taskId ? tasksById.get(block.taskId) : undefined;
-    const dates = generateOccurrenceDates(block.date, block.recurrence, rangeStart, rangeEnd);
+    const dates = generateOccurrenceDates(
+      block.date,
+      block.recurrence,
+      rangeStart,
+      rangeEnd
+    );
 
     for (const origDate of dates) {
       const exc = excMap.get(`${block.id}::${origDate}`);
@@ -214,9 +222,13 @@ export function expandBlocksInRange(
         date: actualDate,
         originalDate: origDate,
         startMinutes:
-          exc?.overrideStartMinutes !== undefined ? exc.overrideStartMinutes : block.startMinutes,
+          exc?.overrideStartMinutes !== undefined
+            ? exc.overrideStartMinutes
+            : block.startMinutes,
         endMinutes:
-          exc?.overrideEndMinutes !== undefined ? exc.overrideEndMinutes : block.endMinutes,
+          exc?.overrideEndMinutes !== undefined
+            ? exc.overrideEndMinutes
+            : block.endMinutes,
         allDay: exc?.overrideAllDay !== undefined ? exc.overrideAllDay : block.allDay,
         categoryId: exc?.overrideCategoryId ?? linkedTask?.categoryId ?? block.categoryId,
         customColor: linkedTask?.customColor ?? block.customColor,
@@ -256,7 +268,9 @@ export function expandBlocksInRange(
       date: exc.overrideDate,
       originalDate: exc.occurrenceDate,
       startMinutes:
-        exc.overrideStartMinutes !== undefined ? exc.overrideStartMinutes : block.startMinutes,
+        exc.overrideStartMinutes !== undefined
+          ? exc.overrideStartMinutes
+          : block.startMinutes,
       endMinutes:
         exc.overrideEndMinutes !== undefined ? exc.overrideEndMinutes : block.endMinutes,
       allDay: exc.overrideAllDay !== undefined ? exc.overrideAllDay : block.allDay,
@@ -451,12 +465,12 @@ export function computeInsights(
   );
 
   // Eligible tasks (exclude cancelled & archived)
-  const eligibleTasks = data.tasks.filter(
-    (t) => !t.archived && t.status !== "cancelled"
-  );
+  const eligibleTasks = data.tasks.filter((t) => !t.archived && t.status !== "cancelled");
 
   const todayBlockTaskIds = new Set(
-    weekBlocks.filter((b) => b.date === todayStr && b.taskId).map((b) => b.taskId as string)
+    weekBlocks
+      .filter((b) => b.date === todayStr && b.taskId)
+      .map((b) => b.taskId as string)
   );
   const todayEligible = eligibleTasks.filter(
     (t) =>
@@ -566,7 +580,9 @@ export function parseQuickAdd(input: string, todayStr: string): ParsedQuickAdd {
   let recurrence: RecurrenceRule | null = null;
 
   // 1. Recurrence: "every Tuesday", "setiap Selasa", "every day", "setiap hari", "weekdays"
-  const everyDayMatch = working.match(/\b(every\s+day|daily|setiap\s+hari|tiap\s+hari)\b/i);
+  const everyDayMatch = working.match(
+    /\b(every\s+day|daily|setiap\s+hari|tiap\s+hari)\b/i
+  );
   if (everyDayMatch) {
     recurrence = { freq: "daily", interval: 1, endType: "never" };
     matchedHints.push(everyDayMatch[0]);
@@ -657,9 +673,17 @@ export function parseQuickAdd(input: string, todayStr: string): ParsedQuickAdd {
     const rawMin = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
     const meridiem = timeMatch[3]?.toLowerCase();
     const hasPrefixOrSuffix =
-      /^(at|jam|pukul)/i.test(timeMatch[0].trim()) || Boolean(meridiem) || Boolean(timeMatch[2]);
+      /^(at|jam|pukul)/i.test(timeMatch[0].trim()) ||
+      Boolean(meridiem) ||
+      Boolean(timeMatch[2]);
 
-    if (hasPrefixOrSuffix && rawHour >= 0 && rawHour <= 23 && rawMin >= 0 && rawMin <= 59) {
+    if (
+      hasPrefixOrSuffix &&
+      rawHour >= 0 &&
+      rawHour <= 23 &&
+      rawMin >= 0 &&
+      rawMin <= 59
+    ) {
       let hour = rawHour;
       if (meridiem === "pm" && hour < 12) hour += 12;
       if (meridiem === "am" && hour === 12) hour = 0;
@@ -694,7 +718,10 @@ export function isTaskActive(status: TaskStatus): boolean {
   return status === "todo" || status === "in_progress";
 }
 
-export function stepRecurrenceEndCheck(rule: RecurrenceRule | null, nextDate: string): boolean {
+export function stepRecurrenceEndCheck(
+  rule: RecurrenceRule | null,
+  nextDate: string
+): boolean {
   if (!rule) return false;
   if (rule.endType === "on_date" && rule.endDate) {
     return nextDate <= rule.endDate;

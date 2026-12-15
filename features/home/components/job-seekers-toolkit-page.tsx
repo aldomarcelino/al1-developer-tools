@@ -1,17 +1,22 @@
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
-  CheckCircle2,
   FileStack,
   Kanban,
+  ListChecks,
   ShieldCheck,
   UserSquare2,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, jobSeekerToolGroups, type AudienceToolkit } from "@/config/audiences";
+import {
+  audienceToolkits,
+  jobSeekerToolGroups,
+  type AudienceToolkit,
+} from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
@@ -20,9 +25,13 @@ import styles from "../job-seekers-toolkit.module.css";
 const copy = {
   id: {
     allToolkits: "Semua paket alat",
-    packetTitle: "Paket Siap Lamar",
-    packetBadge: "4 langkah cepat",
+    packetTitle: "Checklist lamaran",
     packetItems: [
+      {
+        slug: "cv-builder",
+        title: "Pembuat CV",
+        sub: "Susun CV rapi & ekspor Word / PDF",
+      },
       {
         slug: "pas-foto-studio",
         title: "Pas Foto Studio",
@@ -34,19 +43,15 @@ const copy = {
         sub: "Lindungi dokumen identitas sebelum dikirim",
       },
       {
-        slug: "cv-builder",
-        title: "Pembuat CV",
-        sub: "Susun CV rapi & ekspor Word / PDF",
-      },
-      {
         slug: "job-application-tracker",
         title: "Tracker Lamaran Kerja",
         sub: "Catat lamaran, interview & follow-up",
       },
     ],
-    primaryCta: "Buka Tracker Lamaran",
-    secondaryCta: "Buat Pas Foto",
+    primaryCta: "Buat CV",
+    secondaryCta: "Buka Tracker Lamaran",
     journeyTitle: "Alat berdasarkan tahap melamar",
+    stagesLabel: "Tahap lamaran",
     stages: [
       {
         step: "Tahap 01",
@@ -65,28 +70,35 @@ const copy = {
       {
         step: "Tahap 03",
         title: "Satukan berkas PDF lamaran",
-        description: "Gabungkan sertifikat, konversi Word/gambar ke PDF, dan tanda tangani.",
+        description:
+          "Gabungkan sertifikat, konversi Word/gambar ke PDF, dan tanda tangani.",
         icon: FileStack,
         slugs: jobSeekerToolGroups.documents,
       },
       {
         step: "Tahap 04",
         title: "Pantau progres pencarian kerja",
-        description: "Kelola pipeline lamaran, jadwal interview lintas zona waktu, dan tenggat.",
+        description:
+          "Kelola pipeline lamaran, jadwal interview lintas zona waktu, dan tenggat.",
         icon: Kanban,
         featured: true,
         slugs: jobSeekerToolGroups.tracking,
       },
     ],
     workflowsTitle: "Alur populer pelamar kerja",
-    workflowsSub: "Ikuti urutan alat berikut agar berkas siap unggah ke portal rekrutmen.",
+    workflowsSub:
+      "Ikuti urutan alat berikut agar berkas siap unggah ke portal rekrutmen.",
     other: "Paket alat lainnya",
   },
   en: {
     allToolkits: "All toolkits",
-    packetTitle: "Application Readiness Packet",
-    packetBadge: "4 quick steps",
+    packetTitle: "Application checklist",
     packetItems: [
+      {
+        slug: "cv-builder",
+        title: "CV Builder",
+        sub: "Draft a clean résumé & export Word / PDF",
+      },
       {
         slug: "pas-foto-studio",
         title: "Pas Foto Studio",
@@ -98,19 +110,15 @@ const copy = {
         sub: "Protect ID & family documents before sharing",
       },
       {
-        slug: "cv-builder",
-        title: "CV Builder",
-        sub: "Draft a clean résumé & export Word / PDF",
-      },
-      {
         slug: "job-application-tracker",
         title: "Job Application Tracker",
         sub: "Organize applications, interviews & follow-ups",
       },
     ],
-    primaryCta: "Open Job Tracker",
-    secondaryCta: "Create ID Photo",
+    primaryCta: "Build your CV",
+    secondaryCta: "Open Job Tracker",
     journeyTitle: "Tools by application stage",
+    stagesLabel: "Application stages",
     stages: [
       {
         step: "Stage 01",
@@ -122,14 +130,16 @@ const copy = {
       {
         step: "Stage 02",
         title: "Protect & size files",
-        description: "Watermark sensitive IDs, compress PDFs, and resize images for portals.",
+        description:
+          "Watermark sensitive IDs, compress PDFs, and resize images for portals.",
         icon: ShieldCheck,
         slugs: jobSeekerToolGroups.protect,
       },
       {
         step: "Stage 03",
         title: "Package application PDFs",
-        description: "Merge certificates, convert Word or scans to PDF, and annotate forms.",
+        description:
+          "Merge certificates, convert Word or scans to PDF, and annotate forms.",
         icon: FileStack,
         slugs: jobSeekerToolGroups.documents,
       },
@@ -165,148 +175,159 @@ export function JobSeekersToolkitPage({
   const others = audienceToolkits.filter((item) => item.slug !== audience.slug);
 
   return (
-    <main className={`page-width ${styles.page}`}>
+    <div className={`page-width ${styles.page}`}>
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
       </Link>
 
-      {/* Asymmetric Career Command Header */}
-      <section className={styles.heroSplit}>
+      <section className={styles.heroSplit} aria-labelledby="job-toolkit-title">
         <div className={styles.heroCopy}>
           <span className={styles.kicker}>
-            <BriefcaseBusiness size={14} />
+            <BriefcaseBusiness size={16} aria-hidden="true" />
             {localizedAudience.shortLabel}
           </span>
-          <h1 className={styles.heroTitle}>{localizedAudience.headline}</h1>
+          <h1 id="job-toolkit-title" className={styles.heroTitle}>
+            {localizedAudience.headline}
+          </h1>
           <p className={styles.heroLead}>{localizedAudience.description}</p>
           <div className={styles.actions}>
-            <Link href="/tools/job-application-tracker" className={styles.primaryBtn}>
+            <Link href="/tools/cv-builder" className={styles.primaryBtn}>
               {c.primaryCta}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link href="/tools/pas-foto-studio" className={styles.secondaryBtn}>
+            <Link href="/tools/job-application-tracker" className={styles.secondaryBtn}>
               {c.secondaryCta}
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
 
-        <aside className={styles.packetCard} aria-label={c.packetTitle}>
-          <div className={styles.packetHeader}>
-            <h2 className={styles.packetTitle}>{c.packetTitle}</h2>
-            <span className={styles.packetBadge}>{c.packetBadge}</span>
-          </div>
-
-          <div className={styles.packetList}>
+        <aside className={styles.packetCard} aria-labelledby="application-checklist">
+          <header className={styles.packetHeader}>
+            <ListChecks size={20} aria-hidden="true" />
+            <h2 id="application-checklist" className={styles.packetTitle}>
+              {c.packetTitle}
+            </h2>
+          </header>
+          <ol className={styles.packetList}>
             {c.packetItems.map((item, idx) => (
-              <Link
-                key={item.slug}
-                href={`/tools/${item.slug}`}
-                className={styles.packetItem}
-              >
-                <div className={styles.packetItemLeft}>
-                  <span className={styles.packetNum}>{idx + 1}</span>
-                  <div>
-                    <span className={styles.packetName}>{item.title}</span>
-                    <span className={styles.packetSub}>{item.sub}</span>
-                  </div>
-                </div>
-                <ArrowUpRight size={16} />
-              </Link>
+              <li key={item.slug}>
+                <Link href={`/tools/${item.slug}`} className={styles.packetItem}>
+                  <span className={styles.packetNum} aria-hidden="true">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className={styles.packetItemCopy}>
+                    <strong>{item.title}</strong>
+                    <small>{item.sub}</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ol>
         </aside>
       </section>
 
-      {/* 4-Stage Career Journey */}
-      <section>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>{c.journeyTitle}</h2>
+      <section
+        id="application-stages"
+        className={styles.journey}
+        aria-labelledby="application-stages-title"
+      >
+        <div className={styles.journeyHeader}>
+          <h2 id="application-stages-title" className={styles.sectionTitle}>
+            {c.journeyTitle}
+          </h2>
+          <nav className={styles.stageNavigation} aria-label={c.stagesLabel}>
+            {c.stages.map((stage, index) => (
+              <a key={stage.step} href={`#application-stage-${index + 1}`}>
+                <span>{stage.step}</span>
+                <strong>{stage.title}</strong>
+                <ArrowDown size={14} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
         </div>
 
         <div className={styles.stagesGrid}>
-          {c.stages.map((stage) => {
+          {c.stages.map((stage, index) => {
             const StageIcon = stage.icon;
+            const stageId = `application-stage-${index + 1}`;
             const stageTools = stage.slugs.flatMap((slug) => {
               const found = toolMap.get(slug);
-              return found ? [found] : [];
+              return found ? [toolCopy(found, locale)] : [];
             });
             return (
               <article
-                key={stage.step}
-                className={`${styles.stageCard} ${
-                  "featured" in stage && stage.featured ? styles.stageCardFeatured : ""
-                }`}
+                key={stageId}
+                id={stageId}
+                aria-labelledby={`${stageId}-title`}
+                className={styles.stageCard}
+                data-featured={"featured" in stage && stage.featured ? "true" : undefined}
               >
                 <div className={styles.stageTop}>
-                  <span className={styles.stageStepPill}>{stage.step}</span>
-                  <StageIcon size={20} />
+                  <div>
+                    <span className={styles.stageStep}>{stage.step}</span>
+                    <h3 id={`${stageId}-title`} className={styles.stageTitle}>
+                      {stage.title}
+                    </h3>
+                    <p className={styles.stageDesc}>{stage.description}</p>
+                  </div>
+                  <span className={styles.stageIcon} aria-hidden="true">
+                    <StageIcon size={23} />
+                  </span>
                 </div>
-                <div>
-                  <h3 className={styles.stageTitle}>{stage.title}</h3>
-                  <p className={styles.stageDesc}>{stage.description}</p>
-                </div>
-                <div className={styles.toolLinkList}>
-                  {stageTools.map((tool) => {
-                    const localized = toolCopy(tool, locale);
-                    return (
-                      <Link
-                        key={tool.slug}
-                        href={`/tools/${tool.slug}`}
-                        className={styles.toolRowLink}
-                      >
-                        <div className={styles.toolRowLeft}>
-                          <span className={styles.toolRowIcon}>
-                            <ToolIcon name={tool.icon} size={16} />
-                          </span>
-                          <span style={{ fontSize: 13, fontWeight: 700 }}>
-                            {localized.name}
-                          </span>
-                        </div>
-                        <ArrowRight size={14} />
+                <ul className={styles.toolLinkList}>
+                  {stageTools.map((tool, toolIndex) => (
+                    <li
+                      key={tool.slug}
+                      className={toolIndex === 0 ? styles.featuredTool : undefined}
+                    >
+                      <Link href={`/tools/${tool.slug}`} className={styles.toolRowLink}>
+                        <span className={styles.toolRowIcon} aria-hidden="true">
+                          <ToolIcon name={tool.icon} size={toolIndex === 0 ? 20 : 16} />
+                        </span>
+                        <span className={styles.toolRowCopy}>
+                          <strong>{tool.name}</strong>
+                          {toolIndex === 0 && <small>{tool.description}</small>}
+                        </span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
                       </Link>
-                    );
-                  })}
-                </div>
+                    </li>
+                  ))}
+                </ul>
               </article>
             );
           })}
         </div>
       </section>
 
-      {/* Dark Contrast Guided Workflows */}
-      <section className={styles.workflowsBand} aria-label={c.workflowsTitle}>
+      <section className={styles.workflowsBand} aria-labelledby="application-workflows">
         <div>
-          <h2 className={styles.sectionTitle}>{c.workflowsTitle}</h2>
-          <p style={{ margin: "6px 0 0", color: "var(--muted)", fontSize: 14 }}>
-            {c.workflowsSub}
-          </p>
+          <h2 id="application-workflows" className={styles.sectionTitle}>
+            {c.workflowsTitle}
+          </h2>
+          <p className={styles.sectionSub}>{c.workflowsSub}</p>
         </div>
-
         <div className={styles.workflowsGrid}>
           {localizedAudience.workflows.map((wf) => (
-            <div key={wf.title} className={styles.workflowBox}>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{wf.title}</h3>
-                <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: 13 }}>
-                  {wf.description}
-                </p>
-              </div>
-              <div className={styles.workflowSteps}>
-                {wf.steps.map((step, i) => (
-                  <span
-                    key={step.slug}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
-                  >
-                    <Link href={`/tools/${step.slug}`} className={styles.workflowPill}>
-                      <CheckCircle2 size={13} />
-                      {step.label}
+            <article key={wf.title} className={styles.workflowBox}>
+              <h3>{wf.title}</h3>
+              <p className={styles.workflowDescription}>{wf.description}</p>
+              <ol className={styles.workflowSteps}>
+                {wf.steps.map((step, index) => (
+                  <li key={step.slug}>
+                    <Link href={`/tools/${step.slug}`} className={styles.workflowLink}>
+                      <span className={styles.workflowNumber} aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <strong>{step.label}</strong>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
-                    {i < wf.steps.length - 1 && <ArrowRight size={13} />}
-                  </span>
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ol>
+            </article>
           ))}
         </div>
       </section>
@@ -327,6 +348,6 @@ export function JobSeekersToolkitPage({
           ))}
         </div>
       </nav>
-    </main>
+    </div>
   );
 }

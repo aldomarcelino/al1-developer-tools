@@ -217,7 +217,7 @@ export function ComparisonStudio({
                   <td key={scenario.id} className={styles.tableMono}>
                     {result.costPerUse !== null
                       ? formatCurrency(result.costPerUse, scenario.currency)
-                      : "—"}
+                      : "-"}
                   </td>
                 ))}
               </tr>

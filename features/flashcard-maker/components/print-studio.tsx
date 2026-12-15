@@ -16,10 +16,11 @@ import {
 } from "../lib/print-pdf";
 import type { Deck, Flashcard } from "../lib/types";
 import { downloadBlob } from "@/lib/browser/download";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
+import { TextField } from "@/components/ui/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
@@ -74,9 +75,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
       onNotify(c.needCardError, "error");
       return;
     }
+    if (metrics.overflowWarning) return;
     setGenerating(true);
     try {
-      const blob = await exportPrintableFlashcardsPdf(deck, cards, config);
+      const blob = await exportPrintableFlashcardsPdf(deck, cards, config, { front: c.front, back: c.back });
       const safeName =
         deck.title
           .toLowerCase()
@@ -84,9 +86,8 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
           .replace(/^-|-$/g, "") || "flashcards";
       downloadBlob(blob, `${safeName}-printable.pdf`);
       onNotify(c.pdfGenerated, "success");
-    } catch (err) {
-      const message = err instanceof Error ? err.message : c.pdfFailed;
-      onNotify(message, "error");
+    } catch {
+      onNotify(c.pdfFailed, "error");
     } finally {
       setGenerating(false);
     }
@@ -109,7 +110,7 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
             variant="primary"
             onClick={handleDownloadPdf}
             loading={generating}
-            disabled={cards.length === 0}
+            disabled={cards.length === 0 || Boolean(metrics.overflowWarning)}
           >
             <Download size={16} />
             {(metrics.totalPages === 1 ? c.downloadPdfOne : c.downloadPdfOther).replace(
@@ -124,8 +125,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
         <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
           <div className={styles.grid2}>
             <div className={styles.field}>
-              <label className={styles.label}>{c.paperSize}</label>
               <CustomSelect
+                variant="basic"
+                label={c.paperSize}
+                layout="stacked"
                 value={config.paperPreset}
                 onChange={(val) => handlePaperPresetChange(val as PrintPaperPresetId)}
                 options={[
@@ -155,8 +158,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
           {config.paperPreset === "custom" && (
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label}>{c.paperWidth}</label>
-                <NumberInput
+                <TextField
+                  variant="basic"
+                  type="number"
+                  label={c.paperWidth}
                   value={config.paperWidthMm}
                   min={80}
                   max={450}
@@ -168,8 +173,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label}>{c.paperHeight}</label>
-                <NumberInput
+                <TextField
+                  variant="basic"
+                  type="number"
+                  label={c.paperHeight}
                   value={config.paperHeightMm}
                   min={80}
                   max={600}
@@ -185,8 +192,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
 
           <div className={styles.grid2}>
             <div className={styles.field}>
-              <label className={styles.label}>{c.cardSize}</label>
               <CustomSelect
+                variant="basic"
+                label={c.cardSize}
+                layout="stacked"
                 value={config.cardSizePreset}
                 onChange={(val) => handleCardSizeChange(val as PrintCardSizeId)}
                 options={[
@@ -200,8 +209,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label}>{c.duplexLayout}</label>
               <CustomSelect
+                variant="basic"
+                label={c.duplexLayout}
+                layout="stacked"
                 value={config.layoutMode}
                 onChange={(val) =>
                   setConfig((prev) => ({
@@ -217,8 +228,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
           {config.cardSizePreset === "custom" && (
             <div className={styles.grid2}>
               <div className={styles.field}>
-                <label className={styles.label}>{c.cardWidth}</label>
-                <NumberInput
+                <TextField
+                  variant="basic"
+                  type="number"
+                  label={c.cardWidth}
                   value={config.cardWidthMm}
                   min={35}
                   max={200}
@@ -230,8 +243,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label}>{c.cardHeight}</label>
-                <NumberInput
+                <TextField
+                  variant="basic"
+                  type="number"
+                  label={c.cardHeight}
                   value={config.cardHeightMm}
                   min={30}
                   max={180}
@@ -247,8 +262,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
 
           <div className={styles.grid3}>
             <div className={styles.field}>
-              <label className={styles.label}>{c.marginMm}</label>
-              <NumberInput
+              <TextField
+                variant="basic"
+                type="number"
+                label={c.marginMm}
                 value={config.marginMm}
                 min={4}
                 max={30}
@@ -260,8 +277,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>{c.gapMm}</label>
-              <NumberInput
+              <TextField
+                variant="basic"
+                type="number"
+                label={c.gapMm}
                 value={config.gapMm}
                 min={0}
                 max={20}
@@ -273,8 +292,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>{c.fontSizePt}</label>
-              <NumberInput
+              <TextField
+                variant="basic"
+                type="number"
+                label={c.fontSizePt}
                 value={config.fontSizePt}
                 min={8}
                 max={18}
@@ -341,10 +362,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
 
           <div
             style={{
-              border: "2px solid var(--border-strong, #191a15)",
+              border: "1px solid var(--outline)",
               borderRadius: "16px",
               padding: "1rem",
-              background: "var(--surface-1)",
+              background: "var(--surface-inset)",
             }}
           >
             <div
@@ -371,9 +392,9 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
                 gridTemplateColumns: `repeat(${Math.max(1, metrics.columns)}, minmax(0, 1fr))`,
                 gap: "8px",
                 padding: "10px",
-                border: "1.5px dashed var(--border-strong, #eea6f2)",
+                border: "1px dashed var(--outline)",
                 borderRadius: "10px",
-                background: "var(--surface-0)",
+                background: "var(--surface)",
               }}
             >
               {previewSlots.map((_, idx) => {
@@ -382,14 +403,14 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
                   <div
                     key={idx}
                     style={{
-                      border: "1.5px solid var(--border-strong, #191a15)",
+                      border: "1px solid var(--outline)",
                       borderRadius: "8px",
                       padding: "0.55rem",
                       minHeight: "62px",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
-                      background: "var(--surface-1)",
+                      background: "var(--surface-inset)",
                       fontSize: "0.75rem",
                     }}
                   >
@@ -411,7 +432,7 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
               })}
             </div>
 
-            <p style={{ margin: "0.75rem 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            <p style={{ margin: "0.75rem 0 0", fontSize: "0.82rem", color: "var(--muted)" }}>
               {config.layoutMode === "same-page"
                 ? c.hintSamePage
                 : config.layoutMode === "duplex-long-edge"
@@ -421,6 +442,7 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
           </div>
         </div>
       </div>
+      {metrics.overflowWarning && <Alert variant="warning">{c.layoutDoesNotFit}</Alert>}
     </div>
   );
 }

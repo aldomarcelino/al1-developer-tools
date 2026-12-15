@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   useCallback,
@@ -28,7 +29,7 @@ import {
   Plus,
   RotateCcw,
   ScrollText,
-  Sparkles,
+  LayoutTemplate,
   Square,
   Trash2,
   Unlock,
@@ -158,8 +159,9 @@ export function TeleprompterWorkspace() {
   const canvasRafRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
+  const initialLocale = useRef(locale);
   useEffect(() => {
-    const loaded = loadTeleprompterWorkspace();
+    const loaded = loadTeleprompterWorkspace(initialLocale.current);
     if (loaded) setWs(loaded);
   }, []);
 
@@ -673,6 +675,41 @@ export function TeleprompterWorkspace() {
     }));
   };
 
+  async function importScript(file: File) {
+    try {
+      const text = await file.text();
+      const content = /\.(srt|vtt)$/i.test(file.name)
+        ? importSrtOrVtt(text, true)
+        : text;
+      const imported = createEmptyScript(
+        file.name.replace(/\.[^.]+$/, ""),
+        content
+      );
+      updateWs((prev) => ({
+        ...prev,
+        activeScriptId: imported.id,
+        scripts: [imported, ...prev.scripts],
+      }));
+    } catch {
+      showSnackbar(copy.couldNotReadThisScript, "error");
+    }
+  }
+
+  async function importBackup(file: File) {
+    try {
+      const restored = parseTeleprompterBackupJson(await file.text());
+      setBackupToRestore(restored);
+    } catch {
+      showSnackbar(copy.couldNotReadThisBackup, "error");
+    }
+  }
+
+  useToolFile("teleprompter", (file, mode) => {
+    setMode("write");
+    if (mode === "backup") void importBackup(file);
+    else void importScript(file);
+  });
+
   return (
     <div className={`workspace-page page-width ${styles.shell}`}>
       <ToolHeader
@@ -776,27 +813,10 @@ export function TeleprompterWorkspace() {
                 type="file"
                 accept=".txt,.md,.srt,.vtt"
                 hidden
-                onChange={async (e) => {
-                  const file = e.currentTarget.files?.[0];
-                  e.currentTarget.value = "";
-                  if (!file) return;
-                  try {
-                    const text = await file.text();
-                    const content = /\.(srt|vtt)$/i.test(file.name)
-                      ? importSrtOrVtt(text, true)
-                      : text;
-                    const imported = createEmptyScript(
-                      file.name.replace(/\.[^.]+$/, ""),
-                      content
-                    );
-                    updateWs((prev) => ({
-                      ...prev,
-                      activeScriptId: imported.id,
-                      scripts: [imported, ...prev.scripts],
-                    }));
-                  } catch {
-                    showSnackbar(copy.couldNotReadThisScript, "error");
-                  }
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void importScript(file);
                 }}
               />
             </div>
@@ -968,7 +988,7 @@ export function TeleprompterWorkspace() {
                       editorRef.current?.focus();
                     }}
                   >
-                    <Sparkles size={14} color={tpl.color} aria-hidden="true" />
+                    <LayoutTemplate size={14} color={tpl.color} aria-hidden="true" />
                     {locale === "id" ? tpl.titleId : tpl.title}
                   </ActionButton>
                 ))}
@@ -1075,16 +1095,10 @@ export function TeleprompterWorkspace() {
                 type="file"
                 accept=".json,application/json"
                 hidden
-                onChange={async (e) => {
-                  const file = e.currentTarget.files?.[0];
-                  e.currentTarget.value = "";
-                  if (!file) return;
-                  try {
-                    const restored = parseTeleprompterBackupJson(await file.text());
-                    setBackupToRestore(restored);
-                  } catch {
-                    showSnackbar(copy.couldNotReadThisBackup, "error");
-                  }
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void importBackup(file);
                 }}
               />
             </Accordion>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   Check,
@@ -16,7 +17,6 @@ import {
   RefreshCw,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -228,6 +228,8 @@ export function PdfToMarkdownWorkspace() {
   }
 
   const renderedPreviewHtml = renderMarkdownToHtml(editableMarkdown);
+
+  useToolFile("pdf-to-markdown", (file) => void handleFiles([file]));
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -525,7 +527,7 @@ export function PdfToMarkdownWorkspace() {
             <div className={styles.modalStatus}>
               {isProcessing && (
                 <>
-                  <Sparkles size={14} />
+                  <RefreshCw size={14} />
                   <span>{c.updating}</span>
                 </>
               )}

@@ -361,7 +361,7 @@ export function ReportBuilder({
             <ul className={`${styles.notes} ${styles.audit}`}>
               {session.redactions.map((a, i) => (
                 <li key={i}>
-                  <code>{a.location}</code> — {a.reason}
+                  <code>{a.location}</code>: {a.reason}
                 </li>
               ))}
             </ul>

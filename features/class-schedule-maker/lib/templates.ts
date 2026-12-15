@@ -277,22 +277,27 @@ export function createEmptySchedule(name = "My Class Schedule"): ScheduleDocumen
   };
 }
 
-export function createExampleSchedule(): ScheduleDocument {
+export function createExampleSchedule(copy?: {
+  name: string;
+  institution: string;
+  semester: string;
+  courses: string[];
+}): ScheduleDocument {
   const c1: Course = {
-    id: "crs-web",
-    name: "Pemrograman Web",
-    code: "IF204",
+    id: "crs-writing",
+    name: copy?.courses[0] ?? "Penulisan Akademik",
+    code: "UNI101",
     lecturer: "Dr. Rina Kusuma",
-    defaultRoom: "Lab R.301",
+    defaultRoom: "R.301",
     building: "Gedung A",
     credits: 3,
     defaultType: "lecture",
     color: BRAND_COLORS.orange,
   };
   const c2: Course = {
-    id: "crs-db",
-    name: "Basis Data",
-    code: "IF202",
+    id: "crs-psychology",
+    name: copy?.courses[1] ?? "Psikologi Umum",
+    code: "PSY102",
     lecturer: "Budi Santoso, M.Kom",
     defaultRoom: "R.204",
     building: "Gedung B",
@@ -301,9 +306,9 @@ export function createExampleSchedule(): ScheduleDocument {
     color: BRAND_COLORS.green,
   };
   const c3: Course = {
-    id: "crs-ai",
-    name: "Kecerdasan Buatan",
-    code: "IF305",
+    id: "crs-art",
+    name: copy?.courses[2] ?? "Seni Rupa",
+    code: "ART103",
     lecturer: "Prof. Hendra Wijaya",
     defaultRoom: "Auditorium 2",
     credits: 3,
@@ -311,9 +316,9 @@ export function createExampleSchedule(): ScheduleDocument {
     color: BRAND_COLORS.lilac,
   };
   const c4: Course = {
-    id: "crs-os",
-    name: "Sistem Operasi",
-    code: "IF208",
+    id: "crs-environment",
+    name: copy?.courses[3] ?? "Studi Lingkungan",
+    code: "ENV104",
     lecturer: "Sari Dewi, M.T",
     defaultRoom: "R.105",
     credits: 3,
@@ -321,13 +326,13 @@ export function createExampleSchedule(): ScheduleDocument {
     color: BRAND_COLORS.lime,
   };
   const c5: Course = {
-    id: "crs-dblab",
-    name: "Praktikum Basis Data",
-    code: "IF202P",
-    lecturer: "Asisten Lab",
-    defaultRoom: "Lab Komputer 1",
+    id: "crs-communication",
+    name: copy?.courses[4] ?? "Praktik Komunikasi",
+    code: "COM105",
+    lecturer: "Dewi Lestari, M.I.Kom",
+    defaultRoom: "R.105",
     credits: 1,
-    defaultType: "lab",
+    defaultType: "workshop",
     color: BRAND_COLORS.lilac,
   };
 
@@ -337,10 +342,10 @@ export function createExampleSchedule(): ScheduleDocument {
     updatedAt: Date.now(),
     settings: {
       ...createDefaultSettings(),
-      name: "Semester 3 - Informatika",
+      name: copy?.name ?? "Semester 1 · Mata Kuliah Umum",
       studentName: "Raka Pratama",
-      institution: "Universitas Nusantara",
-      semester: "Ganjil 2026/2027",
+      institution: copy?.institution ?? "Universitas Nusantara",
+      semester: copy?.semester ?? "Ganjil 2026/2027",
     },
     design: createDefaultDesign(),
     courses: [c1, c2, c3, c4, c5],

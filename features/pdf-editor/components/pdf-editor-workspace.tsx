@@ -1,5 +1,7 @@
 "use client";
 
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { formatMessage } from "@/lib/i18n/format-message";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
@@ -110,6 +112,7 @@ const getServerMobileSnapshot = () => false;
 export function PdfEditorWorkspace() {
   const { locale, t } = useI18n();
   const copy = t.pdfEditor;
+  const modifier = useShortcutModifier();
   const localizedTools = annotationTools.map(({ value, icon, labelKey, hintKey }) => ({
     value,
     icon,
@@ -506,14 +509,14 @@ export function PdfEditorWorkspace() {
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === "z") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         if (e.shiftKey) {
           handleRedo();
         } else {
           handleUndo();
         }
-      } else if ((e.ctrlKey || e.metaKey) && e.key === "y") {
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
         e.preventDefault();
         handleRedo();
       } else if ((e.key === "Delete" || e.key === "Backspace") && selectedId) {
@@ -1073,7 +1076,7 @@ export function PdfEditorWorkspace() {
                   className={styles.iconBtn}
                   onClick={handleUndo}
                   disabled={historyIndex <= 0}
-                  title={copy.undoShortcut}
+                  title={formatMessage(copy.undoShortcut, { shortcut: `${modifier}+Z` })}
                   aria-label={copy.undoLabel}
                 >
                   <Undo2 size={15} />
@@ -1083,7 +1086,9 @@ export function PdfEditorWorkspace() {
                   className={styles.iconBtn}
                   onClick={handleRedo}
                   disabled={historyIndex >= history.length - 1}
-                  title={copy.redoShortcut}
+                  title={formatMessage(copy.redoShortcut, {
+                    shortcut: modifier === "⌘" ? "⌘+Shift+Z" : "Ctrl+Y",
+                  })}
                   aria-label={copy.redoLabel}
                 >
                   <Redo2 size={15} />

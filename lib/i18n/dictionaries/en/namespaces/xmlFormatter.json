@@ -6,7 +6,7 @@
   "xmlCopied": "XML copied.",
   "copyOutput": "Copy Output",
   "wellFormed": "Well-formed XML",
-  "lineCol": "Line {line}:{col} — ",
+  "lineCol": "Line {line}:{col}: ",
   "xmlInputAria": "XML input",
   "xmlOutputAria": "Formatted XML output",
   "inputLabel": "XML Input",

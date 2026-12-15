@@ -12,7 +12,7 @@ import {
   Download,
   Plus,
   SlidersHorizontal,
-  Sparkles,
+  DatabaseZap,
   Trash2,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -192,7 +192,7 @@ export function FakeDataWorkspace() {
               setGeneration((value) => value + 1);
             }}
           >
-            <Sparkles size={15} />
+            <DatabaseZap size={15} />
             {busy ? copy.generating : copy.generateData}
           </ActionButton>
           <ActionButton variant="secondary" onClick={openSettingsModal}>

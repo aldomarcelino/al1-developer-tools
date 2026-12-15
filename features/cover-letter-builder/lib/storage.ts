@@ -1,7 +1,8 @@
+import {
+  COVER_LETTER_DOCUMENTS_KEY as DOCS_STORAGE_KEY,
+  COVER_LETTER_PROFILE_KEY as PROFILE_STORAGE_KEY,
+} from "@/lib/browser/tool-storage-keys";
 import type { ApplicantProfile, CoverLetterDocument } from "./types.ts";
-
-const DOCS_STORAGE_KEY = "ramupod.coverLetterBuilder.documents.v1";
-const PROFILE_STORAGE_KEY = "ramupod.coverLetterBuilder.profile.v1";
 
 export function loadSavedCoverLetters(): CoverLetterDocument[] {
   if (typeof window === "undefined") return [];
@@ -10,9 +11,8 @@ export function loadSavedCoverLetters(): CoverLetterDocument[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (doc): doc is CoverLetterDocument =>
-        Boolean(doc && typeof doc.id === "string" && Array.isArray(doc.sections))
+    return parsed.filter((doc): doc is CoverLetterDocument =>
+      Boolean(doc && typeof doc.id === "string" && Array.isArray(doc.sections))
     );
   } catch {
     return [];

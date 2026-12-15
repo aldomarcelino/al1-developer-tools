@@ -236,9 +236,9 @@ export async function parsePdfArrayBuffer(
   }
 
   const loadingTask = pdfjs.getDocument({ data: bytes });
-  const pdf = await loadingTask.promise;
 
   try {
+    const pdf = await loadingTask.promise;
     const allLines: ParsedLine[] = [];
     const multiColumnPages: number[] = [];
     const pageTexts: string[] = [];

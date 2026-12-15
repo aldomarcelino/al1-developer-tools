@@ -192,7 +192,7 @@ export function UnitWorkspace() {
 
           <div className={styles.resultBody} aria-live="polite">
             <output className={styles.value}>
-              {output === null ? "—" : formatUnitValue(output, numberLocale)}
+              {output === null ? "-" : formatUnitValue(output, numberLocale)}
             </output>
             <span className={styles.symbol}>{toUnit.symbol}</span>
           </div>
@@ -227,7 +227,7 @@ export function UnitWorkspace() {
                 converted = null;
               }
               const formatted =
-                converted !== null ? formatUnitValue(converted, numberLocale) : "—";
+                converted !== null ? formatUnitValue(converted, numberLocale) : "-";
               return (
                 <div
                   key={unit.value}

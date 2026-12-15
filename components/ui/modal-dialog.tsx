@@ -16,6 +16,7 @@ export interface ModalDialogProps {
   footer?: ReactNode;
   className?: string;
   bodyClassName?: string;
+  dismissible?: boolean;
 }
 
 /**
@@ -33,6 +34,7 @@ export function ModalDialog({
   footer,
   className = "",
   bodyClassName = "",
+  dismissible = true,
 }: ModalDialogProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,7 +53,7 @@ export function ModalDialog({
   // Fallback light-dismiss for browsers without native `closedby="any"` (e.g. Safari)
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || !open) return;
+    if (!dialog || !open || !dismissible) return;
     if ("closedBy" in HTMLDialogElement.prototype) return;
 
     const isOutside = (e: PointerEvent) => {
@@ -81,17 +83,20 @@ export function ModalDialog({
       dialog.removeEventListener("pointerdown", onPointerDown);
       dialog.removeEventListener("pointerup", onPointerUp);
     };
-  }, [open]);
+  }, [dismissible, open]);
 
   return (
     <dialog
       ref={dialogRef}
-      {...({ closedby: "any" } as Record<string, string>)}
+      {...({ closedby: dismissible ? "any" : "none" } as Record<string, string>)}
       className={[styles.dialog, className].filter(Boolean).join(" ")}
       style={{ "--modal-max-width": `${maxWidth}px` } as CSSProperties}
       aria-labelledby={ariaLabel ? undefined : titleId}
       aria-label={ariaLabel}
       onClose={onClose}
+      onCancel={(event) => {
+        if (!dismissible) event.preventDefault();
+      }}
     >
       {open && (
         <>
@@ -106,6 +111,7 @@ export function ModalDialog({
               type="button"
               className={styles.closeButton}
               aria-label={t.common.closeDialog}
+              disabled={!dismissible}
               onClick={() => dialogRef.current?.close()}
             >
               <X size={15} aria-hidden="true" />

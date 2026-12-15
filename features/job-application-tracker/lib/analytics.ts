@@ -164,10 +164,7 @@ export function computeInsights(
     return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   }).length;
 
-  const activeWeeks = Math.max(
-    1,
-    weeklySeries.filter((w) => w.count > 0).length
-  );
+  const activeWeeks = Math.max(1, weeklySeries.filter((w) => w.count > 0).length);
   const totalLast8 = weeklySeries.reduce((sum, w) => sum + w.count, 0);
   const avgPerWeek = Math.round((totalLast8 / activeWeeks) * 10) / 10;
 
@@ -180,18 +177,41 @@ export function computeInsights(
   };
 
   const submittedCount = submittedApps.length;
-  const screeningCount = submittedApps.filter((a) => reachedStage(a.id, "screening")).length;
-  const assessmentCount = submittedApps.filter((a) => reachedStage(a.id, "assessment")).length;
-  const interviewCount = submittedApps.filter((a) => reachedStage(a.id, "interview")).length;
+  const screeningCount = submittedApps.filter((a) =>
+    reachedStage(a.id, "screening")
+  ).length;
+  const assessmentCount = submittedApps.filter((a) =>
+    reachedStage(a.id, "assessment")
+  ).length;
+  const interviewCount = submittedApps.filter((a) =>
+    reachedStage(a.id, "interview")
+  ).length;
   const offerCount = submittedApps.filter((a) => reachedStage(a.id, "offer")).length;
 
-  const pct = (n: number) => (submittedCount > 0 ? Math.round((n / submittedCount) * 100) : 0);
+  const pct = (n: number) =>
+    submittedCount > 0 ? Math.round((n / submittedCount) * 100) : 0;
 
   const funnel: FunnelStep[] = [
-    { stage: "submitted", count: submittedCount, percentageOfSubmitted: submittedCount > 0 ? 100 : 0 },
-    { stage: "screening", count: screeningCount, percentageOfSubmitted: pct(screeningCount) },
-    { stage: "assessment", count: assessmentCount, percentageOfSubmitted: pct(assessmentCount) },
-    { stage: "interview", count: interviewCount, percentageOfSubmitted: pct(interviewCount) },
+    {
+      stage: "submitted",
+      count: submittedCount,
+      percentageOfSubmitted: submittedCount > 0 ? 100 : 0,
+    },
+    {
+      stage: "screening",
+      count: screeningCount,
+      percentageOfSubmitted: pct(screeningCount),
+    },
+    {
+      stage: "assessment",
+      count: assessmentCount,
+      percentageOfSubmitted: pct(assessmentCount),
+    },
+    {
+      stage: "interview",
+      count: interviewCount,
+      percentageOfSubmitted: pct(interviewCount),
+    },
     { stage: "offer", count: offerCount, percentageOfSubmitted: pct(offerCount) },
   ];
 
@@ -228,7 +248,8 @@ export function computeInsights(
   }
   const avgDaysToFirstResponse =
     responseDays.length > 0
-      ? Math.round((responseDays.reduce((s, d) => s + d, 0) / responseDays.length) * 10) / 10
+      ? Math.round((responseDays.reduce((s, d) => s + d, 0) / responseDays.length) * 10) /
+        10
       : null;
 
   const conversions: ConversionMetrics = {
@@ -280,7 +301,8 @@ export function filterApplications(
     if (Boolean(app.archived) !== Boolean(filters.archived)) return false;
 
     if (filters.statFilter) {
-      if (filters.statFilter === "active" && TERMINAL_STAGES.includes(app.stage)) return false;
+      if (filters.statFilter === "active" && TERMINAL_STAGES.includes(app.stage))
+        return false;
       if (
         filters.statFilter === "interviews" &&
         app.stage !== "interview" &&
@@ -289,7 +311,8 @@ export function filterApplications(
         return false;
       }
       if (filters.statFilter === "offers" && app.stage !== "offer") return false;
-      if (filters.statFilter === "attention" && !attentionAppIds.has(app.id)) return false;
+      if (filters.statFilter === "attention" && !attentionAppIds.has(app.id))
+        return false;
     }
 
     if (filters.stages.length > 0 && !filters.stages.includes(app.stage)) return false;
@@ -311,7 +334,8 @@ export function filterApplications(
     ) {
       return false;
     }
-    if (filters.priorities.length > 0 && !filters.priorities.includes(app.priority)) return false;
+    if (filters.priorities.length > 0 && !filters.priorities.includes(app.priority))
+      return false;
     if (filters.attentionOnly && !attentionAppIds.has(app.id)) return false;
     if (filters.hasUpcomingEvent && !upcomingEventAppIds.has(app.id)) return false;
 

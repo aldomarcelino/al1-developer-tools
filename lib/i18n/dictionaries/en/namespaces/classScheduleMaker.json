@@ -51,7 +51,10 @@
     "sessionDuplicated": "Class session duplicated.",
     "sessionRemoved": "Class session removed.",
     "subjectRemoved": "Subject and its sessions removed.",
-    "allDeleted": "All local schedule data deleted."
+    "allDeleted": "All local schedule data deleted.",
+    "editorTitle": "Schedule editor",
+    "saveFailed": "The browser could not save your schedule. Export a backup to keep your changes.",
+    "savedClass": "Class saved."
   },
   "editor": {
     "editAria": "Edit class session",
@@ -76,7 +79,7 @@
     "addSessionSuffix": "(Add session)",
     "subjectNameRequired": "Subject Name *",
     "courseNameRequired": "Course / Subject Name *",
-    "namePlaceholder": "e.g. Pemrograman Web",
+    "namePlaceholder": "e.g. Academic Writing",
     "day": "Day",
     "startTime": "Start Time",
     "endTime": "End Time",
@@ -85,12 +88,12 @@
     "additionalDetails": "Additional Details",
     "additionalDesc": "Room, lecturer, credits, class type, and notes",
     "room": "Room",
-    "roomPlaceholder": "e.g. Lab R.301",
+    "roomPlaceholder": "e.g. Room 301",
     "teacher": "Teacher",
     "lecturer": "Lecturer / Instructor",
     "lecturerPlaceholder": "e.g. Dr. Rina Kusuma",
     "courseCode": "Course Code",
-    "courseCodePlaceholder": "e.g. IF204",
+    "courseCodePlaceholder": "e.g. UNI101",
     "credits": "Credits / SKS",
     "classType": "Class Type",
     "classGroup": "Class Group",
@@ -169,7 +172,7 @@
     "noSubjectsAdded": "No subjects added yet.",
     "noSessionsScheduled": "No sessions scheduled",
     "sksDot": "{credits} SKS · ",
-    "todayTitle": "Today ({day}) — Recurring Weekly Slot",
+    "todayTitle": "Recurring classes today ({day})",
     "noClassesToday": "No classes scheduled for {day}!",
     "upcomingSuffix": "· Upcoming",
     "insightsTitle": "Academic Insights, Workload & Free Time",
@@ -192,7 +195,16 @@
     "colClassHours": "Class Hours",
     "colLongestBreak": "Longest Break",
     "colConflicts": "Conflicts",
-    "daysCount": "{count} days"
+    "daysCount": "{count} days",
+    "conflictMessages": {
+      "overlap": "{first} overlaps with {second} on {day}, {start}–{end}.",
+      "retained_overlap": "{first} and {second} have an allowed overlap on {day}, {start}–{end}.",
+      "invalid_time": "{first} has an invalid time on {day}, {start}–{end}.",
+      "duplicate": "Duplicate session for {first} on {day} at {start}.",
+      "out_of_range": "{first} ({start}–{end}) falls outside visible hours ({visibleStart}–{visibleEnd}).",
+      "short_break": "Only {gap} min between {first} and {second} on {day}. The preferred minimum is {minimum} min."
+    },
+    "creditCount": "{credits} credits"
   },
   "designer": {
     "panelAria": "Schedule visual customization",
@@ -229,7 +241,50 @@
     "visSummary": "Academic Summary",
     "previewAria": "Live schedule design preview",
     "livePreviewTitle": "Live Visual Preview",
-    "summaryLine": "{subjects} Subjects · {credits} SKS · {duration}/wk"
+    "summaryLine": "{subjects} Subjects · {credits} SKS · {duration}/wk",
+    "resetDone": "Design settings reset.",
+    "templates": {
+      "geometric-pop": {
+        "name": "Geometric Pop",
+        "tagline": "Bold outlines, color-blocked cards, circular accents"
+      },
+      "minimal-grid": {
+        "name": "Minimal Grid",
+        "tagline": "Hairline rules, crisp whitespace, calm hierarchy"
+      },
+      "bold-editorial": {
+        "name": "Bold Editorial",
+        "tagline": "Magazine typography, high-contrast ink & warm paper"
+      },
+      "soft-pastel": {
+        "name": "Soft Pastel",
+        "tagline": "Gentle lavender, sage, peach & sky tones"
+      },
+      "retro-campus": {
+        "name": "Retro Campus",
+        "tagline": "Vintage cream, forest green & terracotta"
+      },
+      "monochrome": {
+        "name": "Monochrome",
+        "tagline": "Pure black, white, and crisp ink contrast"
+      },
+      "dark-academic": {
+        "name": "Dark Academic",
+        "tagline": "Obsidian canvas with luminous lime & emerald"
+      },
+      "color-block": {
+        "name": "Color Block",
+        "tagline": "Full-bleed saturated tiles with zero borders"
+      },
+      "bento-schedule": {
+        "name": "Bento Schedule",
+        "tagline": "Modular rounded bento cells with soft framing"
+      },
+      "clean-professional": {
+        "name": "Clean Professional",
+        "tagline": "Balanced slate & cobalt layout for faculty or teams"
+      }
+    }
   },
   "exportStudio": {
     "tabsAria": "Export & Import Studio",
@@ -315,7 +370,35 @@
     "msgRestoredJson": "Restored {count} schedule(s) from JSON backup.",
     "msgTextCopied": "Formatted schedule copied to clipboard.",
     "msgNoValidRows": "No valid rows to import.",
-    "msgImportedSessions": "Imported {count} class session(s)."
+    "msgImportedSessions": "Imported {count} class session(s).",
+    "presets": {
+      "mobile-1080x1920": "Phone HD (1080 × 1920)",
+      "mobile-1080x2400": "Android Tall (1080 × 2400)",
+      "mobile-1170x2532": "iPhone Pro (1170 × 2532)",
+      "mobile-1440x3200": "QHD+ Phone (1440 × 3200)",
+      "desktop-1920x1080": "Desktop FHD (1920 × 1080)",
+      "desktop-2560x1440": "Desktop QHD (2560 × 1440)",
+      "desktop-3840x2160": "Desktop 4K (3840 × 2160)",
+      "tablet-2048x2732": "iPad Pro (2048 × 2732)",
+      "social-story": "Instagram Story (1080 × 1920)",
+      "social-square": "Square Post (1080 × 1080)",
+      "social-portrait": "Portrait Post (1080 × 1350)",
+      "custom": "Custom Dimensions"
+    },
+    "manualExample": "Monday, 08:00, 10:00, Academic Writing, Room 301\nThursday, 11:00-13:00, Communication Workshop, Room 105",
+    "noImportRows": "Enter at least one line to preview.",
+    "fileReadFailed": "The file could not be read.",
+    "backupInvalid": "This file contains no valid schedule backup.",
+    "csvEmpty": "This CSV file has no data rows.",
+    "csvLoaded": "CSV loaded. Review the rows below before importing.",
+    "msgFileDownloaded": "File downloaded.",
+    "errCalendarPeriod": "Set a valid start and end date for the academic period before exporting.",
+    "invalidDay": "Invalid day",
+    "invalidStart": "Invalid start time",
+    "invalidEnd": "Invalid end time",
+    "missingCourse": "Missing course name",
+    "backgroundRemoved": "Background image removed.",
+    "freeDay": "Free day"
   },
   "guide": {
     "ariaLabel": "Schedule Guide & FAQ",
@@ -352,5 +435,31 @@
     "q6BodyMid": " or shrink upload files with ",
     "q6Link2": "Image Compressor",
     "q6BodyEnd": "."
+  },
+  "landing": {
+    "title": "Class Schedule Maker",
+    "description": "Plan your school or university week, spot class conflicts, and turn your timetable into a phone wallpaper.",
+    "resume": "Continue editing",
+    "tryExample": "Try the example",
+    "create": "Create a schedule",
+    "templates": "Choose a template",
+    "import": "Import a schedule",
+    "preview": "Example timetable",
+    "example": {
+      "name": "Semester 1 · General Studies",
+      "institution": "Nusantara University",
+      "semester": "Fall 2026",
+      "courses": [
+        "Academic Writing",
+        "General Psychology",
+        "Visual Arts",
+        "Environmental Studies",
+        "Communication Workshop"
+      ]
+    }
+  },
+  "durationUnits": {
+    "hour": "h",
+    "minute": "m"
   }
 }

@@ -37,6 +37,7 @@
   cursor: pointer;
 }
 .calendarTrigger:hover,
+.calendarTrigger:focus-visible,
 .calendarTrigger[aria-expanded="true"] {
   background: var(--control-hover-bg);
   color: var(--text);
@@ -56,10 +57,10 @@
   box-shadow: var(--shadow-lg);
   font-family: var(--font-ui);
 }
-.calendar button {
+.calendar button:not([role="combobox"]) {
   display: grid;
   place-items: center;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 0;
   background: transparent;
@@ -67,14 +68,8 @@
   font: 12px / 1.5 var(--font-ui);
   cursor: pointer;
 }
-.calendar button:hover:not(:disabled, [data-selected="true"]) {
+.calendar button:hover:not(:disabled, [role="combobox"], [data-selected="true"]) {
   background: var(--control-hover-bg);
-}
-.calendar button:focus-visible,
-.calendar select:focus-visible,
-.calendar input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
 }
 .calendar button:disabled {
   opacity: 0.35;
@@ -107,9 +102,7 @@
   min-height: 32px;
   height: 32px;
   padding: 4px 8px;
-  border: 1px solid var(--outline);
   border-radius: 8px;
-  background: var(--surface);
   color: var(--text);
   font: 12px / 1.4 var(--font-ui);
   display: flex;
@@ -146,13 +139,13 @@
   aspect-ratio: 1;
 }
 .calendarGrid button[data-today="true"] {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
   font-weight: 700;
 }
 .calendarGrid button[data-selected="true"] {
   background: var(--selected-bg);
   color: var(--selected-text);
-  box-shadow: inset 0 0 0 1px var(--selected-border);
+  border-color: var(--selected-border);
   font-weight: 700;
 }
 .calendarFooter {
@@ -166,4 +159,19 @@
   padding: 6px 10px;
   color: var(--accent);
   font-weight: 600;
+}
+
+.calendar button:not([role="combobox"]):focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+
+.calendar button:not([role="combobox"], [data-selected="true"]):focus-visible {
+  background: var(--control-hover-bg);
+}
+
+@media (forced-colors: active) {
+  .calendar button:not([role="combobox"]):focus-visible {
+    border-color: Highlight;
+  }
 }

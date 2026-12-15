@@ -429,10 +429,10 @@ export function analyzeAtsCompatibility(
           "Email dan nomor telepon terdeteksi dengan baik. Data pribadi seperti foto, tanggal lahir, atau alamat lengkap tidak diwajibkan.",
         evidence: `${extracted.contact.emails[0]} | ${extracted.contact.phones[0]}`,
         recommendation: hasLink
-          ? "Great — professional links are also detectable."
+          ? "Professional links are readable."
           : "Optionally add a LinkedIn or portfolio URL if relevant to the role.",
         recommendationId: hasLink
-          ? "Bagus — tautan profesional juga terdeteksi."
+          ? "Tautan profesional terdeteksi."
           : "Opsional: tambahkan tautan LinkedIn atau portofolio jika relevan dengan posisi.",
       });
     }

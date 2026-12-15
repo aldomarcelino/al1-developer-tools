@@ -4,11 +4,21 @@ import type { FileFormat, UploadedDocument } from "./types.ts";
 export function detectSignatureFormat(bytes: Uint8Array): FileFormat | "unknown" {
   if (bytes.length >= 4) {
     // %PDF-
-    if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    if (
+      bytes[0] === 0x25 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x44 &&
+      bytes[3] === 0x46
+    ) {
       return "pdf";
     }
     // PNG: 89 50 4E 47
-    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    if (
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47
+    ) {
       return "png";
     }
     // JPEG: FF D8 FF
@@ -16,7 +26,12 @@ export function detectSignatureFormat(bytes: Uint8Array): FileFormat | "unknown"
       return "jpg";
     }
     // ZIP/DOCX: PK 03 04
-    if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    if (
+      bytes[0] === 0x50 &&
+      bytes[1] === 0x4b &&
+      bytes[2] === 0x03 &&
+      bytes[3] === 0x04
+    ) {
       return "docx";
     }
   }
@@ -58,7 +73,8 @@ export async function inspectUploadedFile(file: File): Promise<UploadedDocument>
   const format: FileFormat | "unknown" =
     sigFmt !== "unknown" ? sigFmt : extFmt === "txt" ? "txt" : extFmt;
   const signatureValid =
-    extFmt === "txt" || (sigFmt !== "unknown" && (sigFmt === extFmt || extFmt === "unknown"));
+    extFmt === "txt" ||
+    (sigFmt !== "unknown" && (sigFmt === extFmt || extFmt === "unknown"));
 
   let pageCount: number | null = null;
   let isPasswordProtected = false;

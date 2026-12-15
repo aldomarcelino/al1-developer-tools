@@ -1,0 +1,275 @@
+{
+  "hero": {
+    "title": "Take control of your deadlines early.",
+    "lead": "Capture coursework in seconds, measure real deadline slack against your study hours, and confirm submissions separately from finishing drafts.",
+    "quickPlaceholder": "Assignment title (e.g. Lab 3 Report)...",
+    "quickBtn": "Get started",
+    "continueCta": "Continue",
+    "samplePill": "Try sample semester",
+    "sampleCta": "Try Sample Semester",
+    "setupCta": "Setup workspace",
+    "importCta": "Import data",
+    "orangeCardTitle": "Spot crunch weeks early",
+    "orangeBadge": "+4h buffer",
+    "darkCardTitle": "Plan subjects & grades",
+    "darkPill": "+14 types",
+    "privacyNote": "Stored locally in browser IndexedDB. No account, no portal scraping.",
+    "modesHeading": "Three ways to start",
+    "modesSub": "Pick Quick Start right above or structure your semester first",
+    "tracks": [
+      {
+        "tag": "quick-start",
+        "title": "Quick Start Capture",
+        "desc": "Add an assignment immediately without setting up semesters or subjects.",
+        "action": "quick"
+      },
+      {
+        "tag": "semester",
+        "title": "Structured Academic Workspace",
+        "desc": "Configure your institution, semester, subjects, credits, and daily study capacity.",
+        "action": "setup"
+      },
+      {
+        "tag": "import-sync",
+        "title": "Import Courses or Backup",
+        "desc": "Import subjects from Class Schedule Maker or restore an editable JSON backup.",
+        "action": "import"
+      }
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faqs": [
+      {
+        "q": "How does Smart Academic Priority decide what I should work on next?",
+        "a": "It uses a deterministic calculation combining remaining hours until deadline, available study hours before the due date (deadline slack), grade weight when entered, difficulty, downstream dependencies, and group deadlines. It always explains its reasoning and never overrides your manual priority choice."
+      },
+      {
+        "q": "Why are completion and submission tracked separately?",
+        "a": "Finishing an essay or lab draft does not upload it to your portal. Assignment Tracker keeps finishing work distinct from confirming actual upload time and proof so Ready to Submit items never get forgotten."
+      },
+      {
+        "q": "Can I import my subjects from Ramupod Class Schedule Maker?",
+        "a": "Yes. If you already saved subjects in Class Schedule Maker on this browser, you can import those courses with one click and configure the Smart Study Planner to avoid scheduling study blocks over class hours."
+      },
+      {
+        "q": "Where are my assignments, study sessions, and proof attachments stored?",
+        "a": "Everything is stored privately in IndexedDB (with localStorage fallback) on your device. Export JSON backups or ICS calendar files regularly before clearing browser storage."
+      }
+    ]
+  },
+  "topbar": {
+    "back": "Landing",
+    "workspace": "Workspace",
+    "quickAdd": "Quick Add",
+    "reminders": "Reminders",
+    "settings": "Preferences",
+    "newWorkspace": "New Workspace",
+    "setupSemester": "Setup Workspace"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "assignments": "Assignments",
+    "calendar": "Calendar",
+    "planner": "Study Planner",
+    "subjects": "Subjects & Grades",
+    "insights": "Insights & Export"
+  },
+  "overview": {
+    "todaysFocus": "Today's Focus - What to Work On Next",
+    "todaysFocusSub": "Ranked transparently by deadline slack, grade weight, dependencies, and status",
+    "noFocus": "No active assignments right now. Use Quick Add above to capture your next assignment in under 15 seconds.",
+    "upcoming": "Upcoming Deadlines",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
+    "dueWeek": "This week",
+    "overdue": "Overdue",
+    "readySubmit": "Ready to submit",
+    "awaitingGrade": "Submitted (awaiting grade)",
+    "remainingWork": "Remaining workload",
+    "availableStudy": "Available study (7d)",
+    "quickActions": {
+      "startFocus": "Start Focus",
+      "markReady": "Mark Ready",
+      "markSubmitted": "Confirm Submit",
+      "view": "Open"
+    },
+    "groups": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "thisWeek": "This Week",
+      "nextWeek": "Next Week",
+      "later": "Later / No Deadline"
+    },
+    "emptyTitle": "Ready to organize your coursework",
+    "emptyBody": "Capture a quick assignment title and deadline above, or load a full sample semester to explore priority ranking, workload heatmaps, and weighted grades."
+  },
+  "quickAdd": {
+    "title": "Quick Add Assignment",
+    "titleLabel": "Assignment Title",
+    "titlePlaceholder": "e.g. Data Structures Lab 4 or Ethics Critical Essay...",
+    "subjectLabel": "Subject (optional)",
+    "noSubject": "General / Unassigned",
+    "deadlineLabel": "Due Date",
+    "presets": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "in3days": "In 3 days",
+      "weekend": "Weekend",
+      "nextWeek": "Next week",
+      "noDeadline": "No deadline"
+    },
+    "dueTimeLabel": "Due Time",
+    "effortLabel": "Estimated Effort (minutes)",
+    "typeLabel": "Assignment Type",
+    "advancedToggle": "Optional details (Weight, Priority, Breakdown template)",
+    "gradeWeight": "Grade Weight (%)",
+    "applyTemplate": "Generate subtasks from breakdown template",
+    "saveAnother": "Save & Add Another",
+    "saveOpen": "Save & Open"
+  },
+  "assignments": {
+    "views": {
+      "list": "List",
+      "board": "Kanban Board"
+    },
+    "groupBy": "Group by",
+    "groupDeadline": "Deadline",
+    "groupSubject": "Subject",
+    "groupPriority": "Priority",
+    "groupStatus": "Status",
+    "groupType": "Type",
+    "searchPlaceholder": "Search title, subject, tags...",
+    "allSubjects": "All subjects",
+    "allStatuses": "All statuses",
+    "activeSemesterOnly": "Active semester only",
+    "bulkMode": "Bulk select",
+    "overdueTag": "OVERDUE",
+    "noDeadline": "No deadline",
+    "manualPriorityBadge": "Manual"
+  },
+  "statuses": {
+    "not_started": "Not Started",
+    "in_progress": "In Progress",
+    "ready_to_submit": "Ready to Submit",
+    "submitted": "Submitted",
+    "graded": "Graded",
+    "needs_revision": "Needs Revision",
+    "cancelled": "Cancelled",
+    "excused": "Excused"
+  },
+  "types": {
+    "homework": "Homework",
+    "essay": "Essay",
+    "research_paper": "Research Paper",
+    "presentation": "Presentation",
+    "lab_report": "Laboratory Report",
+    "practical": "Practical",
+    "programming": "Programming",
+    "quiz": "Quiz",
+    "exam_prep": "Exam Preparation",
+    "group_project": "Group Project",
+    "reading": "Reading",
+    "portfolio": "Portfolio",
+    "thesis_milestone": "Thesis Milestone",
+    "other": "Other"
+  },
+  "priorities": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "calendar": {
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "agenda": "Agenda",
+      "upcoming": "Deadlines"
+    },
+    "today": "Today",
+    "deadlinesLegend": "Deadline",
+    "sessionsLegend": "Planned Study Session",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "weekdaysMon": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  },
+  "planner": {
+    "heatmapTitle": "Academic Workload Heatmap",
+    "heatmapSub": "Combines scheduled study blocks plus unscheduled estimated effort across days. Never judged solely by assignment count.",
+    "horizon7": "7 Days",
+    "horizon14": "14 Days",
+    "capacityPerDay": "Daily study capacity (min)",
+    "requiredLabel": "Required effort",
+    "capacityLabel": "Available capacity",
+    "unscheduledLabel": "Unscheduled gap",
+    "overloadedLabel": "Overloaded days",
+    "classIntegration": "Avoid Class Schedule Maker class hours",
+    "generatePlan": "Preview Realistic Study Plan",
+    "applyPlan": "Save Generated Schedule",
+    "preserveNotice": "Manually scheduled study sessions are preserved. Insufficient available hours are reported explicitly rather than overflowing daily limits.",
+    "insufficientWarning": "Available study time is below required effort before deadlines. Remaining unscheduled work:"
+  },
+  "subjects": {
+    "semestersTitle": "Semesters",
+    "addSemester": "New Semester",
+    "archiveSemester": "Archive",
+    "activateSemester": "Set Active",
+    "importClassSchedule": "Import from Class Schedule Maker",
+    "subjectsTitle": "Subjects & Grade Tracking",
+    "addSubject": "Add Subject",
+    "subjectNamePlaceholder": "e.g. Operating Systems",
+    "subjectCodePlaceholder": "Code (e.g. CS301)",
+    "lecturerPlaceholder": "Lecturer name",
+    "creditsLabel": "Credits / SKS",
+    "targetGradeLabel": "Target (%)",
+    "ungradedDisclaimer": "Current performance reflects graded items only; ungraded assignments are never treated as zero."
+  },
+  "detail": {
+    "overviewTab": "Details & Subtasks",
+    "submissionTab": "Submission",
+    "groupTab": "Group Project",
+    "gradeTab": "Grade",
+    "focusTab": "Focus Session",
+    "progressMethod": "Progress calculation",
+    "modeManual": "Manual %",
+    "modeSubtasks": "Subtask count",
+    "modeEffort": "Effort-weighted",
+    "confirmSubmitTitle": "Confirm Assignment Submission",
+    "confirmSubmitDesc": "Finishing subtasks never marks an assignment submitted automatically. Record your actual upload timestamp.",
+    "actualSubmittedAt": "Submission Date & Time",
+    "lateOverride": "Late status calculation",
+    "groupDisclaimer": "Personal group tracking workspace only. Other members do not see live updates here; coordinate shared submissions directly.",
+    "focusNote": "Elapsed time uses system clock timestamps so browser tab throttling does not distort session duration."
+  },
+  "insights": {
+    "title": "Academic Insights & Weekly Review",
+    "honestyBanner": "Metrics reflect assignments and study sessions you recorded. Sample sizes appear beside each observation.",
+    "weeklyReviewTitle": "Weekly Academic Review",
+    "exportCenter": "Exports & Backups",
+    "icsNote": "ICS files contain a static snapshot of deadlines, target dates, and study blocks. Browser reminders require keeping the tab open unless exported to a calendar app.",
+    "importJson": "Import JSON Backup"
+  },
+  "setupModal": {
+    "title": "Academic Workspace Setup",
+    "nameLabel": "Workspace Name",
+    "namePlaceholder": "e.g. Fall Semester 2025",
+    "institutionLabel": "School / University (optional)",
+    "institutionPlaceholder": "e.g. State University",
+    "semesterLabel": "Current Semester Label",
+    "semesterPlaceholder": "e.g. Semester 5 / Fall 2025",
+    "studyDaysLabel": "Preferred Study Days",
+    "dailyMinutesLabel": "Available Study Time per Day (minutes)",
+    "maxSessionLabel": "Max Session Length (minutes)",
+    "saveBtn": "Save Workspace"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "close": "Close",
+    "edit": "Edit",
+    "all": "All",
+    "none": "None",
+    "confirmDeleteTitle": "Confirm Deletion",
+    "confirmDeleteDesc": "This permanently removes the selected item and any local attachments from this browser."
+  }
+}

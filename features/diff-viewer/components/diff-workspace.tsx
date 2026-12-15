@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -20,7 +21,7 @@ import {
   Info,
   Play,
   ShieldCheck,
-  Sparkles,
+  GitCompareArrows,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -148,6 +149,11 @@ export function DiffWorkspace() {
 
   const origLineCount = original ? original.split("\n").length : 0;
   const modLineCount = modified ? modified.split("\n").length : 0;
+
+  useToolText("diff-viewer", (text) => {
+    setOriginal(text);
+    setModified("");
+  });
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -594,7 +600,7 @@ export function DiffWorkspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <GitCompareArrows size={18} />
             <span>
               <strong>{c.semanticTitle}</strong>
               {c.semanticDesc}

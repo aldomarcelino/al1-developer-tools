@@ -1,0 +1,364 @@
+{
+  "hero": {
+    "kicker": "Content Operating System",
+    "title": "Put content in rhythm.",
+    "titlePrefix": "Put ",
+    "titleHighlight": "content",
+    "titleSuffix": " in rhythm.",
+    "lead": "Turn raw ideas into structured drafts, balance your content pillars, schedule across platforms, and log real performance snapshots inside your browser without logins or cloud lock-in.",
+    "namePlaceholder": "Name your studio (e.g. LinkedIn Studio)...",
+    "createPillCta": "Start Studio",
+    "primaryCta": "Open Workspace",
+    "continueCta": "Continue",
+    "sampleCta": "Try Sample Workspace",
+    "quickSetupCta": "New Workspace",
+    "metric1Value": "8 Formats",
+    "metric1Label": "LinkedIn, TikTok, Reels, YouTube & X",
+    "metric2Value": "100% Local",
+    "metric2Label": "Browser IndexedDB, CSV, PDF & ICS",
+    "checklistTitle": "Explore workspace layers",
+    "checklistSub": "Click any floating card to jump straight in",
+    "packetItems": [
+      {
+        "tab": "calendar",
+        "title": "Editorial Content Calendar",
+        "meta": "Month, week, agenda & scheduling rules"
+      },
+      {
+        "tab": "board",
+        "title": "Production Kanban Board",
+        "meta": "Custom workflow stages & WIP limits"
+      },
+      {
+        "tab": "ideas",
+        "title": "Idea Bank & Effort Matrix",
+        "meta": "Fast capture + 4-quadrant scoring"
+      },
+      {
+        "tab": "library",
+        "title": "Content Library & Repurposing",
+        "meta": "Derivative trees, copyable prompts & evergreen"
+      },
+      {
+        "tab": "strategy",
+        "title": "Pillars, Campaigns & Goals",
+        "meta": "Target vs actual mix + weekly review"
+      },
+      {
+        "tab": "analytics",
+        "title": "Performance Snapshots & Exports",
+        "meta": "24h / 7d / 30d logs, CSV, PDF & ICS"
+      }
+    ],
+    "privacyNote": "Stored locally in IndexedDB on this device. No account, no auto-posting, no scraping.",
+    "faqTitle": "Frequently asked questions",
+    "faqs": [
+      {
+        "q": "Does Content Planner automatically publish posts to LinkedIn, TikTok, or Instagram?",
+        "a": "No. Publishing happens intentionally by your hand. When you mark an item as Published, the workspace asks you to confirm the actual publication date and optional live URL instead of auto-posting or guessing from past dates."
+      },
+      {
+        "q": "Where are my content drafts, images, and metrics stored?",
+        "a": "Everything stays locally in your browser using IndexedDB (with localStorage fallback for lightweight state). You can export complete JSON backups, CSV tables, Markdown drafts, PDFs, or ICS calendar files at any time."
+      },
+      {
+        "q": "How do the Weekly Planning Assistant and Content Insights work?",
+        "a": "Both use transparent, deterministic rules based only on your preferred days, unscheduled ideas, pillar targets, and the performance snapshots you manually log. No external AI API or hidden virality score is involved."
+      },
+      {
+        "q": "Can I repurpose one main post into multiple formats without overwriting drafts?",
+        "a": "Yes. In Content Library or inside any content item, you can spin up linked derivative drafts for other platforms while keeping a parent-child relationship tree. Each derivative opens and edits independently."
+      }
+    ]
+  },
+  "presetTracks": {
+    "heading": "Start from a creator workflow",
+    "tracks": [
+      {
+        "tag": "authority",
+        "title": "Personal Brand & Thought Leadership",
+        "desc": "Pre-configured pillars and cadence for writers, engineers, educators, and solo founders building trust.",
+        "presetIds": ["personal_branding", "linkedin_growth", "educational"]
+      },
+      {
+        "tag": "channels",
+        "title": "Creator & Video Channels",
+        "desc": "Scene tables, visual checklists, and consistent weekly slots tailored for video and visual feeds.",
+        "presetIds": ["tiktok_creator", "instagram_creator", "youtube_creator"]
+      },
+      {
+        "tag": "business",
+        "title": "Business, Product & Custom",
+        "desc": "Campaign-ready structures for promotions, customer stories, launches, or a clean blank workspace.",
+        "presetIds": ["small_business", "product_marketing", "blank"]
+      }
+    ]
+  },
+  "topbar": {
+    "backToLanding": "Landing",
+    "workspaceLabel": "Workspace",
+    "newWorkspace": "New workspace",
+    "editWorkspace": "Settings",
+    "weeklyPlanner": "Plan Week",
+    "quickIdea": "Capture Idea",
+    "newContent": "New Content",
+    "localBadge": "Local IndexedDB"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "calendar": "Calendar",
+    "board": "Production Board",
+    "ideas": "Idea Bank",
+    "library": "Library & Repurpose",
+    "strategy": "Strategy & Campaigns",
+    "analytics": "Analytics & Export"
+  },
+  "overview": {
+    "todaysFocus": "Today's Focus",
+    "todaysFocusSub": "Production tasks and deadlines approaching soon",
+    "noFocus": "No urgent production deadlines for today. Capture an idea or schedule your week.",
+    "upcoming": "Upcoming Schedule",
+    "draftsAttention": "Drafts Needing Attention",
+    "recentPublished": "Recently Published",
+    "quickActions": "Quick Actions",
+    "planThisWeek": "Plan This Week",
+    "captureIdea": "Capture Idea",
+    "newContent": "New Content",
+    "continueDraft": "Continue Latest Draft",
+    "reviewPerformance": "Log Performance",
+    "stats": {
+      "scheduledThisWeek": "This week",
+      "weeklyTarget": "Weekly target",
+      "overdue": "Overdue tasks",
+      "publishedTotal": "Published",
+      "draftsActive": "In progress",
+      "ideasSaved": "Ideas saved"
+    },
+    "pillarSnapshot": "Content Pillar Mix",
+    "platformSnapshot": "Platform Distribution",
+    "emptyWorkspaceTitle": "Ready for your first piece of content",
+    "emptyWorkspaceBody": "Start by capturing a quick idea or creating your first scheduled draft. Analytics stay clean until you log real published snapshots.",
+    "evergreenReminders": "Evergreen Refresh Reminders"
+  },
+  "calendar": {
+    "views": {
+      "month": "Month",
+      "week": "Week",
+      "agenda": "Daily Agenda",
+      "list": "List"
+    },
+    "today": "Today",
+    "prev": "Previous",
+    "next": "Next",
+    "dateModePublish": "Publishing Dates",
+    "dateModeDeadlines": "Production Deadlines",
+    "unscheduledTitle": "Unscheduled Drafts",
+    "unscheduledHint": "Drag an item onto a date or use Quick Schedule.",
+    "quickSchedule": "Schedule",
+    "noItemsForFilter": "No items match your filters.",
+    "intelligenceTitle": "Scheduling Checks",
+    "noNotices": "No overlaps or overloaded days detected in the current horizon.",
+    "noticeOverlap": "Multiple posts on {platform} on {date} ({count} items). Consider spacing out times.",
+    "noticeOverload": "Heavy production load on {date} (~{minutes} min across {count} items).",
+    "noticeGap": "Empty publishing gap from {start} to {end} ({days} days).",
+    "noticeMissedTarget": "{scheduled} of {target} weekly target posts scheduled this week.",
+    "noticeSlot": "Preferred open day available: {date} (suggested slot {time}).",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "weekdaysMonFirst": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  },
+  "board": {
+    "groupBy": "Group by",
+    "groupNone": "Stage only",
+    "groupPlatform": "Platform",
+    "groupPillar": "Pillar",
+    "groupCampaign": "Campaign",
+    "collapseEmpty": "Hide empty",
+    "customizeStages": "Workflow Stages",
+    "bulkMode": "Bulk select",
+    "moveTo": "Move to stage",
+    "wipLimit": "WIP limit",
+    "wipExceeded": "Over limit",
+    "addCard": "Add item",
+    "confirmPublishTitle": "Confirm Publication",
+    "confirmPublishDesc": "Content is never marked published automatically. Confirm the actual publication date and optional live URL.",
+    "actualPublishDate": "Actual Publication Date",
+    "publishedUrl": "Live Post URL (optional)",
+    "confirmPublishBtn": "Mark as Published",
+    "stagesModalTitle": "Customize Production Workflow",
+    "addStage": "Add stage",
+    "stageLabelPlaceholder": "e.g. Legal Review",
+    "wipPlaceholder": "Optional WIP limit"
+  },
+  "ideas": {
+    "quickCaptureTitle": "Fast Idea Capture",
+    "titlePlaceholder": "e.g. 5 lessons from refactoring our dashboard state...",
+    "hookPlaceholder": "Optional opening hook or headline angle...",
+    "addIdeaBtn": "Save Idea",
+    "buckets": {
+      "all": "All",
+      "inbox": "Inbox",
+      "saved": "Saved",
+      "shortlisted": "Shortlisted",
+      "in_production": "In Production",
+      "archived": "Archived"
+    },
+    "viewList": "Cards",
+    "viewMatrix": "Impact vs Effort Matrix",
+    "matrixTitle": "Prioritization Matrix (Manual Rating)",
+    "matrixDisclaimer": "Scores reflect your manual ratings (1-5) for relevance, impact, and effort, never a prediction of virality.",
+    "quadrants": {
+      "quick_wins": "Quick Wins (High Impact, Low Effort)",
+      "high_impact": "Big Projects (High Impact, High Effort)",
+      "low_priority": "Fillers (Low Impact, Low Effort)",
+      "reconsider": "Heavy & Low Fit (Low Impact, High Effort)"
+    },
+    "convertToContent": "Convert to Draft",
+    "duplicateIdea": "Duplicate",
+    "scores": {
+      "relevance": "Relevance",
+      "impact": "Impact",
+      "timeliness": "Timeliness",
+      "effort": "Effort",
+      "confidence": "Confidence"
+    }
+  },
+  "library": {
+    "viewTable": "Table",
+    "viewCards": "Cards",
+    "viewRepurpose": "Repurposing Studio",
+    "searchPlaceholder": "Search titles, tags, notes...",
+    "evergreenOnly": "Evergreen only",
+    "allStatuses": "All statuses",
+    "allPlatforms": "All platforms",
+    "allPillars": "All pillars",
+    "allCampaigns": "All campaigns",
+    "repurpose": {
+      "title": "Content Repurposing Studio",
+      "subtitle": "Turn one strong source post or idea into linked drafts across platforms without rewriting automatically.",
+      "selectSource": "Select source content or idea",
+      "targetPlatforms": "Target platforms & formats",
+      "createDerivatives": "Create Linked Drafts",
+      "treeTitle": "Content Relationship Tree",
+      "noSource": "Create a content item or select one below to view derivative relationships.",
+      "promptTitle": "Copyable External AI Prompt",
+      "promptNote": "Optional helper: copies your source notes into an adaptation prompt for your own external AI tool. Nothing is sent automatically.",
+      "copyPrompt": "Copy Prompt"
+    }
+  },
+  "strategy": {
+    "pillarsTitle": "Content Pillars & Mix",
+    "addPillar": "Add Pillar",
+    "pillarNamePlaceholder": "e.g. Engineering Deep Dives",
+    "targetShare": "Target %",
+    "plannedShare": "Planned",
+    "publishedShare": "Published",
+    "underrepresented": "Under target",
+    "campaignsTitle": "Content Campaigns",
+    "addCampaign": "New Campaign",
+    "campaignNamePlaceholder": "e.g. Product Launch Q2",
+    "goalsTitle": "Activity vs Outcome Goals",
+    "goalActivityNote": "Controllable activity goal (what you publish)",
+    "goalOutcomeNote": "Outcome milestone (depends on audience response, tracked manually)",
+    "addGoal": "Add Goal",
+    "weeklyReviewTitle": "Weekly Retrospective Review",
+    "saveReview": "Save Review",
+    "reviewPrompts": {
+      "plannedSummary": "What was planned this week?",
+      "publishedSummary": "What actually got published?",
+      "wentWell": "What worked well?",
+      "needsWork": "What felt slow or difficult?",
+      "improveNext": "What should adjust next week?"
+    }
+  },
+  "analytics": {
+    "title": "Manual Performance Tracker & Analytics",
+    "honestyBanner": "Metrics come exclusively from snapshots you record. Missing metrics stay blank and are never treated as zero.",
+    "logSnapshot": "Log Snapshot",
+    "selectContent": "Select published or active item",
+    "snapshotLabel": "Window label (e.g. 24h, 7d, 30d)",
+    "snapshotDate": "Measurement date",
+    "formulasTitle": "Derived Metric Definitions",
+    "insightsTitle": "Rule-Based Observations",
+    "topPostsTitle": "Recorded Content Snapshots",
+    "exportCenter": "Export & Backup Center",
+    "icsDisclaimer": "ICS files export a static snapshot of planned dates for calendar apps. No live sync or auto-publishing occurs.",
+    "importJson": "Import JSON Backup",
+    "importPreviewTitle": "Preview Backup Import",
+    "importMerge": "Merge into workspaces",
+    "importReplace": "Replace all workspaces",
+    "storageTitle": "Local Storage Usage",
+    "storageNotice": "Data is saved in browser IndexedDB on this device. Clearing site storage removes local drafts and attachments unless exported."
+  },
+  "editor": {
+    "backLabel": "Back",
+    "metaTitle": "Content Details",
+    "writingTab": "Draft & Script",
+    "checklistTab": "Checklist",
+    "previewTab": "Platform Preview",
+    "assetsTab": "Assets & Links",
+    "metricsTab": "Snapshots",
+    "scenesTitle": "Short-Form Video Scene Table",
+    "addScene": "Add Scene",
+    "copyCaption": "Copy Complete Text",
+    "copied": "Copied",
+    "duplicateDraft": "Duplicate",
+    "handoffTeleprompter": "Open in Teleprompter",
+    "handoffCarouselHint": "Carousel Maker available in Ramupod Tools (copy slide outline above)",
+    "wordCount": "Words",
+    "charCount": "Chars",
+    "readTime": "Read",
+    "speakTime": "Speak",
+    "previewDisclaimer": "Approximation only. Actual social feeds vary by device width, font, and user locale.",
+    "uploadAsset": "Attach image or file (stored locally in IndexedDB)",
+    "addLinkAsset": "Add external asset / reference link",
+    "saveTemplate": "Save structure as custom template"
+  },
+  "weeklyPlanner": {
+    "title": "Weekly Planning Assistant",
+    "subtitle": "Generate deterministic slot suggestions aligned with your preferred days and pillars. Existing schedules are never overwritten.",
+    "weekStart": "Week starting",
+    "weeklyMinutes": "Weekly production time budget (min)",
+    "reuseIdeas": "Pull unscheduled shortlisted/saved ideas first",
+    "generate": "Generate Preview",
+    "applySelected": "Add Selected Slots to Calendar",
+    "emptySlot": "Empty planning slot (fill topic later)"
+  },
+  "setupModal": {
+    "createTitle": "Create Content Workspace",
+    "editTitle": "Workspace Settings",
+    "presetLabel": "Start from a template preset",
+    "nameLabel": "Workspace Name",
+    "namePlaceholder": "e.g. LinkedIn Growth Studio",
+    "brandLabel": "Brand or Creator Name",
+    "brandPlaceholder": "e.g. Maya Designs",
+    "audienceLabel": "Target Audience",
+    "audiencePlaceholder": "e.g. Early-stage founders and junior developers",
+    "objectivesLabel": "Content Objectives",
+    "objectivesPlaceholder": "e.g. Publish 3 practical breakdowns per week and document launches",
+    "platformsLabel": "Active Platforms",
+    "frequencyLabel": "Weekly Publishing Target",
+    "preferredDaysLabel": "Preferred Publishing Days",
+    "timezoneLabel": "Timezone",
+    "timezonePlaceholder": "e.g. Asia/Jakarta or America/New_York",
+    "saveBtn": "Save Workspace",
+    "createBtn": "Create & Open Workspace"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "archive": "Archive",
+    "restore": "Restore",
+    "duplicate": "Duplicate",
+    "edit": "Edit",
+    "close": "Close",
+    "apply": "Apply",
+    "undo": "Undo",
+    "all": "All",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "confirmDeleteTitle": "Confirm deletion",
+    "confirmDeleteDesc": "This permanently removes the selected record and any linked local assets from this device."
+  }
+}

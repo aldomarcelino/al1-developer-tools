@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Clapperboard,
   Image as ImageIcon,
   Megaphone,
@@ -9,7 +11,11 @@ import {
   Palette,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, creatorToolGroups, type AudienceToolkit } from "@/config/audiences";
+import {
+  audienceToolkits,
+  creatorToolGroups,
+  type AudienceToolkit,
+} from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
@@ -23,35 +29,33 @@ const copy = {
     dock: [
       {
         title: "Visual & Grafik",
-        desc: "Kompres, ubah ukuran, tangkapan layar, kode ke gambar, dan SVG.",
         icon: Palette,
+        section: "visuals",
       },
       {
         title: "Sosial & Kampanye",
-        desc: "Rapikan caption media sosial dan buat tautan UTM yang rapi.",
         icon: Megaphone,
+        section: "social",
       },
       {
         title: "Video & Suara",
-        desc: "Rekam demo layar, transkripsi ucapan, dan ubah teks ke suara.",
         icon: Mic,
+        section: "media",
       },
     ],
     bentoTitle: "Studio kreator dalam satu halaman",
+    toolsLabel: "alat",
     visuals: {
-      badge: `${creatorToolGroups.visuals.length} alat`,
       title: "Studio Visual & Aset Gambar",
       desc: "Optimalkan gambar untuk web, beri anotasi screenshot, hapus EXIF, dan buat QR.",
       slugs: creatorToolGroups.visuals,
     },
     social: {
-      badge: `${creatorToolGroups.social.length} alat`,
       title: "Sosial & Link Kampanye",
       desc: "Buat carousel LinkedIn, rapikan caption, dan siapkan tautan UTM kampanye.",
       slugs: creatorToolGroups.social,
     },
     media: {
-      badge: `${creatorToolGroups.media.length} alat`,
       title: "Rekam Layar & Audio",
       desc: "Rekam demo produk, ubah rekaman suara jadi teks, atau buat narasi suara.",
       slugs: creatorToolGroups.media,
@@ -66,35 +70,33 @@ const copy = {
     dock: [
       {
         title: "Visuals & Graphics",
-        desc: "Compress, resize, frame screenshots, turn code to images, and optimize SVGs.",
         icon: Palette,
+        section: "visuals",
       },
       {
         title: "Social & Campaigns",
-        desc: "Clean social captions and generate tagged UTM campaign URLs.",
         icon: Megaphone,
+        section: "social",
       },
       {
         title: "Video & Voice",
-        desc: "Capture screen demos, transcribe speech, and generate voiceovers.",
         icon: Mic,
+        section: "media",
       },
     ],
     bentoTitle: "Your browser-based creator studio",
+    toolsLabel: "tools",
     visuals: {
-      badge: `${creatorToolGroups.visuals.length} tools`,
       title: "Visual & Image Studio",
       desc: "Optimize web images, frame screenshots, strip EXIF metadata, and generate QR codes.",
       slugs: creatorToolGroups.visuals,
     },
     social: {
-      badge: `${creatorToolGroups.social.length} tools`,
       title: "Social & Campaign Links",
       desc: "Design LinkedIn carousels, format captions, and tag URLs with UTM parameters.",
       slugs: creatorToolGroups.social,
     },
     media: {
-      badge: `${creatorToolGroups.media.length} tools`,
       title: "Screen, Speech & Audio",
       desc: "Record product demos, transcribe voice memos, and turn scripts into speech.",
       slugs: creatorToolGroups.media,
@@ -120,113 +122,109 @@ export function CreatorsToolkitPage({
   );
   const others = audienceToolkits.filter((item) => item.slug !== audience.slug);
 
-  const renderTools = (slugs: readonly string[]) =>
-    slugs.flatMap((slug) => {
+  const renderStudio = (section: (typeof c.dock)[number]["section"]) => {
+    const studio = c[section];
+    const channel = c.dock.find((item) => item.section === section);
+    const StudioIcon = channel?.icon ?? Clapperboard;
+    const studioTools = studio.slugs.flatMap((slug) => {
       const tool = toolMap.get(slug);
-      if (!tool) return [];
-      const localized = toolCopy(tool, locale);
-      return [
-        <Link key={tool.slug} href={`/tools/${tool.slug}`} className={styles.toolTile}>
-          <div className={styles.toolTileLeft}>
-            <span className={styles.toolTileIcon}>
-              <ToolIcon name={tool.icon} size={16} />
-            </span>
-            <span style={{ fontSize: 13, fontWeight: 700 }}>{localized.name}</span>
-          </div>
-          <ArrowRight size={14} />
-        </Link>,
-      ];
+      return tool ? [toolCopy(tool, locale)] : [];
     });
 
+    return (
+      <article
+        id={`studio-${section}`}
+        className={styles.bentoCard}
+        data-studio={section}
+        aria-labelledby={`studio-heading-${section}`}
+      >
+        <header className={styles.bentoHeader}>
+          <div className={styles.bentoTopline}>
+            <span className={styles.studioIcon} aria-hidden="true">
+              <StudioIcon size={22} />
+            </span>
+            <span className={styles.bentoBadge}>
+              {studioTools.length} {c.toolsLabel}
+            </span>
+          </div>
+          <h3 id={`studio-heading-${section}`} className={styles.bentoTitle}>
+            {studio.title}
+          </h3>
+          <p className={styles.studioDescription}>{studio.desc}</p>
+        </header>
+        <ul className={styles.toolGrid}>
+          {studioTools.map((tool, index) => (
+            <li key={tool.slug} className={index === 0 ? styles.featuredTool : undefined}>
+              <Link href={`/tools/${tool.slug}`} className={styles.toolTile}>
+                <span className={styles.toolTileIcon} aria-hidden="true">
+                  <ToolIcon name={tool.icon} size={index === 0 ? 22 : 17} />
+                </span>
+                <span className={styles.toolCopy}>
+                  <strong>{tool.name}</strong>
+                  {index === 0 && <small>{tool.description}</small>}
+                </span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </article>
+    );
+  };
+
   return (
-    <main className={`page-width ${styles.page}`}>
+    <div className={`page-width ${styles.page}`}>
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
       </Link>
 
-      {/* Studio Banner Hero */}
-      <section className={styles.studioHero}>
+      <section className={styles.studioHero} aria-labelledby="creator-title">
         <div className={styles.heroTop}>
-          <div>
-            <span className={styles.kicker}>
-              <Clapperboard size={14} />
-              {localizedAudience.shortLabel}
-            </span>
-            <h1 className={styles.heroTitle}>{localizedAudience.headline}</h1>
-            <p className={styles.heroLead}>{localizedAudience.description}</p>
-          </div>
-
+          <span className={styles.kicker}>
+            <Clapperboard size={15} aria-hidden="true" />
+            {localizedAudience.shortLabel}
+          </span>
+          <h1 id="creator-title" className={styles.heroTitle}>
+            {localizedAudience.name}
+          </h1>
+          <p className={styles.heroLead}>{localizedAudience.description}</p>
           <div className={styles.heroActions}>
             <Link href="/tools/screen-recorder" className={styles.primaryBtn}>
               {c.primaryCta}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link href="/tools/image-compressor" className={styles.secondaryBtn}>
-              <ImageIcon size={15} />
+              <ImageIcon size={16} aria-hidden="true" />
               {c.secondaryCta}
             </Link>
           </div>
         </div>
 
-        <div className={styles.dockGrid}>
-          {c.dock.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className={styles.dockItem}>
-                <span className={styles.dockIcon}>
-                  <Icon size={17} />
-                </span>
-                <div>
-                  <strong style={{ fontSize: 14, display: "block" }}>{item.title}</strong>
-                  <span style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.45 }}>
-                    {item.desc}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <nav className={styles.dockGrid} aria-label={c.bentoTitle}>
+          {c.dock.map(({ icon: Icon, section, title }) => (
+            <a key={section} href={`#studio-${section}`} className={styles.dockItem}>
+              <span className={styles.dockIcon} aria-hidden="true">
+                <Icon size={22} />
+              </span>
+              <strong>{title}</strong>
+              <ArrowDown className={styles.dockArrow} size={17} aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </section>
 
-      {/* Asymmetric Creator Studio Bento */}
-      <section>
+      <section aria-labelledby="creator-studio-title">
         <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>{c.bentoTitle}</h2>
+          <h2 id="creator-studio-title" className={styles.sectionTitle}>
+            {c.bentoTitle}
+          </h2>
         </div>
-
         <div className={styles.bentoGrid}>
-          <article className={`${styles.bentoCard} ${styles.bentoCardLilac}`}>
-            <div className={styles.bentoHeader}>
-              <h3 className={styles.bentoTitle}>{c.visuals.title}</h3>
-              <span className={styles.bentoBadge}>{c.visuals.badge}</span>
-            </div>
-            <p className={styles.bentoDesc}>{c.visuals.desc}</p>
-            <div className={styles.toolGrid}>{renderTools(c.visuals.slugs)}</div>
-          </article>
-
+          {renderStudio("visuals")}
           <div className={styles.bentoStack}>
-            <article className={styles.bentoCard}>
-              <div className={styles.bentoHeader}>
-                <h3 className={styles.bentoTitle}>{c.social.title}</h3>
-                <span className={styles.bentoBadge}>{c.social.badge}</span>
-              </div>
-              <p className={styles.bentoDesc}>{c.social.desc}</p>
-              <div className={`${styles.toolGrid} ${styles.toolGridSingle}`}>
-                {renderTools(c.social.slugs)}
-              </div>
-            </article>
-
-            <article className={styles.bentoCard}>
-              <div className={styles.bentoHeader}>
-                <h3 className={styles.bentoTitle}>{c.media.title}</h3>
-                <span className={styles.bentoBadge}>{c.media.badge}</span>
-              </div>
-              <p className={styles.bentoDesc}>{c.media.desc}</p>
-              <div className={`${styles.toolGrid} ${styles.toolGridSingle}`}>
-                {renderTools(c.media.slugs)}
-              </div>
-            </article>
+            {renderStudio("social")}
+            {renderStudio("media")}
           </div>
         </div>
       </section>
@@ -241,7 +239,7 @@ export function CreatorsToolkitPage({
           {localizedAudience.workflows.map((wf) => (
             <article key={wf.title} className={styles.recipeCard}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{wf.title}</h3>
+                <h3>{wf.title}</h3>
                 <p className={styles.bentoDesc}>{wf.description}</p>
               </div>
               <div className={styles.recipeSteps}>
@@ -279,6 +277,6 @@ export function CreatorsToolkitPage({
           ))}
         </div>
       </nav>
-    </main>
+    </div>
   );
 }

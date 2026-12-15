@@ -1,5 +1,6 @@
 import type common from "./en/common.json";
 import type aboutNs from "./en/namespaces/about.json";
+import type assignmentTrackerNs from "./en/namespaces/assignmentTracker.json";
 import type atsResumeCheckerNs from "./en/namespaces/atsResumeChecker.json";
 import type barcodeGeneratorNs from "./en/namespaces/barcodeGenerator.json";
 import type base64UrlNs from "./en/namespaces/base64Url.json";
@@ -9,11 +10,13 @@ import type citationGeneratorNs from "./en/namespaces/citationGenerator.json";
 import type classScheduleMakerNs from "./en/namespaces/classScheduleMaker.json";
 import type codeToImageNs from "./en/namespaces/codeToImage.json";
 import type colorToolsNs from "./en/namespaces/colorTools.json";
+import type contentPlannerNs from "./en/namespaces/contentPlanner.json";
 import type coverLetterBuilderNs from "./en/namespaces/coverLetterBuilder.json";
 import type cronBuilderNs from "./en/namespaces/cronBuilder.json";
 import type cssClampCalculatorNs from "./en/namespaces/cssClampCalculator.json";
 import type csvStudioNs from "./en/namespaces/csvStudio.json";
 import type curlToCodeNs from "./en/namespaces/curlToCode.json";
+import type cvBuilderNs from "./en/namespaces/cvBuilder.json";
 import type databaseSchemaDesignerNs from "./en/namespaces/databaseSchemaDesigner.json";
 import type dateCalculatorNs from "./en/namespaces/dateCalculator.json";
 import type diffViewerNs from "./en/namespaces/diffViewer.json";
@@ -24,6 +27,7 @@ import type faviconGeneratorNs from "./en/namespaces/faviconGenerator.json";
 import type flashcardMakerNs from "./en/namespaces/flashcardMaker.json";
 import type gpaIpkSimulatorNs from "./en/namespaces/gpaIpkSimulator.json";
 import type graduationPlannerNs from "./en/namespaces/graduationPlanner.json";
+import type interviewStudioNs from "./en/namespaces/interviewStudio.json";
 import type graphingCalculatorNs from "./en/namespaces/graphingCalculator.json";
 import type habitTrackerNs from "./en/namespaces/habitTracker.json";
 import type hashGeneratorNs from "./en/namespaces/hashGenerator.json";
@@ -106,6 +110,7 @@ export type CommonDictionary = typeof common;
 
 export interface NamespaceMap {
   about: typeof aboutNs;
+  assignmentTracker: typeof assignmentTrackerNs;
   atsResumeChecker: typeof atsResumeCheckerNs;
   barcodeGenerator: typeof barcodeGeneratorNs;
   base64Url: typeof base64UrlNs;
@@ -115,11 +120,13 @@ export interface NamespaceMap {
   classScheduleMaker: typeof classScheduleMakerNs;
   codeToImage: typeof codeToImageNs;
   colorTools: typeof colorToolsNs;
+  contentPlanner: typeof contentPlannerNs;
   coverLetterBuilder: typeof coverLetterBuilderNs;
   cronBuilder: typeof cronBuilderNs;
   cssClampCalculator: typeof cssClampCalculatorNs;
   csvStudio: typeof csvStudioNs;
   curlToCode: typeof curlToCodeNs;
+  cvBuilder: typeof cvBuilderNs;
   databaseSchemaDesigner: typeof databaseSchemaDesignerNs;
   dateCalculator: typeof dateCalculatorNs;
   holidayLeavePlanner: typeof holidayLeavePlannerNs;
@@ -131,6 +138,7 @@ export interface NamespaceMap {
   flashcardMaker: typeof flashcardMakerNs;
   gpaIpkSimulator: typeof gpaIpkSimulatorNs;
   graduationPlanner: typeof graduationPlannerNs;
+  interviewStudio: typeof interviewStudioNs;
   graphingCalculator: typeof graphingCalculatorNs;
   habitTracker: typeof habitTrackerNs;
   hashGenerator: typeof hashGeneratorNs;

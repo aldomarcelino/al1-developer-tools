@@ -108,7 +108,7 @@
     "illusFrame3": "Print-Ready Sheet",
     "dropTitle": "Upload a portrait photo for your ID photo",
     "dropDesc": "Supports JPG, PNG, WebP, and HEIC/HEIF from your gallery or camera.",
-    "dropHint": "All photos are processed locally in your browser — up to 30 MB per photo.",
+    "dropHint": "Photos are processed in your browser. Maximum 30 MB per photo.",
     "uploadBtn": "Upload Photo",
     "takePhotoBtn": "Take Photo",
     "trySampleBtn": "Try Sample Photo",

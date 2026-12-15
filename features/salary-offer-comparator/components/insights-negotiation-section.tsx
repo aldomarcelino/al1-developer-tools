@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Lightbulb,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -112,7 +111,7 @@ export function InsightsNegotiationSection({
                       : local.insightInfo
                 }`}
               >
-                <Sparkles size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
+                <Lightbulb size={16} style={{ flexShrink: 0, marginTop: "2px" }} />
                 <span>{ins.text}</span>
               </div>
             ))}

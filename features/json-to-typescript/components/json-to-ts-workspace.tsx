@@ -20,7 +20,7 @@ import {
   Braces,
   Info,
   ShieldCheck,
-  Sparkles,
+  ScanSearch,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -373,7 +373,7 @@ export function JsonToTsWorkspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <ScanSearch size={18} />
             <span>
               <strong>{c.extractTitle}</strong>
               {c.extractDesc}

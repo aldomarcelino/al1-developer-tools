@@ -4,7 +4,7 @@ import { formatMessage } from "@/lib/i18n/format-message";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { useState } from "react";
-import { CheckCircle2, Circle, Plus, Sparkles, X } from "lucide-react";
+import { CheckCircle2, Circle, Plus, ListOrdered, X } from "lucide-react";
 import { formatDateLabel, formatDuration, isOverdueTask } from "../lib/dates";
 import { categoryColor, type DayWorkloadSummary } from "../lib/engine";
 import type { PlannerMessages } from "../lib/labels";
@@ -73,21 +73,18 @@ export function RightSidebar({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div className={styles.sidebarStack}>
       {/* Top 3 Priorities */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3
-            className={styles.sectionTitle}
-            style={{ display: "flex", alignItems: "center", gap: 6 }}
-          >
-            <Sparkles size={13} />
+          <h3 className={`${styles.sectionTitle} ${styles.sidebarTitleWithIcon}`}>
+            <ListOrdered size={13} aria-hidden="true" />
             {t.makeTheseThreeThingsHappen}
           </h3>
           <span className={styles.badge}>{priorityTasks.length}/3</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className={styles.categoryList}>
           {priorityTasks.map((tk, idx) => (
             <div key={tk.id} className={styles.prioritySlot}>
               <span className={styles.priorityIndex}>{idx + 1}</span>
@@ -95,13 +92,7 @@ export function RightSidebar({
                 type="button"
                 onClick={() => onToggleTask(tk)}
                 aria-label={t.togglePriorityComplete}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  padding: 0,
-                  color: "inherit",
-                }}
+                className={styles.agendaCheckBtn}
               >
                 {tk.status === "completed" ? (
                   <CheckCircle2 size={16} color="var(--palette-green)" />
@@ -112,21 +103,10 @@ export function RightSidebar({
               <button
                 type="button"
                 onClick={() => onEditTask(tk)}
-                style={{
-                  flex: 1,
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  textAlign: "left",
-                  fontSize: "0.84rem",
-                  fontWeight: 700,
-                  color: "inherit",
-                  cursor: "pointer",
-                  textDecoration: tk.status === "completed" ? "line-through" : "none",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
+                title={tk.title}
+                className={`${styles.priorityTitle} ${
+                  tk.status === "completed" ? styles.priorityTitleDone : ""
+                }`}
               >
                 {tk.title}
               </button>
@@ -134,24 +114,19 @@ export function RightSidebar({
                 type="button"
                 onClick={() => onSetPriorities(priorityIds.filter((id) => id !== tk.id))}
                 aria-label={t.removePriority}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--muted)",
-                  padding: 2,
-                }}
+                className={styles.iconGhostBtn}
               >
-                <X size={13} />
+                <X size={13} aria-hidden="true" />
               </button>
             </div>
           ))}
 
           {priorityTasks.length < 3 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", gap: 6 }}>
+            <div className={styles.categoryList}>
+              <div className={styles.sidebarInlineForm}>
                 <TextField
                   type="text"
+                  variant="compact"
                   placeholder={t.newPriorityTaskPlaceholder}
                   value={prioDraft}
                   onChange={(e) => setPrioDraft(e.target.value)}
@@ -167,11 +142,11 @@ export function RightSidebar({
                 />
                 <button
                   type="button"
-                  className={styles.iconBtn}
+                  className={styles.sidebarInlineAddBtn}
                   onClick={submitPriority}
                   aria-label={t.addPriority}
                 >
-                  <Plus size={14} />
+                  <Plus size={15} aria-hidden="true" />
                 </button>
               </div>
               {selectableTasks.length > 0 && (
@@ -199,13 +174,7 @@ export function RightSidebar({
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <h3 className={styles.sectionTitle}>{t.workload}</h3>
-          <span
-            style={{
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
+          <span className={styles.workloadValue}>
             {formatDuration(workload.occupiedMinutes, locale)} /{" "}
             {formatDuration(workload.availableMinutes, locale)}
           </span>
@@ -233,20 +202,13 @@ export function RightSidebar({
           })}
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 6,
-            fontSize: "0.76rem",
-          }}
-        >
+        <div className={styles.workloadStats}>
           <div>
-            <span style={{ color: "var(--muted)" }}>{t.remaining} </span>
+            <span className={styles.workloadMuted}>{t.remaining} </span>
             <strong>{formatDuration(workload.remainingMinutes, locale)}</strong>
           </div>
           <div>
-            <span style={{ color: "var(--muted)" }}>{t.inboxEffort} </span>
+            <span className={styles.workloadMuted}>{t.inboxEffort} </span>
             <strong>
               {formatDuration(workload.unscheduledEstimatedMinutes, locale)}
             </strong>
@@ -254,7 +216,7 @@ export function RightSidebar({
         </div>
 
         {workload.overlappingMinutes > 0 && (
-          <div style={{ fontSize: "0.74rem", color: "var(--muted)" }}>
+          <div className={styles.workloadOverlap}>
             {t.overlappingTime}{" "}
             <strong>{formatDuration(workload.overlappingMinutes, locale)}</strong>
           </div>
@@ -268,9 +230,7 @@ export function RightSidebar({
                 available: formatDuration(workload.availableMinutes, locale),
               })}
             </strong>
-            <div style={{ marginTop: 4, color: "var(--muted)" }}>
-              {t.considerMovingLowerPriorityBlocks}
-            </div>
+            <div className={styles.warningSub}>{t.considerMovingLowerPriorityBlocks}</div>
           </div>
         )}
       </div>
@@ -293,19 +253,13 @@ export function RightSidebar({
         {dayTasks.length === 0 ? (
           <CompactEmptyState title={t.noTasksDueThisDay} description={t.addATaskWithA} />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div className={styles.categoryList}>
             {dayTasks.map((tk) => (
               <div key={tk.id} className={styles.taskRow}>
                 <button
                   type="button"
                   onClick={() => onToggleTask(tk)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    padding: 0,
-                    color: "inherit",
-                  }}
+                  className={styles.agendaCheckBtn}
                   aria-label={t.toggleTaskComplete}
                 >
                   {tk.status === "completed" ? (
@@ -317,26 +271,14 @@ export function RightSidebar({
                 <button
                   type="button"
                   onClick={() => onEditTask(tk)}
-                  style={{
-                    flex: 1,
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    textAlign: "left",
-                    fontSize: "0.82rem",
-                    fontWeight: 600,
-                    color: "inherit",
-                    cursor: "pointer",
-                    textDecoration: tk.status === "completed" ? "line-through" : "none",
-                  }}
+                  title={tk.title}
+                  className={`${styles.priorityTitle} ${
+                    tk.status === "completed" ? styles.priorityTitleDone : ""
+                  }`}
                 >
                   {tk.title}
                   {isOverdueTask(tk, todayStr) && (
-                    <span
-                      style={{ color: "var(--error)", marginLeft: 6, fontSize: "0.7rem" }}
-                    >
-                      ({t.overdue})
-                    </span>
+                    <span className={styles.overdueInlineTag}>({t.overdue})</span>
                   )}
                 </button>
                 <button

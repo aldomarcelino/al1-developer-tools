@@ -118,7 +118,7 @@ export function PageNavigator({
           >
             <div className={styles.pageCardTop}>
               <span>
-                A:{pair.originalPage ?? "—"} → B:{pair.revisedPage ?? "—"}
+                A:{pair.originalPage ?? "-"} → B:{pair.revisedPage ?? "-"}
               </span>
               <span className={styles.statusBadge} data-status={pair.status}>
                 {copy.statuses[pair.status]}

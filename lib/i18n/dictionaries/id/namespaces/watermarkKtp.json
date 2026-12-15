@@ -25,7 +25,7 @@
     "clearConfirmDesc": "Semua dokumen, area sensor, dan pratinjau akan langsung dibersihkan dari memori browser.",
     "clearConfirmBtn": "Hapus semua",
     "categoryLabel": "Jenis dokumen (opsional)",
-    "sampleBadge": "Contoh Fiktif — Bukan Dokumen Asli",
+    "sampleBadge": "Contoh dokumen (fiktif)",
     "progressLabel": "Memproses halaman {done} dari {total}...",
     "cancelLoad": "Batalkan",
     "removeDocAria": "Hapus {name}"

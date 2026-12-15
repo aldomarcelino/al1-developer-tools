@@ -1,5 +1,7 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
+import { ConfirmFileRestore } from "@/components/ui/confirm-file-restore";
 import { NumberInput } from "@/components/ui/number-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
@@ -19,7 +21,6 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
-  Sparkles,
   Star,
   Table2,
   Trash2,
@@ -371,11 +372,68 @@ export function ResearchWorkspace() {
     .filter(Boolean)
     .join(" ");
 
+  async function restoreBackup(f: File) {
+    try {
+      const restored = parseAndRestoreResearchJson(await f.text());
+      setWs(restored);
+      saveResearchWorkspace(restored);
+      notify(copy.workspaceRestored);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Invalid backup");
+    }
+  }
+
+  async function attachPendingPdf(f: File) {
+    if (!selectedRef) return;
+    await savePdfAttachment(selectedRef.id, f);
+    updateWs((prev) => ({
+      ...prev,
+      references: {
+        ...prev.references,
+        [selectedRef.id]: {
+          ...selectedRef,
+          hasPdfAttachment: true,
+          pdfFileName: f.name,
+        },
+      },
+    }));
+    notify(copy.pdfAttachedLocally);
+  }
+
+  const [pendingPdf, setPendingPdf] = useState<File>();
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  useToolFile("research-citation-manager", (file, mode) => {
+    if (mode === "backup") setIncomingBackup(file);
+    else if (mode === "bibliography") {
+      void file.text().then((text) => {
+        setImportText(text);
+        setAddTab("bibtex");
+        setShowAddModal(true);
+      }).catch(() => notify(dict.common.importFileError));
+    } else {
+      setPendingPdf(file);
+      setArea("library");
+    }
+  });
+
   const isEmptyState =
     projectRefs.length === 0 && !ws.onboardingDismissed && area === "dashboard";
 
   return (
     <div className={`workspace-page page-width ${styles.shell}`}>
+      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void restoreBackup(file)} />
+      {pendingPdf && (
+        <div className={styles.toolbar}>
+          <p role="status">{pendingPdf.name} · {dict.common.chooseFileDestination}</p>
+          {selectedRef && (
+            <button type="button" className={styles.btn} onClick={() => {
+              void attachPendingPdf(pendingPdf).then(() => setPendingPdf(undefined))
+                .catch(() => notify(dict.common.importFileError));
+            }}>{selectedRef.hasPdfAttachment ? copy.replacePdf : copy.attachPdf} · {selectedRef.csl.title}</button>
+          )}
+          <button type="button" className={styles.btn} onClick={() => setPendingPdf(undefined)}>{dict.common.cancel}</button>
+        </div>
+      )}
       <ToolHeader
         title={copy.researchCitationManager}
         toolSlug="research-citation-manager"
@@ -478,7 +536,7 @@ export function ResearchWorkspace() {
                 ["notes", `${copy.researchNotes} (${project.notes.length})`, FileText],
                 ["matrix", copy.literatureMatrix, Table2],
                 ["map", copy.researchMap, GitBranch],
-                ["bibliography", copy.bibliography, Sparkles],
+                ["bibliography", copy.bibliography, BookOpen],
                 ["chapters", copy.thesisChapters, FolderOpen],
                 ["discovery", copy.paperDiscovery, Compass],
                 ["trash", `${copy.trash} (${ws.trashIds.length})`, Trash2],
@@ -584,17 +642,10 @@ export function ResearchWorkspace() {
                   type="file"
                   accept=".json,application/json"
                   hidden
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    try {
-                      const restored = parseAndRestoreResearchJson(await f.text());
-                      setWs(restored);
-                      saveResearchWorkspace(restored);
-                      notify(copy.workspaceRestored);
-                    } catch (err) {
-                      notify(err instanceof Error ? err.message : "Invalid backup");
-                    }
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = "";
+                    if (file) void restoreBackup(file);
                   }}
                 />
               </label>
@@ -650,7 +701,7 @@ export function ResearchWorkspace() {
                     saveResearchWorkspace(demo);
                   }}
                 >
-                  <Sparkles size={15} /> {copy.exploreDemoProject}
+                  <FolderOpen size={15} /> {copy.exploreDemoProject}
                 </button>
               </div>
             </div>
@@ -847,7 +898,7 @@ export function ResearchWorkspace() {
                         >
                           <td style={{ fontWeight: 700 }}>{r.csl.title}</td>
                           <td>{formatAuthorsShort(r.csl)}</td>
-                          <td>{r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "—"}</td>
+                          <td>{r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "-"}</td>
                           <td>
                             <span className={styles.badge}>{r.readingStatus.replace("_", " ")}</span>
                           </td>
@@ -907,22 +958,10 @@ export function ResearchWorkspace() {
                       type="file"
                       accept=".pdf,application/pdf"
                       hidden
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        await savePdfAttachment(selectedRef.id, f);
-                        updateWs((prev) => ({
-                          ...prev,
-                          references: {
-                            ...prev.references,
-                            [selectedRef.id]: {
-                              ...selectedRef,
-                              hasPdfAttachment: true,
-                              pdfFileName: f.name,
-                            },
-                          },
-                        }));
-                        notify(copy.pdfAttachedLocally);
+                      onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = "";
+                        if (file) void attachPendingPdf(file);
                       }}
                     />
                   </label>

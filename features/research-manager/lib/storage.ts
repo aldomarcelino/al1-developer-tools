@@ -1,3 +1,4 @@
+import { createEmptyProject } from "./engine.ts";
 import type { ResearchWorkspaceData } from "./types.ts";
 
 const META_LS_KEY = "ramupod-research-manager-v1";
@@ -22,12 +23,13 @@ export function loadResearchWorkspace(): ResearchWorkspaceData | null {
     if (
       !parsed ||
       typeof parsed !== "object" ||
-      !Array.isArray(parsed.projects) ||
-      parsed.projects.length === 0
+      !Array.isArray(parsed.projects)
     ) {
       return null;
     }
-    return parsed;
+    if (parsed.projects.length > 0) return parsed;
+    const project = createEmptyProject();
+    return { ...parsed, projects: [project], activeProjectId: project.id };
   } catch {
     return null;
   }

@@ -25,7 +25,7 @@
       "label": "Agenda view"
     },
     {
-      "key": "⌘/Ctrl + K",
+      "key": "{modifier} + K",
       "label": "Search tasks & events"
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       "title": "Printable Planner Studio & Local-First Privacy",
-      "body": "Turn your digital schedule into a crisp printable PDF or shareable PNG in A4, A5, US Letter, or mobile sizes—either blank or populated with your tasks. All planner data is stored locally in your browser via IndexedDB with full JSON backup, CSV, and ICS export."
+      "body": "Export a blank schedule or include your tasks in a PDF or PNG. Choose A4, A5, US Letter, or a mobile layout. Planner data stays in your browser. You can also export JSON, CSV, or ICS."
     }
   ],
   "accentColor": "Accent Color",
@@ -363,5 +363,19 @@
         "100% customizable"
       ]
     }
+  },
+  "back": "Back",
+  "clearSearch": "Clear search",
+  "landing": {
+    "description": "Put your tasks on the calendar, pick three priorities for today, and see how much time you have left this week.",
+    "start": "Open planner",
+    "resume": "Continue planning",
+    "preview": "Today's time blocks",
+    "blocksCompleted": "{completed}/{total} blocks done",
+    "previewBlocks": [
+      { "time": "09:00", "title": "Deep work: Ship core feature" },
+      { "time": "11:30", "title": "Team sync & code review" },
+      { "time": "14:00", "title": "Wrap up & plan tomorrow" }
+    ]
   }
 }

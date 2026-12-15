@@ -1,12 +1,13 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bug,
   Upload,
-  Sparkles,
+  ClipboardList,
   Trash2,
   Search,
   Puzzle,
@@ -176,6 +177,8 @@ export function QaWorkspace() {
       if (version === revision.current) setLoading(false);
     }
   }
+  useToolFile("qa-bug-report", (file) => void load(file));
+
   async function copy(text: string, label: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -227,7 +230,7 @@ export function QaWorkspace() {
             showSnackbar(c.sampleLoaded);
           }}
         >
-          <Sparkles size={15} />
+          <ClipboardList size={15} />
           {c.trySampleBtn}
         </ActionButton>
         {(source || loading) && (
@@ -515,7 +518,7 @@ export function QaWorkspace() {
                           <time>{r.startedAt.slice(11, 23)}</time>
                           <span>
                             {r.durationMs === null
-                              ? "—"
+                              ? "-"
                               : `${Math.round(r.durationMs)} ms`}
                           </span>
                         </span>

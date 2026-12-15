@@ -31,7 +31,8 @@ interface ListViewProps {
   onBulkArchive: (ids: string[], archived: boolean) => void;
 }
 
-type SortKey = "company" | "position" | "stage" | "appliedDate" | "salary" | "priority" | "updatedAt";
+type SortKey =
+  "company" | "position" | "stage" | "appliedDate" | "salary" | "priority" | "updatedAt";
 
 const ALL_COLUMNS = [
   "company",
@@ -82,14 +83,15 @@ export function ListView({
           cmp = a.jobTitle.localeCompare(b.jobTitle);
           break;
         case "stage":
-          cmp =
-            APPLICATION_STAGES.indexOf(a.stage) - APPLICATION_STAGES.indexOf(b.stage);
+          cmp = APPLICATION_STAGES.indexOf(a.stage) - APPLICATION_STAGES.indexOf(b.stage);
           break;
         case "appliedDate":
           cmp = (a.appliedDate ?? "").localeCompare(b.appliedDate ?? "");
           break;
         case "salary":
-          cmp = (a.offeredSalary ?? a.expectedSalary ?? 0) - (b.offeredSalary ?? b.expectedSalary ?? 0);
+          cmp =
+            (a.offeredSalary ?? a.expectedSalary ?? 0) -
+            (b.offeredSalary ?? b.expectedSalary ?? 0);
           break;
         case "priority":
           cmp = priorityRank[a.priority] - priorityRank[b.priority];
@@ -126,7 +128,7 @@ export function ListView({
 
   const formatMoney = (app: JobApplication) => {
     const val = app.offeredSalary ?? app.expectedSalary;
-    if (!val) return "—";
+    if (!val) return "-";
     try {
       return new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", {
         style: "currency",
@@ -139,7 +141,7 @@ export function ListView({
   };
 
   const formatDate = (iso?: string) => {
-    if (!iso) return "—";
+    if (!iso) return "-";
     const d = parseLocalDate(iso);
     if (Number.isNaN(d.getTime())) return iso;
     return new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", {
@@ -224,10 +226,7 @@ export function ListView({
                   key={col}
                   style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}
                 >
-                  <Checkbox
-                    checked={isCol(col)}
-                    onChange={() => toggleColumn(col)}
-                  />
+                  <Checkbox checked={isCol(col)} onChange={() => toggleColumn(col)} />
                   {copy.list.columns[col]}
                 </label>
               ))}
@@ -249,21 +248,33 @@ export function ListView({
               </th>
               {isCol("company") && (
                 <th>
-                  <button type="button" className={styles.sortBtn} onClick={() => toggleSort("company")}>
+                  <button
+                    type="button"
+                    className={styles.sortBtn}
+                    onClick={() => toggleSort("company")}
+                  >
                     {copy.list.columns.company} <ArrowUpDown size={12} />
                   </button>
                 </th>
               )}
               {isCol("position") && (
                 <th>
-                  <button type="button" className={styles.sortBtn} onClick={() => toggleSort("position")}>
+                  <button
+                    type="button"
+                    className={styles.sortBtn}
+                    onClick={() => toggleSort("position")}
+                  >
                     {copy.list.columns.position} <ArrowUpDown size={12} />
                   </button>
                 </th>
               )}
               {isCol("stage") && (
                 <th>
-                  <button type="button" className={styles.sortBtn} onClick={() => toggleSort("stage")}>
+                  <button
+                    type="button"
+                    className={styles.sortBtn}
+                    onClick={() => toggleSort("stage")}
+                  >
                     {copy.list.columns.stage} <ArrowUpDown size={12} />
                   </button>
                 </th>
@@ -282,7 +293,11 @@ export function ListView({
               {isCol("nextAction") && <th>{copy.list.columns.nextAction}</th>}
               {isCol("salary") && (
                 <th>
-                  <button type="button" className={styles.sortBtn} onClick={() => toggleSort("salary")}>
+                  <button
+                    type="button"
+                    className={styles.sortBtn}
+                    onClick={() => toggleSort("salary")}
+                  >
                     {copy.list.columns.salary} <ArrowUpDown size={12} />
                   </button>
                 </th>
@@ -314,7 +329,10 @@ export function ListView({
           <tbody>
             {sorted.length === 0 ? (
               <tr>
-                <td colSpan={visibleColumns.length + 1} style={{ textAlign: "center", padding: 28 }}>
+                <td
+                  colSpan={visibleColumns.length + 1}
+                  style={{ textAlign: "center", padding: 28 }}
+                >
                   {copy.list.noResults}
                 </td>
               </tr>
@@ -357,7 +375,11 @@ export function ListView({
                     )}
                     {isCol("appliedDate") && <td>{formatDate(app.appliedDate)}</td>}
                     {isCol("nextAction") && (
-                      <td>{next ? `${next.title} (${formatDate(next.deadline || next.dateTime)})` : "—"}</td>
+                      <td>
+                        {next
+                          ? `${next.title} (${formatDate(next.deadline || next.dateTime)})`
+                          : "-"}
+                      </td>
                     )}
                     {isCol("salary") && <td>{formatMoney(app)}</td>}
                     {isCol("priority") && (

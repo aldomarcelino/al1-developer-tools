@@ -21,11 +21,11 @@ export function makeId(prefix = "res"): string {
 }
 
 export const DEFAULT_THESIS_CHAPTERS: ThesisChapter[] = [
-  { id: "ch1", title: "BAB I — Pendahuluan", order: 1, status: "not_started" },
-  { id: "ch2", title: "BAB II — Tinjauan Pustaka", order: 2, status: "not_started" },
-  { id: "ch3", title: "BAB III — Metodologi Penelitian", order: 3, status: "not_started" },
-  { id: "ch4", title: "BAB IV — Hasil dan Pembahasan", order: 4, status: "not_started" },
-  { id: "ch5", title: "BAB V — Kesimpulan dan Saran", order: 5, status: "not_started" },
+  { id: "ch1", title: "BAB I. Pendahuluan", order: 1, status: "not_started" },
+  { id: "ch2", title: "BAB II. Tinjauan Pustaka", order: 2, status: "not_started" },
+  { id: "ch3", title: "BAB III. Metodologi Penelitian", order: 3, status: "not_started" },
+  { id: "ch4", title: "BAB IV. Hasil dan Pembahasan", order: 4, status: "not_started" },
+  { id: "ch5", title: "BAB V. Kesimpulan dan Saran", order: 5, status: "not_started" },
 ];
 
 export const MATRIX_TEMPLATES: Record<

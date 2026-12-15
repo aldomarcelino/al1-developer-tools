@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useMemo, useRef, useState, type DragEvent } from "react";
 import {
   Code2,
@@ -7,9 +8,9 @@ import {
   Check,
   Download,
   Upload,
-  Sparkles,
+  FileCode,
   Trash2,
-  Wand2,
+  AlignLeft,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -131,6 +132,8 @@ export function XmlWorkspace() {
     { value: "minify" as const, label: copy.minify },
   ];
 
+  useToolFile("xml-formatter", (file) => void loadFile(file));
+
   return (
     <div className={`workspace-page page-width ${shared.toolkit}`}>
       <ToolHeader
@@ -146,7 +149,7 @@ export function XmlWorkspace() {
             disabled={!input.trim()}
             onClick={() => applyTransform(input, mode)}
           >
-            <Wand2 size={15} aria-hidden="true" />{" "}
+            <AlignLeft size={15} aria-hidden="true" />{" "}
             {mode === "minify" ? copy.minify : copy.formatSpaces.replace("{n}", mode)}
           </ActionButton>
           <SegmentedTabs
@@ -174,7 +177,7 @@ export function XmlWorkspace() {
               applyTransform(SAMPLE_XML, mode, true);
             }}
           >
-            <Sparkles size={15} aria-hidden="true" /> {copy.tryExample}
+            <FileCode size={15} aria-hidden="true" /> {copy.tryExample}
           </ActionButton>
           <ActionButton
             variant="danger"

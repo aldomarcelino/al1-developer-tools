@@ -98,18 +98,12 @@ export function AgendaView({
     const over = isOverdueTask(tk, todayStr);
     return (
       <div key={tk.id} className={styles.agendaRow}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+        <div className={styles.agendaItemLeft}>
           <button
             type="button"
             onClick={() => onToggleTask(tk)}
+            className={styles.agendaCheckBtn}
             aria-label={tk.status === "completed" ? t.markIncomplete : t.markComplete}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: 0,
-              color: "inherit",
-            }}
           >
             {tk.status === "completed" ? (
               <CheckCircle2 size={18} color="var(--palette-green)" />
@@ -117,37 +111,21 @@ export function AgendaView({
               <Circle size={18} />
             )}
           </button>
-          <div style={{ minWidth: 0 }}>
+          <div className={styles.agendaTaskBody}>
             <button
               type="button"
               onClick={() => onEditTask(tk)}
-              style={{
-                background: "none",
-                border: "none",
-                padding: 0,
-                fontWeight: 700,
-                fontSize: "0.9rem",
-                color: "inherit",
-                cursor: "pointer",
-                textDecoration: tk.status === "completed" ? "line-through" : "none",
-                textAlign: "left",
-              }}
+              title={tk.title}
+              className={`${styles.agendaTaskTitle} ${
+                tk.status === "completed" ? styles.agendaTaskTitleDone : ""
+              }`}
             >
               {tk.title}
             </button>
-            <div
-              style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "3px" }}
-            >
+            <div className={styles.agendaBadges}>
               {cat && (
                 <span className={styles.badge}>
-                  <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 99,
-                      background: cat.color,
-                    }}
-                  />
+                  <span className={styles.catDot} style={{ background: cat.color }} />
                   {categoryLabel(cat, locale)}
                 </span>
               )}
@@ -163,14 +141,7 @@ export function AgendaView({
             </div>
           </div>
         </div>
-        <span
-          style={{
-            fontSize: "0.78rem",
-            color: "var(--muted)",
-            fontWeight: 700,
-            flexShrink: 0,
-          }}
-        >
+        <span className={styles.agendaDuration}>
           {formatDuration(tk.estimatedMinutes, locale)}
         </span>
       </div>
@@ -183,32 +154,17 @@ export function AgendaView({
       <button
         key={occ.occurrenceKey}
         type="button"
-        className={styles.agendaRow}
-        style={{ width: "100%", textAlign: "left", cursor: "pointer" }}
+        className={`${styles.agendaRow} ${styles.agendaOccRow}`}
         onClick={() => onSelectOccurrence(occ)}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <span
-            style={{
-              width: 10,
-              height: 24,
-              borderRadius: 4,
-              background: color,
-              flexShrink: 0,
-            }}
-          />
-          <div>
-            <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{occ.title}</div>
-            <div
-              style={{
-                fontSize: "0.76rem",
-                color: "var(--muted)",
-                display: "flex",
-                gap: "8px",
-                alignItems: "center",
-              }}
-            >
-              <Clock size={12} />
+        <div className={styles.agendaItemLeft}>
+          <span className={styles.agendaOccBar} style={{ background: color }} />
+          <div className={styles.agendaTaskBody}>
+            <div className={styles.agendaOccTitle} title={occ.title}>
+              {occ.title}
+            </div>
+            <div className={styles.agendaOccMeta}>
+              <Clock size={12} aria-hidden="true" />
               {occ.allDay
                 ? t.allDay
                 : `${formatMinutes(occ.startMinutes ?? 0, timeFormat)} - ${formatMinutes(occ.endMinutes ?? 0, timeFormat)}`}
@@ -233,7 +189,7 @@ export function AgendaView({
 
   return (
     <div className={styles.agendaWrap}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+      <div className={styles.agendaFilters}>
         <CustomSelect
           variant="compact"
           value={filterCategory}
@@ -283,7 +239,7 @@ export function AgendaView({
         <>
           {overdue.length > 0 && (
             <div className={styles.agendaGroup}>
-              <h3 className={styles.agendaGroupTitle} style={{ color: "var(--error)" }}>
+              <h3 className={`${styles.agendaGroupTitle} ${styles.agendaGroupOverdue}`}>
                 {t.overdue} ({overdue.length})
               </h3>
               {overdue.map(renderTaskItem)}
@@ -293,7 +249,7 @@ export function AgendaView({
           {(todayOccs.length > 0 || todayTasks.length > 0) && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle}>
-                {t.today} — {formatDateLabel(todayStr, locale)}
+                {t.today} · {formatDateLabel(todayStr, locale)}
               </h3>
               {todayOccs.map(renderOccItem)}
               {todayTasks.map(renderTaskItem)}
@@ -303,7 +259,7 @@ export function AgendaView({
           {(tomorrowOccs.length > 0 || tomorrowTasks.length > 0) && (
             <div className={styles.agendaGroup}>
               <h3 className={styles.agendaGroupTitle}>
-                {t.tomorrow} — {formatDateLabel(tomorrowStr, locale)}
+                {t.tomorrow} · {formatDateLabel(tomorrowStr, locale)}
               </h3>
               {tomorrowOccs.map(renderOccItem)}
               {tomorrowTasks.map(renderTaskItem)}

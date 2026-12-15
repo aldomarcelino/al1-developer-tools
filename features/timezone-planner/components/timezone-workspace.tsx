@@ -115,7 +115,7 @@ export function TimezoneWorkspace() {
       const joined = latest.times
         .map((v) => `${zoneLabel(v.zone)} ${v.time} (UTC${v.offset})`)
         .join(" | ");
-      return heading ? `${heading} — ${joined}` : joined;
+      return heading ? `${heading}: ${joined}` : joined;
     }
 
     if (summaryFormat === "chat") {

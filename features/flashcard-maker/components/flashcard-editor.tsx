@@ -1,8 +1,9 @@
 "use client";
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import React, { useMemo, useState } from "react";
-import { ArrowLeftRight, Copy, Download, FileUp, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Check, Copy, Download, FileUp, Plus, Trash2 } from "lucide-react";
 import {
   exportCardsToAnkiTsv,
   exportCardsToCsv,
@@ -16,12 +17,16 @@ import { downloadBlob } from "@/lib/browser/download";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DropArea } from "@/components/ui/drop-area";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
 interface FlashcardEditorProps {
+  stagedFile?: StagedToolFile;
+  onBulkImport?: () => void;
   deck: Deck;
+  initialCardId?: string;
   cards: Flashcard[];
   onUpdateDeck: (next: Deck) => void;
   onAddCards: (newCards: Flashcard[]) => void;
@@ -34,7 +39,10 @@ interface FlashcardEditorProps {
 type EditorTab = "cards" | "bulk" | "deck-style";
 
 export function FlashcardEditor({
+  stagedFile,
+  onBulkImport,
   deck,
+  initialCardId,
   cards,
   onUpdateDeck,
   onAddCards,
@@ -46,7 +54,7 @@ export function FlashcardEditor({
   const { t } = useI18n();
   const c = t.flashcardMaker.editor;
   const [tab, setTab] = useState<EditorTab>("cards");
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(cards[0]?.id ?? null);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(initialCardId ?? cards[0]?.id ?? null);
 
   // Quick Add / New Card fields
   const [cardType, setCardType] = useState<CardType>("qa");
@@ -57,9 +65,9 @@ export function FlashcardEditor({
   const [example, setExample] = useState("");
 
   // Bulk import state
-  const [bulkText, setBulkText] = useState(
-    "Active Recall\tRetrieving information from memory rather than passive re-reading\nSpaced Repetition\tReviewing material at increasing intervals over time"
-  );
+  const [bulkDraft, setBulkText] = useState<string>();
+  const bulkText = bulkDraft ?? c.bulkExample;
+  const [cardError, setCardError] = useState(false);
   const [delimiterMode, setDelimiterMode] = useState<BulkDelimiterMode>("auto");
 
   const activeCard = cards.find((card) => card.id === selectedCardId) ?? null;
@@ -77,9 +85,10 @@ export function FlashcardEditor({
   const handleCreateSingleCard = (e: React.FormEvent) => {
     e.preventDefault();
     if (!front.trim() || !back.trim()) {
-      onNotify(c.needFrontBack, "error");
+      setCardError(true);
       return;
     }
+    setCardError(false);
     const now = Date.now();
     const created: Flashcard = {
       id: createFlashcardId("card"),
@@ -125,6 +134,7 @@ export function FlashcardEditor({
       updatedAt: now,
     }));
     onAddCards(created);
+    onBulkImport?.();
     setBulkText("");
     setTab("cards");
     onNotify(c.importedCards.replace("{n}", String(created.length)), "success");
@@ -133,10 +143,22 @@ export function FlashcardEditor({
   const handleFileImport = async (files: File[]) => {
     const file = files[0];
     if (!file) return;
-    const text = await file.text();
-    setBulkText(text);
+    try {
+      setBulkText(await file.text());
+      onNotify(c.loadedIntoBulk.replace("{name}", file.name), "success");
+    } catch {
+      onNotify(c.fileReadFailed, "error");
+    }
+  };
+
+  useStagedToolFile(stagedFile, (file) => {
     setTab("bulk");
-    onNotify(c.loadedIntoBulk.replace("{name}", file.name), "info");
+    void handleFileImport([file]);
+  });
+
+  const downloadDeck = (content: string, type: string, suffix: string, format: string) => {
+    downloadBlob(new Blob([content], { type }), `${deck.title}${suffix}`);
+    onNotify(c.downloaded.replace("{format}", format), "success");
   };
 
   return (
@@ -154,37 +176,19 @@ export function FlashcardEditor({
         />
 
         <div className={styles.toolbarGroup}>
-          <ActionButton
-            size="sm"
-            onClick={() =>
-              downloadBlob(
-                new Blob([exportCardsToCsv(cards)], { type: "text/csv;charset=utf-8" }),
-                `${deck.title}.csv`
-              )
-            }
-          >
+          <ActionButton size="sm" onClick={() => downloadDeck(
+            exportCardsToCsv(cards), "text/csv;charset=utf-8", ".csv", "CSV"
+          )}>
             <Download size={14} /> CSV
           </ActionButton>
-          <ActionButton
-            size="sm"
-            onClick={() =>
-              downloadBlob(
-                new Blob([exportCardsToAnkiTsv(cards)], { type: "text/tab-separated-values" }),
-                `${deck.title}-anki.txt`
-              )
-            }
-          >
+          <ActionButton size="sm" onClick={() => downloadDeck(
+            exportCardsToAnkiTsv(cards), "text/tab-separated-values", "-anki.txt", "Anki TSV"
+          )}>
             Anki TSV
           </ActionButton>
-          <ActionButton
-            size="sm"
-            onClick={() =>
-              downloadBlob(
-                new Blob([exportDeckBackupJson(deck, cards)], { type: "application/json" }),
-                `${deck.title}.json`
-              )
-            }
-          >
+          <ActionButton size="sm" onClick={() => downloadDeck(
+            exportDeckBackupJson(deck, cards), "application/json", ".json", "JSON"
+          )}>
             JSON
           </ActionButton>
           <ActionButton size="sm" variant="primary" onClick={onStartStudy} disabled={cards.length === 0}>
@@ -203,6 +207,7 @@ export function FlashcardEditor({
                 {c.addFlashcardTitle}
               </h2>
               <CustomSelect
+                variant="basic"
                 ariaLabel={c.cardTypeAria}
                 value={cardType}
                 onChange={(v) => setCardType(v as CardType)}
@@ -212,6 +217,7 @@ export function FlashcardEditor({
 
             <div className={styles.field}>
               <TextAreaField
+                variant="basic"
                 id="fc-front"
                 className={styles.textarea}
                 value={front}
@@ -242,6 +248,7 @@ export function FlashcardEditor({
                 </ActionButton>
               </div>
               <TextAreaField
+                variant="basic"
                 id="fc-back"
                 className={styles.textarea}
                 value={back}
@@ -254,6 +261,7 @@ export function FlashcardEditor({
             <div className={styles.grid2}>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="fc-hint"
                   className={styles.input}
                   value={hint}
@@ -263,6 +271,7 @@ export function FlashcardEditor({
               </div>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="fc-pron"
                   className={styles.input}
                   value={pronunciation}
@@ -274,6 +283,7 @@ export function FlashcardEditor({
 
             <div className={styles.field}>
               <TextField
+                variant="basic"
                 id="fc-ex"
                 className={styles.input}
                 value={example}
@@ -345,6 +355,7 @@ export function FlashcardEditor({
                       </div>
                     </div>
                     <TextField
+                      variant="basic"
                       className={styles.input}
                       value={card.front}
                       onChange={(e) => onUpdateCard({ ...card, front: e.target.value, updatedAt: Date.now() })}
@@ -352,6 +363,7 @@ export function FlashcardEditor({
                       standalone
                     />
                     <TextField
+                      variant="basic"
                       className={styles.input}
                       value={card.back}
                       onChange={(e) => onUpdateCard({ ...card, back: e.target.value, updatedAt: Date.now() })}
@@ -366,6 +378,8 @@ export function FlashcardEditor({
         </div>
       )}
 
+      {tab === "cards" && cardError && <Alert variant="error">{c.needFrontBack}</Alert>}
+
       {tab === "bulk" && (
         <div className={styles.panel}>
           <div className={styles.panelHeader}>
@@ -373,6 +387,7 @@ export function FlashcardEditor({
               <FileUp size={16} /> {c.bulkTitle}
             </h2>
             <CustomSelect
+              variant="basic"
               ariaLabel={c.delimiterAria}
               value={delimiterMode}
               onChange={(v) => setDelimiterMode(v as BulkDelimiterMode)}
@@ -390,6 +405,7 @@ export function FlashcardEditor({
           />
 
           <TextAreaField
+            variant="basic"
             className={styles.textarea}
             style={{ minHeight: "150px", fontFamily: "var(--font-code)" }}
             value={bulkText}
@@ -400,13 +416,13 @@ export function FlashcardEditor({
           />
 
           {bulkPreview.length > 0 && (
-            <div style={{ fontSize: "12.5px", color: "var(--muted)" }}>
+            <Alert variant={bulkPreview.some((row) => row.error) ? "warning" : "info"}>
               {c.parsedSummary
                 .replace("{total}", String(bulkPreview.length))
                 .replace("{valid}", String(bulkPreview.filter((r) => !r.error).length))
                 .replace("{dup}", String(bulkPreview.filter((r) => r.duplicate).length))
                 .replace("{err}", String(bulkPreview.filter((r) => r.error).length))}
-            </div>
+            </Alert>
           )}
 
           <div>
@@ -425,6 +441,7 @@ export function FlashcardEditor({
           <div className={styles.grid2}>
             <div className={styles.field}>
               <TextField
+                variant="basic"
                 className={styles.input}
                 value={deck.title}
                 onChange={(e) => onUpdateDeck({ ...deck, title: e.target.value, updatedAt: Date.now() })}
@@ -433,6 +450,7 @@ export function FlashcardEditor({
             </div>
             <div className={styles.field}>
               <TextField
+                variant="basic"
                 className={styles.input}
                 value={deck.subject}
                 onChange={(e) => onUpdateDeck({ ...deck, subject: e.target.value, updatedAt: Date.now() })}
@@ -442,6 +460,7 @@ export function FlashcardEditor({
           </div>
           <div className={styles.field}>
             <TextField
+              variant="basic"
               className={styles.input}
               value={deck.description}
               onChange={(e) =>
@@ -455,33 +474,27 @@ export function FlashcardEditor({
               <span className={styles.label}>{c.coverColor}</span>
               <div className={styles.toolbarGroup}>
                 {DECK_COLORS.map((hex) => (
-                  <button
+                  <ActionButton
                     key={hex}
-                    type="button"
+                    size="sm"
+                    iconOnly
+                    className={styles.swatch}
                     aria-label={c.coverColorAria.replace("{hex}", hex)}
-                    onClick={() =>
-                      onUpdateDeck({
-                        ...deck,
-                        coverStyle: { ...deck.coverStyle, color: hex },
-                        updatedAt: Date.now(),
-                      })
-                    }
-                    style={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: "999px",
-                      background: hex,
-                      border:
-                        deck.coverStyle.color === hex
-                          ? "2.5px solid var(--ink)"
-                          : "1px solid var(--outline)",
-                      cursor: "pointer",
-                    }}
-                  />
+                    aria-pressed={deck.coverStyle.color === hex}
+                    onClick={() => onUpdateDeck({
+                      ...deck,
+                      coverStyle: { ...deck.coverStyle, color: hex },
+                      updatedAt: Date.now(),
+                    })}
+                    style={{ background: hex, color: "var(--ink)" }}
+                  >
+                    {deck.coverStyle.color === hex && <Check aria-hidden="true" />}
+                  </ActionButton>
                 ))}
               </div>
             </div>
             <CustomSelect
+              variant="basic"
               label={c.coverPattern}
               layout="stacked"
               value={deck.coverStyle.pattern}

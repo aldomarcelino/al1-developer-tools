@@ -251,6 +251,7 @@ export function ProductPillars() {
             prefetch={false}
             className={styles.pillar}
             data-pillar={card.id}
+            data-mascot-zone="pillar-card"
             aria-labelledby={`pillar-${card.id}`}
           >
             <div className={styles.pillarArt} aria-hidden="true">

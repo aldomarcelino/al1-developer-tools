@@ -16,17 +16,14 @@
   "recentToolsLabel": "Recently Used Tools",
   "recentToolsDescription": "The list of tools you opened, used to order search results and the dashboard.",
   "clearToolHistory": "Clear tool history",
-  "localDataLabel": "Local Data",
-  "localDataDescriptionPrefix": "stored by this app in this browser. Includes saved notes, calculator history, and preferences.",
+  "localDataLabel": "Manage local data",
   "localDataPrivacyLink": "How your data is handled →",
-  "eraseAllData": "Erase all local data",
   "supportLabel": "Support",
   "supportDescription": "is free, with no accounts. If it saves you time, you can buy me a coffee.",
   "buyCoffee": "Buy me a coffee",
   "notices": {
     "recentFilesCleared": "Recent files cleared.",
     "toolHistoryCleared": "Tool history cleared.",
-    "allDataErased": "All local browser data erased.",
     "languageUpdated": "Language updated to English.",
     "languageUpdateFailed": "Couldn’t change the language. Try again."
   },
@@ -34,10 +31,48 @@
     "clearToolsEyebrow": "Tool history",
     "clearToolsTitle": "Clear tool history?",
     "clearToolsBody": "This will clear your recently used tools list used to order search results and the dashboard. Your saved files and preferences will not be affected.",
-    "clearToolsConfirm": "Clear tool history",
-    "eraseAllEyebrow": "Local data",
-    "eraseAllTitle": "Erase all local data?",
-    "eraseAllBody": "This will permanently remove your saved notes, calculator history, recently used tools, and preferences from this browser. This action cannot be undone.",
-    "eraseAllConfirm": "Erase all data"
+    "clearToolsConfirm": "Clear tool history"
+  },
+  "dataManager": {
+    "description": "Choose which saved data to delete from this browser.",
+    "loading": "Checking this browser for saved data…",
+    "empty": "There’s no saved Ramupod data in this browser.",
+    "unavailable": "Storage couldn’t be checked",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "deleteSelected": "Delete selected",
+    "deleting": "Deleting selected data…",
+    "deletedItem": "{count} item deleted.",
+    "deletedItems": "{count} items deleted.",
+    "deletedGroup": "{count} data group deleted.",
+    "deletedGroups": "{count} data groups deleted.",
+    "deleteFailed": "Couldn’t finish deleting {groups}. Try again.",
+    "confirmTitle": "Delete selected data?",
+    "confirmDescription": "The data listed below will be permanently deleted from this browser.",
+    "labels": {
+      "recentFiles": "Recent files and saved copies",
+      "recentTools": "Tool history",
+      "favoriteTools": "Favorite tools",
+      "theme": "Theme preference",
+      "language": "Language preference",
+      "filePreferences": "Recent file preferences",
+      "timeTools": "Pomodoro, Stopwatch, and Timer",
+      "studentDashboard": "Student Dashboard preferences"
+    },
+    "open": "Manage data",
+    "instructions": "Select an entire group or expand it to choose individual items where available.",
+    "selectGroup": "All data in {group}",
+    "showItems": "Items ({count})",
+    "untitledItem": "Untitled item",
+    "itemDeletionNotes": {
+      "planner": "Each selected task includes its subtasks and linked time blocks.",
+      "tracker": "Each selected application includes its events, preparation tasks, and stage history.",
+      "flashcards": "Each selected deck includes its cards and review history.",
+      "habits": "Each selected habit includes its check-in history."
+    },
+    "itemKinds": {
+      "project": "Project",
+      "brandKit": "Brand kit"
+    }
   }
 }

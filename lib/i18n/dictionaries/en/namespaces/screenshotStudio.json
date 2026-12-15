@@ -1,6 +1,6 @@
 {
   "title": "Screenshot Studio",
-  "dropTitle": "Drop a screenshot, choose a file, or paste with Ctrl/Cmd+V",
+  "dropTitle": "Drop a screenshot, choose a file, or paste with {modifier}+V",
   "dropDescription": "Supports one PNG, JPG, or WebP up to 30 MB and 40 megapixels.",
   "dropHint": "Processed 100% locally in your browser. Nothing is uploaded or saved.",
   "chooseImage": "Choose image",
@@ -47,7 +47,7 @@
   "pastedToast": "Screenshot pasted from clipboard.",
   "exportedToast": "PNG exported at full resolution.",
   "clipboardEmptyError": "No image found in your clipboard. Copy a screenshot and try again.",
-  "clipboardDeniedError": "Clipboard access was denied. Try pasting directly with Ctrl/Cmd+V.",
+  "clipboardDeniedError": "Clipboard access was denied. Try pasting directly with {modifier}+V.",
   "multiFileError": "Choose one screenshot at a time.",
   "invalidFileError": "Unsupported file. Choose a valid PNG, JPG, or WebP image.",
   "tooLargeError": "File exceeds the 30 MB project limit. Choose a smaller screenshot.",

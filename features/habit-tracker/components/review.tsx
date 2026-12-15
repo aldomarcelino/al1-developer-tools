@@ -4,10 +4,11 @@ import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
+import { Accordion } from "@/components/ui/accordion";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { NumberInput } from "@/components/ui/number-input";
 import shared from "@/styles/shared/toolkit.module.css";
 import { percentLabel, type HabitMessages } from "../lib/labels";
 import { dayKey, firstDay, lastDay, ordinal, validDay, weekStart } from "../lib/dates";
@@ -39,8 +40,7 @@ export function Reflections({
     adjust: t.whatWillYouAdjust,
   };
   return (
-    <details className={shared.panel}>
-      <summary>{t.reflection}</summary>
+    <Accordion title={t.reflection} className={styles.sectionAccordion}>
       <div className={styles.actions}>
         <ActionButton aria-pressed={!weekly} onClick={() => setWeekly(false)}>
           {t.daily}
@@ -55,6 +55,7 @@ export function Reflections({
           <label className={shared.field} key={field}>
             {prompts[field]}
             <TextAreaField
+              variant="basic"
               value={value[field]}
               maxLength={500}
               onChange={(e) => {
@@ -72,7 +73,7 @@ export function Reflections({
           </label>
         ))}
       </div>
-    </details>
+    </Accordion>
   );
 }
 
@@ -97,7 +98,7 @@ export function ChallengeBoard({
   const [criteria, setCriteria] = useState<"all" | "any">("any");
   const [reward, setReward] = useState("");
   return (
-    <section className={shared.panel}>
+    <section className={`${shared.panel} ${styles.sectionStack}`}>
       <div className={styles.heading}>
         <h2>{t.personalChallenges}</h2>
         <ActionButton
@@ -143,6 +144,7 @@ export function ChallengeBoard({
         >
           <div className={styles.fields}>
             <TextField
+              variant="basic"
               required
               maxLength={70}
               value={name}
@@ -151,6 +153,7 @@ export function ChallengeBoard({
               fieldClassName={shared.field}
             />
             <DatePicker
+              variant="basic"
               label={t.startDate}
               required
               min={firstDay}
@@ -160,7 +163,10 @@ export function ChallengeBoard({
             />
             <label className={shared.field}>
               {t.lengthInDays}
-              <NumberInput
+              <TextField
+                variant="basic"
+                standalone
+                type="number"
                 required
                 min={1}
                 max={100}
@@ -169,6 +175,7 @@ export function ChallengeBoard({
               />
             </label>
             <CustomSelect
+              variant="basic"
               label={t.completionRule}
               layout="stacked"
               value={criteria}
@@ -185,6 +192,7 @@ export function ChallengeBoard({
               ]}
             />
             <TextField
+              variant="basic"
               maxLength={160}
               value={reward}
               onChange={(e) => setReward(e.target.value)}
@@ -260,7 +268,7 @@ export function ChallengeBoard({
             )}
             <div className={styles.challengeTiles}>
               {days.map(({ date, state }, i) => (
-                <button
+                <ActionButton
                   type="button"
                   className={styles.cell}
                   key={date}
@@ -271,7 +279,7 @@ export function ChallengeBoard({
                 >
                   {i + 1}
                   {state === "done" ? " ✓" : state === "missed" ? " –" : ""}
-                </button>
+                </ActionButton>
               ))}
             </div>
           </div>
@@ -292,10 +300,12 @@ export function ShareCard({
   data,
   today,
   t,
+  onNotify,
 }: {
   data: Workspace;
   today: string;
   t: HabitMessages;
+  onNotify: (message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState("week");
@@ -377,8 +387,12 @@ export function ShareCard({
           : t.successfulCheckInsInline;
   const selected = privateName && habit ? (habits[0]?.name ?? "") : "";
   const accent =
-    { lime: BRAND_COLORS.lime, lilac: BRAND_COLORS.lilac, orange: BRAND_COLORS.orange, mint: BRAND_COLORS.green }[palette] ??
-    BRAND_COLORS.lime;
+    {
+      lime: BRAND_COLORS.lime,
+      lilac: BRAND_COLORS.lilac,
+      orange: BRAND_COLORS.orange,
+      mint: BRAND_COLORS.green,
+    }[palette] ?? BRAND_COLORS.lime;
   async function exportCard() {
     const { downloadCanvas } = await import("../lib/exports");
     const canvas = document.createElement("canvas");
@@ -415,13 +429,17 @@ export function ShareCard({
     await downloadCanvas(canvas, "ramupod-habit-progress.png");
   }
   return (
-    <details className={shared.panel} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{t.progressCard}</summary>
+    <Accordion
+      title={t.progressCard}
+      className={styles.sectionAccordion}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       {open && (
         <>
           <p className={shared.hint}>{t.theCardContainsOnlyThe}</p>
           <div className={styles.fields}>
             <CustomSelect
+              variant="basic"
               label={t.cardType}
               layout="stacked"
               value={kind}
@@ -442,6 +460,7 @@ export function ShareCard({
               ]}
             />
             <CustomSelect
+              variant="basic"
               label={t.size}
               layout="stacked"
               value={format}
@@ -454,6 +473,7 @@ export function ShareCard({
               ]}
             />
             <TextField
+              variant="basic"
               maxLength={75}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -461,6 +481,7 @@ export function ShareCard({
               fieldClassName={shared.field}
             />
             <CustomSelect
+              variant="basic"
               label={t.habitFilter}
               layout="stacked"
               value={habit}
@@ -474,6 +495,7 @@ export function ShareCard({
               ]}
             />
             <DatePicker
+              variant="basic"
               label={t.from}
               value={from}
               min={firstDay}
@@ -481,6 +503,7 @@ export function ShareCard({
               onChange={setFrom}
             />
             <DatePicker
+              variant="basic"
               label={t.through}
               value={to}
               min={from || firstDay}
@@ -488,6 +511,7 @@ export function ShareCard({
               onChange={setTo}
             />
             <TextField
+              variant="basic"
               maxLength={55}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -495,6 +519,7 @@ export function ShareCard({
               fieldClassName={shared.field}
             />
             <TextField
+              variant="basic"
               maxLength={80}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -502,6 +527,7 @@ export function ShareCard({
               fieldClassName={shared.field}
             />
             <CustomSelect
+              variant="basic"
               label={t.color}
               layout="stacked"
               value={palette}
@@ -515,10 +541,7 @@ export function ShareCard({
             />
             <div className={styles.options}>
               <label className={styles.inlineLabel}>
-                <Checkbox
-                  checked={dark}
-                  onChange={(e) => setDark(e.target.checked)}
-                />
+                <Checkbox checked={dark} onChange={(e) => setDark(e.target.checked)} />
                 {t.darkCard}
               </label>
               <label className={styles.inlineLabel}>
@@ -561,14 +584,16 @@ export function ShareCard({
             disabled={!valid}
             onClick={() => {
               setError(false);
-              void exportCard().catch(() => setError(true));
+              void exportCard()
+                .then(() => onNotify(t.landing.imageDownloaded))
+                .catch(() => setError(true));
             }}
           >
             {t.downloadPng}
           </ActionButton>
-          {error && <p role="alert">{t.couldNotExportTheCard}</p>}
+          {error && <Alert variant="error">{t.couldNotExportTheCard}</Alert>}
         </>
       )}
-    </details>
+    </Accordion>
   );
 }

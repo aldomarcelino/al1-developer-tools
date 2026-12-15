@@ -33,7 +33,7 @@
     "ariaLabel": "Database Schema Designer Start",
     "eyebrow": "Database Schema Designer",
     "title": "Design your database. Visually.",
-    "subtitle": "Create tables, connect relationships, validate your schema, and generate production-oriented SQL in one workspace — right in your browser.",
+    "subtitle": "Design your database in the browser. Create tables, define relationships, validate the schema, and export SQL.",
     "createBlank": "Create Blank Schema",
     "startTemplate": "Start from Template",
     "importSqlDbml": "Import SQL / DBML",

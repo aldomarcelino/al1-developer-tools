@@ -19,8 +19,17 @@ export function Tooltip({
   onPointerEnter,
   onPointerLeave,
 }: TooltipProps) {
+  const [container, setContainer] = useState<Element | null>(null);
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<{ left: number; top: number }>();
+
+  useLayoutEffect(() => {
+    setContainer(
+      anchorRef.current?.closest(
+        'dialog[open], [role="dialog"][aria-modal="true"], :fullscreen'
+      ) ?? document.body
+    );
+  }, [anchorRef]);
 
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
@@ -43,7 +52,7 @@ export function Tooltip({
     });
   }, [anchorRef, content, element]);
 
-  if (typeof document === "undefined") return null;
+  if (!container) return null;
   return createPortal(
     <div
       ref={setElement}
@@ -60,6 +69,6 @@ export function Tooltip({
     >
       {content}
     </div>,
-    document.body
+    container
   );
 }

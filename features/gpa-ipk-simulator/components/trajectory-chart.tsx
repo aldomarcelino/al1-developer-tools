@@ -200,13 +200,13 @@ export function TrajectoryChart({
               <strong>
                 {activePoint.semesterGpa !== null
                   ? formatGpa(activePoint.semesterGpa, locale, 2)
-                  : "—"}
+                  : "-"}
               </strong>{" "}
               · IPK:{" "}
               <strong>
                 {activePoint.cumulativeGpa !== null
                   ? formatGpa(activePoint.cumulativeGpa, locale, 2)
-                  : "—"}
+                  : "-"}
               </strong>{" "}
               · {activePoint.semesterCredits} SKS
             </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, BriefcaseBusiness } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -17,13 +17,7 @@ interface EmptyStateProps {
 
 function GeometricCareerIllustration() {
   return (
-    <svg
-      width="172"
-      height="112"
-      viewBox="0 0 172 112"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width="172" height="112" viewBox="0 0 172 112" fill="none" aria-hidden="true">
       {/* Background connecting path */}
       <path
         d="M24 78 C54 78, 56 34, 88 34 C118 34, 120 56, 148 56"
@@ -61,7 +55,14 @@ function GeometricCareerIllustration() {
         stroke="var(--ink)"
         strokeWidth="2"
       />
-      <circle cx="88" cy="39" r="7" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="2" />
+      <circle
+        cx="88"
+        cy="39"
+        r="7"
+        fill="var(--palette-orange)"
+        stroke="var(--ink)"
+        strokeWidth="2"
+      />
       {/* Right offer badge */}
       <rect
         x="122"
@@ -81,7 +82,14 @@ function GeometricCareerIllustration() {
         strokeLinejoin="round"
       />
       {/* Accent circle */}
-      <circle cx="102" cy="86" r="10" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="2" />
+      <circle
+        cx="102"
+        cy="86"
+        r="10"
+        fill="var(--palette-lilac)"
+        stroke="var(--ink)"
+        strokeWidth="2"
+      />
     </svg>
   );
 }
@@ -108,7 +116,7 @@ export function EmptyState({
           )}
           {onExploreSample && (
             <ActionButton variant="secondary" onClick={onExploreSample}>
-              <Sparkles size={16} />
+              <BriefcaseBusiness size={16} />
               {copy.empty.exploreSample}
             </ActionButton>
           )}

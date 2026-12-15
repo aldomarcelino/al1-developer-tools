@@ -2,7 +2,7 @@
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ClipboardPaste, ImagePlus, Pipette, Sparkles, Trash2 } from "lucide-react";
+import { ClipboardPaste, ImagePlus, Pipette, ImageIcon, Trash2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
@@ -378,7 +378,7 @@ export function ImageColorPickerWorkspace() {
                 onClick={handleLoadExample}
                 disabled={loading}
               >
-                <Sparkles size={15} />
+                <ImageIcon size={15} />
                 {copy.tryExample}
               </ActionButton>
             }

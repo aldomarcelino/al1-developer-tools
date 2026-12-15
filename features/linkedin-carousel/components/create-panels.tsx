@@ -1,5 +1,6 @@
 "use client";
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FileUp, Layers3, Star, X } from "lucide-react";
@@ -201,10 +202,12 @@ function saveLocalList(key: string, value: string[]) {
   }
 }
 export function PastePanel({
+  stagedFile,
   labels,
   onApply,
   onClose,
 }: {
+  stagedFile?: StagedToolFile;
   labels: Labels;
   onApply: (items: Omit<Slide, "id">[]) => void;
   onClose: () => void;
@@ -225,6 +228,8 @@ export function PastePanel({
       setError(true);
     }
   }
+  useStagedToolFile(stagedFile, (file) => void load(file));
+
   return (
     <Dialog title={labels.fromPaste} labels={labels} onClose={onClose}>
       <div className={styles.pasteGrid}>

@@ -75,7 +75,9 @@ export function savePlannerStore(
 
     transaction.oncomplete = () => resolve();
     transaction.onabort = () =>
-      reject(conflict ? new Error("conflict") : (transaction.error ?? new Error("Aborted")));
+      reject(
+        conflict ? new Error("conflict") : (transaction.error ?? new Error("Aborted"))
+      );
     transaction.onerror = () => reject(transaction.error ?? new Error("Save error"));
   });
 }

@@ -86,11 +86,19 @@
 }
 
 .bannerWarning {
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 35%, var(--surface));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--error) 22%, var(--surface)) 35%,
+    var(--surface)
+  );
 }
 
 :global(:root[data-theme="dark"]) .bannerWarning {
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 15%, var(--surface-elevated));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--error) 22%, var(--surface)) 15%,
+    var(--surface-elevated)
+  );
 }
 
 .bannerText {
@@ -126,7 +134,10 @@
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    background-color 0.14s ease;
 }
 
 .statCard:hover {
@@ -223,11 +234,19 @@
 
 .attentionCardOverdue {
   border-color: var(--error);
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 18%, var(--surface));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--error) 22%, var(--surface)) 18%,
+    var(--surface)
+  );
 }
 
 :global(:root[data-theme="dark"]) .attentionCardOverdue {
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 10%, var(--surface));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--error) 22%, var(--surface)) 10%,
+    var(--surface)
+  );
 }
 
 .attentionCardTop {
@@ -295,76 +314,159 @@
 }
 
 .filterBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--surface-inset);
 }
 
+.filterTopRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .searchWrap {
   position: relative;
-  flex: 1 1 240px;
+  flex: 1 1 260px;
   min-width: 200px;
 }
 
 .searchIcon {
   position: absolute;
-  left: 11px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
+  z-index: 1;
 }
 
-.searchInput {
+.searchWrap .searchInput[data-field-variant] {
   width: 100%;
-  padding-inline-start: 34px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
+  padding-inline-start: 35px;
+  padding-inline-end: 32px;
 }
 
-.searchInput:focus {
-  outline: none;
-  border-color: var(--focus-ring);
-}
-
-.filterSelect {
-  height: 36px;
-  padding: 0 10px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
+.searchClear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
+}
+
+.searchClear:hover {
+  background: var(--control-hover-bg);
+  color: var(--text);
+}
+
+.filterToggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterSelectsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.selectActive :global(.select-trigger) {
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  color: var(--selected-text);
+  font-weight: 700;
 }
 
 .filterChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--outline);
   background: var(--surface);
   color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.filterChip:hover {
+  background: var(--control-hover-bg);
 }
 
 .filterChipActive {
   background: var(--selected-bg);
   color: var(--selected-text);
   border-color: var(--selected-border);
+  font-weight: 700;
+}
+
+.filterChipActive:hover {
+  background: var(--selected-bg);
+}
+
+.chipCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: var(--radius-button);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font: 700 11px / 1 var(--font-code);
+  font-variant-numeric: tabular-nums;
+}
+
+.filterChipActive .chipCount {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.filterResetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filterResetBtn:hover {
+  color: var(--text);
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
 }
 
 /* Stage semantic pills & headers */
@@ -435,7 +537,9 @@
   border: 1px solid var(--border-strong);
   background: var(--surface-inset);
   scroll-snap-align: start;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .columnCollapsed {
@@ -503,7 +607,10 @@
   background: var(--surface-elevated);
   color: var(--text);
   cursor: grab;
-  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .card:hover {
@@ -1110,6 +1217,102 @@
   border-color: var(--focus-ring);
 }
 
+/* Workspace Settings Modal Fields */
+.settingsForm {
+  display: grid;
+  gap: 14px;
+}
+
+.settingCard {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  transition:
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.settingCard[data-disabled="true"] .settingFieldGroup {
+  opacity: 0.6;
+}
+
+.settingToggleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.settingToggleTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.settingIcon {
+  color: var(--muted);
+  flex: none;
+}
+
+.settingFieldGroup {
+  padding-left: 26px;
+}
+
+.settingRangeHint {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.settingInputRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.settingNumberWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settingNumberInput {
+  width: 88px;
+  text-align: center;
+  font-family: var(--font-code);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.settingUnit {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.settingPresets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .settingFieldGroup {
+    padding-left: 0;
+  }
+}
+
 /* Recruitment Timeline */
 .timeline {
   position: relative;
@@ -1223,6 +1426,9 @@
 @media (max-width: 960px) {
   .statsGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filterSelectsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .insightsGrid {
     grid-template-columns: 1fr;

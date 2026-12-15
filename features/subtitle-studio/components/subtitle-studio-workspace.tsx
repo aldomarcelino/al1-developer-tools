@@ -1,5 +1,8 @@
 "use client";
 
+import { ConfirmFileRestore } from "@/components/ui/confirm-file-restore";
+import { useToolFile } from "@/hooks/use-tool-file";
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { TextField } from "@/components/ui/text-field";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -11,7 +14,7 @@ import {
   Music,
   Redo2,
   Save,
-  Sparkles,
+  Captions,
   Subtitles,
   Trash2,
   Undo2,
@@ -46,6 +49,7 @@ import local from "../styles.module.css";
 export function SubtitleStudioWorkspace() {
   const { t } = useI18n();
   const copy = t.subtitleStudio;
+  const modifier = useShortcutModifier();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const videoInputRef = useRef<HTMLInputElement | null>(null);
@@ -345,6 +349,23 @@ export function SubtitleStudioWorkspace() {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  async function importBackup(f: File) {
+    try {
+      const imported = validateProjectBackupJson(await f.text());
+      setProject(imported);
+      showSnackbar(copy.importedBackupMsg);
+    } catch {
+      showSnackbar(copy.invalidBackupMsg, "error");
+    }
+  }
+
+  useToolFile("subtitle-studio", (file, mode) => {
+    if (mode === "backup") { setIncomingBackup(file); return; }
+    if (mode === "subtitles") void loadSubtitleFile(file);
+    else void loadMediaFile(file);
+  });
+
   return (
     <div
       className="workspace-page page-width"
@@ -360,6 +381,7 @@ export function SubtitleStudioWorkspace() {
         }
       }}
     >
+      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void importBackup(file)} />
       <ToolHeader
         toolSlug="subtitle-studio"
         title={copy.title}
@@ -442,7 +464,7 @@ export function SubtitleStudioWorkspace() {
               {copy.btnStartScratch}
             </ActionButton>
             <ActionButton type="button" variant="secondary" onClick={handleTryExample}>
-              <Sparkles size={16} />
+              <Captions size={16} />
               {copy.btnTryExample}
             </ActionButton>
           </div>
@@ -592,17 +614,10 @@ export function SubtitleStudioWorkspace() {
                     type="file"
                     accept="application/json,.json"
                     hidden
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!f) return;
-                      try {
-                        const imported = validateProjectBackupJson(await f.text());
-                        setProject(imported);
-                        showSnackbar(copy.importedBackupMsg);
-                      } catch {
-                        showSnackbar(copy.invalidBackupMsg, "error");
-                      }
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void importBackup(file);
                     }}
                   />
                   <button type="button" className={local.btnSmall} onClick={() => importBackupRef.current?.click()}>
@@ -674,8 +689,8 @@ export function SubtitleStudioWorkspace() {
                 <span><strong>N</strong>: {copy.addCueBtn}</span>
                 <span><strong>I / O</strong>: Set In / Out</span>
                 <span><strong>S</strong>: {copy.splitBtn}</span>
-                <span><strong>Ctrl/Cmd+Z</strong>: Undo</span>
-                <span><strong>Ctrl/Cmd+S</strong>: Save</span>
+                <span><kbd>{modifier}+Z</kbd> {copy.undoBtn}</span>
+                <span><kbd>{modifier}+S</kbd> {copy.saveBtn}</span>
               </div>
             </section>
           )}

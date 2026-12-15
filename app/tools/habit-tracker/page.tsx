@@ -10,8 +10,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["habitTracker"]}>
       <ToolStructuredData slug="habit-tracker" />
-      <HabitWorkspace />
-      <ToolContext slug="habit-tracker" />
+      <HabitWorkspace>
+        <ToolContext slug="habit-tracker" />
+      </HabitWorkspace>
     </I18nNamespaces>
   );
 }

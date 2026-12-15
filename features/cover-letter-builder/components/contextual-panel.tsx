@@ -12,7 +12,7 @@ import {
   Mail,
   Plus,
   SearchCheck,
-  Sparkles,
+  ListPlus,
   X,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -41,7 +41,7 @@ export function ContextualPanel({
 }: ContextualPanelProps) {
   const { t } = useI18n();
   const copy = t.coverLetterBuilder;
-  const [tab, setTab] = useState<"keywords" | "helpers" | "review" | "email">("keywords");
+  const [tab, setTab] = useState<"keywords" | "helpers" | "review" | "email">("review");
   const [customKw, setCustomKw] = useState("");
   const [includeAttachmentNote, setIncludeAttachmentNote] = useState(true);
 
@@ -65,7 +65,7 @@ export function ContextualPanel({
   });
 
   return (
-    <aside className={local.panel} aria-label={copy.contextualPanelTitle}>
+    <div className={local.formGroup}>
       <div className={local.row}>
         {(
           [
@@ -79,6 +79,7 @@ export function ContextualPanel({
             key={id}
             type="button"
             className={`${local.btnSmall} ${tab === id ? local.btnActive : ""}`}
+            aria-pressed={tab === id}
             onClick={() => setTab(id)}
           >
             <Icon size={13} />
@@ -149,7 +150,13 @@ export function ContextualPanel({
                     {kw}
                     <button
                       type="button"
-                      style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                      style={{
+                        border: "none",
+                        background: "none",
+                        cursor: "pointer",
+                        padding: 0,
+                        color: "inherit",
+                      }}
                       onClick={() =>
                         onUpdateDoc((prev) => ({
                           ...prev,
@@ -176,7 +183,13 @@ export function ContextualPanel({
                     {kw}
                     <button
                       type="button"
-                      style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                      style={{
+                        border: "none",
+                        background: "none",
+                        cursor: "pointer",
+                        padding: 0,
+                        color: "inherit",
+                      }}
                       onClick={() =>
                         onUpdateDoc((prev) => ({
                           ...prev,
@@ -198,9 +211,25 @@ export function ContextualPanel({
       {/* Helpers Tab: Achievement Builder & Paragraph Library */}
       {tab === "helpers" && (
         <div style={{ display: "grid", gap: "14px" }}>
-          <div style={{ display: "grid", gap: "8px", padding: "12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}>
-            <strong style={{ fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
-              <Sparkles size={14} />
+          <div
+            style={{
+              display: "grid",
+              gap: "8px",
+              padding: "12px",
+              borderRadius: "12px",
+              border: "1px solid var(--border)",
+              background: "var(--surface-inset)",
+            }}
+          >
+            <strong
+              style={{
+                fontSize: "13px",
+                display: "flex",
+                alignItems: "center",
+                gap: "6px",
+              }}
+            >
+              <ListPlus size={14} />
               {copy.achievementBuilderTitle}
             </strong>
             <TextField
@@ -282,7 +311,14 @@ export function ContextualPanel({
               return (
                 <div
                   key={item.id}
-                  style={{ padding: "10px", borderRadius: "10px", border: "1px solid var(--border)", display: "grid", gap: "6px", fontSize: "12px" }}
+                  style={{
+                    padding: "10px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--border)",
+                    display: "grid",
+                    gap: "6px",
+                    fontSize: "12px",
+                  }}
                 >
                   <strong>{doc.language === "id" ? item.labelId : item.labelEn}</strong>
                   <span style={{ color: "var(--muted)" }}>{text}</span>
@@ -305,7 +341,14 @@ export function ContextualPanel({
               return (
                 <div
                   key={item.id}
-                  style={{ padding: "10px", borderRadius: "10px", border: "1px solid var(--border)", display: "grid", gap: "6px", fontSize: "12px" }}
+                  style={{
+                    padding: "10px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--border)",
+                    display: "grid",
+                    gap: "6px",
+                    fontSize: "12px",
+                  }}
                 >
                   <strong>{doc.language === "id" ? item.labelId : item.labelEn}</strong>
                   <span style={{ color: "var(--muted)" }}>{text}</span>
@@ -326,12 +369,33 @@ export function ContextualPanel({
       {/* Review Tab */}
       {tab === "review" && (
         <div style={{ display: "grid", gap: "12px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "12px" }}>
-            <div style={{ padding: "8px 10px", borderRadius: "10px", background: "var(--surface-inset)", border: "1px solid var(--border)" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "8px",
+              fontSize: "12px",
+            }}
+          >
+            <div
+              style={{
+                padding: "8px 10px",
+                borderRadius: "10px",
+                background: "var(--surface-inset)",
+                border: "1px solid var(--border)",
+              }}
+            >
               <div style={{ color: "var(--muted)" }}>{copy.wordCountLabel}</div>
               <strong>{review.wordCount}</strong>
             </div>
-            <div style={{ padding: "8px 10px", borderRadius: "10px", background: "var(--surface-inset)", border: "1px solid var(--border)" }}>
+            <div
+              style={{
+                padding: "8px 10px",
+                borderRadius: "10px",
+                background: "var(--surface-inset)",
+                border: "1px solid var(--border)",
+              }}
+            >
               <div style={{ color: "var(--muted)" }}>{copy.readingTimeLabel}</div>
               <strong>~{review.readingTimeMinutes} min</strong>
             </div>
@@ -343,7 +407,16 @@ export function ContextualPanel({
               {review.needsAttention.map((f) => (
                 <div
                   key={f.id}
-                  style={{ padding: "8px 10px", borderRadius: "10px", background: "var(--warning-bg)", border: "1px solid var(--warning-border)", fontSize: "12px", display: "flex", justifyContent: "space-between", gap: "8px" }}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: "10px",
+                    background: "var(--warning-bg)",
+                    border: "1px solid var(--warning-border)",
+                    fontSize: "12px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
                 >
                   <span style={{ display: "flex", gap: "6px" }}>
                     <AlertCircle size={14} style={{ flexShrink: 0, marginTop: "2px" }} />
@@ -351,7 +424,13 @@ export function ContextualPanel({
                   </span>
                   <button
                     type="button"
-                    style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                    style={{
+                      border: "none",
+                      background: "none",
+                      cursor: "pointer",
+                      padding: 0,
+                      color: "inherit",
+                    }}
                     onClick={() =>
                       onUpdateDoc((prev) => ({
                         ...prev,
@@ -373,12 +452,27 @@ export function ContextualPanel({
               {review.optionalImprovement.map((f) => (
                 <div
                   key={f.id}
-                  style={{ padding: "8px 10px", borderRadius: "10px", background: "var(--info-bg)", border: "1px solid var(--info-border)", fontSize: "12px", display: "flex", justifyContent: "space-between", gap: "8px" }}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: "10px",
+                    background: "var(--info-bg)",
+                    border: "1px solid var(--info-border)",
+                    fontSize: "12px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
                 >
                   <span>{copy[f.labelKey as keyof typeof copy] as string}</span>
                   <button
                     type="button"
-                    style={{ border: "none", background: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                    style={{
+                      border: "none",
+                      background: "none",
+                      cursor: "pointer",
+                      padding: 0,
+                      color: "inherit",
+                    }}
                     onClick={() =>
                       onUpdateDoc((prev) => ({
                         ...prev,
@@ -400,7 +494,16 @@ export function ContextualPanel({
               {review.completed.map((f) => (
                 <div
                   key={f.id}
-                  style={{ padding: "8px 10px", borderRadius: "10px", background: "var(--success-bg)", border: "1px solid var(--success-border)", fontSize: "12px", display: "flex", gap: "6px", alignItems: "center" }}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: "10px",
+                    background: "var(--success-bg)",
+                    border: "1px solid var(--success-border)",
+                    fontSize: "12px",
+                    display: "flex",
+                    gap: "6px",
+                    alignItems: "center",
+                  }}
                 >
                   <CheckCircle2 size={14} />
                   <span>{copy[f.labelKey as keyof typeof copy] as string}</span>
@@ -414,7 +517,16 @@ export function ContextualPanel({
       {/* Application Email Tab */}
       {tab === "email" && (
         <div style={{ display: "grid", gap: "10px" }}>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
             <Checkbox
               checked={includeAttachmentNote}
               onChange={(e) => setIncludeAttachmentNote(e.target.checked)}
@@ -462,6 +574,6 @@ export function ContextualPanel({
           </div>
         </div>
       )}
-    </aside>
+    </div>
   );
 }

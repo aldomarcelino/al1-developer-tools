@@ -1,7 +1,8 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import type { CodeToImageSettings } from "./code-to-image-types.ts";
 import { THEMES, BACKGROUND_PRESETS } from "./code-to-image-types.ts";
-import { tokenizeCode, getTokenColor, escapeHtml, type Token } from "./code-highlighter.ts";
+import { tokenizeCode, type Token } from "../../../lib/code-tokenizer.ts";
+import { getTokenColor, escapeHtml } from "./code-highlighter.ts";
 
 export function sanitizeFilename(title: string, fallback = "code-snippet"): string {
   const clean = title

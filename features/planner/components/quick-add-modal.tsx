@@ -1,10 +1,12 @@
 "use client";
 
+import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { TextField } from "@/components/ui/text-field";
 import { useState } from "react";
-import { Sparkles, X } from "lucide-react";
+import { ListPlus } from "lucide-react";
 import { formatDateLabel, formatDuration, formatMinutes } from "../lib/dates";
 import { parseQuickAdd } from "../lib/engine";
 import { categoryLabel, type PlannerMessages } from "../lib/labels";
@@ -90,37 +92,19 @@ export function QuickAddModal({
   };
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.quickAdd}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={560}
+      ariaLabel={t.quickAdd}
+      title={
+        <span className={styles.sidebarTitleWithIcon}>
+          <ListPlus size={18} color="var(--palette-orange)" aria-hidden="true" />
+          {t.quickAddTitle}
+        </span>
+      }
     >
-      <form className={styles.modalCard} onSubmit={handleSubmit}>
-        <div className={styles.sectionHeader}>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: "1.1rem",
-              fontWeight: 800,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <Sparkles size={18} color="var(--palette-orange)" />
-            {t.quickAddTitle}
-          </h2>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onClose}
-            aria-label={t.close}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
+      <form className={styles.modalForm} onSubmit={handleSubmit}>
         <TextField
           label={t.describeATaskOrEvent}
           type="text"
@@ -136,19 +120,7 @@ export function QuickAddModal({
         />
 
         {text.trim() && (
-          <div
-            style={{
-              padding: "10px 12px",
-              borderRadius: 12,
-              background: "var(--surface-inset)",
-              border: "1px solid var(--border)",
-              fontSize: "0.8rem",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 8,
-              alignItems: "center",
-            }}
-          >
+          <div className={styles.quickPreview}>
             <strong>{t.preview}</strong>
             <span>{parsed.title}</span>
             {resolvedDate && (
@@ -222,15 +194,15 @@ export function QuickAddModal({
           />
         </div>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-          <button type="button" className={styles.iconBtn} onClick={onClose}>
+        <div className={styles.modalFooter}>
+          <ActionButton size="sm" onClick={onClose}>
             {t.cancel}
-          </button>
-          <button type="submit" className={styles.primaryBtn} disabled={!text.trim()}>
+          </ActionButton>
+          <ActionButton type="submit" variant="primary" size="sm" disabled={!text.trim()}>
             {t.save}
-          </button>
+          </ActionButton>
         </div>
       </form>
-    </div>
+    </ModalDialog>
   );
 }

@@ -118,7 +118,10 @@
         "value": "editorial",
         "label": "Editorial"
       }
-    ]
+    ],
+    "bulkExample": "Active Recall\tRetrieving information from memory\nSpaced Repetition\tReviewing material at increasing intervals",
+    "fileReadFailed": "The file could not be read.",
+    "downloaded": "Deck downloaded as {format}."
   },
   "guide": {
     "aria": "Study Science & Flashcard Guide",
@@ -172,7 +175,7 @@
     "heroAria": "Flashcard Maker overview",
     "tagline": "Flip. Recall. Remember.",
     "heroTitle": "Flashcard Maker",
-    "heroDesc": "Create tactile decks, drill active recall with deterministic SM-2 spaced repetition, test yourself with quizzes, and export duplex printable PDFs — all stored privately in your browser.",
+    "heroDesc": "Create flashcard decks, review cards with SM-2 spaced repetition, and test yourself with quizzes. Save your decks in this browser or export a double-sided PDF.",
     "reviewDue": "Review Due ({n})",
     "startStudying": "Start Studying",
     "editDeckTitleBtn": "Edit \"{title}\"",
@@ -183,9 +186,9 @@
     "activeBadge": "Active: {title} ({count})",
     "quickCreateDeck": "Quick Create Deck",
     "deckTitle": "Deck Title",
-    "deckTitlePlaceholder": "e.g., Basic Anatomy, JLPT N5 Verbs, React Hooks",
+    "deckTitlePlaceholder": "e.g., Everyday Japanese or Art History",
     "subject": "Subject",
-    "subjectPlaceholder": "e.g., Biology, Japanese, CS",
+    "subjectPlaceholder": "e.g., Languages or Arts",
     "color": "Color",
     "selectColorAria": "Select color {color}",
     "createDeckBtn": "Create Deck",
@@ -202,7 +205,7 @@
     "studyBtn": "Study",
     "editBtn": "Edit",
     "quizBtn": "Quiz",
-    "starterTemplates": "Starter Templates (1-Click Load)",
+    "starterTemplates": "Starter Decks",
     "cardsCount": "{n} cards",
     "addTemplateDeck": "Add Template Deck",
     "needDeckForEditor": "Create or select a deck first to add flashcards.",
@@ -233,7 +236,7 @@
     "examDateLabel": "Exam Date",
     "planDailyPace": "Plan Daily Pace for {title}",
     "deckFallback": "Deck",
-    "examPlanSummary": "({date}) — {nNew} new/day, {nRev} reviews/day",
+    "examPlanSummary": "({date}): {nNew} new cards and {nRev} reviews per day",
     "removeExamPlanAria": "Remove exam plan",
     "mobileNavAria": "Mobile navigation",
     "mobileDecks": "Decks",
@@ -245,6 +248,7 @@
   "printStudio": {
     "needCardError": "Add at least one card before generating a printable PDF.",
     "pdfGenerated": "Printable PDF generated.",
+    "layoutDoesNotFit": "The cards do not fit on this paper. Choose a smaller card or a larger sheet.",
     "pdfFailed": "Failed to generate PDF.",
     "title": "Printable Flashcards & Duplex PDF",
     "downloadPdfOne": "Download PDF ({pages} page)",
@@ -296,7 +300,9 @@
     "emptySlot": "Empty slot",
     "hintSamePage": "Same-page mode prints front and back side-by-side so you can cut, fold in half, and glue or tape without a duplex printer.",
     "hintLongEdge": "Duplex long-edge mirrors columns horizontally on the back page so fronts and backs align cleanly when printed double-sided.",
-    "hintShortEdge": "Duplex short-edge flips rows vertically on the back page for short-edge double-sided printing."
+    "hintShortEdge": "Duplex short-edge flips rows vertically on the back page for short-edge double-sided printing.",
+    "front": "FRONT",
+    "back": "BACK"
   },
   "studySession": {
     "summaryAria": "Session Summary",
@@ -356,7 +362,17 @@
     "hard": "2 · Hard",
     "good": "3 · Good",
     "easy": "4 · Easy",
-    "practiceLabel": "Practice"
+    "practiceLabel": "Practice",
+    "emptyDeck": "This deck has no flashcards yet.",
+    "addCards": "Add flashcards",
+    "studyModeAria": "Study mode",
+    "intervalUnits": {
+      "minute": "m",
+      "hour": "h",
+      "day": "d",
+      "month": "mo",
+      "year": "y"
+    }
   },
   "testMode": {
     "emptyBefore": "Add cards to ",
@@ -392,5 +408,128 @@
     "nextCard": "Next Card",
     "matchedMistakes": "Matched: {matched} / {total} · Mistakes: {mistakes}",
     "newBoard": "New Board"
+  },
+  "landing": {
+    "description": "Make your own flashcards, review answers at spaced intervals, and print a deck to study offline.",
+    "openLibrary": "Open my decks",
+    "tryExample": "Study the example deck",
+    "createDeck": "Create a deck",
+    "reveal": "Reveal translation",
+    "showQuestion": "Show Japanese",
+    "workspaceAria": "Flashcard workspace",
+    "activeDeck": "Active deck",
+    "loading": "Loading your decks…",
+    "saveFailed": "Your changes could not be saved locally. Download a JSON backup to keep them."
+  },
+  "templates": {
+    "tpl-japanese": {
+      "title": "Japanese Everyday Vocabulary",
+      "subject": "Languages",
+      "description": "Core beginner verbs and nouns with readings and example sentences.",
+      "cards": [
+        {
+          "front": "食べる",
+          "back": "To eat"
+        },
+        {
+          "front": "飲む",
+          "back": "To drink"
+        },
+        {
+          "front": "行く",
+          "back": "To go"
+        },
+        {
+          "front": "見る",
+          "back": "To see / watch"
+        },
+        {
+          "front": "本",
+          "back": "Book"
+        },
+        {
+          "front": "水",
+          "back": "Water"
+        }
+      ]
+    },
+    "tpl-science": {
+      "title": "Biology & Science Essentials",
+      "subject": "Science",
+      "description": "Cloze deletions and core scientific definitions for quick recall.",
+      "cards": [
+        {
+          "front": "The process by which plants convert light energy into chemical energy is called {{photosynthesis}}.",
+          "back": "photosynthesis"
+        },
+        {
+          "front": "ATP (Adenosine Triphosphate)",
+          "back": "The primary energy-carrying molecule used by cells for metabolic processes."
+        },
+        {
+          "front": "What is the chemical symbol for Sodium?",
+          "back": "Na (from Latin natrium)"
+        },
+        {
+          "front": "State Newton's Second Law of Motion.",
+          "back": "F = m * a (Force equals mass times acceleration)."
+        }
+      ]
+    },
+    "tpl-research": {
+      "title": "University Research Methods",
+      "subject": "University",
+      "description": "Key terminology for skripsi, thesis proposals, and quantitative/qualitative study.",
+      "cards": [
+        {
+          "front": "Active Recall",
+          "back": "A learning strategy that involves actively retrieving information from memory rather than passively re-reading notes."
+        },
+        {
+          "front": "What distinguishes an independent variable from a dependent variable?",
+          "back": "The independent variable is manipulated or varied by the researcher; the dependent variable is the measured outcome."
+        },
+        {
+          "front": "Reliability vs Validity",
+          "back": "Reliability is consistency of measurement; validity is whether the instrument measures what it is intended to measure."
+        },
+        {
+          "front": "What is the purpose of a literature review?",
+          "back": "To synthesize existing scholarly work, establish theoretical context, and identify gaps the current study addresses."
+        }
+      ]
+    },
+    "tpl-swe": {
+      "title": "Software Engineering & Web",
+      "subject": "Software Engineering",
+      "description": "Essential JavaScript, HTTP, Git, and algorithm concepts for interviews.",
+      "cards": [
+        {
+          "front": "Closure",
+          "back": "A function that retains access to variables from its outer lexical scope even after the outer function has returned."
+        },
+        {
+          "front": "What does HTTP status code 429 indicate?",
+          "back": "Too Many Requests (the client has sent too many requests in a given amount of time)."
+        },
+        {
+          "front": "What is the time complexity of binary search on a sorted array?",
+          "back": "O(log n)",
+          "hint": "Each step halves the search space."
+        },
+        {
+          "front": "```js\nconsole.log(typeof null);\n```\nWhat does this print?",
+          "back": "\"object\" (a historical JavaScript quirk from its first implementation)."
+        },
+        {
+          "front": "What is the difference between HTTP 401 and 403?",
+          "back": "401 Unauthorized means authentication is missing or invalid; 403 Forbidden means the client is authenticated but lacks permission."
+        },
+        {
+          "front": "Idempotency",
+          "back": "An operation that produces the same state whether executed once or multiple times (e.g., HTTP PUT or DELETE)."
+        }
+      ]
+    }
   }
 }

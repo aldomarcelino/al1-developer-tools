@@ -51,7 +51,7 @@
     "dropLabel": "Add images to compress",
     "dropTitle": "Drop images here, paste from clipboard, or browse",
     "dropDesc": "Fast, lossy & lossless compression directly inside your browser. No data leaves your computer.",
-    "dropHint": "Up to 20 images · 30 MB each · 150 MB total · Or press Cmd+V / Ctrl+V anywhere",
+    "dropHint": "Up to 20 images · 30 MB each · 150 MB total · Or press {modifier}+V anywhere",
     "browseImages": "Browse images",
     "samplesAdded": "Three sample images added. Select any image to compare.",
     "trySample": "Try sample batch",

@@ -547,8 +547,15 @@
 }
 
 /* Responsive adjustments */
+@media (max-width: 640px), (pointer: coarse) {
+  .search-trigger-kbd,
+  .search-footer-shortcuts {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
-  .header-search-trigger :is(.search-trigger-text, .search-trigger-kbd) {
+  .header-search-trigger .search-trigger-text {
     display: none;
   }
   .header-search-trigger {
@@ -563,9 +570,6 @@
 
   .search-modal-input {
     font-size: 16px;
-  }
-  .search-footer-shortcuts span {
-    display: none;
   }
 }
 

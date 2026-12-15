@@ -48,7 +48,9 @@ export function exportTasksCsv(
   categories: Category[],
   locale: "en" | "id" = "en"
 ): string {
-  const catMap = new Map(categories.map((c) => [c.id, locale === "id" && c.nameId ? c.nameId : c.name]));
+  const catMap = new Map(
+    categories.map((c) => [c.id, locale === "id" && c.nameId ? c.nameId : c.name])
+  );
   const header = [
     "ID",
     "Title",
@@ -96,14 +98,15 @@ export function studioDimensions(
   pageSize: StudioPageSize,
   orientation: "portrait" | "landscape"
 ): { width: number; height: number; pdfWidthPt: number; pdfHeightPt: number } {
-  const base: Record<StudioPageSize, { w: number; h: number; ptW: number; ptH: number }> = {
-    a4: { w: 1240, h: 1754, ptW: 595.28, ptH: 841.89 },
-    a5: { w: 874, h: 1240, ptW: 419.53, ptH: 595.28 },
-    letter: { w: 1275, h: 1650, ptW: 612, ptH: 792 },
-    square: { w: 1200, h: 1200, ptW: 600, ptH: 600 },
-    portrait_4_5: { w: 1080, h: 1350, ptW: 540, ptH: 675 },
-    wallpaper_9_16: { w: 1080, h: 1920, ptW: 540, ptH: 960 },
-  };
+  const base: Record<StudioPageSize, { w: number; h: number; ptW: number; ptH: number }> =
+    {
+      a4: { w: 1240, h: 1754, ptW: 595.28, ptH: 841.89 },
+      a5: { w: 874, h: 1240, ptW: 419.53, ptH: 595.28 },
+      letter: { w: 1275, h: 1650, ptW: 612, ptH: 792 },
+      square: { w: 1200, h: 1200, ptW: 600, ptH: 600 },
+      portrait_4_5: { w: 1080, h: 1350, ptW: 540, ptH: 675 },
+      wallpaper_9_16: { w: 1080, h: 1920, ptW: 540, ptH: 960 },
+    };
   const entry = base[pageSize];
   const isFixedAspect =
     pageSize === "square" || pageSize === "portrait_4_5" || pageSize === "wallpaper_9_16";
@@ -139,7 +142,9 @@ interface StyleTheme {
 
 function resolveStyleTheme(exp: ExportPreferences): StyleTheme {
   const baseAccent = exp.accentColor || BRAND_COLORS.orange;
-  const baseBg = exp.inkFriendly ? BRAND_COLORS.surface : exp.bgColor || BRAND_COLORS.orange;
+  const baseBg = exp.inkFriendly
+    ? BRAND_COLORS.surface
+    : exp.bgColor || BRAND_COLORS.orange;
   const themes: Record<StudioStyle, Partial<StyleTheme>> = {
     geometric_pop: {
       bg: baseBg,
@@ -258,7 +263,9 @@ export function renderPlannerStudioSvg(
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
   );
-  parts.push(`<rect x="0" y="0" width="${width}" height="${height}" fill="${theme.bg}" />`);
+  parts.push(
+    `<rect x="0" y="0" width="${width}" height="${height}" fill="${theme.bg}" />`
+  );
 
   // Optional geometric decorations
   if (exp.includeDecorations && !exp.inkFriendly) {
@@ -293,7 +300,11 @@ export function renderPlannerStudioSvg(
 
   // Body by layout
   if (exp.layout === "weekly" || exp.layout === "blank") {
-    const days = weekDates(anchorDate, data.preferences.weekStartsOn, data.preferences.showWeekends);
+    const days = weekDates(
+      anchorDate,
+      data.preferences.weekStartsOn,
+      data.preferences.showWeekends
+    );
     const colGap = 14;
     const colW = (contentW - colGap * (days.length - 1)) / days.length;
     const weekStart = days[0];
@@ -380,7 +391,11 @@ export function renderPlannerStudioSvg(
         `<text x="${pad + 16}" y="${ny + 26}" font-family="${theme.fontHeading}" font-size="14" font-weight="700" fill="${theme.ink}">${escapeXml(copy.weeklyNotes)}</text>`
       );
     }
-  } else if (exp.layout === "daily" || exp.layout === "timeblock" || exp.layout === "priorities") {
+  } else if (
+    exp.layout === "daily" ||
+    exp.layout === "timeblock" ||
+    exp.layout === "priorities"
+  ) {
     const leftW = Math.round(contentW * 0.58);
     const rightW = contentW - leftW - 20;
     const rightX = pad + leftW + 20;
@@ -440,7 +455,9 @@ export function renderPlannerStudioSvg(
       parts.push(
         `<rect x="${rightX + 16}" y="${py}" width="${rightW - 32}" height="38" rx="8" fill="${theme.accent2}" fill-opacity="${exp.inkFriendly ? "0.25" : "0.45"}" stroke="${theme.border}" stroke-width="1" />`
       );
-      const label = task ? `${i + 1}. ${truncateText(task.title, 32)}` : `${i + 1}. ________________________`;
+      const label = task
+        ? `${i + 1}. ${truncateText(task.title, 32)}`
+        : `${i + 1}. ________________________`;
       parts.push(
         `<text x="${rightX + 28}" y="${py + 24}" font-family="${theme.fontBody}" font-size="13" font-weight="600" fill="${theme.ink}">${escapeXml(label)}</text>`
       );
@@ -484,9 +501,9 @@ export function renderPlannerStudioSvg(
       expandBlocksInRange(data.blocks, data.exceptions, tasksById, weekStart, weekEnd)
     );
 
-    const dayHeaders = cells.slice(0, 7).map((c) =>
-      formatDateLabel(c.date, locale, { weekday: "short" })
-    );
+    const dayHeaders = cells
+      .slice(0, 7)
+      .map((c) => formatDateLabel(c.date, locale, { weekday: "short" }));
     dayHeaders.forEach((lbl, idx) => {
       parts.push(
         `<text x="${pad + idx * colW + 10}" y="${contentTop + 20}" font-family="${theme.fontHeading}" font-size="13" font-weight="700" fill="${theme.muted}">${escapeXml(lbl)}</text>`

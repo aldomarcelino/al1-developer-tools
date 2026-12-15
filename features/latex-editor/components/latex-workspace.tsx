@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Download, FileCode, Play, Upload, X } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -152,6 +153,8 @@ export function LatexWorkspace() {
     status === "runtimeError" ||
     status === "timeout" ||
     status === "badFile";
+
+  useToolFile("latex-editor", (file) => void openFile(file));
 
   return (
     <section className={`workspace-page page-width ${ui.toolkit}`}>

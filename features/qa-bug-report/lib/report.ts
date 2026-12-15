@@ -158,7 +158,7 @@ export function reportMarkdown(session: Session): string {
             ids
               .map(
                 (id) =>
-                  `${id.kind}: ${id.value} — ${id.source}${id.note ? ` (${id.note})` : ""}`
+                  `${id.kind}: ${id.value} (${id.source})${id.note ? ` (${id.note})` : ""}`
               )
               .join("\n")
           )

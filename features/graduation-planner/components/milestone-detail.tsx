@@ -1,7 +1,10 @@
 import { TextAreaField } from "@/components/ui/text-field";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, LockKeyhole, X, Zap } from "lucide-react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, LockKeyhole, Zap } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import type { Copy } from "../lib/copy-adapter";
 import {
   buildRoadmap,
@@ -13,8 +16,15 @@ import {
 } from "../plan";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field } from "./academic-form";
-import { type RoadmapData, StatusLabel } from "./roadmap";
+import { EligibilityNotice, type RoadmapData, StatusLabel } from "./roadmap";
 import styles from "../planner.module.css";
+
+export type MilestoneDraft = {
+  start?: string;
+  end?: string;
+  notes?: string;
+  useEstimate?: boolean;
+};
 
 export function MilestoneDetail({
   node,
@@ -26,6 +36,8 @@ export function MilestoneDetail({
   onOpen,
   onEdit,
   onSetup,
+  draft,
+  onDraft,
 }: {
   node: RoadNode;
   plan: Plan;
@@ -36,31 +48,52 @@ export function MilestoneDetail({
   onOpen: (id: string) => void;
   onEdit: (id: string, edit: Edit) => boolean;
   onSetup: () => void;
+  draft?: MilestoneDraft;
+  onDraft: (draft?: MilestoneDraft) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-    return () => element?.close();
-  }, []);
+  const formId = useId();
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+  function openRelated(id: string) {
+    dismissSnackbar();
+    onOpen(id);
+  }
   return (
-    <dialog
-      ref={dialog}
-      className={styles.detail}
-      aria-labelledby="planner-node-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={560}
+      className={styles.milestoneDialog}
+      bodyClassName={styles.milestoneBody}
+      title={copy.title(node, plan.config)}
+      footer={
+        node.actionable && (
+          <div className={styles.milestoneActions}>
+            <Snackbar inline snackbar={snackbar} onDismiss={dismissSnackbar} />
+            <ActionButton form={formId} type="submit" variant="primary" disabled={!draft}>
+              {copy.t("saveDatesNotes")}
+            </ActionButton>
+          </div>
+        )
+      }
     >
       <DetailContent
         key={node.id}
-        {...{ node, plan, data, copy, today, onClose, onOpen, onEdit, onSetup }}
+        {...{
+          node,
+          plan,
+          data,
+          copy,
+          today,
+          onEdit,
+          onSetup,
+          draft,
+          onDraft,
+          formId,
+          showSnackbar,
+        }}
+        onOpen={openRelated}
       />
-    </dialog>
+    </ModalDialog>
   );
 }
 
@@ -70,32 +103,52 @@ function DetailContent({
   data,
   copy,
   today,
-  onClose,
   onOpen,
   onEdit,
   onSetup,
+  draft,
+  onDraft,
+  formId,
+  showSnackbar,
 }: {
   node: RoadNode;
   plan: Plan;
   data: RoadmapData;
   copy: Copy;
   today: string;
-  onClose: () => void;
   onOpen: (id: string) => void;
   onEdit: (id: string, edit: Edit) => boolean;
   onSetup: () => void;
+  draft?: MilestoneDraft;
+  onDraft: (draft?: MilestoneDraft) => void;
+  formId: string;
+  showSnackbar: ReturnType<typeof useSnackbar>["showSnackbar"];
 }) {
   const { t, title, description, date, days, unit, year } = copy;
   const old = plan.edits[node.id] ?? {};
-  const [start, setStart] = useState(node.start ?? "");
-  const [end, setEnd] = useState(node.end ?? "");
-  const [notes, setNotes] = useState(old.notes ?? "");
-  const [feedback, setFeedback] = useState<"dateError" | "saved" | "storageError" | null>(
-    null
-  );
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    heading.current?.focus();
+  const estimate = draft?.useEstimate
+    ? buildRoadmap(
+        {
+          ...plan,
+          edits: {
+            ...plan.edits,
+            [node.id]: { ...old, start: undefined, end: undefined },
+          },
+        },
+        today
+      )?.byId.get(node.id)
+    : node;
+  const start = draft?.start ?? estimate?.start ?? "";
+  const end = draft?.end ?? estimate?.end ?? "";
+  const notes = draft?.notes ?? old.notes ?? "";
+  const [invalidDates, setInvalidDates] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
+  const dates = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = content.current;
+    if (!element?.closest("dialog[open]")) return;
+    element.parentElement?.scrollTo(0, 0);
+    element.focus({ preventScroll: true });
   }, []);
   const incoming = data.edges.filter(
     ({ target, source }) =>
@@ -117,29 +170,155 @@ function DetailContent({
     </ul>
   );
 
-  function save(edit: Edit) {
-    setFeedback(onEdit(node.id, edit) ? "saved" : "storageError");
+  function save(edit: Edit, status = false) {
+    if (!onEdit(node.id, edit)) {
+      showSnackbar(t("saveError"), "error");
+      return;
+    }
+    if (!status) onDraft(undefined);
+    showSnackbar(t(status ? "statusSaved" : "saved"), "success");
+  }
+
+  function changeDate(field: "start" | "end", value: string) {
+    const next = { ...draft };
+    const original = field === "start" ? estimate?.start : estimate?.end;
+    if (value === (original ?? "")) delete next[field];
+    else next[field] = value;
+    onDraft(Object.keys(next).length ? next : undefined);
+    setInvalidDates(false);
   }
 
   return (
-    <div className={styles.detailContent}>
+    <div
+      className={styles.detailContent}
+      ref={content}
+      tabIndex={-1}
+      aria-label={title(node, plan.config)}
+    >
       <div className={styles.detailTop}>
-        <span className={styles.eyebrow}>{t("details")}</span>
-        <ActionButton iconOnly aria-label={t("close")} onClick={onClose}>
-          <X />
-        </ActionButton>
+        {node.type !== "start" && node.type !== "semester" && (
+          <StatusLabel status={node.status} copy={copy} />
+        )}
       </div>
-      <h2 tabIndex={-1} ref={heading} id="planner-node-title">
-        {title(node, plan.config)}
-      </h2>
-      {node.type !== "start" && node.type !== "semester" && (
-        <StatusLabel status={node.status} copy={copy} />
+      {node.actionable && (
+        <section className={styles.detailSection} aria-label={t("status")}>
+          <div className={styles.actions}>
+            {node.canStart && old.status !== "started" && old.status !== "done" && (
+              <ActionButton
+                onClick={() =>
+                  save({ ...old, status: "started", completedOn: undefined }, true)
+                }
+              >
+                <Zap /> {t("markStarted")}
+              </ActionButton>
+            )}
+            {node.canStart && old.status !== "done" && (
+              <ActionButton
+                variant="primary"
+                onClick={() => save({ ...old, status: "done", completedOn: today }, true)}
+              >
+                <Check /> {t("markDone")}
+              </ActionButton>
+            )}
+            {old.status && old.status !== "idle" && (
+              <ActionButton
+                variant="ghost"
+                onClick={() =>
+                  save({ ...old, status: "idle", completedOn: undefined }, true)
+                }
+              >
+                {t("reset")}
+              </ActionButton>
+            )}
+          </div>
+          <p className={styles.detailHint}>
+            {t(
+              node.canStart || old.status === "done" ? "statusHelp" : "milestoneWaiting"
+            )}
+          </p>
+        </section>
       )}
       {description(node) && <p>{description(node)}</p>}
+      {node.optional && <p className={styles.notice}>{t("optionalPrepHelp")}</p>}
+      {node.id === "eligibility" && (
+        <>
+          <EligibilityNotice {...{ data, plan, copy }} />
+          {plan.config.eligibilityMode !== "unconfirmed" && (
+            <dl className={styles.detailFacts}>
+              {plan.config.earliestSemester !== null && (
+                <div>
+                  <dt>{t("earliestSemester")}</dt>
+                  <dd>
+                    {t("semester")} {plan.config.earliestSemester}
+                  </dd>
+                </div>
+              )}
+              {plan.config.minimum !== null && (
+                <div>
+                  <dt>{t("minimum")}</dt>
+                  <dd>
+                    {plan.config.completed}/{plan.config.minimum} {unit}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </>
+      )}
+      {node.id === "credits" && (
+        <p className={styles.notice}>
+          {plan.config.completed}/{plan.config.total} {unit}
+        </p>
+      )}
+      {node.status === "confirm" &&
+        !["pathway", "eligibility", "custom-setup"].includes(node.id) && (
+          <p className={styles.notice}>{t("confirmHelp")}</p>
+        )}
+      {node.blockers.length > 0 && (
+        <section className={styles.warning}>
+          <h3>
+            <LockKeyhole size={15} aria-hidden="true" /> {t("blocks")}
+          </h3>
+          {node.inconsistent && <p>{t("inconsistent")}</p>}
+          {links(node.blockers)}
+        </section>
+      )}
+      {node.conflicts.length > 0 && (
+        <section className={styles.warning}>
+          <h3>{t("conflict")}</h3>
+          <p>{t("projectionBlocked")}</p>
+          {links(node.conflicts)}
+        </section>
+      )}
+      {["pathway", "credits", "eligibility", "custom-setup"].includes(node.id) && (
+        <ActionButton onClick={onSetup}>
+          {t("settings")} <ArrowUpRight />
+        </ActionButton>
+      )}
+      {incoming.length > 0 && (
+        <section>
+          <h3>{t("prerequisites")}</h3>
+          {(["required", "suggested", "parallel"] as const).map((kind) => {
+            const items = incoming.filter((edge) => edge.kind === kind);
+            return (
+              items.length > 0 && (
+                <div key={kind}>
+                  <small>{t(kind)}</small>
+                  {links(items.map(({ source }) => source))}
+                </div>
+              )
+            );
+          })}
+        </section>
+      )}
       <dl className={styles.detailFacts}>
         <div>
           <dt>{t("semester")}</dt>
-          <dd>{node.semester}</dd>
+          <dd>
+            {node.start || node.type === "start" || node.type === "semester"
+              ? node.semester
+              : t("unscheduled")}
+          </dd>
         </div>
         {node.type === "start" && (
           <>
@@ -187,171 +366,99 @@ function DetailContent({
           </div>
         )}
       </dl>
-      {node.id === "minimum" && (
-        <p className={styles.notice}>
-          {t("required")} {plan.config.minimum} {unit} · {t("completed")}{" "}
-          {plan.config.completed} · {t("remaining")}{" "}
-          {Math.max(0, (plan.config.minimum ?? 0) - plan.config.completed)}
-        </p>
-      )}
-      {node.id === "credits" && (
-        <p className={styles.notice}>
-          {plan.config.completed}/{plan.config.total} {unit}
-        </p>
-      )}
-      {node.status === "confirm" && node.id !== "pathway" && (
-        <p className={styles.notice}>{t("confirmHelp")}</p>
-      )}
-      {node.id === "registration" &&
-        plan.config.minimum === null &&
-        node.status !== "confirm" && <p className={styles.notice}>{t("confirmHelp")}</p>}
-      {node.blockers.length > 0 && (
-        <section className={styles.warning}>
-          <h3>
-            <LockKeyhole size={15} aria-hidden="true" /> {t("blocks")}
-          </h3>
-          {node.inconsistent && <p>{t("inconsistent")}</p>}
-          {links(node.blockers)}
-        </section>
-      )}
-      {node.conflicts.length > 0 && (
-        <section className={styles.warning}>
-          <h3>{t("conflict")}</h3>
-          <p>{t("conflictHelp")}</p>
-          {links(node.conflicts)}
-        </section>
-      )}
       {node.actionable && (
         <form
+          id={formId}
           className={styles.detailForm}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            if (!isDate(start) || !isDate(end) || end < start) {
-              setFeedback("dateError");
+            if (!draft) return;
+            const manualDates = draft.start !== undefined || draft.end !== undefined;
+            if (manualDates && (!isDate(start) || !isDate(end) || end < start)) {
+              setInvalidDates(true);
+              requestAnimationFrame(() =>
+                dates.current
+                  ?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')
+                  ?.focus()
+              );
               return;
             }
-            const dateChanged = node.locked || node.start !== start || node.end !== end;
             save({
               ...old,
-              start: dateChanged ? start : undefined,
-              end: dateChanged ? end : undefined,
+              start: manualDates ? start : draft.useEstimate ? undefined : old.start,
+              end: manualDates ? end : draft.useEstimate ? undefined : old.end,
               notes,
             });
           }}
         >
-          <div className={styles.actions}>
-            {old.status !== "started" && old.status !== "done" && (
-              <ActionButton
-                onClick={() =>
-                  save({ ...old, status: "started", completedOn: undefined })
-                }
-              >
-                <Zap />
-                {t("markStarted")}
-              </ActionButton>
-            )}
-            {old.status !== "done" && (
-              <ActionButton
-                variant="primary"
-                onClick={() =>
-                  save({
-                    ...old,
-                    start: node.start,
-                    end: node.end,
-                    status: "done",
-                    completedOn: today,
-                  })
-                }
-              >
-                <Check />
-                {t("markDone")}
-              </ActionButton>
-            )}
-            {old.status && old.status !== "idle" && (
-              <ActionButton
-                variant="ghost"
-                onClick={() => save({ ...old, status: "idle", completedOn: undefined })}
-              >
-                {t("reset")}
-              </ActionButton>
-            )}
+          <div className={styles.detailSection}>
+            <h3>{t("datesNotes")}</h3>
+            <p className={styles.detailHint}>
+              {t(draft ? "milestoneDraft" : "datesNotesHelp")}
+            </p>
           </div>
-          <div className={styles.fields}>
+          <div className={styles.fields} ref={dates}>
             <DatePicker
               label={t("startDate")}
               locale={copy.locale}
               value={start}
+              error={invalidDates && !isDate(start) ? t("dateError") : undefined}
               min="1900-01-01"
               max="2500-12-31"
-              onChange={setStart}
+              onChange={(value) => changeDate("start", value)}
             />
             <DatePicker
               label={t("endDate")}
               locale={copy.locale}
               value={end}
+              error={invalidDates && isDate(start) ? t("dateError") : undefined}
               min={isDate(start) ? start : "1900-01-01"}
               max="2500-12-31"
-              onChange={setEnd}
+              onChange={(value) => changeDate("end", value)}
             />
           </div>
+          {node.locked && !draft?.useEstimate && (
+            <ActionButton
+              className={styles.estimateButton}
+              variant="ghost"
+              onClick={() => {
+                const next: MilestoneDraft = { useEstimate: true };
+                if (draft?.notes !== undefined) next.notes = draft.notes;
+                onDraft(next);
+                setInvalidDates(false);
+              }}
+            >
+              {t("estimateDates")}
+            </ActionButton>
+          )}
           <Field label={t("notes")}>
             <TextAreaField
               rows={3}
               maxLength={2000}
               value={notes}
-              onChange={(event) => setNotes(event.target.value)}
+              onChange={(event) => {
+                const next = { ...draft };
+                if (event.target.value === (old.notes ?? "")) delete next.notes;
+                else next.notes = event.target.value;
+                onDraft(Object.keys(next).length ? next : undefined);
+              }}
               standalone
             />
           </Field>
-          <div className={styles.actions}>
-            <ActionButton type="submit">{t("save")}</ActionButton>
-            {node.locked && (
-              <ActionButton
-                variant="ghost"
-                onClick={() => {
-                  const updated = { ...old, start: undefined, end: undefined, notes };
-                  const result = onEdit(node.id, updated);
-                  const recalculated = buildWithoutLocks(plan, node.id, updated, today);
-                  setStart(recalculated?.start ?? "");
-                  setEnd(recalculated?.end ?? "");
-                  setFeedback(result ? "saved" : "storageError");
-                }}
-              >
-                {t("estimateDates")}
-              </ActionButton>
-            )}
-          </div>
-          {feedback && (
-            <p
-              className={feedback === "saved" ? styles.notice : styles.error}
-              role={feedback === "dateError" ? "alert" : "status"}
+          {draft && (
+            <ActionButton
+              className={styles.estimateButton}
+              variant="ghost"
+              onClick={() => {
+                onDraft(undefined);
+                setInvalidDates(false);
+              }}
             >
-              {t(feedback)}
-            </p>
+              {t("discardDraft")}
+            </ActionButton>
           )}
         </form>
-      )}
-      {["pathway", "credits", "minimum"].includes(node.id) && (
-        <ActionButton onClick={onSetup}>
-          {t("settings")} <ArrowUpRight />
-        </ActionButton>
-      )}
-      {incoming.length > 0 && (
-        <section>
-          <h3>{t("prerequisites")}</h3>
-          {(["required", "suggested", "parallel"] as const).map((kind) => {
-            const items = incoming.filter((edge) => edge.kind === kind);
-            return (
-              items.length > 0 && (
-                <div key={kind}>
-                  <small>{t(kind)}</small>
-                  {links(items.map(({ source }) => source))}
-                </div>
-              )
-            );
-          })}
-        </section>
       )}
       {outgoing.length > 0 && (
         <section>
@@ -360,11 +467,5 @@ function DetailContent({
         </section>
       )}
     </div>
-  );
-}
-
-function buildWithoutLocks(plan: Plan, id: string, edit: Edit, today: string) {
-  return buildRoadmap({ ...plan, edits: { ...plan.edits, [id]: edit } }, today)?.byId.get(
-    id
   );
 }

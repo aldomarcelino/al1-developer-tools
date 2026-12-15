@@ -1,3 +1,4 @@
+import { deleteTrackerApplications } from "../../../lib/browser/delete-workspace-items.ts";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   SUBMITTED_STAGES,
@@ -166,7 +167,8 @@ export function createApplication(
     id: createId("hist"),
     applicationId: application.id,
     toStage: stage,
-    changedAt: appliedDate && isSubmittedStage(stage) ? `${appliedDate}T09:00:00.000Z` : nowIso,
+    changedAt:
+      appliedDate && isSubmittedStage(stage) ? `${appliedDate}T09:00:00.000Z` : nowIso,
   };
 
   return {
@@ -238,7 +240,9 @@ export function moveApplicationStage(
 
   return {
     ...store,
-    applications: store.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+    applications: store.applications.map((a) =>
+      a.id === applicationId ? updatedApp : a
+    ),
     stageHistory: nextHistory,
   };
 }
@@ -293,7 +297,9 @@ export function updateApplication(
 
   return {
     ...nextStore,
-    applications: nextStore.applications.map((a) => (a.id === applicationId ? updated : a)),
+    applications: nextStore.applications.map((a) =>
+      a.id === applicationId ? updated : a
+    ),
   };
 }
 
@@ -361,14 +367,11 @@ export function bulkChangeStage(
   );
 }
 
-export function deleteApplication(store: TrackerStoreData, applicationId: string): TrackerStoreData {
-  return {
-    ...store,
-    applications: store.applications.filter((a) => a.id !== applicationId),
-    stageHistory: store.stageHistory.filter((h) => h.applicationId !== applicationId),
-    events: store.events.filter((e) => e.applicationId !== applicationId),
-    tasks: store.tasks.filter((t) => t.applicationId !== applicationId),
-  };
+export function deleteApplication(
+  store: TrackerStoreData,
+  applicationId: string
+): TrackerStoreData {
+  return deleteTrackerApplications(store, new Set([applicationId]));
 }
 
 export function addManualHistoryEntry(
@@ -401,7 +404,10 @@ export function updateHistoryEntry(
   };
 }
 
-export function deleteHistoryEntry(store: TrackerStoreData, historyId: string): TrackerStoreData {
+export function deleteHistoryEntry(
+  store: TrackerStoreData,
+  historyId: string
+): TrackerStoreData {
   return {
     ...store,
     stageHistory: store.stageHistory.filter((h) => h.id !== historyId),
@@ -445,7 +451,10 @@ export function upsertRecruitmentEvent(
   };
 }
 
-export function deleteRecruitmentEvent(store: TrackerStoreData, eventId: string): TrackerStoreData {
+export function deleteRecruitmentEvent(
+  store: TrackerStoreData,
+  eventId: string
+): TrackerStoreData {
   return {
     ...store,
     events: store.events.filter((e) => e.id !== eventId),
@@ -473,14 +482,22 @@ export function addPreparationTask(
   };
 }
 
-export function togglePreparationTask(store: TrackerStoreData, taskId: string): TrackerStoreData {
+export function togglePreparationTask(
+  store: TrackerStoreData,
+  taskId: string
+): TrackerStoreData {
   return {
     ...store,
-    tasks: store.tasks.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t)),
+    tasks: store.tasks.map((t) =>
+      t.id === taskId ? { ...t, completed: !t.completed } : t
+    ),
   };
 }
 
-export function deletePreparationTask(store: TrackerStoreData, taskId: string): TrackerStoreData {
+export function deletePreparationTask(
+  store: TrackerStoreData,
+  taskId: string
+): TrackerStoreData {
   return {
     ...store,
     tasks: store.tasks.filter((t) => t.id !== taskId),
@@ -534,7 +551,8 @@ export function markFollowUpCompleted(
       {
         id: createId("hist"),
         applicationId,
-        toStage: store.applications.find((a) => a.id === applicationId)?.stage ?? "applied",
+        toStage:
+          store.applications.find((a) => a.id === applicationId)?.stage ?? "applied",
         changedAt: nowIso,
         note: "Follow-up completed",
         isManual: true,

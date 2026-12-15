@@ -1,22 +1,34 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { deletePlannerTasks } from "@/lib/browser/delete-workspace-items";
 import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ArrowLeft,
   BarChart3,
-  CalendarCheck2,
   ChevronLeft,
   ChevronRight,
   LayoutTemplate,
   PanelLeft,
   PanelRight,
+  PanelRightOpen,
   Plus,
   Printer,
   Search,
   Settings2,
-  Sparkles,
+  X,
 } from "lucide-react";
-import { ToolFaq } from "@/components/cummon/tool-faq";
-import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -53,6 +65,7 @@ import { AgendaView } from "./agenda-view";
 import { OnboardingHero } from "./empty-state";
 import { LeftSidebar } from "./left-sidebar";
 import { MonthlyView } from "./monthly-view";
+import { PlannerLanding } from "./planner-landing";
 import { QuickAddModal } from "./quick-add-modal";
 import { RightSidebar } from "./right-sidebar";
 import { SettingsModal } from "./settings-modal";
@@ -73,9 +86,34 @@ const InsightsModal = lazy(() =>
   import("./insights-modal").then((m) => ({ default: m.InsightsModal }))
 );
 
-export function PlannerWorkspace() {
+const VALID_VIEWS = new Set<PlannerView>(["daily", "weekly", "monthly", "agenda"]);
+
+function parsePlannerView(value: string | null): PlannerView | null {
+  return value && VALID_VIEWS.has(value as PlannerView) ? (value as PlannerView) : null;
+}
+
+function parsePlainDateParam(value: string | null): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = parsePlainDate(value);
+  const normalized = `${String(parsed.year).padStart(4, "0")}-${String(parsed.month).padStart(2, "0")}-${String(parsed.day).padStart(2, "0")}`;
+  return normalized === value ? value : null;
+}
+
+function syncWorkspaceParams(view: PlannerView, date: string) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("view", view);
+  if (date) url.searchParams.set("date", date);
+  else url.searchParams.delete("date");
+  if (url.href !== window.location.href) {
+    window.history.replaceState(null, "", url);
+  }
+}
+
+export function PlannerWorkspace({ children }: { children?: ReactNode }) {
   const { locale, t: i18n } = useI18n();
   const t = i18n.planner;
+  const modifier = useShortcutModifier();
 
   const {
     data,
@@ -91,12 +129,18 @@ export function PlannerWorkspace() {
     clearAllData,
   } = usePlannerStore(locale);
 
+  const [inWorkspace, setInWorkspace] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const previousMode = useRef(false);
+
   const todayStr = useMemo(
     () => todayPlainDate(data.preferences.timeZone),
     [data.preferences.timeZone]
   );
   const [anchorDate, setAnchorDate] = useState(todayStr);
+  const [viewOverride, setViewOverride] = useState<PlannerView | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 250);
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterPriority, setFilterPriority] = useState<Priority | "all">("all");
   const [filterStatus, setFilterStatus] = useState<TaskStatus | "all" | "overdue">("all");
@@ -117,17 +161,111 @@ export function PlannerWorkspace() {
   const [mobileDrawer, setMobileDrawer] = useState<"none" | "left" | "right">("none");
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const view = data.preferences.preferredView;
+  const view = viewOverride ?? data.preferences.preferredView;
 
-  const setView = (nextView: PlannerView) => {
-    update((prev) => ({
-      ...prev,
-      preferences: { ...prev.preferences, preferredView: nextView },
-    }));
-  };
-
-  // Global keyboard shortcuts
   useEffect(() => {
+    const readMode = () => {
+      const edit = window.location.hash === "#edit";
+      const params = new URLSearchParams(window.location.search);
+      const urlView = edit ? parsePlannerView(params.get("view")) : null;
+      const urlDate = edit ? parsePlainDateParam(params.get("date")) : null;
+      setInWorkspace(edit);
+      setViewOverride(urlView);
+      if (urlDate) setAnchorDate(urlDate);
+    };
+    readMode();
+    window.addEventListener("hashchange", readMode);
+    window.addEventListener("popstate", readMode);
+    return () => {
+      window.removeEventListener("hashchange", readMode);
+      window.removeEventListener("popstate", readMode);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (previousMode.current === inWorkspace) return;
+    previousMode.current = inWorkspace;
+    pageRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [inWorkspace]);
+
+  const setView = useCallback(
+    (nextView: PlannerView) => {
+      setViewOverride(nextView);
+      if (inWorkspace) {
+        syncWorkspaceParams(nextView, anchorDate);
+      }
+      update((prev) => ({
+        ...prev,
+        preferences: { ...prev.preferences, preferredView: nextView },
+      }));
+    },
+    [anchorDate, inWorkspace, update]
+  );
+
+  const selectAnchorDate = useCallback(
+    (nextDateOrUpdater: string | ((prev: string) => string)) => {
+      setAnchorDate((prev) => {
+        const next =
+          typeof nextDateOrUpdater === "function"
+            ? nextDateOrUpdater(prev)
+            : nextDateOrUpdater;
+        if (inWorkspace) {
+          syncWorkspaceParams(view, next);
+        }
+        return next;
+      });
+    },
+    [inWorkspace, view]
+  );
+
+  const openWorkspace = useCallback(
+    (options?: { templates?: boolean; sample?: boolean }) => {
+      const url = new URL(window.location.href);
+      url.hash = "edit";
+      url.searchParams.set("view", view);
+      url.searchParams.set("date", anchorDate);
+      if (url.href !== window.location.href) {
+        window.history.pushState(null, "", url);
+      }
+      setInWorkspace(true);
+      if (options?.sample) enterDemoMode();
+      if (options?.templates) setShowTemplates(true);
+    },
+    [anchorDate, enterDemoMode, view]
+  );
+
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("planner", (file, mode) => {
+    setStagedFile(stageToolFile(file, mode));
+    openWorkspace();
+    setShowSettings(true);
+  });
+
+  const closeWorkspace = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.searchParams.delete("view");
+    url.searchParams.delete("date");
+    if (url.href !== window.location.href) {
+      window.history.replaceState(null, "", url);
+    }
+    setInWorkspace(false);
+    setMobileDrawer("none");
+    setShowQuickAdd(false);
+    setEditingTask(null);
+    setShowNewTaskModal(false);
+    setEditingOcc(null);
+    setNewBlockSlot(null);
+    setShowStudio(false);
+    setShowTemplates(false);
+    setShowInsights(false);
+    setShowSettings(false);
+  }, []);
+
+  // Global keyboard shortcuts (workspace mode only)
+  useEffect(() => {
+    if (!inWorkspace) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
       if (mobileDrawer !== "none") return;
@@ -166,7 +304,7 @@ export function PlannerWorkspace() {
         setShowQuickAdd(true);
       } else if (key === "t") {
         e.preventDefault();
-        setAnchorDate(todayStr);
+        selectAnchorDate(todayStr);
       } else if (key === "d") {
         e.preventDefault();
         setView("daily");
@@ -183,7 +321,7 @@ export function PlannerWorkspace() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [inWorkspace, mobileDrawer, selectAnchorDate, setView, todayStr]);
 
   // Visible date range for recurrence expansion
   const [rangeStart, rangeEnd] = useMemo(() => {
@@ -210,7 +348,7 @@ export function PlannerWorkspace() {
     [data.categories]
   );
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const normalizedQuery = debouncedSearchQuery.trim().toLowerCase();
 
   const filteredTasks = useMemo(() => {
     return data.tasks.filter((tk) => {
@@ -242,7 +380,15 @@ export function PlannerWorkspace() {
         o.notes.toLowerCase().includes(normalizedQuery)
       );
     });
-  }, [data.blocks, data.exceptions, normalizedQuery, rangeEnd, rangeStart, tasksById, visibleCatIds]);
+  }, [
+    data.blocks,
+    data.exceptions,
+    normalizedQuery,
+    rangeEnd,
+    rangeStart,
+    tasksById,
+    visibleCatIds,
+  ]);
 
   const scheduledDatesSet = useMemo(() => {
     const set = new Set<string>();
@@ -280,14 +426,13 @@ export function PlannerWorkspace() {
   );
 
   const navigateStep = (dir: -1 | 1) => {
-    if (view === "daily") setAnchorDate((d) => addDays(d, dir));
-    else if (view === "weekly") setAnchorDate((d) => addDays(d, dir * 7));
-    else if (view === "monthly") setAnchorDate((d) => addMonths(d, dir));
+    if (view === "daily") selectAnchorDate((d) => addDays(d, dir));
+    else if (view === "weekly") selectAnchorDate((d) => addDays(d, dir * 7));
+    else if (view === "monthly") selectAnchorDate((d) => addMonths(d, dir));
   };
 
   const handleToggleTask = (task: PlannerTask) => {
-    const nextStatus: TaskStatus =
-      task.status === "completed" ? "todo" : "completed";
+    const nextStatus: TaskStatus = task.status === "completed" ? "todo" : "completed";
     update(
       (prev) => ({
         ...prev,
@@ -403,7 +548,8 @@ export function PlannerWorkspace() {
         parentId: occ.blockId,
         targetType: "block" as const,
         occurrenceDate: occ.originalDate,
-        action: (nextStatus === "completed" ? "completed" : "modified") as "completed" | "modified",
+        action: (nextStatus === "completed" ? "completed" : "modified") as
+          "completed" | "modified",
         overrideStatus: nextStatus,
       };
       const exceptions = [...prev.exceptions];
@@ -538,7 +684,7 @@ export function PlannerWorkspace() {
             });
 
   const selectSidebarDate = (date: string) => {
-    setAnchorDate(date);
+    selectAnchorDate(date);
     setMobileDrawer("none");
   };
 
@@ -565,9 +711,7 @@ export function PlannerWorkspace() {
           tasks: [newTask({ title, dueDate: null }), ...prev.tasks],
         }))
       }
-      onScheduleTask={(tk) =>
-        handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
-      }
+      onScheduleTask={(tk) => handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)}
       onEditTask={editSidebarTask}
       onToggleCategory={(catId) =>
         update((prev) => ({
@@ -632,10 +776,10 @@ export function PlannerWorkspace() {
           tasks: [task, ...prev.tasks],
           dailyPriorities: {
             ...prev.dailyPriorities,
-            [anchorDate]: [
-              ...(prev.dailyPriorities[anchorDate] ?? []),
-              task.id,
-            ].slice(0, 3),
+            [anchorDate]: [...(prev.dailyPriorities[anchorDate] ?? []), task.id].slice(
+              0,
+              3
+            ),
           },
         }));
       }}
@@ -654,506 +798,561 @@ export function PlannerWorkspace() {
           },
         }))
       }
-      onScheduleTask={(tk) =>
-        handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)
-      }
+      onScheduleTask={(tk) => handleScheduleTaskOnSlot(tk.id, anchorDate, 9 * 60)}
     />
   );
 
-  return (
-    <div className={`${shared.shell} page-width ${styles.shell}`}>
-      <ToolHeader
-        title={t.dailyWeeklyPlanner}
-        toolSlug="planner"
-        icon={<CalendarCheck2 size={22} />}
-      />
+  const hasUserData = data.tasks.length > 0 || data.blocks.length > 0;
+  const pageClass = `workspace-page page-width ${shared.toolkit} ${styles.shell}`;
 
-      {isDemoMode && (
-        <Alert
-          size="sm"
-          title={t.samplePlanner}
-          action={
-            <ActionButton size="sm" onClick={exitDemoMode}>
-              {t.exitSampleMode}
-            </ActionButton>
-          }
-        >
-          {t.changesHereAreKeptSeparate}
-        </Alert>
-      )}
-
-      {storageError && (
-        <Alert variant="warning" title={t.localStorage}>
-          {storageError}
-        </Alert>
-      )}
-
-      <div className={styles.topbar}>
-        <div className={styles.toolbarRow}>
-          <SegmentedTabs<PlannerView>
-            value={view}
-            onChange={setView}
-            idPrefix="planner"
-            ariaLabel={t.plannerViews}
-            className={styles.viewTabs}
-            size="sm"
-            mobileSize="xs"
-            options={[
-              { value: "daily", label: t.daily },
-              { value: "weekly", label: t.weekly },
-              { value: "monthly", label: t.monthly },
-              { value: "agenda", label: t.agenda },
-            ]}
+  if (!inWorkspace) {
+    return (
+      <>
+        <div className={pageClass} ref={pageRef} tabIndex={-1}>
+          <PlannerLanding
+            t={t}
+            ready={status === "ready"}
+            hasData={hasUserData}
+            onStart={() => openWorkspace()}
+            onOpenTemplates={() => openWorkspace({ templates: true })}
+            onTrySample={() => openWorkspace({ sample: true })}
           />
+        </div>
+        {children}
+      </>
+    );
+  }
 
-          <div className={styles.toolbarPrimary}>
-            <div className={styles.searchField}>
-              <Search size={16} aria-hidden="true" />
-              <TextField
-                ref={searchInputRef}
-                type="search"
-                className={styles.searchInput}
-                placeholder={t.searchPlanner}
-                aria-label={t.searchTasksAndEvents}
-                aria-keyshortcuts="Meta+K Control+K"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+  return (
+    <div
+      className={`${pageClass} ${styles.workspaceFull}`}
+      ref={pageRef}
+      tabIndex={-1}
+      role="region"
+      aria-label={t.dailyWeeklyPlanner}
+    >
+      <div className={styles.fullShell}>
+        {isDemoMode && (
+          <Alert
+            size="sm"
+            title={t.samplePlanner}
+            action={
+              <ActionButton size="sm" onClick={exitDemoMode}>
+                {t.exitSampleMode}
+              </ActionButton>
+            }
+          >
+            {t.changesHereAreKeptSeparate}
+          </Alert>
+        )}
+
+        {storageError && (
+          <Alert variant="warning" title={t.localStorage}>
+            {storageError}
+          </Alert>
+        )}
+
+        <div className={styles.topbar}>
+          <div className={styles.toolbarRow}>
+            <div className={styles.topbarLead}>
+              <ActionButton
+                size="sm"
+                variant="ghost"
+                iconOnly
+                aria-label={t.back}
+                title={t.back}
+                onClick={closeWorkspace}
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+              </ActionButton>
+              <SegmentedTabs<PlannerView>
+                value={view}
+                onChange={setView}
+                idPrefix="planner"
+                ariaLabel={t.plannerViews}
+                className={styles.viewTabs}
+                size="sm"
+                mobileSize="xs"
+                options={[
+                  { value: "daily", label: t.daily },
+                  { value: "weekly", label: t.weekly },
+                  { value: "monthly", label: t.monthly },
+                  { value: "agenda", label: t.agenda },
+                ]}
               />
             </div>
-            <ActionButton variant="primary" onClick={() => setShowQuickAdd(true)}>
-              <Plus size={16} aria-hidden="true" />
-              {t.quickAddButton}
-            </ActionButton>
-          </div>
-        </div>
 
-        <div className={styles.toolbarContext}>
-          <div className={styles.toolbarDate}>
-            <h2 className={styles.dateHeading}>{headingDateText}</h2>
-            {view !== "agenda" && (
-              <div
-                className={styles.toolbarGroup}
-                role="group"
-                aria-label={t.dateNavigation}
-              >
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  aria-label={t.previous}
-                  onClick={() => navigateStep(-1)}
-                >
-                  <ChevronLeft size={16} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  aria-label={t.next}
-                  onClick={() => navigateStep(1)}
-                >
-                  <ChevronRight size={16} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton size="sm" onClick={() => setAnchorDate(todayStr)}>
-                  {t.todayButton}
-                </ActionButton>
+            <div className={styles.toolbarPrimary}>
+              <div className={styles.searchField}>
+                <Search size={15} aria-hidden="true" className={styles.searchIcon} />
+                <TextField
+                  ref={searchInputRef}
+                  type="text"
+                  className={styles.searchInput}
+                  placeholder={t.searchPlanner}
+                  aria-label={t.searchTasksAndEvents}
+                  aria-keyshortcuts={modifier === "⌘" ? "Meta+K" : "Control+K"}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className={styles.searchClearBtn}
+                    aria-label={t.clearSearch}
+                    onClick={() => {
+                      setSearchQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
               </div>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                onClick={() => setShowQuickAdd(true)}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {t.quickAddButton}
+              </ActionButton>
+            </div>
+          </div>
+
+          <div className={styles.toolbarContext}>
+            <div className={styles.toolbarDate}>
+              <h2 className={styles.dateHeading}>{headingDateText}</h2>
+              {view !== "agenda" && (
+                <div
+                  className={styles.toolbarGroup}
+                  role="group"
+                  aria-label={t.dateNavigation}
+                >
+                  <ActionButton
+                    size="sm"
+                    iconOnly
+                    aria-label={t.previous}
+                    onClick={() => navigateStep(-1)}
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </ActionButton>
+                  <ActionButton size="sm" onClick={() => selectAnchorDate(todayStr)}>
+                    {t.todayButton}
+                  </ActionButton>
+                  <ActionButton
+                    size="sm"
+                    iconOnly
+                    aria-label={t.next}
+                    onClick={() => navigateStep(1)}
+                  >
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </ActionButton>
+                </div>
+              )}
+            </div>
+
+            <div
+              className={styles.toolbarActions}
+              role="group"
+              aria-label={t.plannerActions}
+            >
+              <ActionButton size="sm" onClick={() => setShowTemplates(true)}>
+                <LayoutTemplate size={15} aria-hidden="true" />
+                <span className={styles.actionLabel}>{t.templates}</span>
+              </ActionButton>
+              <ActionButton size="sm" onClick={() => setShowInsights(true)}>
+                <BarChart3 size={15} aria-hidden="true" />
+                <span className={styles.actionLabel}>{t.insights}</span>
+              </ActionButton>
+              <span className={styles.toolbarDivider} aria-hidden="true" />
+              <ActionButton
+                size="sm"
+                iconOnly
+                aria-label={t.printStudio}
+                onClick={() => setShowStudio(true)}
+              >
+                <Printer size={16} aria-hidden="true" />
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                iconOnly
+                aria-label={t.settings}
+                onClick={() => setShowSettings(true)}
+              >
+                <Settings2 size={16} aria-hidden="true" />
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                iconOnly
+                active={data.preferences.leftSidebarOpen}
+                className={styles.leftSidebarDesktop}
+                aria-label={t.inboxCategories}
+                aria-pressed={data.preferences.leftSidebarOpen}
+                onClick={() =>
+                  update((prev) => ({
+                    ...prev,
+                    preferences: {
+                      ...prev.preferences,
+                      leftSidebarOpen: !prev.preferences.leftSidebarOpen,
+                    },
+                  }))
+                }
+              >
+                <PanelLeft size={16} aria-hidden="true" />
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                iconOnly
+                active={data.preferences.rightSidebarOpen}
+                className={styles.rightSidebarDesktop}
+                aria-label={t.prioritiesNotes}
+                aria-pressed={data.preferences.rightSidebarOpen}
+                onClick={() =>
+                  update((prev) => ({
+                    ...prev,
+                    preferences: {
+                      ...prev.preferences,
+                      rightSidebarOpen: !prev.preferences.rightSidebarOpen,
+                    },
+                  }))
+                }
+              >
+                <PanelRight size={16} aria-hidden="true" />
+              </ActionButton>
+            </div>
+          </div>
+
+          <div className={styles.mobileNav}>
+            <ActionButton
+              size="sm"
+              className={styles.leftDrawerButton}
+              aria-haspopup="dialog"
+              onClick={() => setMobileDrawer("left")}
+            >
+              <PanelLeft size={15} aria-hidden="true" />
+              {t.inboxCategories}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              aria-haspopup="dialog"
+              onClick={() => setMobileDrawer("right")}
+            >
+              <PanelRightOpen size={15} aria-hidden="true" />
+              {t.prioritiesNotes}
+            </ActionButton>
+          </div>
+        </div>
+
+        {/* 3-Region Workspace */}
+        <div className={gridClass}>
+          {data.preferences.leftSidebarOpen && (
+            <aside
+              className={`${styles.sidebarPanel} ${styles.leftSidebarDesktop}`}
+              aria-label={t.plannerNavigation}
+            >
+              {leftSidebar}
+            </aside>
+          )}
+
+          <section
+            className={styles.mainPanel}
+            role="tabpanel"
+            id={`planner-panel-${view}`}
+            aria-labelledby={`planner-tab-${view}`}
+            tabIndex={0}
+          >
+            {isEmptyWorkspace && (
+              <OnboardingHero
+                t={t}
+                onPlanFirstDay={() => setShowQuickAdd(true)}
+                onExploreTemplates={() => setShowTemplates(true)}
+                onTrySample={enterDemoMode}
+              />
             )}
-          </div>
+            {view === "daily" || view === "weekly" ? (
+              <TimelineView
+                mode={view}
+                anchorDate={anchorDate}
+                todayStr={todayStr}
+                weekStartsOn={data.preferences.weekStartsOn}
+                showWeekends={data.preferences.showWeekends}
+                workStartHour={data.preferences.workStartHour}
+                workEndHour={data.preferences.workEndHour}
+                timeFormat={data.preferences.timeFormat}
+                snapMinutes={data.preferences.snapMinutes}
+                timeZone={data.preferences.timeZone}
+                locale={locale}
+                t={t}
+                occurrences={occurrences}
+                categories={data.categories}
+                onSelectDate={(d) => selectAnchorDate(d)}
+                onClickSlot={(date, startMinutes) =>
+                  setNewBlockSlot({ date, startMinutes })
+                }
+                onDropTaskOnSlot={handleScheduleTaskOnSlot}
+                onMoveOccurrence={handleMoveOccurrence}
+                onResizeOccurrence={handleResizeOccurrence}
+                onSelectOccurrence={(occ) => setEditingOcc(occ)}
+                onToggleCompleteOccurrence={handleToggleCompleteOccurrence}
+              />
+            ) : view === "monthly" ? (
+              <MonthlyView
+                anchorDate={anchorDate}
+                todayStr={todayStr}
+                weekStartsOn={data.preferences.weekStartsOn}
+                locale={locale}
+                t={t}
+                occurrences={occurrences}
+                tasks={filteredTasks}
+                categories={data.categories}
+                onSelectDate={(d) => selectAnchorDate(d)}
+                onSelectOccurrence={(occ) => setEditingOcc(occ)}
+              />
+            ) : (
+              <AgendaView
+                todayStr={todayStr}
+                locale={locale}
+                t={t}
+                timeFormat={data.preferences.timeFormat}
+                tasks={filteredTasks}
+                occurrences={occurrences}
+                categories={data.categories}
+                filterCategory={filterCategory}
+                filterPriority={filterPriority}
+                filterStatus={filterStatus}
+                onFilterCategory={setFilterCategory}
+                onFilterPriority={setFilterPriority}
+                onFilterStatus={setFilterStatus}
+                onToggleTask={handleToggleTask}
+                onEditTask={(tk) => setEditingTask(tk)}
+                onSelectOccurrence={(occ) => setEditingOcc(occ)}
+              />
+            )}
+          </section>
 
-          <div className={styles.toolbarGroup} role="group" aria-label={t.plannerActions}>
-            <ActionButton
-              size="sm"
-              iconOnly
-              className={styles.leftSidebarDesktop}
-              aria-label={t.inboxCategories}
-              aria-pressed={data.preferences.leftSidebarOpen}
-              onClick={() =>
-                update((prev) => ({
-                  ...prev,
-                  preferences: { ...prev.preferences, leftSidebarOpen: !prev.preferences.leftSidebarOpen },
-                }))
-              }
+          {data.preferences.rightSidebarOpen && (
+            <aside
+              className={`${styles.sidebarPanel} ${styles.rightSidebarDesktop}`}
+              aria-label={t.dayContext}
             >
-              <PanelLeft size={16} aria-hidden="true" />
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              iconOnly
-              aria-label={t.printStudio}
-              onClick={() => setShowStudio(true)}
-            >
-              <Printer size={16} aria-hidden="true" />
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              iconOnly
-              aria-label={t.templates}
-              onClick={() => setShowTemplates(true)}
-            >
-              <LayoutTemplate size={16} aria-hidden="true" />
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              iconOnly
-              aria-label={t.insightsWeeklyReflection}
-              onClick={() => setShowInsights(true)}
-            >
-              <BarChart3 size={16} aria-hidden="true" />
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              iconOnly
-              aria-label={t.settings}
-              onClick={() => setShowSettings(true)}
-            >
-              <Settings2 size={16} aria-hidden="true" />
-            </ActionButton>
-            <ActionButton
-              size="sm"
-              iconOnly
-              className={styles.rightSidebarDesktop}
-              aria-label={t.prioritiesNotes}
-              aria-pressed={data.preferences.rightSidebarOpen}
-              onClick={() =>
-                update((prev) => ({
-                  ...prev,
-                  preferences: { ...prev.preferences, rightSidebarOpen: !prev.preferences.rightSidebarOpen },
-                }))
-              }
-            >
-              <PanelRight size={16} aria-hidden="true" />
-            </ActionButton>
-          </div>
+              {rightSidebar}
+            </aside>
+          )}
         </div>
 
-        <div className={styles.mobileNav}>
-          <ActionButton size="sm" className={styles.leftDrawerButton} aria-haspopup="dialog" onClick={() => setMobileDrawer("left")}>
-            <PanelLeft size={15} aria-hidden="true" />
-            {t.inboxCategories}
-          </ActionButton>
-          <ActionButton size="sm" aria-haspopup="dialog" onClick={() => setMobileDrawer("right")}>
-            <Sparkles size={15} aria-hidden="true" />
-            {t.prioritiesNotes}
-          </ActionButton>
-        </div>
-      </div>
-
-      {/* 3-Region Workspace */}
-      <div className={gridClass}>
-        {data.preferences.leftSidebarOpen && (
-          <aside
-            className={`${styles.sidebarPanel} ${styles.leftSidebarDesktop}`}
-            aria-label={t.plannerNavigation}
+        {mobileDrawer !== "none" && (
+          <ModalDialog
+            open
+            onClose={() => setMobileDrawer("none")}
+            title={
+              mobileDrawer === "left" ? t.inboxCategories : t.prioritiesWorkloadNotes
+            }
+            maxWidth={520}
           >
-            {leftSidebar}
-          </aside>
+            {mobileDrawer === "left" ? leftSidebar : rightSidebar}
+          </ModalDialog>
         )}
 
-        <section
-          className={styles.mainPanel}
-          role="tabpanel"
-          id={`planner-panel-${view}`}
-          aria-labelledby={`planner-tab-${view}`}
-          tabIndex={0}
-        >
-          {isEmptyWorkspace && (
-            <OnboardingHero
-              t={t}
-              onPlanFirstDay={() => setShowQuickAdd(true)}
-              onExploreTemplates={() => setShowTemplates(true)}
-              onTrySample={enterDemoMode}
-            />
-          )}
-          {view === "daily" || view === "weekly" ? (
-            <TimelineView
-              mode={view}
-              anchorDate={anchorDate}
-              todayStr={todayStr}
-              weekStartsOn={data.preferences.weekStartsOn}
-              showWeekends={data.preferences.showWeekends}
-              workStartHour={data.preferences.workStartHour}
-              workEndHour={data.preferences.workEndHour}
-              timeFormat={data.preferences.timeFormat}
-              snapMinutes={data.preferences.snapMinutes}
-              timeZone={data.preferences.timeZone}
-              locale={locale}
-              t={t}
-              occurrences={occurrences}
-              categories={data.categories}
-              onSelectDate={(d) => setAnchorDate(d)}
-              onClickSlot={(date, startMinutes) =>
-                setNewBlockSlot({ date, startMinutes })
-              }
-              onDropTaskOnSlot={handleScheduleTaskOnSlot}
-              onMoveOccurrence={handleMoveOccurrence}
-              onResizeOccurrence={handleResizeOccurrence}
-              onSelectOccurrence={(occ) => setEditingOcc(occ)}
-              onToggleCompleteOccurrence={handleToggleCompleteOccurrence}
-            />
-          ) : view === "monthly" ? (
-            <MonthlyView
-              anchorDate={anchorDate}
-              todayStr={todayStr}
-              weekStartsOn={data.preferences.weekStartsOn}
-              locale={locale}
-              t={t}
-              occurrences={occurrences}
-              tasks={filteredTasks}
-              categories={data.categories}
-              onSelectDate={(d) => setAnchorDate(d)}
-              onSelectOccurrence={(occ) => setEditingOcc(occ)}
-            />
-          ) : (
-            <AgendaView
-              todayStr={todayStr}
-              locale={locale}
-              t={t}
-              timeFormat={data.preferences.timeFormat}
-              tasks={filteredTasks}
-              occurrences={occurrences}
-              categories={data.categories}
-              filterCategory={filterCategory}
-              filterPriority={filterPriority}
-              filterStatus={filterStatus}
-              onFilterCategory={setFilterCategory}
-              onFilterPriority={setFilterPriority}
-              onFilterStatus={setFilterStatus}
-              onToggleTask={handleToggleTask}
-              onEditTask={(tk) => setEditingTask(tk)}
-              onSelectOccurrence={(occ) => setEditingOcc(occ)}
-            />
-          )}
-        </section>
-
-        {data.preferences.rightSidebarOpen && (
-          <aside
-            className={`${styles.sidebarPanel} ${styles.rightSidebarDesktop}`}
-            aria-label={t.dayContext}
-          >
-            {rightSidebar}
-          </aside>
-        )}
-      </div>
-
-      {mobileDrawer !== "none" && (
-        <ModalDialog
-          open
-          onClose={() => setMobileDrawer("none")}
-          title={mobileDrawer === "left" ? t.inboxCategories : t.prioritiesWorkloadNotes}
-          maxWidth={520}
-        >
-          {mobileDrawer === "left" ? leftSidebar : rightSidebar}
-        </ModalDialog>
-      )}
-
-      <Snackbar
-        snackbar={
-          undoLabel
-            ? {
-                message: undoLabel,
-                variant: "info",
-                action: { label: t.undo, onClick: undo },
-              }
-            : null
-        }
-        onDismiss={dismissUndo}
-      />
-
-      {/* Modals */}
-      {showQuickAdd && (
-        <QuickAddModal
-          todayStr={todayStr}
-          anchorDate={anchorDate}
-          timeFormat={data.preferences.timeFormat}
-          timeZone={data.preferences.timeZone}
-          locale={locale}
-          t={t}
-          categories={data.categories}
-          onClose={() => setShowQuickAdd(false)}
-          onSave={({ task, block }) =>
-            update((prev) => ({
-              ...prev,
-              tasks: task ? [task, ...prev.tasks] : prev.tasks,
-              blocks: block ? [...prev.blocks, block] : prev.blocks,
-            }))
-          }
-        />
-      )}
-
-      {(editingTask || showNewTaskModal) && (
-        <TaskEditorModal
-          task={editingTask}
-          categories={data.categories}
-          locale={locale}
-          t={t}
-          onClose={() => {
-            setEditingTask(null);
-            setShowNewTaskModal(false);
-          }}
-          onSave={(saved) =>
-            update((prev) => {
-              const exists = prev.tasks.some((tk) => tk.id === saved.id);
-              return {
-                ...prev,
-                tasks: exists
-                  ? prev.tasks.map((tk) => (tk.id === saved.id ? saved : tk))
-                  : [saved, ...prev.tasks],
-              };
-            })
-          }
-          onDuplicate={(tk) =>
-            update((prev) => ({
-              ...prev,
-              tasks: [
-                newTask({
-                  ...tk,
-                  id: undefined,
-                  title: `${tk.title} (${t.copy})`,
-                }),
-                ...prev.tasks,
-              ],
-            }))
-          }
-          onDelete={(taskId) =>
-            update(
-              (prev) => ({
-                ...prev,
-                tasks: prev.tasks.filter((tk) => tk.id !== taskId),
-                blocks: prev.blocks.filter((b) => b.taskId !== taskId),
-              }),
-              { undoMessage: t.deletedTask }
-            )
-          }
-          onMoveToInbox={(taskId) =>
-            update((prev) => ({
-              ...prev,
-              tasks: prev.tasks.map((tk) =>
-                tk.id === taskId ? { ...tk, dueDate: null } : tk
-              ),
-            }))
-          }
-        />
-      )}
-
-      {(editingOcc || newBlockSlot) && (
-        <BlockEditorModal
-          occurrence={editingOcc}
-          initialDate={newBlockSlot?.date}
-          initialStartMinutes={newBlockSlot?.startMinutes}
-          sourceBlock={
-            editingOcc
-              ? data.blocks.find((b) => b.id === editingOcc.blockId) ?? null
+        <Snackbar
+          snackbar={
+            undoLabel
+              ? {
+                  message: undoLabel,
+                  variant: "info",
+                  action: { label: t.undo, onClick: undo },
+                }
               : null
           }
-          categories={data.categories}
-          timeZone={data.preferences.timeZone}
-          locale={locale}
-          t={t}
-          onClose={() => {
-            setEditingOcc(null);
-            setNewBlockSlot(null);
-          }}
-          onSaveNew={(block) =>
-            update((prev) => ({ ...prev, blocks: [...prev.blocks, block] }))
-          }
-          onSaveExisting={handleSaveExistingBlock}
-          onDeleteOccurrence={handleDeleteOccurrence}
+          onDismiss={dismissUndo}
         />
-      )}
 
-      {showTemplates && (
-        <TemplatesModal
-          t={t}
-          hasExistingData={data.tasks.length > 0 || data.blocks.length > 0}
-          onApplyTemplate={(tpl, mode) => {
-            const built = tpl.build(anchorDate, locale);
-            update((prev) => ({
-              ...prev,
-              tasks: mode === "replace" ? built.tasks : [...built.tasks, ...prev.tasks],
-              blocks: mode === "replace" ? built.blocks : [...prev.blocks, ...built.blocks],
-              dailyPriorities:
-                built.priorities.length > 0
-                  ? {
-                      ...prev.dailyPriorities,
-                      [anchorDate]: built.priorities.slice(0, 3),
-                    }
-                  : prev.dailyPriorities,
-            }));
-          }}
-          onClose={() => setShowTemplates(false)}
-        />
-      )}
-
-      {showStudio && (
-        <Suspense fallback={null}>
-          <PlannerStudioModal
-            data={data}
-            anchorDate={anchorDate}
-            locale={locale}
-            t={t}
-            onSavePrefs={(exportPreferences) =>
-              update((prev) => ({ ...prev, exportPreferences }))
-            }
-            onClose={() => setShowStudio(false)}
-          />
-        </Suspense>
-      )}
-
-      {showInsights && (
-        <Suspense fallback={null}>
-          <InsightsModal
-            data={data}
+        {/* Modals */}
+        {showQuickAdd && (
+          <QuickAddModal
             todayStr={todayStr}
             anchorDate={anchorDate}
+            timeFormat={data.preferences.timeFormat}
+            timeZone={data.preferences.timeZone}
             locale={locale}
             t={t}
-            onSaveReflection={(ref) =>
+            categories={data.categories}
+            onClose={() => setShowQuickAdd(false)}
+            onSave={({ task, block }) =>
               update((prev) => ({
                 ...prev,
-                weeklyReflections: {
-                  ...prev.weeklyReflections,
-                  [ref.weekStart]: ref,
-                },
+                tasks: task ? [task, ...prev.tasks] : prev.tasks,
+                blocks: block ? [...prev.blocks, block] : prev.blocks,
               }))
             }
-            onCarryForwardTasks={(taskIds, targetDate) => {
-              const idSet = new Set(taskIds);
+          />
+        )}
+
+        {(editingTask || showNewTaskModal) && (
+          <TaskEditorModal
+            task={editingTask}
+            categories={data.categories}
+            locale={locale}
+            t={t}
+            onClose={() => {
+              setEditingTask(null);
+              setShowNewTaskModal(false);
+            }}
+            onSave={(saved) =>
+              update((prev) => {
+                const exists = prev.tasks.some((tk) => tk.id === saved.id);
+                if (editingTask && !exists) return prev;
+                return {
+                  ...prev,
+                  tasks: exists
+                    ? prev.tasks.map((tk) => (tk.id === saved.id ? saved : tk))
+                    : [saved, ...prev.tasks],
+                };
+              })
+            }
+            onDuplicate={(tk) =>
+              update((prev) => ({
+                ...prev,
+                tasks: [
+                  newTask({
+                    ...tk,
+                    id: undefined,
+                    title: `${tk.title} (${t.copy})`,
+                  }),
+                  ...prev.tasks,
+                ],
+              }))
+            }
+            onDelete={(taskId) =>
+              update((prev) => deletePlannerTasks(prev, new Set([taskId])), {
+                undoMessage: t.deletedTask,
+              })
+            }
+            onMoveToInbox={(taskId) =>
               update((prev) => ({
                 ...prev,
                 tasks: prev.tasks.map((tk) =>
-                  idSet.has(tk.id) ? { ...tk, dueDate: targetDate } : tk
+                  tk.id === taskId ? { ...tk, dueDate: null } : tk
                 ),
+              }))
+            }
+          />
+        )}
+
+        {(editingOcc || newBlockSlot) && (
+          <BlockEditorModal
+            occurrence={editingOcc}
+            initialDate={newBlockSlot?.date}
+            initialStartMinutes={newBlockSlot?.startMinutes}
+            sourceBlock={
+              editingOcc
+                ? (data.blocks.find((b) => b.id === editingOcc.blockId) ?? null)
+                : null
+            }
+            categories={data.categories}
+            timeZone={data.preferences.timeZone}
+            locale={locale}
+            t={t}
+            onClose={() => {
+              setEditingOcc(null);
+              setNewBlockSlot(null);
+            }}
+            onSaveNew={(block) =>
+              update((prev) => ({ ...prev, blocks: [...prev.blocks, block] }))
+            }
+            onSaveExisting={handleSaveExistingBlock}
+            onDeleteOccurrence={handleDeleteOccurrence}
+          />
+        )}
+
+        {showTemplates && (
+          <TemplatesModal
+            t={t}
+            hasExistingData={data.tasks.length > 0 || data.blocks.length > 0}
+            onApplyTemplate={(tpl, mode) => {
+              const built = tpl.build(anchorDate, locale);
+              update((prev) => ({
+                ...prev,
+                tasks: mode === "replace" ? built.tasks : [...built.tasks, ...prev.tasks],
+                blocks:
+                  mode === "replace" ? built.blocks : [...prev.blocks, ...built.blocks],
+                dailyPriorities:
+                  built.priorities.length > 0
+                    ? {
+                        ...prev.dailyPriorities,
+                        [anchorDate]: built.priorities.slice(0, 3),
+                      }
+                    : prev.dailyPriorities,
               }));
             }}
-            onClose={() => setShowInsights(false)}
+            onClose={() => setShowTemplates(false)}
           />
-        </Suspense>
-      )}
+        )}
 
-      {showSettings && (
-        <SettingsModal
-          data={data}
-          locale={locale}
-          t={t}
-          onUpdatePreferences={(preferences) =>
-            update((prev) => ({ ...prev, preferences }))
-          }
-          onRestoreWorkspace={(next) => update(() => next)}
-          onImportIcsBlocks={(blocks) =>
-            update((prev) => ({ ...prev, blocks: [...prev.blocks, ...blocks] }))
-          }
-          onClearAll={clearAllData}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
+        {showStudio && (
+          <Suspense fallback={null}>
+            <PlannerStudioModal
+              data={data}
+              anchorDate={anchorDate}
+              locale={locale}
+              t={t}
+              onSavePrefs={(exportPreferences) =>
+                update((prev) => ({ ...prev, exportPreferences }))
+              }
+              onClose={() => setShowStudio(false)}
+            />
+          </Suspense>
+        )}
 
-      <ToolFaq
-        className={styles.faq}
-        title={t.plannerQA}
-        items={t.seoSections.map(({ title, body }) => ({
-          question: title,
-          answer: body,
-        }))}
-      />
+        {showInsights && (
+          <Suspense fallback={null}>
+            <InsightsModal
+              data={data}
+              todayStr={todayStr}
+              anchorDate={anchorDate}
+              locale={locale}
+              t={t}
+              onSaveReflection={(ref) =>
+                update((prev) => ({
+                  ...prev,
+                  weeklyReflections: {
+                    ...prev.weeklyReflections,
+                    [ref.weekStart]: ref,
+                  },
+                }))
+              }
+              onCarryForwardTasks={(taskIds, targetDate) => {
+                const idSet = new Set(taskIds);
+                update((prev) => ({
+                  ...prev,
+                  tasks: prev.tasks.map((tk) =>
+                    idSet.has(tk.id) ? { ...tk, dueDate: targetDate } : tk
+                  ),
+                }));
+              }}
+              onClose={() => setShowInsights(false)}
+            />
+          </Suspense>
+        )}
+
+        {showSettings && (
+          <SettingsModal
+            stagedFile={stagedFile}
+            data={data}
+            locale={locale}
+            t={t}
+            onUpdatePreferences={(preferences) =>
+              update((prev) => ({ ...prev, preferences }))
+            }
+            onRestoreWorkspace={(next) => update(() => next)}
+            onImportIcsBlocks={(blocks) =>
+              update((prev) => ({ ...prev, blocks: [...prev.blocks, ...blocks] }))
+            }
+            onClearAll={clearAllData}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
+      </div>
     </div>
   );
 }

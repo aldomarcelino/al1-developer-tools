@@ -188,8 +188,6 @@ export function processEncoding(
 }
 
 // Sample Data presets
-export const sampleBase64Plain = `Developer Tools & Utilities 🚀
-Built for speed, clean UX, and 100% client-side privacy.
-JSON Formatter, Markdown Editor, Diff Viewer & JWT Decoder.`;
+export const sampleBase64Plain = "Example text with accents: résumé, café, and jalapeño.";
 
-export const sampleBase64Encoded = `RGV2ZWxvcGVyIFRvb2xzICYgVXRpbGl0aWVzIPCfmYAKQnVpbHQgZm9yIHNwZWVkLCBjbGVhbiBVWCwgYW5kIDEwMCU client-side privacyLgpKU09OIEZvcm1hdHRlciwgTWFya2Rvd24gRWRpdG9yLCBEaWZmIFZpZXdlciAmIEpXVCBEZWNvZGVyLg==`;
+export const sampleBase64Encoded = encodeBase64(sampleBase64Plain);

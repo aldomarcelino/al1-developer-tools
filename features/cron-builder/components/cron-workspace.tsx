@@ -215,7 +215,7 @@ export function CronWorkspace() {
             />
           )}
           <div className={styles.expressionBar}>
-            <code>{expression || "—"}</code>
+            <code>{expression || "-"}</code>
             <ActionButton
               iconOnly
               title={c.copyTitle}

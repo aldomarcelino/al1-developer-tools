@@ -21,37 +21,44 @@ export function ToolDiscovery() {
       id="tools"
       tabIndex={-1}
       className={styles.directory}
+      data-mascot-zone="tools-section"
       aria-labelledby="categories-title"
     >
       <div className="page-width">
-        <header className={styles.directoryHeading}>
+        <header className={styles.directoryHeading} data-mascot-zone="tools-heading">
           <h2 id="categories-title">{t.home.discovery.title}</h2>
           <p>{subtitle}</p>
         </header>
-        <ul className={styles.categoryGrid} aria-label={t.categories.allCategories}>
-          {toolCategories.map((category) => categoryCopy(category, locale)).map(({ slug, icon, filterLabel, tools }) => (
-            <li key={slug}>
-              <Link
-                href={`/categories/${slug}`}
-                prefetch={false}
-                className={styles.categoryLink}
-              >
-                <span className={styles.categoryIcon} aria-hidden="true">
-                  <ToolIcon name={icon} size={20} />
-                </span>
-                <span className={styles.categoryLabel}>{filterLabel}</span>
-                <span className={styles.categoryCount} data-empty={tools.length === 0}>
-                  <span className="sr-only">, </span>
-                  {tools.length}
-                  <span className="sr-only">
-                    {" "}
-                    {tools.length === 1 ? t.common.tool : t.common.tools}
+        <ul
+          className={styles.categoryGrid}
+          data-mascot-zone="tools-grid"
+          aria-label={t.categories.allCategories}
+        >
+          {toolCategories
+            .map((category) => categoryCopy(category, locale))
+            .map(({ slug, icon, filterLabel, tools }) => (
+              <li key={slug}>
+                <Link
+                  href={`/categories/${slug}`}
+                  prefetch={false}
+                  className={styles.categoryLink}
+                >
+                  <span className={styles.categoryIcon} aria-hidden="true">
+                    <ToolIcon name={icon} size={20} />
                   </span>
-                </span>
-                <ChevronRight size={17} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
+                  <span className={styles.categoryLabel}>{filterLabel}</span>
+                  <span className={styles.categoryCount} data-empty={tools.length === 0}>
+                    <span className="sr-only">, </span>
+                    {tools.length}
+                    <span className="sr-only">
+                      {" "}
+                      {tools.length === 1 ? t.common.tool : t.common.tools}
+                    </span>
+                  </span>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
         </ul>
       </div>
     </section>

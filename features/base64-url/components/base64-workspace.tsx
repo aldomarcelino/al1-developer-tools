@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -18,7 +19,7 @@ import {
   Download,
   Info,
   ShieldCheck,
-  Sparkles,
+  Link,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -118,6 +119,8 @@ export function Base64Workspace() {
   const inputLineCount = input ? input.split("\n").length : 0;
   const outputCharCount = result.output.length;
   const outputLineCount = result.output ? result.output.split("\n").length : 0;
+
+  useToolText("base64-url", setInput);
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -410,7 +413,7 @@ export function Base64Workspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <Link size={18} />
             <span>
               <strong>{c.base64UrlTitle}</strong>
               {c.base64UrlDesc}

@@ -153,7 +153,11 @@ export function computeAttentionItems(
 
   // 3. Explicit nextFollowUpDate & suggested follow-ups (default 7 days after submission)
   for (const app of activeApps) {
-    if (TERMINAL_STAGES.includes(app.stage) || app.stage === "saved" || app.stage === "offer") {
+    if (
+      TERMINAL_STAGES.includes(app.stage) ||
+      app.stage === "saved" ||
+      app.stage === "offer"
+    ) {
       continue;
     }
 
@@ -235,7 +239,8 @@ export function getNextActionForApplication(
       (e) =>
         e.applicationId === application.id &&
         !e.completed &&
-        parseLocalDate(e.deadline || e.dateTime).getTime() >= now.getTime() - 24 * 60 * 60 * 1000
+        parseLocalDate(e.deadline || e.dateTime).getTime() >=
+          now.getTime() - 24 * 60 * 60 * 1000
     )
     .sort(
       (a, b) =>

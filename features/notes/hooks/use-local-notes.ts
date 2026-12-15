@@ -7,7 +7,7 @@ import {
   type Note,
   type NotesStorage,
   NOTES_STORAGE_KEY,
-} from "@/features/notes/lib/notes";
+} from "@/lib/notes/notes";
 const storage: NotesStorage = {
   getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),

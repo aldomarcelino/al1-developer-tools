@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useRef, useState } from "react";
 import {
   Download,
@@ -152,6 +153,8 @@ export function WordToPdfWorkspace() {
       setIsConverting(false);
     }
   }
+
+  useToolFile("word-to-pdf", (file) => void handleFiles([file]));
 
   return (
     <div className={`workspace-page page-width ${local.scope}`}>

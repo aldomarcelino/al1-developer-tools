@@ -16,7 +16,7 @@ import { codeLanguages, layouts, type Project, type Slide } from "../lib/project
 import { readingStats } from "../lib/content";
 import { outlineLabels, outlineSlides } from "../lib/templates";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { Check, Choice, Entry, Field, Slider, options } from "./fields";
+import { Check, Choice, Entry, Slider, options } from "./fields";
 import styles from "../studio.module.css";
 
 type Labels = Dictionary["linkedinCarousel"];
@@ -119,29 +119,34 @@ export function ContentPanel({
         onChange={(value) => onField("subtitle", value)}
       />
       <div className={styles.stackTight}>
-        <div className={styles.miniActions} role="group" aria-label={labels.formatting}>
-          {tools.map(({ icon: Icon, label, start, end }) => (
-            <ActionButton
-              key={label}
-              iconOnly
-              size="sm"
-              aria-label={label}
-              onClick={() => format(start, end)}
-            >
-              <Icon size={15} aria-hidden="true" />
-            </ActionButton>
-          ))}
-        </div>
-        <Field label={labels.body}>
+        <div className={styles.bodyEditor}>
+          <div className={styles.bodyLabelRow}>
+            <span className={styles.fieldTitle}>{labels.body}</span>
+            <div className={styles.formatBar} role="group" aria-label={labels.formatting}>
+              {tools.map(({ icon: Icon, label, start, end }) => (
+                <ActionButton
+                  key={label}
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={label}
+                  onClick={() => format(start, end)}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                </ActionButton>
+              ))}
+            </div>
+          </div>
           <TextAreaField
             ref={body}
+            aria-label={labels.body}
             rows={6}
             value={slide.body}
             maxLength={64000}
             onChange={(event) => onField("body", event.target.value)}
             standalone
           />
-        </Field>
+        </div>
         <p className={styles.hint}>
           {stats.words} {labels.words} · {stats.characters} {labels.characters} ·{" "}
           {labels.read} {stats.minutes} {labels.min} ({labels.readingNote})

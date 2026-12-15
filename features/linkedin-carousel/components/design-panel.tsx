@@ -1,6 +1,7 @@
 "use client";
 
 import { NumberInput } from "@/components/ui/number-input";
+import fieldStyles from "@/components/ui/field-control.module.css";
 import { useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Upload, X } from "lucide-react";
@@ -700,6 +701,8 @@ export function DesignPanel({
                     min={480}
                     max={2400}
                     value={w}
+                    className={fieldStyles.control}
+                    data-field-variant="compact"
                     onChange={(event) => setW(event.target.value)}
                   />
                 </Field>
@@ -708,6 +711,8 @@ export function DesignPanel({
                     min={480}
                     max={2400}
                     value={h}
+                    className={fieldStyles.control}
+                    data-field-variant="compact"
                     onChange={(event) => setH(event.target.value)}
                   />
                 </Field>

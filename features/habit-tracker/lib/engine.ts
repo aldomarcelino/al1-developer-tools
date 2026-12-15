@@ -2,7 +2,15 @@ import { dayKey, monthStart, ordinal, weekday, weekStart } from "./dates.ts";
 import type { Habit, Plan, Records, Workspace } from "./model.ts";
 
 export type Status =
-  "done" | "exceeded" | "partial" | "pending" | "missed" | "skipped" | "rest" | "future";
+  | "done"
+  | "exceeded"
+  | "partial"
+  | "progressed"
+  | "pending"
+  | "missed"
+  | "skipped"
+  | "rest"
+  | "future";
 export const success = (status: Status) => status === "done" || status === "exceeded";
 export const flexible = (plan: Plan) =>
   plan.schedule.kind === "weekly" || plan.schedule.kind === "monthly";
@@ -67,7 +75,9 @@ export function statusOn(
     ? "exceeded"
     : entry.value === plan.metric.target
       ? "done"
-      : "partial";
+      : date < today
+        ? "progressed"
+        : "partial";
 }
 
 export function periodBounds(plan: Plan, day: number) {
@@ -220,7 +230,7 @@ export function dailySummary(
     scheduledCount++;
     if (success(status)) completed++;
     if (status === "exceeded") exceeded++;
-    if (status === "partial") partial++;
+    if (status === "partial" || status === "progressed") partial++;
     if (status === "missed") missed++;
   }
   return {

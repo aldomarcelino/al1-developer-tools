@@ -237,7 +237,7 @@ export function SvgPreview({
           {(["viewBox", "width", "height"] as const).map((key) => (
             <div key={key}>
               <dt>{key}</dt>
-              <dd>{dimensions?.[key] || "—"}</dd>
+              <dd>{dimensions?.[key] || "-"}</dd>
             </div>
           ))}
         </dl>

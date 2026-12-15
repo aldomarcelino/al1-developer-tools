@@ -62,7 +62,10 @@ export function CalendarView({
   const [newDateTime, setNewDateTime] = useState("");
   const [newLocation, setNewLocation] = useState("");
 
-  const appMap = useMemo(() => new Map(applications.map((a) => [a.id, a])), [applications]);
+  const appMap = useMemo(
+    () => new Map(applications.map((a) => [a.id, a])),
+    [applications]
+  );
 
   const calendarItems = useMemo<CalendarItem[]>(() => {
     const list: CalendarItem[] = events
@@ -240,7 +243,11 @@ export function CalendarView({
           </button>
 
           {applications.length > 0 && (
-            <ActionButton size="sm" variant="primary" onClick={() => setAdding((a) => !a)}>
+            <ActionButton
+              size="sm"
+              variant="primary"
+              onClick={() => setAdding((a) => !a)}
+            >
               <CalendarPlus size={14} />
               {copy.calendar.addEvent}
             </ActionButton>
@@ -273,7 +280,7 @@ export function CalendarView({
                 onChange={setNewAppId}
                 options={applications.map((a) => ({
                   value: a.id,
-                  label: `${a.companyName} — ${a.jobTitle}`,
+                  label: `${a.companyName} · ${a.jobTitle}`,
                 }))}
               />
             </div>
@@ -317,7 +324,9 @@ export function CalendarView({
               fieldClassName={`${styles.field} ${styles.fieldFull}`}
             />
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
+          <div
+            style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}
+          >
             <ActionButton size="sm" variant="secondary" onClick={() => setAdding(false)}>
               {copy.form.cancel}
             </ActionButton>
@@ -354,7 +363,11 @@ export function CalendarView({
                       className={`${styles.calendarEventChip} ${
                         styles[`evt_${item.category}`]
                       }`}
-                      style={item.completed ? { opacity: 0.55, textDecoration: "line-through" } : undefined}
+                      style={
+                        item.completed
+                          ? { opacity: 0.55, textDecoration: "line-through" }
+                          : undefined
+                      }
                       onClick={() => onOpenApplication(item.applicationId)}
                       title={`${app?.companyName ?? ""}: ${item.title}`}
                     >
@@ -394,7 +407,10 @@ export function CalendarView({
             return (
               <div key={item.id} className={styles.agendaRow}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span className={`${styles.calendarEventChip} ${styles[`evt_${item.category}`]}`} style={{ width: "auto" }}>
+                  <span
+                    className={`${styles.calendarEventChip} ${styles[`evt_${item.category}`]}`}
+                    style={{ width: "auto" }}
+                  >
                     {formatted}
                   </span>
                   <div>
@@ -403,7 +419,7 @@ export function CalendarView({
                       className={styles.attentionCompanyBtn}
                       onClick={() => onOpenApplication(item.applicationId)}
                     >
-                      {app?.companyName} — {item.title}
+                      {app?.companyName} · {item.title}
                     </button>
                     <div className={styles.attentionMeta}>{app?.jobTitle}</div>
                   </div>

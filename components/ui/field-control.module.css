@@ -25,7 +25,7 @@
   font: 400 0.9375rem / 1.5 var(--font-ui);
   transition:
     background-color 150ms ease,
-    box-shadow 150ms ease;
+    border-color 150ms ease;
 }
 
 .control[data-field-variant="compact"] {
@@ -42,31 +42,28 @@
 
 .control[aria-invalid="true"] {
   --field-border: var(--error);
+  --field-focus-border: var(--error);
 }
 
 .control:where(input, textarea):read-only:not(:disabled) {
   background: var(--soft);
 }
 
-.control:where(:hover, :focus-visible, [aria-expanded="true"]):not(:disabled),
+.control:where(:hover, :focus, [aria-expanded="true"]):not(:disabled),
 :where(.controlGroup:focus-within, .controlGroup:has(> button[aria-expanded="true"]))
   > .control:not(:disabled) {
   background: var(--control-hover-bg);
 }
 
-.control[data-field-variant="raised"]:where(
-    :hover,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):not(:disabled),
-:where(.controlGroup:focus-within, .controlGroup:has(> button[aria-expanded="true"]))
-  > .control[data-field-variant="raised"]:not(:disabled) {
-  box-shadow: 0 2px 0 var(--field-border);
+.control:is(:focus-visible, [aria-expanded="true"]),
+.controlGroup:has(> button:is(:focus-visible, [aria-expanded="true"])) > .control {
+  border-color: var(--field-focus-border, var(--focus-ring));
 }
 
-.control:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+.control:focus,
+.controlGroup > button:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 button.control:not(:disabled) {
@@ -87,11 +84,11 @@ button.control:not(:disabled) {
   box-shadow: var(--shadow-md);
 }
 
-.popup[data-field-variant="raised"] {
-  border-width: 1.5px;
-  box-shadow:
-    0 4px 0 var(--outline),
-    var(--shadow-md);
+@media (forced-colors: active) {
+  .control:is(:focus-visible, [aria-expanded="true"]),
+  .controlGroup:has(> button:is(:focus-visible, [aria-expanded="true"])) > .control {
+    border-color: Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

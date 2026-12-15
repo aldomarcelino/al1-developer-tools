@@ -1,36 +1,26 @@
 "use client";
 
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { TextField } from "@/components/ui/text-field";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Undo2,
-  Redo2,
+  ArrowLeft,
+  Clapperboard,
   Download,
-  Keyboard,
-  Plus,
-  Trash2,
-  Film,
-  Music,
-  Image as ImageIcon,
-  Scissors,
-  Split,
-  Combine,
-  Minimize2,
-  RefreshCw,
-  Maximize2,
-  Crop,
-  VolumeX,
-  Gauge,
-  Type,
-  Captions,
-  Images,
-  Sliders,
-  ShieldCheck,
   FolderOpen,
+  Image as ImageIcon,
+  Keyboard,
+  Music,
+  Plus,
+  Redo2,
   Save,
+  Sliders,
+  Trash2,
+  Undo2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useI18n } from "@/lib/i18n/context";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -39,7 +29,10 @@ import { downloadBlob } from "@/lib/browser/download";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import type { FileRouteTarget } from "@/lib/browser/tool-file-handoff";
 import { detectMediaCapabilities } from "../lib/media-engine/capabilities";
-import { inspectMediaFile, revokeMediaAssetUrl } from "../lib/media-engine/media-inspector";
+import {
+  inspectMediaFile,
+  revokeMediaAssetUrl,
+} from "../lib/media-engine/media-inspector";
 import { formatBytes, formatTimestamp } from "../lib/media-engine/time";
 import {
   createAudioClip,
@@ -70,6 +63,7 @@ import { PreviewCanvas } from "./preview-canvas";
 import { QuickStart } from "./quick-start";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TimelineEditor } from "./timeline-editor";
+import { MEDIA_ACCEPT, STUDIO_TOOL_GROUPS } from "./studio-tools";
 import s from "../styles.module.css";
 
 const PROJECT_STORAGE_KEY = "ramupod_video_studio_project_v1";
@@ -79,30 +73,13 @@ interface VideoStudioWorkspaceProps {
   handoffTarget?: FileRouteTarget;
 }
 
-const TOOL_LIST: { mode: StudioMode; labelKey: string; icon: React.ReactNode }[] = [
-  { mode: "studio", labelKey: "studio", icon: <Sliders size={14} /> },
-  { mode: "trim", labelKey: "trim", icon: <Scissors size={14} /> },
-  { mode: "split", labelKey: "split", icon: <Split size={14} /> },
-  { mode: "merge", labelKey: "merge", icon: <Combine size={14} /> },
-  { mode: "compress", labelKey: "compress", icon: <Minimize2 size={14} /> },
-  { mode: "convert", labelKey: "convert", icon: <RefreshCw size={14} /> },
-  { mode: "resize", labelKey: "resize", icon: <Maximize2 size={14} /> },
-  { mode: "crop", labelKey: "crop", icon: <Crop size={14} /> },
-  { mode: "gif", labelKey: "gif", icon: <Film size={14} /> },
-  { mode: "extract-audio", labelKey: "extract-audio", icon: <Music size={14} /> },
-  { mode: "extract-frames", labelKey: "extract-frames", icon: <Images size={14} /> },
-  { mode: "remove-audio", labelKey: "remove-audio", icon: <VolumeX size={14} /> },
-  { mode: "speed", labelKey: "speed", icon: <Gauge size={14} /> },
-  { mode: "watermark", labelKey: "watermark", icon: <Type size={14} /> },
-  { mode: "subtitles", labelKey: "subtitles", icon: <Captions size={14} /> },
-];
-
 export function VideoStudioWorkspace({
   initialMode = "studio",
   handoffTarget = "video-studio",
 }: VideoStudioWorkspaceProps) {
   const { t } = useI18n();
   const copy = t.videoStudio;
+  const modifier = useShortcutModifier();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [project, setProject] = useState<TimelineProject>(() => {
@@ -116,7 +93,11 @@ export function VideoStudioWorkspace({
 
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [activeTool, setActiveTool] = useState<StudioMode>(initialMode);
-  const [leftTab, setLeftTab] = useState<"media" | "tools">("tools");
+  const [leftTab, setLeftTab] = useState<"media" | "tools">("media");
+  const [smallPane, setSmallPane] = useState<"library" | "preview" | "inspector">(
+    "preview"
+  );
+  const [editing, setEditing] = useState(false);
   const [mediaFilter, setMediaFilter] = useState<"all" | MediaKind>("all");
   const [mediaSearch, setMediaSearch] = useState("");
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
@@ -131,6 +112,25 @@ export function VideoStudioWorkspace({
 
   const historyRef = useRef(new ProjectHistory(50));
   const videoRef = useRef<HTMLVideoElement>(null);
+  const editorRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor || !editing) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (!editor.open) editor.showModal();
+
+    return () => {
+      if (editor.open) editor.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [editing]);
+
+  const leaveEditor = () => {
+    setIsPlaying(false);
+    setEditing(false);
+  };
   const addMediaInputRef = useRef<HTMLInputElement>(null);
   const relinkInputRef = useRef<{ assetId: string } | null>(null);
   const relinkFileRef = useRef<HTMLInputElement>(null);
@@ -236,7 +236,10 @@ export function VideoStudioWorkspace({
 
           for (const asset of imported) {
             if (asset.kind === "video") {
-              const clip = createVideoClip(asset, getProjectDuration({ ...prev, videoClips: nextClips }));
+              const clip = createVideoClip(
+                asset,
+                getProjectDuration({ ...prev, videoClips: nextClips })
+              );
               nextClips.push(clip);
             } else if (asset.kind === "audio" && nextAudio.length === 0) {
               nextAudio.push(createAudioClip(asset, 0));
@@ -270,7 +273,12 @@ export function VideoStudioWorkspace({
 
         if (targetMode) {
           setActiveTool(targetMode);
+          setLeftTab(targetMode === "studio" ? "media" : "tools");
+          setSmallPane(
+            targetMode === "studio" || targetMode === "crop" ? "preview" : "inspector"
+          );
         }
+        setEditing(true);
         trackToolUsed(handoffTarget);
         showSnackbar(`Imported ${imported.length} file(s) locally.`, "success");
       }
@@ -280,7 +288,13 @@ export function VideoStudioWorkspace({
       }
       setImporting(false);
     },
-    [capabilities.recommendedMaxFileSizeMb, handoffTarget, selectedClipId, showSnackbar, updateProjectWithHistory]
+    [
+      capabilities.recommendedMaxFileSizeMb,
+      handoffTarget,
+      selectedClipId,
+      showSnackbar,
+      updateProjectWithHistory,
+    ]
   );
 
   // Receive file handoff from Screen Recorder / Capture Bug Report / other tools
@@ -306,7 +320,13 @@ export function VideoStudioWorkspace({
       if (parsed.project.videoClips[0]) {
         setSelectedClipId(parsed.project.videoClips[0].id);
       }
-      showSnackbar("Project restored. Relink missing media files to preview and export.", "info");
+      setLeftTab("media");
+      setSmallPane("library");
+      setEditing(true);
+      showSnackbar(
+        "Project restored. Relink missing media files to preview and export.",
+        "info"
+      );
     } catch {
       showSnackbar("Could not restore saved project.", "error");
     }
@@ -320,7 +340,10 @@ export function VideoStudioWorkspace({
       );
       showSnackbar(`Relinked ${file.name}.`, "success");
     } catch (err) {
-      showSnackbar(err instanceof Error ? err.message : "Failed to relink media.", "error");
+      showSnackbar(
+        err instanceof Error ? err.message : "Failed to relink media.",
+        "error"
+      );
     }
   };
 
@@ -372,14 +395,17 @@ export function VideoStudioWorkspace({
 
   // Keyboard shortcuts (ignored inside inputs/textareas)
   useEffect(() => {
+    if (!editing || exportOpen || shortcutsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
-          target.isContentEditable)
+          target.isContentEditable ||
+          (e.code === "Space" && Boolean(target.closest("button, a, [role='button']"))))
       ) {
         return;
       }
@@ -416,15 +442,15 @@ export function VideoStudioWorkspace({
             videoClips: deleteVideoClip(p.videoClips, selectedClip.id),
           }));
         }
-      } else if (e.key === "Escape") {
-        setShortcutsOpen(false);
-        setExportOpen(false);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    editing,
+    exportOpen,
+    shortcutsOpen,
     handleRedo,
     handleSplitAtPlayhead,
     handleUndo,
@@ -436,7 +462,8 @@ export function VideoStudioWorkspace({
 
   const filteredAssets = assets.filter((a) => {
     if (mediaFilter !== "all" && a.kind !== mediaFilter) return false;
-    if (mediaSearch && !a.name.toLowerCase().includes(mediaSearch.toLowerCase())) return false;
+    if (mediaSearch && !a.name.toLowerCase().includes(mediaSearch.toLowerCase()))
+      return false;
     return true;
   });
 
@@ -444,417 +471,487 @@ export function VideoStudioWorkspace({
 
   return (
     <div className={s.studioShell}>
-      {!hasWorkspaceMedia ? (
-        <QuickStart
-          onFilesSelected={(files, mode) => void handleImportFiles(files, mode)}
-          hasSavedProject={hasSavedProject}
-          onRestoreProject={handleRestoreSavedProject}
-          copy={{
-            eyebrow: copy.eyebrow,
-            headline: copy.headline,
-            subheadline: copy.subheadline,
-            privacyBadge: copy.privacyBadge,
-            dropTitle: copy.dropTitle,
-            dropHint: copy.dropHint,
-            browseFiles: importing ? copy.inspecting : copy.browseFiles,
-            restoreProject: copy.restoreProject,
-            quickActionsTitle: copy.quickActionsTitle,
-            actions: copy.actions,
-          }}
-        />
-      ) : (
-        <>
-          {/* Top Bar */}
-          <header className={s.topBar}>
-            <div className={s.topBarGroup}>
-              <InlineTitleInput
-                className={s.projectTitleInput}
-                value={project.name}
-                onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
-                aria-label="Project name"
-                size="sm"
-              />
-              <span className={s.privacyPill} style={{ padding: "5px 10px", fontSize: "0.75rem" }}>
-                <ShieldCheck size={14} />
-                {copy.privacyBadge}
-              </span>
-            </div>
-
-            <div className={s.topBarGroup}>
-              <button
-                type="button"
-                className={s.iconBtn}
-                onClick={handleUndo}
-                disabled={!canUndo}
-                title="Undo (Ctrl/Cmd+Z)"
-              >
-                <Undo2 size={14} />
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
-                onClick={handleRedo}
-                disabled={!canRedo}
-                title="Redo (Ctrl/Cmd+Shift+Z)"
-              >
-                <Redo2 size={14} />
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
-                onClick={() =>
-                  downloadBlob(
-                    new Blob([serializeProjectConfig(project, assets)], {
-                      type: "application/json",
-                    }),
-                    `${project.name.toLowerCase().replace(/\s+/g, "-")}.ramupod-video.json`
-                  )
-                }
-                title="Save project config JSON"
-              >
-                <Save size={14} />
-              </button>
-              <button
-                type="button"
-                className={s.iconBtn}
-                onClick={() => setShortcutsOpen(true)}
-                title="Keyboard shortcuts"
-              >
-                <Keyboard size={14} />
-              </button>
-              <ActionButton variant="primary" onClick={() => setExportOpen(true)}>
-                <Download size={15} />
-                Export
-              </ActionButton>
-            </div>
-          </header>
-
-          {/* 3-Column Editor Workspace */}
-          <div className={s.editorGrid}>
-            {/* Left Media & Tools Panel */}
-            <aside className={s.panelCard} aria-label="Media and Tools">
-              <div className={s.panelTabs}>
-                <button
-                  type="button"
-                  className={`${s.panelTabBtn} ${leftTab === "tools" ? s.panelTabBtnActive : ""}`}
-                  onClick={() => setLeftTab("tools")}
+      <QuickStart
+        onFilesSelected={(files, mode) =>
+          void handleImportFiles(files, mode ?? initialMode)
+        }
+        importing={importing}
+        hasSavedProject={hasSavedProject}
+        onRestoreProject={handleRestoreSavedProject}
+        onResume={hasWorkspaceMedia ? () => setEditing(true) : undefined}
+      />
+      <dialog
+        ref={editorRef}
+        className={s.editorDialog}
+        aria-label={copy.editorTitle}
+        onCancel={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          leaveEditor();
+        }}
+      >
+        {editing && (
+          <>
+            <header className={s.topBar}>
+              <div className={s.editorIdentity}>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  iconOnly
+                  onClick={leaveEditor}
+                  aria-label={copy.leaveEditor}
                 >
-                  Tools
-                </button>
-                <button
-                  type="button"
-                  className={`${s.panelTabBtn} ${leftTab === "media" ? s.panelTabBtnActive : ""}`}
-                  onClick={() => setLeftTab("media")}
-                >
-                  Media ({assets.length})
-                </button>
+                  <ArrowLeft size={18} />
+                </ActionButton>
+                <span className={s.editorMark} aria-hidden="true">
+                  <Clapperboard size={18} />
+                </span>
+                <InlineTitleInput
+                  className={s.projectTitleInput}
+                  value={project.name}
+                  onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
+                  aria-label={copy.projectName}
+                  size="sm"
+                />
               </div>
 
-              <div className={s.panelBody}>
-                {leftTab === "tools" ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    {TOOL_LIST.map((tool) => (
-                      <button
-                        key={tool.mode}
-                        type="button"
-                        className={`${s.quickActionTile} ${
-                          activeTool === tool.mode ? s.iconBtnActive : ""
-                        }`}
-                        style={{ padding: "8px 10px", fontSize: "0.82rem" }}
-                        onClick={() => setActiveTool(tool.mode)}
+              <div className={s.topBarGroup}>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  onClick={handleUndo}
+                  disabled={!canUndo}
+                  aria-label={copy.undo}
+                >
+                  <Undo2 size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  onClick={handleRedo}
+                  disabled={!canRedo}
+                  aria-label={copy.redo}
+                >
+                  <Redo2 size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  onClick={() =>
+                    downloadBlob(
+                      new Blob([serializeProjectConfig(project, assets)], {
+                        type: "application/json",
+                      }),
+                      `${project.name.toLowerCase().replace(/\s+/g, "-")}.ramupod-video.json`
+                    )
+                  }
+                  aria-label={copy.saveProject}
+                >
+                  <Save size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  onClick={() => setShortcutsOpen(true)}
+                  aria-label={copy.shortcutsTitle}
+                >
+                  <Keyboard size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="primary"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setExportOpen(true);
+                  }}
+                >
+                  <Download size={15} />
+                  {copy.export}
+                </ActionButton>
+              </div>
+            </header>
+
+            <div className={s.compactTabs}>
+              <SegmentedTabs
+                ariaLabel={copy.editorTitle}
+                size="sm"
+                value={smallPane}
+                onChange={setSmallPane}
+                options={[
+                  { value: "preview", label: copy.preview },
+                  { value: "library", label: copy.library },
+                  { value: "inspector", label: copy.inspector },
+                ]}
+              />
+            </div>
+            <div className={s.editorGrid} data-pane={smallPane}>
+              <aside
+                className={`${s.panelCard} ${s.libraryPane}`}
+                aria-label={copy.library}
+              >
+                <div className={s.panelTabs}>
+                  <SegmentedTabs
+                    ariaLabel={copy.library}
+                    idPrefix="video-library"
+                    size="sm"
+                    value={leftTab}
+                    onChange={setLeftTab}
+                    options={[
+                      { value: "media", label: copy.media, badge: assets.length },
+                      { value: "tools", label: copy.tools },
+                    ]}
+                  />
+                </div>
+
+                <div
+                  className={s.panelBody}
+                  role="tabpanel"
+                  id={`video-library-panel-${leftTab}`}
+                  aria-labelledby={`video-library-tab-${leftTab}`}
+                >
+                  {leftTab === "tools" ? (
+                    <div className={s.toolList}>
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        aria-pressed={activeTool === "studio"}
+                        onClick={() => setActiveTool("studio")}
                       >
-                        {tool.icon}
-                        <span>
-                          {tool.mode === "studio"
-                            ? copy.studioToolLabel
-                            : copy.actions[tool.mode]}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    <ActionButton
-                      variant="secondary"
-                      loading={importing}
-                      onClick={() => addMediaInputRef.current?.click()}
-                    >
-                      <Plus size={14} /> Add Media
-                    </ActionButton>
-
-                    <TextField
-                      className={s.textInput}
-                      placeholder="Search media..."
-                      value={mediaSearch}
-                      onChange={(e) => setMediaSearch(e.target.value)}
-                      standalone
-                      aria-label="Search media..."
-                    />
-
-                    <div className={s.presetChips}>
-                      {(["all", "video", "audio", "image"] as const).map((kind) => (
-                        <button
-                          key={kind}
-                          type="button"
-                          className={`${s.presetChip} ${
-                            mediaFilter === kind ? s.presetChipActive : ""
-                          }`}
-                          onClick={() => setMediaFilter(kind)}
-                        >
-                          {kind}
-                        </button>
+                        <Sliders size={15} /> {copy.studioToolLabel}
+                      </ActionButton>
+                      {STUDIO_TOOL_GROUPS.map(({ label, tools }) => (
+                        <div className={s.toolGroup} key={label}>
+                          <h3>{copy[label]}</h3>
+                          {tools.map(({ mode, Icon }) => (
+                            <ActionButton
+                              key={mode}
+                              variant="ghost"
+                              size="sm"
+                              aria-pressed={activeTool === mode}
+                              onClick={() => {
+                                setActiveTool(mode);
+                                setSmallPane(mode === "crop" ? "preview" : "inspector");
+                              }}
+                            >
+                              <Icon size={15} /> {copy.actions[mode]}
+                            </ActionButton>
+                          ))}
+                        </div>
                       ))}
                     </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                      <ActionButton
+                        variant="secondary"
+                        loading={importing}
+                        onClick={() => addMediaInputRef.current?.click()}
+                      >
+                        <Plus size={14} /> {copy.addMedia}
+                      </ActionButton>
 
-                    {filteredAssets.map((asset) => (
-                      <div key={asset.id} className={s.mediaItemCard}>
-                        <div className={s.mediaThumb}>
-                          {asset.thumbnails[0] ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={asset.thumbnails[0]}
-                              alt={asset.name}
-                              className={s.mediaThumb}
-                            />
-                          ) : asset.kind === "audio" ? (
-                            <Music size={18} />
-                          ) : (
-                            <ImageIcon size={18} />
-                          )}
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div className={s.mediaMetaTitle} title={asset.name}>
-                            {asset.name}
-                          </div>
-                          <div className={s.mediaMetaSub}>
-                            {asset.duration > 0 ? formatTimestamp(asset.duration) : `${asset.width}×${asset.height}`}{" "}
-                            · {formatBytes(asset.sizeBytes)}
-                          </div>
-                          <div className={s.mediaItemActions}>
-                            {asset.missing ? (
-                              <button
-                                type="button"
-                                className={s.presetChip}
-                                onClick={() => {
-                                  relinkInputRef.current = { assetId: asset.id };
-                                  relinkFileRef.current?.click();
-                                }}
-                              >
-                                <FolderOpen size={12} /> Relink
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className={s.presetChip}
-                                onClick={() => {
-                                  if (asset.kind === "video") {
-                                    updateProjectWithHistory((p) => ({
-                                      ...p,
-                                      videoClips: recalculateSequentialTimeline([
-                                        ...p.videoClips,
-                                        createVideoClip(asset, getProjectDuration(p)),
-                                      ]),
-                                    }));
-                                  } else if (asset.kind === "audio") {
-                                    updateProjectWithHistory((p) => ({
-                                      ...p,
-                                      audioClips: [...p.audioClips, createAudioClip(asset, 0)],
-                                    }));
-                                  }
-                                }}
-                              >
-                                + Timeline
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              className={s.presetChip}
-                              onClick={() => {
-                                revokeMediaAssetUrl(asset);
-                                setAssets((prev) => prev.filter((a) => a.id !== asset.id));
-                              }}
-                              aria-label={`Remove ${asset.name}`}
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </div>
-                        </div>
+                      <TextField
+                        className={s.textInput}
+                        placeholder={copy.searchMedia}
+                        value={mediaSearch}
+                        onChange={(e) => setMediaSearch(e.target.value)}
+                        standalone
+                        aria-label={copy.searchMedia}
+                      />
+
+                      <div className={s.presetChips}>
+                        {(["all", "video", "audio", "image"] as const).map((kind) => (
+                          <button
+                            key={kind}
+                            type="button"
+                            className={`${s.presetChip} ${
+                              mediaFilter === kind ? s.presetChipActive : ""
+                            }`}
+                            onClick={() => setMediaFilter(kind)}
+                          >
+                            {kind}
+                          </button>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </aside>
 
-            {/* Center Video Preview Canvas */}
-            <PreviewCanvas
+                      {filteredAssets.map((asset) => (
+                        <div key={asset.id} className={s.mediaItemCard}>
+                          <div className={s.mediaThumb}>
+                            {asset.thumbnails[0] ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={asset.thumbnails[0]}
+                                alt={asset.name}
+                                className={s.mediaThumb}
+                              />
+                            ) : asset.kind === "audio" ? (
+                              <Music size={18} />
+                            ) : (
+                              <ImageIcon size={18} />
+                            )}
+                          </div>
+                          <div style={{ minWidth: 0 }}>
+                            <div className={s.mediaMetaTitle} title={asset.name}>
+                              {asset.name}
+                            </div>
+                            <div className={s.mediaMetaSub}>
+                              {asset.duration > 0
+                                ? formatTimestamp(asset.duration)
+                                : `${asset.width}×${asset.height}`}{" "}
+                              · {formatBytes(asset.sizeBytes)}
+                            </div>
+                            <div className={s.mediaItemActions}>
+                              {asset.missing ? (
+                                <button
+                                  type="button"
+                                  className={s.presetChip}
+                                  onClick={() => {
+                                    relinkInputRef.current = { assetId: asset.id };
+                                    relinkFileRef.current?.click();
+                                  }}
+                                >
+                                  <FolderOpen size={12} /> Relink
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className={s.presetChip}
+                                  onClick={() => {
+                                    if (asset.kind === "video") {
+                                      updateProjectWithHistory((p) => ({
+                                        ...p,
+                                        videoClips: recalculateSequentialTimeline([
+                                          ...p.videoClips,
+                                          createVideoClip(asset, getProjectDuration(p)),
+                                        ]),
+                                      }));
+                                    } else if (asset.kind === "audio") {
+                                      updateProjectWithHistory((p) => ({
+                                        ...p,
+                                        audioClips: [
+                                          ...p.audioClips,
+                                          createAudioClip(asset, 0),
+                                        ],
+                                      }));
+                                    }
+                                  }}
+                                >
+                                  + Timeline
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className={s.presetChip}
+                                onClick={() => {
+                                  revokeMediaAssetUrl(asset);
+                                  setAssets((prev) =>
+                                    prev.filter((a) => a.id !== asset.id)
+                                  );
+                                }}
+                                aria-label={`Remove ${asset.name}`}
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </aside>
+
+              {/* Center Video Preview Canvas */}
+              <div className={s.previewPane}>
+                <PreviewCanvas
+                  project={project}
+                  assetsMap={assetsMap}
+                  activeClip={selectedClip}
+                  activeClipSourceTime={
+                    resolvedAtPlayhead?.sourceTime ?? selectedClip?.inPoint ?? 0
+                  }
+                  playheadTime={playheadTime}
+                  totalDuration={totalDuration}
+                  isPlaying={isPlaying}
+                  activeTool={activeTool}
+                  onTogglePlay={() => setIsPlaying((p) => !p)}
+                  onSeek={(time) => {
+                    setIsPlaying(false);
+                    setPlayheadTime(time);
+                  }}
+                  onStepFrame={(delta) => {
+                    setIsPlaying(false);
+                    setPlayheadTime((t) =>
+                      Math.max(0, Math.min(totalDuration, t + delta))
+                    );
+                  }}
+                  onUpdateCrop={(crop: CropRect | null) => {
+                    if (!selectedClip) return;
+                    updateProjectWithHistory((p) => ({
+                      ...p,
+                      videoClips: p.videoClips.map((c) =>
+                        c.id === selectedClip.id
+                          ? { ...c, transform: { ...c.transform, crop } }
+                          : c
+                      ),
+                    }));
+                  }}
+                  onUpdateOverlayPosition={(overlayId, x, y) => {
+                    setProject((p) => ({
+                      ...p,
+                      overlays: p.overlays.map((ov) =>
+                        ov.id === overlayId ? { ...ov, x, y } : ov
+                      ),
+                    }));
+                  }}
+                  videoRef={videoRef}
+                />
+              </div>
+
+              <div className={s.inspectorPane}>
+                <div className={s.inspectorHeading}>
+                  <Sliders size={15} aria-hidden="true" />
+                  <h2>{copy.inspector}</h2>
+                  <span>
+                    {activeTool === "studio"
+                      ? copy.studioToolLabel
+                      : copy.actions[activeTool]}
+                  </span>
+                </div>
+                <ContextualPanel
+                  activeTool={activeTool}
+                  project={project}
+                  assets={assets}
+                  selectedClip={selectedClip}
+                  playheadTime={playheadTime}
+                  totalDuration={totalDuration}
+                  onUpdateProject={updateProjectWithHistory}
+                  onUpdateClip={(clipId, updater) =>
+                    updateProjectWithHistory((p) => ({
+                      ...p,
+                      videoClips: recalculateSequentialTimeline(
+                        p.videoClips.map((c) => (c.id === clipId ? updater(c) : c))
+                      ),
+                    }))
+                  }
+                  onSeek={(t) => {
+                    setIsPlaying(false);
+                    setPlayheadTime(t);
+                  }}
+                  onOpenExport={() => setExportOpen(true)}
+                  onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
+                />
+              </div>
+            </div>
+
+            {/* Bottom Timeline */}
+            <TimelineEditor
               project={project}
               assetsMap={assetsMap}
-              activeClip={selectedClip}
-              activeClipSourceTime={
-                resolvedAtPlayhead?.sourceTime ?? selectedClip?.inPoint ?? 0
-              }
+              selectedClipId={selectedClip?.id ?? null}
               playheadTime={playheadTime}
               totalDuration={totalDuration}
-              isPlaying={isPlaying}
-              activeTool={activeTool}
-              onTogglePlay={() => setIsPlaying((p) => !p)}
-              onSeek={(time) => {
-                setIsPlaying(false);
-                setPlayheadTime(time);
+              onSelectClip={(id) => {
+                setSelectedClipId(id);
+                const clip = project.videoClips.find((c) => c.id === id);
+                if (clip) setPlayheadTime(clip.startTime);
               }}
-              onStepFrame={(delta) => {
-                setIsPlaying(false);
-                setPlayheadTime((t) => Math.max(0, Math.min(totalDuration, t + delta)));
-              }}
-              onUpdateCrop={(crop: CropRect | null) => {
-                if (!selectedClip) return;
-                updateProjectWithHistory((p) => ({
-                  ...p,
-                  videoClips: p.videoClips.map((c) =>
-                    c.id === selectedClip.id
-                      ? { ...c, transform: { ...c.transform, crop } }
-                      : c
-                  ),
-                }));
-              }}
-              onUpdateOverlayPosition={(overlayId, x, y) => {
-                setProject((p) => ({
-                  ...p,
-                  overlays: p.overlays.map((ov) =>
-                    ov.id === overlayId ? { ...ov, x, y } : ov
-                  ),
-                }));
-              }}
-              videoRef={videoRef}
-            />
-
-            {/* Right Contextual Properties Panel */}
-            <ContextualPanel
-              activeTool={activeTool}
-              project={project}
-              assets={assets}
-              selectedClip={selectedClip}
-              playheadTime={playheadTime}
-              totalDuration={totalDuration}
-              onUpdateProject={updateProjectWithHistory}
-              onUpdateClip={(clipId, updater) =>
-                updateProjectWithHistory((p) => ({
-                  ...p,
-                  videoClips: recalculateSequentialTimeline(
-                    p.videoClips.map((c) => (c.id === clipId ? updater(c) : c))
-                  ),
-                }))
-              }
               onSeek={(t) => {
                 setIsPlaying(false);
                 setPlayheadTime(t);
               }}
-              onOpenExport={() => setExportOpen(true)}
-              onNotice={(msg, kind) => showSnackbar(msg, kind ?? "info")}
+              onSplitAtPlayhead={handleSplitAtPlayhead}
+              onDuplicateClip={(id) =>
+                updateProjectWithHistory((p) => ({
+                  ...p,
+                  videoClips: duplicateVideoClip(p.videoClips, id),
+                }))
+              }
+              onDeleteClip={(id) =>
+                updateProjectWithHistory((p) => ({
+                  ...p,
+                  videoClips: deleteVideoClip(p.videoClips, id),
+                }))
+              }
+              onReorderClip={(from, to) =>
+                updateProjectWithHistory((p) => ({
+                  ...p,
+                  videoClips: reorderVideoClips(p.videoClips, from, to),
+                }))
+              }
+              onTrimClip={(clipId, inPoint, outPoint) =>
+                setProject((p) => ({
+                  ...p,
+                  videoClips: recalculateSequentialTimeline(
+                    p.videoClips.map((c: VideoClip) =>
+                      c.id === clipId ? { ...c, inPoint, outPoint } : c
+                    )
+                  ),
+                }))
+              }
             />
-          </div>
+            <Snackbar
+              snackbar={snackbar}
+              onDismiss={dismissSnackbar}
+              inline
+              className={s.editorSnackbar}
+            />
+          </>
+        )}
 
-          {/* Bottom Timeline */}
-          <TimelineEditor
-            project={project}
-            assetsMap={assetsMap}
-            selectedClipId={selectedClip?.id ?? null}
-            playheadTime={playheadTime}
-            totalDuration={totalDuration}
-            onSelectClip={(id) => {
-              setSelectedClipId(id);
-              const clip = project.videoClips.find((c) => c.id === id);
-              if (clip) setPlayheadTime(clip.startTime);
-            }}
-            onSeek={(t) => {
-              setIsPlaying(false);
-              setPlayheadTime(t);
-            }}
-            onSplitAtPlayhead={handleSplitAtPlayhead}
-            onDuplicateClip={(id) =>
-              updateProjectWithHistory((p) => ({
-                ...p,
-                videoClips: duplicateVideoClip(p.videoClips, id),
-              }))
-            }
-            onDeleteClip={(id) =>
-              updateProjectWithHistory((p) => ({
-                ...p,
-                videoClips: deleteVideoClip(p.videoClips, id),
-              }))
-            }
-            onReorderClip={(from, to) =>
-              updateProjectWithHistory((p) => ({
-                ...p,
-                videoClips: reorderVideoClips(p.videoClips, from, to),
-              }))
-            }
-            onTrimClip={(clipId, inPoint, outPoint) =>
-              setProject((p) => ({
-                ...p,
-                videoClips: recalculateSequentialTimeline(
-                  p.videoClips.map((c: VideoClip) =>
-                    c.id === clipId ? { ...c, inPoint, outPoint } : c
-                  )
-                ),
-              }))
-            }
-          />
-        </>
-      )}
+        {/* Hidden inputs for adding & relinking media */}
+        <input
+          ref={addMediaInputRef}
+          type="file"
+          multiple
+          accept={MEDIA_ACCEPT}
+          hidden
+          onChange={(e) => {
+            if (e.target.files?.length) void handleImportFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={relinkFileRef}
+          type="file"
+          accept={MEDIA_ACCEPT}
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            const targetId = relinkInputRef.current?.assetId;
+            if (file && targetId) void handleRelinkAsset(targetId, file);
+            e.target.value = "";
+          }}
+        />
 
-      {/* Hidden inputs for adding & relinking media */}
-      <input
-        ref={addMediaInputRef}
-        type="file"
-        multiple
-        accept="video/*,audio/*,image/png,image/jpeg,image/webp"
-        hidden
-        onChange={(e) => {
-          if (e.target.files?.length) void handleImportFiles(e.target.files);
-          e.target.value = "";
-        }}
-      />
-      <input
-        ref={relinkFileRef}
-        type="file"
-        accept="video/*,audio/*,image/png,image/jpeg,image/webp"
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          const targetId = relinkInputRef.current?.assetId;
-          if (file && targetId) void handleRelinkAsset(targetId, file);
-          e.target.value = "";
-        }}
-      />
+        <ExportModal
+          open={exportOpen}
+          onClose={() => setExportOpen(false)}
+          project={project}
+          assets={assets}
+          onUpdateProject={updateProjectWithHistory}
+        />
 
-      <ExportModal
-        open={exportOpen}
-        onClose={() => setExportOpen(false)}
-        project={project}
-        assets={assets}
-        onUpdateProject={updateProjectWithHistory}
-      />
-
-      <ShortcutsDialog
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-        title={copy.shortcutsTitle}
-        items={[
-          { key: "Space", description: copy.shortcutPlayPause },
-          { key: "← / →", description: copy.shortcutSeek },
-          { key: "Shift + ← / →", description: copy.shortcutSeekLarge },
-          { key: "S", description: copy.shortcutSplit },
-          { key: "Delete", description: copy.shortcutDelete },
-          { key: "Ctrl/Cmd + Z", description: copy.shortcutUndo },
-          { key: "Ctrl/Cmd + Shift + Z", description: copy.shortcutRedo },
-          { key: "Ctrl/Cmd + D", description: copy.shortcutDuplicate },
-          { key: "Esc", description: copy.shortcutEscape },
-        ]}
-      />
-
-      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
+        <ShortcutsDialog
+          open={shortcutsOpen}
+          onClose={() => setShortcutsOpen(false)}
+          title={copy.shortcutsTitle}
+          items={[
+            { key: "Space", description: copy.shortcutPlayPause },
+            { key: "← / →", description: copy.shortcutSeek },
+            { key: "Shift + ← / →", description: copy.shortcutSeekLarge },
+            { key: "S", description: copy.shortcutSplit },
+            { key: "Delete", description: copy.shortcutDelete },
+            { key: `${modifier} + Z`, description: copy.shortcutUndo },
+            { key: `${modifier} + Shift + Z`, description: copy.shortcutRedo },
+            { key: `${modifier} + D`, description: copy.shortcutDuplicate },
+            { key: "Esc", description: copy.shortcutEscape },
+          ]}
+        />
+      </dialog>
+      {!editing && <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />}
     </div>
   );
 }

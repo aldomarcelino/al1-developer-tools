@@ -23,7 +23,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Sliders,
-  Sparkles,
 } from "lucide-react";
 import {
   CustomKeyOptions,
@@ -151,7 +150,7 @@ export function KeygenWorkspace() {
             gap: "6px",
           }}
         >
-          <Sparkles size={14} />
+          <ShieldCheck size={14} />
           <span>Web Cryptography API (CSPRNG)</span>
         </span>
       </div>

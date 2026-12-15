@@ -9,7 +9,11 @@ import {
   Terminal,
 } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
-import { audienceToolkits, developerToolGroups, type AudienceToolkit } from "@/config/audiences";
+import {
+  audienceToolkits,
+  developerToolGroups,
+  type AudienceToolkit,
+} from "@/config/audiences";
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
@@ -22,7 +26,11 @@ const copy = {
     secondaryCta: "Decode JWT",
     terminalLabel: "workbench.local",
     commands: [
-      { slug: "json-formatter", cmd: "$ json.format()", label: "Rapikan & validasi JSON" },
+      {
+        slug: "json-formatter",
+        cmd: "$ json.format()",
+        label: "Rapikan & validasi JSON",
+      },
       { slug: "jwt-decoder", cmd: "$ jwt.inspect()", label: "Baca header & klaim JWT" },
       { slug: "regex-tester", cmd: "$ regex.test()", label: "Uji pola & tangkapan" },
       { slug: "qa-bug-report", cmd: "$ qa.capture()", label: "Buat laporan bug lengkap" },
@@ -111,7 +119,7 @@ export function DevelopersToolkitPage({
   const others = audienceToolkits.filter((item) => item.slug !== audience.slug);
 
   return (
-    <main className={`page-width ${styles.page}`}>
+    <div className={`page-width ${styles.page}`}>
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
@@ -140,13 +148,11 @@ export function DevelopersToolkitPage({
         <aside className={styles.terminalCard} aria-label={c.terminalLabel}>
           <div className={styles.terminalDots}>
             <div className={styles.dotsRow} aria-hidden="true">
-              <span className={styles.dot} style={{ background: "var(--error)" }} />
-              <span className={styles.dot} style={{ background: "var(--palette-lime)" }} />
-              <span className={styles.dot} style={{ background: "var(--palette-green)" }} />
+              <span className={styles.dot} />
+              <span className={styles.dot} />
+              <span className={styles.dot} />
             </div>
-            <span style={{ fontFamily: "var(--font-code)", fontSize: 11, color: "var(--muted)" }}>
-              {c.terminalLabel}
-            </span>
+            <span className={styles.terminalName}>{c.terminalLabel}</span>
           </div>
 
           <div className={styles.terminalCmdList}>
@@ -157,8 +163,8 @@ export function DevelopersToolkitPage({
                 className={styles.terminalCmd}
               >
                 <div>
-                  <span className={styles.cmdPrompt}>{item.cmd}</span>{" "}
-                  <span style={{ color: "var(--muted)" }}>— {item.label}</span>
+                  <code className={styles.cmdPrompt}>{item.cmd}</code>
+                  <span className={styles.cmdDescription}>{item.label}</span>
                 </div>
                 <ArrowUpRight size={14} />
               </Link>
@@ -168,9 +174,18 @@ export function DevelopersToolkitPage({
       </section>
 
       {/* 3-Column Modular Tool Matrix */}
-      <section>
+      <section aria-labelledby="developer-directory-title">
         <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>{c.matrixTitle}</h2>
+          <h2 id="developer-directory-title" className={styles.sectionTitle}>
+            {c.matrixTitle}
+          </h2>
+          <nav className={styles.groupNav} aria-label={c.matrixTitle}>
+            {c.columns.map((col) => (
+              <a key={col.tag} href={`#dev-${col.tag}`}>
+                {col.title}
+              </a>
+            ))}
+          </nav>
         </div>
 
         <div className={styles.matrixGrid}>
@@ -180,12 +195,15 @@ export function DevelopersToolkitPage({
               return found ? [found] : [];
             });
             return (
-              <article key={col.tag} className={styles.matrixCol}>
+              <article key={col.tag} id={`dev-${col.tag}`} className={styles.matrixCol}>
                 <div className={styles.colHeader}>
+                  <span className={styles.colTag}>
+                    <col.icon size={16} aria-hidden="true" />
+                    {col.tag}
+                  </span>
                   <h3 className={styles.colTitle}>{col.title}</h3>
-                  <span className={styles.colTag}>{col.tag}</span>
+                  <p className={styles.colDesc}>{col.desc}</p>
                 </div>
-                <p className={styles.colDesc}>{col.desc}</p>
 
                 <div className={styles.toolList}>
                   {colTools.map((tool) => {
@@ -225,10 +243,8 @@ export function DevelopersToolkitPage({
           {localizedAudience.workflows.map((wf) => (
             <article key={wf.title} className={styles.pipelineCard}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{wf.title}</h3>
-                <p className={styles.colDesc} style={{ marginTop: 4 }}>
-                  {wf.description}
-                </p>
+                <h3>{wf.title}</h3>
+                <p className={styles.colDesc}>{wf.description}</p>
               </div>
               <div className={styles.pipelineSteps}>
                 {wf.steps.map((step, idx) => (
@@ -264,6 +280,6 @@ export function DevelopersToolkitPage({
           ))}
         </div>
       </nav>
-    </main>
+    </div>
   );
 }

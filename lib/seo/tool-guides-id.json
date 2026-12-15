@@ -51,13 +51,13 @@
   },
   "cv-builder": {
     "steps": [
-      "Isi nama dan informasi kontak.",
-      "Tambahkan pengalaman, proyek, pendidikan, dan keahlian yang relevan.",
+      "Pilih template atau buka CV yang disimpan di perangkat ini.",
+      "Edit isi di halaman CV, lalu gunakan panel Bagian, Desain, dan Tinjau.",
       "Unduh Word atau buka dialog cetak untuk menyimpan PDF."
     ],
     "example": "Tambahkan proyek kampus dan jelaskan satu hasil yang bisa diukur.",
-    "result": "CV satu kolom berisi bagian yang sudah diisi.",
-    "note": "Bagian opsional yang kosong tidak ditampilkan. DOCX bisa diedit. Draf tersimpan sementara di tab dan terhapus saat dimuat ulang."
+    "result": "CV sesuai template dan bagian yang dipilih.",
+    "note": "Bagian opsional yang kosong tidak ditampilkan. DOCX bisa diedit. Aktifkan penyimpanan draf untuk melanjutkan di browser ini, atau unduh cadangan JSON untuk membuka CV lagi."
   },
   "job-application-tracker": {
     "steps": [
@@ -68,6 +68,36 @@
     "example": "Catat lamaran Frontend Engineer, pindahkan dari Dilamar ke Screening, lalu jadwalkan interview HR dengan pengingat follow-up 7 hari.",
     "result": "Pipeline, kalender rekrutmen, dan statistik funnel diperbarui otomatis secara privat di browser Anda.",
     "note": "Data lamaran, catatan, dan informasi gaji disimpan secara lokal di browser (IndexedDB/localStorage). Jika data browser dibersihkan, data lokal akan hilang, jadi ekspor cadangan JSON secara berkala."
+  },
+  "interview-preparation-studio": {
+    "steps": [
+      "Buat proyek interview dengan nama perusahaan, posisi, dan deskripsi pekerjaan opsional (atau impor dari Tracker Lamaran Kerja).",
+      "Susun jawaban terstruktur memakai STAR, CAR, PREP, atau PATO di Bengkel Jawaban dan tautkan cerita dari Bank Cerita Pribadi.",
+      "Jalankan simulasi interview berwaktu (teks, audio, atau video), tinjau catatan, lalu ekspor Paket Persiapan PDF atau Contekan Cepat."
+    ],
+    "example": "Buat proyek Frontend Developer, tempel deskripsi pekerjaan untuk rekomendasi pertanyaan, susun satu cerita STAR, dan selesaikan sesi simulasi 15 menit.",
+    "result": "Buku catatan persiapan interview, riwayat latihan, dan paket PDF siap cetak yang tersimpan privat di perangkat Anda.",
+    "note": "Seluruh proyek, jawaban, dan rekaman audio/video opsional disimpan lokal di browser (IndexedDB/localStorage). Ekspor cadangan JSON secara berkala."
+  },
+  "content-planner": {
+    "steps": [
+      "Buat workspace baru dari template preset atau buka workspace contoh.",
+      "Catat ide di Bank Ide, atur target pilar konten, lalu jadwalkan postingan di Kalender Editorial atau Papan Produksi.",
+      "Tulis draf serta checklist produksi di editor, buat draf turunan di Studio Repurpose, dan catat snapshot performa secara manual di tab Analitik."
+    ],
+    "example": "Buat workspace Pertumbuhan LinkedIn dengan 3 pilar, catat ide studi kasus, lalu repurpose menjadi draf video pendek dan Instagram.",
+    "result": "Kalender editorial dan papan Kanban tersinkronisasi beserta pohon relasi repurposing dan ekspor CSV, PDF, ICS, atau JSON lokal.",
+    "note": "Seluruh data, lampiran lokal, dan catatan performa tersimpan di perangkat Anda (IndexedDB/localStorage) tanpa auto-post atau akun wajib."
+  },
+  "assignment-tracker": {
+    "steps": [
+      "Catat tugas dengan Tambah Cepat tanpa pengaturan rumit, atau impor daftar mata kuliah dari Pembuat Jadwal Kuliah.",
+      "Tinjau Fokus Hari Ini untuk melihat peringatan selisih waktu tenggat, pecah tugas besar memakai template, dan susun jadwal belajar realistis.",
+      "Catat sesi fokus, konfirmasikan waktu unggah sebenarnya pada Pelacak Pengumpulan, dan ekspor laporan PDF, CSV, ICS, atau cadangan JSON."
+    ],
+    "example": "Tambahkan Tugas Pemrograman dengan estimasi 4 jam untuk besok, pecah menjadi 3 sub-tugas, dan jadwalkan sesi belajar di luar jam kuliah.",
+    "result": "Daftar Fokus Hari Ini, Papan Kanban, Kalender, Peta Beban Kerja, dan ringkasan bobot nilai tersinkronisasi secara privat di browser.",
+    "note": "Seluruh semester, tugas, catatan belajar, dan bukti pengumpulan disimpan lokal di perangkat (IndexedDB/localStorage). Ekspor cadangan JSON secara berkala."
   },
   "watermark-ktp-kk": {
     "steps": [
@@ -243,7 +273,7 @@
       "Tambahkan mata kuliah dan sesi mingguan, lalu periksa deteksi bentrok serta ringkasan SKS secara otomatis.",
       "Buka Desainer Jadwal atau Ekspor untuk memilih template dan mengunduh wallpaper HP, PDF siap cetak, atau file kalender ICS."
     ],
-    "example": "Pemrograman Web (3 SKS) pada Senin 08:00-10:00 dan Rabu 13:00-15:00",
+    "example": "Penulisan Akademik (3 SKS) pada Senin 08:00-10:00 dan Rabu 13:00-15:00",
     "result": "Jadwal mingguan yang bebas bentrok lengkap dengan total SKS, analisis waktu luang, dan file wallpaper atau PDF siap pakai.",
     "note": "Semua data jadwal diproses dan disimpan lokal di browser. Simpan cadangan JSON secara berkala agar jadwal tidak hilang saat data situs dibersihkan."
   },
@@ -1083,11 +1113,11 @@
   },
   "cover-letter-builder": {
     "steps": [
-      "Pilih Mode Terpandu, Mulai dari Template, atau Mulai dari Kosong, atau muat contoh bawaan.",
-      "Isi informasi kontak, perusahaan dan posisi tujuan, deskripsi pekerjaan, keahlian terverifikasi, dan motivasi Anda.",
-      "Sunting paragraf langsung pada pratinjau A4 atau Letter, periksa cakupan kata kunci, lalu ekspor ke PDF, DOCX, TXT, atau Email Lamaran."
+      "Buat surat lamaran baru atau buka contoh untuk melihat surat yang sudah lengkap.",
+      "Isi nama, email, perusahaan, dan posisi. Buka Pengalaman dan motivasi untuk menyesuaikan isi draf.",
+      "Buat draf, edit paragraf langsung di pratinjau, lalu simpan atau unduh surat."
     ],
-    "example": "Gunakan contoh Lulusan Baru dengan keahlian HTML, CSS, dan JavaScript untuk menyusun surat lamaran Junior Frontend Engineer.",
+    "example": "Buka contoh Junior Frontend Engineer untuk melihat cara lulusan baru menjelaskan proyek kampus dan hasilnya.",
     "result": "Dokumen PDF berteks atau DOCX siap edit yang menonjolkan proyek asli Anda tanpa mengarang keahlian yang tidak dimiliki.",
     "note": "Seluruh penyusunan draf, pencocokan kata kunci, dan ekspor PDF/DOCX berjalan lokal di browser Anda tanpa unggahan ke server."
   },

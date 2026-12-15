@@ -1,173 +1,117 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import {
-  Scissors,
-  Split,
-  Combine,
-  Minimize2,
-  RefreshCw,
-  Maximize2,
-  Crop,
-  Film,
-  Music,
-  VolumeX,
-  Gauge,
-  Type,
-  Captions,
-  Images,
-  Upload,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight, Clapperboard, FolderOpen, ShieldCheck } from "lucide-react";
+import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { DropArea } from "@/components/ui/drop-area";
+import { useI18n } from "@/lib/i18n/context";
 import type { StudioMode } from "../lib/media-engine/types";
+import { MEDIA_ACCEPT, STUDIO_TOOL_GROUPS } from "./studio-tools";
 import s from "../styles.module.css";
 
 interface QuickStartProps {
-  onFilesSelected: (files: FileList | File[], targetMode?: StudioMode) => void;
+  onFilesSelected: (files: File[], targetMode?: StudioMode) => void;
+  importing: boolean;
   hasSavedProject: boolean;
   onRestoreProject: () => void;
-  copy: {
-    eyebrow: string;
-    headline: string;
-    subheadline: string;
-    privacyBadge: string;
-    dropTitle: string;
-    dropHint: string;
-    browseFiles: string;
-    restoreProject: string;
-    quickActionsTitle: string;
-    actions: Record<Exclude<StudioMode, "studio">, string>;
-  };
+  onResume?: () => void;
 }
-
-const QUICK_ACTIONS: {
-  mode: Exclude<StudioMode, "studio">;
-  icon: React.ReactNode;
-  accent: string;
-}[] = [
-  { mode: "trim", icon: <Scissors size={16} />, accent: s.accentOrange },
-  { mode: "split", icon: <Split size={16} />, accent: s.accentYellow },
-  { mode: "merge", icon: <Combine size={16} />, accent: s.accentOrange },
-  { mode: "compress", icon: <Minimize2 size={16} />, accent: s.accentGreen },
-  { mode: "convert", icon: <RefreshCw size={16} />, accent: s.accentYellow },
-  { mode: "resize", icon: <Maximize2 size={16} />, accent: s.accentLilac },
-  { mode: "crop", icon: <Crop size={16} />, accent: s.accentOrange },
-  { mode: "gif", icon: <Film size={16} />, accent: s.accentPink },
-  { mode: "extract-audio", icon: <Music size={16} />, accent: s.accentLilac },
-  { mode: "extract-frames", icon: <Images size={16} />, accent: s.accentYellow },
-  { mode: "remove-audio", icon: <VolumeX size={16} />, accent: s.accentLilac },
-  { mode: "speed", icon: <Gauge size={16} />, accent: s.accentOrange },
-  { mode: "watermark", icon: <Type size={16} />, accent: s.accentPink },
-  { mode: "subtitles", icon: <Captions size={16} />, accent: s.accentPink },
-];
 
 export function QuickStart({
   onFilesSelected,
+  importing,
   hasSavedProject,
   onRestoreProject,
-  copy,
+  onResume,
 }: QuickStartProps) {
+  const { t } = useI18n();
+  const copy = t.videoStudio;
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingModeRef = useRef<StudioMode>("studio");
-  const [dragActive, setDragActive] = useState(false);
-
-  const openPicker = (mode: StudioMode) => {
-    pendingModeRef.current = mode;
-    inputRef.current?.click();
-  };
 
   return (
-    <section className={s.quickStartCard} aria-label="Video Studio Quick Start">
+    <div className={s.quickStart}>
       <div className={s.heroHeader}>
         <div className={s.heroTitleGroup}>
-          <span className={s.heroEyebrow}>
-            <Sparkles size={13} />
-            {copy.eyebrow}
-          </span>
-          <h1 className={`tool-page-title ${s.heroTitle}`}>{copy.headline}</h1>
+          <ToolHeader title={copy.eyebrow} toolSlug="video-studio" />
           <p className={s.heroSubtitle}>{copy.subheadline}</p>
-        </div>
-
-        <div className={s.privacyPill}>
-          <ShieldCheck size={16} />
-          <span>{copy.privacyBadge}</span>
-        </div>
-      </div>
-
-      <div
-        className={`${s.uploadDropZone} ${dragActive ? s.uploadDropZoneActive : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragActive(true);
-        }}
-        onDragLeave={() => setDragActive(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragActive(false);
-          if (e.dataTransfer.files.length > 0) {
-            onFilesSelected(e.dataTransfer.files, "studio");
-          }
-        }}
-        onClick={() => openPicker("studio")}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openPicker("studio");
-          }
-        }}
-      >
-        <div className={s.uploadIconBadge}>
-          <Upload size={24} />
-        </div>
-        <p className={s.uploadTitle}>{copy.dropTitle}</p>
-        <p className={s.uploadHint}>{copy.dropHint}</p>
-        <div className={s.uploadActionsRow} onClick={(e) => e.stopPropagation()}>
-          <ActionButton variant="primary" onClick={() => openPicker("studio")}>
-            <Upload size={15} />
-            {copy.browseFiles}
-          </ActionButton>
-          {hasSavedProject && (
-            <ActionButton variant="secondary" onClick={onRestoreProject}>
-              {copy.restoreProject}
+          <p className={s.privacyNote}>
+            <ShieldCheck size={16} aria-hidden="true" />
+            {copy.privacyBadge}
+          </p>
+          {(onResume || hasSavedProject) && (
+            <ActionButton
+              onClick={onResume ?? onRestoreProject}
+              disabled={importing}
+              className={s.resumeButton}
+            >
+              {onResume ? <ArrowRight size={16} /> : <FolderOpen size={16} />}
+              {onResume ? copy.resumeEditor : copy.restoreProject}
             </ActionButton>
           )}
         </div>
+
+        <DropArea
+          className={s.studioDrop}
+          variant="stacked"
+          title={copy.dropTitle}
+          hint={copy.dropHint}
+          icon={<Clapperboard size={30} />}
+          iconTone="lilac"
+          accept={MEDIA_ACCEPT}
+          multiple
+          onFiles={(files) => onFilesSelected(files)}
+          buttonLabel={importing ? copy.inspecting : copy.browseFiles}
+          loading={importing}
+          privacyLabel={false}
+          showBackgroundShapes={false}
+        />
       </div>
+
+      <section className={s.quickActionsSection} aria-labelledby="video-quick-actions">
+        <h2 id="video-quick-actions">{copy.quickActionsTitle}</h2>
+        <div className={s.quickActionsGrid}>
+          {STUDIO_TOOL_GROUPS.map(({ label, tools }) => (
+            <section key={label} className={s.quickActionGroup} aria-label={copy[label]}>
+              <h3>{copy[label]}</h3>
+              {tools.map(({ mode, Icon }) => (
+                <ActionButton
+                  key={mode}
+                  variant="ghost"
+                  className={s.quickActionTile}
+                  disabled={importing}
+                  onClick={() => {
+                    pendingModeRef.current = mode;
+                    inputRef.current?.click();
+                  }}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{copy.actions[mode]}</span>
+                  <ArrowRight
+                    size={14}
+                    aria-hidden="true"
+                    className={s.quickActionArrow}
+                  />
+                </ActionButton>
+              ))}
+            </section>
+          ))}
+        </div>
+      </section>
 
       <input
         ref={inputRef}
         type="file"
         multiple
-        accept="video/*,audio/*,image/png,image/jpeg,image/webp,.mp4,.webm,.mov,.mkv,.avi,.m4v,.mp3,.wav,.aac,.m4a,.ogg,.flac"
+        accept={MEDIA_ACCEPT}
         hidden
-        onChange={(e) => {
-          if (e.target.files && e.target.files.length > 0) {
-            onFilesSelected(e.target.files, pendingModeRef.current);
-          }
-          e.target.value = "";
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = "";
+          if (files.length) onFilesSelected(files, pendingModeRef.current);
         }}
       />
-
-      <div className={s.quickActionsSection}>
-        <h2 className={s.sectionHeading}>{copy.quickActionsTitle}</h2>
-        <div className={s.quickActionsGrid}>
-          {QUICK_ACTIONS.map(({ mode, icon, accent }) => (
-            <button
-              key={mode}
-              type="button"
-              className={s.quickActionTile}
-              onClick={() => openPicker(mode)}
-            >
-              <span className={`${s.quickActionIcon} ${accent}`}>{icon}</span>
-              <span>{copy.actions[mode]}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }

@@ -35,6 +35,8 @@ export function plannerCopy(
   const title = (node: RoadNode, config: Config) => {
     if (node.title) return node.title;
     if (node.id === "pathway") return t(config.pathway);
+    if (node.id === "eligibility") return t("eligibilityRules");
+    if (node.id === "custom-setup") return t("customSetup");
     if (node.type === "semester") return `${t("semester")} ${node.semester}`;
     if (node.type === "start") return t("start");
     return adapt(milestones[node.id]?.title ?? node.id);
@@ -51,6 +53,7 @@ export function plannerCopy(
     unit: dict.unit,
     status: (status: keyof PlannerDict["statuses"]) => dict.statuses[status],
     description: (node: RoadNode) => {
+      if (node.id === "custom-setup") return t("customSetupHelp");
       const entry = milestones[node.id];
       if (entry) return adapt(entry.description);
       return node.type === "requirement" ? t("requirements") : undefined;

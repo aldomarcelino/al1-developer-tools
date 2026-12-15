@@ -613,3 +613,36 @@
     transition: none;
   }
 }
+
+.updates {
+  margin-block-start: 28px;
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  scroll-margin-block-start: 12px;
+}
+
+.updates h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.updates ul {
+  display: grid;
+  gap: 14px;
+  margin-block: 14px 0;
+  padding-inline-start: 1.25em;
+}
+
+.updates a {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.updates p {
+  max-width: 68ch;
+  margin-block-start: 4px;
+  color: var(--muted);
+}

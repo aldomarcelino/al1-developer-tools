@@ -1,0 +1,1060 @@
+/* Playful Minimalism / Geometric Minimalism - Content Planner */
+
+.root {
+  display: grid;
+  gap: 20px;
+}
+
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-header),
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-footer) {
+  display: none;
+}
+
+:global(html):has(.workspaceFull) {
+  scroll-padding-top: 0;
+}
+
+:global(#main) > .workspaceFull {
+  max-width: none;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+}
+
+.faqSection {
+  margin-top: 28px;
+}
+
+/* Editorial Split Hero inspired by crisp wireframe + Ramupod palette */
+.heroSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(22px, 3.6vw, 48px);
+  align-items: center;
+  padding: clamp(16px, 2.5vw, 32px) 0 12px;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.15rem, 4vw, 3.35rem);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  max-width: 15ch;
+}
+
+.heroHighlight {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.heroUnderline {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.14em;
+  width: 104%;
+  height: 0.24em;
+  pointer-events: none;
+  color: var(--palette-orange);
+}
+
+.heroLead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 50ch;
+}
+
+/* Integrated Pill Quick-Create / Continue Bar */
+.heroPillBar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 470px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.heroPillBar .heroPillInput {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 6px 4px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.heroPillBar .heroPillInput:hover,
+.heroPillBar .heroPillInput:focus,
+.heroPillBar .heroPillInput:focus-visible,
+.heroPillBar .heroPillInput:active {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.heroMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 470px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+  gap: 18px;
+}
+
+.heroMetricItem {
+  display: grid;
+  gap: 4px;
+  padding-right: 12px;
+  border-right: 1px dashed var(--border);
+}
+
+.heroMetricItem:last-child {
+  border-right: none;
+}
+
+.heroMetricValue {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.heroMetricLabel {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.heroNote {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Interactive Layered Wireframe Workspace Diagram (right hero visual) */
+.isoStage {
+  position: relative;
+  min-height: 400px;
+  border-radius: 22px;
+  border: none;
+  background: var(--palette-green);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.isoWireframeBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.isoDeck {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.isoCard {
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.isoCard:hover {
+  transform: translateY(-2px);
+  background: var(--surface-inset);
+}
+
+.isoCardCalendar {
+  grid-column: 1 / 7;
+  transform: rotate(-1.5deg);
+}
+
+.isoCardStudio {
+  grid-column: 6 / 13;
+  margin-top: 14px;
+}
+
+.isoCardBoard {
+  grid-column: 1 / 7;
+  margin-top: -6px;
+}
+
+.isoCardAnalytics {
+  grid-column: 7 / 13;
+  transform: rotate(1.2deg);
+}
+
+.isoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.isoCardTitle {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.isoLineRows {
+  display: grid;
+  gap: 5px;
+}
+
+.isoMiniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  font-size: 0.74rem;
+}
+
+.isoBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 36px;
+  padding-top: 4px;
+}
+
+.isoBar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  border: 1px solid var(--border-strong);
+  background: var(--palette-orange);
+}
+
+.isoQuickDock {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.isoDockBtn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.isoDockBtn:hover {
+  border-color: var(--border-strong);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+/* Preset Workflows Section modeled on /for/developers matrixCol */
+.presetsSection {
+  margin-top: 26px;
+  display: grid;
+  gap: 14px;
+}
+
+.sectionHead {
+  margin-bottom: 4px;
+}
+
+.groupNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.groupNav a {
+  padding-block: 3px;
+  text-decoration: underline;
+  text-decoration-color: var(--palette-green);
+  text-underline-offset: 4px;
+}
+
+.groupNav a:hover {
+  color: var(--text);
+}
+
+.presetMatrix {
+  display: grid;
+  gap: 10px;
+}
+
+.presetMatrixRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+  gap: clamp(14px, 3vw, 34px);
+  align-items: start;
+  padding: clamp(14px, 2.3vw, 26px);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-top: 90px;
+}
+
+.colHeader {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.colTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 6px;
+  background: var(--palette-green);
+  color: var(--ink);
+  padding: 5px 8px;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.colTitle {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.colDesc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.presetRowList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.presetRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated, var(--surface-inset));
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.presetRow:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+.presetRowLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.presetRowIcon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--palette-green) 22%, var(--surface));
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presetTitle {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.presetMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* Full-screen Workspace Shell */
+.workspaceFull {
+  min-height: 100dvh;
+  background: var(--surface-inset);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.workspaceFull:focus {
+  outline: none;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border-strong);
+  padding: 10px clamp(14px, 2.2vw, 28px);
+  display: grid;
+  gap: 10px;
+}
+
+.topbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.topbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.navScroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.workspaceBody {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.2vw, 26px) clamp(14px, 2.2vw, 28px) 48px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+/* Panels & Flat Metrics Strip */
+.panel {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 22px);
+  display: grid;
+  gap: 14px;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+}
+
+.sectionSub {
+  margin: 3px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.statsStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.statCell {
+  padding: 14px 16px;
+  border-right: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  display: grid;
+  gap: 4px;
+}
+
+.statValue {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.statLabel {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.threeCol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mainSideSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Tags / Badges / Pillar Markers */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.tone_orange {
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.tone_lime {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.tone_lilac {
+  background: var(--palette-lilac);
+  color: var(--ink);
+}
+
+.tone_green {
+  background: var(--palette-green);
+  color: var(--ink);
+}
+
+.tone_neutral {
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-inset);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Filter Toolbar & Inline Add */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.inlineAddRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.inlineAddBtn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--palette-orange);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Calendar Grid */
+.calendarMonthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 2px solid var(--border-strong);
+  border-left: 2px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.calendarWeekday {
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-inset);
+  border-right: 1.5px solid var(--border);
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.calendarDayCell {
+  min-height: 118px;
+  padding: 8px;
+  background: var(--surface);
+  border-right: 1.5px solid var(--border);
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.calendarDayMuted {
+  background: var(--surface-inset);
+  opacity: 0.72;
+}
+
+.calendarDayToday {
+  box-shadow: inset 0 0 0 2px var(--palette-orange);
+}
+
+.calendarDayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.calendarDayNum {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.calendarCard {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  transition: background-color 0.12s ease;
+}
+
+.calendarCard:hover {
+  background: var(--control-hover-bg);
+}
+
+.calendarCardTitle {
+  font-size: 0.77rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendarCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+/* Kanban Board */
+.kanbanScroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: flex-start;
+}
+
+.kanbanCol {
+  flex: 0 0 278px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.kanbanColHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+.kanbanCard {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  display: grid;
+  gap: 8px;
+  cursor: grab;
+}
+
+.kanbanCardTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Dashed list rows */
+.listRows {
+  display: grid;
+}
+
+.listRow {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.listRow:last-child {
+  border-bottom: none;
+}
+
+/* Idea Bank Matrix */
+.matrixGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.matrixQuadrant {
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.matrixQuickWins {
+  border-top: 6px solid var(--palette-green);
+}
+
+.matrixBigProjects {
+  border-top: 6px solid var(--palette-orange);
+}
+
+.matrixFillers {
+  border-top: 6px solid var(--palette-lime);
+}
+
+.matrixReconsider {
+  border-top: 6px solid var(--border);
+}
+
+/* Table */
+.tableWrap {
+  overflow-x: auto;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-inset);
+}
+
+/* Repurposing Tree */
+.treeParent {
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--palette-lime);
+  color: var(--ink);
+  display: grid;
+  gap: 6px;
+}
+
+.treeBranchList {
+  margin-left: 22px;
+  padding-left: 18px;
+  border-left: 2.5px solid var(--border-strong);
+  display: grid;
+  gap: 10px;
+}
+
+.treeChild {
+  position: relative;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Content Editor Workspace */
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.75fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.previewFrame {
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--surface-inset);
+  max-width: 520px;
+  display: grid;
+  gap: 10px;
+}
+
+.previewFoldLine {
+  border-top: 1.5px dashed var(--palette-orange);
+  padding-top: 8px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Progress Bar */
+.progressTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--palette-orange);
+  transition: width 0.2s ease;
+}
+
+/* Empty State */
+.emptyState {
+  padding: 28px 20px;
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  background: var(--surface-inset);
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.pillToggleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pillToggle {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pillToggleActive {
+  border-color: var(--border-strong);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 1040px) {
+  .heroSplit,
+  .presetMatrixRow,
+  .mainSideSplit,
+  .editorGrid,
+  .twoCol,
+  .threeCol {
+    grid-template-columns: 1fr;
+  }
+
+  .calendarMonthGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .matrixGrid,
+  .presetRowList,
+  .calendarMonthGrid,
+  .isoDeck {
+    grid-template-columns: 1fr;
+  }
+
+  .isoCardCalendar,
+  .isoCardStudio,
+  .isoCardBoard,
+  .isoCardAnalytics {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    transform: none;
+  }
+
+  .kanbanCol {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isoCard,
+  .presetRow,
+  .progressFill,
+  .calendarCard {
+    transition: none;
+  }
+}

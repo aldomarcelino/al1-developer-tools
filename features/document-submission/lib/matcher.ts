@@ -25,7 +25,10 @@ export function resolveFilename(
     .replace(/\{document_type\}/gi, docToken || "Document")
     .replace(/\{organization\}/gi, sanitizeFilenameToken(vars.organization || "Org"))
     .replace(/\{application_id\}/gi, sanitizeFilenameToken(vars.applicationId || "App"))
-    .replace(/\{date\}/gi, sanitizeFilenameToken(vars.date || new Date().toISOString().slice(0, 10)))
+    .replace(
+      /\{date\}/gi,
+      sanitizeFilenameToken(vars.date || new Date().toISOString().slice(0, 10))
+    )
     .replace(/\{sequence\}/gi, String(sequence));
 
   const cleanBase = base.replace(/^_+|_+$/g, "").replace(/__+/g, "_") || "Document";
@@ -48,7 +51,11 @@ export function suggestRequirementForDocument(
 
   for (const req of requirements) {
     let score = 0;
-    const aliases = [req.name.toLowerCase(), ...(req.nameId ? [req.nameId.toLowerCase()] : []), ...req.aliases];
+    const aliases = [
+      req.name.toLowerCase(),
+      ...(req.nameId ? [req.nameId.toLowerCase()] : []),
+      ...req.aliases,
+    ];
     for (const alias of aliases) {
       const a = alias.trim().toLowerCase();
       if (!a) continue;

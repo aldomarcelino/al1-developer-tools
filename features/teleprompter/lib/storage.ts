@@ -53,21 +53,20 @@ export function saveTeleprompterWorkspace(data: TeleprompterWorkspaceData): void
   }
 }
 
-export function loadTeleprompterWorkspace(): TeleprompterWorkspaceData | null {
+export function loadTeleprompterWorkspace(
+  locale: "en" | "id"
+): TeleprompterWorkspaceData | null {
   try {
     if (typeof localStorage === "undefined") return null;
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as TeleprompterWorkspaceData;
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      !Array.isArray(parsed.scripts) ||
-      parsed.scripts.length === 0
-    ) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.scripts)) {
       return null;
     }
-    return parsed;
+    if (parsed.scripts.length > 0) return parsed;
+    const { scripts, activeScriptId } = createInitialTeleprompterWorkspace(locale);
+    return { ...parsed, scripts, activeScriptId };
   } catch {
     return null;
   }

@@ -1,23 +1,31 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import type { ResumeAnalysisResult } from "./types.ts";
+import type { ResumeAnalysisResult, ResumeComparisonResult } from "./types.ts";
 
 function sanitizePdfLine(text: string): string {
   // StandardFonts (Helvetica) only supports WinAnsi; strip non-Latin1 safely
   return text.replace(/[^\x20-\x7E\xA0-\xFF]/g, " ");
 }
 
-function wrapText(text: string, maxChars: number): string[] {
+function wrapText(text: string, fits: (line: string) => boolean): string[] {
   const words = sanitizePdfLine(text).split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let cur = "";
-  for (const w of words) {
-    if (!cur) {
-      cur = w;
-    } else if (cur.length + 1 + w.length <= maxChars) {
-      cur += " " + w;
-    } else {
-      lines.push(cur);
-      cur = w;
+  for (const word of words) {
+    if (cur && fits(`${cur} ${word}`)) {
+      cur += ` ${word}`;
+      continue;
+    }
+    if (cur) lines.push(cur);
+    if (fits(word)) {
+      cur = word;
+      continue;
+    }
+    cur = "";
+    for (const character of word) {
+      if (cur && !fits(cur + character)) {
+        lines.push(cur);
+        cur = "";
+      }
+      cur += character;
     }
   }
   if (cur) lines.push(cur);
@@ -26,8 +34,10 @@ function wrapText(text: string, maxChars: number): string[] {
 
 export async function generateAnalysisPdfReport(
   result: ResumeAnalysisResult,
-  locale: "en" | "id" = "en"
+  locale: "en" | "id" = "en",
+  comparison?: ResumeComparisonResult | null
 ): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const id = locale === "id";
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -46,15 +56,24 @@ export async function generateAnalysisPdfReport(
     }
   };
 
-  const drawLine = (text: string, size = 10, isBold = false, color = rgb(0.08, 0.09, 0.09)) => {
-    const wrapped = wrapText(text, Math.floor(88 * (10 / size)));
+  const drawLine = (
+    text: string,
+    size = 10,
+    isBold = false,
+    color = rgb(0.08, 0.09, 0.09)
+  ) => {
+    const lineFont = isBold ? bold : font;
+    const wrapped = wrapText(
+      text,
+      (line) => lineFont.widthOfTextAtSize(line, size) <= pageWidth - margin * 2
+    );
     for (const line of wrapped) {
       ensureSpace(size + 6);
       page.drawText(line, {
         x: margin,
         y,
         size,
-        font: isBold ? bold : font,
+        font: lineFont,
         color,
       });
       y -= size + 5;
@@ -76,9 +95,89 @@ export async function generateAnalysisPdfReport(
   );
   y -= 8;
 
+  if (comparison) {
+    const unavailable = id ? "Tidak tersedia" : "Unavailable";
+    const jobLabel = id ? "Kecocokan Lowongan" : "Job Match";
+    const hasJobScores =
+      comparison.previousMatchScore !== null || comparison.updatedMatchScore !== null;
+    drawLine(id ? "Ringkasan Perbandingan CV" : "Resume Comparison Summary", 13, true);
+    for (const [label, filename, atsScore, jobScore] of [
+      [
+        id ? "Sebelum" : "Before",
+        comparison.previousFileName,
+        comparison.previousScore,
+        comparison.previousMatchScore,
+      ],
+      [
+        id ? "Sesudah" : "After",
+        comparison.updatedFileName,
+        comparison.updatedScore,
+        comparison.updatedMatchScore,
+      ],
+    ] as const) {
+      ensureSpace(32);
+      drawLine(`${label}: ${filename}`, 10, true);
+      const ats = atsScore === null ? unavailable : `${atsScore}/100`;
+      const job = jobScore === null ? unavailable : `${jobScore}%`;
+      drawLine(
+        `${id ? "Skor ATS" : "ATS score"}: ${ats}${hasJobScores ? ` | ${jobLabel}: ${job}` : ""}`,
+        10
+      );
+    }
+    if (comparison.scoreDelta !== null) {
+      const delta = new Intl.NumberFormat(locale, { signDisplay: "exceptZero" }).format(
+        comparison.scoreDelta
+      );
+      drawLine(`${id ? "Perubahan skor ATS" : "ATS score change"}: ${delta}`, 9);
+    }
+    y -= 6;
+
+    if (!comparison.canCompareFindings) {
+      drawLine(
+        id
+          ? "Teks kedua CV perlu terbaca agar perubahan temuan bisa diverifikasi."
+          : "Both resumes need readable text to verify which findings changed.",
+        9
+      );
+    } else {
+      if (comparison.differentFormats) {
+        drawLine(
+          id
+            ? "Kedua file berbeda format. Beberapa pemeriksaan tata letak perlu diverifikasi secara manual."
+            : "The file formats differ. Some layout checks need manual verification.",
+          9
+        );
+      }
+      for (const [label, findings] of [
+        [id ? "Sudah beres" : "Resolved", comparison.resolvedFindings],
+        [id ? "Masih perlu diperbaiki" : "Still to fix", comparison.remainingFindings],
+        [id ? "Temuan baru" : "New findings", comparison.newFindings],
+        ...(comparison.unverifiedFindings.length > 0
+          ? [
+              [
+                id ? "Perlu verifikasi manual" : "Requires manual verification",
+                comparison.unverifiedFindings,
+              ] as const,
+            ]
+          : []),
+      ] as const) {
+        ensureSpace(findings.length > 0 ? 32 : 16);
+        drawLine(`${label} (${findings.length})`, 11, true);
+        for (const finding of findings) {
+          drawLine(`- ${id ? finding.titleId : finding.title}`, 10);
+        }
+      }
+    }
+    y -= 10;
+  }
+
   drawLine(
     `${id ? "Skor Kompatibilitas ATS Ramupod:" : "Ramupod ATS Compatibility Score:"} ${
-      result.atsScore !== null ? `${result.atsScore}/100` : id ? "Tidak tersedia" : "Unavailable"
+      result.atsScore !== null
+        ? `${result.atsScore}/100`
+        : id
+          ? "Tidak tersedia"
+          : "Unavailable"
     }`,
     13,
     true
@@ -136,7 +235,8 @@ export async function generateAnalysisPdfReport(
 
 export function formatChecklistText(
   result: ResumeAnalysisResult,
-  locale: "en" | "id" = "en"
+  locale: "en" | "id" = "en",
+  addressed: ReadonlySet<string> = new Set()
 ): string {
   const id = locale === "id";
   const lines: string[] = [
@@ -147,7 +247,7 @@ export function formatChecklistText(
   for (const f of result.findings) {
     if (f.severity === "pass") continue;
     lines.push(
-      `[ ] [${f.severity.toUpperCase()}] ${id ? f.titleId : f.title}\n    -> ${
+      `[${addressed.has(f.id) ? "x" : " "}] [${f.severity.toUpperCase()}] ${id ? f.titleId : f.title}\n    -> ${
         id ? f.recommendationId : f.recommendation
       }`
     );

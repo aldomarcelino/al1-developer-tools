@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Hash, Sparkles, Trash2 } from "lucide-react";
+import { Check, Copy, Hash, FileText, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -179,7 +179,7 @@ export function HashWorkspace() {
                 void generate(SAMPLE_TEXT);
               }}
             >
-              <Sparkles size={15} aria-hidden="true" /> {copy.tryExample}
+              <FileText size={15} aria-hidden="true" /> {copy.tryExample}
             </ActionButton>
           ) : null}
           <ActionButton

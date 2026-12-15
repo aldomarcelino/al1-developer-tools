@@ -215,10 +215,10 @@ export function inspectPptxEntries(
     warnings.push("This presentation contains 0 slides.");
   }
   if (anyCharts) {
-    warnings.push("Contains charts — chart XML and linked workbooks will be preserved.");
+    warnings.push("The merged file will retain the charts and their linked workbooks.");
   }
   if (anyMedia) {
-    warnings.push("Contains embedded audio or video — large media files may increase memory usage.");
+    warnings.push("Large embedded media files can increase memory usage during merging.");
   }
 
   return {

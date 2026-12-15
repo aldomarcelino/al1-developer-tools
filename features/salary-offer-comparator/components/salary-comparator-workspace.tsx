@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmFileRestore } from "@/components/ui/confirm-file-restore";
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
@@ -11,7 +13,6 @@ import {
   Save,
   Scale,
   Shield,
-  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -273,6 +274,25 @@ export function SalaryComparatorWorkspace() {
     }
   };
 
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  useToolFile("salary-offer-comparator", (file) => setIncomingBackup(file));
+
+  async function loadComparison(file: File) {
+    try {
+      const text = await file.text();
+      const imported = validateImportedSessionJson(text);
+      setOffers(imported.offers);
+      setHasStarted(true);
+      if (imported.comparisonCurrency) {
+        setComparisonCurrency(imported.comparisonCurrency);
+      }
+      setBaselineOfferId(imported.offers[0].id);
+      showSnackbar(copy.importedMsg);
+    } catch {
+      showSnackbar(copy.importErrorMsg, "error");
+    }
+  }
+
   return (
     <div className="workspace-page page-width">
       <ToolHeader
@@ -302,7 +322,7 @@ export function SalaryComparatorWorkspace() {
               {copy.btnCompareOffers}
             </ActionButton>
             <ActionButton type="button" variant="secondary" onClick={startExample}>
-              <Sparkles size={16} />
+              <BriefcaseBusiness size={16} />
               {copy.btnTryExample}
             </ActionButton>
           </div>
@@ -381,7 +401,7 @@ export function SalaryComparatorWorkspace() {
               </div>
 
               <ActionButton type="button" size="sm" variant="secondary" onClick={startExample}>
-                <Sparkles size={13} />
+                <BriefcaseBusiness size={13} />
                 {copy.btnTryExample}
               </ActionButton>
               <ActionButton
@@ -599,22 +619,10 @@ export function SalaryComparatorWorkspace() {
                 type="file"
                 accept="application/json,.json"
                 hidden
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file) return;
-                  try {
-                    const text = await file.text();
-                    const imported = validateImportedSessionJson(text);
-                    setOffers(imported.offers);
-                    if (imported.comparisonCurrency) {
-                      setComparisonCurrency(imported.comparisonCurrency);
-                    }
-                    setBaselineOfferId(imported.offers[0].id);
-                    showSnackbar(copy.importedMsg);
-                  } catch {
-                    showSnackbar(copy.importErrorMsg, "error");
-                  }
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void loadComparison(file);
                 }}
               />
               <ActionButton
@@ -655,6 +663,7 @@ export function SalaryComparatorWorkspace() {
         </div>
       )}
 
+      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void loadComparison(file)} />
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );

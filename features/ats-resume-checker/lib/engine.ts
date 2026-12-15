@@ -9,6 +9,7 @@ import type {
   ParsedResume,
   ResumeAnalysisResult,
   ResumeComparisonResult,
+  ResumeSourceType,
   ScoringWeights,
 } from "./types.ts";
 
@@ -30,14 +31,15 @@ export function analyzeResume(
   const qualityInsights = analyzeResumeQuality(parsed, extracted);
 
   const jd = options?.jobDescription?.trim();
-  const jobMatch = jd
-    ? matchResumeToJob(
-        parsed.rawText,
-        jd,
-        options?.targetTitle?.trim() || undefined,
-        options?.companyName?.trim() || undefined
-      )
-    : null;
+  const jobMatch =
+    jd && parsed.extractionStatus !== "scanned_or_empty"
+      ? matchResumeToJob(
+          parsed.rawText,
+          jd,
+          options?.targetTitle?.trim() || undefined,
+          options?.companyName?.trim() || undefined
+        )
+      : null;
 
   const id =
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -65,33 +67,68 @@ export function compareAnalyses(
   previous: ResumeAnalysisResult,
   updated: ResumeAnalysisResult
 ): ResumeComparisonResult {
-  const prevIssues = previous.findings.filter(
-    (f) => f.severity !== "pass" && f.severity !== "unavailable"
-  );
-  const nextIssues = updated.findings.filter(
-    (f) => f.severity !== "pass" && f.severity !== "unavailable"
-  );
+  const canCompareFindings =
+    previous.parsed.extractionStatus !== "scanned_or_empty" &&
+    updated.parsed.extractionStatus !== "scanned_or_empty";
+  const previousFormat = previous.sourceType === "pasted" ? "txt" : previous.sourceType;
+  const updatedFormat = updated.sourceType === "pasted" ? "txt" : updated.sourceType;
+  const differentFormats = previousFormat !== updatedFormat;
+  const actionable = (result: ResumeAnalysisResult) =>
+    canCompareFindings
+      ? result.findings.filter(
+          (finding) => finding.severity !== "pass" && finding.severity !== "unavailable"
+        )
+      : [];
+  const prevIssues = actionable(previous);
+  const nextIssues = actionable(updated);
 
   const prevIds = new Set(prevIssues.map((f) => f.id));
   const nextIds = new Set(nextIssues.map((f) => f.id));
 
-  const resolvedFindings = prevIssues.filter((f) => !nextIds.has(f.id));
+  const previousOnly = prevIssues.filter((f) => !nextIds.has(f.id));
+  const updatedOnly = nextIssues.filter((f) => !prevIds.has(f.id));
+  const resolvedFindings = previousOnly.filter((f) =>
+    canCheckFinding(f.id, updatedFormat)
+  );
   const remainingFindings = nextIssues.filter((f) => prevIds.has(f.id));
-  const newFindings = nextIssues.filter((f) => !prevIds.has(f.id));
+  const newFindings = updatedOnly.filter((f) => canCheckFinding(f.id, previousFormat));
+  const unverifiedFindings = [
+    ...previousOnly.filter((f) => !canCheckFinding(f.id, updatedFormat)),
+    ...updatedOnly.filter((f) => !canCheckFinding(f.id, previousFormat)),
+  ];
 
   const scoreDelta =
-    previous.atsScore !== null && updated.atsScore !== null
+    !differentFormats && previous.atsScore !== null && updated.atsScore !== null
       ? updated.atsScore - previous.atsScore
       : null;
 
   return {
+    previousFileName: previous.fileName,
+    updatedFileName: updated.fileName,
+    canCompareFindings,
+    differentFormats,
     previousScore: previous.atsScore,
     updatedScore: updated.atsScore,
     scoreDelta,
     resolvedFindings,
     remainingFindings,
     newFindings,
+    unverifiedFindings,
     previousMatchScore: previous.jobMatch?.overallMatchScore ?? null,
     updatedMatchScore: updated.jobMatch?.overallMatchScore ?? null,
   };
+}
+
+function canCheckFinding(id: string, format: ResumeSourceType) {
+  switch (id) {
+    case "fmt_tables":
+    case "fmt_textboxes":
+    case "fmt_header_footer":
+      return format === "docx";
+    case "ext_multicolumn":
+    case "fmt_length":
+      return format === "pdf" || format === "docx";
+    default:
+      return true;
+  }
 }

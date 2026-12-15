@@ -13,12 +13,11 @@ export const DECK_COLORS = [
   BRAND_COLORS.orange, // Ramupod Orange
   BRAND_COLORS.green, // Ramupod Green
   BRAND_COLORS.lilac, // Ramupod Lilac
-  BRAND_COLORS.lilac, // Sky
   BRAND_COLORS.error, // Coral
 ] as const;
 
 export interface DeckTemplatePreset {
-  id: string;
+  id: "tpl-japanese" | "tpl-science" | "tpl-research" | "tpl-swe";
   title: string;
   description: string;
   subject: string;
@@ -53,22 +52,6 @@ export const EXAMPLE_DECK_TEMPLATES: readonly DeckTemplatePreset[] = [
     ],
   },
   {
-    id: "tpl-swe",
-    title: "Software Engineering & Web",
-    description: "Essential JavaScript, HTTP, Git, and algorithm concepts for interviews.",
-    subject: "Software Engineering",
-    coverColor: BRAND_COLORS.green,
-    pattern: "grid",
-    cards: [
-      { type: "term", front: "Closure", back: "A function that retains access to variables from its outer lexical scope even after the outer function has returned.", tags: ["javascript"] },
-      { type: "qa", front: "What does HTTP status code 429 indicate?", back: "Too Many Requests (the client has sent too many requests in a given amount of time).", tags: ["http"] },
-      { type: "qa", front: "What is the time complexity of binary search on a sorted array?", back: "O(log n)", hint: "Each step halves the search space.", tags: ["algorithms"] },
-      { type: "code", front: "```js\nconsole.log(typeof null);\n```\nWhat does this print?", back: "\"object\" (a historical JavaScript quirk from its first implementation).", tags: ["javascript"] },
-      { type: "qa", front: "What is the difference between HTTP 401 and 403?", back: "401 Unauthorized means authentication is missing or invalid; 403 Forbidden means the client is authenticated but lacks permission.", tags: ["http"] },
-      { type: "term", front: "Idempotency", back: "An operation that produces the same state whether executed once or multiple times (e.g., HTTP PUT or DELETE).", tags: ["api"] },
-    ],
-  },
-  {
     id: "tpl-science",
     title: "Biology & Science Essentials",
     description: "Cloze deletions and core scientific definitions for quick recall.",
@@ -94,6 +77,22 @@ export const EXAMPLE_DECK_TEMPLATES: readonly DeckTemplatePreset[] = [
       { type: "qa", front: "What distinguishes an independent variable from a dependent variable?", back: "The independent variable is manipulated or varied by the researcher; the dependent variable is the measured outcome.", tags: ["methodology"] },
       { type: "term", front: "Reliability vs Validity", back: "Reliability is consistency of measurement; validity is whether the instrument measures what it is intended to measure.", tags: ["methodology"] },
       { type: "qa", front: "What is the purpose of a literature review?", back: "To synthesize existing scholarly work, establish theoretical context, and identify gaps the current study addresses.", tags: ["thesis"] },
+    ],
+  },
+  {
+    id: "tpl-swe",
+    title: "Software Engineering & Web",
+    description: "Essential JavaScript, HTTP, Git, and algorithm concepts for interviews.",
+    subject: "Software Engineering",
+    coverColor: BRAND_COLORS.green,
+    pattern: "grid",
+    cards: [
+      { type: "term", front: "Closure", back: "A function that retains access to variables from its outer lexical scope even after the outer function has returned.", tags: ["javascript"] },
+      { type: "qa", front: "What does HTTP status code 429 indicate?", back: "Too Many Requests (the client has sent too many requests in a given amount of time).", tags: ["http"] },
+      { type: "qa", front: "What is the time complexity of binary search on a sorted array?", back: "O(log n)", hint: "Each step halves the search space.", tags: ["algorithms"] },
+      { type: "code", front: "```js\nconsole.log(typeof null);\n```\nWhat does this print?", back: "\"object\" (a historical JavaScript quirk from its first implementation).", tags: ["javascript"] },
+      { type: "qa", front: "What is the difference between HTTP 401 and 403?", back: "401 Unauthorized means authentication is missing or invalid; 403 Forbidden means the client is authenticated but lacks permission.", tags: ["http"] },
+      { type: "term", front: "Idempotency", back: "An operation that produces the same state whether executed once or multiple times (e.g., HTTP PUT or DELETE).", tags: ["api"] },
     ],
   },
 ];

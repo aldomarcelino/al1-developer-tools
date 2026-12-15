@@ -1,0 +1,275 @@
+{
+  "hero": {
+    "title": "Kendalikan semua tenggat kuliah lebih awal.",
+    "lead": "Catat tugas dalam hitungan detik, lihat selisih jam belajar terhadap tenggat, dan pisahkan progres pengerjaan dari konfirmasi pengumpulan.",
+    "quickPlaceholder": "Judul tugas cepat (mis. Laporan 3)...",
+    "quickBtn": "Mulai sekarang",
+    "continueCta": "Lanjutkan",
+    "samplePill": "Coba semester contoh",
+    "sampleCta": "Coba Semester Contoh",
+    "setupCta": "Atur workspace",
+    "importCta": "Impor data",
+    "orangeCardTitle": "Pantau minggu padat lebih dini",
+    "orangeBadge": "+4j jeda",
+    "darkCardTitle": "Atur matkul & bobot nilai",
+    "darkPill": "+14 jenis",
+    "privacyNote": "Tersimpan lokal di IndexedDB browser. Tanpa login dan tanpa scraping portal.",
+    "modesHeading": "Tiga cara mulai",
+    "modesSub": "Langsung tambah tugas di atas atau susun semester terlebih dahulu",
+    "tracks": [
+      {
+        "tag": "cepat",
+        "title": "Mulai Cepat",
+        "desc": "Langsung catat judul dan tenggat tugas tanpa perlu mengatur semester atau mata kuliah.",
+        "action": "quick"
+      },
+      {
+        "tag": "semester",
+        "title": "Workspace Akademik Terstruktur",
+        "desc": "Atur kampus, semester aktif, daftar mata kuliah, SKS, dan kapasitas belajar harian.",
+        "action": "setup"
+      },
+      {
+        "tag": "impor",
+        "title": "Impor Jadwal atau Cadangan",
+        "desc": "Tarik daftar mata kuliah dari Pembuat Jadwal Kuliah atau pulihkan cadangan JSON.",
+        "action": "import"
+      }
+    ],
+    "faqTitle": "Pertanyaan yang sering diajukan",
+    "faqs": [
+      {
+        "q": "Bagaimana Prioritas Akademik Cerdas menentukan tugas mana yang dikerjakan duluan?",
+        "a": "Algoritma deterministik menggabungkan sisa waktu menuju tenggat, kapasitas belajar tersisa sebelum tenggat (deadline slack), bobot nilai bila diisi, tingkat kesulitan, ketergantungan antar tugas, dan tenggat internal kelompok. Semua alasan ditampilkan transparan dan pilihan manual Anda tidak pernah ditimpa."
+      },
+      {
+        "q": "Mengapa status selesai dikerjakan dan sudah dikumpulkan dipisahkan?",
+        "a": "Draf yang selesai ditulis belum tentu sudah diunggah ke portal kampus. Assignment Tracker memisahkan pengerjaan tugas dari konfirmasi pengumpulan agar tugas Siap Dikumpulkan tidak terlewat."
+      },
+      {
+        "q": "Bisakah saya mengambil mata kuliah dari Pembuat Jadwal Kuliah Ramupod?",
+        "a": "Ya. Jika Anda sudah menyimpan jadwal kuliah di browser ini, mata kuliah dapat diimpor dengan satu klik dan perencana belajar dapat menghindari jam kuliah tersebut."
+      },
+      {
+        "q": "Di mana data tugas, sesi belajar, dan bukti pengumpulan saya disimpan?",
+        "a": "Seluruh data disimpan privat di IndexedDB (dengan cadangan localStorage) pada perangkat Anda. Ekspor file cadangan JSON atau kalender ICS secara berkala sebelum membersihkan data browser."
+      }
+    ]
+  },
+  "topbar": {
+    "back": "Beranda",
+    "workspace": "Workspace",
+    "quickAdd": "Tambah Cepat",
+    "reminders": "Pengingat",
+    "settings": "Preferensi",
+    "newWorkspace": "Workspace Baru",
+    "setupSemester": "Pengaturan Workspace"
+  },
+  "tabs": {
+    "overview": "Ringkasan",
+    "assignments": "Daftar Tugas",
+    "calendar": "Kalender",
+    "planner": "Rencana Belajar",
+    "subjects": "Mata Kuliah & Nilai",
+    "insights": "Analitik & Ekspor"
+  },
+  "overview": {
+    "todaysFocus": "Fokus Hari Ini - Kerjakan Berikutnya",
+    "todaysFocusSub": "Diurutkan transparan berdasarkan selisih waktu tenggat, bobot nilai, ketergantungan, dan status",
+    "noFocus": "Belum ada tugas aktif saat ini. Gunakan Tambah Cepat di atas untuk mencatat tugas baru.",
+    "upcoming": "Tenggat Mendatang",
+    "dueToday": "Tenggat hari ini",
+    "dueTomorrow": "Tenggat besok",
+    "dueWeek": "Minggu ini",
+    "overdue": "Terlambat",
+    "readySubmit": "Siap dikumpulkan",
+    "awaitingGrade": "Sudah dikumpulkan (menunggu nilai)",
+    "remainingWork": "Sisa beban kerja",
+    "availableStudy": "Waktu belajar tersedia (7h)",
+    "quickActions": {
+      "startFocus": "Mulai Fokus",
+      "markReady": "Tandai Siap",
+      "markSubmitted": "Konfirmasi Kumpul",
+      "view": "Buka"
+    },
+    "groups": {
+      "today": "Hari Ini",
+      "tomorrow": "Besok",
+      "thisWeek": "Minggu Ini",
+      "nextWeek": "Minggu Depan",
+      "later": "Nanti / Tanpa Tenggat"
+    },
+    "emptyTitle": "Siap mengelola tugas semester Anda",
+    "emptyBody": "Catat judul dan tenggat tugas pertama Anda di atas, atau buka semester contoh untuk melihat peringkat prioritas, peta beban kerja, dan penghitung bobot nilai."
+  },
+  "quickAdd": {
+    "title": "Tambah Cepat Tugas",
+    "titleLabel": "Judul Tugas",
+    "titlePlaceholder": "mis. Laporan Praktikum 4 atau Esai Etika Profesi...",
+    "subjectLabel": "Mata Kuliah (opsional)",
+    "noSubject": "Umum / Tanpa Mata Kuliah",
+    "deadlineLabel": "Tenggat Pengumpulan",
+    "presets": {
+      "today": "Hari ini",
+      "tomorrow": "Besok",
+      "in3days": "3 hari lagi",
+      "weekend": "Akhir pekan",
+      "nextWeek": "Minggu depan",
+      "noDeadline": "Tanpa tenggat"
+    },
+    "dueTimeLabel": "Jam Tenggat",
+    "effortLabel": "Perkiraan Usaha (menit)",
+    "typeLabel": "Jenis Tugas",
+    "advancedToggle": "Detail opsional (Bobot Nilai, Prioritas, Template sub-tugas)",
+    "gradeWeight": "Bobot Nilai (%)",
+    "applyTemplate": "Buat sub-tugas otomatis dari template",
+    "saveAnother": "Simpan & Tambah Lagi",
+    "saveOpen": "Simpan & Buka"
+  },
+  "assignments": {
+    "views": {
+      "list": "Daftar",
+      "board": "Papan Kanban"
+    },
+    "groupBy": "Kelompokkan",
+    "groupDeadline": "Tenggat",
+    "groupSubject": "Mata Kuliah",
+    "groupPriority": "Prioritas",
+    "groupStatus": "Status",
+    "groupType": "Jenis",
+    "searchPlaceholder": "Cari judul, mata kuliah, tag...",
+    "allSubjects": "Semua mata kuliah",
+    "allStatuses": "Semua status",
+    "activeSemesterOnly": "Semester aktif saja",
+    "bulkMode": "Pilih massal",
+    "overdueTag": "MELEWATI TENGGAT",
+    "noDeadline": "Tanpa tenggat",
+    "manualPriorityBadge": "Manual"
+  },
+  "statuses": {
+    "not_started": "Belum Mulai",
+    "in_progress": "Sedang Dikerjakan",
+    "ready_to_submit": "Siap Dikumpulkan",
+    "submitted": "Sudah Dikumpulkan",
+    "graded": "Sudah Dinilai",
+    "needs_revision": "Perlu Revisi",
+    "cancelled": "Dibatalkan",
+    "excused": "Diizinkan / Dispensasi"
+  },
+  "types": {
+    "homework": "Tugas Mingguan",
+    "essay": "Esai",
+    "research_paper": "Makalah Riset",
+    "presentation": "Presentasi",
+    "lab_report": "Laporan Praktikum",
+    "practical": "Tugas Praktik",
+    "programming": "Tugas Pemrograman",
+    "quiz": "Kuis",
+    "exam_prep": "Persiapan Ujian",
+    "group_project": "Proyek Kelompok",
+    "reading": "Tugas Bacaan",
+    "portfolio": "Portofolio",
+    "thesis_milestone": "Milestone Skripsi",
+    "other": "Lainnya"
+  },
+  "priorities": {
+    "critical": "Kritis",
+    "high": "Tinggi",
+    "medium": "Sedang",
+    "low": "Rendah"
+  },
+  "calendar": {
+    "views": {
+      "month": "Bulan",
+      "week": "Minggu",
+      "agenda": "Agenda Harian",
+      "upcoming": "Daftar Tenggat"
+    },
+    "today": "Hari Ini",
+    "deadlinesLegend": "Tenggat Pengumpulan",
+    "sessionsLegend": "Sesi Belajar Terjadwal",
+    "weekdays": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+    "weekdaysMon": ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+  },
+  "planner": {
+    "heatmapTitle": "Peta Beban Kerja Akademik",
+    "heatmapSub": "Menggabungkan sesi belajar terjadwal dan perkiraan usaha tersisa menuju tenggat, bukan sekadar jumlah tugas.",
+    "horizon7": "7 Hari",
+    "horizon14": "14 Hari",
+    "capacityPerDay": "Kapasitas belajar harian (menit)",
+    "requiredLabel": "Usaha dibutuhkan",
+    "capacityLabel": "Kapasitas tersedia",
+    "unscheduledLabel": "Belum terjadwal",
+    "overloadedLabel": "Hari padat berlebih",
+    "classIntegration": "Hindari jam kuliah dari Pembuat Jadwal Kuliah",
+    "generatePlan": "Buat Pratinjau Jadwal Belajar",
+    "applyPlan": "Simpan Jadwal Belajar",
+    "preserveNotice": "Sesi yang Anda jadwalkan secara manual tetap dipertahankan. Kekurangan waktu belajar ditampilkan jelas tanpa memaksakan kapasitas harian.",
+    "insufficientWarning": "Kapasitas belajar tidak cukup untuk menuntaskan semua usaha sebelum tenggat. Sisa belum terjadwal:"
+  },
+  "subjects": {
+    "semestersTitle": "Daftar Semester",
+    "addSemester": "Semester Baru",
+    "archiveSemester": "Arsipkan",
+    "activateSemester": "Jadikan Aktif",
+    "importClassSchedule": "Impor dari Pembuat Jadwal Kuliah",
+    "subjectsTitle": "Mata Kuliah & Pelacakan Nilai",
+    "addSubject": "Tambah Mata Kuliah",
+    "subjectNamePlaceholder": "mis. Sistem Operasi",
+    "subjectCodePlaceholder": "Kode (mis. IF301)",
+    "lecturerPlaceholder": "Nama dosen",
+    "creditsLabel": "SKS",
+    "targetGradeLabel": "Target (%)",
+    "ungradedDisclaimer": "Performa saat ini hanya menghitung tugas yang sudah bernilai; tugas yang belum dinilai tidak pernah dianggap nol."
+  },
+  "detail": {
+    "overviewTab": "Detail & Sub-tugas",
+    "submissionTab": "Pengumpulan",
+    "groupTab": "Proyek Kelompok",
+    "gradeTab": "Penilaian",
+    "focusTab": "Mode Fokus",
+    "progressMethod": "Metode hitung progres",
+    "modeManual": "Manual %",
+    "modeSubtasks": "Jumlah sub-tugas",
+    "modeEffort": "Berbasis durasi usaha",
+    "confirmSubmitTitle": "Konfirmasi Pengumpulan Tugas",
+    "confirmSubmitDesc": "Menyelesaikan sub-tugas tidak otomatis menandai tugas terkumpul. Catat tanggal dan jam pengunggahan sebenarnya.",
+    "actualSubmittedAt": "Tanggal & Jam Pengumpulan",
+    "lateOverride": "Status ketepatan waktu",
+    "groupDisclaimer": "Workspace pelacakan pribadi. Anggota kelompok lain tidak melihat perubahan ini secara langsung; koordinasikan pengumpulan bersama secara terpisah.",
+    "focusNote": "Timer memakai waktu sistem aktual agar throttling tab browser tidak mengurangi durasi sesi Anda."
+  },
+  "insights": {
+    "title": "Wawasan Akademik & Evaluasi Mingguan",
+    "honestyBanner": "Statistik berasal murni dari tugas dan sesi belajar yang Anda catat. Ukuran sampel selalu ditampilkan.",
+    "weeklyReviewTitle": "Tinjauan Mingguan",
+    "exportCenter": "Pusat Ekspor & Cadangan",
+    "icsNote": "File ICS mengekspor salinan statis tenggat, target pribadi, dan jadwal belajar, bukan sinkronisasi langsung.",
+    "importJson": "Impor Cadangan JSON"
+  },
+  "setupModal": {
+    "title": "Pengaturan Workspace Akademik",
+    "nameLabel": "Nama Workspace",
+    "namePlaceholder": "mis. Semester 5 Teknik Informatika",
+    "institutionLabel": "Kampus / Sekolah (opsional)",
+    "institutionPlaceholder": "mis. Universitas Nusantara",
+    "semesterLabel": "Label Semester Aktif",
+    "semesterPlaceholder": "mis. Ganjil 2025/2026",
+    "studyDaysLabel": "Hari Belajar Pilihan",
+    "dailyMinutesLabel": "Waktu Belajar Tersedia per Hari (menit)",
+    "maxSessionLabel": "Durasi Sesi Maksimal (menit)",
+    "saveBtn": "Simpan Workspace"
+  },
+  "common": {
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "duplicate": "Duplikasi",
+    "close": "Tutup",
+    "edit": "Ubah",
+    "all": "Semua",
+    "none": "Tidak ada",
+    "confirmDeleteTitle": "Konfirmasi Hapus",
+    "confirmDeleteDesc": "Tindakan ini menghapus data terpilih dan lampiran lokal terkait secara permanen dari perangkat ini."
+  }
+}

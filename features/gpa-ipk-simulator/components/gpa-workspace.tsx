@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmFileRestore } from "@/components/ui/confirm-file-restore";
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useState } from "react";
 import { Download, Plus, Settings, TrendingUp } from "lucide-react";
 import { ToolFaq } from "@/components/cummon/tool-faq";
@@ -324,6 +326,18 @@ export function GpaWorkspace() {
     }
   };
 
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  useToolFile("gpa-ipk-simulator", (file) => setIncomingBackup(file));
+
+  async function importBackup(file: File) {
+    try {
+      setWs(parseGpaBackupJson(await file.text()));
+      showSnackbar(c.notices.imported, "success");
+    } catch {
+      showSnackbar(c.notices.importError, "error");
+    }
+  }
+
   return (
     <div className={`workspace-page page-width ${styles.workspace}`}>
       <ToolHeader
@@ -484,6 +498,7 @@ export function GpaWorkspace() {
         }))}
       />
 
+      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void importBackup(file)} />
       <GradingBackupModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -509,17 +524,7 @@ export function GpaWorkspace() {
           );
           showSnackbar(c.notices.exportedCsv, "success");
         }}
-        onImportJson={(file) => {
-          void file.text().then((raw) => {
-            try {
-              const restored = parseGpaBackupJson(raw);
-              setWs(restored);
-              showSnackbar(c.notices.imported, "success");
-            } catch {
-              showSnackbar(c.notices.importError, "error");
-            }
-          });
-        }}
+        onImportJson={(file) => void importBackup(file)}
         onResetAll={() => {
           clearLocalGpaWorkspace();
           setWs(createInitialGpaWorkspace());

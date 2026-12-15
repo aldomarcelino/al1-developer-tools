@@ -28,7 +28,9 @@ export function todayPlainDate(timeZone?: string): string {
 
 export function nowMinutesInZone(timeZone?: string): number {
   try {
-    const time = timeZone ? Temporal.Now.plainTimeISO(timeZone) : Temporal.Now.plainTimeISO();
+    const time = timeZone
+      ? Temporal.Now.plainTimeISO(timeZone)
+      : Temporal.Now.plainTimeISO();
     return time.hour * 60 + time.minute;
   } catch {
     const now = new Date();

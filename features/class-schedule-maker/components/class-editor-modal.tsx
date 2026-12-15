@@ -1,8 +1,8 @@
 "use client";
 
-import { TextField } from "@/components/ui/text-field";
+import { TextField, TextAreaField } from "@/components/ui/text-field";
 import React, { useState } from "react";
-import { Copy, Trash2, X } from "lucide-react";
+import { Check, Copy, Trash2, X } from "lucide-react";
 import { COURSE_PALETTE } from "../lib/templates";
 import { formatMinutes, parseTimeToMinutes } from "../lib/time";
 import { useI18n } from "@/lib/i18n/context";
@@ -15,9 +15,9 @@ import type {
 } from "../lib/types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { TimePicker } from "@/components/ui/time-picker";
-import { NumberInput } from "@/components/ui/number-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
 import styles from "../styles.module.css";
 
@@ -213,6 +213,7 @@ export function ClassEditorModal({
 
         {!isEditing && courses.length > 0 && (
           <CustomSelect
+            variant="basic"
             label={ed.courseSubject}
             layout="stacked"
             value={linkCourseId}
@@ -231,6 +232,7 @@ export function ClassEditorModal({
 
         <div className={styles.field}>
           <TextField
+            variant="basic"
             id="cls-name"
             className={styles.input}
             placeholder={ed.namePlaceholder}
@@ -246,6 +248,7 @@ export function ClassEditorModal({
 
         <div className={styles.grid3}>
           <CustomSelect
+            variant="basic"
             label={ed.day}
             layout="stacked"
             value={String(day)}
@@ -256,6 +259,7 @@ export function ClassEditorModal({
             }))}
           />
           <TimePicker
+            variant="basic"
             id="cls-start"
             label={ed.startTime}
             value={startStr}
@@ -265,6 +269,7 @@ export function ClassEditorModal({
             }}
           />
           <TimePicker
+            variant="basic"
             id="cls-end"
             label={ed.endTime}
             value={endStr}
@@ -278,21 +283,19 @@ export function ClassEditorModal({
         <div className={styles.field}>
           <span className={styles.label}>{ed.color}</span>
           <div className={styles.paletteDots} style={{ gap: "8px", flexWrap: "wrap" }}>
-            {COURSE_PALETTE.map((hex) => (
-              <button
+            {[...new Set(COURSE_PALETTE)].map((hex) => (
+              <ActionButton
                 key={hex}
-                type="button"
+                iconOnly
+                size="sm"
+                className={styles.swatch}
                 aria-label={ed.selectColorAria.replace("{hex}", hex)}
+                aria-pressed={color === hex}
                 onClick={() => setColor(hex)}
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: "999px",
-                  background: hex,
-                  border: color === hex ? "2.5px solid var(--ink)" : "1px solid var(--outline)",
-                  cursor: "pointer",
-                }}
-              />
+                style={{ background: hex }}
+              >
+                {color === hex && <Check aria-hidden="true" />}
+              </ActionButton>
             ))}
           </div>
         </div>
@@ -302,6 +305,7 @@ export function ClassEditorModal({
             <div className={styles.grid2}>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="cls-room"
                   className={styles.input}
                   placeholder={ed.roomPlaceholder}
@@ -312,6 +316,7 @@ export function ClassEditorModal({
               </div>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="cls-lecturer"
                   className={styles.input}
                   placeholder={ed.lecturerPlaceholder}
@@ -325,6 +330,7 @@ export function ClassEditorModal({
                 <>
                   <div className={styles.field}>
                     <TextField
+                      variant="basic"
                       id="cls-code"
                       className={styles.input}
                       placeholder={ed.courseCodePlaceholder}
@@ -335,7 +341,10 @@ export function ClassEditorModal({
                   </div>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="cls-credits">{ed.credits}</label>
-                    <NumberInput
+                    <TextField
+                      variant="basic"
+                      type="number"
+                      standalone
                       id="cls-credits"
                       className={styles.input}
                       min={0}
@@ -348,6 +357,7 @@ export function ClassEditorModal({
               )}
 
               <CustomSelect
+                variant="basic"
                 label={ed.classType}
                 layout="stacked"
                 value={type}
@@ -359,6 +369,7 @@ export function ClassEditorModal({
               />
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="cls-group"
                   className={styles.input}
                   placeholder={ed.classGroupPlaceholder}
@@ -369,6 +380,7 @@ export function ClassEditorModal({
               </div>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="cls-building"
                   className={styles.input}
                   placeholder={ed.buildingPlaceholder}
@@ -379,6 +391,7 @@ export function ClassEditorModal({
               </div>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="cls-campus"
                   className={styles.input}
                   value={campus}
@@ -390,6 +403,7 @@ export function ClassEditorModal({
 
             <div className={styles.field}>
               <TextField
+                variant="basic"
                 id="cls-url"
                 type="url"
                 className={styles.input}
@@ -401,7 +415,8 @@ export function ClassEditorModal({
             </div>
 
             <div className={styles.field}>
-              <TextField
+              <TextAreaField
+                variant="basic"
                 id="cls-notes"
                 className={styles.input}
                 placeholder={ed.notesPlaceholder}
@@ -427,11 +442,7 @@ export function ClassEditorModal({
           </div>
         </Accordion>
 
-        {error && (
-          <div className={`${styles.alertBox} ${styles.errorBox}`} role="alert">
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <Alert variant="error">{error}</Alert>}
 
         <div className={styles.toolbarGroup} style={{ justifyContent: "space-between", paddingTop: "6px" }}>
           <div className={styles.toolbarGroup}>
@@ -456,6 +467,7 @@ export function ClassEditorModal({
                   {ed.copyToBtn.replace("{day}", wd.short[copyDay])}
                 </ActionButton>
                 <CustomSelect
+                  variant="basic"
                   ariaLabel={ed.copyTargetAria}
                   value={String(copyDay)}
                   onChange={(v) => setCopyDay(Number(v) as Weekday)}

@@ -57,15 +57,18 @@
     "calmDesc": "Pintasan keyboard dan tampilan yang konsisten memudahkan berpindah antaralat."
   },
   "smartDrop": {
-    "title": "Bingung mulai dari mana? Seret file ke sini.",
-    "description": "PDF, gambar, JSON, CSV, video, atau ZIP.",
+    "title": "Bingung mulai dari mana?",
+    "description": "Seret atau tempel file di sini untuk menemukan alat yang tepat.",
+    "release": "Lepas file untuk melihat pilihan alat.",
     "label": "Pencari alat berdasarkan jenis file",
-    "buttonLabel": "Pilih file",
     "chooseAction": "Pilih tindakan",
     "removeFile": "Hapus file",
     "droppedFiles": "File yang dipilih",
     "unnamedFile": "File tanpa nama",
-    "checksumNote": "Checksum bisa dibuat untuk file ini.",
+    "genericFileType": "File",
+    "moreActions": "Tindakan lainnya",
+    "noCompatibleTools": "Tidak ada tindakan yang cocok untuk format dan ukuran file ini.",
+    "genericActionsNote": "Tindakan umum tersedia untuk format file ini.",
     "availableActions": "Yang bisa dilakukan"
   },
   "audiences": {
@@ -73,7 +76,7 @@
       "name": "Tugas dan kuliah",
       "shortLabel": "Pelajar dan mahasiswa",
       "headline": "Dari tugas sampai skripsi.",
-      "description": "Siapkan PDF untuk dikumpulkan, tulis laporan praktikum, dan susun rencana kuliah sampai lulus, langsung di browser.",
+      "description": "Atur jadwal kuliah, tulis tugas dengan sitasi yang rapi, dan pantau progres sampai lulus.",
       "workflows": [
         {
           "title": "Tulis dan sitasi laporan praktikum",
@@ -98,8 +101,8 @@
     "job-seekers": {
       "name": "Berkas lamaran",
       "shortLabel": "Pencari kerja",
-      "headline": "Siapkan CV, pasfoto, dan dokumen pendukung",
-      "description": "Sesuaikan ukuran pasfoto, gabungkan sertifikat, atau ubah CV Word ke PDF yang siap diunggah.",
+      "headline": "Siap melamar kerja.",
+      "description": "Buat CV, siapkan pasfoto dan berkas untuk diunggah, lalu pantau setiap lamaran.",
       "workflows": [
         {
           "title": "Satukan berkas lamaran",
@@ -125,7 +128,7 @@
       "name": "Konten dan rekaman",
       "shortLabel": "Kreator",
       "headline": "Siapkan gambar, rekaman, dan materi untuk dibagikan",
-      "description": "Kecilkan ukuran gambar, rapikan SVG, buat gambar dari kode, atau rekam layar langsung di browser.",
+      "description": "Olah tangkapan layar jadi visual untuk postingan, buat carousel LinkedIn, dan rekam demo untuk dibagikan.",
       "workflows": [
         {
           "title": "Siapkan gambar untuk web",
@@ -149,8 +152,8 @@
     "developers": {
       "name": "Coding dan debugging",
       "shortLabel": "Developer",
-      "headline": "Periksa data, kode, dan laporan bug di browser",
-      "description": "Rapikan JSON dan SQL, cek isi JWT, uji regex, bandingkan teks, atau siapkan bukti bug.",
+      "headline": "Periksa data. Reproduksi bug.",
+      "description": "Rapikan JSON dan SQL, periksa klaim JWT, uji regex, dan catat langkah agar tim bisa mereproduksi bug.",
       "workflows": [
         {
           "title": "Cek token atau payload API",

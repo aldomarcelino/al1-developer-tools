@@ -1,24 +1,31 @@
 "use client";
 
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import { deleteTrackerApplications } from "@/lib/browser/delete-workspace-items";
+import { subscribeToWorkspaceItemDeletion } from "@/lib/browser/workspace-item-deletions";
 import { TextField } from "@/components/ui/text-field";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertCircle,
   AlertTriangle,
   Archive,
   DatabaseBackup,
   FolderKanban,
   Plus,
+  RotateCcw,
   Search,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
+  FlaskConical,
+  X,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
@@ -104,6 +111,12 @@ export function TrackerWorkspace() {
   const [formStage, setFormStage] = useState<ApplicationStage>("applied");
   const [editingApp, setEditingApp] = useState<JobApplication | null>(null);
   const [dataModalOpen, setDataModalOpen] = useState(false);
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("job-application-tracker", (file, mode) => {
+    setStagedFile(stageToolFile(file, mode));
+    setDataModalOpen(true);
+  });
+
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [deletingApp, setDeletingApp] = useState<JobApplication | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -131,6 +144,18 @@ export function TrackerWorkspace() {
       if (!ok) setStorageFailed(true);
     });
   }, [store, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    return subscribeToWorkspaceItemDeletion("job-applications", (ids) => {
+      dismissSnackbar();
+      setStore((previous) =>
+        previous.applications.some(({ id }) => ids.has(id))
+          ? deleteTrackerApplications(previous, ids)
+          : previous
+      );
+    });
+  }, [dismissSnackbar, hydrated]);
 
   const markUsed = () => {
     if (!trackedRef.current) {
@@ -168,9 +193,23 @@ export function TrackerWorkspace() {
     [store.applications, store.events, attentionItems, now]
   );
 
+  const debouncedQuery = useDebouncedValue(filters.query, 250);
+
+  const effectiveFilters = useMemo(
+    () =>
+      debouncedQuery === filters.query ? filters : { ...filters, query: debouncedQuery },
+    [filters, debouncedQuery]
+  );
+
   const filteredApps = useMemo(
-    () => filterApplications(store.applications, filters, attentionAppIds, upcomingEventAppIds),
-    [store.applications, filters, attentionAppIds, upcomingEventAppIds]
+    () =>
+      filterApplications(
+        store.applications,
+        effectiveFilters,
+        attentionAppIds,
+        upcomingEventAppIds
+      ),
+    [store.applications, effectiveFilters, attentionAppIds, upcomingEventAppIds]
   );
 
   const insights = useMemo(
@@ -327,7 +366,7 @@ export function TrackerWorkspace() {
       {store.isDemoMode && (
         <div className={styles.banner} role="status">
           <span className={styles.bannerText}>
-            <Sparkles size={16} />
+            <FlaskConical size={16} />
             {copy.demoBanner}
           </span>
           <div className={styles.bannerActions}>
@@ -368,7 +407,9 @@ export function TrackerWorkspace() {
             copy={copy}
             locale={locale}
             onOpenApplication={(id) => setSelectedAppId(id)}
-            onMarkFollowUpDone={(id) => updateStore((prev) => markFollowUpCompleted(prev, id))}
+            onMarkFollowUpDone={(id) =>
+              updateStore((prev) => markFollowUpCompleted(prev, id))
+            }
             onSnoozeFollowUp={(id) => {
               const next = new Date();
               next.setDate(next.getDate() + 7);
@@ -398,6 +439,7 @@ export function TrackerWorkspace() {
             {store.preferences.preferredView === "board" && (
               <button
                 type="button"
+                aria-pressed={store.preferences.hideTerminalStages}
                 className={`${styles.filterChip} ${
                   store.preferences.hideTerminalStages ? styles.filterChipActive : ""
                 }`}
@@ -416,123 +458,160 @@ export function TrackerWorkspace() {
           {(store.preferences.preferredView === "board" ||
             store.preferences.preferredView === "list") && (
             <div className={styles.filterBar} role="search">
-              <div className={styles.searchWrap}>
-                <Search size={15} className={styles.searchIcon} />
-                <TextField
-                  type="search"
-                  variant="compact"
-                  className={styles.searchInput}
-                  placeholder={copy.filters.searchPlaceholder}
-                  value={filters.query}
-                  onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
-                  standalone
-                  aria-label={copy.filters.searchPlaceholder}
-                />
+              <div className={styles.filterTopRow}>
+                <div className={styles.searchWrap}>
+                  <Search size={15} className={styles.searchIcon} aria-hidden="true" />
+                  <TextField
+                    type="text"
+                    variant="compact"
+                    className={styles.searchInput}
+                    placeholder={copy.filters.searchPlaceholder}
+                    value={filters.query}
+                    onChange={(e) => setFilters((f) => ({ ...f, query: e.target.value }))}
+                    standalone
+                    aria-label={copy.filters.searchPlaceholder}
+                  />
+                  {filters.query && (
+                    <button
+                      type="button"
+                      className={styles.searchClear}
+                      aria-label={copy.filters.reset}
+                      onClick={() => setFilters((f) => ({ ...f, query: "" }))}
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                <div className={styles.filterToggles}>
+                  <button
+                    type="button"
+                    aria-pressed={filters.attentionOnly}
+                    className={`${styles.filterChip} ${
+                      filters.attentionOnly ? styles.filterChipActive : ""
+                    }`}
+                    onClick={() =>
+                      setFilters((f) => ({ ...f, attentionOnly: !f.attentionOnly }))
+                    }
+                  >
+                    <AlertCircle size={14} aria-hidden="true" />
+                    <span>{copy.filters.attentionOnly}</span>
+                    {attentionItems.length > 0 && (
+                      <span className={styles.chipCount}>{attentionItems.length}</span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={filters.archived}
+                    className={`${styles.filterChip} ${
+                      filters.archived ? styles.filterChipActive : ""
+                    }`}
+                    onClick={() => setFilters((f) => ({ ...f, archived: !f.archived }))}
+                  >
+                    <Archive size={14} aria-hidden="true" />
+                    <span>{copy.filters.showArchived}</span>
+                  </button>
+
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      className={styles.filterResetBtn}
+                      onClick={() => setFilters(createDefaultFilters())}
+                    >
+                      <RotateCcw size={13} aria-hidden="true" />
+                      <span>{copy.filters.reset}</span>
+                      <span className={styles.chipCount}>{activeFilterCount}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <CustomSelect
-                ariaLabel={copy.filters.allStages}
-                value={filters.stages[0] ?? ""}
-                onChange={(val) =>
-                  setFilters((f) => ({
-                    ...f,
-                    stages: val ? [val as ApplicationStage] : [],
-                  }))
-                }
-                options={[
-                  { value: "", label: copy.filters.allStages },
-                  ...APPLICATION_STAGES.map((s) => ({
-                    value: s,
-                    label: copy.stages[s],
-                  })),
-                ]}
-              />
+              <div className={styles.filterSelectsGrid}>
+                <CustomSelect
+                  variant="compact"
+                  layout="stacked"
+                  className={filters.stages.length ? styles.selectActive : ""}
+                  ariaLabel={copy.filters.allStages}
+                  value={filters.stages[0] ?? ""}
+                  onChange={(val) =>
+                    setFilters((f) => ({
+                      ...f,
+                      stages: val ? [val as ApplicationStage] : [],
+                    }))
+                  }
+                  options={[
+                    { value: "", label: copy.filters.allStages },
+                    ...APPLICATION_STAGES.map((s) => ({
+                      value: s,
+                      label: copy.stages[s],
+                    })),
+                  ]}
+                />
 
-              <CustomSelect
-                ariaLabel={copy.filters.allArrangements}
-                value={filters.workArrangements[0] ?? ""}
-                onChange={(val) =>
-                  setFilters((f) => ({
-                    ...f,
-                    workArrangements: val ? [val as WorkArrangement] : [],
-                  }))
-                }
-                options={[
-                  { value: "", label: copy.filters.allArrangements },
-                  ...WORK_ARRANGEMENTS.map((w) => ({
-                    value: w,
-                    label: copy.workArrangements[w],
-                  })),
-                ]}
-              />
+                <CustomSelect
+                  variant="compact"
+                  layout="stacked"
+                  className={filters.workArrangements.length ? styles.selectActive : ""}
+                  ariaLabel={copy.filters.allArrangements}
+                  value={filters.workArrangements[0] ?? ""}
+                  onChange={(val) =>
+                    setFilters((f) => ({
+                      ...f,
+                      workArrangements: val ? [val as WorkArrangement] : [],
+                    }))
+                  }
+                  options={[
+                    { value: "", label: copy.filters.allArrangements },
+                    ...WORK_ARRANGEMENTS.map((w) => ({
+                      value: w,
+                      label: copy.workArrangements[w],
+                    })),
+                  ]}
+                />
 
-              <CustomSelect
-                ariaLabel={copy.filters.allSources}
-                value={filters.sources[0] ?? ""}
-                onChange={(val) =>
-                  setFilters((f) => ({
-                    ...f,
-                    sources: val ? [val as ApplicationSource] : [],
-                  }))
-                }
-                options={[
-                  { value: "", label: copy.filters.allSources },
-                  ...APPLICATION_SOURCES.map((s) => ({
-                    value: s,
-                    label: copy.sources[s],
-                  })),
-                ]}
-              />
+                <CustomSelect
+                  variant="compact"
+                  layout="stacked"
+                  className={filters.sources.length ? styles.selectActive : ""}
+                  ariaLabel={copy.filters.allSources}
+                  value={filters.sources[0] ?? ""}
+                  onChange={(val) =>
+                    setFilters((f) => ({
+                      ...f,
+                      sources: val ? [val as ApplicationSource] : [],
+                    }))
+                  }
+                  options={[
+                    { value: "", label: copy.filters.allSources },
+                    ...APPLICATION_SOURCES.map((s) => ({
+                      value: s,
+                      label: copy.sources[s],
+                    })),
+                  ]}
+                />
 
-              <CustomSelect
-                ariaLabel={copy.filters.allPriorities}
-                value={filters.priorities[0] ?? ""}
-                onChange={(val) =>
-                  setFilters((f) => ({
-                    ...f,
-                    priorities: val ? [val as ApplicationPriority] : [],
-                  }))
-                }
-                options={[
-                  { value: "", label: copy.filters.allPriorities },
-                  ...APPLICATION_PRIORITIES.map((p) => ({
-                    value: p,
-                    label: copy.priorities[p],
-                  })),
-                ]}
-              />
-
-              <button
-                type="button"
-                className={`${styles.filterChip} ${
-                  filters.attentionOnly ? styles.filterChipActive : ""
-                }`}
-                onClick={() => setFilters((f) => ({ ...f, attentionOnly: !f.attentionOnly }))}
-              >
-                {copy.filters.attentionOnly}
-              </button>
-
-              <button
-                type="button"
-                className={`${styles.filterChip} ${
-                  filters.archived ? styles.filterChipActive : ""
-                }`}
-                onClick={() => setFilters((f) => ({ ...f, archived: !f.archived }))}
-              >
-                <Archive size={13} />
-                {copy.filters.showArchived}
-              </button>
-
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  className={styles.miniBtn}
-                  onClick={() => setFilters(createDefaultFilters())}
-                >
-                  {copy.filters.reset} (
-                  {copy.filters.activeCount.replace("{count}", String(activeFilterCount))})
-                </button>
-              )}
+                <CustomSelect
+                  variant="compact"
+                  layout="stacked"
+                  className={filters.priorities.length ? styles.selectActive : ""}
+                  ariaLabel={copy.filters.allPriorities}
+                  value={filters.priorities[0] ?? ""}
+                  onChange={(val) =>
+                    setFilters((f) => ({
+                      ...f,
+                      priorities: val ? [val as ApplicationPriority] : [],
+                    }))
+                  }
+                  options={[
+                    { value: "", label: copy.filters.allPriorities },
+                    ...APPLICATION_PRIORITIES.map((p) => ({
+                      value: p,
+                      label: copy.priorities[p],
+                    })),
+                  ]}
+                />
+              </div>
             </div>
           )}
 
@@ -561,7 +640,9 @@ export function TrackerWorkspace() {
                 }}
                 onMoveStage={handleMoveStage}
                 onReorderStage={(stage, orderedIds) =>
-                  updateStore((prev) => reorderApplicationsInStage(prev, stage, orderedIds))
+                  updateStore((prev) =>
+                    reorderApplicationsInStage(prev, stage, orderedIds)
+                  )
                 }
                 onOpenApplication={(id) => setSelectedAppId(id)}
                 onQuickAddInStage={(stage) => {
@@ -591,7 +672,9 @@ export function TrackerWorkspace() {
               showingArchived={filters.archived}
               copy={copy}
               locale={locale}
-              onUpdateVisibleColumns={(cols) => updatePreferences({ visibleColumns: cols })}
+              onUpdateVisibleColumns={(cols) =>
+                updatePreferences({ visibleColumns: cols })
+              }
               onOpenApplication={(id) => setSelectedAppId(id)}
               onMoveStage={handleMoveStage}
               onBulkMoveStage={(ids, toStage) =>
@@ -610,7 +693,9 @@ export function TrackerWorkspace() {
               copy={copy}
               locale={locale}
               onOpenApplication={(id) => setSelectedAppId(id)}
-              onAddEvent={(evt) => updateStore((prev) => upsertRecruitmentEvent(prev, evt))}
+              onAddEvent={(evt) =>
+                updateStore((prev) => upsertRecruitmentEvent(prev, evt))
+              }
             />
           )}
 
@@ -673,18 +758,25 @@ export function TrackerWorkspace() {
           updateStore((prev) => deleteHistoryEntry(prev, histId))
         }
         onUpsertEvent={(evt) => updateStore((prev) => upsertRecruitmentEvent(prev, evt))}
-        onDeleteEvent={(evtId) => updateStore((prev) => deleteRecruitmentEvent(prev, evtId))}
+        onDeleteEvent={(evtId) =>
+          updateStore((prev) => deleteRecruitmentEvent(prev, evtId))
+        }
         onAddTask={(appId, title) =>
           updateStore((prev) => addPreparationTask(prev, appId, title))
         }
-        onToggleTask={(taskId) => updateStore((prev) => togglePreparationTask(prev, taskId))}
-        onDeleteTask={(taskId) => updateStore((prev) => deletePreparationTask(prev, taskId))}
+        onToggleTask={(taskId) =>
+          updateStore((prev) => togglePreparationTask(prev, taskId))
+        }
+        onDeleteTask={(taskId) =>
+          updateStore((prev) => deletePreparationTask(prev, taskId))
+        }
         onUpdateOffer={(appId, offer) =>
           updateStore((prev) => updateOfferDetails(prev, appId, offer))
         }
       />
 
       <DataModal
+        stagedFile={stagedFile}
         open={dataModalOpen}
         store={store}
         copy={copy}

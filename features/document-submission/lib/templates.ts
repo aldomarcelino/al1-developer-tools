@@ -49,8 +49,10 @@ export const SUBMISSION_TEMPLATES: SubmissionTemplateDef[] = [
     name: "Job Application (Suggested Starter)",
     nameId: "Lamaran Kerja (Template Awal)",
     category: "Career",
-    description: "Suggested documents for corporate or startup applications. Verify actual limits with the employer.",
-    descriptionId: "Contoh berkas lamaran kerja. Pastikan syarat ukuran dan format sesuai ketentuan perusahaan.",
+    description:
+      "Suggested documents for corporate or startup applications. Verify actual limits with the employer.",
+    descriptionId:
+      "Contoh berkas lamaran kerja. Pastikan syarat ukuran dan format sesuai ketentuan perusahaan.",
     buildRequirements: () => [
       req({
         name: "CV / Resume",
@@ -96,8 +98,10 @@ export const SUBMISSION_TEMPLATES: SubmissionTemplateDef[] = [
     name: "Scholarship Application (Suggested Starter)",
     nameId: "Pendaftaran Beasiswa (Template Awal)",
     category: "Education",
-    description: "Commonly requested scholarship documents. Confirm official requirements on the provider's portal.",
-    descriptionId: "Contoh berkas pendaftaran beasiswa. Selalu periksa ketentuan resmi penyelenggara beasiswa.",
+    description:
+      "Commonly requested scholarship documents. Confirm official requirements on the provider's portal.",
+    descriptionId:
+      "Contoh berkas pendaftaran beasiswa. Selalu periksa ketentuan resmi penyelenggara beasiswa.",
     buildRequirements: () => [
       req({
         name: "Academic Transcript",
@@ -141,8 +145,10 @@ export const SUBMISSION_TEMPLATES: SubmissionTemplateDef[] = [
     name: "CPNS / Government Recruitment (Suggested Starter)",
     nameId: "Pendaftaran CPNS / Instansi (Template Awal)",
     category: "Government",
-    description: "Editable starter checklist for Indonesian public-sector recruitment. Always verify current SSCASN/agency rules.",
-    descriptionId: "Daftar periksa awal yang dapat diedit. Selalu verifikasi ketentuan terbaru instansi tujuan.",
+    description:
+      "Editable starter checklist for Indonesian public-sector recruitment. Always verify current SSCASN/agency rules.",
+    descriptionId:
+      "Daftar periksa awal yang dapat diedit. Selalu verifikasi ketentuan terbaru instansi tujuan.",
     buildRequirements: () => [
       req({
         name: "KTP (Identity Card)",
@@ -151,7 +157,10 @@ export const SUBMISSION_TEMPLATES: SubmissionTemplateDef[] = [
         maxSizeBytes: 500 * 1024,
         requireWatermark: true,
         filenamePattern: "KTP_{full_name}",
-        manualChecklist: ["Text and NIK are clearly readable", "Watermark matches recipient and purpose"],
+        manualChecklist: [
+          "Text and NIK are clearly readable",
+          "Watermark matches recipient and purpose",
+        ],
         aliases: ["ktp", "identity", "id card", "nik"],
       }),
       req({

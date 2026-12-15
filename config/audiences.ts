@@ -124,17 +124,17 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Students",
     headline: "From assignments to graduation.",
     description:
-      "Write lab reports in LaTeX, format citations, plot graphs, and plan your path to graduation in your browser.",
+      "Plan your classes, write and cite assignments, and track your progress toward graduation.",
     metaDescription:
       "Free browser tools for students. Write lab reports in LaTeX, generate citations, plot graphs, and plan your credits and thesis.",
     accent: "lime",
     toolSlugs: rankToolSlugs(
       [
-        "latex-editor",
-        "graduation-thesis-planner",
         "citation-generator",
+        "graduation-thesis-planner",
         "class-schedule-maker",
-        "graphing-calculator",
+        "pdf-to-word",
+        "latex-editor",
       ],
       studentToolGroups
     ),
@@ -163,9 +163,9 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     slug: "job-seekers",
     name: "Job Application Toolkit",
     shortLabel: "For Job Seekers",
-    headline: "Prepare CVs, ID photos, and application PDFs in minutes.",
+    headline: "Get ready to apply.",
     description:
-      "Build a CV, resize ID photos, protect KTP/KK scans, shrink PDFs under portal size limits, and track applications.",
+      "Build your CV, prepare your ID photo, get your documents ready to upload, and track every application.",
     metaDescription:
       "Free browser tools for job seekers: build a CV, resize ID photos, compress PDFs under portal limits, and merge certificates.",
     accent: "orange",
@@ -173,9 +173,9 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       [
         "cv-builder",
         "pas-foto-studio",
-        "job-application-tracker",
-        "watermark-ktp-kk",
         "pdf-compressor",
+        "watermark-ktp-kk",
+        "job-application-tracker",
       ],
       jobSeekerToolGroups
     ),
@@ -207,7 +207,7 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     shortLabel: "For Creators",
     headline: "Prepare visuals, captions, campaign links, and recordings in your browser.",
     description:
-      "Design LinkedIn carousels, compress images, annotate screenshots, record your screen, and format captions.",
+      "Turn screenshots into post-ready visuals, build LinkedIn carousels, and record demos to share.",
     metaDescription:
       "Free browser tools for creators: LinkedIn carousel maker, image compressor, screenshot studio, SVG optimizer, screen recorder, and voice studio.",
     accent: "lilac",
@@ -215,8 +215,8 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       [
         "linkedin-carousel-maker",
         "image-compressor",
-        "screenshot-studio",
         "screen-recorder",
+        "screenshot-studio",
         "caption-formatter",
       ],
       creatorToolGroups
@@ -245,9 +245,9 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     slug: "developers",
     name: "Developer Toolkit",
     shortLabel: "For Developers",
-    headline: "Debug payloads, queries, regex, and bug reports locally.",
+    headline: "Inspect data. Reproduce bugs.",
     description:
-      "Format JSON and SQL, decode JWTs, test regular expressions, encode Base64, diff text, and capture reproducible bug reports.",
+      "Format JSON and SQL, inspect JWT claims, test regex, and capture bug reports your team can reproduce.",
     metaDescription:
       "Free browser tools for developers: JSON formatter, JWT decoder, regex tester, SQL formatter, Base64, diff viewer, cron builder, and bug reports.",
     accent: "green",

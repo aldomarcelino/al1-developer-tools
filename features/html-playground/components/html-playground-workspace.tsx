@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,13 +26,12 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { tokenizeCode } from "@/features/code-to-image/lib/code-highlighter";
-import type { SupportedLanguage } from "@/features/code-to-image/lib/code-to-image-types";
+import { tokenizeCode, type SupportedLanguage } from "@/lib/code-tokenizer";
 import { parseStringifiedHtml } from "../lib/parse-stringified-html";
 import styles from "../styles.module.css";
 
 const sampleHtml = `<div class="card">
-  <h1>Hello, Playground! 👋</h1>
+  <h1>Click counter</h1>
   <p>Edit the HTML, CSS, and JS tabs to see live changes.</p>
   <button id="counter-btn">Clicked: 0</button>
 </div>`;
@@ -74,7 +74,7 @@ btn.addEventListener('click', () => {
   btn.textContent = 'Clicked: ' + count;
   console.log('Button clicked', count, 'times');
 });
-console.log('🚀 Playground loaded');`;
+console.log('Playground loaded');`;
 
 type EditorTab = "html" | "css" | "js";
 type ConsoleEntry = { type: "log" | "warn" | "error" | "info"; args: string };
@@ -334,6 +334,13 @@ export function HtmlPlaygroundWorkspace() {
       }
     });
   };
+
+  useToolText("html-playground", (text) => {
+    setAutoRun(false);
+    setHtmlCode(text);
+    setCssCode("");
+    setJsCode("");
+  });
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>

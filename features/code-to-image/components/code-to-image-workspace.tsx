@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -10,7 +11,7 @@ import {
   Copy,
   Check,
   Download,
-  Sparkles,
+  ScanSearch,
   RotateCcw,
   Palette,
   FileCode,
@@ -29,6 +30,7 @@ import { Alert } from "@/components/ui/alert";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
+import { tokenizeCode, type SupportedLanguage } from "@/lib/code-tokenizer";
 import {
   CodeToImageSettings,
   DEFAULT_SETTINGS,
@@ -41,10 +43,8 @@ import {
   ShadowOption,
   ThemeId,
   BackgroundId,
-  SupportedLanguage,
 } from "../lib/code-to-image-types.ts";
 import {
-  tokenizeCode,
   getTokenColor,
   autoDetectLanguage,
 } from "../lib/code-highlighter.ts";
@@ -348,6 +348,8 @@ export function CodeToImageWorkspace() {
     ],
     []
   );
+
+  useToolText("code-to-image", (text) => updateSetting("code", text));
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -693,7 +695,7 @@ export function CodeToImageWorkspace() {
                 onClick={handleAutoDetect}
                 title={c.detectLangTitle}
               >
-                <Sparkles size={12} />
+                <ScanSearch size={12} />
                 {c.detectLangBtn}
               </ActionButton>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Download,
@@ -98,6 +99,8 @@ export function ImagePdfWorkspace() {
       setExporting(false);
     }
   }
+
+  useToolFile("image-to-pdf", (file) => void handleAddFiles([file]));
 
   return (
     <div className={`workspace-page page-width ${local.scope}`}>

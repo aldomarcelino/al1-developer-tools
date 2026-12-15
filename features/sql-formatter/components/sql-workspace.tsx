@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { SqlOptions } from "./sql-options";
@@ -20,7 +21,6 @@ import {
   Minimize2,
   Play,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Upload,
   WrapText,
@@ -154,12 +154,9 @@ export function SqlWorkspace() {
     setNoticeWithTimeout(c.downloadedNotice.replace("{name}", a.download));
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const loadFile = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
       setNoticeWithTimeout(c.fileTooLarge);
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     try {
@@ -168,10 +165,15 @@ export function SqlWorkspace() {
       setNoticeWithTimeout(c.loadedFile.replace("{name}", file.name));
     } catch {
       setNoticeWithTimeout(c.readError);
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
+  useToolFile("sql-formatter", (file) => void loadFile(file));
+
+  function handleFileUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (file) void loadFile(file);
+  }
 
   const inputLineCount = sqlInput ? sqlInput.split("\n").length : 0;
   const outputLineCount = result.code ? result.code.split("\n").length : 0;
@@ -499,7 +501,7 @@ export function SqlWorkspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <Database size={18} />
             <span>
               <strong>{c.dialectTitle}</strong>
               {c.dialectDesc}

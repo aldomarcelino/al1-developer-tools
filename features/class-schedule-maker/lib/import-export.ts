@@ -293,13 +293,6 @@ export function commitImportedRows(
   return { courses, sessions };
 }
 
-export const SAMPLE_CSV_TEMPLATE = [
-  "course_name,course_code,day,start_time,end_time,lecturer,room,credits,color,notes",
-  "Pemrograman Web,IF204,Monday,08:00,10:00,Dr. Rina Kusuma,Lab R.301,3,#ff861f,Bring laptop",
-  "Pemrograman Web,IF204,Wednesday,13:00,15:00,Dr. Rina Kusuma,R.402,3,#ff861f,Tutorial",
-  "Basis Data,IF202,Tuesday,09:00,11:30,Budi Santoso,R.204,3,#26d88d,",
-].join("\n");
-
 export function exportScheduleToCsv(schedule: ScheduleDocument): string {
   const courseMap = new Map(schedule.courses.map((c) => [c.id, c]));
   const escape = (v: string | number | undefined) => {
@@ -325,7 +318,11 @@ export function exportScheduleToCsv(schedule: ScheduleDocument): string {
   return [header, ...rows].join("\n");
 }
 
-export function exportScheduleToFormattedText(schedule: ScheduleDocument): string {
+export function exportScheduleToFormattedText(
+  schedule: ScheduleDocument,
+  weekdays: Readonly<Record<number, string>> = WEEKDAY_NAMES_EN,
+  classFallback = "Class"
+): string {
   const courseMap = new Map(schedule.courses.map((c) => [c.id, c]));
   const days = getOrderedWeekdays(schedule.settings.firstDayOfWeek, schedule.settings.visibleDays);
   const lines: string[] = [schedule.settings.name];
@@ -339,7 +336,7 @@ export function exportScheduleToFormattedText(schedule: ScheduleDocument): strin
       .filter((s) => s.day === day)
       .sort((a, b) => a.startMin - b.startMin);
     if (list.length === 0) continue;
-    lines.push(`${WEEKDAY_NAMES_EN[day]}:`);
+    lines.push(`${weekdays[day]}:`);
     for (const s of list) {
       const c = courseMap.get(s.courseId);
       const time = `${formatMinutes(s.startMin, schedule.settings.timeFormat)}-${formatMinutes(
@@ -347,7 +344,7 @@ export function exportScheduleToFormattedText(schedule: ScheduleDocument): strin
         schedule.settings.timeFormat
       )}`;
       const room = s.room ?? c?.defaultRoom;
-      lines.push(`  • ${time}  ${c?.name ?? "Class"}${room ? ` (${room})` : ""}`);
+      lines.push(`  • ${time}  ${c?.name ?? classFallback}${room ? ` (${room})` : ""}`);
     }
   }
   return lines.join("\n");

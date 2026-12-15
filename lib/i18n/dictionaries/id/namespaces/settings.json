@@ -16,17 +16,14 @@
   "recentToolsLabel": "Alat yang baru dibuka",
   "recentToolsDescription": "Riwayat ini membantu menampilkan alat yang sering dicari atau baru dibuka.",
   "clearToolHistory": "Hapus riwayat alat",
-  "localDataLabel": "Data di browser",
-  "localDataDescriptionPrefix": "tersimpan di browser ini, termasuk catatan, riwayat kalkulator, dan pengaturan.",
+  "localDataLabel": "Kelola data lokal",
   "localDataPrivacyLink": "Lihat cara data disimpan →",
-  "eraseAllData": "Hapus semua data lokal",
   "supportLabel": "Dukung Ramupod",
   "supportDescription": "gratis dan bisa dipakai tanpa akun. Kalau Ramupod membantu, kamu bisa ikut mendukung dengan traktir kopi.",
   "buyCoffee": "Traktir kopi",
   "notices": {
     "recentFilesCleared": "Riwayat file sudah dihapus.",
     "toolHistoryCleared": "Riwayat alat sudah dihapus.",
-    "allDataErased": "Data lokal sudah dihapus.",
     "languageUpdated": "Tampilan sekarang dalam Bahasa Indonesia.",
     "languageUpdateFailed": "Bahasa belum bisa diubah. Coba lagi."
   },
@@ -34,10 +31,48 @@
     "clearToolsEyebrow": "Riwayat alat",
     "clearToolsTitle": "Hapus riwayat alat?",
     "clearToolsBody": "Daftar alat yang baru dibuka akan dihapus dari beranda dan pencarian. File dan pengaturan tetap tersimpan.",
-    "clearToolsConfirm": "Hapus riwayat",
-    "eraseAllEyebrow": "Data lokal",
-    "eraseAllTitle": "Hapus semua data lokal?",
-    "eraseAllBody": "Catatan, riwayat, salinan file, dan pengaturan Ramupod di browser ini akan dihapus permanen.",
-    "eraseAllConfirm": "Hapus semua data"
+    "clearToolsConfirm": "Hapus riwayat"
+  },
+  "dataManager": {
+    "description": "Pilih data tersimpan yang ingin kamu hapus dari browser ini.",
+    "loading": "Memeriksa data tersimpan di browser ini…",
+    "empty": "Belum ada data Ramupod yang tersimpan di browser ini.",
+    "unavailable": "Penyimpanan belum bisa diperiksa",
+    "selectAll": "Pilih semua",
+    "clearSelection": "Batalkan pilihan",
+    "deleteSelected": "Hapus yang dipilih",
+    "deleting": "Menghapus data yang dipilih…",
+    "deletedItem": "{count} item berhasil dihapus.",
+    "deletedItems": "{count} item berhasil dihapus.",
+    "deletedGroup": "{count} kelompok data berhasil dihapus.",
+    "deletedGroups": "{count} kelompok data berhasil dihapus.",
+    "deleteFailed": "Penghapusan belum selesai untuk {groups}. Coba lagi.",
+    "confirmTitle": "Hapus data yang dipilih?",
+    "confirmDescription": "Data dalam daftar ini akan dihapus permanen dari browser ini.",
+    "labels": {
+      "recentFiles": "Riwayat dan salinan file",
+      "recentTools": "Riwayat alat",
+      "favoriteTools": "Alat favorit",
+      "theme": "Preferensi tema",
+      "language": "Preferensi bahasa",
+      "filePreferences": "Preferensi file terbaru",
+      "timeTools": "Pomodoro, Stopwatch, dan Pewaktu",
+      "studentDashboard": "Preferensi Dasbor Mahasiswa"
+    },
+    "open": "Kelola data",
+    "instructions": "Pilih seluruh data dalam satu kelompok atau buka daftarnya untuk memilih item satu per satu jika tersedia.",
+    "selectGroup": "Seluruh data {group}",
+    "showItems": "Item ({count})",
+    "untitledItem": "Tanpa judul",
+    "itemDeletionNotes": {
+      "planner": "Subtugas dan blok waktu yang terkait dengan tugas pilihan juga akan dihapus.",
+      "tracker": "Jadwal, tugas persiapan, dan riwayat tahap dari lamaran pilihan juga akan dihapus.",
+      "flashcards": "Kartu dan riwayat belajar dari dek pilihan juga akan dihapus.",
+      "habits": "Riwayat check-in dari kebiasaan pilihan juga akan dihapus."
+    },
+    "itemKinds": {
+      "project": "Proyek",
+      "brandKit": "Kit merek"
+    }
   }
 }

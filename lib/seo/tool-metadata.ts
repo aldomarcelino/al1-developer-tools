@@ -1,52 +1,81 @@
 export const toolSeo = {
   "habit-tracker": {
     title: "Free Habit Tracker – Daily Check-ins, Streaks & Calendar",
-    description: "Track habits locally with daily check-ins, weekly goals, streaks, a yearly heatmap, and JSON backup. No account required.",
+    description:
+      "Track habits locally with daily check-ins, weekly goals, streaks, a yearly heatmap, and JSON backup. No account required.",
     note: "Consistency measures successful eligible scheduled days. Missed days count, while skipped, paused, and unscheduled days are excluded. A day in progress does not end a streak. Flexible goals use successful weeks or months. Changes to targets and schedules apply from the edit date. Only this browser stores your data. Download JSON backups, and keep the tracker open for reminders.",
   },
   "latex-editor": {
     title: "LaTeX Editor - Compile Lab Reports to PDF",
-    description: "Write LaTeX equations, open a .tex file, or start with a lab report template. Compile locally with pdfLaTeX, preview each page, and download the PDF.",
+    description:
+      "Write LaTeX equations, open a .tex file, or start with a lab report template. Compile locally with pdfLaTeX, preview each page, and download the PDF.",
     note: "The first compile downloads the pdfLaTeX engine and bundled TeX Live packages from Siglum. This editor accepts one UTF-8 .tex file up to 128 KB and a PDF result up to 25 MB. Compilation runs locally with shell escape disabled. The available packages are those included in the runtime bundles. Download the .tex file to keep your editable source.",
   },
   "linkedin-carousel-maker": {
     title: "LinkedIn Carousel Maker - Design and Export PDF Carousels",
-    description: "Turn Markdown and ideas into LinkedIn document posts. Edit structured slide layouts, design a brand theme, preview and export PDF or images locally.",
+    description:
+      "Turn Markdown and ideas into LinkedIn document posts. Edit structured slide layouts, design a brand theme, preview and export PDF or images locally.",
     note: "Choose a template or build from a text draft. Ramupod recommends 1080 × 1350 px for a portrait layout. That is a design choice. LinkedIn accepts PDF document posts up to 100 MB and 300 pages. The editor supports up to 60 slides per project and stores drafts in this browser. Download a backup to keep your editable project.",
   },
   "caption-formatter": {
     title: "Social Caption Formatter - Clean Line Breaks and Hashtags",
-    description: "Format captions for social posts, tidy line breaks, remove duplicate additional hashtags, and copy the result in your browser.",
+    description:
+      "Format captions for social posts, tidy line breaks, remove duplicate additional hashtags, and copy the result in your browser.",
     note: "The formatter keeps a blank line between paragraphs, cleans trailing whitespace, and deduplicates extra hashtags against tags in the caption. Character counts use visible text characters. The receiving platform may count characters differently.",
   },
   "utm-link-builder": {
     title: "UTM Link Builder - Create Tagged Campaign URLs",
-    description: "Add source, medium, campaign, content, and term parameters to a shareable URL without sending the link to a server.",
+    description:
+      "Add source, medium, campaign, content, and term parameters to a shareable URL without sending the link to a server.",
     note: "Source, medium, and campaign must be present in the final URL. Filled fields replace their matching parameters. Blank fields keep any existing values, and the URL fragment stays in place. The tool creates the URL without opening it.",
   },
   "cv-builder": {
-    title: "CV Builder - Create a Résumé in Word or PDF",
-    description: "Build a single-column CV with a live preview, editable DOCX download, and a browser print option for saving a PDF.",
-    note: "Optional sections are omitted when empty. The Word export uses editable text. To save a PDF, use the browser print dialog and review its preview. Drafts stay in this tab and are cleared when you reload it.",
+    title: "CV Studio - Visual Résumé Templates and Word Export",
+    description:
+      "Choose one of 12 templates, edit your CV on the page, and export editable Word or print to PDF.",
+    note: "Optional sections are omitted when empty. The Word export uses editable text. To save a PDF, use the browser print dialog and review its preview. Enable local draft storage to keep editing in this browser, or download a JSON backup to reopen your CV later.",
   },
   "job-application-tracker": {
     title: "Free Job Application Tracker - Organize Your Job Search",
-    description: "Track job applications, interviews, technical assessments, follow-ups, and job offers in one free, private workspace.",
+    description:
+      "Track job applications, interviews, technical assessments, follow-ups, and job offers in one free, private workspace.",
     note: "All job application records, notes, salary details, and schedules stay in your browser using local storage (IndexedDB/localStorage). Clearing browser data removes local records, so export a JSON backup periodically.",
+  },
+  "interview-preparation-studio": {
+    title: "Interview Preparation Studio - Mock Interviews, STAR Builder & Question Bank",
+    description:
+      "Prepare for job interviews with 200+ curated questions, STAR & CAR answer frameworks, a personal story bank, timed mock interviews, and local-first exports.",
+    note: "All interview projects, answers, personal stories, and optional audio/video recordings stay on your device using IndexedDB/localStorage. Clearing browser data removes local records, so export a JSON backup periodically.",
+  },
+  "content-planner": {
+    title: "Content Planner - Editorial Calendar, Production Board & Repurposing Studio",
+    description:
+      "Plan, draft, repurpose, schedule, and manually track content performance across LinkedIn, TikTok, Instagram, YouTube, and X in one local-first workspace.",
+    note: "All workspaces, content drafts, pillars, local attachments, and performance snapshots are stored privately in IndexedDB/localStorage on your device. No auto-publishing occurs; export JSON backups periodically before clearing browser data.",
+  },
+  "assignment-tracker": {
+    title:
+      "Assignment Tracker - Smart Academic Priority, Workload Heatmap & Submission Log",
+    description:
+      "Organize coursework, see deadline slack vs study capacity, plan realistic study blocks, confirm submissions separately from completion, and track weighted grades locally.",
+    note: "All semesters, subjects, assignments, study logs, and attachments stay privately in IndexedDB/localStorage on your device. Clearing browser storage removes local records unless exported as JSON or ICS backups.",
   },
   "watermark-ktp-kk": {
     title: "Watermark KTP & KK Online Gratis - Tanpa Upload Server",
-    description: "Lindungi dokumen pribadimu seperti KTP, KK, SIM, NPWP, dan paspor dengan watermark permanen langsung di browser tanpa mengirim file ke server.",
+    description:
+      "Lindungi dokumen pribadimu seperti KTP, KK, SIM, NPWP, dan paspor dengan watermark permanen langsung di browser tanpa mengirim file ke server.",
     note: "Semua file diproses di memori sementara browser dan tidak pernah dikirim ke server atau disimpan di localStorage. Ekspor PDF merasterisasi halaman agar watermark menyatu permanen, sehingga teks PDF tidak dapat dicari lagi.",
   },
   "pas-foto-studio": {
     title: "Pas Foto Studio Online Gratis - Edit Ukuran 2x3, 3x4, 4x6 & Background",
-    description: "Ubah foto biasa menjadi pas foto profesional, ganti warna background merah atau biru, atur ukuran pixel & DPI, kompres target KB, dan susun lembar siap cetak 4R/A4.",
+    description:
+      "Ubah foto biasa menjadi pas foto profesional, ganti warna background merah atau biru, atur ukuran pixel & DPI, kompres target KB, dan susun lembar siap cetak 4R/A4.",
     note: "Semua foto diproses lokal di browser dan hanya disimpan di memori sementara. Persyaratan ukuran serta warna background dapat berbeda pada setiap instansi; pastikan memeriksa ketentuan instansi tujuan sebelum mencetak atau mengunggah.",
   },
   "graduation-thesis-planner": {
     title: "Graduation & Thesis Planner - Credit and Semester Roadmap",
-    description: "Calculate your remaining university credits, compare semester workloads, and track thesis milestones with a personal roadmap and timeline.",
+    description:
+      "Calculate your remaining university credits, compare semester workloads, and track thesis milestones with a personal roadmap and timeline.",
     note: "The planner saves your plan in this browser. Dates are estimates based on your selected workload and milestone settings.",
   },
   "heic-to-jpg": {
@@ -147,7 +176,8 @@ export const toolSeo = {
   },
   "holiday-leave-planner": {
     title: "Holiday & Leave Planner - Public Holidays and Long Weekends",
-    description: "Find public holidays by country, compare regional calendars, discover long weekends, and optimize your annual leave.",
+    description:
+      "Find public holidays by country, compare regional calendars, discover long weekends, and optimize your annual leave.",
     note: "Country calendars are limited to published data or available holiday rules. Your working schedule and employer decide which dates you have off. Saved plans stay in this browser.",
   },
   "date-calculator": {

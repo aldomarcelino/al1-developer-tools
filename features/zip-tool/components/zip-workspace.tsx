@@ -147,9 +147,14 @@ export function ZipWorkspace() {
     }, copy.openFailed);
   }
 
-  useToolFile("zip-tool", (file) => {
-    setMode("open");
-    openFiles([file]);
+  useToolFile("zip-tool", (file, routeMode) => {
+    if (routeMode === "create") {
+      setMode("create");
+      addFiles([file]);
+    } else {
+      setMode("open");
+      openFiles([file]);
+    }
   });
 
   function downloadArchive() {

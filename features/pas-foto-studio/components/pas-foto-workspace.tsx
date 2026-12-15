@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw, UserSquare2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -157,6 +158,8 @@ export function PasFotoWorkspace() {
     setConfirmReset(false);
     showSnackbar(c.resetSnack);
   };
+
+  useToolFile("pas-foto-studio", (file) => void handleFiles([file]));
 
   return (
     <div

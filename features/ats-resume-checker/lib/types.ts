@@ -77,12 +77,7 @@ export interface ExtractedResumeData {
 }
 
 export type FindingCategory =
-  | "extractability"
-  | "structure"
-  | "formatting"
-  | "contact"
-  | "consistency"
-  | "quality";
+  "extractability" | "structure" | "formatting" | "contact" | "consistency" | "quality";
 
 export type FindingSeverity = "high" | "medium" | "low" | "pass" | "unavailable";
 
@@ -115,11 +110,7 @@ export interface ScoreCategoryBreakdown {
 }
 
 export type AtsBand =
-  | "strong"
-  | "good"
-  | "needs_improvement"
-  | "significant_concerns"
-  | "unavailable";
+  "strong" | "good" | "needs_improvement" | "significant_concerns" | "unavailable";
 
 export interface ScoringWeights {
   extractability: number;
@@ -136,7 +127,14 @@ export interface JobRequirement {
   term: string;
   canonical: string;
   kind: RequirementKind;
-  category: "technical" | "tool" | "soft" | "certification" | "education" | "experience" | "domain";
+  category:
+    | "technical"
+    | "tool"
+    | "soft"
+    | "certification"
+    | "education"
+    | "experience"
+    | "domain";
 }
 
 export interface MatchedRequirementItem {
@@ -165,7 +163,11 @@ export interface JobMatchResult {
 export interface QualityInsights {
   quantifiedCount: number;
   totalBullets: number;
-  weakBulletExamples: Array<{ original: string; suggestion: string; suggestionId: string }>;
+  weakBulletExamples: Array<{
+    original: string;
+    suggestion: string;
+    suggestionId: string;
+  }>;
   repeatedWords: Array<{ word: string; count: number }>;
   longBulletsCount: number;
   keywordStuffingWarning: boolean;
@@ -188,12 +190,17 @@ export interface ResumeAnalysisResult {
 }
 
 export interface ResumeComparisonResult {
+  previousFileName: string;
+  updatedFileName: string;
+  canCompareFindings: boolean;
+  differentFormats: boolean;
   previousScore: number | null;
   updatedScore: number | null;
   scoreDelta: number | null;
   resolvedFindings: DiagnosticFinding[];
   remainingFindings: DiagnosticFinding[];
   newFindings: DiagnosticFinding[];
+  unverifiedFindings: DiagnosticFinding[];
   previousMatchScore: number | null;
   updatedMatchScore: number | null;
 }

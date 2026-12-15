@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, CheckCircle2, Printer, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { Camera, CheckCircle2, Printer, ShieldCheck, ImageIcon, Upload } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { useI18n } from "@/lib/i18n/context";
@@ -45,7 +45,7 @@ export function LandingStage({
                 <Camera size={15} /> {c.takePhotoBtn}
               </ActionButton>
               <ActionButton variant="secondary" onClick={onTrySample}>
-                <Sparkles size={15} /> {c.trySampleBtn}
+                <ImageIcon size={15} /> {c.trySampleBtn}
               </ActionButton>
             </>
           }

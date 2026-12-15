@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlignLeft, Check, Copy, FileDown, WandSparkles } from "lucide-react";
+import { AlignLeft, Check, Copy, FileDown, Text } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -143,7 +143,7 @@ export function LoremIpsumWorkspace() {
             </label>
 
             <ActionButton variant="primary" type="submit">
-              <WandSparkles size={15} aria-hidden="true" /> {copy.generate}
+              <Text size={15} aria-hidden="true" /> {copy.generate}
             </ActionButton>
           </div>
         </form>

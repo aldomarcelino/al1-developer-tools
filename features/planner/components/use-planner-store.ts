@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { deletePlannerTasks } from "@/lib/browser/delete-workspace-items";
+import { subscribeToWorkspaceItemDeletion } from "@/lib/browser/workspace-item-deletions";
 import { todayPlainDate } from "../lib/dates";
-import {
-  emptyWorkspace,
-  type PlannerWorkspaceData,
-} from "../lib/model";
+import { emptyWorkspace, type PlannerWorkspaceData } from "../lib/model";
 import {
   clearLocalFallback,
   createInitialWorkspace,
@@ -128,7 +127,7 @@ export function usePlannerStore(locale: "en" | "id") {
           setUndoLabel(options.undoMessage);
         }
         const next = updater(prev);
-        if (!isDemoMode) {
+        if (!isDemoMode && next !== prev) {
           persist(next);
         }
         return next;
@@ -152,6 +151,18 @@ export function usePlannerStore(locale: "en" | "id") {
     undoSnapshotRef.current = null;
     setUndoLabel(null);
   }, []);
+
+  useEffect(() => {
+    if (status !== "ready" || isDemoMode) return;
+    return subscribeToWorkspaceItemDeletion("planner", (ids) => {
+      dismissUndo();
+      update((previous) =>
+        previous.tasks.some(({ id }) => ids.has(id))
+          ? deletePlannerTasks(previous, ids)
+          : previous
+      );
+    });
+  }, [dismissUndo, isDemoMode, status, update]);
 
   const enterDemoMode = useCallback(() => {
     const today = todayPlainDate(data.preferences.timeZone);

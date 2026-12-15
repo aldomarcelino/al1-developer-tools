@@ -27,10 +27,13 @@ export const productPillars = [
 export const shortcutSlugs = [
   homepageFlagship.slug,
   "image-compressor",
-  "json-formatter",
-  "screen-recorder",
+  "screenshot-studio",
   "qr-code-generator",
-  "scientific-calculator",
+  "json-formatter",
+  "regex-tester",
+  "cv-builder",
+  "planner",
+  "notes",
 ] as const;
 
 export const featuredToolSlugs: readonly string[] = [

@@ -25,7 +25,7 @@
       "label": "Tampilan agenda"
     },
     {
-      "key": "⌘/Ctrl + K",
+      "key": "{modifier} + K",
       "label": "Cari tugas & acara"
     },
     {
@@ -363,5 +363,19 @@
         "Bebas disesuaikan"
       ]
     }
+  },
+  "back": "Kembali",
+  "clearSearch": "Hapus pencarian",
+  "landing": {
+    "description": "Jadwalkan tugas di kalender, pilih tiga prioritas hari ini, dan lihat waktu yang masih tersedia minggu ini.",
+    "start": "Buka planner",
+    "resume": "Lanjutkan perencanaan",
+    "preview": "Blok waktu hari ini",
+    "blocksCompleted": "{completed}/{total} blok selesai",
+    "previewBlocks": [
+      { "time": "09:00", "title": "Kerja fokus: Selesaikan fitur utama" },
+      { "time": "11:30", "title": "Sinkronisasi tim & tinjau kode" },
+      { "time": "14:00", "title": "Rangkum progres & rencanakan besok" }
+    ]
   }
 }

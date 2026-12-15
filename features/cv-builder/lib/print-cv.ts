@@ -1,30 +1,36 @@
-export function printCv(preview: HTMLElement, title: string) {
+import { paperSize, type Design } from "./studio";
+
+export function printCv(
+  preview: HTMLElement,
+  title: string,
+  paper: Design["paper"],
+  css: string
+) {
   const frame = document.createElement("iframe");
   frame.title = title;
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   frame.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0";
+    "position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0";
   document.body.appendChild(frame);
-
   try {
     const target = frame.contentWindow;
     const doc = frame.contentDocument;
-    if (!target || !doc) throw new Error("Could not open the print document.");
+    if (!target || !doc) throw new Error("Could not open the print document");
     doc.title = title;
-
     const style = doc.createElement("style");
-    style.textContent = `
-      @page { size: A4; margin: 20mm; }
-      body { margin: 0; color: #eea6f2; font: 11pt/1.45 Arial, sans-serif; overflow-wrap: anywhere; }
-      h2 { font-size: 20pt; margin: 0; }
-      h3 { font-size: 12pt; margin: 14pt 0 0; padding-bottom: 3pt; border-bottom: 1px solid #bcbcbc; }
-      h2, h3 { break-after: avoid; }
-      p { margin: 4pt 0 0; orphans: 2; widows: 2; }
+    style.textContent = `${css}
+      @page { size: ${paperSize(paper).name}; margin: 0; }
+      html,body { margin:0; padding:0; }
+      .cv-page { min-height: calc(var(--cv-height) - 1px); print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .cv-page:not(:last-child) { break-after:page; }
+      .cv-block { break-inside:avoid; }
+      .cv-section-title { break-after:avoid; }
     `;
     doc.head.appendChild(style);
-    doc.body.appendChild(doc.importNode(preview, true));
-
+    const pages = [...preview.querySelectorAll("[data-cv-page] > .cv-page")];
+    if (!pages.length) throw new Error("No printable pages");
+    for (const page of pages) doc.body.appendChild(doc.importNode(page, true));
     const cleanup = () => {
       clearTimeout(timeout);
       frame.remove();
@@ -32,12 +38,15 @@ export function printCv(preview: HTMLElement, title: string) {
     const timeout = setTimeout(cleanup, 300_000);
     target.addEventListener("afterprint", cleanup, { once: true });
     target.focus();
-    try {
-      target.print();
-    } catch (error) {
-      cleanup();
-      throw error;
-    }
+    void Promise.all([...doc.images].map((image) => image.decode().catch(() => {}))).then(
+      () => {
+        try {
+          target.print();
+        } catch {
+          cleanup();
+        }
+      }
+    );
   } catch (error) {
     frame.remove();
     throw error;

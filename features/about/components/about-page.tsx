@@ -13,10 +13,17 @@ import {
   Wrench,
 } from "lucide-react";
 import { creator } from "@/config/creator";
+import { availableTools, toolCopy } from "@/config/tools";
 import { MakerCard } from "@/features/about/components/maker-card";
 
+const recentToolSlugs = [
+  "assignment-tracker",
+  "content-planner",
+  "interview-preparation-studio",
+];
+
 export function AboutPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   return (
     <div className={`maker-page page-width ${styles.scope}`}>
       <Link className="text-button maker-back" href="/">
@@ -69,6 +76,22 @@ export function AboutPage() {
           <h2>{t.about.p3Title}</h2>
           <p>{t.about.p3Desc}</p>
         </article>
+      </section>
+      <section className={styles.updates} id="whats-new" aria-labelledby="whats-new-title">
+        <h2 id="whats-new-title">{t.nav.footer.whatsNew}</h2>
+        <ul>
+          {recentToolSlugs.map((slug) => {
+            const tool = availableTools.find((entry) => entry.slug === slug);
+            if (!tool) return null;
+            const { name, description } = toolCopy(tool, locale);
+            return (
+              <li key={slug}>
+                <Link href={`/tools/${slug}`}>{name}</Link>
+                <p>{description}</p>
+              </li>
+            );
+          })}
+        </ul>
       </section>
       <section className="maker-contact" aria-labelledby="maker-contact-title">
         <div>

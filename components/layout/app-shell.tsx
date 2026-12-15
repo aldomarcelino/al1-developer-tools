@@ -32,7 +32,8 @@ import {
   toggleFavoriteTool,
 } from "@/lib/browser/settings";
 import { brand } from "@/config/brand";
-import { headerTools, toolCopy, tools } from "@/config/tools";
+import { toolCategories } from "@/config/tool-categories";
+import { categoryCopy, headerTools, toolCopy, tools } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { RamupodLogo } from "@/components/cummon/ramupod-logo";
 import { SiteFooter } from "./site-footer";
@@ -40,19 +41,25 @@ import { SearchModal } from "@/components/layout/tool-search-dialog";
 import { useI18n } from "@/lib/i18n/context";
 import { ToolSearchContext, ToolSearchTrigger } from "./tool-search-trigger";
 
+const menuCategories = toolCategories.filter(({ slug }) =>
+  ["image", "documents", "developer"].includes(slug)
+);
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, t } = useI18n();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [overflowOpen, setOverflowOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [quickAccessLabel, setQuickAccessLabel] = useState<
     "Favorites" | "Recents" | null
   >(null);
   const [settingsSpinning, setSettingsSpinning] = useState(false);
-  const [activeTooltip, setActiveTooltip] = useState<
-    "favorite" | "settings" | null
-  >(null);
+  const [activeTooltip, setActiveTooltip] = useState<"favorite" | "settings" | null>(
+    null
+  );
   const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
   const tooltipId = useId();
   const favoriteButtonRef = useRef<HTMLButtonElement>(null);
@@ -70,8 +77,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [headerVisible, setHeaderVisible] = useState(true);
 
   const header = useRef<HTMLElement>(null);
+  const headerInnerRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileMenuButton = useRef<HTMLButtonElement>(null);
+  const overflowRef = useRef<HTMLDivElement>(null);
+  const overflowButtonRef = useRef<HTMLButtonElement>(null);
+  const overflowMenuId = useId();
+  const firstToolLink = useRef<HTMLAnchorElement>(null);
+  const focusToolsOnOpen = useRef(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastHoverTime = useRef<number>(0);
 
@@ -94,15 +110,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (isTouchOrMobile()) return;
     clearCloseTimer();
     lastHoverTime.current = Date.now();
+    setOverflowOpen(false);
     setOpen(true);
-  };
-
-  const handleToolsMouseLeave = () => {
-    if (isTouchOrMobile()) return;
-    clearCloseTimer();
-    timeoutRef.current = setTimeout(() => {
-      setOpen(false);
-    }, 200);
   };
 
   const handleMenuMouseEnter = () => {
@@ -114,6 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (isTouchOrMobile()) return;
     clearCloseTimer();
     timeoutRef.current = setTimeout(() => {
+      if (firstToolLink.current?.closest("nav")?.contains(document.activeElement)) return;
       setOpen(false);
     }, 200);
   };
@@ -124,7 +134,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setOpen(false);
   };
 
-  const handleToolsClick = () => {
+  const focusToolShortcuts = () => {
+    clearCloseTimer();
+    if (open) {
+      firstToolLink.current?.focus();
+    } else {
+      focusToolsOnOpen.current = true;
+      setOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    if (open && focusToolsOnOpen.current) {
+      focusToolsOnOpen.current = false;
+      firstToolLink.current?.focus();
+    }
+  }, [open]);
+
+  const handleToolsClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setOverflowOpen(false);
+    if (event.detail === 0 && !open) {
+      focusToolShortcuts();
+      return;
+    }
     if (open && Date.now() - lastHoverTime.current < 400) {
       setOpen(true);
       return;
@@ -246,6 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     clearCloseTimer();
     setOpen(false);
+    setOverflowOpen(false);
   }, [path]);
 
   useEffect(() => {
@@ -344,10 +377,144 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [open, isToolPage]);
 
+  useEffect(() => {
+    if (!overflowOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!overflowRef.current?.contains(event.target as Node)) {
+        setOverflowOpen(false);
+      }
+    };
+    const closeEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOverflowOpen(false);
+        overflowButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeEscape);
+    };
+  }, [overflowOpen]);
+
   const closeMenu = () => {
     clearCloseTimer();
     setOpen(false);
+    setOverflowOpen(false);
   };
+
+  const shortcutLinks = headerTools.map((item, index) => {
+    const tool = toolCopy(item, locale);
+    const href = `/tools/${tool.slug}`;
+    return (
+      <li key={tool.slug}>
+        <Link
+          href={href}
+          ref={index === 0 ? firstToolLink : undefined}
+          onClick={closeMenu}
+          prefetch={false}
+          aria-current={path === href ? "page" : undefined}
+        >
+          <ToolIcon name={tool.icon} />
+          <span>
+            <span className="nav-link-label">{tool.name}</span>
+            <small>{tool.description}</small>
+          </span>
+        </Link>
+      </li>
+    );
+  });
+
+  const extraNavItems = [
+    ...(quickAccessLabel
+      ? [
+          {
+            id: "quick-access",
+            href: path === "/" ? "#quick-access" : "/#quick-access",
+            label: quickAccessLabel === "Favorites" ? t.nav.favorites : t.nav.recents,
+          },
+        ]
+      : []),
+    {
+      id: "principles",
+      href: "/#principles",
+      label: t.nav.ourApproach,
+    },
+  ];
+  const hasTabletOverflow = extraNavItems.length > 1;
+
+  useEffect(() => {
+    let active = true;
+    const measureHeaderFit = () => {
+      if (!active) return;
+      const headerEl = header.current;
+      const innerEl = headerInnerRef.current;
+      const brandEl = brandRef.current;
+      const navEl = navRef.current;
+      const actionsEl = actionsRef.current;
+
+      if (
+        isToolPage ||
+        !hasTabletOverflow ||
+        !headerEl ||
+        !innerEl ||
+        !brandEl ||
+        !navEl ||
+        !actionsEl ||
+        window.matchMedia("(max-width: 640px)").matches
+      ) {
+        headerEl?.removeAttribute("data-nav-collapsed");
+        setNavCollapsed(false);
+        setOverflowOpen(false);
+        return;
+      }
+
+      const wasCollapsed = headerEl.getAttribute("data-nav-collapsed") === "true";
+      headerEl.setAttribute("data-nav-measuring", "true");
+      headerEl.removeAttribute("data-nav-collapsed");
+
+      const innerStyle = getComputedStyle(innerEl);
+      const contentWidth =
+        innerEl.clientWidth -
+        parseFloat(innerStyle.paddingLeft) -
+        parseFloat(innerStyle.paddingRight);
+      const gap = parseFloat(innerStyle.columnGap || innerStyle.gap) || 16;
+      const brandWidth = brandEl.getBoundingClientRect().width;
+      const navWidth = Math.max(navEl.scrollWidth, navEl.getBoundingClientRect().width);
+      const actionsWidth = actionsEl.getBoundingClientRect().width;
+      const needed =
+        innerStyle.display === "grid"
+          ? Math.max(brandWidth, actionsWidth) * 2 + navWidth + gap * 2 + 28
+          : brandWidth + navWidth + actionsWidth + gap * 2 + 28;
+      const shouldCollapse = needed > contentWidth;
+
+      if (shouldCollapse) {
+        headerEl.setAttribute("data-nav-collapsed", "true");
+      } else {
+        headerEl.removeAttribute("data-nav-collapsed");
+        if (wasCollapsed) setOverflowOpen(false);
+      }
+
+      requestAnimationFrame(() => headerEl.removeAttribute("data-nav-measuring"));
+      setNavCollapsed(shouldCollapse);
+    };
+
+    measureHeaderFit();
+    const observer =
+      typeof ResizeObserver !== "undefined" && headerInnerRef.current
+        ? new ResizeObserver(measureHeaderFit)
+        : null;
+    if (observer && headerInnerRef.current) {
+      observer.observe(headerInnerRef.current);
+    }
+    document.fonts?.ready.then(measureHeaderFit);
+
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
+  }, [isToolPage, hasTabletOverflow, locale, path, quickAccessLabel]);
 
   return (
     <ToolSearchContext value={setSearchModalOpen}>
@@ -357,24 +524,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header
         ref={header}
         data-detached={isToolPage && headerDetached ? "true" : undefined}
+        data-nav-collapsed={navCollapsed ? "true" : undefined}
         className={`site-header ${isToolPage ? "header-focus header-detail-mobile" : ""} ${isToolPage && !headerVisible ? "header-hidden" : ""}`}
       >
         <div
+          ref={headerInnerRef}
           className={`header-inner ${
             path === "/" ? "header-inner-home" : ""
           } ${isToolPage ? "header-inner-detail" : ""}`}
         >
           {isToolPage ? (
-            <div className="workspace-brand">
+            <div ref={brandRef} className="workspace-brand">
               <RamupodLogo size={28} />
-              <Link href="/" className="brand-wordmark" aria-label={`Ramupod · ${t.nav.home}`}>
+              <Link
+                href="/"
+                className="brand-wordmark"
+                aria-label={`Ramupod · ${t.nav.home}`}
+              >
                 {brand.wordmark}
               </Link>
             </div>
           ) : (
-            <div className="brand header-brand">
+            <div ref={brandRef} className="brand header-brand">
               <RamupodLogo />
-              <Link href="/" className="brand-wordmark" aria-label={`Ramupod · ${t.nav.home}`}>
+              <Link
+                href="/"
+                className="brand-wordmark"
+                aria-label={`Ramupod · ${t.nav.home}`}
+              >
                 {brand.wordmark}
               </Link>
             </div>
@@ -391,13 +568,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
 
           {!isToolPage && (
-            <nav className="header-nav" aria-label={t.nav.mainNavigation}>
+            <nav ref={navRef} className="header-nav" aria-label={t.nav.mainNavigation}>
               <Link
                 href="/"
                 aria-current={path === "/" ? "page" : undefined}
                 onMouseEnter={handleOtherNavHover}
+                onClick={closeMenu}
               >
-                {t.nav.home}
+                <span className="nav-link-label">{t.nav.home}</span>
               </Link>
               <button
                 ref={menuButton}
@@ -405,31 +583,86 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-expanded={open}
                 aria-controls="tool-navigation"
                 onClick={handleToolsClick}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    focusToolShortcuts();
+                  }
+                }}
                 onMouseEnter={handleToolsMouseEnter}
-                onMouseLeave={handleToolsMouseLeave}
+                onMouseLeave={handleMenuMouseLeave}
               >
-                {t.nav.tools} <ChevronDown size={15} />
+                <span className="nav-link-label">{t.nav.tools}</span>{" "}
+                <ChevronDown size={15} />
               </button>
-              {quickAccessLabel && (
+              {extraNavItems.map((item) => (
                 <Link
-                  href={path === "/" ? "#quick-access" : "/#quick-access"}
+                  key={item.id}
+                  href={item.href}
+                  className={hasTabletOverflow ? "nav-tablet-overflow-item" : undefined}
                   onClick={closeMenu}
                   onMouseEnter={handleOtherNavHover}
                 >
-                  {quickAccessLabel === "Favorites" ? t.nav.favorites : t.nav.recents}
+                  <span className="nav-link-label">{item.label}</span>
                 </Link>
+              ))}
+              {hasTabletOverflow && (
+                <div
+                  ref={overflowRef}
+                  className="nav-overflow"
+                  onBlur={(event) => {
+                    if (
+                      !event.currentTarget.contains(event.relatedTarget as Node | null)
+                    ) {
+                      setOverflowOpen(false);
+                    }
+                  }}
+                >
+                  <button
+                    ref={overflowButtonRef}
+                    type="button"
+                    className={
+                      overflowOpen
+                        ? "nav-overflow-trigger is-open"
+                        : "nav-overflow-trigger"
+                    }
+                    aria-label={
+                      overflowOpen
+                        ? t.nav.closeNav
+                        : locale === "id"
+                          ? "Menu navigasi lainnya"
+                          : "More navigation links"
+                    }
+                    aria-expanded={overflowOpen}
+                    aria-controls={overflowMenuId}
+                    onMouseEnter={handleOtherNavHover}
+                    onClick={() => {
+                      clearCloseTimer();
+                      setOpen(false);
+                      setOverflowOpen((prev) => !prev);
+                    }}
+                  >
+                    {overflowOpen ? (
+                      <X size={16} aria-hidden="true" />
+                    ) : (
+                      <Menu size={16} aria-hidden="true" />
+                    )}
+                  </button>
+                  {overflowOpen && (
+                    <div id={overflowMenuId} className="nav-overflow-menu">
+                      {extraNavItems.map((item) => (
+                        <Link key={item.id} href={item.href} onClick={closeMenu}>
+                          <span className="nav-link-label">{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
-              <Link
-                href="/#principles"
-                onClick={closeMenu}
-                onMouseEnter={handleOtherNavHover}
-              >
-                {t.nav.ourApproach}
-              </Link>
             </nav>
           )}
 
-          <div className="header-actions">
+          <div ref={actionsRef} className="header-actions">
             {/* Wrapper grouping search, switcher mode, and burger icon */}
             <div className="header-actions-wrapper">
               {path !== "/" && (
@@ -447,7 +680,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ref={favoriteButtonRef}
                     type="button"
                     className={`icon-button favorite-button ${isFavorite ? "is-favorite" : ""}`}
-                    aria-label={isFavorite ? t.nav.removeFromFavorites : t.nav.addToFavorites}
+                    aria-label={
+                      isFavorite ? t.nav.removeFromFavorites : t.nav.addToFavorites
+                    }
                     aria-pressed={isFavorite}
                     aria-describedby={
                       activeTooltip === "favorite" ? `${tooltipId}-fav` : undefined
@@ -462,7 +697,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       if (added) {
                         showSnackbar(`${toolTitle} ${t.nav.addedToFavorites}`, "success");
                       } else {
-                        showSnackbar(`${toolTitle} ${t.nav.removedFromFavorites}`, "info");
+                        showSnackbar(
+                          `${toolTitle} ${t.nav.removedFromFavorites}`,
+                          "info"
+                        );
                       }
                     }}
                   >
@@ -507,11 +745,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ref={mobileMenuButton}
                 className="icon-button mobile-menu"
                 aria-label={
-                  open
-                    ? t.nav.closeNav
-                    : isToolPage
-                      ? t.nav.moreTools
-                      : t.nav.openNav
+                  open ? t.nav.closeNav : isToolPage ? t.nav.moreTools : t.nav.openNav
                 }
                 aria-expanded={open}
                 aria-controls="tool-navigation"
@@ -549,53 +783,71 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-            <div className="mobile-nav-links">
-              <Link href="/" onClick={closeMenu}>
-                {t.nav.home}
-              </Link>
-              <Link href="/#tools" onClick={closeMenu}>
-                {t.nav.allTools}
-              </Link>
-              {quickAccessLabel && (
-                <Link
-                  href={path === "/" ? "#quick-access" : "/#quick-access"}
-                  onClick={closeMenu}
-                >
+          <div className="mobile-nav-links">
+            <Link href="/" onClick={closeMenu}>
+              <span className="nav-link-label">{t.nav.home}</span>
+            </Link>
+            {quickAccessLabel && (
+              <Link
+                href={path === "/" ? "#quick-access" : "/#quick-access"}
+                onClick={closeMenu}
+              >
+                <span className="nav-link-label">
                   {quickAccessLabel === "Favorites" ? t.nav.favorites : t.nav.recents}
-                </Link>
-              )}
-              <Link href="/#principles" onClick={closeMenu}>
-                {t.nav.ourApproach}
+                </span>
               </Link>
-            </div>
-            <div className="menu-heading">
-              <span>{t.nav.quickLinks}</span>
-              <span>{t.nav.freeNoAccount}</span>
-            </div>
-            <div className="menu-tool-grid">
-              {headerTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
-                <Link
-                  key={tool.slug}
-                  href={`/tools/${tool.slug}`}
-                  onClick={closeMenu}
-                  prefetch={false}
-                  aria-current={path === `/tools/${tool.slug}` ? "page" : undefined}
-                >
-                  <ToolIcon name={tool.icon} />
-                  <span>
-                    {tool.name}
-                    <small>{tool.description}</small>
-                  </span>
-                  <ArrowUpRight size={14} />
+            )}
+            <Link href="/#principles" onClick={closeMenu}>
+              <span className="nav-link-label">{t.nav.ourApproach}</span>
+            </Link>
+          </div>
+          <div className="tool-menu-content">
+            <h2 id="tool-menu-title" className="tool-menu-label">
+              {t.nav.quickLinks}
+            </h2>
+            <section className="tool-menu-shortcuts" aria-labelledby="tool-menu-title">
+              <ul className="menu-tool-grid">{shortcutLinks.slice(0, 8)}</ul>
+            </section>
+            <div className="tool-menu-sidebar">
+              <ul
+                className="menu-tool-grid menu-tool-side-shortcuts"
+                aria-labelledby="tool-menu-title"
+              >
+                {shortcutLinks.slice(8)}
+              </ul>
+              <section
+                className="tool-menu-browse"
+                aria-labelledby="tool-menu-categories"
+              >
+                <h2 id="tool-menu-categories" className="tool-menu-label">
+                  {t.nav.browseByCategory}
+                </h2>
+                <ul className="tool-menu-categories">
+                  {menuCategories.map((item) => {
+                    const category = categoryCopy(item, locale);
+                    const href = `/categories/${category.slug}`;
+                    return (
+                      <li key={category.slug}>
+                        <Link
+                          href={href}
+                          onClick={closeMenu}
+                          aria-current={path === href ? "page" : undefined}
+                        >
+                          <ToolIcon name={item.icon} />
+                          <span className="nav-link-label">{category.filterLabel}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Link href="/#tools" onClick={closeMenu} className="menu-see-all">
+                  <span className="nav-link-label">{t.nav.viewAllTools}</span>{" "}
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
-              ))}
+              </section>
             </div>
-            <div className="menu-footer">
-              <Link href="/#tools" onClick={closeMenu} className="menu-see-all">
-                {t.nav.viewAllTools} <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </nav>
+          </div>
+        </nav>
       </header>
 
       <main
@@ -621,10 +873,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>{t.nav.home}</span>
           </Link>
 
-          <Link
-            href={path === "/" ? "#tools" : "/#tools"}
-            className="mobile-bottom-item"
-          >
+          <Link href={path === "/" ? "#tools" : "/#tools"} className="mobile-bottom-item">
             <LayoutGrid size={20} aria-hidden="true" />
             <span>{locale === "id" ? "Jelajah" : "Browse"}</span>
           </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, MessageSquareText, Sparkles, Trash2 } from "lucide-react";
+import { Check, Copy, MessageSquareText, FileText, Trash2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -108,7 +108,7 @@ export function CaptionWorkspace() {
               showSnackbar(labels.exampleLoaded, "info");
             }}
           >
-            <Sparkles size={14} aria-hidden="true" /> {labels.example}
+            <FileText size={14} aria-hidden="true" /> {labels.example}
           </ActionButton>
           <ActionButton
             variant="primary"

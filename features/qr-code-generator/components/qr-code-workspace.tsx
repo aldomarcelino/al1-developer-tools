@@ -26,7 +26,7 @@ import {
   EyeOff,
   LocateFixed,
   Palette,
-  WandSparkles,
+  Dices,
   ChevronDown,
 } from "lucide-react";
 import {
@@ -408,7 +408,7 @@ export function QrCodeWorkspace() {
     );
   };
 
-  // Generate sample data for the currently active type via WandSparkles
+  // Generate sample data for the selected QR type
   const handleGenerateSample = () => {
     switch (mode) {
       case "url":
@@ -512,7 +512,7 @@ export function QrCodeWorkspace() {
         <div className={styles.leftCol}>
           {/* Form Content per Type */}
           <section className={styles.formCard} aria-label={c.formAria}>
-            {/* Form Header with title on left, and actions (WandSparkles + Type Trigger) on right */}
+            {/* Form heading and sample and type controls */}
             <div className={styles.formHeader}>
               <div className={styles.formHeaderTitle}>
                 {TYPE_ICONS[activeTypeItem.id as ContentType]}
@@ -528,7 +528,7 @@ export function QrCodeWorkspace() {
                   title={c.generateSampleTitle}
                   aria-label={c.generateSampleTitle}
                 >
-                  <WandSparkles size={15} />
+                  <Dices size={15} />
                 </ActionButton>
 
                 <ActionButton

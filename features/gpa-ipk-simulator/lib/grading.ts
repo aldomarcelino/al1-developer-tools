@@ -107,7 +107,7 @@ export function formatGpa(
   locale: "en" | "id" = "en",
   decimals = 2
 ): string {
-  if (value === null || !Number.isFinite(value)) return "—";
+  if (value === null || !Number.isFinite(value)) return "-";
   const fixed = value.toFixed(decimals);
   return locale === "id" ? fixed.replace(".", ",") : fixed;
 }

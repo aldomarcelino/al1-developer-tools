@@ -31,7 +31,7 @@
   "clearConsole": "Clear console",
   "consoleEmpty": "No console output yet.",
   "docsTitle": "Your Browser Is the Runtime",
-  "docsDesc": "Write HTML, CSS, and JavaScript in a clean tabbed editor and see the result live. Everything runs inside a sandboxed iframe on your device — no server round-trips, no accounts, no data leaves your browser.",
+  "docsDesc": "Write HTML, CSS, and JavaScript and see the result as you type. The preview runs in an isolated iframe in your browser.",
   "liveTitle": "Live Preview",
   "liveDesc": "The preview updates automatically as you type. Toggle auto-run off to trigger updates manually with the Run button.",
   "consoleTitle": "Built-in Console",

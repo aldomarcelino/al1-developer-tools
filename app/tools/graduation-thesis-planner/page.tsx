@@ -10,8 +10,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["graduationPlanner"]}>
       <ToolStructuredData slug="graduation-thesis-planner" />
-      <PlannerWorkspace />
-      <ToolContext slug="graduation-thesis-planner" />
+      <PlannerWorkspace>
+        <ToolContext slug="graduation-thesis-planner" />
+      </PlannerWorkspace>
     </I18nNamespaces>
   );
 }

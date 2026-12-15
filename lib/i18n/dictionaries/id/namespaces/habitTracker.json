@@ -3,6 +3,7 @@
     "done": "Selesai",
     "exceeded": "Di atas target",
     "partial": "Dalam proses",
+    "progressed": "Ada progres",
     "pending": "Belum dicatat",
     "missed": "Terlewat",
     "skipped": "Dilewati",
@@ -150,7 +151,6 @@
   "dateRange": "Rentang tanggal",
   "day": "Hari",
   "daysCompleted": "hari selesai",
-  "daysPerPeriod": "Jumlah hari per periode",
   "daysRemaining": "hari tersisa",
   "decrease": "Kurangi",
   "delete": "Hapus",
@@ -172,11 +172,11 @@
   "exportFailed": "Ekspor gagal.",
   "firstCheckIn": "Check-in pertama",
   "firstTargetPeriod": "Target periode pertama",
-  "flexibleFrequency": "Frekuensi fleksibel",
   "flexibleGoals": "Target fleksibel",
   "flexibleGoalsAreTrackedOver": "Target fleksibel dihitung selama periodenya.",
   "from": "Mulai",
   "groupTodayBy": "Kelompokkan Hari Ini menurut",
+  "grouped": "Mode grup",
   "habit": "Kebiasaan",
   "habitConsistency": "Konsistensi kebiasaan",
   "habitCueOptional": "Pemicu kebiasaan (opsional)",
@@ -193,6 +193,16 @@
   "habitsAreSavedInThis": "Kebiasaan disimpan di browser ini. Unduh cadangan sebelum menghapus data browser atau berganti perangkat.",
   "hello": "Halo, ",
   "icon": "Ikon",
+  "iconNames": {
+    "book": "Buku",
+    "drop": "Tetes air",
+    "move": "Jejak kaki",
+    "focus": "Sasaran",
+    "heart": "Hati",
+    "code": "Kode",
+    "moon": "Bulan",
+    "wallet": "Dompet"
+  },
   "increase": "Tambah",
   "itsEntireCheckInHistory": "Semua riwayat check-in akan dihapus. Arsipkan untuk menyimpan riwayat.",
   "label100CheckIns": "100 check-in",
@@ -210,12 +220,11 @@
   "longestStreak": "Streak terpanjang",
   "manageHabits": "Kelola kebiasaan",
   "markMissed": "Tandai terlewat",
-  "maximum": "Maksimum",
-  "maximumLimit": "Batas maksimum",
   "milestone": "Pencapaian",
   "milestones": "Pencapaian",
   "min": "mnt",
   "month": "Bulan",
+  "monthlyHabitMatrix": "Matriks kebiasaan bulanan",
   "monthly": "Bulanan",
   "monthlyConsistency": "Konsistensi bulanan",
   "moreObservationsAppearAfterAt": "Pengamatan muncul setelah minimal tiga hari yang dihitung untuk satu kebiasaan.",
@@ -275,7 +284,6 @@
   "saveHabit": "Simpan kebiasaan",
   "saveNote": "Simpan catatan",
   "savedDataCouldNotBe": "Data lokal tidak dapat dibaca. Pulihkan cadangan atau hapus data lokal dari Pengaturan.",
-  "savedOnThisDevice": "Tersimpan di perangkat ini",
   "saving": "Menyimpan…",
   "schedule": "Jadwal",
   "scheduleChangeEffectiveDate": "Perubahan jadwal dan target berlaku mulai {date}. Riwayat sebelumnya tetap memakai aturan awal.",
@@ -294,7 +302,6 @@
   "size": "Ukuran",
   "skip": "Lewati",
   "skipSetup": "Lewati pengaturan",
-  "smallHabitsVisibleProgressBetter": "Kebiasaan kecil. Progres terlihat. Lebih baik setiap hari.",
   "snooze10Min": "Tunda 10 mnt",
   "specificDates": "Tanggal tertentu",
   "startAChallengeWhenYou": "Buat tantangan jika ingin mencoba rutinitas selama beberapa hari.",
@@ -321,8 +328,8 @@
   "through": "Hingga",
   "timeOfDay": "Waktu rutinitas",
   "timeColumn": "Waktu",
-  "timesPerMonth": "Kali per bulan",
-  "timesPerWeek": "Kali per minggu",
+  "timesPerMonth": "Per bulan",
+  "timesPerWeek": "Per minggu",
   "timezoneChangesApplyToNew": "Perubahan zona waktu berlaku untuk check-in baru. Tanggal tersimpan tetap sama. Target mingguan yang sudah ada memakai awal minggu awalnya. Tema dan bahasa mengikuti pengaturan Ramupod.",
   "today": "Hari ini",
   "trackTimeWith": "Ukur waktu dengan ",
@@ -360,5 +367,54 @@
   "yesNo": "Ya / tidak",
   "youCanAdjustSuggestedTargets": "Target saran bisa disesuaikan setelah kebiasaan ditambahkan.",
   "yourCheckIn": "Check-in kamu",
-  "yourData": "Data kamu"
+  "yourData": "Data kamu",
+  "landing": {
+    "title": "Pelacak Kebiasaan",
+    "description": "Catat kebiasaan harianmu, jaga streak tetap jalan, dan lihat progres bulanan hingga tahunanmu langsung di browser.",
+    "start": "Mulai melacak",
+    "resume": "Buka pelacak saya",
+    "preview": "Coba pencatatan harian",
+    "faqTitle": "Pertanyaan tentang Pelacak Kebiasaan",
+    "habitSaved": "Kebiasaan disimpan.",
+    "habitDeleted": "Kebiasaan dihapus.",
+    "setupDone": "Kebiasaan dari saran ditambahkan.",
+    "imageDownloaded": "Gambar diunduh.",
+    "backupDownloaded": "Cadangan diunduh.",
+    "csvDownloaded": "CSV diunduh.",
+    "backupRestored": "Cadangan dipulihkan.",
+    "dataCleared": "Data kebiasaan lokal dihapus.",
+    "questions": [
+      {
+        "question": "Bagaimana cara mencatat kebiasaan?",
+        "answer": "Buka pelacak, tambahkan kebiasaan, lalu catat dari tampilan Hari Ini. Gunakan tanda centang, jumlah, atau durasi sesuai yang ingin diukur."
+      },
+      {
+        "question": "Bisakah saya membuat target mingguan?",
+        "answer": "Bisa. Pilih target frekuensi, misalnya berjalan kaki tiga hari per minggu. Setiap pencatatan menambah progres menuju target mingguan."
+      },
+      {
+        "question": "Bagaimana jika saya ingin beristirahat?",
+        "answer": "Lewati satu pencatatan dari lognya, atau atur periode istirahat di Pengaturan agar rentang tanggal itu tidak dihitung dalam target terjadwal."
+      },
+      {
+        "question": "Di mana data saya tersimpan?",
+        "answer": "Kebiasaan dan catatan tersimpan di browser ini. Unduh cadangan JSON dari Pengaturan untuk menyimpan salinan atau pindah perangkat."
+      }
+    ]
+  },
+  "emptyCalendar": "Tambahkan kebiasaan untuk melihat jadwal dan membuka catatan sebelumnya.",
+  "emptyInsights": "Tambahkan kebiasaan dan catat pelaksanaannya untuk melihat progres di sini.",
+  "setupStep": "Langkah {step} dari 3",
+  "checkInDetails": "Detail",
+  "habitOptions": "Opsi kebiasaan lainnya",
+  "swipeToSeeTheWeek": "Geser ke samping untuk melihat hari lainnya.",
+  "habitTypes": {
+    "daysGoal": "Target mingguan atau bulanan",
+    "daysGoalExample": "Jalan kaki 3 hari per minggu. Bebas pilih harinya.",
+    "limit": "Batasi jumlah",
+    "limitExample": "Minum kopi paling banyak 2 cangkir pada hari yang dijadwalkan.",
+    "daysPerWeek": "Jumlah hari per minggu",
+    "daysPerMonth": "Jumlah hari per bulan",
+    "limitAmount": "Jumlah yang diperbolehkan"
+  }
 }

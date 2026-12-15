@@ -1,12 +1,13 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { TextAreaField } from "@/components/ui/text-field";
 import { useMemo, useRef, useState } from "react";
 import {
   Check,
   ClipboardPaste,
   Copy,
-  Sparkles,
+  FileText,
   TextCursorInput,
   Trash2,
   Undo2,
@@ -76,6 +77,8 @@ export function CharacterCounterWorkspace() {
       setPending(null);
     }
   }
+
+  useToolText("character-counter", setText);
 
   return (
     <div className={`workspace-page page-width character-counter ${styles.scope}`}>
@@ -168,7 +171,7 @@ export function CharacterCounterWorkspace() {
                 showSnackbar(labels.sampleLoaded, "success");
               }}
             >
-              <Sparkles size={14} aria-hidden="true" />
+              <FileText size={14} aria-hidden="true" />
               {labels.tryExample}
             </ActionButton>
           </div>

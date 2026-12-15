@@ -82,7 +82,7 @@ export function GpaHeroBento({
 
         <div className={styles.displayRow}>
           <span className={styles.displayNumber}>
-            {currentGpa !== null ? formatGpa(currentGpa, locale, 2) : "—"}
+            {currentGpa !== null ? formatGpa(currentGpa, locale, 2) : "-"}
           </span>
         </div>
 
@@ -92,7 +92,7 @@ export function GpaHeroBento({
             <span className={styles.heroMetaVal}>
               {completedMetrics.latestSemesterGpa !== null
                 ? formatGpa(completedMetrics.latestSemesterGpa, locale, 2)
-                : "—"}
+                : "-"}
             </span>
           </div>
           {plannedCount > 0 && (
@@ -103,7 +103,7 @@ export function GpaHeroBento({
               <span className={styles.heroMetaVal}>
                 {projectedMetrics.cumulativeGpa !== null
                   ? formatGpa(projectedMetrics.cumulativeGpa, locale, 2)
-                  : "—"}
+                  : "-"}
               </span>
             </div>
           )}

@@ -3,7 +3,7 @@
   padding-block: 24px 104px;
   display: flex;
   flex-direction: column;
-  gap: clamp(88px, 9.5vw, 128px);
+  gap: clamp(48px, 7vw, 88px);
 }
 
 .back {
@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin-bottom: -68px;
+  margin-bottom: calc(16px - clamp(48px, 7vw, 88px));
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
@@ -25,62 +25,65 @@
   text-underline-offset: 3px;
 }
 
-/* Asymmetric Career Command Header (distinct from Student's full-bleed lime hero) */
 .heroSplit {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 18px;
   align-items: stretch;
 }
 
 .heroCopy {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: flex-start;
   gap: 18px;
-  padding: 12px 4px;
+  min-inline-size: 0;
+  padding: clamp(22px, 4.5vw, 62px);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile) 4px var(--radius-tile) var(--radius-tile);
+  background: var(--palette-orange);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  align-self: flex-start;
-  padding: 6px 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: var(--palette-orange);
-  color: var(--ink);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .heroTitle {
+  max-inline-size: 11ch;
   margin: 0;
-  font-size: clamp(36px, 4.8vw, 62px);
+  font-size: clamp(49px, 7.3vw, 104px);
   font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1.02;
-  max-width: 15ch;
-  text-wrap: balance;
+  letter-spacing: -0.082em;
+  line-height: 0.92;
+  overflow-wrap: anywhere;
 }
 
 .heroLead {
+  max-inline-size: 43ch;
   margin: 0;
-  color: var(--muted);
-  font-size: clamp(14px, 1.3vw, 17px);
-  line-height: 1.6;
-  max-width: 48ch;
+  color: color-mix(in srgb, var(--ink) 85%, var(--palette-orange));
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 9px;
+  margin-block-start: 4px;
 }
 
 .primaryBtn,
@@ -88,301 +91,432 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 20px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
   font-size: 14px;
   font-weight: 800;
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  transition: background-color 140ms ease;
 }
 
 .primaryBtn {
-  background: var(--palette-orange);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .primaryBtn:hover {
-  background: var(--palette-orange-hover);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--ink) 83%, var(--palette-orange));
 }
 
 .secondaryBtn {
-  background: var(--surface);
-  color: var(--text);
+  background: transparent;
+  color: var(--ink);
 }
 
 .secondaryBtn:hover {
-  background: var(--control-hover-bg);
-  transform: translateY(-1px);
+  background: var(--palette-orange-hover);
 }
 
-/* Right Orange Packet Checklist Card */
 .packetCard {
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-tile);
-  background: var(--palette-orange);
-  color: var(--ink);
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: clamp(14px, 2.5vw, 30px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile) var(--radius-tile) 4px var(--radius-tile);
+  background: color-mix(in srgb, var(--palette-orange) 14%, var(--surface));
 }
 
 .packetHeader {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  align-self: flex-start;
+  max-inline-size: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 10px 14px 0 0;
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.packetHeader > svg,
+.packetItem > svg {
+  flex: none;
 }
 
 .packetTitle {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.packetBadge {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--ink);
-  background: var(--palette-lime);
-  color: var(--ink);
+  letter-spacing: -0.025em;
 }
 
 .packetList {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+  display: grid;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+  border: 1px solid var(--outline);
+  border-radius: 0 12px 12px 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--palette-orange) 48%, var(--surface));
+}
+
+.packetList li + li {
+  border-top: 1px dashed var(--border-strong);
 }
 
 .packetItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--ink);
-  background: #ffffff;
-  color: var(--ink);
-  transition: transform 0.12s ease, background-color 0.12s ease;
-}
-
-.packetItem:hover {
-  background: var(--palette-lime);
-  transform: translateX(2px);
-}
-
-.packetItemLeft {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  min-block-size: 64px;
+  padding: 9px 3px;
+  border-radius: 7px;
+  color: var(--text);
+  transition: background-color 140ms ease;
+}
+
+.packetItem:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--palette-orange) 13%, var(--surface));
 }
 
 .packetNum {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  border: 1px solid var(--ink);
-  background: var(--palette-lime);
   display: grid;
   place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--palette-orange) 21%, var(--surface));
+  color: var(--text);
+  font: 750 11px/1 var(--font-code);
 }
 
-.packetName {
-  font-size: 13px;
-  font-weight: 800;
-  display: block;
+.packetItemCopy {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
 }
 
-.packetSub {
-  font-size: 11px;
+.packetItemCopy strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.packetItemCopy small {
   color: var(--muted);
-  display: block;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
-/* 4-Stage Career Journey Grid */
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 22px;
+.journey {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.55fr);
+  gap: clamp(18px, 4vw, 60px);
+  align-items: start;
+  scroll-margin-block-start: 92px;
+}
+
+.journeyHeader {
+  position: sticky;
+  top: 96px;
+  min-inline-size: 0;
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(29px, 4.15vw, 53px);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-.sectionSub {
-  margin: 0;
+.stageNavigation {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 18px;
+}
+
+.stageNavigation a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 8px;
+  min-block-size: 52px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.stageNavigation a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--palette-orange) 14%, var(--surface));
+}
+
+.stageNavigation a span {
+  grid-column: 1;
   color: var(--muted);
-  font-size: 14px;
+  font: 650 11px/1.25 var(--font-code);
+}
+
+.stageNavigation strong {
+  grid-column: 1;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.stageNavigation svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
 }
 
 .stagesGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 14px;
+  min-inline-size: 0;
 }
 
 .stageCard {
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-tile);
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-tile) var(--radius-tile) 10px 10px;
   background: var(--surface);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  scroll-margin-block-start: 94px;
 }
 
-.stageCardFeatured {
-  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
-}
-
-:global(:root[data-theme="dark"]) .stageCardFeatured {
-  background: color-mix(in srgb, var(--palette-lime) 10%, var(--surface-elevated));
+.stageCard:target {
+  border-color: var(--accent-orange);
 }
 
 .stageTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: clamp(12px, 2vw, 22px);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--palette-orange) 16%, var(--surface));
 }
 
-.stageStepPill {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: var(--surface-inset);
+.stageCard[data-featured="true"] .stageTop {
+  border-color: var(--ink);
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.stageStep {
+  display: block;
+  margin-block-end: 4px;
+  color: var(--muted);
+  font: 750 11px/1.3 var(--font-code);
 }
 
 .stageTitle {
   margin: 0;
-  font-size: 19px;
+  font-size: clamp(21px, 2.4vw, 31px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
 .stageDesc {
-  margin: 0;
+  margin: 6px 0 0;
   color: var(--muted);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+.stageCard[data-featured="true"] :is(.stageStep, .stageDesc) {
+  color: var(--ink);
+}
+
+.stageIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 41px;
+  block-size: 41px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.stageCard[data-featured="true"] .stageIcon {
+  background: var(--palette-orange-hover);
 }
 
 .toolLinkList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+  padding: clamp(10px, 1.7vw, 17px);
+  list-style: none;
+}
+
+.toolLinkList li {
+  min-inline-size: 0;
+}
+
+.featuredTool,
+.toolLinkList > li:last-child:nth-child(even) {
+  grid-column: 1 / -1;
 }
 
 .toolRowLink {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-elevated);
+  gap: 8px;
+  min-block-size: 44px;
+  block-size: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--text);
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
-.toolRowLink:hover {
-  border-color: var(--border-hover);
-  background: var(--control-hover-bg);
+.toolRowLink:is(:hover, :focus-visible),
+.featuredTool .toolRowLink:is(:hover, :focus-visible) {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--palette-orange) 22%, var(--surface));
 }
 
-.toolRowLeft {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+.toolRowCopy {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.toolRowCopy strong {
+  font-size: 13px;
+}
+
+.toolRowCopy small {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .toolRowIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid var(--outline);
-  background: var(--palette-orange);
-  color: var(--ink);
   display: grid;
   place-items: center;
-  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--palette-orange) 20%, var(--surface));
+  color: var(--text);
 }
 
-/* Dark Contrast Workflows Band */
+.featuredTool .toolRowLink {
+  min-block-size: 60px;
+  background: color-mix(in srgb, var(--palette-orange) 9%, var(--surface));
+}
+
+.featuredTool .toolRowIcon {
+  inline-size: 38px;
+  block-size: 38px;
+  border: 1px solid var(--ink);
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.featuredTool .toolRowCopy strong {
+  font-size: 15px;
+}
+
 .workflowsBand {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 3vw, 34px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--section);
-  color: #ffffff;
-  padding: clamp(22px, 3vw, 34px);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  background: color-mix(in srgb, var(--palette-orange) 12%, var(--surface));
+}
+
+.workflowsBand .sectionTitle {
+  font-size: clamp(27px, 3.8vw, 44px);
+}
+
+.sectionSub {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .workflowsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.workflowBox {
-  border: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
-  border-radius: 18px;
-  background: var(--section-card);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
 }
 
-.workflowSteps {
+.workflowBox {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: clamp(12px, 1.6vw, 20px);
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.workflowBox h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.workflowDescription {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.workflowSteps {
+  display: grid;
+  gap: 2px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflowLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
+  min-block-size: 42px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 13px;
 }
 
-.workflowPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-button);
-  border: 1px solid color-mix(in srgb, #ffffff 25%, transparent);
-  background: color-mix(in srgb, #ffffff 8%, transparent);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
+.workflowLink:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--palette-orange) 14%, var(--surface));
 }
 
-.workflowPill:hover {
+.workflowNumber {
+  display: grid;
+  place-items: center;
+  inline-size: 23px;
+  block-size: 23px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
   background: var(--palette-orange);
   color: var(--ink);
-  border-color: var(--ink);
+  font: 750 11px/1 var(--font-code);
 }
 
 /* Other Toolkits */
@@ -414,10 +548,24 @@
   font-weight: 700;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 800px) {
   .heroSplit,
-  .stagesGrid,
-  .workflowsGrid {
-    grid-template-columns: 1fr;
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journeyHeader {
+    position: static;
+  }
+
+  .stageNavigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .workflowsGrid,
+  .toolLinkList {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

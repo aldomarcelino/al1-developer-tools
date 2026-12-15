@@ -34,16 +34,18 @@ export function createInitialReviewItem(
   };
 }
 
-export function formatIntervalLabel(intervalDays: number): string {
+const defaultIntervalUnits = { minute: "m", hour: "h", day: "d", month: "mo", year: "y" };
+
+export function formatIntervalLabel(intervalDays: number, units = defaultIntervalUnits): string {
   const mins = Math.round(intervalDays * 1440);
-  if (mins < 60) return `${Math.max(1, mins)}m`;
+  if (mins < 60) return `${Math.max(1, mins)}${units.minute}`;
   const hours = Math.round(intervalDays * 24);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return `${hours}${units.hour}`;
   const days = Math.round(intervalDays);
-  if (days < 30) return `${days}d`;
+  if (days < 30) return `${days}${units.day}`;
   const months = Math.round(days / 30);
-  if (months < 12) return `${months}mo`;
-  return `${(days / 365).toFixed(1)}y`;
+  if (months < 12) return `${months}${units.month}`;
+  return `${(days / 365).toFixed(1)}${units.year}`;
 }
 
 /**
@@ -118,13 +120,14 @@ export function scheduleNextReview(
 
 export function previewAllRatings(
   item: ReviewItem,
-  now = Date.now()
+  now = Date.now(),
+  units = defaultIntervalUnits
 ): Record<ReviewRating, string> {
   return {
-    again: formatIntervalLabel(scheduleNextReview(item, "again", now).intervalDays),
-    hard: formatIntervalLabel(scheduleNextReview(item, "hard", now).intervalDays),
-    good: formatIntervalLabel(scheduleNextReview(item, "good", now).intervalDays),
-    easy: formatIntervalLabel(scheduleNextReview(item, "easy", now).intervalDays),
+    again: formatIntervalLabel(scheduleNextReview(item, "again", now).intervalDays, units),
+    hard: formatIntervalLabel(scheduleNextReview(item, "hard", now).intervalDays, units),
+    good: formatIntervalLabel(scheduleNextReview(item, "good", now).intervalDays, units),
+    easy: formatIntervalLabel(scheduleNextReview(item, "easy", now).intervalDays, units),
   };
 }
 
@@ -185,7 +188,11 @@ export function buildReviewQueue(params: {
   }
 
   if (params.shuffle) {
-    selected = [...selected].sort(() => Math.random() - 0.5);
+    selected = [...selected];
+    for (let i = selected.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [selected[i], selected[j]] = [selected[j], selected[i]];
+    }
   }
   return selected;
 }

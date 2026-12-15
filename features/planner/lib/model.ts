@@ -4,12 +4,7 @@ export type Priority = "none" | "low" | "medium" | "high" | "urgent";
 export type TaskStatus = "todo" | "in_progress" | "completed" | "cancelled";
 
 export type RecurrenceFreq =
-  | "daily"
-  | "weekdays"
-  | "weekly"
-  | "monthly"
-  | "yearly"
-  | "custom_days";
+  "daily" | "weekdays" | "weekly" | "monthly" | "yearly" | "custom_days";
 
 export type RecurrenceEndType = "never" | "on_date" | "after_count";
 
@@ -150,12 +145,7 @@ export interface PlannerPreferences {
 }
 
 export type StudioLayout =
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "priorities"
-  | "timeblock"
-  | "blank";
+  "daily" | "weekly" | "monthly" | "priorities" | "timeblock" | "blank";
 
 export type StudioStyle =
   | "geometric_pop"
@@ -166,12 +156,7 @@ export type StudioStyle =
   | "clean_academic";
 
 export type StudioPageSize =
-  | "a4"
-  | "a5"
-  | "letter"
-  | "square"
-  | "portrait_4_5"
-  | "wallpaper_9_16";
+  "a4" | "a5" | "letter" | "square" | "portrait_4_5" | "wallpaper_9_16";
 
 export interface ExportPreferences {
   layout: StudioLayout;
@@ -215,14 +200,86 @@ export const CURATED_PALETTE = [
 ] as const;
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: "work", name: "Work", nameId: "Kerja", color: BRAND_COLORS.orange, icon: "briefcase", visible: true, order: 0, isDefault: true },
-  { id: "study", name: "Study", nameId: "Belajar", color: BRAND_COLORS.lilac, icon: "triangle", visible: true, order: 1, isDefault: true },
-  { id: "personal", name: "Personal", nameId: "Pribadi", color: BRAND_COLORS.lilac, icon: "circle", visible: true, order: 2, isDefault: true },
-  { id: "health", name: "Health", nameId: "Kesehatan", color: BRAND_COLORS.green, icon: "hexagon", visible: true, order: 3, isDefault: true },
-  { id: "finance", name: "Finance", nameId: "Keuangan", color: BRAND_COLORS.lime, icon: "diamond", visible: true, order: 4, isDefault: true },
-  { id: "family", name: "Family", nameId: "Keluarga", color: BRAND_COLORS.error, icon: "star", visible: true, order: 5, isDefault: true },
-  { id: "meetings", name: "Meetings", nameId: "Rapat", color: BRAND_COLORS.orange, icon: "square", visible: true, order: 6, isDefault: true },
-  { id: "focus", name: "Focus time", nameId: "Waktu fokus", color: BRAND_COLORS.ink, icon: "clock", visible: true, order: 7, isDefault: true },
+  {
+    id: "work",
+    name: "Work",
+    nameId: "Kerja",
+    color: BRAND_COLORS.orange,
+    icon: "briefcase",
+    visible: true,
+    order: 0,
+    isDefault: true,
+  },
+  {
+    id: "study",
+    name: "Study",
+    nameId: "Belajar",
+    color: BRAND_COLORS.lilac,
+    icon: "triangle",
+    visible: true,
+    order: 1,
+    isDefault: true,
+  },
+  {
+    id: "personal",
+    name: "Personal",
+    nameId: "Pribadi",
+    color: BRAND_COLORS.lilac,
+    icon: "circle",
+    visible: true,
+    order: 2,
+    isDefault: true,
+  },
+  {
+    id: "health",
+    name: "Health",
+    nameId: "Kesehatan",
+    color: BRAND_COLORS.green,
+    icon: "hexagon",
+    visible: true,
+    order: 3,
+    isDefault: true,
+  },
+  {
+    id: "finance",
+    name: "Finance",
+    nameId: "Keuangan",
+    color: BRAND_COLORS.lime,
+    icon: "diamond",
+    visible: true,
+    order: 4,
+    isDefault: true,
+  },
+  {
+    id: "family",
+    name: "Family",
+    nameId: "Keluarga",
+    color: BRAND_COLORS.error,
+    icon: "star",
+    visible: true,
+    order: 5,
+    isDefault: true,
+  },
+  {
+    id: "meetings",
+    name: "Meetings",
+    nameId: "Rapat",
+    color: BRAND_COLORS.orange,
+    icon: "square",
+    visible: true,
+    order: 6,
+    isDefault: true,
+  },
+  {
+    id: "focus",
+    name: "Focus time",
+    nameId: "Waktu fokus",
+    color: BRAND_COLORS.ink,
+    icon: "clock",
+    visible: true,
+    order: 7,
+    isDefault: true,
+  },
 ];
 
 export function defaultTimeZone(): string {
@@ -288,9 +345,7 @@ export function makeId(prefix = "pln"): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 }
 
-export function newTask(
-  partial: Partial<PlannerTask> & { title: string }
-): PlannerTask {
+export function newTask(partial: Partial<PlannerTask> & { title: string }): PlannerTask {
   const now = new Date().toISOString();
   return {
     id: partial.id ?? makeId("task"),
@@ -338,7 +393,12 @@ export function newTimeBlock(
 }
 
 const VALID_PRIORITIES = new Set<Priority>(["none", "low", "medium", "high", "urgent"]);
-const VALID_STATUSES = new Set<TaskStatus>(["todo", "in_progress", "completed", "cancelled"]);
+const VALID_STATUSES = new Set<TaskStatus>([
+  "todo",
+  "in_progress",
+  "completed",
+  "cancelled",
+]);
 const VALID_VIEWS = new Set<PlannerView>(["daily", "weekly", "monthly", "agenda"]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -370,12 +430,17 @@ function sanitizeRecurrence(raw: unknown): RecurrenceRule | null {
     freq,
     interval: clampInt(raw.interval, 1, 365, 1),
     byWeekdays: Array.isArray(raw.byWeekdays)
-      ? raw.byWeekdays.filter((d): d is number => typeof d === "number" && d >= 0 && d <= 6)
+      ? raw.byWeekdays.filter(
+          (d): d is number => typeof d === "number" && d >= 0 && d <= 6
+        )
       : undefined,
     monthDay:
       typeof raw.monthDay === "number" ? clampInt(raw.monthDay, 1, 31, 1) : undefined,
     endType,
-    endDate: typeof raw.endDate === "string" && DATE_RE.test(raw.endDate) ? raw.endDate : undefined,
+    endDate:
+      typeof raw.endDate === "string" && DATE_RE.test(raw.endDate)
+        ? raw.endDate
+        : undefined,
     count: typeof raw.count === "number" ? clampInt(raw.count, 1, 999, 10) : undefined,
   };
 }
@@ -386,42 +451,64 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
   }
   const base = emptyWorkspace();
 
-  const categories: Category[] = Array.isArray(raw.categories) && raw.categories.length > 0
-    ? raw.categories
-        .filter(isRecord)
-        .map((c, idx) => ({
+  const categories: Category[] =
+    Array.isArray(raw.categories) && raw.categories.length > 0
+      ? raw.categories.filter(isRecord).map((c, idx) => ({
           id: typeof c.id === "string" && c.id ? c.id : makeId("cat"),
           name: typeof c.name === "string" && c.name.trim() ? c.name.trim() : "Category",
           nameId: typeof c.nameId === "string" ? c.nameId : undefined,
-          color: typeof c.color === "string" && /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : BRAND_COLORS.orange,
+          color:
+            typeof c.color === "string" && /^#[0-9a-fA-F]{6}$/.test(c.color)
+              ? c.color
+              : BRAND_COLORS.orange,
           icon: (typeof c.icon === "string" ? c.icon : "circle") as CategoryIconKey,
           visible: typeof c.visible === "boolean" ? c.visible : true,
           order: typeof c.order === "number" ? c.order : idx,
           isDefault: Boolean(c.isDefault),
         }))
-    : base.categories;
+      : base.categories;
 
   const categoryIds = new Set(categories.map((c) => c.id));
   const fallbackCatId = categories[0]?.id ?? "work";
 
   const tasks: PlannerTask[] = Array.isArray(raw.tasks)
     ? raw.tasks
-        .filter((t): t is Record<string, unknown> => isRecord(t) && typeof t.title === "string" && t.title.trim().length > 0)
+        .filter(
+          (t): t is Record<string, unknown> =>
+            isRecord(t) && typeof t.title === "string" && t.title.trim().length > 0
+        )
         .map((t, idx) => ({
           id: typeof t.id === "string" && t.id ? t.id : makeId("task"),
           title: (t.title as string).trim(),
           description: typeof t.description === "string" ? t.description : "",
           notes: typeof t.notes === "string" ? t.notes : "",
-          dueDate: typeof t.dueDate === "string" && DATE_RE.test(t.dueDate) ? t.dueDate : null,
-          priority: VALID_PRIORITIES.has(t.priority as Priority) ? (t.priority as Priority) : "none",
-          status: VALID_STATUSES.has(t.status as TaskStatus) ? (t.status as TaskStatus) : "todo",
-          categoryId: typeof t.categoryId === "string" && categoryIds.has(t.categoryId) ? t.categoryId : fallbackCatId,
-          customColor: typeof t.customColor === "string" && /^#[0-9a-fA-F]{6}$/.test(t.customColor) ? t.customColor : undefined,
+          dueDate:
+            typeof t.dueDate === "string" && DATE_RE.test(t.dueDate) ? t.dueDate : null,
+          priority: VALID_PRIORITIES.has(t.priority as Priority)
+            ? (t.priority as Priority)
+            : "none",
+          status: VALID_STATUSES.has(t.status as TaskStatus)
+            ? (t.status as TaskStatus)
+            : "todo",
+          categoryId:
+            typeof t.categoryId === "string" && categoryIds.has(t.categoryId)
+              ? t.categoryId
+              : fallbackCatId,
+          customColor:
+            typeof t.customColor === "string" && /^#[0-9a-fA-F]{6}$/.test(t.customColor)
+              ? t.customColor
+              : undefined,
           estimatedMinutes: clampInt(t.estimatedMinutes, 5, 1440, 30),
-          actualMinutes: typeof t.actualMinutes === "number" ? clampInt(t.actualMinutes, 0, 1440, 0) : undefined,
+          actualMinutes:
+            typeof t.actualMinutes === "number"
+              ? clampInt(t.actualMinutes, 0, 1440, 0)
+              : undefined,
           subtasks: Array.isArray(t.subtasks)
             ? t.subtasks
-                .filter((s): s is Record<string, unknown> => isRecord(s) && typeof s.title === "string")
+                .filter(
+                  (s): s is Record<string, unknown> =>
+                    isRecord(s) && typeof s.title === "string"
+                )
                 .map((s) => ({
                   id: typeof s.id === "string" ? s.id : makeId("sub"),
                   title: (s.title as string).trim(),
@@ -431,8 +518,10 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
           recurrence: sanitizeRecurrence(t.recurrence),
           order: typeof t.order === "number" ? t.order : idx,
           archived: Boolean(t.archived),
-          createdAt: typeof t.createdAt === "string" ? t.createdAt : new Date().toISOString(),
-          updatedAt: typeof t.updatedAt === "string" ? t.updatedAt : new Date().toISOString(),
+          createdAt:
+            typeof t.createdAt === "string" ? t.createdAt : new Date().toISOString(),
+          updatedAt:
+            typeof t.updatedAt === "string" ? t.updatedAt : new Date().toISOString(),
         }))
     : [];
 
@@ -449,7 +538,9 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
         .map((b) => {
           const allDay = Boolean(b.allDay);
           const start = allDay ? null : clampInt(b.startMinutes, 0, 1425, 540);
-          const end = allDay ? null : clampInt(b.endMinutes, (start ?? 540) + 5, 1440, (start ?? 540) + 60);
+          const end = allDay
+            ? null
+            : clampInt(b.endMinutes, (start ?? 540) + 5, 1440, (start ?? 540) + 60);
           return {
             id: typeof b.id === "string" && b.id ? b.id : makeId("blk"),
             kind: b.kind === "task_block" ? "task_block" : "event",
@@ -460,12 +551,23 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
             startMinutes: start,
             endMinutes: end,
             allDay,
-            categoryId: typeof b.categoryId === "string" && categoryIds.has(b.categoryId) ? b.categoryId : fallbackCatId,
-            customColor: typeof b.customColor === "string" && /^#[0-9a-fA-F]{6}$/.test(b.customColor) ? b.customColor : undefined,
-            timeZone: typeof b.timeZone === "string" && b.timeZone ? b.timeZone : defaultTimeZone(),
+            categoryId:
+              typeof b.categoryId === "string" && categoryIds.has(b.categoryId)
+                ? b.categoryId
+                : fallbackCatId,
+            customColor:
+              typeof b.customColor === "string" && /^#[0-9a-fA-F]{6}$/.test(b.customColor)
+                ? b.customColor
+                : undefined,
+            timeZone:
+              typeof b.timeZone === "string" && b.timeZone
+                ? b.timeZone
+                : defaultTimeZone(),
             recurrence: sanitizeRecurrence(b.recurrence),
-            createdAt: typeof b.createdAt === "string" ? b.createdAt : new Date().toISOString(),
-            updatedAt: typeof b.updatedAt === "string" ? b.updatedAt : new Date().toISOString(),
+            createdAt:
+              typeof b.createdAt === "string" ? b.createdAt : new Date().toISOString(),
+            updatedAt:
+              typeof b.updatedAt === "string" ? b.updatedAt : new Date().toISOString(),
           };
         })
     : [];
@@ -488,14 +590,29 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
             e.action === "skip" || e.action === "completed" || e.action === "modified"
               ? e.action
               : "modified",
-          overrideTitle: typeof e.overrideTitle === "string" ? e.overrideTitle : undefined,
-          overrideDate: typeof e.overrideDate === "string" && DATE_RE.test(e.overrideDate) ? e.overrideDate : undefined,
-          overrideStartMinutes: typeof e.overrideStartMinutes === "number" ? clampInt(e.overrideStartMinutes, 0, 1425, 540) : undefined,
-          overrideEndMinutes: typeof e.overrideEndMinutes === "number" ? clampInt(e.overrideEndMinutes, 5, 1440, 600) : undefined,
-          overrideAllDay: typeof e.overrideAllDay === "boolean" ? e.overrideAllDay : undefined,
-          overrideNotes: typeof e.overrideNotes === "string" ? e.overrideNotes : undefined,
-          overrideCategoryId: typeof e.overrideCategoryId === "string" ? e.overrideCategoryId : undefined,
-          overrideStatus: VALID_STATUSES.has(e.overrideStatus as TaskStatus) ? (e.overrideStatus as TaskStatus) : undefined,
+          overrideTitle:
+            typeof e.overrideTitle === "string" ? e.overrideTitle : undefined,
+          overrideDate:
+            typeof e.overrideDate === "string" && DATE_RE.test(e.overrideDate)
+              ? e.overrideDate
+              : undefined,
+          overrideStartMinutes:
+            typeof e.overrideStartMinutes === "number"
+              ? clampInt(e.overrideStartMinutes, 0, 1425, 540)
+              : undefined,
+          overrideEndMinutes:
+            typeof e.overrideEndMinutes === "number"
+              ? clampInt(e.overrideEndMinutes, 5, 1440, 600)
+              : undefined,
+          overrideAllDay:
+            typeof e.overrideAllDay === "boolean" ? e.overrideAllDay : undefined,
+          overrideNotes:
+            typeof e.overrideNotes === "string" ? e.overrideNotes : undefined,
+          overrideCategoryId:
+            typeof e.overrideCategoryId === "string" ? e.overrideCategoryId : undefined,
+          overrideStatus: VALID_STATUSES.has(e.overrideStatus as TaskStatus)
+            ? (e.overrideStatus as TaskStatus)
+            : undefined,
         }))
     : [];
 
@@ -518,7 +635,10 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
         dailyNotes[date] = {
           date,
           content: note.content,
-          updatedAt: typeof note.updatedAt === "string" ? note.updatedAt : new Date().toISOString(),
+          updatedAt:
+            typeof note.updatedAt === "string"
+              ? note.updatedAt
+              : new Date().toISOString(),
         };
       }
     }
@@ -534,7 +654,8 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
           accomplished: typeof ref.accomplished === "string" ? ref.accomplished : "",
           struggled: typeof ref.struggled === "string" ? ref.struggled : "",
           improveNext: typeof ref.improveNext === "string" ? ref.improveNext : "",
-          updatedAt: typeof ref.updatedAt === "string" ? ref.updatedAt : new Date().toISOString(),
+          updatedAt:
+            typeof ref.updatedAt === "string" ? ref.updatedAt : new Date().toISOString(),
         };
       }
     }
@@ -552,9 +673,14 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
     workStartHour: clampInt(rawPref.workStartHour, 0, 22, 8),
     workEndHour: clampInt(rawPref.workEndHour, 1, 24, 18),
     snapMinutes: snap === 5 || snap === 15 || snap === 30 || snap === 60 ? snap : 15,
-    leftSidebarOpen: typeof rawPref.leftSidebarOpen === "boolean" ? rawPref.leftSidebarOpen : true,
-    rightSidebarOpen: typeof rawPref.rightSidebarOpen === "boolean" ? rawPref.rightSidebarOpen : true,
-    timeZone: typeof rawPref.timeZone === "string" && rawPref.timeZone ? rawPref.timeZone : defaultTimeZone(),
+    leftSidebarOpen:
+      typeof rawPref.leftSidebarOpen === "boolean" ? rawPref.leftSidebarOpen : true,
+    rightSidebarOpen:
+      typeof rawPref.rightSidebarOpen === "boolean" ? rawPref.rightSidebarOpen : true,
+    timeZone:
+      typeof rawPref.timeZone === "string" && rawPref.timeZone
+        ? rawPref.timeZone
+        : defaultTimeZone(),
   };
   if (preferences.workEndHour <= preferences.workStartHour) {
     preferences.workEndHour = Math.min(24, preferences.workStartHour + 1);
@@ -564,13 +690,25 @@ export function restoreWorkspace(raw: unknown): PlannerWorkspaceData {
   const exportPreferences: ExportPreferences = {
     ...base.exportPreferences,
     ...(typeof rawExp.title === "string" ? { title: rawExp.title } : {}),
-    ...(typeof rawExp.accentColor === "string" ? { accentColor: rawExp.accentColor } : {}),
+    ...(typeof rawExp.accentColor === "string"
+      ? { accentColor: rawExp.accentColor }
+      : {}),
     ...(typeof rawExp.bgColor === "string" ? { bgColor: rawExp.bgColor } : {}),
-    ...(typeof rawExp.includeTasks === "boolean" ? { includeTasks: rawExp.includeTasks } : {}),
-    ...(typeof rawExp.includeCompleted === "boolean" ? { includeCompleted: rawExp.includeCompleted } : {}),
-    ...(typeof rawExp.includeNotes === "boolean" ? { includeNotes: rawExp.includeNotes } : {}),
-    ...(typeof rawExp.includeDecorations === "boolean" ? { includeDecorations: rawExp.includeDecorations } : {}),
-    ...(typeof rawExp.inkFriendly === "boolean" ? { inkFriendly: rawExp.inkFriendly } : {}),
+    ...(typeof rawExp.includeTasks === "boolean"
+      ? { includeTasks: rawExp.includeTasks }
+      : {}),
+    ...(typeof rawExp.includeCompleted === "boolean"
+      ? { includeCompleted: rawExp.includeCompleted }
+      : {}),
+    ...(typeof rawExp.includeNotes === "boolean"
+      ? { includeNotes: rawExp.includeNotes }
+      : {}),
+    ...(typeof rawExp.includeDecorations === "boolean"
+      ? { includeDecorations: rawExp.includeDecorations }
+      : {}),
+    ...(typeof rawExp.inkFriendly === "boolean"
+      ? { inkFriendly: rawExp.inkFriendly }
+      : {}),
     ...(rawExp.density === "compact" ? { density: "compact" } : {}),
     ...(rawExp.orientation === "portrait" || rawExp.orientation === "landscape"
       ? { orientation: rawExp.orientation }

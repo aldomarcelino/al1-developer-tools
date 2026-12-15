@@ -431,7 +431,7 @@ export function ContextualPanel({
               <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                 {buildSegments().map((seg) => (
                   <li key={seg.index}>
-                    Part {String(seg.index + 1).padStart(2, "0")} — {formatTimestamp(seg.startTime)}–
+                    Part {String(seg.index + 1).padStart(2, "0")}: {formatTimestamp(seg.startTime)}–
                     {formatTimestamp(seg.endTime)}
                   </li>
                 ))}
@@ -571,9 +571,9 @@ export function ContextualPanel({
             <div className={s.sectionHeading}>Convert Format</div>
             {(
               [
-                { format: "mp4", desc: "MP4 — Broad device compatibility (H.264 + AAC)" },
-                { format: "webm", desc: "WebM — Web-oriented video format (VP8/VP9 + Opus)" },
-                { format: "gif", desc: "GIF — Animated image without audio" },
+                { format: "mp4", desc: "MP4: Broad device compatibility (H.264 + AAC)" },
+                { format: "webm", desc: "WebM: Web-oriented video format (VP8/VP9 + Opus)" },
+                { format: "gif", desc: "GIF: Animated image without audio" },
               ] as const
             ).map((opt) => (
               <button

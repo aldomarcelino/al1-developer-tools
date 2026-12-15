@@ -108,7 +108,7 @@
     "illusFrame3": "Lembar Siap Cetak",
     "dropTitle": "Upload foto potret untuk dibuat pas foto",
     "dropDesc": "Mendukung JPG, PNG, WebP, dan HEIC/HEIF dari galeri atau kamera.",
-    "dropHint": "Semua foto diproses lokal di browser — maksimal 30 MB per foto.",
+    "dropHint": "Foto diproses di browser. Maksimal 30 MB per foto.",
     "uploadBtn": "Upload Foto",
     "takePhotoBtn": "Ambil Foto",
     "trySampleBtn": "Coba Foto Contoh",

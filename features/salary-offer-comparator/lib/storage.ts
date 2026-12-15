@@ -1,6 +1,5 @@
+import { SALARY_SESSIONS_KEY as STORAGE_KEY } from "@/lib/browser/tool-storage-keys";
 import type { SavedComparisonSession } from "./types.ts";
-
-const STORAGE_KEY = "ramupod.salaryOfferComparator.sessions.v1";
 
 export function loadSavedSessions(): SavedComparisonSession[] {
   if (typeof window === "undefined") return [];
@@ -9,9 +8,8 @@ export function loadSavedSessions(): SavedComparisonSession[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is SavedComparisonSession =>
-        Boolean(item && typeof item.id === "string" && Array.isArray(item.offers))
+    return parsed.filter((item): item is SavedComparisonSession =>
+      Boolean(item && typeof item.id === "string" && Array.isArray(item.offers))
     );
   } catch {
     return [];

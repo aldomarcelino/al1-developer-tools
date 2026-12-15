@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -270,6 +271,8 @@ export function MergePptxWorkspace() {
 
   const progressPct = stage ? STAGE_PROGRESS[stage] : 0;
 
+  useToolFile("merge-pptx", (file) => void handleFiles([file]));
+
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
@@ -465,7 +468,7 @@ export function MergePptxWorkspace() {
                           {src.inspection.slides.map((s) => (
                             <div key={s.index} className={styles.sourceSlideItem}>
                               <span className={styles.sourceSlideTitle}>
-                                #{s.index} — {s.title}
+                                #{s.index}: {s.title}
                               </span>
                               <ActionButton
                                 size="sm"

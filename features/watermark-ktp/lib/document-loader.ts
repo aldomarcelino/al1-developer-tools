@@ -292,7 +292,7 @@ export function createSampleKtpDocument(): LoadedDocument {
   canvas.height = 630;
   const ctx = canvas.getContext("2d")!;
 
-  // Soft geometric synthetic ID card — clearly fictional
+  // Fictional sample ID card
   ctx.fillStyle = BRAND_COLORS.lilac;
   ctx.fillRect(0, 0, 1000, 630);
 
@@ -315,7 +315,7 @@ export function createSampleKtpDocument(): LoadedDocument {
   ctx.textAlign = "center";
   ctx.fillText("CONTOH KARTU IDENTITAS FIKTIF", 500, 56);
   ctx.font = "600 16px sans-serif";
-  ctx.fillText("SIMULASI DOKUMEN — BUKAN DOKUMEN ASLI", 500, 82);
+  ctx.fillText("SIMULASI DOKUMEN (BUKAN DOKUMEN ASLI)", 500, 82);
 
   // Fictional fields
   ctx.textAlign = "left";

@@ -257,7 +257,7 @@ export function TargetPlannerPanel({
               value={
                 targetRes.requiredFutureGpa !== null
                   ? formatGpa(targetRes.requiredFutureGpa, locale, 2)
-                  : "—"
+                  : "-"
               }
             />
             <StatTile
@@ -266,7 +266,7 @@ export function TargetPlannerPanel({
               value={
                 targetRes.maxAchievableGpa !== null
                   ? formatGpa(targetRes.maxAchievableGpa, locale, 2)
-                  : "—"
+                  : "-"
               }
             />
           </div>

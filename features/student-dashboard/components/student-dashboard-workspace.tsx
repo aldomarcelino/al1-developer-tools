@@ -19,7 +19,7 @@ import {
   RefreshCw,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
+  ListChecks,
   Target,
   X,
 } from "lucide-react";
@@ -355,7 +355,7 @@ export function StudentDashboardWorkspace() {
           <div className={styles.panelHeader}>
             <div>
               <h2 className={styles.panelTitle}>
-                <Sparkles size={16} aria-hidden="true" />
+                <ListChecks size={16} aria-hidden="true" />
                 {c.onboardingTitle}
               </h2>
               <p className={styles.panelSubtitle}>{c.onboardingDesc}</p>

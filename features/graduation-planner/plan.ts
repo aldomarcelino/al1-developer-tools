@@ -11,6 +11,9 @@ export const degreePresets: Record<
   s3: { total: 42, limit: 12, light: 9, pathway: "traditional" },
   profession: { total: 24, limit: 12, light: 9, pathway: "custom" },
 };
+export const eligibilityModes = ["unconfirmed", "simulation", "confirmed"] as const;
+export type EligibilityMode = (typeof eligibilityModes)[number];
+export const s1EligibilityExample = { earliestSemester: 7, minimum: 120 };
 export type Scenario = "fast" | "light";
 export type RecordedStatus = "idle" | "started" | "done";
 export type Status = RecordedStatus | "planned" | "blocked" | "overdue" | "confirm";
@@ -34,6 +37,9 @@ export type Config = {
   light: number;
   target: number | null;
   defenseTarget: string;
+  graduationTarget: string;
+  eligibilityMode: EligibilityMode;
+  earliestSemester: number | null;
   minimum: number | null;
   seminar: boolean;
   approval: boolean;
@@ -85,6 +91,8 @@ export type RoadNode = {
   start?: string;
   end?: string;
   locked?: boolean;
+  optional?: boolean;
+  canStart?: boolean;
   blockers: string[];
   conflicts: string[];
   inconsistent?: boolean;
@@ -94,7 +102,7 @@ export type Edge = {
   target: string;
   kind: "required" | "suggested" | "parallel";
 };
-export type Layer = { semester: number | null; rows: RoadNode[][] };
+export type Layer = { semester: number | "unscheduled" | null; rows: RoadNode[][] };
 
 const DAY = 86_400_000;
 const stamp = (date: string) => Date.parse(date + "T00:00:00Z");
@@ -131,17 +139,33 @@ export function defaults(today: string, example = false, degree: Degree = "s1"):
   const month = Number(today.slice(5, 7));
   const preset = degreePresets[degree];
   const undergraduateExample = example && degree === "s1";
+  const completed = undergraduateExample
+    ? 96
+    : example
+      ? Math.floor(preset.total / 2)
+      : 0;
   return {
     ...preset,
     degree,
-    completed: undergraduateExample ? 96 : example ? Math.floor(preset.total / 2) : 0,
+    completed,
     semester: undergraduateExample ? 6 : example ? 2 : 1,
     year: month < 8 ? year - 1 : year,
     term: month < 8 ? 2 : 1,
     start: today,
     target: undergraduateExample ? 8 : null,
     defenseTarget: "",
-    minimum: undergraduateExample ? 120 : null,
+    graduationTarget: "",
+    eligibilityMode: example ? "simulation" : "unconfirmed",
+    earliestSemester: undergraduateExample
+      ? s1EligibilityExample.earliestSemester
+      : example
+        ? 2
+        : null,
+    minimum: undergraduateExample
+      ? s1EligibilityExample.minimum
+      : example
+        ? completed
+        : null,
     seminar: undergraduateExample,
     approval: undergraduateExample,
     acceptance: false,
@@ -180,7 +204,17 @@ export function validate(config: Config): string | null {
     !integer(config.target, config.semester, config.semester + 100)
   )
     return "targetError";
-  if (config.defenseTarget !== "" && !isDate(config.defenseTarget)) return "dateError";
+  if (
+    [config.defenseTarget, config.graduationTarget].some(
+      (date) => date !== "" && !isDate(date)
+    )
+  )
+    return "dateError";
+  if (
+    !eligibilityModes.includes(config.eligibilityMode) ||
+    (config.earliestSemester !== null && !integer(config.earliestSemester, 1, 40))
+  )
+    return "eligibilityError";
   if (config.minimum !== null && !integer(config.minimum, 0, config.total))
     return "minimumError";
   if (
@@ -246,6 +280,16 @@ export function readPlan(raw: string | null): Plan | null {
     const config = value?.config && {
       ...value.config,
       degree: value.config.degree === undefined ? ("s1" as const) : value.config.degree,
+      graduationTarget:
+        value.config.graduationTarget === undefined ? "" : value.config.graduationTarget,
+      eligibilityMode:
+        value.config.eligibilityMode === undefined
+          ? ("unconfirmed" as const)
+          : value.config.eligibilityMode,
+      earliestSemester:
+        value.config.earliestSemester === undefined
+          ? null
+          : value.config.earliestSemester,
     };
     if (
       !value ||
@@ -363,7 +407,7 @@ export function buildRoadmap(plan: Plan, today: string) {
     days: number,
     parents: string[] = [],
     type: NodeType = "thesis",
-    required = false,
+    kind: Edge["kind"] = "required",
     title?: string
   ) => {
     tasks.push({
@@ -376,54 +420,52 @@ export function buildRoadmap(plan: Plan, today: string) {
         type === "parallel" ||
         ["defense", "revisions", "publication"].includes(id),
     });
-    for (const source of parents)
-      edges.push({
-        source,
-        target: id,
-        kind: required ? "required" : type === "parallel" ? "parallel" : "suggested",
-      });
+    for (const source of parents) edges.push({ source, target: id, kind });
   };
   const gate = (id: Gate, target: string) => {
     for (const item of config.requirements.filter((item) => item.gate === id)) {
-      add(item.id, 1, [], "requirement", false, item.title);
+      add(item.id, 1, [], "requirement", "required", item.title);
       edges.push({ source: item.id, target, kind: "required" });
     }
   };
 
   add("pathway", 0, [], "decision");
-  let thesisEnd: string[] = [];
+  add("eligibility", 0, [], "blocker");
+  let thesisEnd: string[];
   if (config.pathway !== "custom") {
-    add("topic", 14, ["pathway"]);
-    add("literature", 42, ["topic"], "parallel");
-    if (config.pathway === "traditional") add("supervisor", 21, ["topic"], "parallel");
-    add("registration", 7, ["topic"]);
-    if (config.minimum !== null) {
-      add("minimum", 0, [], "blocker");
-      edges.push({ source: "minimum", target: "registration", kind: "required" });
-    }
+    add("topic", 14, ["pathway"], "thesis", "suggested");
+    add("literature", 42, ["topic"], "parallel", "parallel");
+    add("registration", 7, ["eligibility"]);
+    edges.push({ source: "topic", target: "registration", kind: "suggested" });
     gate("registration", "registration");
     if (config.pathway === "traditional") {
-      add("proposal", 35, ["literature", "supervisor", "registration"]);
-      if (config.seminar) add("seminar", 7, ["proposal"], "thesis", true);
+      add("supervisor", 21, ["registration"]);
+      add("proposal", 35, ["supervisor"]);
+      edges.push({ source: "literature", target: "proposal", kind: "suggested" });
+      if (config.seminar) add("seminar", 7, ["proposal"]);
       const review = config.seminar ? "seminar" : "proposal";
-      if (config.approval) add("approval", 7, [review], "requirement", true);
+      if (config.approval) add("approval", 7, [review], "requirement");
       add("preparation", 21, [review]);
-      add("collection", 42, ["preparation"]);
-      if (config.approval)
-        edges.push({ source: "approval", target: "collection", kind: "required" });
+      add(
+        "collection",
+        42,
+        config.approval ? ["preparation", "approval"] : ["preparation"]
+      );
     } else {
-      add("method", 35, ["literature", "registration"]);
+      add("method", 35, ["registration"]);
+      edges.push({ source: "literature", target: "method", kind: "suggested" });
       add("collection", 42, ["method"]);
     }
     gate("collection", "collection");
     add("analysis", 28, ["collection"]);
-    const draft = config.pathway === "traditional" ? "writing" : "manuscript";
-    add(draft, 42, ["analysis"]);
     if (config.pathway === "traditional") {
+      add("writing", 42, ["analysis"]);
       add("review", 21, ["writing"]);
       thesisEnd = ["review"];
     } else {
-      add("journal", 21, ["analysis"], "parallel");
+      add("manuscript", 42, ["analysis"]);
+      add("journal", 21, ["registration"], "parallel");
+      edges.push({ source: "analysis", target: "journal", kind: "parallel" });
       add("submission", 7, ["manuscript", "journal"]);
       add("reviewers", 42, ["submission"]);
       thesisEnd = ["reviewers"];
@@ -433,60 +475,48 @@ export function buildRoadmap(plan: Plan, today: string) {
       }
     }
   } else {
-    if (
+    const hasRegistration =
+      config.requirements.some(({ gate }) => gate === "registration") ||
       config.minimum !== null ||
-      config.requirements.some(({ gate }) => gate === "registration")
-    ) {
-      add("registration", 7, ["pathway"]);
-      if (config.minimum !== null) {
-        add("minimum", 0, [], "blocker");
-        edges.push({ source: "minimum", target: "registration", kind: "required" });
-      }
+      edits.registration !== undefined;
+    const root = hasRegistration ? "registration" : "eligibility";
+    if (hasRegistration) {
+      add("registration", 7, ["eligibility"]);
       gate("registration", "registration");
     }
     const referenced = new Set(
       config.custom.flatMap(({ prerequisites }) => prerequisites)
     );
     for (const item of config.custom) {
-      add(item.id, item.days, item.prerequisites, "thesis", true, item.title);
-      if (!item.prerequisites.length)
-        edges.push({
-          source: tasks.some(({ id }) => id === "registration")
-            ? "registration"
-            : "pathway",
-          target: item.id,
-          kind: "suggested",
-        });
+      add(
+        item.id,
+        item.days,
+        item.prerequisites.length ? item.prerequisites : [root],
+        "thesis",
+        "required",
+        item.title
+      );
     }
     thesisEnd = config.custom.filter(({ id }) => !referenced.has(id)).map(({ id }) => id);
     if (!thesisEnd.length) {
-      const root = tasks.some(({ id }) => id === "registration")
-        ? "registration"
-        : "pathway";
       if (config.degree === "profession") {
         add("practice", 42, [root]);
         add("portfolio", 21, ["practice"]);
         thesisEnd = ["portfolio"];
-      } else if (root === "registration") thesisEnd = [root];
+      } else {
+        add("custom-setup", 0, [root], "blocker");
+        thesisEnd = ["custom-setup"];
+      }
     }
   }
   if (config.pathway !== "journal") {
-    add("defense", 1, thesisEnd.length ? thesisEnd : ["pathway"], "final");
+    add("defense", 1, thesisEnd, "final");
     gate("defense", "defense");
-    add("revisions", 21, ["defense"], "final", config.degree !== "profession");
+    add("revisions", 21, ["defense"], "final");
   }
   add("credits", 0, [], "final");
   const auditParents = config.pathway === "journal" ? thesisEnd : ["revisions"];
-  add("audit", 7, auditParents, "final");
-  edges.push({ source: "credits", target: "audit", kind: "required" });
-  if (config.pathway === "journal") {
-    if (config.acceptance) {
-      const link = edges.find(
-        ({ source, target }) => source === "publication" && target === "audit"
-      );
-      if (link) link.kind = "required";
-    }
-  }
+  add("audit", 7, [...auditParents, "credits"], "final");
   gate("audit", "audit");
   add("ceremony", 1, ["audit"], "final");
 
@@ -504,91 +534,161 @@ export function buildRoadmap(plan: Plan, today: string) {
   if (!order) return null;
   const computed = new Map<string, RoadNode>();
   const offsets = new Map<string, number>();
-  const projected = new Map<string, string>();
+  const projected = new Map<string, string | null>();
+  const projectedEnds = new Map<string, string>();
   let accumulated = config.completed;
+  const minimum = config.minimum ?? 0;
   const minimumTerm = academic.terms.find(({ credits }) => {
     accumulated += credits;
-    return accumulated >= (config.minimum ?? 0);
+    return accumulated >= minimum;
   });
+  const semesterOffset = Math.max(0, (config.earliestSemester ?? 1) - config.semester);
+  const earliestSemesterDate = termAt(config, semesterOffset).start;
+  const eligibilityDate =
+    config.eligibilityMode === "unconfirmed"
+      ? undefined
+      : [
+          earliestSemesterDate,
+          config.completed < minimum && minimumTerm
+            ? termAt(config, minimumTerm.semester - config.semester + 1).start
+            : config.start,
+          today,
+        ]
+          .sort()
+          .at(-1);
+  const eligible =
+    config.eligibilityMode === "confirmed" &&
+    semesterOffset === 0 &&
+    today >= earliestSemesterDate &&
+    config.completed >= minimum;
+  const creditDate = academic.completion
+    ? addDays(
+        termAt(config, academic.completion.semester - config.semester + 1).start,
+        -1
+      )
+    : config.start;
   for (const id of order) {
     const task = taskIndex.get(id)!;
     const edit = edits[id];
-    const dependencies = incoming.get(id) ?? [];
-    const auto = id === "minimum" || id === "credits";
-    const autoDone =
-      id === "minimum"
-        ? config.completed >= (config.minimum ?? 0)
-        : academic.remaining === 0;
-    const needsConfirmation =
-      ["pathway", "audit", "ceremony", "defense"].includes(id) ||
-      (id === "registration" && config.minimum === null);
-    const blockers = dependencies
-      .filter(
-        ({ source, kind }) =>
-          kind === "required" &&
-          (computed.get(source)?.status !== "done" || computed.get(source)?.inconsistent)
-      )
-      .map(({ source }) => source);
-    const earliest = dependencies.reduce((latest, { source }) => {
-      const parent = projected.get(source) ?? config.start;
-      return parent > latest ? parent : latest;
-    }, config.start);
-    const projectedTerm = id === "minimum" ? minimumTerm : academic.completion;
-    const autoDate =
-      autoDone || !projectedTerm
-        ? config.start
-        : addDays(termAt(config, projectedTerm.semester - config.semester + 1).start, -1);
-    const estimatedStart = auto ? autoDate : earliest;
-    const locked = !auto && Boolean(task.days && edit?.start && edit.end);
-    const start = locked ? edit!.start! : estimatedStart;
-    const end = locked ? edit!.end! : addDays(start, Math.max(0, task.days - 1));
-    const done = auto ? autoDone : edit?.status === "done";
-    const conflicts = dependencies
-      .filter(({ source }) => {
-        const parent = computed.get(source);
-        if (!parent?.end || parent.status === "done") return false;
-        return parent.end >= start;
-      })
-      .map(({ source }) => source);
-    let offset = 0;
-    const groupDate = locked ? start : estimatedStart;
-    while (termAt(config, offset + 1).start <= groupDate) offset++;
-    // Keep the diagram topological even when an edited date violates the sequence.
-    offset = dependencies.reduce(
+    const required = (incoming.get(id) ?? []).filter(({ kind }) => kind === "required");
+    const blockers = required
+      .map(({ source }) => source)
+      .filter((source) => {
+        const parent = computed.get(source)!;
+        return parent.status !== "done" || parent.inconsistent;
+      });
+    const isEligibility = id === "eligibility";
+    const isCredits = id === "credits";
+    const needsSetup = id === "custom-setup";
+    const optional = id === "topic" || id === "literature";
+    const campusRequirement = id.startsWith("course-");
+    const done = isEligibility
+      ? eligible
+      : isCredits
+        ? !academic.remaining
+        : edit?.status === "done";
+    const locked = Boolean(task.days && edit?.start && edit.end);
+    const completionDate = done ? edit?.completedOn : undefined;
+    const parentDates = required.map(({ source }) => projected.get(source));
+    // A null projection means a prerequisite cannot yet be scheduled.
+    const waitingForSchedule = parentDates.includes(null);
+    const earliest = parentDates.reduce<string>(
+      (latest, date) => (date && date > latest ? date : latest),
+      config.start
+    );
+    const scheduledStart = isEligibility
+      ? eligibilityDate
+      : isCredits
+        ? creditDate
+        : task.days && !optional && !campusRequirement && !waitingForSchedule
+          ? earliest
+          : undefined;
+    const start = locked ? edit!.start : (completionDate ?? scheduledStart);
+    const end = locked
+      ? edit!.end
+      : start
+        ? addDays(start, completionDate ? 0 : Math.max(0, task.days - 1))
+        : undefined;
+    const conflicts =
+      locked && !done
+        ? required
+            .filter(({ source }) => {
+              const date = projected.get(source);
+              return date === null || Boolean(date && edit!.start! < date);
+            })
+            .map(({ source }) => source)
+        : [];
+    const canStart = Boolean(
+      task.days &&
+      !done &&
+      !blockers.length &&
+      !conflicts.length &&
+      (!start || start <= today) &&
+      (!waitingForSchedule || optional)
+    );
+    // An early locked date is still displayed, but cannot pull its successors forward.
+    const effectiveStart =
+      locked && scheduledStart
+        ? edit!.start! < scheduledStart
+          ? scheduledStart
+          : edit!.start!
+        : start;
+    const effectiveEnd =
+      locked && effectiveStart && scheduledStart && !completionDate
+        ? addDays(effectiveStart, duration(edit!.start!, edit!.end!) - 1)
+        : (completionDate ?? (done && task.days && !locked ? today : end));
+    const projection = isEligibility
+      ? (eligibilityDate ?? null)
+      : needsSetup || waitingForSchedule || (campusRequirement && !effectiveEnd)
+        ? null
+        : effectiveEnd
+          ? (task.days || isCredits) && !done
+            ? addDays(effectiveEnd, 1)
+            : effectiveEnd
+          : undefined;
+    if (projection !== undefined) projected.set(id, projection);
+    if (effectiveEnd && projection !== null) projectedEnds.set(id, effectiveEnd);
+
+    let offset = isEligibility ? semesterOffset : 0;
+    const groupDate = scheduledStart ?? start;
+    while (groupDate && termAt(config, offset + 1).start <= groupDate) offset++;
+    offset = (incoming.get(id) ?? []).reduce(
       (max, { source }) => Math.max(max, offsets.get(source) ?? 0),
       offset
     );
     offsets.set(id, offset);
-    projected.set(
-      id,
-      task.days ? addDays(end, 1) : auto && !autoDone ? addDays(end, 1) : end
-    );
     const status = done
       ? "done"
-      : auto && id === "minimum"
-        ? "blocked"
-        : blockers.length
-          ? "blocked"
-          : task.days && end < today
-            ? "overdue"
-            : edit?.status === "started"
-              ? "started"
-              : needsConfirmation
-                ? "confirm"
-                : edit?.status === "idle"
-                  ? "idle"
-                  : "planned";
+      : isEligibility
+        ? config.eligibilityMode === "unconfirmed"
+          ? "confirm"
+          : "blocked"
+        : needsSetup
+          ? "confirm"
+          : blockers.length || conflicts.length
+            ? "blocked"
+            : locked && end && end < today
+              ? "overdue"
+              : edit?.status === "started"
+                ? "started"
+                : ["pathway", "audit", "ceremony", "defense"].includes(id)
+                  ? "confirm"
+                  : optional || campusRequirement || edit?.status === "idle"
+                    ? "idle"
+                    : "planned";
     computed.set(id, {
       id,
       type: task.type,
       title: task.title,
       thesis: task.thesis,
       semester: config.semester + offset,
-      actionable: Boolean(task.days && !auto),
+      actionable: Boolean(task.days),
       status,
-      start: task.days || auto ? start : undefined,
-      end: task.days || auto ? end : undefined,
+      start,
+      end,
       locked,
+      optional,
+      canStart,
       blockers,
       conflicts,
       inconsistent: done && blockers.length > 0,
@@ -649,10 +749,16 @@ export function buildRoadmap(plan: Plan, today: string) {
   if (!ordered) return null;
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const depth = new Map<string, number>();
-  const groups = new Map<number | null, RoadNode[][]>();
+  const groups = new Map<Layer["semester"], RoadNode[][]>();
   for (const id of ordered) {
     const node = byId.get(id)!;
-    const group = id === "start" ? null : node.semester;
+    const group =
+      id === "start"
+        ? null
+        : (node.actionable || id === "custom-setup" || id === "eligibility") &&
+            !node.start
+          ? "unscheduled"
+          : node.semester;
     const rows = groups.get(group) ?? [];
     const parents = incoming.get(id) ?? [];
     const level =
@@ -669,8 +775,10 @@ export function buildRoadmap(plan: Plan, today: string) {
     (rows[level] ??= []).push(node);
     groups.set(group, rows);
   }
+  const layerOrder = (semester: Layer["semester"]) =>
+    semester === "unscheduled" ? Infinity : (semester ?? 0);
   const layers: Layer[] = [...groups]
-    .sort(([a], [b]) => (a ?? 0) - (b ?? 0))
+    .sort(([a], [b]) => layerOrder(a) - layerOrder(b))
     .map(([semester, rows]) => ({
       semester,
       rows: rows.flatMap((row) =>
@@ -680,14 +788,13 @@ export function buildRoadmap(plan: Plan, today: string) {
       ),
     }));
   const actionable = nodes.filter((node) => node.actionable);
-  const thesis = actionable.filter((node) => node.thesis);
+  const thesis = actionable.filter((node) => node.thesis && !node.optional);
   const count = (items: RoadNode[]) => ({
     done: items.filter(({ status }) => status === "done").length,
     total: items.length,
   });
-  const next = actionable.find(
-    ({ status, blockers }) => status !== "done" && !blockers.length
-  );
+  const ready = actionable.filter((node) => node.canStart && !node.optional);
+  const next = ready.find(({ status }) => status === "started") ?? ready[0];
   const blocked = actionable.find(({ status }) => status === "blocked");
   return {
     nodes,
@@ -696,7 +803,12 @@ export function buildRoadmap(plan: Plan, today: string) {
     layers,
     next,
     blocked,
-    tasks: count(actionable),
+    eligibilityDate,
+    defenseEstimate: projectedEnds.get("defense"),
+    graduationEstimate:
+      (edits.audit?.status === "done" ? edits.audit.completedOn : undefined) ??
+      projectedEnds.get("audit"),
+    tasks: count(actionable.filter((node) => !node.optional)),
     thesis: count(thesis),
   };
 }

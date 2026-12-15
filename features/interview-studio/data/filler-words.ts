@@ -1,0 +1,35 @@
+import type { InterviewLanguage } from "../types";
+
+export const FILLER_WORDS: Record<InterviewLanguage, string[]> = {
+  en: [
+    "um",
+    "uh",
+    "er",
+    "ah",
+    "like",
+    "you know",
+    "basically",
+    "actually",
+    "literally",
+    "sort of",
+    "kind of",
+    "i mean",
+    "right",
+    "so yeah",
+  ],
+  id: [
+    "eee",
+    "emm",
+    "apa namanya",
+    "anu",
+    "gitu",
+    "kayak",
+    "semacam",
+    "istilahnya",
+    "jujurly",
+    "sebenarnya",
+    "maksudnya",
+    "ya kan",
+    "pokoknya",
+  ],
+};

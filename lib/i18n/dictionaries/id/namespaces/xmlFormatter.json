@@ -6,7 +6,7 @@
   "xmlCopied": "XML berhasil disalin.",
   "copyOutput": "Salin Hasil",
   "wellFormed": "XML valid",
-  "lineCol": "Baris {line}:{col} — ",
+  "lineCol": "Baris {line}:{col}: ",
   "xmlInputAria": "Input XML",
   "xmlOutputAria": "Hasil XML terformat",
   "inputLabel": "Input XML",

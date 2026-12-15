@@ -1,94 +1,794 @@
 .workspace {
   display: flex;
   flex-direction: column;
-  --workspace-row-gap: 20px;
-  gap: var(--workspace-row-gap);
-  padding-bottom: 48px;
+  gap: 20px;
+  padding-bottom: 52px;
 }
 
-/* Compact Geometric Price-Tag Hero */
-.heroCard {
-  margin-block-end: calc(var(--tool-title-gap) - var(--workspace-row-gap));
-  background: var(--surface);
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-tile);
-  padding: 22px 26px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-  gap: 22px;
-  align-items: center;
+.srOnlyInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.heroCopy {
+/* ==========================================================================
+   STAGE A — ASYMMETRIC CREATIVE BENTO LANDING
+   ========================================================================== */
+
+.landingStack {
   display: flex;
   flex-direction: column;
+  gap: 24px;
+}
+
+.bentoHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
+  gap: 14px;
+  align-items: stretch;
+  padding-top: 6px;
+}
+
+.bentoMainCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  padding: clamp(22px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.bentoMainTop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 540px;
+}
+
+.landingHeadline {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 850;
+  letter-spacing: -0.038em;
+  line-height: 1.05;
+  color: var(--text);
+  max-width: 15ch;
+}
+
+.landingSubheadline {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+/* Integrated Quick-Start Pill Bar */
+.heroPillBar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 510px;
+  padding: 5px 5px 5px 14px;
+  border-radius: var(--radius-button);
+  border: 2px solid var(--border-strong);
+  background: var(--surface-inset);
+  transition: border-color 200ms ease;
+}
+
+.heroPillBarFocused {
+  border-color: var(--outline);
+}
+
+.heroPillBar .heroPillInput {
+  flex: 1 1 0%;
+  min-width: 72px;
+  padding: 6px 4px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-overflow: ellipsis;
+}
+
+.heroPillBar .heroPillInput:hover,
+.heroPillBar .heroPillInput:focus,
+.heroPillBar .heroPillInput:focus-visible,
+.heroPillBar .heroPillInput:active {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.bentoBlackBtn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 72%;
+  white-space: nowrap;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--palette-lime);
+  font-size: 0.85rem;
+  font-weight: 750;
+  padding: 9px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+:global(:root[data-theme="dark"]) .bentoBlackBtn {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--palette-lime);
+}
+
+.bentoBlackBtn:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.bentoBtnLabel {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bentoBtnSuffix {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  transition: max-width 260ms ease, opacity 200ms ease;
+}
+
+.bentoBtnSuffixCollapsed {
+  max-width: 0;
+  opacity: 0;
+}
+
+.heroSecondaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.heroPrivacyNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Right Stacked Bento Cards */
+.bentoSideStack {
+  display: grid;
+  grid-template-rows: minmax(0, 1.32fr) minmax(0, 0.78fr);
+  gap: 14px;
+}
+
+.bentoOrangeCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  border: none;
+  background: var(--palette-orange);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: clamp(20px, 2.4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.bentoOrangeCard:hover {
+  transform: translateY(-2px);
+}
+
+.bentoOrangeHeading {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  line-height: 1.12;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  max-width: 16ch;
+}
+
+.bentoChartWrap {
+  position: relative;
+  width: 100%;
+  min-height: 145px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bentoTrendSvg {
+  width: 100%;
+  height: 132px;
+  display: block;
+}
+
+.bentoLimeBadge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.bentoDarkCard {
+  border-radius: var(--radius-tile);
+  border: 1.5px solid var(--border-strong);
+  background: var(--ink);
+  color: var(--palette-lime);
+  padding: clamp(20px, 2.3vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.bentoDarkCard:hover {
+  transform: translateY(-2px);
+}
+
+.bentoDarkHeading {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  max-width: 17ch;
+}
+
+.bentoChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
-.taglinePill {
+.bentoBadgeStack {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 4px 12px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--outline);
-  background: var(--palette-lime);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 750;
 }
 
-.heroTitle {
-  margin: 0;
+.bentoMiniBadge {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -8px;
+}
+
+.bentoMiniBadge:first-child {
+  margin-left: 0;
+}
+
+.bentoOutlinePill {
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid color-mix(in srgb, #ffffff 35%, transparent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.privacyMicroPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--outline);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+:global(:root[data-theme="dark"]) .privacyMicroPill {
+  background: var(--surface-inset);
   color: var(--text);
 }
 
-.heroDesc {
-  margin: 0;
-  font-size: 15px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-/* Geometric Price Tag Visual */
-.priceTagVisual {
+/* Layered Geometric Price Tag Breakdown Visual */
+.priceTagCard {
   background: var(--surface-inset);
-  border: 1.5px solid var(--outline);
+  border: 1.5px solid var(--border-strong);
   border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  position: relative;
-  overflow: hidden;
 }
 
 .tagLayer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1.5px solid var(--outline);
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1.5px solid var(--ink);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
   color: var(--ink);
 }
 
-/* Mode & Preset Bar */
-.toolbar {
+.tagLayerLime {
+  background: var(--palette-lime);
+}
+
+.tagLayerOrange {
+  background: var(--palette-orange);
+}
+
+.tagLayerLilac {
+  background: var(--palette-lilac);
+}
+
+.tagLayerGreen {
+  background: var(--palette-green);
+}
+
+.tagLayerHint {
+  font-size: 10.5px;
+  font-weight: 650;
+  opacity: 0.82;
+}
+
+.tagLayerStrong {
+  font-size: 11px;
+  font-weight: 850;
+  background: var(--ink);
+  color: var(--palette-lime);
+  padding: 2px 7px;
+  border-radius: var(--radius-button);
+}
+
+.faqSection {
+  margin-top: 8px;
+}
+
+/* Section Headings */
+.sectionHeaderRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.sectionSubtitle {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* Saved Scenarios Resume Strip */
+.savedSection,
+.examplesSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.savedStripGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.savedResumeCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--outline);
   background: var(--surface);
-  border: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.savedResumeCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.savedCardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.savedCardName {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.savedCardCost {
+  font-family: var(--font-code);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.savedCardSub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.savedResumePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+/* Example Scenario Bento Cards Grid */
+.exampleBentoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 16px;
+}
+
+.exampleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.exampleCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.exampleCard:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.cardToneLilac {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-lilac) 26%, var(--surface)) 0%,
+    var(--surface) 44%
+  );
+}
+
+.cardToneMint {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-green) 22%, var(--surface)) 0%,
+    var(--surface) 44%
+  );
+}
+
+.cardToneOrange {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-orange) 22%, var(--surface)) 0%,
+    var(--surface) 44%
+  );
+}
+
+.cardToneLime {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-lime) 34%, var(--surface)) 0%,
+    var(--surface) 44%
+  );
+}
+
+.exampleCardBlank {
+  border-style: dashed;
+  background: var(--surface-inset);
+}
+
+.exampleCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.exampleBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.categoryChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+:global(:root[data-theme="dark"]) .categoryChip {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.horizonChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--outline);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-code);
+}
+
+.exampleCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.exampleCardTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.exampleCardNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.examplePriceCompare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+}
+
+.examplePriceCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.examplePriceLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.exampleStickerVal {
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.exampleNetVal {
+  font-family: var(--font-code);
+  font-size: 14.5px;
+  font-weight: 850;
+  color: var(--text);
+}
+
+.examplePriceDivider {
+  width: 1px;
+  height: 26px;
+  background: var(--border-strong);
+}
+
+.exampleDeltaPill {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: var(--radius-button);
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--font-code);
+  border: 1.5px solid var(--ink);
+}
+
+.deltaWarn {
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.deltaGood {
+  background: var(--palette-green);
+  color: var(--ink);
+}
+
+.deltaNeutral {
+  background: var(--surface-inset);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* Clean Example Card Footer (no connected arrow/bridge) */
+.exampleCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 10px;
+  margin-top: auto;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.exampleCardCta {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--palette-lime);
+  font-size: 12px;
+  font-weight: 750;
+  transition: opacity 140ms ease;
+}
+
+:global(:root[data-theme="dark"]) .exampleCardCta {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.exampleCard:hover .exampleCardCta {
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   PRODUCT ILLUSTRATION SVG FRAME
+   ========================================================================== */
+
+.illustrationBox {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  padding: 6px;
+}
+
+.illustration_sm {
+  width: 56px;
+  height: 48px;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.illustration_md {
+  width: 90px;
+  height: 74px;
+}
+
+.illustration_lg {
+  width: 118px;
+  height: 96px;
+  border-width: 1px;
+  border-radius: 20px;
+  background: var(--palette-lime);
+}
+
+:global(:root[data-theme="dark"]) .illustration_lg {
+  background: var(--surface-inset);
+}
+
+.illustrationSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   STAGE B — EDITOR TOPBAR & SCENARIO STRIP
+   ========================================================================== */
+
+.editorShell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.editorTopbar {
+  background: var(--surface);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.editorTopbarRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -96,24 +796,490 @@
   gap: 10px;
 }
 
-.toolbarGroup {
+.topbarLeft,
+.topbarCenter,
+.topbarRight {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-/* Two-column Workspace */
+.scenarioBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.scenarioPillList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.scenarioPillWrap {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  overflow: hidden;
+}
+
+.scenarioPillActive {
+  border-color: var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .scenarioPillActive {
+  border-color: var(--palette-lime);
+}
+
+.scenarioPillBtn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scenarioPillRemove {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 4px 8px 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.scenarioPillRemove:hover {
+  opacity: 1;
+}
+
+.scenarioBarActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Compact Topbar More / Export Menu */
+.moreMenu {
+  position: relative;
+}
+
+.moreMenuTrigger {
+  list-style: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.moreMenuTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.moreMenuTrigger:hover,
+.moreMenu[open] .moreMenuTrigger {
+  background: var(--control-hover-bg);
+}
+
+.moreMenuDropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: var(--radius-popup);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moreMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moreMenuItem:hover {
+  background: var(--surface-inset);
+}
+
+.moreMenuItemDanger {
+  color: var(--error);
+}
+
+.moreMenuItemDanger:hover {
+  background: var(--error-bg);
+}
+
+.moreMenuDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+/* ==========================================================================
+   STAGE B — ITEM & TRUE COST EDITOR
+   ========================================================================== */
+
+.editorStack,
+.compareStack,
+.alternativesStack,
+.leftColumnStack,
+.moduleBody,
+.costItemStack,
+.insightsList,
+.chartSectionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.accordionStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.accordionStack > details {
+  margin: 0;
+}
+
+/* Numbered Step Badge & Item Identity Bar */
+.stepBadge {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--palette-lime);
+  font-size: 11.5px;
+  font-weight: 850;
+  font-family: var(--font-code);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+:global(:root[data-theme="dark"]) .stepBadge {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.identityInputRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+}
+
+.identityInputFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Unified Right Column Receipt & Summary */
+.rightSummaryStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.receiptHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.receiptItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.receiptItemName {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.receiptHeroBox {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--outline);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+:global(:root[data-theme="dark"]) .receiptHeroBox {
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.receiptRows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-inset);
+}
+
+.receiptRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.receiptRow dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.receiptRow dd {
+  margin: 0;
+  font-family: var(--font-code);
+  font-weight: 750;
+  color: var(--text);
+}
+
+.receiptRecoveryVal {
+  color: var(--success) !important;
+}
+
+.kpiGrid2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Two-Row Expense Item Card (clean, never squished) */
+.costItemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+}
+
+.costItemTopRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.costItemBottomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.productHeroBento {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.75fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.productHeroIdentity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.productHeroTitleCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.productMetaPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.heroTitleInput {
+  width: 100%;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.productHeroComparison {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-family: var(--font-code);
+}
+
+.productHeroPriceBox {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:global(:root[data-theme="dark"]) .productHeroPriceBox {
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.realCostLabel {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+
+.realCostValue {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  font-family: var(--font-code);
+  overflow-wrap: anywhere;
+}
+
+.heroDeltaBadge {
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-family: var(--font-code);
+}
+
+/* KPI Strip Grid */
+.kpiStripGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiValueStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpiPrimaryVal {
+  font-size: 16px;
+  font-weight: 800;
+  font-family: var(--font-code);
+  color: var(--text);
+}
+
+.kpiSubVal {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+
+.setIncomeInlineBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.setIncomeInlineBtn:hover {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+/* Two-Column Workspace */
 .mainGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
+  gap: 18px;
   align-items: start;
 }
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   padding: 20px;
   display: flex;
@@ -124,7 +1290,7 @@
 
 .stickyResults {
   position: sticky;
-  top: 76px;
+  top: 74px;
 }
 
 .panelHeader {
@@ -140,124 +1306,170 @@
 .panelTitle {
   margin: 0;
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--text);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+.panelSubtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.subHeading {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
 .geoSquare {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
   background: var(--palette-orange);
-  border: 1px solid var(--outline);
+  border: 1.5px solid var(--outline);
   flex: none;
 }
 
-/* Oversized Primary Result */
-.realCostHeroBox {
-  background: var(--surface-inset);
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-control);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.geoSquareLilac {
+  background: var(--palette-lilac);
 }
 
-.realCostLabel {
-  font-size: 11.5px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
+.geoSquareGreen {
+  background: var(--palette-green);
 }
 
-.realCostValue {
-  font-size: clamp(28px, 3.2vw, 40px);
-  font-weight: 850;
-  letter-spacing: -0.04em;
-  line-height: 1.08;
-  color: var(--text);
-  font-family: var(--font-code);
-  overflow-wrap: anywhere;
-}
-
-.realCostDelta {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--accent-orange);
-}
-
-.metricsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metricCard {
-  background: var(--surface-inset);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.metricLabel {
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
   font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.metricValue {
-  font-size: 16px;
   font-weight: 800;
   font-family: var(--font-code);
-  color: var(--text);
 }
 
-/* Stacked Breakdown Bar */
-.stackedBarTrack {
-  display: flex;
-  height: 20px;
-  width: 100%;
-  border-radius: 999px;
-  overflow: hidden;
-  border: 1.5px solid var(--outline);
-  background: var(--surface-inset);
-}
-
-.legendList {
+.toolbarGroup {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 12px;
+  align-items: center;
+  gap: 8px;
 }
 
-.legendItem {
+/* Duration Slider + Year Preset Pills */
+.durationBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.durationHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yearPresetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.yearPresetPill {
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 750;
+  font-family: var(--font-code);
+  cursor: pointer;
+}
+
+.yearPresetPillActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Suggested Expense Chips */
+.suggestedChipsBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-strong);
+}
+
+.suggestedLabel {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.suggestedChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.suggestedChipBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
   color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
 }
 
-.legendDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  border: 1px solid var(--outline);
+.suggestedChipBtn:hover {
+  background: var(--palette-lime);
+  color: var(--ink);
+  transform: translateY(-1px);
 }
 
-/* Form Inputs */
+.suggestedChipAdded {
+  background: color-mix(in srgb, var(--palette-green) 22%, var(--surface));
+}
+
+.emptyItemsHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Form Controls */
 .field {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .label {
@@ -269,10 +1481,13 @@
 .input {
   width: 100%;
   min-width: 0;
+  height: 38px;
+  padding: 0 11px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface-inset);
   color: var(--text);
+  font-size: 13.5px;
 }
 
 .input:focus {
@@ -295,75 +1510,541 @@
 .checkboxLabel {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--text);
   cursor: pointer;
 }
 
 .costItemRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(100px, 0.8fr) minmax(105px, 0.8fr) auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(96px, 0.75fr) minmax(105px, 0.75fr) minmax(105px, 0.8fr) auto;
   gap: 8px;
   align-items: center;
   padding: 10px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface-inset);
 }
 
-.insightItem {
-  padding: 8px 12px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: var(--surface-inset);
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text);
-}
-
-.faqGrid {
+.subItemRow {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(110px, 0.8fr) minmax(120px, 0.8fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
 }
 
-.faqCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  padding: 16px;
+.subCheckNameCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   UPGRADED INTERACTIVE CHARTS
+   ========================================================================== */
+
+.chartBlock {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
-.faqCard h3 {
-  margin: 0;
-  font-size: 14.5px;
+.chartMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chartSubtleLabel {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.breakdownSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chartInteractiveSeg {
+  cursor: pointer;
+}
+
+.legendChipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.legendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.legendChipActive {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 26%, var(--surface));
+}
+
+.resaleChip {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  cursor: default;
+}
+
+.legendChipName {
+  font-weight: 650;
+}
+
+.legendChipPct {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.legendChipVal {
+  font-family: var(--font-code);
+  font-weight: 800;
+}
+
+.legendSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1.2px solid var(--ink);
+  flex: none;
+}
+
+.swatchLime {
+  background: var(--palette-lime);
+}
+
+.swatchLilac {
+  background: var(--palette-lilac);
+}
+
+.swatchOrange {
+  background: var(--palette-orange);
+}
+
+.swatchGreen {
+  background: var(--palette-green);
+}
+
+.swatchMint {
+  background: var(--palette-mint);
+}
+
+.swatchEnergy {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--palette-lime),
+    var(--palette-lime) 3px,
+    var(--ink) 3px,
+    var(--ink) 4.5px
+  );
+}
+
+.swatchSubs {
+  background: radial-gradient(var(--ink) 1.2px, var(--palette-lilac) 1.2px);
+  background-size: 5px 5px;
+}
+
+.swatchFinancing {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--palette-orange),
+    var(--palette-orange) 3px,
+    var(--ink) 3px,
+    var(--ink) 4.5px
+  );
+}
+
+.swatchOther {
+  background: var(--palette-orange-hover);
+}
+
+.timelineHeaderBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seriesLegendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.seriesPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--text);
 }
 
-.faqCard p {
-  margin: 0;
-  font-size: 13px;
+.chartReadoutPill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 11.5px;
+  font-family: var(--font-code);
+}
+
+.readoutNet {
+  color: var(--success);
+  font-weight: 800;
+}
+
+.timelineSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Insights & Formula */
+.insightItem {
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.formulaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
   line-height: 1.55;
   color: var(--muted);
 }
 
-.faqCard a {
-  color: var(--accent-orange);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.formulaEquation {
+  font-family: var(--font-code);
+  color: var(--text);
 }
 
+.formulaDisclaimer {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+/* ==========================================================================
+   COMPARISON STUDIO & RESPONSIVE TABLE
+   ========================================================================== */
+
+.compareCardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.compareOptionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.compareOptionWinner {
+  border: 1px solid var(--outline);
+  background: color-mix(in srgb, var(--palette-green) 14%, var(--surface));
+}
+
+.compareOptionTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compareOptionBadges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.winnerPill {
+  padding: 2px 8px;
+  border-radius: var(--radius-button);
+  background: var(--palette-green);
+  color: var(--ink);
+  border: 1.2px solid var(--ink);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.activeEditPill {
+  padding: 2px 8px;
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.2px solid var(--ink);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.compareOptionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.compareOptionCost {
+  font-family: var(--font-code);
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--text);
+}
+
+.compareOptionSub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--outline);
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.compareTable thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-inset);
+  color: var(--text);
+  font-weight: 800;
+  z-index: 1;
+}
+
+.compareTable tbody th {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.compareTable tbody tr:last-child th,
+.compareTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tableHighlightRow th,
+.tableHighlightRow td {
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+  color: var(--text);
+}
+
+.tableMono {
+  font-family: var(--font-code);
+}
+
+.tableStrong {
+  font-weight: 850;
+}
+
+/* ==========================================================================
+   PAYMENT & ALTERNATIVES VIEW
+   ========================================================================== */
+
+.alternativesSubBar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.optionInputCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.optionInputBadge {
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--palette-lime);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+:global(:root[data-theme="dark"]) .optionInputBadge {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.brsResultCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.brsResultCardWinner {
+  border: 1px solid var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 28%, var(--surface));
+}
+
+.brsResultHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.brsResultVal {
+  font-family: var(--font-code);
+  font-size: 20px;
+  font-weight: 850;
+  color: var(--text);
+}
+
+.depositGoodNote {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--success);
+}
+
+/* ==========================================================================
+   SHAREABLE PNG CARD MODAL
+   ========================================================================== */
+
+.shareModalGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.shareControlsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shareCheckboxGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.sharePreviewWell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+}
+
+.sharePreviewLabel {
+  font-size: 11.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.shareCanvasFrame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.sharePreviewCanvas {
+  max-width: 100%;
+  max-height: 360px;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (<= 960px & <= 640px)
+   ========================================================================== */
+
 @media (max-width: 960px) {
-  .heroCard,
-  .mainGrid {
+  .bentoHero,
+  .productHeroBento,
+  .mainGrid,
+  .shareModalGrid {
     grid-template-columns: 1fr;
+  }
+
+  .bentoSideStack {
+    grid-template-rows: auto auto;
+  }
+
+  .kpiStripGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stickyResults {
@@ -372,10 +2053,49 @@
 }
 
 @media (max-width: 640px) {
+  .bentoMainCard,
+  .productHeroBento,
+  .panel {
+    padding: 16px;
+  }
+
+  .priceTagCard {
+    grid-template-columns: 1fr;
+  }
+
+  .heroPillBar {
+    flex-wrap: wrap;
+    border-radius: 18px;
+    padding: 8px;
+  }
+
+  .bentoBlackBtn {
+    width: 100%;
+    max-width: none;
+  }
+
+  .productHeroIdentity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .grid2,
   .grid3,
-  .metricsGrid,
-  .costItemRow {
+  .kpiStripGrid,
+  .kpiGrid2x2,
+  .identityInputFields,
+  .costItemRow,
+  .costItemBottomRow,
+  .subItemRow {
     grid-template-columns: 1fr;
+  }
+
+  .editorTopbarRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .topbarRight {
+    justify-content: flex-start;
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Coffee, Globe, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
 import { LOCALE_OPTIONS, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/context";
+import { loadNamespace } from "@/lib/i18n/dictionaries";
 import { brand } from "@/config/brand";
 import { creator } from "@/config/creator";
 import {
@@ -16,10 +18,7 @@ import {
   ThemePreference,
   clearRecentFiles,
   clearRecentTools,
-  eraseAllLocalData,
-  formatStorageBytes,
   getBooleanSetting,
-  getLocalStorageBytes,
   getRecentFilesCount,
   getRecentTools,
   getStoredThemePreference,
@@ -27,21 +26,20 @@ import {
   setThemePreference,
 } from "@/lib/browser/settings";
 import styles from "../styles.module.css";
-
-type ConfirmAction = "clear-tools" | "erase-all";
+import { LocalDataManager } from "./local-data-manager";
 
 export function SettingsPage() {
   const router = useRouter();
   const { locale, isAutoDetected, setLocale, t } = useI18n();
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [theme, setTheme] = useState<ThemePreference>("light");
   const [recentFilesEnabled, setRecentFilesEnabled] = useState(true);
   const [keepFileCopies, setKeepFileCopies] = useState(false);
   const [recentFilesCount, setRecentFilesCount] = useState(0);
   const [recentToolsCount, setRecentToolsCount] = useState(0);
-  const [storageBytes, setStorageBytes] = useState(0);
   const [isChangingLanguage, setIsChangingLanguage] = useState(false);
   const [statusNotice, setStatusNotice] = useState<keyof typeof t.settings.notices>();
-  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
+  const [confirmClearTools, setConfirmClearTools] = useState(false);
 
   const refreshState = () => {
     setTheme(getStoredThemePreference());
@@ -49,7 +47,6 @@ export function SettingsPage() {
     setKeepFileCopies(getBooleanSetting(KEEP_FILE_COPIES_KEY, false));
     setRecentFilesCount(getRecentFilesCount());
     setRecentToolsCount(getRecentTools().length);
-    setStorageBytes(getLocalStorageBytes());
   };
 
   useEffect(() => {
@@ -75,12 +72,17 @@ export function SettingsPage() {
   ];
 
   const handleLanguageSelect = async (nextLocale: Locale) => {
+    if (nextLocale === locale && !isAutoDetected) return;
     setIsChangingLanguage(true);
     setStatusNotice(undefined);
+    dismissSnackbar();
     try {
-      if (await setLocale(nextLocale)) setStatusNotice("languageUpdated");
+      const nextSettings = await loadNamespace(nextLocale, "settings");
+      if (await setLocale(nextLocale)) {
+        showSnackbar(nextSettings.notices.languageUpdated);
+      }
     } catch {
-      setStatusNotice("languageUpdateFailed");
+      showSnackbar(t.settings.notices.languageUpdateFailed, "error");
     } finally {
       setIsChangingLanguage(false);
     }
@@ -109,16 +111,10 @@ export function SettingsPage() {
     setStatusNotice("recentFilesCleared");
   };
 
-  const handleConfirmAction = () => {
-    if (!confirmAction) return;
-    if (confirmAction === "clear-tools") {
-      clearRecentTools();
-      setStatusNotice("toolHistoryCleared");
-    } else {
-      eraseAllLocalData();
-      setStatusNotice("allDataErased");
-    }
-    setConfirmAction(null);
+  const handleClearRecentTools = () => {
+    clearRecentTools();
+    setStatusNotice("toolHistoryCleared");
+    setConfirmClearTools(false);
     refreshState();
   };
 
@@ -129,23 +125,6 @@ export function SettingsPage() {
     }
     router.push("/");
   };
-
-  const confirmCopy =
-    confirmAction === "clear-tools"
-      ? {
-          eyebrow: t.settings.confirmDialogs.clearToolsEyebrow,
-          title: t.settings.confirmDialogs.clearToolsTitle,
-          body: t.settings.confirmDialogs.clearToolsBody,
-          confirmLabel: t.settings.confirmDialogs.clearToolsConfirm,
-        }
-      : confirmAction === "erase-all"
-        ? {
-            eyebrow: t.settings.confirmDialogs.eraseAllEyebrow,
-            title: t.settings.confirmDialogs.eraseAllTitle,
-            body: t.settings.confirmDialogs.eraseAllBody,
-            confirmLabel: t.settings.confirmDialogs.eraseAllConfirm,
-          }
-        : null;
 
   return (
     <div className={`page-width ${styles.page}`}>
@@ -333,7 +312,7 @@ export function SettingsPage() {
               type="button"
               className={styles.actionButton}
               disabled={recentToolsCount === 0}
-              onClick={() => setConfirmAction("clear-tools")}
+              onClick={() => setConfirmClearTools(true)}
             >
               <Trash2 size={14} aria-hidden="true" />
               {t.settings.clearToolHistory}
@@ -341,31 +320,7 @@ export function SettingsPage() {
           </div>
         </section>
 
-        {/* Local Data */}
-        <section className={styles.row} aria-labelledby="setting-local-data-label">
-          <div className={styles.info}>
-            <h2 id="setting-local-data-label" className={styles.label}>
-              {t.settings.localDataLabel}
-            </h2>
-            <p className={styles.description}>
-              {formatStorageBytes(storageBytes)}{" "}
-              {t.settings.localDataDescriptionPrefix}
-              <Link href="/privacy" className={styles.inlineLink}>
-                {t.settings.localDataPrivacyLink}
-              </Link>
-            </p>
-          </div>
-          <div className={styles.controlGroup}>
-            <button
-              type="button"
-              className={`${styles.actionButton} ${styles.dangerButton}`}
-              onClick={() => setConfirmAction("erase-all")}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              {t.settings.eraseAllData}
-            </button>
-          </div>
-        </section>
+        <LocalDataManager />
 
         {/* Support */}
         <section className={styles.row} aria-labelledby="setting-support-label">
@@ -392,16 +347,17 @@ export function SettingsPage() {
       </div>
 
       <ConfirmDialog
-        open={confirmCopy !== null}
-        onClose={() => setConfirmAction(null)}
-        onConfirm={handleConfirmAction}
-        eyebrow={confirmCopy?.eyebrow}
-        title={confirmCopy?.title ?? ""}
-        description={confirmCopy?.body ?? ""}
-        confirmLabel={confirmCopy?.confirmLabel ?? ""}
+        open={confirmClearTools}
+        onClose={() => setConfirmClearTools(false)}
+        onConfirm={handleClearRecentTools}
+        eyebrow={t.settings.confirmDialogs.clearToolsEyebrow}
+        title={t.settings.confirmDialogs.clearToolsTitle}
+        description={t.settings.confirmDialogs.clearToolsBody}
+        confirmLabel={t.settings.confirmDialogs.clearToolsConfirm}
         cancelLabel={t.common.cancel}
         tone="danger"
       />
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

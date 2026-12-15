@@ -145,8 +145,7 @@ export function parseCsvText(text: string): ParsedCsv {
 
   // Detect delimiter on first line (comma or semicolon)
   const firstLine = cleaned.split(/\r?\n/, 1)[0] ?? "";
-  const delimiter =
-    firstLine.split(";").length > firstLine.split(",").length ? ";" : ",";
+  const delimiter = firstLine.split(";").length > firstLine.split(",").length ? ";" : ",";
 
   for (let i = 0; i < cleaned.length; i += 1) {
     const ch = cleaned[i];
@@ -250,7 +249,10 @@ export interface CsvValidatedRow {
   error?: string;
 }
 
-function normalizeEnum<T extends string>(value: string, allowed: readonly T[]): T | undefined {
+function normalizeEnum<T extends string>(
+  value: string,
+  allowed: readonly T[]
+): T | undefined {
   const normalized = value.toLowerCase().trim().replace(/\s+/g, "-");
   return allowed.find((item) => item === normalized);
 }
@@ -262,8 +264,7 @@ export function validateCsvImport(
 ): CsvValidatedRow[] {
   const existingKeys = new Set(
     existingApplications.map(
-      (a) =>
-        `${a.companyName.toLowerCase().trim()}::${a.jobTitle.toLowerCase().trim()}`
+      (a) => `${a.companyName.toLowerCase().trim()}::${a.jobTitle.toLowerCase().trim()}`
     )
   );
 
@@ -355,7 +356,8 @@ export function applyCsvImport(
       companyName: row.companyName,
       jobTitle: row.jobTitle,
       stage: row.stage,
-      appliedDate: row.appliedDate ?? (row.stage !== "saved" ? todayIsoDate() : undefined),
+      appliedDate:
+        row.appliedDate ?? (row.stage !== "saved" ? todayIsoDate() : undefined),
       employmentType: row.employmentType,
       workArrangement: row.workArrangement,
       location: row.location,
@@ -398,7 +400,7 @@ export function generateIcsCalendar(
       const end = new Date(start.getTime() + 60 * 60 * 1000);
       const app = applicationsById.get(event.applicationId);
       const summary = app
-        ? `${event.title} — ${app.companyName} (${app.jobTitle})`
+        ? `${event.title} at ${app.companyName} (${app.jobTitle})`
         : event.title;
       const descriptionParts = [
         app ? `Role: ${app.jobTitle} at ${app.companyName}` : "",

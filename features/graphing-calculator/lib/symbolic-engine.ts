@@ -562,8 +562,8 @@ export function verifyStudentAnswer(params: {
       if (expectedSols.length === 0 && /no\s+real|none|empty/i.test(answerNorm)) {
         return {
           status: "correct",
-          reasonEn: "Correct — the equation has no real solutions.",
-          reasonId: "Benar — persamaan ini tidak memiliki solusi real.",
+          reasonEn: "Correct. The equation has no real solutions.",
+          reasonId: "Benar. Persamaan ini tidak memiliki solusi real.",
         };
       }
 
@@ -592,8 +592,8 @@ export function verifyStudentAnswer(params: {
       if (allStudentValid && allExpectedPresent) {
         return {
           status: "correct",
-          reasonEn: "Correct — your solution set matches all real roots.",
-          reasonId: "Benar — himpunan penyelesaian Anda cocok dengan semua akar real.",
+          reasonEn: "Correct. Your solution set matches all real roots.",
+          reasonId: "Benar. Himpunan penyelesaian Anda cocok dengan semua akar real.",
           expected: expectedSols.map((s) => `${variable} = ${s}`).join(", "),
         };
       }
@@ -601,16 +601,16 @@ export function verifyStudentAnswer(params: {
       if (!allStudentValid) {
         return {
           status: "incorrect",
-          reasonEn: "Incorrect — at least one submitted value does not satisfy the equation.",
-          reasonId: "Salah — minimal ada satu nilai jawaban yang tidak memenuhi persamaan.",
+          reasonEn: "Incorrect. At least one submitted value does not satisfy the equation.",
+          reasonId: "Salah. Minimal ada satu nilai jawaban yang tidak memenuhi persamaan.",
           expected: expectedSols.map((s) => `${variable} = ${s}`).join(", "),
         };
       }
 
       return {
         status: "incorrect",
-        reasonEn: "Incomplete — some valid solutions are missing from your answer.",
-        reasonId: "Belum lengkap — masih ada solusi valid yang belum disertakan.",
+        reasonEn: "Incomplete. Some valid solutions are missing from your answer.",
+        reasonId: "Belum lengkap. Masih ada solusi valid yang belum disertakan.",
         expected: expectedSols.map((s) => `${variable} = ${s}`).join(", "),
       };
     }
@@ -634,8 +634,8 @@ export function verifyStudentAnswer(params: {
       if (diffDeriv === "0") {
         return {
           status: "correct",
-          reasonEn: "Correct — your antiderivative differs only by a constant.",
-          reasonId: "Benar — antiturunan Anda ekuivalen (hingga konstanta integrasi C).",
+          reasonEn: "Correct. Your antiderivative differs only by a constant.",
+          reasonId: "Benar. Antiturunan Anda ekuivalen (hingga konstanta integrasi C).",
           expected: `${targetExpr} + C`,
         };
       }
@@ -651,15 +651,15 @@ export function verifyStudentAnswer(params: {
       if (problemDom && !answerDom && params.operation === "simplify") {
         return {
           status: "correct",
-          reasonEn: `Correct — expressions are algebraically equivalent (keep restriction ${problemDom}).`,
-          reasonId: `Benar — ekspresi ekuivalen secara aljabar (perhatikan syarat domain ${problemDom}).`,
+          reasonEn: `Correct. The expressions are algebraically equivalent (keep restriction ${problemDom}).`,
+          reasonId: `Benar. Ekspresi ekuivalen secara aljabar (perhatikan syarat domain ${problemDom}).`,
           expected: targetExpr,
         };
       }
       return {
         status: "correct",
-        reasonEn: "Correct — the expressions are algebraically equivalent.",
-        reasonId: "Benar — kedua ekspresi ekuivalen secara aljabar.",
+        reasonEn: "Correct. The expressions are algebraically equivalent.",
+        reasonId: "Benar. Kedua ekspresi ekuivalen secara aljabar.",
         expected: targetExpr,
       };
     }
@@ -677,8 +677,8 @@ export function verifyStudentAnswer(params: {
       ) {
         return {
           status: "incorrect",
-          reasonEn: `Incorrect — at ${variable} = ${testX}, expected ${formatMathNumber(yExpected, 4)} but got ${formatMathNumber(yActual, 4)}.`,
-          reasonId: `Salah — pada ${variable} = ${testX}, seharusnya ${formatMathNumber(yExpected, 4)} tetapi jawaban Anda menghasilkan ${formatMathNumber(yActual, 4)}.`,
+          reasonEn: `Incorrect. At ${variable} = ${testX}, expected ${formatMathNumber(yExpected, 4)} but got ${formatMathNumber(yActual, 4)}.`,
+          reasonId: `Salah. Pada ${variable} = ${testX}, seharusnya ${formatMathNumber(yExpected, 4)} tetapi jawaban Anda menghasilkan ${formatMathNumber(yActual, 4)}.`,
           expected: targetExpr,
           counterexample: { x: testX, expected: yExpected, actual: yActual },
         };

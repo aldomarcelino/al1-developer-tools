@@ -1,11 +1,13 @@
 "use client";
 
-import { NumberInput } from "@/components/ui/number-input";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { TimePicker } from "@/components/ui/time-picker";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { NumberInput } from "@/components/ui/number-input";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
+import { TimePicker } from "@/components/ui/time-picker";
 import { useState } from "react";
 import { Copy, Inbox, Plus, Trash2, X } from "lucide-react";
 import { categoryLabel, type PlannerMessages } from "../lib/labels";
@@ -109,27 +111,14 @@ export function TaskEditorModal({
   };
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.editTask}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={580}
+      ariaLabel={t.editTask}
+      title={task ? t.editTaskTitle : t.newTask}
     >
-      <form className={styles.modalCard} onSubmit={submit}>
-        <div className={styles.sectionHeader}>
-          <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-            {task ? t.editTaskTitle : t.newTask}
-          </h2>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onClose}
-            aria-label={t.close}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
+      <form className={styles.modalForm} onSubmit={submit}>
         <TextField
           label={t.title}
           type="text"
@@ -181,14 +170,14 @@ export function TaskEditorModal({
           />
         </div>
 
-        <button
-          type="button"
-          className={styles.iconBtn}
-          style={{ alignSelf: "flex-start" }}
+        <ActionButton
+          size="sm"
+          variant="ghost"
+          className={styles.alignSelfStart}
           onClick={() => setShowAdvanced((v) => !v)}
         >
           {showAdvanced ? t.hideDetails : t.moreDetailsSubtasks}
-        </button>
+        </ActionButton>
 
         {showAdvanced && (
           <>
@@ -217,9 +206,10 @@ export function TaskEditorModal({
 
             <div className={styles.label}>
               <span>{t.subtasks}</span>
-              <div style={{ display: "flex", gap: 6 }}>
+              <div className={styles.sidebarInlineForm}>
                 <TextField
                   type="text"
+                  variant="compact"
                   placeholder={t.subtaskPlaceholder}
                   value={subDraft}
                   onChange={(e) => setSubDraft(e.target.value)}
@@ -239,7 +229,8 @@ export function TaskEditorModal({
                 />
                 <button
                   type="button"
-                  className={styles.iconBtn}
+                  className={styles.sidebarInlineAddBtn}
+                  aria-label={t.addSubtask}
                   onClick={() => {
                     if (!subDraft.trim()) return;
                     setSubtasks((prev) => [
@@ -249,11 +240,11 @@ export function TaskEditorModal({
                     setSubDraft("");
                   }}
                 >
-                  <Plus size={14} />
+                  <Plus size={15} aria-hidden="true" />
                 </button>
               </div>
               {subtasks.map((s) => (
-                <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div key={s.id} className={styles.subtaskRow}>
                   <Checkbox
                     aria-label={s.title}
                     checked={s.done}
@@ -266,23 +257,21 @@ export function TaskEditorModal({
                     }
                   />
                   <span
-                    style={{ flex: 1, textDecoration: s.done ? "line-through" : "none" }}
+                    className={`${styles.subtaskTitle} ${
+                      s.done ? styles.subtaskTitleDone : ""
+                    }`}
                   >
                     {s.title}
                   </span>
                   <button
                     type="button"
+                    className={styles.iconGhostBtn}
+                    aria-label={t.delete}
                     onClick={() =>
                       setSubtasks((prev) => prev.filter((i) => i.id !== s.id))
                     }
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      color: "var(--muted)",
-                    }}
                   >
-                    <X size={13} />
+                    <X size={13} aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -290,66 +279,57 @@ export function TaskEditorModal({
           </>
         )}
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 8,
-          }}
-        >
-          <div style={{ display: "flex", gap: 6 }}>
+        <div className={styles.modalFooterBetween}>
+          <div className={styles.modalFooterGroup}>
             {task && onDelete && (
-              <button
-                type="button"
-                className={styles.iconBtn}
+              <ActionButton
+                size="sm"
+                dangerHover
                 onClick={() => {
                   onDelete(task.id);
                   onClose();
                 }}
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} aria-hidden="true" />
                 {t.delete}
-              </button>
+              </ActionButton>
             )}
             {task && onDuplicate && (
-              <button
-                type="button"
-                className={styles.iconBtn}
+              <ActionButton
+                size="sm"
                 onClick={() => {
                   onDuplicate(task);
                   onClose();
                 }}
               >
-                <Copy size={14} />
+                <Copy size={14} aria-hidden="true" />
                 {t.duplicate}
-              </button>
+              </ActionButton>
             )}
             {task && task.dueDate && onMoveToInbox && (
-              <button
-                type="button"
-                className={styles.iconBtn}
+              <ActionButton
+                size="sm"
                 onClick={() => {
                   onMoveToInbox(task.id);
                   onClose();
                 }}
               >
-                <Inbox size={14} />
+                <Inbox size={14} aria-hidden="true" />
                 {t.moveToInbox}
-              </button>
+              </ActionButton>
             )}
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" className={styles.iconBtn} onClick={onClose}>
+          <div className={styles.modalFooterGroup}>
+            <ActionButton size="sm" onClick={onClose}>
               {t.cancel}
-            </button>
-            <button type="submit" className={styles.primaryBtn}>
+            </ActionButton>
+            <ActionButton type="submit" variant="primary" size="sm">
               {t.save}
-            </button>
+            </ActionButton>
           </div>
         </div>
       </form>
-    </div>
+    </ModalDialog>
   );
 }
 
@@ -465,27 +445,14 @@ export function BlockEditorModal({
   };
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.scheduleBlock}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={560}
+      ariaLabel={t.scheduleBlock}
+      title={occurrence ? t.editTimeBlockEvent : t.newTimeBlockEvent}
     >
-      <form className={styles.modalCard} onSubmit={handleSubmit}>
-        <div className={styles.sectionHeader}>
-          <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
-            {occurrence ? t.editTimeBlockEvent : t.newTimeBlockEvent}
-          </h2>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onClose}
-            aria-label={t.close}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
+      <form className={styles.modalForm} onSubmit={handleSubmit}>
         <TextField
           label={t.title}
           type="text"
@@ -517,15 +484,7 @@ export function BlockEditorModal({
           />
         </div>
 
-        <label
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            fontSize: "0.85rem",
-            fontWeight: 600,
-          }}
-        >
+        <label className={styles.checkboxLabel}>
           <Checkbox checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
           {t.allDayActivity}
         </label>
@@ -586,32 +545,32 @@ export function BlockEditorModal({
           onChange={(e) => setNotes(e.target.value)}
         />
 
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+        <div className={styles.modalFooterBetween}>
           <div>
             {occurrence && (
-              <button
-                type="button"
-                className={styles.iconBtn}
+              <ActionButton
+                size="sm"
+                dangerHover
                 onClick={() => {
                   onDeleteOccurrence(occurrence, scope);
                   onClose();
                 }}
               >
-                <Trash2 size={14} />
+                <Trash2 size={14} aria-hidden="true" />
                 {t.delete}
-              </button>
+              </ActionButton>
             )}
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" className={styles.iconBtn} onClick={onClose}>
+          <div className={styles.modalFooterGroup}>
+            <ActionButton size="sm" onClick={onClose}>
               {t.cancel}
-            </button>
-            <button type="submit" className={styles.primaryBtn}>
+            </ActionButton>
+            <ActionButton type="submit" variant="primary" size="sm">
               {t.save}
-            </button>
+            </ActionButton>
           </div>
         </div>
       </form>
-    </div>
+    </ModalDialog>
   );
 }

@@ -4,7 +4,6 @@ import { TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  AlertTriangle,
   BarChart3,
   Calendar,
   Clock,
@@ -38,9 +37,9 @@ import type {
 } from "../lib/types";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { NumberInput } from "@/components/ui/number-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Accordion } from "@/components/ui/accordion";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
 import styles from "../styles.module.css";
 
@@ -68,17 +67,15 @@ export function SchedulePlanner({
   const { t } = useI18n();
   const p = t.classScheduleMaker.planner;
   const wd = t.classScheduleMaker.weekdays;
-  const [viewMode, setViewMode] = useState<PlannerViewMode>("weekly");
+  const [viewMode, setViewMode] = useState<PlannerViewMode>("agenda");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [courseSearch, setCourseSearch] = useState("");
   const [showCompare, setShowCompare] = useState(false);
   const [draggingSessionId, setDraggingSessionId] = useState<string | null>(null);
-  const [selectedMobileDay, setSelectedMobileDay] = useState<Weekday>(1);
+  const [agendaDay, setAgendaDay] = useState<Weekday>();
 
-  // Default to Daily Agenda on small mobile screens
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 720) {
-      setViewMode("agenda");
       setSidebarOpen(false);
     }
   }, []);
@@ -93,6 +90,9 @@ export function SchedulePlanner({
     () => getOrderedWeekdays(settings.firstDayOfWeek, settings.visibleDays),
     [settings.firstDayOfWeek, settings.visibleDays]
   );
+  const selectedAgendaDay = agendaDay !== undefined && orderedDays.includes(agendaDay)
+    ? agendaDay
+    : (orderedDays[0] ?? 1);
 
   const conflicts = useMemo(() => detectScheduleConflicts(schedule), [schedule]);
   const insights = useMemo(() => computeAcademicInsights(schedule), [schedule]);
@@ -179,7 +179,7 @@ export function SchedulePlanner({
 
   const handleResizePointerDown = (
     session: ClassSession,
-    e: React.PointerEvent<HTMLDivElement>
+    e: React.PointerEvent<HTMLSpanElement>
   ) => {
     e.stopPropagation();
     e.preventDefault();
@@ -233,9 +233,9 @@ export function SchedulePlanner({
             value={viewMode}
             onChange={setViewMode}
             options={[
+              { value: "agenda", label: p.viewAgenda },
               { value: "weekly", label: p.viewWeekly },
               { value: "compact", label: p.viewCompact },
-              { value: "agenda", label: p.viewAgenda },
               { value: "subjects", label: p.viewSubjects },
               { value: "today", label: p.viewToday },
             ]}
@@ -275,6 +275,7 @@ export function SchedulePlanner({
             <div className={styles.toolbarGroup}>
               <Search size={14} color="var(--muted)" aria-hidden="true" />
               <TextField
+                variant="basic"
                 type="search"
                 className={styles.input}
                 style={{ flex: 1, height: "34px" }}
@@ -338,6 +339,7 @@ export function SchedulePlanner({
             >
               <div className={styles.field} style={{ gap: "10px" }}>
                 <CustomSelect
+                  variant="basic"
                   label={p.academicMode}
                   layout="stacked"
                   value={settings.academicMode}
@@ -350,6 +352,7 @@ export function SchedulePlanner({
                 />
                 <div className={styles.field}>
                   <TextField
+                    variant="basic"
                     id="set-student"
                     className={styles.input}
                     value={settings.studentName ?? ""}
@@ -359,6 +362,7 @@ export function SchedulePlanner({
                 </div>
                 <div className={styles.field}>
                   <TextField
+                    variant="basic"
                     id="set-inst"
                     className={styles.input}
                     value={settings.institution ?? ""}
@@ -369,6 +373,7 @@ export function SchedulePlanner({
                 <div className={styles.grid2}>
                   <div className={styles.field}>
                     <TextField
+                      variant="basic"
                       id="set-sem"
                       className={styles.input}
                       value={settings.semester ?? ""}
@@ -378,6 +383,7 @@ export function SchedulePlanner({
                   </div>
                   <div className={styles.field}>
                     <TextField
+                      variant="basic"
                       id="set-yr"
                       className={styles.input}
                       value={settings.academicYear ?? ""}
@@ -388,6 +394,7 @@ export function SchedulePlanner({
                 </div>
                 <div className={styles.grid2}>
                   <CustomSelect
+                    variant="basic"
                     label={p.timeFormat}
                     layout="stacked"
                     value={settings.timeFormat}
@@ -398,6 +405,7 @@ export function SchedulePlanner({
                     ]}
                   />
                   <CustomSelect
+                    variant="basic"
                     label={p.gridInterval}
                     layout="stacked"
                     value={String(settings.gridIntervalMin)}
@@ -412,7 +420,10 @@ export function SchedulePlanner({
                 <div className={styles.grid2}>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="set-starth">{p.startHour}</label>
-                    <NumberInput
+                    <TextField
+                      variant="basic"
+                      type="number"
+                      standalone
                       id="set-starth"
                       className={styles.input}
                       min={0}
@@ -427,7 +438,10 @@ export function SchedulePlanner({
                   </div>
                   <div className={styles.field}>
                     <label className={styles.label} htmlFor="set-endh">{p.endHour}</label>
-                    <NumberInput
+                    <TextField
+                      variant="basic"
+                      type="number"
+                      standalone
                       id="set-endh"
                       className={styles.input}
                       min={1}
@@ -443,7 +457,10 @@ export function SchedulePlanner({
                 </div>
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="set-minbrk">{p.breakWarning}</label>
-                  <NumberInput
+                  <TextField
+                    variant="basic"
+                    type="number"
+                    standalone
                     id="set-minbrk"
                     className={styles.input}
                     min={0}
@@ -473,38 +490,6 @@ export function SchedulePlanner({
 
         {/* Main Calendar / Views */}
         <section className={styles.mainPanel} aria-label={p.timetableAria}>
-          {/* Conflict & Break Warnings */}
-          {conflicts.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              {conflicts.slice(0, 4).map((c) => (
-                <div
-                  key={c.id}
-                  className={`${styles.alertBox} ${
-                    c.kind === "overlap" || c.kind === "invalid_time" ? styles.errorBox : ""
-                  }`}
-                  role="status"
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <AlertTriangle size={15} style={{ flex: "none" }} />
-                    <span>{c.message}</span>
-                  </div>
-                  {c.sessionIds[0] && (
-                    <ActionButton
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        const target = schedule.sessions.find((s) => s.id === c.sessionIds[0]);
-                        if (target) onEditSession(target);
-                      }}
-                    >
-                      {p.editBtn}
-                    </ActionButton>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
           {/* Weekly Timeline & Compact Grid */}
           {(viewMode === "weekly" || viewMode === "compact") && (
             <div className={styles.calendarScroll}>
@@ -617,7 +602,7 @@ export function SchedulePlanner({
                           const isConflicting = conflictSessionIds.has(item.session.id);
 
                           return (
-                            <div
+                            <ActionButton
                               key={item.session.id}
                               draggable
                               onDragStart={() => setDraggingSessionId(item.session.id)}
@@ -625,14 +610,6 @@ export function SchedulePlanner({
                                 e.stopPropagation();
                                 onEditSession(item.session);
                               }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  onEditSession(item.session);
-                                }
-                              }}
-                              tabIndex={0}
-                              role="button"
                               aria-label={p.sessionAria
                                 .replace("{name}", course?.name ?? p.classFallback)
                                 .replace(
@@ -653,7 +630,6 @@ export function SchedulePlanner({
                                 width: `calc(${widthPct}% - 4px)`,
                                 background: bg,
                                 color: fg,
-                                border: `${schedule.design.borderWidth}px solid var(--outline)`,
                                 borderRadius: `${Math.min(14, schedule.design.borderRadius)}px`,
                               }}
                             >
@@ -674,12 +650,12 @@ export function SchedulePlanner({
                                   {item.session.room ?? course?.defaultRoom}
                                 </span>
                               )}
-                              <div
+                              <span
                                 className={styles.resizeHandle}
                                 onPointerDown={(e) => handleResizePointerDown(item.session, e)}
                                 title={p.resizeTitle}
                               />
-                            </div>
+                            </ActionButton>
                           );
                         })}
                       </div>
@@ -693,13 +669,14 @@ export function SchedulePlanner({
           {/* Daily Agenda View */}
           {viewMode === "agenda" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              <div style={{ display: "flex", gap: "6px", overflowX: "auto", paddingBottom: "4px" }}>
+              <div className={styles.agendaDays}>
                 {orderedDays.map((d) => (
                   <ActionButton
                     key={d}
                     size="sm"
-                    variant={selectedMobileDay === d ? "primary" : "secondary"}
-                    onClick={() => setSelectedMobileDay(d)}
+                    variant={selectedAgendaDay === d ? "primary" : "secondary"}
+                    aria-pressed={selectedAgendaDay === d}
+                    onClick={() => setAgendaDay(d)}
                   >
                     {wd.short[d]}
                   </ActionButton>
@@ -708,18 +685,18 @@ export function SchedulePlanner({
 
               {(() => {
                 const list = schedule.sessions
-                  .filter((s) => s.day === selectedMobileDay)
+                  .filter((s) => s.day === selectedAgendaDay)
                   .sort((a, b) => a.startMin - b.startMin);
                 if (list.length === 0) {
                   return (
                     <div className={styles.statCard} style={{ padding: "20px", textAlign: "center" }}>
                       <span className={styles.statLabel}>
-                        {p.noClassesDay.replace("{day}", wd.full[selectedMobileDay])}
+                        {p.noClassesDay.replace("{day}", wd.full[selectedAgendaDay])}
                       </span>
                       <div style={{ marginTop: "8px" }}>
                         <ActionButton
                           size="sm"
-                          onClick={() => onOpenAddClass(selectedMobileDay, 8 * 60, 10 * 60)}
+                          onClick={() => onOpenAddClass(selectedAgendaDay, 8 * 60, 10 * 60)}
                         >
                           <Plus size={14} /> {p.addClass}
                         </ActionButton>
@@ -730,18 +707,18 @@ export function SchedulePlanner({
                 return list.map((s) => {
                   const c = courseMap.get(s.courseId);
                   return (
-                    <button
+                    <ActionButton
                       key={s.id}
                       type="button"
                       onClick={() => onEditSession(s)}
-                      className={styles.courseItem}
+                      className={styles.agendaItem}
                       style={{ cursor: "pointer", textAlign: "left" }}
                     >
                       <span
                         className={styles.courseDot}
                         style={{ background: c?.color ?? BRAND_COLORS.orange, width: 16, height: 16 }}
                       />
-                      <div className={styles.courseMeta}>
+                      <span className={styles.courseMeta}>
                         <span className={styles.courseName}>
                           {c?.code ? `${c.code} · ${c.name}` : (c?.name ?? p.classFallback)}
                         </span>
@@ -750,8 +727,8 @@ export function SchedulePlanner({
                           {formatMinutes(s.endMin, settings.timeFormat)}
                           {(s.room ?? c?.defaultRoom) ? ` · ${s.room ?? c?.defaultRoom}` : ""}
                         </span>
-                      </div>
-                    </button>
+                      </span>
+                    </ActionButton>
                   );
                 });
               })()}
@@ -773,7 +750,7 @@ export function SchedulePlanner({
                       <span className={styles.courseDot} style={{ background: course.color }} />
                       <div className={styles.courseMeta}>
                         <span className={styles.courseName}>
-                          {course.code ? `${course.code} — ${course.name}` : course.name}
+                          {course.code ? `${course.code} · ${course.name}` : course.name}
                         </span>
                         <span className={styles.courseSub}>
                           {course.credits
@@ -852,7 +829,7 @@ export function SchedulePlanner({
             description={p.insightsDesc
               .replace("{subjects}", String(insights.totalSubjects))
               .replace("{credits}", String(insights.totalCredits))
-              .replace("{duration}", formatDuration(insights.totalScheduledMinutes))
+              .replace("{duration}", formatDuration(insights.totalScheduledMinutes, t.classScheduleMaker.durationUnits))
               .replace("{conflicts}", String(insights.conflictCount))}
             icon={<BarChart3 size={16} />}
           >
@@ -873,7 +850,7 @@ export function SchedulePlanner({
                 <div className={styles.statCard}>
                   <span className={styles.statLabel}>{p.statClassHours}</span>
                   <span className={styles.statValue}>
-                    {formatDuration(insights.totalScheduledMinutes)}
+                    {formatDuration(insights.totalScheduledMinutes, t.classScheduleMaker.durationUnits)}
                   </span>
                 </div>
                 <div className={styles.statCard}>
@@ -885,7 +862,7 @@ export function SchedulePlanner({
                 <div className={styles.statCard}>
                   <span className={styles.statLabel}>{p.statLongestBreak}</span>
                   <span className={styles.statValue}>
-                    {formatDuration(insights.longestBreakMin)}
+                    {formatDuration(insights.longestBreakMin, t.classScheduleMaker.durationUnits)}
                   </span>
                 </div>
               </div>
@@ -899,7 +876,7 @@ export function SchedulePlanner({
                   return (
                     <div key={day} className={styles.workloadCol}>
                       <span style={{ fontSize: "10.5px", color: "var(--muted)" }}>
-                        {mins > 0 ? formatDuration(mins) : "—"}
+                        {mins > 0 ? formatDuration(mins, t.classScheduleMaker.durationUnits) : "-"}
                       </span>
                       <div
                         className={styles.workloadBar}
@@ -907,7 +884,7 @@ export function SchedulePlanner({
                           height: `${Math.max(6, pct * 0.65)}%`,
                           background:
                             day === insights.busiestDay
-                              ? "var(--palette-orange)"
+                              ? "var(--palette-lime)"
                               : "var(--palette-green)",
                         }}
                       />
@@ -959,6 +936,40 @@ export function SchedulePlanner({
         </section>
       </div>
 
+      {conflicts.length > 0 && (
+        <div className={styles.alertStack}>
+          {conflicts.slice(0, 4).map((conflict) => {
+            const [first, second] = conflict.sessionIds.map((id) => schedule.sessions.find((session) => session.id === id));
+            const name = (session: ClassSession | undefined) => courseMap.get(session?.courseId ?? "")?.name ?? p.classFallback;
+            const time = (minutes: number) => formatMinutes(minutes, settings.timeFormat);
+            const details: Record<string, string> = {
+              first: name(first),
+              second: name(second),
+              day: wd.full[conflict.day],
+              start: time(conflict.startMin ?? 0),
+              end: time(conflict.endMin ?? 0),
+              visibleStart: time(settings.startMin),
+              visibleEnd: time(settings.endMin),
+              gap: String((conflict.endMin ?? 0) - (conflict.startMin ?? 0)),
+              minimum: String(settings.minBreakMin),
+            };
+            return (
+              <Alert
+                key={conflict.id}
+                variant={conflict.kind === "overlap" || conflict.kind === "invalid_time" ? "error" : "warning"}
+                action={first && (
+                  <ActionButton size="sm" variant="ghost" onClick={() => onEditSession(first)}>
+                    {p.editBtn}
+                  </ActionButton>
+                )}
+              >
+                {p.conflictMessages[conflict.kind].replace(/\{(\w+)\}/g, (_, key: string) => details[key])}
+              </Alert>
+            );
+          })}
+        </div>
+      )}
+
       {/* Schedule Comparison Modal */}
       {showCompare && (
         <div className={styles.modalBackdrop} role="dialog" aria-modal="true" onClick={() => setShowCompare(false)}>
@@ -985,15 +996,15 @@ export function SchedulePlanner({
                   {compareSchedules(allSchedules).map((row) => (
                     <tr key={row.scheduleId} style={{ borderBottom: "1px solid var(--border)" }}>
                       <td style={{ padding: "8px", fontWeight: 700 }}>{row.name}</td>
-                      <td style={{ padding: "8px" }}>{row.insights.totalCredits} SKS</td>
+                      <td style={{ padding: "8px" }}>{p.creditCount.replace("{credits}", String(row.insights.totalCredits))}</td>
                       <td style={{ padding: "8px" }}>
                         {p.daysCount.replace("{count}", String(row.insights.activeDays))}
                       </td>
                       <td style={{ padding: "8px" }}>
-                        {formatDuration(row.insights.totalScheduledMinutes)}
+                        {formatDuration(row.insights.totalScheduledMinutes, t.classScheduleMaker.durationUnits)}
                       </td>
                       <td style={{ padding: "8px" }}>
-                        {formatDuration(row.insights.longestBreakMin)}
+                        {formatDuration(row.insights.longestBreakMin, t.classScheduleMaker.durationUnits)}
                       </td>
                       <td style={{ padding: "8px" }}>{row.insights.conflictCount}</td>
                     </tr>

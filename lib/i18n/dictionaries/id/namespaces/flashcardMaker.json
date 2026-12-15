@@ -118,7 +118,10 @@
         "value": "editorial",
         "label": "Editorial"
       }
-    ]
+    ],
+    "bulkExample": "Mengingat Aktif\tMengambil informasi dari ingatan\nPengulangan Berjeda\tMengulang materi dengan jeda yang makin panjang",
+    "fileReadFailed": "File tidak dapat dibaca.",
+    "downloaded": "Dek diunduh sebagai {format}."
   },
   "guide": {
     "aria": "Panduan Sains Belajar & Flashcard",
@@ -172,7 +175,7 @@
     "heroAria": "Ringkasan Pembuat Flashcard",
     "tagline": "Balik. Ingat. Kuasai.",
     "heroTitle": "Pembuat Flashcard",
-    "heroDesc": "Buat dek belajar interaktif, latih daya ingat aktif dengan penjadwalan SM-2 deterministik, uji diri lewat kuis, dan ekspor PDF siap cetak bolak-balik — semua tersimpan privat di browser Anda.",
+    "heroDesc": "Buat dek flashcard, ulangi kartu dengan jadwal SM-2, dan uji hafalan lewat kuis. Simpan dek di browser ini atau ekspor PDF untuk cetak bolak-balik.",
     "reviewDue": "Ulas Sekarang ({n})",
     "startStudying": "Mulai Belajar",
     "editDeckTitleBtn": "Edit \"{title}\"",
@@ -183,9 +186,9 @@
     "activeBadge": "Aktif: {title} ({count})",
     "quickCreateDeck": "Buat Dek Cepat",
     "deckTitle": "Judul Dek",
-    "deckTitlePlaceholder": "mis., Anatomi Dasar, Kosakata JLPT N5, React Hooks",
+    "deckTitlePlaceholder": "mis. Bahasa Jepang Sehari-hari atau Sejarah Seni",
     "subject": "Mata Kuliah / Topik",
-    "subjectPlaceholder": "mis., Biologi, Bahasa Jepang, Pemrograman",
+    "subjectPlaceholder": "mis. Bahasa atau Seni",
     "color": "Warna",
     "selectColorAria": "Pilih warna {color}",
     "createDeckBtn": "Buat Dek",
@@ -202,7 +205,7 @@
     "studyBtn": "Belajar",
     "editBtn": "Edit",
     "quizBtn": "Kuis",
-    "starterTemplates": "Templat Pemula (Muat Sekali Klik)",
+    "starterTemplates": "Dek Contoh",
     "cardsCount": "{n} kartu",
     "addTemplateDeck": "Tambahkan Dek Templat",
     "needDeckForEditor": "Buat atau pilih dek terlebih dahulu untuk menambah kartu.",
@@ -233,7 +236,7 @@
     "examDateLabel": "Tanggal Ujian",
     "planDailyPace": "Atur Target Harian untuk {title}",
     "deckFallback": "Dek",
-    "examPlanSummary": "({date}) — {nNew} baru/hari, {nRev} ulasan/hari",
+    "examPlanSummary": "({date}): {nNew} kartu baru dan {nRev} ulasan per hari",
     "removeExamPlanAria": "Hapus rencana ujian",
     "mobileNavAria": "Navigasi seluler",
     "mobileDecks": "Dek",
@@ -245,6 +248,7 @@
   "printStudio": {
     "needCardError": "Tambahkan minimal satu kartu sebelum membuat PDF cetak.",
     "pdfGenerated": "PDF siap cetak berhasil dibuat.",
+    "layoutDoesNotFit": "Ukuran kartu melebihi area cetak. Pilih kartu yang lebih kecil atau kertas yang lebih besar.",
     "pdfFailed": "Gagal membuat PDF.",
     "title": "Kartu Flashcard Cetak & PDF Bolak-Balik",
     "downloadPdfOne": "Unduh PDF ({pages} halaman)",
@@ -296,7 +300,9 @@
     "emptySlot": "Slot kosong",
     "hintSamePage": "Mode satu halaman mencetak sisi depan dan belakang berdampingan agar bisa dipotong, dilipat dua, dan direkatkan tanpa printer bolak-balik.",
     "hintLongEdge": "Bolak-balik tepi panjang mencerminkan kolom secara horizontal di halaman belakang agar depan dan belakang sejajar rapi saat dicetak dua sisi.",
-    "hintShortEdge": "Bolak-balik tepi pendek membalik baris secara vertikal di halaman belakang untuk pencetakan dua sisi tepi pendek."
+    "hintShortEdge": "Bolak-balik tepi pendek membalik baris secara vertikal di halaman belakang untuk pencetakan dua sisi tepi pendek.",
+    "front": "DEPAN",
+    "back": "BELAKANG"
   },
   "studySession": {
     "summaryAria": "Ringkasan Sesi",
@@ -356,7 +362,17 @@
     "hard": "2 · Sulit",
     "good": "3 · Baik",
     "easy": "4 · Mudah",
-    "practiceLabel": "Latihan"
+    "practiceLabel": "Latihan",
+    "emptyDeck": "Dek ini belum berisi flashcard.",
+    "addCards": "Tambah flashcard",
+    "studyModeAria": "Mode belajar",
+    "intervalUnits": {
+      "minute": " mnt",
+      "hour": " jam",
+      "day": " hari",
+      "month": " bln",
+      "year": " thn"
+    }
   },
   "testMode": {
     "emptyBefore": "Tambahkan kartu ke ",
@@ -392,5 +408,128 @@
     "nextCard": "Kartu Berikutnya",
     "matchedMistakes": "Cocok: {matched} / {total} · Kesalahan: {mistakes}",
     "newBoard": "Acak Ulang Papan"
+  },
+  "landing": {
+    "description": "Buat flashcard sendiri, ulangi materi dengan jeda teratur, dan cetak dek untuk belajar offline.",
+    "openLibrary": "Buka dek saya",
+    "tryExample": "Belajar dengan dek contoh",
+    "createDeck": "Buat dek",
+    "reveal": "Lihat terjemahan",
+    "showQuestion": "Lihat kosakata Jepang",
+    "workspaceAria": "Ruang kerja flashcard",
+    "activeDeck": "Dek aktif",
+    "loading": "Memuat dek…",
+    "saveFailed": "Perubahan gagal disimpan di browser. Unduh cadangan JSON untuk menyimpannya."
+  },
+  "templates": {
+    "tpl-japanese": {
+      "title": "Kosakata Bahasa Jepang Sehari-hari",
+      "subject": "Bahasa",
+      "description": "Kata kerja dan kata benda untuk pemula, lengkap dengan cara baca dan contoh kalimat.",
+      "cards": [
+        {
+          "front": "食べる",
+          "back": "Makan"
+        },
+        {
+          "front": "飲む",
+          "back": "Minum"
+        },
+        {
+          "front": "行く",
+          "back": "Pergi"
+        },
+        {
+          "front": "見る",
+          "back": "Melihat / menonton"
+        },
+        {
+          "front": "本",
+          "back": "Buku"
+        },
+        {
+          "front": "水",
+          "back": "Air"
+        }
+      ]
+    },
+    "tpl-science": {
+      "title": "Dasar-dasar Biologi dan Sains",
+      "subject": "Sains",
+      "description": "Kartu rumpang dan definisi ilmiah untuk latihan mengingat.",
+      "cards": [
+        {
+          "front": "Proses tumbuhan mengubah energi cahaya menjadi energi kimia disebut {{fotosintesis}}.",
+          "back": "fotosintesis"
+        },
+        {
+          "front": "ATP (adenosin trifosfat)",
+          "back": "Molekul utama yang membawa energi untuk proses metabolisme sel."
+        },
+        {
+          "front": "Apa simbol kimia untuk natrium?",
+          "back": "Na"
+        },
+        {
+          "front": "Apa rumus hukum kedua Newton?",
+          "back": "F = m × a (gaya adalah massa dikali percepatan)."
+        }
+      ]
+    },
+    "tpl-research": {
+      "title": "Metode Penelitian",
+      "subject": "Perguruan Tinggi",
+      "description": "Istilah untuk skripsi, proposal, dan penelitian kuantitatif atau kualitatif.",
+      "cards": [
+        {
+          "front": "Mengingat Aktif",
+          "back": "Strategi belajar dengan menarik informasi dari ingatan secara aktif, misalnya dengan menjawab pertanyaan sebelum melihat catatan."
+        },
+        {
+          "front": "Apa perbedaan variabel bebas dan variabel terikat?",
+          "back": "Variabel bebas diubah atau dibandingkan oleh peneliti. Variabel terikat adalah hasil yang diukur."
+        },
+        {
+          "front": "Reliabilitas dan Validitas",
+          "back": "Reliabilitas adalah konsistensi pengukuran. Validitas menunjukkan apakah alat ukur mengukur hal yang dimaksud."
+        },
+        {
+          "front": "Apa tujuan tinjauan pustaka?",
+          "back": "Merangkum penelitian sebelumnya, membangun landasan teori, dan menemukan celah yang ingin dijawab penelitian."
+        }
+      ]
+    },
+    "tpl-swe": {
+      "title": "Rekayasa Perangkat Lunak dan Web",
+      "subject": "Informatika",
+      "description": "Konsep JavaScript, HTTP, dan algoritme untuk persiapan wawancara.",
+      "cards": [
+        {
+          "front": "Closure",
+          "back": "Fungsi yang tetap bisa mengakses variabel dari lingkup leksikal luarnya setelah fungsi luar selesai dijalankan."
+        },
+        {
+          "front": "Apa arti kode status HTTP 429?",
+          "back": "Too Many Requests. Klien mengirim terlalu banyak permintaan dalam jangka waktu tertentu."
+        },
+        {
+          "front": "Berapa kompleksitas waktu pencarian biner pada larik terurut?",
+          "back": "O(log n)",
+          "hint": "Setiap langkah membagi ruang pencarian menjadi dua."
+        },
+        {
+          "front": "```js\nconsole.log(typeof null);\n```\nApa keluarannya?",
+          "back": "\"object\", perilaku yang berasal dari implementasi awal JavaScript."
+        },
+        {
+          "front": "Apa perbedaan HTTP 401 dan 403?",
+          "back": "401 berarti autentikasi tidak ada atau tidak valid. 403 berarti permintaan dipahami, tetapi akses ditolak."
+        },
+        {
+          "front": "Idempotensi",
+          "back": "Sifat operasi yang menghasilkan keadaan yang sama saat dijalankan sekali maupun berulang kali, misalnya HTTP PUT."
+        }
+      ]
+    }
   }
 }

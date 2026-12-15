@@ -32,7 +32,6 @@ export function Entry({
   if (multiline) {
     return (
       <TextAreaField
-        variant="basic"
         label={label}
         rows={4}
         value={value}
@@ -43,7 +42,6 @@ export function Entry({
   }
   return (
     <TextField
-      variant="basic"
       label={label}
       value={value}
       maxLength={maxLength}
@@ -57,16 +55,20 @@ export function Choice<T extends string>({
   value,
   options,
   onChange,
+  layout = "stacked",
+  variant = "default",
 }: {
   label: string;
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+  layout?: "inline" | "stacked" | "side";
+  variant?: "default" | "compact";
 }) {
   return (
     <CustomSelect
-      variant="basic"
-      layout="stacked"
+      variant={variant}
+      layout={layout}
       label={label}
       ariaLabel={label}
       value={value}
@@ -87,10 +89,7 @@ export function Check({
 }) {
   return (
     <label className={styles.check}>
-      <Checkbox
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
+      <Checkbox checked={checked} onChange={(event) => onChange(event.target.checked)} />
       <span>{label}</span>
     </label>
   );

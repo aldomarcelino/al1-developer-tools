@@ -1,6 +1,6 @@
 {
   "title": "Cek dan Hapus EXIF",
-  "dropTitle": "Seret atau pilih foto JPEG, atau tempel dengan Ctrl/Cmd+V",
+  "dropTitle": "Seret atau pilih foto JPEG, atau tempel dengan {modifier}+V",
   "dropDescription": "Mendukung satu foto JPEG hingga 30 MB dan 40 megapiksel.",
   "dropHint": "Foto, nama file, dan koordinat diproses di browser tanpa dikirim ke server atau layanan analitik.",
   "chooseFile": "Pilih JPEG",
@@ -46,7 +46,7 @@
   "pixelLimitError": "Pilih foto dengan resolusi maksimal 40 megapiksel.",
   "multiFileError": "Pilih satu foto JPEG saja.",
   "clipboardEmptyError": "Tidak ada gambar JPEG di clipboard.",
-  "clipboardDeniedError": "Akses clipboard ditolak. Coba tempel langsung dengan Ctrl/Cmd+V.",
+  "clipboardDeniedError": "Akses clipboard ditolak. Coba tempel langsung dengan {modifier}+V.",
   "loadedToast": "Foto JPEG sudah dibuka.",
   "cleanSuccessToast": "Salinan sudah diperiksa dan diunduh.",
   "previewSectionTitle": "Pratinjau Foto",

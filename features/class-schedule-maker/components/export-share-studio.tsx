@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- Local canvas data URLs stay in browser. */
 "use client";
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import { ConfirmFileRestore } from "@/components/ui/confirm-file-restore";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarPlus,
   Check,
@@ -36,7 +38,6 @@ import {
   parseManualScheduleLines,
   parseScheduleCsv,
   previewCsvRows,
-  SAMPLE_CSV_TEMPLATE,
   type ImportedRowPreview,
 } from "../lib/import-export";
 import { parseScheduleBackupJson } from "../lib/storage";
@@ -45,10 +46,10 @@ import { downloadBlob } from "@/lib/browser/download";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropArea } from "@/components/ui/drop-area";
+import { Alert } from "@/components/ui/alert";
 import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
@@ -56,7 +57,9 @@ import styles from "../styles.module.css";
 export type StudioSubTab = "wallpaper" | "print" | "calendar" | "import";
 
 interface ExportShareStudioProps {
+  stagedFile?: StagedToolFile;
   initialTab?: StudioSubTab;
+  example: ScheduleDocument;
   schedule: ScheduleDocument;
   allSchedules: ScheduleDocument[];
   onImportIntoSchedule: (courses: ScheduleDocument["courses"], sessions: ScheduleDocument["sessions"]) => void;
@@ -65,8 +68,9 @@ interface ExportShareStudioProps {
   onNotify: (msg: string, variant?: "success" | "error" | "info") => void;
 }
 
-export function ExportShareStudio({
+export function ExportShareStudio({ stagedFile,
   initialTab = "wallpaper",
+  example,
   schedule,
   allSchedules,
   onImportIntoSchedule,
@@ -75,7 +79,14 @@ export function ExportShareStudio({
   onNotify,
 }: ExportShareStudioProps) {
   const { t } = useI18n();
-  const ex = t.classScheduleMaker.exportStudio;
+  const { exportStudio: ex, weekdays, planner, designer, durationUnits } = t.classScheduleMaker;
+  const canvasCopy = useMemo(() => ({
+    weekdays,
+    summaryLine: designer.summaryLine,
+    classFallback: planner.classFallback,
+    freeDay: ex.freeDay,
+    durationUnits,
+  }), [weekdays, designer.summaryLine, planner.classFallback, ex.freeDay, durationUnits]);
   const [tab, setTab] = useState<StudioSubTab>(initialTab);
 
   // Wallpaper state
@@ -98,9 +109,9 @@ export function ExportShareStudio({
   const [copiedText, setCopiedText] = useState(false);
 
   // Import state
-  const [manualText, setManualText] = useState(
-    "Monday, 08:00, 10:00, Web Programming, Room 301\nWednesday, 13:00-15:00, Database Lab, Lab 2"
-  );
+  const [manualDraft, setManualText] = useState<string>();
+  const manualText = manualDraft ?? ex.manualExample;
+  const [importError, setImportError] = useState<"noImportRows" | "fileReadFailed" | "backupInvalid" | "csvEmpty">();
   const [importPreview, setImportPreview] = useState<ImportedRowPreview[]>([]);
 
   useEffect(() => {
@@ -115,6 +126,7 @@ export function ExportShareStudio({
     renderScheduleToCanvas(schedule, wallpaper, {
       transparentBg: transparentImg && imgFormat !== "jpeg",
       scale,
+      copy: canvasCopy,
     })
       .then((canvas) => {
         if (active) setPreviewUrl(canvas.toDataURL("image/png"));
@@ -125,7 +137,7 @@ export function ExportShareStudio({
     return () => {
       active = false;
     };
-  }, [tab, schedule, wallpaper, transparentImg, imgFormat]);
+  }, [tab, schedule, wallpaper, transparentImg, imgFormat, canvasCopy]);
 
   const handlePresetChange = (id: WallpaperPresetId) => {
     const preset = WALLPAPER_PRESETS.find((p) => p.id === id);
@@ -149,13 +161,14 @@ export function ExportShareStudio({
         onNotify(ex.msgBgLoaded, "info");
       }
     };
+    reader.onerror = () => onNotify(ex.fileReadFailed, "error");
     reader.readAsDataURL(file);
   };
 
   const handleDownloadWallpaper = async () => {
     setExporting(true);
     try {
-      const blob = await exportScheduleImageBlob(schedule, wallpaper, imgFormat, transparentImg);
+      const blob = await exportScheduleImageBlob(schedule, wallpaper, imgFormat, transparentImg, canvasCopy);
       downloadBlob(blob, `${filename || "class-schedule"}.${imgFormat === "jpeg" ? "jpg" : imgFormat}`);
       onNotify(
         ex.msgExportedImg
@@ -164,8 +177,8 @@ export function ExportShareStudio({
           .replace("{h}", String(wallpaper.height)),
         "success"
       );
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : ex.msgImgFailed, "error");
+    } catch {
+      onNotify(ex.msgImgFailed, "error");
     } finally {
       setExporting(false);
     }
@@ -174,24 +187,25 @@ export function ExportShareStudio({
   const handleCopyImage = async () => {
     try {
       if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
-        throw new Error(ex.msgClipboardUnsupported);
+        onNotify(ex.msgClipboardUnsupported, "error");
+        return;
       }
-      const blob = await exportScheduleImageBlob(schedule, wallpaper, "png", transparentImg);
+      const blob = await exportScheduleImageBlob(schedule, wallpaper, "png", transparentImg, canvasCopy);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       onNotify(ex.msgImgCopied, "success");
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : ex.msgClipboardFailed, "error");
+    } catch {
+      onNotify(ex.msgClipboardFailed, "error");
     }
   };
 
   const handleExportPdf = async () => {
     setExporting(true);
     try {
-      const blob = await exportSchedulePdfBlob(schedule, paper, orientation, grayscale);
+      const blob = await exportSchedulePdfBlob(schedule, paper, orientation, grayscale, canvasCopy);
       downloadBlob(blob, `${filename || "class-schedule"}-${paper}.pdf`);
       onNotify(ex.msgPdfExported, "success");
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : ex.msgPdfFailed, "error");
+    } catch {
+      onNotify(ex.msgPdfFailed, "error");
     } finally {
       setExporting(false);
     }
@@ -202,39 +216,68 @@ export function ExportShareStudio({
       reminderMinutes: Number(reminderMin) || 0,
     });
     if (res.error) {
-      onNotify(res.error, "error");
+      onNotify(ex.errCalendarPeriod, "error");
       return;
     }
     downloadBlob(new Blob([res.ics], { type: "text/calendar;charset=utf-8" }), `${filename || "schedule"}.ics`);
     onNotify(ex.msgIcsExported, "success");
   };
 
-  const handleImportCsv = async (files: File[]) => {
-    const file = files[0];
-    if (!file) return;
-    const text = await file.text();
-    const parsed = parseScheduleCsv(text);
-    if (parsed.error && parsed.rows.length === 0) {
-      onNotify(parsed.error, "error");
-      return;
-    }
-    setImportPreview(previewCsvRows(parsed.rows, parsed.mapping));
+  const downloadFile = (content: string, type: string, fileName: string) => {
+    downloadBlob(new Blob([content], { type }), fileName);
+    onNotify(ex.msgFileDownloaded, "success");
   };
 
-  const handleImportBackup = async (files: File[]) => {
+  const handleImportFile = async (files: File[], format: "csv" | "json") => {
     const file = files[0];
     if (!file) return;
-    const text = await file.text();
-    const parsed = parseScheduleBackupJson(text);
-    if (parsed.error) {
-      onNotify(parsed.error, "error");
-      return;
+    setImportError(undefined);
+    setImportPreview([]);
+    try {
+      const text = await file.text();
+      if (format === "csv") {
+        const parsed = parseScheduleCsv(text);
+        if (!parsed.rows.length) {
+          setImportError("csvEmpty");
+          return;
+        }
+        setImportPreview(previewCsvRows(parsed.rows, parsed.mapping));
+        onNotify(ex.csvLoaded, "success");
+      } else {
+        const parsed = parseScheduleBackupJson(text);
+        if (!parsed.schedules.length) {
+          setImportError("backupInvalid");
+          return;
+        }
+        onRestoreBackup(parsed.schedules);
+        onNotify(ex.msgRestoredJson.replace("{count}", String(parsed.schedules.length)), "success");
+      }
+    } catch {
+      setImportError("fileReadFailed");
     }
-    onRestoreBackup(parsed.schedules);
-    onNotify(
-      ex.msgRestoredJson.replace("{count}", String(parsed.schedules.length)),
-      "success"
-    );
+  };
+
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  useStagedToolFile(stagedFile, (file, mode) => {
+    setTab("import");
+    if (mode === "backup") setIncomingBackup(file);
+    else void handleImportFile([file], "csv");
+  });
+
+  function restoreIncoming(file: File) { void handleImportFile([file], "json"); }
+
+  const previewManual = () => {
+    const rows = parseManualScheduleLines(manualText);
+    setImportPreview(rows);
+    setImportError(rows.length ? undefined : "noImportRows");
+  };
+
+  const rowError = (row: ImportedRowPreview) => {
+    if (row.day === null) return ex.invalidDay;
+    if (row.startMin === null) return ex.invalidStart;
+    if (row.endMin === null) return ex.invalidEnd;
+    if (!row.courseName) return ex.missingCourse;
+    return undefined;
   };
 
   const isPortrait = wallpaper.height >= wallpaper.width;
@@ -245,6 +288,7 @@ export function ExportShareStudio({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void restoreIncoming(file)} />
       <div className={styles.topToolbar}>
         <SegmentedTabs<StudioSubTab>
           size="sm"
@@ -272,13 +316,15 @@ export function ExportShareStudio({
 
             <div className={styles.grid2}>
               <CustomSelect
+                variant="basic"
                 label={ex.sizePreset}
                 layout="stacked"
                 value={wallpaper.presetId}
                 onChange={(v) => handlePresetChange(v as WallpaperPresetId)}
-                options={WALLPAPER_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+                options={WALLPAPER_PRESETS.map((p) => ({ value: p.id, label: ex.presets[p.id] }))}
               />
               <CustomSelect
+                variant="basic"
                 label={ex.layoutMode}
                 layout="stacked"
                 value={wallpaper.layout}
@@ -297,7 +343,10 @@ export function ExportShareStudio({
               <div className={styles.grid2}>
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="wp-w">{ex.widthPx}</label>
-                  <NumberInput
+                  <TextField
+                    variant="basic"
+                    type="number"
+                    standalone
                     id="wp-w"
                     className={styles.input}
                     min={400}
@@ -308,7 +357,10 @@ export function ExportShareStudio({
                 </div>
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="wp-h">{ex.heightPx}</label>
-                  <NumberInput
+                  <TextField
+                    variant="basic"
+                    type="number"
+                    standalone
                     id="wp-h"
                     className={styles.input}
                     min={400}
@@ -323,6 +375,7 @@ export function ExportShareStudio({
             <div className={styles.grid2}>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="wp-title"
                   className={styles.input}
                   placeholder={schedule.settings.name}
@@ -333,6 +386,7 @@ export function ExportShareStudio({
               </div>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="wp-quote"
                   className={styles.input}
                   value={wallpaper.quote}
@@ -393,7 +447,10 @@ export function ExportShareStudio({
                 <ActionButton
                   size="sm"
                   variant="ghost"
-                  onClick={() => setWallpaper((w) => ({ ...w, bgImageDataUrl: undefined }))}
+                  onClick={() => {
+                    setWallpaper((w) => ({ ...w, bgImageDataUrl: undefined }));
+                    onNotify(ex.backgroundRemoved, "info");
+                  }}
                 >
                   {ex.removeImage}
                 </ActionButton>
@@ -403,6 +460,7 @@ export function ExportShareStudio({
             <div className={styles.grid3}>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   id="exp-fname"
                   className={styles.input}
                   value={filename}
@@ -411,6 +469,7 @@ export function ExportShareStudio({
                 />
               </div>
               <CustomSelect
+                variant="basic"
                 label={ex.format}
                 layout="stacked"
                 value={imgFormat}
@@ -474,10 +533,10 @@ export function ExportShareStudio({
 
             <div className={styles.deviceFrameStage}>
               <div
-                className={deviceView === "full" ? undefined : styles.phoneMockup}
+                className={`${styles.deviceFrame} ${deviceView === "full" ? "" : styles.phoneMockup}`}
                 style={{
-                  width: `${frameW}px`,
-                  height: `${frameH}px`,
+                  maxWidth: `${frameW}px`,
+                  aspectRatio: `${frameW} / ${frameH}`,
                   borderRadius: deviceView === "full" ? "12px" : isPortrait ? "28px" : "12px",
                   position: "relative",
                   overflow: "hidden",
@@ -523,6 +582,7 @@ export function ExportShareStudio({
 
           <div className={styles.grid3}>
             <CustomSelect
+              variant="basic"
               label={ex.paperSize}
               layout="stacked"
               value={paper}
@@ -533,6 +593,7 @@ export function ExportShareStudio({
               }))}
             />
             <CustomSelect
+              variant="basic"
               label={ex.orientation}
               layout="stacked"
               value={orientation}
@@ -572,6 +633,7 @@ export function ExportShareStudio({
 
           <div className={styles.grid3}>
             <DatePicker
+              variant="basic"
               id="ics-start"
               label={ex.semesterStart}
               value={schedule.settings.periodStart ?? ""}
@@ -579,6 +641,7 @@ export function ExportShareStudio({
               readOnly
             />
             <DatePicker
+              variant="basic"
               id="ics-end"
               label={ex.semesterEnd}
               value={schedule.settings.periodEnd ?? ""}
@@ -586,6 +649,7 @@ export function ExportShareStudio({
               readOnly
             />
             <CustomSelect
+              variant="basic"
               label={ex.classReminder}
               layout="stacked"
               value={reminderMin}
@@ -610,7 +674,7 @@ export function ExportShareStudio({
             <ActionButton
               onClick={() => {
                 const csv = exportScheduleToCsv(schedule);
-                downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `${filename}.csv`);
+                downloadFile(csv, "text/csv;charset=utf-8", `${filename || "class-schedule"}.csv`);
               }}
             >
               <Download size={15} /> {ex.exportCsv}
@@ -618,10 +682,14 @@ export function ExportShareStudio({
             <ActionButton
               success={copiedText}
               onClick={async () => {
-                await navigator.clipboard.writeText(exportScheduleToFormattedText(schedule));
-                setCopiedText(true);
-                setTimeout(() => setCopiedText(false), 1800);
-                onNotify(ex.msgTextCopied, "success");
+                try {
+                  await navigator.clipboard.writeText(exportScheduleToFormattedText(schedule, weekdays.full, planner.classFallback));
+                  setCopiedText(true);
+                  setTimeout(() => setCopiedText(false), 1800);
+                  onNotify(ex.msgTextCopied, "success");
+                } catch {
+                  onNotify(ex.msgClipboardFailed, "error");
+                }
               }}
             >
               {copiedText ? <Check size={15} /> : <Copy size={15} />}
@@ -630,7 +698,7 @@ export function ExportShareStudio({
             <ActionButton
               onClick={() => {
                 const json = JSON.stringify(allSchedules, null, 2);
-                downloadBlob(new Blob([json], { type: "application/json" }), "ramupod-schedules-backup.json");
+                downloadFile(json, "application/json", "ramupod-schedules-backup.json");
               }}
             >
               <Download size={15} /> {ex.jsonBackup}
@@ -652,10 +720,7 @@ export function ExportShareStudio({
             <ActionButton
               size="sm"
               onClick={() =>
-                downloadBlob(
-                  new Blob([SAMPLE_CSV_TEMPLATE], { type: "text/csv;charset=utf-8" }),
-                  "schedule-template.csv"
-                )
+                downloadFile(exportScheduleToCsv(example), "text/csv;charset=utf-8", "schedule-template.csv")
               }
             >
               <Download size={14} /> {ex.csvTemplate}
@@ -665,16 +730,21 @@ export function ExportShareStudio({
           <div className={styles.grid2}>
             <div className={styles.field}>
               <TextAreaField
+                variant="basic"
                 id="imp-manual"
                 className={styles.textarea}
                 value={manualText}
-                onChange={(e) => setManualText(e.target.value)}
+                onChange={(e) => {
+                  setManualText(e.target.value);
+                  setImportPreview([]);
+                  setImportError(undefined);
+                }}
                 label={ex.manualPasteLabel}
               />
               <div>
                 <ActionButton
                   size="sm"
-                  onClick={() => setImportPreview(parseManualScheduleLines(manualText))}
+                  onClick={previewManual}
                 >
                   {ex.previewPasted}
                 </ActionButton>
@@ -682,10 +752,12 @@ export function ExportShareStudio({
             </div>
 
             <div className={styles.field} style={{ gap: "10px" }}>
-              <DropArea title={ex.dropCsv} accept=".csv,text/csv" onFiles={handleImportCsv} />
-              <DropArea title={ex.restoreJson} accept=".json,application/json" onFiles={handleImportBackup} />
+              <DropArea variant="compact" title={ex.dropCsv} accept=".csv,text/csv" onFiles={(files) => handleImportFile(files, "csv")} />
+              <DropArea variant="compact" title={ex.restoreJson} accept=".json,application/json" onFiles={(files) => handleImportFile(files, "json")} />
             </div>
           </div>
+
+          {importError && <Alert variant="error">{ex[importError]}</Alert>}
 
           {importPreview.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -703,10 +775,10 @@ export function ExportShareStudio({
                     {importPreview.map((row) => (
                       <tr key={row.rowIndex} style={{ borderTop: "1px solid var(--border)" }}>
                         <td style={{ padding: "8px" }}>{row.rowIndex}</td>
-                        <td style={{ padding: "8px" }}>{row.courseName || "—"}</td>
-                        <td style={{ padding: "8px" }}>{row.day !== null ? row.day : "—"}</td>
+                        <td style={{ padding: "8px" }}>{row.courseName || "-"}</td>
+                        <td style={{ padding: "8px" }}>{row.day !== null ? weekdays.full[row.day] : "-"}</td>
                         <td style={{ padding: "8px", color: row.error ? "var(--error)" : "var(--success)" }}>
-                          {row.error ?? ex.statusReady}
+                          {rowError(row) ?? ex.statusReady}
                         </td>
                       </tr>
                     ))}

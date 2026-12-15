@@ -10,10 +10,16 @@ type SnackbarProps = {
   snackbar: SnackbarMessage | null;
   onDismiss: () => void;
   className?: string;
+  inline?: boolean;
 };
 
-/** Render outside workspace containers so feedback remains visible while scrolling. */
-export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps) {
+/** Use inline placement inside native dialogs so feedback stays in the modal top layer. */
+export function Snackbar({
+  snackbar,
+  onDismiss,
+  className = "",
+  inline = false,
+}: SnackbarProps) {
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   // Keep the server output and the first client render identical. Portals can
@@ -22,8 +28,6 @@ export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps)
     setPortalTarget(document.body);
   }, []);
 
-  if (!portalTarget) return null;
-
   const Icon =
     snackbar?.variant === "error"
       ? CircleAlert
@@ -31,8 +35,8 @@ export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps)
         ? Info
         : CircleCheck;
 
-  return createPortal(
-    <div className={`${styles.region} ${className}`}>
+  const content = (
+    <div className={`${inline ? styles.inlineRegion : styles.region} ${className}`}>
       <div role="status" aria-live="polite" aria-atomic="true">
         {snackbar ? (
           <div className={styles.snackbar} data-variant={snackbar.variant}>
@@ -61,7 +65,9 @@ export function Snackbar({ snackbar, onDismiss, className = "" }: SnackbarProps)
           </div>
         ) : null}
       </div>
-    </div>,
-    portalTarget
+    </div>
   );
+
+  if (inline) return content;
+  return portalTarget ? createPortal(content, portalTarget) : null;
 }

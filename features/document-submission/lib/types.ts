@@ -105,11 +105,7 @@ export interface NamingVariables {
 }
 
 export type ProjectStatus =
-  | "not_started"
-  | "preparing"
-  | "ready"
-  | "submitted"
-  | "archived";
+  "not_started" | "preparing" | "ready" | "submitted" | "archived";
 
 export interface SubmissionProject {
   id: string;

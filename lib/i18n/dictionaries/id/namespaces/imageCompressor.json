@@ -51,7 +51,7 @@
     "dropLabel": "Tambah gambar untuk dikompres",
     "dropTitle": "Letakkan gambar di sini, tempel dari clipboard, atau pilih file",
     "dropDesc": "Kompresi cepat, lossy maupun lossless langsung di browser. Tidak ada data yang dikirim keluar.",
-    "dropHint": "Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan Cmd+V / Ctrl+V di mana saja",
+    "dropHint": "Maks. 20 gambar · 30 MB per file · Total 150 MB · Atau tekan {modifier}+V di mana saja",
     "browseImages": "Pilih gambar",
     "samplesAdded": "Tiga gambar contoh ditambahkan. Pilih gambar mana saja untuk membandingkan.",
     "trySample": "Coba contoh batch",

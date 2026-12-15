@@ -602,13 +602,13 @@ export function JwtGeneratorWorkspace() {
                 <div className={s.statCard}>
                   <span className={s.statLabel}>{copy.statSize}</span>
                   <span className={s.statValue}>
-                    {token ? copy.bytesUnit.replace("{count}", String(tokenBytes)) : "—"}
+                    {token ? copy.bytesUnit.replace("{count}", String(tokenBytes)) : "-"}
                   </span>
                 </div>
                 <div className={s.statCard}>
                   <span className={s.statLabel}>{copy.statSegments}</span>
                   <span className={s.statValue}>
-                    {tokenParts.length === 3 ? "3 (JWS)" : "—"}
+                    {tokenParts.length === 3 ? "3 (JWS)" : "-"}
                   </span>
                 </div>
               </div>

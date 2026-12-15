@@ -96,7 +96,7 @@
     "maxAchievable": "Max Achievable IPK",
     "feasibility": {
       "already_achieved": "Already achieved! Your current IPK meets or exceeds this target.",
-      "achievable": "Achievable — maintain an average of {req} IPS over the next {credits} SKS.",
+      "achievable": "You can reach your target with an average semester GPA of {req} over the next {credits} credits.",
       "impossible": "Unreachable in {credits} SKS (requires {req} IPS > max {max}). Max achievable is {cap}.",
       "invalid_credits": "Enter positive future SKS to calculate required IPS."
     },
@@ -201,7 +201,7 @@
   "faqs": [
     {
       "q": "How are Semester GPA (IPS) and Cumulative GPA (IPK) calculated?",
-      "a": "Semester GPA divides total weighted grade points (Credits × Grade Points) by GPA-bearing credits for that semester. Cumulative GPA divides total weighted grade points across semesters by total GPA-bearing credits—never a simple unweighted average of semester GPAs."
+      "a": "Semester GPA is total weighted grade points divided by the credits that count toward GPA that semester. Cumulative GPA uses the same calculation across all semesters."
     },
     {
       "q": "Is the Indonesian 4.0 preset universal across all universities?",

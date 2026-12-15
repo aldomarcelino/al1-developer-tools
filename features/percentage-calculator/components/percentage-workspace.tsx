@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Percent, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Copy, Percent, RotateCcw, Calculator } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -44,7 +44,7 @@ export function PercentageWorkspace() {
     ? `${new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", {
         maximumSignificantDigits: 12,
       }).format(result.value)}${result.suffix}`
-    : "—";
+    : "-";
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -128,7 +128,7 @@ export function PercentageWorkspace() {
                 showSnackbar(copy.exampleNotice, "info");
               }}
             >
-              <Sparkles size={14} aria-hidden="true" />
+              <Calculator size={14} aria-hidden="true" />
               {copy.tryExample}
             </ActionButton>
 

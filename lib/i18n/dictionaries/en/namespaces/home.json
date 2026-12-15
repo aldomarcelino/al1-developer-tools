@@ -57,15 +57,18 @@
     "calmDesc": "Considered details, familiar shortcuts, and a little more room to think."
   },
   "smartDrop": {
-    "title": "Drop a file to find the right tool",
-    "description": "PDF, images, JSON, CSV, video, or ZIP.",
+    "title": "Not sure where to start?",
+    "description": "Drop or paste a file here to find the right tool.",
+    "release": "Release to find the right tool.",
     "label": "Smart file routing",
-    "buttonLabel": "Choose files",
     "chooseAction": "Choose an action",
     "removeFile": "Remove file",
     "droppedFiles": "Dropped files",
     "unnamedFile": "Unnamed file",
-    "checksumNote": "This file type supports checksum generation.",
+    "genericFileType": "File",
+    "moreActions": "More actions",
+    "noCompatibleTools": "No compatible action for this file and size.",
+    "genericActionsNote": "General file actions are available for this format.",
     "availableActions": "Available actions"
   },
   "audiences": {
@@ -73,7 +76,7 @@
       "name": "Student Toolkit",
       "shortLabel": "For Students",
       "headline": "From assignments to graduation.",
-      "description": "Write lab reports in LaTeX, format citations, plot graphs, and plan your path to graduation in your browser.",
+      "description": "Plan your classes, write and cite assignments, and track your progress toward graduation.",
       "workflows": [
         {
           "title": "Write and cite a lab report",
@@ -98,8 +101,8 @@
     "job-seekers": {
       "name": "Job Application Toolkit",
       "shortLabel": "For Job Seekers",
-      "headline": "Prepare CVs, ID photos, and application PDFs in minutes.",
-      "description": "Build a CV, resize ID photos, protect KTP/KK scans, shrink PDFs under portal size limits, and track applications.",
+      "headline": "Get ready to apply.",
+      "description": "Build your CV, prepare your ID photo, get your documents ready to upload, and track every application.",
       "workflows": [
         {
           "title": "Build a single application PDF",
@@ -125,7 +128,7 @@
       "name": "Creator Toolkit",
       "shortLabel": "For Creators",
       "headline": "Prepare visuals, captions, campaign links, and recordings in your browser.",
-      "description": "Design LinkedIn carousels, compress images, annotate screenshots, record your screen, and format captions.",
+      "description": "Turn screenshots into post-ready visuals, build LinkedIn carousels, and record demos to share.",
       "workflows": [
         {
           "title": "Ship lightweight web assets",
@@ -149,8 +152,8 @@
     "developers": {
       "name": "Developer Toolkit",
       "shortLabel": "For Developers",
-      "headline": "Debug payloads, queries, regex, and bug reports locally.",
-      "description": "Format JSON and SQL, decode JWTs, test regular expressions, encode Base64, diff text, and capture reproducible bug reports.",
+      "headline": "Inspect data. Reproduce bugs.",
+      "description": "Format JSON and SQL, inspect JWT claims, test regex, and capture bug reports your team can reproduce.",
       "workflows": [
         {
           "title": "Inspect an API token or payload",

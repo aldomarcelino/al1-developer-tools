@@ -1,5 +1,6 @@
 "use client";
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, Trash2, Upload, X } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -26,6 +27,7 @@ import type { TrackerStoreData } from "../types";
 import styles from "../tracker.module.css";
 
 interface DataModalProps {
+  stagedFile?: StagedToolFile;
   open: boolean;
   store: TrackerStoreData;
   copy: TrackerCopy;
@@ -51,7 +53,7 @@ const CSV_FIELDS: CsvImportField[] = [
   "notes",
 ];
 
-export function DataModal({
+export function DataModal({ stagedFile,
   open,
   store,
   copy,
@@ -77,7 +79,6 @@ export function DataModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, confirmClear, onClose]);
 
-  if (!open) return null;
 
   const validatedCsv = parsedCsv
     ? validateCsvImport(parsedCsv, csvMapping, store.applications)
@@ -113,9 +114,9 @@ export function DataModal({
       setErrorMsg(copy.dataModal.importError);
       return;
     }
-    const next =
-      jsonMode === "merge" ? mergeStores(store, res.data) : res.data;
+    const next = jsonMode === "merge" ? mergeStores(store, res.data) : res.data;
     onReplaceStore(next, copy.dataModal.importSuccess);
+    setIncomingBackup(undefined);
     onClose();
   };
 
@@ -138,6 +139,16 @@ export function DataModal({
     setParsedCsv(null);
     onClose();
   };
+
+  const [incomingBackup, setIncomingBackup] = useState<File>();
+  useStagedToolFile(open ? stagedFile : undefined, (file, mode) => {
+    if (mode === "backup") {
+      setJsonMode("merge");
+      setIncomingBackup(file);
+    } else void handleCsvFile(file).catch(() => setErrorMsg(copy.dataModal.importError));
+  });
+  if (!open) return null;
+
 
   return (
     <div
@@ -196,7 +207,9 @@ export function DataModal({
             <p className={styles.attentionMeta} style={{ margin: 0 }}>
               {copy.dataModal.jsonRestoreDesc}
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            <div
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}
+            >
               <CustomSelect
                 ariaLabel={copy.dataModal.jsonRestore}
                 value={jsonMode}
@@ -206,6 +219,13 @@ export function DataModal({
                   { value: "merge", label: copy.dataModal.mergeNew },
                 ]}
               />
+              {incomingBackup && (
+                <ActionButton size="sm" onClick={() => {
+                  void handleJsonFile(incomingBackup)
+                    .then(() => setIncomingBackup(undefined))
+                    .catch(() => setErrorMsg(copy.dataModal.importError));
+                }}>{copy.dataModal.jsonRestore} · {incomingBackup.name}</ActionButton>
+              )}
               <input
                 ref={jsonInputRef}
                 type="file"
@@ -287,7 +307,9 @@ export function DataModal({
                   ))}
                 </div>
 
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+                <label
+                  style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}
+                >
                   <Checkbox
                     checked={skipDuplicates}
                     onChange={(e) => setSkipDuplicates(e.target.checked)}
@@ -297,7 +319,10 @@ export function DataModal({
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 12 }}>
                   <span className={styles.tagPill}>
-                    {copy.dataModal.csvValidRows.replace("{count}", String(importableCount))}
+                    {copy.dataModal.csvValidRows.replace(
+                      "{count}",
+                      String(importableCount)
+                    )}
                   </span>
                   <span className={styles.tagPill}>
                     {copy.dataModal.csvDuplicateRows.replace(
@@ -306,7 +331,10 @@ export function DataModal({
                     )}
                   </span>
                   <span className={styles.tagPill}>
-                    {copy.dataModal.csvErrorRows.replace("{count}", String(errorRows.length))}
+                    {copy.dataModal.csvErrorRows.replace(
+                      "{count}",
+                      String(errorRows.length)
+                    )}
                   </span>
                 </div>
 
@@ -316,7 +344,10 @@ export function DataModal({
                   disabled={importableCount === 0}
                   onClick={handleConfirmCsv}
                 >
-                  {copy.dataModal.csvImportConfirm.replace("{count}", String(importableCount))}
+                  {copy.dataModal.csvImportConfirm.replace(
+                    "{count}",
+                    String(importableCount)
+                  )}
                 </ActionButton>
               </div>
             )}

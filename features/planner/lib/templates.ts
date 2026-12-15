@@ -14,7 +14,10 @@ import type { PlannerMessages } from "./labels.ts";
 export interface PlannerTemplateDef {
   id: keyof PlannerMessages["templateCards"];
   accentColor: string;
-  build: (anchorDate: string, locale: "en" | "id") => {
+  build: (
+    anchorDate: string,
+    locale: "en" | "id"
+  ) => {
     tasks: PlannerTask[];
     blocks: TimeBlock[];
     priorities: string[];
@@ -42,7 +45,9 @@ export const PLANNER_TEMPLATES: PlannerTemplateDef[] = [
         estimatedMinutes: 60,
       });
       const t3 = newTask({
-        title: id ? "Review catatan kuliah minggu ini" : "Review this week's lecture notes",
+        title: id
+          ? "Review catatan kuliah minggu ini"
+          : "Review this week's lecture notes",
         dueDate: null,
         priority: "low",
         categoryId: "study",

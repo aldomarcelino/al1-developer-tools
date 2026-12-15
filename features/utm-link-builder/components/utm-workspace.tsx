@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Link2,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -253,7 +252,7 @@ export function UtmWorkspace() {
             size="sm"
             onClick={() => applyPreset(channelPresets[0])}
           >
-            <Sparkles size={14} aria-hidden="true" />
+            <Link2 size={14} aria-hidden="true" />
             {labels.example}
           </ActionButton>
           <ActionButton size="sm" variant="ghost" onClick={handleReset}>

@@ -3,6 +3,7 @@
     "done": "Completed",
     "exceeded": "Above target",
     "partial": "In progress",
+    "progressed": "Progress made",
     "pending": "Unrecorded",
     "missed": "Missed",
     "skipped": "Skipped",
@@ -150,7 +151,6 @@
   "dateRange": "Date range",
   "day": "Day",
   "daysCompleted": "days completed",
-  "daysPerPeriod": "Days per period",
   "daysRemaining": "days remaining",
   "decrease": "Decrease",
   "delete": "Delete",
@@ -172,11 +172,11 @@
   "exportFailed": "Export failed.",
   "firstCheckIn": "First check-in",
   "firstTargetPeriod": "First target period",
-  "flexibleFrequency": "Flexible frequency",
   "flexibleGoals": "Flexible goals",
   "flexibleGoalsAreTrackedOver": "Flexible goals are tracked over their full period.",
   "from": "From",
   "groupTodayBy": "Group Today by",
+  "grouped": "Grouped",
   "habit": "Habit",
   "habitConsistency": "Habit consistency",
   "habitCueOptional": "Habit cue (optional)",
@@ -193,6 +193,16 @@
   "habitsAreSavedInThis": "Habits are saved in this browser. Export a backup before clearing browser data or switching devices.",
   "hello": "Hello, ",
   "icon": "Icon",
+  "iconNames": {
+    "book": "Book",
+    "drop": "Water drops",
+    "move": "Footsteps",
+    "focus": "Target",
+    "heart": "Heart",
+    "code": "Code",
+    "moon": "Moon",
+    "wallet": "Wallet"
+  },
   "increase": "Increase",
   "itsEntireCheckInHistory": "Its entire check-in history will be removed. Archive it to keep the records.",
   "label100CheckIns": "100 check-ins",
@@ -210,12 +220,11 @@
   "longestStreak": "Longest streak",
   "manageHabits": "Manage habits",
   "markMissed": "Mark missed",
-  "maximum": "Maximum",
-  "maximumLimit": "Maximum limit",
   "milestone": "Milestone",
   "milestones": "Milestones",
   "min": "min",
   "month": "Month",
+  "monthlyHabitMatrix": "Monthly habit matrix",
   "monthly": "Monthly",
   "monthlyConsistency": "Monthly consistency",
   "moreObservationsAppearAfterAt": "More observations appear after at least three eligible days for a habit.",
@@ -275,7 +284,6 @@
   "saveHabit": "Save habit",
   "saveNote": "Save note",
   "savedDataCouldNotBe": "Saved data could not be read. Restore a backup or explicitly clear local data in Settings.",
-  "savedOnThisDevice": "Saved on this device",
   "saving": "Saving…",
   "schedule": "Schedule",
   "scheduleChangeEffectiveDate": "Edits to the schedule and target apply from {date}. Earlier records keep their original rules.",
@@ -294,7 +302,6 @@
   "size": "Size",
   "skip": "Skip",
   "skipSetup": "Skip setup",
-  "smallHabitsVisibleProgressBetter": "Small habits. Visible progress. Better every day.",
   "snooze10Min": "Snooze 10 min",
   "specificDates": "Specific dates",
   "startAChallengeWhenYou": "Start a challenge when you want to try a routine for a set number of days.",
@@ -321,8 +328,8 @@
   "through": "Through",
   "timeOfDay": "Time of day",
   "timeColumn": "Time of day",
-  "timesPerMonth": "Times per month",
-  "timesPerWeek": "Times per week",
+  "timesPerMonth": "Per month",
+  "timesPerWeek": "Per week",
   "timezoneChangesApplyToNew": "Timezone changes apply to new check-ins. Saved dates stay the same. Existing weekly goals retain their original week start. Theme and language follow Ramupod settings.",
   "today": "Today",
   "trackTimeWith": "Track time with ",
@@ -360,5 +367,54 @@
   "yesNo": "Yes / no",
   "youCanAdjustSuggestedTargets": "You can adjust suggested targets after adding the habits.",
   "yourCheckIn": "Your check-in",
-  "yourData": "Your data"
+  "yourData": "Your data",
+  "landing": {
+    "title": "Habit Tracker",
+    "description": "Log daily habits, keep your streaks going, and review monthly and yearly progress right in your browser.",
+    "start": "Start tracking",
+    "resume": "Open my tracker",
+    "preview": "Try a daily check-in",
+    "faqTitle": "Habit Tracker questions",
+    "habitSaved": "Habit saved.",
+    "habitDeleted": "Habit deleted.",
+    "setupDone": "Suggested habits added.",
+    "imageDownloaded": "Image downloaded.",
+    "backupDownloaded": "Backup downloaded.",
+    "csvDownloaded": "CSV downloaded.",
+    "backupRestored": "Backup restored.",
+    "dataCleared": "Local habit data cleared.",
+    "questions": [
+      {
+        "question": "How do I track a habit?",
+        "answer": "Open the tracker, add a habit, then record it from Today. Choose a check mark, a quantity, or a duration, depending on what you want to measure."
+      },
+      {
+        "question": "Can I set a weekly goal?",
+        "answer": "Yes. Choose a frequency goal for a habit such as walking three days per week. The tracker counts check-ins toward the weekly target."
+      },
+      {
+        "question": "How do I handle a day off?",
+        "answer": "Skip an individual check-in from its log, or set a rest period in Settings to exclude a range of dates from scheduled goals."
+      },
+      {
+        "question": "Where is my data saved?",
+        "answer": "Your habits and check-ins are saved in this browser. Download a JSON backup in Settings to keep a copy or move the tracker to another device."
+      }
+    ]
+  },
+  "emptyCalendar": "Add a habit to see when it’s due and revisit past check-ins.",
+  "emptyInsights": "Add a habit and check in to see your progress here.",
+  "setupStep": "Step {step} of 3",
+  "checkInDetails": "Details",
+  "habitOptions": "More habit options",
+  "swipeToSeeTheWeek": "Swipe sideways to see the rest of the week.",
+  "habitTypes": {
+    "daysGoal": "Weekly or monthly goal",
+    "daysGoalExample": "Walk 3 days a week. You choose the days.",
+    "limit": "Limit an amount",
+    "limitExample": "Drink no more than 2 cups of coffee on a scheduled day.",
+    "daysPerWeek": "Days per week",
+    "daysPerMonth": "Days per month",
+    "limitAmount": "Allowed amount"
+  }
 }

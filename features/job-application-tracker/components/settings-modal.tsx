@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { Bell, Target } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
+import fieldStyles from "@/components/ui/field-control.module.css";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { NumberInput } from "@/components/ui/number-input";
+import textFieldStyles from "@/components/ui/text-field.module.css";
 import { useI18n } from "@/lib/i18n/context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-
-type TrackerCopy = Dictionary["jobApplicationTracker"];
 import type { UserPreferences } from "../types";
 import styles from "../tracker.module.css";
+
+type TrackerCopy = Dictionary["jobApplicationTracker"];
 
 interface SettingsModalProps {
   open: boolean;
@@ -20,12 +23,115 @@ interface SettingsModalProps {
   onSave: (patch: Partial<UserPreferences>) => void;
 }
 
+const FOLLOW_UP_PRESETS = ["7", "14", "21", "30"] as const;
+const WEEKLY_GOAL_PRESETS = ["3", "5", "10", "15"] as const;
+
 function validateIntegerRange(raw: string, min: number, max: number): number | null {
   const trimmed = raw.trim();
   if (!/^\d+$/.test(trimmed)) return null;
   const num = Number(trimmed);
   if (!Number.isSafeInteger(num) || num < min || num > max) return null;
   return num;
+}
+
+interface SettingFieldCardProps {
+  inputId: string;
+  icon: ReactNode;
+  toggleLabel: string;
+  enabled: boolean;
+  onToggle: (checked: boolean) => void;
+  fieldLabel: string;
+  min: number;
+  max: number;
+  value: string;
+  onChange: (value: string) => void;
+  unit: string;
+  presets: readonly string[];
+  presetSuffix?: string;
+  error: string;
+  showError: boolean;
+}
+
+function SettingFieldCard({
+  inputId,
+  icon,
+  toggleLabel,
+  enabled,
+  onToggle,
+  fieldLabel,
+  min,
+  max,
+  value,
+  onChange,
+  unit,
+  presets,
+  presetSuffix = "",
+  error,
+  showError,
+}: SettingFieldCardProps) {
+  return (
+    <section className={styles.settingCard} data-disabled={!enabled || undefined}>
+      <label className={styles.settingToggleRow}>
+        <Checkbox checked={enabled} onChange={(e) => onToggle(e.target.checked)} />
+        <span className={styles.settingToggleTitle}>
+          {icon}
+          <span>{toggleLabel}</span>
+        </span>
+      </label>
+
+      <div
+        className={`${fieldStyles.field} ${textFieldStyles.field} ${styles.settingFieldGroup}`}
+      >
+        <label className={fieldStyles.label} htmlFor={inputId}>
+          {fieldLabel}{" "}
+          <span className={styles.settingRangeHint}>
+            ({min}–{max})
+          </span>
+        </label>
+
+        <div className={styles.settingInputRow}>
+          <div className={styles.settingNumberWrap}>
+            <NumberInput
+              id={inputId}
+              min={min}
+              max={max}
+              step={1}
+              disabled={!enabled}
+              data-field-variant="compact"
+              aria-invalid={showError || undefined}
+              aria-describedby={showError ? `${inputId}-error` : undefined}
+              className={`${fieldStyles.control} ${styles.settingNumberInput}`}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
+            <span className={styles.settingUnit}>{unit}</span>
+          </div>
+
+          <div className={styles.settingPresets}>
+            {presets.map((preset) => (
+              <ActionButton
+                key={preset}
+                size="sm"
+                variant="ghost"
+                active={enabled && value.trim() === preset}
+                disabled={!enabled}
+                onClick={() => onChange(preset)}
+              >
+                {preset}
+                {presetSuffix}
+              </ActionButton>
+            ))}
+          </div>
+        </div>
+
+        {showError ? (
+          <p id={`${inputId}-error`} className={textFieldStyles.error} role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
 }
 
 export function SettingsModal({
@@ -36,6 +142,10 @@ export function SettingsModal({
   onSave,
 }: SettingsModalProps) {
   const { locale } = useI18n();
+  const formId = useId();
+  const daysId = useId();
+  const targetId = useId();
+
   const [followUpEnabled, setFollowUpEnabled] = useState(
     preferences.followUpRemindersEnabled
   );
@@ -52,17 +162,6 @@ export function SettingsModal({
     setWeeklyTarget(String(preferences.weeklyGoal.target));
     setSubmitted(false);
   }, [open, preferences]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   const parsedDays = validateIntegerRange(followUpDays, 1, 90);
   const parsedTarget = validateIntegerRange(weeklyTarget, 1, 100);
@@ -84,17 +183,30 @@ export function SettingsModal({
   const hasErrors = Boolean(daysError || targetError);
 
   return (
-    <div
-      className={`${styles.backdrop} ${styles.backdropCenter}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="settings-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      title={copy.settingsModal.title}
+      maxWidth={520}
+      footer={
+        <>
+          <ActionButton variant="secondary" onClick={onClose}>
+            {copy.form.cancel}
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            type="submit"
+            form={formId}
+            disabled={submitted && hasErrors}
+          >
+            {copy.settingsModal.save}
+          </ActionButton>
+        </>
+      }
     >
       <form
-        className={styles.modal}
+        id={formId}
+        className={styles.settingsForm}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -112,103 +224,41 @@ export function SettingsModal({
           onClose();
         }}
       >
-        <div className={styles.modalHeader}>
-          <h2 id="settings-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
-            {copy.settingsModal.title}
-          </h2>
-          <button
-            type="button"
-            className={styles.miniBtn}
-            onClick={onClose}
-            aria-label={copy.detail.close}
-          >
-            <X size={16} />
-          </button>
-        </div>
+        <SettingFieldCard
+          inputId={daysId}
+          icon={<Bell size={15} className={styles.settingIcon} aria-hidden="true" />}
+          toggleLabel={copy.settingsModal.followUpEnabled}
+          enabled={followUpEnabled}
+          onToggle={setFollowUpEnabled}
+          fieldLabel={copy.settingsModal.followUpDays}
+          min={1}
+          max={90}
+          value={followUpDays}
+          onChange={setFollowUpDays}
+          unit={locale === "id" ? "hari" : "days"}
+          presets={FOLLOW_UP_PRESETS}
+          presetSuffix={locale === "id" ? "h" : "d"}
+          error={daysError}
+          showError={Boolean(daysError && (submitted || followUpDays.trim() !== ""))}
+        />
 
-        <div className={styles.modalBody}>
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            <Checkbox
-              checked={followUpEnabled}
-              onChange={(e) => setFollowUpEnabled(e.target.checked)}
-            />
-            {copy.settingsModal.followUpEnabled}
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>{copy.settingsModal.followUpDays} (1–90)</span>
-            <NumberInput
-              min={1}
-              max={90}
-              step={1}
-              disabled={!followUpEnabled}
-              aria-invalid={Boolean(daysError && (submitted || followUpDays.trim() !== ""))}
-              className={styles.input}
-              value={followUpDays}
-              onChange={(e) => setFollowUpDays(e.target.value)}
-            />
-            {daysError && (submitted || followUpDays.trim() !== "") ? (
-              <span role="alert" style={{ fontSize: 11, color: "var(--error)" }}>
-                {daysError}
-              </span>
-            ) : null}
-          </label>
-
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            <Checkbox
-              checked={weeklyEnabled}
-              onChange={(e) => setWeeklyEnabled(e.target.checked)}
-            />
-            {copy.settingsModal.weeklyGoalEnabled}
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>
-              {copy.settingsModal.weeklyGoalTarget} (1–100)
-            </span>
-            <NumberInput
-              min={1}
-              max={100}
-              step={1}
-              disabled={!weeklyEnabled}
-              aria-invalid={Boolean(targetError && (submitted || weeklyTarget.trim() !== ""))}
-              className={styles.input}
-              value={weeklyTarget}
-              onChange={(e) => setWeeklyTarget(e.target.value)}
-            />
-            {targetError && (submitted || weeklyTarget.trim() !== "") ? (
-              <span role="alert" style={{ fontSize: 11, color: "var(--error)" }}>
-                {targetError}
-              </span>
-            ) : null}
-          </label>
-        </div>
-
-        <div className={styles.modalFooter}>
-          <ActionButton variant="secondary" onClick={onClose}>
-            {copy.form.cancel}
-          </ActionButton>
-          <ActionButton variant="primary" type="submit" disabled={submitted && hasErrors}>
-            {copy.settingsModal.save}
-          </ActionButton>
-        </div>
+        <SettingFieldCard
+          inputId={targetId}
+          icon={<Target size={15} className={styles.settingIcon} aria-hidden="true" />}
+          toggleLabel={copy.settingsModal.weeklyGoalEnabled}
+          enabled={weeklyEnabled}
+          onToggle={setWeeklyEnabled}
+          fieldLabel={copy.settingsModal.weeklyGoalTarget}
+          min={1}
+          max={100}
+          value={weeklyTarget}
+          onChange={setWeeklyTarget}
+          unit={locale === "id" ? "lamaran / minggu" : "apps / week"}
+          presets={WEEKLY_GOAL_PRESETS}
+          error={targetError}
+          showError={Boolean(targetError && (submitted || weeklyTarget.trim() !== ""))}
+        />
       </form>
-    </div>
+    </ModalDialog>
   );
 }

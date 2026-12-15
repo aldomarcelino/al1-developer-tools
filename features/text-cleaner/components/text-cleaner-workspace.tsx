@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolText } from "@/hooks/use-tool-file";
 import { TextAreaField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
 import {
@@ -10,7 +11,7 @@ import {
   Copy,
   Download,
   RotateCcw,
-  Sparkles,
+  FileText,
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -106,6 +107,8 @@ export function TextCleanerWorkspace() {
         ? copy.added.replace("{count}", format(Math.abs(charDiff)))
         : copy.same;
 
+  useToolText("text-cleaner", setText);
+
   return (
     <div className={`workspace-page page-width utility-tool ${styles.scope}`}>
       <ToolHeader
@@ -160,7 +163,7 @@ export function TextCleanerWorkspace() {
               showSnackbar(copy.exampleLoaded, "success");
             }}
           >
-            <Sparkles size={14} strokeWidth={1.8} />
+            <FileText size={14} strokeWidth={1.8} />
             {copy.example}
           </ActionButton>
           <ActionButton

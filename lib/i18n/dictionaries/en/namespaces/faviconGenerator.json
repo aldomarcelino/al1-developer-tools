@@ -26,7 +26,7 @@
   "copied": "Copied",
   "livePreviews": "Live Previews",
   "browserTabPreview": "Browser Tab Preview",
-  "tabTitle": "{name} — Home",
+  "tabTitle": "{name} | Home",
   "downloadZip": "Download Favicon ZIP",
   "reset": "Reset",
   "resetDone": "Reset icon settings to default.",

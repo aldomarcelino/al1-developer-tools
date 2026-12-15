@@ -81,20 +81,21 @@ export function HeroArtwork() {
   return (
     <div
       className={styles.art}
+      data-mascot-zone="hero-art"
       aria-hidden="true"
       onPointerEnter={startMotion}
       onPointerMove={updatePointer}
       onPointerLeave={(event) => resetArtwork(event.currentTarget)}
       onPointerCancel={(event) => resetArtwork(event.currentTarget)}
     >
-      <div className={styles.artGrid}>
+      <div className={styles.artGrid} data-mascot-zone="hero-art-grid">
         <span className={styles.artEdgeRing} />
-        <span className={styles.artEdgeArc} />
+        <span className={styles.artEdgeArc} data-mascot-shape="lime-arc" />
         <span className={styles.artEdgeDot} />
         <div className={styles.artScene}>
           <span className={styles.artRing} />
-          <span className={styles.artCapsule} />
-          <span className={styles.artArc} />
+          <span className={styles.artCapsule} data-mascot-shape="capsule" />
+          <span className={styles.artArc} data-mascot-shape="green-arc" />
           <span className={styles.artSpark} />
         </div>
       </div>

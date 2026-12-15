@@ -1,5 +1,7 @@
 "use client";
 
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { formatMessage } from "@/lib/i18n/format-message";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Aperture,
@@ -43,6 +45,7 @@ type LoadedPhoto = {
 export function ExifWorkspace() {
   const { t } = useI18n();
   const copy = t.exifViewerRemover;
+  const modifier = useShortcutModifier();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [photo, setPhoto] = useState<LoadedPhoto | null>(null);
@@ -158,7 +161,7 @@ export function ExifWorkspace() {
 
   const handlePasteButton = async () => {
     if (!navigator.clipboard?.read) {
-      showSnackbar(copy.clipboardDeniedError, "error");
+      showSnackbar(formatMessage(copy.clipboardDeniedError, { modifier }), "error");
       return;
     }
     try {
@@ -174,7 +177,7 @@ export function ExifWorkspace() {
       }
       showSnackbar(copy.clipboardEmptyError, "error");
     } catch {
-      showSnackbar(copy.clipboardDeniedError, "error");
+      showSnackbar(formatMessage(copy.clipboardDeniedError, { modifier }), "error");
     }
   };
 
@@ -281,7 +284,7 @@ export function ExifWorkspace() {
             variant="stacked"
             iconTone="lime"
             fileKind="image"
-            title={copy.dropTitle}
+            title={formatMessage(copy.dropTitle, { modifier })}
             description={copy.dropDescription}
             hint={copy.dropHint}
             accept=".jpg,.jpeg,image/jpeg"

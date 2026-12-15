@@ -26,3 +26,36 @@ export function useToolFile(
     };
   }, [target]);
 }
+
+export function useToolText(target: FileRouteTarget, onText: (text: string) => void) {
+  useToolFile(target, (file) => {
+    void file.text().then(onText, () => {
+      // Leave the editor available for manual entry if the local file is no longer readable.
+    });
+  });
+}
+
+/** Pass a local file to a conditional panel without re-reading it on remount. */
+export function stageToolFile(file: File, mode?: FileRouteMode) {
+  let pending: { file: File; mode: FileRouteMode } | undefined = { file, mode };
+  return {
+    take() {
+      const value = pending;
+      pending = undefined;
+      return value;
+    },
+  };
+}
+
+export type StagedToolFile = ReturnType<typeof stageToolFile>;
+
+export function useStagedToolFile(
+  staged: StagedToolFile | undefined,
+  onFile: (file: File, mode: FileRouteMode) => void
+) {
+  const receive = useEffectEvent(onFile);
+  useEffect(() => {
+    const pending = staged?.take();
+    if (pending) receive(pending.file, pending.mode);
+  }, [staged]);
+}

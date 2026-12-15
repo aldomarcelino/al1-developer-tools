@@ -11,16 +11,15 @@ export function ToolSearchTrigger({ className }: { className: string }) {
   const setSearchOpen = useContext(ToolSearchContext);
   const modifier = useShortcutModifier();
   const { t } = useI18n();
-  const label = `${t.nav.searchToolsShortcut} (${modifier}+K)`;
 
   return (
     <button
       type="button"
       className={`tool-search-trigger ${className}`}
       onClick={() => setSearchOpen?.(true)}
-      aria-label={label}
+      aria-label={t.nav.searchToolsShortcut}
       aria-haspopup="dialog"
-      title={label}
+      aria-keyshortcuts={modifier === "⌘" ? "Meta+K" : "Control+K"}
     >
       <Search size={15} aria-hidden="true" />
       <span className="search-trigger-text">{t.nav.search}</span>

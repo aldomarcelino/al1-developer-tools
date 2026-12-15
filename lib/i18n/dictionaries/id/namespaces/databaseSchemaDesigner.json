@@ -33,7 +33,7 @@
     "ariaLabel": "Mulai Desainer Skema Database",
     "eyebrow": "Desainer Skema Database",
     "title": "Rancang database Anda secara visual.",
-    "subtitle": "Buat tabel, hubungkan relasi, validasi skema, dan hasilkan SQL siap produksi dalam satu ruang kerja — langsung di browser.",
+    "subtitle": "Rancang database di browser. Buat tabel, tentukan relasi, validasi skema, dan ekspor SQL.",
     "createBlank": "Buat Skema Kosong",
     "startTemplate": "Mulai dari Template",
     "importSqlDbml": "Impor SQL / DBML",

@@ -51,7 +51,10 @@
     "sessionDuplicated": "Sesi kelas diduplikasi.",
     "sessionRemoved": "Sesi kelas dihapus.",
     "subjectRemoved": "Mata kuliah dan sesinya dihapus.",
-    "allDeleted": "Semua data jadwal lokal dihapus."
+    "allDeleted": "Semua data jadwal lokal dihapus.",
+    "editorTitle": "Editor jadwal",
+    "saveFailed": "Browser gagal menyimpan jadwal. Ekspor cadangan untuk menyimpan perubahan.",
+    "savedClass": "Kelas disimpan."
   },
   "editor": {
     "editAria": "Edit sesi kelas",
@@ -76,7 +79,7 @@
     "addSessionSuffix": "(Tambah sesi)",
     "subjectNameRequired": "Nama Mata Pelajaran *",
     "courseNameRequired": "Nama Mata Kuliah / Pelajaran *",
-    "namePlaceholder": "mis. Pemrograman Web",
+    "namePlaceholder": "mis. Penulisan Akademik",
     "day": "Hari",
     "startTime": "Jam Mulai",
     "endTime": "Jam Selesai",
@@ -85,12 +88,12 @@
     "additionalDetails": "Detail Tambahan",
     "additionalDesc": "Ruangan, dosen, SKS, tipe kelas, dan catatan",
     "room": "Ruangan",
-    "roomPlaceholder": "mis. Lab R.301",
+    "roomPlaceholder": "mis. Ruang 301",
     "teacher": "Guru",
     "lecturer": "Dosen / Pengajar",
     "lecturerPlaceholder": "mis. Dr. Rina Kusuma",
     "courseCode": "Kode Mata Kuliah",
-    "courseCodePlaceholder": "mis. IF204",
+    "courseCodePlaceholder": "mis. UNI101",
     "credits": "Kredit / SKS",
     "classType": "Tipe Kelas",
     "classGroup": "Kelas / Rombel",
@@ -169,7 +172,7 @@
     "noSubjectsAdded": "Belum ada mata kuliah ditambahkan.",
     "noSessionsScheduled": "Belum ada sesi terjadwal",
     "sksDot": "{credits} SKS · ",
-    "todayTitle": "Hari Ini ({day}) — Jadwal Mingguan",
+    "todayTitle": "Jadwal berulang hari ini ({day})",
     "noClassesToday": "Tidak ada kelas terjadwal untuk hari {day}!",
     "upcomingSuffix": "· Berikutnya",
     "insightsTitle": "Ringkasan Akademik, Beban & Waktu Kosong",
@@ -192,7 +195,16 @@
     "colClassHours": "Jam Kelas",
     "colLongestBreak": "Jeda Terlama",
     "colConflicts": "Bentrok",
-    "daysCount": "{count} hari"
+    "daysCount": "{count} hari",
+    "conflictMessages": {
+      "overlap": "{first} bentrok dengan {second} pada {day}, {start}–{end}.",
+      "retained_overlap": "{first} dan {second} diizinkan bertumpuk pada {day}, {start}–{end}.",
+      "invalid_time": "Waktu {first} pada {day} tidak valid, {start}–{end}.",
+      "duplicate": "Sesi {first} ganda pada {day} pukul {start}.",
+      "out_of_range": "{first} ({start}–{end}) di luar jam tampilan ({visibleStart}–{visibleEnd}).",
+      "short_break": "Jeda antara {first} dan {second} pada {day} hanya {gap} menit. Jeda minimum yang diatur adalah {minimum} menit."
+    },
+    "creditCount": "{credits} SKS"
   },
   "designer": {
     "panelAria": "Kustomisasi visual jadwal",
@@ -229,7 +241,50 @@
     "visSummary": "Ringkasan Akademik",
     "previewAria": "Pratinjau langsung desain jadwal",
     "livePreviewTitle": "Pratinjau Visual Langsung",
-    "summaryLine": "{subjects} Matkul · {credits} SKS · {duration}/mgg"
+    "summaryLine": "{subjects} Matkul · {credits} SKS · {duration}/mgg",
+    "resetDone": "Pengaturan desain direset.",
+    "templates": {
+      "geometric-pop": {
+        "name": "Geometri Cerah",
+        "tagline": "Garis tegas, blok warna, dan aksen lingkaran"
+      },
+      "minimal-grid": {
+        "name": "Kisi Minimalis",
+        "tagline": "Garis tipis dengan ruang yang lapang"
+      },
+      "bold-editorial": {
+        "name": "Editorial Tebal",
+        "tagline": "Tipografi majalah dan kontras tinggi"
+      },
+      "soft-pastel": {
+        "name": "Pastel Lembut",
+        "tagline": "Palet pastel dengan sudut membulat"
+      },
+      "retro-campus": {
+        "name": "Kampus Retro",
+        "tagline": "Nuansa retro dengan tipografi monospace"
+      },
+      "monochrome": {
+        "name": "Monokrom",
+        "tagline": "Hitam dan putih dengan kontras tajam"
+      },
+      "dark-academic": {
+        "name": "Akademik Gelap",
+        "tagline": "Latar gelap dengan aksen hijau limau"
+      },
+      "color-block": {
+        "name": "Blok Warna",
+        "tagline": "Bidang warna penuh tanpa garis tepi"
+      },
+      "bento-schedule": {
+        "name": "Jadwal Bento",
+        "tagline": "Kartu modular dengan sudut membulat"
+      },
+      "clean-professional": {
+        "name": "Profesional Rapi",
+        "tagline": "Kisi rapi untuk pengajar dan tim"
+      }
+    }
   },
   "exportStudio": {
     "tabsAria": "Studio Ekspor & Impor",
@@ -315,7 +370,35 @@
     "msgRestoredJson": "{count} jadwal dipulihkan dari cadangan JSON.",
     "msgTextCopied": "Jadwal terformat disalin ke clipboard.",
     "msgNoValidRows": "Tidak ada baris valid untuk diimpor.",
-    "msgImportedSessions": "{count} sesi kelas berhasil diimpor."
+    "msgImportedSessions": "{count} sesi kelas berhasil diimpor.",
+    "presets": {
+      "mobile-1080x1920": "Ponsel HD (1080 × 1920)",
+      "mobile-1080x2400": "Android Tinggi (1080 × 2400)",
+      "mobile-1170x2532": "iPhone Pro (1170 × 2532)",
+      "mobile-1440x3200": "Ponsel QHD+ (1440 × 3200)",
+      "desktop-1920x1080": "Desktop FHD (1920 × 1080)",
+      "desktop-2560x1440": "Desktop QHD (2560 × 1440)",
+      "desktop-3840x2160": "Desktop 4K (3840 × 2160)",
+      "tablet-2048x2732": "iPad Pro (2048 × 2732)",
+      "social-story": "Instagram Story (1080 × 1920)",
+      "social-square": "Posting Persegi (1080 × 1080)",
+      "social-portrait": "Posting Potret (1080 × 1350)",
+      "custom": "Ukuran Kustom"
+    },
+    "manualExample": "Senin, 08:00, 10:00, Penulisan Akademik, Ruang 301\nKamis, 11:00-13:00, Praktik Komunikasi, Ruang 105",
+    "noImportRows": "Masukkan minimal satu baris untuk dipratinjau.",
+    "fileReadFailed": "File tidak dapat dibaca.",
+    "backupInvalid": "File ini tidak berisi cadangan jadwal yang valid.",
+    "csvEmpty": "File CSV ini tidak memiliki baris data.",
+    "csvLoaded": "CSV dimuat. Periksa baris di bawah sebelum mengimpor.",
+    "msgFileDownloaded": "File diunduh.",
+    "errCalendarPeriod": "Atur tanggal mulai dan akhir periode akademik yang valid sebelum mengekspor.",
+    "invalidDay": "Hari tidak valid",
+    "invalidStart": "Jam mulai tidak valid",
+    "invalidEnd": "Jam selesai tidak valid",
+    "missingCourse": "Nama kelas belum diisi",
+    "backgroundRemoved": "Gambar latar dihapus.",
+    "freeDay": "Hari kosong"
   },
   "guide": {
     "ariaLabel": "Panduan Jadwal & FAQ",
@@ -352,5 +435,31 @@
     "q6BodyMid": " atau perkecil ukuran file unggahan dengan ",
     "q6Link2": "Kompresor Gambar",
     "q6BodyEnd": "."
+  },
+  "landing": {
+    "title": "Pembuat Jadwal Kelas",
+    "description": "Atur jadwal sekolah atau kuliah, cek bentrok kelas, dan jadikan jadwalmu wallpaper ponsel.",
+    "resume": "Lanjut mengedit",
+    "tryExample": "Coba contoh",
+    "create": "Buat jadwal",
+    "templates": "Pilih template",
+    "import": "Impor jadwal",
+    "preview": "Contoh jadwal kelas",
+    "example": {
+      "name": "Semester 1 · Mata Kuliah Umum",
+      "institution": "Universitas Nusantara",
+      "semester": "Ganjil 2026/2027",
+      "courses": [
+        "Penulisan Akademik",
+        "Psikologi Umum",
+        "Seni Rupa",
+        "Studi Lingkungan",
+        "Praktik Komunikasi"
+      ]
+    }
+  },
+  "durationUnits": {
+    "hour": " jam",
+    "minute": " mnt"
   }
 }

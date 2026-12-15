@@ -57,8 +57,8 @@ import {
   richTextToPlainText,
   validateRichDocument,
   type NoteRichDocument,
-} from "@/features/notes/lib/note-rich-text";
-import type { Note } from "@/features/notes/lib/notes";
+} from "@/lib/notes/note-rich-text";
+import type { Note } from "@/lib/notes/notes";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {

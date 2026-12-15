@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -7,7 +8,7 @@ import {
   Redo2,
   Upload,
   Download,
-  Sparkles,
+  Network,
   AlertTriangle,
   CheckCircle2,
   Maximize,
@@ -81,6 +82,12 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
 
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("database-schema-designer", (file) => {
+    setStagedFile(stageToolFile(file));
+    setImportOpen(true);
+  });
+
   const [exportOpen, setExportOpen] = useState(false);
   const [validationOpen, setValidationOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -720,7 +727,7 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
                 title={copy.autoLayout}
                 aria-label={copy.autoLayout}
               >
-                <Sparkles size={14} />
+                <Network size={14} />
                 <span className={s.hideOnNarrow}>{copy.layoutBtn}</span>
               </ActionButton>
               <ActionButton
@@ -973,6 +980,7 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
       />
 
       <ImportModal
+        stagedFile={stagedFile}
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onApplyImport={(res, mode) => {

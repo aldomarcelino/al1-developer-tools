@@ -28,7 +28,11 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 type TrackerCopy = Dictionary["jobApplicationTracker"];
 import { parseLocalDate } from "../lib/attention";
 import { generateIcsCalendar } from "../lib/import-export";
-import { getCompanyAvatarColor, getCompanyInitials, inferEventCategory } from "../lib/model";
+import {
+  getCompanyAvatarColor,
+  getCompanyInitials,
+  inferEventCategory,
+} from "../lib/model";
 import {
   APPLICATION_STAGES,
   OFFER_DECISIONS,
@@ -120,7 +124,9 @@ export function ApplicationDetailDrawer({
 
   if (!application) return null;
 
-  const sortedHistory = [...history].sort((a, b) => a.changedAt.localeCompare(b.changedAt));
+  const sortedHistory = [...history].sort((a, b) =>
+    a.changedAt.localeCompare(b.changedAt)
+  );
   const sortedEvents = [...events].sort((a, b) => a.dateTime.localeCompare(b.dateTime));
 
   const formatDateTime = (iso: string) => {
@@ -163,7 +169,12 @@ export function ApplicationDetailDrawer({
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={application.companyName}>
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={application.companyName}
+    >
       <aside className={styles.drawer}>
         <header className={styles.modalHeader}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
@@ -228,7 +239,11 @@ export function ApplicationDetailDrawer({
                 <ExternalLink size={12} /> {copy.detail.openUrl}
               </a>
             )}
-            <button type="button" className={styles.miniBtn} onClick={() => onEdit(application)}>
+            <button
+              type="button"
+              className={styles.miniBtn}
+              onClick={() => onEdit(application)}
+            >
               <Edit3 size={12} /> {copy.board.edit}
             </button>
             <button
@@ -275,7 +290,7 @@ export function ApplicationDetailDrawer({
                   <strong>
                     {application.employmentType
                       ? copy.employmentTypes[application.employmentType]
-                      : "—"}
+                      : "-"}
                   </strong>
                 </div>
                 <div className={styles.metricBox}>
@@ -283,30 +298,34 @@ export function ApplicationDetailDrawer({
                   <strong>
                     {application.workArrangement
                       ? copy.workArrangements[application.workArrangement]
-                      : "—"}
+                      : "-"}
                   </strong>
                 </div>
                 <div className={styles.metricBox}>
                   <span className={styles.statLabel}>{copy.form.location}</span>
-                  <strong>{application.location || "—"}</strong>
+                  <strong>{application.location || "-"}</strong>
                 </div>
                 <div className={styles.metricBox}>
                   <span className={styles.statLabel}>{copy.form.source}</span>
                   <strong>
-                    {application.source ? copy.sources[application.source] : "—"}
+                    {application.source ? copy.sources[application.source] : "-"}
                   </strong>
                 </div>
                 <div className={styles.metricBox}>
                   <span className={styles.statLabel}>{copy.form.appliedDate}</span>
                   <strong>
-                    {application.appliedDate ? formatDateTime(application.appliedDate) : "—"}
+                    {application.appliedDate
+                      ? formatDateTime(application.appliedDate)
+                      : "-"}
                   </strong>
                 </div>
                 <div className={styles.metricBox}>
                   <span className={styles.statLabel}>{copy.form.recruiterName}</span>
                   <strong>
-                    {application.recruiterName || "—"}
-                    {application.recruiterContact ? ` (${application.recruiterContact})` : ""}
+                    {application.recruiterName || "-"}
+                    {application.recruiterContact
+                      ? ` (${application.recruiterContact})`
+                      : ""}
                   </strong>
                 </div>
               </div>
@@ -326,7 +345,14 @@ export function ApplicationDetailDrawer({
                   <h3 style={{ fontSize: 13, fontWeight: 800, margin: "0 0 6px" }}>
                     {copy.form.jobDescription}
                   </h3>
-                  <p style={{ margin: 0, fontSize: 13, whiteSpace: "pre-wrap", color: "var(--muted)" }}>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 13,
+                      whiteSpace: "pre-wrap",
+                      color: "var(--muted)",
+                    }}
+                  >
                     {application.jobDescription}
                   </p>
                 </div>
@@ -337,7 +363,11 @@ export function ApplicationDetailDrawer({
           {tab === "timeline" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <ActionButton size="sm" variant="secondary" onClick={() => setAddingHist((a) => !a)}>
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setAddingHist((a) => !a)}
+                >
                   <Plus size={14} /> {copy.detail.addManualEvent}
                 </ActionButton>
               </div>
@@ -394,7 +424,10 @@ export function ApplicationDetailDrawer({
                     label={copy.form.notes}
                     fieldClassName={`${styles.field} ${styles.fieldFull}`}
                   />
-                  <div className={styles.fieldFull} style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                  <div
+                    className={styles.fieldFull}
+                    style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
+                  >
                     <ActionButton size="sm" variant="primary" type="submit">
                       {copy.form.save}
                     </ActionButton>
@@ -406,10 +439,16 @@ export function ApplicationDetailDrawer({
                 {sortedHistory.map((item) => (
                   <div key={item.id} className={styles.timelineItem}>
                     <span className={styles.timelineNode} />
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                    <div
+                      style={{ display: "flex", justifyContent: "space-between", gap: 8 }}
+                    >
                       <div>
-                        <strong style={{ fontSize: 13 }}>{copy.stages[item.toStage]}</strong>
-                        <div className={styles.attentionMeta}>{formatDateTime(item.changedAt)}</div>
+                        <strong style={{ fontSize: 13 }}>
+                          {copy.stages[item.toStage]}
+                        </strong>
+                        <div className={styles.attentionMeta}>
+                          {formatDateTime(item.changedAt)}
+                        </div>
                         {item.note && (
                           <div style={{ fontSize: 12, marginTop: 4 }}>{item.note}</div>
                         )}
@@ -434,7 +473,11 @@ export function ApplicationDetailDrawer({
           {tab === "events" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <ActionButton size="sm" variant="primary" onClick={() => setAddingEvent((a) => !a)}>
+                <ActionButton
+                  size="sm"
+                  variant="primary"
+                  onClick={() => setAddingEvent((a) => !a)}
+                >
                   <CalendarPlus size={14} /> {copy.detail.addScheduleEvent}
                 </ActionButton>
               </div>
@@ -450,7 +493,9 @@ export function ApplicationDetailDrawer({
                       type: evtType,
                       category: inferEventCategory(evtType),
                       dateTime: new Date(evtDate).toISOString(),
-                      deadline: evtDeadline ? new Date(evtDeadline).toISOString() : undefined,
+                      deadline: evtDeadline
+                        ? new Date(evtDeadline).toISOString()
+                        : undefined,
                       locationOrUrl: evtLocation.trim() || undefined,
                       interviewer: evtInterviewer.trim() || undefined,
                       prepNotes: evtPrep.trim() || undefined,
@@ -534,7 +579,10 @@ export function ApplicationDetailDrawer({
                     label={copy.detail.prepNotes}
                     fieldClassName={`${styles.field} ${styles.fieldFull}`}
                   />
-                  <div className={styles.fieldFull} style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                  <div
+                    className={styles.fieldFull}
+                    style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
+                  >
                     <ActionButton size="sm" variant="primary" type="submit">
                       {copy.form.save}
                     </ActionButton>
@@ -558,7 +606,9 @@ export function ApplicationDetailDrawer({
                           <div className={styles.attentionMeta}>{evt.locationOrUrl}</div>
                         )}
                         {evt.prepNotes && (
-                          <p style={{ margin: "6px 0 0", fontSize: 12 }}>{evt.prepNotes}</p>
+                          <p style={{ margin: "6px 0 0", fontSize: 12 }}>
+                            {evt.prepNotes}
+                          </p>
                         )}
                       </div>
                       <button
@@ -579,7 +629,9 @@ export function ApplicationDetailDrawer({
                         }
                       >
                         <CheckCircle2 size={12} />
-                        {evt.completed ? copy.calendar.completed : copy.detail.markCompleted}
+                        {evt.completed
+                          ? copy.calendar.completed
+                          : copy.detail.markCompleted}
                       </button>
                       <button
                         type="button"
@@ -714,8 +766,11 @@ export function ApplicationDetailDrawer({
                 className={styles.input}
                 value={currentOffer.currency}
                 onChange={(e) =>
-                    onUpdateOffer(application.id, { ...currentOffer, currency: e.target.value })
-                  }
+                  onUpdateOffer(application.id, {
+                    ...currentOffer,
+                    currency: e.target.value,
+                  })
+                }
                 label={copy.form.currency}
                 fieldClassName={styles.field}
               />
@@ -783,8 +838,11 @@ export function ApplicationDetailDrawer({
                 className={styles.textarea}
                 value={currentOffer.benefits ?? ""}
                 onChange={(e) =>
-                    onUpdateOffer(application.id, { ...currentOffer, benefits: e.target.value })
-                  }
+                  onUpdateOffer(application.id, {
+                    ...currentOffer,
+                    benefits: e.target.value,
+                  })
+                }
                 label={copy.detail.offerBenefits}
                 fieldClassName={`${styles.field} ${styles.fieldFull}`}
               />
@@ -793,11 +851,11 @@ export function ApplicationDetailDrawer({
                 className={styles.textarea}
                 value={currentOffer.negotiationNotes ?? ""}
                 onChange={(e) =>
-                    onUpdateOffer(application.id, {
-                      ...currentOffer,
-                      negotiationNotes: e.target.value,
-                    })
-                  }
+                  onUpdateOffer(application.id, {
+                    ...currentOffer,
+                    negotiationNotes: e.target.value,
+                  })
+                }
                 label={copy.detail.offerNegotiation}
                 fieldClassName={`${styles.field} ${styles.fieldFull}`}
               />

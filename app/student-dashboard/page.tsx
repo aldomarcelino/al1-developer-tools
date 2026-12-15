@@ -7,8 +7,8 @@ export async function generateMetadata() {
   const { locale } = await getRequestLocale();
   const title =
     locale === "id"
-      ? "Dashboard Mahasiswa — Jadwal, Tugas & Progres Akademik"
-      : "Student Dashboard — Classes, Deadlines & Academic Progress";
+      ? "Dashboard Mahasiswa: Jadwal, Tugas & Progres Akademik"
+      : "Student Dashboard: Classes, Deadlines & Academic Progress";
   const description =
     locale === "id"
       ? "Ringkasan akademik terpadu untuk mahasiswa: jadwal kuliah hari ini, prioritas tugas, tenggat ujian, dan progres SKS/IPK langsung di browser."

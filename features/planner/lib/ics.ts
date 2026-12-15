@@ -49,9 +49,7 @@ function toRrule(rule: RecurrenceRule): string | null {
         rule.byWeekdays && rule.byWeekdays.length > 0
           ? rule.byWeekdays.map((d) => wdNames[d]).join(",")
           : "";
-      parts.push(
-        `FREQ=WEEKLY;INTERVAL=${rule.interval}${days ? `;BYDAY=${days}` : ""}`
-      );
+      parts.push(`FREQ=WEEKLY;INTERVAL=${rule.interval}${days ? `;BYDAY=${days}` : ""}`);
       break;
     }
     case "monthly":
@@ -105,7 +103,10 @@ export function exportOccurrencesToIcs(
   return lines.join("\r\n");
 }
 
-export function exportBlocksToIcs(blocks: TimeBlock[], calendarName = "Ramupod Planner"): string {
+export function exportBlocksToIcs(
+  blocks: TimeBlock[],
+  calendarName = "Ramupod Planner"
+): string {
   const nowStamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const lines: string[] = [
     "BEGIN:VCALENDAR",
@@ -123,7 +124,9 @@ export function exportBlocksToIcs(blocks: TimeBlock[], calendarName = "Ramupod P
       lines.push(`DTSTART;VALUE=DATE:${toIcsDate(blk.date)}`);
       lines.push(`DTEND;VALUE=DATE:${toIcsDate(addDays(blk.date, 1))}`);
     } else {
-      lines.push(`DTSTART;TZID=${blk.timeZone}:${toIcsDateTime(blk.date, blk.startMinutes)}`);
+      lines.push(
+        `DTSTART;TZID=${blk.timeZone}:${toIcsDateTime(blk.date, blk.startMinutes)}`
+      );
       lines.push(`DTEND;TZID=${blk.timeZone}:${toIcsDateTime(blk.date, blk.endMinutes)}`);
     }
     lines.push(`SUMMARY:${escapeIcsText(blk.title)}`);
@@ -165,7 +168,10 @@ function unfoldIcsLines(raw: string): string[] {
   return unfolded;
 }
 
-function parseIcsDateTime(value: string, tzid?: string): {
+function parseIcsDateTime(
+  value: string,
+  tzid?: string
+): {
   date: string;
   minutes: number | null;
   allDay: boolean;
@@ -224,8 +230,17 @@ function parseRrule(raw: string): RecurrenceRule | null {
   const freqRaw = kv.get("FREQ");
   if (!freqRaw) return null;
   const interval = Math.max(1, parseInt(kv.get("INTERVAL") ?? "1", 10) || 1);
-  const wdMap: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
-  const byDay = kv.get("BYDAY")
+  const wdMap: Record<string, number> = {
+    SU: 0,
+    MO: 1,
+    TU: 2,
+    WE: 3,
+    TH: 4,
+    FR: 5,
+    SA: 6,
+  };
+  const byDay = kv
+    .get("BYDAY")
     ?.split(",")
     .map((d) => wdMap[d.trim()])
     .filter((d) => typeof d === "number");
@@ -291,7 +306,9 @@ export function parseIcsPreview(
     }
     if (line === "END:VEVENT") {
       inEvent = false;
-      const summary = cur.SUMMARY?.value ? unescapeIcsText(cur.SUMMARY.value) : "Imported event";
+      const summary = cur.SUMMARY?.value
+        ? unescapeIcsText(cur.SUMMARY.value)
+        : "Imported event";
       const dtStartRaw = cur.DTSTART;
       if (dtStartRaw) {
         const parsedStart = parseIcsDateTime(dtStartRaw.value, dtStartRaw.params.TZID);
@@ -303,7 +320,12 @@ export function parseIcsPreview(
           let endMinutes = parsedStart.allDay
             ? null
             : (parsedEnd?.minutes ?? (parsedStart.minutes ?? 540) + 60);
-          if (!parsedStart.allDay && endMinutes !== null && parsedStart.minutes !== null && endMinutes <= parsedStart.minutes) {
+          if (
+            !parsedStart.allDay &&
+            endMinutes !== null &&
+            parsedStart.minutes !== null &&
+            endMinutes <= parsedStart.minutes
+          ) {
             endMinutes = Math.min(1440, parsedStart.minutes + 60);
           }
 

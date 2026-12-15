@@ -235,7 +235,7 @@ export function SemesterCard({
             data-tone={semester.status === "planned" ? "lilac" : "mint"}
           >
             IPS:{" "}
-            {metrics.gpa !== null ? formatGpa(metrics.gpa, locale, 2) : "—"} ·{" "}
+            {metrics.gpa !== null ? formatGpa(metrics.gpa, locale, 2) : "-"} ·{" "}
             {metrics.gpaBearingCredits} SKS
           </span>
           <ActionButton
@@ -415,7 +415,7 @@ export function SemesterCard({
                           <span className={styles.coursePoints}>
                             {outcome.gpaBearing
                               ? formatGpa(course.credits * outcome.points, locale, 2)
-                              : "—"}
+                              : "-"}
                           </span>
                           <div className={styles.courseActions}>
                             <ActionButton

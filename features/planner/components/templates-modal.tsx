@@ -1,8 +1,10 @@
 "use client";
 
+import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { useState } from "react";
-import { LayoutTemplate, X } from "lucide-react";
+import { LayoutTemplate } from "lucide-react";
 import type { PlannerMessages } from "../lib/labels";
 import { PLANNER_TEMPLATES, type PlannerTemplateDef } from "../lib/templates";
 import styles from "../styles.module.css";
@@ -22,44 +24,20 @@ export function TemplatesModal({
   const [mode, setMode] = useState<"merge" | "replace">("merge");
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.plannerTemplates}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={960}
+      ariaLabel={t.plannerTemplates}
+      title={
+        <span className={styles.sidebarTitleWithIcon}>
+          <LayoutTemplate size={18} color="var(--palette-orange)" aria-hidden="true" />
+          {t.plannerTemplateGallery}
+        </span>
+      }
     >
-      <div className={`${styles.modalCard} ${styles.modalWide}`}>
-        <div className={styles.sectionHeader}>
-          <h2
-            style={{
-              margin: 0,
-              fontSize: "1.15rem",
-              fontWeight: 800,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <LayoutTemplate size={18} color="var(--palette-orange)" />
-            {t.plannerTemplateGallery}
-          </h2>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onClose}
-            aria-label={t.close}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))",
-            gap: 12,
-          }}
-        >
+      <div className={styles.modalBodyStack}>
+        <div className={styles.templateGrid}>
           {PLANNER_TEMPLATES.map((tpl) => {
             const isSelected = selected?.id === tpl.id;
             const { name, description, highlights } = t.templateCards[tpl.id];
@@ -67,47 +45,21 @@ export function TemplatesModal({
               <button
                 key={tpl.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelected(tpl)}
-                style={{
-                  textAlign: "left",
-                  padding: 14,
-                  borderRadius: 16,
-                  border: isSelected ? "2px solid var(--ink)" : "1px solid var(--border)",
-                  background: isSelected
-                    ? "var(--control-hover-bg)"
-                    : "var(--surface-inset)",
-                  color: "inherit",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                }}
+                className={`${styles.templateCard} ${
+                  isSelected ? styles.templateCardSelected : ""
+                }`}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div className={styles.templateCardHeader}>
                   <span
-                    style={{
-                      width: 14,
-                      height: 14,
-                      borderRadius: 5,
-                      background: tpl.accentColor,
-                      border: "1px solid var(--border-strong)",
-                    }}
+                    className={styles.templateSwatch}
+                    style={{ background: tpl.accentColor }}
                   />
-                  <strong style={{ fontSize: "0.94rem" }}>
-                    {name}
-                  </strong>
+                  <strong className={styles.templateCardTitle}>{name}</strong>
                 </div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "0.8rem",
-                    color: "var(--muted)",
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {description}
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                <p className={styles.templateCardDesc}>{description}</p>
+                <div className={styles.templateTags}>
                   {highlights.map((h) => (
                     <span key={h} className={styles.badge}>
                       {h}
@@ -120,19 +72,7 @@ export function TemplatesModal({
         </div>
 
         {selected && (
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 14,
-              border: "1.5px solid var(--border-strong)",
-              background: "var(--surface-inset)",
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
-          >
+          <div className={styles.templateApplyBar}>
             <div className={styles.label}>
               <strong>
                 {t.apply}: {t.templateCards[selected.id].name}
@@ -155,19 +95,19 @@ export function TemplatesModal({
                 />
               )}
             </div>
-            <button
-              type="button"
-              className={styles.primaryBtn}
+            <ActionButton
+              variant="primary"
+              size="sm"
               onClick={() => {
                 onApplyTemplate(selected, hasExistingData ? mode : "replace");
                 onClose();
               }}
             >
               {t.confirmApply}
-            </button>
+            </ActionButton>
           </div>
         )}
       </div>
-    </div>
+    </ModalDialog>
   );
 }

@@ -8,7 +8,6 @@ import {
   Check,
   Copy,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -340,7 +339,7 @@ export function DateWorkspace() {
                 showSnackbar(copy.exampleMsg, "info");
               }}
             >
-              <Sparkles size={14} /> {copy.tryExample}
+              <CalendarDays size={14} /> {copy.tryExample}
             </ActionButton>
 
             <ActionButton

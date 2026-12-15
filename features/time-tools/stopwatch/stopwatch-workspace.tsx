@@ -95,10 +95,10 @@ export function StopwatchWorkspace() {
     const text = stopwatch.laps
       .map(
         (l) =>
-          `Lap ${l.lapNumber}${l.label ? ` (${l.label})` : ""} — ${formatStopwatchMs(
+          `Lap ${l.lapNumber}${l.label ? ` (${l.label})` : ""}: ${formatStopwatchMs(
             l.splitMs,
             settings.stopwatchCentiseconds
-          )} — Total ${formatStopwatchMs(l.totalMs, settings.stopwatchCentiseconds)}`
+          )} (Total ${formatStopwatchMs(l.totalMs, settings.stopwatchCentiseconds)})`
       )
       .join("\n");
     try {

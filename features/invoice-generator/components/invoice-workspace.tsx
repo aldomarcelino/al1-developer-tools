@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Download, Plus, Receipt, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { Download, Plus, Receipt, RotateCcw, FileText, Trash2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { useI18n } from "@/lib/i18n/context";
 import { ActionButton } from "@/components/ui/action-button";
@@ -156,7 +156,7 @@ export function InvoiceWorkspace() {
         />
         <div className={styles.toolbarGroup}>
           <ActionButton variant="secondary" size="sm" disabled={busy} onClick={loadExample}>
-            <Sparkles size={14} aria-hidden="true" /> {c.tryExample}
+            <FileText size={14} aria-hidden="true" /> {c.tryExample}
           </ActionButton>
           <ActionButton variant="danger" size="sm" disabled={busy} onClick={handleReset}>
             <RotateCcw size={14} aria-hidden="true" /> {c.reset}

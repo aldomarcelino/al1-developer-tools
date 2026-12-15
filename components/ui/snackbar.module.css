@@ -9,6 +9,16 @@
   pointer-events: none;
 }
 
+.inlineRegion {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.inlineRegion:not(:has(.snackbar)) {
+  position: absolute;
+}
+
 .snackbar {
   display: flex;
   align-items: center;

@@ -4,7 +4,11 @@ import { useSyncExternalStore } from "react";
 const subscribe = () => () => {};
 const serverSnapshot = () => "Ctrl";
 function browserSnapshot() {
-  return /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
+  const { userAgent, userAgentData } = navigator as Navigator & {
+    userAgentData?: { platform?: string };
+  };
+  const platform = userAgentData?.platform || userAgent;
+  return /Mac|iPhone|iPad|iPod/i.test(platform) ? "⌘" : "Ctrl";
 }
 /** Keep server rendering deterministic, then use the device's keyboard convention. */
 export function useShortcutModifier() {

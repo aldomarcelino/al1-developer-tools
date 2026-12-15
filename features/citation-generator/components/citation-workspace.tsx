@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
@@ -463,6 +464,19 @@ export function CitationWorkspace() {
       setBulkLoading(false);
     }
   }
+
+  useToolFile("citation-generator", (file, mode) => {
+    if (mode === "style") {
+      goTo("projects");
+      void uploadStyle([file]);
+    } else {
+      void file.text().then((text) => {
+        setImportText(text);
+        setInputMode("import");
+        goTo("source");
+      }).catch(() => setImportError(c.importParseError));
+    }
+  });
 
   async function uploadStyle(files: File[]) {
     const file = files[0];

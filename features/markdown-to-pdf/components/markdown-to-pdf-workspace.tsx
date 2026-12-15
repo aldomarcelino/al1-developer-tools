@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -247,6 +248,8 @@ export function MarkdownToPdfWorkspace() {
   };
 
   const exportDisabled = !markdown.trim() || previewUpdating || isConverting;
+  useToolFile("markdown-to-pdf", (file) => void handleFiles([file]));
+
   return (
     <div
       className={`workspace-page page-width ${styles.workspace}`}

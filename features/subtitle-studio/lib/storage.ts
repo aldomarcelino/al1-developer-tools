@@ -1,6 +1,5 @@
+import { SUBTITLE_PROJECTS_KEY as PROJECTS_KEY } from "@/lib/browser/tool-storage-keys";
 import type { SubtitleProject } from "./types.ts";
-
-const PROJECTS_KEY = "ramupod.subtitleStudio.projects.v1";
 
 export function loadSavedProjects(): SubtitleProject[] {
   if (typeof window === "undefined") return [];
@@ -9,9 +8,8 @@ export function loadSavedProjects(): SubtitleProject[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (p): p is SubtitleProject =>
-        Boolean(p && typeof p.id === "string" && Array.isArray(p.tracks))
+    return parsed.filter((p): p is SubtitleProject =>
+      Boolean(p && typeof p.id === "string" && Array.isArray(p.tracks))
     );
   } catch {
     return [];

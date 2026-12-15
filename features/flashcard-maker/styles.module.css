@@ -7,105 +7,186 @@
   min-width: 0;
 }
 
-/* Compact Geometric Hero */
+.workspace:focus {
+  outline: none;
+}
+
+.workspace :global(.action-button--primary:not(:active)),
+.workspace :global(.action-button:hover:not(:disabled)) {
+  box-shadow: var(--shadow-sm);
+}
+
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-header),
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-footer) {
+  display: none;
+}
+
+:global(html):has(.workspaceFull) {
+  scroll-padding-top: 0;
+}
+
+:global(#main) > .workspaceFull {
+  min-height: 100dvh;
+  max-width: none;
+  padding: clamp(12px, 2vw, 28px);
+}
+
 .heroCard {
-  margin-block-end: calc(var(--tool-title-gap) - var(--workspace-row-gap));
-  background: var(--surface);
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-tile);
-  padding: 22px 26px;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-  gap: 22px;
-  align-items: center;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+}
+
+.heroCopy,
+.heroVisual {
+  min-width: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(18px, 3vw, 42px);
 }
 
 .heroCopy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  gap: 18px;
+  background: var(--surface);
 }
 
-.taglinePill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 4px 12px;
-  border-radius: var(--radius-button);
-  border: 1.5px solid var(--outline);
-  background: var(--palette-lime);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 750;
-}
-
-.heroTitle {
+:global(#main) .heroCopy :global(.workspace-heading) {
+  position: static;
+  width: auto;
+  height: auto;
   margin: 0;
-  color: var(--text);
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.heroCopy :global(.workspace-heading h1) {
+  margin: 0;
+  font-size: clamp(32px, 4.4vw, 68px);
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 .heroDesc {
   margin: 0;
-  font-size: 15px;
   color: var(--muted);
-  line-height: 1.5;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.6;
+  max-width: 44ch;
 }
 
 .heroActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 4px;
 }
 
-/* Stacked Flashcard Geometric Visual */
 .heroVisual {
   position: relative;
-  min-height: 176px;
-  border-radius: 18px;
-  border: 1.5px solid var(--outline);
-  background: var(--surface-inset);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  isolation: isolate;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  padding-block: clamp(28px, 5vw, 64px);
   overflow: hidden;
-  padding: 16px;
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.heroVisual::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -24%;
+  right: -10%;
+  width: 45%;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-button);
+  background: var(--palette-orange);
+}
+
+.previewCaption {
+  font-weight: 800;
+  text-align: center;
+}
+
+.previewStack {
+  position: relative;
+  width: min(78%, 390px);
+  margin-bottom: 14px;
+}
+
+.stackBack,
+.stackMid {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile);
 }
 
 .stackBack {
-  position: absolute;
-  width: 190px;
-  height: 112px;
-  border-radius: 14px;
-  border: 1.5px solid var(--outline);
   background: var(--palette-lilac);
-  transform: rotate(-6deg) translate(-12px, 6px);
+  transform: translate(-8px, 6px) rotate(-6deg);
 }
 
 .stackMid {
-  position: absolute;
-  width: 190px;
-  height: 112px;
-  border-radius: 14px;
-  border: 1.5px solid var(--outline);
   background: var(--palette-green);
-  transform: rotate(4deg) translate(10px, 2px);
+  transform: translate(10px, 7px) rotate(5deg);
 }
 
-.stackFront {
+.workspace .stackFront {
   position: relative;
-  width: 196px;
-  height: 114px;
-  border-radius: 14px;
-  border: 2px solid var(--outline);
-  background: var(--surface);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--text);
-  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+  padding: 18px;
+  width: 100%;
+  min-height: clamp(150px, 27vw, 248px);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-sm);
+  white-space: normal;
+}
+
+.stackFront strong {
+  font-size: clamp(27px, 5.5vw, 57px);
+  line-height: 1.12;
+}
+
+.previewSide,
+.previewReveal,
+.stackFront small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.previewReveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 860px) {
+  .workspace {
+    min-height: calc(100dvh - 84px);
+  }
+
+  .heroCard {
+    min-height: clamp(390px, 61dvh, 570px);
+  }
+}
+
+@media (max-width: 859px) {
+  .heroCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Top Toolbar */
@@ -119,6 +200,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.workspace :global(.segmented-tabs-container) {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.workspace :global(.segmented-tab-btn:focus-visible) {
+  outline-offset: -2px;
+}
+
+.deckPicker {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.createDeckForm {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) auto auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.workspace .swatch {
+  border-radius: var(--radius-control);
 }
 
 .toolbarGroup {
@@ -137,6 +245,7 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .panelHeader {
@@ -171,18 +280,22 @@
 /* Deck Library Grid */
 .deckGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 14px;
 }
 
 .deckCard {
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-tile);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.deckCard[data-selected="true"] {
+  border-color: var(--outline);
 }
 
 .deckCard:hover {
@@ -193,12 +306,13 @@
 .deckCover {
   padding: 14px 16px;
   min-height: 76px;
-  border-bottom: 1.5px solid var(--outline);
+  border-bottom: 1px solid var(--outline);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   color: var(--ink);
+  flex-wrap: wrap;
 }
 
 .deckSubjectPill {
@@ -207,8 +321,8 @@
   padding: 3px 9px;
   border-radius: var(--radius-button);
   border: 1px solid var(--outline);
-  background: #ffffff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .deckBody {
@@ -243,6 +357,21 @@
   gap: 16px;
 }
 
+.studyFocused {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  max-width: none;
+  background: var(--bg);
+  padding: 16px max(12px, calc((100% - 720px) / 2));
+  overflow-y: auto;
+  justify-content: safe center;
+}
+
+.studyFocused > * {
+  flex-shrink: 0;
+}
+
 .progressTrack {
   width: 100%;
   height: 8px;
@@ -262,25 +391,44 @@
   perspective: 1200px;
 }
 
-.flashcardSurface {
+.workspace .flashcardSurface {
+  position: relative;
+  min-width: 0;
   width: 100%;
   min-height: 320px;
   border-radius: var(--radius-tile);
-  border: 2px solid var(--outline);
+  border: 1px solid var(--outline);
   background: var(--surface);
   padding: 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
-  cursor: pointer;
   text-align: center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+  box-shadow: var(--shadow-sm);
 }
 
-.flashcardSurface:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+.workspace .flashcardSurface .flipTarget {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardActions {
+  position: relative;
 }
 
 .flashcardSideLabel {
@@ -303,7 +451,7 @@
   text-align: left;
   font-family: var(--font-code);
   font-size: 13.5px;
-  background: var(--surface-inset);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
@@ -317,14 +465,24 @@
   border-radius: 6px;
 }
 
+.flashcardMainText pre code {
+  background: var(--surface);
+  padding: 0;
+}
+
+.flashcardMainText :not(pre) > code {
+  color: var(--syntax-keyword);
+}
+
 .ratingGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
-.ratingBtn {
-  border: 1.5px solid var(--outline);
+.workspace .ratingBtn {
+  white-space: normal;
+  border: 1px solid var(--outline);
   border-radius: var(--radius-control);
   padding: 10px 8px;
   background: var(--surface);
@@ -347,7 +505,8 @@
 .ratingInterval {
   font-size: 11px;
   font-family: var(--font-code);
-  color: var(--muted);
+  color: inherit;
+  opacity: 0.8;
   font-weight: 600;
 }
 
@@ -365,10 +524,13 @@
   gap: 12px;
 }
 
-.matchTile {
+.workspace .matchTile {
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
   padding: 14px;
   border-radius: var(--radius-control);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   background: var(--surface-inset);
   text-align: left;
   font-size: 13.5px;
@@ -378,13 +540,13 @@
   min-height: 52px;
 }
 
-.matchTileSelected {
+.workspace .matchTileSelected {
   border-color: var(--selected-border);
   background: var(--selected-bg);
   color: var(--selected-text);
 }
 
-.matchTileMatched {
+.workspace .matchTileMatched {
   opacity: 0.45;
   border-color: var(--success);
   cursor: default;
@@ -409,7 +571,7 @@
   min-width: 0;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
-  background: var(--surface-inset);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -418,10 +580,8 @@
   resize: vertical;
 }
 
-.input:focus,
-.textarea:focus {
-  outline: none;
-  border-color: var(--focus-ring);
+.workspace .textarea:is(:hover, :focus) {
+  background: var(--surface);
 }
 
 .grid2 {
@@ -470,47 +630,6 @@
   cursor: pointer;
 }
 
-.faqGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.faqCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.faqCard h3 {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.faqCard p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.faqCard a {
-  color: var(--accent-orange);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.mobileBottomNav {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .flashcardSurface,
   .progressFill,
@@ -520,56 +639,40 @@
 }
 
 @media (max-width: 960px) {
-  .heroCard,
+  .createDeckForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .editorGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
-  .workspace {
-    padding-bottom: 84px;
-  }
-
-  .grid2,
   .grid3,
   .ratingGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .mobileBottomNav {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    z-index: 90;
-    background: var(--surface-elevated);
-    border: 1.5px solid var(--outline);
-    border-radius: 999px;
-    padding: 6px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    box-shadow: var(--shadow-lg);
+  .workspace .flashcardSurface {
+    min-height: 280px;
+    padding: 16px;
   }
 
-  .mobileNavBtn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    border-radius: 999px;
-    padding: 8px 4px;
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    cursor: pointer;
+  .workspaceFull .deckPicker,
+  .workspaceFull .deckPicker :global(.select-trigger) {
+    width: 100%;
   }
 
-  .mobileNavBtnActive {
-    background: var(--selected-bg);
-    color: var(--selected-text);
+  .panel,
+  .toolbar {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 460px) {
+  .createDeckForm,
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -103,7 +103,7 @@ function CanvasPreview({
   }, [canvas, alt]);
 
   if (!canvas) {
-    return <p className={styles.dropDesc}>—</p>;
+    return <p className={styles.dropDesc}>-</p>;
   }
 
   return (
@@ -290,7 +290,7 @@ export function ComparisonModeView({
         >
           <div className={styles.docPaneHeader}>
             <span>A · {copy.originalLabel}</span>
-            <span>{pair.originalPage ? `p.${pair.originalPage}` : "—"}</span>
+            <span>{pair.originalPage ? `p.${pair.originalPage}` : "-"}</span>
           </div>
           <CanvasPreview
             canvas={canvasA}
@@ -305,7 +305,7 @@ export function ComparisonModeView({
         >
           <div className={styles.docPaneHeader}>
             <span>B · {copy.revisedLabel}</span>
-            <span>{pair.revisedPage ? `p.${pair.revisedPage}` : "—"}</span>
+            <span>{pair.revisedPage ? `p.${pair.revisedPage}` : "-"}</span>
           </div>
           <CanvasPreview
             canvas={canvasB}

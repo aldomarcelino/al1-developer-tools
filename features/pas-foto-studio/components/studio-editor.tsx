@@ -20,9 +20,8 @@ import {
   RotateCw,
   Ruler,
   SlidersHorizontal,
-  Sparkles,
+  ScanLine,
   Undo2,
-  Wand2,
   X,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -875,7 +874,7 @@ export function StudioEditor({
                 </Alert>
               ) : (
                 <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
-                  <Wand2 size={15} />
+                  <Eraser size={15} />
                   {activePortrait.maskCanvas ? c.reprocessBg : c.autoRemoveBg}
                 </ActionButton>
               )}
@@ -961,7 +960,7 @@ export function StudioEditor({
                   onShowNotice(c.notices.smartFit);
                 }}
               >
-                <Sparkles size={15} /> {c.smartFitBtn}
+                <ScanLine size={15} /> {c.smartFitBtn}
               </ActionButton>
 
               <div className={styles.field}>
@@ -1058,7 +1057,7 @@ export function StudioEditor({
             <>
               <h2 className={styles.propsTitle}>{c.adjustTitle}</h2>
               <ActionButton variant="secondary" size="sm" onClick={handleAutoEnhance}>
-                <Sparkles size={14} /> {c.autoEnhanceBtn}
+                <SlidersHorizontal size={14} /> {c.autoEnhanceBtn}
               </ActionButton>
 
               {(
@@ -1100,7 +1099,7 @@ export function StudioEditor({
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <p className={styles.hintText}>{c.refineNeedBg}</p>
                   <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
-                    <Wand2 size={14} /> {c.removeBgBtn}
+                    <Eraser size={14} /> {c.removeBgBtn}
                   </ActionButton>
                 </div>
               ) : (

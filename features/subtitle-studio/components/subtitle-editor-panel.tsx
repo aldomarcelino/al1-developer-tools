@@ -19,7 +19,7 @@ import {
   Plus,
   Scissors,
   Search,
-  Sparkles,
+  ClipboardPaste,
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -297,7 +297,7 @@ export function SubtitleEditorPanel({
               className={local.btnSmall}
               onClick={() => setShowTranscriptPaste((p) => !p)}
             >
-              <Sparkles size={13} />
+              <ClipboardPaste size={13} />
               {copy.pasteTranscriptBtn}
             </button>
             <button

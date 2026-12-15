@@ -1,19 +1,4 @@
-export type SupportedLanguage =
-  | "typescript"
-  | "javascript"
-  | "python"
-  | "html"
-  | "css"
-  | "json"
-  | "yaml"
-  | "sql"
-  | "bash"
-  | "rust"
-  | "go"
-  | "c"
-  | "java"
-  | "markdown"
-  | "plaintext";
+import type { SupportedLanguage } from "../../../lib/code-tokenizer.ts";
 
 export type ThemeId =
   | "one-dark"

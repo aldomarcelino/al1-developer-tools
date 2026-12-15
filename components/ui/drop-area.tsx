@@ -19,7 +19,9 @@ export type DropAreaProps = {
   hint?: ReactNode;
   icon?: ReactNode;
   iconTone?: "green" | "orange" | "lime" | "lilac";
-  variant?: "inline" | "stacked" | "compact" | "centered";
+  variant?: "inline" | "stacked" | "compact" | "centered" | "embedded";
+  /** Content inside a caller-styled drop target when using the embedded variant. */
+  children?: ReactNode;
   accept: string;
   fileKind?: "pdf" | "image" | "csv" | "archive" | "doc";
   multiple?: boolean;
@@ -27,7 +29,7 @@ export type DropAreaProps = {
   buttonLabel?: string;
   buttonIcon?: ReactNode;
   buttonVariant?: ActionButtonProps["variant"];
-  /** Extra controls such as sample, remove, or reset actions. */
+  /** Extra controls, or a custom picker for the embedded variant. */
   actions?: ReactNode;
   privacyLabel?: ReactNode | false;
   showBackgroundShapes?: boolean;
@@ -49,7 +51,13 @@ function inferFileKind(
   const a = accept.toLowerCase();
   if (a.includes("pdf")) return "pdf";
   if (a.includes("csv") || a.includes("tsv")) return "csv";
-  if (a.includes("image") || a.includes("jpg") || a.includes("png") || a.includes("webp") || a.includes("heic"))
+  if (
+    a.includes("image") ||
+    a.includes("jpg") ||
+    a.includes("png") ||
+    a.includes("webp") ||
+    a.includes("heic")
+  )
     return "image";
   if (a.includes("zip")) return "archive";
   if (a.includes("doc") || a.includes("md")) return "doc";
@@ -102,8 +110,24 @@ function GeoFileBadge({
         >
           PDF
         </text>
-        <line x1="28" y1="100" x2="90" y2="100" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-        <line x1="28" y1="112" x2="72" y2="112" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+        <line
+          x1="28"
+          y1="100"
+          x2="90"
+          y2="100"
+          stroke="var(--ink)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <line
+          x1="28"
+          y1="112"
+          x2="72"
+          y2="112"
+          stroke="var(--ink)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
       </svg>
     );
   }
@@ -127,7 +151,14 @@ function GeoFileBadge({
           stroke="var(--ink)"
           strokeWidth="3"
         />
-        <circle cx="38" cy="38" r="10" fill="var(--palette-lime)" stroke="var(--ink)" strokeWidth="2.5" />
+        <circle
+          cx="38"
+          cy="38"
+          r="10"
+          fill="var(--palette-lime)"
+          stroke="var(--ink)"
+          strokeWidth="2.5"
+        />
         <path
           d="M20 84 L50 52 L74 74 L92 58 L112 84 Z"
           fill="var(--palette-green)"
@@ -251,6 +282,7 @@ export function DropArea({
   icon,
   iconTone = "green",
   variant = "inline",
+  children,
   accept,
   fileKind,
   multiple = false,
@@ -271,6 +303,7 @@ export function DropArea({
 }: DropAreaProps) {
   const { t } = useI18n();
   const copy = t.fileDrop;
+  const embedded = variant === "embedded";
   const chooseFilesLabel = buttonLabel ?? copy.choose;
   const regionLabel = label ?? copy.region;
   const internalInput = useRef<HTMLInputElement>(null);
@@ -289,14 +322,34 @@ export function DropArea({
   const defaultPrivacyLabel =
     privacyLabel === false
       ? null
-      : (privacyLabel ??
-        (multiple ? copy.privacyMultiple : copy.privacySingle));
+      : (privacyLabel ?? (multiple ? copy.privacyMultiple : copy.privacySingle));
   const choose = () => {
     if (!unavailable) picker.current?.click();
   };
+  const chooseButton = (
+    <ActionButton
+      variant={buttonVariant}
+      loading={loading}
+      disabled={disabled}
+      onClick={choose}
+      aria-describedby={
+        embedded
+          ? undefined
+          : [description ? `${id}-description` : "", hint ? `${id}-hint` : ""]
+              .filter(Boolean)
+              .join(" ") || undefined
+      }
+      data-drop-picker=""
+    >
+      {buttonIcon}
+      {chooseFilesLabel}
+    </ActionButton>
+  );
   return (
     <section
-      className={`${styles.root} ${styles[variant]} ${className}`.trim()}
+      className={
+        embedded ? className : `${styles.root} ${styles[variant]} ${className}`.trim()
+      }
       aria-label={regionLabel}
       aria-busy={loading || undefined}
       hidden={hidden}
@@ -318,11 +371,13 @@ export function DropArea({
         event.dataTransfer.dropEffect = unavailable ? "none" : "copy";
       }}
       onDragLeave={(event) => {
+        if (!depth.current) return;
         event.stopPropagation();
         depth.current = Math.max(0, depth.current - 1);
         if (!depth.current) setDragging(false);
       }}
       onDrop={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
         // Do not let a page-level drop target process the same files twice.
         event.preventDefault();
         event.stopPropagation();
@@ -332,65 +387,61 @@ export function DropArea({
           onFiles(Array.from(event.dataTransfer.files));
       }}
     >
-      {/* The surface label opens the same input; the visible button supplies keyboard
+      {embedded ? (
+        <>
+          {children}
+          {actions ?? chooseButton}
+        </>
+      ) : (
+        <>
+          {/* The surface label opens the same input; the visible button supplies keyboard
           access. Both are siblings of the optional secondary action controls. */}
-      <label htmlFor={`${id}-input`} className={styles.surface} aria-hidden="true" />
-      {showBackgroundShapes ? (
-        <div className={styles.geoShapes} aria-hidden="true">
-          <span className={styles.geoTopOrb} />
-          <span className={styles.geoBottomArc} />
-          <span className={styles.geoBottomOrb} />
-          <span className={styles.geoLeftNotch} />
-          {resolvedKind ? (
-            <span className={styles.geoTypeBadge}>
-              <GeoFileBadge kind={resolvedKind} accept={accept} />
-            </span>
+          <label htmlFor={`${id}-input`} className={styles.surface} aria-hidden="true" />
+          {showBackgroundShapes ? (
+            <div className={styles.geoShapes} aria-hidden="true">
+              <span className={styles.geoTopOrb} />
+              <span className={styles.geoBottomArc} />
+              <span className={styles.geoBottomOrb} />
+              <span className={styles.geoLeftNotch} />
+              {resolvedKind ? (
+                <span className={styles.geoTypeBadge}>
+                  <GeoFileBadge kind={resolvedKind} accept={accept} />
+                </span>
+              ) : null}
+            </div>
           ) : null}
-        </div>
-      ) : null}
-      <div className={styles.intro}>
-        {icon ? (
-          <span className={styles.icon} data-tone={iconTone} aria-hidden="true">
-            {icon}
-          </span>
-        ) : null}
-        <div className={styles.copy}>
-          <h2 className={styles.title}>{title}</h2>
-          {description ? (
-            <p id={`${id}-description`} className={styles.description}>
-              {description}
-            </p>
+          <div className={styles.intro}>
+            {icon ? (
+              <span className={styles.icon} data-tone={iconTone} aria-hidden="true">
+                {icon}
+              </span>
+            ) : null}
+            <div className={styles.copy}>
+              <h2 className={styles.title}>{title}</h2>
+              {description ? (
+                <p id={`${id}-description`} className={styles.description}>
+                  {description}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className={styles.actions}>
+            {chooseButton}
+            {actions}
+          </div>
+          {hint ? (
+            <div id={`${id}-hint`} className={styles.hint}>
+              {hint}
+            </div>
           ) : null}
-        </div>
-      </div>
-      <div className={styles.actions}>
-        <ActionButton
-          variant={buttonVariant}
-          loading={loading}
-          disabled={disabled}
-          onClick={choose}
-          aria-describedby={
-            [description ? `${id}-description` : "", hint ? `${id}-hint` : ""]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-        >
-          {buttonIcon}
-          {chooseFilesLabel}
-        </ActionButton>
-        {actions}
-      </div>
-      {hint ? (
-        <div id={`${id}-hint`} className={styles.hint}>
-          {hint}
-        </div>
-      ) : null}
-      {defaultPrivacyLabel ? (
-        <div className={styles.privacyTag}>
-          <Lock size={11} aria-hidden="true" />
-          <span>{defaultPrivacyLabel}</span>
-        </div>
-      ) : null}
+          {defaultPrivacyLabel ? (
+            <div className={styles.privacyTag}>
+              <Lock size={11} aria-hidden="true" />
+              <span>{defaultPrivacyLabel}</span>
+            </div>
+          ) : null}
+        </>
+      )}
       <input
         id={`${id}-input`}
         ref={picker}

@@ -131,7 +131,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                       const isSelected = chosen === opt;
                       const isCorrect = opt === q.correctAnswer;
                       return (
-                        <button
+                        <ActionButton
                           key={opt}
                           type="button"
                           disabled={Boolean(chosen)}
@@ -147,7 +147,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                           }`}
                         >
                           {opt}
-                        </button>
+                        </ActionButton>
                       );
                     })}
                   </div>
@@ -209,6 +209,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                 <div style={{ fontSize: "18px", fontWeight: 750 }}>{card.front}</div>
                 <div className={styles.toolbarGroup}>
                   <TextField
+                    variant="basic"
                     className={styles.input}
                     style={{ flex: 1 }}
                     placeholder={c.typeAnswerPlaceholder}
@@ -308,7 +309,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                 const isMatched = matchedIds.has(tile.pairId);
                 const isSelected = selectedLeft === tile.pairId;
                 return (
-                  <button
+                  <ActionButton
                     key={tile.id}
                     type="button"
                     disabled={isMatched}
@@ -322,7 +323,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                     }`}
                   >
                     {tile.text}
-                  </button>
+                  </ActionButton>
                 );
               })}
             </div>
@@ -330,7 +331,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
               {matchBoard.rightTiles.map((tile) => {
                 const isMatched = matchedIds.has(tile.pairId);
                 return (
-                  <button
+                  <ActionButton
                     key={tile.id}
                     type="button"
                     disabled={isMatched}
@@ -347,7 +348,7 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                     className={`${styles.matchTile} ${isMatched ? styles.matchTileMatched : ""}`}
                   >
                     {tile.text}
-                  </button>
+                  </ActionButton>
                 );
               })}
             </div>

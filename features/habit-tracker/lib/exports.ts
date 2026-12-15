@@ -40,20 +40,23 @@ export function csv(data: Workspace) {
 }
 
 const statusColors: Record<Status, string> = {
-  done: BRAND_COLORS.lime,
-  exceeded: BRAND_COLORS.green,
+  done: BRAND_COLORS.green,
+  exceeded: BRAND_COLORS.success,
   partial: BRAND_COLORS.orange,
-  missed: BRAND_COLORS.lilac,
-  skipped: BRAND_COLORS.mutedDark,
+  progressed: BRAND_COLORS.green,
+  missed: BRAND_COLORS.mutedDark,
+  skipped: BRAND_COLORS.muted,
   rest: BRAND_COLORS.lime,
   pending: BRAND_COLORS.lime,
   future: BRAND_COLORS.lime,
 };
 
+type AnnualSample = { state: Status; rate: number | null };
+
 export function drawYear(
   context: CanvasRenderingContext2D,
   year: number,
-  status: (date: string) => Status,
+  sample: (date: string) => AnnualSample,
   x: number,
   y: number,
   width: number,
@@ -67,7 +70,8 @@ export function drawYear(
     );
     const startX = x + (month % 4) * column;
     const startY = y + Math.floor(month / 4) * (side * 5 + 48);
-    context.fillStyle = context.canvas.dataset.dark === "true" ? BRAND_COLORS.surface : BRAND_COLORS.ink;
+    context.fillStyle =
+      context.canvas.dataset.dark === "true" ? BRAND_COLORS.surface : BRAND_COLORS.ink;
     context.font = "bold 18px sans-serif";
     context.fillText(
       new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(
@@ -77,13 +81,28 @@ export function drawYear(
       startY
     );
     for (let d = 0; d < monthStart(start, 1) - start; d++) {
-      context.fillStyle = statusColors[status(dayKey(start + d))];
+      const { state, rate } = sample(dayKey(start + d));
+      if (state === "progressed") {
+        const safeRate = rate && rate > 0 ? Math.min(0.95, rate) : 0.25;
+        context.fillStyle = BRAND_COLORS.surface;
+        context.fillRect(
+          startX + (d % 7) * side,
+          startY + 12 + Math.floor(d / 7) * side,
+          side - 3,
+          side - 3
+        );
+        context.globalAlpha = 0.22 + safeRate * 0.68;
+        context.fillStyle = BRAND_COLORS.green;
+      } else {
+        context.fillStyle = statusColors[state];
+      }
       context.fillRect(
         startX + (d % 7) * side,
         startY + 12 + Math.floor(d / 7) * side,
         side - 3,
         side - 3
       );
+      context.globalAlpha = 1;
     }
   }
 }
@@ -103,7 +122,7 @@ export function downloadCanvas(canvas: HTMLCanvasElement, name: string) {
 
 export async function exportAnnual(
   year: number,
-  status: (date: string) => Status,
+  sample: (date: string) => AnnualSample,
   locale: Locale,
   t: HabitMessages
 ) {
@@ -117,13 +136,19 @@ export async function exportAnnual(
   context.fillStyle = BRAND_COLORS.ink;
   context.font = "bold 52px sans-serif";
   context.fillText(t.yearInPixels + " · " + year, 62, 95);
-  drawYear(context, year, status, 64, 160, 960, locale);
+  drawYear(context, year, sample, 64, 160, 960, locale);
   context.font = "18px sans-serif";
-  (["rest", "partial", "done", "exceeded"] as const).forEach((state, i) => {
+  (["rest", "partial", "progressed", "done", "exceeded"] as const).forEach((state, i) => {
+    if (state === "progressed") {
+      context.fillStyle = BRAND_COLORS.surface;
+      context.fillRect(64 + i * 190, 718, 20, 20);
+      context.globalAlpha = 0.55;
+    }
     context.fillStyle = statusColors[state];
-    context.fillRect(64 + i * 236, 718, 20, 20);
+    context.fillRect(64 + i * 190, 718, 20, 20);
+    context.globalAlpha = 1;
     context.fillStyle = BRAND_COLORS.ink;
-    context.fillText(statusLabel(state, t), 91 + i * 236, 735);
+    context.fillText(statusLabel(state, t), 91 + i * 190, 735);
   });
   await downloadCanvas(canvas, "ramupod-habits-" + year + ".png");
 }

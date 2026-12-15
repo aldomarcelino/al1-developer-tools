@@ -1,11 +1,12 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   VectorSquare,
   Upload,
-  Sparkles,
+  Shapes,
   Copy,
   Check,
   Download,
@@ -174,6 +175,8 @@ export function SvgWorkspace() {
     setFilename("custom");
   }
 
+  useToolFile("svg-optimizer", (file) => void loadFile(file));
+
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       <ToolHeader
@@ -213,7 +216,7 @@ export function SvgWorkspace() {
                     showSnackbar(c.sampleLoaded, "success");
                   }}
                 >
-                  <Sparkles size={15} aria-hidden="true" /> {c.loadSample}
+                  <Shapes size={15} aria-hidden="true" /> {c.loadSample}
                 </ActionButton>
                 <ActionButton
                   variant="ghost"
@@ -266,7 +269,7 @@ export function SvgWorkspace() {
                   showSnackbar(c.sampleLoaded, "success");
                 }}
               >
-                <Sparkles size={14} aria-hidden="true" /> {c.loadSample}
+                <Shapes size={14} aria-hidden="true" /> {c.loadSample}
               </ActionButton>
             </div>
             <ActionButton
@@ -285,13 +288,13 @@ export function SvgWorkspace() {
             <div className={styles.statCard}>
               <span className={styles.statLabel}>{c.original}</span>
               <strong className={styles.statValue}>
-                {result ? formatBytes(result.originalBytes) : "—"}
+                {result ? formatBytes(result.originalBytes) : "-"}
               </strong>
             </div>
             <div className={styles.statCard}>
               <span className={styles.statLabel}>{c.optimized}</span>
               <strong className={styles.statValue}>
-                {result ? formatBytes(result.optimizedBytes) : "—"}
+                {result ? formatBytes(result.optimizedBytes) : "-"}
               </strong>
             </div>
             <div
@@ -302,7 +305,7 @@ export function SvgWorkspace() {
                 {saved < 0 ? c.sizeIncrease : c.saved}
               </span>
               <strong className={styles.statValue}>
-                {result ? `${Math.abs(saved).toFixed(1)}%` : "—"}
+                {result ? `${Math.abs(saved).toFixed(1)}%` : "-"}
               </strong>
             </div>
           </div>

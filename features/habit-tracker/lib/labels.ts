@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   BookOpen,
   Code2,
@@ -34,7 +35,20 @@ export const categoryLabel = (id: string, dict: Dictionary["habitTracker"]) =>
 export const dayPeriods = (dict: Dictionary["habitTracker"]) => dict.dayPeriods;
 
 export const percentLabel = (value: number | null) =>
-  value === null ? "—" : Math.round(value * 100) + "%";
+  value === null ? "-" : Math.round(value * 100) + "%";
+
+/** Map partial day completion rate (0..1) to GitHub-style green fill intensity and contrast tone. */
+export function progressFillProps(rate: number | null | undefined): {
+  style: CSSProperties;
+  "data-tone"?: "strong";
+} {
+  const safe = rate && rate > 0 ? Math.min(0.99, rate) : 0.25;
+  const pct = Math.round(18 + safe * 72);
+  return {
+    style: { "--progress-pct": `${pct}%` } as CSSProperties,
+    ...(safe >= 0.55 ? { "data-tone": "strong" as const } : {}),
+  };
+}
 
 export function scheduleLabel(plan: Plan, dict: Dictionary["habitTracker"]) {
   switch (plan.schedule.kind) {

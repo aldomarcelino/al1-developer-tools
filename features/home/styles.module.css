@@ -3,6 +3,7 @@
    ========================================================================== */
 
 .scope {
+  position: relative;
   --feature-border: var(--palette-green);
   --feature-hover: var(--palette-lime);
   --feature-icon-border: var(--palette-lime);

@@ -25,27 +25,45 @@
     padding: 10px 16px;
   }
 }
+@media (min-width: 641px) and (max-width: 1024px) {
+  .header-inner {
+    padding: 0 24px;
+    gap: 14px;
+  }
+  .header-nav > a,
+  .nav-trigger {
+    padding: 6px 8px;
+  }
+}
+@media (min-width: 641px) and (max-width: 850px) {
+  .header-inner-home .header-actions {
+    margin-left: 0;
+  }
+}
 @media (max-width: 850px) {
   .header-inner {
     height: 60px;
-    padding: 0 30px;
+    padding: 0 24px;
+    gap: 14px;
   }
   .brand-name {
     display: inline;
   }
   .brand {
-    font-size: 21px;
+    font-size: 17px;
+    gap: 10px;
   }
   .brand-mark {
-    width: 35px;
-    height: 35px;
+    width: 33px;
+    height: 33px;
   }
   .header-nav {
     font-size: 13px;
-    gap: 25px;
+    gap: 4px;
   }
-  .header-actions {
-    gap: 9px;
+  .header-actions,
+  .header-actions-wrapper {
+    gap: 8px;
   }
   .header-cta {
     font-size: 11px;
@@ -192,31 +210,17 @@
     color: var(--text);
     font-size: 12px;
   }
-  .menu-heading > span:last-child {
-    display: none;
-  }
   .menu-tool-grid {
-    gap: 5px;
+    gap: 4px 10px;
   }
   .menu-tool-grid a {
-    padding: 12px 8px;
-    gap: 9px;
-    min-height: 73px;
+    gap: 7px;
   }
-  .menu-tool-grid a > span {
-    font-size: 12px;
-  }
-  .menu-tool-grid a > svg:first-child {
+  .menu-tool-grid a > svg {
     width: 28px;
     height: 28px;
     padding: 5px;
     border-radius: 8px;
-  }
-  .menu-tool-grid a > svg:last-child {
-    display: none;
-  }
-  .menu-tool-grid small {
-    font-size: 10px;
   }
   .page-width {
     padding-left: 12px;
@@ -565,7 +569,9 @@
     font-weight: 600;
     line-height: 1.1;
     text-decoration: none;
-    transition: color 140ms ease, background-color 140ms ease;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease;
   }
 
   .mobile-bottom-item[aria-current="page"] {
@@ -585,7 +591,9 @@
     color: var(--ink);
     cursor: pointer;
     box-shadow: var(--shadow-sm);
-    transition: transform 140ms ease, background-color 140ms ease;
+    transition:
+      transform 140ms ease,
+      background-color 140ms ease;
   }
 
   .mobile-bottom-search:active {

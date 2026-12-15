@@ -1,12 +1,17 @@
 "use client";
 
-import React from "react";
-import { FileUp, LayoutTemplate, Plus, Sparkles } from "lucide-react";
-import { useI18n } from "@/lib/i18n/context";
+import { ArrowRight, CalendarDays, FileUp, LayoutTemplate, Plus } from "lucide-react";
+import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { useI18n } from "@/lib/i18n/context";
+import { formatMinutes } from "../lib/time";
+import type { ScheduleDocument } from "../lib/types";
 import styles from "../styles.module.css";
 
 interface ScheduleHeroProps {
+  example: ScheduleDocument;
+  hasSchedule: boolean;
+  onOpenEditor: () => void;
   onCreateNew: () => void;
   onUseTemplate: () => void;
   onImport: () => void;
@@ -14,75 +19,70 @@ interface ScheduleHeroProps {
 }
 
 export function ScheduleHero({
+  example,
+  hasSchedule,
+  onOpenEditor,
   onCreateNew,
   onUseTemplate,
   onImport,
   onTryExample,
 }: ScheduleHeroProps) {
-  const { locale, t } = useI18n();
-  const isId = locale === "id";
+  const { t } = useI18n();
+  const { landing, weekdays } = t.classScheduleMaker;
+  const courses = new Map(example.courses.map((course) => [course.id, course]));
 
   return (
-    <section className={`${styles.heroCard} ${styles.noPrint}`} aria-label={t.classScheduleMaker.heroAria}>
+    <section className={`${styles.heroCard} ${styles.noPrint}`}>
       <div className={styles.heroCopy}>
-        <div className={styles.heroBadgeRow}>
-          <span className={styles.heroPill}>
-            <Sparkles size={13} aria-hidden="true" />
-            {isId ? "Jadwal Kuliah & Sekolah" : "Timetable + Wallpaper Studio"}
-          </span>
-        </div>
-
-        <h1 className={`tool-page-title ${styles.heroTitle}`}>
-          {isId ? "Pembuat Jadwal Kuliah & Sekolah" : "Class Schedule Maker"}
-        </h1>
-
-        <p className={styles.heroDesc}>
-          {isId
-            ? "Buat jadwal kuliah atau sekolah yang rapi, estetik, dan mudah dibawa ke mana saja."
-            : "Create a class schedule that looks good, keeps you organized, and fits your everyday life."}
-        </p>
-
+        <ToolHeader title={landing.title} />
+        <p className={styles.heroDesc}>{landing.description}</p>
         <div className={styles.heroActions}>
-          <ActionButton variant="primary" size="sm" onClick={onCreateNew}>
-            <Plus size={15} />
-            {isId ? "Buat Jadwal Baru" : "Create New Schedule"}
+          <ActionButton variant="primary" onClick={hasSchedule ? onOpenEditor : onTryExample}>
+            {hasSchedule ? landing.resume : landing.tryExample}
+            <ArrowRight aria-hidden="true" />
           </ActionButton>
-          <ActionButton size="sm" onClick={onUseTemplate}>
-            <LayoutTemplate size={15} />
-            {isId ? "Pilih Template" : "Use a Template"}
+          <ActionButton onClick={onCreateNew}>
+            <Plus aria-hidden="true" /> {landing.create}
           </ActionButton>
-          <ActionButton size="sm" onClick={onImport}>
-            <FileUp size={15} />
-            {isId ? "Impor Jadwal" : "Import Schedule"}
+          {hasSchedule && <ActionButton onClick={onTryExample}>{landing.tryExample}</ActionButton>}
+          <ActionButton onClick={onUseTemplate}>
+            <LayoutTemplate aria-hidden="true" /> {landing.templates}
           </ActionButton>
-          <ActionButton size="sm" variant="ghost" onClick={onTryExample}>
-            {isId ? "Coba Contoh Jadwal" : "Try Example Schedule"}
+          <ActionButton onClick={onImport}>
+            <FileUp aria-hidden="true" /> {landing.import}
           </ActionButton>
         </div>
       </div>
 
-      {/* Expressive Geometric Minimalism Composition */}
-      <div className={styles.heroVisual} aria-hidden="true">
-        <div className={styles.geoCircleOrange} />
-        <div className={styles.geoCircleLilac} />
-
-        <div className={styles.miniBoard}>
-          <div className={styles.miniBlock} style={{ background: "var(--palette-orange)" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-green)" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-lime)" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-lilac)", gridColumn: "span 2" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-lilac)" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-green)" }} />
-          <div className={styles.miniBlock} style={{ background: "var(--palette-orange)", gridColumn: "span 2" }} />
-        </div>
-
-        <div className={styles.miniPhone}>
-          <div className={styles.miniPhoneNotch} />
-          <div className={styles.miniPhoneRow} style={{ background: "var(--palette-lime)" }} />
-          <div className={styles.miniPhoneRow} style={{ background: "var(--palette-orange)" }} />
-          <div className={styles.miniPhoneRow} style={{ background: "var(--palette-green)" }} />
-          <div className={styles.miniPhoneRow} style={{ background: "var(--palette-lilac)" }} />
-        </div>
+      <div className={styles.heroVisual}>
+        <figure className={styles.sampleBoard}>
+          <figcaption className={styles.sampleHeader}>
+            <span className={styles.sampleIcon}><CalendarDays size={22} aria-hidden="true" /></span>
+            <span>
+              <strong>{landing.preview}</strong>
+              <small>{example.settings.name}</small>
+            </span>
+          </figcaption>
+          <div className={styles.sampleWeek}>
+            {example.settings.visibleDays.map((day) => (
+              <div className={styles.sampleDay} key={day}>
+                <span className={styles.sampleDayName} title={weekdays.full[day]}>{weekdays.short[day]}</span>
+                <ul>
+                  {example.sessions.filter((session) => session.day === day).map((session) => {
+                    const course = courses.get(session.courseId);
+                    if (!course) return null;
+                    return (
+                      <li className={styles.sampleClass} key={session.id} style={{ background: course.color }}>
+                        <strong>{course.name}</strong>
+                        <span>{formatMinutes(session.startMin)}–{formatMinutes(session.endMin)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </figure>
       </div>
     </section>
   );

@@ -1,0 +1,1104 @@
+/* Playful Geometric Minimalism - Assignment Tracker */
+
+.root {
+  display: grid;
+  gap: 20px;
+}
+
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-header),
+:global(body):has(:global(#main) > .workspaceFull) :global(.site-footer) {
+  display: none;
+}
+
+:global(html):has(.workspaceFull) {
+  scroll-padding-top: 0;
+}
+
+:global(#main) > .workspaceFull {
+  max-width: none;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+}
+
+.faqSection {
+  margin-top: 28px;
+}
+
+/* Creative Bento Hero inspired by reference layout + Ramupod tokens */
+.bentoHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
+  gap: 14px;
+  align-items: stretch;
+  padding-top: 8px;
+}
+
+.bentoMainCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  color: var(--text);
+  padding: clamp(24px, 3.2vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 470px;
+}
+
+.bentoMainTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 480px;
+}
+
+.sampleAlertPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--palette-orange);
+  background: color-mix(in srgb, var(--palette-orange) 8%, var(--surface));
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.sampleAlertPill:hover {
+  background: color-mix(in srgb, var(--palette-orange) 16%, var(--surface));
+  transform: translateX(2px);
+}
+
+.sampleAlertArrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--palette-orange);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.1rem, 3.8vw, 3.15rem);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  max-width: 14ch;
+}
+
+.heroLead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+.heroPillBar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 500px;
+  padding: 5px 5px 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--surface-inset);
+  transition: border-color 0.22s ease;
+}
+
+.heroPillBarFocused {
+  border-color: var(--ink);
+}
+
+.heroPillBar .heroPillInput {
+  flex: 1 1 0%;
+  min-width: 72px;
+  padding: 6px 4px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-overflow: ellipsis;
+  transition: flex-basis 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heroPillBar .heroPillInput:hover,
+.heroPillBar .heroPillInput:focus,
+.heroPillBar .heroPillInput:focus-visible,
+.heroPillBar .heroPillInput:active {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.bentoBlackBtn {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 74%;
+  white-space: nowrap;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--palette-lime);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.25s ease,
+    transform 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.bentoBtnLabel {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bentoBtnSuffix {
+  display: inline-block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.bentoBtnSuffixCollapsed {
+  max-width: 0;
+  opacity: 0;
+}
+
+:global([data-theme="dark"]) .bentoBlackBtn {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--palette-lime);
+}
+
+.bentoBlackBtn:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.bentoArtworkWrap {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  width: min(100%, 400px);
+  margin-top: -12px;
+  margin-bottom: -14px;
+  margin-right: -8px;
+  pointer-events: none;
+}
+
+.bentoSideStack {
+  display: grid;
+  grid-template-rows: minmax(0, 1.32fr) minmax(0, 0.78fr);
+  gap: 14px;
+}
+
+.bentoOrangeCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: none;
+  background: var(--palette-orange);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: clamp(20px, 2.5vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.bentoOrangeCard:hover {
+  transform: translateY(-2px);
+}
+
+.bentoOrangeHeading {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  max-width: 14ch;
+}
+
+.bentoChartWrap {
+  position: relative;
+  width: 100%;
+  min-height: 155px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bentoSlackBadge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.bentoDarkCard {
+  border-radius: 24px;
+  border: 1px solid var(--border-strong);
+  background: var(--ink);
+  color: var(--palette-lime);
+  padding: clamp(20px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.bentoDarkCard:hover {
+  transform: translateY(-2px);
+}
+
+.bentoDarkTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bentoDarkHeading {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  max-width: 15ch;
+}
+
+.bentoSubjectChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bentoAvatarStack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bentoAvatarBadge {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -8px;
+}
+
+.bentoAvatarBadge:first-child {
+  margin-left: 0;
+}
+
+.bentoOutlinePill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #ffffff 35%, transparent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.heroNote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Bento Start Paths matching Hero Bento Style */
+.presetsSection {
+  margin-top: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.bentoTracksGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.bentoTrackCard {
+  text-align: left;
+  border-radius: 24px;
+  padding: clamp(20px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.bentoTrackCard:hover {
+  transform: translateY(-2px);
+}
+
+.bentoTrack_surface {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--ink);
+}
+
+.bentoTrack_lime {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.bentoTrack_dark {
+  background: var(--ink);
+  color: var(--palette-lime);
+  border: 1px solid var(--border-strong);
+}
+
+.bentoTrackTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bentoTrackTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.bentoTrackNum {
+  font-family: var(--font-code);
+  font-size: 0.76rem;
+  font-weight: 800;
+  opacity: 0.72;
+}
+
+.bentoTrackTitle {
+  margin: 0;
+  font-size: 1.18rem;
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.bentoTrackDesc {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.82;
+}
+
+.bentoTrackFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.bentoTrackCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.presetRow:hover {
+  border-color: var(--border-hover);
+  background: var(--control-hover-bg);
+}
+
+/* Full-screen Workspace Shell */
+.workspaceFull {
+  min-height: 100dvh;
+  background: var(--surface-inset);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.workspaceFull:focus {
+  outline: none;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--ink);
+  padding: 10px clamp(14px, 2.2vw, 28px);
+}
+
+.topbarInner {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+
+.topbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.topbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.navScroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.workspaceBody {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.2vw, 26px) clamp(14px, 2.2vw, 28px) 48px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+/* Panels & Flat Metrics Strip */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 22px);
+  display: grid;
+  gap: 14px;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+}
+
+.sectionSub {
+  margin: 3px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.kpiGrid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.kpiCell {
+  padding: 15px 18px;
+  border-right: 1px dashed var(--border);
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+
+.kpiCell:last-child {
+  border-right: none;
+}
+
+.kpiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpiSub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.focusSpotlight {
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface-inset);
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.focusTitleBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.focusTitleBtn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.timelineTitleBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.timelineTitleBtn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.overviewQuickBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--ink);
+  background: var(--surface-inset);
+}
+
+.overviewQuickInput {
+  flex: 1 1 200px;
+  min-width: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.statsStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.statCell {
+  padding: 14px 16px;
+  border-right: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  display: grid;
+  gap: 4px;
+}
+
+.statValue {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.statLabel {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.threeCol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mainSideSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tone_orange {
+  background: var(--palette-orange);
+  color: var(--ink);
+}
+
+.tone_lime {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.tone_lilac {
+  background: var(--palette-lilac);
+  color: var(--ink);
+}
+
+.tone_green {
+  background: var(--palette-green);
+  color: var(--ink);
+}
+
+.tone_neutral {
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-inset);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.overdueBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1.5px solid var(--error);
+  background: color-mix(in srgb, var(--error) 14%, var(--surface));
+  color: var(--text);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.inlineAddRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.inlineAddBtn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ink);
+  background: var(--palette-orange);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.listRows {
+  display: grid;
+}
+
+.listRow {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.listRow:last-child {
+  border-bottom: none;
+}
+
+.progressTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--palette-orange);
+  transition: width 0.2s ease;
+}
+
+/* Calendar Grid */
+.calendarMonthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.calendarWeekday {
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--surface-inset);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--ink);
+}
+
+.calendarDayCell {
+  min-height: 118px;
+  padding: 8px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.calendarDayMuted {
+  background: var(--surface-inset);
+  opacity: 0.7;
+}
+
+.calendarDayToday {
+  box-shadow: inset 0 0 0 2px var(--palette-orange);
+}
+
+.calendarEventBtn {
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--ink);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.74rem;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+
+.calendarSessionPill {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--palette-green) 16%, var(--surface));
+}
+
+/* Kanban Board */
+.kanbanScroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: flex-start;
+}
+
+.kanbanCol {
+  flex: 0 0 278px;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.kanbanCard {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ink);
+  background: var(--surface-inset);
+  display: grid;
+  gap: 8px;
+  cursor: grab;
+}
+
+/* Academic Workload Heatmap Grid */
+.heatmapGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.heatmapCell {
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: grid;
+  gap: 5px;
+  background: var(--surface);
+}
+
+.heatmap_light {
+  border-style: dashed;
+}
+
+.heatmap_balanced {
+  background: color-mix(in srgb, var(--palette-green) 16%, var(--surface));
+}
+
+.heatmap_busy {
+  background: color-mix(in srgb, var(--palette-lime) 32%, var(--surface));
+}
+
+.heatmap_overloaded {
+  background: color-mix(in srgb, var(--palette-orange) 28%, var(--surface));
+}
+
+/* Focus Mode Banner / Timer */
+.focusTimerDisplay {
+  font-family: var(--font-code);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pillToggleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pillToggle {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pillToggleActive {
+  border-color: var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+
+.emptyState {
+  padding: 28px 20px;
+  border: 1px dashed var(--ink);
+  border-radius: 16px;
+  background: var(--surface-inset);
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (max-width: 1040px) {
+  .bentoHero,
+  .bentoTracksGrid,
+  .mainSideSplit,
+  .twoCol,
+  .threeCol {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiGrid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpiCell {
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .bentoSideStack {
+    grid-template-rows: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calendarMonthGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .kpiGrid4,
+  .calendarMonthGrid,
+  .bentoSideStack {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiCell {
+    border-right: none;
+  }
+
+  .kanbanCol {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sampleAlertPill,
+  .heroPillBar,
+  .heroPillBar .heroPillInput,
+  .bentoBlackBtn,
+  .bentoBtnSuffix,
+  .bentoOrangeCard,
+  .bentoDarkCard,
+  .bentoTrackCard,
+  .progressFill {
+    transition: none;
+  }
+}
+
+:global([data-theme="dark"]) .bentoMainCard,
+:global([data-theme="dark"]) .heroPillBar,
+:global([data-theme="dark"]) .bentoTrack_surface,
+:global([data-theme="dark"]) .topbar,
+:global([data-theme="dark"]) .panel,
+:global([data-theme="dark"]) .kpiGrid4,
+:global([data-theme="dark"]) .focusSpotlight,
+:global([data-theme="dark"]) .overviewQuickBar,
+:global([data-theme="dark"]) .statsStrip,
+:global([data-theme="dark"]) .badge,
+:global([data-theme="dark"]) .calendarEventBtn,
+:global([data-theme="dark"]) .kanbanCol,
+:global([data-theme="dark"]) .kanbanCard,
+:global([data-theme="dark"]) .heatmapCell,
+:global([data-theme="dark"]) .emptyState {
+  border-color: var(--border-strong);
+}
+
+:global([data-theme="dark"]) .calendarMonthGrid {
+  border-top-color: var(--border-strong);
+  border-left-color: var(--border-strong);
+}
+
+:global([data-theme="dark"]) .calendarWeekday {
+  border-bottom-color: var(--border-strong);
+}

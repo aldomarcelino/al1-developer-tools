@@ -1,6 +1,6 @@
 {
   "title": "EXIF Viewer & Remover",
-  "dropTitle": "Drop a JPEG photo (.jpg or .jpeg), choose a file, or paste with Ctrl/Cmd+V",
+  "dropTitle": "Drop a JPEG photo (.jpg or .jpeg), choose a file, or paste with {modifier}+V",
   "dropDescription": "Supports one JPEG up to 30 MB and 40 megapixels.",
   "dropHint": "Processed 100% locally in your browser. Photos, filenames, and coordinates are never uploaded or logged.",
   "chooseFile": "Choose JPEG",
@@ -46,7 +46,7 @@
   "pixelLimitError": "Image exceeds the 40 megapixel project limit.",
   "multiFileError": "Choose one JPEG photo at a time.",
   "clipboardEmptyError": "No JPEG image found in your clipboard.",
-  "clipboardDeniedError": "Clipboard access was denied. Try pasting directly with Ctrl/Cmd+V.",
+  "clipboardDeniedError": "Clipboard access was denied. Try pasting directly with {modifier}+V.",
   "loadedToast": "JPEG loaded locally.",
   "cleanSuccessToast": "Clean copy verified and downloaded.",
   "previewSectionTitle": "Photo Preview",

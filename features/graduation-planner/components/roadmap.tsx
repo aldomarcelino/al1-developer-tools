@@ -12,10 +12,13 @@ import {
   Maximize,
   Minimize,
   Route,
+  SlidersHorizontal,
   Timer,
   Zap,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import type { Copy } from "../lib/copy-adapter";
 import {
   type buildRoadmap,
@@ -42,7 +45,7 @@ const statusIcons = {
 export function StatusLabel({ status, copy }: { status: Status; copy: Copy }) {
   const Icon = statusIcons[status];
   return (
-    <span className={styles.status}>
+    <span className={styles.status} data-status={status}>
       <Icon size={14} aria-hidden="true" />
       {copy.status(status)}
     </span>
@@ -72,6 +75,49 @@ export function ScenarioSelect({
   );
 }
 
+export function EligibilityNotice({
+  data,
+  plan,
+  copy,
+}: {
+  data: RoadmapData;
+  plan: Plan;
+  copy: Copy;
+}) {
+  const { t, date } = copy;
+  const mode = plan.config.eligibilityMode;
+  if (mode === "confirmed" && data.byId.get("eligibility")?.status === "done")
+    return null;
+  return (
+    <div className={styles.notice}>
+      <strong>
+        {t(
+          mode === "unconfirmed"
+            ? "rulesUnconfirmed"
+            : mode === "simulation"
+              ? "rulesSimulation"
+              : "eligibilityRules"
+        )}
+      </strong>
+      <p>
+        {t(
+          mode === "unconfirmed"
+            ? "unconfirmedHelp"
+            : mode === "simulation"
+              ? "simulationHelp"
+              : "waitingEligibility"
+        )}
+      </p>
+      {data.eligibilityDate && (
+        <p>
+          {t("eligibleFrom")} ·{" "}
+          <time dateTime={data.eligibilityDate}>{date(data.eligibilityDate)}</time>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Roadmap({
   data,
   plan,
@@ -90,7 +136,10 @@ export function Roadmap({
   const { t, title, unit, year } = copy;
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   const [incomplete, setIncomplete] = useState(false);
-  const [list, setList] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [list, setList] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches
+  );
   const [full, setFull] = useState(false);
   const [lines, setLines] = useState<ReturnType<typeof routeEdges>>([]);
   const outer = useRef<HTMLElement>(null);
@@ -104,7 +153,7 @@ export function Roadmap({
             row.filter((node) => {
               if (node.type === "semester" || node.type === "start") return true;
               return (
-                !collapsed.has(node.semester) &&
+                (semester === "unscheduled" || !collapsed.has(node.semester)) &&
                 (!incomplete || node.status !== "done" || node.id === selected)
               );
             })
@@ -150,7 +199,7 @@ export function Roadmap({
   }, []);
 
   const allClosed = data.layers.every(
-    ({ semester }) => semester === null || collapsed.has(semester)
+    ({ semester }) => typeof semester !== "number" || collapsed.has(semester)
   );
   const connected = new Set(
     selected
@@ -214,11 +263,14 @@ export function Roadmap({
             </span>
           )}
           {!heading && <StatusLabel status={node.status} copy={copy} />}
-          {node.id === "minimum" && (
-            <span>
-              {plan.config.completed}/{plan.config.minimum} {unit}
-            </span>
-          )}
+          {node.optional && <small>{t("optionalPrep")}</small>}
+          {node.id === "eligibility" &&
+            plan.config.eligibilityMode !== "unconfirmed" &&
+            plan.config.minimum !== null && (
+              <span>
+                {plan.config.completed}/{plan.config.minimum} {unit}
+              </span>
+            )}
           {node.conflicts.length > 0 && <small>{t("conflict")}</small>}
           {node.inconsistent && <small>{t("inconsistent")}</small>}
         </button>
@@ -252,6 +304,9 @@ export function Roadmap({
     );
   }
 
+  const current = data.byId.get("semester-" + plan.config.semester);
+  const next =
+    data.next ?? (plan.config.completed === plan.config.total ? data.blocked : undefined);
   return (
     <section ref={outer} className={styles.roadmap} aria-label={t("roadmap")}>
       <div className={styles.toolbar}>
@@ -265,41 +320,17 @@ export function Roadmap({
         <div className={styles.toolbarActions}>
           <ActionButton
             size="sm"
-            onClick={() => jump(data.byId.get("semester-" + plan.config.semester))}
+            variant={next ? "secondary" : "primary"}
+            onClick={() => jump(current)}
           >
             <ArrowDown />
             {t("current")}
           </ActionButton>
-          <ActionButton
-            size="sm"
-            disabled={!data.next}
-            onClick={() => jump(data.next, true)}
-          >
-            {t("jumpNext")}
-          </ActionButton>
-          <ActionButton
-            size="sm"
-            onClick={() =>
-              setCollapsed(
-                allClosed
-                  ? new Set()
-                  : new Set(
-                      data.layers.flatMap(({ semester }) =>
-                        semester === null ? [] : [semester]
-                      )
-                    )
-              )
-            }
-          >
-            {t(allClosed ? "expand" : "collapse")}
-          </ActionButton>
-          <ActionButton
-            size="sm"
-            aria-pressed={incomplete}
-            onClick={() => setIncomplete(!incomplete)}
-          >
-            {t("incomplete")}
-          </ActionButton>
+          {next && (
+            <ActionButton size="sm" variant="primary" onClick={() => jump(next, true)}>
+              {t("jumpNext")}
+            </ActionButton>
+          )}
           <ActionButton size="sm" onClick={() => setList(!list)}>
             {list ? <Route /> : <List />}
             {t(list ? "graph" : "list")}
@@ -318,7 +349,56 @@ export function Roadmap({
               {full ? <Minimize /> : <Maximize />}
             </ActionButton>
           )}
+          <ActionButton
+            size="sm"
+            active={incomplete}
+            aria-haspopup="dialog"
+            onClick={() => setFiltersOpen(true)}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            {t("roadmapFilters")}
+          </ActionButton>
         </div>
+      </div>
+      <ModalDialog
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        title={t("roadmapOptions")}
+        maxWidth={400}
+        footer={
+          <ActionButton variant="primary" onClick={() => setFiltersOpen(false)}>
+            {t("filtersDone")}
+          </ActionButton>
+        }
+      >
+        <label className={styles.check}>
+          <Checkbox
+            checked={incomplete}
+            onChange={(event) => setIncomplete(event.currentTarget.checked)}
+          />
+          {t("incomplete")}
+        </label>
+        <div className={styles.actions}>
+          <ActionButton
+            size="sm"
+            onClick={() =>
+              setCollapsed(
+                allClosed
+                  ? new Set()
+                  : new Set(
+                      data.layers.flatMap(({ semester }) =>
+                        typeof semester === "number" ? [semester] : []
+                      )
+                    )
+              )
+            }
+          >
+            {t(allClosed ? "expand" : "collapse")}
+          </ActionButton>
+        </div>
+      </ModalDialog>
+      <div className={styles.roadmapNotice}>
+        <EligibilityNotice {...{ data, plan, copy }} />
       </div>
       {!list && (
         <div className={styles.legend}>
@@ -352,10 +432,19 @@ export function Roadmap({
         {live.map(({ semester, rows }) => (
           <section
             key={semester ?? "start"}
-            aria-label={semester ? t("semester") + " " + semester : t("start")}
+            aria-label={
+              semester === "unscheduled"
+                ? t("unscheduled")
+                : semester
+                  ? t("semester") + " " + semester
+                  : t("start")
+            }
             className={styles.semester}
           >
-            {semester !== null && (
+            {semester === "unscheduled" && (
+              <h2 className={styles.unscheduledHeading}>{t("unscheduled")}</h2>
+            )}
+            {typeof semester === "number" && (
               <div className={styles.groupHeading}>
                 <button
                   type="button"

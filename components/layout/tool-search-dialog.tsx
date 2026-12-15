@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, Delete, Search, Star, X } from "lucide-react";
 import {
   availableTools,
@@ -28,7 +27,6 @@ interface SearchModalProps {
 
 export function SearchModal({ onClose }: SearchModalProps) {
   const { locale, t } = useI18n();
-  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -105,8 +103,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
 
     if (event.key === "Enter" && term && filteredTools.length === 1) {
       event.preventDefault();
-      onClose();
-      router.push(`/tools/${filteredTools[0].slug}`);
+      results[0].click();
       return;
     }
 

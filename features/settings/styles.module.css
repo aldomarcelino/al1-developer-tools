@@ -378,3 +378,115 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.dataList {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dataOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.dataOption:has(:checked, :indeterminate) {
+  border-color: var(--selected-border);
+  background: var(--control-hover-bg);
+}
+
+.dataOption input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--selected-border);
+}
+
+.dataOption:has(:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.dataOption:has(:disabled) {
+  cursor: wait;
+}
+
+.dataGroup {
+  min-width: 0;
+}
+
+.dataItems {
+  padding: 0 0 4px 16px;
+}
+
+.dataItemsToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 36px;
+  padding-inline: 4px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dataItemsToggle::-webkit-details-marker {
+  display: none;
+}
+
+.dataItems[open] .dataItemsToggle svg {
+  transform: rotate(180deg);
+}
+
+.dataFeedback {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dataFeedback:empty {
+  display: none;
+}
+
+.dataFeedback p {
+  margin: 0;
+}
+
+.dataUnavailable {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.dataError {
+  color: var(--error);
+}
+
+.dataConfirmList {
+  max-height: 28vh;
+  overflow: auto;
+  margin: 0;
+  padding-inline-start: 24px;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
+.dataConfirmList ul {
+  padding-inline-start: 20px;
+  list-style: circle;
+}

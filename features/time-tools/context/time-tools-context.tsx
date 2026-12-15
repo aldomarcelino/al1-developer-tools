@@ -335,10 +335,10 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       if (state.pomodoro.status === "running") {
         const rem = formatCountdownMs(getPomodoroRemainingMs(state.pomodoro, now));
         const label = state.pomodoro.phase === "focus" ? "Focus" : "Break";
-        document.title = `${rem} — ${label} | Ramupod`;
+        document.title = `${rem} | ${label} | Ramupod`;
       } else if (state.countdown.status === "running") {
         const rem = formatCountdownMs(getCountdownRemainingMs(state.countdown, now));
-        document.title = `${rem} — ${state.countdown.label} | Ramupod`;
+        document.title = `${rem} | ${state.countdown.label} | Ramupod`;
       }
     };
 

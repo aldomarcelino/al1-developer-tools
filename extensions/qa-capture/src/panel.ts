@@ -43,7 +43,7 @@ function render(session: Session | null) {
   markers.replaceChildren();
   for (const marker of session?.markers ?? []) {
     const li = document.createElement("li");
-    li.textContent = `${marker.at.slice(11, 23)} — ${marker.description}`;
+    li.textContent = `${marker.at.slice(11, 23)} · ${marker.description}`;
     markers.appendChild(li);
   }
 }

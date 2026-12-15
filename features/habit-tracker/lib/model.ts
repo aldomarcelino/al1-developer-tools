@@ -261,10 +261,15 @@ export function reviseHabit(
 ): Habit {
   const current = latestPlan(habit);
   const changed = { ...changes, from: current.from };
+  const effectiveFrom =
+    changes.start < current.from && habit.plans.length === 1 ? changes.start : date;
   const plans =
     JSON.stringify(current) === JSON.stringify(changed)
       ? habit.plans
-      : [...habit.plans.filter((p) => p.from < date), { ...changes, from: date }];
+      : [
+          ...habit.plans.filter((p) => p.from < effectiveFrom),
+          { ...changes, from: effectiveFrom },
+        ];
   return {
     ...fields,
     id: habit.id,

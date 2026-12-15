@@ -38,7 +38,11 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 type TrackerCopy = Dictionary["jobApplicationTracker"];
-import { diffCalendarDays, getNextActionForApplication, parseLocalDate } from "../lib/attention";
+import {
+  diffCalendarDays,
+  getNextActionForApplication,
+  parseLocalDate,
+} from "../lib/attention";
 import { getCompanyAvatarColor, getCompanyInitials } from "../lib/model";
 import {
   APPLICATION_STAGES,
@@ -144,7 +148,7 @@ function ApplicationCard({
           month: "short",
           day: "numeric",
         }).format(d);
-    return `${copy.board.nextEvent}: ${evt.title}${datePart ? ` — ${datePart}` : ""}`;
+    return `${copy.board.nextEvent}: ${evt.title}${datePart ? ` · ${datePart}` : ""}`;
   };
 
   return (
@@ -154,13 +158,17 @@ function ApplicationCard({
       className={`${styles.card} ${isDragging ? styles.cardDragging : ""} ${
         isOverlay ? styles.cardOverlay : ""
       }`}
-      aria-label={`${app.companyName} — ${app.jobTitle}`}
+      aria-label={`${app.companyName} · ${app.jobTitle}`}
       {...(isOverlay ? {} : attributes)}
       {...(isOverlay ? {} : listeners)}
     >
       <div className={styles.cardHeader}>
         <div className={styles.cardCompanyRow}>
-          <span className={styles.avatar} style={{ background: avatarBg }} aria-hidden="true">
+          <span
+            className={styles.avatar}
+            style={{ background: avatarBg }}
+            aria-hidden="true"
+          >
             {initials}
           </span>
           <div className={styles.cardTitles}>
@@ -244,7 +252,11 @@ function ApplicationCard({
                 type="button"
                 role="menuitem"
                 className={styles.miniBtn}
-                style={{ border: "none", justifyContent: "flex-start", color: "var(--error)" }}
+                style={{
+                  border: "none",
+                  justifyContent: "flex-start",
+                  color: "var(--error)",
+                }}
                 onClick={() => {
                   setMenuOpen(false);
                   onDelete();
@@ -268,7 +280,9 @@ function ApplicationCard({
             .join(" · ")}
         </div>
 
-        {nextEvent && <div className={styles.cardNextLine}>{formatEventShort(nextEvent)}</div>}
+        {nextEvent && (
+          <div className={styles.cardNextLine}>{formatEventShort(nextEvent)}</div>
+        )}
 
         {isAttention && !nextEvent && (
           <div className={styles.cardOverdueLine}>{copy.stats.attention}</div>
@@ -368,7 +382,11 @@ function StageColumn({
         <span className={styles.columnCount}>{apps.length}</span>
         <span
           className={`${styles.stageBadge} ${styles[`stage_${stage}`]}`}
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", padding: "8px 4px" }}
+          style={{
+            writingMode: "vertical-rl",
+            transform: "rotate(180deg)",
+            padding: "8px 4px",
+          }}
         >
           {copy.stages[stage]}
         </span>
@@ -410,7 +428,10 @@ function StageColumn({
         </div>
       </header>
 
-      <SortableContext items={apps.map((a) => a.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={apps.map((a) => a.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div className={styles.columnCards}>
           {apps.length === 0 ? (
             <div className={styles.columnEmpty}>{copy.board.emptyColumn}</div>
@@ -454,12 +475,17 @@ function buildStageColumns(applications: JobApplication[]): StageColumns {
   return columns;
 }
 
-function findContainerStage(columns: StageColumns, id: string): ApplicationStage | undefined {
+function findContainerStage(
+  columns: StageColumns,
+  id: string
+): ApplicationStage | undefined {
   if (id.startsWith("col_")) {
     const stage = id.slice(4) as ApplicationStage;
     return stage in columns ? stage : undefined;
   }
-  return APPLICATION_STAGES.find((stage) => columns[stage].some((item) => item.id === id));
+  return APPLICATION_STAGES.find((stage) =>
+    columns[stage].some((item) => item.id === id)
+  );
 }
 
 export function KanbanBoard({
@@ -553,7 +579,9 @@ export function KanbanBoard({
 
     const modifier = isBelowOverItem ? 1 : 0;
     const newIndex =
-      overIndex >= 0 ? Math.min(overIndex + modifier, overItems.length) : overItems.length;
+      overIndex >= 0
+        ? Math.min(overIndex + modifier, overItems.length)
+        : overItems.length;
 
     const movingItem = activeItems[activeIndex];
     const nextActiveItems = activeItems.filter((item) => item.id !== activeItemId);
@@ -631,7 +659,9 @@ export function KanbanBoard({
             events={events}
             attentionAppIds={attentionAppIds}
             collapsed={collapsedStages.includes(stage)}
-            isDropTarget={Boolean(activeApp && overStage === stage && activeApp.stage !== stage)}
+            isDropTarget={Boolean(
+              activeApp && overStage === stage && activeApp.stage !== stage
+            )}
             copy={copy}
             locale={locale}
             onToggleCollapse={() => onToggleCollapseStage(stage)}

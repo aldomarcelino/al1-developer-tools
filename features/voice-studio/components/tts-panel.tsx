@@ -3,7 +3,7 @@
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { Play, Pause, Square, Volume2, Sparkles, RotateCcw, FileText } from "lucide-react";
+import { Play, Pause, Square, Volume2, TextSelect, RotateCcw, FileText } from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -280,7 +280,7 @@ export function TtsPanel({
 
           {selectedText.trim().length > 0 && (
             <span className={styles.selectionBadge}>
-              <Sparkles size={13} />
+              <TextSelect size={13} />
               {c.readingSelection.replace("{len}", String(selectedText.trim().length))}
             </span>
           )}

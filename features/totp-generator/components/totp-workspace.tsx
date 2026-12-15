@@ -364,12 +364,12 @@ export function TotpWorkspace() {
               <StatTile
                 tone="mint"
                 label={copy.statEntropy}
-                value={keyBits ? copy.bitsUnit.replace("{n}", String(keyBits)) : "—"}
+                value={keyBits ? copy.bitsUnit.replace("{n}", String(keyBits)) : "-"}
               />
               <StatTile
                 tone="lilac"
                 label={copy.statCounter}
-                value={counter !== null ? `T=${counter}` : "—"}
+                value={counter !== null ? `T=${counter}` : "-"}
               />
               <StatTile
                 tone="orange"
@@ -545,7 +545,7 @@ export function TotpWorkspace() {
 
                 <div className={s.uriBox}>
                   <span className={s.uriLabel}>{copy.uriLabel}</span>
-                  <code className={s.uriValue}>{otpAuthUri || "—"}</code>
+                  <code className={s.uriValue}>{otpAuthUri || "-"}</code>
                   <ActionButton
                     variant="secondary"
                     size="sm"

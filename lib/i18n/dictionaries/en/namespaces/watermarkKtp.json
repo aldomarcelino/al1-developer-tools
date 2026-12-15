@@ -25,7 +25,7 @@
     "clearConfirmDesc": "All loaded documents, redactions, and previews will be immediately cleared from browser memory.",
     "clearConfirmBtn": "Clear all",
     "categoryLabel": "Document type (optional)",
-    "sampleBadge": "Fictional Sample — Not a Real Document",
+    "sampleBadge": "Sample document (fictional)",
     "progressLabel": "Processing page {done} of {total}...",
     "cancelLoad": "Cancel",
     "removeDocAria": "Remove {name}"
@@ -200,7 +200,7 @@
     },
     {
       "q": "Why should I watermark personal documents?",
-      "a": "Watermarking helps prevent unauthorized reuse of your ID card, family card, or driver's license photos—for example, fraudulent loan or account sign-ups."
+      "a": "A watermark indicates what an ID photo is for and helps deter reuse for unrelated applications, such as loan or account sign-ups."
     },
     {
       "q": "What details should I include in the watermark?",

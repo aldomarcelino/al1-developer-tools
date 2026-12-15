@@ -147,6 +147,22 @@ function drawPattern(
   ctx.restore();
 }
 
+type ScheduleCanvasCopy = {
+  weekdays: { full: Readonly<Record<number, string>>; short: Readonly<Record<number, string>> };
+  summaryLine: string;
+  classFallback: string;
+  freeDay: string;
+  durationUnits: { hour: string; minute: string };
+};
+
+const defaultCanvasCopy: ScheduleCanvasCopy = {
+  weekdays: { full: WEEKDAY_NAMES_EN, short: WEEKDAY_SHORT_EN },
+  summaryLine: "{subjects} Subjects  •  {credits} Credits  •  {duration}/wk",
+  classFallback: "Class",
+  freeDay: "Free day",
+  durationUnits: { hour: "h", minute: "m" },
+};
+
 /**
  * Renders the schedule onto an offscreen HTMLCanvasElement at exact pixel dimensions
  * (without device frames or safe-area guides) for PNG/JPG/WebP/PDF export.
@@ -154,8 +170,9 @@ function drawPattern(
 export async function renderScheduleToCanvas(
   schedule: ScheduleDocument,
   wallpaper: WallpaperConfig,
-  options: { transparentBg?: boolean; scale?: number } = {}
+  options: { transparentBg?: boolean; scale?: number; copy?: ScheduleCanvasCopy } = {}
 ): Promise<HTMLCanvasElement> {
+  const copy = options.copy ?? defaultCanvasCopy;
   const scale = options.scale ?? 1;
   const w = Math.max(320, Math.round(wallpaper.width * scale));
   const h = Math.max(320, Math.round(wallpaper.height * scale));
@@ -267,9 +284,10 @@ export async function renderScheduleToCanvas(
     const insights = computeAcademicInsights(schedule);
     const badgeSize = Math.round(titleSize * 0.44);
     ctx.font = `700 ${badgeSize}px ${fontStack}`;
-    const summaryText = `${insights.totalSubjects} Subjects  •  ${insights.totalCredits} Credits  •  ${formatDuration(
-      insights.totalScheduledMinutes
-    )}/wk`;
+    const summaryText = copy.summaryLine
+      .replace("{subjects}", String(insights.totalSubjects))
+      .replace("{credits}", String(insights.totalCredits))
+      .replace("{duration}", formatDuration(insights.totalScheduledMinutes, copy.durationUnits));
     ctx.fillStyle = design.accentColor;
     ctx.fillText(summaryText, headerX, cursorY, W - padX * 2);
     cursorY += badgeSize * 1.9;
@@ -311,13 +329,13 @@ export async function renderScheduleToCanvas(
       ctx.fillStyle = design.textColor;
       ctx.textAlign = "left";
       ctx.font = `800 ${dayHeadSize}px ${fontStack}`;
-      ctx.fillText(WEEKDAY_NAMES_EN[day].toUpperCase(), padX, y);
+      ctx.fillText(copy.weekdays.full[day].toUpperCase(), padX, y);
       y += dayHeadSize + 8;
 
       if (daySessions.length === 0) {
         ctx.globalAlpha = 0.5;
         ctx.font = `500 ${Math.round(dayHeadSize * 0.85)}px ${fontStack}`;
-        ctx.fillText("Free day", padX + 8, y);
+        ctx.fillText(copy.freeDay, padX + 8, y);
         ctx.globalAlpha = 1;
         y += rowH * 0.7;
         continue;
@@ -344,7 +362,7 @@ export async function renderScheduleToCanvas(
         ctx.fillStyle = fg;
         ctx.font = `700 ${cardTitleSize}px ${fontStack}`;
         const label =
-          design.showCode && c?.code ? `${c.code} · ${c.name}` : (c?.name ?? "Class");
+          design.showCode && c?.code ? `${c.code} · ${c.name}` : (c?.name ?? copy.classFallback);
         ctx.fillText(label, padX + innerPad, y + 10, contentW - innerPad * 2);
 
         const timeStr = design.showTime
@@ -385,7 +403,7 @@ export async function renderScheduleToCanvas(
     ctx.fillStyle = design.textColor;
     orderedDays.forEach((day, idx) => {
       const cx = gridX + idx * colW + colW / 2;
-      ctx.fillText(WEEKDAY_SHORT_EN[day].toUpperCase(), cx, cursorY + 8);
+      ctx.fillText(copy.weekdays.short[day].toUpperCase(), cx, cursorY + 8);
     });
 
     // Hour lines
@@ -446,7 +464,7 @@ export async function renderScheduleToCanvas(
         ctx.textAlign = "left";
         const fSize = Math.round(Math.min(20, Math.max(11, bw * 0.095)));
         ctx.font = `700 ${fSize}px ${fontStack}`;
-        ctx.fillText(c?.name ?? "Class", bx + 8, by + 6, bw - 16);
+        ctx.fillText(c?.name ?? copy.classFallback, bx + 8, by + 6, bw - 16);
 
         if (bh > 42 && design.showTime) {
           ctx.globalAlpha = 0.85;
@@ -491,10 +509,12 @@ export async function exportScheduleImageBlob(
   schedule: ScheduleDocument,
   wallpaper: WallpaperConfig,
   format: "png" | "jpeg" | "webp",
-  transparentBg = false
+  transparentBg = false,
+  copy?: ScheduleCanvasCopy
 ): Promise<Blob> {
   const canvas = await renderScheduleToCanvas(schedule, wallpaper, {
     transparentBg: format === "png" || format === "webp" ? transparentBg : false,
+    copy,
   });
   const mime =
     format === "png" ? "image/png" : format === "webp" ? "image/webp" : "image/jpeg";
@@ -525,7 +545,8 @@ export async function exportSchedulePdfBlob(
   schedule: ScheduleDocument,
   paper: PrintPaperId,
   orientation: "portrait" | "landscape",
-  grayscale = false
+  grayscale = false,
+  copy?: ScheduleCanvasCopy
 ): Promise<Blob> {
   const spec = PRINT_PAPERS[paper];
   const pageWMm = orientation === "landscape" ? spec.hMm : spec.wMm;
@@ -564,7 +585,8 @@ export async function exportSchedulePdfBlob(
         quote: "",
       },
       "png",
-      false
+      false,
+      copy
     ),
   ]);
 

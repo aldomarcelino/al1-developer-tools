@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowLeftRight, Lock, Sparkles, Trash2, Upload } from "lucide-react";
+import { ArrowLeftRight, Lock, Files, Trash2, Upload } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
 import { formatBytes } from "@/lib/format/file-size";
@@ -269,7 +269,7 @@ export function UploadWorkspace({
           <span>{copy.dropHint}</span>
         </div>
         <ActionButton variant="secondary" disabled={busy} onClick={onLoadSample}>
-          <Sparkles size={14} />
+          <Files size={14} />
           {copy.trySample}
         </ActionButton>
       </div>

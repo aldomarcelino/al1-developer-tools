@@ -261,6 +261,16 @@ export function persistNotes(
     throw storageError(error);
   }
 }
+export function extractNoteTitle(content: string, explicitTitle: string): string {
+  const custom = explicitTitle.trim();
+  if (custom) return custom.slice(0, NOTES_LIMITS.title);
+  const firstLine = content
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
+  return firstLine ? firstLine.slice(0, NOTES_LIMITS.title) : "";
+}
+
 export function formatNoteTime(timestamp: number, locale?: string): string {
   return new Intl.DateTimeFormat(locale, {
     month: "short",

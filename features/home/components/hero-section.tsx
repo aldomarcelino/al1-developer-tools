@@ -15,17 +15,21 @@ export function HeroSection() {
       intro={
         <>
           <h1 id="home-title">
-            {t.home.heroLead}{" "}
-            <span className={styles.headlineAccent}>{t.home.heroClosing}</span>
+            <span data-mascot-zone="hero-title-line1">{t.home.heroLead}</span>{" "}
+            <span className={styles.headlineAccent} data-mascot-zone="hero-title-line2">
+              {t.home.heroClosing}
+            </span>
           </h1>
-          <p className={styles.summary}>{t.home.heroSummary}</p>
+          <p className={styles.summary} data-mascot-zone="hero-summary">
+            {t.home.heroSummary}
+          </p>
           <div className={styles.heroLinks}>
-            <a href="#tools" className="button primary">
+            <a href="#tools" className="button primary" data-mascot-zone="hero-cta">
               {t.home.browseAllTools} <ArrowDown size={16} aria-hidden="true" />
             </a>
             <ToolSearchTrigger className={styles.searchTrigger} />
           </div>
-          <p className={styles.heroNote}>
+          <p className={styles.heroNote} data-mascot-zone="hero-note">
             <Check size={15} aria-hidden="true" /> {t.home.freeNoAccount}
           </p>
         </>

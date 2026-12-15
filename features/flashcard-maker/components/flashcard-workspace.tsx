@@ -1,12 +1,12 @@
 "use client";
 
+import { useToolFile, stageToolFile } from "@/hooks/use-tool-file";
 import { TextField } from "@/components/ui/text-field";
 import { DatePicker } from "@/components/ui/date-picker";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
-  BarChart3,
-  BookOpen,
+  Check,
   Calendar,
   Copy,
   Download,
@@ -14,9 +14,7 @@ import {
   FolderPlus,
   Layers,
   Play,
-  Plus,
   Search,
-  Sparkles,
   Star,
   Target,
   Trash2,
@@ -51,6 +49,7 @@ import type {
   StudyDirection,
 } from "../lib/types";
 import { FlashcardEditor } from "./flashcard-editor";
+import { FlashcardHero } from "./flashcard-hero";
 import { FlashcardGuide } from "./flashcard-guide";
 import { PrintStudio } from "./print-studio";
 import { StudySession } from "./study-session";
@@ -58,19 +57,31 @@ import { TestMode } from "./test-mode";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { ActionButton } from "@/components/ui/action-button";
+import { Alert } from "@/components/ui/alert";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../styles.module.css";
 
-type WorkspaceView = "decks" | "editor" | "study" | "review" | "test" | "progress";
+type WorkspaceTab = "decks" | "editor" | "study" | "test" | "progress";
+type WorkspaceView = WorkspaceTab | "review";
 
-export function FlashcardWorkspace() {
+export function FlashcardWorkspace({ children }: { children: React.ReactNode }) {
   const { t, locale } = useI18n();
-  const c = t.flashcardMaker.workspace;
+  const { workspace: c, landing, templates: templateCopy } = t.flashcardMaker;
+  const templates = useMemo(() => EXAMPLE_DECK_TEMPLATES.map((template) => {
+    const { cards, ...metadata } = templateCopy[template.id];
+    return {
+      ...template,
+      ...metadata,
+      cards: template.cards.map((card, index) => ({ ...card, ...cards[index] })),
+    };
+  }), [templateCopy]);
+  const [inWorkspace, setInWorkspace] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [store, setStore] = useState<FlashcardStoreState>(() =>
     createEmptyFlashcardStore()
   );
@@ -94,6 +105,10 @@ export function FlashcardWorkspace() {
     return d.toISOString().slice(0, 10);
   });
 
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const previousMode = useRef(false);
+  const [editingCardId, setEditingCardId] = useState<string>();
+  const saveQueue = useRef(Promise.resolve());
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
@@ -111,13 +126,43 @@ export function FlashcardWorkspace() {
   }, []);
 
   useEffect(() => {
+    const readMode = () => {
+      const editing = window.location.hash === "#edit";
+      setInWorkspace(editing);
+      if (editing) setView("decks");
+    };
+    readMode();
+    window.addEventListener("hashchange", readMode);
+    return () => window.removeEventListener("hashchange", readMode);
+  }, []);
+
+  useEffect(() => {
+    if (previousMode.current === inWorkspace) return;
+    previousMode.current = inWorkspace;
+    workspaceRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [inWorkspace]);
+
+  useEffect(() => {
     if (!hydrated) return;
-    const timer = window.setTimeout(() => {
-      saveFlashcardStore(store);
+    let current = true;
+    saveQueue.current = saveQueue.current.then(async () => {
+      if (!current) return;
+      const saved = await saveFlashcardStore(store);
+      if (!current) return;
+      setSaveFailed(!saved);
       setNowTs(Date.now());
-    }, 180);
-    return () => window.clearTimeout(timer);
+    });
+    return () => { current = false; };
   }, [store, hydrated]);
+
+  const openWorkspace = (next: WorkspaceView = "decks") => {
+    const url = new URL(window.location.href);
+    url.hash = "edit";
+    if (window.location.href !== url.href) window.history.pushState(null, "", url);
+    setView(next);
+    setInWorkspace(true);
+  };
 
   const activeDeck = useMemo(
     () => store.decks.find((d) => d.id === activeDeckId) ?? store.decks[0] ?? null,
@@ -220,7 +265,7 @@ export function FlashcardWorkspace() {
   };
 
   const handleLoadTemplate = (templateId: string) => {
-    const template = EXAMPLE_DECK_TEMPLATES.find((t) => t.id === templateId);
+    const template = templates.find((t) => t.id === templateId);
     if (!template) return;
     const { deck, cards } = instantiateTemplateDeck(template);
     const reviewItems = ensureReviewItemsForCards(
@@ -235,7 +280,7 @@ export function FlashcardWorkspace() {
       reviewItems: [...prev.reviewItems, ...reviewItems],
     }));
     setActiveDeckId(deck.id);
-    setView("study");
+    openWorkspace("study");
     trackToolUsed("flashcard-maker");
     showSnackbar(
       c.loadedTemplate
@@ -300,19 +345,14 @@ export function FlashcardWorkspace() {
 
   const handleDeleteDeck = (deckId: string) => {
     const target = store.decks.find((d) => d.id === deckId);
-    setStore((prev) => {
-      const nextDecks = prev.decks.filter((d) => d.id !== deckId);
-      if (activeDeckId === deckId) {
-        setActiveDeckId(nextDecks[0]?.id ?? null);
-      }
-      return {
-        ...prev,
-        decks: nextDecks,
-        cards: prev.cards.filter((c) => c.deckId !== deckId),
-        reviewItems: prev.reviewItems.filter((r) => r.deckId !== deckId),
-        reviewLogs: prev.reviewLogs.filter((l) => l.deckId !== deckId),
-      };
-    });
+    if (activeDeckId === deckId) setActiveDeckId(null);
+    setStore((prev) => ({
+      ...prev,
+      decks: prev.decks.filter((d) => d.id !== deckId),
+      cards: prev.cards.filter((c) => c.deckId !== deckId),
+      reviewItems: prev.reviewItems.filter((r) => r.deckId !== deckId),
+      reviewLogs: prev.reviewLogs.filter((l) => l.deckId !== deckId),
+    }));
     if (target) {
       showSnackbar(c.deletedDeck.replace("{title}", target.title), "info");
     }
@@ -374,7 +414,9 @@ export function FlashcardWorkspace() {
     };
     setStore((prev) => ({
       ...prev,
-      reviewItems: prev.reviewItems.map((r) => (r.id === item.id ? nextItem : r)),
+      reviewItems: prev.reviewItems.some((r) => r.id === item.id)
+        ? prev.reviewItems.map((r) => (r.id === item.id ? nextItem : r))
+        : [...prev.reviewItems, nextItem],
       reviewLogs: [...prev.reviewLogs.slice(-1999), log],
     }));
     trackToolUsed("flashcard-maker");
@@ -440,9 +482,7 @@ export function FlashcardWorkspace() {
     showSnackbar(c.exportedBackup, "success");
   };
 
-  const handleImportJsonBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const importJsonBackup = async (file: File) => {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
@@ -475,12 +515,18 @@ export function FlashcardWorkspace() {
       showSnackbar(c.importedDecks.replace("{n}", String(migrated.decks.length)), "success");
     } catch {
       showSnackbar(c.invalidBackup, "error");
-    } finally {
-      e.target.value = "";
     }
   };
 
+  function handleImportJsonBackup(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (file) void importJsonBackup(file);
+  }
+
+
   const handleClearAllData = async () => {
+    await saveQueue.current;
     await clearFlashcardStore();
     const empty = createEmptyFlashcardStore();
     setStore(empty);
@@ -488,6 +534,27 @@ export function FlashcardWorkspace() {
     setView("decks");
     showSnackbar(c.clearedAllData, "info");
   };
+
+  const [incomingCards, setIncomingCards] = useState<File>();
+  const reviewDeckId = view === "editor" ? activeDeck?.id : undefined;
+  const stagedFile = useMemo(
+    () => incomingCards && reviewDeckId ? stageToolFile(incomingCards) : undefined,
+    [incomingCards, reviewDeckId]
+  );
+  useToolFile("flashcard-maker", (file, mode) => {
+    if (mode === "backup") {
+      openWorkspace("progress");
+      void importJsonBackup(file);
+    } else {
+      setIncomingCards(file);
+      if (activeDeck) openWorkspace("editor");
+      else {
+        openWorkspace("decks");
+        setNewDeckTitle(file.name.replace(/\.[^.]+$/, ""));
+        showSnackbar(t.common.chooseFileDestination);
+      }
+    }
+  });
 
   const getDeckStats = (deck: Deck) => {
     const cards = store.cards.filter((c) => c.deckId === deck.id);
@@ -506,7 +573,7 @@ export function FlashcardWorkspace() {
     };
   };
 
-  const navOptions = [
+  const navOptions: { value: WorkspaceTab; label: string }[] = [
     {
       value: "decks",
       label: c.navDecks.replace(
@@ -516,102 +583,71 @@ export function FlashcardWorkspace() {
     },
     { value: "editor", label: c.navEditor },
     { value: "study", label: c.navStudy },
-    { value: "review", label: c.navReview.replace("{n}", String(progressSummary.dueToday)) },
     { value: "test", label: c.navQuiz },
     { value: "progress", label: c.navProgressPrint },
   ];
 
+  if (!inWorkspace) {
+    return (
+      <>
+        <div className={`workspace-page page-width ${styles.workspace}`} ref={workspaceRef} tabIndex={-1}>
+          <FlashcardHero
+            example={templates[0]}
+            hasDecks={store.decks.length > 0}
+            loading={!hydrated}
+            onOpenLibrary={() => openWorkspace()}
+            onTryExample={() => handleLoadTemplate(templates[0].id)}
+          />
+          <FlashcardGuide />
+        </div>
+        {children}
+      </>
+    );
+  }
+
+  const workspaceClass = `workspace-page page-width ${styles.workspace} ${styles.workspaceFull}`;
+  if (!hydrated) {
+    return (
+      <div className={workspaceClass} ref={workspaceRef} tabIndex={-1}>
+        <Alert variant="info">{landing.loading}</Alert>
+      </div>
+    );
+  }
+
   return (
-    <div className={`workspace-page page-width ${styles.workspace}`}>
-      {/* Geometric Minimalism Hero */}
-      <section className={styles.heroCard} aria-label={c.heroAria}>
-        <div className={styles.heroCopy}>
-          <span className={styles.taglinePill}>
-            <Sparkles size={14} /> {c.tagline}
-          </span>
-          <h1 className={`tool-page-title ${styles.heroTitle}`}>{c.heroTitle}</h1>
-          <p className={styles.heroDesc}>{c.heroDesc}</p>
-          <div className={styles.heroActions}>
-            <ActionButton
-              variant="primary"
-              onClick={() => {
-                if (activeDeck && activeDeckCards.length > 0) {
-                  setView("review");
-                } else {
-                  setView("decks");
-                }
-              }}
-            >
-              <Play size={16} />
-              {progressSummary.dueToday > 0
-                ? c.reviewDue.replace("{n}", String(progressSummary.dueToday))
-                : c.startStudying}
-            </ActionButton>
-            <ActionButton
-              variant="secondary"
-              onClick={() => setView(activeDeck ? "editor" : "decks")}
-            >
-              <Plus size={16} />
-              {activeDeck
-                ? c.editDeckTitleBtn.replace("{title}", activeDeck.title)
-                : c.createFirstDeck}
-            </ActionButton>
-          </div>
-        </div>
-
-        <div className={styles.heroVisual} aria-hidden="true">
-          <div className={styles.stackBack} />
-          <div className={styles.stackMid} />
-          <div className={styles.stackFront}>
-            <span
-              style={{
-                fontSize: "0.72rem",
-                fontWeight: 800,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                opacity: 0.7,
-              }}
-            >
-              {c.activeRecall}
-            </span>
-            <strong style={{ fontSize: "1.15rem", lineHeight: 1.25 }}>
-              {activeDeck ? activeDeck.title : c.readyToFlip}
-            </strong>
-            <span style={{ fontSize: "0.82rem", opacity: 0.78 }}>
-              {c.heroStats
-                .replace("{cards}", String(store.cards.length))
-                .replace("{due}", String(progressSummary.dueToday))}
-            </span>
-          </div>
-        </div>
-      </section>
-
+    <div
+      className={workspaceClass}
+      ref={workspaceRef}
+      tabIndex={-1}
+      role="region"
+      aria-label={landing.workspaceAria}
+    >
       {/* Main Navigation Toolbar */}
       <div className={styles.toolbar}>
-        <SegmentedTabs
-          value={view}
-          onChange={(val) => setView(val as WorkspaceView)}
+        <SegmentedTabs<WorkspaceTab>
+          value={view === "review" ? "study" : view}
+          ariaLabel={landing.workspaceAria}
+          mobileSize="xs"
+          onChange={(val) => {
+            setEditingCardId(undefined);
+            if (val === "study" && (view === "study" || view === "review")) return;
+            setView(val === "study" ? "review" : val);
+          }}
           options={navOptions}
         />
 
         {activeDeck && (
-          <div className={styles.toolbarGroup}>
-            <span
-              style={{
-                fontSize: "0.82rem",
-                fontWeight: 700,
-                padding: "0.35rem 0.7rem",
-                borderRadius: "999px",
-                border: "1.5px solid var(--border-strong, #191a15)",
-                background: activeDeck.coverStyle.color,
-                color: "var(--ink)",
-              }}
-            >
-              {c.activeBadge
-                .replace("{title}", activeDeck.title)
-                .replace("{count}", String(activeDeckCards.length))}
-            </span>
-          </div>
+          <CustomSelect
+            variant="basic"
+            className={styles.deckPicker}
+            ariaLabel={landing.activeDeck}
+            value={activeDeck.id}
+            onChange={(id) => {
+              setEditingCardId(undefined);
+              setActiveDeckId(id);
+            }}
+            options={store.decks.map((deck) => ({ value: deck.id, label: deck.title }))}
+          />
         )}
       </div>
 
@@ -626,17 +662,10 @@ export function FlashcardWorkspace() {
               </h2>
             </div>
 
-            <form
-              onSubmit={handleCreateDeck}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1.3fr) auto auto",
-                gap: "0.75rem",
-                alignItems: "end",
-              }}
-            >
+            <form onSubmit={handleCreateDeck} className={styles.createDeckForm}>
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   className={styles.input}
                   value={newDeckTitle}
                   onChange={(e) => setNewDeckTitle(e.target.value)}
@@ -647,6 +676,7 @@ export function FlashcardWorkspace() {
 
               <div className={styles.field}>
                 <TextField
+                  variant="basic"
                   className={styles.input}
                   value={newDeckSubject}
                   onChange={(e) => setNewDeckSubject(e.target.value)}
@@ -656,26 +686,21 @@ export function FlashcardWorkspace() {
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label}>{c.color}</label>
-                <div style={{ display: "flex", gap: "0.35rem", paddingBottom: "0.35rem" }}>
-                  {DECK_COLORS.slice(0, 5).map((color) => (
-                    <button
+                <span className={styles.label}>{c.color}</span>
+                <div className={styles.toolbarGroup}>
+                  {DECK_COLORS.map((color) => (
+                    <ActionButton
                       key={color}
-                      type="button"
+                      size="sm"
+                      iconOnly
+                      className={styles.swatch}
                       onClick={() => setNewDeckColor(color)}
                       aria-label={c.selectColorAria.replace("{color}", color)}
-                      style={{
-                        width: "28px",
-                        height: "28px",
-                        borderRadius: "8px",
-                        background: color,
-                        border:
-                          newDeckColor === color
-                            ? "3px solid var(--text-primary, #191a15)"
-                            : "1.5px solid var(--border-strong, #eea6f2)",
-                        cursor: "pointer",
-                      }}
-                    />
+                      aria-pressed={newDeckColor === color}
+                      style={{ background: color, color: "var(--ink)" }}
+                    >
+                      {newDeckColor === color && <Check aria-hidden="true" />}
+                    </ActionButton>
                   ))}
                 </div>
               </div>
@@ -705,8 +730,9 @@ export function FlashcardWorkspace() {
                     }}
                   />
                   <TextField
+                    variant="basic"
                     className={styles.input}
-                    style={{ paddingLeft: "32px", minWidth: "210px" }}
+                    style={{ paddingLeft: "32px" }}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={c.searchPlaceholder}
@@ -728,7 +754,7 @@ export function FlashcardWorkspace() {
               <div
                 style={{
                   padding: "1.5rem",
-                  border: "1.5px dashed var(--border-strong, #eea6f2)",
+                  border: "1px dashed var(--outline)",
                   borderRadius: "14px",
                   textAlign: "center",
                 }}
@@ -746,11 +772,7 @@ export function FlashcardWorkspace() {
                     <article
                       key={deck.id}
                       className={styles.deckCard}
-                      style={{
-                        outline: isSelected
-                          ? "3px solid var(--accent-primary, #ff861f)"
-                          : "none",
-                      }}
+                      data-selected={isSelected || undefined}
                     >
                       <div
                         className={styles.deckCover}
@@ -877,7 +899,7 @@ export function FlashcardWorkspace() {
               </h2>
             </div>
             <div className={styles.deckGrid}>
-              {EXAMPLE_DECK_TEMPLATES.map((tpl) => (
+              {templates.map((tpl) => (
                 <article key={tpl.id} className={styles.deckCard}>
                   <div
                     className={styles.deckCover}
@@ -910,6 +932,10 @@ export function FlashcardWorkspace() {
       {view === "editor" && (
         activeDeck ? (
           <FlashcardEditor
+            stagedFile={stagedFile}
+            onBulkImport={() => setIncomingCards(undefined)}
+            key={activeDeck.id}
+            initialCardId={editingCardId}
             deck={activeDeck}
             cards={activeDeckCards}
             onUpdateDeck={handleUpdateDeck}
@@ -943,7 +969,10 @@ export function FlashcardWorkspace() {
             initialStudyMode={view === "review" ? "spaced" : "free"}
             onAssessCard={handleAssessCard}
             onToggleBookmark={handleToggleBookmark}
-            onEditCard={() => setView("editor")}
+            onEditCard={(id) => {
+              setEditingCardId(id);
+              setView("editor");
+            }}
             onExit={() => setView("decks")}
           />
         ) : (
@@ -959,7 +988,7 @@ export function FlashcardWorkspace() {
       {/* VIEW 5: TEST & QUIZ */}
       {view === "test" && (
         activeDeck ? (
-          <TestMode deck={activeDeck} cards={activeDeckCards} />
+          <TestMode key={activeDeck.id} deck={activeDeck} cards={activeDeckCards} />
         ) : (
           <div className={styles.panel}>
             <p>{c.needDeckForQuiz}</p>
@@ -1021,7 +1050,7 @@ export function FlashcardWorkspace() {
                 <span className={styles.statValue}>
                   {progressSummary.recentRecallSuccessRate !== null
                     ? `${progressSummary.recentRecallSuccessRate}%`
-                    : "—"}
+                    : "-"}
                 </span>
               </div>
             </div>
@@ -1029,10 +1058,10 @@ export function FlashcardWorkspace() {
             <div className={styles.grid2}>
               <div
                 style={{
-                  border: "2px solid var(--border-strong, #191a15)",
+                  border: "1px solid var(--outline)",
                   borderRadius: "14px",
                   padding: "1rem",
-                  background: "var(--surface-0)",
+                  background: "var(--surface)",
                 }}
               >
                 <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}>
@@ -1068,10 +1097,10 @@ export function FlashcardWorkspace() {
 
               <div
                 style={{
-                  border: "2px solid var(--border-strong, #191a15)",
+                  border: "1px solid var(--outline)",
                   borderRadius: "14px",
                   padding: "1rem",
-                  background: "var(--surface-0)",
+                  background: "var(--surface)",
                 }}
               >
                 <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}>
@@ -1103,9 +1132,9 @@ export function FlashcardWorkspace() {
                           borderRadius: "4px",
                           background:
                             day.count > 0
-                              ? "var(--accent-primary, #ff861f)"
-                              : "var(--surface-2, #bcbcbc)",
-                          border: "1px solid var(--border-strong, #191a15)",
+                              ? "var(--palette-green)"
+                              : "var(--surface-inset)",
+                          border: "1px solid var(--outline)",
                         }}
                       />
                     );
@@ -1126,8 +1155,10 @@ export function FlashcardWorkspace() {
             <div className={styles.grid2}>
               <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 <div className={styles.field}>
-                  <label className={styles.label}>{c.dailyNewLimit}</label>
-                  <NumberInput
+                  <TextField
+                    variant="basic"
+                    type="number"
+                    label={c.dailyNewLimit}
                     value={store.preferences.dailyNewLimit}
                     min={5}
                     max={200}
@@ -1182,6 +1213,7 @@ export function FlashcardWorkspace() {
                 <div className={styles.grid2}>
                   <div className={styles.field}>
                     <TextField
+                      variant="basic"
                       className={styles.input}
                       value={examTitle}
                       onChange={(e) => setExamTitle(e.target.value)}
@@ -1191,6 +1223,7 @@ export function FlashcardWorkspace() {
                   </div>
                   <div className={styles.field}>
                     <DatePicker
+                      variant="basic"
                       value={examDate}
                       onChange={(value) => setExamDate(value)}
                       label={c.examDateLabel}
@@ -1214,7 +1247,7 @@ export function FlashcardWorkspace() {
                       justifyContent: "space-between",
                       alignItems: "center",
                       padding: "0.55rem 0.75rem",
-                      border: "1.5px solid var(--border-strong, #191a15)",
+                      border: "1px solid var(--outline)",
                       borderRadius: "10px",
                       fontSize: "0.84rem",
                     }}
@@ -1256,47 +1289,7 @@ export function FlashcardWorkspace() {
         </>
       )}
 
-      <FlashcardGuide />
-
-      {/* Mobile Bottom Navigation */}
-      <nav className={styles.mobileBottomNav} aria-label={c.mobileNavAria}>
-        <ActionButton
-          size="sm"
-          active={view === "decks"}
-          onClick={() => setView("decks")}
-        >
-          <Layers size={15} /> {c.mobileDecks}
-        </ActionButton>
-        <ActionButton
-          size="sm"
-          active={view === "editor"}
-          onClick={() => setView("editor")}
-        >
-          <Edit3 size={15} /> {c.mobileEdit}
-        </ActionButton>
-        <ActionButton
-          size="sm"
-          active={view === "study" || view === "review"}
-          onClick={() => setView("review")}
-        >
-          <BookOpen size={15} /> {c.mobileStudy}
-        </ActionButton>
-        <ActionButton
-          size="sm"
-          active={view === "test"}
-          onClick={() => setView("test")}
-        >
-          <Target size={15} /> {c.mobileQuiz}
-        </ActionButton>
-        <ActionButton
-          size="sm"
-          active={view === "progress"}
-          onClick={() => setView("progress")}
-        >
-          <BarChart3 size={15} /> {c.mobilePrint}
-        </ActionButton>
-      </nav>
-
+      {saveFailed && <Alert variant="warning">{landing.saveFailed}</Alert>}
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );

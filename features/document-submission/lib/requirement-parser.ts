@@ -37,7 +37,9 @@ function parseAspectRatio(line: string): string | null {
 }
 
 function parseMaxPages(line: string): number | null {
-  const m = line.match(/(?:max(?:imum)?|maks(?:imal)?)\s*(\d+)\s*(?:pages?|halaman|hal)\b/i);
+  const m = line.match(
+    /(?:max(?:imum)?|maks(?:imal)?)\s*(\d+)\s*(?:pages?|halaman|hal)\b/i
+  );
   if (!m) return null;
   return parseInt(m[1], 10) || null;
 }

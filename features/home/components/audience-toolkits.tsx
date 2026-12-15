@@ -22,6 +22,7 @@ export function AudienceToolkits() {
     <section
       id="toolkits"
       className={`page-width ${styles.section}`}
+      data-mascot-zone="toolkits-section"
       aria-labelledby="audiences-title"
     >
       <div className={styles.header}>
@@ -40,6 +41,7 @@ export function AudienceToolkits() {
               key={audience.slug}
               className={styles.card}
               data-accent={audience.accent}
+              data-mascot-zone="toolkit-card"
             >
               <div className={styles.cardBanner}>
                 <span className={styles.bannerLeft}>

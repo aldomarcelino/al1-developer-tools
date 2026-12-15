@@ -1,14 +1,11 @@
 "use client";
 
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextField } from "@/components/ui/text-field";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  BookOpen,
-  CalendarDays,
   CheckCircle2,
   Copy,
-  Download,
-  Palette,
   Plus,
   Redo2,
   Trash2,
@@ -16,13 +13,14 @@ import {
 } from "lucide-react";
 import {
   clearScheduleStore,
-  createInitialStore,
+  loadScheduleStore,
   saveScheduleStore,
   type StoredScheduleStore,
 } from "../lib/storage";
 import { createEmptySchedule, createExampleSchedule } from "../lib/templates";
 import { createStableId } from "../lib/time";
 import type { ClassSession, Course, ScheduleDocument, Weekday } from "../lib/types";
+import { Alert } from "@/components/ui/alert";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ActionButton } from "@/components/ui/action-button";
@@ -40,21 +38,30 @@ import styles from "../styles.module.css";
 
 type PrimaryWorkspace = "planner" | "designer" | "export";
 
-export function ScheduleWorkspace() {
+type ScheduleState = {
+  store: StoredScheduleStore;
+  undoStack: ScheduleDocument[];
+  redoStack: ScheduleDocument[];
+};
+
+export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
-  const w = t.classScheduleMaker.workspace;
-  const [store, setStore] = useState<StoredScheduleStore>(() => {
-    const empty = createEmptySchedule();
-    return { version: 1, activeId: empty.id, schedules: [empty] };
+  const { landing, workspace: w, designer } = t.classScheduleMaker;
+  const example = useMemo(() => createExampleSchedule(landing.example), [landing.example]);
+  const [hasSchedule, setHasSchedule] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [{ store, undoStack, redoStack }, setScheduleState] = useState<ScheduleState>(() => {
+    const empty = createEmptySchedule(w.resetScheduleName);
+    return {
+      store: { version: 1, activeId: empty.id, schedules: [empty] },
+      undoStack: [],
+      redoStack: [],
+    };
   });
   const [hydrated, setHydrated] = useState(false);
   const [workspace, setWorkspace] = useState<PrimaryWorkspace>("planner");
   const [studioTab, setStudioTab] = useState<StudioSubTab>("wallpaper");
   const [savedNotice, setSavedNotice] = useState(true);
-
-  // Undo/Redo stacks
-  const [undoStack, setUndoStack] = useState<ScheduleDocument[]>([]);
-  const [redoStack, setRedoStack] = useState<ScheduleDocument[]>([]);
 
   // Class Editor Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -66,81 +73,120 @@ export function ScheduleWorkspace() {
   });
 
   const mainRef = useRef<HTMLDivElement>(null);
+  const previousMode = useRef(false);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
-  // Hydrate from localStorage on client
   useEffect(() => {
-    setStore(createInitialStore());
+    const existing = loadScheduleStore();
+    if (existing) {
+      setHasSchedule(true);
+      setScheduleState({ store: existing, undoStack: [], redoStack: [] });
+    }
     setHydrated(true);
+
+    const readMode = () => {
+      const editing = window.location.hash === "#edit";
+      setIsEditing(editing);
+      if (editing) {
+        setHasSchedule(true);
+        setWorkspace("planner");
+      }
+      setModalOpen(false);
+      setEditingSession(undefined);
+    };
+    readMode();
+    window.addEventListener("hashchange", readMode);
+    return () => window.removeEventListener("hashchange", readMode);
   }, []);
 
-  // Auto-save to localStorage
   useEffect(() => {
-    if (!hydrated) return;
-    const ok = saveScheduleStore(store);
-    setSavedNotice(ok);
-  }, [store, hydrated]);
+    if (!hydrated || !hasSchedule) return;
+    setSavedNotice(saveScheduleStore(store));
+  }, [store, hydrated, hasSchedule]);
+
+  const openEditor = (destination: PrimaryWorkspace = "planner") => {
+    const url = new URL(window.location.href);
+    url.hash = "edit";
+    if (window.location.href !== url.href) window.history.pushState(null, "", url);
+    setWorkspace(destination);
+    setIsEditing(true);
+    setHasSchedule(true);
+  };
+
+  useEffect(() => {
+    if (previousMode.current === isEditing) return;
+    previousMode.current = isEditing;
+    mainRef.current?.focus();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [isEditing]);
 
   const activeSchedule = useMemo(
     () => store.schedules.find((s) => s.id === store.activeId) ?? store.schedules[0],
     [store]
   );
 
+  const changeSchedules = (update: (current: StoredScheduleStore) => StoredScheduleStore) => {
+    setScheduleState((state) => ({ store: update(state.store), undoStack: [], redoStack: [] }));
+  };
+
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("class-schedule-maker", (file, mode) => {
+    setStagedFile(stageToolFile(file, mode));
+    setStudioTab("import");
+    openEditor("export");
+  });
+
   const updateActiveSchedule = useCallback(
     (updater: (prev: ScheduleDocument) => ScheduleDocument, recordUndo = true) => {
-      setStore((prevStore) => {
-        const current = prevStore.schedules.find((s) => s.id === prevStore.activeId);
-        if (!current) return prevStore;
+      setScheduleState((state) => {
+        const current = state.store.schedules.find((schedule) => schedule.id === state.store.activeId);
+        if (!current) return state;
         const next = { ...updater(current), updatedAt: Date.now() };
-        if (recordUndo) {
-          setUndoStack((u) => [...u.slice(-24), current]);
-          setRedoStack([]);
-        }
         return {
-          ...prevStore,
-          schedules: prevStore.schedules.map((s) => (s.id === current.id ? next : s)),
+          store: {
+            ...state.store,
+            schedules: state.store.schedules.map((schedule) => schedule.id === current.id ? next : schedule),
+          },
+          undoStack: recordUndo ? [...state.undoStack.slice(-24), current] : state.undoStack,
+          redoStack: recordUndo ? [] : state.redoStack,
         };
       });
     },
     []
   );
 
-  const handleUndo = () => {
-    if (undoStack.length === 0) return;
-    const previous = undoStack[undoStack.length - 1];
-    setUndoStack((u) => u.slice(0, -1));
-    setRedoStack((r) => [...r, activeSchedule]);
-    setStore((prev) => ({
-      ...prev,
-      schedules: prev.schedules.map((s) => (s.id === previous.id ? previous : s)),
-    }));
+  const restoreHistory = (direction: "undo" | "redo") => {
+    setScheduleState((state) => {
+      const stack = direction === "undo" ? state.undoStack : state.redoStack;
+      const restored = stack.at(-1);
+      const current = state.store.schedules.find((schedule) => schedule.id === state.store.activeId);
+      if (!restored || !current || restored.id !== current.id) return state;
+
+      return {
+        store: {
+          ...state.store,
+          schedules: state.store.schedules.map((schedule) => schedule.id === restored.id ? restored : schedule),
+        },
+        undoStack: direction === "undo" ? stack.slice(0, -1) : [...state.undoStack, current],
+        redoStack: direction === "redo" ? stack.slice(0, -1) : [...state.redoStack, current],
+      };
+    });
   };
 
-  const handleRedo = () => {
-    if (redoStack.length === 0) return;
-    const next = redoStack[redoStack.length - 1];
-    setRedoStack((r) => r.slice(0, -1));
-    setUndoStack((u) => [...u, activeSchedule]);
-    setStore((prev) => ({
-      ...prev,
-      schedules: prev.schedules.map((s) => (s.id === next.id ? next : s)),
-    }));
-  };
-
-  const handleCreateSchedule = (fromExample = false) => {
+  const handleCreateSchedule = (fromExample = false, destination: PrimaryWorkspace = "planner") => {
+    const append = hasSchedule;
     const next = fromExample
-      ? createExampleSchedule()
+      ? createExampleSchedule(landing.example)
       : createEmptySchedule(
-          w.defaultScheduleName.replace("{num}", String(store.schedules.length + 1))
+          append ? w.defaultScheduleName.replace("{num}", String(store.schedules.length + 1)) : w.resetScheduleName
         );
-    setStore((prev) => ({
+    changeSchedules((prev) => ({
       ...prev,
       activeId: next.id,
-      schedules: [...prev.schedules, next],
+      schedules: append ? [...prev.schedules, next] : [next],
     }));
-    setWorkspace("planner");
+    openEditor(destination);
     showSnackbar(fromExample ? w.loadedExample : w.createdSchedule, "success");
-    mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleDuplicateSchedule = () => {
@@ -153,7 +199,7 @@ export function ScheduleWorkspace() {
         name: w.copyScheduleName.replace("{name}", activeSchedule.settings.name),
       },
     };
-    setStore((prev) => ({
+    changeSchedules((prev) => ({
       ...prev,
       activeId: copy.id,
       schedules: [...prev.schedules, copy],
@@ -166,7 +212,7 @@ export function ScheduleWorkspace() {
       showSnackbar(w.keepOneSchedule, "info");
       return;
     }
-    setStore((prev) => {
+    changeSchedules((prev) => {
       const remaining = prev.schedules.filter((s) => s.id !== activeSchedule.id);
       return {
         ...prev,
@@ -257,6 +303,7 @@ export function ScheduleWorkspace() {
 
     setModalOpen(false);
     setEditingSession(undefined);
+    showSnackbar(w.savedClass, "success");
   };
 
   const handleDuplicateSession = (session: ClassSession, targetDay?: Weekday) => {
@@ -299,29 +346,50 @@ export function ScheduleWorkspace() {
     ? activeSchedule.courses.find((c) => c.id === editingSession.courseId)
     : undefined;
 
-  return (
-    <main className={`workspace-page page-width ${styles.workspace}`}>
-      <ScheduleHero
-        onCreateNew={() => handleCreateSchedule(false)}
-        onUseTemplate={() => {
-          setWorkspace("designer");
-          mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }}
-        onImport={() => {
-          setWorkspace("export");
-          setStudioTab("import");
-          mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }}
-        onTryExample={() => handleCreateSchedule(true)}
-      />
+  if (!isEditing) {
+    return (
+      <>
+        <div className={`workspace-page page-width ${styles.workspace}`} ref={mainRef} tabIndex={-1}>
+          <ScheduleHero
+            example={example}
+            hasSchedule={hasSchedule}
+            onOpenEditor={() => openEditor()}
+            onCreateNew={() => handleCreateSchedule()}
+            onTryExample={() => handleCreateSchedule(true)}
+            onUseTemplate={() => {
+              if (!hasSchedule) {
+                handleCreateSchedule(true, "designer");
+                return;
+              }
+              openEditor("designer");
+            }}
+            onImport={() => {
+              setStudioTab("import");
+              openEditor("export");
+            }}
+          />
+          <ScheduleGuide />
+          <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
+        </div>
+        {children}
+      </>
+    );
+  }
 
+  return (
+    <div className={`workspace-page page-width ${styles.workspace} ${styles.editor}`} ref={mainRef} tabIndex={-1} role="region" aria-label={w.editorTitle}>
       {/* Primary Workspace Switcher & Multi-Schedule Toolbar */}
-      <div className={`${styles.topToolbar} ${styles.noPrint}`} ref={mainRef}>
+      <div className={`${styles.topToolbar} ${styles.noPrint}`}>
         <div className={styles.toolbarGroup}>
           <SegmentedTabs<PrimaryWorkspace>
             ariaLabel={w.tabsAria}
+            idPrefix="schedule-editor"
+            mobileSize="xs"
             value={workspace}
-            onChange={setWorkspace}
+            onChange={(next) => {
+              setWorkspace(next);
+              if (next === "export") setStudioTab("wallpaper");
+            }}
             options={[
               { value: "planner", label: w.tabPlanner },
               { value: "designer", label: w.tabDesigner },
@@ -332,12 +400,11 @@ export function ScheduleWorkspace() {
 
         <div className={styles.toolbarGroup}>
           <CustomSelect
+            variant="basic"
             ariaLabel={w.activeScheduleAria}
             value={activeSchedule.id}
             onChange={(id) => {
-              setStore((prev) => ({ ...prev, activeId: id }));
-              setUndoStack([]);
-              setRedoStack([]);
+              changeSchedules((prev) => ({ ...prev, activeId: id }));
             }}
             options={store.schedules.map((s) => ({
               value: s.id,
@@ -345,8 +412,8 @@ export function ScheduleWorkspace() {
             }))}
           />
           <TextField
-            className={styles.input}
-            style={{ width: "165px", height: "36px" }}
+            variant="basic"
+            className={styles.scheduleName}
             aria-label={w.scheduleNameAria}
             value={activeSchedule.settings.name}
             onChange={(e) =>
@@ -371,109 +438,83 @@ export function ScheduleWorkspace() {
               <Trash2 size={14} />
             </ActionButton>
           )}
-          <ActionButton size="sm" iconOnly title={w.undoTitle} disabled={undoStack.length === 0} onClick={handleUndo}>
+          <ActionButton size="sm" iconOnly title={w.undoTitle} disabled={undoStack.length === 0} onClick={() => restoreHistory("undo")}>
             <Undo2 size={14} />
           </ActionButton>
-          <ActionButton size="sm" iconOnly title={w.redoTitle} disabled={redoStack.length === 0} onClick={handleRedo}>
+          <ActionButton size="sm" iconOnly title={w.redoTitle} disabled={redoStack.length === 0} onClick={() => restoreHistory("redo")}>
             <Redo2 size={14} />
           </ActionButton>
-          <span className={styles.savedPill} title={w.savedTitle}>
-            <CheckCircle2 size={13} />
-            {savedNotice ? w.savedText : w.localText}
-          </span>
+          {savedNotice && (
+            <span className={styles.savedPill} title={w.savedTitle} role="status">
+              <CheckCircle2 size={13} aria-hidden="true" />
+              {w.savedText}
+            </span>
+          )}
         </div>
       </div>
 
-      {workspace === "planner" && (
-        <SchedulePlanner
-          schedule={activeSchedule}
-          allSchedules={store.schedules}
-          onUpdateSchedule={updateActiveSchedule}
-          onOpenAddClass={(day = 1, startMin = 8 * 60, endMin = 10 * 60) => {
-            setEditingSession(undefined);
-            setDraftSlot({ day, startMin, endMin });
-            setModalOpen(true);
-          }}
-          onEditSession={(session) => {
-            setEditingSession(session);
-            setModalOpen(true);
-          }}
-          onDeleteCourse={handleDeleteCourse}
-        />
-      )}
+      <div
+        className={styles.editorPanel}
+        role="tabpanel"
+        id={`schedule-editor-panel-${workspace}`}
+        aria-labelledby={`schedule-editor-tab-${workspace}`}
+      >
+        {workspace === "planner" && (
+          <SchedulePlanner
+            schedule={activeSchedule}
+            allSchedules={store.schedules}
+            onUpdateSchedule={updateActiveSchedule}
+            onOpenAddClass={(day = 1, startMin = 8 * 60, endMin = 10 * 60) => {
+              setEditingSession(undefined);
+              setDraftSlot({ day, startMin, endMin });
+              setModalOpen(true);
+            }}
+            onEditSession={(session) => {
+              setEditingSession(session);
+              setModalOpen(true);
+            }}
+            onDeleteCourse={handleDeleteCourse}
+          />
+        )}
 
-      {workspace === "designer" && (
-        <ScheduleDesigner
-          schedule={activeSchedule}
-          onUpdateSchedule={updateActiveSchedule}
-        />
-      )}
+        {workspace === "designer" && (
+          <ScheduleDesigner
+            schedule={activeSchedule}
+            onUpdateSchedule={updateActiveSchedule}
+            onReset={() => showSnackbar(designer.resetDone, "success")}
+          />
+        )}
 
-      {workspace === "export" && (
-        <ExportShareStudio
-          initialTab={studioTab}
-          schedule={activeSchedule}
-          allSchedules={store.schedules}
-          onImportIntoSchedule={(courses, sessions) => {
-            updateActiveSchedule((prev) => ({
-              ...prev,
-              courses,
-              sessions: [...prev.sessions, ...sessions],
-            }));
-          }}
-          onRestoreBackup={(schedules) => {
-            setStore({ version: 1, activeId: schedules[0].id, schedules });
-          }}
-          onDeleteAllData={() => {
-            clearScheduleStore();
-            const fresh = createEmptySchedule(w.resetScheduleName);
-            setStore({ version: 1, activeId: fresh.id, schedules: [fresh] });
-            showSnackbar(w.allDeleted, "info");
-          }}
-          onNotify={showSnackbar}
-        />
-      )}
+        {workspace === "export" && (
+          <ExportShareStudio
+            stagedFile={stagedFile}
+            initialTab={studioTab}
+            example={example}
+            schedule={activeSchedule}
+            allSchedules={store.schedules}
+            onImportIntoSchedule={(courses, sessions) => {
+              updateActiveSchedule((prev) => ({
+                ...prev,
+                courses,
+                sessions: [...prev.sessions, ...sessions],
+              }));
+            }}
+            onRestoreBackup={(schedules) => {
+              changeSchedules(() => ({ version: 1, activeId: schedules[0].id, schedules }));
+              setWorkspace("planner");
+            }}
+            onDeleteAllData={() => {
+              clearScheduleStore();
+              const fresh = createEmptySchedule(w.resetScheduleName);
+              changeSchedules(() => ({ version: 1, activeId: fresh.id, schedules: [fresh] }));
+              showSnackbar(w.allDeleted, "info");
+            }}
+            onNotify={showSnackbar}
+          />
+        )}
+      </div>
 
-      <ScheduleGuide />
-
-      {/* Mobile Bottom Navigation */}
-      <nav className={`${styles.mobileBottomNav} ${styles.noPrint}`} aria-label={w.mobileNavAria}>
-        <button
-          type="button"
-          className={`${styles.mobileNavBtn} ${workspace === "planner" ? styles.mobileNavBtnActive : ""}`}
-          onClick={() => setWorkspace("planner")}
-        >
-          <CalendarDays size={16} />
-          <span>{w.mobileSchedule}</span>
-        </button>
-        <button
-          type="button"
-          className={styles.mobileNavBtn}
-          onClick={() => {
-            setEditingSession(undefined);
-            setModalOpen(true);
-          }}
-        >
-          <BookOpen size={16} />
-          <span>{w.mobileAddClass}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.mobileNavBtn} ${workspace === "designer" ? styles.mobileNavBtnActive : ""}`}
-          onClick={() => setWorkspace("designer")}
-        >
-          <Palette size={16} />
-          <span>{w.mobileDesign}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.mobileNavBtn} ${workspace === "export" ? styles.mobileNavBtnActive : ""}`}
-          onClick={() => setWorkspace("export")}
-        >
-          <Download size={16} />
-          <span>{w.mobileExport}</span>
-        </button>
-      </nav>
+      {!savedNotice && <Alert variant="warning">{w.saveFailed}</Alert>}
 
       {modalOpen && (
         <ClassEditorModal
@@ -495,6 +536,6 @@ export function ScheduleWorkspace() {
       )}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
-    </main>
+    </div>
   );
 }

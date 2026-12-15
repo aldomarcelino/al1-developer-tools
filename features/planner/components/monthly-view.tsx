@@ -31,9 +31,9 @@ export function MonthlyView({
 }) {
   const pd = parsePlainDate(anchorDate);
   const cells = monthGridDates(pd.year, pd.month, weekStartsOn);
-  const dayNames = cells.slice(0, 7).map((c) =>
-    formatDateLabel(c.date, locale, { weekday: "short" })
-  );
+  const dayNames = cells
+    .slice(0, 7)
+    .map((c) => formatDateLabel(c.date, locale, { weekday: "short" }));
 
   const occByDate = new Map<string, BlockOccurrence[]>();
   for (const occ of occurrences) {
@@ -92,7 +92,7 @@ export function MonthlyView({
                 {cell.day}
               </span>
               {totalItems > 0 && (
-                <span style={{ fontSize: "0.7rem", color: "var(--muted)", fontWeight: 700 }}>
+                <span className={styles.monthCountBadge}>
                   {completedCount}/{totalItems}
                 </span>
               )}
@@ -105,14 +105,13 @@ export function MonthlyView({
                 <button
                   key={occ.occurrenceKey}
                   type="button"
-                  className={styles.monthPill}
+                  title={occ.title}
+                  className={`${styles.monthPill} ${styles.monthPillBtn} ${
+                    occ.isCompleted ? styles.monthPillBtnDone : ""
+                  }`}
                   style={{
                     backgroundColor: bg,
                     color: fg,
-                    textDecoration: occ.isCompleted ? "line-through" : "none",
-                    opacity: occ.isCompleted ? 0.65 : 1,
-                    textAlign: "left",
-                    cursor: "pointer",
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -125,9 +124,7 @@ export function MonthlyView({
             })}
 
             {overflow > 0 && (
-              <span
-                style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--muted)" }}
-              >
+              <span className={styles.monthMoreLabel}>
                 +{overflow} {t.more}
               </span>
             )}

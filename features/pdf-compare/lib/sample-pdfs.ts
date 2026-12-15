@@ -12,7 +12,7 @@ export async function createSampleComparisonPdfs(): Promise<{
   const revFont = await revDoc.embedFont(StandardFonts.Helvetica);
   const revBold = await revDoc.embedFont(StandardFonts.HelveticaBold);
 
-  // Page 1 — Changed numbers, added sentence, removed text, modified color block
+  // Page 1: Changed numbers, added sentence, removed text, modified color block
   const origP1 = origDoc.addPage([595, 842]);
   origP1.drawText("Project Proposal - Q3 Research Study", {
     x: 54,

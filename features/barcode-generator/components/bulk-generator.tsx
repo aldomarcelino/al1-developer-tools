@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser. */
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 
@@ -48,12 +49,13 @@ type BulkInputMethod = "manual" | "csv" | "sequential";
 type StatusFilter = "all" | "valid" | "invalid";
 
 interface BulkGeneratorProps {
+  stagedFile?: StagedToolFile;
   defaultFormat: BarcodeFormatId;
   appearance: BarcodeAppearanceOptions;
   onNotify: (message: string, variant?: "success" | "error" | "info") => void;
 }
 
-export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGeneratorProps) {
+export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify }: BulkGeneratorProps) {
   const { t } = useI18n();
   const c = t.barcodeGenerator.bulk;
   const [method, setMethod] = useState<BulkInputMethod>("manual");
@@ -300,6 +302,11 @@ export function BulkGenerator({ defaultFormat, appearance, onNotify }: BulkGener
       })),
     ];
   }, [csvData, c]);
+
+  useStagedToolFile(stagedFile, (file) => {
+    setMethod("csv");
+    void handleCsvFile([file]);
+  });
 
   return (
     <div className={styles.bulkGrid}>

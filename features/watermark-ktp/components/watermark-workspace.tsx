@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   FileLock2,
   FolderArchive,
   Share2,
-  Sparkles,
+  IdCard,
 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -463,6 +464,8 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
     typeof navigator !== "undefined" && typeof navigator.share === "function";
   const isEditorOpen = documents.length > 0 && Boolean(activeDoc);
 
+  useToolFile("watermark-ktp-kk", (file) => void handleLoadFiles([file]));
+
   return (
     <>
       {/* Hidden inputs for Add More, Replace, and Mobile Camera */}
@@ -549,7 +552,7 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
                       {copy.upload.camera}
                     </ActionButton>
                     <ActionButton variant="secondary" onClick={handleTrySample}>
-                      <Sparkles size={15} />
+                      <IdCard size={15} />
                       {copy.upload.trySample}
                     </ActionButton>
                   </>

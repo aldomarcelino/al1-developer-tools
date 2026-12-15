@@ -15,38 +15,78 @@ export const toolGuides = {
       "Check in from Today or the weekly calendar. Record actual values for measurable habits and use the calendar to correct earlier entries.",
       "Review eligible days in Insights. If a day is missed, try the next check-in or adjust the target. Download a JSON backup in Settings.",
     ],
-    example: "Choose the Study session template, set a 30-minute target, and record 20 minutes today.",
-    result: "Today shows partial progress. Your streak advances only once the daily target is met.",
+    example:
+      "Choose the Study session template, set a 30-minute target, and record 20 minutes today.",
+    result:
+      "Today shows partial progress. Your streak advances only once the daily target is met.",
     related: ["pomodoro", "timer", "class-schedule-maker", "notes"],
   },
   "latex-editor": {
-    steps: ["Edit the lab report template or open a UTF-8 .tex file.", "Compile the source with pdfLaTeX and review the preview or error log.", "Download the compiled PDF and save the .tex file for future edits."],
-    example: "Use the Hooke’s law report to see section headings, a numbered equation, and a measurement table.",
-    result: "A typeset PDF generated in your browser. The LaTeX source can be downloaded separately.",
+    steps: [
+      "Edit the lab report template or open a UTF-8 .tex file.",
+      "Compile the source with pdfLaTeX and review the preview or error log.",
+      "Download the compiled PDF and save the .tex file for future edits.",
+    ],
+    example:
+      "Use the Hooke’s law report to see section headings, a numbered equation, and a measurement table.",
+    result:
+      "A typeset PDF generated in your browser. The LaTeX source can be downloaded separately.",
     related: ["scientific-calculator", "markdown-to-pdf", "pdf-compressor"],
   },
   "linkedin-carousel-maker": {
-    steps: ["Choose a template or paste a draft and review the slide split.", "Edit the content, keep one main idea on each slide, and review the preview on a narrow screen.", "Download the PDF and add it to your LinkedIn post as a document. Copy the document title and caption from the publishing panel."],
-    example: "Open Developer Mode for a cover, a code example, a comparison, and a closing slide.",
-    result: "A document with one page per exported slide, ready to review and upload to LinkedIn.",
-    related: ["code-to-image", "markdown-editor", "image-compressor", "image-resizer", "pdf-compressor", "pdf-merge-split", "color-tools", "qr-code-generator", "caption-formatter"],
+    steps: [
+      "Choose a template or paste a draft and review the slide split.",
+      "Edit the content, keep one main idea on each slide, and review the preview on a narrow screen.",
+      "Download the PDF and add it to your LinkedIn post as a document. Copy the document title and caption from the publishing panel.",
+    ],
+    example:
+      "Open Developer Mode for a cover, a code example, a comparison, and a closing slide.",
+    result:
+      "A document with one page per exported slide, ready to review and upload to LinkedIn.",
+    related: [
+      "code-to-image",
+      "markdown-editor",
+      "image-compressor",
+      "image-resizer",
+      "pdf-compressor",
+      "pdf-merge-split",
+      "color-tools",
+      "qr-code-generator",
+      "caption-formatter",
+    ],
   },
   "caption-formatter": {
-    steps: ["Paste a caption draft.", "Enter extra hashtags and check the preview.", "Copy the result into your social app."],
-    example: "Paste a caption ending in #Campus, then enter campus, StudentLife as extra hashtags.",
-    result: "The original hashtag remains in the caption and #StudentLife appears on its own line.",
+    steps: [
+      "Paste a caption draft.",
+      "Enter extra hashtags and check the preview.",
+      "Copy the result into your social app.",
+    ],
+    example:
+      "Paste a caption ending in #Campus, then enter campus, StudentLife as extra hashtags.",
+    result:
+      "The original hashtag remains in the caption and #StudentLife appears on its own line.",
     related: ["utm-link-builder", "character-counter", "image-resizer"],
   },
   "utm-link-builder": {
-    steps: ["Paste the full destination URL.", "Fill in the campaign source, medium, and name.", "Copy the tagged URL into your post or newsletter."],
-    example: "Use instagram as the source, social as the medium, and campus-event as the campaign.",
-    result: "The URL includes the corresponding UTM parameters and retains existing unrelated parameters.",
+    steps: [
+      "Paste the full destination URL.",
+      "Fill in the campaign source, medium, and name.",
+      "Copy the tagged URL into your post or newsletter.",
+    ],
+    example:
+      "Use instagram as the source, social as the medium, and campus-event as the campaign.",
+    result:
+      "The URL includes the corresponding UTM parameters and retains existing unrelated parameters.",
     related: ["caption-formatter", "qr-code-generator", "base64-url"],
   },
   "cv-builder": {
-    steps: ["Enter your name and contact information.", "Add relevant experience, projects, education, and skills.", "Download Word or open the print dialog to save the CV as PDF."],
-    example: "Add a campus project under Experience & projects and describe one concrete result.",
-    result: "A single-column CV with the sections you filled in.",
+    steps: [
+      "Choose a template or open a locally saved CV.",
+      "Edit the content on the page and use the Sections, Design, and Review panels.",
+      "Download Word or open the print dialog to save the CV as PDF.",
+    ],
+    example: "Add a campus project under Projects and describe one concrete result.",
+    result: "A CV in the selected template with the visible sections you filled in.",
     related: ["word-to-pdf", "pdf-compressor", "pdf-merge-split"],
   },
   "job-application-tracker": {
@@ -55,9 +95,57 @@ export const toolGuides = {
       "Move cards across stages on the Kanban board or switch to List view, and schedule interviews or assessment deadlines inside each application.",
       "Review upcoming actions, export calendar events as .ics, and check Insights to measure response and conversion rates.",
     ],
-    example: "Add a Frontend Engineer application, move it from Applied to Screening, and schedule an HR call with a 7-day follow-up reminder.",
-    result: "Your pipeline, upcoming calendar, and recruitment funnel update automatically while keeping all records private in your browser.",
+    example:
+      "Add a Frontend Engineer application, move it from Applied to Screening, and schedule an HR call with a 7-day follow-up reminder.",
+    result:
+      "Your pipeline, upcoming calendar, and recruitment funnel update automatically while keeping all records private in your browser.",
     related: ["cv-builder", "pdf-compressor", "pdf-merge-split"],
+  },
+  "interview-preparation-studio": {
+    steps: [
+      "Create an interview project with the company, role, and optional job description (or import from Job Application Tracker).",
+      "Draft structured answers using STAR, CAR, PREP, or PATO in the Answer Workshop and link reusable experiences from your Personal Story Bank.",
+      "Run timed text, audio, or video mock interviews, review your notes, and export a PDF Preparation Pack or Cheat Sheet.",
+    ],
+    example:
+      "Create a Frontend Developer project, paste the job description to get recommended questions, draft a STAR story, and complete a 15-minute mock session.",
+    result:
+      "A personalized interview preparation notebook, practice history, and printable PDF pack saved privately on your device.",
+    related: ["job-application-tracker", "cv-builder", "ats-resume-checker"],
+  },
+  "content-planner": {
+    steps: [
+      "Create a workspace from a preset or load the sample creator workspace.",
+      "Capture ideas in the Idea Bank, balance content pillars, and schedule posts on the editorial calendar or production Kanban board.",
+      "Draft scripts in the editor, spawn linked derivative drafts in the Repurposing Studio, and log manual 24h or 7d snapshots in Analytics.",
+    ],
+    example:
+      "Start a LinkedIn Growth workspace with 3 pillars, capture a case-study idea, and repurpose the finished carousel into a short video draft and Instagram image card.",
+    result:
+      "Synced editorial calendar, production board, repurposing relationship tree, and portable CSV, PDF, ICS, or JSON exports.",
+    related: [
+      "linkedin-carousel-maker",
+      "teleprompter",
+      "caption-formatter",
+      "utm-link-builder",
+    ],
+  },
+  "assignment-tracker": {
+    steps: [
+      "Capture an assignment immediately using Quick Add or import subjects from Class Schedule Maker.",
+      "Review Today's Focus to see deadline slack warnings, break down large papers with templates, and preview a realistic study plan.",
+      "Track focused study sessions, confirm actual upload dates separately in Submission Tracker, and export PDF, CSV, ICS, or JSON backups.",
+    ],
+    example:
+      "Add a CS204 Programming Lab with a 4-hour estimate due tomorrow, break it into 3 subtasks, and schedule evening study sessions around existing classes.",
+    result:
+      "Synchronized Today's Focus queue, List & Kanban board, Calendar, Workload Heatmap, and weighted subject grade summary stored locally.",
+    related: [
+      "class-schedule-maker",
+      "pomodoro",
+      "document-submission-assistant",
+      "flashcard-maker",
+    ],
   },
   "watermark-ktp-kk": {
     steps: [
@@ -65,8 +153,10 @@ export const toolGuides = {
       "Choose a purpose preset such as Lamaran kerja, enter the recipient name and date, and pick a layout like Diagonal or Repeated Pattern.",
       "Download the watermarked image, flattened PDF, or ZIP archive directly from your browser.",
     ],
-    example: "Select Lamaran kerja, enter PT Contoh Indonesia, and choose Repeated Pattern at 25% opacity.",
-    result: "A flattened image or PDF with the watermark permanently composited into the pixels and metadata stripped.",
+    example:
+      "Select Lamaran kerja, enter PT Contoh Indonesia, and choose Repeated Pattern at 25% opacity.",
+    result:
+      "A flattened image or PDF with the watermark permanently composited into the pixels and metadata stripped.",
     related: ["image-compressor", "pdf-compressor", "pdf-editor"],
   },
   "pas-foto-studio": {
@@ -75,8 +165,10 @@ export const toolGuides = {
       "Choose a size preset (2x3, 3x4, 4x6 cm, or custom), remove and replace the background color, and fine-tune framing and lighting.",
       "Download a single digital file (with optional KB size target) or arrange multiple copies on a 4R or A4 print-ready PDF sheet.",
     ],
-    example: "Select 3x4 cm at 300 DPI, remove the background, apply #ff0000 red, and export a 4R sheet with 8 copies.",
-    result: "A properly proportioned digital photo or print-ready sheet with EXIF metadata stripped.",
+    example:
+      "Select 3x4 cm at 300 DPI, remove the background, apply #ff0000 red, and export a 4R sheet with 8 copies.",
+    result:
+      "A properly proportioned digital photo or print-ready sheet with EXIF metadata stripped.",
     related: ["image-compressor", "image-resizer", "watermark-ktp-kk"],
   },
   "graduation-thesis-planner": {
@@ -87,7 +179,8 @@ export const toolGuides = {
     ],
     example: "Try the S1 example with 96 out of 144 credits completed.",
     related: ["scientific-calculator", "notes", "markdown-to-pdf"],
-    result: "Compare two estimates for credit completion and track the separate steps toward your thesis and academic clearance.",
+    result:
+      "Compare two estimates for credit completion and track the separate steps toward your thesis and academic clearance.",
   },
   "screen-recorder": {
     steps: [
@@ -201,7 +294,8 @@ export const toolGuides = {
       "Enter the purchase price, ownership duration, expected usage, and optional recurring, maintenance, or resale values.",
       "Review the net ownership cost, cost per use, working hours required, break-even timeline, or export a shareable card or PDF.",
     ],
-    example: "Rp15,000,000 smartphone over 3 years + Rp2,400,000 accessories & care - Rp4,500,000 resale = Rp12,900,000 net cost",
+    example:
+      "Rp15,000,000 smartphone over 3 years + Rp2,400,000 accessories & care - Rp4,500,000 resale = Rp12,900,000 net cost",
     result:
       "Transparent lifetime cost breakdown, monthly equivalent, cost per use, and side-by-side comparison across up to three options.",
     related: ["percentage-calculator", "invoice-generator", "unit-converter"],
@@ -212,7 +306,8 @@ export const toolGuides = {
       "Study with interactive flip cards, spaced repetition ratings (Again, Hard, Good, Easy), written recall, multiple-choice quizzes, or matching games.",
       "Track upcoming reviews in Progress, print double-sided flashcards as a physical PDF, or export Anki-compatible TSV and JSON backups.",
     ],
-    example: "Cloze: The process by which plants convert light into chemical energy is called {{photosynthesis}}.",
+    example:
+      "Cloze: The process by which plants convert light into chemical energy is called {{photosynthesis}}.",
     result:
       "An interactive study deck with separate review states, quiz distractors, and print-ready duplex card sheets.",
     related: ["pomodoro", "class-schedule-maker", "citation-generator"],
@@ -223,8 +318,10 @@ export const toolGuides = {
       "Choose a split mode: Extract Selected Slides, Split by Range (such as 1-5, 6-10), Split Every N Slides, or Split All Slides.",
       "Download individual .pptx files or grab every split presentation in one ZIP archive.",
     ],
-    example: "23-slide lecture deck split every 5 slides -> 5 valid PPTX files bundled in a ZIP.",
-    result: "Valid .pptx files preserving each slide's layout, theme, notes, media, and hyperlinks.",
+    example:
+      "23-slide lecture deck split every 5 slides -> 5 valid PPTX files bundled in a ZIP.",
+    result:
+      "Valid .pptx files preserving each slide's layout, theme, notes, media, and hyperlinks.",
     related: ["merge-pptx", "pdf-merge-split", "zip-tool"],
   },
   "merge-pptx": {
@@ -233,8 +330,10 @@ export const toolGuides = {
       "Choose Merge Whole Decks to reorder entire files, or Custom Slide Merge to pick, reorder, and duplicate individual slides.",
       "Generate and download one combined .pptx presentation with preserved themes, masters, notes, and media.",
     ],
-    example: "Intro (3 slides) + Chapter 2 (8 slides) -> Combined 11-slide PPTX with both slide masters preserved.",
-    result: "A single structurally validated .pptx file ready to open in PowerPoint, Keynote, or Google Slides.",
+    example:
+      "Intro (3 slides) + Chapter 2 (8 slides) -> Combined 11-slide PPTX with both slide masters preserved.",
+    result:
+      "A single structurally validated .pptx file ready to open in PowerPoint, Keynote, or Google Slides.",
     related: ["split-pptx", "pdf-merge-split", "zip-tool"],
   },
   "class-schedule-maker": {
@@ -243,7 +342,8 @@ export const toolGuides = {
       "Add courses and weekly sessions, check automatic overlap and SKS insights, and organize your week.",
       "Switch to Schedule Designer or Export to pick a template and download a phone wallpaper, printable PDF, or ICS calendar.",
     ],
-    example: "Pemrograman Web (3 SKS) on Monday 08:00-10:00 and Wednesday 13:00-15:00",
+    example:
+      "Academic Writing (3 credits) on Monday 08:00-10:00 and Wednesday 13:00-15:00",
     result:
       "A conflict-checked weekly timetable with credit totals, free-time windows, and export-ready wallpaper or PDF files.",
     related: ["graduation-thesis-planner", "pomodoro", "notes"],
@@ -552,7 +652,8 @@ export const toolGuides = {
       "Save the vacations you want and export the plan to your calendar.",
     ],
     example: "Find a long weekend that uses at most one day of annual leave.",
-    result: "Each result lists consecutive days away, holidays, and the exact working date to request.",
+    result:
+      "Each result lists consecutive days away, holidays, and the exact working date to request.",
     related: ["date-calculator", "planner", "timezone-planner"],
   },
   "date-calculator": {
@@ -825,8 +926,10 @@ export const toolGuides = {
       "Trim, split, resize, crop, adjust speed, or add watermarks and subtitles on the non-destructive timeline.",
       "Open Export, choose MP4, WebM, GIF, or an audio format, and download the result locally.",
     ],
-    example: "Import a screen recording, trim the first 3 seconds, resize to 9:16, and export a balanced MP4.",
-    result: "A ready-to-share video rendered locally in your browser without server uploads.",
+    example:
+      "Import a screen recording, trim the first 3 seconds, resize to 9:16, and export a balanced MP4.",
+    result:
+      "A ready-to-share video rendered locally in your browser without server uploads.",
     related: ["screen-recorder", "video-compressor", "video-to-gif"],
   },
   "video-trimmer": {
@@ -895,7 +998,8 @@ export const toolGuides = {
       "Drag the crop rectangle or use Rotate and Flip controls.",
       "Export the cropped and oriented video locally.",
     ],
-    example: "Crop out browser tabs from a screen recording and rotate 90 degrees if needed.",
+    example:
+      "Crop out browser tabs from a screen recording and rotate 90 degrees if needed.",
     result: "A cleanly framed video matching your crop selection.",
     related: ["video-resizer", "video-studio", "video-trimmer"],
   },
@@ -945,7 +1049,8 @@ export const toolGuides = {
       "Preview the new output duration and playback.",
       "Export the speed-adjusted video with pitch-preserved audio.",
     ],
-    example: "Set playback speed to 1.5x to shorten a 60-second walkthrough to 40 seconds.",
+    example:
+      "Set playback speed to 1.5x to shorten a 60-second walkthrough to 40 seconds.",
     result: "A faster video with synchronized, natural-sounding audio.",
     related: ["video-trimmer", "video-studio", "video-to-gif"],
   },
@@ -965,7 +1070,8 @@ export const toolGuides = {
       "Edit text, shift timestamps, or search and replace across segments.",
       "Download SRT/VTT files or enable Burn subtitles into video on export.",
     ],
-    example: "Import captions.srt, shift all timestamps by +0.5s, and burn them into an MP4.",
+    example:
+      "Import captions.srt, shift all timestamps by +0.5s, and burn them into an MP4.",
     result: "Updated subtitle files or a video with hardcoded captions.",
     related: ["video-studio", "video-watermark", "screen-recorder"],
   },
@@ -976,7 +1082,8 @@ export const toolGuides = {
       "Click Generate Key Pair, then copy or download your public and private keys.",
     ],
     example: "Generate an Ed25519 SSH key pair for GitHub authentication.",
-    result: "An OpenSSH public key, PKCS#8 private key, and SHA-256 fingerprint generated locally.",
+    result:
+      "An OpenSSH public key, PKCS#8 private key, and SHA-256 fingerprint generated locally.",
     related: ["uuid-generator", "hash-generator", "jwt-generator"],
   },
   "totp-generator": {
@@ -1005,7 +1112,8 @@ export const toolGuides = {
       "Inspect the network, broadcast, usable host range, and binary mask.",
       "Optionally split the network into smaller prefixes or expand/compress an IPv6 address.",
     ],
-    example: "Split 192.168.1.0/24 into /26 subnets to see 4 networks of 62 usable hosts each.",
+    example:
+      "Split 192.168.1.0/24 into /26 subnets to see 4 networks of 62 usable hosts each.",
     result: "Complete IPv4 subnet breakdown and split table.",
     related: ["ip-inspector", "unit-converter", "hex-viewer"],
   },
@@ -1056,7 +1164,8 @@ export const toolGuides = {
       "Click Download Favicon ZIP and copy the HTML head tags.",
     ],
     example: "Create a rounded #f6fa70 favicon set with letter R.",
-    result: "A ZIP containing favicon.ico, PNG sizes 16-512px, Apple Touch icon, and site.webmanifest.",
+    result:
+      "A ZIP containing favicon.ico, PNG sizes 16-512px, Apple Touch icon, and site.webmanifest.",
     related: ["og-image-maker", "image-resizer", "svg-optimizer"],
   },
   "og-image-maker": {
@@ -1085,8 +1194,10 @@ export const toolGuides = {
       "Add tables and columns, then drag yellow column handles to connect Crow's Foot relationships.",
       "Run schema validation and export DDL SQL (PostgreSQL, MySQL, SQLite, SQL Server), DBML, PNG, SVG, or Markdown.",
     ],
-    example: "Open the E-Commerce Store template, switch to Split View, and export PostgreSQL DDL.",
-    result: "A validated relational schema with dependency-ordered CREATE TABLE statements and a full ERD diagram.",
+    example:
+      "Open the E-Commerce Store template, switch to Split View, and export PostgreSQL DDL.",
+    result:
+      "A validated relational schema with dependency-ordered CREATE TABLE statements and a full ERD diagram.",
     related: ["sql-formatter", "json-to-typescript", "diff-viewer"],
   },
   "research-citation-manager": {
@@ -1139,12 +1250,12 @@ export const toolGuides = {
   },
   "cover-letter-builder": {
     steps: [
-      "Choose Guided Builder, Start from Template, or Start from Scratch, or load the built-in example.",
-      "Enter your contact info, target company and role, job description, verified skills, and motivation.",
-      "Refine paragraphs directly on the live A4 or Letter preview, check keyword coverage, and export as PDF, DOCX, TXT, or Application Email.",
+      "Create a new cover letter or open the example to see a completed letter.",
+      "Add your name, email, company, and role. Expand Experience and motivation to personalize the draft.",
+      "Generate the draft, edit paragraphs directly in the preview, then save or download the letter.",
     ],
     example:
-      "Use the Fresh Graduate example with HTML, CSS, and JavaScript skills to generate a tailored application for a Junior Frontend Engineer role.",
+      "Open the Junior Frontend Engineer example to see how a recent graduate describes a campus project and its results.",
     result:
       "A clean, selectable-text PDF or editable DOCX cover letter that highlights your real projects without fabricating unsupported skills.",
     related: ["cv-builder", "ats-resume-checker", "job-application-tracker"],

@@ -1,7 +1,9 @@
 "use client";
 
 import { formatMessage } from "@/lib/i18n/format-message";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { AlertCircle, CheckCircle2, Flame, ListChecks, TrendingUp } from "lucide-react";
+import { Accordion } from "@/components/ui/accordion";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
@@ -80,23 +82,36 @@ export function Bars({
   rows: { label: string; won: number; total: number }[];
   t: HabitMessages;
 }) {
-  return rows.length ? (
+  if (!rows.length) {
+    return <p className={shared.hint}>{t.checkInOnScheduledDays}</p>;
+  }
+  return (
     <ul className={styles.bars}>
-      {rows.map((row) => (
-        <li key={row.label}>
-          <span>{row.label}</span>
-          <progress max={row.total || 1} value={row.won} aria-label={row.label} />
-          <span>
-            {percentLabel(row.total ? row.won / row.total : null)}{" "}
-            <small>
-              ({row.won}/{row.total})
-            </small>
-          </span>
-        </li>
-      ))}
+      {rows.map((row) => {
+        const pct = row.total ? Math.round((row.won / row.total) * 100) : 0;
+        const tone = pct >= 80 ? "high" : pct >= 50 ? "mid" : "low";
+        return (
+          <li key={row.label} className={styles.barItem}>
+            <div className={styles.barTop}>
+              <span className={styles.barLabel}>{row.label}</span>
+              <span className={styles.barStat}>
+                <strong>{percentLabel(row.total ? row.won / row.total : null)}</strong>{" "}
+                <small>
+                  ({row.won}/{row.total})
+                </small>
+              </span>
+            </div>
+            <div className={styles.barTrack} aria-hidden="true">
+              <div
+                className={styles.barFill}
+                data-tone={tone}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </li>
+        );
+      })}
     </ul>
-  ) : (
-    <p className={shared.hint}>{t.checkInOnScheduledDays}</p>
   );
 }
 
@@ -112,9 +127,12 @@ export default function Insights({
   selected?: string;
 }) {
   const { locale } = useI18n();
+  const chartGradId = useId();
   const [range, setRange] = useState<Range>("30");
   const [group, setGroup] = useState("week");
   const [category, setCategory] = useState("");
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   const end = ordinal(today);
   const first = Math.min(end, ...data.habits.map((h) => ordinal(h.plans[0].from)));
   const start =
@@ -147,6 +165,8 @@ export default function Insights({
   const possible = rows.reduce((n, r) => n + r.possible, 0);
   const finished = rows.reduce((n, r) => n + r.finished, 0);
   const completed = rows.reduce((n, r) => n + r.completed, 0);
+  const activeCount = habits.filter((h) => planOn(h, today)?.state === "active").length;
+  const longestStreak = Math.max(0, ...rows.map((r) => r.longest));
   const best = [...rows]
     .filter((r) => r.possible >= 3)
     .sort((a, b) => b.rate! - a.rate!)[0];
@@ -176,6 +196,10 @@ export default function Insights({
         day: "numeric",
         year: "numeric",
       }),
+      shortLabel: displayDate(dayKey(day), locale, {
+        month: "short",
+        day: "numeric",
+      }),
       won,
       total,
     }));
@@ -186,12 +210,42 @@ export default function Insights({
       won,
       total,
     }));
+  const flexibleRows = rows
+    .filter((r) => r.totalPeriods)
+    .map((r) => ({
+      label: r.habit.name,
+      won: r.achievedPeriods,
+      total: r.totalPeriods,
+    }));
+
+  const svgW = 620;
+  const svgH = 190;
+  const padL = 40;
+  const padR = 16;
+  const padT = 16;
+  const padB = 28;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const chartCoords = series.map((pt, i) => {
+    const x =
+      series.length === 1 ? padL + plotW / 2 : padL + (plotW * i) / (series.length - 1);
+    const y = padT + plotH * (1 - pt.won / pt.total);
+    return { ...pt, x, y };
+  });
+  const linePoints = chartCoords.map((p) => `${p.x},${p.y}`).join(" ");
+  const areaPath =
+    chartCoords.length > 1
+      ? `M ${chartCoords[0].x},${padT + plotH} L ${linePoints} L ${chartCoords[chartCoords.length - 1].x},${padT + plotH} Z`
+      : "";
+  const activePoint = hoveredIdx !== null ? chartCoords[hoveredIdx] : undefined;
+
   return (
     <div className={styles.main}>
-      <div className={styles.heading}>
+      <div className={styles.insightsHeader}>
         <h2>{t.progressInsights}</h2>
-        <div className={styles.actions}>
+        <div className={styles.filterBar}>
           <CustomSelect
+            variant="compact"
             label={t.dateRange}
             value={range}
             onChange={(value) => setRange(value as Range)}
@@ -209,6 +263,7 @@ export default function Insights({
           />
           {!selected && (
             <CustomSelect
+              variant="compact"
               label={t.category}
               value={category}
               onChange={setCategory}
@@ -222,28 +277,52 @@ export default function Insights({
           )}
         </div>
       </div>
-      <dl className={styles.statLine}>
-        <div>
-          <dt>{t.activeHabits}</dt>
-          <dd>{habits.filter((h) => planOn(h, today)?.state === "active").length}</dd>
+
+      <dl className={styles.insightStatsGrid}>
+        <div className={styles.insightStatCard}>
+          <dt>
+            <ListChecks size={14} aria-hidden="true" />
+            {t.activeHabits}
+          </dt>
+          <dd>{activeCount}</dd>
         </div>
-        <div>
-          <dt>{t.successfulCheckIns}</dt>
+        <div className={styles.insightStatCard}>
+          <dt>
+            <CheckCircle2 size={14} aria-hidden="true" />
+            {t.successfulCheckIns}
+          </dt>
           <dd>{completed}</dd>
         </div>
-        <div>
-          <dt>{t.scheduledCompletion}</dt>
+        <div className={styles.insightStatCard} data-accent="lime">
+          <dt>
+            <TrendingUp size={14} aria-hidden="true" />
+            {t.scheduledCompletion}
+          </dt>
           <dd>{percentLabel(possible ? finished / possible : null)}</dd>
         </div>
-        <div>
-          <dt>{t.longestStreak}</dt>
-          <dd>{Math.max(0, ...rows.map((r) => r.longest))}</dd>
+        <div className={styles.insightStatCard}>
+          <dt>
+            <Flame size={14} aria-hidden="true" />
+            {t.longestStreak}
+          </dt>
+          <dd>{longestStreak}</dd>
         </div>
       </dl>
-      <section className={shared.panel}>
+
+      <section className={`${shared.panel} ${styles.sectionStack}`}>
         <div className={styles.heading}>
-          <h2>{t.completionTrend}</h2>
+          <div className={styles.trendHeadingMeta}>
+            <h2>{t.completionTrend}</h2>
+            {activePoint && (
+              <span className={styles.trendHoverReadout}>
+                {activePoint.label} ·{" "}
+                <strong>{percentLabel(activePoint.won / activePoint.total)}</strong> (
+                {activePoint.won}/{activePoint.total})
+              </span>
+            )}
+          </div>
           <CustomSelect
+            variant="compact"
             value={group}
             ariaLabel={t.trendInterval}
             onChange={setGroup}
@@ -255,44 +334,113 @@ export default function Insights({
             ]}
           />
         </div>
-        {series.length > 1 && (
-          <svg
-            className={styles.trend}
-            viewBox="0 0 420 100"
-            role="img"
-            aria-label={series
-              .map((p) => p.label + " " + percentLabel(p.won / p.total))
-              .join(", ")}
-          >
-            <path
-              d="M 10 90 H 410 M 10 50 H 410 M 10 10 H 410"
-              fill="none"
-              stroke="var(--outline)"
-            />
-            <polyline
-              points={series
-                .map(
-                  (point, i) =>
-                    10 +
-                    (400 * i) / (series.length - 1) +
-                    "," +
-                    (90 - (80 * point.won) / point.total)
-                )
-                .join(" ")}
-              fill="none"
-              stroke="var(--ink)"
-              strokeWidth="3"
-            />
-          </svg>
+
+        {chartCoords.length > 0 ? (
+          <div className={styles.trendWrap}>
+            <svg
+              className={styles.trendChart}
+              viewBox={`0 0 ${svgW} ${svgH}`}
+              role="img"
+              aria-label={series
+                .map((p) => p.label + " " + percentLabel(p.won / p.total))
+                .join(", ")}
+            >
+              <defs>
+                <linearGradient id={chartGradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--palette-green)" stopOpacity="0.34" />
+                  <stop
+                    offset="100%"
+                    stopColor="var(--palette-green)"
+                    stopOpacity="0.02"
+                  />
+                </linearGradient>
+              </defs>
+
+              {[0, 0.5, 1].map((tick) => {
+                const y = padT + plotH * (1 - tick);
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={padL}
+                      y1={y}
+                      x2={svgW - padR}
+                      y2={y}
+                      className={styles.trendGridLine}
+                    />
+                    <text
+                      x={padL - 8}
+                      y={y + 4}
+                      textAnchor="end"
+                      className={styles.trendAxisText}
+                    >
+                      {Math.round(tick * 100)}%
+                    </text>
+                  </g>
+                );
+              })}
+
+              {areaPath && <path d={areaPath} fill={`url(#${chartGradId})`} />}
+
+              {chartCoords.length > 1 && (
+                <polyline points={linePoints} className={styles.trendLine} />
+              )}
+
+              {chartCoords.map((pt, i) => {
+                const showLabel =
+                  chartCoords.length <= 6 ||
+                  i === 0 ||
+                  i === chartCoords.length - 1 ||
+                  i === Math.floor((chartCoords.length - 1) / 2);
+                const isActive = hoveredIdx === i;
+                return (
+                  <g key={pt.label}>
+                    {showLabel && (
+                      <text
+                        x={pt.x}
+                        y={svgH - 6}
+                        textAnchor={
+                          i === 0 && chartCoords.length > 1
+                            ? "start"
+                            : i === chartCoords.length - 1 && chartCoords.length > 1
+                              ? "end"
+                              : "middle"
+                        }
+                        className={styles.trendAxisText}
+                      >
+                        {pt.shortLabel}
+                      </text>
+                    )}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isActive ? 6.5 : 4.5}
+                      className={styles.trendDot}
+                      data-active={isActive || undefined}
+                      tabIndex={0}
+                      aria-label={`${pt.label}: ${percentLabel(pt.won / pt.total)}`}
+                      onMouseEnter={() => setHoveredIdx(i)}
+                      onMouseLeave={() => setHoveredIdx(null)}
+                      onFocus={() => setHoveredIdx(i)}
+                      onBlur={() => setHoveredIdx(null)}
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        ) : (
+          <p className={shared.hint}>{t.thereIsNotEnoughScheduled}</p>
         )}
-        <details>
-          <summary>{t.trendData}</summary>
-          <Bars rows={series} t={t} />
-        </details>
-        {!series.length && <p className={shared.hint}>{t.thereIsNotEnoughScheduled}</p>}
+
+        {series.length > 0 && (
+          <Accordion title={t.trendData} className={styles.trendDetailsAccordion}>
+            <Bars rows={series} t={t} />
+          </Accordion>
+        )}
       </section>
+
       <div className={styles.analysisGrid}>
-        <section className={shared.panel}>
+        <section className={`${shared.panel} ${styles.sectionStack}`}>
           <h2>{t.habitConsistency}</h2>
           <Bars
             rows={rows
@@ -301,20 +449,15 @@ export default function Insights({
             t={t}
           />
         </section>
-        <section className={shared.panel}>
-          <h2>{t.flexibleGoals}</h2>
-          <Bars
-            rows={rows
-              .filter((r) => r.totalPeriods)
-              .map((r) => ({
-                label: r.habit.name,
-                won: r.achievedPeriods,
-                total: r.totalPeriods,
-              }))}
-            t={t}
-          />
-        </section>
-        <section className={shared.panel}>
+
+        {flexibleRows.length > 0 && (
+          <section className={`${shared.panel} ${styles.sectionStack}`}>
+            <h2>{t.flexibleGoals}</h2>
+            <Bars rows={flexibleRows} t={t} />
+          </section>
+        )}
+
+        <section className={`${shared.panel} ${styles.sectionStack}`}>
           <h2>{t.byWeekday}</h2>
           <Bars
             t={t}
@@ -329,41 +472,55 @@ export default function Insights({
               .filter((r) => r.total)}
           />
         </section>
-        <section className={shared.panel}>
-          <h2>{t.byCategory}</h2>
-          <Bars
-            t={t}
-            rows={[...graphs.categories].map(([key, [won, total]]) => ({
-              label: categoryLabel(key, t) || t.other,
-              won,
-              total,
-            }))}
-          />
-        </section>
+
+        {!selected && (
+          <section className={`${shared.panel} ${styles.sectionStack}`}>
+            <h2>{t.byCategory}</h2>
+            <Bars
+              t={t}
+              rows={[...graphs.categories].map(([key, [won, total]]) => ({
+                label: categoryLabel(key, t) || t.other,
+                won,
+                total,
+              }))}
+            />
+          </section>
+        )}
+
         {timeRows.length >= 2 && (
-          <section className={shared.panel}>
+          <section className={`${shared.panel} ${styles.sectionStack}`}>
             <h2>{t.byTimeOfDay}</h2>
             <Bars rows={timeRows} t={t} />
           </section>
         )}
-        <section className={shared.panel}>
+
+        <section className={`${shared.panel} ${styles.sectionStack}`}>
           <h2>{t.observations}</h2>
-          {best ? (
-            <p>
-              {best.habit.name} ·{" "}
-              {formatMessage(t.scheduledCheckInsCompleted, {
-                completed: best.finished,
-                scheduled: best.possible,
-              })}
-            </p>
-          ) : (
-            <p>{t.moreObservationsAppearAfterAt}</p>
-          )}
-          {attention && (
-            <p>
-              {attention.habit.name} · {t.suggestionConsiderASmallerTarget}
-            </p>
-          )}
+          <div className={styles.observationStack}>
+            {best ? (
+              <div className={styles.observationCard} data-tone="good">
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <p>
+                  <strong>{best.habit.name}</strong> ·{" "}
+                  {formatMessage(t.scheduledCheckInsCompleted, {
+                    completed: best.finished,
+                    scheduled: best.possible,
+                  })}
+                </p>
+              </div>
+            ) : (
+              <p className={shared.hint}>{t.moreObservationsAppearAfterAt}</p>
+            )}
+            {attention && (
+              <div className={styles.observationCard} data-tone="warn">
+                <AlertCircle size={16} aria-hidden="true" />
+                <p>
+                  <strong>{attention.habit.name}</strong> ·{" "}
+                  {t.suggestionConsiderASmallerTarget}
+                </p>
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </div>

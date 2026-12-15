@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { TextField } from "@/components/ui/text-field";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
@@ -43,6 +44,7 @@ import {
   createNote,
   deleteNote,
   duplicateNote,
+  extractNoteTitle,
   formatNoteTime,
   importNotes,
   NOTES_LIMITS,
@@ -53,7 +55,7 @@ import {
   updateNote,
   type ImportMode,
   type Note,
-} from "@/features/notes/lib/notes";
+} from "@/lib/notes/notes";
 
 type Modal =
   | { kind: "delete"; note: Note }
@@ -66,16 +68,6 @@ function downloadText(text: string, name: string) {
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function extractNoteTitle(content: string, explicitTitle: string): string {
-  const custom = explicitTitle.trim();
-  if (custom) return custom.slice(0, NOTES_LIMITS.title);
-  const firstLine = content
-    .split("\n")
-    .map((line) => line.trim())
-    .find(Boolean);
-  return firstLine ? firstLine.slice(0, NOTES_LIMITS.title) : "";
 }
 
 function extractNotePreview(content: string, explicitTitle: string): string {
@@ -208,6 +200,8 @@ export function NotesWorkspace() {
     downloadBlob(new Blob([md], { type: "text/markdown;charset=utf-8" }), `${slug}.md`);
     showSnackbar(c.exportedMarkdown, "success");
   }
+  useToolFile("notes", (file) => void readImport(file));
+
   async function readImport(file?: File) {
     if (!file) return;
     setActionError("");

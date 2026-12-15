@@ -7,7 +7,7 @@ import {
   FileOutput,
   Upload,
   Trash2,
-  Sparkles,
+  FileCode,
 } from "lucide-react";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -208,7 +208,7 @@ export function YamlWorkspace() {
               void runConversion(sample, from, to, true);
             }}
           >
-            <Sparkles size={15} aria-hidden="true" /> {c.tryExample}
+            <FileCode size={15} aria-hidden="true" /> {c.tryExample}
           </ActionButton>
           <ActionButton
             variant="danger"

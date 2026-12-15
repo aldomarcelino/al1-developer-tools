@@ -181,5 +181,7 @@ export function contrast(foreground: string, background: string) {
   return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
 }
 export function inkOn(color: string) {
-  return contrast(BRAND_COLORS.ink, color) >= contrast(BRAND_COLORS.surface, color) ? BRAND_COLORS.ink : BRAND_COLORS.surface;
+  return contrast(BRAND_COLORS.ink, color) >= contrast(BRAND_COLORS.surface, color)
+    ? BRAND_COLORS.ink
+    : BRAND_COLORS.surface;
 }

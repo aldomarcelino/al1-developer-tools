@@ -19,7 +19,7 @@ export const CURRENCIES: Record<CurrencyCode, CurrencySpec> = {
 };
 
 export function formatCurrency(amount: number, code: CurrencyCode, compact = false): string {
-  if (!Number.isFinite(amount)) return "—";
+  if (!Number.isFinite(amount)) return "-";
   const spec = CURRENCIES[code] ?? CURRENCIES.IDR;
   const isWhole = Math.abs(amount - Math.round(amount)) < 0.005;
   const maxFrac = spec.decimals === 0 ? 0 : isWhole ? 0 : 2;

@@ -18,7 +18,7 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
+  ScanSearch,
   Zap,
 } from "lucide-react";
 import {
@@ -509,7 +509,7 @@ export function TimestampWorkspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <ScanSearch size={18} />
             <span>
               <strong>{c.autoTitle}</strong>
               {c.autoDesc}

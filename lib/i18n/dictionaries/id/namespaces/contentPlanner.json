@@ -1,0 +1,364 @@
+{
+  "hero": {
+    "kicker": "Sistem Operasi Konten",
+    "title": "Jadikan konten lebih terarah.",
+    "titlePrefix": "Jadikan ",
+    "titleHighlight": "konten",
+    "titleSuffix": " lebih terarah.",
+    "lead": "Ubah ide mentah menjadi draf terstruktur, seimbangkan pilar konten, jadwalkan lintas platform, dan catat performa secara manual langsung di browser tanpa login wajib atau ketergantungan cloud.",
+    "namePlaceholder": "Nama studio konten (mis. Studio LinkedIn)...",
+    "createPillCta": "Mulai Studio",
+    "primaryCta": "Buka Workspace",
+    "continueCta": "Lanjutkan",
+    "sampleCta": "Coba Workspace Contoh",
+    "quickSetupCta": "Workspace Baru",
+    "metric1Value": "8 Format",
+    "metric1Label": "Template LinkedIn, TikTok, IG, YouTube & X",
+    "metric2Value": "100% Lokal",
+    "metric2Label": "IndexedDB browser, CSV, PDF & ICS",
+    "checklistTitle": "Jelajahi modul studio",
+    "checklistSub": "Klik kartu mana saja untuk langsung masuk",
+    "packetItems": [
+      {
+        "tab": "calendar",
+        "title": "Kalender Konten Editorial",
+        "meta": "Tampilan bulan, minggu, agenda & cek jadwal"
+      },
+      {
+        "tab": "board",
+        "title": "Papan Produksi Kanban",
+        "meta": "Tahapan alur kerja custom & batas WIP"
+      },
+      {
+        "tab": "ideas",
+        "title": "Bank Ide & Matriks Usaha",
+        "meta": "Catat cepat + skor Dampak vs Usaha 4 kuadran"
+      },
+      {
+        "tab": "library",
+        "title": "Pustaka Konten & Repurposing",
+        "meta": "Pohon turunan, prompt eksternal & evergreen"
+      },
+      {
+        "tab": "strategy",
+        "title": "Pilar, Kampanye & Target",
+        "meta": "Distribusi target vs aktual + tinjauan mingguan"
+      },
+      {
+        "tab": "analytics",
+        "title": "Catatan Performa & Ekspor",
+        "meta": "Log 24j / 7h / 30h, CSV, PDF & kalender ICS"
+      }
+    ],
+    "privacyNote": "Tersimpan lokal di IndexedDB perangkat ini. Tanpa akun wajib, tanpa auto-post, tanpa scraping.",
+    "faqTitle": "Pertanyaan yang sering diajukan",
+    "faqs": [
+      {
+        "q": "Apakah Content Planner mempublikasikan postingan secara otomatis ke LinkedIn, TikTok, atau Instagram?",
+        "a": "Tidak. Publikasi tetap dilakukan secara sadar oleh Anda. Saat memindahkan item ke status Terbit, workspace meminta konfirmasi tanggal terbit sebenarnya dan tautan opsional tanpa auto-posting."
+      },
+      {
+        "q": "Di mana draf konten, lampiran gambar, dan metrik saya disimpan?",
+        "a": "Semua data tersimpan lokal di browser menggunakan IndexedDB (dengan cadangan localStorage). Anda dapat mengekspor cadangan JSON lengkap, tabel CSV, draf Markdown, PDF, atau file kalender ICS kapan saja."
+      },
+      {
+        "q": "Bagaimana cara kerja Asisten Rencana Mingguan dan Analitik?",
+        "a": "Keduanya memakai aturan deterministik transparan berdasarkan hari terbit pilihan Anda, daftar ide, target pilar, dan snapshot performa yang Anda masukkan sendiri. Tidak ada AI tersembunyi atau prediksi viralitas."
+      },
+      {
+        "q": "Bisakah saya mendaur ulang satu materi utama menjadi beberapa format tanpa menimpa draf lain?",
+        "a": "Ya. Di Pustaka Konten maupun halaman editor, Anda dapat membuat draf turunan untuk platform lain dengan pohon relasi induk-anak, dan setiap turunan tetap dapat diedit secara terpisah."
+      }
+    ]
+  },
+  "presetTracks": {
+    "heading": "Mulai dari alur kerja kreator",
+    "tracks": [
+      {
+        "tag": "otoritas",
+        "title": "Personal Brand & Edukasi",
+        "desc": "Pilar dan frekuensi terukur untuk penulis, praktisi, edukator, dan builder yang membangun kepercayaan.",
+        "presetIds": ["personal_branding", "linkedin_growth", "educational"]
+      },
+      {
+        "tag": "kanal-video",
+        "title": "Kreator Video & Visual",
+        "desc": "Tabel adegan, checklist visual, serta slot mingguan yang pas untuk konten video dan feed gambar.",
+        "presetIds": ["tiktok_creator", "instagram_creator", "youtube_creator"]
+      },
+      {
+        "tag": "bisnis",
+        "title": "Bisnis, Produk & Kustom",
+        "desc": "Struktur kampanye untuk cerita pelanggan, promosi UMKM, peluncuran produk, atau kanvas kosong.",
+        "presetIds": ["small_business", "product_marketing", "blank"]
+      }
+    ]
+  },
+  "topbar": {
+    "backToLanding": "Beranda",
+    "workspaceLabel": "Workspace",
+    "newWorkspace": "Workspace baru",
+    "editWorkspace": "Pengaturan",
+    "weeklyPlanner": "Rencana Minggu",
+    "quickIdea": "Catat Ide",
+    "newContent": "Konten Baru",
+    "localBadge": "Lokal IndexedDB"
+  },
+  "tabs": {
+    "overview": "Ringkasan",
+    "calendar": "Kalender",
+    "board": "Papan Produksi",
+    "ideas": "Bank Ide",
+    "library": "Pustaka & Repurpose",
+    "strategy": "Strategi & Kampanye",
+    "analytics": "Analitik & Ekspor"
+  },
+  "overview": {
+    "todaysFocus": "Fokus Hari Ini",
+    "todaysFocusSub": "Tugas produksi dan tenggat yang mendekat",
+    "noFocus": "Belum ada tenggat produksi mendesak hari ini. Catat ide baru atau susun rencana mingguan.",
+    "upcoming": "Jadwal Mendatang",
+    "draftsAttention": "Draf Memerlukan Perhatian",
+    "recentPublished": "Baru Diterbitkan",
+    "quickActions": "Aksi Cepat",
+    "planThisWeek": "Rencanakan Minggu Ini",
+    "captureIdea": "Catat Ide",
+    "newContent": "Buat Konten",
+    "continueDraft": "Lanjutkan Draf Terbaru",
+    "reviewPerformance": "Catat Performa",
+    "stats": {
+      "scheduledThisWeek": "Minggu ini",
+      "weeklyTarget": "Target mingguan",
+      "overdue": "Terlambat",
+      "publishedTotal": "Terbit",
+      "draftsActive": "Sedang diproses",
+      "ideasSaved": "Ide tersimpan"
+    },
+    "pillarSnapshot": "Komposisi Pilar Konten",
+    "platformSnapshot": "Distribusi Platform",
+    "emptyWorkspaceTitle": "Siap untuk konten pertama Anda",
+    "emptyWorkspaceBody": "Mulailah dengan mencatat satu ide singkat atau menjadwalkan draf pertama. Bagian analitik tetap ringkas sampai Anda mencatat performa terbit.",
+    "evergreenReminders": "Pengingat Konten Evergreen"
+  },
+  "calendar": {
+    "views": {
+      "month": "Bulan",
+      "week": "Minggu",
+      "agenda": "Agenda Harian",
+      "list": "Daftar"
+    },
+    "today": "Hari Ini",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "dateModePublish": "Tanggal Terbit",
+    "dateModeDeadlines": "Tenggat Produksi",
+    "unscheduledTitle": "Draf Belum Terjadwal",
+    "unscheduledHint": "Seret item ke tanggal atau pakai tombol Jadwalkan.",
+    "quickSchedule": "Jadwalkan",
+    "noItemsForFilter": "Tidak ada konten yang cocok dengan filter.",
+    "intelligenceTitle": "Pemeriksaan Jadwal",
+    "noNotices": "Tidak ada bentrok platform atau hari produksi yang terlalu padat.",
+    "noticeOverlap": "Ada beberapa posting {platform} pada {date} ({count} item). Pertimbangkan memberi jeda jam.",
+    "noticeOverload": "Beban produksi padat pada {date} (~{minutes} mnt untuk {count} item).",
+    "noticeGap": "Kekosongan jadwal dari {start} sampai {end} ({days} hari).",
+    "noticeMissedTarget": "{scheduled} dari {target} target mingguan terjadwal minggu ini.",
+    "noticeSlot": "Hari pilihan tersedia: {date} (saran jam {time}).",
+    "weekdays": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+    "weekdaysMonFirst": ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+  },
+  "board": {
+    "groupBy": "Kelompokkan",
+    "groupNone": "Tahap saja",
+    "groupPlatform": "Platform",
+    "groupPillar": "Pilar",
+    "groupCampaign": "Kampanye",
+    "collapseEmpty": "Sembunyikan kosong",
+    "customizeStages": "Tahap Alur Kerja",
+    "bulkMode": "Pilih massal",
+    "moveTo": "Pindah ke tahap",
+    "wipLimit": "Batas WIP",
+    "wipExceeded": "Melebihi batas",
+    "addCard": "Tambah item",
+    "confirmPublishTitle": "Konfirmasi Publikasi",
+    "confirmPublishDesc": "Konten tidak ditandai terbit otomatis. Konfirmasikan tanggal terbit sebenarnya dan tautan opsional.",
+    "actualPublishDate": "Tanggal Terbit Sebenarnya",
+    "publishedUrl": "Tautan Postingan (opsional)",
+    "confirmPublishBtn": "Tandai Terbit",
+    "stagesModalTitle": "Atur Tahap Produksi",
+    "addStage": "Tambah tahap",
+    "stageLabelPlaceholder": "mis. Review Klien",
+    "wipPlaceholder": "Batas WIP opsional"
+  },
+  "ideas": {
+    "quickCaptureTitle": "Catat Ide Cepat",
+    "titlePlaceholder": "mis. 5 kesalahan umum saat merapikan state frontend...",
+    "hookPlaceholder": "Sudut pembuka atau hook opsional...",
+    "addIdeaBtn": "Simpan Ide",
+    "buckets": {
+      "all": "Semua",
+      "inbox": "Kotak Masuk",
+      "saved": "Tersimpan",
+      "shortlisted": "Prioritas",
+      "in_production": "Diproduksi",
+      "archived": "Diarsipkan"
+    },
+    "viewList": "Kartu",
+    "viewMatrix": "Matriks Dampak vs Usaha",
+    "matrixTitle": "Matriks Prioritas (Penilaian Manual)",
+    "matrixDisclaimer": "Skor ini berasal dari penilaian manual Anda (1-5) untuk relevansi, dampak, dan usaha, bukan prediksi viralitas.",
+    "quadrants": {
+      "quick_wins": "Kemenangan Cepat (Dampak Tinggi, Usaha Ringan)",
+      "high_impact": "Proyek Utama (Dampak Tinggi, Usaha Besar)",
+      "low_priority": "Pengisi (Dampak Rendah, Usaha Ringan)",
+      "reconsider": "Usaha Berat, Dampak Kecil"
+    },
+    "convertToContent": "Ubah ke Draf",
+    "duplicateIdea": "Duplikasi",
+    "scores": {
+      "relevance": "Relevansi",
+      "impact": "Dampak",
+      "timeliness": "Momentum",
+      "effort": "Usaha",
+      "confidence": "Keyakinan"
+    }
+  },
+  "library": {
+    "viewTable": "Tabel",
+    "viewCards": "Kartu",
+    "viewRepurpose": "Studio Repurpose",
+    "searchPlaceholder": "Cari judul, tag, atau catatan...",
+    "evergreenOnly": "Evergreen saja",
+    "allStatuses": "Semua status",
+    "allPlatforms": "Semua platform",
+    "allPillars": "Semua pilar",
+    "allCampaigns": "Semua kampanye",
+    "repurpose": {
+      "title": "Studio Repurposing Konten",
+      "subtitle": "Ubah satu ide atau postingan utama menjadi beberapa draf terhubung lintas platform tanpa menulis ulang secara otomatis.",
+      "selectSource": "Pilih konten atau ide sumber",
+      "targetPlatforms": "Target platform & format",
+      "createDerivatives": "Buat Draf Turunan",
+      "treeTitle": "Pohon Relasi Konten",
+      "noSource": "Buat konten terlebih dahulu atau pilih item sumber untuk melihat pohon turunannya.",
+      "promptTitle": "Prompt Salin untuk AI Eksternal",
+      "promptNote": "Bantuan opsional: menyusun catatan sumber menjadi teks prompt untuk Anda tempel ke AI eksternal pilihan Anda.",
+      "copyPrompt": "Salin Prompt"
+    }
+  },
+  "strategy": {
+    "pillarsTitle": "Pilar Konten & Komposisi",
+    "addPillar": "Tambah Pilar",
+    "pillarNamePlaceholder": "mis. Studi Kasus Teknis",
+    "targetShare": "Target %",
+    "plannedShare": "Direncanakan",
+    "publishedShare": "Terbit",
+    "underrepresented": "Kurang porsi",
+    "campaignsTitle": "Kampanye Konten",
+    "addCampaign": "Kampanye Baru",
+    "campaignNamePlaceholder": "mis. Peluncuran Fitur Q2",
+    "goalsTitle": "Target Aktivitas vs Target Hasil",
+    "goalActivityNote": "Target aktivitas terkendali (frekuensi publikasi)",
+    "goalOutcomeNote": "Target hasil (dipengaruhi respons audiens, dicatat manual)",
+    "addGoal": "Tambah Target",
+    "weeklyReviewTitle": "Evaluasi Mingguan",
+    "saveReview": "Simpan Evaluasi",
+    "reviewPrompts": {
+      "plannedSummary": "Apa yang direncanakan minggu ini?",
+      "publishedSummary": "Apa yang benar-benar terbit?",
+      "wentWell": "Apa yang berjalan baik?",
+      "needsWork": "Apa yang terasa menghambat?",
+      "improveNext": "Apa yang perlu diperbaiki minggu depan?"
+    }
+  },
+  "analytics": {
+    "title": "Pelacakan Performa Manual & Analitik",
+    "honestyBanner": "Semua metrik berasal dari snapshot yang Anda catat sendiri. Nilai kosong tidak pernah dianggap nol.",
+    "logSnapshot": "Catat Snapshot",
+    "selectContent": "Pilih konten terbit atau aktif",
+    "snapshotLabel": "Label waktu (mis. 24j, 7h, 30h)",
+    "snapshotDate": "Tanggal pengukuran",
+    "formulasTitle": "Rumus Metrik Turunan",
+    "insightsTitle": "Observasi Berbasis Aturan",
+    "topPostsTitle": "Catatan Snapshot Konten",
+    "exportCenter": "Pusat Ekspor & Cadangan",
+    "icsDisclaimer": "File ICS hanya mengekspor salinan jadwal statis untuk aplikasi kalender, bukan sinkronisasi langsung atau publikasi otomatis.",
+    "importJson": "Impor Cadangan JSON",
+    "importPreviewTitle": "Pratinjau Impor Cadangan",
+    "importMerge": "Gabungkan dengan workspace ada",
+    "importReplace": "Ganti seluruh workspace",
+    "storageTitle": "Penggunaan Penyimpanan Lokal",
+    "storageNotice": "Data disimpan di IndexedDB browser pada perangkat ini. Menghapus data situs akan menghapus draf dan lampiran lokal kecuali sudah diekspor."
+  },
+  "editor": {
+    "backLabel": "Kembali",
+    "metaTitle": "Detail Konten",
+    "writingTab": "Draf & Naskah",
+    "checklistTab": "Checklist",
+    "previewTab": "Pratinjau Platform",
+    "assetsTab": "Aset & Tautan",
+    "metricsTab": "Snapshot",
+    "scenesTitle": "Tabel Adegan Video Pendek",
+    "addScene": "Tambah Adegan",
+    "copyCaption": "Salin Teks Lengkap",
+    "copied": "Tersalin",
+    "duplicateDraft": "Duplikasi",
+    "handoffTeleprompter": "Buka di Teleprompter",
+    "handoffCarouselHint": "Carousel Maker tersedia di Tools Ramupod (salin kerangka slide di atas)",
+    "wordCount": "Kata",
+    "charCount": "Karakter",
+    "readTime": "Baca",
+    "speakTime": "Bicara",
+    "previewDisclaimer": "Hanya perkiraan visual. Tampilan asli feed dapat berbeda tergantung perangkat dan bahasa aplikasi.",
+    "uploadAsset": "Lampirkan gambar atau berkas (disimpan lokal di IndexedDB)",
+    "addLinkAsset": "Tambah tautan aset / referensi eksternal",
+    "saveTemplate": "Simpan struktur sebagai template custom"
+  },
+  "weeklyPlanner": {
+    "title": "Asisten Perencanaan Mingguan",
+    "subtitle": "Susun saran slot jadwal deterministik sesuai hari pilihan dan pilar. Jadwal yang sudah terisi tidak akan ditimpa.",
+    "weekStart": "Mulai minggu",
+    "weeklyMinutes": "Batas waktu produksi mingguan (mnt)",
+    "reuseIdeas": "Utamakan ide tersimpan / prioritas yang belum terjadwal",
+    "generate": "Buat Pratinjau",
+    "applySelected": "Tambahkan Slot Terpilih ke Kalender",
+    "emptySlot": "Slot jadwal kosong (isi topik nanti)"
+  },
+  "setupModal": {
+    "createTitle": "Buat Workspace Konten",
+    "editTitle": "Pengaturan Workspace",
+    "presetLabel": "Mulai dari preset template",
+    "nameLabel": "Nama Workspace",
+    "namePlaceholder": "mis. Studio Konten LinkedIn",
+    "brandLabel": "Nama Brand atau Kreator",
+    "brandPlaceholder": "mis. Studio Raka",
+    "audienceLabel": "Target Audiens",
+    "audiencePlaceholder": "mis. Desainer produk, mahasiswa tingkat akhir, dan founder muda",
+    "objectivesLabel": "Tujuan Konten",
+    "objectivesPlaceholder": "mis. Konsisten terbit 3x seminggu dan mendokumentasikan proyek",
+    "platformsLabel": "Platform Aktif",
+    "frequencyLabel": "Target Terbit per Minggu",
+    "preferredDaysLabel": "Hari Terbit Pilihan",
+    "timezoneLabel": "Zona Waktu",
+    "timezonePlaceholder": "mis. Asia/Jakarta",
+    "saveBtn": "Simpan Workspace",
+    "createBtn": "Buat & Buka Workspace"
+  },
+  "common": {
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "archive": "Arsipkan",
+    "restore": "Pulihkan",
+    "duplicate": "Duplikasi",
+    "edit": "Ubah",
+    "close": "Tutup",
+    "apply": "Terapkan",
+    "undo": "Urungkan",
+    "all": "Semua",
+    "none": "Tidak ada",
+    "yes": "Ya",
+    "no": "Tidak",
+    "confirmDeleteTitle": "Konfirmasi hapus",
+    "confirmDeleteDesc": "Tindakan ini menghapus item dan lampiran lokal terkait secara permanen dari perangkat ini."
+  }
+}

@@ -20,7 +20,7 @@ import {
   PenLine,
   Regex as RegexIcon,
   Replace,
-  Sparkles,
+  ListTree,
   Trash2,
 } from "lucide-react";
 import { patternLibrary, RegexFlags } from "@/features/regex-tester/lib/regex";
@@ -475,7 +475,7 @@ export function RegexWorkspace() {
 
         <div className="docs-details">
           <p>
-            <Sparkles size={18} />
+            <ListTree size={18} />
             <span>
               <strong>{copy.groupHeading}</strong>
               {copy.groupSummary}

@@ -214,7 +214,7 @@ export function ChangeListPanel({
             >
               <div className={styles.changeHeader}>
                 <span>
-                  A:{chg.originalPage ?? "—"} → B:{chg.revisedPage ?? "—"} · {extra.categories[chg.category]}
+                  A:{chg.originalPage ?? "-"} → B:{chg.revisedPage ?? "-"} · {extra.categories[chg.category]}
                 </span>
                 <ActionButton
                   iconOnly

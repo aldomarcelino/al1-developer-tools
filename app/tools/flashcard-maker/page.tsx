@@ -10,8 +10,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["flashcardMaker"]}>
       <ToolStructuredData slug="flashcard-maker" />
-      <FlashcardWorkspace />
-      <ToolContext slug="flashcard-maker" />
+      <FlashcardWorkspace>
+        <ToolContext slug="flashcard-maker" />
+      </FlashcardWorkspace>
     </I18nNamespaces>
   );
 }

@@ -120,14 +120,14 @@ export function LeftSidebar({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+    <div className={styles.sidebarStack}>
       {/* Mini Calendar */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <span style={{ fontWeight: 800, fontSize: "0.88rem" }}>
+          <span className={styles.miniMonthTitle}>
             {formatDateLabel(miniMonthAnchor, locale, { month: "long", year: "numeric" })}
           </span>
-          <div style={{ display: "flex", gap: 4 }}>
+          <div className={styles.categoryActions}>
             <button
               type="button"
               className={styles.iconBtn}
@@ -135,7 +135,7 @@ export function LeftSidebar({
               aria-label={t.previousMonth}
               onClick={() => setMiniMonthAnchor((d) => addMonths(d, -1))}
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -144,7 +144,7 @@ export function LeftSidebar({
               aria-label={t.nextMonth}
               onClick={() => setMiniMonthAnchor((d) => addMonths(d, 1))}
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -186,11 +186,8 @@ export function LeftSidebar({
       {/* Task Inbox */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
-          <h3
-            className={styles.sectionTitle}
-            style={{ display: "flex", alignItems: "center", gap: 6 }}
-          >
-            <Inbox size={13} />
+          <h3 className={`${styles.sectionTitle} ${styles.sidebarTitleWithIcon}`}>
+            <Inbox size={13} aria-hidden="true" />
             {t.taskInbox} ({inboxTasks.length})
           </h3>
           <CustomSelect
@@ -208,9 +205,10 @@ export function LeftSidebar({
           />
         </div>
 
-        <div style={{ display: "flex", gap: 6 }}>
+        <div className={styles.sidebarInlineForm}>
           <TextField
             type="text"
+            variant="compact"
             placeholder={t.captureTaskPlaceholder}
             aria-label={t.captureUnscheduledTask}
             value={inboxDraft}
@@ -226,11 +224,11 @@ export function LeftSidebar({
           />
           <button
             type="button"
-            className={styles.iconBtn}
+            className={styles.sidebarInlineAddBtn}
             aria-label={t.addToInbox}
             onClick={submitInbox}
           >
-            <Plus size={15} />
+            <Plus size={15} aria-hidden="true" />
           </button>
         </div>
 
@@ -240,15 +238,7 @@ export function LeftSidebar({
             description={t.captureIdeasHereAndDrag}
           />
         ) : (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              maxHeight: 210,
-              overflowY: "auto",
-            }}
-          >
+          <div className={styles.inboxScrollList}>
             {inboxTasks.map((tk) => (
               <div
                 key={tk.id}
@@ -263,24 +253,12 @@ export function LeftSidebar({
                   <button
                     type="button"
                     onClick={() => onEditTask(tk)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      padding: 0,
-                      fontWeight: 700,
-                      fontSize: "0.82rem",
-                      color: "inherit",
-                      cursor: "pointer",
-                      textAlign: "left",
-                      width: "100%",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
+                    title={tk.title}
+                    className={styles.taskTitleBtn}
                   >
                     {tk.title}
                   </button>
-                  <div style={{ fontSize: "0.7rem", color: "var(--muted)" }}>
+                  <div className={styles.taskMetaText}>
                     {formatDuration(tk.estimatedMinutes, locale)}
                   </div>
                 </div>
@@ -290,8 +268,9 @@ export function LeftSidebar({
                   style={{ padding: "2px 7px", minHeight: 24, fontSize: "0.7rem" }}
                   onClick={() => onScheduleTask(tk)}
                   title={t.scheduleOnCalendar}
+                  aria-label={t.scheduleOnCalendar}
                 >
-                  <Clock size={12} />
+                  <Clock size={12} aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -315,9 +294,10 @@ export function LeftSidebar({
         </div>
 
         {showCatForm && (
-          <div style={{ display: "flex", gap: 6 }}>
+          <div className={styles.sidebarInlineForm}>
             <TextField
               type="text"
+              variant="compact"
               placeholder={t.categoryName}
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
@@ -326,7 +306,7 @@ export function LeftSidebar({
             />
             <button
               type="button"
-              className={styles.iconBtn}
+              className={styles.sidebarInlineAddBtn}
               onClick={() => {
                 if (!newCatName.trim()) return;
                 const color = CURATED_PALETTE[categories.length % CURATED_PALETTE.length];
@@ -348,58 +328,28 @@ export function LeftSidebar({
           </div>
         )}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <div className={styles.categoryList}>
           {categories.map((cat) => (
-            <div
-              key={cat.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 6,
-                fontSize: "0.82rem",
-              }}
-            >
+            <div key={cat.id} className={styles.categoryRow}>
               <button
                 type="button"
                 onClick={() => onToggleCategory(cat.id)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  background: "none",
-                  border: "none",
-                  padding: "4px 2px",
-                  color: "inherit",
-                  cursor: "pointer",
-                  opacity: cat.visible ? 1 : 0.45,
-                  fontWeight: 600,
-                }}
+                className={`${styles.categoryToggleBtn} ${
+                  !cat.visible ? styles.categoryToggleBtnMuted : ""
+                }`}
               >
                 <span
-                  style={{
-                    width: 11,
-                    height: 11,
-                    borderRadius: 4,
-                    background: cat.color,
-                    border: "1px solid var(--border-strong)",
-                    flexShrink: 0,
-                  }}
+                  className={styles.categorySwatch}
+                  style={{ background: cat.color }}
                 />
                 <span>{categoryLabel(cat, locale)}</span>
               </button>
-              <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <div className={styles.categoryActions}>
                 <button
                   type="button"
                   onClick={() => onToggleCategory(cat.id)}
                   aria-label={cat.visible ? t.hideCategory : t.showCategory}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    color: "var(--muted)",
-                    padding: 4,
-                  }}
+                  className={styles.iconGhostBtn}
                 >
                   {cat.visible ? <Eye size={13} /> : <EyeOff size={13} />}
                 </button>
@@ -408,13 +358,7 @@ export function LeftSidebar({
                     type="button"
                     onClick={() => onDeleteCategory(cat.id)}
                     aria-label={t.deleteCategory}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      cursor: "pointer",
-                      color: "var(--muted)",
-                      padding: 4,
-                    }}
+                    className={styles.iconGhostBtn}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -429,39 +373,17 @@ export function LeftSidebar({
       {upcomingDeadlines.length > 0 && (
         <div className={styles.sectionCard}>
           <h3 className={styles.sectionTitle}>{t.upcomingDeadlines}</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div className={styles.categoryList}>
             {upcomingDeadlines.map((tk) => (
               <button
                 key={tk.id}
                 type="button"
-                className={styles.taskRow}
-                style={{
-                  justifyContent: "space-between",
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
+                title={tk.title}
+                className={`${styles.taskRow} ${styles.deadlineBtn}`}
                 onClick={() => onEditTask(tk)}
               >
-                <span
-                  style={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    fontWeight: 600,
-                  }}
-                >
-                  {tk.title}
-                </span>
-                <span
-                  style={{
-                    fontSize: "0.72rem",
-                    color: "var(--muted)",
-                    fontWeight: 700,
-                    flexShrink: 0,
-                  }}
-                >
-                  {tk.dueDate}
-                </span>
+                <span className={styles.deadlineTitle}>{tk.title}</span>
+                <span className={styles.taskMetaText}>{tk.dueDate}</span>
               </button>
             ))}
           </div>
@@ -469,26 +391,24 @@ export function LeftSidebar({
       )}
 
       {/* Shortcuts footer */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div className={styles.categoryList}>
         <button
           type="button"
-          className={styles.iconBtn}
-          style={{ justifyContent: "space-between" }}
+          className={`${styles.iconBtn} ${styles.sidebarFooterBtnBetween}`}
           onClick={onOpenCompleted}
         >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <CheckSquare size={14} />
+          <span className={styles.sidebarTitleWithIcon}>
+            <CheckSquare size={14} aria-hidden="true" />
             {t.completedTasks}
           </span>
           <span className={styles.badge}>{completedCount}</span>
         </button>
         <button
           type="button"
-          className={styles.iconBtn}
-          style={{ justifyContent: "flex-start" }}
+          className={`${styles.iconBtn} ${styles.sidebarFooterBtn}`}
           onClick={onOpenSettings}
         >
-          <Settings2 size={14} />
+          <Settings2 size={14} aria-hidden="true" />
           {t.plannerSettings}
         </button>
       </div>

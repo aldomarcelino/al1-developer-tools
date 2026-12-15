@@ -75,13 +75,16 @@ export function formatMinutes(minutes: number, format: "24h" | "12h" = "24h"): s
   return `${h12}:${mm} ${period}`;
 }
 
-export function formatDuration(totalMinutes: number): string {
+export function formatDuration(
+  totalMinutes: number,
+  units = { hour: "h", minute: "m" }
+): string {
   const mins = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
+  if (h === 0) return `${m}${units.minute}`;
+  if (m === 0) return `${h}${units.hour}`;
+  return `${h}${units.hour} ${m}${units.minute}`;
 }
 
 export function getOrderedWeekdays(

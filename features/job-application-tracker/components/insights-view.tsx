@@ -36,14 +36,24 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
   }
 
   const goalPct = weeklyGoal.enabled
-    ? Math.min(100, Math.round((insights.submittedThisWeek / Math.max(1, weeklyGoal.target)) * 100))
+    ? Math.min(
+        100,
+        Math.round((insights.submittedThisWeek / Math.max(1, weeklyGoal.target)) * 100)
+      )
     : 0;
 
   return (
     <section className={styles.insightsGrid} aria-label={copy.views.insights}>
       {/* Weekly Goal */}
       <article className={`${styles.insightCard} ${styles.insightCardFull}`}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
           <h2 className={styles.insightHeading}>{copy.insights.weeklyGoalTitle}</h2>
           {weeklyGoal.enabled && (
             <strong style={{ fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
@@ -54,7 +64,13 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
           )}
         </div>
         {weeklyGoal.enabled ? (
-          <div className={styles.goalTrack} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className={styles.goalTrack}
+            role="progressbar"
+            aria-valuenow={goalPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div className={styles.goalFill} style={{ width: `${goalPct}%` }} />
           </div>
         ) : (
@@ -105,7 +121,10 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
         <div>
           <h2 className={styles.insightHeading}>{copy.insights.conversionsTitle}</h2>
           <p className={styles.attentionMeta} style={{ margin: "4px 0 0" }}>
-            {copy.insights.basedOnApps.replace("{count}", String(conversions.submittedCount))}
+            {copy.insights.basedOnApps.replace(
+              "{count}",
+              String(conversions.submittedCount)
+            )}
           </p>
         </div>
 
@@ -144,7 +163,10 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
           <span className={styles.statLabel}>{copy.insights.avgFirstResponse}</span>
           <span className={styles.metricValue}>
             {conversions.avgDaysToFirstResponse !== null
-              ? copy.insights.daysUnit.replace("{days}", String(conversions.avgDaysToFirstResponse))
+              ? copy.insights.daysUnit.replace(
+                  "{days}",
+                  String(conversions.avgDaysToFirstResponse)
+                )
               : copy.insights.noDataYet}
           </span>
           {conversions.firstResponseSampleSize > 0 && (
@@ -171,7 +193,14 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
                 : copy.stages[step.stage];
             return (
               <div key={step.stage} className={styles.funnelRow}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
                   <span>{label}</span>
                   <span style={{ fontVariantNumeric: "tabular-nums" }}>
                     {step.count} ({step.percentageOfSubmitted}%)
@@ -211,7 +240,9 @@ export function InsightsView({ insights, weeklyGoal, copy }: InsightsViewProps) 
                   <td>
                     <div style={{ fontWeight: 700 }}>{copy.sources[row.source]}</div>
                     {row.lowSample && (
-                      <div className={styles.attentionMeta}>{copy.insights.lowSampleNote}</div>
+                      <div className={styles.attentionMeta}>
+                        {copy.insights.lowSampleNote}
+                      </div>
                     )}
                   </td>
                   <td>{row.submitted}</td>

@@ -42,13 +42,15 @@
   opacity: 0.78;
 }
 
-.input:hover:not(:disabled),
-.input:focus,
 .input:focus-visible {
-  border: 0;
-  outline: none;
-  box-shadow: none;
-  background: transparent;
+  background: var(--control-hover-bg);
+}
+
+@media (forced-colors: active) {
+  .input:focus-visible {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
 }
 
 .input:disabled {

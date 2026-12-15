@@ -3,7 +3,7 @@
   padding-block: 24px 104px;
   display: flex;
   flex-direction: column;
-  gap: clamp(72px, 8vw, 108px);
+  gap: clamp(48px, 7vw, 96px);
 }
 
 .back {
@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin-bottom: -52px;
+  margin-bottom: calc(16px - clamp(48px, 7vw, 96px));
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
@@ -25,62 +25,59 @@
   text-underline-offset: 3px;
 }
 
-/* Studio Banner Header (distinct from Students & Job Seekers) */
 .studioHero {
-  border: 1px solid var(--outline);
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(255px, 0.8fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 74px);
+  padding: clamp(22px, 5vw, 60px);
+  border: 1px solid var(--ink);
   border-radius: var(--radius-tile);
-  background: var(--surface);
-  padding: clamp(26px, 4vw, 52px);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  background: var(--palette-lilac);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .heroTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+  min-inline-size: 0;
 }
 
 .kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 6px 11px;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: var(--palette-lilac);
-  color: var(--ink);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .heroTitle {
-  margin: 14px 0 0;
-  font-size: clamp(34px, 4.6vw, 58px);
+  max-inline-size: 10ch;
+  margin: 18px 0 0;
+  font-size: clamp(52px, 8.5vw, 112px);
   font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 1.03;
-  max-width: 18ch;
-  text-wrap: balance;
+  letter-spacing: -0.085em;
+  line-height: 0.9;
+  overflow-wrap: anywhere;
 }
 
 .heroLead {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: clamp(14px, 1.3vw, 17px);
-  line-height: 1.6;
-  max-width: 52ch;
+  max-inline-size: 43ch;
+  margin: 22px 0 0;
+  color: color-mix(in srgb, var(--ink) 82%, var(--palette-lilac));
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
 }
 
 .heroActions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-block-start: 24px;
 }
 
 .primaryBtn,
@@ -88,187 +85,303 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 20px;
+  min-block-size: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
   font-size: 14px;
   font-weight: 800;
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  transition: background-color 140ms ease;
 }
 
 .primaryBtn {
-  background: var(--palette-lilac);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
 .primaryBtn:hover {
-  transform: translateY(-1px);
-  filter: brightness(0.96);
+  background: color-mix(in srgb, var(--ink) 82%, var(--palette-lilac));
 }
 
 .secondaryBtn {
-  background: var(--surface-elevated);
-  color: var(--text);
+  background: transparent;
+  color: var(--ink);
 }
 
 .secondaryBtn:hover {
-  background: var(--control-hover-bg);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--palette-lilac) 53%, #fff);
 }
 
-/* 3-Pillar Creator Dock Strip inside Hero */
 .dockGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .dockItem {
-  display: flex;
-  align-items: flex-start;
+  --dock-tone: var(--palette-lilac);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: 12px;
-  padding: 14px;
-  border-radius: 16px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-inset);
+  min-inline-size: 0;
+  min-block-size: 66px;
+  padding: 10px 13px;
+  background: color-mix(in srgb, var(--palette-lilac) 12%, #fff);
+  color: var(--ink);
+  font-size: 14px;
+  transition: background-color 140ms ease;
+}
+
+.dockItem:nth-child(2) {
+  --dock-tone: var(--palette-orange);
+}
+
+.dockItem:nth-child(3) {
+  --dock-tone: var(--palette-green);
+}
+
+.dockItem:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--dock-tone) 32%, #fff);
+}
+
+.dockItem:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
 }
 
 .dockIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--outline);
-  background: var(--palette-lilac);
-  color: var(--ink);
   display: grid;
   place-items: center;
-  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--dock-tone);
 }
 
-/* Asymmetric Studio Bento Grid */
+.dockArrow {
+  opacity: 0.7;
+}
+
 .sectionHead {
   margin-bottom: 22px;
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(28px, 4vw, 48px);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.055em;
+  line-height: 1.07;
+  text-wrap: balance;
 }
 
 .bentoGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 18px;
-  align-items: stretch;
-}
-
-.bentoStack {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.bentoCard {
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-tile);
-  background: var(--surface);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 16px;
 }
 
-.bentoCardLilac {
-  background: color-mix(in srgb, var(--palette-lilac) 20%, var(--surface));
+.bentoStack {
+  display: grid;
+  gap: 16px;
 }
 
-:global(:root[data-theme="dark"]) .bentoCardLilac {
-  background: color-mix(in srgb, var(--palette-lilac) 10%, var(--surface-elevated));
+.bentoCard {
+  --studio-tone: var(--palette-lilac);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  overflow: hidden;
+  scroll-margin-block-start: 100px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+
+.bentoCard[data-studio="social"] {
+  --studio-tone: var(--palette-orange);
+}
+
+.bentoCard[data-studio="media"] {
+  --studio-tone: var(--palette-green);
 }
 
 .bentoHeader {
+  padding: clamp(14px, 2vw, 24px);
+  border-bottom: 1px solid var(--ink);
+  background: var(--studio-tone);
+  color: var(--ink);
+}
+
+.bentoTopline {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 11px;
+}
+
+.studioIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--studio-tone) 54%, #fff);
 }
 
 .bentoBadge {
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: var(--palette-lilac);
-  color: var(--ink);
+  font: 700 11px/1.25 var(--font-code);
   white-space: nowrap;
-  flex: none;
 }
 
 .bentoTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: clamp(22px, 2.5vw, 32px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.studioDescription {
+  max-inline-size: 49ch;
+  margin: 7px 0 0;
+  color: color-mix(in srgb, var(--ink) 83%, var(--studio-tone));
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .bentoDesc {
   margin: 4px 0 0;
-  font-size: 13px;
   color: var(--muted);
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .toolGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  flex: 1;
+  margin: 0;
+  padding: clamp(12px, 1.7vw, 20px);
+  list-style: none;
 }
 
-.toolGridSingle {
-  grid-template-columns: 1fr;
+.bentoCard[data-studio="visuals"] .toolGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bentoCard[data-studio="visuals"] .toolGrid > li:last-child:nth-child(even),
+.featuredTool {
+  grid-column: 1 / -1;
+}
+
+.toolGrid > li {
+  min-inline-size: 0;
 }
 
 .toolTile {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-elevated);
+  gap: 9px;
+  block-size: 100%;
+  min-block-size: 46px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--text);
-  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
-.toolTile:hover {
-  border-color: var(--border-hover);
-  background: var(--control-hover-bg);
-  transform: translateY(-1px);
+.toolTile:is(:hover, :focus-visible) {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--studio-tone) 14%, var(--surface));
 }
 
-.toolTileLeft {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+.toolTile > svg {
+  color: var(--muted);
 }
 
 .toolTileIcon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid var(--outline);
-  background: var(--palette-lilac);
-  color: var(--ink);
   display: grid;
   place-items: center;
-  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--studio-tone) 23%, var(--surface));
+}
+
+.toolCopy {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.toolCopy strong {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.toolCopy small {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.featuredTool .toolTile {
+  gap: 11px;
+  min-block-size: 72px;
+  padding: 10px 12px;
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--studio-tone) 19%, var(--surface));
+}
+
+.featuredTool .toolTile:is(:hover, :focus-visible) {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--studio-tone) 32%, var(--surface));
+}
+
+.featuredTool .toolTileIcon {
+  inline-size: 42px;
+  block-size: 42px;
+  border: 1px solid var(--ink);
+  background: var(--studio-tone);
+  color: var(--ink);
+}
+
+.featuredTool .toolCopy strong {
+  font-size: 15px;
+}
+
+.bentoCard[data-studio="visuals"] .featuredTool .toolTile {
+  min-block-size: 110px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.bentoCard[data-studio="visuals"] .featuredTool .toolTile:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ink) 88%, var(--studio-tone));
+}
+
+.bentoCard[data-studio="visuals"] .featuredTool .toolTile > svg {
+  color: var(--studio-tone);
 }
 
 /* Creator Recipes Strip */
@@ -281,11 +394,16 @@
 .recipeCard {
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--surface-elevated);
+  background: color-mix(in srgb, var(--palette-lilac) 10%, var(--surface-elevated));
   padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.recipeCard h3 {
+  margin: 0;
+  font-size: 17px;
 }
 
 .recipeSteps {
@@ -354,16 +472,25 @@
   font-weight: 700;
 }
 
-@media (max-width: 960px) {
-  .dockGrid,
-  .bentoGrid,
-  .recipesGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .bentoGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bentoStack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
-  .toolGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 680px) {
+  .studioHero,
+  .bentoStack,
+  .bentoCard[data-studio="visuals"] .toolGrid,
+  .recipesGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dockItem {
+    min-block-size: 56px;
   }
 }

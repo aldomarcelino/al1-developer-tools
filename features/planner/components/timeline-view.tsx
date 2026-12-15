@@ -9,11 +9,7 @@ import {
   nowMinutesInZone,
   weekDates,
 } from "../lib/dates";
-import {
-  assignOverlapLanes,
-  categoryColor,
-  type BlockOccurrence,
-} from "../lib/engine";
+import { assignOverlapLanes, categoryColor, type BlockOccurrence } from "../lib/engine";
 import { contrastForeground, type Category } from "../lib/model";
 import type { PlannerMessages } from "../lib/labels";
 import styles from "../styles.module.css";
@@ -64,7 +60,12 @@ export function TimelineView({
   onSelectDate: (date: string) => void;
   onClickSlot: (date: string, startMinutes: number) => void;
   onDropTaskOnSlot: (taskId: string, date: string, startMinutes: number) => void;
-  onMoveOccurrence: (occ: BlockOccurrence, newDate: string, newStart: number, newEnd: number) => void;
+  onMoveOccurrence: (
+    occ: BlockOccurrence,
+    newDate: string,
+    newStart: number,
+    newEnd: number
+  ) => void;
   onResizeOccurrence: (occ: BlockOccurrence, newEnd: number) => void;
   onSelectOccurrence: (occ: BlockOccurrence) => void;
   onToggleCompleteOccurrence: (occ: BlockOccurrence) => void;
@@ -102,9 +103,7 @@ export function TimelineView({
 
   const days = useMemo(
     () =>
-      mode === "daily"
-        ? [anchorDate]
-        : weekDates(anchorDate, weekStartsOn, showWeekends),
+      mode === "daily" ? [anchorDate] : weekDates(anchorDate, weekStartsOn, showWeekends),
     [anchorDate, mode, showWeekends, weekStartsOn]
   );
 
@@ -181,7 +180,14 @@ export function TimelineView({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
     };
-  }, [days, dragPreview, onMoveOccurrence, onResizeOccurrence, onSelectOccurrence, snapMinutes]);
+  }, [
+    days,
+    dragPreview,
+    onMoveOccurrence,
+    onResizeOccurrence,
+    onSelectOccurrence,
+    snapMinutes,
+  ]);
 
   const occByDay = new Map<string, BlockOccurrence[]>();
   for (const d of days) occByDay.set(d, []);
@@ -236,7 +242,7 @@ export function TimelineView({
 
       {/* All-day row */}
       <div className={styles.allDayStrip} style={{ gridTemplateColumns: colTemplate }}>
-        <div className={styles.timelineHeaderCorner} style={{ fontSize: "0.68rem" }}>
+        <div className={`${styles.timelineHeaderCorner} ${styles.timelineAllDayLabel}`}>
           {t.allDay}
         </div>
         {days.map((d) => {
@@ -250,6 +256,7 @@ export function TimelineView({
                   <button
                     key={occ.occurrenceKey}
                     type="button"
+                    title={occ.title}
                     className={styles.allDayPill}
                     style={{ backgroundColor: bg, color: fg }}
                     onClick={() => onSelectOccurrence(occ)}
@@ -333,8 +340,12 @@ export function TimelineView({
               {/* Positioned blocks */}
               {positioned.map((occ) => {
                 const isPreviewing = dragPreview?.key === occ.occurrenceKey;
-                const effStart = isPreviewing ? dragPreview.start : (occ.startMinutes ?? 540);
-                const effEnd = isPreviewing ? dragPreview.end : (occ.endMinutes ?? effStart + 60);
+                const effStart = isPreviewing
+                  ? dragPreview.start
+                  : (occ.startMinutes ?? 540);
+                const effEnd = isPreviewing
+                  ? dragPreview.end
+                  : (occ.endMinutes ?? effStart + 60);
                 const topPx = ((effStart - startHour * 60) / 60) * PX_PER_HOUR;
                 const heightPx = Math.max(22, ((effEnd - effStart) / 60) * PX_PER_HOUR);
 
@@ -382,29 +393,24 @@ export function TimelineView({
                       }
                     }}
                   >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
-                      <span className={styles.blockTitle}>{occ.title}</span>
+                    <div className={styles.blockCardHeader}>
+                      <span className={styles.blockTitle} title={occ.title}>
+                        {occ.title}
+                      </span>
                       <button
                         type="button"
                         data-action="complete"
                         aria-label={t.toggleComplete}
+                        title={t.toggleComplete}
+                        className={styles.blockCompleteBtn}
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleCompleteOccurrence(occ);
                         }}
                         style={{
-                          width: 16,
-                          height: 16,
-                          borderRadius: 5,
-                          border: `1.5px solid ${fg}`,
+                          borderColor: fg,
                           background: occ.isCompleted ? fg : "transparent",
                           color: occ.isCompleted ? bg : fg,
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          padding: 0,
-                          cursor: "pointer",
-                          flexShrink: 0,
                         }}
                       >
                         {occ.isCompleted && <Check size={11} strokeWidth={3} />}
@@ -413,7 +419,8 @@ export function TimelineView({
                     {heightPx >= 36 && (
                       <div className={styles.blockMeta}>
                         <span>
-                          {formatMinutes(effStart, timeFormat)} – {formatMinutes(effEnd, timeFormat)}
+                          {formatMinutes(effStart, timeFormat)} –{" "}
+                          {formatMinutes(effEnd, timeFormat)}
                         </span>
                         {occ.isRecurring && <Repeat size={11} />}
                         {occ.hasConflict && (

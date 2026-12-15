@@ -1,15 +1,25 @@
 "use client";
 
-import { InlineTitleInput } from "@/components/ui/inline-title-input";
+import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import { importImage } from "../lib/assets";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
+import { Snackbar } from "@/components/ui/snackbar";
+import { useSnackbar } from "@/hooks/use-snackbar";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clipboard,
@@ -23,12 +33,13 @@ import {
   Layers3,
   Plus,
   Redo2,
-  Sparkles,
+  SlidersHorizontal,
+  PanelsTopLeft,
+  Layers,
   Trash2,
   Undo2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
-import { Alert } from "@/components/ui/alert";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { useI18n } from "@/lib/i18n/context";
 import { downloadBlob } from "@/lib/browser/download";
@@ -65,6 +76,9 @@ type Labels = Dictionary["linkedinCarousel"];
 
 type Mode = "content" | "design" | "preview";
 type PreviewMode = "single" | "overview" | "feed";
+type MobilePane = "navigator" | "stage" | "properties";
+type PendingDelete = { kind: "one"; id: string } | { kind: "all" } | null;
+
 const defaultSelection = new Set<string>();
 
 function Landing({
@@ -111,7 +125,7 @@ function Landing({
             {labels.import}
           </button>
           <button type="button" onClick={onExample}>
-            <Sparkles size={16} aria-hidden="true" />
+            <PanelsTopLeft size={16} aria-hidden="true" />
             {labels.example}
           </button>
         </div>
@@ -162,7 +176,7 @@ function Landing({
           <ArrowUpRight size={24} aria-hidden="true" />
         </div>
         <div className={styles.artSpark}>
-          <Sparkles size={26} aria-hidden="true" />
+          <Layers size={26} aria-hidden="true" />
         </div>
       </div>
     </header>
@@ -174,13 +188,15 @@ export function CarouselWorkspace() {
   const labels = t.linkedinCarousel;
   const studio = useStudio();
   const { project } = studio;
+  const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [mode, setMode] = useState<Mode>("content");
   const [preview, setPreview] = useState<PreviewMode>("single");
+  const [mobilePane, setMobilePane] = useState<MobilePane>("stage");
   const [active, setActive] = useState("");
   const [chosen, setChosen] = useState(defaultSelection);
   const [picked, setPicked] = useState<string | null>(null);
   const [modal, setModal] = useState<"templates" | "paste" | null>(null);
-  const [notice, setNotice] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
   const [zoom, setZoom] = useState(100);
   const [snap, setSnap] = useState(true);
   const [safe, setSafe] = useState(false);
@@ -190,11 +206,11 @@ export function CarouselWorkspace() {
     items: { position: number; issues: QualityKey[] }[];
   }>();
   const [scanning, setScanning] = useState(false);
+  const studioDialogRef = useRef<HTMLDialogElement>(null);
   const importFile = useRef<HTMLInputElement>(null);
   const copied = useRef<Slide | null>(null);
   const drag = useRef<string | null>(null);
   const finger = useRef<number | null>(null);
-  const welcome = useRef<HTMLHeadingElement>(null);
 
   const index = project
     ? Math.max(
@@ -203,6 +219,7 @@ export function CarouselWorkspace() {
       )
     : 0;
   const slide = project?.slides[index];
+  const isEditing = Boolean(project && slide);
   const selected = slide?.elements.find(({ id }) => id === picked);
   const shown = project?.slides.filter((item) => !item.hidden) ?? [];
   const previewPos = slide ? shown.findIndex((item) => item.id === slide.id) : -1;
@@ -212,26 +229,40 @@ export function CarouselWorkspace() {
     mode === "preview" ? (previewSlide ? previewIndex + 1 : 0) : index + 1;
   const displayTotal = mode === "preview" ? shown.length : (project?.slides.length ?? 0);
 
+  useEffect(() => {
+    const dialog = studioDialogRef.current;
+    if (!dialog || !isEditing) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (studio.status === "error") {
+      showSnackbar(labels.storageError, "error");
+    }
+  }, [studio.status, labels.storageError, showSnackbar]);
+
   function open(value: Project | null, next: Mode = "content") {
     studio.show(value);
     setActive(value?.slides[0]?.id ?? "");
     setPicked(null);
     setChosen(defaultSelection);
     setMode(next);
+    setMobilePane("stage");
     setModal(null);
-    setNotice("");
+    dismissSnackbar();
     setZoom(100);
     setFlags(null);
     setScan(undefined);
-    if (value)
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: 0, behavior: "instant" });
-        welcome.current?.focus({ preventScroll: true });
-      });
   }
 
   function commit(transform: (current: Project) => Project, key?: string) {
-    if (!studio.commit(transform, key)) setNotice(labels.assetCapacity);
+    if (!studio.commit(transform, key)) showSnackbar(labels.assetCapacity, "error");
   }
   function patchProject(patch: Partial<Project>, key?: string) {
     commit((current) => ({ ...current, ...patch }), key);
@@ -258,7 +289,7 @@ export function CarouselWorkspace() {
   }
   function insert(items: Slide[], after = index) {
     if (!project || project.slides.length + items.length > maxSlides) {
-      setNotice(labels.capacity);
+      showSnackbar(labels.capacity, "error");
       return;
     }
     commit((current) => ({
@@ -293,11 +324,11 @@ export function CarouselWorkspace() {
     const parts =
       chunks.length > 1 ? chunks : slide.body.trim().split("\n").filter(Boolean);
     if (parts.length < 2) {
-      setNotice(labels.nothingToSplit);
+      showSnackbar(labels.nothingToSplit, "info");
       return;
     }
     if (project!.slides.length + 1 > maxSlides) {
-      setNotice(labels.capacity);
+      showSnackbar(labels.capacity, "error");
       return;
     }
     const middle = Math.ceil(parts.length / 2);
@@ -330,10 +361,11 @@ export function CarouselWorkspace() {
       assets.length > 2 ||
       slide.elements.length + other.elements.length > maxElements
     ) {
-      setNotice(
+      showSnackbar(
         locale === "id"
           ? "Kurangi elemen atau gambar sebelum menggabungkan kedua slide."
-          : "Remove some elements or images before merging these slides."
+          : "Remove some elements or images before merging these slides.",
+        "info"
       );
       return;
     }
@@ -387,7 +419,7 @@ export function CarouselWorkspace() {
   function addElement(type: Element["type"]) {
     if (!slide) return;
     if (slide.elements.length >= maxElements) {
-      setNotice(labels.capacity);
+      showSnackbar(labels.capacity, "error");
       return;
     }
     const placement = {
@@ -415,7 +447,7 @@ export function CarouselWorkspace() {
   function duplicateElement() {
     if (!slide || !selected || selected.locked) return;
     if (slide.elements.length >= maxElements) {
-      setNotice(labels.capacity);
+      showSnackbar(labels.capacity, "error");
       return;
     }
     const element = {
@@ -463,14 +495,29 @@ export function CarouselWorkspace() {
       const value = validateProject(JSON.parse(await file.text()));
       open({ ...value, id: createId(), updated: Date.now() });
     } catch {
-      setNotice(labels.fileError);
+      showSnackbar(labels.fileError, "error");
     }
   }
+  const [stagedFile, setStagedFile] = useState<StagedToolFile>();
+  useToolFile("linkedin-carousel-maker", (file, mode) => {
+    if (mode === "backup") void importProject(file);
+    else if (mode === "image") {
+      void importImage(file).then((image) => {
+        const draft = startProject(locale);
+        draft.slides[0] = { ...draft.slides[0], image };
+        open(draft, "design");
+      }).catch(() => showSnackbar(labels.fileError, "error"));
+    } else {
+      setStagedFile(stageToolFile(file));
+      setModal("paste");
+    }
+  });
+
   async function downloadBackup(value: Project) {
     const { filename } = await import("../lib/export");
     const blob = new Blob([JSON.stringify(value)], { type: "application/json" });
     if (blob.size > maxBackupBytes) {
-      setNotice(labels.assetCapacity);
+      showSnackbar(labels.assetCapacity, "error");
       return;
     }
     downloadBlob(blob, `${filename(value.name)}.ramupod-carousel.json`);
@@ -574,13 +621,6 @@ export function CarouselWorkspace() {
     }
   }
 
-  const noticeLine = notice ? (
-    <div className={styles.noticeAlert}>
-      <Alert variant="info" onDismiss={() => setNotice("")}>
-        {notice}
-      </Alert>
-    </div>
-  ) : null;
   const currentIssues =
     project && slide ? checkSlide(project, slide, flags ?? undefined) : [];
   const onPickTemplate = (template: Template) => {
@@ -589,6 +629,47 @@ export function CarouselWorkspace() {
       setModal(null);
     } else open(startProject(locale, template, true));
   };
+
+  const modals = (
+    <>
+      {modal === "templates" && (
+        <TemplateGallery
+          locale={locale}
+          labels={labels}
+          editing={Boolean(project)}
+          onPick={onPickTemplate}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === "paste" && (
+        <PastePanel
+          stagedFile={stagedFile}
+          labels={labels}
+          onClose={() => setModal(null)}
+          onApply={(items) => {
+            const slides = items.map((item) => makeSlide(item.layout, item));
+            if (project) {
+              if (project.slides.length + slides.length > maxSlides) {
+                showSnackbar(labels.capacity, "error");
+                setModal(null);
+                return;
+              }
+              insert(slides);
+              setModal(null);
+              setMode("content");
+            } else open({ ...startProject(locale), slides });
+          }}
+        />
+      )}
+    </>
+  );
+
+  const inspectorTitle =
+    mode === "design"
+      ? labels.design
+      : mode === "preview"
+        ? labels.exportOptions
+        : labels.content;
 
   return (
     <section className={`page-width workspace-page ${styles.scope}`} onKeyDown={shortcut}>
@@ -604,7 +685,8 @@ export function CarouselWorkspace() {
           if (value) void importProject(value);
         }}
       />
-      {!project || !slide ? (
+
+      {!isEditing && (
         <>
           <Landing
             labels={labels}
@@ -614,17 +696,15 @@ export function CarouselWorkspace() {
             onImport={() => importFile.current?.click()}
             onExample={() => open(startProject(locale, templates[0], true))}
           />
-          {noticeLine}
           <section className={styles.projects} aria-labelledby="carousel-projects">
             <div className={styles.cardRow}>
               <h2 id="carousel-projects">{labels.recent}</h2>
               {studio.projects.length > 0 && (
                 <ActionButton
                   size="sm"
-                  onClick={() => {
-                    if (window.confirm(labels.confirmAll))
-                      void studio.clear().catch(() => setNotice(labels.storageError));
-                  }}
+                  variant="ghost"
+                  dangerHover
+                  onClick={() => setPendingDelete({ kind: "all" })}
                 >
                   {labels.deleteAll}
                 </ActionButton>
@@ -693,12 +773,7 @@ export function CarouselWorkspace() {
                         size="sm"
                         variant="danger"
                         aria-label={labels.deleteProject}
-                        onClick={() => {
-                          if (window.confirm(labels.confirmDelete))
-                            void studio
-                              .remove(value.id)
-                              .catch(() => setNotice(labels.storageError));
-                        }}
+                        onClick={() => setPendingDelete({ kind: "one", id: value.id })}
                       >
                         <Trash2 size={16} aria-hidden="true" />
                       </ActionButton>
@@ -708,551 +783,669 @@ export function CarouselWorkspace() {
               })}
             </div>
           </section>
+          {modals}
+          <ConfirmDialog
+            open={Boolean(pendingDelete)}
+            onClose={() => setPendingDelete(null)}
+            title={
+              pendingDelete?.kind === "all" ? labels.deleteAll : labels.deleteProject
+            }
+            description={
+              pendingDelete?.kind === "all" ? labels.confirmAll : labels.confirmDelete
+            }
+            confirmLabel={
+              pendingDelete?.kind === "all" ? labels.deleteAll : labels.deleteProject
+            }
+            onConfirm={() => {
+              if (!pendingDelete) return;
+              if (pendingDelete.kind === "all") {
+                void studio
+                  .clear()
+                  .catch(() => showSnackbar(labels.storageError, "error"));
+              } else {
+                void studio
+                  .remove(pendingDelete.id)
+                  .catch(() => showSnackbar(labels.storageError, "error"));
+              }
+              setPendingDelete(null);
+            }}
+          />
+          <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
         </>
-      ) : (
-        <>
-          <header className={styles.toolbar}>
-            <div className={styles.toolbarMain}>
-              <ActionButton iconOnly aria-label={labels.home} onClick={() => open(null)}>
-                <ArrowLeft size={19} aria-hidden="true" />
-              </ActionButton>
-              <div className={styles.projectTitle}>
-                <h1 className="tool-page-title" ref={welcome} tabIndex={-1}>
-                  {labels.title}
-                </h1>
+      )}
+
+      <dialog
+        ref={studioDialogRef}
+        className={styles.studio}
+        aria-label={labels.title}
+        onKeyDown={shortcut}
+        onCancel={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.preventDefault();
+          if (modal) setModal(null);
+          else if (picked) setPicked(null);
+          else if (mobilePane !== "stage") setMobilePane("stage");
+        }}
+      >
+        {project && slide && (
+          <>
+            <header className={styles.studioTopbar}>
+              <div className={styles.topbarLeft}>
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={labels.home}
+                  onClick={() => open(null)}
+                >
+                  <ArrowLeft size={18} aria-hidden="true" />
+                </ActionButton>
                 <InlineTitleInput
                   aria-label={labels.projectName}
                   value={project.name}
                   maxLength={120}
                   onChange={(event) => patchProject({ name: event.target.value }, "name")}
+                  size="md"
+                  className={styles.projectNameInput}
+                />
+                <span className={styles.dimensions}>
+                  {project.width} × {project.height}
+                </span>
+              </div>
+
+              <div className={styles.topbarCenter}>
+                <SegmentedTabs<Mode>
                   size="sm"
+                  value={mode}
+                  onChange={(next) => {
+                    setMode(next);
+                    setMobilePane("stage");
+                  }}
+                  ariaLabel={labels.title}
+                  idPrefix="carousel-mode"
+                  options={[
+                    { value: "content", label: labels.content },
+                    { value: "design", label: labels.design },
+                    { value: "preview", label: labels.preview },
+                  ]}
                 />
               </div>
-              <span
-                className={styles.saved}
-                role="status"
-                data-error={studio.status === "error" || undefined}
-              >
-                {studio.status === "saved" && (
-                  <CheckCircle2 size={14} aria-hidden="true" />
+
+              <div className={styles.topbarRight}>
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={labels.undo}
+                  disabled={!studio.canUndo}
+                  onClick={studio.undo}
+                >
+                  <Undo2 size={16} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={labels.redo}
+                  disabled={!studio.canRedo}
+                  onClick={studio.redo}
+                >
+                  <Redo2 size={16} aria-hidden="true" />
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setModal("templates")}
+                >
+                  <LayoutTemplate size={15} aria-hidden="true" />
+                  <span className={styles.hideCompact}>{labels.templates}</span>
+                </ActionButton>
+                <ActionButton size="sm" variant="ghost" onClick={() => setModal("paste")}>
+                  <Clipboard size={15} aria-hidden="true" />
+                  <span className={styles.hideCompact}>{labels.paste}</span>
+                </ActionButton>
+                <ActionButton
+                  iconOnly
+                  size="sm"
+                  variant="ghost"
+                  aria-label={labels.backup}
+                  onClick={() => void downloadBackup(project)}
+                >
+                  <Download size={16} aria-hidden="true" />
+                </ActionButton>
+                {mode !== "preview" && (
+                  <ActionButton
+                    size="sm"
+                    variant="primary"
+                    onClick={() => setMode("preview")}
+                  >
+                    {labels.export}
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </ActionButton>
                 )}
-                {studio.status === "saving"
-                  ? labels.saving
-                  : studio.status === "saved"
-                    ? labels.saved
-                    : labels.storageError}
-              </span>
-            </div>
-            <div className={styles.miniActions}>
-              <ActionButton
-                iconOnly
-                aria-label={labels.undo}
-                disabled={!studio.canUndo}
-                onClick={studio.undo}
-              >
-                <Undo2 size={18} aria-hidden="true" />
-              </ActionButton>
-              <ActionButton
-                iconOnly
-                aria-label={labels.redo}
-                disabled={!studio.canRedo}
-                onClick={studio.redo}
-              >
-                <Redo2 size={18} aria-hidden="true" />
-              </ActionButton>
-              <ActionButton
-                iconOnly
-                aria-label={labels.backup}
-                onClick={() => void downloadBackup(project)}
-              >
-                <Download size={17} aria-hidden="true" />
-              </ActionButton>
-              <span className={styles.dimensions}>
-                {project.width} × {project.height}
-              </span>
-            </div>
-          </header>
-          <div className={styles.modeBar}>
-            <SegmentedTabs<Mode>
-              value={mode}
-              onChange={setMode}
-              ariaLabel={labels.title}
-              idPrefix="carousel-mode"
-              options={[
-                { value: "content", label: labels.content },
-                { value: "design", label: labels.design },
-                { value: "preview", label: labels.preview },
-              ]}
-            />
-            <div className={styles.miniActions}>
-              <ActionButton size="sm" onClick={() => setModal("templates")}>
-                <LayoutTemplate size={16} aria-hidden="true" />
-                {labels.templates}
-              </ActionButton>
-              <ActionButton size="sm" onClick={() => setModal("paste")}>
-                <Clipboard size={16} aria-hidden="true" />
-                {labels.paste}
-              </ActionButton>
-            </div>
-          </div>
-          {noticeLine}
-          <div
-            className={styles.workspace}
-            id={`carousel-mode-panel-${mode}`}
-            role="tabpanel"
-            aria-labelledby={`carousel-mode-tab-${mode}`}
-          >
-            <aside className={styles.navigator} aria-label={labels.slideList}>
-              <div className={styles.cardRow}>
-                <h2>{labels.slideList}</h2>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={labels.addSlide}
-                  disabled={project.slides.length >= maxSlides}
-                  onClick={() => insert([makeSlide("text")])}
-                >
-                  <Plus size={17} aria-hidden="true" />
-                </ActionButton>
               </div>
-              <ol className={styles.thumbnails}>
-                {project.slides.map((item, i) => (
-                  <li
-                    key={item.id}
-                    data-current={item.id === slide.id}
-                    draggable
-                    onDragStart={(event) => {
-                      drag.current = item.id;
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", item.id);
-                    }}
-                    onDragEnd={() => {
-                      drag.current = null;
-                    }}
-                    onDragOver={(event) => {
-                      if (drag.current) event.preventDefault();
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (drag.current) reorder(drag.current, i);
-                      drag.current = null;
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-current={item.id === slide.id ? "step" : undefined}
-                      onClick={() => chooseSlide(item.id)}
-                    >
-                      <Surface
-                        project={project}
-                        slide={item}
-                        position={i + 1}
-                        total={project.slides.length}
-                        preview={160}
-                        label=""
-                        defer
-                      />
-                      <span>
-                        {i + 1} · {item.title || labels.layoutNames[item.layout]}
-                        {item.hidden && <EyeOff size={13} aria-label={labels.hidden} />}
-                      </span>
-                    </button>
-                    <label className={styles.selectSlide} title={labels.selected}>
-                      <Checkbox
-                        aria-label={`${labels.selected} · ${labels.slide} ${i + 1}`}
-                        checked={chosen.has(item.id)}
-                        onChange={(event) => {
-                          const next = new Set(chosen);
-                          if (event.target.checked) next.add(item.id);
-                          else next.delete(item.id);
-                          setChosen(next);
-                        }}
-                      />
-                    </label>
-                  </li>
-                ))}
-              </ol>
-              <div className={styles.navigatorTools}>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={labels.moveUp}
-                  disabled={index === 0}
-                  onClick={() => reorder(slide.id, index - 1)}
-                >
-                  <ArrowUp size={15} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={labels.moveDown}
-                  disabled={index === project.slides.length - 1}
-                  onClick={() => reorder(slide.id, index + 1)}
-                >
-                  <ArrowDown size={15} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={labels.duplicate}
-                  disabled={project.slides.length >= maxSlides}
-                  onClick={() => insert([cloneSlide(slide)])}
-                >
-                  <Copy size={15} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={labels.remove}
-                  variant="danger"
-                  disabled={project.slides.length < 2}
-                  onClick={removeSlide}
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                </ActionButton>
-              </div>
-              <div className={styles.miniActions}>
-                <ActionButton
-                  size="sm"
-                  onClick={() => {
-                    copied.current = slide;
-                    setNotice(labels.copied);
-                  }}
-                >
-                  {labels.copySlide}
-                </ActionButton>
-                <ActionButton
-                  size="sm"
-                  onClick={() => {
-                    if (copied.current) insert([cloneSlide(copied.current)]);
-                  }}
-                >
-                  {labels.pasteSlide}
-                </ActionButton>
-              </div>
-              <Check
-                label={labels.hide}
-                checked={slide.hidden}
-                onChange={(value) => field("hidden", value)}
-              />
-            </aside>
-            <div className={styles.stage}>
-              <div className={styles.stageTools}>
-                <div className={styles.miniActions}>
-                  <ActionButton
-                    iconOnly
-                    size="sm"
-                    aria-label={labels.previous}
-                    disabled={mode === "preview" ? previewIndex === 0 : index === 0}
-                    onClick={() => step(-1)}
-                  >
-                    <ChevronLeft size={17} aria-hidden="true" />
-                  </ActionButton>
-                  <span>
-                    {labels.slide} {displayPosition} / {displayTotal}
-                  </span>
-                  <ActionButton
-                    iconOnly
-                    size="sm"
-                    aria-label={labels.next}
-                    disabled={
-                      mode === "preview"
-                        ? previewIndex >= shown.length - 1
-                        : index >= project.slides.length - 1
-                    }
-                    onClick={() => step(1)}
-                  >
-                    <ChevronRight size={17} aria-hidden="true" />
-                  </ActionButton>
-                </div>
-                {mode === "design" && (
-                  <div className={styles.miniActions}>
-                    <Choice
-                      label={labels.zoom}
-                      value={String(zoom)}
-                      options={[
-                        { value: "100", label: labels.fit },
-                        { value: "75", label: "75%" },
-                        { value: "125", label: "125%" },
-                        { value: "175", label: "175%" },
-                      ]}
-                      onChange={(value) => setZoom(Number(value))}
-                    />
-                    <Check label={labels.safe} checked={safe} onChange={setSafe} />
-                    <Check label={labels.grid} checked={snap} onChange={setSnap} />
+            </header>
+
+            <div
+              className={styles.workspace}
+              data-pane={mobilePane}
+              id={`carousel-mode-panel-${mode}`}
+              role="tabpanel"
+              aria-labelledby={`carousel-mode-tab-${mode}`}
+            >
+              <aside className={styles.navigator} aria-label={labels.slideList}>
+                <div className={styles.navigatorHead}>
+                  <div className={styles.navigatorTitle}>
+                    <h2>{labels.slideList}</h2>
+                    <span className={styles.countBadge}>{project.slides.length}</span>
                   </div>
-                )}
-                {mode === "preview" && (
-                  <Choice
-                    label={labels.preview}
-                    value={preview}
-                    options={[
-                      { value: "single", label: labels.single },
-                      { value: "overview", label: labels.overview },
-                      { value: "feed", label: labels.feed },
-                    ]}
-                    onChange={setPreview}
-                  />
-                )}
-              </div>
-              {mode === "design" ? (
-                <CanvasEditor
-                  key={slide.id}
-                  project={project}
-                  slide={slide}
-                  position={index + 1}
-                  total={project.slides.length}
-                  labels={labels}
-                  selected={picked}
-                  onSelect={setPicked}
-                  onUpdate={elementUpdate}
-                  onQuality={setFlags}
-                  zoom={zoom}
-                  snap={snap}
-                  safe={safe}
-                />
-              ) : mode === "preview" && preview === "overview" ? (
-                <div className={styles.overview}>
-                  {shown.map((item, i) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        chooseSlide(item.id);
-                        setPreview("single");
-                      }}
-                      aria-label={`${labels.slide} ${i + 1}`}
-                    >
-                      <Surface
-                        project={project}
-                        slide={item}
-                        position={i + 1}
-                        total={shown.length}
-                        preview={450}
-                        label={item.title || `${labels.slide} ${i + 1}`}
-                        defer
-                      />
-                      <strong>
-                        {i + 1} · {item.title || labels.layoutNames[item.layout]}
-                      </strong>
-                    </button>
-                  ))}
+                  <ActionButton
+                    iconOnly
+                    size="sm"
+                    variant="primary"
+                    aria-label={labels.addSlide}
+                    disabled={project.slides.length >= maxSlides}
+                    onClick={() => insert([makeSlide("text")])}
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                  </ActionButton>
                 </div>
-              ) : (
-                <>
-                  {mode === "preview" && preview === "feed" && (
-                    <div className={styles.feedTop}>
-                      <p className={styles.hint}>{labels.feedHint}</p>
-                      <strong>
-                        {project.brand.author || project.brand.name || labels.author}
-                      </strong>
-                      <p>{captionText(project)}</p>
-                      <b>{project.documentTitle || project.title || project.name}</b>
-                    </div>
-                  )}
-                  {mode === "preview" && !previewSlide ? (
-                    <p className={styles.empty}>{labels.exportEmpty}</p>
-                  ) : (
-                    <div
-                      className={styles.canvasViewport}
-                      onPointerDown={swipeStart}
-                      onPointerUp={swipeEnd}
+
+                <ol className={styles.thumbnails}>
+                  {project.slides.map((item, i) => (
+                    <li
+                      key={item.id}
+                      data-current={item.id === slide.id}
+                      draggable
+                      onDragStart={(event) => {
+                        drag.current = item.id;
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", item.id);
+                      }}
+                      onDragEnd={() => {
+                        drag.current = null;
+                      }}
+                      onDragOver={(event) => {
+                        if (drag.current) event.preventDefault();
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        if (drag.current) reorder(drag.current, i);
+                        drag.current = null;
+                      }}
                     >
-                      <div
-                        className={styles.canvasStage}
-                        style={{
-                          maxWidth: `${Math.min(720, (560 * project.width) / project.height)}px`,
+                      <button
+                        type="button"
+                        aria-current={item.id === slide.id ? "step" : undefined}
+                        onClick={() => {
+                          chooseSlide(item.id);
+                          setMobilePane("stage");
                         }}
                       >
-                        <Surface
-                          key={mode === "preview" ? previewSlide!.id : slide.id}
-                          project={project}
-                          slide={mode === "preview" ? previewSlide! : slide}
-                          position={mode === "preview" ? previewIndex + 1 : index + 1}
-                          total={
-                            mode === "preview" ? shown.length : project.slides.length
-                          }
-                          label={
-                            (mode === "preview" ? previewSlide?.title : slide.title) ||
-                            `${labels.slide} ${displayPosition}`
-                          }
-                          onQuality={setFlags}
+                        <div className={styles.thumbFrame}>
+                          <Surface
+                            project={project}
+                            slide={item}
+                            position={i + 1}
+                            total={project.slides.length}
+                            preview={180}
+                            label=""
+                            defer
+                          />
+                        </div>
+                        <span className={styles.thumbMeta}>
+                          {i + 1} · {item.title || labels.layoutNames[item.layout]}
+                          {item.hidden && <EyeOff size={12} aria-label={labels.hidden} />}
+                        </span>
+                      </button>
+                      <label
+                        className={styles.selectSlide}
+                        data-checked={chosen.has(item.id) || undefined}
+                        title={labels.selected}
+                      >
+                        <Checkbox
+                          aria-label={`${labels.selected} · ${labels.slide} ${i + 1}`}
+                          checked={chosen.has(item.id)}
+                          onChange={(event) => {
+                            const next = new Set(chosen);
+                            if (event.target.checked) next.add(item.id);
+                            else next.delete(item.id);
+                            setChosen(next);
+                          }}
                         />
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-              {currentIssues.length > 0 && (
-                <div className={styles.quality}>
-                  <strong>{labels.quality}</strong>
-                  {currentIssues.map((issue) => (
-                    <p key={issue} data-error={issue === "overflow" || undefined}>
-                      {labels[issue]}
-                    </p>
+                      </label>
+                    </li>
                   ))}
-                  {currentIssues.includes("overflow") && (
+                </ol>
+
+                <div className={styles.navigatorFoot}>
+                  <div className={styles.navigatorTools}>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={labels.moveUp}
+                      disabled={index === 0}
+                      onClick={() => reorder(slide.id, index - 1)}
+                    >
+                      <ArrowUp size={15} aria-hidden="true" />
+                    </ActionButton>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={labels.moveDown}
+                      disabled={index === project.slides.length - 1}
+                      onClick={() => reorder(slide.id, index + 1)}
+                    >
+                      <ArrowDown size={15} aria-hidden="true" />
+                    </ActionButton>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={labels.duplicate}
+                      disabled={project.slides.length >= maxSlides}
+                      onClick={() => insert([cloneSlide(slide)])}
+                    >
+                      <Copy size={15} aria-hidden="true" />
+                    </ActionButton>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      dangerHover
+                      aria-label={labels.remove}
+                      disabled={project.slides.length < 2}
+                      onClick={removeSlide}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </ActionButton>
+                  </div>
+                  <div className={styles.copyPasteRow}>
                     <ActionButton
                       size="sm"
-                      onClick={() =>
-                        override(
-                          {
-                            scale: Math.max(
-                              65,
-                              (slide.override.scale ?? project.theme.scale) - 8
-                            ),
-                          },
-                          false
-                        )
-                      }
+                      variant="ghost"
+                      onClick={() => {
+                        copied.current = slide;
+                        showSnackbar(labels.copied, "success");
+                      }}
                     >
-                      {labels.smaller}
+                      {labels.copySlide}
                     </ActionButton>
+                    <ActionButton
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        if (copied.current) insert([cloneSlide(copied.current)]);
+                      }}
+                    >
+                      {labels.pasteSlide}
+                    </ActionButton>
+                  </div>
+                  <Check
+                    label={labels.hide}
+                    checked={slide.hidden}
+                    onChange={(value) => field("hidden", value)}
+                  />
+                </div>
+              </aside>
+
+              <div className={styles.stage}>
+                <div className={styles.stageTools}>
+                  <div className={styles.stagePager}>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={labels.previous}
+                      disabled={mode === "preview" ? previewIndex === 0 : index === 0}
+                      onClick={() => step(-1)}
+                    >
+                      <ChevronLeft size={16} aria-hidden="true" />
+                    </ActionButton>
+                    <span className={styles.slideCounter}>
+                      {labels.slide} {displayPosition} / {displayTotal}
+                    </span>
+                    <ActionButton
+                      iconOnly
+                      size="sm"
+                      variant="ghost"
+                      aria-label={labels.next}
+                      disabled={
+                        mode === "preview"
+                          ? previewIndex >= shown.length - 1
+                          : index >= project.slides.length - 1
+                      }
+                      onClick={() => step(1)}
+                    >
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </ActionButton>
+                  </div>
+
+                  {mode === "design" && (
+                    <div className={styles.stageControls}>
+                      <Choice
+                        layout="side"
+                        variant="compact"
+                        label={labels.zoom}
+                        value={String(zoom)}
+                        options={[
+                          { value: "100", label: labels.fit },
+                          { value: "75", label: "75%" },
+                          { value: "125", label: "125%" },
+                          { value: "175", label: "175%" },
+                        ]}
+                        onChange={(value) => setZoom(Number(value))}
+                      />
+                      <Check label={labels.safe} checked={safe} onChange={setSafe} />
+                      <Check label={labels.grid} checked={snap} onChange={setSnap} />
+                    </div>
+                  )}
+
+                  {mode === "preview" && (
+                    <SegmentedTabs<PreviewMode>
+                      size="xs"
+                      ariaLabel={labels.preview}
+                      value={preview}
+                      onChange={setPreview}
+                      options={[
+                        { value: "single", label: labels.single },
+                        { value: "overview", label: labels.overview },
+                        { value: "feed", label: labels.feed },
+                      ]}
+                    />
                   )}
                 </div>
-              )}
-              {mode === "preview" && (
-                <div className={styles.quality}>
-                  <ActionButton
-                    size="sm"
-                    loading={scanning}
-                    onClick={() => void scanQuality()}
-                  >
-                    <Grid2X2 size={15} aria-hidden="true" />
-                    {labels.scan}
-                  </ActionButton>
-                  {scan?.project === project &&
-                    (scan.items.length ? (
-                      <ul>
-                        {scan.items.map(({ position, issues }) => (
-                          <li key={position}>
-                            <button
-                              type="button"
-                              onClick={() => chooseSlide(project.slides[position - 1].id)}
-                            >
-                              {labels.slide} {position}
-                            </button>{" "}
-                            · {issues.map((issue) => labels[issue]).join(" ")}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p>{labels.noIssues}</p>
-                    ))}
+
+                <div className={styles.stageBody}>
+                  {mode === "design" ? (
+                    <CanvasEditor
+                      key={slide.id}
+                      project={project}
+                      slide={slide}
+                      position={index + 1}
+                      total={project.slides.length}
+                      labels={labels}
+                      selected={picked}
+                      onSelect={setPicked}
+                      onUpdate={elementUpdate}
+                      onQuality={setFlags}
+                      zoom={zoom}
+                      snap={snap}
+                      safe={safe}
+                    />
+                  ) : mode === "preview" && preview === "overview" ? (
+                    <div className={styles.overview}>
+                      {shown.map((item, i) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            chooseSlide(item.id);
+                            setPreview("single");
+                          }}
+                          aria-label={`${labels.slide} ${i + 1}`}
+                        >
+                          <Surface
+                            project={project}
+                            slide={item}
+                            position={i + 1}
+                            total={shown.length}
+                            preview={450}
+                            label={item.title || `${labels.slide} ${i + 1}`}
+                            defer
+                          />
+                          <strong>
+                            {i + 1} · {item.title || labels.layoutNames[item.layout]}
+                          </strong>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      {mode === "preview" && preview === "feed" && (
+                        <div className={styles.feedTop}>
+                          <p className={styles.hint}>{labels.feedHint}</p>
+                          <strong>
+                            {project.brand.author || project.brand.name || labels.author}
+                          </strong>
+                          <p>{captionText(project)}</p>
+                          <b>{project.documentTitle || project.title || project.name}</b>
+                        </div>
+                      )}
+                      {mode === "preview" && !previewSlide ? (
+                        <p className={styles.empty}>{labels.exportEmpty}</p>
+                      ) : (
+                        <div
+                          className={styles.canvasViewport}
+                          onPointerDown={swipeStart}
+                          onPointerUp={swipeEnd}
+                        >
+                          <div
+                            className={styles.canvasStage}
+                            style={{
+                              maxWidth: `${Math.min(720, (580 * project.width) / project.height)}px`,
+                            }}
+                          >
+                            <Surface
+                              key={mode === "preview" ? previewSlide!.id : slide.id}
+                              project={project}
+                              slide={mode === "preview" ? previewSlide! : slide}
+                              position={mode === "preview" ? previewIndex + 1 : index + 1}
+                              total={
+                                mode === "preview" ? shown.length : project.slides.length
+                              }
+                              label={
+                                (mode === "preview"
+                                  ? previewSlide?.title
+                                  : slide.title) || `${labels.slide} ${displayPosition}`
+                              }
+                              onQuality={setFlags}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
-              )}
+
+                {(currentIssues.length > 0 || mode === "preview") && (
+                  <div className={styles.stageFooter}>
+                    {currentIssues.length > 0 && (
+                      <div className={styles.quality}>
+                        <div className={styles.qualityHead}>
+                          <strong>{labels.quality}</strong>
+                          {currentIssues.includes("overflow") && (
+                            <ActionButton
+                              size="sm"
+                              onClick={() =>
+                                override(
+                                  {
+                                    scale: Math.max(
+                                      65,
+                                      (slide.override.scale ?? project.theme.scale) - 8
+                                    ),
+                                  },
+                                  false
+                                )
+                              }
+                            >
+                              {labels.smaller}
+                            </ActionButton>
+                          )}
+                        </div>
+                        <div className={styles.qualityItems}>
+                          {currentIssues.map((issue) => (
+                            <p key={issue} data-error={issue === "overflow" || undefined}>
+                              {labels[issue]}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {mode === "preview" && (
+                      <div className={styles.quality}>
+                        <ActionButton
+                          size="sm"
+                          loading={scanning}
+                          onClick={() => void scanQuality()}
+                        >
+                          <Grid2X2 size={15} aria-hidden="true" />
+                          {labels.scan}
+                        </ActionButton>
+                        {scan?.project === project &&
+                          (scan.items.length ? (
+                            <ul>
+                              {scan.items.map(({ position, issues }) => (
+                                <li key={position}>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      chooseSlide(project.slides[position - 1].id)
+                                    }
+                                  >
+                                    {labels.slide} {position}
+                                  </button>{" "}
+                                  · {issues.map((issue) => labels[issue]).join(" ")}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p>{labels.noIssues}</p>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <aside className={styles.properties} aria-label={inspectorTitle}>
+                <div className={styles.inspectorHead}>
+                  <h2>{inspectorTitle}</h2>
+                  <span className={styles.inspectorSlideChip}>
+                    {labels.slide} {index + 1}
+                  </span>
+                </div>
+                <div className={styles.inspectorBody}>
+                  {mode === "content" ? (
+                    <ContentPanel
+                      slide={slide}
+                      project={project}
+                      labels={labels}
+                      locale={locale}
+                      onField={field}
+                      onSplit={splitSlide}
+                      onMerge={merge}
+                      canMerge={index < project.slides.length - 1}
+                      onOutline={(items) => insert(items, project.slides.length - 1)}
+                    />
+                  ) : mode === "design" ? (
+                    <DesignPanel
+                      project={project}
+                      slide={slide}
+                      labels={labels}
+                      selected={selected}
+                      multiple={chosen.size}
+                      kits={studio.kits}
+                      onProject={patchProject}
+                      onField={field}
+                      onOverride={override}
+                      onElement={elementPartial}
+                      onAdd={addElement}
+                      onDuplicate={duplicateElement}
+                      onDelete={deleteElement}
+                      onLayer={layer}
+                      onError={(msg) => showSnackbar(msg, "error")}
+                      onTemplate={() => setModal("templates")}
+                      onReset={() =>
+                        patchProject({
+                          theme: {
+                            ...(
+                              templates.find(({ id }) => id === project.template) ??
+                              templates[0]
+                            ).theme,
+                          },
+                        })
+                      }
+                      onSaveKit={(name) => {
+                        const kit = {
+                          id: createId(),
+                          name,
+                          brand: project.brand,
+                          theme: project.theme,
+                        };
+                        void saveKit(kit)
+                          .then(() => studio.setKits((items) => [...items, kit]))
+                          .catch(() => showSnackbar(labels.storageError, "error"));
+                      }}
+                      onDeleteKit={(id) => {
+                        void deleteKit(id)
+                          .then(() =>
+                            studio.setKits((items) =>
+                              items.filter((kit) => kit.id !== id)
+                            )
+                          )
+                          .catch(() => showSnackbar(labels.storageError, "error"));
+                      }}
+                    />
+                  ) : (
+                    <ExportPanel
+                      project={project}
+                      active={slide.id}
+                      selected={chosen}
+                      labels={labels}
+                      onProject={patchProject}
+                      onNotice={(msg) => showSnackbar(msg, "info")}
+                    />
+                  )}
+                </div>
+              </aside>
             </div>
-            <aside
-              className={styles.properties}
-              aria-label={
-                mode === "design"
-                  ? labels.design
-                  : mode === "preview"
-                    ? labels.exportOptions
-                    : labels.content
-              }
-            >
-              {mode === "content" ? (
-                <ContentPanel
-                  slide={slide}
-                  project={project}
-                  labels={labels}
-                  locale={locale}
-                  onField={field}
-                  onSplit={splitSlide}
-                  onMerge={merge}
-                  canMerge={index < project.slides.length - 1}
-                  onOutline={(items) => insert(items, project.slides.length - 1)}
-                />
-              ) : mode === "design" ? (
-                <DesignPanel
-                  project={project}
-                  slide={slide}
-                  labels={labels}
-                  selected={selected}
-                  multiple={chosen.size}
-                  kits={studio.kits}
-                  onProject={patchProject}
-                  onField={field}
-                  onOverride={override}
-                  onElement={elementPartial}
-                  onAdd={addElement}
-                  onDuplicate={duplicateElement}
-                  onDelete={deleteElement}
-                  onLayer={layer}
-                  onError={setNotice}
-                  onTemplate={() => setModal("templates")}
-                  onReset={() =>
-                    patchProject({
-                      theme: {
-                        ...(
-                          templates.find(({ id }) => id === project.template) ??
-                          templates[0]
-                        ).theme,
-                      },
-                    })
-                  }
-                  onSaveKit={(name) => {
-                    const kit = {
-                      id: createId(),
-                      name,
-                      brand: project.brand,
-                      theme: project.theme,
-                    };
-                    void saveKit(kit)
-                      .then(() => studio.setKits((items) => [...items, kit]))
-                      .catch(() => setNotice(labels.storageError));
-                  }}
-                  onDeleteKit={(id) => {
-                    void deleteKit(id)
-                      .then(() =>
-                        studio.setKits((items) => items.filter((kit) => kit.id !== id))
-                      )
-                      .catch(() => setNotice(labels.storageError));
-                  }}
-                />
-              ) : (
-                <ExportPanel
-                  project={project}
-                  active={slide.id}
-                  selected={chosen}
-                  labels={labels}
-                  onProject={patchProject}
-                  onNotice={setNotice}
-                />
-              )}
-            </aside>
-          </div>
-        </>
-      )}
-      {modal === "templates" && (
-        <TemplateGallery
-          locale={locale}
-          labels={labels}
-          editing={Boolean(project)}
-          onPick={onPickTemplate}
-          onClose={() => setModal(null)}
-        />
-      )}
-      {modal === "paste" && (
-        <PastePanel
-          labels={labels}
-          onClose={() => setModal(null)}
-          onApply={(items) => {
-            const slides = items.map((item) => makeSlide(item.layout, item));
-            if (project) {
-              if (project.slides.length + slides.length > maxSlides) {
-                setNotice(labels.capacity);
-                setModal(null);
-                return;
-              }
-              insert(slides);
-              setModal(null);
-              setMode("content");
-            } else open({ ...startProject(locale), slides });
-          }}
-        />
-      )}
+
+            <nav className={styles.mobileBar} aria-label={labels.title}>
+              <ActionButton
+                size="sm"
+                variant="ghost"
+                aria-pressed={mobilePane === "navigator"}
+                onClick={() =>
+                  setMobilePane((p) => (p === "navigator" ? "stage" : "navigator"))
+                }
+              >
+                <Layers3 size={15} aria-hidden="true" />
+                {labels.slideList} ({project.slides.length})
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="ghost"
+                aria-pressed={mobilePane === "stage"}
+                onClick={() => setMobilePane("stage")}
+              >
+                {labels.slide} {displayPosition}/{displayTotal}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                variant="ghost"
+                aria-pressed={mobilePane === "properties"}
+                onClick={() =>
+                  setMobilePane((p) => (p === "properties" ? "stage" : "properties"))
+                }
+              >
+                <SlidersHorizontal size={15} aria-hidden="true" />
+                {inspectorTitle}
+              </ActionButton>
+            </nav>
+
+            <Snackbar
+              snackbar={snackbar}
+              onDismiss={dismissSnackbar}
+              inline
+              className={styles.studioNotice}
+            />
+            {modals}
+          </>
+        )}
+      </dialog>
     </section>
   );
 }

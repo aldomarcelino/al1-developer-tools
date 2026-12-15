@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useState } from "react";
 import {
@@ -200,6 +201,8 @@ export function PdfCompareWorkspace() {
     progress.stage === "diffing-text" ||
     progress.stage === "diffing-visual" ||
     progress.stage === "preparing";
+
+  useToolFile("pdf-compare", (file) => void setDocument("A", file));
 
   return (
     <div className={`workspace-page page-width ${styles.workspacePage}`}>

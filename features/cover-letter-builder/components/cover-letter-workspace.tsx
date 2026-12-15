@@ -1,33 +1,31 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { RangeInput } from "@/components/ui/range-input";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  BriefcaseBusiness,
+  ArrowLeft,
+  ClipboardCheck,
   Copy,
   Download,
-  FilePlus2,
   FolderOpen,
-  LayoutTemplate,
   Mail,
   Palette,
-  PanelRightClose,
-  PanelRightOpen,
+  ChevronDown,
+  FileText,
   Printer,
   Redo2,
-  RefreshCw,
   Save,
-  Sparkles,
   Trash2,
   Undo2,
   Upload,
-  User,
-  Wand2,
+  FilePenLine,
 } from "lucide-react";
-import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -47,9 +45,11 @@ import {
   DEFAULT_STYLING,
   VISUAL_TEMPLATES,
 } from "../lib/presets";
-import { parseResumeTextForImport, type ParsedResumeCandidate } from "../lib/resume-import";
 import {
-  clearAllCoverLetterStorage,
+  parseResumeTextForImport,
+  type ParsedResumeCandidate,
+} from "../lib/resume-import";
+import {
   loadApplicantProfile,
   loadSavedCoverLetters,
   persistApplicantProfile,
@@ -74,7 +74,7 @@ import { ContextualPanel } from "./contextual-panel";
 import { DocumentPreview } from "./document-preview";
 import local from "../styles.module.css";
 
-type SidebarTab = "guided" | "personal" | "job" | "templates" | "design";
+type Dialog = "saved" | "export" | "design" | "review" | "tailor" | "leave";
 
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -87,6 +87,7 @@ function triggerDownload(blob: Blob, filename: string) {
 
 export function CoverLetterWorkspace() {
   const { locale, t } = useI18n();
+  const router = useRouter();
   const copy = t.coverLetterBuilder;
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const importJsonRef = useRef<HTMLInputElement | null>(null);
@@ -94,27 +95,30 @@ export function CoverLetterWorkspace() {
 
   const [hasStarted, setHasStarted] = useState(false);
   const [savedDocs, setSavedDocs] = useState<CoverLetterDocument[]>([]);
-  const [doc, setDoc] = useState<CoverLetterDocument>(() =>
-    createBlankCoverLetter(`doc-${Date.now()}`, locale === "id" ? "id" : "en")
-  );
-  const [history, setHistory] = useState<{ past: CoverLetterDocument[]; future: CoverLetterDocument[] }>({
-    past: [],
-    future: [],
-  });
-
-  const [sidebarTab, setSidebarTab] = useState<SidebarTab>("guided");
-  const [guidedStep, setGuidedStep] = useState(1);
-  const [showRightPanel, setShowRightPanel] = useState(true);
-  const [mobileView, setMobileView] = useState<"edit" | "preview" | "review">("edit");
-  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
+  const [editor, setEditor] = useState(() => ({
+    doc: createBlankCoverLetter("initial", locale),
+    past: [] as CoverLetterDocument[],
+    future: [] as CoverLetterDocument[],
+  }));
+  const { doc, past, future } = editor;
+  const [baseline, setBaseline] = useState(doc);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const leaveLink = useRef<HTMLAnchorElement | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const hasUnsavedChanges = hasStarted && doc !== baseline;
+  const [exporting, setExporting] = useState(false);
+  const [isMobilePreview, setIsMobilePreview] = useState(false);
+  const editorToolbar = useRef<HTMLDivElement>(null);
+  const landingHeading = useRef<HTMLHeadingElement>(null);
   const [docSearch, setDocSearch] = useState("");
 
   // Resume text import confirmation state
   const [resumePasteText, setResumePasteText] = useState("");
-  const [parsedCandidate, setParsedCandidate] = useState<ParsedResumeCandidate | null>(null);
+  const [parsedCandidate, setParsedCandidate] = useState<ParsedResumeCandidate | null>(
+    null
+  );
 
   // Tailor for another job modal state
-  const [tailorOpen, setTailorOpen] = useState(false);
   const [tailorCompany, setTailorCompany] = useState("");
   const [tailorRole, setTailorRole] = useState("");
   const [tailorJd, setTailorJd] = useState("");
@@ -123,34 +127,162 @@ export function CoverLetterWorkspace() {
     setSavedDocs(loadSavedCoverLetters());
   }, []);
 
-  const updateDoc = (
-    updater: (prev: CoverLetterDocument) => CoverLetterDocument,
-    recordHistory = true
-  ) => {
-    setDoc((prev) => {
-      const next = { ...updater(prev), updatedAt: new Date().toISOString() };
-      if (recordHistory) {
-        setHistory((h) => ({ past: [...h.past.slice(-20), prev], future: [] }));
-      }
-      return next;
-    });
+  useEffect(() => {
+    if (!hasUnsavedChanges || leaving) return;
+
+    function confirmNavigation(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (
+        !link ||
+        (link.target && link.target !== "_self") ||
+        link.hasAttribute("download")
+      )
+        return;
+      const destination = new URL(link.href);
+      if (
+        destination.origin !== location.origin ||
+        destination.pathname === location.pathname
+      )
+        return;
+
+      event.preventDefault();
+      leaveLink.current = link;
+      setDialog("leave");
+    }
+
+    function confirmUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+
+    document.addEventListener("click", confirmNavigation, true);
+    window.addEventListener("beforeunload", confirmUnload);
+    return () => {
+      document.removeEventListener("click", confirmNavigation, true);
+      window.removeEventListener("beforeunload", confirmUnload);
+    };
+  }, [hasUnsavedChanges, leaving]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const link = leaveLink.current;
+    leaveLink.current = null;
+    setLeaving(false);
+    if (!link) return;
+    if (link.isConnected) link.click();
+    else router.push(link.href);
+  }, [leaving, router]);
+
+  const updateDoc = (updater: (previous: CoverLetterDocument) => CoverLetterDocument) => {
+    const updatedAt = new Date().toISOString();
+    setEditor((current) => ({
+      doc: { ...updater(current.doc), updatedAt },
+      past: [...current.past.slice(-49), current.doc],
+      future: [],
+    }));
+  };
+
+  const openDocument = (next: CoverLetterDocument, saved = true) => {
+    setEditor({ doc: next, past: [], future: [] });
+    setBaseline(saved ? next : { ...next });
+    setResumePasteText("");
+    setParsedCandidate(null);
+    setIsMobilePreview(false);
+    setHasStarted(true);
+    setDialog(null);
+    requestAnimationFrame(() => editorToolbar.current?.focus());
+  };
+
+  async function importResume(f: File) {
+    const txt = await f.text();
+    setResumePasteText(txt);
+    setParsedCandidate(parseResumeTextForImport(txt));
+  }
+
+  async function importBackup(file: File) {
+    try {
+      const imported = validateImportedCoverLetterJson(await file.text());
+      openDocument({ ...imported, id: crypto.randomUUID() }, false);
+      showSnackbar(copy.importedJsonMsg);
+    } catch {
+      showSnackbar(copy.importErrorMsg, "error");
+    }
+  }
+
+  useToolFile("cover-letter-builder", (file, mode) => {
+    if (mode === "backup") {
+      void importBackup(file);
+    } else {
+      openDocument(createBlankCoverLetter(crypto.randomUUID(), locale), false);
+      void importResume(file).catch(() => showSnackbar(copy.importErrorMsg, "error"));
+    }
+  });
+
+  const goHome = () => {
+    setHasStarted(false);
+    setDialog(null);
+    requestAnimationFrame(() => landingHeading.current?.focus());
   };
 
   const handleSaveCurrent = () => {
-    const nextList = [doc, ...savedDocs.filter((d) => d.id !== doc.id)];
+    const saved = { ...doc, title: doc.title.trim() || copy.untitled };
+    const nextList = [
+      saved,
+      ...loadSavedCoverLetters().filter((item) => item.id !== doc.id),
+    ];
+    if (!persistCoverLetters(nextList)) {
+      showSnackbar(copy.saveErrorMsg, "error");
+      return false;
+    }
     setSavedDocs(nextList);
-    persistCoverLetters(nextList);
+    setEditor((current) => ({ ...current, doc: saved }));
+    setBaseline(saved);
     showSnackbar(copy.savedDocMsg);
+    return true;
+  };
+
+  const closeDialog = () => {
+    setDialog(null);
+    if (!leaving) leaveLink.current = null;
+  };
+
+  const requestReturn = () => {
+    leaveLink.current = null;
+    if (hasUnsavedChanges) setDialog("leave");
+    else goHome();
+  };
+
+  const finishLeaving = () => {
+    if (leaveLink.current) {
+      setLeaving(true);
+      setDialog(null);
+    } else {
+      goHome();
+    }
   };
 
   const handleSaveProfile = () => {
-    persistApplicantProfile({
+    const saved = persistApplicantProfile({
       schemaVersion: 1,
       updatedAt: new Date().toISOString(),
       applicant: doc.applicant,
       background: doc.background,
     });
-    showSnackbar(copy.savedProfileMsg);
+    showSnackbar(
+      saved ? copy.savedProfileMsg : copy.saveErrorMsg,
+      saved ? "success" : "error"
+    );
   };
 
   const handleLoadProfile = () => {
@@ -167,61 +299,39 @@ export function CoverLetterWorkspace() {
     showSnackbar(copy.loadedProfileMsg);
   };
 
-  const startGuided = () => {
-    const fresh = createBlankCoverLetter(`doc-${Date.now()}`, locale === "id" ? "id" : "en");
-    const prof = loadApplicantProfile();
-    if (prof) {
-      fresh.applicant = prof.applicant;
-      fresh.background = prof.background;
+  const startLetter = () => {
+    const fresh = createBlankCoverLetter(crypto.randomUUID(), locale);
+    const profile = loadApplicantProfile();
+    if (profile) {
+      fresh.applicant = profile.applicant;
+      fresh.background = profile.background;
     }
-    setDoc(fresh);
-    setSidebarTab("guided");
-    setGuidedStep(1);
-    setHasStarted(true);
-    trackToolUsed("cover-letter-builder");
-  };
-
-  const startFromTemplate = (templateId = doc.styling.visualTemplate) => {
-    const fresh = createBlankCoverLetter(`doc-${Date.now()}`, locale === "id" ? "id" : "en");
-    fresh.styling.visualTemplate = templateId;
-    fresh.sections = generateCoverLetterSections(fresh, true);
-    setDoc(fresh);
-    setSidebarTab("templates");
-    setHasStarted(true);
-    trackToolUsed("cover-letter-builder");
-  };
-
-  const startFromScratch = () => {
-    const fresh = createBlankCoverLetter(`doc-${Date.now()}`, locale === "id" ? "id" : "en");
-    setDoc(fresh);
-    setSidebarTab("personal");
-    setHasStarted(true);
+    openDocument(fresh);
     trackToolUsed("cover-letter-builder");
   };
 
   const startExample = () => {
-    const ex = createExampleCoverLetter(locale === "id" ? "id" : "en");
-    ex.greeting = buildGreeting(ex);
-    ex.signOff = buildSignOff(ex);
-    ex.sections = generateCoverLetterSections(ex, true);
-    setDoc(ex);
-    setSidebarTab("guided");
-    setGuidedStep(5);
-    setHasStarted(true);
+    const example = createExampleCoverLetter(locale);
+    example.greeting = buildGreeting(example);
+    example.signOff = buildSignOff(example);
+    example.sections = generateCoverLetterSections(example);
+    openDocument(example);
+    setIsMobilePreview(true);
     trackToolUsed("cover-letter-builder");
   };
 
-  const handleGenerateDraft = (force = false) => {
-    updateDoc((prev) => {
+  const handleGenerateDraft = () => {
+    updateDoc((previous) => {
       const updated = {
-        ...prev,
-        greeting: buildGreeting(prev),
-        signOff: buildSignOff(prev),
+        ...previous,
+        greeting: buildGreeting(previous),
+        signOff: buildSignOff(previous),
       };
-      updated.sections = generateCoverLetterSections(updated, force);
-      return updated;
+      return { ...updated, sections: generateCoverLetterSections(updated) };
     });
+    setIsMobilePreview(true);
     showSnackbar(copy.generatedDraftMsg);
+    requestAnimationFrame(() => document.getElementById("cover-letter-paper")?.focus());
   };
 
   const handleExportCheck = (): boolean => {
@@ -237,30 +347,36 @@ export function CoverLetterWorkspace() {
     return true;
   };
 
-  const handleExportPdf = async () => {
-    if (!handleExportCheck()) return;
-    const bytes = await exportToPdfBytes(doc);
-    triggerDownload(
-      new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
-      buildExportFilename(doc, "pdf")
-    );
-    showSnackbar(copy.exportedPdfMsg);
-  };
-
-  const handleExportDocx = async () => {
-    if (!handleExportCheck()) return;
-    const blob = await exportToDocxBlob(doc);
-    triggerDownload(blob, buildExportFilename(doc, "docx"));
-    showSnackbar(copy.exportedDocxMsg);
-  };
-
-  const handleExportTxt = () => {
-    const txt = exportToPlainText(doc);
-    triggerDownload(
-      new Blob([txt], { type: "text/plain;charset=utf-8" }),
-      buildExportFilename(doc, "txt")
-    );
-    showSnackbar(copy.exportedTxtMsg);
+  const handleExport = async (format: "pdf" | "docx" | "txt" | "json") => {
+    if (exporting || (format !== "json" && !handleExportCheck())) return;
+    setExporting(true);
+    try {
+      let blob: Blob;
+      if (format === "pdf") {
+        blob = new Blob([new Uint8Array(await exportToPdfBytes(doc))], {
+          type: "application/pdf",
+        });
+      } else if (format === "docx") {
+        blob = await exportToDocxBlob(doc);
+      } else if (format === "txt") {
+        blob = new Blob([exportToPlainText(doc)], { type: "text/plain;charset=utf-8" });
+      } else {
+        blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+      }
+      triggerDownload(blob, buildExportFilename(doc, format));
+      const messages = {
+        pdf: copy.exportedPdfMsg,
+        docx: copy.exportedDocxMsg,
+        txt: copy.exportedTxtMsg,
+        json: copy.exportedBackupMsg,
+      };
+      setDialog(null);
+      showSnackbar(messages[format]);
+    } catch {
+      showSnackbar(copy.exportErrorMsg, "error");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleCopyPlain = async () => {
@@ -279,15 +395,15 @@ export function CoverLetterWorkspace() {
 
     const duplicated: CoverLetterDocument = {
       ...doc,
-      id: `doc-${Date.now()}`,
-      title: `${tailorRole || doc.job.targetJobTitle} - ${tailorCompany || copy.newCompanyLabel}`,
+      id: crypto.randomUUID(),
+      title: `${tailorRole.trim() || doc.job.targetJobTitle} - ${tailorCompany.trim() || doc.job.companyName}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       job: {
         ...doc.job,
         companyName: tailorCompany.trim() || doc.job.companyName,
         targetJobTitle: tailorRole.trim() || doc.job.targetJobTitle,
-        jobDescription: tailorJd.trim() || doc.job.jobDescription,
+        jobDescription: tailorJd.trim(),
         hiringManagerName: "",
       },
     };
@@ -295,12 +411,13 @@ export function CoverLetterWorkspace() {
     duplicated.sections = generateCoverLetterSections(duplicated, false);
 
     // Save original first if not yet saved
-    const withOrig = [doc, ...savedDocs.filter((d) => d.id !== doc.id)];
+    const withOrig = [doc, ...loadSavedCoverLetters().filter((d) => d.id !== doc.id)];
+    if (!persistCoverLetters(withOrig)) {
+      showSnackbar(copy.saveErrorMsg, "error");
+      return;
+    }
     setSavedDocs(withOrig);
-    persistCoverLetters(withOrig);
-
-    setDoc(duplicated);
-    setTailorOpen(false);
+    openDocument(duplicated, false);
     setTailorCompany("");
     setTailorRole("");
     setTailorJd("");
@@ -325,709 +442,376 @@ export function CoverLetterWorkspace() {
     );
   });
 
+  const dialogs = {
+    saved: copy.savedDocsTitle,
+    design: copy.navDesign,
+    review: copy.contextualPanelTitle,
+    export: copy.downloadLetter,
+    tailor: copy.tailorTitle,
+    leave: copy.leaveTitle,
+  };
+
   return (
-    <div className="workspace-page page-width">
-      <ToolHeader
-        toolSlug="cover-letter-builder"
-        title={copy.title}
-        icon={<Mail size={24} />}
-      />
-
+    <div className={`workspace-page page-width${hasStarted ? "" : ` ${local.landing}`}`}>
       {!hasStarted ? (
-        <div className={local.emptyState}>
-          <div className={local.emptyGeo} aria-hidden="true">
-            <div className={local.geoSheet}>
-              <div className={local.geoLine} style={{ width: "60%" }} />
-              <div className={local.geoLineMuted} style={{ width: "90%" }} />
-              <div className={local.geoLineMuted} style={{ width: "80%" }} />
-              <div className={local.geoLineMuted} style={{ width: "70%" }} />
+        <div className={`${local.workspace} ${local.landingContent}`}>
+          <section className={local.hero}>
+            <div className={local.heroCopy}>
+              <h1 tabIndex={-1} ref={landingHeading}>
+                {copy.title}
+              </h1>
+              <p className={local.heroTagline}>{copy.emptyHeadline}</p>
+              <p>{copy.emptyDescription}</p>
+              <div className={local.row}>
+                <ActionButton variant="primary" onClick={startLetter}>
+                  <FileText size={16} />
+                  {copy.btnBuildGuided}
+                </ActionButton>
+                <ActionButton onClick={startExample}>
+                  <FileText size={16} />
+                  {copy.btnTryExample}
+                </ActionButton>
+              </div>
             </div>
-            <div className={local.geoSheet} style={{ background: "var(--palette-lilac)", transform: "rotate(4deg)" }}>
-              <div className={local.geoLine} style={{ width: "50%" }} />
-              <div className={local.geoLineMuted} style={{ width: "85%" }} />
-              <div className={local.geoLineMuted} style={{ width: "75%" }} />
+            <div className={local.heroArt} aria-hidden="true">
+              <div className={local.heroPaper}>
+                <Mail size={29} strokeWidth={1.4} />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
             </div>
-          </div>
-
-          <h2 className={local.emptyTitle}>{copy.emptyHeadline}</h2>
-          <p className={local.emptyDesc}>{copy.emptyDescription}</p>
-
-          <div className={local.emptyActions}>
-            <ActionButton type="button" variant="primary" onClick={startGuided}>
-              <Wand2 size={16} />
-              {copy.btnBuildGuided}
-            </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={() => startFromTemplate()}>
-              <LayoutTemplate size={16} />
-              {copy.btnBrowseTemplates}
-            </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={startFromScratch}>
-              <FilePlus2 size={16} />
-              {copy.btnStartScratch}
-            </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={startExample}>
-              <Sparkles size={16} />
-              {copy.btnTryExample}
-            </ActionButton>
-          </div>
-
-          {/* Interactive Template Thumbnails */}
-          <div className={local.templateStrip}>
-            {VISUAL_TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.id}
-                type="button"
-                className={local.templateThumb}
-                onClick={() => startFromTemplate(tpl.id)}
-              >
-                <strong style={{ fontSize: "13px" }}>
-                  {locale === "id" ? tpl.nameId : tpl.nameEn}
-                </strong>
-                <span style={{ fontSize: "11px", color: "var(--muted)" }}>
-                  {locale === "id" ? tpl.descId : tpl.descEn}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {savedDocs.length > 0 && (
-            <div style={{ display: "grid", gap: "8px", width: "100%", maxWidth: "540px", marginTop: "8px" }}>
-              <strong style={{ fontSize: "13px" }}>{copy.savedDocsTitle}</strong>
-              {savedDocs.slice(0, 4).map((d) => (
-                <div
-                  key={d.id}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}
-                >
-                  <span style={{ fontSize: "13px", fontWeight: 600 }}>{d.title}</span>
-                  <button
-                    type="button"
-                    className={local.btnSmall}
-                    onClick={() => {
-                      setDoc(d);
-                      setHasStarted(true);
-                    }}
-                  >
-                    <FolderOpen size={13} />
-                    {copy.openDocLabel}
-                  </button>
-                </div>
-              ))}
+          </section>
+          <section className={local.panel} aria-labelledby="saved-cover-letters">
+            <div className={local.sectionHeader}>
+              <h2 id="saved-cover-letters" className={local.panelTitle}>
+                {copy.savedDocsTitle}
+              </h2>
+              <ActionButton size="sm" onClick={() => setDialog("saved")}>
+                <FolderOpen size={15} />
+                {copy.manageLetters}
+              </ActionButton>
             </div>
-          )}
+            {savedDocs.length ? (
+              <ul className={local.savedList}>
+                {savedDocs.slice(0, 3).map((item) => (
+                  <li key={item.id} className={local.savedItem}>
+                    <span>
+                      <strong>{item.title || copy.untitled}</strong>
+                      {item.job.companyName && <small>{item.job.companyName}</small>}
+                    </span>
+                    <ActionButton size="sm" onClick={() => openDocument(item)}>
+                      {copy.openDocLabel}
+                    </ActionButton>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={local.disclaimer}>{copy.noSavedLetters}</p>
+            )}
+          </section>
         </div>
       ) : (
         <div className={local.workspace}>
-          {/* Top Toolbar */}
-          <div className={`${local.topBar} ${local.noPrint}`}>
-            <div className={local.row}>
+          <div
+            className={`${local.topBar} ${local.noPrint}`}
+            ref={editorToolbar}
+            tabIndex={-1}
+          >
+            <div className={local.documentIdentity}>
+              <ActionButton
+                iconOnly
+                aria-label={copy.backToLetters}
+                onClick={requestReturn}
+              >
+                <ArrowLeft size={17} />
+              </ActionButton>
               <TextField
-                className={local.input}
-                style={{ width: "220px" }}
                 value={doc.title}
-                onChange={(e) => updateDoc((p) => ({ ...p, title: e.target.value }), false)}
+                placeholder={copy.untitled}
+                onChange={(e) => {
+                  const title = e.target.value;
+                  updateDoc((previous) => ({ ...previous, title }));
+                }}
                 aria-label={copy.docTitleLabel}
                 standalone
               />
-              <button
-                type="button"
-                className={local.btnSmall}
-                disabled={history.past.length === 0}
-                onClick={() => {
-                  const prev = history.past[history.past.length - 1];
-                  if (!prev) return;
-                  setHistory((h) => ({ past: h.past.slice(0, -1), future: [doc, ...h.future] }));
-                  setDoc(prev);
-                }}
-                aria-label={copy.undoLabel}
-              >
-                <Undo2 size={14} />
-              </button>
-              <button
-                type="button"
-                className={local.btnSmall}
-                disabled={history.future.length === 0}
-                onClick={() => {
-                  const next = history.future[0];
-                  if (!next) return;
-                  setHistory((h) => ({ past: [...h.past, doc], future: h.future.slice(1) }));
-                  setDoc(next);
-                }}
-                aria-label={copy.redoLabel}
-              >
-                <Redo2 size={14} />
-              </button>
-              <button type="button" className={local.btnSmall} onClick={handleSaveCurrent}>
-                <Save size={13} />
-                {copy.saveDocBtn}
-              </button>
-              <button
-                type="button"
-                className={local.btnSmall}
-                onClick={() => setShowSavedDrawer((p) => !p)}
-              >
-                <FolderOpen size={13} />
-                {copy.savedDocsBtn} ({savedDocs.length})
-              </button>
-              <button
-                type="button"
-                className={local.btnSmall}
-                onClick={() => setTailorOpen((p) => !p)}
-              >
-                <Copy size={13} />
-                {copy.tailorBtn}
-              </button>
             </div>
-
             <div className={local.row}>
-              <ActionButton type="button" variant="primary" onClick={handleExportPdf}>
-                <Download size={14} />
-                PDF
-              </ActionButton>
-              <ActionButton type="button" variant="secondary" onClick={handleExportDocx}>
-                <Download size={14} />
-                DOCX
-              </ActionButton>
-              <button type="button" className={local.btnSmall} onClick={handleExportTxt}>
-                TXT
-              </button>
-              <button type="button" className={local.btnSmall} onClick={handleCopyPlain}>
-                <Copy size={13} />
-                {copy.copyTextBtn}
-              </button>
-              <button
-                type="button"
-                className={local.btnSmall}
-                onClick={() => window.print()}
-                aria-label={copy.printBtn}
+              <ActionButton
+                iconOnly
+                aria-label={copy.undoLabel}
+                disabled={!past.length}
+                onClick={() =>
+                  setEditor((current) => ({
+                    doc: current.past.at(-1) ?? current.doc,
+                    past: current.past.slice(0, -1),
+                    future: [current.doc, ...current.future],
+                  }))
+                }
               >
-                <Printer size={13} />
-              </button>
-              <button
-                type="button"
-                className={local.btnSmall}
-                onClick={() => setShowRightPanel((p) => !p)}
-                aria-label={copy.toggleContextPanel}
+                <Undo2 size={16} />
+              </ActionButton>
+              <ActionButton
+                iconOnly
+                aria-label={copy.redoLabel}
+                disabled={!future.length}
+                onClick={() =>
+                  setEditor((current) => ({
+                    doc: current.future[0] ?? current.doc,
+                    past: [...current.past, current.doc],
+                    future: current.future.slice(1),
+                  }))
+                }
               >
-                {showRightPanel ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
-              </button>
+                <Redo2 size={16} />
+              </ActionButton>
+              <ActionButton onClick={handleSaveCurrent}>
+                <Save size={16} />
+                {copy.saveDocBtn}
+              </ActionButton>
+              <ActionButton variant="primary" onClick={() => setDialog("export")}>
+                <Download size={16} />
+                {copy.downloadLetter}
+              </ActionButton>
             </div>
           </div>
 
-          {/* Tailor for Another Job Drawer */}
-          {tailorOpen && (
-            <section className={`${local.panel} ${local.noPrint}`}>
-              <h3 className={local.panelTitle}>{copy.tailorTitle}</h3>
-              <p className={local.disclaimer}>{copy.tailorDesc}</p>
-              <div className={local.fieldGrid}>
-                <TextField
-                  className={local.input}
-                  value={tailorCompany}
-                  onChange={(e) => setTailorCompany(e.target.value)}
-                  label={copy.newCompanyLabel}
-                  fieldClassName={local.field}
-                />
-                <TextField
-                  className={local.input}
-                  value={tailorRole}
-                  onChange={(e) => setTailorRole(e.target.value)}
-                  label={copy.newRoleLabel}
-                  fieldClassName={local.field}
-                />
-              </div>
-              <TextAreaField
-                className={local.textarea}
-                value={tailorJd}
-                onChange={(e) => setTailorJd(e.target.value)}
-                label={copy.newJdLabel}
-                fieldClassName={local.field}
-              />
-              <div className={local.row}>
-                <ActionButton type="button" variant="primary" onClick={handleTailorApply}>
-                  {copy.tailorConfirmBtn}
-                </ActionButton>
-                <button type="button" className={local.btnSmall} onClick={() => setTailorOpen(false)}>
-                  {copy.cancelBtn}
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* Saved Documents Drawer */}
-          {showSavedDrawer && (
-            <section className={`${local.panel} ${local.noPrint}`}>
-              <div className={local.row} style={{ justifyContent: "space-between" }}>
-                <strong style={{ fontSize: "14px" }}>{copy.savedDocsTitle}</strong>
-                <div className={local.row}>
-                  <TextField
-                    className={local.input}
-                    style={{ width: "180px" }}
-                    placeholder={copy.searchDocsPh}
-                    value={docSearch}
-                    onChange={(e) => setDocSearch(e.target.value)}
-                    standalone
-                    aria-label={copy.searchDocsPh}
-                  />
-                  <button
-                    type="button"
-                    className={local.btnSmall}
-                    onClick={() => {
-                      const json = JSON.stringify(doc, null, 2);
-                      triggerDownload(
-                        new Blob([json], { type: "application/json" }),
-                        buildExportFilename(doc, "json")
-                      );
-                    }}
-                  >
-                    <Download size={13} />
-                    JSON
-                  </button>
-                  <input
-                    ref={importJsonRef}
-                    type="file"
-                    accept="application/json,.json"
-                    hidden
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!f) return;
-                      try {
-                        const imported = validateImportedCoverLetterJson(await f.text());
-                        setDoc(imported);
-                        showSnackbar(copy.importedJsonMsg);
-                      } catch {
-                        showSnackbar(copy.importErrorMsg, "error");
-                      }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className={local.btnSmall}
-                    onClick={() => importJsonRef.current?.click()}
-                  >
-                    <Upload size={13} />
-                    {copy.importJsonBtn}
-                  </button>
-                  <button
-                    type="button"
-                    className={local.btnSmall}
-                    onClick={() => {
-                      clearAllCoverLetterStorage();
-                      setSavedDocs([]);
-                      showSnackbar(copy.clearedStorageMsg);
-                    }}
-                  >
-                    <Trash2 size={13} />
-                    {copy.clearAllStorageBtn}
-                  </button>
-                </div>
-              </div>
-              {filteredSavedDocs.map((d) => (
-                <div
-                  key={d.id}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}
-                >
-                  <div>
-                    <strong style={{ fontSize: "13px" }}>{d.title}</strong>
-                    <div style={{ fontSize: "11px", color: "var(--muted)" }}>
-                      {d.job.companyName || "-"} • {d.language.toUpperCase()} • {d.updatedAt.slice(0, 10)}
-                    </div>
-                  </div>
-                  <div className={local.row}>
-                    <button
-                      type="button"
-                      className={local.btnSmall}
-                      onClick={() => {
-                        setDoc(d);
-                        setShowSavedDrawer(false);
-                      }}
-                    >
-                      {copy.openDocLabel}
-                    </button>
-                    <button
-                      type="button"
-                      className={local.btnSmall}
-                      onClick={() => {
-                        const next = savedDocs.filter((x) => x.id !== d.id);
-                        setSavedDocs(next);
-                        persistCoverLetters(next);
-                      }}
-                      aria-label={copy.deleteDocLabel}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              <p className={local.disclaimer}>{copy.privacyNotice}</p>
-            </section>
-          )}
-
-          {/* Mobile Mode Switcher */}
-          <div className={`${local.row} ${local.noPrint}`}>
-            {(
-              [
-                ["edit", copy.mobileEdit],
-                ["preview", copy.mobilePreview],
-                ["review", copy.mobileReview],
-              ] as const
-            ).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                className={`${local.btnSmall} ${mobileView === m ? local.btnActive : ""}`}
-                onClick={() => setMobileView(m)}
-              >
-                {label}
-              </button>
-            ))}
+          <div
+            className={`${local.mobileSwitch} ${local.noPrint}`}
+            role="group"
+            aria-label={copy.sidebarAria}
+          >
+            <ActionButton
+              active={!isMobilePreview}
+              aria-pressed={!isMobilePreview}
+              onClick={() => setIsMobilePreview(false)}
+            >
+              {copy.mobileEdit}
+            </ActionButton>
+            <ActionButton
+              active={isMobilePreview}
+              aria-pressed={isMobilePreview}
+              onClick={() => setIsMobilePreview(true)}
+            >
+              {copy.mobilePreview}
+            </ActionButton>
           </div>
 
-          {/* 3-Column Studio Grid */}
-          <div
-            className={`${local.studioGrid} ${!showRightPanel ? local.studioGridNoRight : ""}`}
-          >
-            {/* Left Sidebar + Active Form */}
-            <div style={{ display: "grid", gap: "14px" }} className={local.noPrint}>
-              <nav className={local.sidebar} aria-label={copy.sidebarAria}>
-                {(
-                  [
-                    ["guided", copy.navGuided, Wand2],
-                    ["personal", copy.navPersonal, User],
-                    ["job", copy.navJob, BriefcaseBusiness],
-                    ["templates", copy.navTemplates, LayoutTemplate],
-                    ["design", copy.navDesign, Palette],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`${local.navBtn} ${sidebarTab === id ? local.navBtnActive : ""}`}
-                    onClick={() => setSidebarTab(id)}
-                  >
-                    <Icon size={15} />
-                    {label}
-                  </button>
-                ))}
-              </nav>
-
-              {/* Active Left Form Panel */}
-              <section className={local.panel}>
-                {sidebarTab === "guided" && (
-                  <div style={{ display: "grid", gap: "12px" }}>
-                    <div className={local.row} style={{ justifyContent: "space-between" }}>
-                      <strong style={{ fontSize: "13px" }}>
-                        {copy.stepLabel} {guidedStep} / 5
-                      </strong>
-                      <div className={local.row}>
-                        <button
-                          type="button"
-                          className={local.btnSmall}
-                          disabled={guidedStep <= 1}
-                          onClick={() => setGuidedStep((s) => Math.max(1, s - 1))}
-                        >
-                          {copy.prevStep}
-                        </button>
-                        <button
-                          type="button"
-                          className={local.btnSmall}
-                          disabled={guidedStep >= 5}
-                          onClick={() => setGuidedStep((s) => Math.min(5, s + 1))}
-                        >
-                          {copy.nextStep}
-                        </button>
-                      </div>
-                    </div>
-
-                    {guidedStep === 1 && (
-                      <>
-                        <TextField
-                          className={local.input}
-                          value={doc.applicant.fullName}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                applicant: { ...p.applicant, fullName: e.target.value },
-                              }))
-                            }
-                          label={copy.fullNameLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          value={doc.applicant.professionalTitle}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                applicant: { ...p.applicant, professionalTitle: e.target.value },
-                              }))
-                            }
-                          label={copy.profTitleLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          value={doc.applicant.email}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                applicant: { ...p.applicant, email: e.target.value },
-                              }))
-                            }
-                          label={copy.emailLabel}
-                          fieldClassName={local.field}
-                        />
-                      </>
-                    )}
-
-                    {guidedStep === 2 && (
-                      <>
-                        <TextField
-                          className={local.input}
-                          value={doc.job.companyName}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                job: { ...p.job, companyName: e.target.value },
-                              }))
-                            }
-                          label={copy.companyNameLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          value={doc.job.targetJobTitle}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                job: { ...p.job, targetJobTitle: e.target.value },
-                              }))
-                            }
-                          label={copy.targetRoleLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          value={doc.job.hiringManagerName}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                job: { ...p.job, hiringManagerName: e.target.value },
-                              }))
-                            }
-                          label={copy.hiringManagerLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextAreaField
-                          className={local.textarea}
-                          value={doc.job.jobDescription}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                job: { ...p.job, jobDescription: e.target.value },
-                              }))
-                            }
-                          label={copy.jobDescriptionLabel}
-                          fieldClassName={local.field}
-                        />
-                      </>
-                    )}
-
-                    {guidedStep === 3 && (
-                      <>
-                        <TextField
-                          className={local.input}
-                          value={doc.background.education}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                background: { ...p.background, education: e.target.value },
-                              }))
-                            }
-                          label={copy.educationLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          placeholder="HTML, CSS, JavaScript"
-                          value={doc.background.technicalSkills.join(", ")}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                background: {
-                                  ...p.background,
-                                  technicalSkills: e.target.value
-                                    .split(",")
-                                    .map((s) => s.trim())
-                                    .filter(Boolean),
-                                },
-                              }))
-                            }
-                          label={copy.techSkillsLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextField
-                          className={local.input}
-                          value={doc.background.softSkills.join(", ")}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                background: {
-                                  ...p.background,
-                                  softSkills: e.target.value
-                                    .split(",")
-                                    .map((s) => s.trim())
-                                    .filter(Boolean),
-                                },
-                              }))
-                            }
-                          label={copy.softSkillsLabel}
-                          fieldClassName={local.field}
-                        />
-                      </>
-                    )}
-
-                    {guidedStep === 4 && (
-                      <>
-                        <TextAreaField
-                          className={local.textarea}
-                          value={doc.motivation.whyRole}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                motivation: { ...p.motivation, whyRole: e.target.value },
-                              }))
-                            }
-                          label={copy.whyRoleLabel}
-                          fieldClassName={local.field}
-                        />
-                        <TextAreaField
-                          className={local.textarea}
-                          value={doc.motivation.whyCompany}
-                          onChange={(e) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                motivation: { ...p.motivation, whyCompany: e.target.value },
-                              }))
-                            }
-                          label={copy.whyCompanyLabel}
-                          fieldClassName={local.field}
-                        />
-                      </>
-                    )}
-
-                    {guidedStep === 5 && (
-                      <>
-                        <CustomSelect
-                          label={copy.docLanguageLabel}
-                          layout="stacked"
-                          className={local.field}
-                          value={doc.language}
-                          onChange={(value) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                language: value as DocumentLanguage,
-                              }))
-                            }
-                          options={[
-                            { value: "en", label: "English" },
-                            { value: "id", label: "Bahasa Indonesia" },
-                          ]}
-                        />
-                        <CustomSelect
-                          label={copy.toneLabel}
-                          layout="stacked"
-                          className={local.field}
-                          value={doc.tone}
-                          onChange={(value) =>
-                              updateDoc((p) => ({ ...p, tone: value as ToneOption }))
-                            }
-                          options={[
-                            { value: "professional", label: copy.toneProfessional },
-                            { value: "formal", label: copy.toneFormal },
-                            { value: "confident", label: copy.toneConfident },
-                            { value: "friendly", label: copy.toneFriendly },
-                            { value: "concise", label: copy.toneConcise },
-                            { value: "enthusiastic", label: copy.toneEnthusiastic },
-                          ]}
-                        />
-                        <CustomSelect
-                          label={copy.lengthLabel}
-                          layout="stacked"
-                          className={local.field}
-                          value={doc.length}
-                          onChange={(value) =>
-                              updateDoc((p) => ({ ...p, length: value as LengthOption }))
-                            }
-                          options={[
-                            { value: "short", label: copy.lengthShort },
-                            { value: "standard", label: copy.lengthStandard },
-                            { value: "detailed", label: copy.lengthDetailed },
-                          ]}
-                        />
-                        <CustomSelect
-                          label={copy.situationLabel}
-                          layout="stacked"
-                          className={local.field}
-                          value={doc.careerSituation}
-                          onChange={(value) =>
-                              updateDoc((p) => ({
-                                ...p,
-                                careerSituation: value as CareerSituation,
-                              }))
-                            }
-                          options={[
-                            { value: "fresh-graduate", label: copy.sitFreshGrad },
-                            { value: "internship", label: copy.sitInternship },
-                            { value: "experienced", label: copy.sitExperienced },
-                            { value: "career-switcher", label: copy.sitSwitcher },
-                            { value: "returning", label: copy.sitReturning },
-                            { value: "leadership", label: copy.sitLeadership },
-                          ]}
-                        />
-                        <ActionButton
-                          type="button"
-                          variant="primary"
-                          onClick={() => handleGenerateDraft(false)}
-                        >
-                          <RefreshCw size={14} />
-                          {copy.generateDraftBtn}
-                        </ActionButton>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {sidebarTab === "personal" && (
-                  <div style={{ display: "grid", gap: "10px" }}>
-                    <div className={local.row}>
-                      <button type="button" className={local.btnSmall} onClick={handleSaveProfile}>
-                        {copy.saveProfileBtn}
-                      </button>
-                      <button type="button" className={local.btnSmall} onClick={handleLoadProfile}>
-                        {copy.loadProfileBtn}
-                      </button>
-                    </div>
+          <div className={local.studioGrid} data-mobile-preview={isMobilePreview}>
+            <section
+              className={`${local.panel} ${local.editorForm} ${local.noPrint}`}
+              aria-labelledby="cover-letter-details"
+            >
+              <h3 id="cover-letter-details" className={local.panelTitle}>
+                {copy.letterDetails}
+              </h3>
+              <div className={local.formGroup}>
+                <TextField
+                  className={local.input}
+                  value={doc.applicant.fullName}
+                  onChange={(e) =>
+                    updateDoc((p) => ({
+                      ...p,
+                      applicant: { ...p.applicant, fullName: e.target.value },
+                    }))
+                  }
+                  label={copy.fullNameLabel}
+                  fieldClassName={local.field}
+                />
+                <TextField
+                  className={local.input}
+                  value={doc.applicant.email}
+                  onChange={(e) =>
+                    updateDoc((p) => ({
+                      ...p,
+                      applicant: { ...p.applicant, email: e.target.value },
+                    }))
+                  }
+                  label={copy.emailLabel}
+                  fieldClassName={local.field}
+                />
+                <TextField
+                  className={local.input}
+                  value={doc.job.companyName}
+                  onChange={(e) =>
+                    updateDoc((p) => ({
+                      ...p,
+                      job: { ...p.job, companyName: e.target.value },
+                    }))
+                  }
+                  label={copy.companyNameLabel}
+                  fieldClassName={local.field}
+                />
+                <TextField
+                  className={local.input}
+                  value={doc.job.targetJobTitle}
+                  onChange={(e) =>
+                    updateDoc((p) => ({
+                      ...p,
+                      job: { ...p.job, targetJobTitle: e.target.value },
+                    }))
+                  }
+                  label={copy.targetRoleLabel}
+                  fieldClassName={local.field}
+                />
+              </div>
+              <ActionButton variant="primary" onClick={handleGenerateDraft}>
+                <FilePenLine size={16} />
+                {copy.generateDraftBtn}
+              </ActionButton>
+              <div className={local.disclosures}>
+                <details>
+                  <summary>
+                    {copy.writingDetails}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <div className={local.formGroup}>
+                    <TextAreaField
+                      className={local.textarea}
+                      label={copy.relevantExperienceLabel}
+                      value={doc.motivation.bestFitExperience}
+                      onChange={(event) => {
+                        const bestFitExperience = event.target.value;
+                        updateDoc((previous) => ({
+                          ...previous,
+                          motivation: { ...previous.motivation, bestFitExperience },
+                        }));
+                      }}
+                    />
                     <TextField
                       className={local.input}
-                      value={doc.applicant.fullName}
+                      value={doc.job.hiringManagerName}
                       onChange={(e) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            applicant: { ...p.applicant, fullName: e.target.value },
-                          }))
+                        updateDoc((p) => ({
+                          ...p,
+                          job: { ...p.job, hiringManagerName: e.target.value },
+                        }))
+                      }
+                      label={copy.hiringManagerLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextAreaField
+                      className={local.textarea}
+                      value={doc.job.jobDescription}
+                      onChange={(e) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          job: { ...p.job, jobDescription: e.target.value },
+                        }))
+                      }
+                      label={copy.jobDescriptionLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      className={local.input}
+                      value={doc.background.education}
+                      onChange={(e) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          background: { ...p.background, education: e.target.value },
+                        }))
+                      }
+                      label={copy.educationLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextField
+                      key={`technical-skills:${doc.background.technicalSkills.join(", ")}`}
+                      defaultValue={doc.background.technicalSkills.join(", ")}
+                      onBlur={(e) => {
+                        const values = e.target.value
+                          .split(",")
+                          .map((value) => value.trim())
+                          .filter(Boolean);
+                        if (
+                          values.join(", ") !== doc.background.technicalSkills.join(", ")
+                        ) {
+                          updateDoc((previous) => ({
+                            ...previous,
+                            background: {
+                              ...previous.background,
+                              technicalSkills: values,
+                            },
+                          }));
                         }
-                      label={copy.fullNameLabel}
+                      }}
+                      label={copy.techSkillsLabel}
+                    />
+                    <TextField
+                      key={`soft-skills:${doc.background.softSkills.join(", ")}`}
+                      defaultValue={doc.background.softSkills.join(", ")}
+                      onBlur={(e) => {
+                        const values = e.target.value
+                          .split(",")
+                          .map((value) => value.trim())
+                          .filter(Boolean);
+                        if (values.join(", ") !== doc.background.softSkills.join(", ")) {
+                          updateDoc((previous) => ({
+                            ...previous,
+                            background: { ...previous.background, softSkills: values },
+                          }));
+                        }
+                      }}
+                      label={copy.softSkillsLabel}
+                    />
+                    <TextAreaField
+                      className={local.textarea}
+                      value={doc.motivation.whyRole}
+                      onChange={(e) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          motivation: { ...p.motivation, whyRole: e.target.value },
+                        }))
+                      }
+                      label={copy.whyRoleLabel}
+                      fieldClassName={local.field}
+                    />
+                    <TextAreaField
+                      className={local.textarea}
+                      value={doc.motivation.whyCompany}
+                      onChange={(e) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          motivation: { ...p.motivation, whyCompany: e.target.value },
+                        }))
+                      }
+                      label={copy.whyCompanyLabel}
+                      fieldClassName={local.field}
+                    />
+                  </div>
+                </details>
+                <details>
+                  <summary>
+                    {copy.contactDetails}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <div className={local.formGroup}>
+                    <TextField
+                      className={local.input}
+                      value={doc.applicant.professionalTitle}
+                      onChange={(e) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          applicant: {
+                            ...p.applicant,
+                            professionalTitle: e.target.value,
+                          },
+                        }))
+                      }
+                      label={copy.profTitleLabel}
                       fieldClassName={local.field}
                     />
                     <TextField
                       className={local.input}
                       value={doc.applicant.phone}
                       onChange={(e) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            applicant: { ...p.applicant, phone: e.target.value },
-                          }))
-                        }
+                        updateDoc((p) => ({
+                          ...p,
+                          applicant: { ...p.applicant, phone: e.target.value },
+                        }))
+                      }
                       label={copy.phoneLabel}
                       fieldClassName={local.field}
                     />
@@ -1035,11 +819,11 @@ export function CoverLetterWorkspace() {
                       className={local.input}
                       value={doc.applicant.location}
                       onChange={(e) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            applicant: { ...p.applicant, location: e.target.value },
-                          }))
-                        }
+                        updateDoc((p) => ({
+                          ...p,
+                          applicant: { ...p.applicant, location: e.target.value },
+                        }))
+                      }
                       label={copy.locationLabel}
                       fieldClassName={local.field}
                     />
@@ -1047,18 +831,43 @@ export function CoverLetterWorkspace() {
                       className={local.input}
                       value={doc.applicant.linkedin}
                       onChange={(e) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            applicant: { ...p.applicant, linkedin: e.target.value },
-                          }))
-                        }
+                        updateDoc((p) => ({
+                          ...p,
+                          applicant: { ...p.applicant, linkedin: e.target.value },
+                        }))
+                      }
                       label={"LinkedIn"}
                       fieldClassName={local.field}
                     />
 
+                    <div className={local.row}>
+                      <button
+                        type="button"
+                        className={local.btnSmall}
+                        onClick={handleSaveProfile}
+                      >
+                        {copy.saveProfileBtn}
+                      </button>
+                      <button
+                        type="button"
+                        className={local.btnSmall}
+                        onClick={handleLoadProfile}
+                      >
+                        {copy.loadProfileBtn}
+                      </button>
+                    </div>
                     {/* Resume Paste / TXT Import */}
-                    <div style={{ paddingTop: "8px", borderTop: "1px solid var(--border)", display: "grid", gap: "8px" }}>
-                      <strong style={{ fontSize: "12px" }}>{copy.resumeImportTitle}</strong>
+                    <div
+                      style={{
+                        paddingTop: "8px",
+                        borderTop: "1px solid var(--border)",
+                        display: "grid",
+                        gap: "8px",
+                      }}
+                    >
+                      <strong style={{ fontSize: "12px" }}>
+                        {copy.resumeImportTitle}
+                      </strong>
                       <TextAreaField
                         className={local.textarea}
                         placeholder={copy.resumePastePh}
@@ -1083,13 +892,10 @@ export function CoverLetterWorkspace() {
                           type="file"
                           accept=".txt,text/plain"
                           hidden
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            e.target.value = "";
-                            if (!f) return;
-                            const txt = await f.text();
-                            setResumePasteText(txt);
-                            setParsedCandidate(parseResumeTextForImport(txt));
+                          onChange={(event) => {
+                            const file = event.currentTarget.files?.[0];
+                            event.currentTarget.value = "";
+                            if (file) void importResume(file);
                           }}
                         />
                         <button
@@ -1103,7 +909,8 @@ export function CoverLetterWorkspace() {
                       {parsedCandidate && (
                         <div className={local.guidanceBox}>
                           <div>
-                            <strong>{parsedCandidate.fullName || "-"}</strong> ({parsedCandidate.email || "-"})
+                            <strong>{parsedCandidate.fullName || "-"}</strong> (
+                            {parsedCandidate.email || "-"})
                           </div>
                           <div>Skills: {parsedCandidate.skills.join(", ") || "-"}</div>
                           <button
@@ -1115,16 +922,22 @@ export function CoverLetterWorkspace() {
                                 ...p,
                                 applicant: {
                                   ...p.applicant,
-                                  fullName: parsedCandidate.fullName || p.applicant.fullName,
+                                  fullName:
+                                    parsedCandidate.fullName || p.applicant.fullName,
                                   email: parsedCandidate.email || p.applicant.email,
                                   phone: parsedCandidate.phone || p.applicant.phone,
-                                  linkedin: parsedCandidate.linkedin || p.applicant.linkedin,
+                                  linkedin:
+                                    parsedCandidate.linkedin || p.applicant.linkedin,
                                 },
                                 background: {
                                   ...p.background,
-                                  education: parsedCandidate.education || p.background.education,
+                                  education:
+                                    parsedCandidate.education || p.background.education,
                                   technicalSkills: Array.from(
-                                    new Set([...p.background.technicalSkills, ...parsedCandidate.skills])
+                                    new Set([
+                                      ...p.background.technicalSkills,
+                                      ...parsedCandidate.skills,
+                                    ])
                                   ),
                                 },
                               }));
@@ -1138,177 +951,119 @@ export function CoverLetterWorkspace() {
                       )}
                     </div>
                   </div>
-                )}
-
-                {sidebarTab === "job" && (
-                  <div style={{ display: "grid", gap: "10px" }}>
-                    <TextField
-                      className={local.input}
-                      value={doc.job.companyName}
-                      onChange={(e) =>
-                          updateDoc((p) => ({ ...p, job: { ...p.job, companyName: e.target.value } }))
-                        }
-                      label={copy.companyNameLabel}
-                      fieldClassName={local.field}
+                </details>
+                <details>
+                  <summary>
+                    {copy.draftOptions}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <div className={local.formGroup}>
+                    <CustomSelect
+                      label={copy.docLanguageLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.language}
+                      onChange={(value) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          language: value as DocumentLanguage,
+                        }))
+                      }
+                      options={[
+                        { value: "en", label: "English" },
+                        { value: "id", label: "Bahasa Indonesia" },
+                      ]}
                     />
-                    <TextField
-                      className={local.input}
-                      value={doc.job.targetJobTitle}
-                      onChange={(e) =>
-                          updateDoc((p) => ({ ...p, job: { ...p.job, targetJobTitle: e.target.value } }))
-                        }
-                      label={copy.targetRoleLabel}
-                      fieldClassName={local.field}
+                    <CustomSelect
+                      label={copy.toneLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.tone}
+                      onChange={(value) =>
+                        updateDoc((p) => ({ ...p, tone: value as ToneOption }))
+                      }
+                      options={[
+                        { value: "professional", label: copy.toneProfessional },
+                        { value: "formal", label: copy.toneFormal },
+                        { value: "confident", label: copy.toneConfident },
+                        { value: "friendly", label: copy.toneFriendly },
+                        { value: "concise", label: copy.toneConcise },
+                        { value: "enthusiastic", label: copy.toneEnthusiastic },
+                      ]}
                     />
-                    <TextAreaField
-                      className={local.textarea}
-                      style={{ minHeight: "160px" }}
-                      value={doc.job.jobDescription}
-                      onChange={(e) =>
-                          updateDoc((p) => ({ ...p, job: { ...p.job, jobDescription: e.target.value } }))
-                        }
-                      label={copy.jobDescriptionLabel}
-                      fieldClassName={local.field}
+                    <CustomSelect
+                      label={copy.lengthLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.length}
+                      onChange={(value) =>
+                        updateDoc((p) => ({ ...p, length: value as LengthOption }))
+                      }
+                      options={[
+                        { value: "short", label: copy.lengthShort },
+                        { value: "standard", label: copy.lengthStandard },
+                        { value: "detailed", label: copy.lengthDetailed },
+                      ]}
                     />
-                  </div>
-                )}
-
-                {sidebarTab === "templates" && (
-                  <div style={{ display: "grid", gap: "10px" }}>
-                    <strong style={{ fontSize: "12px" }}>{copy.visualTemplatesLabel}</strong>
-                    {VISUAL_TEMPLATES.map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        className={`${local.templateThumb} ${
-                          doc.styling.visualTemplate === tpl.id ? local.templateThumbActive : ""
-                        }`}
-                        onClick={() =>
-                          updateDoc((p) => ({
-                            ...p,
-                            styling: {
-                              ...p.styling,
-                              visualTemplate: tpl.id,
-                              fontFamily: tpl.defaultFont,
-                              headerAlign: tpl.defaultHeaderAlign,
-                            },
-                          }))
-                        }
-                      >
-                        <strong style={{ fontSize: "12px" }}>
-                          {locale === "id" ? tpl.nameId : tpl.nameEn}
-                        </strong>
-                        <span style={{ fontSize: "11px" }}>
-                          {locale === "id" ? tpl.descId : tpl.descEn}
-                        </span>
-                      </button>
-                    ))}
+                    <CustomSelect
+                      label={copy.situationLabel}
+                      layout="stacked"
+                      className={local.field}
+                      value={doc.careerSituation}
+                      onChange={(value) =>
+                        updateDoc((p) => ({
+                          ...p,
+                          careerSituation: value as CareerSituation,
+                        }))
+                      }
+                      options={[
+                        { value: "fresh-graduate", label: copy.sitFreshGrad },
+                        { value: "internship", label: copy.sitInternship },
+                        { value: "experienced", label: copy.sitExperienced },
+                        { value: "career-switcher", label: copy.sitSwitcher },
+                        { value: "returning", label: copy.sitReturning },
+                        { value: "leadership", label: copy.sitLeadership },
+                      ]}
+                    />
                     <CustomSelect
                       label={copy.contentStructureLabel}
                       layout="stacked"
                       className={local.field}
                       value={doc.contentTemplate}
                       onChange={(value) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            contentTemplate: value as ContentTemplateId,
-                          }))
-                        }
+                        updateDoc((p) => ({
+                          ...p,
+                          contentTemplate: value as ContentTemplateId,
+                        }))
+                      }
                       options={[
-                        ...CONTENT_TEMPLATE_IDS.map((cid) => ({ value: String(cid), label: cid })),
+                        ...CONTENT_TEMPLATE_IDS.map((cid) => ({
+                          value: String(cid),
+                          label: cid,
+                        })),
                       ]}
                     />
                   </div>
-                )}
-
-                {sidebarTab === "design" && (
-                  <div style={{ display: "grid", gap: "10px" }}>
-                    <CustomSelect
-                      label={copy.fontFamilyLabel}
-                      layout="stacked"
-                      className={local.field}
-                      value={doc.styling.fontFamily}
-                      onChange={(value) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            styling: {
-                              ...p.styling,
-                              fontFamily: value as "sans" | "serif" | "mono",
-                            },
-                          }))
-                        }
-                      options={[
-                        { value: "sans", label: "Sans-serif (Manrope / Helvetica)" },
-                        { value: "serif", label: "Serif (Times / Georgia)" },
-                        { value: "mono", label: "Monospace" },
-                      ]}
-                    />
-                    <CustomSelect
-                      label={copy.paperSizeLabel}
-                      layout="stacked"
-                      className={local.field}
-                      value={doc.styling.paperSize}
-                      onChange={(value) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            styling: { ...p.styling, paperSize: value as "a4" | "letter" },
-                          }))
-                        }
-                      options={[
-                        { value: "a4", label: "A4" },
-                        { value: "letter", label: "US Letter" },
-                      ]}
-                    />
-                    <CustomSelect
-                      label={copy.accentColorLabel}
-                      layout="stacked"
-                      className={local.field}
-                      value={doc.styling.accentToken}
-                      onChange={(value) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            styling: {
-                              ...p.styling,
-                              accentToken: value as "ink" | "orange" | "green" | "lilac",
-                            },
-                          }))
-                        }
-                      options={[
-                        { value: "ink", label: "Ink" },
-                        { value: "orange", label: "Orange" },
-                        { value: "green", label: "Green" },
-                        { value: "lilac", label: "Lilac" },
-                      ]}
-                    />
-                    <label className={local.field}>
-                      <span>{copy.fontSizeLabel} ({doc.styling.fontSizePt}pt)</span>
-                      <RangeInput
-                        min={9}
-                        max={13}
-                        step={0.5}
-                        value={doc.styling.fontSizePt}
-                        onChange={(e) =>
-                          updateDoc((p) => ({
-                            ...p,
-                            styling: { ...p.styling, fontSizePt: Number(e.target.value) },
-                          }))
-                        }
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className={local.btnSmall}
-                      onClick={() => updateDoc((p) => ({ ...p, styling: DEFAULT_STYLING }))}
-                    >
-                      {copy.resetStylingBtn}
-                    </button>
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* Center Live Document Preview */}
-            <div style={{ display: mobileView === "review" ? "none" : "block" }}>
+                </details>
+              </div>
+            </section>
+            <div className={local.previewColumn}>
+              <div className={`${local.previewHeader} ${local.noPrint}`}>
+                <div>
+                  <h3 className={local.panelTitle}>{copy.livePreviewTitle}</h3>
+                  <p className={local.disclaimer}>{copy.clickToEdit}</p>
+                </div>
+                <div className={local.row}>
+                  <ActionButton size="sm" onClick={() => setDialog("design")}>
+                    <Palette size={15} />
+                    {copy.navDesign}
+                  </ActionButton>
+                  <ActionButton size="sm" onClick={() => setDialog("review")}>
+                    <ClipboardCheck size={15} />
+                    {copy.tabReview}
+                  </ActionButton>
+                </div>
+              </div>
               <DocumentPreview
                 doc={doc}
                 onEditSection={(id, body) =>
@@ -1324,7 +1079,11 @@ export function CoverLetterWorkspace() {
                     ...p,
                     sections: p.sections.map((s) =>
                       s.id === id
-                        ? { ...s, body: generateSectionBody(p, id), manuallyEdited: false }
+                        ? {
+                            ...s,
+                            body: generateSectionBody(p, id),
+                            manuallyEdited: false,
+                          }
                         : s
                     ),
                   }))
@@ -1332,38 +1091,363 @@ export function CoverLetterWorkspace() {
                 onEditGreeting={(greeting) => updateDoc((p) => ({ ...p, greeting }))}
                 onEditSignOff={(signOff) => updateDoc((p) => ({ ...p, signOff }))}
               />
-            </div>
-
-            {/* Right Contextual Panel */}
-            {showRightPanel && (
-              <div className={local.noPrint}>
-                <ContextualPanel
-                  doc={doc}
-                  onUpdateDoc={(fn) => updateDoc(fn)}
-                  onInsertParagraph={(sectionId, text) =>
-                    updateDoc((p) => ({
-                      ...p,
-                      sections: p.sections.map((s) =>
-                        s.id === sectionId ? { ...s, body: text, manuallyEdited: true } : s
-                      ),
-                    }))
-                  }
-                  onCopyText={async (text, label) => {
-                    try {
-                      await navigator.clipboard.writeText(text);
-                      showSnackbar(`${copy.copiedLabel}: ${label}`);
-                    } catch {
-                      showSnackbar(copy.copyFailedMsg, "error");
-                    }
-                  }}
-                />
+              <div className={`${local.row} ${local.documentTools} ${local.noPrint}`}>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setDialog("tailor")}
+                >
+                  <Copy size={15} />
+                  {copy.tailorBtn}
+                </ActionButton>
               </div>
-            )}
+            </div>
           </div>
         </div>
       )}
 
-      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
+      <ModalDialog
+        open={dialog !== null}
+        onClose={closeDialog}
+        title={dialog ? dialogs[dialog] : null}
+        maxWidth={dialog === "review" ? 720 : 560}
+        footer={
+          dialog === "leave" && (
+            <>
+              <ActionButton variant="ghost" onClick={closeDialog}>
+                {copy.keepEditing}
+              </ActionButton>
+              <ActionButton dangerHover onClick={finishLeaving}>
+                {copy.discardChanges}
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                onClick={() => {
+                  if (handleSaveCurrent()) finishLeaving();
+                }}
+              >
+                <Save size={16} />
+                {copy.saveAndLeave}
+              </ActionButton>
+            </>
+          )
+        }
+      >
+        {dialog === "saved" && (
+          <div className={local.formGroup}>
+            <div className={local.row}>
+              <ActionButton size="sm" onClick={() => importJsonRef.current?.click()}>
+                <Upload size={15} />
+                {copy.importJsonBtn}
+              </ActionButton>
+            </div>
+            <input
+              ref={importJsonRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void importBackup(file);
+              }}
+            />
+            {savedDocs.length > 3 && (
+              <TextField
+                value={docSearch}
+                onChange={(event) => setDocSearch(event.target.value)}
+                aria-label={copy.searchDocsPh}
+                placeholder={copy.searchDocsPh}
+                standalone
+              />
+            )}
+            {filteredSavedDocs.length > 0 ? (
+              <ul className={local.savedList}>
+                {filteredSavedDocs.map((item) => (
+                  <li key={item.id} className={local.savedItem}>
+                    <div>
+                      <strong>{item.title || copy.untitled}</strong>
+                      {item.job.companyName && <small>{item.job.companyName}</small>}
+                    </div>
+                    <div className={local.row}>
+                      <ActionButton size="sm" onClick={() => openDocument(item)}>
+                        {copy.openDocLabel}
+                      </ActionButton>
+                      <ActionButton
+                        size="sm"
+                        iconOnly
+                        dangerHover
+                        aria-label={`${copy.deleteDocLabel} ${item.title || copy.untitled}`}
+                        onClick={() => {
+                          if (
+                            !window.confirm(
+                              copy.deleteLetterConfirm.replace(
+                                "{title}",
+                                item.title || copy.untitled
+                              )
+                            )
+                          )
+                            return;
+                          const next = loadSavedCoverLetters().filter(
+                            (other) => other.id !== item.id
+                          );
+                          if (!persistCoverLetters(next)) {
+                            showSnackbar(copy.saveErrorMsg, "error");
+                            return;
+                          }
+                          setSavedDocs(next);
+                          setDocSearch("");
+                          showSnackbar(copy.deletedLetterMsg);
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </ActionButton>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={local.disclaimer}>
+                {savedDocs.length ? copy.noMatchingLetters : copy.noSavedLetters}
+              </p>
+            )}
+            <p className={local.disclaimer}>{copy.privacyNotice}</p>
+          </div>
+        )}
+
+        {dialog === "leave" && (
+          <p className={local.disclaimer}>{copy.leaveDescription}</p>
+        )}
+
+        {dialog === "export" && (
+          <div className={local.formGroup}>
+            <div className={local.exportGrid}>
+              {(
+                [
+                  ["pdf", "PDF", copy.pdfDescription],
+                  ["docx", "Word (.docx)", copy.wordDescription],
+                  ["txt", "TXT", copy.textDescription],
+                  ["json", "JSON", copy.backupDescription],
+                ] as const
+              ).map(([format, label, description]) => (
+                <button
+                  className={local.exportOption}
+                  type="button"
+                  key={format}
+                  disabled={exporting}
+                  onClick={() => void handleExport(format)}
+                >
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{description}</small>
+                  </span>
+                  <Download size={17} />
+                </button>
+              ))}
+            </div>
+            <div className={local.row}>
+              <ActionButton size="sm" onClick={handleCopyPlain}>
+                <Copy size={15} />
+                {copy.copyTextBtn}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                onClick={() => {
+                  setDialog(null);
+                  requestAnimationFrame(() => window.print());
+                }}
+              >
+                <Printer size={15} />
+                {copy.printBtn}
+              </ActionButton>
+            </div>
+          </div>
+        )}
+
+        {dialog === "design" && (
+          <div className={local.formGroup}>
+            <CustomSelect
+              label={copy.visualTemplatesLabel}
+              layout="stacked"
+              value={doc.styling.visualTemplate}
+              options={VISUAL_TEMPLATES.map((template) => ({
+                value: template.id,
+                label: locale === "id" ? template.nameId : template.nameEn,
+              }))}
+              onChange={(value) => {
+                const template = VISUAL_TEMPLATES.find((item) => item.id === value);
+                if (!template) return;
+                updateDoc((previous) => ({
+                  ...previous,
+                  styling: {
+                    ...previous.styling,
+                    visualTemplate: template.id,
+                    fontFamily: template.defaultFont,
+                    headerAlign: template.defaultHeaderAlign,
+                  },
+                }));
+              }}
+            />
+            <CustomSelect
+              label={copy.fontFamilyLabel}
+              layout="stacked"
+              className={local.field}
+              value={doc.styling.fontFamily}
+              onChange={(value) =>
+                updateDoc((p) => ({
+                  ...p,
+                  styling: {
+                    ...p.styling,
+                    fontFamily: value as "sans" | "serif" | "mono",
+                  },
+                }))
+              }
+              options={[
+                { value: "sans", label: "Sans-serif (Manrope / Helvetica)" },
+                { value: "serif", label: "Serif (Times / Georgia)" },
+                { value: "mono", label: "Monospace" },
+              ]}
+            />
+            <CustomSelect
+              label={copy.paperSizeLabel}
+              layout="stacked"
+              className={local.field}
+              value={doc.styling.paperSize}
+              onChange={(value) =>
+                updateDoc((p) => ({
+                  ...p,
+                  styling: { ...p.styling, paperSize: value as "a4" | "letter" },
+                }))
+              }
+              options={[
+                { value: "a4", label: "A4" },
+                { value: "letter", label: "US Letter" },
+              ]}
+            />
+            <CustomSelect
+              label={copy.accentColorLabel}
+              layout="stacked"
+              className={local.field}
+              value={doc.styling.accentToken}
+              onChange={(value) =>
+                updateDoc((p) => ({
+                  ...p,
+                  styling: {
+                    ...p.styling,
+                    accentToken: value as "ink" | "orange" | "green" | "lilac",
+                  },
+                }))
+              }
+              options={[
+                { value: "ink", label: "Ink" },
+                { value: "orange", label: "Orange" },
+                { value: "green", label: "Green" },
+                { value: "lilac", label: "Lilac" },
+              ]}
+            />
+            <label className={local.field}>
+              <span>
+                {copy.fontSizeLabel} ({doc.styling.fontSizePt}pt)
+              </span>
+              <RangeInput
+                min={9}
+                max={13}
+                step={0.5}
+                value={doc.styling.fontSizePt}
+                onChange={(e) =>
+                  updateDoc((p) => ({
+                    ...p,
+                    styling: { ...p.styling, fontSizePt: Number(e.target.value) },
+                  }))
+                }
+              />
+            </label>
+            <button
+              type="button"
+              className={local.btnSmall}
+              onClick={() => updateDoc((p) => ({ ...p, styling: DEFAULT_STYLING }))}
+            >
+              {copy.resetStylingBtn}
+            </button>
+            <ActionButton variant="primary" onClick={() => setDialog(null)}>
+              {copy.doneEditing}
+            </ActionButton>
+          </div>
+        )}
+
+        {dialog === "review" && (
+          <ContextualPanel
+            doc={doc}
+            onUpdateDoc={(fn) => updateDoc(fn)}
+            onInsertParagraph={(sectionId, text) =>
+              updateDoc((p) => ({
+                ...p,
+                sections: p.sections.map((s) =>
+                  s.id === sectionId ? { ...s, body: text, manuallyEdited: true } : s
+                ),
+              }))
+            }
+            onCopyText={async (text, label) => {
+              try {
+                await navigator.clipboard.writeText(text);
+                showSnackbar(`${copy.copiedLabel}: ${label}`);
+              } catch {
+                showSnackbar(copy.copyFailedMsg, "error");
+              }
+            }}
+          />
+        )}
+
+        {dialog === "tailor" && (
+          <form
+            className={local.formGroup}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (tailorCompany.trim() && tailorRole.trim()) handleTailorApply();
+            }}
+          >
+            <p className={local.disclaimer}>{copy.tailorDesc}</p>
+            <div className={local.fieldGrid}>
+              <TextField
+                className={local.input}
+                value={tailorCompany}
+                onChange={(e) => setTailorCompany(e.target.value)}
+                label={copy.newCompanyLabel}
+                fieldClassName={local.field}
+              />
+              <TextField
+                className={local.input}
+                value={tailorRole}
+                onChange={(e) => setTailorRole(e.target.value)}
+                label={copy.newRoleLabel}
+                fieldClassName={local.field}
+              />
+            </div>
+            <TextAreaField
+              className={local.textarea}
+              value={tailorJd}
+              onChange={(e) => setTailorJd(e.target.value)}
+              label={copy.newJdLabel}
+              fieldClassName={local.field}
+            />
+            <div className={local.row}>
+              <ActionButton
+                type="submit"
+                variant="primary"
+                disabled={!tailorCompany.trim() || !tailorRole.trim()}
+              >
+                {copy.tailorConfirmBtn}
+              </ActionButton>
+              <ActionButton onClick={() => setDialog(null)}>
+                {copy.cancelBtn}
+              </ActionButton>
+            </div>
+          </form>
+        )}
+        <Snackbar inline snackbar={snackbar} onDismiss={dismissSnackbar} />
+      </ModalDialog>
+
+      <Snackbar snackbar={dialog ? null : snackbar} onDismiss={dismissSnackbar} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -242,6 +243,8 @@ export function SplitPptxWorkspace() {
   };
 
   const progressPct = stage ? STAGE_PROGRESS[stage] : 0;
+
+  useToolFile("split-pptx", (file) => void handleLoadFiles([file]));
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>

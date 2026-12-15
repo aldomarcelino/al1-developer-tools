@@ -96,7 +96,7 @@
     "maxAchievable": "IPK Maksimal Tercapai",
     "feasibility": {
       "already_achieved": "Target sudah tercapai! IPK Anda saat ini sudah memenuhi atau melampaui target.",
-      "achievable": "Dapat dicapai — pertahankan rata-rata IPS {req} pada {credits} SKS berikutnya.",
+      "achievable": "Target bisa dicapai dengan rata-rata IPS {req} untuk {credits} SKS berikutnya.",
       "impossible": "Tidak terjangkau dalam {credits} SKS (butuh IPS {req} > maks {max}). IPK maksimal yang dapat dicapai adalah {cap}.",
       "invalid_credits": "Masukkan jumlah SKS mendatang lebih dari 0 untuk menghitung kebutuhan IPS."
     },
@@ -201,7 +201,7 @@
   "faqs": [
     {
       "q": "Bagaimana cara menghitung IP Semester (IPS) dan IPK?",
-      "a": "IPS dihitung dari jumlah (SKS × Bobot Nilai) dibagi total SKS yang diperhitungkan pada semester tersebut. IPK dihitung secara kumulatif dengan membagi total bobot nilai seluruh semester dengan total SKS kumulatif — bukan rata-rata sederhana dari IPS tiap semester."
+      "a": "IPS dihitung dengan membagi total bobot nilai semester dengan jumlah SKS yang diperhitungkan. IPK memakai perhitungan yang sama untuk seluruh semester."
     },
     {
       "q": "Apakah skala nilai ini berlaku untuk semua universitas di Indonesia?",

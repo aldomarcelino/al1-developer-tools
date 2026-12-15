@@ -8,10 +8,11 @@ export const generateMetadata = localizedToolMetadata("class-schedule-maker");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["classScheduleMaker","planner","settings"]}>
+    <I18nNamespaces namespaces={["classScheduleMaker", "planner", "settings"]}>
       <ToolStructuredData slug="class-schedule-maker" />
-      <ScheduleWorkspace />
-      <ToolContext slug="class-schedule-maker" />
+      <ScheduleWorkspace>
+        <ToolContext slug="class-schedule-maker" />
+      </ScheduleWorkspace>
     </I18nNamespaces>
   );
 }

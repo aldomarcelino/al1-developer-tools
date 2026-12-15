@@ -5,6 +5,31 @@ export type FileRouteAction =
         | "pdf-compressor"
         | "pdf-merge-split"
         | "pdf-to-image"
+        | "pdf-to-word"
+        | "pdf-to-markdown"
+        | "pdf-compare"
+        | "word-to-pdf"
+        | "image-to-pdf"
+        | "split-pptx"
+        | "merge-pptx"
+        | "ats-resume-checker"
+        | "markdown-editor"
+        | "markdown-to-pdf"
+        | "latex-editor"
+        | "svg-optimizer"
+        | "xml-formatter"
+        | "json-path"
+        | "sql-formatter"
+        | "curl-to-code"
+        | "favicon-generator"
+        | "pas-foto-studio"
+        | "watermark-ktp-kk"
+        | "character-counter"
+        | "text-cleaner"
+        | "code-to-image"
+        | "html-playground"
+        | "diff-viewer"
+        | "base64-url"
         | "heic-to-jpg"
         | "image-resizer"
         | "image-compressor"
@@ -29,11 +54,38 @@ export type FileRouteAction =
         | "video-speed-controller"
         | "video-watermark"
         | "subtitle-editor"
-        | "zip-tool"
-        | "hash-generator";
+        | "hash-generator"
+        | "barcode-generator"
+        | "database-schema-designer"
+        | "document-submission-assistant"
+        | "gpa-ipk-simulator"
+        | "habit-tracker"
+        | "interview-preparation-studio"
+        | "notes"
+        | "qa-bug-report"
+        | "salary-offer-comparator"
+        | "text-to-speech";
       label: string;
       mode?: never;
     }
+  | { tool: "citation-generator"; label: string; mode: "style" | "bibliography" }
+  | {
+      tool: "research-citation-manager";
+      label: string;
+      mode: "pdf" | "bibliography" | "backup";
+    }
+  | { tool: "cv-builder"; label: string; mode: "photo" | "backup" }
+  | { tool: "linkedin-carousel-maker"; label: string; mode: "image" | "text" | "backup" }
+  | {
+      tool: "class-schedule-maker" | "job-application-tracker";
+      label: string;
+      mode: "csv" | "backup";
+    }
+  | { tool: "flashcard-maker" | "teleprompter"; label: string; mode: "text" | "backup" }
+  | { tool: "cover-letter-builder"; label: string; mode: "resume" | "backup" }
+  | { tool: "planner"; label: string; mode: "calendar" | "backup" }
+  | { tool: "zip-tool"; label: string; mode?: "create" }
+  | { tool: "subtitle-studio"; label: string; mode: "media" | "subtitles" | "backup" }
   | {
       tool: "csv-json-converter";
       label: string;

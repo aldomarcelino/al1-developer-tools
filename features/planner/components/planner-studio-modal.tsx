@@ -1,10 +1,12 @@
 "use client";
 
-import { CustomSelect } from "@/components/ui/custom-select";
+import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { TextField } from "@/components/ui/text-field";
 import { useMemo, useState } from "react";
-import { FileImage, FileText, Printer, X } from "lucide-react";
+import { FileImage, FileText, Printer } from "lucide-react";
 import type { PlannerMessages } from "../lib/labels";
 import {
   renderPlannerStudioSvg,
@@ -109,255 +111,181 @@ export function PlannerStudioModal({
   };
 
   return (
-    <div
-      className={styles.modalBackdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.printablePlannerStudio}
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={1040}
+      ariaLabel={t.printablePlannerStudio}
+      eyebrow={t.customizeLayoutVisualStyleAnd}
+      title={t.printableShareablePlannerStudio}
     >
-      <div className={`${styles.modalCard} ${styles.modalWide}`}>
-        <div className={styles.sectionHeader}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800 }}>
-              {t.printableShareablePlannerStudio}
-            </h2>
-            <p style={{ margin: "2px 0 0", fontSize: "0.82rem", color: "var(--muted)" }}>
-              {t.customizeLayoutVisualStyleAnd}
-            </p>
+      <div className={styles.studioGrid}>
+        <div className={styles.studioControls}>
+          <TextField
+            label={t.plannerTitle}
+            type="text"
+            value={prefs.title}
+            onChange={(e) => updatePref("title", e.target.value)}
+          />
+
+          <CustomSelect
+            label={t.layout}
+            value={prefs.layout}
+            onChange={(value) => updatePref("layout", value as StudioLayout)}
+            layout="stacked"
+            options={[
+              { value: "weekly", label: t.weeklyPlanner },
+              { value: "daily", label: t.dailyPlanner },
+              { value: "monthly", label: t.monthlyCalendar },
+              {
+                value: "timeblock",
+                label: t.timeBlockingSchedule,
+              },
+              {
+                value: "priorities",
+                label: t.dailyPrioritiesFocus,
+              },
+              {
+                value: "blank",
+                label: t.blankPrintableTemplate,
+              },
+            ]}
+          />
+
+          <CustomSelect
+            label={t.visualStyle}
+            value={prefs.style}
+            onChange={(value) => updatePref("style", value as StudioStyle)}
+            layout="stacked"
+            options={[
+              { value: "geometric_pop", label: "Geometric Pop" },
+              { value: "minimal_ink", label: "Minimal Ink" },
+              { value: "soft_pastel", label: "Soft Pastel" },
+              { value: "editorial_bold", label: "Editorial Bold" },
+              { value: "retro_grid", label: "Retro Grid" },
+              { value: "clean_academic", label: "Clean Academic" },
+            ]}
+          />
+
+          <div className={styles.fieldGrid}>
+            <CustomSelect
+              label={t.pageSize}
+              value={prefs.pageSize}
+              onChange={(value) => updatePref("pageSize", value as StudioPageSize)}
+              layout="stacked"
+              options={[
+                { value: "a4", label: "A4" },
+                { value: "a5", label: "A5" },
+                { value: "letter", label: "US Letter" },
+                { value: "square", label: "Square 1:1" },
+                { value: "portrait_4_5", label: "Social 4:5" },
+                { value: "wallpaper_9_16", label: "Mobile 9:16" },
+              ]}
+            />
+
+            <CustomSelect
+              label={t.orientation}
+              value={prefs.orientation}
+              onChange={(value) =>
+                updatePref("orientation", value as "portrait" | "landscape")
+              }
+              layout="stacked"
+              options={[
+                { value: "landscape", label: t.landscape },
+                { value: "portrait", label: t.portrait },
+              ]}
+            />
           </div>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onClose}
-            aria-label={t.close}
-          >
-            <X size={16} />
-          </button>
+
+          <div className={styles.fieldGrid}>
+            <TextField
+              label={t.accentColor}
+              type="color"
+              style={{ padding: 3 }}
+              value={prefs.accentColor}
+              onChange={(e) => updatePref("accentColor", e.target.value)}
+            />
+            <TextField
+              label={t.background}
+              type="color"
+              style={{ padding: 3 }}
+              value={prefs.bgColor}
+              onChange={(e) => updatePref("bgColor", e.target.value)}
+            />
+          </div>
+
+          <label className={styles.checkboxLabel}>
+            <Checkbox
+              checked={prefs.includeTasks}
+              onChange={(e) => updatePref("includeTasks", e.target.checked)}
+            />
+            {t.includeTasks}
+          </label>
+          <label className={styles.checkboxLabel}>
+            <Checkbox
+              checked={prefs.includeCompleted}
+              onChange={(e) => updatePref("includeCompleted", e.target.checked)}
+            />
+            {t.includeCompletedItems}
+          </label>
+          <label className={styles.checkboxLabel}>
+            <Checkbox
+              checked={prefs.includeNotes}
+              onChange={(e) => updatePref("includeNotes", e.target.checked)}
+            />
+            {t.includeNotesSection}
+          </label>
+          <label className={styles.checkboxLabel}>
+            <Checkbox
+              checked={prefs.inkFriendly}
+              onChange={(e) => updatePref("inkFriendly", e.target.checked)}
+            />
+            {t.inkFriendlyPrintMode}
+          </label>
+
+          {error && <div className={styles.icsErrorText}>{error}</div>}
+
+          <div className={styles.modalFooterGroup} style={{ marginTop: 6 }}>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              loading={busy === "pdf"}
+              disabled={busy !== null}
+              onClick={handlePdf}
+            >
+              <FileText size={15} aria-hidden="true" />
+              {busy === "pdf" ? t.exporting : "PDF"}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              loading={busy === "png"}
+              disabled={busy !== null}
+              onClick={handlePng}
+            >
+              <FileImage size={15} aria-hidden="true" />
+              {busy === "png" ? t.rendering : "PNG"}
+            </ActionButton>
+            <ActionButton size="sm" onClick={handlePrint}>
+              <Printer size={15} aria-hidden="true" />
+              {t.print}
+            </ActionButton>
+          </div>
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(250px, 310px) minmax(0, 1fr)",
-            gap: 16,
-            alignItems: "start",
-          }}
-        >
-          {/* Controls */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <TextField
-              label={t.plannerTitle}
-              type="text"
-              value={prefs.title}
-              onChange={(e) => updatePref("title", e.target.value)}
-            />
-
-            <CustomSelect
-              label={t.layout}
-              value={prefs.layout}
-              onChange={(value) => updatePref("layout", value as StudioLayout)}
-              layout="stacked"
-              options={[
-                { value: "weekly", label: t.weeklyPlanner },
-                { value: "daily", label: t.dailyPlanner },
-                { value: "monthly", label: t.monthlyCalendar },
-                {
-                  value: "timeblock",
-                  label: t.timeBlockingSchedule,
-                },
-                {
-                  value: "priorities",
-                  label: t.dailyPrioritiesFocus,
-                },
-                {
-                  value: "blank",
-                  label: t.blankPrintableTemplate,
-                },
-              ]}
-            />
-
-            <CustomSelect
-              label={t.visualStyle}
-              value={prefs.style}
-              onChange={(value) => updatePref("style", value as StudioStyle)}
-              layout="stacked"
-              options={[
-                { value: "geometric_pop", label: "Geometric Pop" },
-                { value: "minimal_ink", label: "Minimal Ink" },
-                { value: "soft_pastel", label: "Soft Pastel" },
-                { value: "editorial_bold", label: "Editorial Bold" },
-                { value: "retro_grid", label: "Retro Grid" },
-                { value: "clean_academic", label: "Clean Academic" },
-              ]}
-            />
-
-            <div className={styles.fieldGrid}>
-              <CustomSelect
-                label={t.pageSize}
-                value={prefs.pageSize}
-                onChange={(value) => updatePref("pageSize", value as StudioPageSize)}
-                layout="stacked"
-                options={[
-                  { value: "a4", label: "A4" },
-                  { value: "a5", label: "A5" },
-                  { value: "letter", label: "US Letter" },
-                  { value: "square", label: "Square 1:1" },
-                  { value: "portrait_4_5", label: "Social 4:5" },
-                  { value: "wallpaper_9_16", label: "Mobile 9:16" },
-                ]}
-              />
-
-              <CustomSelect
-                label={t.orientation}
-                value={prefs.orientation}
-                onChange={(value) =>
-                  updatePref("orientation", value as "portrait" | "landscape")
-                }
-                layout="stacked"
-                options={[
-                  { value: "landscape", label: t.landscape },
-                  { value: "portrait", label: t.portrait },
-                ]}
-              />
-            </div>
-
-            <div className={styles.fieldGrid}>
-              <TextField
-                label={t.accentColor}
-                type="color"
-                style={{ padding: 3 }}
-                value={prefs.accentColor}
-                onChange={(e) => updatePref("accentColor", e.target.value)}
-              />
-              <TextField
-                label={t.background}
-                type="color"
-                style={{ padding: 3 }}
-                value={prefs.bgColor}
-                onChange={(e) => updatePref("bgColor", e.target.value)}
-              />
-            </div>
-
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "0.82rem",
-                fontWeight: 600,
-              }}
-            >
-              <Checkbox
-                checked={prefs.includeTasks}
-                onChange={(e) => updatePref("includeTasks", e.target.checked)}
-              />
-              {t.includeTasks}
-            </label>
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "0.82rem",
-                fontWeight: 600,
-              }}
-            >
-              <Checkbox
-                checked={prefs.includeCompleted}
-                onChange={(e) => updatePref("includeCompleted", e.target.checked)}
-              />
-              {t.includeCompletedItems}
-            </label>
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "0.82rem",
-                fontWeight: 600,
-              }}
-            >
-              <Checkbox
-                checked={prefs.includeNotes}
-                onChange={(e) => updatePref("includeNotes", e.target.checked)}
-              />
-              {t.includeNotesSection}
-            </label>
-            <label
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "0.82rem",
-                fontWeight: 600,
-              }}
-            >
-              <Checkbox
-                checked={prefs.inkFriendly}
-                onChange={(e) => updatePref("inkFriendly", e.target.checked)}
-              />
-              {t.inkFriendlyPrintMode}
-            </label>
-
-            {error && (
-              <div style={{ color: "var(--error)", fontSize: "0.8rem", fontWeight: 600 }}>
-                {error}
-              </div>
-            )}
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                disabled={busy !== null}
-                onClick={handlePdf}
-              >
-                <FileText size={15} />
-                {busy === "pdf" ? t.exporting : "PDF"}
-              </button>
-              <button
-                type="button"
-                className={styles.iconBtn}
-                disabled={busy !== null}
-                onClick={handlePng}
-              >
-                <FileImage size={15} />
-                {busy === "png" ? t.rendering : "PNG"}
-              </button>
-              <button type="button" className={styles.iconBtn} onClick={handlePrint}>
-                <Printer size={15} />
-                {t.print}
-              </button>
-            </div>
-          </div>
-
-          {/* Live SVG preview */}
+        <div className={styles.studioPreviewFrame}>
           <div
             style={{
-              background: "var(--surface-inset)",
-              border: "1px solid var(--border)",
-              borderRadius: 14,
-              padding: 14,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              maxHeight: "65vh",
-              overflow: "auto",
+              width: "100%",
+              maxWidth: 680,
+              marginInline: "auto",
+              boxShadow: "var(--shadow-md)",
+              borderRadius: 8,
+              overflow: "hidden",
             }}
-          >
-            <div
-              style={{
-                width: "100%",
-                maxWidth: 680,
-                boxShadow: "var(--shadow-md)",
-                borderRadius: 8,
-                overflow: "hidden",
-              }}
-              dangerouslySetInnerHTML={{ __html: svgMarkup }}
-            />
-          </div>
+            dangerouslySetInnerHTML={{ __html: svgMarkup }}
+          />
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

@@ -42,9 +42,9 @@ export function migrateTrackerData(raw: unknown): TrackerStoreData | null {
   const base = createEmptyStore(Boolean(obj.isDemoMode));
   const defaultPrefs = createDefaultPreferences();
 
-  const rawPrefs = (obj.preferences && typeof obj.preferences === "object"
-    ? obj.preferences
-    : {}) as Partial<UserPreferences>;
+  const rawPrefs = (
+    obj.preferences && typeof obj.preferences === "object" ? obj.preferences : {}
+  ) as Partial<UserPreferences>;
 
   const validViews = new Set(["board", "list", "calendar", "insights"]);
   const preferredView =
@@ -89,7 +89,9 @@ export function migrateTrackerData(raw: unknown): TrackerStoreData | null {
 
   const applications = Array.isArray(obj.applications)
     ? obj.applications
-        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+        .filter((item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === "object")
+        )
         .filter(
           (item) =>
             typeof item.id === "string" &&
@@ -97,7 +99,9 @@ export function migrateTrackerData(raw: unknown): TrackerStoreData | null {
             typeof item.jobTitle === "string"
         )
         .map((item, idx) => {
-          const stage = (APPLICATION_STAGES as readonly string[]).includes(String(item.stage))
+          const stage = (APPLICATION_STAGES as readonly string[]).includes(
+            String(item.stage)
+          )
             ? (item.stage as ApplicationStage)
             : "applied";
           const priority = (APPLICATION_PRIORITIES as readonly string[]).includes(

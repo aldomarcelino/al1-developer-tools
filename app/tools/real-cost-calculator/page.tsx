@@ -10,8 +10,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["realCostCalculator"]}>
       <ToolStructuredData slug="real-cost-calculator" />
-      <RealCostWorkspace />
-      <ToolContext slug="real-cost-calculator" />
+      <RealCostWorkspace>
+        <ToolContext slug="real-cost-calculator" />
+      </RealCostWorkspace>
     </I18nNamespaces>
   );
 }

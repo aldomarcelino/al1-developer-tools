@@ -1,0 +1,1453 @@
+/* ==========================================================================
+   Living UI Mascots — Compositor Motion, Joint Pivots & Controls
+   Strictly reuses tokens from `styles/base/tokens.css`
+   ========================================================================== */
+
+.layer {
+  --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mascot-bounce: cubic-bezier(0.22, 1.35, 0.36, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.footerPortalLayer {
+  --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mascot-bounce: cubic-bezier(0.22, 1.35, 0.36, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.doodleCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.doodleSlot {
+  transition: opacity 220ms ease-out;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  .layer {
+    --mascot-spring: linear(
+      0,
+      0.06 1.5%,
+      0.26 3.5%,
+      0.92 9%,
+      1.21 13%,
+      1.26 15.5%,
+      1.17 19%,
+      0.96 26%,
+      0.92 30%,
+      0.99 38%,
+      1.03 45%,
+      0.99 58%,
+      1
+    );
+    --mascot-bounce: linear(
+      0,
+      0.22 14%,
+      0.6 31%,
+      1 45%,
+      0.82 54%,
+      0.77 60%,
+      1 78%,
+      0.96 86%,
+      1
+    );
+  }
+}
+
+.character {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hitTarget {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.layer, .footerPortalLayer)[data-paused="true"] .hitTarget,
+:is(.layer, .footerPortalLayer)[data-reduced="true"] .hitTarget,
+.character[data-role="cursor-chaser"]:is(
+    [data-state="walking"],
+    [data-state="running"],
+    [data-state="jumping"]
+  )
+  .hitTarget {
+  cursor: default;
+}
+
+.character[data-role="cursor-chaser"][data-state="jumping"] .hitTarget {
+  pointer-events: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* External limb contrast: `--ink` (#191a15) on light & orange surfaces, `#ffffff` on dark surfaces (`#tools` & dark mode) */
+.character {
+  --mascot-limb: var(--ink);
+}
+
+.character[data-surface="dark"],
+:global(:root[data-theme="dark"]) .character[data-surface="theme"] {
+  --mascot-limb: #ffffff;
+}
+
+.extLimbStroke {
+  stroke: var(--mascot-limb);
+}
+
+.extLimbFill {
+  fill: var(--mascot-limb);
+}
+
+.groundShadow {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  transform-box: view-box;
+}
+
+.emeraldSvg .groundShadow {
+  transform-origin: 60px 134px;
+}
+
+.gamerSvg .groundShadow {
+  transform-origin: 60px 154.5px;
+}
+
+.twinSvg .groundShadow {
+  transform-origin: 66px 104.5px;
+}
+
+.limeSvg .groundShadow {
+  transform-origin: 66px 128px;
+}
+
+.hackerSvg .groundShadow {
+  transform-origin: 66px 138px;
+}
+
+.chefSvg .groundShadow {
+  transform-origin: 66px 143px;
+}
+
+.hackerHoodShell {
+  stroke: var(--ink);
+}
+
+:global(:root[data-theme="dark"]) .hackerHoodShell {
+  stroke: rgba(255, 255, 255, 0.36);
+}
+
+:global(:root[data-theme="dark"]) .groundShadow {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+.character[data-state="jumping"] .groundShadow {
+  opacity: 0.35;
+  transform: scaleX(0.68);
+}
+
+.character[data-state="peeking"] .groundShadow {
+  opacity: 0;
+}
+
+/* Joint Transform Origins in SVG ViewBox Space */
+.rigBody,
+.sprout,
+.armLeft,
+.armRight,
+.legLeft,
+.legRight,
+.eyesOpen,
+.dangleLeftPod,
+.dangleRightPod,
+.dangleLeftTwin,
+.dangleRightTwin,
+.dangleLeftLime,
+.dangleRightLime,
+.dangleLeftHacker,
+.dangleRightHacker,
+.dangleLeftChef,
+.dangleRightChef {
+  transform-box: view-box;
+}
+
+.emeraldBodyOrigin {
+  transform-origin: 60px 132px;
+}
+
+.gamerBodyOrigin {
+  transform-origin: 60px 153px;
+}
+
+.twinBodyOrigin {
+  transform-origin: 66px 103px;
+}
+
+.limeBodyOrigin {
+  transform-origin: 66px 127px;
+}
+
+.hackerBodyOrigin {
+  transform-origin: 66px 137px;
+}
+
+.chefBodyOrigin {
+  transform-origin: 66px 143px;
+}
+
+.emeraldSproutOrigin {
+  transform-origin: 60px 22px;
+}
+
+.podSproutOrigin {
+  transform-origin: 60px 25px;
+}
+
+.twinSproutOrigin {
+  transform-origin: 66px 39px;
+}
+
+.limeSproutOrigin {
+  transform-origin: 66px 24px;
+}
+
+.hackerSproutOrigin {
+  transform-origin: 66px 36px;
+}
+
+.chefSproutOrigin {
+  transform-origin: 51px 39px;
+}
+
+.emeraldArmLeftOrigin {
+  transform-origin: 31px 66px;
+}
+
+.emeraldArmRightOrigin {
+  transform-origin: 89px 66px;
+}
+
+.teeArmLeftOrigin {
+  transform-origin: 20.5px 82px;
+}
+
+.teeArmRightOrigin {
+  transform-origin: 99.5px 82px;
+}
+
+.twinArmLeftOrigin {
+  transform-origin: 20.5px 56px;
+}
+
+.twinArmRightOrigin {
+  transform-origin: 111.5px 56px;
+}
+
+.limeArmLeftOrigin {
+  transform-origin: 24px 72px;
+}
+
+.limeArmRightOrigin {
+  transform-origin: 108px 72px;
+}
+
+.hackerArmLeftOrigin {
+  transform-origin: 27px 72px;
+}
+
+.hackerArmRightOrigin {
+  transform-origin: 105px 72px;
+}
+
+.chefArmLeftOrigin {
+  transform-origin: 35px 83px;
+}
+
+.chefArmRightOrigin {
+  transform-origin: 97px 83px;
+}
+
+.emeraldLegLeftOrigin {
+  transform-origin: 47px 104px;
+}
+
+.emeraldLegRightOrigin {
+  transform-origin: 73px 104px;
+}
+
+.gamerLegLeftOrigin {
+  transform-origin: 47px 130px;
+}
+
+.gamerLegRightOrigin {
+  transform-origin: 73px 130px;
+}
+
+.twinLegLeftOrigin {
+  transform-origin: 49px 79.5px;
+}
+
+.twinLegRightOrigin {
+  transform-origin: 83px 79.5px;
+}
+
+.limeLegLeftOrigin {
+  transform-origin: 51px 108px;
+}
+
+.limeLegRightOrigin {
+  transform-origin: 81px 108px;
+}
+
+.hackerLegLeftOrigin {
+  transform-origin: 51px 114px;
+}
+
+.hackerLegRightOrigin {
+  transform-origin: 81px 114px;
+}
+
+.chefLegLeftOrigin {
+  transform-origin: 51px 124px;
+}
+
+.chefLegRightOrigin {
+  transform-origin: 81px 124px;
+}
+
+.emeraldEyesOrigin {
+  transform-origin: 60px 53.8px;
+}
+
+.podEyesOrigin {
+  transform-origin: 60px 49px;
+}
+
+.twinEyesOrigin {
+  transform-origin: 66px 53px;
+}
+
+.limeEyesOrigin {
+  transform-origin: 66px 49.5px;
+}
+
+.hackerEyesOrigin {
+  transform-origin: 66px 49.5px;
+}
+
+.chefEyesOrigin {
+  transform-origin: 66px 59px;
+}
+
+.dangleLeftPod {
+  transform-origin: 49px 152px;
+}
+
+.dangleRightPod {
+  transform-origin: 71px 152px;
+}
+
+.dangleLeftTwin {
+  transform-origin: 57px 101px;
+}
+
+.dangleRightTwin {
+  transform-origin: 75px 101px;
+}
+
+.dangleLeftLime {
+  transform-origin: 54px 127px;
+}
+
+.dangleRightLime {
+  transform-origin: 78px 127px;
+}
+
+.dangleLeftHacker {
+  transform-origin: 54px 136px;
+}
+
+.dangleRightHacker {
+  transform-origin: 78px 136px;
+}
+
+.dangleLeftChef {
+  transform-origin: 54px 142px;
+}
+
+.dangleRightChef {
+  transform-origin: 78px 142px;
+}
+
+/* Base Articulated Transforms Driven by Engine Variables */
+.rigBody {
+  transform: translateY(var(--bob-y, 0px)) rotate(var(--body-tilt, 0deg))
+    scale(var(--body-sx, 1), var(--body-sy, 1));
+  transition: transform 90ms ease-out;
+}
+
+.character[data-state="walking"] .rigBody,
+.character[data-state="running"] .rigBody,
+.character[data-state="climbing"] .rigBody,
+.character[data-state="jumping"] .rigBody,
+.character[data-state="landing"] .rigBody,
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-run-in-place"],
+    [data-activity="athlete-stretch"],
+    [data-activity="athlete-squats"],
+    [data-activity="gamer-groove"],
+    [data-activity="artist-paint"],
+    [data-activity="artist-doodle-star"],
+    [data-activity="artist-doodle-circle"],
+    [data-activity="artist-doodle-wave"],
+    [data-activity="artist-erase"],
+    [data-activity="chef-stir"]
+  )
+  .rigBody {
+  transition: none;
+}
+
+.character[data-state="climbing"] .armLeft,
+.character[data-state="climbing"] .armRight,
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-run-in-place"],
+    [data-activity="athlete-stretch"],
+    [data-activity="artist-paint"],
+    [data-activity="artist-doodle-star"],
+    [data-activity="artist-doodle-circle"],
+    [data-activity="artist-doodle-wave"],
+    [data-activity="artist-erase"],
+    [data-activity="chef-stir"]
+  )
+  .armLeft,
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-run-in-place"],
+    [data-activity="athlete-stretch"],
+    [data-activity="chef-stir"]
+  )
+  .armRight {
+  transition: none;
+}
+
+.character[data-state="climbing"] .groundShadow {
+  opacity: 0;
+}
+
+.sprout {
+  transform: rotate(var(--sprout-rot, 0deg));
+  transition: transform 220ms var(--mascot-spring);
+}
+
+.armLeft {
+  transform: rotate(var(--arm-l-rot, 0deg));
+  transition: transform 150ms ease-out;
+}
+
+.armRight {
+  transform: rotate(var(--arm-r-rot, 0deg));
+  transition: transform 150ms ease-out;
+}
+
+.legLeft {
+  transform: translate(var(--leg-l-x, 0px), var(--leg-l-y, 0px))
+    rotate(var(--leg-l-rot, 0deg));
+}
+
+.legRight {
+  transform: translate(var(--leg-r-x, 0px), var(--leg-r-y, 0px))
+    rotate(var(--leg-r-rot, 0deg));
+}
+
+.face {
+  transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+  transition: transform 110ms ease-out;
+}
+
+/* Eyelid Blinking */
+.eyesOpen {
+  transition: transform 75ms ease-in-out;
+}
+
+.character[data-blink="true"] .eyesOpen {
+  transform: scaleY(0.12);
+}
+
+/* Conditional Facial Expressions & Pose Parts */
+.eyesHappy,
+.eyesSleep,
+.mouthHappy,
+.mouthSurprised,
+.sittingLegs,
+.hangArms,
+.peekPaws,
+.sleepBubbles,
+.celebrateSparks,
+.athleteBottleGroup,
+.athleteSweatDrop,
+.gamerNotesGroup,
+.gamerAlertSparks,
+.artistSwish,
+.thinkerPageFlip,
+.thinkerQuill,
+.thinkerMathMarks,
+.thinkerEurekaGroup,
+.thinkerGlassesGlint,
+.thinkerMagnifierGroup,
+.thinkerFlaskGroup,
+.hackerLaptopGroup,
+.hackerCoffeeGroup,
+.hackerCubeGroup,
+.chefServePlatter,
+.chefBowlProp,
+.chefStirGroup {
+  display: none;
+}
+
+/* Hanging / Swinging ("bergelantung") on Hero Letters */
+.character[data-state="hanging"] .emeraldBodyOrigin,
+.character[data-state="hanging"] .twinBodyOrigin {
+  transform-origin: 60px 14px;
+  transition: none;
+}
+
+.character[data-state="hanging"] .twinBodyOrigin {
+  transform-origin: 66px 16.5px;
+}
+
+/* Prop toggles: Orange Gamer holds controller across gaming/calm/sitting states; Lime Thinker holds open book during reading/pondering/writing/sitting */
+.character[data-mascot-id="orange-gamer"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"],
+    [data-state="sitting"],
+    [data-state="surprised"]
+  )
+  .regularArms,
+.character[data-mascot-id="lime-thinker"]:is(
+    [data-activity="thinker-read"],
+    [data-activity="thinker-turn-page"],
+    [data-activity="thinker-ponder"],
+    [data-activity="thinker-write"],
+    [data-state="sitting"]
+  ):not(
+    [data-state="celebrating"],
+    [data-state="waving"],
+    [data-state="jumping"],
+    [data-state="walking"],
+    [data-state="running"]
+  )
+  .regularArms {
+  display: none;
+}
+
+.character[data-mascot-id="orange-gamer"]:not(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"],
+    [data-state="sitting"],
+    [data-state="surprised"]
+  )
+  .gamerControllerGroup,
+.character[data-mascot-id="lime-thinker"]:not(
+    [data-activity="thinker-read"],
+    [data-activity="thinker-turn-page"],
+    [data-activity="thinker-ponder"],
+    [data-activity="thinker-write"],
+    [data-state="sitting"]
+  )
+  .thinkerBookGroup,
+.character[data-mascot-id="lime-thinker"]:is(
+    [data-state="celebrating"],
+    [data-state="waving"],
+    [data-state="jumping"],
+    [data-state="walking"],
+    [data-state="running"]
+  )
+  .thinkerBookGroup {
+  display: none;
+}
+
+/* Activity-specific Props & Expressions */
+.character[data-activity="athlete-water-break"] .athleteBottleGroup {
+  display: inline;
+}
+
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-run-in-place"],
+    [data-activity="athlete-squats"],
+    [data-activity="athlete-water-break"]
+  )
+  .athleteSweatDrop {
+  display: inline;
+}
+
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-practice-hops"],
+    [data-activity="gamer-win"],
+    [data-activity="artist-celebrate"],
+    [data-activity="thinker-celebrate"],
+    [data-activity="hacker-celebrate"],
+    [data-activity="chef-celebrate"]
+  )
+  .mouthCalm {
+  display: none;
+}
+
+.character:is(
+    [data-activity="athlete-jacks"],
+    [data-activity="athlete-practice-hops"],
+    [data-activity="gamer-win"],
+    [data-activity="artist-celebrate"],
+    [data-activity="thinker-celebrate"],
+    [data-activity="hacker-celebrate"],
+    [data-activity="chef-celebrate"]
+  )
+  .mouthHappy {
+  display: inline;
+}
+
+.character[data-activity="gamer-groove"] .gamerNotesGroup {
+  display: inline;
+}
+
+.character[data-activity="gamer-lose"] .mouthCalm {
+  display: none;
+}
+
+.character[data-activity="gamer-lose"] .mouthSurprised {
+  display: inline;
+}
+
+.character:is([data-activity="gamer-surprise"], [data-activity="gamer-lose"])
+  .gamerAlertSparks {
+  display: inline;
+}
+
+.character:is(
+    [data-activity="artist-paint"],
+    [data-activity="artist-doodle-star"],
+    [data-activity="artist-doodle-circle"],
+    [data-activity="artist-doodle-wave"],
+    [data-activity="artist-erase"]
+  )
+  .artistSwish {
+  display: inline;
+}
+
+.character[data-activity="thinker-turn-page"] .thinkerPageFlip {
+  display: inline;
+}
+
+.character[data-activity="thinker-write"] .thinkerQuill {
+  display: inline;
+}
+
+.character[data-activity="thinker-ponder"] .thinkerMathMarks {
+  display: inline;
+}
+
+.character:is([data-activity="thinker-eureka"], [data-activity="thinker-celebrate"])
+  .thinkerEurekaGroup {
+  display: inline;
+}
+
+.character:is([data-activity="thinker-adjust-glasses"], [data-activity="thinker-eureka"])
+  .thinkerGlassesGlint {
+  display: inline;
+}
+
+.character[data-activity="thinker-magnify"] .thinkerMagnifierGroup {
+  display: inline;
+}
+
+.character[data-activity="thinker-experiment"] .thinkerFlaskGroup {
+  display: inline;
+}
+
+/* Black — The Hacker Props */
+.character[data-activity="hacker-laptop"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .standingLegs,
+.character[data-activity="hacker-laptop"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .regularArms {
+  display: none;
+}
+
+.character[data-activity="hacker-laptop"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .sittingLegs,
+.character[data-activity="hacker-laptop"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .hackerLaptopGroup {
+  display: inline;
+}
+
+.character[data-activity="hacker-laptop"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .hackerBodyOrigin {
+  transform: translateY(18px);
+}
+
+.character[data-activity="hacker-coffee"] .hackerCoffeeGroup {
+  display: inline;
+}
+
+.character[data-activity="hacker-cube"] .hackerCubeGroup {
+  display: inline;
+}
+
+/* The Chef Props */
+.character[data-activity="chef-prep"] .chefBowlProp {
+  display: inline;
+}
+
+.character[data-activity="chef-stir"] .chefStirGroup {
+  display: inline;
+}
+
+.character:is([data-activity="chef-stir"], [data-activity="chef-serve"]) .chefSpatulaProp,
+.character:is(
+    [data-state="walking"],
+    [data-state="jumping"],
+    [data-state="sitting"],
+    [data-state="sleeping"],
+    [data-state="peeking"]
+  )
+  .chefBowlProp,
+.character:is(
+    [data-state="walking"],
+    [data-state="jumping"],
+    [data-state="sitting"],
+    [data-state="sleeping"],
+    [data-state="peeking"]
+  )
+  .chefServePlatter,
+.character:is(
+    [data-state="walking"],
+    [data-state="jumping"],
+    [data-state="sitting"],
+    [data-state="sleeping"],
+    [data-state="peeking"]
+  )
+  .chefStirGroup {
+  display: none;
+}
+
+.character[data-activity="chef-serve"]:not(
+    [data-state="walking"],
+    [data-state="jumping"],
+    [data-state="sitting"],
+    [data-state="sleeping"],
+    [data-state="peeking"]
+  )
+  .chefServePlatter {
+  display: inline;
+}
+
+.character[data-state="hanging"] .regularArms,
+.character[data-state="hanging"] .groundShadow {
+  display: none;
+}
+
+.character[data-state="hanging"] .hangArms {
+  display: inline;
+}
+
+.character[data-state="hanging"] .legLeft,
+.character[data-state="hanging"] .legRight {
+  transition: none;
+}
+
+.character[data-state="hanging"] .mouthCalm {
+  display: none;
+}
+
+.character[data-state="hanging"] .mouthHappy {
+  display: inline;
+}
+
+/* Waving & Celebrating Face */
+.character[data-state="waving"] .eyesOpen,
+.character[data-state="celebrating"] .eyesOpen {
+  display: none;
+}
+
+.character[data-state="waving"] .eyesHappy,
+.character[data-state="celebrating"] .eyesHappy {
+  display: inline;
+}
+
+.character[data-state="waving"] .mouthCalm,
+.character[data-state="celebrating"] .mouthCalm,
+.character[data-state="jumping"] .mouthCalm,
+.character[data-state="running"] .mouthCalm {
+  display: none;
+}
+
+.character[data-state="waving"] .mouthHappy,
+.character[data-state="celebrating"] .mouthHappy,
+.character[data-state="jumping"] .mouthHappy,
+.character[data-state="running"] .mouthHappy {
+  display: inline;
+}
+
+/* Surprised Face */
+.character[data-state="surprised"] .mouthCalm {
+  display: none;
+}
+
+.character[data-state="surprised"] .mouthSurprised {
+  display: inline;
+}
+
+.character[data-state="surprised"] .eyesOpen {
+  transform: scale(1.16);
+}
+
+/* Sleeping Pose */
+.character[data-state="sleeping"] .eyesOpen,
+.character[data-state="sleeping"] .standingLegs {
+  display: none;
+}
+
+.character[data-state="sleeping"] .eyesSleep,
+.character[data-state="sleeping"] .sleepBubbles {
+  display: inline;
+}
+
+.character[data-state="sleeping"] .gamerBodyOrigin {
+  transform: translateY(23px) scale(1.03, 0.96);
+}
+
+.character[data-state="sleeping"] .twinBodyOrigin {
+  transform: translateY(21px) scale(1.03, 0.96);
+}
+
+.character[data-state="sleeping"] .limeBodyOrigin {
+  transform: translateY(19px) scale(1.03, 0.96);
+}
+
+.character[data-state="sleeping"] .hackerBodyOrigin,
+.character[data-state="sleeping"] .chefBodyOrigin {
+  transform: translateY(18px) scale(1.03, 0.96);
+}
+
+/* Sitting Pose with Dangling Legs over UI Edges */
+.character[data-state="sitting"] .standingLegs {
+  display: none;
+}
+
+.character[data-state="sitting"] .sittingLegs {
+  display: inline;
+}
+
+.character[data-state="sitting"] .gamerBodyOrigin {
+  transform: translateY(23px);
+}
+
+.character[data-state="sitting"] .twinBodyOrigin {
+  transform: translateY(21px);
+}
+
+.character[data-state="sitting"] .limeBodyOrigin {
+  transform: translateY(19px);
+}
+
+.character[data-state="sitting"] .hackerBodyOrigin,
+.character[data-state="sitting"] .chefBodyOrigin {
+  transform: translateY(18px);
+}
+
+.character[data-state="sitting"] .armLeft {
+  transform: rotate(10deg);
+}
+
+.character[data-state="sitting"] .armRight {
+  transform: rotate(-10deg);
+}
+
+/* Peeking Pose Behind Card / Search Edges */
+.character[data-state="peeking"] .stageClipPod {
+  clip-path: inset(-30px -30px 10px -30px);
+}
+
+.character[data-state="peeking"] .stageClipTwin,
+.character[data-state="peeking"] .stageClipLime,
+.character[data-state="peeking"] .stageClipEmerald,
+.character[data-state="peeking"] .stageClipHacker,
+.character[data-state="peeking"] .stageClipChef {
+  clip-path: inset(-30px -30px 10px -30px);
+}
+
+.character[data-state="peeking"] .standingLegs,
+.character[data-state="peeking"] .regularArms,
+.character[data-state="peeking"] .gamerControllerGroup,
+.character[data-state="peeking"] .thinkerBookGroup {
+  display: none;
+}
+
+.character[data-state="peeking"] .peekPaws {
+  display: inline;
+}
+
+.character[data-state="peeking"] .gamerBodyOrigin {
+  transform: translateY(88px);
+}
+
+.character[data-state="peeking"] .twinBodyOrigin {
+  transform: translateY(34px);
+}
+
+.character[data-state="peeking"] .limeBodyOrigin {
+  transform: translateY(58px);
+}
+
+.character[data-state="peeking"] .hackerBodyOrigin,
+.character[data-state="peeking"] .chefBodyOrigin {
+  transform: translateY(60px);
+}
+
+/* Airborne Jump Pose */
+.character[data-state="jumping"] .armLeft {
+  transform: rotate(52deg);
+}
+
+.character[data-state="jumping"] .armRight {
+  transform: rotate(-52deg);
+}
+
+.character[data-state="jumping"] .legLeft {
+  transform: translate(-2px, -6px) rotate(18deg);
+}
+
+.character[data-state="jumping"] .legRight {
+  transform: translate(2px, -6px) rotate(-18deg);
+}
+
+/* Celebrating & Surprised Limb Poses */
+.character[data-state="celebrating"] .celebrateSparks {
+  display: inline;
+}
+
+.character[data-state="celebrating"] .armLeft {
+  transform: rotate(125deg);
+}
+
+.character[data-state="celebrating"] .armRight {
+  transform: rotate(-125deg);
+}
+
+.character[data-state="surprised"] .armLeft {
+  transform: rotate(42deg);
+}
+
+.character[data-state="surprised"] .armRight {
+  transform: rotate(-42deg);
+}
+
+/* Waving Arm Pose */
+.character[data-state="waving"] .armRight {
+  transform: rotate(-122deg);
+}
+
+/* Opt-in Compositor Keyframes ONLY when motion is enabled and unpaused */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character:is(
+      [data-state="idle"],
+      [data-state="blinking"],
+      [data-state="looking"]
+    ):not(
+      [data-activity="athlete-jacks"],
+      [data-activity="athlete-run-in-place"],
+      [data-activity="athlete-stretch"],
+      [data-activity="athlete-squats"],
+      [data-activity="gamer-groove"],
+      [data-activity="gamer-lose"],
+      [data-activity="artist-paint"],
+      [data-activity="artist-doodle-star"],
+      [data-activity="artist-doodle-circle"],
+      [data-activity="artist-doodle-wave"],
+      [data-activity="artist-erase"],
+      [data-activity="artist-admire"],
+      [data-activity="hacker-laptop"],
+      [data-activity="chef-stir"]
+    )
+    .rigBody {
+    animation: mascotIdleBreathe 3.4s ease-in-out infinite;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="gamer-combo"]
+    .controllerBtnA {
+    animation: mascotBtnTap 240ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="gamer-combo"]
+    .controllerBtnB {
+    animation: mascotBtnTap 240ms ease-in-out 120ms infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="gamer-groove"]
+    .gamerNotesGroup {
+    animation: mascotFloatNote 900ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="thinker-turn-page"]
+    .thinkerPageFlip {
+    transform-origin: 66px 90px;
+    animation: mascotPageFlip 780ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="thinker-write"]
+    .thinkerQuill {
+    animation: mascotQuillWrite 420ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="thinker-ponder"]
+    .thinkerMathMarks {
+    animation: mascotFloatNote 1.3s ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character:is([data-activity="thinker-eureka"], [data-activity="thinker-celebrate"])
+    .thinkerEurekaGroup {
+    animation: mascotSparkPop 620ms ease-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="thinker-adjust-glasses"]
+    .thinkerGlassesGlint {
+    animation: mascotSparkPop 540ms ease-in-out infinite;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"] .character .artistSwish {
+    animation: mascotSparkPop 680ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="hacker-coffee"]
+    .hackerSteam {
+    animation: mascotSparkPop 980ms ease-in-out infinite;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="hacker-cube"]
+    .hackerCubeGroup {
+    animation: mascotFloatNote 850ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-activity="chef-stir"]
+    .chefWhisk {
+    transform-origin: 66px 93px;
+    animation: mascotChefStir 340ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character:is([data-state="idle"], [data-state="blinking"], [data-state="sitting"])
+    .sprout {
+    animation: mascotLeafSway 3.8s ease-in-out infinite;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="waving"]
+    .armRight {
+    animation: mascotWaveRight 460ms ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="celebrating"]
+    .rigBody {
+    animation: mascotCelebrateHop 540ms var(--mascot-bounce) 2;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="celebrating"]
+    .celebrateSparks {
+    animation: mascotSparkPop 540ms ease-out 2;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="surprised"]
+    .rigBody {
+    animation: mascotSurprisedPop 480ms var(--mascot-spring) 1;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character:is([data-state="sitting"], [data-activity="hacker-laptop"])
+    :is(
+      .dangleLeftPod,
+      .dangleLeftTwin,
+      .dangleLeftLime,
+      .dangleLeftHacker,
+      .dangleLeftChef
+    ) {
+    animation: mascotLegDangle 1.6s ease-in-out infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character:is([data-state="sitting"], [data-activity="hacker-laptop"])
+    :is(
+      .dangleRightPod,
+      .dangleRightTwin,
+      .dangleRightLime,
+      .dangleRightHacker,
+      .dangleRightChef
+    ) {
+    animation: mascotLegDangle 1.6s ease-in-out 0.8s infinite alternate;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="sleeping"]
+    .zSmall {
+    animation: mascotSleepFloat 2.8s ease-in-out infinite;
+  }
+
+  :is(.layer, .footerPortalLayer)[data-paused="false"]
+    .character[data-state="sleeping"]
+    .zLarge {
+    animation: mascotSleepFloat 2.8s ease-in-out 0.9s infinite;
+  }
+}
+
+@keyframes mascotIdleBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  50% {
+    transform: translateY(-1.2px) scale(0.992, 1.02);
+  }
+}
+
+@keyframes mascotLeafSway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes mascotWaveRight {
+  from {
+    transform: rotate(-108deg);
+  }
+
+  to {
+    transform: rotate(-142deg);
+  }
+}
+
+@keyframes mascotCelebrateHop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  35% {
+    transform: translateY(-10px) scale(0.94, 1.08);
+  }
+
+  70% {
+    transform: translateY(0) scale(1.08, 0.93);
+  }
+}
+
+@keyframes mascotSurprisedPop {
+  0% {
+    transform: translateY(2px) scale(1.1, 0.9);
+  }
+
+  40% {
+    transform: translateY(-7px) scale(0.94, 1.08);
+  }
+
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes mascotLegDangle {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mascotSleepFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.85);
+  }
+
+  35%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(3px, -7px) scale(1.04);
+  }
+}
+
+@keyframes mascotSparkPop {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mascotBtnTap {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-1.4px);
+  }
+}
+
+@keyframes mascotFloatNote {
+  from {
+    transform: translate(0, 1.5px) rotate(-4deg);
+  }
+
+  to {
+    transform: translate(1px, -3px) rotate(5deg);
+  }
+}
+
+@keyframes mascotPageFlip {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(-0.85);
+  }
+}
+
+@keyframes mascotQuillWrite {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(2.5px, 2px);
+  }
+}
+
+@keyframes mascotChefStir {
+  from {
+    transform: rotate(-16deg);
+  }
+
+  to {
+    transform: rotate(22deg);
+  }
+}
+
+/* Accessible Pause / Hide Mascots Control Pill (WCAG 2.2.2) */
+.controlsAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-sm);
+  pointer-events: auto;
+  opacity: 0.28;
+  transition:
+    opacity 180ms ease,
+    background-color 180ms ease;
+}
+
+.controlsAnchor:hover,
+.controlsAnchor:focus-within {
+  opacity: 1;
+  background: var(--surface);
+}
+
+.controlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.controlBtn:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.controlBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.controlLabel {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .controlLabel {
+    display: none;
+  }
+
+  .controlBtn {
+    padding-inline: 6px;
+  }
+}
+
+.footerPeek {
+  position: absolute;
+  inset-block-start: -23px;
+  inset-inline-end: clamp(32px, 9vw, 136px);
+  width: 60px;
+  height: 38px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.footerCharacter {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  width: 60px;
+  height: 70px;
+  will-change: auto;
+}
+
+@media (max-width: 1000px) {
+  .footerPeek {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footerPeek[data-seen="true"][data-paused="false"] .footerCharacter {
+    animation: footer-peek 1.4s ease-out both;
+  }
+
+  .footerPeek[data-seen="true"][data-paused="false"] .face {
+    animation: footer-glance 1.15s ease-in-out 2s;
+  }
+}
+
+@keyframes footer-peek {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes footer-glance {
+  40%,
+  65% {
+    transform: translate(-3px, 2px);
+  }
+}

@@ -78,8 +78,12 @@ export function ApplicationFormModal({
     editingApp?.priority ?? "medium"
   );
   const [recruiterName, setRecruiterName] = useState(editingApp?.recruiterName ?? "");
-  const [recruiterContact, setRecruiterContact] = useState(editingApp?.recruiterContact ?? "");
-  const [nextFollowUpDate, setNextFollowUpDate] = useState(editingApp?.nextFollowUpDate ?? "");
+  const [recruiterContact, setRecruiterContact] = useState(
+    editingApp?.recruiterContact ?? ""
+  );
+  const [nextFollowUpDate, setNextFollowUpDate] = useState(
+    editingApp?.nextFollowUpDate ?? ""
+  );
   const [tagsText, setTagsText] = useState((editingApp?.tags ?? []).join(", "));
   const [resumeRef, setResumeRef] = useState(editingApp?.resumeRef ?? "");
   const [portfolioText, setPortfolioText] = useState(
@@ -267,7 +271,7 @@ export function ApplicationFormModal({
                   value={employmentType}
                   onChange={(val) => setEmploymentType(val as EmploymentType | "")}
                   options={[
-                    { value: "", label: "—" },
+                    { value: "", label: "-" },
                     ...EMPLOYMENT_TYPES.map((t) => ({
                       value: t,
                       label: copy.employmentTypes[t],
@@ -283,7 +287,7 @@ export function ApplicationFormModal({
                   value={workArrangement}
                   onChange={(val) => setWorkArrangement(val as WorkArrangement | "")}
                   options={[
-                    { value: "", label: "—" },
+                    { value: "", label: "-" },
                     ...WORK_ARRANGEMENTS.map((w) => ({
                       value: w,
                       label: copy.workArrangements[w],
@@ -307,7 +311,7 @@ export function ApplicationFormModal({
                   value={source}
                   onChange={(val) => setSource(val as ApplicationSource | "")}
                   options={[
-                    { value: "", label: "—" },
+                    { value: "", label: "-" },
                     ...APPLICATION_SOURCES.map((s) => ({
                       value: s,
                       label: copy.sources[s],

@@ -1,11 +1,13 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { TextField } from "@/components/ui/text-field";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { NumberInput } from "@/components/ui/number-input";
 import { TimePicker } from "@/components/ui/time-picker";
 import { useI18n } from "@/lib/i18n/context";
 import shared from "@/styles/shared/toolkit.module.css";
@@ -38,6 +40,7 @@ export function HabitEditor({
   onCancel: () => void;
 }) {
   const { locale } = useI18n();
+  const appearanceId = useId();
   const [fields, setFields] = useState(habit);
   const initial = latestPlan(habit);
   const [plan, setPlan] = useState(initial);
@@ -120,14 +123,37 @@ export function HabitEditor({
     }
     onSave({ ...fields, name: checked.data.name }, checked.data.plans[0]);
   }
+  const SelectedIcon = habitIcons[fields.icon];
   return (
-    <form className={shared.panel} onSubmit={save} aria-label={t.habitEditor}>
+    <form
+      className={`${shared.panel} ${styles.editorForm}`}
+      onSubmit={save}
+      aria-label={t.habitEditor}
+      onInvalidCapture={(event) => {
+        const disclosure = (event.target as HTMLElement).closest("details");
+        if (disclosure) disclosure.open = true;
+      }}
+    >
       <div className={styles.heading}>
-        <h2>{habit.name ? t.habitSettings : t.newHabit}</h2>
-        <ActionButton onClick={onCancel}>{t.cancel}</ActionButton>
+        <div className={styles.detailHeroTitle}>
+          <span className={styles.habitIcon} data-color={fields.color} aria-hidden="true">
+            <SelectedIcon size={20} />
+          </span>
+          <div className={styles.detailTitleStack}>
+            {habit.name && (
+              <small className={styles.editorEyebrow}>{t.habitSettings}</small>
+            )}
+            <h2>{habit.name ? fields.name || habit.name : t.newHabit}</h2>
+          </div>
+        </div>
+        <ActionButton variant="ghost" onClick={onCancel}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t.cancel}
+        </ActionButton>
       </div>
       <div className={styles.fields}>
         <TextField
+          variant="basic"
           required
           maxLength={70}
           value={fields.name}
@@ -135,54 +161,33 @@ export function HabitEditor({
           label={t.habitName}
           fieldClassName={shared.field}
         />
-        <label className={shared.field}>
-          {t.category}
-          <TextField
-            list="habit-categories"
-            maxLength={70}
-            value={fields.category}
-            placeholder={t.customCategory}
-            onChange={(e) => detail("category", e.target.value)}
-            standalone
-            aria-label={t.customCategory}
+        <div className={styles.habitTypeField}>
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            label={t.habitType}
+            value={metric}
+            options={[
+              { value: "binary", label: t.yesNo },
+              { value: "quantity", label: t.quantity },
+              { value: "duration", label: t.duration },
+              { value: "frequency", label: t.habitTypes.daysGoal },
+              { value: "limit", label: t.habitTypes.limit },
+              { value: "avoidance", label: t.avoidance },
+            ]}
+            onChange={(value) => changeMetric(value as Plan["metric"]["kind"])}
           />
-          <datalist id="habit-categories">
-            {categoryIds.map((id) => (
-              <option key={id} value={id}>
-                {categoryLabel(id, t)}
-              </option>
-            ))}
-          </datalist>
-        </label>
-        <TextField
-          maxLength={400}
-          value={fields.description}
-          onChange={(e) => detail("description", e.target.value)}
-          label={t.description}
-          fieldClassName={shared.field}
-        />
-        <TextField
-          maxLength={70}
-          value={fields.routine}
-          onChange={(e) => detail("routine", e.target.value)}
-          label={t.routine}
-          fieldClassName={shared.field}
-        />
+          <div className={styles.habitTypeExamples}>
+            <p>
+              <strong>{t.habitTypes.daysGoal}</strong> · {t.habitTypes.daysGoalExample}
+            </p>
+            <p>
+              <strong>{t.habitTypes.limit}</strong> · {t.habitTypes.limitExample}
+            </p>
+          </div>
+        </div>
         <CustomSelect
-          layout="stacked"
-          label={t.habitType}
-          value={metric}
-          options={[
-            { value: "binary", label: t.yesNo },
-            { value: "quantity", label: t.quantity },
-            { value: "duration", label: t.duration },
-            { value: "frequency", label: t.flexibleFrequency },
-            { value: "limit", label: t.maximumLimit },
-            { value: "avoidance", label: t.avoidance },
-          ]}
-          onChange={(value) => changeMetric(value as Plan["metric"]["kind"])}
-        />
-        <CustomSelect
+          variant="basic"
           layout="stacked"
           label={t.schedule}
           value={scheduling}
@@ -208,8 +213,13 @@ export function HabitEditor({
         />
         {isFrequency && (
           <label className={shared.field}>
-            {t.daysPerPeriod}
-            <NumberInput
+            {scheduling === "weekly"
+              ? t.habitTypes.daysPerWeek
+              : t.habitTypes.daysPerMonth}
+            <TextField
+              variant="basic"
+              standalone
+              type="number"
               required
               min={1}
               max={scheduling === "weekly" ? 7 : 31}
@@ -221,7 +231,10 @@ export function HabitEditor({
         {scheduling === "interval" && (
           <label className={shared.field}>
             {t.repeatEveryNDays}
-            <NumberInput
+            <TextField
+              variant="basic"
+              standalone
+              type="number"
               required
               min={2}
               max={365}
@@ -235,9 +248,12 @@ export function HabitEditor({
             {metric === "duration"
               ? t.targetMinutes
               : metric === "limit"
-                ? t.maximum
+                ? t.habitTypes.limitAmount
                 : t.target}
-            <NumberInput
+            <TextField
+              variant="basic"
+              standalone
+              type="number"
               required
               min={metric === "limit" ? 0 : 0.001}
               max={100000000}
@@ -249,6 +265,7 @@ export function HabitEditor({
         )}
         {(metric === "quantity" || metric === "limit") && (
           <TextField
+            variant="basic"
             required
             maxLength={24}
             value={unit}
@@ -258,48 +275,13 @@ export function HabitEditor({
           />
         )}
         <DatePicker
+          variant="basic"
           label={t.startDate}
           min={firstDay}
           max={lastDay}
           required
           value={plan.start}
           onChange={(start) => setPlan((p) => ({ ...p, start }))}
-        />
-        <DatePicker
-          label={t.endDate}
-          min={plan.start}
-          max={lastDay}
-          value={plan.end}
-          onChange={(end) => setPlan((p) => ({ ...p, end }))}
-        />
-        <CustomSelect
-          layout="stacked"
-          label={t.timeOfDay}
-          value={plan.period}
-          options={Object.entries(dayPeriods(t)).map(([value, label]) => ({
-            value,
-            label,
-          }))}
-          onChange={(value) =>
-            setPlan((p) => ({ ...p, period: value as Plan["period"] }))
-          }
-        />
-        <TimePicker
-          label={t.preferredTime}
-          value={plan.time}
-          onChange={(time) => setPlan((p) => ({ ...p, time }))}
-        />
-        <TimePicker
-          label={t.reminderWhileOpen}
-          value={fields.reminder}
-          onChange={(value) => detail("reminder", value)}
-        />
-        <TextField
-          maxLength={180}
-          value={fields.cue}
-          onChange={(e) => detail("cue", e.target.value)}
-          label={t.habitCueOptional}
-          fieldClassName={shared.field}
         />
       </div>
       {plan.schedule.kind === "days" && (
@@ -353,6 +335,7 @@ export function HabitEditor({
         <fieldset className={styles.options}>
           <legend>{t.specificDates}</legend>
           <DatePicker
+            variant="basic"
             label={t.addADate}
             min={plan.start}
             max={plan.end || lastDay}
@@ -401,49 +384,152 @@ export function HabitEditor({
           ))}
         </fieldset>
       )}
-      <fieldset className={styles.options}>
-        <legend>{t.icon}</legend>
-        {icons.map((icon) => {
-          const Icon = habitIcons[icon];
-          return (
-            <ActionButton
-              key={icon}
-              iconOnly
-              title={icon}
-              aria-pressed={fields.icon === icon}
-              onClick={() => detail("icon", icon)}
-            >
-              <Icon size={18} />
-            </ActionButton>
-          );
-        })}
-      </fieldset>
-      <fieldset className={styles.options}>
-        <legend>{t.color}</legend>
-        {colors.map((color) => (
-          <ActionButton
-            key={color}
-            aria-pressed={fields.color === color}
-            onClick={() => detail("color", color)}
+      <Accordion
+        title={t.habitOptions}
+        className={styles.sectionAccordion}
+        open={habit.name ? true : undefined}
+      >
+        <div className={styles.fields}>
+          <label className={shared.field}>
+            {t.category}
+            <TextField
+              variant="basic"
+              list="habit-categories"
+              maxLength={70}
+              value={fields.category}
+              placeholder={t.customCategory}
+              onChange={(e) => detail("category", e.target.value)}
+              standalone
+              aria-label={t.customCategory}
+            />
+            <datalist id="habit-categories">
+              {categoryIds.map((id) => (
+                <option key={id} value={id}>
+                  {categoryLabel(id, t)}
+                </option>
+              ))}
+            </datalist>
+          </label>
+          <TextField
+            variant="basic"
+            maxLength={400}
+            value={fields.description}
+            onChange={(e) => detail("description", e.target.value)}
+            label={t.description}
+            fieldClassName={shared.field}
+          />
+          <TextField
+            variant="basic"
+            maxLength={70}
+            value={fields.routine}
+            onChange={(e) => detail("routine", e.target.value)}
+            label={t.routine}
+            fieldClassName={shared.field}
+          />
+          <DatePicker
+            variant="basic"
+            label={t.endDate}
+            min={plan.start}
+            max={lastDay}
+            value={plan.end}
+            onChange={(end) => setPlan((p) => ({ ...p, end }))}
+          />
+          <CustomSelect
+            variant="basic"
+            layout="stacked"
+            label={t.timeOfDay}
+            value={plan.period}
+            options={Object.entries(dayPeriods(t)).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+            onChange={(value) =>
+              setPlan((p) => ({ ...p, period: value as Plan["period"] }))
+            }
+          />
+          <TimePicker
+            variant="basic"
+            label={t.preferredTime}
+            value={plan.time}
+            onChange={(time) => setPlan((p) => ({ ...p, time }))}
+          />
+          <TimePicker
+            variant="basic"
+            label={t.reminderWhileOpen}
+            value={fields.reminder}
+            onChange={(value) => detail("reminder", value)}
+          />
+          <TextField
+            variant="basic"
+            maxLength={180}
+            value={fields.cue}
+            onChange={(e) => detail("cue", e.target.value)}
+            label={t.habitCueOptional}
+            fieldClassName={shared.field}
+          />
+        </div>
+        <div className={styles.appearance}>
+          <div
+            className={styles.appearanceGroup}
+            role="group"
+            aria-labelledby={`${appearanceId}-icon`}
           >
-            <span className={styles.swatch} data-color={color} />
-            {t.colors[color]}
-          </ActionButton>
-        ))}
-      </fieldset>
-      <p className={shared.hint}>
-        {t.scheduleChangeEffectiveDate.replace("{date}", () => String(today))}
-      </p>
-      {error && (
-        <p role="alert" className={shared.error}>
-          {error}
+            <span id={`${appearanceId}-icon`} className={styles.appearanceLabel}>
+              {t.icon}
+            </span>
+            <div className={styles.appearanceOptions}>
+              {icons.map((icon) => {
+                const Icon = habitIcons[icon];
+                return (
+                  <ActionButton
+                    key={icon}
+                    iconOnly
+                    title={t.iconNames[icon]}
+                    aria-pressed={fields.icon === icon}
+                    onClick={() => detail("icon", icon)}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                  </ActionButton>
+                );
+              })}
+            </div>
+          </div>
+          <div
+            className={styles.appearanceGroup}
+            role="group"
+            aria-labelledby={`${appearanceId}-color`}
+          >
+            <span id={`${appearanceId}-color`} className={styles.appearanceLabel}>
+              {t.color}
+            </span>
+            <div className={styles.appearanceOptions}>
+              {colors.map((color) => (
+                <ActionButton
+                  key={color}
+                  aria-pressed={fields.color === color}
+                  onClick={() => detail("color", color)}
+                >
+                  <span className={styles.swatch} data-color={color} aria-hidden="true" />
+                  {t.colors[color]}
+                </ActionButton>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Accordion>
+      <div className={styles.editorFooter}>
+        <p className={shared.hint}>
+          {t.scheduleChangeEffectiveDate.replace("{date}", () => today)}
         </p>
-      )}
-      <div className={styles.actions}>
         <ActionButton type="submit" variant="primary">
           {t.saveHabit}
         </ActionButton>
       </div>
+      {error && (
+        <Alert variant="error" className={styles.editorError}>
+          {error}
+        </Alert>
+      )}
     </form>
   );
 }

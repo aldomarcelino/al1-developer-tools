@@ -90,14 +90,22 @@ export async function prepareImageDocument(
 
     let quality = 0.92;
     let blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Encode failed"))), mime, quality)
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("Encode failed"))),
+        mime,
+        quality
+      )
     );
 
     if (fmt === "jpg" && options.targetMaxBytes) {
       while (blob.size > options.targetMaxBytes && quality > 0.45) {
         quality -= 0.12;
         blob = await new Promise<Blob>((resolve, reject) =>
-          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Encode failed"))), mime, quality)
+          canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error("Encode failed"))),
+            mime,
+            quality
+          )
         );
       }
     }
@@ -140,9 +148,8 @@ export async function buildSubmissionZip(
     onlyReadyIds?: Set<string>;
   }
 ): Promise<Blob> {
-  const { BlobWriter, TextReader, Uint8ArrayReader, ZipWriter } = await import(
-    "@zip.js/zip.js"
-  );
+  const { BlobWriter, TextReader, Uint8ArrayReader, ZipWriter } =
+    await import("@zip.js/zip.js");
   const writer = new ZipWriter(new BlobWriter("application/zip"));
   const docsById = new Map(project.documents.map((d) => [d.id, d]));
   const prefix = options?.folderName ? `${options.folderName.replace(/\/+$/, "")}/` : "";

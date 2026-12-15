@@ -1,0 +1,282 @@
+{
+  "title": "Interview Preparation Studio",
+  "subtitle": "Prepare structured answers, practice with timed mock interviews, research companies, and track your readiness privately on your device.",
+  "landing": {
+    "start": "Start preparing",
+    "resume": "Continue preparation",
+    "trySample": "Try sample interview",
+    "previewTitle": "Mock Interview Room",
+    "previewBadge": "STAR Builder + Mock",
+    "previewQuestion": "Tell me about a challenging technical or team problem you solved.",
+    "previewTimer": "01:45 / 02:00",
+    "starPrompts": {
+      "S": "Context: Mobile checkout load time jumped to 4.8s right before a release.",
+      "T": "Goal: Reduce LCP below 2.5s without changing backend APIs.",
+      "A": "Action: Profiled bundle splits, deferred heavy scripts, and stabilized layout.",
+      "R": "Result: Cut LCP by 38% and improved mobile completion by 11%."
+    },
+    "highlights": [
+      "200+ curated questions & JD matching",
+      "STAR, CAR, PREP & PATO answer builder",
+      "Optional local audio/video mock studio"
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faqs": [
+      {
+        "question": "Is my interview data, job description, or video recording sent to a server?",
+        "answer": "No. Your projects, answers, stories, and optional audio/video recordings are stored locally in your browser (IndexedDB/localStorage). Clearing browser data removes local records, so export a JSON backup periodically."
+      },
+      {
+        "question": "Does this tool use AI to score my facial expressions or employability?",
+        "answer": "No. All job description keyword extraction, answer checks, and preparation completion indicators use transparent rule-based logic. We never score facial expressions, accents, or hiring probability."
+      },
+      {
+        "question": "Can I practice without a camera or microphone?",
+        "answer": "Yes. Every mock interview mode supports text-only practice, and audio or video recording is strictly optional and only requested when you explicitly start a media check."
+      },
+      {
+        "question": "Can I import a job application from Job Application Tracker?",
+        "answer": "Yes. If you already have applications saved in Ramupod's Job Application Tracker in this browser, you can import the company, role, notes, and interview date in one click."
+      }
+    ]
+  },
+  "back": "Back",
+  "tabs": {
+    "overview": "Overview",
+    "questions": "Question Bank",
+    "workshop": "Answer Workshop",
+    "mock": "Mock Interview",
+    "research": "Company Research",
+    "progress": "Progress & Review"
+  },
+  "actions": {
+    "newProject": "New project",
+    "importTracker": "Import from Job Tracker",
+    "continuePrep": "Continue preparation",
+    "startMock": "Start mock interview",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "add": "Add",
+    "exportPdfPack": "Preparation Pack (PDF)",
+    "exportCheatSheet": "Cheat Sheet (PDF)",
+    "exportMarkdown": "Answers (Markdown)",
+    "exportCsv": "Practice History (CSV)",
+    "exportJson": "Backup (JSON)",
+    "importJson": "Import JSON",
+    "clearRecordings": "Clear all recordings"
+  },
+  "setup": {
+    "modalTitle": "Interview Preparation Project",
+    "companyName": "Company name",
+    "jobTitle": "Job title",
+    "jobDescription": "Job description (optional, used for rule-based question recommendations)",
+    "interviewDate": "Interview date & time",
+    "language": "Interview language",
+    "experienceLevel": "Experience level",
+    "interviewType": "Interview type",
+    "interviewFormat": "Interview format",
+    "interviewStage": "Interview stage",
+    "notes": "Personal notes",
+    "placeholders": {
+      "companyName": "e.g. Acme Studio",
+      "jobTitle": "e.g. Frontend Developer",
+      "interviewStage": "e.g. HR Screening, Technical Round",
+      "jobDescription": "Paste key responsibilities, required skills, and qualifications...",
+      "notes": "Reminders, recruiter contact, or focus areas..."
+    },
+    "analyzeJd": "Analyze JD",
+    "jdSignalsTitle": "Rule-based JD signals",
+    "noJdSignals": "Paste a job description to extract skills, keywords, and recommended questions.",
+    "importTrackerTitle": "Import from Job Application Tracker",
+    "noTrackerApps": "No saved applications found in Job Application Tracker on this browser."
+  },
+  "levels": {
+    "internship": "Internship",
+    "fresh_graduate": "Fresh graduate",
+    "entry": "Entry-level",
+    "mid": "Mid-level",
+    "senior": "Senior",
+    "lead": "Lead / Manager",
+    "career_switcher": "Career switcher"
+  },
+  "types": {
+    "hr_screening": "HR screening",
+    "behavioral": "Behavioral",
+    "technical": "Technical",
+    "hiring_manager": "Hiring manager",
+    "case_study": "Case study",
+    "leadership": "Leadership",
+    "final": "Final interview"
+  },
+  "formats": {
+    "online_video": "Online video call",
+    "phone": "Phone interview",
+    "onsite": "On-site interview",
+    "panel": "Panel interview",
+    "recorded": "Recorded interview"
+  },
+  "roles": {
+    "general": "General & HR",
+    "behavioral": "Behavioral",
+    "software_engineering": "Software Engineering",
+    "frontend": "Frontend Development",
+    "backend": "Backend Development",
+    "ui_ux": "UI/UX Design",
+    "product_management": "Product Management",
+    "data_analysis": "Data Analysis",
+    "marketing": "Marketing",
+    "sales": "Sales",
+    "finance": "Finance & Accounting",
+    "hr": "Human Resources",
+    "customer_service": "Customer Service",
+    "operations": "Operations",
+    "admin": "Administration",
+    "internship": "Internship & Fresh Grad"
+  },
+  "competencies": {
+    "leadership": "Leadership",
+    "teamwork": "Teamwork",
+    "conflict_resolution": "Conflict resolution",
+    "ownership": "Ownership",
+    "communication": "Communication",
+    "problem_solving": "Problem-solving",
+    "adaptability": "Adaptability",
+    "technical_expertise": "Technical expertise",
+    "learning_from_failure": "Learning from failure"
+  },
+  "frameworks": {
+    "star": "STAR (Situation, Task, Action, Result)",
+    "car": "CAR (Challenge, Action, Result)",
+    "ppf": "Present – Past – Future",
+    "prep": "PREP (Point, Reason, Example, Point)",
+    "pato": "Problem – Approach – Trade-off – Outcome",
+    "freeform": "Free-form answer"
+  },
+  "overview": {
+    "countdown": "Interview countdown",
+    "dateNotSet": "Date not set",
+    "today": "Interview today",
+    "passed": "Interview date passed",
+    "daysLeft": "{count} days left",
+    "readinessTitle": "Preparation Completion",
+    "readinessNote": "Measures completed preparation activities (not employability or hiring probability).",
+    "nextAction": "Recommended next steps",
+    "roadmapTitle": "Preparation Roadmap",
+    "checklistTitle": "Interview Day Checklist",
+    "plannerTitle": "Preparation Schedule",
+    "generatePlan": "Generate schedule",
+    "addCustomChecklist": "Add checklist item...",
+    "stats": {
+      "practiced": "Questions practiced",
+      "answered": "Answers prepared",
+      "mocks": "Mocks completed",
+      "stories": "Stories prepared"
+    },
+    "roadmapSteps": {
+      "understand_role": "Understand the Role & JD",
+      "research_company": "Research the Company",
+      "prepare_core": "Prepare Core Answers",
+      "practice_behavioral": "Practice Behavioral Questions",
+      "practice_role": "Practice Role-Specific Questions",
+      "complete_mock": "Complete Mock Interview",
+      "final_checklist": "Final Interview Checklist"
+    }
+  },
+  "questions": {
+    "searchPlaceholder": "Search 200+ questions...",
+    "allCategories": "All categories",
+    "allDifficulties": "All difficulties",
+    "allStatuses": "All statuses",
+    "recommendedOnly": "JD recommended",
+    "bookmarkedOnly": "Bookmarked",
+    "randomQuestion": "Random question",
+    "practiceWeak": "Practice weak areas",
+    "addCustom": "Add custom question",
+    "buildAnswer": "Build answer",
+    "practiceNow": "Practice",
+    "intent": "Interviewer intent",
+    "structure": "Suggested structure",
+    "keyPoints": "Key points to cover",
+    "commonMistakes": "Common mistakes",
+    "sampleAnswer": "Illustrative answer",
+    "followUps": "Possible follow-up questions",
+    "confidence": "Confidence",
+    "emptyTitle": "No matching questions",
+    "emptyDesc": "Try adjusting your search or category filters."
+  },
+  "workshop": {
+    "tabBuilder": "Answer Builder",
+    "tabStories": "Personal Story Bank",
+    "selectQuestion": "Select a question to draft",
+    "targetDuration": "Target duration",
+    "speakingRate": "Speaking pace (WPM)",
+    "wordCount": "{count} words",
+    "estSpeakingTime": "~{seconds}s speaking time",
+    "combinedPreview": "Combined answer preview",
+    "qualityChecks": "Deterministic writing checks",
+    "linkedStories": "Linked personal stories",
+    "storyMatrixTitle": "Competency Coverage Matrix",
+    "storyMatrixDesc": "Prepare authentic stories across competencies instead of memorizing scripts.",
+    "addStory": "New story",
+    "noStoriesTitle": "No personal stories yet",
+    "noStoriesDesc": "Create your first experience card to reuse across behavioral questions."
+  },
+  "mock": {
+    "setupTitle": "Mock Interview Room",
+    "presets": "Quick presets",
+    "mode": "Practice mode",
+    "modes": {
+      "guided": "Guided Practice (guidance visible, unlimited retries)",
+      "realistic": "Realistic Interview (timed, guidance hidden)",
+      "weak_areas": "Weak Areas Focus (low-confidence & incomplete)"
+    },
+    "recordingMode": "Recording preference",
+    "recModes": {
+      "text": "Text-only practice",
+      "audio": "Audio recording",
+      "video": "Video + Audio recording"
+    },
+    "checkDevices": "Check camera & microphone",
+    "devicePrivacyNote": "Camera and microphone are only accessed when you click above. All recordings stay locally in your browser.",
+    "mirrorPreview": "Mirror preview",
+    "startSession": "Start mock session",
+    "startAnswering": "Start answering",
+    "stopAnswering": "Finish answer",
+    "nextQuestion": "Next question",
+    "finishSession": "Finish session",
+    "pauseSession": "Pause / Exit",
+    "showFollowUp": "Ask rule-based follow-up",
+    "speechNote": "Optional browser speech recognition (availability and external service usage depend on your browser). Metrics below are approximate.",
+    "reviewTitle": "Session Review & Recordings",
+    "playRecording": "Replay recording",
+    "downloadRecording": "Download recording",
+    "deleteRecording": "Delete recording"
+  },
+  "research": {
+    "tabCompany": "Company & Role Notebook",
+    "tabInterviewerQ": "Questions to Ask Interviewer",
+    "companyOverview": "Company overview",
+    "roleResearch": "Role research",
+    "interviewerResearch": "Interviewer research",
+    "whyCompany": "Why this company?",
+    "shortlist": "Shortlist",
+    "answered": "Answered",
+    "addCustomQ": "Add question for interviewer..."
+  },
+  "progress": {
+    "historyTitle": "Practice History",
+    "reflectionTitle": "Post-Interview Reflection",
+    "exportTitle": "Exports & Local Storage",
+    "storageNote": "Data and recordings stay on this device. Clearing browser data removes local projects.",
+    "addUnexpectedToBank": "Add unexpected questions to Question Bank",
+    "noHistoryTitle": "No practice sessions yet",
+    "noHistoryDesc": "Complete a mock interview session to track duration, confidence, and recordings."
+  }
+}

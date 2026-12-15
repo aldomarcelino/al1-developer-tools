@@ -8,7 +8,6 @@ import {
   Download,
   Eraser,
   FileSpreadsheet,
-  Sparkles,
   TableProperties,
   Trash2,
   Undo2,
@@ -130,7 +129,7 @@ export function CsvJsonWorkspace() {
   );
 
   const handleStudioFiles = useCallback(
-    async (files: File[]) => {
+    async (files: File[], forcedDelimiter?: Delimiter) => {
       const file = files[0];
       if (!file) return;
       const id = ++readingRef.current;
@@ -142,7 +141,7 @@ export function CsvJsonWorkspace() {
         }
         const text = await file.text();
         if (id !== readingRef.current) return;
-        await loadCsvText(text, file.name);
+        await loadCsvText(text, file.name, forcedDelimiter);
       } catch (err) {
         if (id !== readingRef.current) return;
         const msg = err instanceof Error ? err.message : copy.fileTooLarge;
@@ -188,12 +187,7 @@ export function CsvJsonWorkspace() {
       void handleJsonFiles(source);
     } else {
       setMode("csv-studio");
-      const forcedDelimiter = routeMode === "tsv-to-json" ? "\t" : undefined;
-      void handleStudioFiles([source]).then(() => {
-        if (forcedDelimiter && rawCsv) {
-          void loadCsvText(rawCsv, source.name, forcedDelimiter);
-        }
-      });
+      void handleStudioFiles([source], routeMode === "tsv-to-json" ? "\t" : undefined);
     }
   });
 
@@ -346,14 +340,14 @@ export function CsvJsonWorkspace() {
                 accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
                 buttonLabel={copy.chooseFile}
                 loading={loading}
-                onFiles={handleStudioFiles}
+                onFiles={(files) => void handleStudioFiles(files)}
                 actions={
                   <ActionButton
                     variant="secondary"
                     disabled={loading}
                     onClick={() => void loadCsvText(csvSample, "sample.csv")}
                   >
-                    <Sparkles size={15} />
+                    <FileSpreadsheet size={15} />
                     {copy.tryExample}
                   </ActionButton>
                 }
@@ -574,7 +568,7 @@ export function CsvJsonWorkspace() {
                   setError("");
                 }}
               >
-                <Sparkles size={15} />
+                <FileSpreadsheet size={15} />
                 {copy.tryExample}
               </ActionButton>
             </div>

@@ -16,10 +16,11 @@ import styles from "../styles.module.css";
 
 interface ScheduleDesignerProps {
   schedule: ScheduleDocument;
+  onReset: () => void;
   onUpdateSchedule: (updater: (prev: ScheduleDocument) => ScheduleDocument) => void;
 }
 
-export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesignerProps) {
+export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: ScheduleDesignerProps) {
   const { t } = useI18n();
   const des = t.classScheduleMaker.designer;
   const wd = t.classScheduleMaker.weekdays;
@@ -91,7 +92,10 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
           <ActionButton
             size="sm"
             variant="ghost"
-            onClick={() => updateDesign(createDefaultDesign())}
+            onClick={() => {
+              updateDesign(createDefaultDesign());
+              onReset();
+            }}
           >
             <RotateCcw size={14} /> {des.resetStyle}
           </ActionButton>
@@ -102,23 +106,24 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
           <div className={styles.templateGrid}>
             {SCHEDULE_TEMPLATES.map((tpl) => {
               const active = design.templateId === tpl.id;
+              const copy = des.templates[tpl.id];
               return (
-                <button
+                <ActionButton
                   key={tpl.id}
-                  type="button"
+                  aria-pressed={active}
                   onClick={() => applyTemplate(tpl.id)}
                   className={`${styles.templateCard} ${active ? styles.templateCardActive : ""}`}
                 >
-                  <div className={styles.paletteDots}>
-                    {tpl.palette.slice(0, 4).map((hex) => (
+                  <span className={styles.paletteDots} aria-hidden="true">
+                    {[...new Set(tpl.palette)].slice(0, 4).map((hex) => (
                       <span key={hex} className={styles.paletteDot} style={{ background: hex }} />
                     ))}
-                  </div>
-                  <strong style={{ fontSize: "12.5px", color: "var(--text)" }}>{tpl.name}</strong>
-                  <span style={{ fontSize: "11px", color: "var(--muted)", lineHeight: 1.3 }}>
-                    {tpl.tagline}
                   </span>
-                </button>
+                  <strong style={{ fontSize: "12.5px", color: "var(--text)" }}>{copy.name}</strong>
+                  <span style={{ fontSize: "11px", color: "var(--muted)", lineHeight: 1.3 }}>
+                    {copy.tagline}
+                  </span>
+                </ActionButton>
               );
             })}
           </div>
@@ -127,6 +132,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
         <div className={styles.grid2}>
           <div className={styles.field}>
             <TextField
+              variant="basic"
               id="des-title"
               className={styles.input}
               placeholder={settings.name}
@@ -137,6 +143,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
           </div>
           <div className={styles.field}>
             <TextField
+              variant="basic"
               id="des-sub"
               className={styles.input}
               placeholder={settings.semester || des.subtitlePlaceholder}
@@ -150,7 +157,9 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
         <div className={styles.grid3}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="des-bg">{des.background}</label>
-            <input
+            <TextField
+              variant="basic"
+              standalone
               id="des-bg"
               type="color"
               className={styles.input}
@@ -161,7 +170,9 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="des-txt">{des.textInk}</label>
-            <input
+            <TextField
+              variant="basic"
+              standalone
               id="des-txt"
               type="color"
               className={styles.input}
@@ -172,7 +183,9 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="des-acc">{des.accent}</label>
-            <input
+            <TextField
+              variant="basic"
+              standalone
               id="des-acc"
               type="color"
               className={styles.input}
@@ -185,6 +198,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
 
         <div className={styles.grid3}>
           <CustomSelect
+            variant="basic"
             label={des.fontFamily}
             layout="stacked"
             value={design.fontFamily}
@@ -196,6 +210,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             ]}
           />
           <CustomSelect
+            variant="basic"
             label={des.pattern}
             layout="stacked"
             value={design.pattern}
@@ -208,6 +223,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
             ]}
           />
           <CustomSelect
+            variant="basic"
             label={des.density}
             layout="stacked"
             value={design.density}
@@ -342,7 +358,7 @@ export function ScheduleDesigner({ schedule, onUpdateSchedule }: ScheduleDesigne
                 {des.summaryLine
                   .replace("{subjects}", String(insights.totalSubjects))
                   .replace("{credits}", String(insights.totalCredits))
-                  .replace("{duration}", formatDuration(insights.totalScheduledMinutes))}
+                  .replace("{duration}", formatDuration(insights.totalScheduledMinutes, t.classScheduleMaker.durationUnits))}
               </div>
             )}
           </div>

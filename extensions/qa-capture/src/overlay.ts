@@ -193,7 +193,7 @@
                 } catch {
                   const area = document.createElement("textarea");
                   area.value = r.curl.command;
-                  area.setAttribute("aria-label", "cURL — copy manually");
+                  area.setAttribute("aria-label", "Copy cURL manually");
                   row.appendChild(area);
                   area.focus();
                   area.select();

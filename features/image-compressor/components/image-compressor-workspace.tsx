@@ -1,11 +1,13 @@
 "use client";
 
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { formatMessage } from "@/lib/i18n/format-message";
 import { useToolFile } from "@/hooks/use-tool-file";
 
 import styles from "../styles.module.css";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImageIcon, Upload, Sparkles, FolderOpen } from "lucide-react";
+import { ImageIcon, Upload, Images, FolderOpen } from "lucide-react";
 
 import { downloadBlob } from "@/lib/browser/download";
 import { DropArea } from "@/components/ui/drop-area";
@@ -29,6 +31,7 @@ import { useI18n } from "@/lib/i18n/context";
 export function ImageCompressorWorkspace() {
   const { t } = useI18n();
   const c = t.imageCompressor.workspace;
+  const modifier = useShortcutModifier();
   const [settings, setSettings] = useState<ExportSettings>({
     format: "image/webp",
     quality: 80,
@@ -203,7 +206,7 @@ export function ImageCompressorWorkspace() {
             icon={<Upload size={28} />}
             title={c.dropTitle}
             description={c.dropDesc}
-            hint={c.dropHint}
+            hint={formatMessage(c.dropHint, { modifier })}
             buttonLabel={c.browseImages}
             buttonIcon={<FolderOpen size={14} />}
             onFiles={addFiles}
@@ -219,7 +222,7 @@ export function ImageCompressorWorkspace() {
                   showSnackbar(c.samplesAdded, "success");
                 }}
               >
-                <Sparkles size={14} />
+                <Images size={14} />
                 {c.trySample}
               </ActionButton>
             }

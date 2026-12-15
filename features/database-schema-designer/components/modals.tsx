@@ -1,5 +1,7 @@
 "use client";
 
+import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useState } from "react";
 import { AlertTriangle, CheckCircle2, Info, Download, Wrench } from "lucide-react";
@@ -76,10 +78,12 @@ export function TemplatesModal({
 }
 
 export function ImportModal({
+  stagedFile,
   open,
   onClose,
   onApplyImport,
 }: {
+  stagedFile?: StagedToolFile;
   open: boolean;
   onClose: () => void;
   onApplyImport: (
@@ -137,6 +141,12 @@ export function ImportModal({
       }
     }
   };
+
+  useStagedToolFile(open ? stagedFile : undefined, (file) => {
+    setFormat(/\.dbml$/i.test(file.name) ? "dbml" : /\.json$/i.test(file.name) ? "json" : "sql");
+    setPreview(null);
+    void file.text().then(setText).catch(() => setText(""));
+  });
 
   return (
     <ModalDialog
@@ -511,11 +521,12 @@ export function ShortcutsModal({
 }) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.workspace;
+  const modifier = useShortcutModifier();
 
   const shortcuts: [string, string][] = [
-    ["Ctrl/Cmd + Z", copy.shortcutUndo],
-    ["Ctrl/Cmd + Shift + Z", copy.shortcutRedo],
-    ["Ctrl/Cmd + D", copy.shortcutDuplicate],
+    [`${modifier} + Z`, copy.shortcutUndo],
+    [`${modifier} + Shift + Z`, copy.shortcutRedo],
+    [`${modifier} + D`, copy.shortcutDuplicate],
     ["Delete / Backspace", copy.shortcutDelete],
     ["F", copy.shortcutFit],
     ["Escape", copy.shortcutClear],

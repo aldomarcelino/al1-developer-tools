@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMessage } from "@/lib/i18n/format-message";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -201,7 +202,7 @@ export function ScreenshotStudioWorkspace({
 
   const handlePasteButton = async () => {
     if (!navigator.clipboard?.read) {
-      showSnackbar(copy.clipboardDeniedError, "error");
+      showSnackbar(formatMessage(copy.clipboardDeniedError, { modifier }), "error");
       return;
     }
     try {
@@ -222,7 +223,7 @@ export function ScreenshotStudioWorkspace({
       }
       showSnackbar(copy.clipboardEmptyError, "error");
     } catch {
-      showSnackbar(copy.clipboardDeniedError, "error");
+      showSnackbar(formatMessage(copy.clipboardDeniedError, { modifier }), "error");
     }
   };
 
@@ -383,7 +384,7 @@ export function ScreenshotStudioWorkspace({
                 iconTone="lime"
                 showBackgroundShapes
                 fileKind="image"
-                title={copy.dropTitle}
+                title={formatMessage(copy.dropTitle, { modifier })}
                 description={copy.dropDescription}
                 hint={
                   <span className={styles.shortcutPill}>
@@ -522,7 +523,7 @@ export function ScreenshotStudioWorkspace({
                   size="sm"
                   iconOnly
                   aria-label={copy.redo}
-                  title={`${copy.redo} (${modifier}+Shift+Z)`}
+                  title={`${copy.redo} (${modifier === "⌘" ? "⌘+Shift+Z" : "Ctrl+Y"})`}
                   disabled={!canRedo(history)}
                   onClick={handleRedo}
                 >

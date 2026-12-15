@@ -60,8 +60,10 @@ export function validateDocumentAgainstRequirement(
       expected: "Unencrypted PDF",
       actual: "Password-protected",
       evidence: doc.preparedName,
-      explanation: "Password-protected PDFs cannot be inspected or processed by many submission portals.",
-      explanationId: "PDF yang dilindungi kata sandi sering ditolak oleh portal pengajuan.",
+      explanation:
+        "Password-protected PDFs cannot be inspected or processed by many submission portals.",
+      explanationId:
+        "PDF yang dilindungi kata sandi sering ditolak oleh portal pengajuan.",
     });
   } else if (!doc.signatureValid) {
     checks.push({
@@ -77,13 +79,14 @@ export function validateDocumentAgainstRequirement(
 
   // 2. Format check
   const fmtOk =
-    doc.preparedFormat !== "unknown" &&
-    req.acceptedFormats.includes(doc.preparedFormat);
+    doc.preparedFormat !== "unknown" && req.acceptedFormats.includes(doc.preparedFormat);
   if (!fmtOk) {
     let action: PreparationActionKind | undefined;
     if (
       req.acceptedFormats.includes("pdf") &&
-      (doc.preparedFormat === "jpg" || doc.preparedFormat === "png" || doc.preparedFormat === "webp")
+      (doc.preparedFormat === "jpg" ||
+        doc.preparedFormat === "png" ||
+        doc.preparedFormat === "webp")
     ) {
       action = "convert_to_pdf";
     } else if (
@@ -253,8 +256,7 @@ export function validateDocumentAgainstRequirement(
   const isDuplicateName =
     (allAssignedFilenames?.get(doc.preparedName.toLowerCase()) ?? 0) > 1;
   const patternMatches =
-    !req.filenamePattern ||
-    doc.preparedName.toLowerCase() === expectedName.toLowerCase();
+    !req.filenamePattern || doc.preparedName.toLowerCase() === expectedName.toLowerCase();
 
   if (hasInvalidChars || isDuplicateName || !patternMatches) {
     actions.add("rename_file");

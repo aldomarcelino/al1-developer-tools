@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144" viewBox="0 0 120 144" fill="none">
+  <!-- Lime Sprout -->
+  <g stroke="#191a15" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 22V14" />
+    <path d="M60 15.5C53.5 15.5 48.5 11 49.5 6.2C54 5.4 59 9.5 60 15.5Z" fill="#f6fa70" />
+    <path d="M60 15.5C61 7.5 67.5 2.5 74.5 3.5C75 10 69 15.5 60 15.5Z" fill="#f6fa70" />
+  </g>
+  <!-- Left Arm & Wristband -->
+  <g stroke="#191a15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 66C21 71 17 82 17 92" />
+    <rect x="13" y="83" width="8" height="5" rx="2" fill="#ffffff" stroke="#191a15" stroke-width="1.8" />
+    <line x1="14" y1="85.5" x2="20" y2="85.5" stroke="#ff861f" stroke-width="1.6" />
+    <circle cx="17" cy="94" r="4" fill="#26d88d" stroke="#191a15" stroke-width="2.2" />
+  </g>
+  <!-- Right Arm & Wristband -->
+  <g stroke="#191a15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M89 66C99 71 103 82 103 92" />
+    <rect x="99" y="83" width="8" height="5" rx="2" fill="#ffffff" stroke="#191a15" stroke-width="1.8" />
+    <line x1="100" y1="85.5" x2="106" y2="85.5" stroke="#ff861f" stroke-width="1.6" />
+    <circle cx="103" cy="94" r="4" fill="#26d88d" stroke="#191a15" stroke-width="2.2" />
+  </g>
+  <!-- Legs & Running Sneakers -->
+  <g stroke="#191a15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 104V128" />
+    <path d="M49 128H37C35 128 34 131 36 132.5H50C51.5 132.5 51.5 128 49 128Z" fill="#ffffff" stroke="#191a15" stroke-width="2.2" />
+    <path d="M42 128L45 132.5" stroke="#ff861f" stroke-width="2" />
+    <path d="M73 104V128" />
+    <path d="M71 128H83C85 128 86 131 84 132.5H70C68.5 132.5 68.5 128 71 128Z" fill="#ffffff" stroke="#191a15" stroke-width="2.2" />
+    <path d="M78 128L75 132.5" stroke="#ff861f" stroke-width="2" />
+  </g>
+  <!-- Emerald Domed Capsule Body -->
+  <path
+    d="M30 82C30 43 42 22 60 22C78 22 90 43 90 82C90 99 78 106 60 106C42 106 30 99 30 82Z"
+    fill="#26d88d"
+    stroke="#191a15"
+    stroke-width="2.8"
+    stroke-linejoin="round"
+  />
+  <!-- White Athletic Headband + Orange R -->
+  <path
+    d="M35.5 39Q60 32 84.5 39L86.5 47Q60 40.5 33.5 47Z"
+    fill="#ffffff"
+    stroke="#191a15"
+    stroke-width="2.2"
+    stroke-linejoin="round"
+  />
+  <path d="M57 38.5V43.5M57 38.5H61C62.4 38.5 62.8 40.7 61 40.9H57M60 41L62.6 43.5" stroke="#ff861f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Face -->
+  <circle cx="48.5" cy="54" r="3" fill="#191a15" />
+  <circle cx="71.5" cy="54" r="3" fill="#191a15" />
+  <path d="M55.5 56.5H64.5A4.5 4.5 0 0 1 55.5 56.5Z" fill="#191a15" />
+  <path d="M57.5 59.5Q60 57.5 62.5 59.5" stroke="#ff861f" stroke-width="1.8" stroke-linecap="round" />
+  <!-- Sleeveless Jersey & Shorts -->
+  <path
+    d="M33.5 64Q40 66 43 63Q60 71 77 63Q80 66 86.5 64L89.5 89H30.5Z"
+    fill="#ffffff"
+    stroke="#191a15"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+  <path d="M43 63Q60 71 77 63" stroke="#ff861f" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M33.5 64C35 71 34 75 31.8 78M86.5 64C85 71 86 75 88.2 78" stroke="#ff861f" stroke-width="2.1" stroke-linecap="round" />
+  <path d="M56.5 74.5V82.5M56.5 74.5H61.5C63.2 74.5 63.5 78 61.5 78.2H56.5M60.2 78.3L63.5 82.5" stroke="#ff861f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Shorts -->
+  <path
+    d="M30.5 88.5H89.5C89.5 99 81 106 66 106L62 98H58L54 106C39 106 30.5 99 30.5 88.5Z"
+    fill="#ffffff"
+    stroke="#191a15"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+  <line x1="35" y1="89" x2="36.5" y2="101.5" stroke="#ff861f" stroke-width="2" stroke-linecap="round" />
+  <line x1="85" y1="89" x2="83.5" y2="101.5" stroke="#ff861f" stroke-width="2" stroke-linecap="round" />
+</svg>

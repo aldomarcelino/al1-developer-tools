@@ -1,0 +1,282 @@
+{
+  "title": "Interview Preparation Studio",
+  "subtitle": "Susun jawaban terstruktur, latihan simulasi wawancara berwaktu, riset perusahaan, dan pantau kesiapan secara privat di perangkat Anda.",
+  "landing": {
+    "start": "Mulai persiapan",
+    "resume": "Lanjutkan persiapan",
+    "trySample": "Coba proyek contoh",
+    "previewTitle": "Ruang Simulasi Interview",
+    "previewBadge": "STAR Builder + Simulasi",
+    "previewQuestion": "Ceritakan masalah teknis atau kerja tim yang menantang yang pernah Anda selesaikan.",
+    "previewTimer": "01:45 / 02:00",
+    "starPrompts": {
+      "S": "Situasi: Waktu muat halaman checkout mobile melambat hingga 4,8 detik menjelang rilis.",
+      "T": "Tugas: Menurunkan LCP di bawah 2,5 detik tanpa mengubah API backend.",
+      "A": "Aksi: Melakukan profiling bundle, memecah modul berat, dan menstabilkan layout.",
+      "R": "Hasil: LCP turun 38% dan penyelesaian checkout mobile naik 11%."
+    },
+    "highlights": [
+      "200+ pertanyaan terkurasi & analisis JD",
+      "Penyusun jawaban STAR, CAR, PREP & PATO",
+      "Simulasi audio/video lokal opsional"
+    ],
+    "faqTitle": "Pertanyaan yang sering diajukan",
+    "faqs": [
+      {
+        "question": "Apakah data persiapan, deskripsi pekerjaan, atau rekaman video dikirim ke server?",
+        "answer": "Tidak. Seluruh proyek, jawaban, cerita pengalaman, dan rekaman audio/video opsional disimpan lokal di browser Anda (IndexedDB/localStorage). Menghapus data browser akan menghapus data lokal, jadi ekspor cadangan JSON secara berkala."
+      },
+      {
+        "question": "Apakah alat ini memakai AI untuk menilai ekspresi wajah atau peluang diterima?",
+        "answer": "Tidak. Ekstraksi kata kunci JD, pemeriksaan draf jawaban, dan indikator kelengkapan persiapan menggunakan aturan deterministik yang transparan. Kami tidak pernah menilai ekspresi wajah, aksen, atau memprediksi kelulusan."
+      },
+      {
+        "question": "Bisakah saya berlatih tanpa kamera atau mikrofon?",
+        "answer": "Bisa. Semua mode simulasi mendukung latihan berbasis teks saja, dan perekaman audio atau video bersifat opsional serta hanya aktif setelah Anda menekan tombol izin."
+      },
+      {
+        "question": "Bisakah saya mengimpor lamaran dari Job Application Tracker?",
+        "answer": "Bisa. Jika Anda sudah menyimpan lamaran di Job Application Tracker Ramupod pada browser ini, Anda dapat mengimpor nama perusahaan, posisi, catatan, dan tanggal interview dalam satu klik."
+      }
+    ]
+  },
+  "back": "Kembali",
+  "tabs": {
+    "overview": "Ringkasan",
+    "questions": "Bank Pertanyaan",
+    "workshop": "Bengkel Jawaban",
+    "mock": "Simulasi Interview",
+    "research": "Riset Perusahaan",
+    "progress": "Progres & Evaluasi"
+  },
+  "actions": {
+    "newProject": "Proyek baru",
+    "importTracker": "Impor dari Job Tracker",
+    "continuePrep": "Lanjutkan persiapan",
+    "startMock": "Mulai simulasi interview",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "duplicate": "Duplikat",
+    "archive": "Arsipkan",
+    "unarchive": "Buka arsip",
+    "close": "Tutup",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "add": "Tambah",
+    "exportPdfPack": "Paket Persiapan (PDF)",
+    "exportCheatSheet": "Contekan Cepat (PDF)",
+    "exportMarkdown": "Jawaban (Markdown)",
+    "exportCsv": "Riwayat Latihan (CSV)",
+    "exportJson": "Cadangan (JSON)",
+    "importJson": "Impor JSON",
+    "clearRecordings": "Hapus semua rekaman"
+  },
+  "setup": {
+    "modalTitle": "Proyek Persiapan Interview",
+    "companyName": "Nama perusahaan",
+    "jobTitle": "Posisi yang dilamar",
+    "jobDescription": "Deskripsi pekerjaan (opsional, untuk rekomendasi pertanyaan berbasis aturan)",
+    "interviewDate": "Tanggal & jam interview",
+    "language": "Bahasa interview",
+    "experienceLevel": "Tingkat pengalaman",
+    "interviewType": "Jenis interview",
+    "interviewFormat": "Format interview",
+    "interviewStage": "Tahap interview",
+    "notes": "Catatan pribadi",
+    "placeholders": {
+      "companyName": "mis. PT Nusantara Digital",
+      "jobTitle": "mis. Frontend Developer",
+      "interviewStage": "mis. Screening HR, Wawancara User",
+      "jobDescription": "Tempel tanggung jawab utama, keahlian yang dibutuhkan, dan kualifikasi...",
+      "notes": "Pengingat, kontak rekruter, atau topik yang ingin difokuskan..."
+    },
+    "analyzeJd": "Analisis JD",
+    "jdSignalsTitle": "Sinyal JD berbasis aturan",
+    "noJdSignals": "Tempel deskripsi pekerjaan untuk mengekstrak keahlian, kata kunci, dan rekomendasi pertanyaan.",
+    "importTrackerTitle": "Impor dari Job Application Tracker",
+    "noTrackerApps": "Belum ada data lamaran di Job Application Tracker pada browser ini."
+  },
+  "levels": {
+    "internship": "Magang",
+    "fresh_graduate": "Fresh graduate",
+    "entry": "Entry-level",
+    "mid": "Mid-level",
+    "senior": "Senior",
+    "lead": "Lead / Manajer",
+    "career_switcher": "Pindah jalur karier"
+  },
+  "types": {
+    "hr_screening": "HR screening",
+    "behavioral": "Perilaku (Behavioral)",
+    "technical": "Teknis",
+    "hiring_manager": "Hiring manager",
+    "case_study": "Studi kasus",
+    "leadership": "Kepemimpinan",
+    "final": "Interview akhir"
+  },
+  "formats": {
+    "online_video": "Video call online",
+    "phone": "Wawancara telepon",
+    "onsite": "Tatap muka (On-site)",
+    "panel": "Panel interview",
+    "recorded": "Wawancara rekaman"
+  },
+  "roles": {
+    "general": "Umum & HR",
+    "behavioral": "Perilaku (Behavioral)",
+    "software_engineering": "Software Engineering",
+    "frontend": "Frontend Development",
+    "backend": "Backend Development",
+    "ui_ux": "Desain UI/UX",
+    "product_management": "Product Management",
+    "data_analysis": "Analisis Data",
+    "marketing": "Pemasaran",
+    "sales": "Penjualan (Sales)",
+    "finance": "Keuangan & Akuntansi",
+    "hr": "Sumber Daya Manusia",
+    "customer_service": "Layanan Pelanggan",
+    "operations": "Operasional",
+    "admin": "Administrasi",
+    "internship": "Magang & Fresh Grad"
+  },
+  "competencies": {
+    "leadership": "Kepemimpinan",
+    "teamwork": "Kerja tim",
+    "conflict_resolution": "Resolusi konflik",
+    "ownership": "Tanggung jawab (Ownership)",
+    "communication": "Komunikasi",
+    "problem_solving": "Pemecahan masalah",
+    "adaptability": "Adaptabilitas",
+    "technical_expertise": "Keahlian teknis",
+    "learning_from_failure": "Belajar dari kegagalan"
+  },
+  "frameworks": {
+    "star": "STAR (Situation, Task, Action, Result)",
+    "car": "CAR (Challenge, Action, Result)",
+    "ppf": "Present – Past – Future",
+    "prep": "PREP (Point, Reason, Example, Point)",
+    "pato": "Problem – Approach – Trade-off – Outcome",
+    "freeform": "Jawaban bebas"
+  },
+  "overview": {
+    "countdown": "Hitung mundur interview",
+    "dateNotSet": "Tanggal belum diatur",
+    "today": "Interview hari ini",
+    "passed": "Tanggal interview telah lewat",
+    "daysLeft": "{count} hari lagi",
+    "readinessTitle": "Kelengkapan Persiapan",
+    "readinessNote": "Mengukur aktivitas persiapan yang sudah selesai (bukan penilaian kelayakan atau peluang diterima).",
+    "nextAction": "Langkah berikutnya yang disarankan",
+    "roadmapTitle": "Peta Jalan Persiapan",
+    "checklistTitle": "Daftar Periksa Hari H",
+    "plannerTitle": "Jadwal Persiapan",
+    "generatePlan": "Buat jadwal",
+    "addCustomChecklist": "Tambah item daftar periksa...",
+    "stats": {
+      "practiced": "Pertanyaan dilatih",
+      "answered": "Jawaban disiapkan",
+      "mocks": "Simulasi selesai",
+      "stories": "Cerita disiapkan"
+    },
+    "roadmapSteps": {
+      "understand_role": "Pahami Peran & JD",
+      "research_company": "Riset Perusahaan",
+      "prepare_core": "Siapkan Jawaban Inti",
+      "practice_behavioral": "Latih Pertanyaan Perilaku",
+      "practice_role": "Latih Pertanyaan Spesifik Peran",
+      "complete_mock": "Selesaikan Simulasi Interview",
+      "final_checklist": "Daftar Periksa Akhir"
+    }
+  },
+  "questions": {
+    "searchPlaceholder": "Cari dari 200+ pertanyaan...",
+    "allCategories": "Semua kategori",
+    "allDifficulties": "Semua tingkat",
+    "allStatuses": "Semua status",
+    "recommendedOnly": "Rekomendasi JD",
+    "bookmarkedOnly": "Ditandai",
+    "randomQuestion": "Pertanyaan acak",
+    "practiceWeak": "Latih area lemah",
+    "addCustom": "Tambah pertanyaan kustom",
+    "buildAnswer": "Susun jawaban",
+    "practiceNow": "Latihan",
+    "intent": "Tujuan pewawancara",
+    "structure": "Struktur yang disarankan",
+    "keyPoints": "Poin penting",
+    "commonMistakes": "Kesalahan umum",
+    "sampleAnswer": "Contoh ilustrasi jawaban",
+    "followUps": "Kemungkinan pertanyaan lanjutan",
+    "confidence": "Kepercayaan diri",
+    "emptyTitle": "Tidak ada pertanyaan yang cocok",
+    "emptyDesc": "Coba ubah kata kunci pencarian atau filter kategori."
+  },
+  "workshop": {
+    "tabBuilder": "Penyusun Jawaban",
+    "tabStories": "Bank Cerita Pribadi",
+    "selectQuestion": "Pilih pertanyaan untuk disusun",
+    "targetDuration": "Target durasi",
+    "speakingRate": "Kecepatan bicara (WPM)",
+    "wordCount": "{count} kata",
+    "estSpeakingTime": "~{seconds} dtk waktu bicara",
+    "combinedPreview": "Pratinjau jawaban utuh",
+    "qualityChecks": "Pemeriksaan penulisan deterministik",
+    "linkedStories": "Cerita pribadi tertaut",
+    "storyMatrixTitle": "Matriks Cakupan Kompetensi",
+    "storyMatrixDesc": "Siapkan cerita autentik lintas kompetensi daripada menghafal ratusan skrip.",
+    "addStory": "Cerita baru",
+    "noStoriesTitle": "Belum ada cerita pribadi",
+    "noStoriesDesc": "Buat kartu pengalaman pertama Anda untuk digunakan di berbagai pertanyaan perilaku."
+  },
+  "mock": {
+    "setupTitle": "Ruang Simulasi Interview",
+    "presets": "Preset cepat",
+    "mode": "Mode latihan",
+    "modes": {
+      "guided": "Latihan Terpandu (panduan tampil, ulang tanpa batas)",
+      "realistic": "Simulasi Realistis (berwaktu, panduan disembunyikan)",
+      "weak_areas": "Fokus Area Lemah (keyakinan rendah & belum lengkap)"
+    },
+    "recordingMode": "Preferensi rekaman",
+    "recModes": {
+      "text": "Latihan teks saja",
+      "audio": "Rekam audio",
+      "video": "Rekam video + audio"
+    },
+    "checkDevices": "Uji kamera & mikrofon",
+    "devicePrivacyNote": "Kamera dan mikrofon hanya diakses setelah Anda klik tombol di atas. Semua rekaman tersimpan lokal di browser Anda.",
+    "mirrorPreview": "Cerminkan pratinjau",
+    "startSession": "Mulai sesi simulasi",
+    "startAnswering": "Mulai menjawab",
+    "stopAnswering": "Selesai menjawab",
+    "nextQuestion": "Pertanyaan berikutnya",
+    "finishSession": "Akhiri sesi",
+    "pauseSession": "Jeda / Keluar",
+    "showFollowUp": "Tampilkan pertanyaan lanjutan",
+    "speechNote": "Pengenalan suara browser bersifat opsional (ketersediaan dan pemrosesan bergantung pada browser Anda). Metrik di bawah bersifat perkiraan.",
+    "reviewTitle": "Tinjauan Sesi & Rekaman",
+    "playRecording": "Putar rekaman",
+    "downloadRecording": "Unduh rekaman",
+    "deleteRecording": "Hapus rekaman"
+  },
+  "research": {
+    "tabCompany": "Catatan Perusahaan & Peran",
+    "tabInterviewerQ": "Pertanyaan untuk Pewawancara",
+    "companyOverview": "Gambaran perusahaan",
+    "roleResearch": "Riset peran",
+    "interviewerResearch": "Riset pewawancara",
+    "whyCompany": "Mengapa perusahaan ini?",
+    "shortlist": "Daftar pilihan",
+    "answered": "Sudah terjawab",
+    "addCustomQ": "Tambah pertanyaan untuk pewawancara..."
+  },
+  "progress": {
+    "historyTitle": "Riwayat Latihan",
+    "reflectionTitle": "Refleksi Pasca-Interview",
+    "exportTitle": "Ekspor & Penyimpanan Lokal",
+    "storageNote": "Data dan rekaman tersimpan di perangkat ini. Menghapus data browser akan menghapus proyek lokal.",
+    "addUnexpectedToBank": "Tambahkan pertanyaan tak terduga ke Bank Pertanyaan",
+    "noHistoryTitle": "Belum ada sesi latihan",
+    "noHistoryDesc": "Selesaikan satu sesi simulasi interview untuk memantau durasi, kepercayaan diri, dan rekaman."
+  }
+}

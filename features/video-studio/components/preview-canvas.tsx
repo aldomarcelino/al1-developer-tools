@@ -142,12 +142,24 @@ export function PreviewCanvas({
       const dx = (e.clientX - cropDrag.startX) / box.width;
       const dy = (e.clientY - cropDrag.startY) / box.height;
       if (cropDrag.mode === "move") {
-        const x = Math.max(0, Math.min(1 - cropDrag.initial.width, cropDrag.initial.x + dx));
-        const y = Math.max(0, Math.min(1 - cropDrag.initial.height, cropDrag.initial.y + dy));
+        const x = Math.max(
+          0,
+          Math.min(1 - cropDrag.initial.width, cropDrag.initial.x + dx)
+        );
+        const y = Math.max(
+          0,
+          Math.min(1 - cropDrag.initial.height, cropDrag.initial.y + dy)
+        );
         onUpdateCrop({ ...cropDrag.initial, x, y });
       } else {
-        const w = Math.max(0.15, Math.min(1 - cropDrag.initial.x, cropDrag.initial.width + dx));
-        const h = Math.max(0.15, Math.min(1 - cropDrag.initial.y, cropDrag.initial.height + dy));
+        const w = Math.max(
+          0.15,
+          Math.min(1 - cropDrag.initial.x, cropDrag.initial.width + dx)
+        );
+        const h = Math.max(
+          0.15,
+          Math.min(1 - cropDrag.initial.y, cropDrag.initial.height + dy)
+        );
         onUpdateCrop({ ...cropDrag.initial, width: w, height: h });
       }
     }
@@ -160,7 +172,9 @@ export function PreviewCanvas({
 
   const transformCss = activeClip
     ? [
-        activeClip.transform.rotation ? `rotate(${activeClip.transform.rotation}deg)` : "",
+        activeClip.transform.rotation
+          ? `rotate(${activeClip.transform.rotation}deg)`
+          : "",
         activeClip.transform.flipH ? "scaleX(-1)" : "",
         activeClip.transform.flipV ? "scaleY(-1)" : "",
       ]
@@ -198,14 +212,13 @@ export function PreviewCanvas({
           <div
             ref={frameRef}
             className={s.previewAspectFrame}
-            style={{
-              aspectRatio: `${outputDims.width} / ${outputDims.height}`,
-              background: bgColor,
-              transform: `scale(${previewScale})`,
-              width: outputDims.width >= outputDims.height ? "100%" : "auto",
-              height: outputDims.height > outputDims.width ? "100%" : "auto",
-              maxHeight: "390px",
-            }}
+            style={
+              {
+                "--preview-ratio": outputDims.width / Math.max(1, outputDims.height),
+                background: bgColor,
+                transform: `scale(${previewScale})`,
+              } as React.CSSProperties
+            }
           >
             <video
               ref={videoRef}
@@ -420,7 +433,9 @@ export function PreviewCanvas({
           <button
             type="button"
             className={s.transportBtn}
-            onClick={() => setPreviewScale((sc) => Math.max(0.5, Number((sc - 0.15).toFixed(2))))}
+            onClick={() =>
+              setPreviewScale((sc) => Math.max(0.5, Number((sc - 0.15).toFixed(2))))
+            }
             aria-label="Zoom out preview"
           >
             <ZoomOut size={14} />
@@ -428,7 +443,9 @@ export function PreviewCanvas({
           <button
             type="button"
             className={s.transportBtn}
-            onClick={() => setPreviewScale((sc) => Math.min(1.5, Number((sc + 0.15).toFixed(2))))}
+            onClick={() =>
+              setPreviewScale((sc) => Math.min(1.5, Number((sc + 0.15).toFixed(2))))
+            }
             aria-label="Zoom in preview"
           >
             <ZoomIn size={14} />

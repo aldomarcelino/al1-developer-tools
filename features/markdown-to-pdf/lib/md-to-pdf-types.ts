@@ -136,13 +136,13 @@ San Francisco, CA | alex.morgan@example.com | github.com/alexmorgan | linkedin.c
 
 ## 💼 Professional Experience
 
-### Staff Software Engineer — CloudScale Inc.
+### Staff Software Engineer at CloudScale Inc.
 *2022 – Present | San Francisco, CA*
 - Architected and delivered real-time analytics pipeline processing 50M+ events daily with sub-second latency.
 - Mentored 8 junior and mid-level engineers, establishing team code quality standards and CI/CD best practices.
 - Reduced cloud infrastructure costs by 32% through optimized memory allocation and container bin-packing.
 
-### Senior Frontend Engineer — WebFlow Labs
+### Senior Frontend Engineer at WebFlow Labs
 *2019 – 2022 | Austin, TX*
 - Led frontend redesign of the core dashboard using Next.js, TypeScript, and Tailwind CSS.
 - Improved Core Web Vitals across all metrics: LCP dropped from 3.8s to 1.1s, INP maintained under 80ms.

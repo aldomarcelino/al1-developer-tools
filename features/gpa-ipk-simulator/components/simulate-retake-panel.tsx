@@ -333,7 +333,7 @@ export function SimulateRetakePanel({
                         value={
                           res.originalSemesterGpa !== null
                             ? formatGpa(res.originalSemesterGpa, locale, 2)
-                            : "—"
+                            : "-"
                         }
                       />
                       <StatTile
@@ -342,7 +342,7 @@ export function SimulateRetakePanel({
                         value={
                           res.simulatedSemesterGpa !== null
                             ? formatGpa(res.simulatedSemesterGpa, locale, 2)
-                            : "—"
+                            : "-"
                         }
                       />
                       <StatTile
@@ -351,7 +351,7 @@ export function SimulateRetakePanel({
                         value={
                           res.simulatedCumulativeGpa !== null
                             ? formatGpa(res.simulatedCumulativeGpa, locale, 2)
-                            : "—"
+                            : "-"
                         }
                       />
                     </div>
@@ -477,7 +477,7 @@ export function SimulateRetakePanel({
                 value={
                   retakeRes.projectedCumulativeGpa !== null
                     ? formatGpa(retakeRes.projectedCumulativeGpa, locale, 3)
-                    : "—"
+                    : "-"
                 }
               />
               <StatTile
@@ -486,7 +486,7 @@ export function SimulateRetakePanel({
                 value={
                   retakeRes.gpaImprovement !== null
                     ? `${retakeRes.gpaImprovement >= 0 ? "+" : ""}${formatGpa(retakeRes.gpaImprovement, locale, 3)}`
-                    : "—"
+                    : "-"
                 }
               />
             </div>

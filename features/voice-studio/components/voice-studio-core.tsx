@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Mic, Volume2, Globe } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -37,6 +38,13 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  useToolFile("text-to-speech", (file) => {
+    void file.text().then((text) => {
+      setMode("tts");
+      setText(text);
+    }).catch(() => showSnackbar(t.common.importFileError, "error"));
+  });
 
   // Mode switcher options
   const modeOptions: TabOption<"stt" | "tts">[] = [

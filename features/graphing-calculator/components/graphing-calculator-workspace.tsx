@@ -1,5 +1,7 @@
 "use client";
 
+import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { formatMessage } from "@/lib/i18n/format-message";
 import { TextField } from "@/components/ui/text-field";
 import { NumberInput } from "@/components/ui/number-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
@@ -149,7 +151,7 @@ export function GraphingCalculatorWorkspace() {
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && parsed.version === 1) {
-        if (Array.isArray(parsed.expressions) && parsed.expressions.length > 0) {
+        if (Array.isArray(parsed.expressions)) {
           setExpressions(parsed.expressions.slice(0, 20));
         }
         if (parsed.viewport && Number.isFinite(parsed.viewport.xMin)) {
@@ -616,6 +618,7 @@ export function GraphingCalculatorWorkspace() {
   }
 
   const copy = t.graphingCalculator;
+  const modifier = useShortcutModifier();
 
   return (
     <div className={`workspace-page page-width ${styles.page}`}>
@@ -1232,7 +1235,7 @@ export function GraphingCalculatorWorkspace() {
       >
         <ul className={styles.helpList}>
           {copy.helpItems.map((item, idx) => (
-            <li key={idx}>{item}</li>
+            <li key={idx}>{formatMessage(item, { modifier })}</li>
           ))}
         </ul>
       </ModalDialog>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { MarkdownFormatToolbar } from "./markdown-format-toolbar";
@@ -284,6 +285,8 @@ ${html}
   };
 
   const lineCount = input.split("\n").length;
+
+  useToolFile("markdown-editor", (file) => void loadMarkdownFile(file));
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>

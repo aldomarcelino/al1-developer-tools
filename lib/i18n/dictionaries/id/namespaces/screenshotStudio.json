@@ -1,6 +1,6 @@
 {
   "title": "Studio Tangkapan Layar",
-  "dropTitle": "Seret atau pilih tangkapan layar, atau tempel dengan Ctrl/Cmd+V",
+  "dropTitle": "Seret atau pilih tangkapan layar, atau tempel dengan {modifier}+V",
   "dropDescription": "Mendukung satu gambar PNG, JPG, atau WebP hingga 30 MB dan 40 megapiksel.",
   "dropHint": "Gambar diproses di browser tanpa diunggah.",
   "chooseImage": "Pilih gambar",
@@ -47,7 +47,7 @@
   "pastedToast": "Tangkapan layar sudah ditempel.",
   "exportedToast": "PNG sudah diunduh dengan resolusi asli.",
   "clipboardEmptyError": "Salin gambar terlebih dahulu, lalu coba tempel lagi.",
-  "clipboardDeniedError": "Akses clipboard ditolak. Coba tempel langsung dengan Ctrl/Cmd+V.",
+  "clipboardDeniedError": "Akses clipboard ditolak. Coba tempel langsung dengan {modifier}+V.",
   "multiFileError": "Pilih satu tangkapan layar saja.",
   "invalidFileError": "Format tidak didukung. Pilih gambar PNG, JPG, atau WebP yang valid.",
   "tooLargeError": "Pilih gambar dengan ukuran maksimal 30 MB.",

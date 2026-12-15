@@ -198,12 +198,14 @@ export function createBlankCoverLetter(
   };
 }
 
-export function createExampleCoverLetter(language: DocumentLanguage = "en"): CoverLetterDocument {
+export function createExampleCoverLetter(
+  language: DocumentLanguage = "en"
+): CoverLetterDocument {
   const doc = createBlankCoverLetter(`example-${Date.now()}`, language);
   doc.title =
     language === "id"
-      ? "Contoh - Frontend Engineer (PT Karya Digital)"
-      : "Example - Frontend Engineer (Acme Studio)";
+      ? "Contoh - Frontend Engineer (PT Karya Digital Nusantara)"
+      : "Example - Frontend Engineer (Northstar Digital Studio)";
   doc.careerSituation = "fresh-graduate";
   doc.contentTemplate = "software-engineer";
 
@@ -224,7 +226,8 @@ export function createExampleCoverLetter(language: DocumentLanguage = "en"): Cov
   };
 
   doc.job = {
-    companyName: language === "id" ? "PT Karya Digital Nusantara" : "Northstar Digital Studio",
+    companyName:
+      language === "id" ? "PT Karya Digital Nusantara" : "Northstar Digital Studio",
     targetJobTitle: "Junior Frontend Engineer",
     hiringManagerName: "",
     department: "Product Engineering",

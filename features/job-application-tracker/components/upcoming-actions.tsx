@@ -2,7 +2,15 @@
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useState } from "react";
-import { Bell, Check, ChevronDown, ChevronUp, Clock, ExternalLink, X } from "lucide-react";
+import {
+  Bell,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  ExternalLink,
+  X,
+} from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -106,7 +114,7 @@ export function UpcomingActions({
                       {item.companyName} · {item.jobTitle}
                     </button>
                     <div className={styles.attentionMeta}>
-                      {kindLabel(item)} — {item.title} · {formatDue(item.dueAt)}
+                      {kindLabel(item)}: {item.title} · {formatDue(item.dueAt)}
                       {item.daysSinceApplied !== undefined &&
                         ` (${copy.upcoming.daysAgo.replace("{days}", String(item.daysSinceApplied))})`}
                     </div>
