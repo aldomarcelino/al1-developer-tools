@@ -93,7 +93,7 @@ export function HeroArtwork() {
         <span className={styles.artEdgeArc} data-mascot-shape="lime-arc" />
         <span className={styles.artEdgeDot} />
         <div className={styles.artScene}>
-          <span className={styles.artRing} />
+          <span className={styles.artRing} data-mascot-shape="ring" />
           <span className={styles.artCapsule} data-mascot-shape="capsule" />
           <span className={styles.artArc} data-mascot-shape="green-arc" />
           <span className={styles.artSpark} />

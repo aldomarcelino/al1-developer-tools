@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Code2,
   Globe,
   Link2,
@@ -12,6 +13,7 @@ import {
   MessageCircle,
   Wrench,
 } from "lucide-react";
+import { ToolIcon } from "@/components/cummon/tool-icon";
 import { creator } from "@/config/creator";
 import { availableTools, toolCopy } from "@/config/tools";
 import { MakerCard } from "@/features/about/components/maker-card";
@@ -77,17 +79,36 @@ export function AboutPage() {
           <p>{t.about.p3Desc}</p>
         </article>
       </section>
-      <section className={styles.updates} id="whats-new" aria-labelledby="whats-new-title">
-        <h2 id="whats-new-title">{t.nav.footer.whatsNew}</h2>
-        <ul>
+      <section
+        className={styles.updates}
+        id="whats-new"
+        aria-labelledby="whats-new-title"
+      >
+        <div className={styles.updatesHeader}>
+          <span className={styles.updatesDot} aria-hidden="true" />
+          <h2 id="whats-new-title">{t.nav.footer.whatsNew}</h2>
+        </div>
+        <ul className={styles.updatesGrid}>
           {recentToolSlugs.map((slug) => {
             const tool = availableTools.find((entry) => entry.slug === slug);
             if (!tool) return null;
             const { name, description } = toolCopy(tool, locale);
             return (
               <li key={slug}>
-                <Link href={`/tools/${slug}`}>{name}</Link>
-                <p>{description}</p>
+                <Link href={`/tools/${slug}`} className={styles.updateCard}>
+                  <div className={styles.updateCardTop}>
+                    <span className={styles.updateIcon} aria-hidden="true">
+                      <ToolIcon name={tool.icon} size={18} />
+                    </span>
+                    <ArrowUpRight
+                      size={15}
+                      className={styles.updateArrow}
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <strong className={styles.updateName}>{name}</strong>
+                  <p className={styles.updateDesc}>{description}</p>
+                </Link>
               </li>
             );
           })}

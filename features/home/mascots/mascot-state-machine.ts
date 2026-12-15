@@ -16,39 +16,36 @@ interface ActivityCandidate {
 }
 
 const DEFAULT_CALM_ACTIVITY: Record<MascotId, MascotActivityId> = {
-  "emerald-athlete": "athlete-stretch",
-  "orange-gamer": "gamer-focus",
-  "pink-artist": "artist-paint",
+  "emerald-athlete": "jobseeker-review-cv",
+  "orange-gamer": "creator-vlog",
+  owl: "owl-idle",
   "lime-thinker": "thinker-read",
   "black-hacker": "hacker-laptop",
-  chef: "chef-prep",
+  "emerald-robot": "robot-disguised",
 };
 
 const ACTIVITY_POOLS: Record<MascotId, readonly ActivityCandidate[]> = {
   "emerald-athlete": [
-    { id: "athlete-jacks", weight: 25, minMs: 1650, maxMs: 2500 },
-    { id: "athlete-run-in-place", weight: 22, minMs: 1550, maxMs: 2400 },
-    { id: "athlete-stretch", weight: 20, minMs: 1850, maxMs: 2800 },
-    { id: "athlete-practice-hops", weight: 16, minMs: 1450, maxMs: 2200 },
-    { id: "athlete-squats", weight: 15, minMs: 1550, maxMs: 2250 },
-    { id: "athlete-water-break", weight: 8, minMs: 2000, maxMs: 3000 },
+    { id: "jobseeker-review-cv", weight: 28, minMs: 1900, maxMs: 2900 },
+    { id: "jobseeker-check-watch", weight: 22, minMs: 1550, maxMs: 2350 },
+    { id: "jobseeker-thumbs-up", weight: 18, minMs: 1650, maxMs: 2450 },
+    { id: "jobseeker-nod", weight: 16, minMs: 1600, maxMs: 2300 },
+    { id: "jobseeker-prep-hops", weight: 10, minMs: 1450, maxMs: 2150 },
+    { id: "jobseeker-coffee", weight: 8, minMs: 2100, maxMs: 3000 },
   ],
   "orange-gamer": [
-    { id: "gamer-focus", weight: 32, minMs: 2400, maxMs: 4100 },
-    { id: "gamer-combo", weight: 25, minMs: 1900, maxMs: 3100 },
-    { id: "gamer-groove", weight: 22, minMs: 2300, maxMs: 3600 },
-    { id: "gamer-win", weight: 8, minMs: 1500, maxMs: 2000 },
-    { id: "gamer-lose", weight: 7, minMs: 1500, maxMs: 2100 },
-    { id: "gamer-surprise", weight: 6, minMs: 1150, maxMs: 1650 },
+    { id: "creator-vlog", weight: 32, minMs: 2400, maxMs: 4000 },
+    { id: "creator-film-pan", weight: 26, minMs: 2000, maxMs: 3200 },
+    { id: "creator-groove", weight: 20, minMs: 2200, maxMs: 3500 },
+    { id: "creator-celebrate", weight: 12, minMs: 1500, maxMs: 2000 },
+    { id: "creator-surprise", weight: 10, minMs: 1200, maxMs: 1700 },
   ],
-  "pink-artist": [
-    { id: "artist-paint", weight: 24, minMs: 2200, maxMs: 3500 },
-    { id: "artist-doodle-star", weight: 19, minMs: 2000, maxMs: 3000 },
-    { id: "artist-doodle-circle", weight: 19, minMs: 2000, maxMs: 3000 },
-    { id: "artist-doodle-wave", weight: 16, minMs: 2000, maxMs: 2900 },
-    { id: "artist-admire", weight: 12, minMs: 2000, maxMs: 3200 },
-    { id: "artist-erase", weight: 6, minMs: 1800, maxMs: 2600 },
-    { id: "artist-celebrate", weight: 4, minMs: 1400, maxMs: 1900 },
+  owl: [
+    { id: "owl-idle", weight: 26, minMs: 2200, maxMs: 3600 },
+    { id: "owl-read", weight: 28, minMs: 2400, maxMs: 3800 },
+    { id: "owl-wave", weight: 22, minMs: 1550, maxMs: 2200 },
+    { id: "owl-hoot", weight: 14, minMs: 1600, maxMs: 2400 },
+    { id: "owl-celebrate", weight: 10, minMs: 1450, maxMs: 1950 },
   ],
   "lime-thinker": [
     { id: "thinker-read", weight: 27, minMs: 2900, maxMs: 4700 },
@@ -66,11 +63,9 @@ const ACTIVITY_POOLS: Record<MascotId, readonly ActivityCandidate[]> = {
     { id: "hacker-idle", weight: 18, minMs: 1800, maxMs: 3000 },
     { id: "hacker-celebrate", weight: 8, minMs: 1400, maxMs: 1900 },
   ],
-  chef: [
-    { id: "chef-prep", weight: 26, minMs: 2200, maxMs: 3600 },
-    { id: "chef-stir", weight: 30, minMs: 2200, maxMs: 3500 },
-    { id: "chef-serve", weight: 26, minMs: 2200, maxMs: 3400 },
-    { id: "chef-celebrate", weight: 18, minMs: 1450, maxMs: 1950 },
+  "emerald-robot": [
+    { id: "robot-disguised", weight: 50, minMs: 2000, maxMs: 3000 },
+    { id: "robot-reveal", weight: 50, minMs: 1200, maxMs: 1800 },
   ],
 };
 
@@ -78,13 +73,12 @@ export function defaultActivityFor(characterId: MascotId): MascotActivityId {
   return DEFAULT_CALM_ACTIVITY[characterId];
 }
 
-export function pickPersonalityActivity(
-  actor: MascotActorState,
-  context: { activeDoodleCount?: number; allowDoodles?: boolean } = {}
-): { activity: MascotActivityId; durationMs: number; animation: MascotAnimationState } {
+export function pickPersonalityActivity(actor: MascotActorState): {
+  activity: MascotActivityId;
+  durationMs: number;
+  animation: MascotAnimationState;
+} {
   const prev = actor.activity;
-  const doodleCount = context.activeDoodleCount ?? 0;
-  const allowDoodles = context.allowDoodles ?? true;
 
   const wrap = (
     activity: MascotActivityId,
@@ -99,29 +93,17 @@ export function pickPersonalityActivity(
 
   // Character-specific story follow-ups so autonomous habits feel connected
   if (actor.characterId === "emerald-athlete" && actor.justExercised) {
-    if (prev !== "athlete-water-break" && Math.random() < 0.44) {
-      return wrap("athlete-water-break", 2000, 2900, "idle");
+    if (prev !== "jobseeker-coffee" && Math.random() < 0.4) {
+      return wrap("jobseeker-coffee", 2000, 2900, "idle");
     }
   }
 
-  if (actor.characterId === "pink-artist") {
-    const justDoodled =
-      prev === "artist-doodle-star" ||
-      prev === "artist-doodle-circle" ||
-      prev === "artist-doodle-wave";
-    if (justDoodled && Math.random() < 0.62) {
-      return wrap("artist-admire", 2100, 3200, "looking");
+  if (actor.characterId === "owl") {
+    if (prev === "owl-read" && Math.random() < 0.5) {
+      return wrap("owl-celebrate", 1450, 1900, "celebrating");
     }
-    if (prev === "artist-admire" && Math.random() < 0.56) {
-      return wrap("artist-celebrate", 1450, 1900, "celebrating");
-    }
-    if (
-      allowDoodles &&
-      doodleCount >= 3 &&
-      prev !== "artist-erase" &&
-      Math.random() < 0.68
-    ) {
-      return wrap("artist-erase", 1900, 2700, "idle");
+    if (prev === "owl-waddle" && Math.random() < 0.52) {
+      return wrap("owl-read", 2400, 3600, "idle");
     }
   }
 
@@ -155,33 +137,10 @@ export function pickPersonalityActivity(
     }
   }
 
-  if (actor.characterId === "chef") {
-    if (
-      prev === "chef-stir" &&
-      actor.lastActivity !== "chef-serve" &&
-      Math.random() < 0.56
-    ) {
-      return wrap("chef-serve", 2200, 3300, "idle");
-    }
-    if (prev === "chef-serve" && Math.random() < 0.45) {
-      return wrap("chef-celebrate", 1450, 1950, "celebrating");
-    }
-  }
-
   const rawPool = ACTIVITY_POOLS[actor.characterId];
-  const filtered = rawPool.filter((item) => {
-    if (item.id === prev || item.id === actor.lastActivity) return false;
-    if (item.id === "artist-erase" && doodleCount === 0) return false;
-    if (
-      !allowDoodles &&
-      (item.id === "artist-doodle-star" ||
-        item.id === "artist-doodle-circle" ||
-        item.id === "artist-doodle-wave")
-    ) {
-      return false;
-    }
-    return true;
-  });
+  const filtered = rawPool.filter(
+    (item) => item.id !== prev && item.id !== actor.lastActivity
+  );
 
   const candidates = filtered.length > 0 ? filtered : rawPool;
   let totalWeight = 0;
@@ -198,15 +157,16 @@ export function pickPersonalityActivity(
 
   let mappedAnimation: MascotAnimationState = "idle";
   if (
-    chosen.id === "gamer-win" ||
-    chosen.id === "artist-celebrate" ||
-    chosen.id === "hacker-celebrate" ||
-    chosen.id === "chef-celebrate"
+    chosen.id === "creator-celebrate" ||
+    chosen.id === "owl-celebrate" ||
+    chosen.id === "hacker-celebrate"
   ) {
     mappedAnimation = "celebrating";
-  } else if (chosen.id === "gamer-surprise") {
+  } else if (chosen.id === "owl-wave") {
+    mappedAnimation = "waving";
+  } else if (chosen.id === "creator-surprise") {
     mappedAnimation = "surprised";
-  } else if (chosen.id === "artist-admire") {
+  } else if (chosen.id === "owl-hoot") {
     mappedAnimation = "looking";
   }
 

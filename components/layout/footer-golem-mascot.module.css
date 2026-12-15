@@ -1,0 +1,502 @@
+/* ==========================================================================
+   Footer Golem Living Mascot — Petrified Intro, Border Push, Tilt & Slip
+   ========================================================================== */
+
+.plankTilt {
+  position: relative;
+  display: inline-block;
+  transform: rotate(var(--maker-tilt, 0deg));
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+
+.stageWrap {
+  position: absolute;
+  inset-block-end: calc(100% - 2px);
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 64px;
+  height: 70px;
+  margin-inline-start: -32px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+:global(.site-footer--compact) .stageWrap {
+  width: 54px;
+  height: 60px;
+  margin-inline-start: -27px;
+}
+
+.golemActor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(var(--golem-x, 0px), var(--golem-y, 0px), 0)
+    rotate(var(--golem-rot, 0deg));
+  transform-origin: 50% 94%;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hitTarget {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.groundShadow {
+  fill: color-mix(in srgb, var(--ink) 26%, transparent);
+  transform-box: view-box;
+  transform-origin: 70px 145px;
+  transition:
+    transform 360ms ease,
+    opacity 360ms ease;
+}
+
+.golemActor:is([data-state="petrified"], [data-state="sleeping"]) .groundShadow {
+  transform: scaleX(1.12);
+  opacity: 0.92;
+}
+
+.golemActor[data-state="edge-hang"] .groundShadow,
+.golemActor[data-state="climb-up"] .groundShadow {
+  opacity: 0;
+}
+
+.rigBody,
+.golemHead,
+.sprout,
+.armLeft,
+.armRight,
+.legLeft,
+.legRight,
+.face,
+.magmaGlow {
+  transform-box: view-box;
+}
+
+.rigBody {
+  transform-origin: 70px 144px;
+  opacity: var(--rig-reveal, 1);
+  transform: translate(var(--tremble-x, 0px), var(--bob-y, 0px))
+    scale(var(--body-sx, 1), var(--body-sy, 1)) rotate(var(--body-tilt, 0deg));
+  transition: filter 900ms ease;
+}
+
+.golemActor[data-magma="cold"] .rigBody {
+  filter: saturate(0.28) brightness(0.86);
+}
+
+.golemHead {
+  transform-origin: 70px 44px;
+  transform: translateY(var(--head-y, 0px)) rotate(var(--head-rot, 0deg));
+  transition: transform 360ms ease-out;
+}
+
+.golemActor:is(
+    [data-state="walk-to-btn"],
+    [data-state="walk-home"],
+    [data-state="carry-to-center"],
+    [data-state="carry-to-origin"],
+    [data-state="walk-edge"],
+    [data-state="walk-center"],
+    [data-state="lumbering"]
+  )
+  .golemHead {
+  transition: none;
+}
+
+.face {
+  transform-origin: 70px 35px;
+  transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sprout {
+  transform-origin: 70px 19px;
+  transform: rotate(var(--sprout-rot, 0deg));
+}
+
+.armLeft {
+  transform-origin: 31px 58px;
+  transform: rotate(var(--arm-l-rot, 0deg));
+}
+
+.armRight {
+  transform-origin: 109px 58px;
+  transform: rotate(var(--arm-r-rot, 0deg));
+}
+
+.legLeft {
+  transform-origin: 54px 104px;
+  transform: translate(var(--leg-l-x, 0px), var(--leg-l-y, 0px))
+    rotate(var(--leg-l-rot, 0deg));
+}
+
+.legRight {
+  transform-origin: 86px 104px;
+  transform: translate(var(--leg-r-x, 0px), var(--leg-r-y, 0px))
+    rotate(var(--leg-r-rot, 0deg));
+}
+
+/* Sitting / Dangling Legs & Boulder Awakening Layers */
+.sittingLegs,
+.eyesHalf,
+.eyesSleep,
+.eyesPetrified,
+.eyesWide,
+.mouthYawn,
+.sleepBubbles {
+  display: none;
+}
+
+.boulderShell,
+.boulderCracks,
+.rockShards,
+.dustPuffs {
+  pointer-events: none;
+}
+
+.boulderTop,
+.boulderLeft,
+.boulderRight,
+.boulderCore {
+  transform-box: view-box;
+  transform-origin: 70px 104px;
+}
+
+.boulderTop {
+  transform: translateY(calc(var(--boulder-split, 0) * -14px))
+    scale(calc(1 - var(--boulder-split, 0) * 0.16));
+  opacity: calc(1 - var(--boulder-split, 0));
+}
+
+.boulderLeft {
+  transform: translate(
+      calc(var(--boulder-split, 0) * -16px),
+      calc(var(--boulder-split, 0) * 4px)
+    )
+    rotate(calc(var(--boulder-split, 0) * -24deg));
+  opacity: calc(1 - var(--boulder-split, 0));
+}
+
+.boulderRight {
+  transform: translate(
+      calc(var(--boulder-split, 0) * 16px),
+      calc(var(--boulder-split, 0) * 4px)
+    )
+    rotate(calc(var(--boulder-split, 0) * 24deg));
+  opacity: calc(1 - var(--boulder-split, 0));
+}
+
+.boulderCore {
+  transform: scale(calc(1 - var(--boulder-split, 0) * 0.12));
+  opacity: calc(1 - var(--boulder-split, 0));
+}
+
+.boulderShell {
+  transform-box: view-box;
+  transform-origin: 70px 144px;
+  transform: translate(var(--tremble-x, 0px), var(--tremble-y, 0px));
+  opacity: var(--boulder-op, 0);
+}
+
+.boulderCrackLine {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--crack-offset, 100);
+}
+
+.boulderCrackGlow {
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--crack-offset, 100);
+  opacity: var(--crack-glow, 0);
+}
+
+.rockShard {
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: var(--shard-op, 0);
+}
+
+.rockShardL1 {
+  transform: translate(calc(var(--shard-t, 0) * -12px), calc(var(--shard-t, 0) * 34px))
+    rotate(calc(var(--shard-t, 0) * -140deg));
+}
+
+.rockShardL2 {
+  transform: translate(calc(var(--shard-t, 0) * -18px), calc(var(--shard-t, 0) * 26px))
+    rotate(calc(var(--shard-t, 0) * -95deg));
+}
+
+.rockShardR1 {
+  transform: translate(calc(var(--shard-t, 0) * 13px), calc(var(--shard-t, 0) * 36px))
+    rotate(calc(var(--shard-t, 0) * 150deg));
+}
+
+.rockShardR2 {
+  transform: translate(calc(var(--shard-t, 0) * 17px), calc(var(--shard-t, 0) * 24px))
+    rotate(calc(var(--shard-t, 0) * 110deg));
+}
+
+.rockShardC1 {
+  transform: translate(calc(var(--shard-t, 0) * -4px), calc(var(--shard-t, 0) * 30px))
+    rotate(calc(var(--shard-t, 0) * 85deg));
+}
+
+.dustPuff {
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: var(--dust-op, 0);
+  transform: translateY(var(--dust-y, 0px)) scale(var(--dust-scale, 0.6));
+}
+
+.golemActor[data-state="edge-hang"] {
+  transform-origin: 38% 13%;
+}
+
+.golemActor[data-crouch="true"] .standingLegs {
+  display: none;
+}
+
+.golemActor[data-crouch="true"] .sittingLegs {
+  display: inline;
+}
+
+.hangArms {
+  display: none;
+}
+
+.golemActor[data-state="edge-hang"] .armLeft,
+.golemActor[data-state="edge-hang"] .armRight {
+  display: none;
+}
+
+.golemActor[data-state="edge-hang"] .hangArms {
+  display: inline;
+}
+
+.golemActor[data-eyes="half"] .eyesOpen {
+  display: none;
+}
+
+.golemActor[data-eyes="half"] .eyesHalf {
+  display: inline;
+}
+
+.golemActor[data-eyes="sleep"] .eyesOpen,
+.golemActor[data-eyes="sleep"] .eyesHalf {
+  display: none;
+}
+
+.golemActor[data-eyes="sleep"] .eyesSleep {
+  display: inline;
+}
+
+.golemActor[data-eyes="petrified"] .eyesOpen,
+.golemActor[data-eyes="petrified"] .eyesHalf,
+.golemActor[data-eyes="petrified"] .eyesSleep {
+  display: none;
+}
+
+.golemActor[data-eyes="petrified"] .eyesPetrified {
+  display: inline;
+}
+
+.golemActor[data-eyes="wide"] .eyesOpen {
+  display: none;
+}
+
+.golemActor[data-eyes="wide"] .eyesWide {
+  display: inline;
+}
+
+.golemActor[data-state="yawning"] .mouthCalm {
+  display: none;
+}
+
+.golemActor[data-state="yawning"] .mouthYawn {
+  display: inline;
+}
+
+.golemActor[data-state="sleeping"] .sleepBubbles {
+  display: inline;
+}
+
+.golemActor:is([data-state="petrified"], [data-state="sleeping"]) .sparkles {
+  opacity: 0;
+}
+
+.sparkles {
+  transition: opacity 600ms ease;
+}
+
+.magmaGlow {
+  opacity: 0.92;
+  transition: opacity 550ms ease;
+}
+
+.golemActor[data-magma="cold"] .magmaGlow {
+  opacity: 0.08;
+}
+
+.golemActor[data-state="sleeping"] .magmaGlow {
+  opacity: 0.48;
+}
+
+.golemActor[data-flare="true"] .magmaGlow {
+  opacity: 1;
+}
+
+/* Petrified sitting stone pose */
+.golemActor[data-state="petrified"] .golemHead {
+  transform: translateY(2.4px) rotate(3deg);
+}
+
+/* Lazy slumped sleeping pose */
+.golemActor[data-state="sleeping"] .golemHead {
+  transform: translateY(2.2px) rotate(4deg);
+}
+
+/* Drowsy head-nod */
+.golemActor[data-state="drowsy"] .golemHead {
+  transform: translateY(1.8px) rotate(3deg);
+}
+
+/* Yawn & stretch */
+.golemActor[data-state="yawning"] .golemHead {
+  transform: translateY(-1px) rotate(-3deg);
+}
+
+/* Opt-in Lazy Compositor Animations (ONLY when motion is enabled and unpaused) */
+@media (prefers-reduced-motion: no-preference) {
+  .golemActor[data-paused="false"][data-state="idle"] .rigBody,
+  .golemActor[data-paused="false"][data-state="drowsy"] .rigBody,
+  .golemActor[data-paused="false"][data-state="looking"] .rigBody {
+    animation: golemLazyBreathe 4.8s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"][data-state="sleeping"] .rigBody {
+    animation: golemSleepSnore 5.6s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"]:not([data-state="petrified"]) .sprout {
+    animation: golemSproutDrift 6.2s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"][data-magma="warm"] .magmaGlow {
+    animation: golemMagmaPulse 4.4s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"]:not([data-state="petrified"]) .sparkA {
+    animation: golemSparkTwinkle 4.2s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"]:not([data-state="petrified"]) .sparkB {
+    animation: golemSparkTwinkle 4.2s ease-in-out 1.4s infinite;
+  }
+
+  .golemActor[data-paused="false"]:not([data-state="petrified"]) .sparkC {
+    animation: golemSparkTwinkle 4.2s ease-in-out 2.7s infinite;
+  }
+
+  .golemActor[data-paused="false"][data-state="sleeping"] .zSmall {
+    animation: golemSleepFloat 3.6s ease-in-out infinite;
+  }
+
+  .golemActor[data-paused="false"][data-state="sleeping"] .zLarge {
+    animation: golemSleepFloat 3.6s ease-in-out 1.2s infinite;
+  }
+}
+
+@keyframes golemLazyBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  50% {
+    transform: translateY(-1.2px) scale(0.994, 1.016);
+  }
+}
+
+@keyframes golemSleepSnore {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.03, 0.94);
+  }
+
+  50% {
+    transform: translateY(-1px) scale(1.045, 0.958);
+  }
+}
+
+@keyframes golemSproutDrift {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes golemMagmaPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes golemSparkTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes golemSleepFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 5px) scale(0.82);
+  }
+
+  35%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(4px, -9px) scale(1.06);
+  }
+}

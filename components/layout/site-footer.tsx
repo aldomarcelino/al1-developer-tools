@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, GitFork, Mail, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/cummon/brand-logo";
+import { FooterCreatorMascot } from "./footer-golem-mascot";
 import { audienceToolkits } from "@/config/audiences";
 import { brand } from "@/config/brand";
 import { creator } from "@/config/creator";
@@ -184,23 +185,15 @@ export function SiteFooter() {
         )}
 
         <div className="footer-bottom">
-          <div className="footer-meta-left">
-            <span className="footer-copyright" translate="no">
-              © {new Date().getFullYear()} {brand.name} · v{version}
-            </span>
-            <p className="footer-maker">
-              {f.designedBy}{" "}
-              <a
-                href={creator.portfolio}
-                target="_blank"
-                rel="noopener noreferrer author"
-                translate="no"
-              >
-                {creator.name}
-                <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-            </p>
-          </div>
+          <span className="footer-border-line" aria-hidden="true" />
+          <span className="footer-copyright" translate="no">
+            © {new Date().getFullYear()} {brand.name} · v{version}
+          </span>
+          <FooterCreatorMascot
+            designedBy={f.designedBy}
+            creatorName={creator.name}
+            creatorPortfolio={creator.portfolio}
+          />
           <div className="footer-bottom-right">
             <nav className="footer-policy-links" aria-label={f.legalLabel}>
               <Link href="/privacy">{f.privacyPolicy}</Link>

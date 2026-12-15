@@ -1,10 +1,10 @@
 export type MascotId =
   | "emerald-athlete"
   | "orange-gamer"
-  | "pink-artist"
+  | "owl"
   | "lime-thinker"
   | "black-hacker"
-  | "chef";
+  | "emerald-robot";
 
 export type MascotInstanceId =
   | "hero-climber"
@@ -12,9 +12,9 @@ export type MascotInstanceId =
   | "pillar-explorer"
   | "toolkit-hacker"
   | "tools-chaser"
-  | "footer-chef";
+  | "principles-robot";
 
-export type MascotRole = "title-climber" | "ambient" | "cursor-chaser";
+export type MascotRole = "title-climber" | "ambient" | "cursor-chaser" | "icon-robot";
 
 export type MascotSurfaceTone = "theme" | "orange" | "dark";
 
@@ -37,29 +37,29 @@ export type MascotAnimationState =
 
 export type MascotActivityId =
   | "none"
-  // Emerald — The Athlete
-  | "athlete-jog"
-  | "athlete-stretch"
-  | "athlete-jacks"
-  | "athlete-run-in-place"
-  | "athlete-practice-hops"
-  | "athlete-squats"
-  | "athlete-water-break"
-  // Orange — The Gamer
-  | "gamer-focus"
-  | "gamer-combo"
-  | "gamer-win"
-  | "gamer-lose"
-  | "gamer-surprise"
-  | "gamer-groove"
-  // Pink — The Artist
-  | "artist-paint"
-  | "artist-doodle-star"
-  | "artist-doodle-circle"
-  | "artist-doodle-wave"
-  | "artist-admire"
-  | "artist-erase"
-  | "artist-celebrate"
+  // Emerald — The Jobseeker
+  | "jobseeker-hustle"
+  | "jobseeker-review-cv"
+  | "jobseeker-check-watch"
+  | "jobseeker-thumbs-up"
+  | "jobseeker-prep-hops"
+  | "jobseeker-nod"
+  | "jobseeker-coffee"
+  | "jobseeker-point-upload"
+  // Orange — The Content Creator
+  | "creator-vlog"
+  | "creator-film-pan"
+  | "creator-groove"
+  | "creator-celebrate"
+  | "creator-surprise"
+  // Owl — Toolkit Companion
+  | "owl-idle"
+  | "owl-waddle"
+  | "owl-read"
+  | "owl-wave"
+  | "owl-hoot"
+  | "owl-sleep"
+  | "owl-celebrate"
   // Lime — The Thinker
   | "thinker-read"
   | "thinker-turn-page"
@@ -73,14 +73,16 @@ export type MascotActivityId =
   // Black — The Hacker
   | "hacker-idle"
   | "hacker-laptop"
+  | "hacker-hacking"
   | "hacker-coffee"
   | "hacker-cube"
   | "hacker-celebrate"
-  // Chef — The Chef
-  | "chef-prep"
-  | "chef-stir"
-  | "chef-serve"
-  | "chef-celebrate";
+  // Emerald — Disguised Icon Robot
+  | "robot-disguised"
+  | "robot-peek"
+  | "robot-reveal"
+  | "robot-hop"
+  | "robot-wave";
 
 export type DoodleShapeKind = "star" | "circle" | "wave" | "burst";
 
@@ -112,11 +114,11 @@ export type PlatformKind =
   | "cta-edge"
   | "search-edge"
   | "pillar-card"
+  | "roam-ledge"
   | "toolkit-card"
-  | "footer-brand"
-  | "footer-links"
   | "tools-top"
-  | "tools-bottom";
+  | "tools-bottom"
+  | "principles-zone";
 
 export interface RectBounds {
   left: number;
@@ -148,8 +150,6 @@ export interface MascotPlatform {
   terrain?: TerrainSegment[];
   /** Surface contrast hint for external limb rendering */
   surfaceTone: MascotSurfaceTone;
-  /** Which DOM layer hosts this platform's coordinates (`home` container vs `footer` portal) */
-  coordinateSpace?: "home" | "footer";
   /** Whether a mascot can sit with dangling legs on this surface */
   canSit: boolean;
   /** Whether a mascot can peek from behind this surface */
@@ -304,8 +304,6 @@ export interface MascotActorState {
   activityDurationMs: number;
   /** Tracks whether Emerald recently completed intense exercise to prompt a water break */
   justExercised: boolean;
-  /** Which DOM layer renders this actor */
-  coordinateSpace: "home" | "footer";
   /** Whether the user pointer is currently hovering this mascot */
   hovered: boolean;
 }

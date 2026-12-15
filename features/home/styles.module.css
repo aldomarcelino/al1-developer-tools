@@ -670,9 +670,22 @@
   width: 34px;
   height: 34px;
   place-items: center;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-control);
   background: var(--palette-green);
   color: var(--ink);
+  transition:
+    opacity 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease;
+}
+:global(.principle-icon[data-robot-vacant="true"]):where(.scope, .scope *) {
+  background: color-mix(in srgb, var(--palette-green) 14%, transparent);
+  border-color: var(--palette-green);
+  border-style: dashed;
+  color: transparent;
+  transform: scale(0.92);
 }
 :global(.principles h3):where(.scope, .scope *) {
   font-size: 16px;

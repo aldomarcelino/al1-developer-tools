@@ -42,8 +42,11 @@ function chooseInitialPlatform(
       (p) => p.kind === kind && !usedPlatformIds.has(p.id)
     );
     if (candidates.length > 0) {
-      // Spawn The Hacker on the rightmost toolkit card (`For Developers` on desktop)
-      if (slot.characterId === "black-hacker") {
+      if (slot.instanceId === "hero-stage") {
+        return candidates.find((p) => p.id === "hero-art-ring") ?? candidates[0];
+      }
+      // Spawn The Owl on the rightmost toolkit card (`For Developers` on desktop)
+      if (slot.instanceId === "toolkit-hacker") {
         return candidates[candidates.length - 1];
       }
       return candidates[0];
@@ -59,34 +62,31 @@ function chooseInitialPlatform(
 
 const MOVING_ACTIVITY_BY_CHAR: Record<MascotActorState["characterId"], MascotActivityId> =
   {
-    "emerald-athlete": "athlete-jog",
-    "orange-gamer": "gamer-focus",
-    "pink-artist": "artist-paint",
+    "emerald-athlete": "jobseeker-hustle",
+    "orange-gamer": "creator-vlog",
+    owl: "owl-waddle",
     "lime-thinker": "thinker-ponder",
     "black-hacker": "hacker-idle",
-    chef: "chef-prep",
+    "emerald-robot": "robot-hop",
   };
 
 export class MascotBehaviorEngine {
   private actors = new Map<MascotInstanceId, MascotActorState>();
   private doodles: ArtistDoodle[] = [];
   private nextDoodleId = 1;
+  private heroCapsuleState: "idle" | "hacking" | "off" = "idle";
+  private vacantPrincipleIconIndex: number | null = null;
+  private uploadCueActive = false;
   private pointer: {
     x: number;
     y: number;
     active: boolean;
     idleMs: number;
-    footerX: number;
-    footerY: number;
-    footerActive: boolean;
   } = {
     x: 0,
     y: 0,
     active: false,
     idleMs: 0,
-    footerX: 0,
-    footerY: 0,
-    footerActive: false,
   };
   private prevCtaHovered = false;
 
@@ -98,21 +98,23 @@ export class MascotBehaviorEngine {
     return this.doodles;
   }
 
-  public setPointer(
-    x: number,
-    y: number,
-    active: boolean,
-    footerX?: number,
-    footerY?: number,
-    footerActive?: boolean
-  ): void {
+  public getHeroCapsuleState(): "idle" | "hacking" | "off" {
+    return this.heroCapsuleState;
+  }
+
+  public getVacantPrincipleIconIndex(): number | null {
+    return this.vacantPrincipleIconIndex;
+  }
+
+  public isUploadCueActive(): boolean {
+    return this.uploadCueActive;
+  }
+
+  public setPointer(x: number, y: number, active: boolean): void {
     const moved = Math.hypot(x - this.pointer.x, y - this.pointer.y) > 2;
     this.pointer.x = x;
     this.pointer.y = y;
     this.pointer.active = active;
-    this.pointer.footerX = footerX ?? this.pointer.footerX;
-    this.pointer.footerY = footerY ?? this.pointer.footerY;
-    this.pointer.footerActive = footerActive ?? false;
     if (active && moved) {
       this.pointer.idleMs = 0;
     } else if (!active) {
@@ -145,7 +147,6 @@ export class MascotBehaviorEngine {
       if (currentPlatform) {
         usedPlatforms.add(currentPlatform.id);
         actor.surfaceTone = currentPlatform.surfaceTone;
-        actor.coordinateSpace = currentPlatform.coordinateSpace ?? "home";
         actor.x = clamp(actor.x, currentPlatform.xMin, currentPlatform.xMax);
         if (!actor.jump && !actor.climb && !actor.hang && actor.hopVy === 0) {
           actor.y = samplePlatformTerrain(currentPlatform, actor.x).topY;
@@ -157,7 +158,6 @@ export class MascotBehaviorEngine {
           usedPlatforms.add(replacement.id);
           actor.platformId = replacement.id;
           actor.surfaceTone = replacement.surfaceTone;
-          actor.coordinateSpace = replacement.coordinateSpace ?? "home";
           actor.x = clamp(
             (replacement.xMin + replacement.xMax) * 0.5,
             replacement.xMin,
@@ -188,9 +188,11 @@ export class MascotBehaviorEngine {
           ? 0.25
           : slot.role === "cursor-chaser"
             ? 0.35
-            : slot.characterId === "pink-artist"
-              ? 0.62
-              : 0.45;
+            : slot.instanceId === "hero-stage"
+              ? 0.5
+              : slot.characterId === "owl"
+                ? 0.54
+                : 0.45;
       const spawnX = clamp(
         platform.xMin + (platform.xMax - platform.xMin) * spawnRatio,
         platform.xMin,
@@ -198,6 +200,9 @@ export class MascotBehaviorEngine {
       );
 
       const openingActivity = defaultActivityFor(slot.characterId);
+      if (instanceId === "hero-stage") {
+        this.heroCapsuleState = "idle";
+      }
       this.actors.set(instanceId, {
         instanceId,
         characterId: slot.characterId,
@@ -205,18 +210,19 @@ export class MascotBehaviorEngine {
         scaleMultiplier: slot.scaleMultiplier,
         platformId: platform.id,
         surfaceTone: platform.surfaceTone,
-        coordinateSpace: platform.coordinateSpace ?? "home",
         x: spawnX,
         y: samplePlatformTerrain(platform, spawnX).topY,
         vx: 0,
         hopVy: 0,
         targetX: spawnX,
-        direction: slot.characterId === "pink-artist" && slot.role === "ambient" ? -1 : 1,
+        direction: slot.characterId === "owl" ? -1 : 1,
         animation: "idle",
         stateRemainingMs:
           slot.role === "title-climber"
             ? randomBetween(800, 1400)
-            : randomBetween(1800, 3400),
+            : instanceId === "hero-stage"
+              ? 2800
+              : randomBetween(1800, 3400),
         stateElapsedMs: 0,
         blinkTimerMs: randomBetween(1200, 3600),
         blinkActiveMs: 0,
@@ -269,80 +275,46 @@ export class MascotBehaviorEngine {
 
   private assignNextAutonomousActivity(
     actor: MascotActorState,
-    env: MascotEnvironmentSnapshot,
+    _env: MascotEnvironmentSnapshot,
     nextAnimation: "idle" | "auto" = "auto"
   ): number {
-    const picked = pickPersonalityActivity(actor, {
-      activeDoodleCount: this.doodles.length,
-      allowDoodles: Boolean(env.doodleZoneBounds),
-    });
+    const picked = pickPersonalityActivity(actor);
 
     const resolvedAnim = nextAnimation === "idle" ? "idle" : picked.animation;
     this.setActorActivity(actor, picked.activity, picked.durationMs, resolvedAnim);
 
     if (actor.characterId === "emerald-athlete") {
-      if (picked.activity === "athlete-water-break") {
+      if (picked.activity === "jobseeker-coffee") {
         actor.justExercised = false;
       } else {
         actor.justExercised = true;
       }
     }
 
-    if (actor.characterId === "pink-artist") {
-      if (picked.activity === "artist-doodle-star") {
-        this.spawnArtistDoodle(actor, env, "star");
-      } else if (picked.activity === "artist-doodle-circle") {
-        this.spawnArtistDoodle(actor, env, "circle");
-      } else if (picked.activity === "artist-doodle-wave") {
-        this.spawnArtistDoodle(actor, env, "wave");
-      } else if (picked.activity === "artist-erase") {
-        for (const d of this.doodles) {
-          d.erasing = true;
-        }
-      }
-    }
-
     return picked.durationMs;
   }
 
-  private spawnArtistDoodle(
-    actor: MascotActorState,
-    env: MascotEnvironmentSnapshot,
-    kind: DoodleShapeKind
+  private spawnCyberSpark(
+    x: number,
+    y: number,
+    color: string,
+    kind: DoodleShapeKind = "burst"
   ): void {
-    const zone = env.doodleZoneBounds;
-    if (!zone) return;
-
-    // Limit to 3 active doodles inside Hero art so space stays clean and uncluttered
     while (this.doodles.length >= 3) {
       this.doodles.shift();
     }
-
-    const palette = [
-      BRAND_COLORS.surface,
-      BRAND_COLORS.lime,
-      BRAND_COLORS.lilac,
-      BRAND_COLORS.ink,
-    ];
-    const color = palette[(this.nextDoodleId - 1) % palette.length];
-    const offsetX = actor.direction * randomBetween(26, 46);
-    const offsetY = -randomBetween(26, 54);
-
-    const x = clamp(actor.x + offsetX, zone.left + 22, zone.right - 22);
-    const y = clamp(actor.y + offsetY, zone.top + 22, zone.bottom - 22);
-
     this.doodles.push({
       id: this.nextDoodleId++,
       kind,
       x,
       y,
-      scale: randomBetween(0.85, 1.18),
-      rotationDeg: randomBetween(-14, 14),
+      scale: randomBetween(0.9, 1.25),
+      rotationDeg: randomBetween(-16, 16),
       color,
       drawProgress: 0,
       opacity: 0,
       ageMs: 0,
-      maxAgeMs: randomBetween(9500, 13500),
+      maxAgeMs: 1150,
       erasing: false,
     });
   }
@@ -413,7 +385,7 @@ export class MascotBehaviorEngine {
     const actor = this.actors.get(instanceId);
     if (!actor) return;
 
-    // 1. Emerald — The Athlete: Energetic Hero vault OR instant athletic jumping-jack celebration
+    // 1. Emerald — The Jobseeker: Purposeful Hero vault OR confident thumbs-up celebration
     if (actor.characterId === "emerald-athlete") {
       if (actor.role === "title-climber" && Math.random() < 0.65) {
         const routeOrder = [
@@ -421,6 +393,7 @@ export class MascotBehaviorEngine {
           "hero-title-line-2",
           "hero-desc-ledge",
           "hero-cta-button",
+          "hero-upload-button",
         ];
         const available = routeOrder
           .map((id) => env.platforms.find((p) => p.id === id))
@@ -436,7 +409,7 @@ export class MascotBehaviorEngine {
           actor.direction = targetX >= actor.x ? 1 : -1;
           actor.hopVy = 0;
           actor.hang = null;
-          actor.activity = "athlete-jog";
+          actor.activity = "jobseeker-hustle";
           actor.justExercised = true;
           actor.jump = {
             startX: actor.x,
@@ -454,6 +427,7 @@ export class MascotBehaviorEngine {
             "hero-title-line-2": 2,
             "hero-desc-ledge": 4,
             "hero-cta-button": 6,
+            "hero-upload-button": 8,
           };
           actor.parkourStep = stepByPlatform[dest.id] ?? 0;
           transitionToState(actor, "jumping", 700);
@@ -463,29 +437,30 @@ export class MascotBehaviorEngine {
       }
 
       actor.justExercised = true;
-      this.setActorActivity(actor, "athlete-jacks", 1550, "celebrating");
+      this.setActorActivity(actor, "jobseeker-thumbs-up", 1550, "celebrating");
       actor.reactionCooldownMs = 1500;
       return;
     }
 
-    // 2. Orange — The Gamer: Victory controller celebration OR comic boss-fight surprise
+    // 2. Orange — The Content Creator: Upbeat vlog take celebration OR comic camera surprise
     if (actor.characterId === "orange-gamer") {
-      if (actor.activity === "gamer-win" || Math.random() < 0.36) {
-        this.setActorActivity(actor, "gamer-surprise", 1300, "surprised");
+      if (actor.activity === "creator-celebrate" || Math.random() < 0.36) {
+        this.setActorActivity(actor, "creator-surprise", 1300, "surprised");
       } else {
-        this.setActorActivity(actor, "gamer-win", 1650, "celebrating");
+        this.setActorActivity(actor, "creator-celebrate", 1650, "celebrating");
       }
       actor.reactionCooldownMs = 1600;
       return;
     }
 
-    // 3. Pink — The Artist: Instant geometric doodle beside Pink + joyful creative flourish
-    if (actor.characterId === "pink-artist") {
-      const shapes: DoodleShapeKind[] = ["star", "circle", "burst"];
-      const kind = shapes[Math.floor(Math.random() * shapes.length)];
-      this.spawnArtistDoodle(actor, env, kind);
-      this.setActorActivity(actor, "artist-celebrate", 1600, "celebrating");
-      actor.reactionCooldownMs = 1500;
+    // 3. Owl: Scholarly book reading OR joyful spread-wing flutter cheer
+    if (actor.characterId === "owl") {
+      if (actor.activity === "owl-read" || Math.random() < 0.48) {
+        this.setActorActivity(actor, "owl-celebrate", 1550, "celebrating");
+      } else {
+        this.setActorActivity(actor, "owl-read", 2400, "idle");
+      }
+      actor.reactionCooldownMs = 1400;
       return;
     }
 
@@ -496,17 +471,35 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 5. Black — The Hacker: Projects holographic Ramupod cube + celebratory jump
-    if (actor.characterId === "black-hacker") {
-      this.setActorActivity(actor, "hacker-cube", 1750, "celebrating");
-      actor.reactionCooldownMs = 1650;
+    // 5. Emerald — Disguised Icon Robot: wake up & hop to the next principle icon immediately
+    if (actor.characterId === "emerald-robot") {
+      const iconPlatforms = env.platforms.filter((p) => p.kind === "principles-zone");
+      if (iconPlatforms.length >= 2) {
+        this.launchIconRobotHop(actor, iconPlatforms);
+      } else {
+        this.setActorActivity(actor, "robot-wave", 1300, "waving");
+      }
+      actor.reactionCooldownMs = 1100;
       return;
     }
 
-    // 6. Chef: Serves proud gleaming `rp` dish or joyful spatula hop
-    const chefActivity =
-      actor.activity === "chef-serve" ? "chef-celebrate" : "chef-serve";
-    this.setActorActivity(actor, chefActivity, 1750, "celebrating");
+    // 6. Black — The Hacker in Hero Artwork: jump to switcher or toggle hack state immediately
+    if (actor.instanceId === "hero-stage") {
+      const cap = env.platforms.find((p) => p.id === "hero-art-capsule");
+      if (actor.platformId !== "hero-art-capsule" && cap) {
+        this.heroCapsuleState = "idle";
+        this.launchHeroStageJump(actor, cap, 1);
+      } else {
+        this.heroCapsuleState = this.heroCapsuleState === "off" ? "idle" : "off";
+        this.spawnCyberSpark(actor.x + 12, actor.y - 24, BRAND_COLORS.lime, "burst");
+        this.setActorActivity(actor, "hacker-celebrate", 1750, "celebrating");
+        actor.parkourStep = 3;
+      }
+      actor.reactionCooldownMs = 1350;
+      return;
+    }
+
+    this.setActorActivity(actor, "hacker-celebrate", 1750, "celebrating");
     actor.reactionCooldownMs = 1650;
   }
 
@@ -548,6 +541,7 @@ export class MascotBehaviorEngine {
     this.prevCtaHovered = env.ctaHovered;
 
     const actorList = Array.from(this.actors.values());
+    this.uploadCueActive = false;
 
     for (const actor of actorList) {
       const personality = MASCOT_PERSONALITIES[actor.characterId];
@@ -562,18 +556,17 @@ export class MascotBehaviorEngine {
       actor.reactionCooldownMs = Math.max(0, actor.reactionCooldownMs - dtMs);
 
       const phaseSpeed =
-        actor.activity === "athlete-jacks" ||
-        actor.activity === "athlete-run-in-place" ||
-        actor.activity === "hacker-laptop"
-          ? 7.8
-          : actor.activity === "gamer-combo" ||
-              actor.activity === "gamer-groove" ||
-              actor.activity === "chef-stir"
-            ? 5.8
-            : actor.activity === "artist-paint" ||
-                actor.activity.startsWith("artist-doodle") ||
-                actor.activity === "artist-erase"
-              ? 4.4
+        actor.activity === "jobseeker-thumbs-up" ||
+        actor.activity === "jobseeker-check-watch" ||
+        actor.activity === "hacker-laptop" ||
+        actor.activity === "hacker-hacking"
+          ? 7.2
+          : actor.activity === "creator-film-pan" || actor.activity === "creator-groove"
+            ? 5.4
+            : actor.activity === "owl-read" ||
+                actor.activity === "owl-wave" ||
+                actor.activity === "owl-hoot"
+              ? 4.6
               : 3.2;
       actor.activityPhase = (actor.activityPhase + dtSec * phaseSpeed) % (Math.PI * 20);
 
@@ -622,12 +615,27 @@ export class MascotBehaviorEngine {
           actor.scaleY = 1;
           actor.tiltDeg = 0;
           if (actor.role === "title-climber") {
-            this.assignNextAutonomousActivity(actor, env, "idle");
-            actor.stateRemainingMs = randomBetween(480, 900);
+            if (actor.platformId === "hero-upload-button") {
+              this.setActorActivity(actor, "jobseeker-point-upload", 2200, "idle");
+              actor.parkourStep = 8;
+            } else {
+              this.assignNextAutonomousActivity(actor, env, "idle");
+              actor.stateRemainingMs = randomBetween(480, 900);
+            }
+          } else if (actor.instanceId === "hero-stage") {
+            this.onHeroStageLanded(actor);
+          } else if (actor.role === "icon-robot") {
+            this.onIconRobotLanded(actor);
           } else {
             this.assignNextAutonomousActivity(actor, env, "auto");
           }
         }
+        continue;
+      }
+
+      // Dedicated Role 3: Disguised Emerald Robot hopping between `#principles` icons
+      if (actor.role === "icon-robot") {
+        this.stepIconRobot(actor, platform, env, dtSec);
         continue;
       }
 
@@ -643,7 +651,7 @@ export class MascotBehaviorEngine {
         if (chased) continue;
       }
 
-      // Dedicated Role 2: Agile Emerald Athlete Hero Parkour (mixes athletic workouts + uneven letter climbing)
+      // Dedicated Role 2: Agile Jobseeker Hero Vaulting & Striding
       if (actor.role === "title-climber") {
         this.stepTitleClimber(
           actor,
@@ -653,6 +661,12 @@ export class MascotBehaviorEngine {
           tierScale * actor.scaleMultiplier,
           dtSec
         );
+        continue;
+      }
+
+      // Dedicated Hero Artwork Hacker Choreography (Ring Laptop -> Jump to Pink Switcher -> Hack OFF White)
+      if (actor.instanceId === "hero-stage") {
+        this.stepHeroStage(actor, platform, platformMap, dtSec);
         continue;
       }
 
@@ -671,14 +685,18 @@ export class MascotBehaviorEngine {
         if (actor.activity === "none") {
           this.assignNextAutonomousActivity(actor, env, "idle");
         }
-        if (actor.activity === "gamer-groove") {
+        if (actor.activity === "creator-groove") {
           actor.tiltDeg = Math.sin(actor.activityPhase) * 5.2;
-        } else if (actor.activity === "chef-stir") {
-          actor.tiltDeg = Math.sin(actor.activityPhase) * 4.2;
-        } else if (actor.activity === "artist-admire") {
-          actor.tiltDeg = actor.direction * -6;
-          actor.lookX = actor.direction * 0.72;
-          actor.lookY = -0.35;
+        } else if (actor.activity === "creator-film-pan") {
+          actor.tiltDeg = Math.sin(actor.activityPhase * 0.72) * 3.4;
+          actor.lookX = Math.sin(actor.activityPhase * 0.72) * 0.65;
+        } else if (actor.activity === "owl-read") {
+          actor.tiltDeg = Math.sin(actor.activityPhase * 0.6) * 2.6;
+          actor.lookX = Math.sin(actor.activityPhase * 0.7) * 0.55;
+          actor.lookY = 0.5;
+        } else if (actor.activity === "owl-hoot") {
+          actor.tiltDeg = Math.sin(actor.activityPhase * 0.9) * 4.5;
+          actor.lookX = Math.sin(actor.activityPhase * 0.9) * 0.65;
         } else if (actor.activity === "thinker-ponder") {
           actor.tiltDeg = 4.5;
           actor.lookY = -0.65;
@@ -719,35 +737,257 @@ export class MascotBehaviorEngine {
     this.handleMultiMascotInteractions(actorList, platformMap);
   }
 
+  private getPrincipleIconIndex(platformId: string): number {
+    const idx = Number(platformId.replace("principles-icon-", ""));
+    return Number.isFinite(idx) ? idx : 0;
+  }
+
+  private launchIconRobotHop(
+    actor: MascotActorState,
+    iconPlatforms: readonly MascotPlatform[]
+  ): void {
+    const currentIdx = this.getPrincipleIconIndex(actor.platformId);
+    const candidates = iconPlatforms.filter(
+      (p) => this.getPrincipleIconIndex(p.id) !== currentIdx
+    );
+    const dest =
+      candidates.length > 0
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : iconPlatforms[0];
+    if (!dest) return;
+    const nextIdx = this.getPrincipleIconIndex(dest.id);
+
+    const dy = Math.abs(dest.y - actor.y);
+    this.vacantPrincipleIconIndex = currentIdx;
+    actor.parkourStep = 3;
+    actor.activity = "robot-hop";
+    actor.direction = nextIdx > currentIdx ? 1 : -1;
+    actor.jump = {
+      startX: actor.x,
+      startY: actor.y,
+      targetX: dest.xMin,
+      targetY: dest.y,
+      peakHeight: clamp(26 + dy * 0.14, 28, 56),
+      durationMs: clamp(520 + dy * 1.15, 560, 880),
+      elapsedMs: 0,
+      anticipationMs: 130,
+      targetPlatformId: dest.id,
+    };
+    transitionToState(actor, "jumping", 1100);
+  }
+
+  private onIconRobotLanded(actor: MascotActorState): void {
+    const landedIdx = this.getPrincipleIconIndex(actor.platformId);
+    this.vacantPrincipleIconIndex = landedIdx;
+    actor.parkourStep = 4;
+    this.setActorActivity(actor, "robot-wave", 1150, "waving");
+  }
+
   /**
-   * Agile parkour loop for Emerald — The Athlete across the Hero stack:
-   * - Going DOWN: sprints/hops across uneven letters of Line 1 -> jumps down to Line 2 ->
-   *   sprints/hops across Line 2 -> jumps down to Hero Desc -> jumps down to `Browse All Tools` CTA.
-   * - Going UP (zero-cut upward hang & pull-up): jumps up to Hero Desc -> jumps up to catch
-   *   bottom of Line 2 (`hanging`), swings & pulls up onto Line 2 -> jumps up to catch bottom
-   *   of Line 1 (`hanging`), swings & pulls up onto Line 1!
+   * Disguised Icon Robot choreography inside `#principles`:
+   * 0: Disguised flush inside current emerald `.principle-icon` badge (`robot-disguised`, ~2.2s).
+   * 1: Sneaky glowing eyes peek & antenna twitches (`robot-peek`, ~1.0s).
+   * 2: Pops out with robot arms, legs & visor; underlying icon becomes dashed vacant slot (`robot-reveal`, ~1.1s).
+   * 3: Hops in a graceful arc to the next `.principle-icon` (`0 -> 1 -> 2 -> 0`).
+   * 4: Waves cheerfully on arrival, then folds back into disguise on the new icon.
+   */
+  private stepIconRobot(
+    actor: MascotActorState,
+    platform: MascotPlatform,
+    env: MascotEnvironmentSnapshot,
+    dtSec: number
+  ): void {
+    const relax = 1 - Math.exp(-dtSec * 12);
+    actor.scaleX += (1 - actor.scaleX) * relax;
+    actor.scaleY += (1 - actor.scaleY) * relax;
+    actor.tiltDeg += (0 - actor.tiltDeg) * relax;
+    actor.vx = 0;
+    actor.x = platform.xMin;
+    actor.y = platform.y;
+
+    const currentIdx = this.getPrincipleIconIndex(actor.platformId);
+
+    if (actor.stateRemainingMs > 0) return;
+
+    if (actor.parkourStep === 0) {
+      this.vacantPrincipleIconIndex = null;
+      actor.parkourStep = 1;
+      this.setActorActivity(actor, "robot-peek", 950, "looking");
+      return;
+    }
+
+    if (actor.parkourStep === 1) {
+      this.vacantPrincipleIconIndex = currentIdx;
+      actor.parkourStep = 2;
+      actor.scaleX = 1.12;
+      actor.scaleY = 0.88;
+      this.setActorActivity(actor, "robot-reveal", 1100, "idle");
+      return;
+    }
+
+    if (actor.parkourStep === 2) {
+      const iconPlatforms = env.platforms.filter((p) => p.kind === "principles-zone");
+      if (iconPlatforms.length >= 2) {
+        this.launchIconRobotHop(actor, iconPlatforms);
+        return;
+      }
+    }
+
+    // Settle back into seamless icon disguise on current icon
+    this.vacantPrincipleIconIndex = null;
+    actor.parkourStep = 0;
+    this.setActorActivity(actor, "robot-disguised", 2300, "idle");
+  }
+
+  private launchHeroStageJump(
+    actor: MascotActorState,
+    dest: MascotPlatform,
+    nextStep: number
+  ): void {
+    const targetX = clamp((dest.xMin + dest.xMax) * 0.5, dest.xMin, dest.xMax);
+    const dy = Math.abs(dest.y - actor.y);
+    const dx = Math.abs(targetX - actor.x);
+    actor.direction = targetX >= actor.x ? 1 : -1;
+    actor.vx = 0;
+    actor.hopVy = 0;
+    actor.parkourStep = nextStep;
+    actor.activity = "hacker-idle";
+    actor.jump = {
+      startX: actor.x,
+      startY: actor.y,
+      targetX,
+      targetY: dest.y,
+      peakHeight: clamp(32 + dy * 0.35 + dx * 0.14, 32, 62),
+      durationMs: clamp(460 + dx * 0.9, 480, 620),
+      elapsedMs: 0,
+      anticipationMs: 120,
+      targetPlatformId: dest.id,
+    };
+    transitionToState(actor, "jumping", 850);
+  }
+
+  private onHeroStageLanded(actor: MascotActorState): void {
+    if (actor.platformId === "hero-art-capsule") {
+      actor.direction = 1;
+      actor.parkourStep = 2;
+      this.setActorActivity(actor, "hacker-hacking", 2400, "idle");
+      return;
+    }
+
+    actor.direction = 1;
+    actor.parkourStep = 6;
+    this.setActorActivity(actor, "hacker-laptop", 2100, "idle");
+  }
+
+  /**
+   * Hero Artwork Hacker Choreography:
+   * 0: Sits playing Ramupod laptop inside the round ring (`hero-art-ring`).
+   * 1: Jumps up onto the pink switcher pill (`hero-art-capsule`).
+   * 2: Sits and plays laptop intensely to hack the switcher (`data-hacking="true"`).
+   * 3: Flips pink switcher OFF & WHITE (`data-hacked="true"`) + cheers happily.
+   * 4: Brief satisfied admire on the turned-off white switcher.
+   * 5: Jumps back down to the round ring (`hero-art-ring`).
+   * 6: Sits back on the ring briefly before restoring pink switcher & repeating.
+   */
+  private stepHeroStage(
+    actor: MascotActorState,
+    platform: MascotPlatform,
+    platformMap: Map<string, MascotPlatform>,
+    _dtSec: number
+  ): void {
+    const ring = platformMap.get("hero-art-ring");
+    const capsule = platformMap.get("hero-art-capsule");
+
+    actor.vx = 0;
+    actor.y = platform.y;
+
+    if (actor.activity === "hacker-hacking") {
+      // Mid-hack cyber surge + sparks right before flipping the switcher OFF
+      if (actor.activityElapsedMs >= 1050 && this.heroCapsuleState === "idle") {
+        this.heroCapsuleState = "hacking";
+        if (capsule) {
+          this.spawnCyberSpark(
+            (capsule.xMin + capsule.xMax) * 0.5 + 14,
+            capsule.y - 10,
+            BRAND_COLORS.green,
+            "burst"
+          );
+        }
+      }
+      if (Math.random() < 0.045) {
+        actor.tiltDeg = (Math.random() - 0.5) * 3.6;
+      }
+    }
+
+    if (actor.stateRemainingMs > 0) return;
+
+    if (actor.parkourStep === 0 && capsule) {
+      this.heroCapsuleState = "idle";
+      this.launchHeroStageJump(actor, capsule, 1);
+      return;
+    }
+
+    if (actor.parkourStep === 2) {
+      this.heroCapsuleState = "off";
+      if (capsule) {
+        this.spawnCyberSpark(
+          (capsule.xMin + capsule.xMax) * 0.5,
+          capsule.y - 16,
+          BRAND_COLORS.lime,
+          "star"
+        );
+      }
+      this.setActorActivity(actor, "hacker-celebrate", 2150, "celebrating");
+      actor.parkourStep = 3;
+      return;
+    }
+
+    if (actor.parkourStep === 3) {
+      this.setActorActivity(actor, "hacker-idle", 1250, "looking");
+      actor.parkourStep = 4;
+      return;
+    }
+
+    if (actor.parkourStep === 4 && ring) {
+      this.launchHeroStageJump(actor, ring, 5);
+      return;
+    }
+
+    // Back inside the center ring: reset switcher cleanly to pink ON & resume coding
+    this.heroCapsuleState = "idle";
+    actor.direction = 1;
+    actor.parkourStep = 0;
+    this.setActorActivity(actor, "hacker-laptop", 2800, "idle");
+  }
+
+  /**
+   * Jobseeker traversal loop across the Hero stack (walking & jumping between lines):
+   * - Going DOWN: walks across Line 1 -> jumps down to Line 2 ->
+   *   walks across Line 2 -> jumps down to Hero Desc -> jumps down to `Browse All Tools` CTA.
+   * - Going UP: jumps up to Hero Desc -> jumps up onto Line 2 -> jumps up onto Line 1.
    */
   private stepTitleClimber(
     actor: MascotActorState,
     platform: MascotPlatform,
     platformMap: Map<string, MascotPlatform>,
     env: MascotEnvironmentSnapshot,
-    effectiveScale: number,
+    _effectiveScale: number,
     dtSec: number
   ): void {
     const line1 = platformMap.get("hero-title-line-1");
     const line2 = platformMap.get("hero-title-line-2");
     const desc = platformMap.get("hero-desc-ledge");
     const cta = platformMap.get("hero-cta-button");
+    const upload = platformMap.get("hero-upload-button");
     const personality = MASCOT_PERSONALITIES[actor.characterId];
-    const handToFootSpan = (personality.footY - personality.hangGripY) * effectiveScale;
 
-    // Drive active horizontal sprint along the current Hero ledge + per-letter terrain solver
+    // Drive active horizontal walk along the current Hero ledge + per-letter terrain solver
     if (actor.animation === "walking" || actor.animation === "running") {
-      if (actor.activity !== "athlete-jog") {
-        this.setActorActivity(actor, "athlete-jog", actor.stateRemainingMs);
+      if (actor.activity !== "jobseeker-hustle") {
+        this.setActorActivity(actor, "jobseeker-hustle", actor.stateRemainingMs);
       }
-      const speed = actor.animation === "running" ? 122 : 84;
+      const speed =
+        actor.animation === "running" ? personality.runSpeed : personality.walkSpeed;
       const remaining = actor.targetX - actor.x;
       const dist = Math.abs(remaining);
       const beforeSample = samplePlatformTerrain(platform, actor.x);
@@ -757,9 +997,12 @@ export class MascotBehaviorEngine {
         actor.hopVy = 0;
         actor.y = beforeSample.topY;
         actor.justExercised = true;
-        actor.parkourStep = (actor.parkourStep + 1) % 10;
+        actor.parkourStep = (actor.parkourStep + 1) % 11;
         const drillDuration =
-          actor.parkourStep === 1 || actor.parkourStep === 3 || actor.parkourStep === 7
+          actor.parkourStep === 1 ||
+          actor.parkourStep === 3 ||
+          actor.parkourStep === 7 ||
+          actor.parkourStep === 8
             ? randomBetween(850, 1450)
             : randomBetween(280, 440);
         this.assignNextAutonomousActivity(actor, env, "idle");
@@ -804,15 +1047,15 @@ export class MascotBehaviorEngine {
       }
 
       actor.stridePhase = (actor.stridePhase + Math.abs(actor.vx) * dtSec * 0.148) % 1;
-      actor.tiltDeg = (actor.vx / 116) * 5.2;
+      actor.tiltDeg = (actor.vx / Math.max(1, personality.runSpeed)) * 3.8;
       return;
     }
 
     const restedSample = samplePlatformTerrain(platform, actor.x);
     actor.vx = 0;
 
-    // Active athletic workout drills during Hero ledge pauses (never static!)
-    if (actor.activity === "athlete-practice-hops" && actor.stateRemainingMs > 180) {
+    // Active jobseeker prep & checking drills during Hero ledge pauses
+    if (actor.activity === "jobseeker-prep-hops" && actor.stateRemainingMs > 180) {
       const grounded = actor.hopVy === 0 && Math.abs(actor.y - restedSample.topY) <= 2;
       if (grounded) {
         actor.hopVy = -132;
@@ -830,22 +1073,27 @@ export class MascotBehaviorEngine {
     } else {
       actor.hopVy = 0;
       actor.y = restedSample.topY;
-      if (actor.activity === "athlete-squats") {
+      if (actor.activity === "jobseeker-nod") {
         const dip = 0.5 - 0.5 * Math.cos(actor.activityPhase * 1.1);
-        actor.scaleX = 1 + dip * 0.1;
-        actor.scaleY = 1 - dip * 0.12;
-      } else if (actor.activity === "athlete-stretch") {
-        actor.tiltDeg = Math.sin(actor.activityPhase * 0.7) * 7.5;
+        actor.scaleX = 1 + dip * 0.05;
+        actor.scaleY = 1 - dip * 0.06;
+      } else if (actor.activity === "jobseeker-review-cv") {
+        actor.tiltDeg = -4 + Math.sin(actor.activityPhase * 0.7) * 3.5;
+      } else if (actor.activity === "jobseeker-point-upload") {
+        this.uploadCueActive = true;
+        actor.tiltDeg = 4 + Math.sin(actor.activityPhase * 1.4) * 3.2;
+        actor.lookY = 0.85;
       }
     }
 
     // Anticipatory gaze toward next vertical ledge
-    if (actor.parkourStep >= 7) {
+    if (actor.parkourStep >= 8) {
       actor.lookY += (-0.75 - actor.lookY) * (1 - Math.exp(-dtSec * 8));
     } else if (
       actor.parkourStep === 1 ||
       actor.parkourStep === 3 ||
-      actor.parkourStep === 5
+      actor.parkourStep === 5 ||
+      actor.parkourStep === 7
     ) {
       actor.lookY += (0.75 - actor.lookY) * (1 - Math.exp(-dtSec * 8));
     }
@@ -870,75 +1118,18 @@ export class MascotBehaviorEngine {
         targetX,
         targetY: destY,
         peakHeight: goingUp
-          ? clamp(dy * 0.34 + 24, 28, 56)
+          ? clamp(dy * 0.38 + 26, 30, 58)
           : clamp(dy * 0.18 + 20, 22, 42),
-        durationMs: clamp(410 + dy * 1.05, 420, 560),
+        durationMs: clamp(460 + dy * 1.15, 480, 660),
         elapsedMs: 0,
-        anticipationMs: 115,
+        anticipationMs: 120,
         targetPlatformId: dest.id,
       };
       actor.parkourStep = nextStep;
-      transitionToState(actor, "jumping", 850);
+      transitionToState(actor, "jumping", 900);
     };
 
-    /**
-     * Jumps UP from below so hands arrive cleanly at `gripY` (0px position delta into `hanging`),
-     * swings briefly ("bergelantung"), and pulls up onto the top of `dest`.
-     */
-    const launchJumpToHang = (
-      dest: MascotPlatform,
-      nextParkourStep: number,
-      hangDurationMs: number
-    ) => {
-      const hangCandidates = (dest.terrain ?? []).filter((s) => s.canHang);
-      let grabX = clamp(actor.x + randomBetween(-16, 16), dest.xMin, dest.xMax);
-      let gripY = samplePlatformTerrain(dest, grabX).bottomY - 2;
-
-      if (hangCandidates.length > 0) {
-        let best = hangCandidates[0];
-        let bestDist = Infinity;
-        for (const seg of hangCandidates) {
-          const cx = clamp((seg.xMin + seg.xMax) * 0.5, dest.xMin, dest.xMax);
-          const d = Math.abs(cx - actor.x);
-          if (d < bestDist) {
-            bestDist = d;
-            best = seg;
-          }
-        }
-        grabX = clamp((best.xMin + best.xMax) * 0.5, dest.xMin, dest.xMax);
-        gripY = best.bottomY - 2;
-      }
-
-      const feetAtCatchY = gripY + handToFootSpan;
-      const dy = Math.abs(feetAtCatchY - actor.y);
-      actor.direction = grabX >= actor.x ? 1 : -1;
-      actor.hopVy = 0;
-      actor.parkourStep = nextParkourStep;
-      transitionToState(actor, "jumping", 700);
-      actor.jump = {
-        startX: actor.x,
-        startY: actor.y,
-        targetX: grabX,
-        targetY: feetAtCatchY,
-        peakHeight: clamp(dy * 0.25 + 16, 18, 36),
-        durationMs: clamp(340 + dy * 0.85, 360, 490),
-        elapsedMs: 0,
-        anticipationMs: 110,
-        targetPlatformId: dest.id,
-      };
-      actor.hang = {
-        gripX: grabX,
-        gripY,
-        durationMs: hangDurationMs,
-        elapsedMs: 0,
-        swingPhase: 0,
-        nextAction: "pull-up",
-        nextTargetPlatformId: dest.id,
-        nextParkourStep,
-      };
-    };
-
-    const launchRun = (ledge: MascotPlatform, preferEdge?: "cta") => {
+    const launchWalk = (ledge: MascotPlatform, preferEdge?: "cta") => {
       const span = ledge.xMax - ledge.xMin;
       const mid = (ledge.xMin + ledge.xMax) * 0.5;
       let destX: number;
@@ -955,7 +1146,7 @@ export class MascotBehaviorEngine {
       }
       actor.targetX = clamp(destX, ledge.xMin, ledge.xMax);
       actor.direction = actor.targetX >= actor.x ? 1 : -1;
-      transitionToState(actor, "running", 1650);
+      transitionToState(actor, "walking", 2200);
     };
 
     // Re-sync parkourStep safely if platform changed externally (resize/reflow)
@@ -966,7 +1157,7 @@ export class MascotBehaviorEngine {
       platform.id === line2.id &&
       actor.parkourStep !== 2 &&
       actor.parkourStep !== 3 &&
-      actor.parkourStep !== 9
+      actor.parkourStep !== 10
     ) {
       actor.parkourStep = 2;
     } else if (
@@ -974,7 +1165,7 @@ export class MascotBehaviorEngine {
       platform.id === desc.id &&
       actor.parkourStep !== 4 &&
       actor.parkourStep !== 5 &&
-      actor.parkourStep !== 8
+      actor.parkourStep !== 9
     ) {
       actor.parkourStep = 4;
     } else if (
@@ -984,15 +1175,17 @@ export class MascotBehaviorEngine {
       actor.parkourStep !== 7
     ) {
       actor.parkourStep = 6;
+    } else if (upload && platform.id === upload.id && actor.parkourStep !== 8) {
+      actor.parkourStep = 8;
     }
 
     switch (actor.parkourStep) {
       case 0:
-        if (line1) launchRun(line1);
+        if (line1) launchWalk(line1);
         return;
 
       case 1:
-        // Going DOWN: smooth jump from Line 1 onto Line 2 (no abrupt hang cut!)
+        // Going DOWN: jump from Line 1 onto Line 2
         if (line2) {
           launchJump(line2, 2);
           return;
@@ -1001,13 +1194,13 @@ export class MascotBehaviorEngine {
 
       case 2:
         if (line2) {
-          launchRun(line2);
+          launchWalk(line2);
           return;
         }
         break;
 
       case 3:
-        // Going DOWN: smooth jump from Line 2 onto Hero Description
+        // Going DOWN: jump from Line 2 onto Hero Description
         if (desc) {
           launchJump(desc, 4);
           return;
@@ -1020,69 +1213,93 @@ export class MascotBehaviorEngine {
 
       case 4:
         if (desc) {
-          launchRun(desc, "cta");
+          launchWalk(desc, "cta");
           return;
         }
         break;
 
       case 5:
-        // Going DOWN: smooth jump from Hero Description onto Browse All Tools button
+        // Going DOWN: jump from Hero Description onto Browse All Tools button
         if (cta) {
           launchJump(cta, 6);
           return;
         }
         if (line2) {
-          launchJumpToHang(line2, 9, 760);
+          launchJump(line2, 9);
           return;
         }
         break;
 
       case 6:
         if (cta) {
-          launchRun(cta);
+          launchWalk(cta);
           return;
         }
         break;
 
       case 7:
-        // Going UP: jump from Browse All Tools back onto Hero Description
+        // Going DOWN/ACROSS: jump from Browse All Tools onto the Hero Upload icon button
+        if (upload) {
+          launchJump(upload, 8, (upload.xMin + upload.xMax) * 0.5);
+          return;
+        }
         if (desc) {
-          launchJump(desc, 8);
+          launchJump(desc, 9);
           return;
         }
         if (line2) {
-          launchJumpToHang(line2, 9, 760);
+          launchJump(line2, 10);
           return;
         }
         if (line1) {
-          launchJumpToHang(line1, 0, 760);
+          launchJump(line1, 0);
           return;
         }
         break;
 
       case 8:
-        // Going UP: jump & catch bottom of Line 2 -> hang ("bergelantung") -> pull up onto Line 2!
+        // Going UP: jump from Upload icon back up to Hero Description
+        if (desc) {
+          launchJump(desc, 9);
+          return;
+        }
+        if (cta) {
+          launchJump(cta, 6);
+          return;
+        }
         if (line2) {
-          launchJumpToHang(line2, 9, 780);
+          launchJump(line2, 10);
           return;
         }
         if (line1) {
-          launchJumpToHang(line1, 0, 780);
+          launchJump(line1, 0);
           return;
         }
         break;
 
       case 9:
-      default:
-        // Going UP: jump & catch bottom of Line 1 -> hang ("bergelantung") -> pull up onto Line 1!
+        // Going UP: jump cleanly onto Line 2 (no hanging)
+        if (line2) {
+          launchJump(line2, 10);
+          return;
+        }
         if (line1) {
-          launchJumpToHang(line1, 0, 780);
+          launchJump(line1, 0);
+          return;
+        }
+        break;
+
+      case 10:
+      default:
+        // Going UP: jump cleanly onto Line 1 (no hanging)
+        if (line1) {
+          launchJump(line1, 0);
           return;
         }
         break;
     }
 
-    launchRun(platform);
+    launchWalk(platform);
   }
 
   /**
@@ -1249,18 +1466,14 @@ export class MascotBehaviorEngine {
     const centerY = actor.y - personality.footY * effectiveScale * 0.58;
     const smooth = 1 - Math.exp(-dtSec * 10);
 
-    const isFooter = actor.coordinateSpace === "footer";
-    const pointerActive = isFooter ? this.pointer.footerActive : this.pointer.active;
-    if (!pointerActive || actor.animation === "sleeping") {
+    if (!this.pointer.active || actor.animation === "sleeping") {
       actor.lookX += (0 - actor.lookX) * smooth;
       actor.lookY += (0 - actor.lookY) * smooth;
       return;
     }
 
-    const px = isFooter ? this.pointer.footerX : this.pointer.x;
-    const py = isFooter ? this.pointer.footerY : this.pointer.y;
-    const dx = px - actor.x;
-    const dy = py - centerY;
+    const dx = this.pointer.x - actor.x;
+    const dy = this.pointer.y - centerY;
     const dist = Math.hypot(dx, dy);
 
     if (dist <= curiosityRadius) {
@@ -1316,31 +1529,49 @@ export class MascotBehaviorEngine {
 
       if (neighbor && !occupied) {
         const goingRight = neighbor.bounds.left >= platform.bounds.left;
-        const targetX = goingRight
-          ? clamp(neighbor.xMin + 18, neighbor.xMin, neighbor.xMax)
-          : clamp(neighbor.xMax - 18, neighbor.xMin, neighbor.xMax);
+        const isWideRoamer = actor.characterId === "owl";
+        const isHumanStepper = actor.characterId === "lime-thinker";
+        const targetX = isWideRoamer
+          ? clamp(
+              randomBetween(neighbor.xMin + 14, neighbor.xMax - 14),
+              neighbor.xMin,
+              neighbor.xMax
+            )
+          : goingRight
+            ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
+            : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
 
         const launchX = goingRight ? platform.xMax : platform.xMin;
-        if (Math.abs(actor.x - launchX) <= 36 || platform.kind === "hero-stage") {
+        const edgeTolerance = isHumanStepper ? 22 : 44;
+        if (
+          Math.abs(actor.x - launchX) <= edgeTolerance ||
+          platform.kind === "hero-stage" ||
+          isWideRoamer
+        ) {
           const jumpDist = Math.hypot(targetX - actor.x, neighbor.y - actor.y);
-          if (jumpDist <= 185) {
+          const maxDist = isWideRoamer ? 1100 : isHumanStepper ? 180 : 210;
+          if (jumpDist <= maxDist) {
             actor.direction = targetX >= actor.x ? 1 : -1;
             actor.jump = {
               startX: actor.x,
               startY: actor.y,
               targetX,
               targetY: neighbor.y,
-              peakHeight: clamp(
-                24 + Math.abs(neighbor.y - actor.y) * 0.35 + jumpDist * 0.14,
-                24,
-                56
-              ),
-              durationMs: clamp(390 + jumpDist * 1.4, 410, 620),
+              peakHeight: isHumanStepper
+                ? clamp(22 + jumpDist * 0.14, 22, 38)
+                : clamp(
+                    30 + Math.abs(neighbor.y - actor.y) * 0.25 + jumpDist * 0.12,
+                    30,
+                    96
+                  ),
+              durationMs: isHumanStepper
+                ? clamp(360 + jumpDist * 1.15, 380, 540)
+                : clamp(420 + jumpDist * 0.85, 450, 980),
               elapsedMs: 0,
-              anticipationMs: 135,
+              anticipationMs: 130,
               targetPlatformId: neighbor.id,
             };
-            transitionToState(actor, "jumping", 900);
+            transitionToState(actor, "jumping", 1200);
             return;
           }
         } else {
@@ -1407,22 +1638,33 @@ export class MascotBehaviorEngine {
         if (neighbor && !occupied) {
           const targetX =
             dir > 0
-              ? clamp(neighbor.xMin + 22, neighbor.xMin, neighbor.xMax)
-              : clamp(neighbor.xMax - 22, neighbor.xMin, neighbor.xMax);
+              ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
+              : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
           const jumpDist = Math.hypot(targetX - actor.x, neighbor.y - actor.y);
-          if (jumpDist <= 165) {
+          const isWideRoamer = actor.characterId === "owl";
+          const isHumanStepper = actor.characterId === "lime-thinker";
+          const maxDist = isWideRoamer ? 580 : isHumanStepper ? 180 : 210;
+          if (jumpDist <= maxDist) {
             actor.jump = {
               startX: actor.x,
               startY: actor.y,
               targetX,
               targetY: neighbor.y,
-              peakHeight: clamp(24 + jumpDist * 0.16, 24, 48),
-              durationMs: clamp(390 + jumpDist * 1.35, 410, 580),
+              peakHeight: isHumanStepper
+                ? clamp(22 + jumpDist * 0.14, 22, 38)
+                : clamp(
+                    30 + Math.abs(neighbor.y - actor.y) * 0.25 + jumpDist * 0.14,
+                    30,
+                    84
+                  ),
+              durationMs: isHumanStepper
+                ? clamp(360 + jumpDist * 1.15, 380, 540)
+                : clamp(430 + jumpDist * 1.05, 450, 860),
               elapsedMs: 0,
               anticipationMs: 130,
               targetPlatformId: neighbor.id,
             };
-            transitionToState(actor, "jumping", 850);
+            transitionToState(actor, "jumping", 1050);
             return;
           }
         }
@@ -1553,7 +1795,11 @@ export class MascotBehaviorEngine {
     const flightElapsed = jump.elapsedMs - jump.anticipationMs;
     const t = Math.min(1, flightElapsed / jump.durationMs);
     const smoothT = t * (2 - t) * 0.35 + t * 0.65;
-    actor.x = jump.startX + (jump.targetX - jump.startX) * smoothT;
+    const robotArcX =
+      actor.role === "icon-robot" && Math.abs(jump.targetX - jump.startX) < 12
+        ? -44 * Math.sin(t * Math.PI)
+        : 0;
+    actor.x = jump.startX + (jump.targetX - jump.startX) * smoothT + robotArcX;
     const baseY = jump.startY + (jump.targetY - jump.startY) * t;
     const arcOffset = 4 * jump.peakHeight * t * (1 - t);
     actor.y = baseY - arcOffset;
@@ -1596,7 +1842,6 @@ export class MascotBehaviorEngine {
       for (let j = i + 1; j < actors.length; j++) {
         const a = actors[i];
         const b = actors[j];
-        if (a.coordinateSpace !== b.coordinateSpace) continue;
 
         const dx = b.x - a.x;
         const dy = b.y - a.y;

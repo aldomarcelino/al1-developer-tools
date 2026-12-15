@@ -331,7 +331,7 @@
 }
 
 .tool-menu-content > .tool-menu-label {
-  grid-column: 1;
+  grid-column: 1 / -1;
   margin: 12px 12px 8px;
 }
 

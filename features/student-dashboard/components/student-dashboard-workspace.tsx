@@ -58,7 +58,9 @@ export function StudentDashboardWorkspace() {
   const { locale, t } = useI18n();
   const c = t.studentDashboard;
 
-  const [prefs, setPrefs] = useState<DashboardPreferences>(() => createDefaultPreferences());
+  const [prefs, setPrefs] = useState<DashboardPreferences>(() =>
+    createDefaultPreferences()
+  );
   const [snapshot, setSnapshot] = useState<StudentDashboardSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [deadlineTab, setDeadlineTab] = useState<"all" | DeadlineBucket>("all");
@@ -145,7 +147,9 @@ export function StudentDashboardWorkspace() {
       : nowHour < 18
         ? c.greetingAfternoon
         : c.greetingEvening;
-  const greetingText = displayName ? `${baseGreeting}, ${displayName}!` : `${baseGreeting}!`;
+  const greetingText = displayName
+    ? `${baseGreeting}, ${displayName}!`
+    : `${baseGreeting}!`;
 
   const formattedDate = useMemo(() => {
     const dateLocale = locale === "id" ? "id-ID" : "en-US";
@@ -160,7 +164,9 @@ export function StudentDashboardWorkspace() {
   const activeDeadlinesCount = useMemo(
     () =>
       snapshot?.deadlines.filter(
-        (d) => !d.completed && (d.bucket === "overdue" || d.bucket === "today" || d.bucket === "tomorrow")
+        (d) =>
+          !d.completed &&
+          (d.bucket === "overdue" || d.bucket === "today" || d.bucket === "tomorrow")
       ).length ?? 0,
     [snapshot]
   );
@@ -172,28 +178,33 @@ export function StudentDashboardWorkspace() {
   }, [snapshot, deadlineTab]);
 
   const selectedWeekDay = useMemo(
-    () => snapshot?.weeklyDays.find((d) => d.date === selectedDay) ?? snapshot?.weeklyDays[0] ?? null,
+    () =>
+      snapshot?.weeklyDays.find((d) => d.date === selectedDay) ??
+      snapshot?.weeklyDays[0] ??
+      null,
     [snapshot, selectedDay]
   );
 
   const hasAnyConnectedData = Boolean(
     snapshot &&
-      (snapshot.hasScheduleData ||
-        snapshot.hasPlannerData ||
-        snapshot.academicProgress.hasGpaData ||
-        snapshot.academicProgress.hasGraduationData ||
-        snapshot.studyActivity.hasPomodoroData ||
-        snapshot.studyActivity.hasHabitData ||
-        snapshot.studyActivity.hasFlashcardData)
+    (snapshot.hasScheduleData ||
+      snapshot.hasPlannerData ||
+      snapshot.academicProgress.hasGpaData ||
+      snapshot.academicProgress.hasGraduationData ||
+      snapshot.studyActivity.hasPomodoroData ||
+      snapshot.studyActivity.hasHabitData ||
+      snapshot.studyActivity.hasFlashcardData)
   );
 
-  const showOnboarding = !prefs.onboardingDismissed && !hasAnyConnectedData && !prefs.studentName;
+  const showOnboarding =
+    !prefs.onboardingDismissed && !hasAnyConnectedData && !prefs.studentName;
 
   const toolIconMap = useMemo(() => new Map(tools.map((t) => [t.slug, t.icon])), []);
 
   const formatCountdown = (daysDelta: number, completed: boolean) => {
     if (completed) return c.countdownCompleted;
-    if (daysDelta < 0) return c.countdownOverdue.replace("{days}", String(Math.abs(daysDelta)));
+    if (daysDelta < 0)
+      return c.countdownOverdue.replace("{days}", String(Math.abs(daysDelta)));
     if (daysDelta === 0) return c.countdownToday;
     if (daysDelta === 1) return c.countdownTomorrow;
     return c.countdownInDays.replace("{days}", String(daysDelta));
@@ -201,7 +212,9 @@ export function StudentDashboardWorkspace() {
 
   const formatSummaryLine = (classes: number, dueSoon: number) => {
     const classesText =
-      classes === 1 ? c.summaryClassOne : c.summaryClassMany.replace("{count}", String(classes));
+      classes === 1
+        ? c.summaryClassOne
+        : c.summaryClassMany.replace("{count}", String(classes));
     const dueText =
       dueSoon === 0
         ? c.summaryDueNone
@@ -219,7 +232,7 @@ export function StudentDashboardWorkspace() {
   };
 
   return (
-    <main className={`page-width ${styles.page}`}>
+    <div className={`page-width ${styles.page}`}>
       <div className={styles.topBar}>
         <Link href="/for/students" className={styles.backLink}>
           <ArrowLeft size={15} aria-hidden="true" />
@@ -300,7 +313,7 @@ export function StudentDashboardWorkspace() {
               <X size={15} />
             </button>
           </div>
-          <form className={styles.formGrid} onSubmit={handleQuickAdd}>
+          <form className={styles.quickAddForm} onSubmit={handleQuickAdd}>
             <div className={styles.field}>
               <TextField
                 id="sd-task-title"
@@ -368,7 +381,7 @@ export function StudentDashboardWorkspace() {
               {c.skipOnboarding}
             </button>
           </div>
-          <div className={styles.formGrid}>
+          <div className={styles.onboardingForm}>
             <div className={styles.field}>
               <TextField
                 id="sd-onboard-name"
@@ -443,13 +456,15 @@ export function StudentDashboardWorkspace() {
               {c.resetPrefs}
             </button>
           </div>
-          <div className={styles.formGrid}>
+          <div className={styles.onboardingForm}>
             <div className={styles.field}>
               <TextField
                 id="sd-pref-name"
                 className={styles.input}
                 value={prefs.studentName}
-                onChange={(e) => updatePrefs((p) => ({ ...p, studentName: e.target.value }))}
+                onChange={(e) =>
+                  updatePrefs((p) => ({ ...p, studentName: e.target.value }))
+                }
                 placeholder={c.namePlaceholder}
                 label={c.nameLabel}
               />
@@ -459,7 +474,9 @@ export function StudentDashboardWorkspace() {
                 id="sd-pref-sem"
                 className={styles.input}
                 value={prefs.semesterLabel}
-                onChange={(e) => updatePrefs((p) => ({ ...p, semesterLabel: e.target.value }))}
+                onChange={(e) =>
+                  updatePrefs((p) => ({ ...p, semesterLabel: e.target.value }))
+                }
                 placeholder={c.semesterPlaceholder}
                 label={c.semesterLabel}
               />
@@ -485,17 +502,17 @@ export function StudentDashboardWorkspace() {
           <div className={styles.field}>
             <label>{c.sectionsLabel}</label>
             <div className={styles.toggleGrid}>
-              {(Object.keys(c.sectionNames) as Array<keyof DashboardSectionVisibility>).map(
-                (key) => (
-                  <label key={key} className={styles.toggleItem}>
-                    <Checkbox
-                      checked={prefs.visibleSections[key]}
-                      onChange={() => handleToggleSection(key)}
-                    />
-                    <span>{c.sectionNames[key]}</span>
-                  </label>
-                )
-              )}
+              {(
+                Object.keys(c.sectionNames) as Array<keyof DashboardSectionVisibility>
+              ).map((key) => (
+                <label key={key} className={styles.toggleItem}>
+                  <Checkbox
+                    checked={prefs.visibleSections[key]}
+                    onChange={() => handleToggleSection(key)}
+                  />
+                  <span>{c.sectionNames[key]}</span>
+                </label>
+              ))}
             </div>
           </div>
         </section>
@@ -524,7 +541,10 @@ export function StudentDashboardWorkspace() {
                       item.type === "review"
                         ? flashcardsCount === 1
                           ? c.flashcardsDueOne
-                          : c.flashcardsDueMany.replace("{count}", String(flashcardsCount))
+                          : c.flashcardsDueMany.replace(
+                              "{count}",
+                              String(flashcardsCount)
+                            )
                         : item.title;
                     return (
                       <div key={item.id} className={styles.focusRow}>
@@ -666,19 +686,26 @@ export function StudentDashboardWorkspace() {
               </div>
 
               <div className={styles.tabs} role="group" aria-label={c.deadlinesTitle}>
-                {(["all", "overdue", "today", "tomorrow", "thisWeek", "completed"] as const).map(
-                  (tabKey) => (
-                    <button
-                      key={tabKey}
-                      type="button"
-                      className={styles.tabBtn}
-                      aria-pressed={deadlineTab === tabKey}
-                      onClick={() => setDeadlineTab(tabKey)}
-                    >
-                      {c.deadlinesTabs[tabKey]}
-                    </button>
-                  )
-                )}
+                {(
+                  [
+                    "all",
+                    "overdue",
+                    "today",
+                    "tomorrow",
+                    "thisWeek",
+                    "completed",
+                  ] as const
+                ).map((tabKey) => (
+                  <button
+                    key={tabKey}
+                    type="button"
+                    className={styles.tabBtn}
+                    aria-pressed={deadlineTab === tabKey}
+                    onClick={() => setDeadlineTab(tabKey)}
+                  >
+                    {c.deadlinesTabs[tabKey]}
+                  </button>
+                ))}
               </div>
 
               {filteredDeadlines.length > 0 ? (
@@ -701,7 +728,9 @@ export function StudentDashboardWorkspace() {
                         <span className={styles.rowSub}>
                           <span>{dl.dueDate}</span>
                           {dl.categoryLabel && <span>· {dl.categoryLabel}</span>}
-                          {dl.priority !== "none" && <span>· {c.priorities[dl.priority]}</span>}
+                          {dl.priority !== "none" && (
+                            <span>· {c.priorities[dl.priority]}</span>
+                          )}
                         </span>
                       </div>
                       <div className={styles.rowActions}>
@@ -712,7 +741,10 @@ export function StudentDashboardWorkspace() {
                             title={c.markDone}
                             aria-label={`${c.markDone}: ${dl.title}`}
                             onClick={() =>
-                              void handleToggleTask(dl.id.replace("planner-", ""), !dl.completed)
+                              void handleToggleTask(
+                                dl.id.replace("planner-", ""),
+                                !dl.completed
+                              )
                             }
                           >
                             <Check size={14} />
@@ -760,12 +792,12 @@ export function StudentDashboardWorkspace() {
                           key={day.date}
                           type="button"
                           className={styles.dayCell}
+                          data-today={day.isToday ? "true" : undefined}
                           aria-pressed={selectedWeekDay?.date === day.date}
                           onClick={() => setSelectedDay(day.date)}
                         >
                           <span className={styles.dayTop}>
-                            <span>{formatWeekdayShort(day.date)}</span>
-                            {day.isToday && <span>●</span>}
+                            {formatWeekdayShort(day.date)}
                           </span>
                           <span className={styles.dayNum}>{dayNum}</span>
                           <span className={styles.dots} aria-hidden="true">
@@ -789,17 +821,20 @@ export function StudentDashboardWorkspace() {
 
                   <div className={styles.legend}>
                     <span className={styles.legendItem}>
-                      <span className={`${styles.dot} ${styles.dotClass}`} /> {c.legendClass}
+                      <span className={`${styles.dot} ${styles.dotClass}`} />{" "}
+                      {c.legendClass}
                     </span>
                     <span className={styles.legendItem}>
                       <span className={`${styles.dot} ${styles.dotAssignment}`} />{" "}
                       {c.legendAssignment}
                     </span>
                     <span className={styles.legendItem}>
-                      <span className={`${styles.dot} ${styles.dotExam}`} /> {c.legendExam}
+                      <span className={`${styles.dot} ${styles.dotExam}`} />{" "}
+                      {c.legendExam}
                     </span>
                     <span className={styles.legendItem}>
-                      <span className={`${styles.dot} ${styles.dotStudy}`} /> {c.legendStudy}
+                      <span className={`${styles.dot} ${styles.dotStudy}`} />{" "}
+                      {c.legendStudy}
                     </span>
                   </div>
 
@@ -866,7 +901,10 @@ export function StudentDashboardWorkspace() {
                   <Link href="/tools/gpa-ipk-simulator" className={styles.inlineLink}>
                     {c.openGpa}
                   </Link>
-                  <Link href="/tools/graduation-thesis-planner" className={styles.inlineLink}>
+                  <Link
+                    href="/tools/graduation-thesis-planner"
+                    className={styles.inlineLink}
+                  >
                     {c.openGraduation}
                   </Link>
                 </div>
@@ -917,7 +955,9 @@ export function StudentDashboardWorkspace() {
                       <div className={styles.progressTrack}>
                         <div
                           className={styles.progressFill}
-                          style={{ width: `${snapshot.academicProgress.graduationPercent}%` }}
+                          style={{
+                            width: `${snapshot.academicProgress.graduationPercent}%`,
+                          }}
                         />
                       </div>
                     </div>
@@ -1020,7 +1060,7 @@ export function StudentDashboardWorkspace() {
                 <Link key={slug} href={`/tools/${slug}`} className={styles.quickToolLink}>
                   <span className={styles.quickToolLeft}>
                     {icon && <ToolIcon name={icon} size={16} />}
-                    <span>{label}</span>
+                    <span className={styles.quickToolLabel}>{label}</span>
                   </span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
@@ -1029,6 +1069,6 @@ export function StudentDashboardWorkspace() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

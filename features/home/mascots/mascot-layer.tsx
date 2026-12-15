@@ -1,13 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Eye, EyeOff, Pause, Play } from "lucide-react";
 import { getBooleanSetting, setBooleanSetting } from "@/lib/browser/settings";
 import { useI18n } from "@/lib/i18n/context";
 import { MASCOTS_HIDDEN_STORAGE_KEY, MASCOTS_PAUSED_STORAGE_KEY } from "./mascot-config";
 import { MascotCharacter } from "./mascot-character";
-import { FooterMascot } from "./footer-mascot";
 import { useMascotMovement } from "./use-mascot-movement";
 import styles from "./mascots.module.css";
 
@@ -68,7 +66,6 @@ export function MascotLayer() {
 
   const {
     activeSlots,
-    footerEl,
     shouldAnimate,
     doodleGroupRef,
     registerCharacterEl,
@@ -79,8 +76,6 @@ export function MascotLayer() {
     hidden,
     reducedMotion,
   });
-
-  const homeSlots = activeSlots.filter((s) => s.coordinateSpace !== "footer");
 
   const togglePaused = () => {
     const next = !paused;
@@ -164,7 +159,7 @@ export function MascotLayer() {
         </svg>
       )}
       {!hidden &&
-        homeSlots.map(({ instanceId, characterId }) => (
+        activeSlots.map(({ instanceId, characterId }) => (
           <MascotCharacter
             key={instanceId}
             instanceId={instanceId}
@@ -174,9 +169,6 @@ export function MascotLayer() {
             onHover={handleMascotHover}
           />
         ))}
-      {!hidden &&
-        footerEl &&
-        createPortal(<FooterMascot paused={paused} />, footerEl)}
 
       {/* WCAG 2.2.2 Pause, Stop, Hide keyboard-accessible control */}
       <div

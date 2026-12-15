@@ -54,41 +54,253 @@ function getCategoryAccent(slug: string): AccentTone {
   return index >= 0 ? ACCENT_CYCLE[index % ACCENT_CYCLE.length] : "green";
 }
 
-function CategoryArtwork({ slug, icon }: { slug: string; icon: ToolCategoryGroup["icon"] }) {
+function CategoryArtwork({
+  slug,
+  icon,
+}: {
+  slug: string;
+  icon: ToolCategoryGroup["icon"];
+}) {
   switch (slug) {
     case "image":
       return (
         <svg viewBox="0 0 300 210" className={styles.artworkSvg} aria-hidden="true">
-          <rect x="20" y="20" width="260" height="170" rx="20" fill="#ffffff" stroke="var(--ink)" strokeWidth="2" />
-          <rect x="34" y="34" width="154" height="112" rx="12" fill="var(--palette-lime)" stroke="var(--ink)" strokeWidth="1.8" />
-          <circle cx="74" cy="68" r="14" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="1.8" />
-          <path d="M44 134 L86 88 L116 116 L144 94 L178 134 Z" fill="var(--palette-green)" stroke="var(--ink)" strokeWidth="1.8" strokeLinejoin="round" />
-          <rect x="30" y="30" width="9" height="9" rx="2" fill="#ffffff" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="183" y="30" width="9" height="9" rx="2" fill="#ffffff" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="30" y="141" width="9" height="9" rx="2" fill="#ffffff" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="183" y="141" width="9" height="9" rx="2" fill="#ffffff" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="202" y="34" width="64" height="32" rx="9" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="1.8" />
-          <text x="234" y="54" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--ink)">PNG</text>
-          <rect x="202" y="74" width="64" height="32" rx="9" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="1.8" />
-          <text x="234" y="94" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--ink)">WEBP</text>
-          <rect x="202" y="114" width="64" height="32" rx="9" fill="#ffffff" stroke="var(--ink)" strokeWidth="1.8" />
-          <text x="234" y="134" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--ink)">JPG</text>
-          <line x1="36" y1="166" x2="264" y2="166" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="164" cy="166" r="6.5" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="2" />
+          <rect
+            x="20"
+            y="20"
+            width="260"
+            height="170"
+            rx="20"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
+          <rect
+            x="34"
+            y="34"
+            width="154"
+            height="112"
+            rx="12"
+            fill="var(--palette-lime)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="74"
+            cy="68"
+            r="14"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M44 134 L86 88 L116 116 L144 94 L178 134 Z"
+            fill="var(--palette-green)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="30"
+            y="30"
+            width="9"
+            height="9"
+            rx="2"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="183"
+            y="30"
+            width="9"
+            height="9"
+            rx="2"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="30"
+            y="141"
+            width="9"
+            height="9"
+            rx="2"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="183"
+            y="141"
+            width="9"
+            height="9"
+            rx="2"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="202"
+            y="34"
+            width="64"
+            height="32"
+            rx="9"
+            fill="var(--palette-lilac)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <text
+            x="234"
+            y="54"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            fill="var(--ink)"
+          >
+            PNG
+          </text>
+          <rect
+            x="202"
+            y="74"
+            width="64"
+            height="32"
+            rx="9"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <text
+            x="234"
+            y="94"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            fill="var(--ink)"
+          >
+            WEBP
+          </text>
+          <rect
+            x="202"
+            y="114"
+            width="64"
+            height="32"
+            rx="9"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <text
+            x="234"
+            y="134"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            fill="var(--ink)"
+          >
+            JPG
+          </text>
+          <line
+            x1="36"
+            y1="166"
+            x2="264"
+            y2="166"
+            stroke="var(--ink)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="164"
+            cy="166"
+            r="6.5"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
         </svg>
       );
 
     case "documents":
       return (
         <svg viewBox="0 0 300 210" className={styles.artworkSvg} aria-hidden="true">
-          <rect x="68" y="26" width="136" height="160" rx="14" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="2" transform="rotate(-6 136 106)" />
-          <rect x="92" y="22" width="138" height="164" rx="14" fill="#ffffff" stroke="var(--ink)" strokeWidth="2" />
-          <rect x="112" y="42" width="54" height="24" rx="6" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="1.8" />
-          <text x="139" y="58" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--ink)">PDF</text>
-          <line x1="112" y1="86" x2="208" y2="86" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-          <line x1="112" y1="106" x2="196" y2="106" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-          <line x1="112" y1="126" x2="180" y2="126" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-          <rect x="112" y="144" width="96" height="24" rx="7" fill="var(--palette-green)" stroke="var(--ink)" strokeWidth="1.8" />
+          <rect
+            x="68"
+            y="26"
+            width="136"
+            height="160"
+            rx="14"
+            fill="var(--palette-lilac)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+            transform="rotate(-6 136 106)"
+          />
+          <rect
+            x="92"
+            y="22"
+            width="138"
+            height="164"
+            rx="14"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
+          <rect
+            x="112"
+            y="42"
+            width="54"
+            height="24"
+            rx="6"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <text
+            x="139"
+            y="58"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="800"
+            fill="var(--ink)"
+          >
+            PDF
+          </text>
+          <line
+            x1="112"
+            y1="86"
+            x2="208"
+            y2="86"
+            stroke="var(--ink)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="112"
+            y1="106"
+            x2="196"
+            y2="106"
+            stroke="var(--ink)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="112"
+            y1="126"
+            x2="180"
+            y2="126"
+            stroke="var(--ink)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <rect
+            x="112"
+            y="144"
+            width="96"
+            height="24"
+            rx="7"
+            fill="var(--palette-green)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
         </svg>
       );
 
@@ -101,25 +313,118 @@ function CategoryArtwork({ slug, icon }: { slug: string; icon: ToolCategoryGroup
           <circle cx="64" cy="46" r="5" fill="var(--palette-lime)" />
           <circle cx="80" cy="46" r="5" fill="var(--palette-green)" />
           <rect x="42" y="70" width="92" height="14" rx="4" fill="var(--palette-lime)" />
-          <rect x="144" y="70" width="76" height="14" rx="4" fill="var(--palette-lilac)" />
-          <rect x="62" y="96" width="124" height="14" rx="4" fill="var(--palette-green)" />
+          <rect
+            x="144"
+            y="70"
+            width="76"
+            height="14"
+            rx="4"
+            fill="var(--palette-lilac)"
+          />
+          <rect
+            x="62"
+            y="96"
+            width="124"
+            height="14"
+            rx="4"
+            fill="var(--palette-green)"
+          />
           <rect x="62" y="122" width="158" height="14" rx="4" fill="#ffffff" />
-          <rect x="42" y="148" width="72" height="14" rx="4" fill="var(--palette-orange)" />
+          <rect
+            x="42"
+            y="148"
+            width="72"
+            height="14"
+            rx="4"
+            fill="var(--palette-orange)"
+          />
         </svg>
       );
 
     case "design":
       return (
         <svg viewBox="0 0 300 210" className={styles.artworkSvg} aria-hidden="true">
-          <rect x="24" y="24" width="252" height="162" rx="18" fill="#ffffff" stroke="var(--ink)" strokeWidth="2" />
-          <rect x="40" y="40" width="50" height="50" rx="12" fill="var(--palette-lime)" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="98" y="40" width="50" height="50" rx="12" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="156" y="40" width="50" height="50" rx="12" fill="var(--palette-green)" stroke="var(--ink)" strokeWidth="1.8" />
-          <rect x="214" y="40" width="46" height="50" rx="12" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="1.8" />
-          <path d="M44 152 C92 104, 182 172, 254 114" fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="44" cy="152" r="6" fill="var(--palette-lime)" stroke="var(--ink)" strokeWidth="2" />
-          <circle cx="149" cy="136" r="6" fill="var(--palette-orange)" stroke="var(--ink)" strokeWidth="2" />
-          <circle cx="254" cy="114" r="6" fill="var(--palette-green)" stroke="var(--ink)" strokeWidth="2" />
+          <rect
+            x="24"
+            y="24"
+            width="252"
+            height="162"
+            rx="18"
+            fill="#ffffff"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
+          <rect
+            x="40"
+            y="40"
+            width="50"
+            height="50"
+            rx="12"
+            fill="var(--palette-lime)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="98"
+            y="40"
+            width="50"
+            height="50"
+            rx="12"
+            fill="var(--palette-lilac)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="156"
+            y="40"
+            width="50"
+            height="50"
+            rx="12"
+            fill="var(--palette-green)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="214"
+            y="40"
+            width="46"
+            height="50"
+            rx="12"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M44 152 C92 104, 182 172, 254 114"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="44"
+            cy="152"
+            r="6"
+            fill="var(--palette-lime)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
+          <circle
+            cx="149"
+            cy="136"
+            r="6"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
+          <circle
+            cx="254"
+            cy="114"
+            r="6"
+            fill="var(--palette-green)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
         </svg>
       );
 
@@ -247,7 +552,9 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
     if (picked.size < 3) {
       const orderedFallback = [
         ...category.tools.filter((tool) => isFeaturedTool(tool.slug)),
-        ...category.tools.filter((tool) => (shortcutSlugs as readonly string[]).includes(tool.slug)),
+        ...category.tools.filter((tool) =>
+          (shortcutSlugs as readonly string[]).includes(tool.slug)
+        ),
         ...category.tools,
       ];
       for (const tool of orderedFallback) {
@@ -292,27 +599,15 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                   </span>
                   {copy.filterLabel}
                 </span>
-                <span className={styles.countPill}>
-                  {count} {count === 1 ? t.common.tool : t.common.tools}
-                </span>
-                <span className={styles.privacyPill}>
-                  <ShieldCheck size={13} aria-hidden="true" />
+
+                <span className={styles.privacyMeta}>
+                  <ShieldCheck size={14} aria-hidden="true" />
                   {t.categories.localPrivacy}
                 </span>
               </div>
 
               <h1>{copy.title}</h1>
               <p className={styles.description}>{copy.description}</p>
-
-              {categoryCapabilities.length > 0 ? (
-                <div className={styles.capabilityRow} aria-label={t.categories.keyFeatures}>
-                  {categoryCapabilities.map((cap) => (
-                    <span key={cap} className={styles.capabilityChip}>
-                      {cap}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
             </div>
 
             {count > 0 ? (
@@ -343,8 +638,20 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
             ) : null}
           </div>
 
-          <div className={styles.heroArtworkCard} aria-hidden="true">
-            <CategoryArtwork slug={category.slug} icon={category.icon} />
+          <div className={styles.heroArtworkCard}>
+            <div className={styles.heroArtworkStage} aria-hidden="true">
+              <CategoryArtwork slug={category.slug} icon={category.icon} />
+            </div>
+
+            {categoryCapabilities.length > 0 ? (
+              <div className={styles.capabilityRow} aria-label={t.categories.keyFeatures}>
+                {categoryCapabilities.map((cap) => (
+                  <span key={cap} className={styles.capabilityChip}>
+                    {cap}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
@@ -363,12 +670,21 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                   <h2 className={styles.spotlightTitle}>
                     <span className={styles.spotlightTitleDot} aria-hidden="true" />
                     {hasPersonalActivity
-                      ? t.categories.spotlightPersonalTitle.replace("{category}", copy.filterLabel)
-                      : t.categories.spotlightTopTitle.replace("{category}", copy.filterLabel)}
+                      ? t.categories.spotlightPersonalTitle.replace(
+                          "{category}",
+                          copy.filterLabel
+                        )
+                      : t.categories.spotlightTopTitle.replace(
+                          "{category}",
+                          copy.filterLabel
+                        )}
                   </h2>
                   <p className={styles.spotlightDesc}>
                     {hasPersonalActivity
-                      ? t.categories.spotlightPersonalDesc.replace("{category}", copy.filterLabel)
+                      ? t.categories.spotlightPersonalDesc.replace(
+                          "{category}",
+                          copy.filterLabel
+                        )
                       : t.categories.spotlightTopDesc}
                   </p>
                 </div>
@@ -380,7 +696,10 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                   const starred = favoriteSlugs.includes(tool.slug);
                   const badgeLabel =
                     kind === "most-used"
-                      ? t.categories.badgeMostUsed.replace("{count}", String(useCount ?? 2))
+                      ? t.categories.badgeMostUsed.replace(
+                          "{count}",
+                          String(useCount ?? 2)
+                        )
                       : kind === "recent"
                         ? t.categories.badgeRecent
                         : kind === "favorite"
@@ -436,7 +755,10 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                         </button>
                       </div>
 
-                      <Link href={`/tools/${tool.slug}`} className={styles.spotlightCardLink}>
+                      <Link
+                        href={`/tools/${tool.slug}`}
+                        className={styles.spotlightCardLink}
+                      >
                         <div className={styles.spotlightIdentity}>
                           <span className={styles.spotlightIconBox} aria-hidden="true">
                             <ToolIcon name={tool.icon} size={20} />
@@ -509,10 +831,15 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                 <span className={styles.relatedMeta}>
                   <span className={styles.relatedName}>{itemCopy.filterLabel}</span>
                   <span className={styles.relatedCount}>
-                    {item.tools.length} {item.tools.length === 1 ? t.common.tool : t.common.tools}
+                    {item.tools.length}{" "}
+                    {item.tools.length === 1 ? t.common.tool : t.common.tools}
                   </span>
                 </span>
-                <ChevronRight size={16} className={styles.relatedChevron} aria-hidden="true" />
+                <ChevronRight
+                  size={16}
+                  className={styles.relatedChevron}
+                  aria-hidden="true"
+                />
               </Link>
             );
           })}

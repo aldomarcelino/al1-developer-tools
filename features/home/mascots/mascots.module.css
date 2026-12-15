@@ -13,16 +13,6 @@
   pointer-events: none;
 }
 
-.footerPortalLayer {
-  --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --mascot-bounce: cubic-bezier(0.22, 1.35, 0.36, 1);
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  overflow: visible;
-  pointer-events: none;
-}
-
 .doodleCanvas {
   position: absolute;
   inset: 0;
@@ -91,8 +81,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:is(.layer, .footerPortalLayer)[data-paused="true"] .hitTarget,
-:is(.layer, .footerPortalLayer)[data-reduced="true"] .hitTarget,
+.layer[data-paused="true"] .hitTarget,
+.layer[data-reduced="true"] .hitTarget,
 .character[data-role="cursor-chaser"]:is(
     [data-state="walking"],
     [data-state="running"],
@@ -147,8 +137,8 @@
   transform-origin: 60px 154.5px;
 }
 
-.twinSvg .groundShadow {
-  transform-origin: 66px 104.5px;
+.owlSvg .groundShadow {
+  transform-origin: 66px 115px;
 }
 
 .limeSvg .groundShadow {
@@ -159,16 +149,16 @@
   transform-origin: 66px 138px;
 }
 
-.chefSvg .groundShadow {
-  transform-origin: 66px 143px;
-}
-
-.hackerHoodShell {
+.hackerHoodShell,
+.studentDarkShell {
   stroke: var(--ink);
 }
 
-:global(:root[data-theme="dark"]) .hackerHoodShell {
-  stroke: rgba(255, 255, 255, 0.36);
+.character[data-surface="dark"] .hackerHoodShell,
+.character[data-surface="dark"] .studentDarkShell,
+:global(:root[data-theme="dark"]) .hackerHoodShell,
+:global(:root[data-theme="dark"]) .studentDarkShell {
+  stroke: rgba(255, 255, 255, 0.44);
 }
 
 :global(:root[data-theme="dark"]) .groundShadow {
@@ -194,14 +184,17 @@
 .eyesOpen,
 .dangleLeftPod,
 .dangleRightPod,
-.dangleLeftTwin,
-.dangleRightTwin,
+.dangleLeftOwl,
+.dangleRightOwl,
 .dangleLeftLime,
 .dangleRightLime,
 .dangleLeftHacker,
 .dangleRightHacker,
-.dangleLeftChef,
-.dangleRightChef {
+.robotLimbs,
+.robotAntenna,
+.robotChassis,
+.robotVisor,
+.robotThrusters {
   transform-box: view-box;
 }
 
@@ -213,8 +206,8 @@
   transform-origin: 60px 153px;
 }
 
-.twinBodyOrigin {
-  transform-origin: 66px 103px;
+.owlBodyOrigin {
+  transform-origin: 66px 114px;
 }
 
 .limeBodyOrigin {
@@ -225,20 +218,79 @@
   transform-origin: 66px 137px;
 }
 
-.chefBodyOrigin {
-  transform-origin: 66px 143px;
+.robotBodyOrigin {
+  transform-origin: 34px 34px;
+}
+
+.robotAntennaOrigin {
+  transform-origin: 34px 1px;
+}
+
+.robotArmLeftOrigin {
+  transform-origin: 0px 34px;
+}
+
+.robotArmRightOrigin {
+  transform-origin: 68px 34px;
+}
+
+.robotLegLeftOrigin {
+  transform-origin: 22px 66px;
+}
+
+.robotLegRightOrigin {
+  transform-origin: 46px 66px;
+}
+
+.robotEyesOrigin {
+  transform-origin: 34px 29px;
+}
+
+.robotLimbs,
+.robotAntenna,
+.robotChassis,
+.robotVisor {
+  transition:
+    opacity 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.robotThrusters {
+  display: none;
+  transform-origin: 34px 83px;
+}
+
+.character[data-mascot-id="emerald-robot"][data-state="jumping"] .robotThrusters {
+  display: inline;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
+  :is(.robotLimbs, .robotAntenna, .robotChassis, .robotVisor) {
+  opacity: 0;
+  transform: scale(0.76);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
+  :is(.robotLimbs, .robotChassis) {
+  opacity: 0;
+  transform: scale(0.76);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotVisor {
+  opacity: 0.94;
+  transform: scale(0.92);
 }
 
 .emeraldSproutOrigin {
-  transform-origin: 60px 22px;
+  transform-origin: 60px 18px;
 }
 
 .podSproutOrigin {
-  transform-origin: 60px 25px;
+  transform-origin: 60px 23px;
 }
 
-.twinSproutOrigin {
-  transform-origin: 66px 39px;
+.owlSproutOrigin {
+  transform-origin: 66px 23px;
 }
 
 .limeSproutOrigin {
@@ -249,32 +301,28 @@
   transform-origin: 66px 36px;
 }
 
-.chefSproutOrigin {
-  transform-origin: 51px 39px;
-}
-
 .emeraldArmLeftOrigin {
-  transform-origin: 31px 66px;
+  transform-origin: 36px 68px;
 }
 
 .emeraldArmRightOrigin {
-  transform-origin: 89px 66px;
+  transform-origin: 84px 68px;
 }
 
 .teeArmLeftOrigin {
-  transform-origin: 20.5px 82px;
+  transform-origin: 30px 71px;
 }
 
 .teeArmRightOrigin {
-  transform-origin: 99.5px 82px;
+  transform-origin: 90px 71px;
 }
 
-.twinArmLeftOrigin {
-  transform-origin: 20.5px 56px;
+.owlWingLeftOrigin {
+  transform-origin: 36px 70px;
 }
 
-.twinArmRightOrigin {
-  transform-origin: 111.5px 56px;
+.owlWingRightOrigin {
+  transform-origin: 96px 70px;
 }
 
 .limeArmLeftOrigin {
@@ -293,36 +341,28 @@
   transform-origin: 105px 72px;
 }
 
-.chefArmLeftOrigin {
-  transform-origin: 35px 83px;
-}
-
-.chefArmRightOrigin {
-  transform-origin: 97px 83px;
-}
-
 .emeraldLegLeftOrigin {
-  transform-origin: 47px 104px;
+  transform-origin: 49px 98px;
 }
 
 .emeraldLegRightOrigin {
-  transform-origin: 73px 104px;
+  transform-origin: 71px 98px;
 }
 
 .gamerLegLeftOrigin {
-  transform-origin: 47px 130px;
+  transform-origin: 47px 116px;
 }
 
 .gamerLegRightOrigin {
-  transform-origin: 73px 130px;
+  transform-origin: 73px 116px;
 }
 
-.twinLegLeftOrigin {
-  transform-origin: 49px 79.5px;
+.owlLegLeftOrigin {
+  transform-origin: 55px 98px;
 }
 
-.twinLegRightOrigin {
-  transform-origin: 83px 79.5px;
+.owlLegRightOrigin {
+  transform-origin: 77px 98px;
 }
 
 .limeLegLeftOrigin {
@@ -341,24 +381,16 @@
   transform-origin: 81px 114px;
 }
 
-.chefLegLeftOrigin {
-  transform-origin: 51px 124px;
-}
-
-.chefLegRightOrigin {
-  transform-origin: 81px 124px;
-}
-
 .emeraldEyesOrigin {
-  transform-origin: 60px 53.8px;
+  transform-origin: 60px 44px;
 }
 
 .podEyesOrigin {
-  transform-origin: 60px 49px;
+  transform-origin: 60px 48px;
 }
 
-.twinEyesOrigin {
-  transform-origin: 66px 53px;
+.owlEyesOrigin {
+  transform-origin: 66px 46.5px;
 }
 
 .limeEyesOrigin {
@@ -366,27 +398,23 @@
 }
 
 .hackerEyesOrigin {
-  transform-origin: 66px 49.5px;
-}
-
-.chefEyesOrigin {
-  transform-origin: 66px 59px;
+  transform-origin: 66px 45px;
 }
 
 .dangleLeftPod {
-  transform-origin: 49px 152px;
+  transform-origin: 47px 141px;
 }
 
 .dangleRightPod {
-  transform-origin: 71px 152px;
+  transform-origin: 73px 141px;
 }
 
-.dangleLeftTwin {
-  transform-origin: 57px 101px;
+.dangleLeftOwl {
+  transform-origin: 56px 108px;
 }
 
-.dangleRightTwin {
-  transform-origin: 75px 101px;
+.dangleRightOwl {
+  transform-origin: 76px 108px;
 }
 
 .dangleLeftLime {
@@ -405,14 +433,6 @@
   transform-origin: 78px 136px;
 }
 
-.dangleLeftChef {
-  transform-origin: 54px 142px;
-}
-
-.dangleRightChef {
-  transform-origin: 78px 142px;
-}
-
 /* Base Articulated Transforms Driven by Engine Variables */
 .rigBody {
   transform: translateY(var(--bob-y, 0px)) rotate(var(--body-tilt, 0deg))
@@ -422,21 +442,23 @@
 
 .character[data-state="walking"] .rigBody,
 .character[data-state="running"] .rigBody,
+.character[data-state="flying"] .rigBody,
 .character[data-state="climbing"] .rigBody,
 .character[data-state="jumping"] .rigBody,
 .character[data-state="landing"] .rigBody,
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-run-in-place"],
-    [data-activity="athlete-stretch"],
-    [data-activity="athlete-squats"],
-    [data-activity="gamer-groove"],
-    [data-activity="artist-paint"],
-    [data-activity="artist-doodle-star"],
-    [data-activity="artist-doodle-circle"],
-    [data-activity="artist-doodle-wave"],
-    [data-activity="artist-erase"],
-    [data-activity="chef-stir"]
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-check-watch"],
+    [data-activity="jobseeker-review-cv"],
+    [data-activity="jobseeker-nod"],
+    [data-activity="creator-groove"],
+    [data-activity="creator-film-pan"],
+    [data-activity="owl-idle"],
+    [data-activity="owl-read"],
+    [data-activity="owl-hoot"],
+    [data-activity="robot-disguised"],
+    [data-activity="robot-peek"],
+    [data-activity="robot-reveal"]
   )
   .rigBody {
   transition: none;
@@ -444,29 +466,42 @@
 
 .character[data-state="climbing"] .armLeft,
 .character[data-state="climbing"] .armRight,
+.character[data-mascot-id="emerald-athlete"]:is(
+    [data-state="walking"],
+    [data-state="running"]
+  )
+  :is(.armLeft, .armRight),
+.character[data-mascot-id="owl"]:is(
+    [data-state="walking"],
+    [data-state="running"],
+    [data-state="jumping"]
+  )
+  :is(.legLeft, .legRight, .armLeft, .armRight),
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-run-in-place"],
-    [data-activity="athlete-stretch"],
-    [data-activity="artist-paint"],
-    [data-activity="artist-doodle-star"],
-    [data-activity="artist-doodle-circle"],
-    [data-activity="artist-doodle-wave"],
-    [data-activity="artist-erase"],
-    [data-activity="chef-stir"]
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-check-watch"],
+    [data-activity="jobseeker-review-cv"],
+    [data-activity="jobseeker-nod"],
+    [data-activity="creator-film-pan"],
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"]
   )
   .armLeft,
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-run-in-place"],
-    [data-activity="athlete-stretch"],
-    [data-activity="chef-stir"]
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-check-watch"],
+    [data-activity="jobseeker-review-cv"],
+    [data-activity="jobseeker-nod"],
+    [data-activity="creator-film-pan"],
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"]
   )
   .armRight {
   transition: none;
 }
 
-.character[data-state="climbing"] .groundShadow {
+.character[data-state="climbing"] .groundShadow,
+.character[data-state="flying"] .groundShadow {
   opacity: 0;
 }
 
@@ -495,6 +530,68 @@
     rotate(var(--leg-r-rot, 0deg));
 }
 
+.strideLegs {
+  display: none;
+  transform-box: view-box;
+  transform-origin: 60px 115px;
+  transform: scaleX(var(--stride-dir, 1));
+}
+
+.strideLegBack,
+.strideLegFront,
+.strideKneeBack,
+.strideKneeFront,
+.strideFootBack,
+.strideFootFront {
+  transform-box: view-box;
+}
+
+.strideLegBack {
+  transform-origin: 56px 97px;
+  transform: rotate(var(--hip-back-rot, 0deg));
+}
+
+.strideLegFront {
+  transform-origin: 63px 97px;
+  transform: rotate(var(--hip-front-rot, 0deg));
+}
+
+.strideKneeBack {
+  transform-origin: 56px 114px;
+  transform: rotate(var(--knee-back-rot, 0deg));
+}
+
+.strideKneeFront {
+  transform-origin: 63px 114px;
+  transform: rotate(var(--knee-front-rot, 0deg));
+}
+
+.strideFootBack {
+  transform-origin: 56px 130px;
+  transform: rotate(var(--foot-back-rot, 0deg));
+}
+
+.strideFootFront {
+  transform-origin: 63px 130px;
+  transform: rotate(var(--foot-front-rot, 0deg));
+}
+
+.character[data-mascot-id="emerald-athlete"]:is(
+    [data-state="walking"],
+    [data-state="running"]
+  )
+  .standingLegs {
+  display: none;
+}
+
+.character[data-mascot-id="emerald-athlete"]:is(
+    [data-state="walking"],
+    [data-state="running"]
+  )
+  .strideLegs {
+  display: inline;
+}
+
 .face {
   transform: translate(var(--look-x, 0px), var(--look-y, 0px));
   transition: transform 110ms ease-out;
@@ -519,11 +616,15 @@
 .peekPaws,
 .sleepBubbles,
 .celebrateSparks,
-.athleteBottleGroup,
-.athleteSweatDrop,
-.gamerNotesGroup,
-.gamerAlertSparks,
-.artistSwish,
+.jobseekerCoffeeGroup,
+.jobseekerWatchGroup,
+.jobseekerThumbsHand,
+.jobseekerPointHand,
+.creatorNotesGroup,
+.creatorAlertSparks,
+.owlWingsSpread,
+.owlReadPose,
+.owlSleepPose,
 .thinkerPageFlip,
 .thinkerQuill,
 .thinkerMathMarks,
@@ -532,26 +633,19 @@
 .thinkerMagnifierGroup,
 .thinkerFlaskGroup,
 .hackerLaptopGroup,
+.hackerSparks,
 .hackerCoffeeGroup,
-.hackerCubeGroup,
-.chefServePlatter,
-.chefBowlProp,
-.chefStirGroup {
+.hackerCubeGroup {
   display: none;
 }
 
 /* Hanging / Swinging ("bergelantung") on Hero Letters */
-.character[data-state="hanging"] .emeraldBodyOrigin,
-.character[data-state="hanging"] .twinBodyOrigin {
+.character[data-state="hanging"] .emeraldBodyOrigin {
   transform-origin: 60px 14px;
   transition: none;
 }
 
-.character[data-state="hanging"] .twinBodyOrigin {
-  transform-origin: 66px 16.5px;
-}
-
-/* Prop toggles: Orange Gamer holds controller across gaming/calm/sitting states; Lime Thinker holds open book during reading/pondering/writing/sitting */
+/* Prop toggles: Orange Content Creator holds selfie vlog cam + peace sign in calm/vlog/sitting/surprised states; Lime Thinker holds open book during reading/pondering/writing/sitting */
 .character[data-mascot-id="orange-gamer"]:is(
     [data-state="idle"],
     [data-state="blinking"],
@@ -584,7 +678,7 @@
     [data-state="sitting"],
     [data-state="surprised"]
   )
-  .gamerControllerGroup,
+  .creatorPropsGroup,
 .character[data-mascot-id="lime-thinker"]:not(
     [data-activity="thinker-read"],
     [data-activity="thinker-turn-page"],
@@ -605,71 +699,105 @@
 }
 
 /* Activity-specific Props & Expressions */
-.character[data-activity="athlete-water-break"] .athleteBottleGroup {
+.character[data-activity="jobseeker-coffee"] .jobseekerCoffeeGroup {
+  display: inline;
+}
+
+.character[data-activity="jobseeker-check-watch"] .jobseekerWatchGroup {
+  display: inline;
+}
+
+.character:is([data-activity="jobseeker-thumbs-up"], [data-state="celebrating"])
+  .jobseekerThumbsHand {
+  display: inline;
+}
+
+.character[data-activity="jobseeker-point-upload"] .jobseekerPointHand {
   display: inline;
 }
 
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-run-in-place"],
-    [data-activity="athlete-squats"],
-    [data-activity="athlete-water-break"]
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-point-upload"],
+    [data-state="celebrating"]
   )
-  .athleteSweatDrop {
-  display: inline;
+  .jobseekerOpenHand {
+  display: none;
 }
 
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-practice-hops"],
-    [data-activity="gamer-win"],
-    [data-activity="artist-celebrate"],
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-point-upload"],
+    [data-activity="jobseeker-prep-hops"],
+    [data-activity="creator-vlog"],
+    [data-activity="creator-film-pan"],
+    [data-activity="creator-celebrate"],
+    [data-activity="owl-celebrate"],
     [data-activity="thinker-celebrate"],
-    [data-activity="hacker-celebrate"],
-    [data-activity="chef-celebrate"]
+    [data-activity="hacker-celebrate"]
   )
   .mouthCalm {
   display: none;
 }
 
 .character:is(
-    [data-activity="athlete-jacks"],
-    [data-activity="athlete-practice-hops"],
-    [data-activity="gamer-win"],
-    [data-activity="artist-celebrate"],
+    [data-activity="jobseeker-thumbs-up"],
+    [data-activity="jobseeker-point-upload"],
+    [data-activity="jobseeker-prep-hops"],
+    [data-activity="creator-vlog"],
+    [data-activity="creator-film-pan"],
+    [data-activity="creator-celebrate"],
+    [data-activity="owl-celebrate"],
     [data-activity="thinker-celebrate"],
-    [data-activity="hacker-celebrate"],
-    [data-activity="chef-celebrate"]
+    [data-activity="hacker-celebrate"]
   )
   .mouthHappy {
   display: inline;
 }
 
-.character[data-activity="gamer-groove"] .gamerNotesGroup {
+.character[data-activity="creator-groove"] .creatorNotesGroup {
   display: inline;
 }
 
-.character[data-activity="gamer-lose"] .mouthCalm {
+.character[data-activity="creator-surprise"] .creatorAlertSparks {
+  display: inline;
+}
+
+/* Owl State & Activity Poses */
+.character[data-mascot-id="owl"]:is([data-state="jumping"], [data-state="celebrating"])
+  .owlWingsTucked {
   display: none;
 }
 
-.character[data-activity="gamer-lose"] .mouthSurprised {
+.character[data-mascot-id="owl"]:is([data-state="jumping"], [data-state="celebrating"])
+  .owlWingsSpread {
   display: inline;
 }
 
-.character:is([data-activity="gamer-surprise"], [data-activity="gamer-lose"])
-  .gamerAlertSparks {
-  display: inline;
-}
-
-.character:is(
-    [data-activity="artist-paint"],
-    [data-activity="artist-doodle-star"],
-    [data-activity="artist-doodle-circle"],
-    [data-activity="artist-doodle-wave"],
-    [data-activity="artist-erase"]
+.character[data-mascot-id="owl"][data-activity="owl-read"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
   )
-  .artistSwish {
+  .owlMainPose {
+  display: none;
+}
+
+.character[data-mascot-id="owl"][data-activity="owl-read"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .owlReadPose {
+  display: inline;
+}
+
+.character[data-mascot-id="owl"][data-state="sleeping"] .owlMainPose,
+.character[data-mascot-id="owl"][data-state="sleeping"] .owlReadPose {
+  display: none;
+}
+
+.character[data-mascot-id="owl"][data-state="sleeping"] .owlSleepPose {
   display: inline;
 }
 
@@ -704,13 +832,13 @@
 }
 
 /* Black — The Hacker Props */
-.character[data-activity="hacker-laptop"]:is(
+.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
   )
   .standingLegs,
-.character[data-activity="hacker-laptop"]:is(
+.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
@@ -719,13 +847,13 @@
   display: none;
 }
 
-.character[data-activity="hacker-laptop"]:is(
+.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
   )
   .sittingLegs,
-.character[data-activity="hacker-laptop"]:is(
+.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
@@ -734,13 +862,22 @@
   display: inline;
 }
 
-.character[data-activity="hacker-laptop"]:is(
+.character[data-activity="hacker-hacking"]:is(
+    [data-state="idle"],
+    [data-state="blinking"],
+    [data-state="looking"]
+  )
+  .hackerSparks {
+  display: inline;
+}
+
+.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
   )
   .hackerBodyOrigin {
-  transform: translateY(18px);
+  transform: translateY(10px);
 }
 
 .character[data-activity="hacker-coffee"] .hackerCoffeeGroup {
@@ -748,54 +885,6 @@
 }
 
 .character[data-activity="hacker-cube"] .hackerCubeGroup {
-  display: inline;
-}
-
-/* The Chef Props */
-.character[data-activity="chef-prep"] .chefBowlProp {
-  display: inline;
-}
-
-.character[data-activity="chef-stir"] .chefStirGroup {
-  display: inline;
-}
-
-.character:is([data-activity="chef-stir"], [data-activity="chef-serve"]) .chefSpatulaProp,
-.character:is(
-    [data-state="walking"],
-    [data-state="jumping"],
-    [data-state="sitting"],
-    [data-state="sleeping"],
-    [data-state="peeking"]
-  )
-  .chefBowlProp,
-.character:is(
-    [data-state="walking"],
-    [data-state="jumping"],
-    [data-state="sitting"],
-    [data-state="sleeping"],
-    [data-state="peeking"]
-  )
-  .chefServePlatter,
-.character:is(
-    [data-state="walking"],
-    [data-state="jumping"],
-    [data-state="sitting"],
-    [data-state="sleeping"],
-    [data-state="peeking"]
-  )
-  .chefStirGroup {
-  display: none;
-}
-
-.character[data-activity="chef-serve"]:not(
-    [data-state="walking"],
-    [data-state="jumping"],
-    [data-state="sitting"],
-    [data-state="sleeping"],
-    [data-state="peeking"]
-  )
-  .chefServePlatter {
   display: inline;
 }
 
@@ -874,16 +963,15 @@
   transform: translateY(23px) scale(1.03, 0.96);
 }
 
-.character[data-state="sleeping"] .twinBodyOrigin {
-  transform: translateY(21px) scale(1.03, 0.96);
+.character[data-state="sleeping"] .owlBodyOrigin {
+  transform: translateY(3px);
 }
 
 .character[data-state="sleeping"] .limeBodyOrigin {
   transform: translateY(19px) scale(1.03, 0.96);
 }
 
-.character[data-state="sleeping"] .hackerBodyOrigin,
-.character[data-state="sleeping"] .chefBodyOrigin {
+.character[data-state="sleeping"] .hackerBodyOrigin {
   transform: translateY(18px) scale(1.03, 0.96);
 }
 
@@ -897,19 +985,18 @@
 }
 
 .character[data-state="sitting"] .gamerBodyOrigin {
-  transform: translateY(23px);
+  transform: translateY(25px);
 }
 
-.character[data-state="sitting"] .twinBodyOrigin {
-  transform: translateY(21px);
+.character[data-state="sitting"] .owlBodyOrigin {
+  transform: translateY(10px);
 }
 
 .character[data-state="sitting"] .limeBodyOrigin {
   transform: translateY(19px);
 }
 
-.character[data-state="sitting"] .hackerBodyOrigin,
-.character[data-state="sitting"] .chefBodyOrigin {
+.character[data-state="sitting"] .hackerBodyOrigin {
   transform: translateY(18px);
 }
 
@@ -926,17 +1013,16 @@
   clip-path: inset(-30px -30px 10px -30px);
 }
 
-.character[data-state="peeking"] .stageClipTwin,
+.character[data-state="peeking"] .stageClipOwl,
 .character[data-state="peeking"] .stageClipLime,
 .character[data-state="peeking"] .stageClipEmerald,
-.character[data-state="peeking"] .stageClipHacker,
-.character[data-state="peeking"] .stageClipChef {
+.character[data-state="peeking"] .stageClipHacker {
   clip-path: inset(-30px -30px 10px -30px);
 }
 
 .character[data-state="peeking"] .standingLegs,
 .character[data-state="peeking"] .regularArms,
-.character[data-state="peeking"] .gamerControllerGroup,
+.character[data-state="peeking"] .creatorPropsGroup,
 .character[data-state="peeking"] .thinkerBookGroup {
   display: none;
 }
@@ -949,16 +1035,15 @@
   transform: translateY(88px);
 }
 
-.character[data-state="peeking"] .twinBodyOrigin {
-  transform: translateY(34px);
+.character[data-state="peeking"] .owlBodyOrigin {
+  transform: translateY(38px);
 }
 
 .character[data-state="peeking"] .limeBodyOrigin {
   transform: translateY(58px);
 }
 
-.character[data-state="peeking"] .hackerBodyOrigin,
-.character[data-state="peeking"] .chefBodyOrigin {
+.character[data-state="peeking"] .hackerBodyOrigin {
   transform: translateY(60px);
 }
 
@@ -977,6 +1062,27 @@
 
 .character[data-state="jumping"] .legRight {
   transform: translate(2px, -6px) rotate(-18deg);
+}
+
+/* Owl spread-wing flight & happy one-foot wave */
+.character[data-mascot-id="owl"][data-state="jumping"] .armLeft {
+  transform: rotate(var(--arm-l-rot, -12deg));
+}
+
+.character[data-mascot-id="owl"][data-state="jumping"] .armRight {
+  transform: rotate(var(--arm-r-rot, 12deg));
+}
+
+.character[data-mascot-id="owl"][data-state="celebrating"] .armLeft {
+  transform: rotate(-16deg);
+}
+
+.character[data-mascot-id="owl"][data-state="celebrating"] .armRight {
+  transform: rotate(16deg);
+}
+
+.character[data-mascot-id="owl"][data-state="waving"] .legRight {
+  transform: translate(4px, -7px) rotate(-26deg);
 }
 
 /* Celebrating & Surprised Limb Poses */
@@ -1007,166 +1113,143 @@
 
 /* Opt-in Compositor Keyframes ONLY when motion is enabled and unpaused */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character:is(
       [data-state="idle"],
       [data-state="blinking"],
       [data-state="looking"]
     ):not(
-      [data-activity="athlete-jacks"],
-      [data-activity="athlete-run-in-place"],
-      [data-activity="athlete-stretch"],
-      [data-activity="athlete-squats"],
-      [data-activity="gamer-groove"],
-      [data-activity="gamer-lose"],
-      [data-activity="artist-paint"],
-      [data-activity="artist-doodle-star"],
-      [data-activity="artist-doodle-circle"],
-      [data-activity="artist-doodle-wave"],
-      [data-activity="artist-erase"],
-      [data-activity="artist-admire"],
+      [data-activity="jobseeker-thumbs-up"],
+      [data-activity="jobseeker-check-watch"],
+      [data-activity="jobseeker-review-cv"],
+      [data-activity="jobseeker-nod"],
+      [data-activity="creator-groove"],
+      [data-activity="creator-film-pan"],
+      [data-activity="owl-idle"],
+      [data-activity="owl-read"],
+      [data-activity="owl-hoot"],
+      [data-activity="robot-disguised"],
+      [data-activity="robot-peek"],
+      [data-activity="robot-reveal"],
       [data-activity="hacker-laptop"],
-      [data-activity="chef-stir"]
+      [data-activity="hacker-hacking"]
     )
     .rigBody {
     animation: mascotIdleBreathe 3.4s ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="gamer-combo"]
-    .controllerBtnA {
-    animation: mascotBtnTap 240ms ease-in-out infinite alternate;
+  .layer[data-paused="false"]
+    .character:is([data-activity="creator-vlog"], [data-activity="creator-film-pan"])
+    .creatorRecLed {
+    animation: mascotRecBlink 950ms ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="gamer-combo"]
-    .controllerBtnB {
-    animation: mascotBtnTap 240ms ease-in-out 120ms infinite alternate;
-  }
-
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="gamer-groove"]
-    .gamerNotesGroup {
+  .layer[data-paused="false"]
+    .character[data-activity="creator-groove"]
+    .creatorNotesGroup {
     animation: mascotFloatNote 900ms ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character[data-activity="thinker-turn-page"]
     .thinkerPageFlip {
     transform-origin: 66px 90px;
     animation: mascotPageFlip 780ms ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="thinker-write"]
-    .thinkerQuill {
+  .layer[data-paused="false"] .character[data-activity="thinker-write"] .thinkerQuill {
     animation: mascotQuillWrite 420ms ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character[data-activity="thinker-ponder"]
     .thinkerMathMarks {
     animation: mascotFloatNote 1.3s ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character:is([data-activity="thinker-eureka"], [data-activity="thinker-celebrate"])
     .thinkerEurekaGroup {
     animation: mascotSparkPop 620ms ease-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character[data-activity="thinker-adjust-glasses"]
     .thinkerGlassesGlint {
     animation: mascotSparkPop 540ms ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"] .character .artistSwish {
-    animation: mascotSparkPop 680ms ease-in-out infinite alternate;
+  .layer[data-paused="false"]
+    .character[data-activity="jobseeker-point-upload"]
+    .jobseekerUploadCue {
+    animation: mascotSparkPop 560ms ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="hacker-coffee"]
-    .hackerSteam {
+  .layer[data-paused="false"] .character[data-activity="hacker-hacking"] .hackerSparks {
+    animation: mascotSparkPop 420ms ease-in-out infinite;
+  }
+
+  .layer[data-paused="false"]
+    .character[data-mascot-id="emerald-robot"][data-state="jumping"]
+    .robotThrusters {
+    animation: mascotRobotThruster 140ms ease-in-out infinite alternate;
+  }
+
+  .layer[data-paused="false"] .character[data-activity="hacker-coffee"] .hackerSteam {
     animation: mascotSparkPop 980ms ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="hacker-cube"]
-    .hackerCubeGroup {
+  .layer[data-paused="false"] .character[data-activity="hacker-cube"] .hackerCubeGroup {
     animation: mascotFloatNote 850ms ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-activity="chef-stir"]
-    .chefWhisk {
-    transform-origin: 66px 93px;
-    animation: mascotChefStir 340ms ease-in-out infinite alternate;
-  }
-
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
+  .layer[data-paused="false"]
     .character:is([data-state="idle"], [data-state="blinking"], [data-state="sitting"])
     .sprout {
     animation: mascotLeafSway 3.8s ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="waving"]
-    .armRight {
+  .layer[data-paused="false"] .character[data-state="waving"] .armRight {
     animation: mascotWaveRight 460ms ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="celebrating"]
-    .rigBody {
+  .layer[data-paused="false"] .character[data-state="celebrating"] .rigBody {
     animation: mascotCelebrateHop 540ms var(--mascot-bounce) 2;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="celebrating"]
-    .celebrateSparks {
+  .layer[data-paused="false"] .character[data-state="celebrating"] .celebrateSparks {
     animation: mascotSparkPop 540ms ease-out 2;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="surprised"]
-    .rigBody {
+  .layer[data-paused="false"] .character[data-state="surprised"] .rigBody {
     animation: mascotSurprisedPop 480ms var(--mascot-spring) 1;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character:is([data-state="sitting"], [data-activity="hacker-laptop"])
-    :is(
-      .dangleLeftPod,
-      .dangleLeftTwin,
-      .dangleLeftLime,
-      .dangleLeftHacker,
-      .dangleLeftChef
-    ) {
+  .layer[data-paused="false"]
+    .character:is(
+      [data-state="sitting"],
+      [data-activity="hacker-laptop"],
+      [data-activity="hacker-hacking"]
+    )
+    :is(.dangleLeftPod, .dangleLeftOwl, .dangleLeftLime, .dangleLeftHacker) {
     animation: mascotLegDangle 1.6s ease-in-out infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character:is([data-state="sitting"], [data-activity="hacker-laptop"])
-    :is(
-      .dangleRightPod,
-      .dangleRightTwin,
-      .dangleRightLime,
-      .dangleRightHacker,
-      .dangleRightChef
-    ) {
+  .layer[data-paused="false"]
+    .character:is(
+      [data-state="sitting"],
+      [data-activity="hacker-laptop"],
+      [data-activity="hacker-hacking"]
+    )
+    :is(.dangleRightPod, .dangleRightOwl, .dangleRightLime, .dangleRightHacker) {
     animation: mascotLegDangle 1.6s ease-in-out 0.8s infinite alternate;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="sleeping"]
-    .zSmall {
+  .layer[data-paused="false"] .character[data-state="sleeping"] .zSmall {
     animation: mascotSleepFloat 2.8s ease-in-out infinite;
   }
 
-  :is(.layer, .footerPortalLayer)[data-paused="false"]
-    .character[data-state="sleeping"]
-    .zLarge {
+  .layer[data-paused="false"] .character[data-state="sleeping"] .zLarge {
     animation: mascotSleepFloat 2.8s ease-in-out 0.9s infinite;
   }
 }
@@ -1276,13 +1359,28 @@
   }
 }
 
-@keyframes mascotBtnTap {
-  from {
-    transform: translateY(0);
+@keyframes mascotRecBlink {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
   }
 
-  to {
-    transform: translateY(-1.4px);
+  55%,
+  85% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes mascotRobotThruster {
+  0% {
+    transform: scale(0.92, 0.82);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1.08, 1.22);
+    opacity: 1;
   }
 }
 
@@ -1313,16 +1411,6 @@
 
   to {
     transform: translate(2.5px, 2px);
-  }
-}
-
-@keyframes mascotChefStir {
-  from {
-    transform: rotate(-16deg);
-  }
-
-  to {
-    transform: rotate(22deg);
   }
 }
 

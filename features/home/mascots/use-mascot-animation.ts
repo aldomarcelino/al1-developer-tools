@@ -12,7 +12,8 @@ export function applyMascotFrameToDom(
   tier: ViewportTier
 ): void {
   const personality = MASCOT_PERSONALITIES[actor.characterId];
-  const scale = TIER_SCALE[tier] * actor.scaleMultiplier;
+  const scale =
+    actor.characterId === "emerald-robot" ? 1 : TIER_SCALE[tier] * actor.scaleMultiplier;
 
   const drawX = actor.x - (personality.width * scale) / 2;
   // When hanging, anchor overhead grip hands directly onto the letter's bottom edge
@@ -54,10 +55,15 @@ export function applyMascotFrameToDom(
   const faceLeadX =
     actor.activity === "thinker-read"
       ? Math.sin(actor.activityPhase * 0.75) * 2.1
-      : actor.direction * 1.8 + actor.lookX * 3.4;
+      : actor.activity === "jobseeker-review-cv"
+        ? -2.1
+        : actor.direction * 1.8 + actor.lookX * 3.4;
   const faceLeadY =
-    actor.activity === "thinker-read" || actor.activity === "thinker-write"
-      ? 1.5
+    actor.activity === "thinker-read" ||
+    actor.activity === "thinker-write" ||
+    actor.activity === "jobseeker-review-cv" ||
+    actor.activity === "jobseeker-point-upload"
+      ? 2
       : actor.lookY * 2.5;
   el.style.setProperty("--look-x", `${faceLeadX.toFixed(2)}px`);
   el.style.setProperty("--look-y", `${faceLeadY.toFixed(2)}px`);
@@ -113,28 +119,86 @@ export function applyMascotFrameToDom(
     const sinB = -sinA;
     const cosB = -cosA;
 
-    const strideAmpX = (isRun ? 5.8 : 3.8) * actor.direction;
-    const liftAmpY = isRun ? 6.4 : 3.8;
-    const legRotAmp = (isRun ? 25 : 16) * actor.direction;
-    const armRotAmp = isRun ? 28 : 15;
-    const bobY = -Math.abs(sinA) * (isRun ? 4 : 2.2);
-    const sproutRot =
-      Math.sin(theta - Math.PI * 0.45) * (isRun ? 8.5 : 5) -
-      actor.direction * (isRun ? 6.5 : 3.5);
+    if (actor.characterId === "emerald-athlete") {
+      // Articulated 2-segment Jobseeker gait: faces direction of travel, bends knees on swing,
+      // stabilizes left CV-clipboard arm, and swings right arm in brisk opposition.
+      const hipAmp = isRun ? 28 : 19;
+      const kneeSwingAmp = isRun ? 42 : 25;
+      const kneeTrailAmp = isRun ? 14 : 6;
 
-    const liftL = Math.max(0, -cosA) * -liftAmpY;
-    const liftR = Math.max(0, -cosB) * -liftAmpY;
+      const hipFront = -sinA * hipAmp;
+      const hipBack = -sinB * hipAmp;
+      const kneeFront =
+        Math.max(0, Math.cos(theta - 0.35)) * kneeSwingAmp +
+        Math.max(0, -sinA) * kneeTrailAmp;
+      const kneeBack =
+        Math.max(0, Math.cos(theta + Math.PI - 0.35)) * kneeSwingAmp +
+        Math.max(0, -sinB) * kneeTrailAmp;
+      const footFront = Math.max(0, cosA) * 10 - Math.max(0, sinA) * 9;
+      const footBack = Math.max(0, cosB) * 10 - Math.max(0, sinB) * 9;
 
-    el.style.setProperty("--bob-y", `${bobY.toFixed(2)}px`);
-    el.style.setProperty("--leg-l-x", `${(sinA * strideAmpX).toFixed(2)}px`);
-    el.style.setProperty("--leg-l-y", `${liftL.toFixed(2)}px`);
-    el.style.setProperty("--leg-l-rot", `${(-sinA * legRotAmp).toFixed(1)}deg`);
-    el.style.setProperty("--leg-r-x", `${(sinB * strideAmpX).toFixed(2)}px`);
-    el.style.setProperty("--leg-r-y", `${liftR.toFixed(2)}px`);
-    el.style.setProperty("--leg-r-rot", `${(-sinB * legRotAmp).toFixed(1)}deg`);
-    el.style.setProperty("--arm-l-rot", `${(sinB * armRotAmp).toFixed(1)}deg`);
-    el.style.setProperty("--arm-r-rot", `${(sinA * armRotAmp).toFixed(1)}deg`);
-    el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
+      const bobY = -(1 - Math.abs(sinA)) * (isRun ? 3.4 : 1.9);
+      const armLRot = 12 + sinA * (isRun ? 6 : 3.5);
+      const armRRot = -10 * actor.direction + sinA * (isRun ? 26 : 16) * actor.direction;
+      const sproutRot =
+        Math.sin(theta - Math.PI * 0.45) * (isRun ? 7.5 : 4.5) -
+        actor.direction * (isRun ? 6 : 3);
+
+      el.style.setProperty("--stride-dir", String(actor.direction));
+      el.style.setProperty("--hip-front-rot", `${hipFront.toFixed(1)}deg`);
+      el.style.setProperty("--hip-back-rot", `${hipBack.toFixed(1)}deg`);
+      el.style.setProperty("--knee-front-rot", `${kneeFront.toFixed(1)}deg`);
+      el.style.setProperty("--knee-back-rot", `${kneeBack.toFixed(1)}deg`);
+      el.style.setProperty("--foot-front-rot", `${footFront.toFixed(1)}deg`);
+      el.style.setProperty("--foot-back-rot", `${footBack.toFixed(1)}deg`);
+      el.style.setProperty("--bob-y", `${bobY.toFixed(2)}px`);
+      el.style.setProperty("--arm-l-rot", `${armLRot.toFixed(1)}deg`);
+      el.style.setProperty("--arm-r-rot", `${armRRot.toFixed(1)}deg`);
+      el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
+    } else if (actor.characterId === "owl") {
+      // Cute owl waddle walk: alternating bird feet, soft wing balance, and playful bob
+      const stepAmp = isRun ? 24 : 16;
+      const liftAmp = isRun ? 5.2 : 3.2;
+      const bobY = -Math.abs(sinA) * (isRun ? 3.2 : 1.8);
+      const wingL = -10 + sinA * (isRun ? 24 : 12);
+      const wingR = 10 - sinA * (isRun ? 24 : 12);
+      const sproutRot = Math.sin(theta - 0.5) * 5.5 - actor.direction * 3;
+
+      el.style.setProperty("--stride-dir", String(actor.direction));
+      el.style.setProperty("--bob-y", `${bobY.toFixed(2)}px`);
+      el.style.setProperty("--leg-l-x", `${(sinA * 2.8 * actor.direction).toFixed(2)}px`);
+      el.style.setProperty("--leg-l-y", `${(Math.max(0, cosA) * -liftAmp).toFixed(2)}px`);
+      el.style.setProperty("--leg-l-rot", `${(-sinA * stepAmp).toFixed(1)}deg`);
+      el.style.setProperty("--leg-r-x", `${(sinB * 2.8 * actor.direction).toFixed(2)}px`);
+      el.style.setProperty("--leg-r-y", `${(Math.max(0, cosB) * -liftAmp).toFixed(2)}px`);
+      el.style.setProperty("--leg-r-rot", `${(-sinB * stepAmp).toFixed(1)}deg`);
+      el.style.setProperty("--arm-l-rot", `${wingL.toFixed(1)}deg`);
+      el.style.setProperty("--arm-r-rot", `${wingR.toFixed(1)}deg`);
+      el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
+    } else {
+      const strideAmpX = (isRun ? 5.8 : 3.8) * actor.direction;
+      const liftAmpY = isRun ? 6.4 : 3.8;
+      const legRotAmp = (isRun ? 25 : 16) * actor.direction;
+      const armRotAmp = isRun ? 28 : 15;
+      const bobY = -Math.abs(sinA) * (isRun ? 4 : 2.2);
+      const sproutRot =
+        Math.sin(theta - Math.PI * 0.45) * (isRun ? 8.5 : 5) -
+        actor.direction * (isRun ? 6.5 : 3.5);
+
+      const liftL = Math.max(0, -cosA) * -liftAmpY;
+      const liftR = Math.max(0, -cosB) * -liftAmpY;
+
+      el.style.setProperty("--bob-y", `${bobY.toFixed(2)}px`);
+      el.style.setProperty("--leg-l-x", `${(sinA * strideAmpX).toFixed(2)}px`);
+      el.style.setProperty("--leg-l-y", `${liftL.toFixed(2)}px`);
+      el.style.setProperty("--leg-l-rot", `${(-sinA * legRotAmp).toFixed(1)}deg`);
+      el.style.setProperty("--leg-r-x", `${(sinB * strideAmpX).toFixed(2)}px`);
+      el.style.setProperty("--leg-r-y", `${liftR.toFixed(2)}px`);
+      el.style.setProperty("--leg-r-rot", `${(-sinB * legRotAmp).toFixed(1)}deg`);
+      el.style.setProperty("--arm-l-rot", `${(sinB * armRotAmp).toFixed(1)}deg`);
+      el.style.setProperty("--arm-r-rot", `${(sinA * armRotAmp).toFixed(1)}deg`);
+      el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
+    }
   } else if (actor.animation === "idle" || actor.animation === "looking") {
     const ph = actor.activityPhase;
     let bobY = 0;
@@ -149,76 +213,92 @@ export function applyMascotFrameToDom(
     let sproutRot = actor.lookX * 3.5;
 
     switch (actor.activity) {
-      case "athlete-jacks": {
-        const jack = 0.5 - 0.5 * Math.cos(ph);
-        bobY = -jack * 6.5;
-        legLX = -jack * 4.5;
-        legRX = jack * 4.5;
-        legLRot = jack * 18;
-        legRRot = -jack * 18;
-        armLRot = jack * 134;
-        armRRot = -jack * 134;
-        sproutRot = Math.sin(ph) * 10;
+      case "jobseeker-thumbs-up": {
+        const cheer = 0.5 - 0.5 * Math.cos(ph);
+        bobY = -cheer * 2.5;
+        armLRot = 10 + cheer * 8;
+        armRRot = -112 - cheer * 16;
+        sproutRot = Math.sin(ph) * 6;
         break;
       }
-      case "athlete-run-in-place": {
-        const s = Math.sin(ph);
-        bobY = -Math.abs(s) * 2.8;
-        legLY = Math.max(0, s) * -7.5;
-        legRY = Math.max(0, -s) * -7.5;
-        legLRot = -s * 14;
-        legRRot = s * 14;
-        armLRot = -s * 34;
-        armRRot = s * 34;
-        sproutRot = s * 7;
+      case "jobseeker-check-watch": {
+        const glance = 0.5 + 0.5 * Math.sin(ph * 0.9);
+        bobY = -Math.abs(Math.sin(ph * 0.9)) * 1.4;
+        armRRot = -86 - glance * 14;
+        armLRot = 12;
+        sproutRot = -3 + glance * 4;
         break;
       }
-      case "athlete-stretch": {
-        const reach = Math.sin(ph * 0.65);
-        armLRot = 42 + reach * 34;
-        armRRot = -112 - reach * 28;
-        sproutRot = -reach * 6;
+      case "jobseeker-review-cv": {
+        const scan = Math.sin(ph * 0.75);
+        armLRot = 36 + scan * 10;
+        armRRot = -16 + scan * 6;
+        sproutRot = scan * 4;
         break;
       }
-      case "athlete-squats": {
-        const dip = 0.5 - 0.5 * Math.cos(ph * 1.1);
-        bobY = dip * 6;
-        armLRot = dip * 44;
-        armRRot = -dip * 44;
+      case "jobseeker-nod": {
+        const nod = 0.5 - 0.5 * Math.cos(ph * 1.2);
+        bobY = nod * 2.4;
+        armLRot = 18;
+        armRRot = -26 - nod * 20;
+        sproutRot = nod * 6;
         break;
       }
-      case "athlete-water-break": {
+      case "jobseeker-coffee": {
         const sip = 0.5 + 0.5 * Math.sin(ph * 0.75);
         armRRot = -62 - sip * 22;
+        armLRot = 14;
         sproutRot = -3 + sip * 5;
         break;
       }
-      case "gamer-groove": {
+      case "jobseeker-point-upload": {
+        const tap = 0.5 - 0.5 * Math.cos(ph * 1.6);
+        bobY = tap * 2.6;
+        armLRot = 18;
+        armRRot = 12 + tap * 24;
+        sproutRot = tap * 6;
+        break;
+      }
+      case "creator-film-pan": {
+        const pan = Math.sin(ph * 0.72);
+        bobY = -Math.abs(Math.sin(ph * 0.72)) * 1.6;
+        armLRot = -8 + pan * 14;
+        armRRot = pan * 5;
+        sproutRot = pan * 5.5;
+        break;
+      }
+      case "creator-groove": {
         const beat = Math.sin(ph);
         bobY = -Math.abs(beat) * 3.2;
         sproutRot = beat * 8;
         break;
       }
-      case "gamer-lose": {
-        bobY = 2;
-        sproutRot = -6;
+      case "robot-peek": {
+        const twitch = Math.sin(ph * 1.8);
+        sproutRot = twitch * 14;
         break;
       }
-      case "artist-paint":
-      case "artist-doodle-star":
-      case "artist-doodle-circle":
-      case "artist-doodle-wave":
-      case "artist-erase": {
-        const stroke = Math.sin(ph);
-        armLRot = -18 + stroke * 36;
-        armRRot = stroke * 10;
-        bobY = Math.sin(ph * 2) * 1.1;
-        sproutRot = stroke * 6.5;
+      case "robot-reveal": {
+        const bounce = Math.sin(ph * 1.4);
+        bobY = -Math.abs(bounce) * 1.6;
+        armLRot = 18 + bounce * 14;
+        armRRot = -18 - bounce * 14;
+        sproutRot = bounce * 9;
         break;
       }
-      case "artist-admire": {
-        armRRot = -48;
-        armLRot = 12;
+      case "owl-idle":
+      case "owl-hoot": {
+        const hoot = Math.sin(ph * 0.9);
+        bobY = -Math.abs(hoot) * 1.1;
+        armLRot = hoot * 6;
+        armRRot = -hoot * 6;
+        sproutRot = hoot * 4 + actor.lookX * 3.5;
+        break;
+      }
+      case "owl-read": {
+        const scan = Math.sin(ph * 0.8);
+        bobY = Math.abs(scan) * 0.9;
+        sproutRot = scan * 3.5;
         break;
       }
       case "thinker-adjust-glasses": {
@@ -237,6 +317,22 @@ export function applyMascotFrameToDom(
         armLRot = 14;
         break;
       }
+      case "hacker-laptop": {
+        const typeOsc = Math.sin(ph * 1.5);
+        bobY = Math.abs(typeOsc) * 0.9;
+        armLRot = typeOsc * 6;
+        armRRot = -typeOsc * 6;
+        sproutRot = typeOsc * 3;
+        break;
+      }
+      case "hacker-hacking": {
+        const surge = Math.sin(ph * 2.2);
+        bobY = -Math.abs(surge) * 1.8;
+        armLRot = surge * 11;
+        armRRot = -surge * 11;
+        sproutRot = surge * 6;
+        break;
+      }
       case "hacker-coffee": {
         const sip = 0.5 + 0.5 * Math.sin(ph * 0.75);
         armRRot = -36 - sip * 20;
@@ -247,26 +343,6 @@ export function applyMascotFrameToDom(
         armRRot = 18 + Math.sin(ph) * 6;
         armLRot = -22 + Math.cos(ph) * 8;
         sproutRot = Math.sin(ph * 0.9) * 5;
-        break;
-      }
-      case "chef-prep": {
-        const tap = Math.sin(ph * 0.8);
-        armLRot = -12 + tap * 14;
-        armRRot = 6;
-        break;
-      }
-      case "chef-stir": {
-        const stir = Math.sin(ph);
-        bobY = Math.sin(ph * 2) * 1.4;
-        armLRot = -8 + stir * 16;
-        armRRot = 10 - stir * 12;
-        sproutRot = stir * 6;
-        break;
-      }
-      case "chef-serve": {
-        armLRot = -22 + Math.sin(ph * 0.7) * 6;
-        armRRot = 14;
-        sproutRot = Math.sin(ph * 0.6) * 4;
         break;
       }
       default:
@@ -294,6 +370,15 @@ export function applyMascotFrameToDom(
     el.style.setProperty("--arm-l-rot", "0deg");
     el.style.setProperty("--arm-r-rot", "0deg");
     el.style.setProperty("--sprout-rot", `${(actor.lookX * 3.5).toFixed(1)}deg`);
+    if (actor.characterId === "owl") {
+      el.style.setProperty("--stride-dir", String(actor.direction));
+      if (actor.animation === "jumping" && actor.jump) {
+        const flap =
+          Math.sin((actor.jump.elapsedMs / actor.jump.durationMs) * Math.PI * 5) * 24;
+        el.style.setProperty("--arm-l-rot", `${(-12 + flap).toFixed(1)}deg`);
+        el.style.setProperty("--arm-r-rot", `${(12 - flap).toFixed(1)}deg`);
+      }
+    }
   }
 }
 

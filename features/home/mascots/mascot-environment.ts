@@ -260,11 +260,8 @@ export function measureMascotEnvironment(
   const tier = detectViewportTier(viewportWidth);
 
   const protectedZones: RectBounds[] = [];
-  const registerProtected = (el: Element | null, extraPad = 4) => {
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) return;
-    const local = toLocalRect(r, originRect);
+  const pushProtectedRect = (local: RectBounds | null, extraPad = 4) => {
+    if (!local || local.width <= 0 || local.height <= 0) return;
     protectedZones.push({
       left: local.left - extraPad,
       top: local.top - extraPad,
@@ -273,6 +270,15 @@ export function measureMascotEnvironment(
       width: local.width + extraPad * 2,
       height: local.height + extraPad * 2,
     });
+  };
+  const registerProtected = (el: Element | null, extraPad = 4) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    pushProtectedRect(toLocalRect(r, originRect), extraPad);
+  };
+  const registerTightProtected = (el: Element | null, extraPad = 4) => {
+    pushProtectedRect(measureTightTextRect(el, originRect, "union"), extraPad);
   };
 
   const platforms: MascotPlatform[] = [];
@@ -361,8 +367,29 @@ export function measureMascotEnvironment(
           surfaceTone: "theme",
           canSit: false,
           canPeek: false,
-          neighbors: ["hero-desc-ledge"],
+          neighbors: ["hero-desc-ledge", "hero-upload-button"],
           bounds: ctaRect,
+        });
+      }
+    }
+
+    // Hero Upload icon button (`[data-drop-picker]`) top ledge for Jobseeker route
+    const uploadEl = heroSection.querySelector<HTMLElement>("[data-drop-picker]");
+    if (uploadEl) {
+      const uploadRect = toLocalRect(uploadEl.getBoundingClientRect(), originRect);
+      if (uploadRect.width >= 24 && uploadRect.height >= 24) {
+        const cx = uploadRect.left + uploadRect.width * 0.5;
+        platforms.push({
+          id: "hero-upload-button",
+          kind: "cta-edge",
+          xMin: cx - 6,
+          xMax: cx + 6,
+          y: uploadRect.top + 2,
+          surfaceTone: "theme",
+          canSit: false,
+          canPeek: false,
+          neighbors: ["hero-cta-button", "hero-desc-ledge"],
+          bounds: uploadRect,
         });
       }
     }
@@ -432,6 +459,51 @@ export function measureMascotEnvironment(
     }
 
     if (tier !== "mobile") {
+      const ringEl = heroArt.querySelector<HTMLElement>('[data-mascot-shape="ring"]');
+      const capsuleEl = heroArt.querySelector<HTMLElement>(
+        '[data-mascot-shape="capsule"]'
+      );
+
+      if (ringEl) {
+        const ringRect = toLocalRect(ringEl.getBoundingClientRect(), originRect);
+        const ringY = ringRect.top + ringRect.height * 0.82;
+        const ringCenterX = ringRect.left + ringRect.width * 0.46;
+        if (ringRect.width > 40 && ringY - mascotClearHeight > gridRect.top + 4) {
+          platforms.push({
+            id: "hero-art-ring",
+            kind: "hero-stage",
+            xMin: Math.max(gridRect.left + 26, ringCenterX - 18),
+            xMax: Math.min(gridRect.right - 26, ringCenterX + 18),
+            y: ringY,
+            surfaceTone: "orange",
+            canSit: true,
+            canPeek: false,
+            neighbors: capsuleEl ? ["hero-art-capsule"] : [],
+            bounds: ringRect,
+          });
+        }
+      }
+
+      if (capsuleEl) {
+        const capRect = toLocalRect(capsuleEl.getBoundingClientRect(), originRect);
+        const capY = capRect.top + capRect.height * 0.3;
+        const capCenterX = capRect.left + capRect.width * 0.48;
+        if (capRect.width > 40 && capY - mascotClearHeight > gridRect.top + 4) {
+          platforms.push({
+            id: "hero-art-capsule",
+            kind: "hero-stage",
+            xMin: Math.max(gridRect.left + 32, capCenterX - 20),
+            xMax: Math.min(gridRect.right - 32, capCenterX + 20),
+            y: capY,
+            surfaceTone: "orange",
+            canSit: true,
+            canPeek: false,
+            neighbors: ringEl ? ["hero-art-ring"] : [],
+            bounds: capRect,
+          });
+        }
+      }
+
       const greenArc = heroArt.querySelector<HTMLElement>(
         '[data-mascot-shape="green-arc"]'
       );
@@ -467,59 +539,78 @@ export function measureMascotEnvironment(
     }
   }
 
-  // 3. Product Pillar Tool Cards (`[data-mascot-zone="pillar-card"]`) — top visual row only
+  // 3. Product Pillar Tool Cards (`[data-mascot-zone="pillar-card"]`) — inside each card's artwork stage
   if (tier !== "mobile") {
     const pillarEls = Array.from(
       container.querySelectorAll<HTMLElement>('[data-mascot-zone="pillar-card"]')
     );
-    for (const cardEl of pillarEls) {
-      registerProtected(cardEl.querySelector("h2"), 8);
-      registerProtected(cardEl.querySelector("p"), 8);
-    }
+    const pillarPlatforms: MascotPlatform[] = [];
 
-    const cardRects = pillarEls.map((el) =>
-      toLocalRect(el.getBoundingClientRect(), originRect)
-    );
-    const firstRowTop =
-      cardRects.length > 0 ? Math.min(...cardRects.map((r) => r.top)) : 0;
+    pillarEls.forEach((cardEl, index) => {
+      const cardRect = toLocalRect(cardEl.getBoundingClientRect(), originRect);
+      const artEl = cardEl.firstElementChild as HTMLElement | null;
+      const artRect = artEl
+        ? toLocalRect(artEl.getBoundingClientRect(), originRect)
+        : cardRect;
 
-    cardRects.forEach((cardRect, index) => {
-      if (Math.abs(cardRect.top - firstRowTop) > 24) return;
-
-      const surfaceY = cardRect.top + 2;
-      const safeSpan = widestSafeSpan(
-        cardRect.left + 34,
-        cardRect.right - 34,
-        surfaceY,
-        mascotClearHeight,
-        protectedZones,
-        14
-      );
-      if (safeSpan) {
-        platforms.push({
+      // Place Student mascot cleanly inside the card on the artwork stage floor (above audience/h2/p text)
+      const surfaceY = artRect.bottom - 4;
+      const xMin = artRect.left + 28;
+      const xMax = artRect.right - 28;
+      if (xMax - xMin >= 40) {
+        const platform: MascotPlatform = {
           id: `pillar-card-${index}`,
           kind: "pillar-card",
-          xMin: safeSpan[0],
-          xMax: safeSpan[1],
+          xMin,
+          xMax,
           y: surfaceY,
           surfaceTone: "theme",
-          canSit: true,
-          canPeek: true,
-          peekMode: "top",
+          canSit: false,
+          canPeek: false,
           neighbors: [],
-          bounds: cardRect,
-        });
+          bounds: artRect,
+        };
+        platforms.push(platform);
+        pillarPlatforms.push(platform);
       }
     });
+
+    // Connect ONLY immediately adjacent horizontal ProductPillar cards on the same row
+    // so the Student (a regular human) travels step-by-step card by card, never super-jumping.
+    for (let i = 0; i < pillarPlatforms.length; i++) {
+      const a = pillarPlatforms[i];
+      let nearestRight: MascotPlatform | null = null;
+      let nearestRightGap = Infinity;
+
+      for (let j = 0; j < pillarPlatforms.length; j++) {
+        if (i === j) continue;
+        const b = pillarPlatforms[j];
+        if (Math.abs(b.y - a.y) > 32) continue;
+        const gap = b.bounds.left - a.bounds.right;
+        if (gap >= -8 && gap < 120 && gap < nearestRightGap) {
+          nearestRightGap = gap;
+          nearestRight = b;
+        }
+      }
+
+      if (nearestRight) {
+        if (!a.neighbors.includes(nearestRight.id)) {
+          a.neighbors.push(nearestRight.id);
+        }
+        if (!nearestRight.neighbors.includes(a.id)) {
+          nearestRight.neighbors.push(a.id);
+        }
+      }
+    }
   }
 
-  // 4. "Pick a toolkit for what you're doing" (`#toolkits`) Cards for Black — The Hacker
+  // 4. "Pick a toolkit for what you're doing" (`#toolkits`) Cards for The Owl
   const toolkitsSection = container.querySelector<HTMLElement>(
     '[data-mascot-zone="toolkits-section"]'
   );
   if (toolkitsSection) {
-    registerProtected(toolkitsSection.querySelector("#audiences-title"), 8);
-    registerProtected(toolkitsSection.querySelector("p"), 8);
+    registerTightProtected(toolkitsSection.querySelector("#audiences-title"), 8);
+    registerTightProtected(toolkitsSection.querySelector("p"), 8);
 
     const toolkitEls = Array.from(
       toolkitsSection.querySelectorAll<HTMLElement>('[data-mascot-zone="toolkit-card"]')
@@ -529,6 +620,7 @@ export function measureMascotEnvironment(
     );
     const firstToolkitTop =
       toolkitRects.length > 0 ? Math.min(...toolkitRects.map((r) => r.top)) : 0;
+    const toolkitPlatforms: MascotPlatform[] = [];
 
     toolkitRects.forEach((cardRect, index) => {
       if (Math.abs(cardRect.top - firstToolkitTop) > 24) return;
@@ -542,22 +634,31 @@ export function measureMascotEnvironment(
         12
       );
       if (safeSpan) {
-        platforms.push({
+        const platform: MascotPlatform = {
           id: `toolkit-card-${index}`,
           kind: "toolkit-card",
           xMin: safeSpan[0],
           xMax: safeSpan[1],
           y: surfaceY,
           surfaceTone: "theme",
-          coordinateSpace: "home",
           canSit: true,
           canPeek: true,
           peekMode: "top",
           neighbors: [],
           bounds: cardRect,
-        });
+        };
+        platforms.push(platform);
+        toolkitPlatforms.push(platform);
       }
     });
+
+    // Connect all Toolkit cards within the section so the Owl can roam far across all 4 cards
+    for (let i = 0; i < toolkitPlatforms.length; i++) {
+      for (let j = 0; j < toolkitPlatforms.length; j++) {
+        if (i === j) continue;
+        toolkitPlatforms[i].neighbors.push(toolkitPlatforms[j].id);
+      }
+    }
   }
 
   // 5. `All Tools` (`#tools`) Dark Directory Section Runways for Cursor-Chasing Mascot
@@ -638,103 +739,33 @@ export function measureMascotEnvironment(
     }
   }
 
-  // 6. Site Footer (`.site-footer--directory`) Platforms for The Chef (in Footer-local coordinates)
-  const footerEl = container.ownerDocument?.querySelector<HTMLElement>(
-    ".site-footer--directory"
+  // 6. "Less in your way. More in your flow." (`#principles`) Icon Sockets for Disguised Emerald Robot
+  const principlesSection = container.querySelector<HTMLElement>(
+    '[data-mascot-zone="principles-section"]'
   );
-  if (footerEl) {
-    const footerRect = footerEl.getBoundingClientRect();
-    const isDarkTheme = container.ownerDocument.documentElement.dataset.theme === "dark";
-    const footerTone = isDarkTheme ? "dark" : "orange";
-    const brandCard = footerEl.querySelector<HTMLElement>(".footer-brand-card");
-    if (brandCard) {
-      const brandLocal = toLocalRect(brandCard.getBoundingClientRect(), footerRect);
-      if (brandLocal.width >= 90) {
+  if (principlesSection) {
+    const iconEls = Array.from(
+      principlesSection.querySelectorAll<HTMLElement>("[data-mascot-icon]")
+    );
+    iconEls.forEach((iconEl, index) => {
+      const iRect = toLocalRect(iconEl.getBoundingClientRect(), originRect);
+      if (iRect.width > 12 && iRect.height > 12) {
+        const cx = iRect.left + iRect.width * 0.5;
+        const cy = iRect.top + iRect.height * 0.5;
         platforms.push({
-          id: "footer-brand-ledge",
-          kind: "footer-brand",
-          xMin: brandLocal.left + 34,
-          xMax: Math.max(brandLocal.left + 64, brandLocal.right - 34),
-          y: brandLocal.top + 2,
-          surfaceTone: footerTone,
-          coordinateSpace: "footer",
-          canSit: true,
+          id: `principles-icon-${index}`,
+          kind: "principles-zone",
+          xMin: cx,
+          xMax: cx,
+          y: cy,
+          surfaceTone: "theme",
+          canSit: false,
           canPeek: false,
           neighbors: [],
-          bounds: brandLocal,
+          bounds: iRect,
         });
       }
-    }
-
-    if (tier === "desktop") {
-      const firstNavCol = footerEl.querySelector<HTMLElement>(".footer-nav-col");
-      if (firstNavCol) {
-        const navLocal = toLocalRect(firstNavCol.getBoundingClientRect(), footerRect);
-        if (navLocal.width >= 90) {
-          platforms.push({
-            id: "footer-links-ledge",
-            kind: "footer-links",
-            xMin: navLocal.left + 28,
-            xMax: Math.max(navLocal.left + 58, navLocal.right - 20),
-            y: navLocal.top + 2,
-            surfaceTone: footerTone,
-            coordinateSpace: "footer",
-            canSit: true,
-            canPeek: false,
-            neighbors: [],
-            bounds: navLocal,
-          });
-        }
-      }
-    }
-  }
-
-  // Link jumpable neighbor platforms
-  for (let i = 0; i < platforms.length; i++) {
-    for (let j = i + 1; j < platforms.length; j++) {
-      const a = platforms[i];
-      const b = platforms[j];
-
-      if (a.kind === "hero-stage" && b.kind === "hero-stage") {
-        a.neighbors.push(b.id);
-        b.neighbors.push(a.id);
-        continue;
-      }
-
-      if (
-        (a.kind === "tools-top" && b.kind === "tools-bottom") ||
-        (a.kind === "tools-bottom" && b.kind === "tools-top")
-      ) {
-        a.neighbors.push(b.id);
-        b.neighbors.push(a.id);
-        continue;
-      }
-
-      if (
-        (a.kind === "pillar-card" && b.kind === "pillar-card") ||
-        (a.kind === "toolkit-card" && b.kind === "toolkit-card")
-      ) {
-        const sameRow = Math.abs(a.y - b.y) < 16;
-        const horizontalGap = Math.max(
-          0,
-          b.bounds.left - a.bounds.right,
-          a.bounds.left - b.bounds.right
-        );
-        if (sameRow && horizontalGap <= 42) {
-          a.neighbors.push(b.id);
-          b.neighbors.push(a.id);
-        }
-        continue;
-      }
-
-      if (
-        (a.kind === "footer-brand" && b.kind === "footer-links") ||
-        (a.kind === "footer-links" && b.kind === "footer-brand")
-      ) {
-        a.neighbors.push(b.id);
-        b.neighbors.push(a.id);
-      }
-    }
+    });
   }
 
   return {

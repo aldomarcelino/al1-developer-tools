@@ -61,7 +61,6 @@ interface UseMascotMovementOptions {
 export interface ActiveMascotSlotView {
   instanceId: MascotInstanceId;
   characterId: MascotId;
-  coordinateSpace: "home" | "footer";
 }
 
 export function useMascotMovement({
@@ -70,7 +69,6 @@ export function useMascotMovement({
   reducedMotion,
 }: UseMascotMovementOptions) {
   const [activeSlots, setActiveSlots] = useState<ActiveMascotSlotView[]>([]);
-  const [footerEl, setFooterEl] = useState<HTMLElement | null>(null);
   const [isVisibleOnScreen, setIsVisibleOnScreen] = useState(true);
   const [isPageVisible, setIsPageVisible] = useState(true);
 
@@ -111,6 +109,47 @@ export function useMascotMovement({
       engine.getDoodles(),
       !hidden && !paused && !reducedMotion
     );
+
+    const capsuleEl = homeElRef.current?.querySelector<HTMLElement>(
+      '[data-mascot-shape="capsule"]'
+    );
+    if (capsuleEl) {
+      const capsuleState =
+        hidden || paused || reducedMotion ? "idle" : engine.getHeroCapsuleState();
+      const nextHacking = capsuleState === "hacking" ? "true" : "false";
+      const nextHacked = capsuleState === "off" ? "true" : "false";
+      if (capsuleEl.dataset.hacking !== nextHacking) {
+        capsuleEl.dataset.hacking = nextHacking;
+      }
+      if (capsuleEl.dataset.hacked !== nextHacked) {
+        capsuleEl.dataset.hacked = nextHacked;
+      }
+    }
+
+    const iconEls =
+      homeElRef.current?.querySelectorAll<HTMLElement>("[data-mascot-icon]");
+    if (iconEls && iconEls.length > 0) {
+      const vacantIdx =
+        hidden || paused || reducedMotion ? null : engine.getVacantPrincipleIconIndex();
+      iconEls.forEach((iconEl) => {
+        const idx = Number(iconEl.dataset.mascotIcon);
+        const isVacant = vacantIdx !== null && idx === vacantIdx ? "true" : "false";
+        if (iconEl.dataset.robotVacant !== isVacant) {
+          iconEl.dataset.robotVacant = isVacant;
+        }
+      });
+    }
+
+    const uploadBtn = homeElRef.current?.querySelector<HTMLElement>("[data-drop-picker]");
+    if (uploadBtn) {
+      const cueActive =
+        !hidden && !paused && !reducedMotion && engine.isUploadCueActive()
+          ? "true"
+          : "false";
+      if (uploadBtn.dataset.mascotCue !== cueActive) {
+        uploadBtn.dataset.mascotCue = cueActive;
+      }
+    }
   }, [applyMascotFrameToDom, getEngine, hidden, paused, reducedMotion]);
 
   const recalculateEnvironment = useCallback(() => {
@@ -118,19 +157,13 @@ export function useMascotMovement({
     if (!homeEl) return;
     const engine = getEngine();
 
-    const measured = measureMascotEnvironment(homeEl, flagsRef.current);
-    const snapshot = {
-      ...measured,
-      // The footer Chef uses a fixed pose in the portal outside the movement engine.
-      platforms: measured.platforms.filter((platform) => platform.coordinateSpace !== "footer"),
-    };
+    const snapshot = measureMascotEnvironment(homeEl, flagsRef.current);
     envRef.current = snapshot;
     engine.syncEnvironment(snapshot);
 
     const nextSlots = engine.getActors().map((a) => ({
       instanceId: a.instanceId,
       characterId: a.characterId,
-      coordinateSpace: a.coordinateSpace,
     }));
     setActiveSlots((prev) => {
       if (
@@ -138,8 +171,7 @@ export function useMascotMovement({
         prev.every(
           (slot, index) =>
             slot.instanceId === nextSlots[index].instanceId &&
-            slot.characterId === nextSlots[index].characterId &&
-            slot.coordinateSpace === nextSlots[index].coordinateSpace
+            slot.characterId === nextSlots[index].characterId
         )
       ) {
         return prev;
@@ -196,9 +228,6 @@ export function useMascotMovement({
     const homeEl = document.querySelector<HTMLElement>(".home");
     if (!homeEl) return;
     homeElRef.current = homeEl;
-    const footerTarget =
-      document.querySelector<HTMLElement>(".site-footer--directory") ?? null;
-    setFooterEl(footerTarget);
 
     recalculateEnvironment();
     document.fonts?.ready.then(() => recalculateEnvironment());
@@ -215,7 +244,6 @@ export function useMascotMovement({
     const resizeObserver =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleMeasure) : null;
     resizeObserver?.observe(homeEl);
-    if (footerTarget) resizeObserver?.observe(footerTarget);
     const themeObserver =
       typeof MutationObserver !== "undefined"
         ? new MutationObserver(scheduleMeasure)
@@ -226,7 +254,7 @@ export function useMascotMovement({
     });
     window.addEventListener("resize", scheduleMeasure, { passive: true });
 
-    // Viewport visibility observer on Hero, Product Pillars, Toolkits, `#tools`, AND Footer
+    // Viewport visibility observer on Hero, Product Pillars, Toolkits, and `#tools`
     const heroSection = homeEl.querySelector<HTMLElement>(
       'section[aria-labelledby="home-title"]'
     );
@@ -239,6 +267,9 @@ export function useMascotMovement({
     );
     const toolsSection = homeEl.querySelector<HTMLElement>(
       '[data-mascot-zone="tools-section"]'
+    );
+    const principlesSection = homeEl.querySelector<HTMLElement>(
+      '[data-mascot-zone="principles-section"]'
     );
 
     const visibleTargets = new Set<Element>();
@@ -264,7 +295,7 @@ export function useMascotMovement({
       if (pillarParent) intersectionObserver.observe(pillarParent);
       if (toolkitsSection) intersectionObserver.observe(toolkitsSection);
       if (toolsSection) intersectionObserver.observe(toolsSection);
-      if (footerTarget) intersectionObserver.observe(footerTarget);
+      if (principlesSection) intersectionObserver.observe(principlesSection);
     }
 
     const handleVisibilityChange = () => {
@@ -273,25 +304,10 @@ export function useMascotMovement({
     handleVisibilityChange();
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // Pointer tracking (supports Hero/Toolkit/All Tools AND Footer Chef coordinates)
+    // Pointer tracking inside `.home`
     const updatePointerFromClient = (clientX: number, clientY: number) => {
       const rect = homeEl.getBoundingClientRect();
-      const fRect = footerTarget?.getBoundingClientRect();
-      const footerActive = Boolean(
-        fRect &&
-        clientY >= fRect.top - 90 &&
-        clientY <= fRect.bottom + 40 &&
-        clientX >= fRect.left - 40 &&
-        clientX <= fRect.right + 40
-      );
-      getEngine().setPointer(
-        clientX - rect.left,
-        clientY - rect.top,
-        true,
-        fRect ? clientX - fRect.left : 0,
-        fRect ? clientY - fRect.top : 0,
-        footerActive
-      );
+      getEngine().setPointer(clientX - rect.left, clientY - rect.top, true);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -414,7 +430,6 @@ export function useMascotMovement({
 
   return {
     activeSlots,
-    footerEl,
     shouldAnimate,
     doodleGroupRef,
     registerCharacterEl,

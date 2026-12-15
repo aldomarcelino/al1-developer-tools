@@ -1,9 +1,9 @@
 /* Scope preserves the existing page and card class names. */
 :global(.maker-page):where(.scope, .scope *) {
-  padding-block: clamp(24px, 4vw, 52px) clamp(44px, 6vw, 80px);
+  padding-block: clamp(12px, 1.5vw, 18px) clamp(40px, 5vw, 64px);
 }
 :global(.maker-back):where(.scope, .scope *) {
-  min-height: 36px;
+  min-height: 34px;
   color: var(--muted);
 }
 :global(.maker-intro):where(.scope, .scope *) {
@@ -11,14 +11,14 @@
   grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 :global(.maker-intro > div):where(.scope, .scope *) {
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(20px, 4vw, 54px);
+  padding: clamp(24px, 3.6vw, 44px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -41,18 +41,22 @@
     -webkit-text-stroke: clamp(1.5px, 0.03em, 2.5px) var(--text);
   }
   :global(.maker-intro h1 span):where(.scope, .scope *) {
-    -webkit-text-stroke-color: light-dark(var(--ink), color-mix(in srgb, var(--palette-green) 24%, #ffffff));
+    -webkit-text-stroke-color: light-dark(
+      var(--ink),
+      color-mix(in srgb, var(--palette-green) 24%, #ffffff)
+    );
   }
 }
 :global(.maker-intro > div > p):where(.scope, .scope *) {
-  max-width: 54ch;
+  max-width: 56ch;
   margin-top: 12px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.7;
+  text-wrap: pretty;
 }
 :global(.maker-intro .maker-lead):where(.scope, .scope *) {
-  margin-top: 20px;
+  margin-top: 18px;
   color: var(--text);
   font-size: 17px;
   font-weight: 750;
@@ -60,8 +64,8 @@
 :global(.maker-links):where(.scope, .scope *) {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 22px;
+  gap: 10px;
+  margin-top: 24px;
 }
 :global(.maker-links a):where(.scope, .scope *),
 :global(.maker-contact > .text-button):where(.scope, .scope *) {
@@ -69,13 +73,18 @@
   align-items: center;
   gap: 7px;
   min-height: 42px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 1px solid var(--outline);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
 }
 :global(.maker-links a:first-child):where(.scope, .scope *) {
   border-color: var(--ink);
@@ -87,7 +96,7 @@
   border-color: var(--ink);
   background: var(--palette-orange);
   color: var(--ink);
-  transform: none;
+  transform: translateY(-1px);
 }
 :global(.maker-principles):where(.scope, .scope *) {
   display: grid;
@@ -96,7 +105,9 @@
   margin-top: 16px;
 }
 :global(.maker-principles article):where(.scope, .scope *) {
-  padding: clamp(18px, 2.4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 28px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -118,16 +129,18 @@
   background: var(--palette-lilac);
 }
 :global(.maker-principles h2):where(.scope, .scope *) {
-  margin: 14px 0 10px;
-  font-size: clamp(18px, 2.2vw, 26px);
+  margin: 14px 0 8px;
+  font-size: clamp(18px, 2vw, 23px);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.045em;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 :global(.maker-principles p):where(.scope, .scope *) {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.75;
+  font-size: 13.5px;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 :global(.maker-contact):where(.scope, .scope *) {
   display: flex;
@@ -136,18 +149,18 @@
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 16px;
-  padding: clamp(20px, 4vw, 44px);
+  padding: clamp(24px, 3.6vw, 40px);
   border: 1px solid var(--ink);
   border-radius: var(--radius-tile);
   background: var(--palette-lilac);
   color: var(--ink);
 }
 :global(.maker-contact h2):where(.scope, .scope *) {
-  font-size: clamp(24px, 3.2vw, 44px);
+  font-size: clamp(24px, 3vw, 40px);
   font-weight: 800;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   line-height: 1.12;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 :global(.maker-email):where(.scope, .scope *) {
   display: inline-block;
@@ -554,7 +567,12 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, #ffffff 48%, transparent) 50%, transparent 90%);
+  background: linear-gradient(
+    100deg,
+    transparent 10%,
+    color-mix(in srgb, #ffffff 48%, transparent) 50%,
+    transparent 90%
+  );
   transform: translateX(-110%);
   animation: ticket-signal-scan 5.6s ease-in-out infinite;
 }
@@ -615,34 +633,131 @@
 }
 
 .updates {
-  margin-block-start: 28px;
-  padding: clamp(20px, 4vw, 44px);
+  margin-block-start: 16px;
+  padding: clamp(20px, 2.8vw, 32px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
-  scroll-margin-block-start: 12px;
+  scroll-margin-block-start: 16px;
+}
+
+.updatesHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 16px;
+}
+
+.updatesDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--palette-green);
+  flex: none;
 }
 
 .updates h2 {
-  font-size: 1.5rem;
+  margin: 0;
+  font-size: clamp(19px, 2vw, 24px);
   font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
-.updates ul {
+.updatesGrid {
   display: grid;
-  gap: 14px;
-  margin-block: 14px 0;
-  padding-inline-start: 1.25em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.updates a {
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.updatesGrid li {
+  display: flex;
 }
 
-.updates p {
-  max-width: 68ch;
-  margin-block-start: 4px;
+.updateCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius-tile) - 8px);
+  background: var(--surface-inset);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.updateCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--outline);
+  background: var(--control-hover-bg);
+}
+
+.updateCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.updateIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.updatesGrid li:nth-child(2) .updateIcon {
+  background: var(--palette-green);
+}
+
+.updatesGrid li:nth-child(3) .updateIcon {
+  background: var(--palette-lilac);
+}
+
+.updateArrow {
   color: var(--muted);
+  flex: none;
+  transition:
+    transform 140ms ease,
+    color 140ms ease;
+}
+
+.updateCard:hover .updateArrow {
+  color: var(--text);
+  transform: translate(1px, -1px);
+}
+
+.updateName {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.updateDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+@media (max-width: 760px) {
+  .updatesGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

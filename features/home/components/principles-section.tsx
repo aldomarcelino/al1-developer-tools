@@ -18,6 +18,7 @@ export function PrinciplesSection() {
     <section
       className="principles page-width"
       id="principles"
+      data-mascot-zone="principles-section"
       aria-labelledby="principles-title"
     >
       <div className="principles-intro">
@@ -33,7 +34,7 @@ export function PrinciplesSection() {
       </div>
       <div className="principles-list">
         <div>
-          <span className="principle-icon" aria-hidden="true">
+          <span className="principle-icon" data-mascot-icon="0" aria-hidden="true">
             <ShieldCheck size={21} />
           </span>
           <h3>{t.home.principles.privacyTitle}</h3>
@@ -61,14 +62,14 @@ export function PrinciplesSection() {
           </div>
         </div>
         <div>
-          <span className="principle-icon" aria-hidden="true">
+          <span className="principle-icon" data-mascot-icon="1" aria-hidden="true">
             <Zap size={21} />
           </span>
           <h3>{t.home.principles.speedTitle}</h3>
           <p>{t.home.principles.speedDesc}</p>
         </div>
         <div>
-          <span className="principle-icon" aria-hidden="true">
+          <span className="principle-icon" data-mascot-icon="2" aria-hidden="true">
             <Feather size={21} />
           </span>
           <h3>{t.home.principles.calmTitle}</h3>

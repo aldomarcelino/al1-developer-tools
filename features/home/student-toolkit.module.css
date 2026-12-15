@@ -214,11 +214,25 @@
 }
 
 .directory > h2 {
-  margin: 0 0 17px;
+  margin: 0 0 18px;
   color: var(--text);
   font-size: clamp(25px, 3vw, 36px);
   font-weight: 800;
   letter-spacing: -0.055em;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.directory > h2::before,
+.workflows h2::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--ink);
+  background: var(--palette-lime);
+  flex: none;
 }
 
 .groups {
@@ -228,23 +242,22 @@
 }
 
 .group {
-  --group-accent: var(--palette-orange);
+  --group-accent: var(--palette-lime);
   min-width: 0;
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
-}
-
-.group[data-group="coursework"] {
-  --group-accent: var(--palette-lilac);
-}
-
-.group[data-group="graduation"] {
-  --group-accent: var(--palette-green);
+  overflow: hidden;
+  box-shadow: inset 0 4px 0 var(--palette-lime);
 }
 
 .groupHeader {
-  padding: 20px 20px 15px;
+  padding: 22px 20px 15px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-lime) 14%, var(--surface)) 0%,
+    var(--surface) 100%
+  );
 }
 
 .groupIcon {
@@ -280,15 +293,24 @@
   padding: 7px 10px;
   border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
+  transition: background-color 140ms ease;
 }
 
 .toolList a:hover {
   border-radius: 8px;
-  background: var(--control-hover-bg);
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
 }
 
 .toolList a svg {
   color: var(--muted);
+  transition:
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.toolList a:hover svg {
+  color: var(--text);
+  transform: translate(1px, -1px);
 }
 
 .other {
@@ -318,6 +340,9 @@
   font-size: clamp(22px, 2.4vw, 30px);
   font-weight: 800;
   letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
 }
 
 .workflowGrid {
@@ -329,7 +354,11 @@
 .workflowCard {
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--surface-elevated);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-lime) 10%, var(--surface-elevated)) 0%,
+    var(--surface-elevated) 55%
+  );
   padding: 22px;
   display: flex;
   flex-direction: column;
@@ -373,10 +402,15 @@
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .workflowPill:hover {
   background: var(--palette-lime);
+  border-color: var(--ink);
   color: var(--ink);
 }
 
@@ -428,11 +462,16 @@
   color: var(--text);
   font-size: 13px;
   font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .otherPill:hover {
-  border-color: var(--border-hover);
-  background: var(--control-hover-bg);
+  border-color: var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
 }
 
 @media (max-width: 880px) {

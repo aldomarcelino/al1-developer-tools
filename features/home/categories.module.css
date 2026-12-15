@@ -16,11 +16,10 @@
 }
 
 .intro {
-  padding-top: 16px;
-  padding-bottom: 28px;
+  padding-block: 20px 28px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .back {
@@ -46,17 +45,18 @@
 
 .bentoHero {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.88fr);
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.92fr);
   gap: 16px;
   align-items: stretch;
+  min-block-size: clamp(340px, 44dvh, 420px);
 }
 
 .heroMainCard {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
-  padding: clamp(24px, 3.2vw, 38px);
+  gap: clamp(24px, 3vw, 32px);
+  padding: clamp(26px, 3.6vw, 44px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -66,14 +66,14 @@
 .heroMainTop {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 16px;
 }
 
 .badgeRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px 14px;
 }
 
 .badge {
@@ -95,65 +95,32 @@
   display: inline-flex;
 }
 
-.countPill {
-  font-family: var(--font-code);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--outline);
-  background: var(--surface-inset);
-  color: var(--text);
-}
-
-.privacyPill {
+.privacyMeta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-inset);
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
 }
 
 .intro h1 {
-  font-size: clamp(30px, 4vw, 52px);
+  font-size: clamp(32px, 4.1vw, 54px);
   font-weight: 850;
-  line-height: 1.03;
+  line-height: 1.02;
   letter-spacing: -0.05em;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   text-wrap: balance;
   color: var(--text);
 }
 
 .description {
-  max-width: 54ch;
-  line-height: 1.55;
-  font-size: 15.5px;
+  max-inline-size: 58ch;
+  line-height: 1.6;
+  font-size: clamp(14.5px, 1.2vw, 16px);
   color: var(--muted);
+  text-wrap: pretty;
   margin: 0;
-}
-
-.capabilityRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding-top: 2px;
-}
-
-.capabilityChip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 11.5px;
-  font-weight: 650;
 }
 
 .heroActionRow {
@@ -161,22 +128,25 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  padding-block-start: 4px;
 }
 
 .heroPrimaryBtn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 18px;
+  min-block-size: 44px;
+  padding-inline: 20px;
   border-radius: var(--radius-button);
   border: 1px solid var(--ink);
   background: var(--ink);
-  color: var(--cat-accent);
-  font-size: 13px;
+  color: #ffffff;
+  font-size: 13.5px;
   font-weight: 750;
   text-decoration: none;
-  transition: transform 140ms ease, opacity 140ms ease;
+  transition:
+    transform 140ms ease,
+    opacity 140ms ease;
 }
 
 :global(:root[data-theme="dark"]) .heroPrimaryBtn {
@@ -193,8 +163,8 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 0 15px;
+  min-block-size: 44px;
+  padding-inline: 16px;
   border-radius: var(--radius-button);
   border: 1px solid var(--outline);
   background: var(--surface-inset);
@@ -202,7 +172,10 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 
 .heroResumeLink:hover {
@@ -213,21 +186,57 @@
 
 /* Right Geometric Category Artwork Panel */
 .heroArtworkCard {
-  display: grid;
-  place-items: center;
-  padding: clamp(20px, 2.8vw, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 2.8vw, 28px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--cat-accent);
+  background-color: var(--cat-accent);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 15%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   color: var(--ink);
-  min-height: 220px;
+  min-block-size: 240px;
+}
+
+.heroArtworkStage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: 6px;
 }
 
 .artworkSvg {
   width: 100%;
-  max-width: 300px;
+  max-inline-size: 336px;
   height: auto;
   display: block;
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--ink) 12%, transparent));
+}
+
+.capabilityRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding-block-start: 14px;
+  border-block-start: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.capabilityChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: color-mix(in srgb, #ffffff 84%, transparent);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
 }
 
 .artworkFallback {
@@ -292,7 +301,8 @@
    ========================================================================== */
 
 .results:global(.tool-discovery) {
-  padding-top: clamp(26px, 3vw, 40px);
+  border-block-start: 0;
+  padding-top: clamp(18px, 2.4vw, 28px);
 }
 
 .spotlightBlock {
@@ -352,7 +362,9 @@
   border-radius: var(--radius-tile);
   border: 1px solid var(--outline);
   background: var(--surface);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .spotlightCard:hover {
@@ -407,7 +419,10 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .spotlightStarBtn:hover {
@@ -556,7 +571,10 @@
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
-  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .relatedCard[data-accent="green"] {
@@ -626,6 +644,10 @@
     grid-template-columns: 1fr;
   }
 
+  .bentoHero {
+    min-block-size: auto;
+  }
+
   .relatedGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -641,8 +663,11 @@
   }
 
   .intro {
-    padding-top: 10px;
-    padding-bottom: 18px;
+    padding-block: 12px 18px;
+  }
+
+  .artworkSvg {
+    max-inline-size: 270px;
   }
 
   .resultsHeader {

@@ -307,6 +307,11 @@
   border: 1px solid var(--ink);
   border-radius: 999px;
   background: var(--palette-lilac);
+  transition:
+    background-color 280ms ease,
+    box-shadow 280ms ease,
+    border-color 280ms ease,
+    filter 240ms ease;
 }
 
 .artCapsule::after {
@@ -319,6 +324,21 @@
   border-radius: 50%;
   background: var(--ink);
   content: "";
+  transition: transform 380ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.artCapsule[data-hacked="true"] {
+  border-color: #191a15;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px rgba(38, 216, 141, 0.45),
+    0 8px 20px rgba(25, 26, 21, 0.16);
+}
+
+.artCapsule[data-hacked="true"]::after {
+  border-color: #191a15;
+  background: #191a15;
+  transform: translateX(-227%);
 }
 
 .artArc {
@@ -373,6 +393,13 @@
     --travel-y: 0.65;
     --drift: -0.7;
     rotate: calc(-26deg + var(--art-turn, 0deg));
+    transition:
+      translate 180ms ease-out,
+      rotate 180ms ease-out,
+      background-color 280ms ease,
+      box-shadow 280ms ease,
+      border-color 280ms ease,
+      filter 240ms ease;
   }
 
   .artArc {
@@ -429,5 +456,71 @@
 @media (max-width: 420px) {
   .heroLinks .searchTrigger {
     width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dropPicker:global(.action-button)[data-mascot-cue="true"] {
+    box-shadow: 0 0 0 3px rgba(38, 216, 141, 0.55);
+    animation: dropPickerMascotCue 680ms ease-in-out infinite alternate;
+  }
+
+  .artCapsule[data-hacking="true"] {
+    animation: artCapsuleHackGlitch 260ms steps(2, end) infinite;
+  }
+
+  .artCapsule[data-hacked="true"] {
+    animation: artCapsuleHackFlip 440ms cubic-bezier(0.22, 1.2, 0.36, 1) 1;
+  }
+}
+
+@keyframes dropPickerMascotCue {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 2px rgba(38, 216, 141, 0.5);
+  }
+  100% {
+    transform: scale(1.08);
+    box-shadow:
+      0 0 0 6px rgba(246, 250, 112, 0.65),
+      0 0 14px rgba(38, 216, 141, 0.45);
+  }
+}
+
+@keyframes artCapsuleHackGlitch {
+  0% {
+    box-shadow:
+      0 0 0 2px rgba(246, 250, 112, 0.8),
+      0 0 16px rgba(38, 216, 141, 0.55);
+    filter: brightness(1.08);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(38, 216, 141, 0.85),
+      0 0 24px rgba(246, 250, 112, 0.65);
+    filter: brightness(1.18);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(246, 250, 112, 0.8),
+      0 0 16px rgba(38, 216, 141, 0.55);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes artCapsuleHackFlip {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(38, 216, 141, 0.72);
+  }
+  45% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 12px rgba(246, 250, 112, 0.45);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 3px rgba(38, 216, 141, 0.45),
+      0 8px 20px rgba(25, 26, 21, 0.16);
   }
 }

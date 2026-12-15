@@ -16,9 +16,9 @@ export const TIER_SCALE: Record<ViewportTier, number> = {
 };
 
 /**
- * Distinct personalities, silhouettes, and movement profiles for the 4 Ramupod mascots:
- * 1. `emerald-athlete` — Energetic, adventurous, loves running, jumping & pull-up hanging.
- * 2. `orange-gamer` — Playful, tech-savvy, curious, explores & chases cursor across All Tools.
+ * Distinct personalities, silhouettes, and movement profiles for the Ramupod mascots:
+ * 1. `emerald-athlete` — Determined Jobseeker in a suit with CV clipboard & lanyard, hustling/parkouring across Hero text.
+ * 2. `orange-gamer` — Expressive Content Creator in lilac varsity jacket, studio headphones, vlog camera & peace sign, exploring & chasing cursor across All Tools.
  * 3. `pink-artist` — Creative, expressive, spontaneous, inhabits the Hero Geometric Artwork.
  * 4. `lime-thinker` — Calm, analytical, thoughtful, reads & rests atop the Product Pillar Tool Cards.
  */
@@ -30,13 +30,13 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
     height: 65,
     footY: 59.5,
     hangGripY: 6.3,
-    walkSpeed: 84,
-    runSpeed: 126,
-    restBias: 0.42,
+    walkSpeed: 46,
+    runSpeed: 62,
+    restBias: 0.56,
     curiosityRadius: 210,
     preferredZones: ["hero-title-1", "hero-title-2", "hero-desc", "cta-edge"],
-    idleDurationRange: [1350, 2300],
-    moveDurationRange: [1200, 2200],
+    idleDurationRange: [1750, 2900],
+    moveDurationRange: [1500, 2600],
     sitChance: 0.08,
     sleepChance: 0,
     peekChance: 0.08,
@@ -63,25 +63,25 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
     waveChance: 0.14,
     jumpChance: 0.28,
   },
-  "pink-artist": {
-    id: "pink-artist",
-    name: "Pink",
+  owl: {
+    id: "owl",
+    name: "Owl",
     width: 60,
-    height: 52,
-    footY: 47.4,
-    hangGripY: 7.5,
-    walkSpeed: 54,
-    runSpeed: 88,
-    restBias: 0.66,
-    curiosityRadius: 220,
-    preferredZones: ["hero-stage"],
-    idleDurationRange: [2200, 4100],
-    moveDurationRange: [1300, 2400],
-    sitChance: 0.2,
-    sleepChance: 0.03,
-    peekChance: 0.14,
-    waveChance: 0.16,
-    jumpChance: 0.34,
+    height: 57,
+    footY: 52.5,
+    hangGripY: 8,
+    walkSpeed: 64,
+    runSpeed: 108,
+    restBias: 0.42,
+    curiosityRadius: 235,
+    preferredZones: ["toolkit-card"],
+    idleDurationRange: [1500, 2700],
+    moveDurationRange: [1900, 3400],
+    sitChance: 0.18,
+    sleepChance: 0.08,
+    peekChance: 0.06,
+    waveChance: 0.2,
+    jumpChance: 0.72,
   },
   "lime-thinker": {
     id: "lime-thinker",
@@ -90,18 +90,18 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
     height: 62,
     footY: 57.8,
     hangGripY: 8,
-    walkSpeed: 40,
-    runSpeed: 70,
-    restBias: 0.78,
+    walkSpeed: 60,
+    runSpeed: 98,
+    restBias: 0.42,
     curiosityRadius: 195,
     preferredZones: ["pillar-card"],
-    idleDurationRange: [2800, 5000],
-    moveDurationRange: [1400, 2600],
-    sitChance: 0.26,
+    idleDurationRange: [1600, 2800],
+    moveDurationRange: [1900, 3400],
+    sitChance: 0,
     sleepChance: 0.04,
-    peekChance: 0.12,
-    waveChance: 0.12,
-    jumpChance: 0.22,
+    peekChance: 0,
+    waveChance: 0.14,
+    jumpChance: 0.72,
   },
   "black-hacker": {
     id: "black-hacker",
@@ -114,7 +114,7 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
     runSpeed: 102,
     restBias: 0.68,
     curiosityRadius: 230,
-    preferredZones: ["toolkit-card"],
+    preferredZones: ["hero-stage"],
     idleDurationRange: [2400, 4200],
     moveDurationRange: [1300, 2500],
     sitChance: 0.28,
@@ -123,36 +123,35 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
     waveChance: 0.15,
     jumpChance: 0.3,
   },
-  chef: {
-    id: "chef",
-    name: "Chef",
-    width: 60,
-    height: 70,
-    footY: 64.5,
-    hangGripY: 8.5,
-    walkSpeed: 52,
-    runSpeed: 88,
-    restBias: 0.7,
-    curiosityRadius: 215,
-    preferredZones: ["footer-brand", "footer-links"],
-    idleDurationRange: [2300, 4000],
-    moveDurationRange: [1300, 2400],
-    sitChance: 0.2,
-    sleepChance: 0.02,
-    peekChance: 0.1,
-    waveChance: 0.2,
-    jumpChance: 0.24,
+  "emerald-robot": {
+    id: "emerald-robot",
+    name: "Icon Bot",
+    width: 34,
+    height: 34,
+    footY: 17,
+    hangGripY: 5,
+    walkSpeed: 64,
+    runSpeed: 108,
+    restBias: 0.65,
+    curiosityRadius: 190,
+    preferredZones: ["principles-zone"],
+    idleDurationRange: [1800, 2800],
+    moveDurationRange: [1000, 1800],
+    sitChance: 0,
+    sleepChance: 0,
+    peekChance: 0,
+    waveChance: 0,
+    jumpChance: 0,
   },
 };
 
 /**
  * Logical mascot slots across the Ramupod landing page:
- * - `hero-climber` (Emerald — The Athlete): Sprints across Hero Title/Desc/CTA, hangs/pull-ups on upward jumps.
- * - `hero-stage` (Pink — The Artist): Expressively inhabits the orange Hero Geometric Artwork stage & green arc.
- * - `pillar-explorer` (Lime — The Thinker): Calmly reads, blinks, sits, and hops across the Product Pillar Cards.
- * - `toolkit-hacker` (Black — The Hacker): Codes on laptop, sips coffee & projects rp cube atop `Pick a toolkit` cards.
- * - `tools-chaser` (Orange — The Gamer): Eagerly sprints across the dark `#tools` ("All Tools") runways chasing the cursor.
- * - `footer-chef` (Chef — The Chef): Preps, stirs bowls & serves celebratory `rp` dishes inside the Footer.
+ * - `hero-climber` (Emerald — The Jobseeker): Walks & vaults across Hero Title/Desc/CTA.
+ * - `hero-stage` (Black — The Hacker): Codes on laptop inside Hero ring, jumps to pink switcher & hacks it OFF (white).
+ * - `pillar-explorer` (Lime — The Student): Reads, studies, and hops across inside the Product Pillar Cards.
+ * - `toolkit-hacker` (Owl): Cute orange-and-white owl with lime eye rings & `rp` bandana that reads, waves, flutters & naps atop `Pick a toolkit` cards.
+ * - `tools-chaser` (Orange — The Content Creator): Expressive creator in a lilac varsity jacket & studio headphones who vlogs, grooves, and sprints across `#tools` chasing the cursor.
  */
 export const MASCOT_SLOTS: Record<MascotInstanceId, MascotSlotConfig> = {
   "hero-climber": {
@@ -164,23 +163,23 @@ export const MASCOT_SLOTS: Record<MascotInstanceId, MascotSlotConfig> = {
   },
   "hero-stage": {
     instanceId: "hero-stage",
-    characterId: "pink-artist",
+    characterId: "black-hacker",
     role: "ambient",
-    scaleMultiplier: 1,
+    scaleMultiplier: 0.96,
     preferredZones: ["hero-stage"],
   },
   "pillar-explorer": {
     instanceId: "pillar-explorer",
     characterId: "lime-thinker",
     role: "ambient",
-    scaleMultiplier: 0.98,
+    scaleMultiplier: 0.9,
     preferredZones: ["pillar-card"],
   },
   "toolkit-hacker": {
     instanceId: "toolkit-hacker",
-    characterId: "black-hacker",
+    characterId: "owl",
     role: "ambient",
-    scaleMultiplier: 0.96,
+    scaleMultiplier: 0.78,
     preferredZones: ["toolkit-card"],
   },
   "tools-chaser": {
@@ -190,12 +189,12 @@ export const MASCOT_SLOTS: Record<MascotInstanceId, MascotSlotConfig> = {
     scaleMultiplier: 0.94,
     preferredZones: ["tools-top", "tools-bottom"],
   },
-  "footer-chef": {
-    instanceId: "footer-chef",
-    characterId: "chef",
-    role: "ambient",
-    scaleMultiplier: 0.95,
-    preferredZones: ["footer-brand", "footer-links"],
+  "principles-robot": {
+    instanceId: "principles-robot",
+    characterId: "emerald-robot",
+    role: "icon-robot",
+    scaleMultiplier: 1,
+    preferredZones: ["principles-zone"],
   },
 };
 
@@ -206,16 +205,17 @@ export const ACTIVE_SLOTS_BY_TIER: Record<ViewportTier, readonly MascotInstanceI
     "pillar-explorer",
     "toolkit-hacker",
     "tools-chaser",
-    "footer-chef",
+    "principles-robot",
   ],
   tablet: [
     "hero-climber",
+    "hero-stage",
     "pillar-explorer",
     "toolkit-hacker",
     "tools-chaser",
-    "footer-chef",
+    "principles-robot",
   ],
-  mobile: ["hero-climber", "toolkit-hacker", "tools-chaser", "footer-chef"],
+  mobile: ["hero-climber", "toolkit-hacker", "tools-chaser", "principles-robot"],
 };
 
 export function randomBetween(min: number, max: number): number {
