@@ -114,19 +114,27 @@ function extractFormatBadges(
 function inferFileKind(
   accept: string,
   explicit?: DropAreaProps["fileKind"]
-): "pdf" | "image" | "csv" | "archive" | "doc" | null {
+): "pdf" | "image" | "csv" | "archive" | "doc" | "media" | null {
   if (explicit) return explicit;
   const a = accept.toLowerCase();
   if (a.includes("pdf")) return "pdf";
   if (a.includes("csv") || a.includes("tsv")) return "csv";
   if (
     a.includes("image") ||
+    a.includes("svg") ||
     a.includes("jpg") ||
     a.includes("png") ||
     a.includes("webp") ||
     a.includes("heic")
   )
     return "image";
+  if (
+    a.includes("video") ||
+    a.includes("audio") ||
+    a.includes("mp4") ||
+    a.includes("mp3")
+  )
+    return "media";
   if (a.includes("zip")) return "archive";
   if (a.includes("doc") || a.includes("md")) return "doc";
   return null;
@@ -136,7 +144,7 @@ function GeoFileBadge({
   kind,
   accept,
 }: {
-  kind: "pdf" | "image" | "csv" | "archive" | "doc";
+  kind: "pdf" | "image" | "csv" | "archive" | "doc" | "media";
   accept: string;
 }) {
   const lower = accept.toLowerCase();
@@ -202,11 +210,17 @@ function GeoFileBadge({
 
   if (kind === "image") {
     const label =
-      lower.includes("png") && lower.includes("webp")
-        ? "JPG · PNG"
-        : lower.includes("heic")
-          ? "HEIC"
-          : "JPEG";
+      lower.includes("svg") && !lower.includes("png") && !lower.includes("jpg")
+        ? "SVG"
+        : lower.includes("png") && lower.includes("webp")
+          ? "JPG · PNG"
+          : lower.includes("heic")
+            ? "HEIC"
+            : lower.includes("png") && !lower.includes("jpg")
+              ? "PNG"
+              : lower.includes("webp") && !lower.includes("jpg")
+                ? "WEBP"
+                : "JPEG";
     return (
       <svg viewBox="0 0 132 120" className={styles.geoTypeSvg} aria-hidden="true">
         <rect
@@ -301,7 +315,14 @@ function GeoFileBadge({
     );
   }
 
-  const tag = kind === "archive" ? "ZIP" : "DOC";
+  const tag =
+    kind === "archive"
+      ? "ZIP"
+      : kind === "media"
+        ? lower.includes("audio") && !lower.includes("video")
+          ? "AUDIO"
+          : "MEDIA"
+        : "DOC";
   return (
     <svg viewBox="0 0 120 130" className={styles.geoTypeSvg} aria-hidden="true">
       <rect
@@ -430,6 +451,7 @@ export function DropArea({
       hidden={hidden}
       data-tone={embedded ? undefined : iconTone}
       data-dragging={dragging && !unavailable}
+      data-loading={loading || undefined}
       data-disabled={disabled || loading}
       onPaste={(event) => {
         if (!enablePaste || unavailable) return;
