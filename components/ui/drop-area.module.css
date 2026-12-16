@@ -192,6 +192,74 @@
 .root[data-disabled="true"] .surface {
   cursor: not-allowed;
 }
+.mascotBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  border-radius: inherit;
+  container-type: inline-size;
+}
+.mascotImage {
+  position: absolute;
+  right: clamp(10px, 2.2cqi, 24px);
+  bottom: -6px;
+  height: min(104%, 116px);
+  width: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0.18;
+  transform: translate3d(0, 6px, 0) scale(0.96);
+  transform-origin: bottom center;
+  transition:
+    opacity 220ms ease,
+    transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    filter 220ms ease;
+}
+.stacked .mascotImage {
+  right: clamp(16px, 3.2cqi, 38px);
+  bottom: -2px;
+  height: auto;
+  width: clamp(128px, 19cqi, 188px);
+}
+.compact .mascotImage {
+  right: 8px;
+  bottom: -6px;
+  height: min(102%, 90px);
+}
+.centered .mascotImage {
+  right: 10px;
+  bottom: -6px;
+  height: min(98%, 96px);
+}
+.root:not([data-disabled="true"]):hover .mascotImage,
+.root:not([data-disabled="true"]):has(:focus-visible) .mascotImage,
+.root[data-dragging="true"] .mascotImage {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.root[data-dragging="true"] .mascotImage {
+  transform: translate3d(0, -4px, 0) scale(1.04);
+}
+.root[data-disabled="true"] .mascotImage {
+  opacity: 0.1;
+  filter: grayscale(0.5);
+}
+:global(:root[data-theme="dark"]) .mascotImage {
+  opacity: 0.16;
+}
+:global(:root[data-theme="dark"]) .root:not([data-disabled="true"]):hover .mascotImage,
+:global(:root[data-theme="dark"])
+  .root:not([data-disabled="true"]):has(:focus-visible)
+  .mascotImage,
+:global(:root[data-theme="dark"]) .root[data-dragging="true"] .mascotImage {
+  opacity: 1;
+}
+.root[data-has-mascot="true"] .geoCornerGreen {
+  display: none;
+}
 .geoShapes {
   position: absolute;
   inset: 0;
@@ -324,7 +392,7 @@
   width: clamp(54px, 7.8cqi, 82px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: clamp(11px, 1.75cqi, 17px) solid var(--palette-orange);
+  border: clamp(11px, 1.75cqi, 17px) solid var(--palette-green);
   box-shadow:
     0 0 0 1px var(--ink),
     inset 0 0 0 1px var(--ink);
@@ -633,9 +701,15 @@
   .geoShapes {
     opacity: 0.32;
   }
+  .stacked .mascotImage {
+    width: 100px;
+    right: 6px;
+    bottom: -4px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .root,
+  .mascotImage,
   .frameHandles,
   .handle,
   .dragBanner,
@@ -648,5 +722,8 @@
   .geoCornerGreen,
   .geoTypeBadge {
     transition: none;
+  }
+  .mascotImage {
+    transform: none;
   }
 }

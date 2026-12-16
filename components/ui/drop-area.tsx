@@ -37,6 +37,8 @@ export type DropAreaProps = {
   actions?: ReactNode;
   privacyLabel?: ReactNode | false;
   showBackgroundShapes?: boolean;
+  /** Background mascot image path, or false to hide it. Picks a random mascot per render when omitted. */
+  mascotSrc?: string | false;
   disabled?: boolean;
   loading?: boolean;
   hidden?: boolean;
@@ -46,6 +48,15 @@ export type DropAreaProps = {
   inputRef?: RefObject<HTMLInputElement | null>;
   className?: string;
 };
+
+const DEFAULT_MASCOTS = [
+  "/mascot/ramu.webp",
+  "/mascot/ramu-content-creator.webp",
+  "/mascot/ramu-developer.webp",
+  "/mascot/ramu-mahasiswa.webp",
+  "/mascot/ramu-jobseeker.webp",
+  "/mascot/ramu-designer.webp",
+] as const;
 
 const MIME_FORMAT_MAP: Record<string, string> = {
   "application/pdf": "PDF",
@@ -384,6 +395,7 @@ export function DropArea({
   actions,
   privacyLabel,
   showBackgroundShapes = true,
+  mascotSrc,
   disabled = false,
   loading = false,
   hidden = false,
@@ -413,6 +425,14 @@ export function DropArea({
   }, [unavailable, hidden]);
   const resolvedKind = inferFileKind(accept, fileKind);
   const resolvedFormats = extractFormatBadges(accept, formatBadges);
+  const [randomMascot, setRandomMascot] = useState<string | null>(null);
+  useEffect(() => {
+    if (mascotSrc !== undefined) return;
+    const index = Math.floor(Math.random() * DEFAULT_MASCOTS.length);
+    setRandomMascot(DEFAULT_MASCOTS[index]);
+  }, [mascotSrc]);
+  const resolvedMascotSrc = mascotSrc === false ? null : (mascotSrc ?? randomMascot);
+  const hasMascot = !embedded && mascotSrc !== false;
   const defaultPrivacyLabel =
     privacyLabel === false
       ? null
@@ -450,6 +470,7 @@ export function DropArea({
       aria-busy={loading || undefined}
       hidden={hidden}
       data-tone={embedded ? undefined : iconTone}
+      data-has-mascot={hasMascot || undefined}
       data-dragging={dragging && !unavailable}
       data-loading={loading || undefined}
       data-disabled={disabled || loading}
@@ -502,6 +523,19 @@ export function DropArea({
           {/* The surface label opens the same input; the visible button supplies keyboard
           access. Both are siblings of the optional secondary action controls. */}
           <label htmlFor={`${id}-input`} className={styles.surface} aria-hidden="true" />
+          {resolvedMascotSrc ? (
+            <div className={styles.mascotBackdrop} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={resolvedMascotSrc}
+                alt=""
+                className={styles.mascotImage}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            </div>
+          ) : null}
           <div className={styles.frameHandles} aria-hidden="true">
             <span className={`${styles.handle} ${styles.handleTl}`} />
             <span className={`${styles.handle} ${styles.handleTr}`} />
