@@ -24,6 +24,10 @@ export type DropAreaProps = {
   children?: ReactNode;
   accept: string;
   fileKind?: "pdf" | "image" | "csv" | "archive" | "doc";
+  /** Override auto-extracted format chips, or pass false to hide them. */
+  formatBadges?: string[] | false;
+  /** Allow pasting files (Ctrl/Cmd+V) when focus is inside the drop area. Defaults to true. */
+  enablePaste?: boolean;
   multiple?: boolean;
   onFiles: (files: File[]) => void;
   buttonLabel?: string;
@@ -42,6 +46,70 @@ export type DropAreaProps = {
   inputRef?: RefObject<HTMLInputElement | null>;
   className?: string;
 };
+
+const MIME_FORMAT_MAP: Record<string, string> = {
+  "application/pdf": "PDF",
+  "image/jpeg": "JPG",
+  "image/png": "PNG",
+  "image/webp": "WEBP",
+  "image/gif": "GIF",
+  "image/svg+xml": "SVG",
+  "image/avif": "AVIF",
+  "image/heic": "HEIC",
+  "image/heif": "HEIF",
+  "image/jxl": "JXL",
+  "text/csv": "CSV",
+  "text/tab-separated-values": "TSV",
+  "text/markdown": "MD",
+  "application/json": "JSON",
+  "application/zip": "ZIP",
+  "application/x-zip-compressed": "ZIP",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/msword": "DOC",
+  "video/mp4": "MP4",
+  "video/webm": "WEBM",
+  "audio/mpeg": "MP3",
+  "audio/wav": "WAV",
+};
+
+function extractFormatBadges(
+  accept: string,
+  explicit?: DropAreaProps["formatBadges"]
+): string[] {
+  if (explicit === false) return [];
+  if (Array.isArray(explicit)) return explicit.slice(0, 5);
+  if (!accept) return [];
+
+  const tokens = accept
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+
+  const seen = new Set<string>();
+  const badges: string[] = [];
+
+  const add = (label: string) => {
+    const normalized = label === "JPEG" ? "JPG" : label;
+    if (!seen.has(normalized) && badges.length < 5) {
+      seen.add(normalized);
+      badges.push(normalized);
+    }
+  };
+
+  for (const token of tokens) {
+    if (token.startsWith(".")) {
+      const ext = token.slice(1).toUpperCase();
+      if (ext && ext.length <= 5) add(ext);
+    } else if (MIME_FORMAT_MAP[token]) {
+      add(MIME_FORMAT_MAP[token]);
+    } else if (token.endsWith("/*")) {
+      const category = token.slice(0, -2).toUpperCase();
+      if (category && tokens.length === 1) add(category);
+    }
+  }
+
+  return badges;
+}
 
 function inferFileKind(
   accept: string,
@@ -285,6 +353,8 @@ export function DropArea({
   children,
   accept,
   fileKind,
+  formatBadges,
+  enablePaste = true,
   multiple = false,
   onFiles,
   buttonLabel,
@@ -301,11 +371,13 @@ export function DropArea({
   inputRef,
   className = "",
 }: DropAreaProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const copy = t.fileDrop;
   const embedded = variant === "embedded";
   const chooseFilesLabel = buttonLabel ?? copy.choose;
   const regionLabel = label ?? copy.region;
+  const dragReleaseLabel =
+    locale === "id" ? "Lepaskan untuk menambahkan file" : "Release to drop files";
   const internalInput = useRef<HTMLInputElement>(null);
   const picker = inputRef ?? internalInput;
   const depth = useRef(0);
@@ -319,10 +391,13 @@ export function DropArea({
     }
   }, [unavailable, hidden]);
   const resolvedKind = inferFileKind(accept, fileKind);
+  const resolvedFormats = extractFormatBadges(accept, formatBadges);
   const defaultPrivacyLabel =
     privacyLabel === false
       ? null
       : (privacyLabel ?? (multiple ? copy.privacyMultiple : copy.privacySingle));
+  const showFooterBar =
+    variant === "stacked" && (resolvedFormats.length > 0 || Boolean(defaultPrivacyLabel));
   const choose = () => {
     if (!unavailable) picker.current?.click();
   };
@@ -353,8 +428,16 @@ export function DropArea({
       aria-label={regionLabel}
       aria-busy={loading || undefined}
       hidden={hidden}
+      data-tone={embedded ? undefined : iconTone}
       data-dragging={dragging && !unavailable}
       data-disabled={disabled || loading}
+      onPaste={(event) => {
+        if (!enablePaste || unavailable) return;
+        const pastedFiles = Array.from(event.clipboardData?.files ?? []);
+        if (!pastedFiles.length) return;
+        event.preventDefault();
+        onFiles(pastedFiles);
+      }}
       onDragEnter={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
@@ -397,12 +480,19 @@ export function DropArea({
           {/* The surface label opens the same input; the visible button supplies keyboard
           access. Both are siblings of the optional secondary action controls. */}
           <label htmlFor={`${id}-input`} className={styles.surface} aria-hidden="true" />
+          <div className={styles.frameHandles} aria-hidden="true">
+            <span className={`${styles.handle} ${styles.handleTl}`} />
+            <span className={`${styles.handle} ${styles.handleTr}`} />
+            <span className={`${styles.handle} ${styles.handleBl}`} />
+            <span className={`${styles.handle} ${styles.handleBr}`} />
+          </div>
           {showBackgroundShapes ? (
             <div className={styles.geoShapes} aria-hidden="true">
-              <span className={styles.geoTopOrb} />
-              <span className={styles.geoBottomArc} />
-              <span className={styles.geoBottomOrb} />
-              <span className={styles.geoLeftNotch} />
+              <span className={styles.geoCapsule} />
+              <span className={styles.geoSpark} />
+              <span className={styles.geoInkRing} />
+              <span className={styles.geoCornerLime} />
+              <span className={styles.geoCornerGreen} />
               {resolvedKind ? (
                 <span className={styles.geoTypeBadge}>
                   <GeoFileBadge kind={resolvedKind} accept={accept} />
@@ -410,6 +500,10 @@ export function DropArea({
               ) : null}
             </div>
           ) : null}
+          <div className={styles.dragBanner} aria-hidden="true">
+            <span className={styles.dragBannerDot} />
+            <span>{dragReleaseLabel}</span>
+          </div>
           <div className={styles.intro}>
             {icon ? (
               <span className={styles.icon} data-tone={iconTone} aria-hidden="true">
@@ -434,7 +528,28 @@ export function DropArea({
               {hint}
             </div>
           ) : null}
-          {defaultPrivacyLabel ? (
+          {showFooterBar ? (
+            <div className={styles.footerBar}>
+              {resolvedFormats.length > 0 ? (
+                <div className={styles.formatStrip}>
+                  {resolvedFormats.map((fmt) => (
+                    <span key={fmt} className={styles.formatChip}>
+                      {fmt}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              {resolvedFormats.length > 0 && defaultPrivacyLabel ? (
+                <span className={styles.connector} aria-hidden="true" />
+              ) : null}
+              {defaultPrivacyLabel ? (
+                <div className={styles.privacyTag}>
+                  <Lock size={11} aria-hidden="true" />
+                  <span>{defaultPrivacyLabel}</span>
+                </div>
+              ) : null}
+            </div>
+          ) : defaultPrivacyLabel ? (
             <div className={styles.privacyTag}>
               <Lock size={11} aria-hidden="true" />
               <span>{defaultPrivacyLabel}</span>

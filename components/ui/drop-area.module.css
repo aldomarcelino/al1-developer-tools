@@ -1,4 +1,5 @@
 .root {
+  --drop-accent: var(--palette-green);
   position: relative;
   display: flex;
   align-items: center;
@@ -9,27 +10,165 @@
   padding: 24px;
   border: 1.5px dashed var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--text) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--text) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-position: center;
+  background-size: 36px 36px;
   color: var(--text);
   overflow: hidden;
   transition:
     border-color 160ms ease,
     border-style 160ms ease,
     box-shadow 160ms ease,
-    background-color 160ms ease;
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+.root[data-tone="orange"] {
+  --drop-accent: var(--palette-orange);
+}
+.root[data-tone="lime"] {
+  --drop-accent: var(--palette-lime);
+}
+.root[data-tone="lilac"] {
+  --drop-accent: var(--palette-lilac);
 }
 .root[hidden] {
   display: none;
 }
-.root:not([data-disabled="true"]):hover,
+.root:not([data-disabled="true"]):hover {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--palette-green) 65%, var(--outline));
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--palette-green) 18%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--palette-green) 18%, transparent) 1px,
+      transparent 1px
+    );
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--palette-green) 55%, var(--outline));
+}
 .root[data-dragging="true"] {
   border-style: solid;
-  border-color: var(--outline);
-  background: var(--control-hover-bg);
-  box-shadow: 0 3px 0 var(--outline);
+  border-width: 2px;
+  border-color: var(--ink);
+  background-color: color-mix(in srgb, var(--palette-green) 16%, var(--surface));
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--palette-green) 24%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--palette-green) 24%, transparent) 1px,
+      transparent 1px
+    );
+  box-shadow: 0 4px 0 var(--ink);
 }
 .root[data-disabled="true"] {
   cursor: not-allowed;
+}
+.frameHandles {
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.stacked .frameHandles {
+  opacity: 0.35;
+}
+.root:not([data-disabled="true"]):hover .frameHandles,
+.root[data-dragging="true"] .frameHandles {
+  opacity: 1;
+}
+.compact .frameHandles,
+.centered .frameHandles {
+  display: none;
+}
+.handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+.root:not([data-disabled="true"]):hover .handle {
+  border-color: var(--ink);
+  background: var(--palette-green);
+}
+.root[data-dragging="true"] .handle {
+  background: var(--palette-green);
+  transform: scale(1.2);
+}
+.handleTl {
+  top: 0;
+  left: 0;
+}
+.handleTr {
+  top: 0;
+  right: 0;
+}
+.handleBl {
+  bottom: 0;
+  left: 0;
+}
+.handleBr {
+  bottom: 0;
+  right: 0;
+}
+.dragBanner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: var(--radius-button);
+  border: 1.5px solid var(--ink);
+  background: var(--drop-accent);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+.root[data-dragging="true"] .dragBanner {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.dragBannerDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
 }
 .surface {
   position: absolute;
@@ -51,70 +190,161 @@
   z-index: 0;
   pointer-events: none;
   container-type: inline-size;
-  opacity: 0.78;
+  opacity: 0.92;
+  transition: opacity 180ms ease;
 }
 :global(:root[data-theme="dark"]) .geoShapes {
-  opacity: 0.25;
+  opacity: 0.34;
 }
+.root[data-dragging="true"] .geoShapes {
+  opacity: 1;
+}
+.inline .geoShapes,
 .compact .geoShapes {
-  opacity: 0.35;
+  opacity: 0.38;
 }
-.geoTopOrb,
-.geoBottomArc,
-.geoBottomOrb,
-.geoLeftNotch {
+.inline .geoCornerLime,
+.inline .geoCornerGreen,
+.inline .geoSpark,
+.inline .geoInkRing,
+.inline .geoTypeBadge,
+.compact .geoCornerLime,
+.compact .geoCornerGreen,
+.compact .geoSpark,
+.compact .geoInkRing,
+.compact .geoTypeBadge {
+  display: none;
+}
+.geoCapsule,
+.geoSpark,
+.geoInkRing,
+.geoCornerLime,
+.geoCornerGreen {
   position: absolute;
   display: block;
+  transition: transform 240ms cubic-bezier(0.22, 1.15, 0.36, 1);
 }
-.geoTopOrb {
-  --size: clamp(92px, 18cqi, 156px);
-  width: var(--size);
-  aspect-ratio: 1;
-  top: calc(var(--size) * -0.58);
-  right: clamp(24px, 14cqi, 130px);
-  border-radius: 50%;
+.geoCapsule {
+  top: clamp(22px, 5cqi, 44px);
+  right: clamp(24px, 5.5cqi, 56px);
+  width: clamp(86px, 13.5cqi, 136px);
+  aspect-ratio: 2.6;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
   background: var(--palette-lilac);
-  border: 2px solid var(--ink);
+  transform: rotate(-24deg);
 }
-.geoBottomArc {
-  --size: clamp(110px, 21cqi, 186px);
-  width: var(--size);
+.geoCapsule::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  right: 6%;
+  height: 68%;
   aspect-ratio: 1;
-  bottom: calc(var(--size) * -0.58);
-  left: clamp(24px, 12cqi, 120px);
+  border: 1px solid var(--ink);
   border-radius: 50%;
-  border: clamp(16px, 3cqi, 26px) solid var(--palette-green);
-  box-shadow:
-    0 0 0 2px var(--ink),
-    inset 0 0 0 2px var(--ink);
-}
-.geoBottomOrb {
-  --size: clamp(82px, 15cqi, 136px);
-  width: var(--size);
-  aspect-ratio: 1;
-  bottom: calc(var(--size) * -0.45);
-  right: clamp(14px, 5cqi, 64px);
-  border-radius: 50%;
-  background: var(--palette-lime);
-  border: 2px solid var(--ink);
-}
-.geoLeftNotch {
-  --size: clamp(24px, 4.2cqi, 38px);
-  width: var(--size);
-  aspect-ratio: 1;
-  left: calc(var(--size) * -0.52);
-  top: 50%;
-  margin-top: calc(var(--size) * -0.5);
   background: var(--ink);
-  transform: rotate(45deg);
+  transition: transform 320ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+.root:not([data-disabled="true"]):hover .geoCapsule {
+  transform: rotate(-20deg) translateY(-2px);
+}
+.root[data-dragging="true"] .geoCapsule {
+  transform: rotate(-16deg) scale(1.06);
+}
+.root[data-dragging="true"] .geoCapsule::after {
+  transform: translateX(-180%);
+}
+.geoSpark {
+  top: clamp(92px, 15cqi, 134px);
+  right: clamp(32px, 6.5cqi, 72px);
+  width: clamp(20px, 3cqi, 32px);
+  aspect-ratio: 1;
+  background: var(--ink);
+  clip-path: polygon(
+    50% 0,
+    63% 37%,
+    100% 50%,
+    63% 63%,
+    50% 100%,
+    37% 63%,
+    0 50%,
+    37% 37%
+  );
+}
+.root:not([data-disabled="true"]):hover .geoSpark {
+  transform: rotate(15deg) scale(1.06);
+}
+.root[data-dragging="true"] .geoSpark {
+  transform: rotate(45deg) scale(1.15);
+}
+.geoCornerLime {
+  bottom: 0;
+  left: 0;
+  width: clamp(72px, 12.5cqi, 124px);
+  aspect-ratio: 1;
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  border-radius: 0 100% 0 0;
+  background: var(--palette-lime);
+  transform-origin: bottom left;
+}
+.geoCornerGreen {
+  bottom: 0;
+  right: 0;
+  width: clamp(66px, 11.5cqi, 114px);
+  aspect-ratio: 1;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  border-radius: 100% 0 0 0;
+  background: var(--palette-green);
+  transform-origin: bottom right;
+}
+.root:not([data-disabled="true"]):hover .geoCornerLime,
+.root:not([data-disabled="true"]):hover .geoCornerGreen {
+  transform: scale(1.04);
+}
+.root[data-dragging="true"] .geoCornerLime,
+.root[data-dragging="true"] .geoCornerGreen {
+  transform: scale(1.1);
+}
+.geoInkRing {
+  top: clamp(160px, 24cqi, 212px);
+  left: clamp(36px, 6.5cqi, 72px);
+  width: clamp(54px, 7.8cqi, 82px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(11px, 1.75cqi, 17px) solid var(--palette-orange);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    inset 0 0 0 1px var(--ink);
+  background: transparent;
+}
+.root:not([data-disabled="true"]):hover .geoInkRing {
+  transform: scale(1.06) translateY(-2px);
+}
+.root[data-dragging="true"] .geoInkRing {
+  transform: scale(1.12);
 }
 .geoTypeBadge {
   position: absolute;
-  left: clamp(20px, 6cqi, 56px);
-  top: clamp(18px, 6cqi, 36px);
-  width: clamp(68px, 14cqi, 118px);
-  opacity: 0.24;
-  transform: rotate(-8deg);
+  left: clamp(24px, 5cqi, 52px);
+  top: clamp(26px, 5.5cqi, 46px);
+  width: clamp(68px, 11.5cqi, 102px);
+  opacity: 0.72;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--ink) 12%, transparent));
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+.root:not([data-disabled="true"]):hover .geoTypeBadge {
+  opacity: 0.9;
+  transform: rotate(-3deg) translateY(-2px);
+}
+.root[data-dragging="true"] .geoTypeBadge {
+  opacity: 1;
+  transform: rotate(0deg) scale(1.05);
 }
 .geoTypeSvg {
   display: block;
@@ -194,6 +424,64 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+.footerBar {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed color-mix(in srgb, var(--outline) 32%, transparent);
+  pointer-events: none;
+}
+.formatStrip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.formatChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.connector {
+  position: relative;
+  width: 22px;
+  height: 2px;
+  background: var(--outline);
+  opacity: 0.45;
+  flex: none;
+}
+.connector::before,
+.connector::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--outline);
+  transform: translateY(-50%);
+}
+.connector::before {
+  left: -2px;
+}
+.connector::after {
+  right: -2px;
+}
 .privacyTag {
   position: relative;
   z-index: 1;
@@ -201,10 +489,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 650;
   color: var(--muted);
   pointer-events: none;
+}
+.footerBar .privacyTag {
+  flex-basis: auto;
 }
 .stacked .privacyTag {
   justify-content: center;
@@ -212,7 +503,7 @@
 .stacked {
   flex-direction: column;
   justify-content: center;
-  padding: 48px 24px;
+  padding: 52px 28px 40px;
   text-align: center;
 }
 @media (min-width: 900px) {
@@ -232,9 +523,22 @@
   width: 60px;
   height: 60px;
   border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
 }
 .stacked .title {
-  font-size: 18px;
+  font-size: clamp(22px, 2.7vw, 30px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.stacked .description {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  max-inline-size: 48ch;
+  margin-inline: auto;
+  text-wrap: pretty;
 }
 .stacked .hint {
   flex-basis: auto;
@@ -297,14 +601,35 @@
     width: 100%;
   }
   .stacked {
-    padding: 32px 18px;
+    padding: 36px 18px 28px;
   }
   .stacked .intro {
     flex-basis: auto;
   }
+  .geoTypeBadge,
+  .geoCornerLime,
+  .geoCornerGreen,
+  .geoInkRing,
+  .connector {
+    display: none;
+  }
+  .geoShapes {
+    opacity: 0.32;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .root {
+  .root,
+  .frameHandles,
+  .handle,
+  .dragBanner,
+  .geoShapes,
+  .geoCapsule,
+  .geoCapsule::after,
+  .geoSpark,
+  .geoInkRing,
+  .geoCornerLime,
+  .geoCornerGreen,
+  .geoTypeBadge {
     transition: none;
   }
 }

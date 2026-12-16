@@ -1,8 +1,17 @@
 "use client";
 
 import { useToolFile } from "@/hooks/use-tool-file";
-import { useEffect, useRef, useState } from "react";
-import { BookOpen, Download, FileCode, Play, Upload, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BookOpen,
+  Download,
+  FileCode,
+  FileText,
+  Lock,
+  Play,
+  Upload,
+  X,
+} from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { useI18n } from "@/lib/i18n/context";
@@ -32,6 +41,20 @@ type Status =
 type Compiled = { id: number; source: string; name: string; pdf: ArrayBuffer };
 const compileTimeout = 120_000;
 
+const LATEX_SNIPPETS = [
+  { label: "\\section", code: "\\section{Title}\n" },
+  { label: "equation", code: "\\begin{equation}\n  E = mc^2\n\\end{equation}\n" },
+  { label: "\\frac", code: "\\frac{a}{b}" },
+  {
+    label: "tabular",
+    code: "\\begin{tabular}{l r}\n\\hline\nItem & Value \\\\\n\\hline\nA & 1.0 \\\\\n\\hline\n\\end{tabular}\n",
+  },
+  {
+    label: "itemize",
+    code: "\\begin{itemize}\n  \\item First point\n  \\item Second point\n\\end{itemize}\n",
+  },
+] as const;
+
 export function LatexWorkspace() {
   const { locale, t } = useI18n();
   const labels = t.latexEditor;
@@ -45,12 +68,19 @@ export function LatexWorkspace() {
   const [showRuntime, setShowRuntime] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const upload = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
   const ready = useRef(false);
   const pending = useRef<{ id: number; source: string; name: string } | null>(null);
   const sequence = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const busy = status === "starting" || status === "compiling";
   const stale = Boolean(output && (output.source !== source || output.name !== name));
+
+  const lineCount = useMemo(() => Math.max(1, source.split("\n").length), [source]);
+  const byteCount = useMemo(() => new TextEncoder().encode(source).byteLength, [source]);
+  const sizeKb = (byteCount / 1024).toFixed(1);
+  const maxKb = Math.round(maxLatexBytes / 1024);
 
   useEffect(() => {
     function receive(event: MessageEvent<LatexResponse>) {
@@ -112,7 +142,7 @@ export function LatexWorkspace() {
 
   function compile() {
     if (!source.trim() || pending.current || reading) return;
-    if (new TextEncoder().encode(source).byteLength > maxLatexBytes) {
+    if (byteCount > maxLatexBytes) {
       setStatus("size");
       return;
     }
@@ -127,6 +157,23 @@ export function LatexWorkspace() {
       setShowRuntime(true);
     }
     timer.current = setTimeout(() => stop("timeout"), compileTimeout);
+  }
+
+  function insertSnippet(snippet: string) {
+    const el = editorRef.current;
+    if (!el) {
+      setSource((prev) => `${prev}\n${snippet}`);
+      return;
+    }
+    const start = el.selectionStart ?? source.length;
+    const end = el.selectionEnd ?? source.length;
+    const next = `${source.slice(0, start)}${snippet}${source.slice(end)}`;
+    setSource(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
   }
 
   async function openFile(file: File) {
@@ -157,20 +204,119 @@ export function LatexWorkspace() {
   useToolFile("latex-editor", (file) => void openFile(file));
 
   return (
-    <section className={`workspace-page page-width ${ui.toolkit}`}>
+    <section className={`workspace-page page-width ${ui.toolkit} ${styles.page}`}>
       <ToolHeader title={labels.title} icon={<FileCode size={24} />} />
-      <div className={ui.layout}>
-        <div className={`${ui.panel} ${ui.stack}`}>
-          <label className={`${ui.field} ${styles.source}`}>
-            {labels.source}
+
+      <div className={styles.workspaceGrid}>
+        {/* Left: Code Editor Pane */}
+        <div className={styles.pane}>
+          <div className={styles.paneHeader}>
+            <div className={styles.paneIdentity}>
+              <span className={styles.filePill}>
+                <FileCode size={13} aria-hidden="true" />
+                <span>{name}.tex</span>
+              </span>
+              <span className={styles.metaText}>
+                {lineCount} {locale === "id" ? "baris" : "lines"} · {sizeKb}/{maxKb} KB
+              </span>
+            </div>
+
+            <div className={styles.paneTools}>
+              <button
+                type="button"
+                className={styles.toolBtn}
+                disabled={busy || reading}
+                onClick={() => upload.current?.click()}
+              >
+                <Upload size={14} aria-hidden="true" />
+                <span>{labels.open}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.toolBtn}
+                disabled={!source.trim()}
+                onClick={() =>
+                  downloadBlob(
+                    new Blob([source], { type: "text/plain;charset=utf-8" }),
+                    `${name}.tex`
+                  )
+                }
+              >
+                <Download size={14} aria-hidden="true" />
+                <span>{labels.save}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.toolBtn}
+                disabled={busy || reading}
+                onClick={() => {
+                  if (
+                    source !== template &&
+                    (!source.trim() || window.confirm(labels.replace))
+                  ) {
+                    setSource(template);
+                    setName("lab-report");
+                    setLog("");
+                    setStatus(undefined);
+                  }
+                }}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                <span>{labels.template}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.snippetBar} aria-label="LaTeX snippets">
+            <span className={styles.snippetLabel}>
+              {locale === "id" ? "Sisipkan:" : "Insert:"}
+            </span>
+            {LATEX_SNIPPETS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                className={styles.snippetBtn}
+                disabled={busy}
+                onClick={() => insertSnippet(item.code)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.editorShell}>
+            <div ref={gutterRef} className={styles.lineGutter} aria-hidden="true">
+              {Array.from({ length: lineCount }, (_, idx) => (
+                <span key={idx + 1}>{idx + 1}</span>
+              ))}
+            </div>
             <textarea
+              ref={editorRef}
+              aria-label={labels.source}
+              data-field-variant="code"
+              className={styles.codeArea}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
               value={source}
+              onScroll={(event) => {
+                if (gutterRef.current) {
+                  gutterRef.current.scrollTop = event.currentTarget.scrollTop;
+                }
+              }}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  compile();
+                } else if (event.key === "Tab") {
+                  event.preventDefault();
+                  insertSnippet("  ");
+                }
+              }}
               onChange={(event) => setSource(event.target.value)}
             />
-          </label>
+          </div>
+
           <input
             ref={upload}
             type="file"
@@ -182,62 +328,40 @@ export function LatexWorkspace() {
               if (file) void openFile(file);
             }}
           />
-          <div className={ui.row}>
-            <ActionButton
-              disabled={busy || reading}
-              onClick={() => upload.current?.click()}
-            >
-              <Upload size={16} aria-hidden="true" /> {labels.open}
-            </ActionButton>
-            <ActionButton
-              disabled={!source.trim()}
-              onClick={() =>
-                downloadBlob(
-                  new Blob([source], { type: "text/plain;charset=utf-8" }),
-                  `${name}.tex`
-                )
-              }
-            >
-              <Download size={16} aria-hidden="true" /> {labels.save}
-            </ActionButton>
-            <ActionButton
-              disabled={busy || reading}
-              onClick={() => {
-                if (
-                  source !== template &&
-                  (!source.trim() || window.confirm(labels.replace))
-                ) {
-                  setSource(template);
-                  setName("lab-report");
-                  setLog("");
-                  setStatus(undefined);
-                }
-              }}
-            >
-              <BookOpen size={16} aria-hidden="true" /> {labels.template}
-            </ActionButton>
-          </div>
-          <div className={ui.row}>
-            <ActionButton
-              variant="primary"
-              loading={busy}
-              disabled={!source.trim() || reading}
-              onClick={compile}
-            >
-              <Play size={16} aria-hidden="true" /> {labels.compile}
-            </ActionButton>
-            {busy && (
-              <ActionButton onClick={() => stop("cancelled")}>
-                <X size={16} aria-hidden="true" /> {labels.cancel}
+
+          <div className={styles.paneFooter}>
+            <div className={styles.footerInfo}>
+              <p className={styles.privacyNote}>
+                <Lock size={12} aria-hidden="true" />
+                <span>{labels.privacy}</span>
+              </p>
+              {status && (
+                <p
+                  role="status"
+                  className={error ? styles.statusError : styles.statusInfo}
+                >
+                  {labels[status]}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.compileActions}>
+              {busy && (
+                <ActionButton onClick={() => stop("cancelled")}>
+                  <X size={15} aria-hidden="true" /> {labels.cancel}
+                </ActionButton>
+              )}
+              <ActionButton
+                variant="primary"
+                loading={busy}
+                disabled={!source.trim() || reading}
+                onClick={compile}
+              >
+                <Play size={15} aria-hidden="true" /> {labels.compile}
               </ActionButton>
-            )}
+            </div>
           </div>
-          <p className={ui.hint}>{labels.privacy}</p>
-          {status && (
-            <p role="status" className={error ? ui.error : ui.hint}>
-              {labels[status]}
-            </p>
-          )}
+
           {log && (
             <details open className={styles.log}>
               <summary>{labels.log}</summary>
@@ -245,9 +369,27 @@ export function LatexWorkspace() {
             </details>
           )}
         </div>
-        <div className={`${ui.panel} ${ui.stack}`}>
-          <div className={`${ui.row} ${styles.previewHeader}`}>
-            <h2>{labels.output}</h2>
+
+        {/* Right: PDF Preview Pane */}
+        <div className={styles.pane}>
+          <div className={styles.paneHeader}>
+            <div className={styles.paneIdentity}>
+              <h2 className={styles.paneTitle}>{labels.output}</h2>
+              {busy ? (
+                <span className={`${styles.stateBadge} ${styles.stateBusy}`}>
+                  {labels.compiling}
+                </span>
+              ) : stale ? (
+                <span className={`${styles.stateBadge} ${styles.stateStale}`}>
+                  {locale === "id" ? "Perlu kompilasi ulang" : "Outdated"}
+                </span>
+              ) : output ? (
+                <span className={`${styles.stateBadge} ${styles.stateReady}`}>
+                  {labels.ready}
+                </span>
+              ) : null}
+            </div>
+
             <ActionButton
               disabled={!output || stale || busy}
               onClick={() => {
@@ -258,17 +400,46 @@ export function LatexWorkspace() {
                   );
               }}
             >
-              <Download size={16} aria-hidden="true" /> {labels.download}
+              <Download size={15} aria-hidden="true" /> {labels.download}
             </ActionButton>
           </div>
-          {stale && <p className={ui.hint}>{labels.edited}</p>}
-          {output ? (
-            <LatexPreview key={output.id} pdf={output.pdf} copy={labels} />
-          ) : (
-            <p className={ui.hint}>{labels.empty}</p>
-          )}
+
+          {stale && <div className={styles.staleBanner}>{labels.edited}</div>}
+
+          <div className={styles.previewStage}>
+            {output ? (
+              <LatexPreview key={output.id} pdf={output.pdf} copy={labels} />
+            ) : (
+              <div className={styles.emptyStage}>
+                <div className={styles.paperMock} aria-hidden="true">
+                  <span className={styles.paperMockBadge}>PDF</span>
+                  <span className={styles.paperMockTitle} />
+                  <span className={styles.paperMockLine} />
+                  <span className={styles.paperMockLineShort} />
+                  <div className={styles.paperMockEq} />
+                  <span className={styles.paperMockLine} />
+                </div>
+                <div className={styles.emptyCopy}>
+                  <p className={styles.emptyTitle}>
+                    <FileText size={15} aria-hidden="true" />
+                    {labels.output}
+                  </p>
+                  <p className={styles.emptyDesc}>{labels.empty}</p>
+                </div>
+                <ActionButton
+                  variant="primary"
+                  loading={busy}
+                  disabled={!source.trim() || reading}
+                  onClick={compile}
+                >
+                  <Play size={15} aria-hidden="true" /> {labels.compile}
+                </ActionButton>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
       {showRuntime && (
         <iframe title="LaTeX compiler" ref={frame} src={latexRuntimePath} hidden />
       )}
