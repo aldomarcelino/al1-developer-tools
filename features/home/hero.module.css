@@ -261,40 +261,150 @@
   aspect-ratio: 1;
 }
 
+.matrixDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.matrixFill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.matrixSvg {
+  position: absolute;
+  top: -80px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% + 80px);
+}
+
+.artGrid span[data-hacking="true"] .matrixFill {
+  opacity: 1;
+}
+
 .artEdgeRing {
+  --ring-width: 24px;
   left: calc(50% + 124px);
   bottom: calc(50% + 104px);
   width: 172px;
-  border: 24px solid var(--ink);
+  overflow: hidden;
   border-radius: 50%;
   background: var(--palette-orange);
+  transition:
+    background-color 280ms ease,
+    box-shadow 280ms ease,
+    filter 240ms ease;
+}
+
+.artEdgeRing::before,
+.artRing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: var(--ring-width) solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+  transition:
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.artEdgeRing::before {
   box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.artEdgeRing .matrixFill,
+.artRing .matrixFill {
+  -webkit-mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--ring-width)),
+    var(--ink) calc(100% - var(--ring-width) + 0.5px)
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--ring-width)),
+    var(--ink) calc(100% - var(--ring-width) + 0.5px)
+  );
+}
+
+.artEdgeRing[data-hacked="true"]::before {
+  border-color: var(--palette-green);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    inset 0 0 0 1.5px var(--ink);
 }
 
 .artEdgeArc {
   top: calc(50% + 88px);
   right: calc(50% + 112px);
   width: 196px;
+  overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 0 100% 0 0;
   background: var(--palette-lime);
+  transition:
+    background-color 280ms ease,
+    box-shadow 280ms ease,
+    filter 240ms ease;
+}
+
+.artEdgeArc[data-hacked="true"] {
+  background: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--palette-green) 42%, transparent);
 }
 
 .artEdgeDot {
   top: calc(50% + 151px);
   left: calc(50% + 138px);
   width: 44px;
+  overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--palette-lilac);
+  transition:
+    background-color 280ms ease,
+    border-radius 320ms cubic-bezier(0.22, 1.2, 0.36, 1),
+    box-shadow 280ms ease,
+    transform 320ms cubic-bezier(0.22, 1.2, 0.36, 1),
+    filter 240ms ease;
+}
+
+.artEdgeDot[data-hacked="true"] {
+  border-radius: 10px;
+  background: var(--palette-lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--palette-green) 45%, transparent);
+  transform: rotate(45deg) scale(1.08);
 }
 
 .artRing {
+  --ring-width: clamp(15px, 7cqw, 46px);
   top: 8%;
   left: 8%;
   width: 57%;
-  border: clamp(15px, 7cqw, 46px) solid var(--ink);
+  overflow: hidden;
   border-radius: 50%;
+  transition:
+    box-shadow 280ms ease,
+    filter 240ms ease;
+}
+
+.artRing[data-hacked="true"]::before {
+  border-color: var(--palette-green);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    inset 0 0 0 1.5px var(--ink),
+    0 8px 20px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .artCapsule {
@@ -303,6 +413,7 @@
   left: 33%;
   width: 63%;
   aspect-ratio: 2.6;
+  overflow: hidden;
   rotate: -26deg;
   border: 1px solid var(--ink);
   border-radius: 999px;
@@ -318,26 +429,29 @@
   position: absolute;
   top: 15%;
   right: 6%;
+  z-index: 2;
   height: 70%;
   aspect-ratio: 1;
   border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--ink);
   content: "";
-  transition: transform 380ms cubic-bezier(0.22, 1.15, 0.36, 1);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1.15, 0.36, 1),
+    background-color 280ms ease;
 }
 
 .artCapsule[data-hacked="true"] {
   border-color: var(--ink);
   background: var(--white);
   box-shadow:
-    0 0 0 3px rgba(38, 216, 141, 0.45),
-    0 8px 20px rgba(25, 26, 21, 0.16);
+    0 0 0 3px color-mix(in srgb, var(--palette-green) 45%, transparent),
+    0 8px 20px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .artCapsule[data-hacked="true"]::after {
   border-color: var(--ink);
-  background: var(--ink);
+  background: var(--palette-green);
   transform: translateX(-227%);
 }
 
@@ -345,9 +459,19 @@
   right: 0;
   bottom: 0;
   width: 38%;
+  overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 100% 0 0;
   background: var(--palette-green);
+  transition:
+    background-color 280ms ease,
+    box-shadow 280ms ease,
+    filter 240ms ease;
+}
+
+.artArc[data-hacked="true"] {
+  background: var(--palette-lilac);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--palette-lime) 55%, transparent);
 }
 
 .artSpark {
@@ -365,6 +489,15 @@
     0 50%,
     37% 37%
   );
+  transition:
+    background-color 280ms ease,
+    transform 340ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    filter 240ms ease;
+}
+
+.artSpark[data-hacked="true"] {
+  background: var(--palette-lime);
+  transform: scale(1.1) rotate(45deg);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -379,7 +512,14 @@
       );
     transition:
       translate 180ms ease-out,
-      rotate 180ms ease-out;
+      rotate 180ms ease-out,
+      background-color 280ms ease,
+      border-color 280ms ease,
+      border-radius 320ms cubic-bezier(0.22, 1.2, 0.36, 1),
+      clip-path 360ms cubic-bezier(0.22, 1.25, 0.36, 1),
+      box-shadow 280ms ease,
+      transform 340ms cubic-bezier(0.22, 1.2, 0.36, 1),
+      filter 240ms ease;
   }
 
   .artRing {
@@ -393,13 +533,6 @@
     --travel-y: 0.65;
     --drift: -0.7;
     rotate: calc(-26deg + var(--art-turn, 0deg));
-    transition:
-      translate 180ms ease-out,
-      rotate 180ms ease-out,
-      background-color 280ms ease,
-      box-shadow 280ms ease,
-      border-color 280ms ease,
-      filter 240ms ease;
   }
 
   .artArc {
@@ -461,66 +594,87 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .dropPicker:global(.action-button)[data-mascot-cue="true"] {
-    box-shadow: 0 0 0 3px rgba(38, 216, 141, 0.55);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--palette-green) 55%, transparent);
     animation: dropPickerMascotCue 680ms ease-in-out infinite alternate;
   }
 
-  .artCapsule[data-hacking="true"] {
-    animation: artCapsuleHackGlitch 260ms steps(2, end) infinite;
+  .artGrid
+    span:is(
+      .artRing,
+      .artCapsule,
+      .artArc,
+      .artEdgeArc,
+      .artEdgeDot,
+      .artEdgeRing
+    )[data-hacking="true"] {
+    animation: artShapeHackPulse 460ms ease-in-out infinite alternate;
   }
 
-  .artCapsule[data-hacked="true"] {
-    animation: artCapsuleHackFlip 440ms cubic-bezier(0.22, 1.2, 0.36, 1) 1;
+  .artSpark[data-hacking="true"] {
+    animation: artSparkHackPulse 460ms ease-in-out infinite alternate;
+  }
+
+  .artGrid span[data-hacking="true"] .matrixSvg {
+    animation: matrixRainScroll 1.3s linear infinite;
+  }
+
+  .artCapsule[data-hacked="true"],
+  .artRing[data-hacked="true"],
+  .artArc[data-hacked="true"],
+  .artEdgeArc[data-hacked="true"],
+  .artEdgeRing[data-hacked="true"] {
+    animation: artShapeHackPop 420ms cubic-bezier(0.22, 1.2, 0.36, 1) 1;
   }
 }
 
 @keyframes dropPickerMascotCue {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 2px rgba(38, 216, 141, 0.5);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-green) 50%, transparent);
   }
   100% {
     transform: scale(1.08);
     box-shadow:
-      0 0 0 6px rgba(246, 250, 112, 0.65),
-      0 0 14px rgba(38, 216, 141, 0.45);
+      0 0 0 6px color-mix(in srgb, var(--palette-lime) 65%, transparent),
+      0 0 14px color-mix(in srgb, var(--palette-green) 45%, transparent);
   }
 }
 
-@keyframes artCapsuleHackGlitch {
+@keyframes artShapeHackPulse {
   0% {
-    box-shadow:
-      0 0 0 2px rgba(246, 250, 112, 0.8),
-      0 0 16px rgba(38, 216, 141, 0.55);
-    filter: brightness(1.08);
-  }
-  50% {
-    box-shadow:
-      0 0 0 4px rgba(38, 216, 141, 0.85),
-      0 0 24px rgba(246, 250, 112, 0.65);
-    filter: brightness(1.18);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-green) 55%, transparent);
   }
   100% {
-    box-shadow:
-      0 0 0 2px rgba(246, 250, 112, 0.8),
-      0 0 16px rgba(38, 216, 141, 0.55);
-    filter: brightness(1.08);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--palette-green) 80%, transparent);
   }
 }
 
-@keyframes artCapsuleHackFlip {
+@keyframes artSparkHackPulse {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 8px rgba(38, 216, 141, 0.72);
+  }
+  100% {
+    transform: scale(1.06) rotate(10deg);
+  }
+}
+
+@keyframes artShapeHackPop {
+  0% {
+    transform: scale(1);
   }
   45% {
-    transform: scale(1.045);
-    box-shadow: 0 0 0 12px rgba(246, 250, 112, 0.45);
+    transform: scale(1.04);
   }
   100% {
     transform: scale(1);
-    box-shadow:
-      0 0 0 3px rgba(38, 216, 141, 0.45),
-      0 8px 20px rgba(25, 26, 21, 0.16);
+  }
+}
+
+@keyframes matrixRainScroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(80px);
   }
 }

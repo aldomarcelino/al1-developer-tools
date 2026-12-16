@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ArrowDown,
   Clock,
@@ -13,17 +13,16 @@ import {
   Zap,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
-import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CurrencyTextField } from "@/components/ui/currency-text-field";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
-import { StatTile } from "@/components/ui/stat-tile";
 import { TextField } from "@/components/ui/text-field";
-import { CURRENCIES, formatCurrency, parseCurrencyInput } from "../lib/currency";
+import { formatCurrency } from "../lib/currency";
 import { CATEGORY_PRESETS, createScenarioId } from "../lib/presets";
 import { calculateFinancingSummary } from "../lib/tco-engine";
 import type {
@@ -44,7 +43,6 @@ import styles from "../styles.module.css";
 export interface ItemCostEditorProps {
   scenario: CostScenario;
   result: CalculationResult;
-  insights: string[];
   onUpdateScenario: (updater: (prev: CostScenario) => CostScenario) => void;
 }
 
@@ -57,42 +55,73 @@ function inferSuggestedItemDefaults(label: string): {
   const lower = label.toLowerCase();
   if (
     lower.includes("case") ||
+    lower.includes("casing") ||
+    lower.includes("anti gores") ||
     lower.includes("charger") ||
+    lower.includes("aksesori") ||
     lower.includes("install") ||
+    lower.includes("pasang") ||
     lower.includes("setup")
   ) {
     return { category: "accessories", frequency: "one-time" };
   }
   if (
     lower.includes("battery") ||
+    lower.includes("baterai") ||
     lower.includes("repair") ||
+    lower.includes("perbaikan") ||
+    lower.includes("servis") ||
     lower.includes("upgrade")
   ) {
     return { category: "maintenance", frequency: "one-time" };
   }
-  if (lower.includes("tax") || lower.includes("registr") || lower.includes("insurance")) {
+  if (
+    lower.includes("tax") ||
+    lower.includes("pajak") ||
+    lower.includes("registr") ||
+    lower.includes("insurance") ||
+    lower.includes("asuransi") ||
+    lower.includes("biaya awal")
+  ) {
     return { category: "one-time", frequency: "annual" };
   }
   if (
     lower.includes("software") ||
+    lower.includes("aplikasi") ||
     lower.includes("licen") ||
+    lower.includes("lisensi") ||
+    lower.includes("langganan") ||
     lower.includes("add-on") ||
+    lower.includes("paket tambahan") ||
     lower.includes("billing")
   ) {
     return { category: "subscription", frequency: "monthly" };
   }
-  if (lower.includes("electric") || lower.includes("water")) {
+  if (
+    lower.includes("electric") ||
+    lower.includes("listrik") ||
+    lower.includes("water") ||
+    lower.includes("air")
+  ) {
     return { category: "energy", frequency: "monthly" };
   }
   if (
     lower.includes("bean") ||
+    lower.includes("kopi") ||
     lower.includes("milk") ||
+    lower.includes("susu") ||
     lower.includes("filter") ||
     lower.includes("ink") ||
+    lower.includes("tinta") ||
     lower.includes("paper") ||
+    lower.includes("kertas") ||
     lower.includes("fuel") ||
+    lower.includes("bensin") ||
     lower.includes("parking") ||
-    lower.includes("consumable")
+    lower.includes("parkir") ||
+    lower.includes("laundry") ||
+    lower.includes("consumable") ||
+    lower.includes("bahan habis pakai")
   ) {
     return { category: "consumables", frequency: "monthly" };
   }
@@ -102,7 +131,6 @@ function inferSuggestedItemDefaults(label: string): {
 export function ItemCostEditor({
   scenario,
   result,
-  insights,
   onUpdateScenario,
 }: ItemCostEditorProps) {
   const { t } = useI18n();
@@ -111,31 +139,7 @@ export function ItemCostEditor({
   const s = t.realCostCalculator.secondary;
   const cmp = t.realCostCalculator.comparison;
 
-  const [priceDraft, setPriceDraft] = useState("");
-  const [resaleDraft, setResaleDraft] = useState("");
-  const [incomeOpen, setIncomeOpen] = useState(false);
-  const [transportOpen, setTransportOpen] = useState(
-    scenario.transport.enabled ||
-      scenario.category === "motorcycle" ||
-      scenario.category === "car"
-  );
-
-  const incomeInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setPriceDraft(scenario.purchasePrice > 0 ? String(scenario.purchasePrice) : "");
-    setResaleDraft(scenario.resaleValue > 0 ? String(scenario.resaleValue) : "");
-  }, [scenario.id, scenario.purchasePrice, scenario.resaleValue]);
-
-  useEffect(() => {
-    if (
-      scenario.transport.enabled ||
-      scenario.category === "motorcycle" ||
-      scenario.category === "car"
-    ) {
-      setTransportOpen(true);
-    }
-  }, [scenario.id, scenario.category, scenario.transport.enabled]);
+  const [incomeOpen, setIncomeOpen] = useState(scenario.income.takeHomeIncome > 0);
 
   const cur = scenario.currency;
   const yearsText = (scenario.durationMonths / 12).toFixed(1);
@@ -144,6 +148,11 @@ export function ItemCostEditor({
     () => CATEGORY_PRESETS.find((p) => p.id === scenario.category) ?? CATEGORY_PRESETS[0],
     [scenario.category]
   );
+
+  const localizedSuggestions = useMemo(() => {
+    const map = w.suggestedFields as Record<string, string[]> | undefined;
+    return map?.[scenario.category] ?? activeCategoryMeta.suggestedFields;
+  }, [w.suggestedFields, scenario.category, activeCategoryMeta.suggestedFields]);
 
   const financingSummary = useMemo(
     () => calculateFinancingSummary(scenario.purchasePrice, scenario.financing),
@@ -171,14 +180,6 @@ export function ItemCostEditor({
     }));
   };
 
-  const handleFocusIncome = () => {
-    setIncomeOpen(true);
-    requestAnimationFrame(() => {
-      incomeInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      incomeInputRef.current?.focus();
-    });
-  };
-
   const deltaText =
     result.purchasePrice <= 0
       ? e.deltaEqual
@@ -196,9 +197,12 @@ export function ItemCostEditor({
     (w.categoryLabels as Record<string, string>)[scenario.category] ??
     activeCategoryMeta.label;
 
+  const energyActive = scenario.energy.enabled || scenario.opportunity.enabled;
+  const incomeActive = incomeOpen || scenario.income.takeHomeIncome > 0;
+
   return (
     <div className={styles.mainGrid}>
-      {/* LEFT COLUMN: Guided 1-2-3 Input Flow */}
+      {/* LEFT COLUMN: Compact Controls & Form */}
       <div className={styles.leftColumnStack}>
         {/* STEP 1: Item Identity, Core Pricing & Usage */}
         <section className={styles.panel} aria-label={w.inputsAria}>
@@ -215,7 +219,6 @@ export function ItemCostEditor({
             </span>
           </div>
 
-          {/* Item Identity Bar (Illustration + Inline Title + Category) */}
           <div className={styles.identityInputRow}>
             <ProductIllustration category={scenario.category} size="sm" />
             <div className={styles.identityInputFields}>
@@ -247,36 +250,29 @@ export function ItemCostEditor({
           </div>
 
           <div className={styles.grid2}>
-            <TextField
-              label={w.purchasePrice.replace("{symbol}", CURRENCIES[cur].symbol)}
-              inputMode="decimal"
-              mono
+            <CurrencyTextField
+              label={cmp.purchasePrice}
+              currency={cur}
+              prefixSymbol
               placeholder={
                 cur === "IDR" ? w.pricePlaceholderIdr : w.pricePlaceholderDefault
               }
-              value={priceDraft}
-              onChange={(ev) => {
-                setPriceDraft(ev.target.value);
-                const parsed = parseCurrencyInput(ev.target.value, cur);
-                if (parsed !== null && parsed >= 0) {
-                  onUpdateScenario((prev) => ({ ...prev, purchasePrice: parsed }));
-                }
-              }}
+              value={scenario.purchasePrice}
+              onValueChange={(next) =>
+                onUpdateScenario((prev) => ({ ...prev, purchasePrice: next }))
+              }
             />
 
-            <TextField
-              label={w.resaleValue.replace("{symbol}", CURRENCIES[cur].symbol)}
-              inputMode="decimal"
-              mono
+            <CurrencyTextField
+              label={cmp.resaleValue}
+              hint={e.resaleHint}
+              currency={cur}
+              prefixSymbol
               placeholder="0"
-              value={resaleDraft}
-              onChange={(ev) => {
-                setResaleDraft(ev.target.value);
-                const parsed = parseCurrencyInput(ev.target.value, cur);
-                if (parsed !== null && parsed >= 0) {
-                  onUpdateScenario((prev) => ({ ...prev, resaleValue: parsed }));
-                }
-              }}
+              value={scenario.resaleValue}
+              onValueChange={(next) =>
+                onUpdateScenario((prev) => ({ ...prev, resaleValue: next }))
+              }
             />
           </div>
 
@@ -330,45 +326,23 @@ export function ItemCostEditor({
             />
           </div>
 
-          <div className={styles.grid3}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="rc-rec">
-                {w.estMonthlyRecurring}
-              </label>
-              <NumberInput
-                id="rc-rec"
-                className={styles.input}
-                min={0}
-                value={scenario.quickRecurringMonthly}
-                onChange={(ev) =>
-                  onUpdateScenario((prev) => ({
-                    ...prev,
-                    quickRecurringMonthly: Math.max(0, Number(ev.target.value) || 0),
-                  }))
-                }
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="rc-use-q">
-                {w.usageFrequency}
-              </label>
-              <NumberInput
-                id="rc-use-q"
-                className={styles.input}
-                min={0}
-                value={scenario.usage.quantity}
-                onChange={(ev) =>
-                  onUpdateScenario((prev) => ({
-                    ...prev,
-                    usage: {
-                      ...prev.usage,
-                      quantity: Math.max(0, Number(ev.target.value) || 0),
-                    },
-                  }))
-                }
-              />
-            </div>
+          <div className={styles.grid2}>
+            <NumberInput
+              id="rc-use-q"
+              label={w.usageFrequency}
+              hint={e.usageHint}
+              min={0}
+              value={scenario.usage.quantity}
+              onChange={(ev) =>
+                onUpdateScenario((prev) => ({
+                  ...prev,
+                  usage: {
+                    ...prev.usage,
+                    quantity: Math.max(0, Number(ev.target.value) || 0),
+                  },
+                }))
+              }
+            />
 
             <CustomSelect
               label={w.usageUnit}
@@ -391,7 +365,7 @@ export function ItemCostEditor({
           </div>
         </section>
 
-        {/* STEP 2: Hidden & Recurring Expenses */}
+        {/* STEP 2: Additional & Recurring Expenses */}
         <section className={styles.panel} aria-label={e.hiddenCostsTitle}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
@@ -412,7 +386,7 @@ export function ItemCostEditor({
               {e.suggestedLabel.replace("{category}", categoryLabel)}
             </span>
             <div className={styles.suggestedChipList}>
-              {activeCategoryMeta.suggestedFields.map((suggestion) => {
+              {localizedSuggestions.map((suggestion) => {
                 const alreadyAdded = scenario.costItems.some(
                   (ci) => ci.name.toLowerCase() === suggestion.toLowerCase()
                 );
@@ -473,27 +447,23 @@ export function ItemCostEditor({
                   </div>
 
                   <div className={styles.costItemBottomRow}>
-                    <NumberInput
-                      className={styles.input}
-                      aria-label={item.name}
-                      min={0}
+                    <CurrencyTextField
+                      label={e.itemAmountLabel}
+                      currency={cur}
+                      prefixSymbol
                       value={item.amount}
-                      onChange={(ev) =>
+                      onValueChange={(next) =>
                         onUpdateScenario((prev) => ({
                           ...prev,
                           costItems: prev.costItems.map((ci) =>
-                            ci.id === item.id
-                              ? {
-                                  ...ci,
-                                  amount: Math.max(0, Number(ev.target.value) || 0),
-                                }
-                              : ci
+                            ci.id === item.id ? { ...ci, amount: next } : ci
                           ),
                         }))
                       }
                     />
                     <CustomSelect
-                      ariaLabel={item.name}
+                      label={e.itemFreqLabel}
+                      layout="stacked"
                       value={item.frequency}
                       onChange={(v) =>
                         onUpdateScenario((prev) => ({
@@ -533,7 +503,8 @@ export function ItemCostEditor({
                       ]}
                     />
                     <CustomSelect
-                      ariaLabel={w.productCategory}
+                      label={e.itemCatLabel}
+                      layout="stacked"
                       value={item.category}
                       onChange={(v) =>
                         onUpdateScenario((prev) => ({
@@ -583,462 +554,382 @@ export function ItemCostEditor({
           )}
         </section>
 
-        {/* STEP 3: Optional Advanced Modules */}
-        <div className={styles.accordionStack}>
-          {/* Fuel & Commute Module */}
-          <Accordion
-            open={transportOpen}
-            onToggle={(ev) => setTransportOpen(ev.currentTarget.open)}
-            title={e.transportTitle}
-            description={e.transportDesc}
-            icon={<Fuel size={15} />}
+        {/* STEP 3: Compact Optional Toggles */}
+        <section className={styles.panel} aria-label={e.optionalModulesTitle}>
+          <div className={styles.optionalHeader}>
+            <div>
+              <h2 className={styles.panelTitle}>{e.optionalModulesTitle}</h2>
+              <p className={styles.panelSubtitle}>{e.optionalModulesDesc}</p>
+            </div>
+          </div>
+
+          <div
+            className={styles.optionalToggleRow}
+            role="group"
+            aria-label={e.optionalModulesTitle}
           >
-            <div className={styles.moduleBody}>
-              <label className={styles.checkboxLabel}>
-                <Checkbox
-                  checked={scenario.transport.enabled}
-                  onChange={(ev) =>
+            <button
+              type="button"
+              aria-pressed={scenario.financing.enabled}
+              className={[
+                styles.optionalTogglePill,
+                scenario.financing.enabled && styles.optionalTogglePillActive,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() =>
+                onUpdateScenario((prev) => ({
+                  ...prev,
+                  financing: { ...prev.financing, enabled: !prev.financing.enabled },
+                }))
+              }
+            >
+              <CreditCard size={14} aria-hidden="true" />
+              {e.toggleFinancing}
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={scenario.transport.enabled}
+              className={[
+                styles.optionalTogglePill,
+                scenario.transport.enabled && styles.optionalTogglePillActive,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() =>
+                onUpdateScenario((prev) => ({
+                  ...prev,
+                  transport: { ...prev.transport, enabled: !prev.transport.enabled },
+                }))
+              }
+            >
+              <Fuel size={14} aria-hidden="true" />
+              {e.toggleTransport}
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={energyActive}
+              className={[
+                styles.optionalTogglePill,
+                energyActive && styles.optionalTogglePillActive,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() =>
+                onUpdateScenario((prev) => ({
+                  ...prev,
+                  energy: { ...prev.energy, enabled: !energyActive },
+                  opportunity: energyActive
+                    ? { ...prev.opportunity, enabled: false }
+                    : prev.opportunity,
+                }))
+              }
+            >
+              <Zap size={14} aria-hidden="true" />
+              {e.toggleEnergy}
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={incomeActive}
+              className={[
+                styles.optionalTogglePill,
+                incomeActive && styles.optionalTogglePillActive,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => setIncomeOpen((open) => !open)}
+            >
+              <Clock size={14} aria-hidden="true" />
+              {e.toggleWorkHours}
+            </button>
+          </div>
+
+          {/* Financing sub-card */}
+          {scenario.financing.enabled ? (
+            <div className={styles.optionalSubCard}>
+              <h3 className={styles.subHeading}>{e.financingTitle}</h3>
+              <div className={styles.grid2}>
+                <CustomSelect
+                  label={e.interestMethod}
+                  layout="stacked"
+                  value={scenario.financing.interestMethod}
+                  onChange={(v) =>
                     onUpdateScenario((prev) => ({
                       ...prev,
-                      transport: { ...prev.transport, enabled: ev.target.checked },
+                      financing: {
+                        ...prev.financing,
+                        interestMethod: v as InterestMethod,
+                      },
+                    }))
+                  }
+                  options={[
+                    { value: "flat", label: s.installment.methods.flat },
+                    {
+                      value: "reducing-balance",
+                      label: s.installment.methods["reducing-balance"],
+                    },
+                    {
+                      value: "zero-interest",
+                      label: s.installment.methods["zero-interest"],
+                    },
+                    {
+                      value: "known-payment",
+                      label: s.installment.methods["known-payment"],
+                    },
+                  ]}
+                />
+                <CurrencyTextField
+                  label={e.downPayment}
+                  currency={cur}
+                  prefixSymbol
+                  value={scenario.financing.downPayment}
+                  onValueChange={(next) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      financing: { ...prev.financing, downPayment: next },
                     }))
                   }
                 />
-                <span>{e.includeTransport}</span>
-              </label>
+                <NumberInput
+                  label={e.tenureMonths}
+                  min={1}
+                  max={120}
+                  value={scenario.financing.durationMonths}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      financing: {
+                        ...prev.financing,
+                        durationMonths: Math.max(1, Number(ev.target.value) || 1),
+                      },
+                    }))
+                  }
+                />
+                {scenario.financing.interestMethod === "known-payment" ? (
+                  <CurrencyTextField
+                    label={e.knownMonthly}
+                    currency={cur}
+                    prefixSymbol
+                    value={scenario.financing.knownMonthlyPayment}
+                    onValueChange={(next) =>
+                      onUpdateScenario((prev) => ({
+                        ...prev,
+                        financing: { ...prev.financing, knownMonthlyPayment: next },
+                      }))
+                    }
+                  />
+                ) : (
+                  <NumberInput
+                    label={e.annualRate}
+                    min={0}
+                    disabled={scenario.financing.interestMethod === "zero-interest"}
+                    value={scenario.financing.interestRateAnnual}
+                    onChange={(ev) =>
+                      onUpdateScenario((prev) => ({
+                        ...prev,
+                        financing: {
+                          ...prev.financing,
+                          interestRateAnnual: Math.max(0, Number(ev.target.value) || 0),
+                        },
+                      }))
+                    }
+                  />
+                )}
+                <CurrencyTextField
+                  label={e.adminFee}
+                  currency={cur}
+                  prefixSymbol
+                  value={scenario.financing.adminFee}
+                  onValueChange={(next) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      financing: { ...prev.financing, adminFee: next },
+                    }))
+                  }
+                />
+                <CurrencyTextField
+                  label={e.insuranceFee}
+                  currency={cur}
+                  prefixSymbol
+                  value={scenario.financing.insuranceFee}
+                  onValueChange={(next) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      financing: { ...prev.financing, insuranceFee: next },
+                    }))
+                  }
+                />
+              </div>
+              <Alert variant="warning" size="sm">
+                {e.financingSummaryText
+                  .replace(
+                    "{monthly}",
+                    formatCurrency(financingSummary.monthlyPayment, cur)
+                  )
+                  .replace(
+                    "{charges}",
+                    formatCurrency(financingSummary.totalFinancingCharges, cur)
+                  )}
+              </Alert>
+            </div>
+          ) : null}
 
-              {scenario.transport.enabled ? (
-                <>
-                  <div className={styles.grid3}>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.distancePerTrip}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.transport.distancePerTripKm}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            transport: {
-                              ...prev.transport,
-                              distancePerTripKm: Math.max(
-                                0,
-                                Number(ev.target.value) || 0
-                              ),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.tripsPerWeek}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.transport.tripsPerWeek}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            transport: {
-                              ...prev.transport,
-                              tripsPerWeek: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.fuelEfficiency}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0.1}
-                        value={scenario.transport.fuelEfficiencyKmPerUnit}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            transport: {
-                              ...prev.transport,
-                              fuelEfficiencyKmPerUnit: Math.max(
-                                0.1,
-                                Number(ev.target.value) || 1
-                              ),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.fuelPrice}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.transport.fuelPricePerUnit}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            transport: {
-                              ...prev.transport,
-                              fuelPricePerUnit: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.altTripCost}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.transport.alternativeCostPerTrip}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            transport: {
-                              ...prev.transport,
-                              alternativeCostPerTrip: Math.max(
-                                0,
-                                Number(ev.target.value) || 0
-                              ),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  {result.transportSummary ? (
-                    <Alert variant="info" size="sm">
-                      {e.transportSummaryText
-                        .replace(
-                          "{km}",
-                          Math.round(result.transportSummary.monthlyKm).toLocaleString()
-                        )
-                        .replace(
-                          "{fuel}",
-                          formatCurrency(result.transportSummary.monthlyFuelCost, cur)
-                        )
-                        .replace(
-                          "{perTrip}",
-                          result.transportSummary.costPerTrip !== null
-                            ? formatCurrency(result.transportSummary.costPerTrip, cur)
-                            : "-"
-                        )
-                        .replace(
-                          "{alt}",
-                          formatCurrency(
-                            result.transportSummary.alternativeMonthlyCost,
-                            cur
-                          )
-                        )}
-                    </Alert>
-                  ) : null}
-                </>
+          {/* Transport / Fuel sub-card */}
+          {scenario.transport.enabled ? (
+            <div className={styles.optionalSubCard}>
+              <h3 className={styles.subHeading}>{e.transportTitle}</h3>
+              <div className={styles.grid2}>
+                <NumberInput
+                  label={e.distancePerTrip}
+                  min={0}
+                  value={scenario.transport.distancePerTripKm}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      transport: {
+                        ...prev.transport,
+                        distancePerTripKm: Math.max(0, Number(ev.target.value) || 0),
+                      },
+                    }))
+                  }
+                />
+                <NumberInput
+                  label={e.tripsPerWeek}
+                  min={0}
+                  value={scenario.transport.tripsPerWeek}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      transport: {
+                        ...prev.transport,
+                        tripsPerWeek: Math.max(0, Number(ev.target.value) || 0),
+                      },
+                    }))
+                  }
+                />
+                <NumberInput
+                  label={e.fuelEfficiency}
+                  min={0.1}
+                  value={scenario.transport.fuelEfficiencyKmPerUnit}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      transport: {
+                        ...prev.transport,
+                        fuelEfficiencyKmPerUnit: Math.max(
+                          0.1,
+                          Number(ev.target.value) || 1
+                        ),
+                      },
+                    }))
+                  }
+                />
+                <CurrencyTextField
+                  label={e.fuelPrice}
+                  currency={cur}
+                  prefixSymbol
+                  value={scenario.transport.fuelPricePerUnit}
+                  onValueChange={(next) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      transport: { ...prev.transport, fuelPricePerUnit: next },
+                    }))
+                  }
+                />
+              </div>
+              {result.transportSummary ? (
+                <Alert variant="info" size="sm">
+                  {e.transportSummaryText
+                    .replace(
+                      "{km}",
+                      Math.round(result.transportSummary.monthlyKm).toLocaleString()
+                    )
+                    .replace(
+                      "{fuel}",
+                      formatCurrency(result.transportSummary.monthlyFuelCost, cur)
+                    )
+                    .replace(
+                      "{perTrip}",
+                      result.transportSummary.costPerTrip !== null
+                        ? formatCurrency(result.transportSummary.costPerTrip, cur)
+                        : "-"
+                    )
+                    .replace(
+                      "{alt}",
+                      formatCurrency(result.transportSummary.alternativeMonthlyCost, cur)
+                    )}
+                </Alert>
               ) : null}
             </div>
-          </Accordion>
+          ) : null}
 
-          {/* Installment / Financing Plan */}
-          <Accordion
-            open={scenario.financing.enabled ? true : undefined}
-            title={e.financingTitle}
-            description={e.financingDesc}
-            icon={<CreditCard size={15} />}
-          >
-            <div className={styles.moduleBody}>
-              <label className={styles.checkboxLabel}>
-                <Checkbox
-                  checked={scenario.financing.enabled}
-                  onChange={(ev) =>
-                    onUpdateScenario((prev) => ({
-                      ...prev,
-                      financing: { ...prev.financing, enabled: ev.target.checked },
-                    }))
-                  }
-                />
-                <span>{e.includeFinancing}</span>
-              </label>
-
-              {scenario.financing.enabled ? (
+          {/* Electricity & Optional Opportunity Cost sub-card */}
+          {energyActive ? (
+            <div className={styles.optionalSubCard}>
+              <h3 className={styles.subHeading}>{e.energyOppTitle}</h3>
+              {scenario.energy.enabled ? (
                 <>
-                  <div className={styles.grid3}>
-                    <CustomSelect
-                      label={e.interestMethod}
-                      layout="stacked"
-                      value={scenario.financing.interestMethod}
-                      onChange={(v) =>
+                  <div className={styles.grid2}>
+                    <NumberInput
+                      label={w.avgPower}
+                      min={0}
+                      value={scenario.energy.watts}
+                      onChange={(ev) =>
                         onUpdateScenario((prev) => ({
                           ...prev,
-                          financing: {
-                            ...prev.financing,
-                            interestMethod: v as InterestMethod,
+                          energy: {
+                            ...prev.energy,
+                            watts: Math.max(0, Number(ev.target.value) || 0),
                           },
                         }))
                       }
-                      options={[
-                        { value: "flat", label: s.installment.methods.flat },
-                        {
-                          value: "reducing-balance",
-                          label: s.installment.methods["reducing-balance"],
-                        },
-                        {
-                          value: "zero-interest",
-                          label: s.installment.methods["zero-interest"],
-                        },
-                        {
-                          value: "known-payment",
-                          label: s.installment.methods["known-payment"],
-                        },
-                      ]}
                     />
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.downPayment}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.financing.downPayment}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            financing: {
-                              ...prev.financing,
-                              downPayment: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.tenureMonths}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={1}
-                        max={120}
-                        value={scenario.financing.durationMonths}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            financing: {
-                              ...prev.financing,
-                              durationMonths: Math.max(1, Number(ev.target.value) || 1),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    {scenario.financing.interestMethod === "known-payment" ? (
-                      <div className={styles.field}>
-                        <label className={styles.label}>{e.knownMonthly}</label>
-                        <NumberInput
-                          className={styles.input}
-                          min={0}
-                          value={scenario.financing.knownMonthlyPayment}
-                          onChange={(ev) =>
-                            onUpdateScenario((prev) => ({
-                              ...prev,
-                              financing: {
-                                ...prev.financing,
-                                knownMonthlyPayment: Math.max(
-                                  0,
-                                  Number(ev.target.value) || 0
-                                ),
-                              },
-                            }))
-                          }
-                        />
-                      </div>
-                    ) : (
-                      <div className={styles.field}>
-                        <label className={styles.label}>{e.annualRate}</label>
-                        <NumberInput
-                          className={styles.input}
-                          min={0}
-                          disabled={scenario.financing.interestMethod === "zero-interest"}
-                          value={scenario.financing.interestRateAnnual}
-                          onChange={(ev) =>
-                            onUpdateScenario((prev) => ({
-                              ...prev,
-                              financing: {
-                                ...prev.financing,
-                                interestRateAnnual: Math.max(
-                                  0,
-                                  Number(ev.target.value) || 0
-                                ),
-                              },
-                            }))
-                          }
-                        />
-                      </div>
-                    )}
-
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.adminFee}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.financing.adminFee}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            financing: {
-                              ...prev.financing,
-                              adminFee: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.insuranceFee}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.financing.insuranceFee}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            financing: {
-                              ...prev.financing,
-                              insuranceFee: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
+                    <NumberInput
+                      label={w.hoursPerDay}
+                      min={0}
+                      max={24}
+                      value={scenario.energy.hoursPerDay}
+                      onChange={(ev) =>
+                        onUpdateScenario((prev) => ({
+                          ...prev,
+                          energy: {
+                            ...prev.energy,
+                            hoursPerDay: Math.max(0, Number(ev.target.value) || 0),
+                          },
+                        }))
+                      }
+                    />
+                    <NumberInput
+                      label={e.daysPerMonth}
+                      min={0}
+                      max={31}
+                      value={scenario.energy.daysPerMonth}
+                      onChange={(ev) =>
+                        onUpdateScenario((prev) => ({
+                          ...prev,
+                          energy: {
+                            ...prev.energy,
+                            daysPerMonth: Math.max(0, Number(ev.target.value) || 0),
+                          },
+                        }))
+                      }
+                    />
+                    <CurrencyTextField
+                      label={w.tariffKwh}
+                      currency={cur}
+                      prefixSymbol
+                      value={scenario.energy.pricePerKwh}
+                      onValueChange={(next) =>
+                        onUpdateScenario((prev) => ({
+                          ...prev,
+                          energy: { ...prev.energy, pricePerKwh: next },
+                        }))
+                      }
+                    />
                   </div>
-
-                  <Alert variant="warning" size="sm">
-                    {e.financingSummaryText
-                      .replace(
-                        "{monthly}",
-                        formatCurrency(financingSummary.monthlyPayment, cur)
-                      )
-                      .replace(
-                        "{charges}",
-                        formatCurrency(financingSummary.totalFinancingCharges, cur)
-                      )}
-                  </Alert>
-                </>
-              ) : null}
-            </div>
-          </Accordion>
-
-          {/* Electricity & Opportunity Cost */}
-          <Accordion
-            open={
-              scenario.energy.enabled || scenario.opportunity.enabled ? true : undefined
-            }
-            title={e.energyOppTitle}
-            description={e.energyOppDesc}
-            icon={<Zap size={15} />}
-          >
-            <div className={styles.moduleBody}>
-              <label className={styles.checkboxLabel}>
-                <Checkbox
-                  checked={scenario.energy.enabled}
-                  onChange={(ev) =>
-                    onUpdateScenario((prev) => ({
-                      ...prev,
-                      energy: { ...prev.energy, enabled: ev.target.checked },
-                    }))
-                  }
-                />
-                <span>{w.includeEnergy}</span>
-              </label>
-
-              {scenario.energy.enabled ? (
-                <>
-                  <div className={styles.grid3}>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{w.avgPower}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.energy.watts}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            energy: {
-                              ...prev.energy,
-                              watts: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{w.hoursPerDay}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        max={24}
-                        value={scenario.energy.hoursPerDay}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            energy: {
-                              ...prev.energy,
-                              hoursPerDay: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.daysPerMonth}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        max={31}
-                        value={scenario.energy.daysPerMonth}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            energy: {
-                              ...prev.energy,
-                              daysPerMonth: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{w.tariffKwh}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.energy.pricePerKwh}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            energy: {
-                              ...prev.energy,
-                              pricePerKwh: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{e.standbyWatts}</label>
-                      <NumberInput
-                        className={styles.input}
-                        min={0}
-                        value={scenario.energy.standbyWatts}
-                        onChange={(ev) =>
-                          onUpdateScenario((prev) => ({
-                            ...prev,
-                            energy: {
-                              ...prev.energy,
-                              standbyWatts: Math.max(0, Number(ev.target.value) || 0),
-                            },
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-
                   {result.energySummary ? (
                     <Alert variant="info" size="sm">
                       {e.energySummaryText
@@ -1070,57 +961,42 @@ export function ItemCostEditor({
               </label>
 
               {scenario.opportunity.enabled ? (
-                <div className={styles.grid2}>
-                  <div className={styles.field}>
-                    <label className={styles.label}>{w.hypotheticalReturn}</label>
-                    <NumberInput
-                      className={styles.input}
-                      min={0}
-                      value={scenario.opportunity.annualReturnRate}
-                      onChange={(ev) =>
-                        onUpdateScenario((prev) => ({
-                          ...prev,
-                          opportunity: {
-                            ...prev.opportunity,
-                            annualReturnRate: Math.max(0, Number(ev.target.value) || 0),
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-                </div>
+                <NumberInput
+                  label={w.hypotheticalReturn}
+                  hint={e.opportunityHint}
+                  min={0}
+                  value={scenario.opportunity.annualReturnRate}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      opportunity: {
+                        ...prev.opportunity,
+                        annualReturnRate: Math.max(0, Number(ev.target.value) || 0),
+                      },
+                    }))
+                  }
+                />
               ) : null}
             </div>
-          </Accordion>
+          ) : null}
 
-          {/* Work Hours & Savings Context */}
-          <Accordion
-            open={incomeOpen}
-            onToggle={(ev) => setIncomeOpen(ev.currentTarget.open)}
-            title={w.workHoursTitle}
-            description={w.workHoursDesc}
-            icon={<Clock size={15} />}
-          >
-            <div className={styles.moduleBody}>
+          {/* Work Hours / Income sub-card */}
+          {incomeOpen ? (
+            <div className={styles.optionalSubCard}>
+              <h3 className={styles.subHeading}>{w.workHoursTitle}</h3>
               <div className={styles.grid2}>
-                <div className={styles.field}>
-                  <label className={styles.label}>{w.takeHomeIncome}</label>
-                  <NumberInput
-                    ref={incomeInputRef}
-                    className={styles.input}
-                    min={0}
-                    value={scenario.income.takeHomeIncome}
-                    onChange={(ev) =>
-                      onUpdateScenario((prev) => ({
-                        ...prev,
-                        income: {
-                          ...prev.income,
-                          takeHomeIncome: Math.max(0, Number(ev.target.value) || 0),
-                        },
-                      }))
-                    }
-                  />
-                </div>
+                <CurrencyTextField
+                  label={w.takeHomeIncome}
+                  currency={cur}
+                  prefixSymbol
+                  value={scenario.income.takeHomeIncome}
+                  onValueChange={(next) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      income: { ...prev.income, takeHomeIncome: next },
+                    }))
+                  }
+                />
                 <CustomSelect
                   label={w.incomeFrequency}
                   layout="stacked"
@@ -1150,79 +1026,36 @@ export function ItemCostEditor({
                     },
                   ]}
                 />
-                <div className={styles.field}>
-                  <label className={styles.label}>{w.workingDaysPerWeek}</label>
-                  <NumberInput
-                    className={styles.input}
-                    min={1}
-                    max={7}
-                    value={scenario.income.workingDaysPerWeek}
-                    onChange={(ev) =>
-                      onUpdateScenario((prev) => ({
-                        ...prev,
-                        income: {
-                          ...prev.income,
-                          workingDaysPerWeek: Math.max(1, Number(ev.target.value) || 5),
-                        },
-                      }))
-                    }
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label className={styles.label}>{w.workingHoursPerDay}</label>
-                  <NumberInput
-                    className={styles.input}
-                    min={1}
-                    max={16}
-                    value={scenario.income.workingHoursPerDay}
-                    onChange={(ev) =>
-                      onUpdateScenario((prev) => ({
-                        ...prev,
-                        income: {
-                          ...prev.income,
-                          workingHoursPerDay: Math.max(1, Number(ev.target.value) || 8),
-                        },
-                      }))
-                    }
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label className={styles.label}>{w.monthlyEssentialExpenses}</label>
-                  <NumberInput
-                    className={styles.input}
-                    min={0}
-                    value={scenario.income.monthlyEssentialExpenses}
-                    onChange={(ev) =>
-                      onUpdateScenario((prev) => ({
-                        ...prev,
-                        income: {
-                          ...prev.income,
-                          monthlyEssentialExpenses: Math.max(
-                            0,
-                            Number(ev.target.value) || 0
-                          ),
-                        },
-                      }))
-                    }
-                  />
-                </div>
-                <div className={styles.field}>
-                  <label className={styles.label}>{w.existingSavings}</label>
-                  <NumberInput
-                    className={styles.input}
-                    min={0}
-                    value={scenario.income.existingSavings}
-                    onChange={(ev) =>
-                      onUpdateScenario((prev) => ({
-                        ...prev,
-                        income: {
-                          ...prev.income,
-                          existingSavings: Math.max(0, Number(ev.target.value) || 0),
-                        },
-                      }))
-                    }
-                  />
-                </div>
+                <NumberInput
+                  label={w.workingDaysPerWeek}
+                  min={1}
+                  max={7}
+                  value={scenario.income.workingDaysPerWeek}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      income: {
+                        ...prev.income,
+                        workingDaysPerWeek: Math.max(1, Number(ev.target.value) || 5),
+                      },
+                    }))
+                  }
+                />
+                <NumberInput
+                  label={w.workingHoursPerDay}
+                  min={1}
+                  max={16}
+                  value={scenario.income.workingHoursPerDay}
+                  onChange={(ev) =>
+                    onUpdateScenario((prev) => ({
+                      ...prev,
+                      income: {
+                        ...prev.income,
+                        workingHoursPerDay: Math.max(1, Number(ev.target.value) || 8),
+                      },
+                    }))
+                  }
+                />
               </div>
 
               <label className={styles.checkboxLabel}>
@@ -1238,17 +1071,16 @@ export function ItemCostEditor({
                 <span>{w.rememberIncome}</span>
               </label>
             </div>
-          </Accordion>
-        </div>
+          ) : null}
+        </section>
       </div>
 
-      {/* RIGHT COLUMN: Unified Sticky Live Summary, Receipt & Charts */}
+      {/* RIGHT COLUMN: Single Focused Summary & Charts Panel */}
       <aside
         id="real-cost-live-summary"
         className={`${styles.rightSummaryStack} ${styles.stickyResults}`}
         aria-label={w.resultsAria}
       >
-        {/* Unified Live Receipt Summary Card */}
         <section className={styles.panel}>
           <div className={styles.receiptHeaderRow}>
             <div className={styles.receiptItemInfo}>
@@ -1268,140 +1100,53 @@ export function ItemCostEditor({
             <span className={styles.realCostValue}>
               {formatCurrency(result.netOwnershipCost, cur)}
             </span>
-            <span
-              className={[
-                styles.heroDeltaBadge,
-                result.additionalNetCost > 0
-                  ? styles.deltaWarn
-                  : result.additionalNetCost < 0
-                    ? styles.deltaGood
-                    : styles.deltaNeutral,
-              ].join(" ")}
-            >
-              {deltaText}
-            </span>
-          </div>
-
-          {/* Transparent 3-Line Receipt Math */}
-          <dl className={styles.receiptRows}>
-            <div className={styles.receiptRow}>
-              <dt>{cmp.purchasePrice}</dt>
-              <dd>{formatCurrency(result.purchasePrice, cur)}</dd>
+            <div className={styles.heroMonthlyRow}>
+              <span className={styles.heroMonthlyVal}>
+                {e.monthlyAverageLabel.replace(
+                  "{val}",
+                  formatCurrency(result.monthlyEquivalent, cur)
+                )}
+              </span>
+              <span
+                className={[
+                  styles.heroDeltaBadge,
+                  result.additionalNetCost > 0
+                    ? styles.deltaWarn
+                    : result.additionalNetCost < 0
+                      ? styles.deltaGood
+                      : styles.deltaNeutral,
+                ].join(" ")}
+              >
+                {deltaText}
+              </span>
             </div>
-            <div className={styles.receiptRow}>
-              <dt>+ {w.additionalExpenses}</dt>
-              <dd>+{formatCurrency(result.totalAdditionalExpenses, cur)}</dd>
-            </div>
-            <div className={styles.receiptRow}>
-              <dt>− {cmp.resaleValue}</dt>
-              <dd className={styles.receiptRecoveryVal}>
-                −{formatCurrency(result.resaleRecovery, cur)}
-              </dd>
-            </div>
-          </dl>
 
-          {/* Compact 2x2 Key Metrics */}
-          <div className={styles.kpiGrid2x2}>
-            <StatTile
-              label={w.monthlyEquivalent}
-              value={
-                <div className={styles.kpiValueStack}>
-                  <span className={styles.kpiPrimaryVal}>
-                    {formatCurrency(result.monthlyEquivalent, cur)}
-                  </span>
-                  <span className={styles.kpiSubVal}>
-                    {e.kpiMonthlySub
-                      .replace(
-                        "{daily}",
-                        formatCurrency(result.dailyEquivalent, cur, true)
-                      )
-                      .replace(
-                        "{annual}",
-                        formatCurrency(result.annualEquivalent, cur, true)
-                      )}
-                  </span>
-                </div>
-              }
-            />
-
-            <StatTile
-              label={w.costPerUse}
-              value={
-                <div className={styles.kpiValueStack}>
-                  <span className={styles.kpiPrimaryVal}>
-                    {result.costPerUse !== null
-                      ? formatCurrency(result.costPerUse, cur)
-                      : "-"}
-                  </span>
-                  <span className={styles.kpiSubVal}>
-                    {result.totalExpectedUses > 0
-                      ? e.kpiPerUseSub.replace(
-                          "{uses}",
-                          Math.round(result.totalExpectedUses).toLocaleString()
-                        )
-                      : e.kpiPerUseEmpty}
-                  </span>
-                </div>
-              }
-            />
-
-            <StatTile
-              label={w.additionalExpenses}
-              value={
-                <div className={styles.kpiValueStack}>
-                  <span className={styles.kpiPrimaryVal}>
-                    {formatCurrency(result.totalAdditionalExpenses, cur)}
-                  </span>
-                  <span className={styles.kpiSubVal}>
-                    {e.kpiHiddenSub.replace(
-                      "{gross}",
-                      formatCurrency(result.grossSpending, cur, true)
+            {result.costPerUse !== null || result.workHoursRequired !== null ? (
+              <div className={styles.heroMetaRow}>
+                {result.costPerUse !== null ? (
+                  <span className={styles.heroMetaChip}>
+                    {e.perUseInline.replace(
+                      "{val}",
+                      formatCurrency(result.costPerUse, cur)
                     )}
                   </span>
-                </div>
-              }
-            />
-
-            <StatTile
-              mono={result.workHoursRequired !== null}
-              label={w.workHoursRequired}
-              value={
-                result.workHoursRequired !== null ? (
-                  <div className={styles.kpiValueStack}>
-                    <span className={styles.kpiPrimaryVal}>
-                      {w.workHoursValue
-                        .replace("{hrs}", result.workHoursRequired.toFixed(1))
-                        .replace("{days}", result.workDaysRequired?.toFixed(1) ?? "0.0")}
-                    </span>
-                    {result.percentOfMonthlyIncome !== null ? (
-                      <span className={styles.kpiSubVal}>
-                        {e.kpiWorkSub.replace(
-                          "{pct}",
-                          result.percentOfMonthlyIncome.toFixed(0)
-                        )}
-                      </span>
-                    ) : null}
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.setIncomeInlineBtn}
-                    onClick={handleFocusIncome}
-                  >
-                    <Clock size={13} aria-hidden="true" />
-                    {e.setIncomeAction}
-                  </button>
-                )
-              }
-            />
+                ) : null}
+                {result.workHoursRequired !== null ? (
+                  <span className={styles.heroMetaChip}>
+                    {e.workHoursInline
+                      .replace("{hrs}", result.workHoursRequired.toFixed(1))
+                      .replace("{days}", result.workDaysRequired?.toFixed(1) ?? "0.0")}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-        </section>
 
-        {/* Visual Charts & Insights Card */}
-        <section className={styles.panel} aria-label={e.chartsPanelTitle}>
-          <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>{e.chartsPanelTitle}</h2>
-          </div>
+          {result.purchasePrice === 0 && result.totalAdditionalExpenses === 0 ? (
+            <Alert variant="info" size="sm">
+              {e.emptyResultsHint}
+            </Alert>
+          ) : null}
 
           <div className={styles.chartSectionGroup}>
             <h3 className={styles.subHeading}>{e.breakdownHeading}</h3>
@@ -1415,22 +1160,6 @@ export function ItemCostEditor({
               currency={cur}
             />
           </div>
-
-          {result.savingsWarning ? (
-            <Alert variant="warning" size="sm">
-              {result.savingsWarning}
-            </Alert>
-          ) : null}
-
-          {result.monthsToSave !== null ? (
-            <Alert variant="success" size="sm">
-              {w.savingsTimelinePrefix}{" "}
-              <strong>
-                {w.savingsMonths.replace("{months}", result.monthsToSave.toFixed(1))}
-              </strong>{" "}
-              {w.savingsTimelineSuffix}
-            </Alert>
-          ) : null}
 
           {result.opportunitySummary ? (
             <Alert variant="info" size="sm" title={w.opportunityTitle}>
@@ -1448,36 +1177,6 @@ export function ItemCostEditor({
                 )}
             </Alert>
           ) : null}
-
-          {insights.length > 0 ? (
-            <div className={styles.insightsList}>
-              <h3 className={styles.subHeading}>{e.insightsHeading}</h3>
-              {insights.map((line, idx) => (
-                <div key={idx} className={styles.insightItem}>
-                  {line}
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          <Accordion
-            variant="inline"
-            title={w.howCalculatedTitle}
-            description={w.howCalculatedDesc}
-          >
-            <div className={styles.formulaBox}>
-              <div>
-                <strong>{w.formulaLabel}</strong> {w.formulaText}
-              </div>
-              <div className={styles.formulaEquation}>
-                {formatCurrency(result.purchasePrice, cur)} +{" "}
-                {formatCurrency(result.totalAdditionalExpenses, cur)} −{" "}
-                {formatCurrency(result.resaleRecovery, cur)} ={" "}
-                <strong>{formatCurrency(result.netOwnershipCost, cur)}</strong>
-              </div>
-              <p className={styles.formulaDisclaimer}>{w.formulaDisclaimer}</p>
-            </div>
-          </Accordion>
         </section>
       </aside>
 
@@ -1492,7 +1191,11 @@ export function ItemCostEditor({
           <span className={styles.mobileStickyLabel}>{w.estNetOwnershipCost}</span>
           <strong className={styles.mobileStickyVal}>
             {formatCurrency(result.netOwnershipCost, cur)}
-            <small> · {formatCurrency(result.monthlyEquivalent, cur)}/mo</small>
+            <small>
+              {" "}
+              · {formatCurrency(result.monthlyEquivalent, cur)}
+              {e.perMonthShort}
+            </small>
           </strong>
         </div>
         <a href="#real-cost-live-summary" className={styles.mobileStickyJump}>

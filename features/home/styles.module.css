@@ -685,6 +685,7 @@
   border-color: var(--palette-green);
   border-style: dashed;
   color: transparent;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-green) 26%, transparent);
   transform: scale(0.92);
 }
 :global(.principles h3):where(.scope, .scope *) {

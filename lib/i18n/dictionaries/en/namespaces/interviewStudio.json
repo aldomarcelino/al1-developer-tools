@@ -194,7 +194,7 @@
     "allCategories": "All categories",
     "allDifficulties": "All difficulties",
     "allStatuses": "All statuses",
-    "recommendedOnly": "JD recommended",
+    "recommendedOnly": "For your role",
     "bookmarkedOnly": "Bookmarked",
     "randomQuestion": "Random question",
     "practiceWeak": "Practice weak areas",
@@ -207,7 +207,7 @@
     "commonMistakes": "Common mistakes",
     "sampleAnswer": "Illustrative answer",
     "followUps": "Possible follow-up questions",
-    "confidence": "Confidence",
+    "confidence": "How ready do you feel?",
     "emptyTitle": "No matching questions",
     "emptyDesc": "Try adjusting your search or category filters."
   },

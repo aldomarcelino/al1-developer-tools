@@ -207,8 +207,7 @@ export function NotesWorkspace() {
     setActionError("");
     setReading(true);
     try {
-      if (file.size > NOTES_LIMITS.fileBytes)
-        throw new Error(c.fileTooLarge);
+      if (file.size > NOTES_LIMITS.fileBytes) throw new Error(c.fileTooLarge);
       const data = parseNotesDocument(await file.text());
       setImportMode("copies");
       setModal({ kind: "import", notes: data.notes, name: file.name });
@@ -389,9 +388,10 @@ export function NotesWorkspace() {
             <span>{c.pinnedFirst}</span>
           </div>
           <div className="notes-search">
-            <Search size={16} />
+            <Search size={16} className="notes-search-icon" aria-hidden="true" />
             <TextField
               type="search"
+              className="notes-search-input"
               aria-label={c.searchAria}
               placeholder={c.searchPlaceholder}
               value={query}
@@ -401,7 +401,8 @@ export function NotesWorkspace() {
             />
             {query && (
               <button
-                className="icon-button"
+                type="button"
+                className="icon-button notes-search-clear"
                 aria-label={c.clearSearchAria}
                 onClick={() => setQuery("")}
               >
@@ -414,18 +415,14 @@ export function NotesWorkspace() {
               <div className="notes-empty-list">
                 <FileText size={26} />
                 <p>
-                  {store.status === "loading"
-                    ? c.openingNotes
-                    : c.resolveStorageIssue}
+                  {store.status === "loading" ? c.openingNotes : c.resolveStorageIssue}
                 </p>
               </div>
             ) : !visible.length ? (
               <div className="notes-empty-list">
                 {query ? <Search size={26} /> : <StickyNote size={28} />}
                 <strong>{query ? c.noMatchingNotes : c.cleanSlate}</strong>
-                <p>
-                  {query ? c.tryDifferentWord : c.saveFirstThought}
-                </p>
+                <p>{query ? c.tryDifferentWord : c.saveFirstThought}</p>
                 {query ? (
                   <button className="notes-text-button" onClick={() => setQuery("")}>
                     {c.clearSearch}
@@ -443,61 +440,64 @@ export function NotesWorkspace() {
                 const displayPreview =
                   extractNotePreview(note.content, note.title) || c.noContentYet;
                 return (
-                <div
-                  key={note.id}
-                  className={`notes-list-item ${selected?.id === note.id ? "is-selected" : ""}`}
-                  role="group"
-                  aria-label={displayTitle}
-                >
-                  <button
-                    className="notes-select-note"
-                    aria-current={selected?.id === note.id ? "true" : undefined}
-                    onClick={() => {
-                      setSelectedId(note.id);
-                      setAutoFocusNoteId(null);
-                      setPanel("editor");
-                      requestAnimationFrame(() =>
-                        editorPane.current?.focus({ preventScroll: true })
-                      );
-                    }}
+                  <div
+                    key={note.id}
+                    className={`notes-list-item ${selected?.id === note.id ? "is-selected" : ""}`}
+                    role="group"
+                    aria-label={displayTitle}
                   >
-                    <span className="notes-list-title">
-                      {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
-                      <strong>{displayTitle}</strong>
-                    </span>
-                    <span className="notes-list-preview">{displayPreview}</span>
-                  </button>
-                  <div className="notes-list-item-footer">
-                    <time
-                      dateTime={new Date(note.updatedAt).toISOString()}
-                      title={c.lastUpdated.replace("{time}", formatNoteTime(note.updatedAt))}
+                    <button
+                      className="notes-select-note"
+                      aria-current={selected?.id === note.id ? "true" : undefined}
+                      onClick={() => {
+                        setSelectedId(note.id);
+                        setAutoFocusNoteId(null);
+                        setPanel("editor");
+                        requestAnimationFrame(() =>
+                          editorPane.current?.focus({ preventScroll: true })
+                        );
+                      }}
                     >
-                      {formatNoteTime(note.updatedAt)}
-                    </time>
-                    <div className="notes-row-actions" aria-label={c.noteActionsAria}>
-                      <NotesIconButton
-                        label={note.pinned ? c.unpinNote : c.pinNote}
-                        active={note.pinned}
-                        onClick={() => store.change((notes) => pinNote(notes, note.id))}
+                      <span className="notes-list-title">
+                        {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
+                        <strong>{displayTitle}</strong>
+                      </span>
+                      <span className="notes-list-preview">{displayPreview}</span>
+                    </button>
+                    <div className="notes-list-item-footer">
+                      <time
+                        dateTime={new Date(note.updatedAt).toISOString()}
+                        title={c.lastUpdated.replace(
+                          "{time}",
+                          formatNoteTime(note.updatedAt)
+                        )}
                       >
-                        {note.pinned ? <PinOff size={14} /> : <Pin size={14} />}
-                      </NotesIconButton>
-                      <NotesIconButton
-                        label={c.duplicateNote}
-                        onClick={() => duplicate(note.id)}
-                      >
-                        <Copy size={14} />
-                      </NotesIconButton>
-                      <NotesIconButton
-                        label={c.deleteNote}
-                        className="notes-delete"
-                        onClick={() => setModal({ kind: "delete", note })}
-                      >
-                        <Trash2 size={14} />
-                      </NotesIconButton>
+                        {formatNoteTime(note.updatedAt)}
+                      </time>
+                      <div className="notes-row-actions" aria-label={c.noteActionsAria}>
+                        <NotesIconButton
+                          label={note.pinned ? c.unpinNote : c.pinNote}
+                          active={note.pinned}
+                          onClick={() => store.change((notes) => pinNote(notes, note.id))}
+                        >
+                          {note.pinned ? <PinOff size={14} /> : <Pin size={14} />}
+                        </NotesIconButton>
+                        <NotesIconButton
+                          label={c.duplicateNote}
+                          onClick={() => duplicate(note.id)}
+                        >
+                          <Copy size={14} />
+                        </NotesIconButton>
+                        <NotesIconButton
+                          label={c.deleteNote}
+                          className="notes-delete"
+                          onClick={() => setModal({ kind: "delete", note })}
+                        >
+                          <Trash2 size={14} />
+                        </NotesIconButton>
+                      </div>
                     </div>
                   </div>
-                </div>
                 );
               })
             )}
@@ -528,14 +528,15 @@ export function NotesWorkspace() {
                   size="md"
                   className="notes-header-title-input"
                   aria-label={c.noteTitleAria}
-                  placeholder={
-                    extractNoteTitle(selected.content, "") || c.untitledNote
-                  }
+                  placeholder={extractNoteTitle(selected.content, "") || c.untitledNote}
                   value={selected.title}
                   maxLength={NOTES_LIMITS.title}
                   onChange={(e) => edit({ title: e.target.value })}
                 />
-                <div className="notes-editor-quick-actions" aria-label={c.noteActionsAria}>
+                <div
+                  className="notes-editor-quick-actions"
+                  aria-label={c.noteActionsAria}
+                >
                   <ActionButton
                     variant="ghost"
                     size="sm"
@@ -624,11 +625,7 @@ export function NotesWorkspace() {
               <span className="notes-eyebrow">{c.emptyEyebrow}</span>
               <h2>{c.emptyHeading}</h2>
               <p>{c.emptyBody}</p>
-              <ActionButton
-                variant="primary"
-                onClick={newNote}
-                disabled={!store.loaded}
-              >
+              <ActionButton variant="primary" onClick={newNote} disabled={!store.loaded}>
                 <Plus size={16} />
                 {c.createNote}
               </ActionButton>
@@ -718,11 +715,7 @@ export function NotesWorkspace() {
             <fieldset className="notes-import-options">
               <legend>{c.modal.importLegend}</legend>
               {(
-                c.modal.importModes as unknown as readonly [
-                  ImportMode,
-                  string,
-                  string,
-                ][]
+                c.modal.importModes as unknown as readonly [ImportMode, string, string][]
               ).map(([value, label, description]) => (
                 <label key={value}>
                   <input

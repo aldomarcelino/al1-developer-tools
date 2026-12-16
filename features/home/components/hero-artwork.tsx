@@ -1,10 +1,33 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useId, useRef, type PointerEvent } from "react";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import styles from "../hero.module.css";
+
+const MATRIX_ROWS = [
+  "100110001011001",
+  "110101100011011",
+  "001010101011010",
+  "101001100001011",
+  "010110010101100",
+  "101010011011101",
+  "010110100110100",
+  "001111011000110",
+];
+
+function MatrixShapeFill({ patternId }: { patternId: string }) {
+  return (
+    <div className={styles.matrixFill}>
+      <svg className={styles.matrixSvg} aria-hidden="true" focusable="false">
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+    </div>
+  );
+}
 
 export function HeroArtwork() {
   const frame = useRef<number | null>(null);
+  const patternId = useId();
 
   function stopMotion() {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -88,15 +111,64 @@ export function HeroArtwork() {
       onPointerLeave={(event) => resetArtwork(event.currentTarget)}
       onPointerCancel={(event) => resetArtwork(event.currentTarget)}
     >
+      <svg className={styles.matrixDefs} width="0" height="0" aria-hidden="true">
+        <defs>
+          <pattern id={patternId} width="120" height="80" patternUnits="userSpaceOnUse">
+            <rect width="120" height="80" fill={BRAND_COLORS.ink} />
+            {MATRIX_ROWS.map((row, rowIndex) => {
+              const y = 5 + rowIndex * 10;
+              return Array.from(row).map((bit, colIndex) => {
+                // Keep subtle organic Matrix sparsity while preserving tight, seamless coverage
+                const dropRoll = (rowIndex * 7 + colIndex * 11) % 13;
+                if (dropRoll === 0) return null;
+                const x = 4 + colIndex * 8;
+                const opacityRoll = (rowIndex * 5 + colIndex * 3) % 4;
+                const opacity =
+                  opacityRoll === 0 ? "0.52" : opacityRoll === 1 ? "0.78" : "0.96";
+                return (
+                  <text
+                    key={`${rowIndex}-${colIndex}`}
+                    x={x}
+                    y={y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill={BRAND_COLORS.green}
+                    fillOpacity={opacity}
+                    fontFamily="var(--font-code), monospace"
+                    fontSize="8.8"
+                    fontWeight="500"
+                  >
+                    {bit}
+                  </text>
+                );
+              });
+            })}
+          </pattern>
+        </defs>
+      </svg>
       <div className={styles.artGrid} data-mascot-zone="hero-art-grid">
-        <span className={styles.artEdgeRing} />
-        <span className={styles.artEdgeArc} data-mascot-shape="lime-arc" />
-        <span className={styles.artEdgeDot} />
+        <span className={styles.artEdgeRing} data-mascot-shape="edge-ring">
+          <MatrixShapeFill patternId={patternId} />
+        </span>
+        <span className={styles.artEdgeArc} data-mascot-shape="lime-arc">
+          <MatrixShapeFill patternId={patternId} />
+        </span>
+        <span className={styles.artEdgeDot} data-mascot-shape="edge-dot">
+          <MatrixShapeFill patternId={patternId} />
+        </span>
         <div className={styles.artScene}>
-          <span className={styles.artRing} data-mascot-shape="ring" />
-          <span className={styles.artCapsule} data-mascot-shape="capsule" />
-          <span className={styles.artArc} data-mascot-shape="green-arc" />
-          <span className={styles.artSpark} />
+          <span className={styles.artRing} data-mascot-shape="ring">
+            <MatrixShapeFill patternId={patternId} />
+          </span>
+          <span className={styles.artCapsule} data-mascot-shape="capsule">
+            <MatrixShapeFill patternId={patternId} />
+          </span>
+          <span className={styles.artArc} data-mascot-shape="green-arc">
+            <MatrixShapeFill patternId={patternId} />
+          </span>
+          <span className={styles.artSpark} data-mascot-shape="spark">
+            <MatrixShapeFill patternId={patternId} />
+          </span>
         </div>
       </div>
     </div>

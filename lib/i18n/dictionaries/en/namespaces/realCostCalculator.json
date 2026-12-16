@@ -114,9 +114,28 @@
     "daysPerMonth": "Active Days / Month",
     "standbyWatts": "Standby Power (Watts)",
     "energySummaryText": "{kwh} kWh/day · {monthly}/mo · {lifetime} over ownership",
+    "resaleHint": "Expected amount you can sell it for later. Leave 0 if not resold.",
+    "quickRecurringHint": "Quick monthly estimate if you prefer not to list items one by one in Step 2.",
+    "usageHint": "Used to calculate cost per single use.",
+    "financingMethodHint": "Not sure which rate applies? Pick 'Known Monthly Payment' and type the monthly installment shown by the seller.",
+    "opportunityHint": "Compares what the purchase price could grow into if invested instead (shown separately, not added to cost).",
+    "emptyResultsHint": "Enter the item's purchase price on the left to see its real ownership cost.",
+    "perMonthShort": "/mo",
+    "monthlyAverageLabel": "{val}/mo average",
+    "perUseInline": "{val}/use",
+    "workHoursInline": "{hrs} work hrs ({days}d)",
+    "optionalModulesTitle": "Optional Extras",
+    "optionalModulesDesc": "Turn on only what applies to this item.",
+    "toggleFinancing": "Installment",
+    "toggleTransport": "Fuel / Commute",
+    "toggleEnergy": "Electricity",
+    "toggleWorkHours": "Work Hours",
+    "itemAmountLabel": "Amount",
+    "itemFreqLabel": "How often",
+    "itemCatLabel": "Category",
     "chartsPanelTitle": "Visual Cost Breakdown & Timeline",
-    "breakdownHeading": "Where Your Gross Spending Goes",
-    "timelineHeading": "Cumulative Outlay: Gross vs Net",
+    "breakdownHeading": "Cost Breakdown",
+    "timelineHeading": "Cumulative Cost Over Time",
     "insightsHeading": "Ownership Insights & Transparency"
   },
   "comparison": {
@@ -149,6 +168,12 @@
     "optBCostPerUse": "Option B Cost Per Use",
     "analysisHorizon": "Analysis Horizon (Months)",
     "breakEvenSummary": "Break-even point: {uses} uses ({months} months at {perMonth} uses/mo).",
+    "breakEvenReasons": {
+      "identical": "Both options have identical upfront and per-use costs.",
+      "parallelLines": "Both options cost the same per use, so the lines never cross.",
+      "cheaperFromZero": "One option is already cheaper from the very first use.",
+      "beyondHorizon": "Break-even happens at {uses} uses, beyond the {months}-month window."
+    },
     "shareCardAria": "Shareable Real Cost Card",
     "shareCardEyebrow": "Export Visual Summary",
     "shareCardTitle": "Shareable Real Cost Card (PNG)",
@@ -219,6 +244,7 @@
     "q6Suffix": "."
   },
   "workspace": {
+    "defaultBlankScenarioName": "New Purchase",
     "defaultItemName": "Maintenance / Accessory",
     "optionBSuffix": "(Option B)",
     "duplicatedToast": "Scenario duplicated for comparison.",
@@ -281,6 +307,35 @@
       "coffee-machine": "Coffee Machine",
       "subscription": "Subscription & Software",
       "custom": "Custom Product / Service"
+    },
+    "suggestedFields": {
+      "smartphone": [
+        "Case & Screen Protector",
+        "Charger",
+        "Battery Replacement",
+        "Insurance"
+      ],
+      "laptop": ["Accessories", "Software Licenses", "Electricity", "Upgrades & Repairs"],
+      "motorcycle": [
+        "Registration & Tax",
+        "Insurance",
+        "Fuel",
+        "Maintenance & Tires",
+        "Parking"
+      ],
+      "car": [
+        "Registration",
+        "Insurance",
+        "Fuel / EV Charging",
+        "Maintenance",
+        "Parking & Tolls"
+      ],
+      "clothing": ["Cleaning", "Repairs"],
+      "appliances": ["Installation", "Electricity", "Water", "Consumables & Repairs"],
+      "printer": ["Ink / Toner", "Paper", "Maintenance"],
+      "coffee-machine": ["Coffee Beans", "Filters", "Milk", "Cleaning & Electricity"],
+      "subscription": ["Setup Fee", "Add-ons", "Annual Plan"],
+      "custom": ["Accessories", "Maintenance", "Consumables"]
     },
     "productName": "Product or Service Name",
     "purchasePrice": "Purchase Price ({symbol})",
@@ -355,6 +410,7 @@
     "savingsTimelinePrefix": "Estimated savings timeline:",
     "savingsMonths": "{months} months",
     "savingsTimelineSuffix": "based on your available monthly savings.",
+    "savingsWarningInsufficient": "Monthly essential expenses equal or exceed take-home income, so a savings timeline cannot be projected.",
     "opportunityTitle": "Hypothetical Opportunity Cost (not guaranteed):",
     "opportunityBody": "Investing {price} at {rate}%/yr over {years} yrs would equal {fv} (forgone growth: {growth}).",
     "howCalculatedTitle": "How this is calculated",
@@ -440,5 +496,12 @@
       "annualEquivalent": "Annual Equivalent",
       "projected": "Projected ({months} mo)"
     }
+  },
+  "insights": {
+    "extraCostAbove": "Additional ownership costs add {amount} (+{pct}%) beyond the {price} purchase price.",
+    "resaleOffsets": "Estimated resale recovery ({resale}) offsets all additional expenses, lowering net ownership cost below the initial price.",
+    "maintenanceShare": "Maintenance accounts for approximately {pct}% of gross spending.",
+    "costPerUse": "Based on {uses} estimated uses, each use costs {cost}.",
+    "workEquivalent": "At your entered take-home rate, this net cost equals roughly {days} working days ({hrs} hours)."
   }
 }

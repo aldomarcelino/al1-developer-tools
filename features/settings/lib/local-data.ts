@@ -231,6 +231,11 @@ export const localDataGroups: readonly LocalDataGroup[] = [
     itemDeletionNote: "planner",
   },
   {
+    id: "api-client",
+    tool: "api-client",
+    keys: ["ramupod.api-client.history.v1"],
+  },
+  {
     id: "real-cost",
     tool: "real-cost-calculator",
     keys: [costStorageKey],

@@ -17,7 +17,7 @@ function makeCompletionId(prefix: string, now: number): string {
 
 export function getCountdownRemainingMs(state: CountdownState, now: number): number {
   if (state.status === "running" && state.targetEndAt !== null) {
-    return Math.max(0, state.targetEndAt - now);
+    return Math.min(state.remainingMs, Math.max(0, state.targetEndAt - now));
   }
   return Math.max(0, state.remainingMs);
 }
@@ -75,7 +75,8 @@ export function addCountdownTime(
   const nextRemaining = Math.max(0, state.remainingMs) + deltaMs;
   return {
     ...state,
-    durationMs: state.status === "idle" ? nextRemaining : Math.max(state.durationMs, nextRemaining),
+    durationMs:
+      state.status === "idle" ? nextRemaining : Math.max(state.durationMs, nextRemaining),
     remainingMs: nextRemaining,
     status: state.status === "completed" ? "paused" : state.status,
   };
@@ -177,7 +178,7 @@ export function phaseDurationMs(phase: PomodoroPhase, config: PomodoroConfig): n
 
 export function getPomodoroRemainingMs(state: PomodoroState, now: number): number {
   if (state.status === "running" && state.targetEndAt !== null) {
-    return Math.max(0, state.targetEndAt - now);
+    return Math.min(state.remainingMs, Math.max(0, state.targetEndAt - now));
   }
   return Math.max(0, state.remainingMs);
 }
@@ -206,7 +207,10 @@ export function pausePomodoro(state: PomodoroState, now: number): PomodoroState 
   };
 }
 
-export function resetPomodoro(state: PomodoroState, config: PomodoroConfig): PomodoroState {
+export function resetPomodoro(
+  state: PomodoroState,
+  config: PomodoroConfig
+): PomodoroState {
   const durationMs = phaseDurationMs(state.phase, config);
   return {
     ...state,

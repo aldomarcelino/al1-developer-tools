@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { ActionButton } from "@/components/ui/action-button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CurrencyTextField } from "@/components/ui/currency-text-field";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -26,6 +27,12 @@ import type {
 } from "../lib/types";
 import type { AlternativeSubTabId } from "./real-cost-landing";
 import styles from "../styles.module.css";
+
+function scaleFromIdr(idrAmount: number, currency: CurrencyCode): number {
+  if (currency === "IDR") return idrAmount;
+  if (currency === "JPY") return Math.round(idrAmount / 100);
+  return Math.max(1, Math.round(idrAmount / 15_000));
+}
 
 export function PaymentAlternativesView({
   subTab,
@@ -85,18 +92,19 @@ export function BuyRentSubPanel({
 }) {
   const { t } = useI18n();
   const copy = t.realCostCalculator.secondary.brs;
+  const basePrice = defaultPrice || scaleFromIdr(12_000_000, currency);
   const [input, setInput] = useState<BuyRentSubInput>({
     durationMonths: defaultDurationMonths || 24,
     usesPerMonth: 12,
-    buyPrice: defaultPrice || 12_000_000,
-    buyMonthlyMaintenance: 50_000,
-    buyResaleValue: Math.round((defaultPrice || 12_000_000) * 0.3),
-    rentPricePerPeriod: 650_000,
+    buyPrice: basePrice,
+    buyMonthlyMaintenance: scaleFromIdr(50_000, currency),
+    buyResaleValue: Math.round(basePrice * 0.3),
+    rentPricePerPeriod: scaleFromIdr(650_000, currency),
     rentPeriod: "month",
-    rentDeposit: 1_000_000,
+    rentDeposit: scaleFromIdr(1_000_000, currency),
     rentDepositRefundablePct: 100,
-    rentSetupFee: 100_000,
-    subMonthlyPrice: 499_000,
+    rentSetupFee: scaleFromIdr(100_000, currency),
+    subMonthlyPrice: scaleFromIdr(499_000, currency),
     subSetupFee: 0,
     subAnnualIncreasePct: 5,
     subCancellationFee: 0,
@@ -151,27 +159,28 @@ export function BuyRentSubPanel({
         <div className={styles.optionInputCard}>
           <span className={styles.optionInputBadge}>{copy.buy}</span>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.purchasePrice}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.purchasePrice}
+              currency={currency}
+              prefixSymbol
               value={input.buyPrice}
-              onChange={(e) => setInput((s) => ({ ...s, buyPrice: Number(e.target.value) || 0 }))}
+              onValueChange={(next) => setInput((s) => ({ ...s, buyPrice: next }))}
             />
-            <label className={styles.label}>{copy.monthlyMaintenance}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.monthlyMaintenance}
+              currency={currency}
+              prefixSymbol
               value={input.buyMonthlyMaintenance}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, buyMonthlyMaintenance: Number(e.target.value) || 0 }))
+              onValueChange={(next) =>
+                setInput((s) => ({ ...s, buyMonthlyMaintenance: next }))
               }
             />
-            <label className={styles.label}>{copy.resaleValue}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.resaleValue}
+              currency={currency}
+              prefixSymbol
               value={input.buyResaleValue}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, buyResaleValue: Number(e.target.value) || 0 }))
-              }
+              onValueChange={(next) => setInput((s) => ({ ...s, buyResaleValue: next }))}
             />
           </div>
         </div>
@@ -179,29 +188,28 @@ export function BuyRentSubPanel({
         <div className={styles.optionInputCard}>
           <span className={styles.optionInputBadge}>{copy.rent}</span>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.rentalPrice}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.rentalPrice}
+              currency={currency}
+              prefixSymbol
               value={input.rentPricePerPeriod}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, rentPricePerPeriod: Number(e.target.value) || 0 }))
+              onValueChange={(next) =>
+                setInput((s) => ({ ...s, rentPricePerPeriod: next }))
               }
             />
-            <label className={styles.label}>{copy.refundableDeposit}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.refundableDeposit}
+              currency={currency}
+              prefixSymbol
               value={input.rentDeposit}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, rentDeposit: Number(e.target.value) || 0 }))
-              }
+              onValueChange={(next) => setInput((s) => ({ ...s, rentDeposit: next }))}
             />
-            <label className={styles.label}>{copy.setupFee}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.setupFee}
+              currency={currency}
+              prefixSymbol
               value={input.rentSetupFee}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, rentSetupFee: Number(e.target.value) || 0 }))
-              }
+              onValueChange={(next) => setInput((s) => ({ ...s, rentSetupFee: next }))}
             />
           </div>
         </div>
@@ -209,28 +217,30 @@ export function BuyRentSubPanel({
         <div className={styles.optionInputCard}>
           <span className={styles.optionInputBadge}>{copy.subscribe}</span>
           <div className={styles.field}>
-            <label className={styles.label}>{copy.monthlySubscription}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.monthlySubscription}
+              currency={currency}
+              prefixSymbol
               value={input.subMonthlyPrice}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, subMonthlyPrice: Number(e.target.value) || 0 }))
-              }
+              onValueChange={(next) => setInput((s) => ({ ...s, subMonthlyPrice: next }))}
             />
-            <label className={styles.label}>{copy.annualIncrease}</label>
             <NumberInput
-              className={styles.input}
+              label={copy.annualIncrease}
               value={input.subAnnualIncreasePct}
               onChange={(e) =>
-                setInput((s) => ({ ...s, subAnnualIncreasePct: Number(e.target.value) || 0 }))
+                setInput((s) => ({
+                  ...s,
+                  subAnnualIncreasePct: Number(e.target.value) || 0,
+                }))
               }
             />
-            <label className={styles.label}>{copy.cancellationFee}</label>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
+              label={copy.cancellationFee}
+              currency={currency}
+              prefixSymbol
               value={input.subCancellationFee}
-              onChange={(e) =>
-                setInput((s) => ({ ...s, subCancellationFee: Number(e.target.value) || 0 }))
+              onValueChange={(next) =>
+                setInput((s) => ({ ...s, subCancellationFee: next }))
               }
             />
           </div>
@@ -243,16 +253,17 @@ export function BuyRentSubPanel({
           return (
             <div
               key={opt.label}
-              className={[
-                styles.brsResultCard,
-                isWinner && styles.brsResultCardWinner,
-              ]
+              className={[styles.brsResultCard, isWinner && styles.brsResultCardWinner]
                 .filter(Boolean)
                 .join(" ")}
             >
               <div className={styles.brsResultHeader}>
-                <span className={styles.realCostLabel}>{copy.optionLabels[opt.label]}</span>
-                {isWinner ? <span className={styles.winnerPill}>{copy.lowestCostTag}</span> : null}
+                <span className={styles.realCostLabel}>
+                  {copy.optionLabels[opt.label]}
+                </span>
+                {isWinner ? (
+                  <span className={styles.winnerPill}>{copy.lowestCostTag}</span>
+                ) : null}
               </div>
               <span className={styles.brsResultVal}>
                 {formatCurrency(opt.totalPermanentCost, currency)}
@@ -287,23 +298,28 @@ export function InstallmentVsCashPanel({
 }) {
   const { t } = useI18n();
   const copy = t.realCostCalculator.secondary.installment;
-  const [cashPrice, setCashPrice] = useState(defaultPrice || 15_000_000);
+  const financingMethodHint = t.realCostCalculator.editor.financingMethodHint;
+  const initialCashPrice = defaultPrice || scaleFromIdr(15_000_000, currency);
+  const [cashPrice, setCashPrice] = useState(initialCashPrice);
   const [cashDiscount, setCashDiscount] = useState(0);
   const [plan, setPlan] = useState<FinancingPlan>({
     enabled: true,
-    downPayment: 3_000_000,
+    downPayment: Math.round(initialCashPrice * 0.2),
     durationMonths: 12,
     interestMethod: "flat",
     interestRateAnnual: 12,
-    knownMonthlyPayment: 1_150_000,
-    adminFee: 150_000,
+    knownMonthlyPayment: Math.round((initialCashPrice * 0.8 * 1.12) / 12),
+    adminFee: scaleFromIdr(150_000, currency),
     serviceFee: 0,
     insuranceFee: 0,
     balloonPayment: 0,
   });
 
   const cashNet = Math.max(0, cashPrice - cashDiscount);
-  const fin = useMemo(() => calculateFinancingSummary(cashPrice, plan), [cashPrice, plan]);
+  const fin = useMemo(
+    () => calculateFinancingSummary(cashPrice, plan),
+    [cashPrice, plan]
+  );
   const extraPaid = fin.totalInstallmentOutlay - cashNet;
   const extraPct = cashNet > 0 ? (extraPaid / cashNet) * 100 : 0;
 
@@ -317,27 +333,27 @@ export function InstallmentVsCashPanel({
       </div>
 
       <div className={styles.grid3}>
-        <div className={styles.field}>
-          <label className={styles.label}>{copy.productPrice}</label>
-          <NumberInput
-            className={styles.input}
-            value={cashPrice}
-            onChange={(e) => setCashPrice(Number(e.target.value) || 0)}
-          />
-        </div>
-        <div className={styles.field}>
-          <label className={styles.label}>{copy.cashDiscount}</label>
-          <NumberInput
-            className={styles.input}
-            value={cashDiscount}
-            onChange={(e) => setCashDiscount(Number(e.target.value) || 0)}
-          />
-        </div>
+        <CurrencyTextField
+          label={copy.productPrice}
+          currency={currency}
+          prefixSymbol
+          value={cashPrice}
+          onValueChange={setCashPrice}
+        />
+        <CurrencyTextField
+          label={copy.cashDiscount}
+          currency={currency}
+          prefixSymbol
+          value={cashDiscount}
+          onValueChange={setCashDiscount}
+        />
         <CustomSelect
           label={copy.interestMethod}
           layout="stacked"
           value={plan.interestMethod}
-          onChange={(v) => setPlan((p) => ({ ...p, interestMethod: v as InterestMethod }))}
+          onChange={(v) =>
+            setPlan((p) => ({ ...p, interestMethod: v as InterestMethod }))
+          }
           options={[
             { value: "flat", label: copy.methods.flat },
             { value: "reducing-balance", label: copy.methods["reducing-balance"] },
@@ -345,65 +361,65 @@ export function InstallmentVsCashPanel({
             { value: "known-payment", label: copy.methods["known-payment"] },
           ]}
         />
-        <div className={styles.field}>
-          <label className={styles.label}>{copy.downPayment}</label>
-          <NumberInput
-            className={styles.input}
-            value={plan.downPayment}
-            onChange={(e) => setPlan((p) => ({ ...p, downPayment: Number(e.target.value) || 0 }))}
-          />
-        </div>
-        <div className={styles.field}>
-          <label className={styles.label}>{copy.durationMonths}</label>
-          <NumberInput
-            className={styles.input}
-            min={1}
-            max={120}
-            value={plan.durationMonths}
-            onChange={(e) =>
-              setPlan((p) => ({ ...p, durationMonths: Number(e.target.value) || 1 }))
+        <CurrencyTextField
+          label={copy.downPayment}
+          currency={currency}
+          prefixSymbol
+          value={plan.downPayment}
+          onValueChange={(next) => setPlan((p) => ({ ...p, downPayment: next }))}
+        />
+        <NumberInput
+          label={copy.durationMonths}
+          min={1}
+          max={120}
+          value={plan.durationMonths}
+          onChange={(e) =>
+            setPlan((p) => ({ ...p, durationMonths: Number(e.target.value) || 1 }))
+          }
+        />
+        {plan.interestMethod === "known-payment" ? (
+          <CurrencyTextField
+            label={copy.monthlyInstallment}
+            currency={currency}
+            prefixSymbol
+            value={plan.knownMonthlyPayment}
+            onValueChange={(next) =>
+              setPlan((p) => ({ ...p, knownMonthlyPayment: next }))
             }
           />
-        </div>
-        {plan.interestMethod === "known-payment" ? (
-          <div className={styles.field}>
-            <label className={styles.label}>{copy.monthlyInstallment}</label>
-            <NumberInput
-              className={styles.input}
-              value={plan.knownMonthlyPayment}
-              onChange={(e) =>
-                setPlan((p) => ({ ...p, knownMonthlyPayment: Number(e.target.value) || 0 }))
-              }
-            />
-          </div>
         ) : (
-          <div className={styles.field}>
-            <label className={styles.label}>{copy.annualInterestRate}</label>
-            <NumberInput
-              className={styles.input}
-              disabled={plan.interestMethod === "zero-interest"}
-              value={plan.interestRateAnnual}
-              onChange={(e) =>
-                setPlan((p) => ({ ...p, interestRateAnnual: Number(e.target.value) || 0 }))
-              }
-            />
-          </div>
-        )}
-        <div className={styles.field}>
-          <label className={styles.label}>{copy.adminServiceFees}</label>
           <NumberInput
-            className={styles.input}
-            value={plan.adminFee}
-            onChange={(e) => setPlan((p) => ({ ...p, adminFee: Number(e.target.value) || 0 }))}
+            label={copy.annualInterestRate}
+            disabled={plan.interestMethod === "zero-interest"}
+            value={plan.interestRateAnnual}
+            onChange={(e) =>
+              setPlan((p) => ({
+                ...p,
+                interestRateAnnual: Number(e.target.value) || 0,
+              }))
+            }
           />
-        </div>
+        )}
+        <CurrencyTextField
+          label={copy.adminServiceFees}
+          currency={currency}
+          prefixSymbol
+          value={plan.adminFee}
+          onValueChange={(next) => setPlan((p) => ({ ...p, adminFee: next }))}
+        />
       </div>
+
+      <p className={styles.fieldHint}>{financingMethodHint}</p>
 
       <div className={styles.grid3}>
         <StatTile
           tone="mint"
           label={copy.totalCashCost}
-          value={<span className={styles.kpiPrimaryVal}>{formatCurrency(cashNet, currency)}</span>}
+          value={
+            <span className={styles.kpiPrimaryVal}>
+              {formatCurrency(cashNet, currency)}
+            </span>
+          }
         />
         <StatTile
           tone="lime"
@@ -414,7 +430,10 @@ export function InstallmentVsCashPanel({
                 {formatCurrency(fin.totalInstallmentOutlay, currency)}
               </span>
               <span className={styles.kpiSubVal}>
-                {copy.perMonth.replace("{val}", formatCurrency(fin.monthlyPayment, currency))}
+                {copy.perMonth.replace(
+                  "{val}",
+                  formatCurrency(fin.monthlyPayment, currency)
+                )}
               </span>
             </div>
           }
@@ -443,7 +462,9 @@ export function InstallmentVsCashPanel({
 export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
   const { t } = useI18n();
   const copy = t.realCostCalculator.secondary.subs;
-  const [subs, setSubs] = useState<SubscriptionEntry[]>(DEFAULT_SUBSCRIPTIONS);
+  const [subs, setSubs] = useState<SubscriptionEntry[]>(() =>
+    DEFAULT_SUBSCRIPTIONS.map((s) => ({ ...s, price: scaleFromIdr(s.price, currency) }))
+  );
   const [horizonMonths, setHorizonMonths] = useState(36);
 
   const summary = useMemo(
@@ -480,7 +501,7 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
                   id: `sub-${Date.now()}`,
                   name: copy.defaultName,
                   category: "Productivity",
-                  price: 100_000,
+                  price: scaleFromIdr(100_000, currency),
                   billing: "monthly",
                   annualIncreasePct: 0,
                   usesPerMonth: 10,
@@ -502,7 +523,9 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
                 checked={sub.enabled}
                 onChange={(e) =>
                   setSubs((prev) =>
-                    prev.map((s) => (s.id === sub.id ? { ...s, enabled: e.target.checked } : s))
+                    prev.map((s) =>
+                      s.id === sub.id ? { ...s, enabled: e.target.checked } : s
+                    )
                   )
                 }
               />
@@ -512,20 +535,21 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
                 value={sub.name}
                 onChange={(e) =>
                   setSubs((prev) =>
-                    prev.map((s) => (s.id === sub.id ? { ...s, name: e.target.value } : s))
+                    prev.map((s) =>
+                      s.id === sub.id ? { ...s, name: e.target.value } : s
+                    )
                   )
                 }
               />
             </div>
-            <NumberInput
-              className={styles.input}
+            <CurrencyTextField
               aria-label={sub.name}
+              currency={currency}
+              prefixSymbol
               value={sub.price}
-              onChange={(e) =>
+              onValueChange={(next) =>
                 setSubs((prev) =>
-                  prev.map((s) =>
-                    s.id === sub.id ? { ...s, price: Number(e.target.value) || 0 } : s
-                  )
+                  prev.map((s) => (s.id === sub.id ? { ...s, price: next } : s))
                 )
               }
             />
@@ -535,7 +559,9 @@ export function SubscriptionsPanel({ currency }: { currency: CurrencyCode }) {
               onChange={(v) =>
                 setSubs((prev) =>
                   prev.map((s) =>
-                    s.id === sub.id ? { ...s, billing: v as SubscriptionEntry["billing"] } : s
+                    s.id === sub.id
+                      ? { ...s, billing: v as SubscriptionEntry["billing"] }
+                      : s
                   )
                 )
               }

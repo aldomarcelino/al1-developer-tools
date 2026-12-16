@@ -1,5 +1,6 @@
 import type common from "./en/common.json";
 import type aboutNs from "./en/namespaces/about.json";
+import type apiClientNs from "./en/namespaces/apiClient.json";
 import type assignmentTrackerNs from "./en/namespaces/assignmentTracker.json";
 import type atsResumeCheckerNs from "./en/namespaces/atsResumeChecker.json";
 import type barcodeGeneratorNs from "./en/namespaces/barcodeGenerator.json";
@@ -112,6 +113,7 @@ export type CommonDictionary = typeof common;
 
 export interface NamespaceMap {
   about: typeof aboutNs;
+  apiClient: typeof apiClientNs;
   assignmentTracker: typeof assignmentTrackerNs;
   atsResumeChecker: typeof atsResumeCheckerNs;
   barcodeGenerator: typeof barcodeGeneratorNs;

@@ -105,6 +105,25 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
 
   useEffect(() => {
     if (!hydrated) return;
+    setStore((prev) => {
+      const needsLocalize = prev.scenarios.some(
+        (s) =>
+          s.name === "My Purchase" && s.purchasePrice === 0 && s.costItems.length === 0
+      );
+      if (!needsLocalize) return prev;
+      return {
+        ...prev,
+        scenarios: prev.scenarios.map((s) =>
+          s.name === "My Purchase" && s.purchasePrice === 0 && s.costItems.length === 0
+            ? { ...s, name: w.defaultBlankScenarioName }
+            : s
+        ),
+      };
+    });
+  }, [hydrated, w.defaultBlankScenarioName]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     saveRealCostStore(store);
   }, [store, hydrated]);
 
@@ -134,10 +153,14 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
     [store]
   );
 
-  const result = useMemo(() => calculateRealCost(activeScenario), [activeScenario]);
+  const result = useMemo(
+    () => calculateRealCost(activeScenario, w.savingsWarningInsufficient),
+    [activeScenario, w.savingsWarningInsufficient]
+  );
   const insights = useMemo(
-    () => generateCalculationInsights(activeScenario, result),
-    [activeScenario, result]
+    () =>
+      generateCalculationInsights(activeScenario, result, t.realCostCalculator.insights),
+    [activeScenario, result, t.realCostCalculator.insights]
   );
 
   const updateScenario = (updater: (prev: CostScenario) => CostScenario) => {
@@ -161,7 +184,7 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
       setStage("editor");
       return;
     }
-    const fresh = createDefaultScenario(trimmed || undefined);
+    const fresh = createDefaultScenario(trimmed || w.defaultBlankScenarioName);
     setStore((prev) => ({
       ...prev,
       activeId: fresh.id,
@@ -226,7 +249,7 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
   };
 
   const handleAddBlankScenario = () => {
-    const fresh = createDefaultScenario();
+    const fresh = createDefaultScenario(w.defaultBlankScenarioName);
     setStore((prev) => ({
       ...prev,
       activeId: fresh.id,
@@ -239,14 +262,13 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
     setStore((prev) => {
       if (prev.scenarios.length <= 1) return prev;
       const nextList = prev.scenarios.filter((s) => s.id !== scenarioId);
-      const nextActive =
-        prev.activeId === scenarioId ? nextList[0].id : prev.activeId;
+      const nextActive = prev.activeId === scenarioId ? nextList[0].id : prev.activeId;
       return { ...prev, activeId: nextActive, scenarios: nextList };
     });
   };
 
   const handleResetActiveScenario = () => {
-    const fresh = createDefaultScenario();
+    const fresh = createDefaultScenario(w.defaultBlankScenarioName);
     fresh.currency = activeScenario.currency;
     setStore((prev) => ({
       ...prev,
@@ -258,7 +280,7 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
 
   const handleConfirmClearAll = () => {
     clearRealCostStore();
-    const def = createDefaultScenario();
+    const def = createDefaultScenario(w.defaultBlankScenarioName);
     setStore({ version: 1, activeId: def.id, scenarios: [def] });
     setClearConfirmOpen(false);
     setStage("landing");
@@ -380,10 +402,7 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
                 </ActionButton>
 
                 <details className={styles.moreMenu}>
-                  <summary
-                    className={styles.moreMenuTrigger}
-                    aria-label={w.jsonBtn}
-                  >
+                  <summary className={styles.moreMenuTrigger} aria-label={w.jsonBtn}>
                     <MoreHorizontal size={16} aria-hidden="true" />
                   </summary>
                   <div className={styles.moreMenuDropdown}>
@@ -392,7 +411,11 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
                       className={styles.moreMenuItem}
                       onClick={async (ev) => {
                         ev.currentTarget.closest("details")?.removeAttribute("open");
-                        const blob = await exportRealCostPdfBlob(activeScenario, result, insights);
+                        const blob = await exportRealCostPdfBlob(
+                          activeScenario,
+                          result,
+                          insights
+                        );
                         downloadBlob(blob, `${activeScenario.name || "real-cost"}.pdf`);
                         showSnackbar(w.pdfToast, "success");
                       }}
@@ -470,7 +493,11 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
             </div>
 
             {/* Scenario Switcher Strip */}
-            <div className={styles.scenarioBar} role="region" aria-label={top.scenarioListAria}>
+            <div
+              className={styles.scenarioBar}
+              role="region"
+              aria-label={top.scenarioListAria}
+            >
               <div className={styles.scenarioPillList}>
                 {store.scenarios.map((sc) => {
                   const isActive = sc.id === activeScenario.id;
@@ -533,7 +560,6 @@ export function RealCostWorkspace({ children }: { children?: React.ReactNode }) 
             <ItemCostEditor
               scenario={activeScenario}
               result={result}
-              insights={insights}
               onUpdateScenario={updateScenario}
             />
           ) : editorView === "compare" ? (

@@ -26,11 +26,31 @@ const SEGMENTS: readonly SegmentSpec[] = [
   { key: "accessories", baseFill: "var(--palette-lilac)", swatchClass: "swatchLilac" },
   { key: "maintenance", baseFill: "var(--palette-orange)", swatchClass: "swatchOrange" },
   { key: "consumables", baseFill: "var(--palette-green)", swatchClass: "swatchGreen" },
-  { key: "energy", baseFill: "var(--palette-lime)", pattern: "stripe", swatchClass: "swatchEnergy" },
-  { key: "subscriptions", baseFill: "var(--palette-lilac)", pattern: "dots", swatchClass: "swatchSubs" },
-  { key: "financingFeesAndInterest", baseFill: "var(--palette-orange)", pattern: "stripe", swatchClass: "swatchFinancing" },
+  {
+    key: "energy",
+    baseFill: "var(--palette-lime)",
+    pattern: "stripe",
+    swatchClass: "swatchEnergy",
+  },
+  {
+    key: "subscriptions",
+    baseFill: "var(--palette-lilac)",
+    pattern: "dots",
+    swatchClass: "swatchSubs",
+  },
+  {
+    key: "financingFeesAndInterest",
+    baseFill: "var(--palette-orange)",
+    pattern: "stripe",
+    swatchClass: "swatchFinancing",
+  },
   { key: "oneTimeCosts", baseFill: "var(--palette-mint)", swatchClass: "swatchMint" },
-  { key: "other", baseFill: "var(--palette-orange-hover)", pattern: "grid", swatchClass: "swatchOther" },
+  {
+    key: "other",
+    baseFill: "var(--palette-orange-hover)",
+    pattern: "grid",
+    swatchClass: "swatchOther",
+  },
 ];
 
 export function CostBreakdownChart({ result, currency }: BreakdownProps) {
@@ -49,15 +69,19 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
   const barH = 26;
 
   const rects = useMemo(() => {
+    const items: Array<SegmentSpec & { val: number; pct: number; x: number; w: number }> =
+      [];
     let cursor = 0;
-    return active.map((seg, idx) => {
+    for (let idx = 0; idx < active.length; idx += 1) {
+      const seg = active[idx];
       const val = result.categoryTotals[seg.key];
       const pct = (val / gross) * 100;
-      const w = idx === active.length - 1 ? Math.max(0, barW - cursor) : (val / gross) * barW;
-      const x = cursor;
+      const w =
+        idx === active.length - 1 ? Math.max(0, barW - cursor) : (val / gross) * barW;
+      items.push({ ...seg, val, pct, x: cursor, w });
       cursor += w;
-      return { ...seg, val, pct, x, w };
-    });
+    }
+    return items;
   }, [active, gross, result.categoryTotals]);
 
   const focusedSeg = rects.find((r) => r.key === activeKey) ?? null;
@@ -68,7 +92,10 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
         <span className={styles.chartSubtleLabel}>
           {focusedSeg
             ? `${c.segments[focusedSeg.key]}: ${formatCurrency(focusedSeg.val, currency)} (${focusedSeg.pct.toFixed(1)}%)`
-            : c.grossAria.replace("{total}", formatCurrency(result.grossSpending, currency))}
+            : c.grossAria.replace(
+                "{total}",
+                formatCurrency(result.grossSpending, currency)
+              )}
         </span>
       </div>
 
@@ -76,20 +103,43 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
         viewBox={`0 0 ${barW} ${barH}`}
         className={styles.breakdownSvg}
         role="img"
-        aria-label={c.grossAria.replace("{total}", formatCurrency(result.grossSpending, currency))}
+        aria-label={c.grossAria.replace(
+          "{total}",
+          formatCurrency(result.grossSpending, currency)
+        )}
       >
         <defs>
           <clipPath id={`${uid}-pill`}>
             <rect x="1" y="1" width={barW - 2} height={barH - 2} rx="12" />
           </clipPath>
-          <pattern id={`${uid}-stripe`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink)" strokeWidth="2.2" strokeOpacity="0.28" />
+          <pattern
+            id={`${uid}-stripe`}
+            width="8"
+            height="8"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="8"
+              stroke="var(--ink)"
+              strokeWidth="2.2"
+              strokeOpacity="0.28"
+            />
           </pattern>
           <pattern id={`${uid}-dots`} width="7" height="7" patternUnits="userSpaceOnUse">
             <circle cx="3.5" cy="3.5" r="1.35" fill="var(--ink)" fillOpacity="0.34" />
           </pattern>
           <pattern id={`${uid}-grid`} width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="var(--ink)" strokeWidth="1.4" strokeOpacity="0.28" />
+            <path
+              d="M 8 0 L 0 0 0 8"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="1.4"
+              strokeOpacity="0.28"
+            />
           </pattern>
         </defs>
 
@@ -173,19 +223,26 @@ export function CostBreakdownChart({ result, currency }: BreakdownProps) {
               onBlur={() => setActiveKey(null)}
             >
               <span
-                className={[styles.legendSwatch, styles[seg.swatchClass]].filter(Boolean).join(" ")}
+                className={[styles.legendSwatch, styles[seg.swatchClass]]
+                  .filter(Boolean)
+                  .join(" ")}
                 aria-hidden="true"
               />
               <span className={styles.legendChipName}>{c.segments[seg.key]}</span>
               <span className={styles.legendChipPct}>{seg.pct.toFixed(0)}%</span>
-              <strong className={styles.legendChipVal}>{formatCurrency(seg.val, currency, true)}</strong>
+              <strong className={styles.legendChipVal}>
+                {formatCurrency(seg.val, currency, true)}
+              </strong>
             </button>
           );
         })}
 
         {result.resaleRecovery > 0 ? (
           <div className={`${styles.legendChip} ${styles.resaleChip}`}>
-            <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} aria-hidden="true" />
+            <span
+              className={`${styles.legendSwatch} ${styles.swatchGreen}`}
+              aria-hidden="true"
+            />
             <span className={styles.legendChipName}>{c.resaleRecovery}</span>
             <strong className={styles.legendChipVal}>
               −{formatCurrency(result.resaleRecovery, currency, true)}
@@ -207,6 +264,18 @@ export function CumulativeTimelineChart({
   const { t } = useI18n();
   const c = t.realCostCalculator.charts;
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  // Choose ~5-7 milestone indices for Linearity-style vector anchor nodes
+  const milestoneIndices = useMemo(() => {
+    const total = timeline.length;
+    if (total < 2) return [];
+    const set = new Set<number>([0, total - 1]);
+    const step = total <= 12 ? 3 : total <= 36 ? 6 : 12;
+    for (let i = step - 1; i < total - 1; i += step) {
+      set.add(i);
+    }
+    return Array.from(set).sort((a, b) => a - b);
+  }, [timeline.length]);
 
   if (timeline.length < 2) return null;
 
@@ -234,18 +303,8 @@ export function CumulativeTimelineChart({
     .map((pt, i) => `${xAt(i).toFixed(1)},${yAt(pt.cumulativeNet).toFixed(1)}`)
     .join(" ");
 
-  // Choose ~5-7 milestone indices for Linearity-style vector anchor nodes
-  const milestoneIndices = useMemo(() => {
-    const total = timeline.length;
-    const set = new Set<number>([0, total - 1]);
-    const step = total <= 12 ? 3 : total <= 36 ? 6 : 12;
-    for (let i = step - 1; i < total - 1; i += step) {
-      set.add(i);
-    }
-    return Array.from(set).sort((a, b) => a - b);
-  }, [timeline.length]);
-
-  const activeIndex = hoverIdx !== null && timeline[hoverIdx] ? hoverIdx : timeline.length - 1;
+  const activeIndex =
+    hoverIdx !== null && timeline[hoverIdx] ? hoverIdx : timeline.length - 1;
   const activePt = timeline[activeIndex];
   const last = timeline[timeline.length - 1];
 
@@ -254,11 +313,17 @@ export function CumulativeTimelineChart({
       <div className={styles.timelineHeaderBar}>
         <div className={styles.seriesLegendRow}>
           <span className={styles.seriesPill}>
-            <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} aria-hidden="true" />
+            <span
+              className={`${styles.legendSwatch} ${styles.swatchOrange}`}
+              aria-hidden="true"
+            />
             {c.grossLegend}
           </span>
           <span className={styles.seriesPill}>
-            <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} aria-hidden="true" />
+            <span
+              className={`${styles.legendSwatch} ${styles.swatchGreen}`}
+              aria-hidden="true"
+            />
             {c.netLegend}
           </span>
         </div>
@@ -266,10 +331,18 @@ export function CumulativeTimelineChart({
         <div className={styles.chartReadoutPill} aria-live="polite">
           <strong>{c.tooltipMonth.replace("{month}", String(activePt.month))}</strong>
           <span>·</span>
-          <span>{c.tooltipGross.replace("{val}", formatCurrency(activePt.cumulativeGross, currency, true))}</span>
+          <span>
+            {c.tooltipGross.replace(
+              "{val}",
+              formatCurrency(activePt.cumulativeGross, currency, true)
+            )}
+          </span>
           <span>·</span>
           <span className={styles.readoutNet}>
-            {c.tooltipNet.replace("{val}", formatCurrency(activePt.cumulativeNet, currency, true))}
+            {c.tooltipNet.replace(
+              "{val}",
+              formatCurrency(activePt.cumulativeNet, currency, true)
+            )}
           </span>
         </div>
       </div>
@@ -375,7 +448,9 @@ export function CumulativeTimelineChart({
               <text
                 x={cx}
                 y={H - 9}
-                textAnchor={idx === 0 ? "start" : idx === timeline.length - 1 ? "end" : "middle"}
+                textAnchor={
+                  idx === 0 ? "start" : idx === timeline.length - 1 ? "end" : "middle"
+                }
                 fontSize="10.5"
                 fontWeight={isSelected ? "800" : "600"}
                 fill="var(--muted)"
@@ -453,7 +528,10 @@ export function BreakEvenChart({
   const plotH = H - padTop - padBottom;
 
   const maxCost = Math.max(1, ...breakEven.series.map((p) => Math.max(p.costA, p.costB)));
-  const maxUses = Math.max(1, breakEven.series[breakEven.series.length - 1]?.useCount ?? 1);
+  const maxUses = Math.max(
+    1,
+    breakEven.series[breakEven.series.length - 1]?.useCount ?? 1
+  );
 
   const xForIndex = (i: number) => padX + (i / (breakEven.series.length - 1)) * plotW;
   const yForCost = (v: number) => padTop + plotH - (Math.max(0, v) / maxCost) * plotH;
@@ -465,7 +543,10 @@ export function BreakEvenChart({
     .map((s, i) => `${xForIndex(i).toFixed(1)},${yForCost(s.costB).toFixed(1)}`)
     .join(" ");
 
-  const activeIdx = hoverIdx !== null && breakEven.series[hoverIdx] ? hoverIdx : breakEven.series.length - 1;
+  const activeIdx =
+    hoverIdx !== null && breakEven.series[hoverIdx]
+      ? hoverIdx
+      : breakEven.series.length - 1;
   const activePt = breakEven.series[activeIdx];
 
   const crossoverX =
@@ -480,11 +561,17 @@ export function BreakEvenChart({
       <div className={styles.timelineHeaderBar}>
         <div className={styles.seriesLegendRow}>
           <span className={styles.seriesPill}>
-            <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} aria-hidden="true" />
+            <span
+              className={`${styles.legendSwatch} ${styles.swatchOrange}`}
+              aria-hidden="true"
+            />
             {c.optionA}
           </span>
           <span className={styles.seriesPill}>
-            <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} aria-hidden="true" />
+            <span
+              className={`${styles.legendSwatch} ${styles.swatchGreen}`}
+              aria-hidden="true"
+            />
             {c.optionB}
           </span>
         </div>
@@ -494,7 +581,9 @@ export function BreakEvenChart({
           <span>·</span>
           <span>A: {formatCurrency(activePt.costA, currency, true)}</span>
           <span>·</span>
-          <span className={styles.readoutNet}>B: {formatCurrency(activePt.costB, currency, true)}</span>
+          <span className={styles.readoutNet}>
+            B: {formatCurrency(activePt.costB, currency, true)}
+          </span>
         </div>
       </div>
 
@@ -596,7 +685,14 @@ export function BreakEvenChart({
           );
         })}
 
-        <text x={W - padX} y={16} textAnchor="end" fontSize="10.5" fontWeight="700" fill="var(--muted)">
+        <text
+          x={W - padX}
+          y={16}
+          textAnchor="end"
+          fontSize="10.5"
+          fontWeight="700"
+          fill="var(--muted)"
+        >
           {c.peakLabel.replace("{val}", formatCurrency(maxCost, currency, true))}
         </text>
 

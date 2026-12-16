@@ -128,6 +128,21 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/tools/api-client",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(
+              undefined,
+              process.env.NODE_ENV === "development",
+              false,
+              false,
+              true
+            ),
+          },
+        ],
+      },
+      {
         source: "/playground-sandbox.html",
         headers: [
           {

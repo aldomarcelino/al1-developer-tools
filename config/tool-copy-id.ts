@@ -782,4 +782,14 @@ export const indonesianTools: Record<
       "Buat, edit, sinkronkan, atur gaya, validasi, dan konversi subtitle SRT, VTT, serta ASS atau tempel permanen ke video langsung di browser.",
     highlights: ["Timeline Interaktif", "SRT / VTT / ASS", "Ekspor Video Subtitle"],
   },
+  "api-client": {
+    name: "API Client",
+    description:
+      "Kirim request HTTP, atur parameter, header, body JSON, dan autentikasi, lalu inspeksi respons langsung di browser tanpa instalasi.",
+    highlights: [
+      "GET/POST/PUT/PATCH/DELETE",
+      "Pretty JSON & Headers",
+      "Impor cURL & Ekspor Fetch",
+    ],
+  },
 };

@@ -1,0 +1,166 @@
+{
+  "title": "API Client",
+  "subtitle": "Alternatif Postman ringan di browser. Buka, atur request, kirim, dan inspeksi respons tanpa akun atau instalasi.",
+  "requestBar": {
+    "formAria": "Bilah request API",
+    "methodAria": "Metode HTTP",
+    "urlAria": "URL tujuan",
+    "urlPlaceholder": "https://api.example.com/v1/resource",
+    "sendBtn": "Kirim",
+    "cancelBtn": "Batalkan",
+    "shortcutHint": "Cmd/Ctrl+Enter untuk kirim · Esc untuk batal"
+  },
+  "proxy": {
+    "modeLabel": "Mode",
+    "modeAria": "Mode pengiriman request",
+    "directLabel": "Direct",
+    "proxyLabel": "Proxy",
+    "notice": "Mode Proxy mengirim request melalui server Ramupod. Gunakan Mode Direct bila memungkinkan.",
+    "disabledBadge": "Nonaktif di deployment ini",
+    "disabledNotice": "Mode Proxy sedang dinonaktifkan pada deployment ini karena destination pinning dan shared rate limiter belum dikonfigurasi. Gunakan Mode Direct untuk endpoint yang mendukung CORS.",
+    "disabledError": "Mode Proxy dinonaktifkan pada deployment ini. Kembali ke Mode Direct untuk mengirim request langsung dari browser Anda."
+  },
+  "utilities": {
+    "importCurl": "Impor cURL",
+    "copyCurl": "Salin cURL",
+    "copyFetch": "Salin Fetch",
+    "historyBtn": "Riwayat",
+    "focusBtn": "Mode Fokus",
+    "exitFocusBtn": "Keluar Fokus",
+    "copiedCurl": "Perintah cURL disalin ke clipboard.",
+    "copiedFetch": "Cuplikan JavaScript Fetch disalin ke clipboard.",
+    "copiedSensitiveWarning": "Disalin ke clipboard. Peringatan: berisi kredensial sensitif—periksa sebelum dibagikan.",
+    "invalidUrlToast": "Masukkan URL http:// atau https:// yang valid terlebih dahulu."
+  },
+  "config": {
+    "ariaLabel": "Konfigurasi request",
+    "tabsAria": "Tab konfigurasi request",
+    "tabs": {
+      "params": "Params",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Auth"
+    }
+  },
+  "params": {
+    "keyPlaceholder": "Nama parameter",
+    "valuePlaceholder": "Nilai",
+    "addBtn": "Tambah Param",
+    "removeAria": "Hapus baris",
+    "enableAria": "Aktifkan baris"
+  },
+  "headers": {
+    "keyPlaceholder": "Nama header",
+    "valuePlaceholder": "Nilai",
+    "addBtn": "Tambah Header",
+    "removeAria": "Hapus header",
+    "enableAria": "Aktifkan header",
+    "suggestionsLabel": "Umum:",
+    "autoContentTypeHint": "Content-Type diatur otomatis saat Anda memilih JSON, Teks Biasa, atau Form URL-Encoded di tab Body."
+  },
+  "body": {
+    "formatAria": "Format body request",
+    "formats": {
+      "none": "None",
+      "json": "JSON",
+      "text": "Teks Biasa",
+      "form": "Form URL-Encoded"
+    },
+    "noBodyForMethod": "Request {method} tidak mengirim body.",
+    "formatJsonBtn": "Rapikan JSON",
+    "formattedToast": "JSON berhasil dirapikan.",
+    "noneHint": "Request ini tidak memiliki body.",
+    "jsonLabel": "Body JSON",
+    "jsonPlaceholder": "{\n  \"name\": \"Ada\",\n  \"role\": \"developer\"\n}",
+    "textLabel": "Body teks biasa",
+    "textPlaceholder": "Masukkan isi teks biasa...",
+    "formKeyPlaceholder": "Nama field",
+    "formValuePlaceholder": "Nilai",
+    "addFieldBtn": "Tambah Field"
+  },
+  "auth": {
+    "typeLabel": "Jenis Autentikasi",
+    "types": {
+      "none": "Tanpa Auth",
+      "bearer": "Bearer Token",
+      "basic": "Basic Auth",
+      "apiKey": "API Key"
+    },
+    "noneHint": "Tidak ada kredensial otorisasi yang dikirim pada request ini.",
+    "bearerLabel": "Bearer Token",
+    "bearerPlaceholder": "Tempel access token...",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Password",
+    "apiKeyNameLabel": "Nama Key",
+    "apiKeyInLabel": "Kirim Melalui",
+    "locations": {
+      "header": "Header",
+      "query": "Query Parameter"
+    },
+    "apiKeyValueLabel": "Nilai API Key",
+    "apiKeyValuePlaceholder": "Tempel API key...",
+    "showSecret": "Tampilkan nilai",
+    "hideSecret": "Sembunyikan nilai",
+    "memoryOnlyHint": "Kredensial hanya disimpan di memori dan tidak pernah masuk ke riwayat request."
+  },
+  "response": {
+    "ariaLabel": "Penampil respons HTTP",
+    "title": "Respons",
+    "modeDirect": "Direct",
+    "modeProxy": "Proxy",
+    "sending": "Mengirim request...",
+    "cancelBtn": "Batalkan",
+    "errorTitle": "Error Request",
+    "corsTitle": "Terblokir CORS atau Gangguan Jaringan",
+    "timeoutTitle": "Request Timeout",
+    "proxyDisabledTitle": "Mode Proxy Tidak Tersedia",
+    "switchToProxyBtn": "Pindah ke Mode Proxy",
+    "proxyUnavailableHint": "Mode Proxy dinonaktifkan di deployment ini. Pastikan API tujuan mengirim header CORS (Access-Control-Allow-Origin) untuk akses browser.",
+    "emptyTitle": "Siap mengirim request",
+    "emptyBody": "Masukkan URL endpoint di atas lalu tekan Kirim (atau Cmd/Ctrl+Enter). Atau coba endpoint publik yang mendukung CORS:",
+    "sampleGetBtn": "Coba JSONPlaceholder GET",
+    "sampleHttpbinBtn": "Coba httpbin.org/get",
+    "viewTabsAria": "Format tampilan respons",
+    "tabs": {
+      "pretty": "Pretty",
+      "raw": "Raw",
+      "headers": "Headers"
+    },
+    "copyBtn": "Salin",
+    "copiedBtn": "Disalin",
+    "copiedToast": "Respons disalin ke clipboard.",
+    "copyFailed": "Gagal menyalin ke clipboard.",
+    "truncatedNotice": "Respons melebihi batas tampilan 5 MB dan dipotong secara aman.",
+    "redirectNotice": "Redirect tidak diikuti otomatis di Mode Proxy. Server mengembalikan Location: {location}",
+    "noHeaders": "Tidak ada header respons yang terekspos oleh server.",
+    "headerName": "Header",
+    "headerValue": "Nilai",
+    "emptyBodyResponse": "Server mengembalikan body respons kosong.",
+    "bodyAria": "Body respons terformat",
+    "largeHighlightDisabled": "Pewarnaan sintaks dinonaktifkan untuk respons yang sangat besar agar browser tetap responsif."
+  },
+  "history": {
+    "ariaLabel": "Riwayat request terbaru",
+    "title": "Riwayat Terbaru",
+    "clearAll": "Hapus Semua",
+    "privacyNote": "Disimpan lokal di browser ini (maks 30). Token auth, API key, cookie, dan body request/respons tidak pernah disimpan.",
+    "empty": "Belum ada riwayat request.",
+    "restoreTitle": "Muat ulang pengaturan request non-sensitif",
+    "deleteEntry": "Hapus riwayat ini",
+    "restoredToast": "Konfigurasi request non-sensitif dimuat ulang.",
+    "clearedToast": "Riwayat request berhasil dihapus."
+  },
+  "curlModal": {
+    "eyebrow": "Impor Request",
+    "title": "Impor Perintah cURL",
+    "safetyNote": "Perintah hanya diparse sebagai data teks secara lokal dan tidak pernah dieksekusi di shell.",
+    "inputLabel": "Perintah cURL",
+    "placeholder": "curl -X POST https://api.example.com/items -H \"Content-Type: application/json\" -d '{\"hello\":\"world\"}'",
+    "cancelBtn": "Batal",
+    "importBtn": "Impor",
+    "parseError": "Perintah cURL tidak dapat diparse.",
+    "importedToast": "Request berhasil diimpor dari cURL."
+  }
+}

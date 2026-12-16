@@ -1272,4 +1272,16 @@ export const toolGuides = {
       "All cues shift cleanly to 00:00:03,500 - 00:00:06,500 while preserving the 3,000 ms duration across timeline, preview, and export.",
     related: ["video-studio", "screen-recorder", "video-compressor"],
   },
+  "api-client": {
+    steps: [
+      "Choose an HTTP method and enter a target http:// or https:// endpoint URL, or click Import cURL.",
+      "Optionally configure query Params, Headers, JSON/Text/Form Body, or Bearer/Basic/API Key Auth.",
+      "Press Send (or Cmd/Ctrl+Enter) to inspect status, timing, size, syntax-highlighted JSON, raw output, and response headers.",
+    ],
+    example:
+      "Send a GET request to https://jsonplaceholder.typicode.com/todos/1 or import a POST cURL snippet with a JSON body.",
+    result:
+      "A formatted 200 OK JSON response with timing, payload size, and copyable cURL/Fetch snippets without leaving your browser.",
+    related: ["curl-to-code", "json-formatter", "jwt-decoder"],
+  },
 } as const satisfies Record<ToolSlug, ToolGuide>;

@@ -1,15 +1,17 @@
 .site-footer {
   position: relative;
   --footer-padding: 32px;
-  position: relative;
+  --footer-padding-bottom: 20px;
   border-top: 1px solid var(--ink);
-  padding-block: var(--footer-padding) 32px;
+  padding-block: var(--footer-padding)
+    calc(var(--footer-padding-bottom) + env(safe-area-inset-bottom, 0px));
   background: var(--palette-orange);
   color: var(--ink);
 }
 
 .site-footer--compact {
   --footer-padding: 18px;
+  --footer-padding-bottom: 14px;
 }
 
 .footer-shell {
@@ -280,7 +282,7 @@
   text-align: center;
   margin: 0;
   padding-top: 66px;
-  padding-bottom: 14px;
+  padding-bottom: 8px;
   font-weight: 650;
 }
 
@@ -395,6 +397,11 @@
 @media (max-width: 640px) {
   .site-footer {
     --footer-padding: 24px;
+    --footer-padding-bottom: 16px;
+  }
+
+  .site-footer--compact {
+    --footer-padding-bottom: 14px;
   }
 
   .footer-shell {

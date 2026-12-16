@@ -23,7 +23,18 @@
 }
 
 .doodleSlot {
-  transition: opacity 220ms ease-out;
+  transition: opacity 160ms ease-out;
+}
+
+.matrixBit {
+  font-family: var(--font-code);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  stroke: var(--ink);
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 @supports (animation-timing-function: linear(0, 1)) {
@@ -137,12 +148,12 @@
   transform-origin: 60px 154.5px;
 }
 
-.owlSvg .groundShadow {
-  transform-origin: 66px 115px;
+.defaultOtterSvg .groundShadow {
+  transform-origin: 60px 134px;
 }
 
 .limeSvg .groundShadow {
-  transform-origin: 66px 128px;
+  transform-origin: 58px 134px;
 }
 
 .hackerSvg .groundShadow {
@@ -159,6 +170,12 @@
 :global(:root[data-theme="dark"]) .hackerHoodShell,
 :global(:root[data-theme="dark"]) .studentDarkShell {
   stroke: rgba(255, 255, 255, 0.44);
+}
+
+.hackerTail {
+  transform-box: view-box;
+  transform-origin: 93px 111px;
+  transform: rotate(calc(var(--sprout-rot, 0deg) * 0.45));
 }
 
 :global(:root[data-theme="dark"]) .groundShadow {
@@ -184,8 +201,8 @@
 .eyesOpen,
 .dangleLeftPod,
 .dangleRightPod,
-.dangleLeftOwl,
-.dangleRightOwl,
+.dangleLeftOtter,
+.dangleRightOtter,
 .dangleLeftLime,
 .dangleRightLime,
 .dangleLeftHacker,
@@ -194,7 +211,20 @@
 .robotAntenna,
 .robotChassis,
 .robotVisor,
-.robotThrusters {
+.robotThrusters,
+.robotTail,
+.robotDoorLeft,
+.robotDoorRight,
+.robotEarLeft,
+.robotEarRight,
+.robotArmShellLeft,
+.robotArmShellRight,
+.robotLegPistonLeft,
+.robotLegPistonRight,
+.robotFaceplate,
+.robotCoreChest,
+.robotScanSeam,
+.robotTransformSparks {
   transform-box: view-box;
 }
 
@@ -206,12 +236,12 @@
   transform-origin: 60px 153px;
 }
 
-.owlBodyOrigin {
-  transform-origin: 66px 114px;
+.defaultOtterBodyOrigin {
+  transform-origin: 60px 132px;
 }
 
 .limeBodyOrigin {
-  transform-origin: 66px 127px;
+  transform-origin: 58px 133px;
 }
 
 .hackerBodyOrigin {
@@ -243,7 +273,7 @@
 }
 
 .robotEyesOrigin {
-  transform-origin: 34px 29px;
+  transform-origin: 34px 24.5px;
 }
 
 .robotLimbs,
@@ -252,7 +282,96 @@
 .robotVisor {
   transition:
     opacity 220ms ease,
-    transform 240ms cubic-bezier(0.22, 1.18, 0.36, 1);
+    transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotDoorLeft {
+  transform-origin: 4px 34px;
+  transition: transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotDoorRight {
+  transform-origin: 64px 34px;
+  transition: transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotEarLeft {
+  transform-origin: 4px 24px;
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.robotEarRight {
+  transform-origin: 64px 24px;
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.robotFaceplate {
+  transform-origin: 34px 36px;
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.robotCoreChest {
+  transform-origin: 34px 55px;
+  transition:
+    opacity 200ms ease,
+    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotArmShellLeft {
+  transform-origin: 1px 35px;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.robotArmShellRight {
+  transform-origin: 67px 35px;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.robotLegPistonLeft {
+  transform-origin: 22px 65px;
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotLegPistonRight {
+  transform-origin: 46px 65px;
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotTail {
+  transform-origin: 58px 57px;
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.robotScanSeam {
+  opacity: 0;
+  transform-origin: 34px 24px;
+  transition:
+    opacity 160ms ease,
+    transform 200ms ease;
+}
+
+.robotTransformSparks {
+  opacity: 0;
+  transform-origin: 34px 34px;
+  transition:
+    opacity 180ms ease,
+    transform 240ms ease-out;
 }
 
 .robotThrusters {
@@ -264,37 +383,215 @@
   display: inline;
 }
 
+/* Stage 0: Compact Icon Cube Disguise */
 .character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
   :is(.robotLimbs, .robotAntenna, .robotChassis, .robotVisor) {
   opacity: 0;
-  transform: scale(0.76);
+  transform: scale(0.84);
 }
 
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
-  :is(.robotLimbs, .robotChassis) {
+.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
+  :is(.robotEarLeft, .robotArmShellLeft) {
   opacity: 0;
-  transform: scale(0.76);
+  transform: rotate(-76deg) scale(0.35);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
+  :is(.robotEarRight, .robotArmShellRight) {
+  opacity: 0;
+  transform: rotate(76deg) scale(0.35);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
+  :is(.robotLegPistonLeft, .robotLegPistonRight) {
+  opacity: 0;
+  transform: translateY(-16px) scaleY(0.25);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"] .robotTail {
+  opacity: 0;
+  transform: translateX(-18px) rotate(-32deg) scale(0.35);
+}
+
+/* Stage 1: Transformers Ignition & Scan Slit (`robot-peek`) */
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotChassis {
+  opacity: 0.92;
+  transform: scale(0.95);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotScanSeam {
+  opacity: 1;
+  transform: scaleX(1.04);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotAntenna {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotVisor {
+  opacity: 1;
+  transform: scaleY(0.92);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
+  :is(.robotFaceplate, .robotCoreChest, .robotLimbs, .robotEarLeft, .robotEarRight) {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
+  :is(
+    .robotArmShellLeft,
+    .robotArmShellRight,
+    .robotLegPistonLeft,
+    .robotLegPistonRight,
+    .robotTail
+  ) {
+  opacity: 0;
+}
+
+/* Stage 2: Staggered Mechanical Unfold into Full Mecha-Otter (`robot-reveal`) */
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"] .robotDoorLeft {
+  transform: translateX(-7px) rotate(-11deg);
+  transition-delay: 20ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"] .robotDoorRight {
+  transform: translateX(7px) rotate(11deg);
+  transition-delay: 20ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
+  :is(.robotEarLeft, .robotEarRight) {
+  transition-delay: 85ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
+  :is(.robotFaceplate, .robotCoreChest) {
+  transition-delay: 140ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
+  :is(.robotArmShellLeft, .robotArmShellRight) {
+  transition-delay: 200ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
+  :is(.robotLegPistonLeft, .robotLegPistonRight, .robotTail) {
+  transition-delay: 260ms;
+}
+
+.character[data-mascot-id="emerald-robot"]:is(
+    [data-activity="robot-reveal"],
+    [data-activity="robot-fold"]
+  )
+  .robotTransformSparks {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+/* Full Active Mecha-Otter Armor Opening during `robot-hop` & `robot-wave` */
+.character[data-mascot-id="emerald-robot"]:is(
+    [data-activity="robot-hop"],
+    [data-activity="robot-wave"]
+  )
+  .robotDoorLeft {
+  transform: translateX(-7px) rotate(-11deg);
+}
+
+.character[data-mascot-id="emerald-robot"]:is(
+    [data-activity="robot-hop"],
+    [data-activity="robot-wave"]
+  )
+  .robotDoorRight {
+  transform: translateX(7px) rotate(11deg);
+}
+
+/* Stage 5: Reverse Transformers Collapse Back Into `.principle-icon` (`robot-fold`) */
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
+  .robotArmShellLeft {
+  opacity: 0;
+  transform: rotate(-76deg) scale(0.35);
+  transition-delay: 0ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
+  .robotArmShellRight {
+  opacity: 0;
+  transform: rotate(76deg) scale(0.35);
+  transition-delay: 0ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
+  :is(.robotLegPistonLeft, .robotLegPistonRight) {
+  opacity: 0;
+  transform: translateY(-16px) scaleY(0.25);
+  transition-delay: 40ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotTail {
+  opacity: 0;
+  transform: translateX(-18px) rotate(-32deg) scale(0.35);
+  transition-delay: 40ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotEarLeft {
+  opacity: 0;
+  transform: rotate(-78deg) scale(0.35);
+  transition-delay: 140ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotEarRight {
+  opacity: 0;
+  transform: rotate(78deg) scale(0.35);
+  transition-delay: 140ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
+  :is(.robotFaceplate, .robotCoreChest) {
+  opacity: 0;
+  transform: translateY(6px) scale(0.6);
+  transition-delay: 180ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotAntenna {
+  opacity: 0;
+  transform: translateY(14px) scale(0.6);
+  transition-delay: 220ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
+  :is(.robotDoorLeft, .robotDoorRight) {
+  transform: translateX(0) rotate(0deg);
+  transition-delay: 240ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotScanSeam {
+  opacity: 1;
+  transition-delay: 260ms;
+}
+
+.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotChassis {
   opacity: 0.94;
-  transform: scale(0.92);
+  transform: scale(0.95);
+  transition-delay: 300ms;
 }
 
 .emeraldSproutOrigin {
-  transform-origin: 60px 18px;
+  transform-origin: 36px 116px;
 }
 
 .podSproutOrigin {
-  transform-origin: 60px 23px;
+  transform-origin: 86px 131px;
 }
 
-.owlSproutOrigin {
-  transform-origin: 66px 23px;
+.defaultOtterSproutOrigin {
+  transform-origin: 81px 113px;
 }
 
 .limeSproutOrigin {
-  transform-origin: 66px 24px;
+  transform-origin: 80px 113px;
 }
 
 .hackerSproutOrigin {
@@ -326,11 +623,11 @@
 }
 
 .limeArmLeftOrigin {
-  transform-origin: 24px 72px;
+  transform-origin: 26px 65px;
 }
 
 .limeArmRightOrigin {
-  transform-origin: 108px 72px;
+  transform-origin: 90px 65px;
 }
 
 .hackerArmLeftOrigin {
@@ -342,19 +639,19 @@
 }
 
 .emeraldLegLeftOrigin {
-  transform-origin: 49px 98px;
+  transform-origin: 45px 106px;
 }
 
 .emeraldLegRightOrigin {
-  transform-origin: 71px 98px;
+  transform-origin: 75px 106px;
 }
 
 .gamerLegLeftOrigin {
-  transform-origin: 47px 116px;
+  transform-origin: 45px 132px;
 }
 
 .gamerLegRightOrigin {
-  transform-origin: 73px 116px;
+  transform-origin: 75px 132px;
 }
 
 .owlLegLeftOrigin {
@@ -366,11 +663,11 @@
 }
 
 .limeLegLeftOrigin {
-  transform-origin: 51px 108px;
+  transform-origin: 45px 116px;
 }
 
 .limeLegRightOrigin {
-  transform-origin: 81px 108px;
+  transform-origin: 71px 116px;
 }
 
 .hackerLegLeftOrigin {
@@ -382,11 +679,11 @@
 }
 
 .emeraldEyesOrigin {
-  transform-origin: 60px 44px;
+  transform-origin: 60px 40px;
 }
 
 .podEyesOrigin {
-  transform-origin: 60px 48px;
+  transform-origin: 60px 44.5px;
 }
 
 .owlEyesOrigin {
@@ -394,7 +691,7 @@
 }
 
 .limeEyesOrigin {
-  transform-origin: 66px 49.5px;
+  transform-origin: 58px 36.5px;
 }
 
 .hackerEyesOrigin {
@@ -409,20 +706,20 @@
   transform-origin: 73px 141px;
 }
 
-.dangleLeftOwl {
-  transform-origin: 56px 108px;
+.dangleLeftOtter {
+  transform-origin: 44px 120px;
 }
 
-.dangleRightOwl {
-  transform-origin: 76px 108px;
+.dangleRightOtter {
+  transform-origin: 76px 120px;
 }
 
 .dangleLeftLime {
-  transform-origin: 54px 127px;
+  transform-origin: 46px 131px;
 }
 
 .dangleRightLime {
-  transform-origin: 78px 127px;
+  transform-origin: 70px 131px;
 }
 
 .dangleLeftHacker {
@@ -453,12 +750,13 @@
     [data-activity="jobseeker-nod"],
     [data-activity="creator-groove"],
     [data-activity="creator-film-pan"],
-    [data-activity="owl-idle"],
-    [data-activity="owl-read"],
-    [data-activity="owl-hoot"],
+    [data-activity="otter-idle"],
+    [data-activity="otter-look"],
+    [data-activity="otter-hop"],
     [data-activity="robot-disguised"],
     [data-activity="robot-peek"],
-    [data-activity="robot-reveal"]
+    [data-activity="robot-reveal"],
+    [data-activity="robot-fold"]
   )
   .rigBody {
   transition: none;
@@ -466,17 +764,11 @@
 
 .character[data-state="climbing"] .armLeft,
 .character[data-state="climbing"] .armRight,
-.character[data-mascot-id="emerald-athlete"]:is(
+.character:is([data-mascot-id="emerald-athlete"], [data-mascot-id="default-otter"]):is(
     [data-state="walking"],
     [data-state="running"]
   )
   :is(.armLeft, .armRight),
-.character[data-mascot-id="owl"]:is(
-    [data-state="walking"],
-    [data-state="running"],
-    [data-state="jumping"]
-  )
-  :is(.legLeft, .legRight, .armLeft, .armRight),
 .character:is(
     [data-activity="jobseeker-thumbs-up"],
     [data-activity="jobseeker-check-watch"],
@@ -484,7 +776,9 @@
     [data-activity="jobseeker-nod"],
     [data-activity="creator-film-pan"],
     [data-activity="hacker-laptop"],
-    [data-activity="hacker-hacking"]
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"],
+    [data-activity="hacker-restore"]
   )
   .armLeft,
 .character:is(
@@ -494,7 +788,9 @@
     [data-activity="jobseeker-nod"],
     [data-activity="creator-film-pan"],
     [data-activity="hacker-laptop"],
-    [data-activity="hacker-hacking"]
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"],
+    [data-activity="hacker-restore"]
   )
   .armRight {
   transition: none;
@@ -576,7 +872,7 @@
   transform: rotate(var(--foot-front-rot, 0deg));
 }
 
-.character[data-mascot-id="emerald-athlete"]:is(
+.character:is([data-mascot-id="emerald-athlete"], [data-mascot-id="default-otter"]):is(
     [data-state="walking"],
     [data-state="running"]
   )
@@ -584,7 +880,7 @@
   display: none;
 }
 
-.character[data-mascot-id="emerald-athlete"]:is(
+.character:is([data-mascot-id="emerald-athlete"], [data-mascot-id="default-otter"]):is(
     [data-state="walking"],
     [data-state="running"]
   )
@@ -615,16 +911,15 @@
 .hangArms,
 .peekPaws,
 .sleepBubbles,
+.otterSleepPose,
 .celebrateSparks,
 .jobseekerCoffeeGroup,
 .jobseekerWatchGroup,
 .jobseekerThumbsHand,
 .jobseekerPointHand,
+.jobseekerActionPaw,
 .creatorNotesGroup,
 .creatorAlertSparks,
-.owlWingsSpread,
-.owlReadPose,
-.owlSleepPose,
 .thinkerPageFlip,
 .thinkerQuill,
 .thinkerMathMarks,
@@ -635,7 +930,9 @@
 .hackerLaptopGroup,
 .hackerSparks,
 .hackerCoffeeGroup,
-.hackerCubeGroup {
+.hackerCubeGroup,
+.hackerGauntletGroup,
+.hackerSnapBurst {
   display: none;
 }
 
@@ -716,10 +1013,28 @@
   display: inline;
 }
 
+.character[data-mascot-id="emerald-athlete"]:is(
+    [data-activity="jobseeker-coffee"],
+    [data-activity="jobseeker-check-watch"],
+    [data-state="waving"],
+    [data-state="climbing"]
+  )
+  .jobseekerActionPaw {
+  display: inline;
+}
+
+.character[data-mascot-id="emerald-athlete"][data-state="climbing"] .jobseekerBriefcase {
+  display: none;
+}
+
 .character:is(
     [data-activity="jobseeker-thumbs-up"],
     [data-activity="jobseeker-point-upload"],
-    [data-state="celebrating"]
+    [data-activity="jobseeker-coffee"],
+    [data-activity="jobseeker-check-watch"],
+    [data-state="waving"],
+    [data-state="celebrating"],
+    [data-state="climbing"]
   )
   .jobseekerOpenHand {
   display: none;
@@ -732,8 +1047,10 @@
     [data-activity="creator-vlog"],
     [data-activity="creator-film-pan"],
     [data-activity="creator-celebrate"],
-    [data-activity="owl-celebrate"],
+    [data-activity="otter-celebrate"],
+    [data-activity="otter-hop"],
     [data-activity="thinker-celebrate"],
+    [data-activity="hacker-restore"],
     [data-activity="hacker-celebrate"]
   )
   .mouthCalm {
@@ -747,8 +1064,10 @@
     [data-activity="creator-vlog"],
     [data-activity="creator-film-pan"],
     [data-activity="creator-celebrate"],
-    [data-activity="owl-celebrate"],
+    [data-activity="otter-celebrate"],
+    [data-activity="otter-hop"],
     [data-activity="thinker-celebrate"],
+    [data-activity="hacker-restore"],
     [data-activity="hacker-celebrate"]
   )
   .mouthHappy {
@@ -760,44 +1079,6 @@
 }
 
 .character[data-activity="creator-surprise"] .creatorAlertSparks {
-  display: inline;
-}
-
-/* Owl State & Activity Poses */
-.character[data-mascot-id="owl"]:is([data-state="jumping"], [data-state="celebrating"])
-  .owlWingsTucked {
-  display: none;
-}
-
-.character[data-mascot-id="owl"]:is([data-state="jumping"], [data-state="celebrating"])
-  .owlWingsSpread {
-  display: inline;
-}
-
-.character[data-mascot-id="owl"][data-activity="owl-read"]:is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
-  .owlMainPose {
-  display: none;
-}
-
-.character[data-mascot-id="owl"][data-activity="owl-read"]:is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
-  .owlReadPose {
-  display: inline;
-}
-
-.character[data-mascot-id="owl"][data-state="sleeping"] .owlMainPose,
-.character[data-mascot-id="owl"][data-state="sleeping"] .owlReadPose {
-  display: none;
-}
-
-.character[data-mascot-id="owl"][data-state="sleeping"] .owlSleepPose {
   display: inline;
 }
 
@@ -832,37 +1113,37 @@
 }
 
 /* Black — The Hacker Props */
-.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
+.character:is(
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"]
+  ):is([data-state="idle"], [data-state="blinking"], [data-state="looking"])
   .standingLegs,
-.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
+.character:is(
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"]
+  ):is([data-state="idle"], [data-state="blinking"], [data-state="looking"])
   .regularArms {
   display: none;
 }
 
-.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
+.character:is(
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"]
+  ):is([data-state="idle"], [data-state="blinking"], [data-state="looking"])
   .sittingLegs,
-.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
+.character:is(
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"]
+  ):is([data-state="idle"], [data-state="blinking"], [data-state="looking"])
   .hackerLaptopGroup {
   display: inline;
 }
 
-.character[data-activity="hacker-hacking"]:is(
+.character:is([data-activity="hacker-hacking"], [data-activity="hacker-remote"]):is(
     [data-state="idle"],
     [data-state="blinking"],
     [data-state="looking"]
@@ -871,11 +1152,11 @@
   display: inline;
 }
 
-.character:is([data-activity="hacker-laptop"], [data-activity="hacker-hacking"]):is(
-    [data-state="idle"],
-    [data-state="blinking"],
-    [data-state="looking"]
-  )
+.character:is(
+    [data-activity="hacker-laptop"],
+    [data-activity="hacker-hacking"],
+    [data-activity="hacker-remote"]
+  ):is([data-state="idle"], [data-state="blinking"], [data-state="looking"])
   .hackerBodyOrigin {
   transform: translateY(10px);
 }
@@ -885,6 +1166,26 @@
 }
 
 .character[data-activity="hacker-cube"] .hackerCubeGroup {
+  display: inline;
+}
+
+.character[data-activity="hacker-restore"] .hackerGauntletGroup {
+  display: inline;
+}
+
+.character[data-activity="hacker-restore"] .hackerOpenHandRight {
+  display: none;
+}
+
+.character[data-activity="hacker-restore"][data-snap="true"] .hackerSnapBurst {
+  display: inline;
+}
+
+.character[data-activity="hacker-restore"][data-snap="true"] .eyesOpen {
+  display: none;
+}
+
+.character[data-activity="hacker-restore"][data-snap="true"] .eyesHappy {
   display: inline;
 }
 
@@ -960,11 +1261,20 @@
 }
 
 .character[data-state="sleeping"] .gamerBodyOrigin {
-  transform: translateY(23px) scale(1.03, 0.96);
+  transform: translateY(10px) scale(1.03, 0.96);
 }
 
-.character[data-state="sleeping"] .owlBodyOrigin {
-  transform: translateY(3px);
+.character[data-mascot-id="default-otter"][data-state="sleeping"] .otterMainPose {
+  display: none;
+}
+
+.character[data-mascot-id="default-otter"][data-state="sleeping"] .otterSleepPose {
+  display: inline;
+}
+
+.otterSleepBody {
+  transform-box: view-box;
+  transform-origin: 60px 131px;
 }
 
 .character[data-state="sleeping"] .limeBodyOrigin {
@@ -985,11 +1295,11 @@
 }
 
 .character[data-state="sitting"] .gamerBodyOrigin {
-  transform: translateY(25px);
+  transform: translateY(11px);
 }
 
-.character[data-state="sitting"] .owlBodyOrigin {
-  transform: translateY(10px);
+.character[data-state="sitting"] .defaultOtterBodyOrigin {
+  transform: translateY(11px);
 }
 
 .character[data-state="sitting"] .limeBodyOrigin {
@@ -1013,7 +1323,7 @@
   clip-path: inset(-30px -30px 10px -30px);
 }
 
-.character[data-state="peeking"] .stageClipOwl,
+.character[data-state="peeking"] .stageClipDefaultOtter,
 .character[data-state="peeking"] .stageClipLime,
 .character[data-state="peeking"] .stageClipEmerald,
 .character[data-state="peeking"] .stageClipHacker {
@@ -1035,8 +1345,8 @@
   transform: translateY(88px);
 }
 
-.character[data-state="peeking"] .owlBodyOrigin {
-  transform: translateY(38px);
+.character[data-state="peeking"] .defaultOtterBodyOrigin {
+  transform: translateY(58px);
 }
 
 .character[data-state="peeking"] .limeBodyOrigin {
@@ -1062,27 +1372,6 @@
 
 .character[data-state="jumping"] .legRight {
   transform: translate(2px, -6px) rotate(-18deg);
-}
-
-/* Owl spread-wing flight & happy one-foot wave */
-.character[data-mascot-id="owl"][data-state="jumping"] .armLeft {
-  transform: rotate(var(--arm-l-rot, -12deg));
-}
-
-.character[data-mascot-id="owl"][data-state="jumping"] .armRight {
-  transform: rotate(var(--arm-r-rot, 12deg));
-}
-
-.character[data-mascot-id="owl"][data-state="celebrating"] .armLeft {
-  transform: rotate(-16deg);
-}
-
-.character[data-mascot-id="owl"][data-state="celebrating"] .armRight {
-  transform: rotate(16deg);
-}
-
-.character[data-mascot-id="owl"][data-state="waving"] .legRight {
-  transform: translate(4px, -7px) rotate(-26deg);
 }
 
 /* Celebrating & Surprised Limb Poses */
@@ -1125,14 +1414,16 @@
       [data-activity="jobseeker-nod"],
       [data-activity="creator-groove"],
       [data-activity="creator-film-pan"],
-      [data-activity="owl-idle"],
-      [data-activity="owl-read"],
-      [data-activity="owl-hoot"],
+      [data-activity="otter-idle"],
+      [data-activity="otter-look"],
+      [data-activity="otter-hop"],
       [data-activity="robot-disguised"],
       [data-activity="robot-peek"],
       [data-activity="robot-reveal"],
+      [data-activity="robot-fold"],
       [data-activity="hacker-laptop"],
-      [data-activity="hacker-hacking"]
+      [data-activity="hacker-hacking"],
+      [data-activity="hacker-remote"]
     )
     .rigBody {
     animation: mascotIdleBreathe 3.4s ease-in-out infinite;
@@ -1185,7 +1476,9 @@
     animation: mascotSparkPop 560ms ease-in-out infinite;
   }
 
-  .layer[data-paused="false"] .character[data-activity="hacker-hacking"] .hackerSparks {
+  .layer[data-paused="false"]
+    .character:is([data-activity="hacker-hacking"], [data-activity="hacker-remote"])
+    .hackerSparks {
     animation: mascotSparkPop 420ms ease-in-out infinite;
   }
 
@@ -1201,6 +1494,14 @@
 
   .layer[data-paused="false"] .character[data-activity="hacker-cube"] .hackerCubeGroup {
     animation: mascotFloatNote 850ms ease-in-out infinite alternate;
+  }
+
+  .layer[data-paused="false"]
+    .character[data-activity="hacker-restore"][data-snap="true"]
+    .hackerSnapBurst {
+    transform-box: view-box;
+    transform-origin: 107px 110px;
+    animation: mascotSnapBurstPop 620ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
   }
 
   .layer[data-paused="false"]
@@ -1229,9 +1530,10 @@
     .character:is(
       [data-state="sitting"],
       [data-activity="hacker-laptop"],
-      [data-activity="hacker-hacking"]
+      [data-activity="hacker-hacking"],
+      [data-activity="hacker-remote"]
     )
-    :is(.dangleLeftPod, .dangleLeftOwl, .dangleLeftLime, .dangleLeftHacker) {
+    :is(.dangleLeftPod, .dangleLeftOtter, .dangleLeftLime, .dangleLeftHacker) {
     animation: mascotLegDangle 1.6s ease-in-out infinite alternate;
   }
 
@@ -1239,9 +1541,10 @@
     .character:is(
       [data-state="sitting"],
       [data-activity="hacker-laptop"],
-      [data-activity="hacker-hacking"]
+      [data-activity="hacker-hacking"],
+      [data-activity="hacker-remote"]
     )
-    :is(.dangleRightPod, .dangleRightOwl, .dangleRightLime, .dangleRightHacker) {
+    :is(.dangleRightPod, .dangleRightOtter, .dangleRightLime, .dangleRightHacker) {
     animation: mascotLegDangle 1.6s ease-in-out 0.8s infinite alternate;
   }
 
@@ -1251,6 +1554,21 @@
 
   .layer[data-paused="false"] .character[data-state="sleeping"] .zLarge {
     animation: mascotSleepFloat 2.8s ease-in-out 0.9s infinite;
+  }
+
+  .layer[data-paused="false"] .character[data-state="sleeping"] .otterSleepBody {
+    animation: mascotSleepBreathe 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes mascotSleepBreathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+
+  50% {
+    transform: scale(1.018, 0.97);
   }
 }
 
@@ -1537,5 +1855,20 @@
   40%,
   65% {
     transform: translate(-3px, 2px);
+  }
+}
+
+@keyframes mascotSnapBurstPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
   }
 }

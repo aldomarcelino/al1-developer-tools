@@ -6,18 +6,17 @@ import { useMascotAnimation } from "./use-mascot-animation";
 import type {
   ArtistDoodle,
   DoodleShapeKind,
+  HeroShapeId,
   MascotEnvironmentSnapshot,
   MascotId,
   MascotInstanceId,
 } from "./types";
 
-const DOODLE_PATHS: Record<DoodleShapeKind, string> = {
-  star: "M0 -11 L2.8 -3.2 L11 0 L2.8 3.2 L0 11 L-2.8 3.2 L-11 0 L-2.8 -3.2 Z",
-  circle:
-    "M-9 0 A9 9 0 1 0 9 0 A9 9 0 1 0 -9 0 M-4.2 0 A4.2 4.2 0 1 0 4.2 0 A4.2 4.2 0 1 0 -4.2 0",
-  wave: "M-12 3 Q-6 -7 0 0 T12 -2 M-7 7 L-5 5 M6 -8 L8 -6",
-  burst:
-    "M0 -10 V-5 M0 5 V10 M-10 0 H-5 M5 0 H10 M-7 -7 L-3.5 -3.5 M3.5 3.5 L7 7 M7 -7 L3.5 -3.5 M-3.5 3.5 L-7 7",
+const MATRIX_TEXT_BY_KIND: Partial<Record<DoodleShapeKind, string>> = {
+  "bit-0": "0",
+  "bit-1": "1",
+  "bit-01": "01",
+  "bit-10": "10",
 };
 
 function applyDoodlesToDom(
@@ -29,26 +28,22 @@ function applyDoodlesToDom(
   const slots = container.children;
   for (let i = 0; i < slots.length; i++) {
     const group = slots[i] as SVGGElement;
-    const path = group.firstElementChild as SVGPathElement | null;
+    const textEl = group.firstElementChild as SVGTextElement | null;
     const doodle = visible ? doodles[i] : undefined;
-    if (!doodle || !path) {
+    if (!doodle || !textEl) {
       group.style.opacity = "0";
       continue;
     }
     group.setAttribute(
       "transform",
-      `translate(${doodle.x.toFixed(1)}, ${doodle.y.toFixed(1)}) rotate(${doodle.rotationDeg.toFixed(1)}) scale(${doodle.scale.toFixed(2)})`
+      `translate(${doodle.x.toFixed(1)}, ${doodle.y.toFixed(1)}) scale(${doodle.scale.toFixed(2)})`
     );
     group.style.opacity = doodle.opacity.toFixed(3);
-    if (path.getAttribute("data-kind") !== doodle.kind) {
-      path.setAttribute("data-kind", doodle.kind);
-      path.setAttribute("d", DOODLE_PATHS[doodle.kind]);
+    const glyph = MATRIX_TEXT_BY_KIND[doodle.kind] ?? "1";
+    if (textEl.textContent !== glyph) {
+      textEl.textContent = glyph;
     }
-    path.setAttribute("stroke", doodle.color);
-    const dashTotal = 90;
-    const dashOffset = dashTotal * (1 - doodle.drawProgress);
-    path.style.strokeDasharray = `${dashTotal}`;
-    path.style.strokeDashoffset = `${dashOffset.toFixed(1)}`;
+    textEl.setAttribute("fill", doodle.color);
   }
 }
 
@@ -104,26 +99,27 @@ export function useMascotMovement({
         applyMascotFrameToDom(el, actor, env.tier);
       }
     }
-    applyDoodlesToDom(
-      doodleGroupRef.current,
-      engine.getDoodles(),
-      !hidden && !paused && !reducedMotion
-    );
+    const visible = !hidden && !paused && !reducedMotion;
+    applyDoodlesToDom(doodleGroupRef.current, engine.getDoodles(), visible);
 
-    const capsuleEl = homeElRef.current?.querySelector<HTMLElement>(
-      '[data-mascot-shape="capsule"]'
-    );
-    if (capsuleEl) {
-      const capsuleState =
-        hidden || paused || reducedMotion ? "idle" : engine.getHeroCapsuleState();
-      const nextHacking = capsuleState === "hacking" ? "true" : "false";
-      const nextHacked = capsuleState === "off" ? "true" : "false";
-      if (capsuleEl.dataset.hacking !== nextHacking) {
-        capsuleEl.dataset.hacking = nextHacking;
-      }
-      if (capsuleEl.dataset.hacked !== nextHacked) {
-        capsuleEl.dataset.hacked = nextHacked;
-      }
+    const shapeEls =
+      homeElRef.current?.querySelectorAll<HTMLElement>("[data-mascot-shape]");
+    if (shapeEls && shapeEls.length > 0) {
+      const shapeStates = engine.getHeroShapeStates();
+      const inactive = !visible;
+      shapeEls.forEach((shapeEl) => {
+        const shapeId = shapeEl.dataset.mascotShape as HeroShapeId | undefined;
+        const shapeState =
+          inactive || !shapeId ? "idle" : (shapeStates[shapeId] ?? "idle");
+        const nextHacking = shapeState === "hacking" ? "true" : "false";
+        const nextHacked = shapeState === "hacked" ? "true" : "false";
+        if (shapeEl.dataset.hacking !== nextHacking) {
+          shapeEl.dataset.hacking = nextHacking;
+        }
+        if (shapeEl.dataset.hacked !== nextHacked) {
+          shapeEl.dataset.hacked = nextHacked;
+        }
+      });
     }
 
     const iconEls =

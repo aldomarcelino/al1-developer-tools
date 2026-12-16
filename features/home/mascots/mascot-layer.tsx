@@ -131,30 +131,15 @@ export function MascotLayer() {
           focusable="false"
         >
           <g ref={doodleGroupRef}>
-            <g className={styles.doodleSlot} style={{ opacity: 0 }}>
-              <path
-                fill="none"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-            <g className={styles.doodleSlot} style={{ opacity: 0 }}>
-              <path
-                fill="none"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-            <g className={styles.doodleSlot} style={{ opacity: 0 }}>
-              <path
-                fill="none"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((slot) => (
+              <g key={slot} className={styles.doodleSlot} style={{ opacity: 0 }}>
+                <text
+                  className={styles.matrixBit}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                />
+              </g>
+            ))}
           </g>
         </svg>
       )}

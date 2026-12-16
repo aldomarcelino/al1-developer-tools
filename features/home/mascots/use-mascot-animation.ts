@@ -33,6 +33,16 @@ export function applyMascotFrameToDom(
     el.dataset.activity = actor.activity;
   }
 
+  const snapping =
+    actor.activity === "hacker-restore" &&
+    actor.activityElapsedMs >= 950 &&
+    actor.activityElapsedMs < 1600
+      ? "true"
+      : "false";
+  if (el.dataset.snap !== snapping) {
+    el.dataset.snap = snapping;
+  }
+
   const blinking =
     actor.blinkActiveMs > 0 || actor.animation === "blinking" ? "true" : "false";
   if (el.dataset.blink !== blinking) {
@@ -56,7 +66,7 @@ export function applyMascotFrameToDom(
     actor.activity === "thinker-read"
       ? Math.sin(actor.activityPhase * 0.75) * 2.1
       : actor.activity === "jobseeker-review-cv"
-        ? -2.1
+        ? 2.1
         : actor.direction * 1.8 + actor.lookX * 3.4;
   const faceLeadY =
     actor.activity === "thinker-read" ||
@@ -119,9 +129,13 @@ export function applyMascotFrameToDom(
     const sinB = -sinA;
     const cosB = -cosA;
 
-    if (actor.characterId === "emerald-athlete") {
-      // Articulated 2-segment Jobseeker gait: faces direction of travel, bends knees on swing,
-      // stabilizes left CV-clipboard arm, and swings right arm in brisk opposition.
+    if (
+      actor.characterId === "emerald-athlete" ||
+      actor.characterId === "default-otter"
+    ) {
+      // Articulated 2-segment Otter gait: faces direction of travel, bends knees on swing,
+      // and swings arms smoothly (or stabilizes briefcase/CV for Jobseeker).
+      const isJobseeker = actor.characterId === "emerald-athlete";
       const hipAmp = isRun ? 28 : 19;
       const kneeSwingAmp = isRun ? 42 : 25;
       const kneeTrailAmp = isRun ? 14 : 6;
@@ -138,8 +152,10 @@ export function applyMascotFrameToDom(
       const footBack = Math.max(0, cosB) * 10 - Math.max(0, sinB) * 9;
 
       const bobY = -(1 - Math.abs(sinA)) * (isRun ? 3.4 : 1.9);
-      const armLRot = 12 + sinA * (isRun ? 6 : 3.5);
-      const armRRot = -10 * actor.direction + sinA * (isRun ? 26 : 16) * actor.direction;
+      const armLRot = isJobseeker ? 4 + sinA * (isRun ? 8 : 5) : sinB * (isRun ? 20 : 11);
+      const armRRot = isJobseeker
+        ? -6 * actor.direction + sinA * (isRun ? 14 : 9) * actor.direction
+        : sinA * (isRun ? 20 : 11);
       const sproutRot =
         Math.sin(theta - Math.PI * 0.45) * (isRun ? 7.5 : 4.5) -
         actor.direction * (isRun ? 6 : 3);
@@ -155,32 +171,13 @@ export function applyMascotFrameToDom(
       el.style.setProperty("--arm-l-rot", `${armLRot.toFixed(1)}deg`);
       el.style.setProperty("--arm-r-rot", `${armRRot.toFixed(1)}deg`);
       el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
-    } else if (actor.characterId === "owl") {
-      // Cute owl waddle walk: alternating bird feet, soft wing balance, and playful bob
-      const stepAmp = isRun ? 24 : 16;
-      const liftAmp = isRun ? 5.2 : 3.2;
-      const bobY = -Math.abs(sinA) * (isRun ? 3.2 : 1.8);
-      const wingL = -10 + sinA * (isRun ? 24 : 12);
-      const wingR = 10 - sinA * (isRun ? 24 : 12);
-      const sproutRot = Math.sin(theta - 0.5) * 5.5 - actor.direction * 3;
-
-      el.style.setProperty("--stride-dir", String(actor.direction));
-      el.style.setProperty("--bob-y", `${bobY.toFixed(2)}px`);
-      el.style.setProperty("--leg-l-x", `${(sinA * 2.8 * actor.direction).toFixed(2)}px`);
-      el.style.setProperty("--leg-l-y", `${(Math.max(0, cosA) * -liftAmp).toFixed(2)}px`);
-      el.style.setProperty("--leg-l-rot", `${(-sinA * stepAmp).toFixed(1)}deg`);
-      el.style.setProperty("--leg-r-x", `${(sinB * 2.8 * actor.direction).toFixed(2)}px`);
-      el.style.setProperty("--leg-r-y", `${(Math.max(0, cosB) * -liftAmp).toFixed(2)}px`);
-      el.style.setProperty("--leg-r-rot", `${(-sinB * stepAmp).toFixed(1)}deg`);
-      el.style.setProperty("--arm-l-rot", `${wingL.toFixed(1)}deg`);
-      el.style.setProperty("--arm-r-rot", `${wingR.toFixed(1)}deg`);
-      el.style.setProperty("--sprout-rot", `${sproutRot.toFixed(1)}deg`);
     } else {
-      const strideAmpX = (isRun ? 5.8 : 3.8) * actor.direction;
-      const liftAmpY = isRun ? 6.4 : 3.8;
-      const legRotAmp = (isRun ? 25 : 16) * actor.direction;
-      const armRotAmp = isRun ? 28 : 15;
-      const bobY = -Math.abs(sinA) * (isRun ? 4 : 2.2);
+      const isScholar = actor.characterId === "lime-thinker";
+      const strideAmpX = (isRun ? 5.8 : isScholar ? 3.2 : 3.8) * actor.direction;
+      const liftAmpY = isRun ? 6.4 : isScholar ? 3.1 : 3.8;
+      const legRotAmp = (isRun ? 25 : isScholar ? 12 : 16) * actor.direction;
+      const armRotAmp = isScholar ? (isRun ? 10 : 5) : isRun ? 28 : 15;
+      const bobY = -Math.abs(sinA) * (isRun ? 4 : isScholar ? 1.5 : 2.2);
       const sproutRot =
         Math.sin(theta - Math.PI * 0.45) * (isRun ? 8.5 : 5) -
         actor.direction * (isRun ? 6.5 : 3.5);
@@ -231,8 +228,8 @@ export function applyMascotFrameToDom(
       }
       case "jobseeker-review-cv": {
         const scan = Math.sin(ph * 0.75);
-        armLRot = 36 + scan * 10;
-        armRRot = -16 + scan * 6;
+        armLRot = -2 + scan * 3;
+        armRRot = -10 + scan * 7;
         sproutRot = scan * 4;
         break;
       }
@@ -275,30 +272,49 @@ export function applyMascotFrameToDom(
       }
       case "robot-peek": {
         const twitch = Math.sin(ph * 1.8);
+        const servoBuzz = Math.sin(ph * 9);
+        bobY = servoBuzz * 0.65;
         sproutRot = twitch * 14;
         break;
       }
       case "robot-reveal": {
-        const bounce = Math.sin(ph * 1.4);
-        bobY = -Math.abs(bounce) * 1.6;
-        armLRot = 18 + bounce * 14;
-        armRRot = -18 - bounce * 14;
-        sproutRot = bounce * 9;
+        const elapsed = actor.activityElapsedMs;
+        if (elapsed < 220) {
+          bobY = -2.6 * Math.sin((elapsed / 220) * Math.PI);
+          armLRot = -24;
+          armRRot = 24;
+        } else {
+          const bounce = Math.sin(ph * 1.4);
+          bobY = -Math.abs(bounce) * 1.6;
+          armLRot = 18 + bounce * 14;
+          armRRot = -18 - bounce * 14;
+          sproutRot = bounce * 9;
+        }
         break;
       }
-      case "owl-idle":
-      case "owl-hoot": {
-        const hoot = Math.sin(ph * 0.9);
-        bobY = -Math.abs(hoot) * 1.1;
-        armLRot = hoot * 6;
-        armRRot = -hoot * 6;
-        sproutRot = hoot * 4 + actor.lookX * 3.5;
+      case "robot-fold": {
+        const tuck = Math.min(1, actor.activityElapsedMs / 450);
+        bobY = Math.sin(ph * 7) * 0.65 * (1 - tuck) + tuck * 1.4;
+        armLRot = tuck * 26;
+        armRRot = -tuck * 26;
+        sproutRot = 0;
         break;
       }
-      case "owl-read": {
-        const scan = Math.sin(ph * 0.8);
-        bobY = Math.abs(scan) * 0.9;
-        sproutRot = scan * 3.5;
+      case "otter-idle":
+      case "otter-look": {
+        const wag = Math.sin(ph * 0.9);
+        bobY = -Math.abs(wag) * 1.1;
+        armLRot = wag * 5;
+        armRRot = -wag * 5;
+        sproutRot = wag * 5.5 + actor.lookX * 3.5;
+        break;
+      }
+      case "otter-hop": {
+        const hop = Math.abs(Math.sin(ph * 1.7));
+        bobY = -hop * 6.5;
+        armLRot = 12 + hop * 18;
+        armRRot = -12 - hop * 18;
+        sproutRot = Math.sin(ph * 1.7) * 7;
         break;
       }
       case "thinker-adjust-glasses": {
@@ -325,7 +341,8 @@ export function applyMascotFrameToDom(
         sproutRot = typeOsc * 3;
         break;
       }
-      case "hacker-hacking": {
+      case "hacker-hacking":
+      case "hacker-remote": {
         const surge = Math.sin(ph * 2.2);
         bobY = -Math.abs(surge) * 1.8;
         armLRot = surge * 11;
@@ -343,6 +360,32 @@ export function applyMascotFrameToDom(
         armRRot = 18 + Math.sin(ph) * 6;
         armLRot = -22 + Math.cos(ph) * 8;
         sproutRot = Math.sin(ph * 0.9) * 5;
+        break;
+      }
+      case "hacker-restore": {
+        const tMs = actor.activityElapsedMs;
+        if (tMs < 950) {
+          // Plot twist: Shadow raises his right arm wearing the Gold Infinity Gauntlet!
+          const flex = Math.sin(ph * 1.4);
+          bobY = 1.2;
+          armLRot = 18;
+          armRRot = -126 + flex * 6;
+          sproutRot = -4 + flex * 4;
+        } else if (tMs < 1600) {
+          // THE THANOS SNAP! Crisp finger-snap flick + playful hop
+          const snapT = (tMs - 950) / 650;
+          bobY = -5.5 * Math.sin(snapT * Math.PI);
+          armLRot = 26;
+          armRRot = snapT < 0.35 ? -104 : -138;
+          sproutRot = -8;
+        } else {
+          // Smug happy pose lowering the Gauntlet before going back to laptop
+          const nod = Math.sin(ph * 1.5);
+          bobY = -Math.abs(nod) * 1.6;
+          armLRot = 14;
+          armRRot = -78 + nod * 8;
+          sproutRot = nod * 4;
+        }
         break;
       }
       default:
@@ -370,15 +413,6 @@ export function applyMascotFrameToDom(
     el.style.setProperty("--arm-l-rot", "0deg");
     el.style.setProperty("--arm-r-rot", "0deg");
     el.style.setProperty("--sprout-rot", `${(actor.lookX * 3.5).toFixed(1)}deg`);
-    if (actor.characterId === "owl") {
-      el.style.setProperty("--stride-dir", String(actor.direction));
-      if (actor.animation === "jumping" && actor.jump) {
-        const flap =
-          Math.sin((actor.jump.elapsedMs / actor.jump.durationMs) * Math.PI * 5) * 24;
-        el.style.setProperty("--arm-l-rot", `${(-12 + flap).toFixed(1)}deg`);
-        el.style.setProperty("--arm-r-rot", `${(12 - flap).toFixed(1)}deg`);
-      }
-    }
   }
 }
 

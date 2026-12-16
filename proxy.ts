@@ -5,11 +5,13 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
   const latexRuntime = request.nextUrl.pathname === "/tools/latex-editor/runtime";
   const videoRuntime = request.nextUrl.pathname === "/tools/video-studio/runtime";
+  const apiClient = request.nextUrl.pathname === "/tools/api-client";
   const policy = contentSecurityPolicy(
     nonce,
     process.env.NODE_ENV === "development",
     latexRuntime,
-    videoRuntime
+    videoRuntime,
+    apiClient
   );
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-ramupod-latex-runtime");

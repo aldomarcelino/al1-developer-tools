@@ -1,0 +1,658 @@
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 24px;
+  min-width: 0;
+}
+
+.workspaceFocus {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 14px 20px;
+  background: var(--bg);
+  overflow: hidden;
+  gap: 12px;
+}
+
+.workspaceFocus .subtitle {
+  display: none;
+}
+
+.workspaceFocus .topRow {
+  align-items: center;
+}
+
+.workspaceFocus .splitGrid {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspaceFocus .panel {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.workspaceFocus .responseCodeBox,
+.workspaceFocus .rawPre {
+  max-height: none;
+  flex: 1 1 0%;
+  min-height: 240px;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.headingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.utilityBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Request Bar */
+.requestBarCard {
+  background: var(--surface);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.requestBarRow {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.methodSelect {
+  min-width: 0;
+}
+
+.urlInput {
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+}
+
+.requestBarFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modeControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modeLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.shortcutHint {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: var(--font-code);
+}
+
+.proxyBadgeMuted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+/* History Collapsible Strip */
+.historyPanel {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.historyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.historyTitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.historyPrivacyNote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+}
+
+.historyRowBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.historyRowBtn:hover .historyUrl {
+  text-decoration: underline;
+}
+
+.historyUrl {
+  flex: 1 1 0%;
+  min-width: 0;
+  font-family: var(--font-code);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historyTime {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Main Split Grid */
+.splitGrid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: clamp(280px, calc(100dvh - 350px), 400px);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Key-Value Editor */
+.kvStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kvRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.kvActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.suggestionBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.suggestionLabel {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.suggestionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.suggestionChip:hover {
+  background: var(--control-hover-bg);
+  border-color: var(--outline);
+}
+
+/* Body & Auth Editors */
+.bodyToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bodyTextarea {
+  min-height: 180px;
+  font-family: var(--font-code);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.authStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.authGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.secretFieldWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.helperText {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Method & Status Badges (strictly using Ramupod tokens) */
+.methodBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 2px 7px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.methodGet {
+  background: var(--success-bg);
+  color: var(--text);
+  border-color: var(--success-border);
+}
+
+.methodPost {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.methodPut,
+.methodPatch {
+  background: var(--warning-bg);
+  color: var(--text);
+  border-color: var(--warning-border);
+}
+
+.methodDelete {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: var(--error-border);
+}
+
+.methodOther {
+  background: var(--info-bg);
+  color: var(--text);
+  border-color: var(--info-border);
+}
+
+/* Response Viewer */
+.responseMetaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status2xx {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.status3xx {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--text);
+}
+
+.status4xx {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--accent-orange);
+}
+
+.status5xx {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.responseToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.responseCodeBox {
+  flex: 1 1 0%;
+  min-height: 240px;
+  max-height: 480px;
+  overflow: auto;
+}
+
+.rawPre {
+  flex: 1 1 0%;
+  min-height: 240px;
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow: auto;
+  max-height: 480px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.headersTableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+}
+
+.headersTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.headersTable th,
+.headersTable td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.headersTable th {
+  font-family: var(--font-code);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-inset);
+  white-space: nowrap;
+}
+
+.headersTable td {
+  font-family: var(--font-code);
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.headersTable tr:last-child th,
+.headersTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px 18px;
+  border-radius: var(--radius-control);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-inset);
+}
+
+.emptyStateTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.emptyStateBody {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sampleBtnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loadingBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-inset);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.modalBodyStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modalFooterRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    min-height: auto;
+  }
+
+  .splitGrid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .workspaceFocus {
+    overflow-y: auto;
+  }
+
+  .workspaceFocus .splitGrid {
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+
+  .workspaceFocus .panel {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .requestBarRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kvRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .kvValueCell {
+    grid-column: 2 / 4;
+  }
+
+  .authGrid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel,
+  .requestBarCard {
+    padding: 14px;
+  }
+}

@@ -42,7 +42,10 @@ export function calculateFinancingSummary(
   const down = Math.max(0, Math.min(purchasePrice, plan.downPayment));
   const principal = Math.max(0, purchasePrice - down);
   const months = Math.max(1, Math.round(plan.durationMonths));
-  const fees = Math.max(0, plan.adminFee) + Math.max(0, plan.serviceFee) + Math.max(0, plan.insuranceFee);
+  const fees =
+    Math.max(0, plan.adminFee) +
+    Math.max(0, plan.serviceFee) +
+    Math.max(0, plan.insuranceFee);
   const balloon = Math.max(0, plan.balloonPayment);
 
   let monthlyPayment = 0;
@@ -137,7 +140,10 @@ function itemCostInMonth(item: CostItem, month: number, totalMonths: number): nu
   }
 }
 
-export function calculateRealCost(scenario: CostScenario): CalculationResult {
+export function calculateRealCost(
+  scenario: CostScenario,
+  savingsWarningInsufficient?: string
+): CalculationResult {
   const purchasePrice = Math.max(0, scenario.purchasePrice);
   const durationMonths = Math.max(1, Math.round(scenario.durationMonths));
   const resaleRecovery = Math.max(0, scenario.resaleValue);
@@ -162,12 +168,15 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
   let energySummary: CalculationResult["energySummary"];
   if (scenario.energy.enabled) {
     const activeKwhDay =
-      (Math.max(0, scenario.energy.watts) / 1000) * Math.max(0, scenario.energy.hoursPerDay);
+      (Math.max(0, scenario.energy.watts) / 1000) *
+      Math.max(0, scenario.energy.hoursPerDay);
     const standbyHours = Math.max(0, 24 - Math.max(0, scenario.energy.hoursPerDay));
-    const standbyKwhDay = (Math.max(0, scenario.energy.standbyWatts) / 1000) * standbyHours;
+    const standbyKwhDay =
+      (Math.max(0, scenario.energy.standbyWatts) / 1000) * standbyHours;
     const dailyKwh = activeKwhDay + standbyKwhDay;
     const daysPerMonth = Math.max(0, Math.min(31, scenario.energy.daysPerMonth));
-    energyMonthlyCost = dailyKwh * daysPerMonth * Math.max(0, scenario.energy.pricePerKwh);
+    energyMonthlyCost =
+      dailyKwh * daysPerMonth * Math.max(0, scenario.energy.pricePerKwh);
     energySummary = {
       dailyKwh,
       monthlyCost: energyMonthlyCost,
@@ -181,10 +190,12 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
   let transportMonthlyFuel = 0;
   let transportSummary: CalculationResult["transportSummary"];
   if (scenario.transport.enabled) {
-    const tripsPerMonth = Math.max(0, scenario.transport.tripsPerWeek) * (WEEKS_PER_YEAR / MONTHS_PER_YEAR);
+    const tripsPerMonth =
+      Math.max(0, scenario.transport.tripsPerWeek) * (WEEKS_PER_YEAR / MONTHS_PER_YEAR);
     const monthlyKm = Math.max(0, scenario.transport.distancePerTripKm) * tripsPerMonth;
     const eff = Math.max(0.01, scenario.transport.fuelEfficiencyKmPerUnit);
-    transportMonthlyFuel = (monthlyKm / eff) * Math.max(0, scenario.transport.fuelPricePerUnit);
+    transportMonthlyFuel =
+      (monthlyKm / eff) * Math.max(0, scenario.transport.fuelPricePerUnit);
     categoryTotals.consumables += transportMonthlyFuel * durationMonths;
 
     const totalMonthlyTransport =
@@ -206,7 +217,8 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
   // Build month-by-month cumulative cash flows
   const cumulativeTimeline: CalculationResult["cumulativeTimeline"] = [];
   let runningGross = scenario.financing.enabled
-    ? Math.min(purchasePrice, Math.max(0, scenario.financing.downPayment)) + financing.totalFees
+    ? Math.min(purchasePrice, Math.max(0, scenario.financing.downPayment)) +
+      financing.totalFees
     : purchasePrice;
 
   for (let m = 1; m <= durationMonths; m++) {
@@ -228,12 +240,14 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
       else if (item.category === "energy") categoryTotals.energy += c;
       else if (item.category === "consumables") categoryTotals.consumables += c;
       else if (item.category === "subscription") categoryTotals.subscriptions += c;
-      else if (item.category === "financing") categoryTotals.financingFeesAndInterest += c;
+      else if (item.category === "financing")
+        categoryTotals.financingFeesAndInterest += c;
       else categoryTotals.other += c;
     }
 
     runningGross += monthExpenses;
-    const netAtMonth = m === durationMonths ? runningGross - resaleRecovery : runningGross;
+    const netAtMonth =
+      m === durationMonths ? runningGross - resaleRecovery : runningGross;
     cumulativeTimeline.push({
       month: m,
       cumulativeGross: runningGross,
@@ -254,7 +268,8 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
   const grossSpending = purchasePrice + totalAdditionalExpenses;
   const netOwnershipCost = grossSpending - resaleRecovery;
   const additionalNetCost = netOwnershipCost - purchasePrice;
-  const additionalCostPercent = purchasePrice > 0 ? (additionalNetCost / purchasePrice) * 100 : 0;
+  const additionalCostPercent =
+    purchasePrice > 0 ? (additionalNetCost / purchasePrice) * 100 : 0;
 
   const years = durationMonths / MONTHS_PER_YEAR;
   const monthlyEquivalent = netOwnershipCost / durationMonths;
@@ -274,12 +289,18 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
   let savingsWarning: string | undefined;
 
   const inc = scenario.income;
-  if (inc.takeHomeIncome > 0 && inc.workingDaysPerWeek > 0 && inc.workingHoursPerDay > 0) {
+  if (
+    inc.takeHomeIncome > 0 &&
+    inc.workingDaysPerWeek > 0 &&
+    inc.workingHoursPerDay > 0
+  ) {
     const annualHours = inc.workingDaysPerWeek * inc.workingHoursPerDay * WEEKS_PER_YEAR;
     let annualIncome = 0;
     if (inc.incomeFrequency === "hourly") annualIncome = inc.takeHomeIncome * annualHours;
-    else if (inc.incomeFrequency === "weekly") annualIncome = inc.takeHomeIncome * WEEKS_PER_YEAR;
-    else if (inc.incomeFrequency === "monthly") annualIncome = inc.takeHomeIncome * MONTHS_PER_YEAR;
+    else if (inc.incomeFrequency === "weekly")
+      annualIncome = inc.takeHomeIncome * WEEKS_PER_YEAR;
+    else if (inc.incomeFrequency === "monthly")
+      annualIncome = inc.takeHomeIncome * MONTHS_PER_YEAR;
     else annualIncome = inc.takeHomeIncome;
 
     const monthlyIncome = annualIncome / MONTHS_PER_YEAR;
@@ -293,7 +314,8 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
       percentOfMonthlyIncome = (netOwnershipCost / monthlyIncome) * 100;
     }
 
-    const availableMonthlySavings = monthlyIncome - Math.max(0, inc.monthlyEssentialExpenses);
+    const availableMonthlySavings =
+      monthlyIncome - Math.max(0, inc.monthlyEssentialExpenses);
     const remainingToSave = Math.max(0, purchasePrice - Math.max(0, inc.existingSavings));
     const allocated =
       inc.monthlySavingsAllocation > 0
@@ -302,6 +324,7 @@ export function calculateRealCost(scenario: CostScenario): CalculationResult {
 
     if (availableMonthlySavings <= 0) {
       savingsWarning =
+        savingsWarningInsufficient ??
         "Monthly essential expenses equal or exceed take-home income, so a savings timeline cannot be projected.";
     } else if (allocated > 0) {
       monthsToSave = remainingToSave / allocated;
@@ -395,7 +418,8 @@ export function calculateBuyVsRentVsSubscribe(input: BuyRentSubInput): {
         ? m * (WEEKS_PER_YEAR / MONTHS_PER_YEAR)
         : m;
   const nonRefundableDeposit =
-    Math.max(0, input.rentDeposit) * (1 - Math.max(0, Math.min(100, input.rentDepositRefundablePct)) / 100);
+    Math.max(0, input.rentDeposit) *
+    (1 - Math.max(0, Math.min(100, input.rentDepositRefundablePct)) / 100);
   const refundableDepositHeld = Math.max(0, input.rentDeposit) - nonRefundableDeposit;
   const rentTotal =
     Math.max(0, input.rentPricePerPeriod) * periods +
@@ -407,7 +431,8 @@ export function calculateBuyVsRentVsSubscribe(input: BuyRentSubInput): {
   for (let month = 1; month <= m; month++) {
     const yr = Math.floor((month - 1) / MONTHS_PER_YEAR);
     subTotal +=
-      Math.max(0, input.subMonthlyPrice) * Math.pow(1 + Math.max(0, input.subAnnualIncreasePct) / 100, yr);
+      Math.max(0, input.subMonthlyPrice) *
+      Math.pow(1 + Math.max(0, input.subAnnualIncreasePct) / 100, yr);
   }
 
   return {
@@ -424,7 +449,10 @@ export function calculateBuyVsRentVsSubscribe(input: BuyRentSubInput): {
       totalPermanentCost: rentTotal,
       monthlyEquivalent: rentTotal / m,
       costPerUse: totalUses > 0 ? rentTotal / totalUses : null,
-      upfrontCash: Math.max(0, input.rentSetupFee) + Math.max(0, input.rentDeposit) + Math.max(0, input.rentPricePerPeriod),
+      upfrontCash:
+        Math.max(0, input.rentSetupFee) +
+        Math.max(0, input.rentDeposit) +
+        Math.max(0, input.rentPricePerPeriod),
       refundableDepositHeld,
     },
     subscribe: {
@@ -446,6 +474,13 @@ export interface BreakEvenResult {
   series: Array<{ useCount: number; costA: number; costB: number }>;
 }
 
+export interface BreakEvenReasonTemplates {
+  identical: string;
+  parallelLines: string;
+  cheaperFromZero: string;
+  beyondHorizon: string;
+}
+
 export function calculateLinearBreakEven(params: {
   fixedCostA: number;
   variablePerUseA: number;
@@ -453,8 +488,12 @@ export function calculateLinearBreakEven(params: {
   variablePerUseB: number;
   usesPerMonth: number;
   maxMonths: number;
+  reasons?: BreakEvenReasonTemplates;
 }): BreakEvenResult {
-  const maxUses = Math.max(10, Math.round(Math.max(1, params.usesPerMonth) * Math.max(1, params.maxMonths)));
+  const maxUses = Math.max(
+    10,
+    Math.round(Math.max(1, params.usesPerMonth) * Math.max(1, params.maxMonths))
+  );
   const step = Math.max(1, Math.floor(maxUses / 12));
 
   const series: BreakEvenResult["series"] = [];
@@ -476,8 +515,10 @@ export function calculateLinearBreakEven(params: {
       breakEvenMonths: null,
       reason:
         Math.abs(fixedDiff) < 1e-9
-          ? "Both options have identical fixed and per-use costs."
-          : "Both options have identical variable cost per use, so their cost lines never cross.",
+          ? (params.reasons?.identical ??
+            "Both options have identical fixed and per-use costs.")
+          : (params.reasons?.parallelLines ??
+            "Both options have identical variable cost per use, so their cost lines never cross."),
       series,
     };
   }
@@ -488,19 +529,26 @@ export function calculateLinearBreakEven(params: {
       exists: false,
       breakEvenUses: null,
       breakEvenMonths: null,
-      reason: "One option is already cheaper from zero uses.",
+      reason:
+        params.reasons?.cheaperFromZero ??
+        "One option is already cheaper from zero uses.",
       series,
     };
   }
 
   const months = params.usesPerMonth > 0 ? uses / params.usesPerMonth : null;
+  const beyondTemplate =
+    params.reasons?.beyondHorizon ??
+    "Break-even occurs at {uses} uses, which is beyond the {months}-month analysis window.";
   return {
     exists: true,
     breakEvenUses: Math.ceil(uses),
     breakEvenMonths: months,
     ...(uses > maxUses
       ? {
-          reason: `Break-even occurs at ${Math.ceil(uses)} uses, which is beyond the ${params.maxMonths}-month analysis window.`,
+          reason: beyondTemplate
+            .replace("{uses}", String(Math.ceil(uses)))
+            .replace("{months}", String(params.maxMonths)),
         }
       : {}),
     series,
@@ -537,7 +585,8 @@ export function calculateSubscriptionsLifetime(
     let subTotal = 0;
     for (let i = 1; i <= m; i++) {
       const yr = Math.floor((i - 1) / MONTHS_PER_YEAR);
-      subTotal += monthlyBase * Math.pow(1 + Math.max(0, sub.annualIncreasePct) / 100, yr);
+      subTotal +=
+        monthlyBase * Math.pow(1 + Math.max(0, sub.annualIncreasePct) / 100, yr);
     }
 
     totalProjected += subTotal;
@@ -557,53 +606,74 @@ export function calculateSubscriptionsLifetime(
   };
 }
 
+export interface InsightTemplates {
+  extraCostAbove: string;
+  resaleOffsets: string;
+  maintenanceShare: string;
+  costPerUse: string;
+  workEquivalent: string;
+}
+
+const DEFAULT_INSIGHT_TEMPLATES: InsightTemplates = {
+  extraCostAbove:
+    "Additional ownership costs add {amount} (+{pct}%) beyond the {price} purchase price.",
+  resaleOffsets:
+    "Estimated resale recovery ({resale}) offsets all additional expenses, lowering net ownership cost below the initial price.",
+  maintenanceShare: "Maintenance accounts for approximately {pct}% of gross spending.",
+  costPerUse: "Based on {uses} estimated uses, each use costs {cost}.",
+  workEquivalent:
+    "At your entered take-home rate, this net cost equals roughly {days} working days ({hrs} hours).",
+};
+
 export function generateCalculationInsights(
   scenario: CostScenario,
-  result: CalculationResult
+  result: CalculationResult,
+  templates: InsightTemplates = DEFAULT_INSIGHT_TEMPLATES
 ): string[] {
   const insights: string[] = [];
   const cur = scenario.currency;
 
   if (result.additionalNetCost > 0 && result.purchasePrice > 0) {
     insights.push(
-      `Additional ownership costs add ${formatCurrency(
-        result.additionalNetCost,
-        cur
-      )} (+${result.additionalCostPercent.toFixed(1)}%) beyond the ${formatCurrency(
-        result.purchasePrice,
-        cur
-      )} purchase price.`
+      templates.extraCostAbove
+        .replace("{amount}", formatCurrency(result.additionalNetCost, cur))
+        .replace("{pct}", result.additionalCostPercent.toFixed(1))
+        .replace("{price}", formatCurrency(result.purchasePrice, cur))
     );
-  } else if (result.resaleRecovery > result.totalAdditionalExpenses && result.purchasePrice > 0) {
+  } else if (
+    result.resaleRecovery > result.totalAdditionalExpenses &&
+    result.purchasePrice > 0
+  ) {
     insights.push(
-      `Estimated resale recovery (${formatCurrency(
-        result.resaleRecovery,
-        cur
-      )}) offsets all additional expenses, lowering net ownership cost below the initial price.`
+      templates.resaleOffsets.replace(
+        "{resale}",
+        formatCurrency(result.resaleRecovery, cur)
+      )
     );
   }
 
   if (result.categoryTotals.maintenance > 0 && result.grossSpending > 0) {
-    const pct = Math.round((result.categoryTotals.maintenance / result.grossSpending) * 100);
+    const pct = Math.round(
+      (result.categoryTotals.maintenance / result.grossSpending) * 100
+    );
     if (pct >= 5) {
-      insights.push(`Maintenance accounts for approximately ${pct}% of gross spending.`);
+      insights.push(templates.maintenanceShare.replace("{pct}", String(pct)));
     }
   }
 
   if (result.costPerUse !== null) {
     insights.push(
-      `Based on ${Math.round(result.totalExpectedUses).toLocaleString()} estimated uses, each use costs ${formatCurrency(
-        result.costPerUse,
-        cur
-      )}.`
+      templates.costPerUse
+        .replace("{uses}", Math.round(result.totalExpectedUses).toLocaleString())
+        .replace("{cost}", formatCurrency(result.costPerUse, cur))
     );
   }
 
   if (result.workDaysRequired !== null) {
     insights.push(
-      `At your entered take-home rate, this net cost equals roughly ${result.workDaysRequired.toFixed(
-        1
-      )} working days (${result.workHoursRequired?.toFixed(1)} hours).`
+      templates.workEquivalent
+        .replace("{days}", result.workDaysRequired.toFixed(1))
+        .replace("{hrs}", result.workHoursRequired?.toFixed(1) ?? "0.0")
     );
   }
 

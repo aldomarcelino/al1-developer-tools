@@ -1,4 +1,3 @@
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import {
   ACTIVE_SLOTS_BY_TIER,
   MASCOT_PERSONALITIES,
@@ -18,14 +17,55 @@ import {
 } from "./mascot-state-machine.ts";
 import type {
   ArtistDoodle,
-  DoodleShapeKind,
+  HeroShapeId,
   MascotActivityId,
   MascotActorState,
   MascotEnvironmentSnapshot,
   MascotInstanceId,
   MascotPlatform,
   MascotSlotConfig,
+  ShapeHackState,
 } from "./types.ts";
+
+const HERO_PLATFORM_TO_SHAPE: Record<string, HeroShapeId> = {
+  "hero-art-ring": "ring",
+  "hero-art-capsule": "capsule",
+  "hero-art-arch": "green-arc",
+  "hero-art-spark": "spark",
+  "hero-art-lime-arc": "lime-arc",
+  "hero-art-dot": "edge-dot",
+};
+
+const HERO_SHAPE_TO_PLATFORM: Partial<Record<HeroShapeId, string>> = {
+  ring: "hero-art-ring",
+  capsule: "hero-art-capsule",
+  "green-arc": "hero-art-arch",
+  spark: "hero-art-spark",
+  "lime-arc": "hero-art-lime-arc",
+  "edge-dot": "hero-art-dot",
+};
+
+const ALL_HERO_SHAPES: readonly HeroShapeId[] = [
+  "capsule",
+  "green-arc",
+  "spark",
+  "lime-arc",
+  "edge-dot",
+  "edge-ring",
+  "ring",
+];
+
+function createInitialHeroShapeStates(): Record<HeroShapeId, ShapeHackState> {
+  return {
+    ring: "idle",
+    capsule: "idle",
+    "green-arc": "idle",
+    spark: "idle",
+    "lime-arc": "idle",
+    "edge-dot": "idle",
+    "edge-ring": "idle",
+  };
+}
 
 function clamp(value: number, min: number, max: number): number {
   if (max < min) return (min + max) * 0.5;
@@ -64,7 +104,7 @@ const MOVING_ACTIVITY_BY_CHAR: Record<MascotActorState["characterId"], MascotAct
   {
     "emerald-athlete": "jobseeker-hustle",
     "orange-gamer": "creator-vlog",
-    owl: "owl-waddle",
+    "default-otter": "otter-walk",
     "lime-thinker": "thinker-ponder",
     "black-hacker": "hacker-idle",
     "emerald-robot": "robot-hop",
@@ -73,8 +113,10 @@ const MOVING_ACTIVITY_BY_CHAR: Record<MascotActorState["characterId"], MascotAct
 export class MascotBehaviorEngine {
   private actors = new Map<MascotInstanceId, MascotActorState>();
   private doodles: ArtistDoodle[] = [];
-  private nextDoodleId = 1;
-  private heroCapsuleState: "idle" | "hacking" | "off" = "idle";
+  private heroShapeStates: Record<HeroShapeId, ShapeHackState> =
+    createInitialHeroShapeStates();
+  private heroHackTarget: HeroShapeId | null = null;
+  private heroRestoreSnapDone = false;
   private vacantPrincipleIconIndex: number | null = null;
   private uploadCueActive = false;
   private pointer: {
@@ -98,8 +140,16 @@ export class MascotBehaviorEngine {
     return this.doodles;
   }
 
-  public getHeroCapsuleState(): "idle" | "hacking" | "off" {
-    return this.heroCapsuleState;
+  public getHeroShapeStates(): Readonly<Record<HeroShapeId, ShapeHackState>> {
+    return this.heroShapeStates;
+  }
+
+  private resetHeroShapes(): void {
+    for (const shapeId of ALL_HERO_SHAPES) {
+      this.heroShapeStates[shapeId] = "idle";
+    }
+    this.heroHackTarget = null;
+    this.heroRestoreSnapDone = false;
   }
 
   public getVacantPrincipleIconIndex(): number | null {
@@ -190,7 +240,8 @@ export class MascotBehaviorEngine {
             ? 0.35
             : slot.instanceId === "hero-stage"
               ? 0.5
-              : slot.characterId === "owl"
+              : slot.characterId === "default-otter" ||
+                  slot.characterId === "lime-thinker"
                 ? 0.54
                 : 0.45;
       const spawnX = clamp(
@@ -201,7 +252,7 @@ export class MascotBehaviorEngine {
 
       const openingActivity = defaultActivityFor(slot.characterId);
       if (instanceId === "hero-stage") {
-        this.heroCapsuleState = "idle";
+        this.resetHeroShapes();
       }
       this.actors.set(instanceId, {
         instanceId,
@@ -215,13 +266,16 @@ export class MascotBehaviorEngine {
         vx: 0,
         hopVy: 0,
         targetX: spawnX,
-        direction: slot.characterId === "owl" ? -1 : 1,
+        direction:
+          slot.characterId === "default-otter" || slot.characterId === "lime-thinker"
+            ? -1
+            : 1,
         animation: "idle",
         stateRemainingMs:
           slot.role === "title-climber"
             ? randomBetween(800, 1400)
             : instanceId === "hero-stage"
-              ? 2800
+              ? 1650
               : randomBetween(1800, 3400),
         stateElapsedMs: 0,
         blinkTimerMs: randomBetween(1200, 3600),
@@ -294,31 +348,6 @@ export class MascotBehaviorEngine {
     return picked.durationMs;
   }
 
-  private spawnCyberSpark(
-    x: number,
-    y: number,
-    color: string,
-    kind: DoodleShapeKind = "burst"
-  ): void {
-    while (this.doodles.length >= 3) {
-      this.doodles.shift();
-    }
-    this.doodles.push({
-      id: this.nextDoodleId++,
-      kind,
-      x,
-      y,
-      scale: randomBetween(0.9, 1.25),
-      rotationDeg: randomBetween(-16, 16),
-      color,
-      drawProgress: 0,
-      opacity: 0,
-      ageMs: 0,
-      maxAgeMs: 1150,
-      erasing: false,
-    });
-  }
-
   private stepDoodles(dtMs: number): void {
     if (this.doodles.length === 0) return;
     const survivors: ArtistDoodle[] = [];
@@ -326,7 +355,7 @@ export class MascotBehaviorEngine {
     for (const doodle of this.doodles) {
       doodle.ageMs += dtMs;
       if (doodle.erasing) {
-        doodle.maxAgeMs = Math.min(doodle.maxAgeMs, doodle.ageMs + 950);
+        doodle.maxAgeMs = Math.min(doodle.maxAgeMs, doodle.ageMs + 500);
       }
 
       const fadeIn = clamp(doodle.ageMs / 420, 0, 1);
@@ -453,21 +482,100 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 3. Owl: Scholarly book reading OR joyful spread-wing flutter cheer
-    if (actor.characterId === "owl") {
-      if (actor.activity === "owl-read" || Math.random() < 0.48) {
-        this.setActorActivity(actor, "owl-celebrate", 1550, "celebrating");
-      } else {
-        this.setActorActivity(actor, "owl-read", 2400, "idle");
+    // 3. Default Otter: Playful hop to another Toolkit spot OR confetti celebration
+    if (actor.characterId === "default-otter") {
+      const currentPlatform = env.platforms.find((p) => p.id === actor.platformId);
+      if (
+        currentPlatform &&
+        currentPlatform.neighbors.length > 0 &&
+        Math.random() < 0.55
+      ) {
+        const nid =
+          currentPlatform.neighbors[
+            Math.floor(Math.random() * currentPlatform.neighbors.length)
+          ];
+        const dest = env.platforms.find((p) => p.id === nid);
+        if (dest) {
+          const targetX = clamp(
+            randomBetween(dest.xMin + 12, dest.xMax - 12),
+            dest.xMin,
+            dest.xMax
+          );
+          const targetY = samplePlatformTerrain(dest, targetX).topY;
+          const jumpDist = Math.hypot(targetX - actor.x, targetY - actor.y);
+          actor.direction = targetX >= actor.x ? 1 : -1;
+          actor.jump = {
+            startX: actor.x,
+            startY: actor.y,
+            targetX,
+            targetY,
+            peakHeight: clamp(
+              32 + Math.abs(targetY - actor.y) * 0.22 + jumpDist * 0.1,
+              32,
+              96
+            ),
+            durationMs: clamp(420 + jumpDist * 0.72, 440, 920),
+            elapsedMs: 0,
+            anticipationMs: 110,
+            targetPlatformId: dest.id,
+          };
+          transitionToState(actor, "jumping", 1200);
+          actor.reactionCooldownMs = 1100;
+          return;
+        }
       }
+      this.setActorActivity(actor, "otter-celebrate", 1550, "celebrating");
       actor.reactionCooldownMs = 1400;
       return;
     }
 
-    // 4. Lime — The Thinker: Eureka lightbulb breakthrough + celebratory nod
+    // 4. Lime — Scholar Otter (Toolkit section): short natural hop to nearby ledge or Eureka celebration
     if (actor.characterId === "lime-thinker") {
+      const currentPlatform = env.platforms.find((p) => p.id === actor.platformId);
+      if (
+        currentPlatform &&
+        currentPlatform.neighbors.length > 0 &&
+        Math.random() < 0.42
+      ) {
+        const nearbyDests = currentPlatform.neighbors
+          .map((nid) => env.platforms.find((p) => p.id === nid))
+          .filter((dest): dest is MascotPlatform => {
+            if (!dest) return false;
+            const nearX = clamp(actor.x, dest.xMin + 12, dest.xMax - 12);
+            const nearY = samplePlatformTerrain(dest, nearX).topY;
+            return Math.hypot(nearX - actor.x, nearY - actor.y) <= 210;
+          });
+        const dest =
+          nearbyDests.length > 0
+            ? nearbyDests[Math.floor(Math.random() * nearbyDests.length)]
+            : undefined;
+        if (dest) {
+          const targetX = clamp(
+            actor.x + randomBetween(-48, 48),
+            dest.xMin + 12,
+            dest.xMax - 12
+          );
+          const targetY = samplePlatformTerrain(dest, targetX).topY;
+          const jumpDist = Math.hypot(targetX - actor.x, targetY - actor.y);
+          actor.direction = targetX >= actor.x ? 1 : -1;
+          actor.jump = {
+            startX: actor.x,
+            startY: actor.y,
+            targetX,
+            targetY,
+            peakHeight: clamp(18 + jumpDist * 0.14, 18, 42),
+            durationMs: clamp(380 + jumpDist * 1.15, 400, 620),
+            elapsedMs: 0,
+            anticipationMs: 120,
+            targetPlatformId: dest.id,
+          };
+          transitionToState(actor, "jumping", 1200);
+          actor.reactionCooldownMs = 1100;
+          return;
+        }
+      }
       this.setActorActivity(actor, "thinker-eureka", 1750, "celebrating");
-      actor.reactionCooldownMs = 1700;
+      actor.reactionCooldownMs = 1600;
       return;
     }
 
@@ -483,19 +591,48 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 6. Black — The Hacker in Hero Artwork: jump to switcher or toggle hack state immediately
+    // 6. Black — The Hacker in Hero Artwork: jump to & hack next available shape immediately
     if (actor.instanceId === "hero-stage") {
-      const cap = env.platforms.find((p) => p.id === "hero-art-capsule");
-      if (actor.platformId !== "hero-art-capsule" && cap) {
-        this.heroCapsuleState = "idle";
-        this.launchHeroStageJump(actor, cap, 1);
-      } else {
-        this.heroCapsuleState = this.heroCapsuleState === "off" ? "idle" : "off";
-        this.spawnCyberSpark(actor.x + 12, actor.y - 24, BRAND_COLORS.lime, "burst");
-        this.setActorActivity(actor, "hacker-celebrate", 1750, "celebrating");
+      const platformMap = new Map(env.platforms.map((p) => [p.id, p]));
+      const currentShape = HERO_PLATFORM_TO_SHAPE[actor.platformId] ?? null;
+
+      // Find any idle shape with a reachable platform (preferring shapes other than current perch)
+      const idleMounted = ALL_HERO_SHAPES.filter((id) => {
+        if (this.heroShapeStates[id] !== "idle") return false;
+        const pid = HERO_SHAPE_TO_PLATFORM[id];
+        return Boolean(pid && platformMap.has(pid));
+      });
+      const otherMounted = idleMounted.filter((id) => id !== currentShape);
+
+      if (otherMounted.length > 0) {
+        const nextShape = otherMounted[Math.floor(Math.random() * otherMounted.length)];
+        const dest = platformMap.get(HERO_SHAPE_TO_PLATFORM[nextShape]!)!;
+        this.heroHackTarget = nextShape;
+        this.launchHeroStageJump(actor, dest, 1);
+      } else if (currentShape && this.heroShapeStates[currentShape] === "idle") {
+        this.heroShapeStates[currentShape] = "hacked";
+        this.setActorActivity(actor, "hacker-celebrate", 1450, "celebrating");
         actor.parkourStep = 3;
+      } else {
+        const remoteIdle = ALL_HERO_SHAPES.find(
+          (id) => this.heroShapeStates[id] === "idle" && Boolean(env.heroShapeCenters[id])
+        );
+        if (remoteIdle) {
+          this.heroHackTarget = remoteIdle;
+          this.heroShapeStates[remoteIdle] = "hacked";
+          const center = env.heroShapeCenters[remoteIdle]!;
+          actor.direction = center.x >= actor.x ? 1 : -1;
+          this.setActorActivity(actor, "hacker-celebrate", 1450, "celebrating");
+          actor.parkourStep = 3;
+        } else {
+          // Everything is already hacked! Perform Shadow's Thanos Gauntlet snap plot twist
+          this.heroRestoreSnapDone = false;
+          actor.direction = 1;
+          actor.parkourStep = 9;
+          this.setActorActivity(actor, "hacker-restore", 2500, "idle");
+        }
       }
-      actor.reactionCooldownMs = 1350;
+      actor.reactionCooldownMs = 1050;
       return;
     }
 
@@ -559,14 +696,15 @@ export class MascotBehaviorEngine {
         actor.activity === "jobseeker-thumbs-up" ||
         actor.activity === "jobseeker-check-watch" ||
         actor.activity === "hacker-laptop" ||
-        actor.activity === "hacker-hacking"
+        actor.activity === "hacker-hacking" ||
+        actor.activity === "hacker-remote"
           ? 7.2
           : actor.activity === "creator-film-pan" || actor.activity === "creator-groove"
             ? 5.4
-            : actor.activity === "owl-read" ||
-                actor.activity === "owl-wave" ||
-                actor.activity === "owl-hoot"
-              ? 4.6
+            : actor.activity === "otter-hop" ||
+                actor.activity === "otter-wave" ||
+                actor.activity === "otter-look"
+              ? 5.2
               : 3.2;
       actor.activityPhase = (actor.activityPhase + dtSec * phaseSpeed) % (Math.PI * 20);
 
@@ -664,9 +802,9 @@ export class MascotBehaviorEngine {
         continue;
       }
 
-      // Dedicated Hero Artwork Hacker Choreography (Ring Laptop -> Jump to Pink Switcher -> Hack OFF White)
+      // Dedicated Hero Artwork Hacker Choreography (Roam & Hack ALL Geometric Shapes!)
       if (actor.instanceId === "hero-stage") {
-        this.stepHeroStage(actor, platform, platformMap, dtSec);
+        this.stepHeroStage(actor, platform, platformMap, env, dtSec);
         continue;
       }
 
@@ -690,13 +828,11 @@ export class MascotBehaviorEngine {
         } else if (actor.activity === "creator-film-pan") {
           actor.tiltDeg = Math.sin(actor.activityPhase * 0.72) * 3.4;
           actor.lookX = Math.sin(actor.activityPhase * 0.72) * 0.65;
-        } else if (actor.activity === "owl-read") {
-          actor.tiltDeg = Math.sin(actor.activityPhase * 0.6) * 2.6;
-          actor.lookX = Math.sin(actor.activityPhase * 0.7) * 0.55;
-          actor.lookY = 0.5;
-        } else if (actor.activity === "owl-hoot") {
-          actor.tiltDeg = Math.sin(actor.activityPhase * 0.9) * 4.5;
+        } else if (actor.activity === "otter-look") {
+          actor.tiltDeg = Math.sin(actor.activityPhase * 0.9) * 3.8;
           actor.lookX = Math.sin(actor.activityPhase * 0.9) * 0.65;
+        } else if (actor.activity === "otter-hop") {
+          actor.tiltDeg = Math.sin(actor.activityPhase * 1.6) * 3.2;
         } else if (actor.activity === "thinker-ponder") {
           actor.tiltDeg = 4.5;
           actor.lookY = -0.65;
@@ -705,7 +841,7 @@ export class MascotBehaviorEngine {
 
       // Stationary state expiration -> pick next weighted state or personality activity
       actor.vx = 0;
-      actor.y = platform.y;
+      actor.y = samplePlatformTerrain(platform, actor.x).topY;
 
       if (actor.stateRemainingMs <= 0) {
         const next = pickNextNaturalState(actor, platform, env.tier);
@@ -780,16 +916,17 @@ export class MascotBehaviorEngine {
     const landedIdx = this.getPrincipleIconIndex(actor.platformId);
     this.vacantPrincipleIconIndex = landedIdx;
     actor.parkourStep = 4;
-    this.setActorActivity(actor, "robot-wave", 1150, "waving");
+    this.setActorActivity(actor, "robot-wave", 920, "waving");
   }
 
   /**
-   * Disguised Icon Robot choreography inside `#principles`:
+   * Transformers-style Icon Otter Robot choreography inside `#principles`:
    * 0: Disguised flush inside current emerald `.principle-icon` badge (`robot-disguised`, ~2.2s).
-   * 1: Sneaky glowing eyes peek & antenna twitches (`robot-peek`, ~1.0s).
-   * 2: Pops out with robot arms, legs & visor; underlying icon becomes dashed vacant slot (`robot-reveal`, ~1.1s).
-   * 3: Hops in a graceful arc to the next `.principle-icon` (`0 -> 1 -> 2 -> 0`).
-   * 4: Waves cheerfully on arrival, then folds back into disguise on the new icon.
+   * 1: Transformers ignition & glowing horizontal scan-slit (`robot-peek`, ~0.95s).
+   * 2: Staggered mechanical unfold — chest doors part, ears/faceplate/arms/boots/tail deploy (`robot-reveal`, ~1.25s).
+   * 3: Rocket-thruster hop in a graceful arc to the next `.principle-icon` (`0 -> 1 -> 2 -> 0`).
+   * 4: Waves cheerfully on arrival (`robot-wave`, ~0.92s).
+   * 5: Reverse mechanical fold — limbs retract, doors lock shut back into `.principle-icon` (`robot-fold`, ~0.9s).
    */
   private stepIconRobot(
     actor: MascotActorState,
@@ -819,9 +956,9 @@ export class MascotBehaviorEngine {
     if (actor.parkourStep === 1) {
       this.vacantPrincipleIconIndex = currentIdx;
       actor.parkourStep = 2;
-      actor.scaleX = 1.12;
-      actor.scaleY = 0.88;
-      this.setActorActivity(actor, "robot-reveal", 1100, "idle");
+      actor.scaleX = 1.14;
+      actor.scaleY = 0.86;
+      this.setActorActivity(actor, "robot-reveal", 1250, "idle");
       return;
     }
 
@@ -833,10 +970,19 @@ export class MascotBehaviorEngine {
       }
     }
 
+    if (actor.parkourStep === 4) {
+      this.vacantPrincipleIconIndex = currentIdx;
+      actor.parkourStep = 5;
+      actor.scaleX = 0.9;
+      actor.scaleY = 1.1;
+      this.setActorActivity(actor, "robot-fold", 900, "idle");
+      return;
+    }
+
     // Settle back into seamless icon disguise on current icon
     this.vacantPrincipleIconIndex = null;
     actor.parkourStep = 0;
-    this.setActorActivity(actor, "robot-disguised", 2300, "idle");
+    this.setActorActivity(actor, "robot-disguised", 2200, "idle");
   }
 
   private launchHeroStageJump(
@@ -857,107 +1003,248 @@ export class MascotBehaviorEngine {
       startY: actor.y,
       targetX,
       targetY: dest.y,
-      peakHeight: clamp(32 + dy * 0.35 + dx * 0.14, 32, 62),
-      durationMs: clamp(460 + dx * 0.9, 480, 620),
+      peakHeight: clamp(30 + dy * 0.34 + dx * 0.14, 30, 68),
+      durationMs: clamp(420 + dx * 0.85, 440, 600),
       elapsedMs: 0,
-      anticipationMs: 120,
+      anticipationMs: 110,
       targetPlatformId: dest.id,
     };
     transitionToState(actor, "jumping", 850);
   }
 
   private onHeroStageLanded(actor: MascotActorState): void {
-    if (actor.platformId === "hero-art-capsule") {
+    if (actor.parkourStep === 5) {
+      this.heroRestoreSnapDone = false;
+      actor.direction = 1;
+      actor.parkourStep = 9;
+      this.setActorActivity(actor, "hacker-restore", 2500, "idle");
+      return;
+    }
+
+    const landedShape =
+      this.heroHackTarget ?? HERO_PLATFORM_TO_SHAPE[actor.platformId] ?? null;
+    if (landedShape && this.heroShapeStates[landedShape] === "idle") {
+      this.heroHackTarget = landedShape;
       actor.direction = 1;
       actor.parkourStep = 2;
-      this.setActorActivity(actor, "hacker-hacking", 2400, "idle");
+      this.setActorActivity(actor, "hacker-hacking", 1850, "idle");
       return;
     }
 
     actor.direction = 1;
-    actor.parkourStep = 6;
-    this.setActorActivity(actor, "hacker-laptop", 2100, "idle");
+    actor.parkourStep = 0;
+    this.setActorActivity(actor, "hacker-laptop", 1200, "idle");
+  }
+
+  private pickNextHeroHackAction(
+    actor: MascotActorState,
+    platformMap: Map<string, MascotPlatform>,
+    env: MascotEnvironmentSnapshot
+  ):
+    | { kind: "jump"; shape: HeroShapeId; platform: MascotPlatform }
+    | { kind: "hack-here"; shape: HeroShapeId }
+    | { kind: "remote"; shape: HeroShapeId }
+    | { kind: "showcase" } {
+    const currentShape = HERO_PLATFORM_TO_SHAPE[actor.platformId] ?? null;
+    const mountedIdle: Array<{ shape: HeroShapeId; platform: MascotPlatform }> = [];
+    const remoteIdle: HeroShapeId[] = [];
+    let hackedCount = 0;
+
+    for (const shape of ALL_HERO_SHAPES) {
+      const state = this.heroShapeStates[shape];
+      if (state === "hacked") {
+        hackedCount++;
+        continue;
+      }
+      if (state !== "idle") continue;
+
+      const pid = HERO_SHAPE_TO_PLATFORM[shape];
+      const plat = pid ? platformMap.get(pid) : undefined;
+      if (plat) {
+        mountedIdle.push({ shape, platform: plat });
+      } else if (env.heroShapeCenters[shape]) {
+        remoteIdle.push(shape);
+      }
+    }
+
+    // Prefer jumping out to other shapes before hacking Shadow's own base ring
+    const otherMounted = mountedIdle.filter((entry) => entry.shape !== currentShape);
+    const nonRingMounted = otherMounted.filter((entry) => entry.shape !== "ring");
+
+    if (
+      remoteIdle.length > 0 &&
+      (mountedIdle.length === 0 || (hackedCount >= 2 && Math.random() < 0.35))
+    ) {
+      const remoteTarget = remoteIdle[Math.floor(Math.random() * remoteIdle.length)];
+      return { kind: "remote", shape: remoteTarget };
+    }
+
+    const pool =
+      nonRingMounted.length > 0
+        ? nonRingMounted
+        : otherMounted.length > 0
+          ? otherMounted
+          : mountedIdle;
+
+    if (pool.length > 0) {
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (picked.platform.id === actor.platformId) {
+        return { kind: "hack-here", shape: picked.shape };
+      }
+      return { kind: "jump", shape: picked.shape, platform: picked.platform };
+    }
+
+    if (remoteIdle.length > 0) {
+      return { kind: "remote", shape: remoteIdle[0] };
+    }
+
+    return { kind: "showcase" };
   }
 
   /**
-   * Hero Artwork Hacker Choreography:
-   * 0: Sits playing Ramupod laptop inside the round ring (`hero-art-ring`).
-   * 1: Jumps up onto the pink switcher pill (`hero-art-capsule`).
-   * 2: Sits and plays laptop intensely to hack the switcher (`data-hacking="true"`).
-   * 3: Flips pink switcher OFF & WHITE (`data-hacked="true"`) + cheers happily.
-   * 4: Brief satisfied admire on the turned-off white switcher.
-   * 5: Jumps back down to the round ring (`hero-art-ring`).
-   * 6: Sits back on the ring briefly before restoring pink switcher & repeating.
+   * Hero Artwork Multi-Shape Hacker Choreography:
+   * - Starts coding on laptop inside `hero-art-ring` (`parkourStep = 0`).
+   * - Hops across ALL reachable geometric shapes (`capsule`, `green-arc`, `spark`,
+   *   `lime-arc`, `edge-dot`, `ring`) and remote-hacks unmounted edge shapes (`edge-ring`).
+   * - Each shape enters `data-hacking="true"` with cyber code/spark bursts, then flips to
+   *   `data-hacked="true"` (`parkourStep = 2 -> 3`).
+   * - Once every shape on the artwork is hacked, celebrates & inspects the full cyber
+   *   showcase (`parkourStep = 7 -> 8`), jumps back to `ring` (`parkourStep = 5`), resets,
+   *   and begins a new randomized hacking circuit.
    */
   private stepHeroStage(
     actor: MascotActorState,
     platform: MascotPlatform,
     platformMap: Map<string, MascotPlatform>,
+    env: MascotEnvironmentSnapshot,
     _dtSec: number
   ): void {
     const ring = platformMap.get("hero-art-ring");
-    const capsule = platformMap.get("hero-art-capsule");
 
     actor.vx = 0;
     actor.y = platform.y;
 
-    if (actor.activity === "hacker-hacking") {
-      // Mid-hack cyber surge + sparks right before flipping the switcher OFF
-      if (actor.activityElapsedMs >= 1050 && this.heroCapsuleState === "idle") {
-        this.heroCapsuleState = "hacking";
-        if (capsule) {
-          this.spawnCyberSpark(
-            (capsule.xMin + capsule.xMax) * 0.5 + 14,
-            capsule.y - 10,
-            BRAND_COLORS.green,
-            "burst"
-          );
-        }
+    const target = this.heroHackTarget;
+    if (
+      (actor.activity === "hacker-hacking" || actor.activity === "hacker-remote") &&
+      target
+    ) {
+      // Mid-hack Matrix binary fill inside the target shape before color flips
+      if (actor.activityElapsedMs >= 680 && this.heroShapeStates[target] === "idle") {
+        this.heroShapeStates[target] = "hacking";
       }
+
       if (Math.random() < 0.045) {
-        actor.tiltDeg = (Math.random() - 0.5) * 3.6;
+        actor.tiltDeg = (Math.random() - 0.5) * 3.2;
+      }
+    }
+
+    if (actor.activity === "hacker-restore") {
+      if (actor.activityElapsedMs < 950) {
+        actor.tiltDeg = Math.sin(actor.activityPhase * 1.2) * 3.5;
+      } else if (!this.heroRestoreSnapDone) {
+        // Thanos Gauntlet Snap: wash shapes in Matrix binary before snapping back to original colors
+        this.heroRestoreSnapDone = true;
+        for (const shapeId of ALL_HERO_SHAPES) {
+          if (this.heroShapeStates[shapeId] !== "idle") {
+            this.heroShapeStates[shapeId] = "hacking";
+          }
+        }
+      } else if (actor.activityElapsedMs >= 1600) {
+        const hasActive = ALL_HERO_SHAPES.some(
+          (id) => this.heroShapeStates[id] !== "idle"
+        );
+        if (hasActive) {
+          for (const shapeId of ALL_HERO_SHAPES) {
+            this.heroShapeStates[shapeId] = "idle";
+          }
+          this.heroHackTarget = null;
+        }
       }
     }
 
     if (actor.stateRemainingMs > 0) return;
 
-    if (actor.parkourStep === 0 && capsule) {
-      this.heroCapsuleState = "idle";
-      this.launchHeroStageJump(actor, capsule, 1);
+    // Step 9: Restore gesture finished -> resume coding on laptop
+    if (actor.parkourStep === 9) {
+      this.resetHeroShapes();
+      actor.direction = 1;
+      actor.parkourStep = 0;
+      this.setActorActivity(actor, "hacker-laptop", 1750, "idle");
       return;
     }
 
-    if (actor.parkourStep === 2) {
-      this.heroCapsuleState = "off";
-      if (capsule) {
-        this.spawnCyberSpark(
-          (capsule.xMin + capsule.xMax) * 0.5,
-          capsule.y - 16,
-          BRAND_COLORS.lime,
-          "star"
-        );
+    // Step 2: Finish hacking current target shape -> flip color cleanly!
+    if (actor.parkourStep === 2 && target) {
+      this.heroShapeStates[target] = "hacked";
+      this.heroHackTarget = null;
+
+      const roll = Math.random();
+      if (roll < 0.48) {
+        this.setActorActivity(actor, "hacker-celebrate", 1050, "celebrating");
+      } else if (roll < 0.78) {
+        this.setActorActivity(actor, "hacker-cube", 1300, "idle");
+      } else {
+        this.setActorActivity(actor, "hacker-idle", 850, "looking");
       }
-      this.setActorActivity(actor, "hacker-celebrate", 2150, "celebrating");
       actor.parkourStep = 3;
       return;
     }
 
-    if (actor.parkourStep === 3) {
-      this.setActorActivity(actor, "hacker-idle", 1250, "looking");
-      actor.parkourStep = 4;
+    // Step 7: Showcase all hacked shapes with a holographic cube / coffee break
+    if (actor.parkourStep === 7) {
+      this.setActorActivity(
+        actor,
+        Math.random() < 0.55 ? "hacker-coffee" : "hacker-cube",
+        2100,
+        "idle"
+      );
+      actor.parkourStep = 8;
       return;
     }
 
-    if (actor.parkourStep === 4 && ring) {
-      this.launchHeroStageJump(actor, ring, 5);
+    // Step 8: Return to ring & perform Thanos Gauntlet snap plot twist
+    if (actor.parkourStep === 8) {
+      if (ring && actor.platformId !== ring.id) {
+        this.launchHeroStageJump(actor, ring, 5);
+        return;
+      }
+      this.heroRestoreSnapDone = false;
+      actor.direction = 1;
+      actor.parkourStep = 9;
+      this.setActorActivity(actor, "hacker-restore", 2500, "idle");
       return;
     }
 
-    // Back inside the center ring: reset switcher cleanly to pink ON & resume coding
-    this.heroCapsuleState = "idle";
-    actor.direction = 1;
-    actor.parkourStep = 0;
-    this.setActorActivity(actor, "hacker-laptop", 2800, "idle");
+    // Step 0 or Step 3: Pick next shape to hack (or enter full-breach showcase)
+    const nextAction = this.pickNextHeroHackAction(actor, platformMap, env);
+    if (nextAction.kind === "jump") {
+      this.heroHackTarget = nextAction.shape;
+      this.launchHeroStageJump(actor, nextAction.platform, 1);
+      return;
+    }
+
+    if (nextAction.kind === "hack-here") {
+      this.heroHackTarget = nextAction.shape;
+      actor.parkourStep = 2;
+      this.setActorActivity(actor, "hacker-hacking", 1850, "idle");
+      return;
+    }
+
+    if (nextAction.kind === "remote") {
+      this.heroHackTarget = nextAction.shape;
+      const center = env.heroShapeCenters[nextAction.shape];
+      if (center) {
+        actor.direction = center.x >= actor.x ? 1 : -1;
+      }
+      actor.parkourStep = 2;
+      this.setActorActivity(actor, "hacker-remote", 1750, "idle");
+      return;
+    }
+
+    // All shapes are hacked! Celebrate completion before restore
+    this.setActorActivity(actor, "hacker-celebrate", 1650, "celebrating");
+    actor.parkourStep = 7;
   }
 
   /**
@@ -1078,7 +1365,7 @@ export class MascotBehaviorEngine {
         actor.scaleX = 1 + dip * 0.05;
         actor.scaleY = 1 - dip * 0.06;
       } else if (actor.activity === "jobseeker-review-cv") {
-        actor.tiltDeg = -4 + Math.sin(actor.activityPhase * 0.7) * 3.5;
+        actor.tiltDeg = 3 + Math.sin(actor.activityPhase * 0.7) * 3;
       } else if (actor.activity === "jobseeker-point-upload") {
         this.uploadCueActive = true;
         actor.tiltDeg = 4 + Math.sin(actor.activityPhase * 1.4) * 3.2;
@@ -1416,7 +1703,7 @@ export class MascotBehaviorEngine {
     actor.vx += (desiredVx - actor.vx) * (1 - Math.exp(-dtSec * 11));
 
     actor.x = clamp(actor.x + actor.vx * dtSec, platform.xMin, platform.xMax);
-    actor.y = platform.y;
+    actor.y = samplePlatformTerrain(platform, actor.x).topY;
     actor.targetX = desiredX;
 
     const cycleRate = isSprinting ? 0.155 : 0.125;
@@ -1514,14 +1801,28 @@ export class MascotBehaviorEngine {
   ): void {
     const personality = MASCOT_PERSONALITIES[actor.characterId];
 
+    const isWideRoamer = actor.characterId === "default-otter";
+    const isShortHopper = actor.characterId === "lime-thinker";
+
     if (
-      tier !== "mobile" &&
+      (tier !== "mobile" || isWideRoamer || isShortHopper) &&
       platform.neighbors.length > 0 &&
       Math.random() < personality.jumpChance
     ) {
+      const candidateNeighbors = isShortHopper
+        ? platform.neighbors.filter((nid) => {
+            const np = platformMap.get(nid);
+            if (!np) return false;
+            const nearX = clamp(actor.x, np.xMin + 12, np.xMax - 12);
+            const nearY = samplePlatformTerrain(np, nearX).topY;
+            return Math.hypot(nearX - actor.x, nearY - actor.y) <= 210;
+          })
+        : platform.neighbors;
       const neighborId =
-        platform.neighbors[Math.floor(Math.random() * platform.neighbors.length)];
-      const neighbor = platformMap.get(neighborId);
+        candidateNeighbors.length > 0
+          ? candidateNeighbors[Math.floor(Math.random() * candidateNeighbors.length)]
+          : undefined;
+      const neighbor = neighborId ? platformMap.get(neighborId) : undefined;
       const occupied = Array.from(this.actors.values()).some(
         (other) =>
           other.instanceId !== actor.instanceId && other.platformId === neighborId
@@ -1529,44 +1830,53 @@ export class MascotBehaviorEngine {
 
       if (neighbor && !occupied) {
         const goingRight = neighbor.bounds.left >= platform.bounds.left;
-        const isWideRoamer = actor.characterId === "owl";
-        const isHumanStepper = actor.characterId === "lime-thinker";
         const targetX = isWideRoamer
           ? clamp(
               randomBetween(neighbor.xMin + 14, neighbor.xMax - 14),
               neighbor.xMin,
               neighbor.xMax
             )
-          : goingRight
-            ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
-            : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
+          : isShortHopper
+            ? clamp(
+                actor.x + randomBetween(-52, 52),
+                neighbor.xMin + 12,
+                neighbor.xMax - 12
+              )
+            : goingRight
+              ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
+              : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
 
-        const launchX = goingRight ? platform.xMax : platform.xMin;
-        const edgeTolerance = isHumanStepper ? 22 : 44;
+        const targetY = samplePlatformTerrain(neighbor, targetX).topY;
+        const launchX = isShortHopper
+          ? clamp(targetX, platform.xMin, platform.xMax)
+          : goingRight
+            ? platform.xMax
+            : platform.xMin;
+        const edgeTolerance = isShortHopper ? 36 : 44;
         if (
           Math.abs(actor.x - launchX) <= edgeTolerance ||
           platform.kind === "hero-stage" ||
           isWideRoamer
         ) {
-          const jumpDist = Math.hypot(targetX - actor.x, neighbor.y - actor.y);
-          const maxDist = isWideRoamer ? 1100 : isHumanStepper ? 180 : 210;
+          const jumpDist = Math.hypot(targetX - actor.x, targetY - actor.y);
+          const maxDist = isWideRoamer ? 1500 : 210;
           if (jumpDist <= maxDist) {
             actor.direction = targetX >= actor.x ? 1 : -1;
             actor.jump = {
               startX: actor.x,
               startY: actor.y,
               targetX,
-              targetY: neighbor.y,
-              peakHeight: isHumanStepper
-                ? clamp(22 + jumpDist * 0.14, 22, 38)
+              targetY,
+              peakHeight: isShortHopper
+                ? clamp(18 + jumpDist * 0.14, 18, 42)
                 : clamp(
-                    30 + Math.abs(neighbor.y - actor.y) * 0.25 + jumpDist * 0.12,
+                    30 + Math.abs(targetY - actor.y) * 0.24 + jumpDist * 0.11,
                     30,
                     96
                   ),
-              durationMs: isHumanStepper
-                ? clamp(360 + jumpDist * 1.15, 380, 540)
-                : clamp(420 + jumpDist * 0.85, 450, 980),
+              durationMs: isShortHopper
+                ? clamp(360 + jumpDist * 1.1, 380, 620)
+                : clamp(420 + jumpDist * 0.78, 450, 960),
               elapsedMs: 0,
               anticipationMs: 130,
               targetPlatformId: neighbor.id,
@@ -1617,18 +1927,30 @@ export class MascotBehaviorEngine {
       actor.vx = 0;
       const atEdge =
         Math.abs(actor.x - platform.xMax) <= 8 || Math.abs(actor.x - platform.xMin) <= 8;
+      const isWideRoamer = actor.characterId === "default-otter";
+      const isShortHopper = actor.characterId === "lime-thinker";
       if (
         atEdge &&
-        env.tier !== "mobile" &&
+        (env.tier !== "mobile" || isWideRoamer || isShortHopper) &&
         platform.neighbors.length > 0 &&
         Math.random() < personality.jumpChance * 1.1
       ) {
         const dir = actor.direction;
-        const candidateId = platform.neighbors.find((nid) => {
+        const directionalId = platform.neighbors.find((nid) => {
           const np = platformMap.get(nid);
           if (!np) return false;
+          if (isShortHopper) {
+            const nearX = clamp(actor.x, np.xMin + 12, np.xMax - 12);
+            const nearY = samplePlatformTerrain(np, nearX).topY;
+            return Math.hypot(nearX - actor.x, nearY - actor.y) <= 210;
+          }
           return dir > 0 ? np.xMin > actor.x : np.xMax < actor.x;
         });
+        const candidateId =
+          directionalId ??
+          (isWideRoamer
+            ? platform.neighbors[Math.floor(Math.random() * platform.neighbors.length)]
+            : undefined);
         const neighbor = candidateId ? platformMap.get(candidateId) : undefined;
         const occupied =
           neighbor &&
@@ -1636,30 +1958,41 @@ export class MascotBehaviorEngine {
             (o) => o.instanceId !== actor.instanceId && o.platformId === neighbor.id
           );
         if (neighbor && !occupied) {
-          const targetX =
-            dir > 0
-              ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
-              : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
-          const jumpDist = Math.hypot(targetX - actor.x, neighbor.y - actor.y);
-          const isWideRoamer = actor.characterId === "owl";
-          const isHumanStepper = actor.characterId === "lime-thinker";
-          const maxDist = isWideRoamer ? 580 : isHumanStepper ? 180 : 210;
+          const targetX = isWideRoamer
+            ? clamp(
+                randomBetween(neighbor.xMin + 14, neighbor.xMax - 14),
+                neighbor.xMin,
+                neighbor.xMax
+              )
+            : isShortHopper
+              ? clamp(
+                  actor.x + randomBetween(-48, 48),
+                  neighbor.xMin + 12,
+                  neighbor.xMax - 12
+                )
+              : dir > 0
+                ? clamp(neighbor.xMin + 16, neighbor.xMin, neighbor.xMax)
+                : clamp(neighbor.xMax - 16, neighbor.xMin, neighbor.xMax);
+          const targetY = samplePlatformTerrain(neighbor, targetX).topY;
+          const jumpDist = Math.hypot(targetX - actor.x, targetY - actor.y);
+          const maxDist = isWideRoamer ? 1500 : 210;
           if (jumpDist <= maxDist) {
+            actor.direction = targetX >= actor.x ? 1 : -1;
             actor.jump = {
               startX: actor.x,
               startY: actor.y,
               targetX,
-              targetY: neighbor.y,
-              peakHeight: isHumanStepper
-                ? clamp(22 + jumpDist * 0.14, 22, 38)
+              targetY,
+              peakHeight: isShortHopper
+                ? clamp(18 + jumpDist * 0.14, 18, 42)
                 : clamp(
-                    30 + Math.abs(neighbor.y - actor.y) * 0.25 + jumpDist * 0.14,
+                    30 + Math.abs(targetY - actor.y) * 0.24 + jumpDist * 0.12,
                     30,
-                    84
+                    92
                   ),
-              durationMs: isHumanStepper
-                ? clamp(360 + jumpDist * 1.15, 380, 540)
-                : clamp(430 + jumpDist * 1.05, 450, 860),
+              durationMs: isShortHopper
+                ? clamp(360 + jumpDist * 1.1, 380, 620)
+                : clamp(430 + jumpDist * 0.85, 450, 920),
               elapsedMs: 0,
               anticipationMs: 130,
               targetPlatformId: neighbor.id,
@@ -1682,7 +2015,7 @@ export class MascotBehaviorEngine {
     actor.vx += (desiredVx - actor.vx) * accel;
 
     actor.x = clamp(actor.x + actor.vx * dtSec, platform.xMin, platform.xMax);
-    actor.y = platform.y;
+    actor.y = samplePlatformTerrain(platform, actor.x).topY;
 
     const cycleRate = actor.animation === "running" ? 0.145 : 0.12;
     actor.stridePhase = (actor.stridePhase + Math.abs(actor.vx) * dtSec * cycleRate) % 1;

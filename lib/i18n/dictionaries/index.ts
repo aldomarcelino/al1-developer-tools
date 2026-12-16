@@ -13,6 +13,7 @@ const namespaceLoaders: {
 } = {
   en: {
     about: () => import("./en/namespaces/about.json", { with: { type: "json" } }),
+    apiClient: () => import("./en/namespaces/apiClient.json", { with: { type: "json" } }),
     assignmentTracker: () =>
       import("./en/namespaces/assignmentTracker.json", { with: { type: "json" } }),
     atsResumeChecker: () =>
@@ -210,6 +211,7 @@ const namespaceLoaders: {
   },
   id: {
     about: () => import("./id/namespaces/about.json", { with: { type: "json" } }),
+    apiClient: () => import("./id/namespaces/apiClient.json", { with: { type: "json" } }),
     assignmentTracker: () =>
       import("./id/namespaces/assignmentTracker.json", { with: { type: "json" } }),
     atsResumeChecker: () =>

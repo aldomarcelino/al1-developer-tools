@@ -3181,5 +3181,31 @@
     "icon": "planner",
     "phase": 1,
     "status": "available"
+  },
+  {
+    "slug": "api-client",
+    "name": "API Client",
+    "description": "Send HTTP requests, configure params, headers, JSON body, and auth, and inspect formatted responses directly in your browser.",
+    "highlights": [
+      "GET/POST/PUT/PATCH/DELETE",
+      "JSON Pretty & Headers",
+      "cURL Import & Fetch Export"
+    ],
+    "keywords": [
+      "api client",
+      "postman alternative",
+      "postman lite",
+      "http client online",
+      "rest client browser",
+      "test api online",
+      "send http request",
+      "curl to fetch",
+      "json api tester",
+      "uji api online"
+    ],
+    "category": "Developer",
+    "icon": "network",
+    "phase": 1,
+    "status": "available"
   }
 ]

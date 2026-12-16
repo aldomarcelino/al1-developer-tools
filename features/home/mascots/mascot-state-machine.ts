@@ -18,7 +18,7 @@ interface ActivityCandidate {
 const DEFAULT_CALM_ACTIVITY: Record<MascotId, MascotActivityId> = {
   "emerald-athlete": "jobseeker-review-cv",
   "orange-gamer": "creator-vlog",
-  owl: "owl-idle",
+  "default-otter": "otter-idle",
   "lime-thinker": "thinker-read",
   "black-hacker": "hacker-laptop",
   "emerald-robot": "robot-disguised",
@@ -40,12 +40,12 @@ const ACTIVITY_POOLS: Record<MascotId, readonly ActivityCandidate[]> = {
     { id: "creator-celebrate", weight: 12, minMs: 1500, maxMs: 2000 },
     { id: "creator-surprise", weight: 10, minMs: 1200, maxMs: 1700 },
   ],
-  owl: [
-    { id: "owl-idle", weight: 26, minMs: 2200, maxMs: 3600 },
-    { id: "owl-read", weight: 28, minMs: 2400, maxMs: 3800 },
-    { id: "owl-wave", weight: 22, minMs: 1550, maxMs: 2200 },
-    { id: "owl-hoot", weight: 14, minMs: 1600, maxMs: 2400 },
-    { id: "owl-celebrate", weight: 10, minMs: 1450, maxMs: 1950 },
+  "default-otter": [
+    { id: "otter-idle", weight: 30, minMs: 1800, maxMs: 3000 },
+    { id: "otter-look", weight: 24, minMs: 1600, maxMs: 2600 },
+    { id: "otter-hop", weight: 18, minMs: 1400, maxMs: 2100 },
+    { id: "otter-wave", weight: 16, minMs: 1450, maxMs: 2050 },
+    { id: "otter-celebrate", weight: 12, minMs: 1450, maxMs: 1950 },
   ],
   "lime-thinker": [
     { id: "thinker-read", weight: 27, minMs: 2900, maxMs: 4700 },
@@ -57,11 +57,12 @@ const ACTIVITY_POOLS: Record<MascotId, readonly ActivityCandidate[]> = {
     { id: "thinker-magnify", weight: 8, minMs: 2200, maxMs: 3300 },
   ],
   "black-hacker": [
-    { id: "hacker-laptop", weight: 32, minMs: 2600, maxMs: 4400 },
-    { id: "hacker-cube", weight: 22, minMs: 2100, maxMs: 3300 },
-    { id: "hacker-coffee", weight: 20, minMs: 2000, maxMs: 3200 },
-    { id: "hacker-idle", weight: 18, minMs: 1800, maxMs: 3000 },
-    { id: "hacker-celebrate", weight: 8, minMs: 1400, maxMs: 1900 },
+    { id: "hacker-laptop", weight: 28, minMs: 2200, maxMs: 3600 },
+    { id: "hacker-hacking", weight: 24, minMs: 1800, maxMs: 2600 },
+    { id: "hacker-remote", weight: 12, minMs: 1600, maxMs: 2200 },
+    { id: "hacker-cube", weight: 16, minMs: 1900, maxMs: 2900 },
+    { id: "hacker-coffee", weight: 12, minMs: 1800, maxMs: 2800 },
+    { id: "hacker-idle", weight: 8, minMs: 1600, maxMs: 2400 },
   ],
   "emerald-robot": [
     { id: "robot-disguised", weight: 50, minMs: 2000, maxMs: 3000 },
@@ -98,12 +99,9 @@ export function pickPersonalityActivity(actor: MascotActorState): {
     }
   }
 
-  if (actor.characterId === "owl") {
-    if (prev === "owl-read" && Math.random() < 0.5) {
-      return wrap("owl-celebrate", 1450, 1900, "celebrating");
-    }
-    if (prev === "owl-waddle" && Math.random() < 0.52) {
-      return wrap("owl-read", 2400, 3600, "idle");
+  if (actor.characterId === "default-otter") {
+    if (prev === "otter-hop" && Math.random() < 0.45) {
+      return wrap("otter-celebrate", 1450, 1900, "celebrating");
     }
   }
 
@@ -158,15 +156,15 @@ export function pickPersonalityActivity(actor: MascotActorState): {
   let mappedAnimation: MascotAnimationState = "idle";
   if (
     chosen.id === "creator-celebrate" ||
-    chosen.id === "owl-celebrate" ||
+    chosen.id === "otter-celebrate" ||
     chosen.id === "hacker-celebrate"
   ) {
     mappedAnimation = "celebrating";
-  } else if (chosen.id === "owl-wave") {
+  } else if (chosen.id === "otter-wave") {
     mappedAnimation = "waving";
   } else if (chosen.id === "creator-surprise") {
     mappedAnimation = "surprised";
-  } else if (chosen.id === "owl-hoot") {
+  } else if (chosen.id === "otter-look") {
     mappedAnimation = "looking";
   }
 
@@ -276,10 +274,14 @@ export function pickNextNaturalState(
   }
 
   if (prev === "sitting") {
-    if (tier !== "mobile" && Math.random() < personality.sleepChance) {
+    const canNapHere =
+      !platform?.terrain && (actor.characterId === "default-otter" || tier !== "mobile");
+    const sitToSleepChance =
+      actor.characterId === "default-otter" ? 0.34 : personality.sleepChance;
+    if (canNapHere && Math.random() < sitToSleepChance) {
       return {
         state: "sleeping",
-        durationMs: randomBetween(4600, 7600),
+        durationMs: randomBetween(5400, 8400),
       };
     }
     return {
@@ -358,15 +360,18 @@ export function pickNextNaturalState(
       durationMs: randomBetween(1400, 2000),
     };
   }
-  if (
-    tier !== "mobile" &&
+  const canNap =
+    !platform?.terrain &&
     personality.sleepChance > 0 &&
+    (actor.characterId === "default-otter" || tier !== "mobile");
+  if (
+    canNap &&
     restRoll > 1 - personality.sleepChance &&
-    prev === "idle"
+    (prev === "idle" || prev === "looking" || prev === "blinking")
   ) {
     return {
       state: "sleeping",
-      durationMs: randomBetween(4500, 7400),
+      durationMs: randomBetween(5500, 8500),
     };
   }
 

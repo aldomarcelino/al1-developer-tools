@@ -73,7 +73,10 @@ interface TimeToolsContextValue {
   pomodoroReset: () => void;
   pomodoroSkip: () => void;
   pomodoroSwitchPhase: (phase: PomodoroPhase) => void;
-  pomodoroApplyConfig: (nextConfig: Partial<PomodoroConfig>, resetCurrent?: boolean) => void;
+  pomodoroApplyConfig: (
+    nextConfig: Partial<PomodoroConfig>,
+    resetCurrent?: boolean
+  ) => void;
   pomodoroNextAfterComplete: () => void;
   // Pomodoro tasks & stats
   addPomodoroTask: (title: string, estimatedSessions?: number) => void;
@@ -133,7 +136,12 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
   );
 
   const triggerCompletionEffects = useCallback(
-    (kind: "pomodoro" | "countdown", completionId: string, label: string, settings: TimeToolsSettings) => {
+    (
+      kind: "pomodoro" | "countdown",
+      completionId: string,
+      label: string,
+      settings: TimeToolsSettings
+    ) => {
       if (!claimCompletionAcrossTabs(completionId)) return;
       playAlarmSound(settings.alarmSound, settings.alarmVolume, settings.muted);
       if (kind === "pomodoro" && !settings.ambientContinueInBreaks) {
@@ -153,7 +161,11 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
   );
 
   const applyPomodoroCompletionToTasksAndHistory = useCallback(
-    (prev: PersistedTimeToolsState, completedPomo: PomodoroState, now: number): PersistedTimeToolsState => {
+    (
+      prev: PersistedTimeToolsState,
+      completedPomo: PomodoroState,
+      now: number
+    ): PersistedTimeToolsState => {
       if (completedPomo.phase !== "focus") return prev;
       const taskId = completedPomo.startedWithTaskId;
       const matchedTask = taskId
@@ -200,12 +212,20 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     };
 
     if (pomoRec.completedNow) {
-      reconciled = applyPomodoroCompletionToTasksAndHistory(reconciled, pomoRec.state, now);
+      reconciled = applyPomodoroCompletionToTasksAndHistory(
+        reconciled,
+        pomoRec.state,
+        now
+      );
     }
 
     setState(reconciled);
     setHydrated(true);
-    if (pomoRec.completedNow || cdRec.completedNow || extraRecs.some((r) => r.completedNow)) {
+    if (
+      pomoRec.completedNow ||
+      cdRec.completedNow ||
+      extraRecs.some((r) => r.completedNow)
+    ) {
       saveTimeToolsState(reconciled);
     }
 
@@ -253,7 +273,9 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       setState((prev) => {
         const pomoRec = reconcilePomodoro(prev.pomodoro, now, false);
         let cdRec = reconcileCountdown(prev.countdown, now, false);
-        const extraRecs = prev.extraCountdowns.map((c) => reconcileCountdown(c, now, false));
+        const extraRecs = prev.extraCountdowns.map((c) =>
+          reconcileCountdown(c, now, false)
+        );
 
         const anyExtraCompleted = extraRecs.some((r) => r.completedNow);
         if (!pomoRec.completedNow && !cdRec.completedNow && !anyExtraCompleted) {
@@ -263,7 +285,12 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
         // Handle repeat for primary countdown
         if (cdRec.completedNow && cdRec.state.repeat) {
           if (cdRec.state.completionId) {
-            triggerCompletionEffects("countdown", cdRec.state.completionId, cdRec.state.label, prev.settings);
+            triggerCompletionEffects(
+              "countdown",
+              cdRec.state.completionId,
+              cdRec.state.label,
+              prev.settings
+            );
           }
           cdRec = {
             state: startCountdown(resetCountdown(cdRec.state), now),
@@ -287,14 +314,29 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
         syncRef.current?.broadcast(next);
 
         if (pomoRec.completedNow && pomoRec.state.completionId) {
-          triggerCompletionEffects("pomodoro", pomoRec.state.completionId, pomoRec.state.phase, prev.settings);
+          triggerCompletionEffects(
+            "pomodoro",
+            pomoRec.state.completionId,
+            pomoRec.state.phase,
+            prev.settings
+          );
         }
         if (cdRec.completedNow && cdRec.state.completionId) {
-          triggerCompletionEffects("countdown", cdRec.state.completionId, cdRec.state.label, prev.settings);
+          triggerCompletionEffects(
+            "countdown",
+            cdRec.state.completionId,
+            cdRec.state.label,
+            prev.settings
+          );
         }
         for (const r of extraRecs) {
           if (r.completedNow && r.state.completionId) {
-            triggerCompletionEffects("countdown", r.state.completionId, r.state.label, prev.settings);
+            triggerCompletionEffects(
+              "countdown",
+              r.state.completionId,
+              r.state.label,
+              prev.settings
+            );
           }
         }
         return next;
@@ -310,7 +352,12 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [hydrated, hasRunningCountdown, triggerCompletionEffects, applyPomodoroCompletionToTasksAndHistory]);
+  }, [
+    hydrated,
+    hasRunningCountdown,
+    triggerCompletionEffects,
+    applyPomodoroCompletionToTasksAndHistory,
+  ]);
 
   // Document title update for active timers
   useEffect(() => {
@@ -881,6 +928,7 @@ export function useTimeTools(): TimeToolsContextValue {
 }
 
 export function useDisplayNow(active: boolean, highFrequency = false): number {
+  const ctx = useContext(TimeToolsContext);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -908,7 +956,7 @@ export function useDisplayNow(active: boolean, highFrequency = false): number {
     };
   }, [active, highFrequency]);
 
-  return now;
+  return ctx ? Math.max(now, ctx.state.updatedAt) : now;
 }
 
 export type { PomodoroState, StopwatchState, CountdownState };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pause, Play, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { NumberInput } from "@/components/ui/number-input";
@@ -44,39 +44,79 @@ export function CountdownWorkspace() {
   const [extraLabel, setExtraLabel] = useState("");
   const [extraDuration, setExtraDuration] = useState("5m");
   const remainingMs = getCountdownRemainingMs(countdown, now);
-  const progress =
-    countdown.durationMs > 0 ? 1 - remainingMs / countdown.durationMs : 0;
+  const progress = countdown.durationMs > 0 ? 1 - remainingMs / countdown.durationMs : 0;
 
-  const initialHms = splitMsToHms(countdown.durationMs);
-  const [hours, setHours] = useState(String(initialHms.hours));
-  const [minutes, setMinutes] = useState(String(initialHms.minutes));
-  const [seconds, setSeconds] = useState(String(initialHms.seconds));
+  type HmsField = "hours" | "minutes" | "seconds";
+  const hms = splitMsToHms(countdown.durationMs);
+  const [focusedField, setFocusedField] = useState<HmsField | null>(null);
+  const [fieldDraft, setFieldDraft] = useState("");
   const [quickInput, setQuickInput] = useState("");
   const [durationError, setDurationError] = useState("");
 
-  useEffect(() => {
-    const hms = splitMsToHms(countdown.durationMs);
-    setHours(String(hms.hours));
-    setMinutes(String(hms.minutes));
-    setSeconds(String(hms.seconds));
-  }, [countdown.durationMs]);
-
-  function applyHms(hStr: string, mStr: string, sStr: string) {
-    setHours(hStr);
-    setMinutes(mStr);
-    setSeconds(sStr);
-    const h = Math.max(0, Math.floor(Number(hStr) || 0));
-    const m = Math.max(0, Math.floor(Number(mStr) || 0));
-    const s = Math.max(0, Math.floor(Number(sStr) || 0));
+  function commitHmsValues(nextHours: number, nextMinutes: number, nextSeconds: number) {
+    const h = Math.max(0, Math.min(99, Math.floor(nextHours)));
+    const m = Math.max(0, Math.floor(nextMinutes));
+    const s = Math.max(0, Math.floor(nextSeconds));
     const totalMs = (h * 3600 + m * 60 + s) * 1000;
-    if (totalMs <= 0) {
-      setDurationError(
-        isIndonesian ? "Durasi harus lebih dari 0 detik." : "Duration must be greater than 0 seconds."
-      );
-      return;
-    }
+    if (totalMs <= 0) return false;
     setDurationError("");
     countdownSetDuration(totalMs);
+    return true;
+  }
+
+  function handleHmsFocus(field: HmsField, e: React.FocusEvent<HTMLInputElement>) {
+    setFocusedField(field);
+    const current = hms[field];
+    if (current === 0) {
+      setFieldDraft("");
+    } else {
+      setFieldDraft(String(current));
+      requestAnimationFrame(() => e.target.select());
+    }
+  }
+
+  function handleHmsChange(field: HmsField, raw: string) {
+    const digits = raw.replace(/\D/g, "").slice(0, 2);
+    const clean = digits.length > 1 ? String(Number(digits)) : digits;
+    setFieldDraft(clean);
+
+    const parsed = clean === "" ? 0 : Number(clean);
+    const nextH = field === "hours" ? parsed : hms.hours;
+    const nextM = field === "minutes" ? parsed : hms.minutes;
+    const nextS = field === "seconds" ? parsed : hms.seconds;
+    commitHmsValues(nextH, nextM, nextS);
+  }
+
+  function handleHmsBlur(field: HmsField) {
+    const parsed = fieldDraft === "" ? 0 : Number(fieldDraft);
+    const nextH = field === "hours" ? parsed : hms.hours;
+    const nextM = field === "minutes" ? parsed : hms.minutes;
+    const nextS = field === "seconds" ? parsed : hms.seconds;
+    const totalMs = (nextH * 3600 + nextM * 60 + nextS) * 1000;
+
+    if (fieldDraft !== "" && totalMs <= 0) {
+      setDurationError(
+        isIndonesian
+          ? "Durasi harus lebih dari 0 detik."
+          : "Duration must be greater than 0 seconds."
+      );
+    } else {
+      setDurationError("");
+    }
+    setFocusedField(null);
+  }
+
+  function handleHmsKeyDown(
+    field: HmsField,
+    maxVal: number,
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const current = fieldDraft === "" ? 0 : Number(fieldDraft);
+    const delta = e.key === "ArrowUp" ? 1 : -1;
+    const next = Math.max(0, Math.min(maxVal, current + delta));
+    handleHmsChange(field, String(next));
   }
 
   function handleQuickParse() {
@@ -206,42 +246,37 @@ export function CountdownWorkspace() {
         </div>
 
         {/* Duration Editor & Presets */}
-        <section className={styles.supportCard} aria-label={isIndonesian ? "Atur durasi" : "Set duration"}>
+        <section
+          className={styles.supportCard}
+          aria-label={isIndonesian ? "Atur durasi" : "Set duration"}
+        >
           <div className={styles.supportHead}>
             <h2>{isIndonesian ? "Atur Durasi & Preset" : "Set Duration & Presets"}</h2>
           </div>
 
           <div className={styles.hmsRow}>
-            <label className={styles.fieldCol}>
-              <span>{isIndonesian ? "Jam" : "Hours"}</span>
-              <NumberInput
-                inputMode="numeric"
-                min={0}
-                max={99}
-                value={hours}
-                onChange={(e) => applyHms(e.target.value, minutes, seconds)}
-              />
-            </label>
-            <label className={styles.fieldCol}>
-              <span>{isIndonesian ? "Menit" : "Minutes"}</span>
-              <NumberInput
-                inputMode="numeric"
-                min={0}
-                max={59}
-                value={minutes}
-                onChange={(e) => applyHms(hours, e.target.value, seconds)}
-              />
-            </label>
-            <label className={styles.fieldCol}>
-              <span>{isIndonesian ? "Detik" : "Seconds"}</span>
-              <NumberInput
-                inputMode="numeric"
-                min={0}
-                max={59}
-                value={seconds}
-                onChange={(e) => applyHms(hours, minutes, e.target.value)}
-              />
-            </label>
+            {(
+              [
+                { field: "hours", label: isIndonesian ? "Jam" : "Hours", max: 99 },
+                { field: "minutes", label: isIndonesian ? "Menit" : "Minutes", max: 59 },
+                { field: "seconds", label: isIndonesian ? "Detik" : "Seconds", max: 59 },
+              ] as const
+            ).map(({ field, label, max }) => (
+              <label key={field} className={styles.fieldCol}>
+                <span>{label}</span>
+                <NumberInput
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="0"
+                  value={focusedField === field ? fieldDraft : String(hms[field])}
+                  onFocus={(e) => handleHmsFocus(field, e)}
+                  onBlur={() => handleHmsBlur(field)}
+                  onChange={(e) => handleHmsChange(field, e.target.value)}
+                  onKeyDown={(e) => handleHmsKeyDown(field, max, e)}
+                />
+              </label>
+            ))}
           </div>
 
           <div className={styles.quickParseRow}>
@@ -250,9 +285,13 @@ export function CountdownWorkspace() {
               variant="basic"
               mono
               value={quickInput}
-              aria-label={isIndonesian ? "Durasi timer dalam teks" : "Timer duration as text"}
+              aria-label={
+                isIndonesian ? "Durasi timer dalam teks" : "Timer duration as text"
+              }
               placeholder={
-                isIndonesian ? "Tempel durasi: 10:00, 5m, 1h 20m…" : "Paste duration: 10:00, 5m, 1h 20m…"
+                isIndonesian
+                  ? "Tempel durasi: 10:00, 5m, 1h 20m…"
+                  : "Paste duration: 10:00, 5m, 1h 20m…"
               }
               onChange={(e) => setQuickInput(e.target.value)}
               onKeyDown={(e) => {
@@ -300,7 +339,8 @@ export function CountdownWorkspace() {
         >
           <div className={styles.supportHead}>
             <h2>
-              {isIndonesian ? "Multi-Timer" : "Additional Timers"} ({extraCountdowns.length}/5)
+              {isIndonesian ? "Multi-Timer" : "Additional Timers"} (
+              {extraCountdowns.length}/5)
             </h2>
             {extraCountdowns.length > 0 && (
               <div className={styles.lapHeadActions}>
@@ -311,10 +351,7 @@ export function CountdownWorkspace() {
                   {isIndonesian ? "Lanjut semua" : "Resume all"}
                 </ActionButton>
                 {extraCountdowns.some((c) => c.status === "completed") && (
-                  <ActionButton
-                    size="sm"
-                    onClick={clearCompletedCountdowns}
-                  >
+                  <ActionButton size="sm" onClick={clearCompletedCountdowns}>
                     {isIndonesian ? "Hapus selesai" : "Clear done"}
                   </ActionButton>
                 )}
@@ -329,8 +366,12 @@ export function CountdownWorkspace() {
                 variant="basic"
                 value={extraLabel}
                 onChange={(e) => setExtraLabel(e.target.value)}
-                aria-label={isIndonesian ? "Nama timer tambahan" : "Additional timer name"}
-                placeholder={isIndonesian ? "Nama timer (mis. Kopi)…" : "Timer label (e.g. Tea)…"}
+                aria-label={
+                  isIndonesian ? "Nama timer tambahan" : "Additional timer name"
+                }
+                placeholder={
+                  isIndonesian ? "Nama timer (mis. Kopi)…" : "Timer label (e.g. Tea)…"
+                }
                 fieldClassName={styles.taskNameField}
               />
               <TextField
@@ -341,7 +382,9 @@ export function CountdownWorkspace() {
                 onChange={(e) => setExtraDuration(e.target.value)}
                 placeholder="5m"
                 fieldClassName={styles.taskEstimateField}
-                aria-label={isIndonesian ? "Durasi timer tambahan" : "Additional timer duration"}
+                aria-label={
+                  isIndonesian ? "Durasi timer tambahan" : "Additional timer duration"
+                }
               />
               <ActionButton
                 size="sm"
@@ -382,7 +425,9 @@ export function CountdownWorkspace() {
                         <Trash2 size={13} />
                       </button>
                     </div>
-                    <div className={styles.extraTimerDigits}>{formatCountdownMs(rem)}</div>
+                    <div className={styles.extraTimerDigits}>
+                      {formatCountdownMs(rem)}
+                    </div>
                     <div className={styles.extraTimerActions}>
                       <ActionButton
                         size="sm"

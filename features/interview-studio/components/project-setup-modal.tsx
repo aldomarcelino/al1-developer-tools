@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Download, Sparkles } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -38,6 +38,7 @@ export function ProjectSetupModal({
   onSave: (project: InterviewProject) => void;
   onClose: () => void;
 }) {
+  const formId = useId();
   const [companyName, setCompanyName] = useState(existingProject?.companyName ?? "");
   const [jobTitle, setJobTitle] = useState(existingProject?.jobTitle ?? "");
   const [jobDescription, setJobDescription] = useState(
@@ -123,8 +124,35 @@ export function ProjectSetupModal({
   };
 
   return (
-    <ModalDialog open onClose={onClose} maxWidth={720} title={t.setup.modalTitle}>
-      <form className={styles.modalForm} onSubmit={handleSubmit}>
+    <ModalDialog
+      open
+      onClose={onClose}
+      maxWidth={720}
+      title={
+        existingProject
+          ? locale === "id"
+            ? "Edit Proyek Interview"
+            : "Edit Interview Project"
+          : t.setup.modalTitle
+      }
+      footer={
+        <div className={styles.modalFooter}>
+          <ActionButton size="sm" onClick={onClose}>
+            {t.actions.cancel}
+          </ActionButton>
+          <ActionButton
+            type="submit"
+            form={formId}
+            variant="primary"
+            size="sm"
+            disabled={!companyName.trim() || !jobTitle.trim()}
+          >
+            {t.actions.save}
+          </ActionButton>
+        </div>
+      }
+    >
+      <form id={formId} className={styles.modalForm} onSubmit={handleSubmit}>
         {!existingProject && trackerApps.length > 0 && (
           <div className={styles.trackerBanner}>
             <ActionButton size="sm" onClick={() => setShowTrackerList((v) => !v)}>
@@ -261,20 +289,6 @@ export function ProjectSetupModal({
           value={personalNotes}
           onChange={(e) => setPersonalNotes(e.target.value)}
         />
-
-        <div className={styles.modalFooter}>
-          <ActionButton size="sm" onClick={onClose}>
-            {t.actions.cancel}
-          </ActionButton>
-          <ActionButton
-            type="submit"
-            variant="primary"
-            size="sm"
-            disabled={!companyName.trim() || !jobTitle.trim()}
-          >
-            {t.actions.save}
-          </ActionButton>
-        </div>
       </form>
     </ModalDialog>
   );

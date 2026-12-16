@@ -1,4 +1,5 @@
 import type {
+  HeroShapeId,
   MascotEnvironmentSnapshot,
   MascotPlatform,
   RectBounds,
@@ -411,6 +412,7 @@ export function measureMascotEnvironment(
   // 2. Hero Geometric Artwork Stage (`.art`)
   const heroArt = container.querySelector<HTMLElement>('[data-mascot-zone="hero-art"]');
   let doodleZoneBounds: RectBounds | null = null;
+  const heroShapeCenters: Partial<Record<HeroShapeId, { x: number; y: number }>> = {};
   if (heroArt) {
     const artGrid =
       heroArt.querySelector<HTMLElement>('[data-mascot-zone="hero-art-grid"]') ?? heroArt;
@@ -461,17 +463,44 @@ export function measureMascotEnvironment(
     }
 
     if (tier !== "mobile") {
+      const heroShapePlatforms: MascotPlatform[] = [];
+      const registerHeroShapeCenter = (id: HeroShapeId, rect: RectBounds) => {
+        const cx = Math.min(
+          gridRect.right - 16,
+          Math.max(gridRect.left + 16, rect.left + rect.width * 0.5)
+        );
+        const cy = Math.min(
+          gridRect.bottom - 16,
+          Math.max(gridRect.top + 16, rect.top + rect.height * 0.5)
+        );
+        heroShapeCenters[id] = { x: cx, y: cy };
+      };
+
       const ringEl = heroArt.querySelector<HTMLElement>('[data-mascot-shape="ring"]');
       const capsuleEl = heroArt.querySelector<HTMLElement>(
         '[data-mascot-shape="capsule"]'
       );
+      const greenArcEl = heroArt.querySelector<HTMLElement>(
+        '[data-mascot-shape="green-arc"]'
+      );
+      const sparkEl = heroArt.querySelector<HTMLElement>('[data-mascot-shape="spark"]');
+      const limeArcEl = heroArt.querySelector<HTMLElement>(
+        '[data-mascot-shape="lime-arc"]'
+      );
+      const edgeDotEl = heroArt.querySelector<HTMLElement>(
+        '[data-mascot-shape="edge-dot"]'
+      );
+      const edgeRingEl = heroArt.querySelector<HTMLElement>(
+        '[data-mascot-shape="edge-ring"]'
+      );
 
       if (ringEl) {
         const ringRect = toLocalRect(ringEl.getBoundingClientRect(), originRect);
+        registerHeroShapeCenter("ring", ringRect);
         const ringY = ringRect.top + ringRect.height * 0.82;
         const ringCenterX = ringRect.left + ringRect.width * 0.46;
         if (ringRect.width > 40 && ringY - mascotClearHeight > gridRect.top + 4) {
-          platforms.push({
+          heroShapePlatforms.push({
             id: "hero-art-ring",
             kind: "hero-stage",
             xMin: Math.max(gridRect.left + 26, ringCenterX - 18),
@@ -480,7 +509,7 @@ export function measureMascotEnvironment(
             surfaceTone: "orange",
             canSit: true,
             canPeek: false,
-            neighbors: capsuleEl ? ["hero-art-capsule"] : [],
+            neighbors: [],
             bounds: ringRect,
           });
         }
@@ -488,10 +517,11 @@ export function measureMascotEnvironment(
 
       if (capsuleEl) {
         const capRect = toLocalRect(capsuleEl.getBoundingClientRect(), originRect);
+        registerHeroShapeCenter("capsule", capRect);
         const capY = capRect.top + capRect.height * 0.3;
         const capCenterX = capRect.left + capRect.width * 0.48;
         if (capRect.width > 40 && capY - mascotClearHeight > gridRect.top + 4) {
-          platforms.push({
+          heroShapePlatforms.push({
             id: "hero-art-capsule",
             kind: "hero-stage",
             xMin: Math.max(gridRect.left + 32, capCenterX - 20),
@@ -500,20 +530,24 @@ export function measureMascotEnvironment(
             surfaceTone: "orange",
             canSit: true,
             canPeek: false,
-            neighbors: ringEl ? ["hero-art-ring"] : [],
+            neighbors: [],
             bounds: capRect,
           });
         }
       }
 
-      const greenArc = heroArt.querySelector<HTMLElement>(
-        '[data-mascot-shape="green-arc"]'
-      );
-      if (greenArc) {
-        const arcRect = toLocalRect(greenArc.getBoundingClientRect(), originRect);
-        const ledgeY = arcRect.top + Math.min(18, arcRect.height * 0.16);
-        const spanLeft = Math.max(gridRect.left + 28, arcRect.left + 18);
-        const spanRight = Math.min(gridRect.right - 24, arcRect.right - 14);
+      if (greenArcEl) {
+        const arcRect = toLocalRect(greenArcEl.getBoundingClientRect(), originRect);
+        heroShapeCenters["green-arc"] = {
+          x: Math.min(gridRect.right - 20, arcRect.left + arcRect.width * 0.58),
+          y: Math.min(gridRect.bottom - 20, arcRect.top + arcRect.height * 0.52),
+        };
+        const ledgeY = Math.min(
+          gridRect.bottom - 14,
+          arcRect.top + Math.min(18, arcRect.height * 0.14)
+        );
+        const spanLeft = Math.max(gridRect.left + 28, arcRect.left + arcRect.width * 0.4);
+        const spanRight = Math.min(gridRect.right - 26, arcRect.right - 14);
         const archSpan = widestSafeSpan(
           spanLeft,
           spanRight,
@@ -523,7 +557,7 @@ export function measureMascotEnvironment(
           8
         );
         if (archSpan && ledgeY - mascotClearHeight > gridRect.top + 8) {
-          platforms.push({
+          heroShapePlatforms.push({
             id: "hero-art-arch",
             kind: "hero-stage",
             xMin: archSpan[0],
@@ -537,6 +571,127 @@ export function measureMascotEnvironment(
             bounds: arcRect,
           });
         }
+      }
+
+      if (sparkEl) {
+        const sparkRect = toLocalRect(sparkEl.getBoundingClientRect(), originRect);
+        registerHeroShapeCenter("spark", sparkRect);
+        const sparkY = sparkRect.top + sparkRect.height * 0.36;
+        const sparkCenterX = Math.min(
+          gridRect.right - 28,
+          Math.max(gridRect.left + 28, sparkRect.left + sparkRect.width * 0.5)
+        );
+        if (
+          sparkRect.width >= 24 &&
+          sparkY <= gridRect.bottom - 10 &&
+          sparkY - mascotClearHeight > gridRect.top + 8
+        ) {
+          heroShapePlatforms.push({
+            id: "hero-art-spark",
+            kind: "hero-stage",
+            xMin: Math.max(gridRect.left + 26, sparkCenterX - 10),
+            xMax: Math.min(gridRect.right - 26, sparkCenterX + 10),
+            y: sparkY,
+            surfaceTone: "orange",
+            canSit: false,
+            canPeek: false,
+            neighbors: [],
+            bounds: sparkRect,
+          });
+        }
+      }
+
+      if (limeArcEl) {
+        const limeRect = toLocalRect(limeArcEl.getBoundingClientRect(), originRect);
+        heroShapeCenters["lime-arc"] = {
+          x: Math.max(gridRect.left + 24, limeRect.right - limeRect.width * 0.34),
+          y: Math.min(gridRect.bottom - 20, limeRect.top + limeRect.height * 0.42),
+        };
+        const limeY = Math.min(
+          gridRect.bottom - 12,
+          limeRect.top + Math.min(28, limeRect.height * 0.16)
+        );
+        const limeLeft = Math.max(
+          gridRect.left + 28,
+          limeRect.left + limeRect.width * 0.44
+        );
+        const limeRight = Math.min(gridRect.right - 28, limeRect.right - 22);
+        const limeSpan = widestSafeSpan(
+          limeLeft,
+          limeRight,
+          limeY,
+          mascotClearHeight,
+          protectedZones,
+          8
+        );
+        if (
+          limeSpan &&
+          limeY <= gridRect.bottom - 10 &&
+          limeY - mascotClearHeight > gridRect.top + 8
+        ) {
+          heroShapePlatforms.push({
+            id: "hero-art-lime-arc",
+            kind: "hero-stage",
+            xMin: limeSpan[0],
+            xMax: limeSpan[1],
+            y: limeY,
+            surfaceTone: "orange",
+            canSit: true,
+            canPeek: false,
+            neighbors: [],
+            bounds: limeRect,
+          });
+        }
+      }
+
+      if (edgeDotEl) {
+        const dotRect = toLocalRect(edgeDotEl.getBoundingClientRect(), originRect);
+        registerHeroShapeCenter("edge-dot", dotRect);
+        const dotY = dotRect.top + 4;
+        const dotCx = dotRect.left + dotRect.width * 0.5;
+        if (
+          dotRect.width >= 24 &&
+          dotCx >= gridRect.left + 28 &&
+          dotCx <= gridRect.right - 28 &&
+          dotY <= gridRect.bottom - 10 &&
+          dotY - mascotClearHeight > gridRect.top + 8
+        ) {
+          heroShapePlatforms.push({
+            id: "hero-art-dot",
+            kind: "hero-stage",
+            xMin: dotCx - 8,
+            xMax: dotCx + 8,
+            y: dotY,
+            surfaceTone: "orange",
+            canSit: false,
+            canPeek: false,
+            neighbors: [],
+            bounds: dotRect,
+          });
+        }
+      }
+
+      if (edgeRingEl) {
+        const edgeRingRect = toLocalRect(edgeRingEl.getBoundingClientRect(), originRect);
+        // Aim cyber sparks at the visible bottom-left quadrant inside the artwork grid
+        heroShapeCenters["edge-ring"] = {
+          x: Math.min(
+            gridRect.right - 28,
+            Math.max(gridRect.left + 28, edgeRingRect.left + edgeRingRect.width * 0.34)
+          ),
+          y: Math.max(
+            gridRect.top + 28,
+            Math.min(gridRect.bottom - 28, edgeRingRect.top + edgeRingRect.height * 0.66)
+          ),
+        };
+      }
+
+      for (let i = 0; i < heroShapePlatforms.length; i++) {
+        for (let j = 0; j < heroShapePlatforms.length; j++) {
+          if (i === j) continue;
+          heroShapePlatforms[i].neighbors.push(heroShapePlatforms[j].id);
+        }
+        platforms.push(heroShapePlatforms[i]);
       }
     }
   }
@@ -606,13 +761,19 @@ export function measureMascotEnvironment(
     }
   }
 
-  // 4. "Pick a toolkit for what you're doing" (`#toolkits`) Cards for The Owl
+  // 4. "Pick a toolkit for what you're doing" (`#toolkits`) Full-Section Roaming for Default Otter
   const toolkitsSection = container.querySelector<HTMLElement>(
     '[data-mascot-zone="toolkits-section"]'
   );
   if (toolkitsSection) {
-    registerTightProtected(toolkitsSection.querySelector("#audiences-title"), 8);
-    registerTightProtected(toolkitsSection.querySelector("p"), 8);
+    const sectionRect = toLocalRect(toolkitsSection.getBoundingClientRect(), originRect);
+    const titleEl = toolkitsSection.querySelector("#audiences-title");
+    const subtitleEl = toolkitsSection.querySelector("p");
+    registerTightProtected(titleEl, 8);
+    registerTightProtected(subtitleEl, 8);
+
+    const titleRect = measureTightTextRect(titleEl, originRect, "first");
+    const subRect = measureTightTextRect(subtitleEl, originRect, "union");
 
     const toolkitEls = Array.from(
       toolkitsSection.querySelectorAll<HTMLElement>('[data-mascot-zone="toolkit-card"]')
@@ -622,18 +783,97 @@ export function measureMascotEnvironment(
     );
     const firstToolkitTop =
       toolkitRects.length > 0 ? Math.min(...toolkitRects.map((r) => r.top)) : 0;
+    const gridLeft =
+      toolkitRects.length > 0
+        ? Math.min(...toolkitRects.map((r) => r.left))
+        : sectionRect.left;
+    const gridRight =
+      toolkitRects.length > 0
+        ? Math.max(...toolkitRects.map((r) => r.right))
+        : sectionRect.right;
+    const gridBottom =
+      toolkitRects.length > 0
+        ? Math.max(...toolkitRects.map((r) => r.bottom))
+        : sectionRect.bottom;
+
     const toolkitPlatforms: MascotPlatform[] = [];
 
+    // 4a. Title Letter Ledge ("Pick a toolkit for what you're doing")
+    if (
+      titleEl &&
+      titleRect &&
+      titleRect.width >= 48 &&
+      titleRect.top - sectionRect.top >= 16
+    ) {
+      const titleTerrain = measureLetterTerrain(titleEl, originRect, titleRect);
+      const titlePlatform: MascotPlatform = {
+        id: "toolkit-title-ledge",
+        kind: "toolkit-header",
+        xMin: titleRect.left + 8,
+        xMax: Math.max(titleRect.left + 32, titleRect.right - 8),
+        y: titleTerrain[0]?.topY ?? titleRect.top + 2,
+        terrain: titleTerrain,
+        surfaceTone: "theme",
+        canSit: false,
+        canPeek: false,
+        neighbors: [],
+        bounds: titleRect,
+      };
+      platforms.push(titlePlatform);
+      toolkitPlatforms.push(titlePlatform);
+    }
+
+    // 4b. Open Header Right-Side Ledge (beside title & subtitle, above cards)
+    const headerRight = Math.max(titleRect?.right ?? 0, subRect?.right ?? 0);
+    if (headerRight > 0 && gridRight - (headerRight + 26) >= 48 && firstToolkitTop > 0) {
+      const sideY = Math.max(
+        sectionRect.top + 36,
+        Math.min(firstToolkitTop - 6, subRect?.bottom ?? firstToolkitTop - 12)
+      );
+      const sideSpan = widestSafeSpan(
+        headerRight + 26,
+        gridRight - 22,
+        sideY,
+        mascotClearHeight,
+        protectedZones,
+        12
+      );
+      if (sideSpan) {
+        const sidePlatform: MascotPlatform = {
+          id: "toolkit-header-side",
+          kind: "toolkit-header",
+          xMin: sideSpan[0],
+          xMax: sideSpan[1],
+          y: sideY,
+          surfaceTone: "theme",
+          canSit: false,
+          canPeek: false,
+          neighbors: [],
+          bounds: {
+            left: sideSpan[0],
+            top: sideY - 36,
+            right: sideSpan[1],
+            bottom: sideY,
+            width: sideSpan[1] - sideSpan[0],
+            height: 36,
+          },
+        };
+        platforms.push(sidePlatform);
+        toolkitPlatforms.push(sidePlatform);
+      }
+    }
+
+    // 4c. Top Edge of Toolkit Cards
     toolkitRects.forEach((cardRect, index) => {
       if (Math.abs(cardRect.top - firstToolkitTop) > 24) return;
       const surfaceY = cardRect.top + 2;
       const safeSpan = widestSafeSpan(
-        cardRect.left + 32,
-        cardRect.right - 32,
+        cardRect.left + 18,
+        cardRect.right - 18,
         surfaceY,
         mascotClearHeight,
         protectedZones,
-        12
+        10
       );
       if (safeSpan) {
         const platform: MascotPlatform = {
@@ -654,7 +894,37 @@ export function measureMascotEnvironment(
       }
     });
 
-    // Connect all Toolkit cards within the section so the Owl can roam far across all 4 cards
+    // 4d. Full-Width Bottom Floor Below the Toolkit Cards
+    const bottomPad = sectionRect.bottom - gridBottom;
+    if (bottomPad >= 32 && gridRight - gridLeft >= 64) {
+      const floorY = Math.min(
+        sectionRect.bottom - 4,
+        gridBottom + Math.max(36, bottomPad * 0.84)
+      );
+      const floorPlatform: MascotPlatform = {
+        id: "toolkit-bottom-floor",
+        kind: "toolkit-floor",
+        xMin: gridLeft + 18,
+        xMax: gridRight - 18,
+        y: floorY,
+        surfaceTone: "theme",
+        canSit: false,
+        canPeek: false,
+        neighbors: [],
+        bounds: {
+          left: gridLeft,
+          top: gridBottom,
+          right: gridRight,
+          bottom: sectionRect.bottom,
+          width: gridRight - gridLeft,
+          height: sectionRect.bottom - gridBottom,
+        },
+      };
+      platforms.push(floorPlatform);
+      toolkitPlatforms.push(floorPlatform);
+    }
+
+    // Connect all Toolkit section platforms so the Default Otter can roam anywhere in `#toolkits`
     for (let i = 0; i < toolkitPlatforms.length; i++) {
       for (let j = 0; j < toolkitPlatforms.length; j++) {
         if (i === j) continue;
@@ -778,6 +1048,7 @@ export function measureMascotEnvironment(
     protectedZones,
     toolsSectionBounds,
     doodleZoneBounds,
+    heroShapeCenters,
     ctaHovered: flags.ctaHovered,
     searchActive: flags.searchActive,
     searchTyping: flags.searchTyping,

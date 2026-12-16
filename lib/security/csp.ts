@@ -5,7 +5,8 @@ export function contentSecurityPolicy(
   nonce?: string,
   development = false,
   latexRuntime = false,
-  wasmRuntime = false
+  wasmRuntime = false,
+  apiClient = false
 ): string {
   if (nonce && !/^[A-Za-z0-9+/=_-]+$/.test(nonce)) {
     throw new Error("Invalid CSP nonce.");
@@ -20,7 +21,7 @@ export function contentSecurityPolicy(
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    `connect-src 'self' blob:${development ? " ws: wss:" : ""}${latexRuntime ? " https://packages.siglum.org" : ""}${
+    `connect-src 'self' blob:${apiClient ? " https: http:" : ""}${development ? " ws: wss:" : ""}${latexRuntime ? " https://packages.siglum.org" : ""}${
       analyticsMeasurementId
         ? " https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com"
         : ""

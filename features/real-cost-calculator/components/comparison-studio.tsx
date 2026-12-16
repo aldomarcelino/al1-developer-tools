@@ -5,13 +5,20 @@ import { ArrowUpRight, Copy, Plus, RefreshCw, Scale } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
+import { CurrencyTextField } from "@/components/ui/currency-text-field";
 import { NumberInput } from "@/components/ui/number-input";
 import { formatCurrency } from "../lib/currency";
 import { calculateLinearBreakEven, calculateRealCost } from "../lib/tco-engine";
-import type { CalculationResult, CostScenario } from "../lib/types";
+import type { CalculationResult, CostScenario, CurrencyCode } from "../lib/types";
 import { BreakEvenChart } from "./cost-charts";
 import { ProductIllustration } from "./product-illustration";
 import styles from "../styles.module.css";
+
+function defaultBreakEvenAmounts(currency: CurrencyCode) {
+  if (currency === "IDR") return { fixedA: 4_500_000, varA: 8_000, varB: 35_000 };
+  if (currency === "JPY") return { fixedA: 45_000, varA: 80, varB: 350 };
+  return { fixedA: 300, varA: 1, varB: 5 };
+}
 
 export interface ComparisonStudioProps {
   scenarios: CostScenario[];
@@ -34,12 +41,13 @@ export function ComparisonStudio({
 }: ComparisonStudioProps) {
   const { t } = useI18n();
   const c = t.realCostCalculator.comparison;
+  const initialAmounts = defaultBreakEvenAmounts(activeScenario.currency);
 
   // Break-even inputs
-  const [fixedA, setFixedA] = useState(4_500_000);
-  const [varA, setVarA] = useState(8_000);
+  const [fixedA, setFixedA] = useState(initialAmounts.fixedA);
+  const [varA, setVarA] = useState(initialAmounts.varA);
   const [fixedB, setFixedB] = useState(0);
-  const [varB, setVarB] = useState(35_000);
+  const [varB, setVarB] = useState(initialAmounts.varB);
   const [usesPerMonth, setUsesPerMonth] = useState(25);
   const [maxMonths, setMaxMonths] = useState(24);
 
@@ -52,17 +60,21 @@ export function ComparisonStudio({
         variablePerUseB: varB,
         usesPerMonth,
         maxMonths,
+        reasons: c.breakEvenReasons,
       }),
-    [fixedA, varA, fixedB, varB, usesPerMonth, maxMonths]
+    [fixedA, varA, fixedB, varB, usesPerMonth, maxMonths, c.breakEvenReasons]
   );
 
   const compared = useMemo(
-    () => scenarios.slice(0, 3).map((s) => ({ scenario: s, result: calculateRealCost(s) })),
+    () =>
+      scenarios.slice(0, 3).map((s) => ({ scenario: s, result: calculateRealCost(s) })),
     [scenarios]
   );
 
   const lowestNetCost = useMemo(() => {
-    const funded = compared.filter(({ result }) => result.purchasePrice > 0 || result.netOwnershipCost > 0);
+    const funded = compared.filter(
+      ({ result }) => result.purchasePrice > 0 || result.netOwnershipCost > 0
+    );
     if (funded.length < 2) return null;
     return Math.min(...funded.map(({ result }) => result.netOwnershipCost));
   }, [compared]);
@@ -71,7 +83,9 @@ export function ComparisonStudio({
     setFixedA(Math.max(0, activeScenario.purchasePrice - activeScenario.resaleValue));
     const perUseVar =
       activeResult.totalExpectedUses > 0
-        ? Math.round(activeResult.totalAdditionalExpenses / activeResult.totalExpectedUses)
+        ? Math.round(
+            activeResult.totalAdditionalExpenses / activeResult.totalExpectedUses
+          )
         : 0;
     setVarA(perUseVar);
     setMaxMonths(activeScenario.durationMonths);
@@ -91,10 +105,18 @@ export function ComparisonStudio({
             <p className={styles.panelSubtitle}>{c.compareSubtitle}</p>
           </div>
           <div className={styles.toolbarGroup}>
-            <ActionButton size="sm" onClick={onDuplicateScenario} disabled={scenarios.length >= 3}>
+            <ActionButton
+              size="sm"
+              onClick={onDuplicateScenario}
+              disabled={scenarios.length >= 3}
+            >
               <Copy size={14} /> {c.duplicateBtn}
             </ActionButton>
-            <ActionButton size="sm" onClick={onAddBlankScenario} disabled={scenarios.length >= 3}>
+            <ActionButton
+              size="sm"
+              onClick={onAddBlankScenario}
+              disabled={scenarios.length >= 3}
+            >
               <Plus size={14} /> {c.addBlankCompareBtn}
             </ActionButton>
           </div>
@@ -197,7 +219,10 @@ export function ComparisonStudio({
               <tr className={styles.tableHighlightRow}>
                 <th scope="row">{c.netOwnershipCost}</th>
                 {compared.map(({ scenario, result }) => (
-                  <td key={scenario.id} className={`${styles.tableMono} ${styles.tableStrong}`}>
+                  <td
+                    key={scenario.id}
+                    className={`${styles.tableMono} ${styles.tableStrong}`}
+                  >
                     {formatCurrency(result.netOwnershipCost, scenario.currency)}
                   </td>
                 ))}
@@ -242,56 +267,46 @@ export function ComparisonStudio({
         </div>
 
         <div className={styles.grid3}>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.optAUpfront}</label>
-            <NumberInput
-              className={styles.input}
-              value={fixedA}
-              onChange={(e) => setFixedA(Number(e.target.value) || 0)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.optACostPerUse}</label>
-            <NumberInput
-              className={styles.input}
-              value={varA}
-              onChange={(e) => setVarA(Number(e.target.value) || 0)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.usesPerMonth}</label>
-            <NumberInput
-              className={styles.input}
-              min={1}
-              value={usesPerMonth}
-              onChange={(e) => setUsesPerMonth(Number(e.target.value) || 1)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.optBUpfront}</label>
-            <NumberInput
-              className={styles.input}
-              value={fixedB}
-              onChange={(e) => setFixedB(Number(e.target.value) || 0)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.optBCostPerUse}</label>
-            <NumberInput
-              className={styles.input}
-              value={varB}
-              onChange={(e) => setVarB(Number(e.target.value) || 0)}
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>{c.analysisHorizon}</label>
-            <NumberInput
-              className={styles.input}
-              min={1}
-              value={maxMonths}
-              onChange={(e) => setMaxMonths(Number(e.target.value) || 1)}
-            />
-          </div>
+          <CurrencyTextField
+            label={c.optAUpfront}
+            currency={activeScenario.currency}
+            prefixSymbol
+            value={fixedA}
+            onValueChange={setFixedA}
+          />
+          <CurrencyTextField
+            label={c.optACostPerUse}
+            currency={activeScenario.currency}
+            prefixSymbol
+            value={varA}
+            onValueChange={setVarA}
+          />
+          <NumberInput
+            label={c.usesPerMonth}
+            min={1}
+            value={usesPerMonth}
+            onChange={(e) => setUsesPerMonth(Number(e.target.value) || 1)}
+          />
+          <CurrencyTextField
+            label={c.optBUpfront}
+            currency={activeScenario.currency}
+            prefixSymbol
+            value={fixedB}
+            onValueChange={setFixedB}
+          />
+          <CurrencyTextField
+            label={c.optBCostPerUse}
+            currency={activeScenario.currency}
+            prefixSymbol
+            value={varB}
+            onValueChange={setVarB}
+          />
+          <NumberInput
+            label={c.analysisHorizon}
+            min={1}
+            value={maxMonths}
+            onChange={(e) => setMaxMonths(Number(e.target.value) || 1)}
+          />
         </div>
 
         <Alert variant={breakEven.exists ? "success" : "info"} size="sm">

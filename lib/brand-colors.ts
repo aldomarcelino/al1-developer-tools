@@ -66,6 +66,17 @@ export const MASCOT_PALETTE = {
   darkInk1e: "#1e1f1a",
   darkInk0d: "#0d0e0b",
   lightPaper: "#e4e6df",
+  gauntletGold: "#f5b82e",
+  gauntletShade: "#c98512",
+  spaceBlue: "#38bdf8",
+  otterCream: "#fde8a6",
+  otterCreamShade: "#fbc15f",
+  otterArm: "#e26a12",
+  otterArmShade: "#c4530b",
+  otterTail: "#8c3d0e",
+  otterTailLight: "#a64c15",
+  creatorPurple: "#7c5cd6",
+  creatorPurpleDark: "#5d3eb2",
 } as const;
 
 /** CSS custom property references for React UI styles & SVG attributes. */

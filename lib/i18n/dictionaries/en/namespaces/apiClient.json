@@ -1,0 +1,166 @@
+{
+  "title": "API Client",
+  "subtitle": "Fast, lightweight browser API client. Open, configure, send, and inspect responses without accounts or setup.",
+  "requestBar": {
+    "formAria": "API request bar",
+    "methodAria": "HTTP method",
+    "urlAria": "Request URL",
+    "urlPlaceholder": "https://api.example.com/v1/resource",
+    "sendBtn": "Send",
+    "cancelBtn": "Cancel",
+    "shortcutHint": "Cmd/Ctrl+Enter to send · Esc to cancel"
+  },
+  "proxy": {
+    "modeLabel": "Mode",
+    "modeAria": "Request execution mode",
+    "directLabel": "Direct",
+    "proxyLabel": "Proxy",
+    "notice": "Proxy mode sends your request through Ramupod's server. Use Direct Mode when possible.",
+    "disabledBadge": "Disabled on this deployment",
+    "disabledNotice": "Proxy Mode is currently disabled on this deployment because server-side destination pinning and a shared rate limiter are not configured here. Use Direct Mode for CORS-enabled endpoints.",
+    "disabledError": "Proxy Mode is disabled on this deployment. Switch back to Direct Mode to send requests directly from your browser."
+  },
+  "utilities": {
+    "importCurl": "Import cURL",
+    "copyCurl": "Copy cURL",
+    "copyFetch": "Copy Fetch",
+    "historyBtn": "History",
+    "focusBtn": "Focus Mode",
+    "exitFocusBtn": "Exit Focus",
+    "copiedCurl": "Copied cURL command to clipboard.",
+    "copiedFetch": "Copied JavaScript Fetch snippet to clipboard.",
+    "copiedSensitiveWarning": "Copied snippet to clipboard. Warning: it includes sensitive credentials—review before sharing.",
+    "invalidUrlToast": "Enter a valid http:// or https:// URL first."
+  },
+  "config": {
+    "ariaLabel": "Request configuration",
+    "tabsAria": "Request configuration tabs",
+    "tabs": {
+      "params": "Params",
+      "headers": "Headers",
+      "body": "Body",
+      "auth": "Auth"
+    }
+  },
+  "params": {
+    "keyPlaceholder": "Parameter name",
+    "valuePlaceholder": "Value",
+    "addBtn": "Add Param",
+    "removeAria": "Remove row",
+    "enableAria": "Toggle row"
+  },
+  "headers": {
+    "keyPlaceholder": "Header name",
+    "valuePlaceholder": "Value",
+    "addBtn": "Add Header",
+    "removeAria": "Remove header",
+    "enableAria": "Toggle header",
+    "suggestionsLabel": "Common:",
+    "autoContentTypeHint": "Content-Type is managed automatically when you pick JSON, Plain Text, or URL-encoded form in the Body tab."
+  },
+  "body": {
+    "formatAria": "Request body format",
+    "formats": {
+      "none": "None",
+      "json": "JSON",
+      "text": "Plain Text",
+      "form": "Form URL-Encoded"
+    },
+    "noBodyForMethod": "{method} requests do not send a request body.",
+    "formatJsonBtn": "Format JSON",
+    "formattedToast": "JSON formatted.",
+    "noneHint": "This request has no body payload.",
+    "jsonLabel": "JSON body",
+    "jsonPlaceholder": "{\n  \"name\": \"Ada\",\n  \"role\": \"developer\"\n}",
+    "textLabel": "Plain text body",
+    "textPlaceholder": "Enter plain text payload...",
+    "formKeyPlaceholder": "Field name",
+    "formValuePlaceholder": "Value",
+    "addFieldBtn": "Add Field"
+  },
+  "auth": {
+    "typeLabel": "Authentication Type",
+    "types": {
+      "none": "No Auth",
+      "bearer": "Bearer Token",
+      "basic": "Basic Auth",
+      "apiKey": "API Key"
+    },
+    "noneHint": "No authorization credentials will be attached to this request.",
+    "bearerLabel": "Bearer Token",
+    "bearerPlaceholder": "Paste access token...",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Password",
+    "apiKeyNameLabel": "Key Name",
+    "apiKeyInLabel": "Send In",
+    "locations": {
+      "header": "Header",
+      "query": "Query Parameter"
+    },
+    "apiKeyValueLabel": "API Key Value",
+    "apiKeyValuePlaceholder": "Paste API key...",
+    "showSecret": "Reveal value",
+    "hideSecret": "Mask value",
+    "memoryOnlyHint": "Credentials stay in memory only and are never saved to request history."
+  },
+  "response": {
+    "ariaLabel": "HTTP response viewer",
+    "title": "Response",
+    "modeDirect": "Direct",
+    "modeProxy": "Proxy",
+    "sending": "Sending request...",
+    "cancelBtn": "Cancel",
+    "errorTitle": "Request Error",
+    "corsTitle": "Blocked by CORS or Network Error",
+    "timeoutTitle": "Request Timed Out",
+    "proxyDisabledTitle": "Proxy Mode Unavailable",
+    "switchToProxyBtn": "Switch to Proxy Mode",
+    "proxyUnavailableHint": "Proxy Mode is disabled on this deployment. Ensure the target API sends CORS headers (Access-Control-Allow-Origin) for browser requests.",
+    "emptyTitle": "Ready to send a request",
+    "emptyBody": "Enter an endpoint URL above and press Send (or Cmd/Ctrl+Enter). Or try a public CORS-enabled endpoint:",
+    "sampleGetBtn": "Try JSONPlaceholder GET",
+    "sampleHttpbinBtn": "Try httpbin.org/get",
+    "viewTabsAria": "Response view format",
+    "tabs": {
+      "pretty": "Pretty",
+      "raw": "Raw",
+      "headers": "Headers"
+    },
+    "copyBtn": "Copy",
+    "copiedBtn": "Copied",
+    "copiedToast": "Response copied to clipboard.",
+    "copyFailed": "Could not copy to clipboard.",
+    "truncatedNotice": "Response exceeded the 5 MB display limit and was truncated safely.",
+    "redirectNotice": "Redirects are not followed automatically in Proxy Mode. Target returned Location: {location}",
+    "noHeaders": "No readable response headers were exposed by the server.",
+    "headerName": "Header",
+    "headerValue": "Value",
+    "emptyBodyResponse": "The server returned an empty response body.",
+    "bodyAria": "Formatted response body",
+    "largeHighlightDisabled": "Syntax highlighting is disabled for very large responses to keep the browser responsive."
+  },
+  "history": {
+    "ariaLabel": "Recent request history",
+    "title": "Recent Requests",
+    "clearAll": "Clear All",
+    "privacyNote": "Stored locally in this browser (max 30). Auth tokens, API keys, cookies, and request/response bodies are never saved.",
+    "empty": "No recent requests yet.",
+    "restoreTitle": "Restore non-sensitive request settings",
+    "deleteEntry": "Delete history entry",
+    "restoredToast": "Restored non-sensitive request configuration.",
+    "clearedToast": "Request history cleared."
+  },
+  "curlModal": {
+    "eyebrow": "Import Request",
+    "title": "Import cURL Command",
+    "safetyNote": "Commands are parsed locally as plain text data and are never executed in a shell.",
+    "inputLabel": "cURL Command",
+    "placeholder": "curl -X POST https://api.example.com/items -H \"Content-Type: application/json\" -d '{\"hello\":\"world\"}'",
+    "cancelBtn": "Cancel",
+    "importBtn": "Import",
+    "parseError": "Could not parse the cURL command.",
+    "importedToast": "Imported request from cURL."
+  }
+}

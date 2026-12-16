@@ -1,0 +1,63 @@
+.prefixGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  cursor: text;
+}
+
+.prefixGroup[data-field-variant="compact"] {
+  padding-inline: 10px;
+}
+
+.prefixGroup:focus-within:not([data-disabled="true"]) {
+  background: var(--control-hover-bg);
+  border-color: var(--field-focus-border, var(--focus-ring));
+}
+
+.prefixGroup[data-invalid="true"] {
+  --field-border: var(--error);
+  --field-focus-border: var(--error);
+}
+
+.prefixGroup[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.prefixSymbol {
+  flex: none;
+  color: var(--muted);
+  font: 700 0.8125rem / 1 var(--font-code);
+  user-select: none;
+}
+
+.prefixInput {
+  flex: 1 1 0%;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+.prefixInput::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.prefixInput:disabled {
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .prefixGroup:focus-within:not([data-disabled="true"]) {
+    border-color: Highlight;
+  }
+}

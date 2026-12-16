@@ -1,7 +1,7 @@
 export type MascotId =
   | "emerald-athlete"
   | "orange-gamer"
-  | "owl"
+  | "default-otter"
   | "lime-thinker"
   | "black-hacker"
   | "emerald-robot";
@@ -52,14 +52,14 @@ export type MascotActivityId =
   | "creator-groove"
   | "creator-celebrate"
   | "creator-surprise"
-  // Owl — Toolkit Companion
-  | "owl-idle"
-  | "owl-waddle"
-  | "owl-read"
-  | "owl-wave"
-  | "owl-hoot"
-  | "owl-sleep"
-  | "owl-celebrate"
+  // Default Otter — Toolkit Explorer
+  | "otter-idle"
+  | "otter-walk"
+  | "otter-hop"
+  | "otter-wave"
+  | "otter-look"
+  | "otter-cheer"
+  | "otter-celebrate"
   // Lime — The Thinker
   | "thinker-read"
   | "thinker-turn-page"
@@ -74,23 +74,33 @@ export type MascotActivityId =
   | "hacker-idle"
   | "hacker-laptop"
   | "hacker-hacking"
+  | "hacker-remote"
   | "hacker-coffee"
   | "hacker-cube"
+  | "hacker-restore"
   | "hacker-celebrate"
   // Emerald — Disguised Icon Robot
   | "robot-disguised"
   | "robot-peek"
   | "robot-reveal"
   | "robot-hop"
-  | "robot-wave";
+  | "robot-wave"
+  | "robot-fold";
 
-export type DoodleShapeKind = "star" | "circle" | "wave" | "burst";
+export type DoodleShapeKind =
+  "star" | "circle" | "wave" | "burst" | "bit-0" | "bit-1" | "bit-01" | "bit-10";
+
+export type HeroShapeId =
+  "ring" | "capsule" | "green-arc" | "spark" | "lime-arc" | "edge-dot" | "edge-ring";
+
+export type ShapeHackState = "idle" | "hacking" | "hacked";
 
 export interface ArtistDoodle {
   id: number;
   kind: DoodleShapeKind;
   x: number;
   y: number;
+  vy?: number;
   scale: number;
   rotationDeg: number;
   color: string;
@@ -116,6 +126,8 @@ export type PlatformKind =
   | "pillar-card"
   | "roam-ledge"
   | "toolkit-card"
+  | "toolkit-header"
+  | "toolkit-floor"
   | "tools-top"
   | "tools-bottom"
   | "principles-zone";
@@ -172,6 +184,8 @@ export interface MascotEnvironmentSnapshot {
   toolsSectionBounds: RectBounds | null;
   /** Safe empty canvas inside Hero artwork where Pink can draw temporary doodles */
   doodleZoneBounds: RectBounds | null;
+  /** Visible center coordinates of each HeroArtwork shape for cyber spark targeting */
+  heroShapeCenters: Partial<Record<HeroShapeId, { x: number; y: number }>>;
   ctaHovered: boolean;
   searchActive: boolean;
   searchTyping: boolean;

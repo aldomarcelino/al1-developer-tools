@@ -685,5 +685,11 @@ export const toolSeo = {
       "Create, edit, synchronize, style, and convert subtitles online. Edit SRT, VTT, and ASS files, add captions to videos, and export subtitles directly from your browser.",
     note: "Supports browser-decodable video and audio plus SRT, VTT, ASS, TXT, CSV, and JSON subtitle files. All waveform extraction, timeline synchronization, validation, and FFmpeg.wasm burned-in video rendering run locally in your browser without uploading media to external servers.",
   },
+  "api-client": {
+    title: "API Client - Lightweight Online REST & HTTP Tester",
+    description:
+      "Test REST APIs directly in your browser without accounts or installation. Configure params, headers, JSON body, and auth, import cURL, and inspect formatted responses.",
+    note: "Direct Mode sends requests straight from your browser using Fetch without passing payloads through Ramupod servers. Sensitive auth tokens, cookies, API keys, and request/response bodies are kept in memory and excluded from local request history.",
+  },
 } as const;
 export type ToolSlug = keyof typeof toolSeo;

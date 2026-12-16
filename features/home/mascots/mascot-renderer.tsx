@@ -1,6 +1,6 @@
-import { memo, useId } from "react";
+import { memo } from "react";
 import { brandMark } from "@/config/brand";
-import { BRAND_COLORS, MASCOT_PALETTE } from "@/lib/brand-colors";
+import { BRAND_COLORS, EXPORT_COLORS, MASCOT_PALETTE } from "@/lib/brand-colors";
 import type { MascotId } from "./types";
 import styles from "./mascots.module.css";
 
@@ -9,16 +9,24 @@ interface MascotRendererProps {
 }
 
 /**
- * 1. Emerald — The Jobseeker
- * Tall slender emerald pill body (`#26d88d`), emerald sprout, white dress shirt,
- * navy-slate suit blazer, lanyard ID badge with `rp`, tailored dark trousers,
- * dress shoes, `CV` clipboard, and overhead pull-up hanging arms.
+ * 1. Otter ("Berang-berang") — The Hero Jobseeker Mascot
+ * Cute rounded otter matched with Ramupod orange primary (`#ff861f`),
+ * warm cream head & belly patch, white collared dress shirt with rolled cuffs,
+ * black necktie, green lanyard with orange ID badge, dark briefcase with orange clasp,
+ * and a raised `CV ✓` card held in its paw.
  */
-function EmeraldAthleteRig() {
-  const blazerFill = MASCOT_PALETTE.blazerFill;
-  const lapelFill = MASCOT_PALETTE.lapelFill;
-  const trousersFill = MASCOT_PALETTE.trousersFill;
-  const clipboardFill = MASCOT_PALETTE.clipboardFill;
+function OrangeOtterRig() {
+  const coatFill = BRAND_COLORS.orange;
+  const coatShade = MASCOT_PALETTE.owlOrangeDeep;
+  const creamFill = MASCOT_PALETTE.otterCream;
+  const creamShade = MASCOT_PALETTE.otterCreamShade;
+  const armFill = BRAND_COLORS.orange;
+  const armShade = MASCOT_PALETTE.otterArmShade;
+  const pawFill = BRAND_COLORS.ink;
+  const shirtFill = BRAND_COLORS.surface;
+  const shirtShade = EXPORT_COLORS.borderSoft;
+  const briefcaseBody = MASCOT_PALETTE.charcoalFill;
+  const briefcaseFlap = MASCOT_PALETTE.backpackFill;
 
   return (
     <svg
@@ -29,112 +37,96 @@ function EmeraldAthleteRig() {
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse className={styles.groundShadow} cx="60" cy="134" rx="22" ry="3.2" />
+      <ellipse className={styles.groundShadow} cx="60" cy="134" rx="26" ry="3.4" />
 
       <g className={styles.stageClipEmerald}>
         <g className={`${styles.rigBody} ${styles.emeraldBodyOrigin}`}>
-          {/* Tailored Trousers & Black Dress Shoes */}
+          {/* Rounded Orange Otter Tail Behind Left Hip/Briefcase (wags via --sprout-rot) */}
+          <g className={`${styles.sprout} ${styles.emeraldSproutOrigin}`}>
+            <path
+              d="M36 106C21 107 6 113 4.5 121.5C3.5 126.5 11.5 129 24.5 127.5C31.5 126.6 35.5 122 37.5 116.5Z"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M7 123C12 126.5 22 126.5 32.5 122.2C27 125.6 14 127.5 7 123Z"
+              fill={coatShade}
+            />
+          </g>
+
+          {/* Standing Sturdy Otter Legs & Ink Flat Paws */}
           <g className={styles.standingLegs}>
             <g className={`${styles.legLeft} ${styles.emeraldLegLeftOrigin}`}>
               <path
-                className={styles.studentDarkShell}
-                d="M42 98H56L54.5 127H43.5Z"
-                fill={trousersFill}
-                strokeWidth="2.3"
+                d="M34 102H51L48.5 128.5H34.5Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.2"
                 strokeLinejoin="round"
               />
-              {/* Tiny Emerald Ankle Peek */}
-              <rect
-                x="45.5"
-                y="126.5"
-                width="6.5"
-                height="3.2"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.5"
-              />
-              {/* Dress Shoe */}
               <path
-                className={styles.studentDarkShell}
-                d="M42 129H55C57 129 57.5 133.5 55 134H38.5C36 134 37.5 129 42 129Z"
-                fill={BRAND_COLORS.ink}
+                d="M45 107C48.2 114 48.2 121.5 46.5 128H42.8C44.5 121.5 44.5 114 45 107Z"
+                fill={armShade}
+                opacity="0.5"
+              />
+              <path
+                d="M28.5 130.8C28.5 127.4 33.8 126.2 40.5 126.5C45.4 126.7 48.5 128.5 48.1 131.2C47.8 132.2 44.8 132.4 40 132.4C33.8 132.4 28.5 132.2 28.5 130.8Z"
+                fill={pawFill}
+                stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinejoin="round"
               />
             </g>
             <g className={`${styles.legRight} ${styles.emeraldLegRightOrigin}`}>
               <path
-                className={styles.studentDarkShell}
-                d="M64 98H78L76.5 127H65.5Z"
-                fill={trousersFill}
-                strokeWidth="2.3"
+                d="M69 102H86L85.5 128.5H71.5Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.2"
                 strokeLinejoin="round"
               />
-              {/* Tiny Emerald Ankle Peek */}
-              <rect
-                x="68"
-                y="126.5"
-                width="6.5"
-                height="3.2"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.5"
-              />
-              {/* Dress Shoe */}
               <path
-                className={styles.studentDarkShell}
-                d="M65 129H78C82.5 129 84 134 81.5 134H65C62.5 133.5 63 129 65 129Z"
-                fill={BRAND_COLORS.ink}
+                d="M75 107C71.8 114 71.8 121.5 73.5 128H77.2C75.5 121.5 75.5 114 75 107Z"
+                fill={armShade}
+                opacity="0.5"
+              />
+              <path
+                d="M71.9 131.2C71.5 128.5 74.6 126.7 79.5 126.5C86.2 126.2 91.5 127.4 91.5 130.8C91.5 132.2 86.2 132.4 80 132.4C75.2 132.4 72.2 132.2 71.9 131.2Z"
+                fill={pawFill}
+                stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinejoin="round"
               />
             </g>
           </g>
 
-          {/* Articulated Directional Stride Legs (2-segment thigh + knee + dress shoe) */}
+          {/* Articulated Directional Stride Legs (2-segment orange fur + dark otter paws) */}
           <g className={styles.strideLegs}>
             <g className={styles.strideLegBack}>
               <path
-                className={styles.studentDarkShell}
-                d="M50 97H63L61.5 115H51.5Z"
-                fill={MASCOT_PALETTE.charcoalFill}
+                d="M49 97H63L61.5 116H51Z"
+                fill={coatShade}
+                stroke={BRAND_COLORS.ink}
                 strokeWidth="2.2"
                 strokeLinejoin="round"
               />
               <g className={styles.strideKneeBack}>
                 <path
-                  className={styles.studentDarkShell}
-                  d="M51.5 113H61.5L60.5 127H52.5Z"
-                  fill={MASCOT_PALETTE.charcoalFill}
+                  d="M51 114H61.5L60.5 128.5H52Z"
+                  fill={coatShade}
+                  stroke={BRAND_COLORS.ink}
                   strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
-                <rect
-                  x="53.5"
-                  y="126.5"
-                  width="6"
-                  height="3"
-                  fill={BRAND_COLORS.green}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.4"
-                />
                 <g className={styles.strideFootBack}>
                   <path
-                    className={styles.studentDarkShell}
-                    d="M51.5 129H61.5C66 129 68.5 133.8 65.5 134H51.5C49.5 134 49.8 129 51.5 129Z"
-                    fill={BRAND_COLORS.ink}
+                    d="M50.5 128.5H61.8C66.5 128.5 68.5 133.2 65.5 133.4H50.5C48.5 133.4 48.9 128.5 50.5 128.5Z"
+                    fill={pawFill}
+                    stroke={BRAND_COLORS.ink}
                     strokeWidth="1.9"
                     strokeLinejoin="round"
-                  />
-                  <line
-                    x1="52"
-                    y1="133.2"
-                    x2="65"
-                    y2="133.2"
-                    stroke={BRAND_COLORS.surface}
-                    strokeOpacity="0.45"
-                    strokeWidth="1"
-                    strokeLinecap="round"
                   />
                 </g>
               </g>
@@ -142,238 +134,524 @@ function EmeraldAthleteRig() {
 
             <g className={styles.strideLegFront}>
               <path
-                className={styles.studentDarkShell}
-                d="M57 97H70L68.5 115H58.5Z"
-                fill={trousersFill}
+                d="M57 97H71L69.5 116H59Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
                 strokeWidth="2.3"
                 strokeLinejoin="round"
               />
               <g className={styles.strideKneeFront}>
                 <path
-                  className={styles.studentDarkShell}
-                  d="M58.5 113H68.5L67.5 127H59.5Z"
-                  fill={trousersFill}
+                  d="M59 114H69.5L68 128.5H59.5Z"
+                  fill={coatFill}
+                  stroke={BRAND_COLORS.ink}
                   strokeWidth="2.3"
                   strokeLinejoin="round"
                 />
-                <rect
-                  x="60.5"
-                  y="126.5"
-                  width="6"
-                  height="3"
-                  fill={BRAND_COLORS.green}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.4"
-                />
                 <g className={styles.strideFootFront}>
                   <path
-                    className={styles.studentDarkShell}
-                    d="M58.5 129H68.5C73 129 75.5 133.8 72.5 134H58.5C56.5 134 56.8 129 58.5 129Z"
-                    fill={BRAND_COLORS.ink}
+                    d="M58 128.5H69.2C73.8 128.5 75.8 133.2 72.8 133.4H58C56 133.4 56.4 128.5 58 128.5Z"
+                    fill={pawFill}
+                    stroke={BRAND_COLORS.ink}
                     strokeWidth="1.9"
                     strokeLinejoin="round"
-                  />
-                  <line
-                    x1="59"
-                    y1="133.2"
-                    x2="72"
-                    y2="133.2"
-                    stroke={BRAND_COLORS.surface}
-                    strokeOpacity="0.55"
-                    strokeWidth="1"
-                    strokeLinecap="round"
                   />
                 </g>
               </g>
             </g>
           </g>
 
-          {/* Suit Sleeves, Emerald Hands, `CV` Clipboard & Props */}
-          <g className={styles.regularArms}>
-            <g className={`${styles.armLeft} ${styles.emeraldArmLeftOrigin}`}>
-              {/* Blazer Sleeve */}
-              <path
-                className={styles.studentDarkShell}
-                d="M37 66C27 72 24 83 28 92"
-                strokeWidth="9.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M37 66C27 72 24 83 28 92"
-                stroke={blazerFill}
-                strokeWidth="5.4"
-                strokeLinecap="round"
-              />
-              {/* Grey Clipboard Labeled `CV` */}
-              <g transform="rotate(-12 22 83)">
-                <rect
-                  x="11"
-                  y="69"
-                  width="22"
-                  height="28"
-                  rx="2.6"
-                  fill={clipboardFill}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.1"
-                />
-                <rect
-                  x="18.5"
-                  y="66.5"
-                  width="7"
-                  height="4.2"
-                  rx="1.2"
-                  fill={MASCOT_PALETTE.slateMuted}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.5"
-                />
-                <rect
-                  x="13.5"
-                  y="72.5"
-                  width="17"
-                  height="21.5"
-                  rx="1"
-                  fill={BRAND_COLORS.surface}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.2"
-                />
-                <text
-                  x="22"
-                  y="78.2"
-                  textAnchor="middle"
-                  fill={BRAND_COLORS.ink}
-                  fontSize="5"
-                  fontWeight="900"
-                  fontFamily="sans-serif"
-                >
-                  CV
-                </text>
-                {/* Checklist boxes & lines */}
-                <rect
-                  x="15.5"
-                  y="80.5"
-                  width="3"
-                  height="3"
-                  fill="none"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1"
-                />
-                <line
-                  x1="20"
-                  y1="82"
-                  x2="28.5"
-                  y2="82"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-                <rect
-                  x="15.5"
-                  y="85"
-                  width="3"
-                  height="3"
-                  fill="none"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1"
-                />
-                <path
-                  d="M15.8 86.5L16.8 87.6L19 84.8"
-                  stroke={BRAND_COLORS.orange}
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <line
-                  x1="20"
-                  y1="86.5"
-                  x2="28.5"
-                  y2="86.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-                <rect
-                  x="15.5"
-                  y="89.5"
-                  width="3"
-                  height="3"
-                  fill="none"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1"
-                />
-                <line
-                  x1="20"
-                  y1="91"
-                  x2="28.5"
-                  y2="91"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </g>
-              {/* Emerald Hand Holding Clipboard */}
-              <circle
-                cx="26"
-                cy="91.5"
-                r="4"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="2"
-              />
+          {/* Small Rounded Side Ears */}
+          <g>
+            <path
+              d="M31 37.5C24 36.2 21.8 41.8 26.5 44C29 45 31 43.2 31 40.8Z"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M29.2 39.8C26.7 39.2 25.8 41.3 27.4 42.2"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M89 37.5C96 36.2 98.2 41.8 93.5 44C91 45 89 43.2 89 40.8Z"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M90.8 39.8C93.3 39.2 94.2 41.3 92.6 42.2"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Plump Otter Body Base: Orange Head/Hips + Warm Cream Face Mask & Lower Belly */}
+          <path
+            d="M60 20C80 20 89.5 33.5 90.5 53C95.5 72 95.5 96 89.5 111.5C84.5 118 73.5 120 60 120C46.5 120 35.5 118 30.5 111.5C24.5 96 24.5 72 29.5 53C30.5 33.5 40 20 60 20Z"
+            fill={coatFill}
+          />
+          {/* Subtle Orange Flank Shading */}
+          <path
+            d="M82 95C85 104 84 112 80 116C85 114.5 88 111.5 89.5 107.5C92.5 99 93 89 91.5 80C88.5 85 85.5 90.5 82 95Z"
+            fill={coatShade}
+            opacity="0.58"
+          />
+          {/* Cream Face Mask + Lower Belly Visible Beneath Dress Shirt */}
+          <path
+            d="M60 30.5C64 30.5 67.5 31.8 70.5 33.5C77.5 34 85 38 88.5 44.5C89.5 51.5 88.5 57.5 85 62C80 60 76 61.5 73 65C79 73.5 82.5 86 81.5 101C80.5 112 72.5 118.8 60 118.8C47.5 118.8 39.5 112 38.5 101C37.5 86 41 73.5 47 65C44 61.5 40 60 35 62C31.5 57.5 30.5 51.5 31.5 44.5C35 38 42.5 34 49.5 33.5C52.5 31.8 56 30.5 60 30.5Z"
+            fill={creamFill}
+          />
+          {/* Golden-Apricot Chin Crescent & Lower Belly Shading */}
+          <path d="M51 54.5Q60 57 69 54.5Q60 61.5 51 54.5Z" fill={creamShade} />
+          <path
+            d="M41.5 108Q60 114 78.5 108C76 115 69.5 118.8 60 118.8C50.5 118.8 44 115 41.5 108Z"
+            fill={creamShade}
+          />
+
+          {/* Jobseeker Costume: Crisp White Collared Dress Shirt */}
+          <path
+            d="M32 58.5C38 62.5 49 65.5 60 65.5C71 65.5 82 62.5 88 58.5C92.5 69.5 93.5 84.5 90.5 99.5C83.5 105.5 71 106.5 60.5 102.2C50 106.5 36.5 105.5 29.5 99.5C26.5 84.5 27.5 69.5 32 58.5Z"
+            fill={shirtFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+          {/* Subtle Shirt Hem & Under-Collar Soft Shading */}
+          <path
+            d="M30.4 95.5C37.5 101.2 49.5 101.8 60.5 98.2C71.5 101.8 83 101.2 89.6 95.5L90.2 99.2C83.5 105 71 106 60.5 101.8C50 106 36.5 105 29.8 99.2Z"
+            fill={shirtShade}
+            opacity="0.72"
+          />
+
+          {/* Green Lanyard Diagonal Strap (Tucked Under Left Collar) */}
+          <path
+            d="M32.8 58.8L54.2 73.2L51.2 77.2L30.8 64Z"
+            fill={BRAND_COLORS.green}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+
+          {/* Black Necktie (Center-Right of Collar Opening) */}
+          <g>
+            <path
+              d="M65.8 70.2L70.8 70.2L74.5 92.8L68.3 100.8L62.1 92.8Z"
+              fill={MASCOT_PALETTE.charcoalFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M68.3 71L70.5 71L73.7 92.4L68.3 99.6Z"
+              fill={BRAND_COLORS.ink}
+              opacity="0.55"
+            />
+            <path
+              d="M63.8 63.6H72.8L71.1 70.8H65.5Z"
+              fill={MASCOT_PALETTE.charcoalFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Folded White Dress Shirt Collar Flaps */}
+          <path
+            d="M32.5 58.5C41 61.5 51.5 63.2 61.8 64.6L53.5 72.2C44.5 69.8 36.5 65.5 31 61.5Z"
+            fill={shirtFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M87.5 58.5C80.5 61.2 73.5 63 67.5 64.4L75.2 72C81.8 69.5 86.2 65.5 89 61.5Z"
+            fill={shirtFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+
+          {/* Orange Jobseeker ID Card Badge with Dark Clip */}
+          <g>
+            <rect
+              x="44.2"
+              y="74.5"
+              width="15.5"
+              height="18.2"
+              rx="2.6"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.7"
+            />
+            <rect
+              x="46.4"
+              y="77.2"
+              width="11.1"
+              height="13.2"
+              rx="1.3"
+              fill={shirtFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1"
+            />
+            <line
+              x1="48.5"
+              y1="81"
+              x2="55.3"
+              y2="81"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <line
+              x1="48.5"
+              y1="84.4"
+              x2="55.3"
+              y2="84.4"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <line
+              x1="48.5"
+              y1="87.8"
+              x2="52.6"
+              y2="87.8"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <rect
+              x="49.5"
+              y="71.2"
+              width="5"
+              height="5.2"
+              rx="1.4"
+              fill={MASCOT_PALETTE.charcoalFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.4"
+            />
+          </g>
+
+          {/* Clean Outer Ink Contour Around Head & Lower Body */}
+          <path
+            d="M32 58.5C30.5 55.5 29.8 54 29.5 53C30.5 33.5 40 20 60 20C80 20 89.5 33.5 90.5 53C90.2 54 89.5 55.5 88 58.5M89.8 100C89.9 104.5 89.7 108.5 89.5 111.5C84.5 118 73.5 120 60 120C46.5 120 35.5 118 30.5 111.5C30.3 108.5 30.1 104.5 30.2 100"
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Cute Expressive Otter Face */}
+          <g className={styles.face}>
+            <g className={`${styles.eyesOpen} ${styles.emeraldEyesOrigin}`}>
+              <circle cx="47.5" cy="39" r="3.4" fill={BRAND_COLORS.ink} />
+              <circle cx="46.3" cy="37.8" r="1.15" fill={BRAND_COLORS.surface} />
+              <circle cx="72.5" cy="39" r="3.4" fill={BRAND_COLORS.ink} />
+              <circle cx="71.3" cy="37.8" r="1.15" fill={BRAND_COLORS.surface} />
+            </g>
+            <g
+              className={styles.eyesHappy}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            >
+              <path d="M44 39.5Q47.5 35.5 51 39.5" />
+              <path d="M69 39.5Q72.5 35.5 76 39.5" />
+            </g>
+            <g
+              className={styles.eyesSleep}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            >
+              <path d="M44 39Q47.5 42.2 51 39" />
+              <path d="M69 39Q72.5 42.2 76 39" />
             </g>
 
-            <g className={`${styles.armRight} ${styles.emeraldArmRightOrigin}`}>
-              {/* Blazer Sleeve */}
+            {/* Rosy Coral-Orange Cheek Blushes */}
+            <ellipse
+              cx="41"
+              cy="44.4"
+              rx="3.9"
+              ry="2.1"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.88"
+            />
+            <ellipse
+              cx="79"
+              cy="44.4"
+              rx="3.9"
+              ry="2.1"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.88"
+            />
+
+            {/* Rounded Black Diamond Nose */}
+            <path
+              d="M60 37.8C63.8 37.8 65.8 39.8 65.1 42C64.6 44 62 45.8 60 45.8C58 45.8 55.4 44 54.9 42C54.2 39.8 56.2 37.8 60 37.8Z"
+              fill={BRAND_COLORS.ink}
+            />
+
+            {/* Cute `w` Otter Mouth & Joy / Surprised Variants */}
+            <g className={styles.mouthCalm}>
               <path
-                className={styles.studentDarkShell}
-                d="M83 66C93 72 96 83 92 92"
-                strokeWidth="9.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M83 66C93 72 96 83 92 92"
-                stroke={blazerFill}
-                strokeWidth="5.4"
-                strokeLinecap="round"
-              />
-              {/* Standard Emerald Hand */}
-              <circle
-                className={styles.jobseekerOpenHand}
-                cx="92"
-                cy="93"
-                r="4"
-                fill={BRAND_COLORS.green}
+                d="M60 45.4V48M53.4 47.2Q56.7 50.8 60 48Q63.3 50.8 66.6 47.2"
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-              {/* Confident Thumbs-Up Hand (jobseeker-thumbs-up / celebrating) */}
+            </g>
+            <g className={styles.mouthHappy}>
               <path
-                className={styles.jobseekerThumbsHand}
-                d="M88 91C88 89 90 85 92.5 85C94.5 85 94.5 88 94 89.5H96C98 89.5 98.5 95.5 95 96.5H90C88 96.5 87.5 93 88 91Z"
-                fill={BRAND_COLORS.green}
+                d="M54.5 47.8H65.5A5.5 5.1 0 0 1 54.5 47.8Z"
+                fill={BRAND_COLORS.orange}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M60 45.4V47.8"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+            </g>
+            <ellipse
+              className={styles.mouthSurprised}
+              cx="60"
+              cy="49.6"
+              rx="2.3"
+              ry="2.6"
+              fill={BRAND_COLORS.ink}
+            />
+          </g>
+
+          {/* White Rolled-Cuff Dress Sleeves, Orange Otter Paws, Briefcase & Raised `CV ✓` Card */}
+          <g className={styles.regularArms}>
+            {/* Viewer-Left Arm (Otter's Right Arm): Rolled White Cuff + Orange Paw + Charcoal Briefcase */}
+            <g className={`${styles.armLeft} ${styles.emeraldArmLeftOrigin}`}>
+              {/* Dark Briefcase Held at Left Side */}
+              <g className={styles.jobseekerBriefcase}>
+                {/* Briefcase Handle */}
+                <path
+                  className={styles.studentDarkShell}
+                  d="M16.5 96.5V92C16.5 89.2 18.8 87.5 21.8 87.5H25.2C28.2 87.5 30.5 89.2 30.5 92V96.5"
+                  strokeWidth="3.8"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                {/* Briefcase Body */}
+                <rect
+                  className={styles.studentDarkShell}
+                  x="4.5"
+                  y="95.5"
+                  width="38"
+                  height="28.5"
+                  rx="4.6"
+                  fill={briefcaseBody}
+                  strokeWidth="2.2"
+                />
+                {/* Briefcase Flap */}
+                <path
+                  className={styles.studentDarkShell}
+                  d="M4.5 100.1C4.5 97.6 6.5 95.5 9.1 95.5H37.9C40.5 95.5 42.5 97.6 42.5 100.1V107.8C42.5 110.2 40.5 111.8 37.8 111.8H9.2C6.5 111.8 4.5 110.2 4.5 107.8Z"
+                  fill={briefcaseFlap}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                {/* Bright Orange Square Clasp */}
+                <rect
+                  x="20.4"
+                  y="108.5"
+                  width="6.2"
+                  height="6.2"
+                  rx="1.4"
+                  fill={coatFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.6"
+                />
+              </g>
+
+              {/* White Short Sleeve + Rolled Cuff */}
+              <path
+                d="M32 61.5C24.5 66 20 73.5 19.5 80L31.5 83.2C32.8 78.2 35.5 74 39 70.5Z"
+                fill={shirtFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
-              {/* Downward Pointing Hand + Tap Cue (jobseeker-point-upload) */}
+              <path
+                d="M18.6 77.5L32.4 81L31.2 85.4L17.4 82Z"
+                fill={shirtFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              {/* Orange Otter Paw Gripping Briefcase Handle */}
+              <path
+                d="M19.5 82.8C18.5 88.2 21 92.6 25 92.6C28.8 92.6 31.2 88.5 30.2 83.8Z"
+                fill={armFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
+                <line x1="22.8" y1="90.6" x2="22.8" y2="92.3" />
+                <line x1="25.2" y1="90.8" x2="25.2" y2="92.5" />
+                <line x1="27.6" y1="90.5" x2="27.6" y2="92.2" />
+              </g>
+            </g>
+
+            {/* Viewer-Right Arm (Otter's Left Arm): White Sleeve + Raised `CV ✓` Card & Action Paws */}
+            <g className={`${styles.armRight} ${styles.emeraldArmRightOrigin}`}>
+              {/* White Short Sleeve + Rolled Cuff */}
+              <path
+                d="M88 61.5C95.5 66.5 100 74.5 100.5 81L88.5 84C87.2 79 84.5 74.5 81 70.8Z"
+                fill={shirtFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M101.4 78.5L87.6 82L88.8 86.2L102.6 82.8Z"
+                fill={shirtFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+
+              {/* Default Jobseeker Pose: Raised `CV ✓` Card Held in Orange Paw */}
+              <g className={styles.jobseekerOpenHand}>
+                <g transform="rotate(9 101 64)">
+                  <rect
+                    x="84.5"
+                    y="40"
+                    width="32"
+                    height="41"
+                    rx="4.2"
+                    fill={shirtFill}
+                    stroke={BRAND_COLORS.ink}
+                    strokeWidth="2.3"
+                  />
+                  <text
+                    x="95.5"
+                    y="53"
+                    textAnchor="middle"
+                    fill={BRAND_COLORS.ink}
+                    fontSize="8.8"
+                    fontWeight="900"
+                    fontFamily="sans-serif"
+                  >
+                    CV
+                  </text>
+                  <path
+                    d="M104.2 49.4L106.8 52.3L111.8 46.2"
+                    stroke={coatFill}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <line
+                    x1="90"
+                    y1="59.5"
+                    x2="111"
+                    y2="59.5"
+                    stroke={MASCOT_PALETTE.slateMuted}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="90"
+                    y1="65"
+                    x2="111"
+                    y2="65"
+                    stroke={MASCOT_PALETTE.slateMuted}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="90"
+                    y1="70.5"
+                    x2="108.5"
+                    y2="70.5"
+                    stroke={MASCOT_PALETTE.slateMuted}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="90"
+                    y1="76"
+                    x2="100"
+                    y2="76"
+                    stroke={MASCOT_PALETTE.slateMuted}
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                </g>
+                {/* Orange Otter Paw + Dark Finger Pad Holding Bottom of CV Card */}
+                <path
+                  d="M90.5 84C90.2 90 94.5 94.2 99.8 93.4C104.5 92.6 107.2 87.8 105.5 82.2C104.2 78.2 99.5 77 95 79Z"
+                  fill={armFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                />
+                <ellipse cx="99.6" cy="80.2" rx="3.4" ry="2.4" fill={BRAND_COLORS.ink} />
+              </g>
+
+              {/* Simple Open Orange Paw Used When Waving / Climbing / Coffee / Checking Watch */}
+              <g className={styles.jobseekerActionPaw}>
+                <path
+                  d="M89.8 83.8C89 89.2 92 93.5 96.2 93.2C100.2 92.8 102.5 88.5 101.2 83.2Z"
+                  fill={armFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
+                  <line x1="93.2" y1="90.8" x2="93.3" y2="92.8" />
+                  <line x1="95.8" y1="91.2" x2="95.9" y2="93.2" />
+                  <line x1="98.3" y1="90.7" x2="98.5" y2="92.7" />
+                </g>
+              </g>
+
+              {/* Cute Otter Thumbs-Up Paw (points straight up when rotated ~-120deg) */}
+              <path
+                className={styles.jobseekerThumbsHand}
+                d="M90 86.5C89.5 84.2 93 83 95.8 85L98.8 90.2C100.5 93 96.5 95.5 94.2 92.8L90.8 90.5C89.5 89.5 90 87.8 90 86.5Z"
+                fill={armFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+
+              {/* Downward Pointing Otter Paw + Tap Cue (jobseeker-point-upload) */}
               <g className={styles.jobseekerPointHand}>
                 <path
-                  d="M88.5 91H95.5V96.5C95.5 98 94 98.5 93.2 98.5V105.5C93.2 107.2 90.2 107.2 90.2 105.5V98.5C89 98.5 88.5 97.5 88.5 96Z"
-                  fill={BRAND_COLORS.green}
+                  d="M91 84.5H97V90.2C97 91.7 95.8 92.2 95 92.2V99C95 100.7 92 100.7 92 99V92.2C91.2 92.2 91 91.2 91 90Z"
+                  fill={armFill}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
                 <g className={styles.jobseekerUploadCue}>
                   <path
-                    d="M86 111L91.7 116.5L97.4 111"
+                    d="M88 104.5L93.5 110L99 104.5"
                     stroke={BRAND_COLORS.orange}
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <circle
-                    cx="91.7"
-                    cy="118.5"
+                    cx="93.5"
+                    cy="112"
                     r="2.4"
                     fill={BRAND_COLORS.lime}
                     stroke={BRAND_COLORS.ink}
@@ -381,38 +659,40 @@ function EmeraldAthleteRig() {
                   />
                 </g>
               </g>
+
               {/* Wristwatch Glint (jobseeker-check-watch) */}
               <g className={styles.jobseekerWatchGroup}>
                 <rect
-                  x="88.5"
-                  y="86"
-                  width="7"
-                  height="3.5"
-                  rx="1"
+                  x="91.5"
+                  y="81.8"
+                  width="7.4"
+                  height="3.8"
+                  rx="1.1"
                   fill={BRAND_COLORS.surface}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.5"
                 />
-                <circle cx="92" cy="87.8" r="1" fill={BRAND_COLORS.orange} />
+                <circle cx="95.2" cy="83.7" r="1.2" fill={BRAND_COLORS.orange} />
               </g>
+
               {/* Warm Takeaway Coffee Cup (jobseeker-coffee) */}
               <g className={styles.jobseekerCoffeeGroup}>
                 <path
-                  d="M89 75H99L97.5 90H90.5Z"
+                  d="M90 73H100L98.5 88H91.5Z"
                   fill={BRAND_COLORS.surface}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M89.7 80H98.3L97.8 84.5H90.2Z"
+                  d="M90.7 78H99.3L98.8 82.5H91.2Z"
                   fill={BRAND_COLORS.orange}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.2"
                 />
                 <rect
-                  x="88"
-                  y="72.5"
+                  x="89"
+                  y="70.5"
                   width="12"
                   height="3"
                   rx="1"
@@ -425,15 +705,21 @@ function EmeraldAthleteRig() {
           {/* Overhead Pull-Up Arms when Hanging ("bergelantung") on Hero Letters */}
           <g className={styles.hangArms}>
             <path
-              className={styles.studentDarkShell}
-              d="M39 64C27 46 31 24 43 14"
-              strokeWidth="8.5"
+              d="M35 62C25 45 31 24 43 14"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="8.6"
               strokeLinecap="round"
             />
             <path
-              d="M39 64C27 46 31 24 43 14"
-              stroke={blazerFill}
-              strokeWidth="5"
+              d="M35 62C25 45 31 24 43 14"
+              stroke={armFill}
+              strokeWidth="5.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M35 62C30.5 54 29 45.5 30 37.5"
+              stroke={shirtFill}
+              strokeWidth="6.2"
               strokeLinecap="round"
             />
             <ellipse
@@ -441,20 +727,26 @@ function EmeraldAthleteRig() {
               cy="14"
               rx="4.2"
               ry="3"
-              fill={BRAND_COLORS.green}
+              fill={armFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2"
             />
             <path
-              className={styles.studentDarkShell}
-              d="M81 64C93 46 89 24 77 14"
-              strokeWidth="8.5"
+              d="M85 62C95 45 89 24 77 14"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="8.6"
               strokeLinecap="round"
             />
             <path
-              d="M81 64C93 46 89 24 77 14"
-              stroke={blazerFill}
-              strokeWidth="5"
+              d="M85 62C95 45 89 24 77 14"
+              stroke={armFill}
+              strokeWidth="5.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M85 62C89.5 54 91 45.5 90 37.5"
+              stroke={shirtFill}
+              strokeWidth="6.2"
               strokeLinecap="round"
             />
             <ellipse
@@ -462,247 +754,63 @@ function EmeraldAthleteRig() {
               cy="14"
               rx="4.2"
               ry="3"
-              fill={BRAND_COLORS.green}
+              fill={armFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2"
-            />
-          </g>
-
-          {/* Lime Two-Leaf Sprout on Head */}
-          <g className={`${styles.sprout} ${styles.emeraldSproutOrigin}`}>
-            <path
-              className={styles.extLimbStroke}
-              d="M60 18V10"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M60 11.5C53.5 11.5 48.5 7 49.5 2.5C54 1.7 59 5.7 60 11.5Z"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M60 11.5C61 3.5 67.5 -1 74.5 0C75 6.4 69 11.5 60 11.5Z"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-          </g>
-
-          {/* Tall Slender Emerald Capsule Body */}
-          <path
-            d="M38 68C38 33 45.5 18 60 18C74.5 18 82 33 82 68V97H38Z"
-            fill={BRAND_COLORS.green}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.7"
-            strokeLinejoin="round"
-          />
-
-          {/* Crisp White Dress Shirt & Collar */}
-          <path
-            d="M44 61L60 67L76 61L74 96H46Z"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M46 60L55 68L49 71Z"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M74 60L65 68L71 71Z"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-          />
-
-          {/* Lanyard Strap + White `rp` ID Card Badge */}
-          <path
-            d="M52 63L60 75L68 63"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <rect
-            x="53.5"
-            y="75"
-            width="13"
-            height="16.5"
-            rx="2"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.8"
-          />
-          <g transform="translate(55 75.5) scale(0.01)" strokeLinejoin="round">
-            <path fill={BRAND_COLORS.ink} fillRule="evenodd" d={brandMark.whitePath} />
-            <path
-              fill={BRAND_COLORS.orange}
-              fillRule="evenodd"
-              d={brandMark.accentPath}
-            />
-          </g>
-          <line
-            x1="56"
-            y1="86"
-            x2="64"
-            y2="86"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.3"
-            strokeLinecap="round"
-          />
-          <line
-            x1="56"
-            y1="88.8"
-            x2="62"
-            y2="88.8"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-
-          {/* Navy-Slate Suit Blazer Panels & Notched Lapels */}
-          <path
-            className={styles.studentDarkShell}
-            d="M36 62L49 64L52 96H36Z"
-            fill={blazerFill}
-            strokeWidth="2.3"
-            strokeLinejoin="round"
-          />
-          <path
-            className={styles.studentDarkShell}
-            d="M84 62L71 64L68 96H84Z"
-            fill={blazerFill}
-            strokeWidth="2.3"
-            strokeLinejoin="round"
-          />
-          <path
-            className={styles.studentDarkShell}
-            d="M37 62L48 65L44 77L38 73Z"
-            fill={lapelFill}
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-          />
-          <path
-            className={styles.studentDarkShell}
-            d="M83 62L72 65L76 77L82 73Z"
-            fill={lapelFill}
-            strokeWidth="1.9"
-            strokeLinejoin="round"
-          />
-          {/* Blazer Pocket Flap */}
-          <rect
-            x="70.5"
-            y="83"
-            width="8.5"
-            height="3"
-            rx="1"
-            fill={lapelFill}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.4"
-          />
-
-          {/* Belt & Trousers Waistband */}
-          <rect
-            className={styles.studentDarkShell}
-            x="37"
-            y="94"
-            width="46"
-            height="5.5"
-            rx="1.5"
-            fill={trousersFill}
-            strokeWidth="2.1"
-          />
-          <rect
-            x="56.5"
-            y="94.2"
-            width="7"
-            height="5"
-            rx="1"
-            fill={clipboardFill}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.5"
-          />
-
-          {/* Cute Slender Jobseeker Face */}
-          <g className={styles.face}>
-            <g className={`${styles.eyesOpen} ${styles.emeraldEyesOrigin}`}>
-              <ellipse cx="52.5" cy="44" rx="2.3" ry="3.1" fill={BRAND_COLORS.ink} />
-              <ellipse cx="67.5" cy="44" rx="2.3" ry="3.1" fill={BRAND_COLORS.ink} />
-            </g>
-            <g
-              className={styles.eyesHappy}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            >
-              <path d="M49.5 44.6Q52.5 41 55.5 44.6" />
-              <path d="M64.5 44.6Q67.5 41 70.5 44.6" />
-            </g>
-            <g
-              className={styles.eyesSleep}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            >
-              <path d="M49.5 43.8Q52.5 46.8 55.5 43.8" />
-              <path d="M64.5 43.8Q67.5 46.8 70.5 43.8" />
-            </g>
-            <path
-              className={styles.mouthCalm}
-              d="M55.5 51Q60 54.5 64.5 51"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              className={styles.mouthHappy}
-              d="M55.2 50.8H64.8A4.8 4.8 0 0 1 55.2 50.8Z"
-              fill={BRAND_COLORS.orange}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <circle
-              className={styles.mouthSurprised}
-              cx="60"
-              cy="52"
-              r="2.4"
-              fill={BRAND_COLORS.ink}
             />
           </g>
         </g>
       </g>
 
-      <g
-        className={styles.celebrateSparks}
-        stroke={BRAND_COLORS.ink}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      >
-        <line x1="36" y1="12" x2="31" y2="6" />
-        <line x1="60" y1="2" x2="60" y2="-4" stroke={BRAND_COLORS.orange} />
-        <line x1="84" y1="12" x2="89" y2="6" />
+      <g className={styles.celebrateSparks}>
+        <path
+          d="M27 12C29 9 33 9 35 6"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <rect
+          x="74"
+          y="3"
+          width="3.6"
+          height="6"
+          rx="1"
+          transform="rotate(-20 75 6)"
+          fill={BRAND_COLORS.green}
+        />
+        <path
+          d="M84 11C87 7 91 8 94 4"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M93 20L95 16L97 20L101 22L97 24L95 28L93 24L89 22Z"
+          fill={MASCOT_PALETTE.magmaCore}
+        />
+        <circle cx="24" cy="24" r="2.2" fill={MASCOT_PALETTE.spaceBlue} />
       </g>
     </svg>
   );
 }
 
 /**
- * 2. Orange — The Content Creator
- * Orange capsule (`#ff861f`) wearing studio headphones, lilac (`#eea6f2`) & white open varsity
- * bomber jacket over an `rp` white tee, slate joggers (`#525252`), sneakers, selfie vlog cam & `✌️` peace sign.
+ * 2. Creator Otter ("Ramu") — The Content Creator (All Tools)
+ * Built on the default Ramupod orange otter (`#ff861f` coat, buttercream cheeks,
+ * flat wagging paddle tail) customized with a bright orange hoodie (`rp` chest badge
+ * & drawstrings), sleek black studio headphones with `rp` earcups, dark
+ * content gear backpack, and a vlog camera with fluffy deadcat mic & play screen.
  */
 function OrangeCreatorRig() {
-  const clipId = useId();
+  const coatFill = BRAND_COLORS.orange;
+  const coatShade = MASCOT_PALETTE.owlOrangeDeep;
+  const creamFill = MASCOT_PALETTE.otterCream;
+  const creamShade = MASCOT_PALETTE.otterCreamShade;
+  const armShade = MASCOT_PALETTE.otterArmShade;
+  const backpackFill = MASCOT_PALETTE.backpackFill;
+  const backpackPocket = MASCOT_PALETTE.backpackPocket;
+  const phoneShell = MASCOT_PALETTE.darkInk1e;
+  const phoneInner = MASCOT_PALETTE.darkInk0d;
 
   return (
     <svg
@@ -713,326 +821,289 @@ function OrangeCreatorRig() {
       aria-hidden="true"
       focusable="false"
     >
-      <defs>
-        <clipPath id={clipId}>
-          <path d="M33 64Q60 72 87 64L88.5 113Q60 115.5 31.5 113Z" />
-        </clipPath>
-      </defs>
-
-      <ellipse className={styles.groundShadow} cx="60" cy="154.5" rx="24" ry="3.4" />
+      <ellipse className={styles.groundShadow} cx="60" cy="154.5" rx="25" ry="3.4" />
 
       <g className={styles.stageClipPod}>
         <g className={`${styles.rigBody} ${styles.gamerBodyOrigin}`}>
-          {/* Standing / Running Tapered Joggers & Canvas Sneakers */}
+          {/* Wide Expressive Orange Paddle Tail Behind Hip (wags via --sprout-rot) */}
+          <g className={`${styles.sprout} ${styles.podSproutOrigin}`}>
+            <path
+              d="M84 122C99 121 113 127 116.5 135C118.5 139 111.5 144 97.5 144C88.5 144 83 139.5 81.5 133.5Z"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M84 130C94 132 105 133 115.5 135.5C113 140.5 107.5 143.5 97.5 143.5C89 143.5 83.5 139.5 82 134Z"
+              fill={coatShade}
+              opacity="0.72"
+            />
+          </g>
+
+          {/* Dark Content Gear Backpack Behind Body */}
+          <g>
+            <path
+              className={styles.studentDarkShell}
+              d="M20 62C12 62 9 68 9 79V100C9 105 13 108 21 108H29V62Z"
+              fill={backpackFill}
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+            <path
+              className={styles.studentDarkShell}
+              d="M17 62V58C17 55.5 22 55.5 22 58V62"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+            <path
+              className={styles.studentDarkShell}
+              d="M9 85H19V101H12.5C10.5 101 9 99 9 96.5Z"
+              fill={backpackPocket}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            <circle cx="15" cy="92.5" r="2.2" fill={BRAND_COLORS.orange} />
+          </g>
+
+          {/* Short Chubby Bare Otter Legs & Ink Flat Paws Beneath Long Hoodie */}
           <g className={styles.standingLegs}>
             <g className={`${styles.legLeft} ${styles.gamerLegLeftOrigin}`}>
               <path
-                className={styles.studentDarkShell}
-                d="M37 115H55L53.5 142.5Q45.5 144 39.5 142.5Z"
-                fill={BRAND_COLORS.muted}
-                strokeWidth="2.4"
+                d="M36 133H53.5L51.5 149.5H36Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.2"
                 strokeLinejoin="round"
               />
               <path
-                d="M40 140.5H53"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.7"
-                strokeLinecap="round"
+                d="M48 136C51 141 51 145 49.5 149H45.8C47.5 145 47.5 140 48 136Z"
+                fill={armShade}
+                opacity="0.52"
               />
               <path
-                className={styles.studentDarkShell}
-                d="M38.5 143H53.5C54.5 146 55 149.5 54 151.5H31.5C32 146.5 34.5 143 38.5 143Z"
-                fill={BRAND_COLORS.muted}
-                strokeWidth="2.1"
+                d="M31 151.6C31 147.8 36.5 146.8 44 147C49.5 147.2 52.5 149 52 152C51.7 153.2 48 153.6 43 153.6C36 153.6 31 153.2 31 151.6Z"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
                 strokeLinejoin="round"
-              />
-              <path
-                d="M38.5 145.5C34.5 145.5 31.8 147.8 31.5 151.5H39.5Z"
-                fill={BRAND_COLORS.surface}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-              <rect
-                x="30.8"
-                y="150.5"
-                width="24"
-                height="3.8"
-                rx="1.9"
-                fill={BRAND_COLORS.surface}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.8"
-              />
-              <path
-                d="M40.5 144.2L43 145.5M42 146.3L44.5 147.5"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="1.4"
-                strokeLinecap="round"
               />
             </g>
             <g className={`${styles.legRight} ${styles.gamerLegRightOrigin}`}>
               <path
-                className={styles.studentDarkShell}
-                d="M65 115H83L80.5 142.5Q74.5 144 66.5 142.5Z"
-                fill={BRAND_COLORS.muted}
-                strokeWidth="2.4"
+                d="M66.5 133H84L83.5 149.5H68.5Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.2"
                 strokeLinejoin="round"
               />
               <path
-                d="M67 140.5H80"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.7"
-                strokeLinecap="round"
+                d="M72 136C69 141 69 145 70.5 149H74.2C72.5 145 72.5 140 72 136Z"
+                fill={armShade}
+                opacity="0.52"
               />
               <path
-                className={styles.studentDarkShell}
-                d="M66.5 143H81.5C85.5 143 88 146.5 88.5 151.5H66C65 149.5 65.5 146 66.5 143Z"
-                fill={BRAND_COLORS.muted}
-                strokeWidth="2.1"
+                d="M68 152C67.5 149 70.5 147.2 76 147C83.5 146.8 89 147.8 89 151.6C89 153.2 84 153.6 77 153.6C72 153.6 68.3 153.2 68 152Z"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
                 strokeLinejoin="round"
-              />
-              <path
-                d="M81.5 145.5C85.5 145.5 88.2 147.8 88.5 151.5H80.5Z"
-                fill={BRAND_COLORS.surface}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-              />
-              <rect
-                x="65.2"
-                y="150.5"
-                width="24"
-                height="3.8"
-                rx="1.9"
-                fill={BRAND_COLORS.surface}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.8"
-              />
-              <path
-                d="M79.5 144.2L77 145.5M78 146.3L75.5 147.5"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="1.4"
-                strokeLinecap="round"
               />
             </g>
           </g>
 
-          {/* Swinging Varsity Sleeves (when walking / running / jumping / waving / celebrating) */}
+          {/* Moving Hoodie Sleeves (left arm STILL carries compact vlog camera!) */}
           <g className={styles.regularArms}>
             <g className={`${styles.armLeft} ${styles.teeArmLeftOrigin}`}>
               <path
-                d="M30 70C20 75 16 86 18 96"
+                d="M31 70C20 75 16 86 19 96"
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="11"
+                strokeWidth="11.2"
                 strokeLinecap="round"
               />
               <path
-                d="M30 70C20 75 16 86 18 96"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="6.6"
+                d="M31 70C20 75 16 86 19 96"
+                stroke={coatFill}
+                strokeWidth="6.8"
                 strokeLinecap="round"
               />
-              <rect
-                x="13.5"
-                y="93"
-                width="9"
-                height="4.8"
-                rx="2.2"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.8"
-              />
-              <circle
-                cx="18"
-                cy="100.5"
-                r="4"
-                fill={BRAND_COLORS.orange}
+              {/* Compact Held Vlog Camera while Walking/Running */}
+              <g transform="rotate(-14 14 96)">
+                <ellipse
+                  cx="13"
+                  cy="84"
+                  rx="4.8"
+                  ry="2.8"
+                  fill={MASCOT_PALETTE.slateMuted}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.4"
+                />
+                <rect
+                  x="6"
+                  y="86.5"
+                  width="15"
+                  height="11.5"
+                  rx="2.6"
+                  fill={MASCOT_PALETTE.darkInk23}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.8"
+                />
+                <rect
+                  x="8.2"
+                  y="89"
+                  width="8.4"
+                  height="6.4"
+                  rx="1.2"
+                  fill={BRAND_COLORS.orange}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1"
+                />
+                <path d="M11.3 90.6L14.2 92.2L11.3 93.8Z" fill={BRAND_COLORS.surface} />
+                <circle
+                  className={styles.creatorRecLed}
+                  cx="18.6"
+                  cy="89.5"
+                  r="1.3"
+                  fill={BRAND_COLORS.error}
+                />
+              </g>
+              <ellipse
+                cx="19.5"
+                cy="98"
+                rx="4.5"
+                ry="3.4"
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2"
               />
+              <ellipse cx="19.5" cy="99" rx="2.6" ry="1.6" fill={creamFill} />
             </g>
+
             <g className={`${styles.armRight} ${styles.teeArmRightOrigin}`}>
               <path
-                d="M90 70C100 75 104 86 102 96"
+                d="M89 70C100 75 104 86 101 96"
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="11"
+                strokeWidth="11.2"
                 strokeLinecap="round"
               />
               <path
-                d="M90 70C100 75 104 86 102 96"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="6.6"
+                d="M89 70C100 75 104 86 101 96"
+                stroke={coatFill}
+                strokeWidth="6.8"
                 strokeLinecap="round"
               />
-              <rect
-                x="97.5"
-                y="93"
-                width="9"
-                height="4.8"
-                rx="2.2"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.8"
-              />
-              <circle
-                cx="102"
-                cy="100.5"
-                r="4"
-                fill={BRAND_COLORS.orange}
+              <ellipse
+                cx="100.5"
+                cy="98"
+                rx="4.5"
+                ry="3.4"
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2"
               />
+              <ellipse cx="100.5" cy="99" rx="2.6" ry="1.6" fill={creamFill} />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
+                <line x1="98.4" y1="99.5" x2="98.2" y2="101.4" />
+                <line x1="100.5" y1="99.8" x2="100.5" y2="101.8" />
+                <line x1="102.6" y1="99.5" x2="102.8" y2="101.4" />
+              </g>
             </g>
           </g>
 
-          {/* Tapered Jogger Pelvis & Waistband (bridges torso & swinging pant legs) */}
+          {/* Plump Otter Head & Long Cozy Hoodie Body */}
           <path
-            className={styles.studentDarkShell}
-            d="M33.5 109H86.5L84.5 123Q60 119.5 35.5 123Z"
-            fill={BRAND_COLORS.muted}
-            strokeWidth="2.4"
+            d="M60 24C80 24 89 37 90 56C94 81 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26 81 30 56C31 37 40 24 60 24Z"
+            fill={coatFill}
+          />
+          {/* Subtle Right-Flank Hood/Body Shading */}
+          <path
+            d="M78 62C87 80 89 110 83.5 135H89C94 114 94 82 89 58C85.5 59 81.5 60 78 62Z"
+            fill={coatShade}
+            opacity="0.58"
+          />
+          {/* Warm Buttercream Cheeks & Muzzle Mask */}
+          <path
+            d="M60 35C74 35 84.5 39.5 87.5 47.5C88.5 54 86.5 61 81 64.5C74.5 68 45.5 68 39 64.5C33.5 61 31.5 54 32.5 47.5C35.5 39.5 46 35 60 35Z"
+            fill={creamFill}
+          />
+          {/* Subtle Lower Muzzle / Chin Shadow */}
+          <path d="M51 58.5Q60 61 69 58.5Q60 64.5 51 58.5Z" fill={creamShade} />
+
+          {/* Clean Outer Otter Head & Long Hoodie Contour */}
+          <path
+            d="M60 24C80 24 89 37 90 56C94 81 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26 81 30 56C31 37 40 24 60 24Z"
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2.6"
             strokeLinejoin="round"
           />
-          <path
-            d="M35.5 113.5Q40 116 39 120.5M84.5 113.5Q80 116 81 120.5"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            opacity="0.72"
-          />
 
-          {/* Twin Lime Sprout */}
-          <g className={`${styles.sprout} ${styles.podSproutOrigin}`}>
+          {/* Bright Orange Hoodie Hood Collar, Shoulder Straps, Drawstrings & `rp` Chest Badge */}
+          <g>
+            {/* Dark Backpack Shoulder Straps */}
             <path
-              className={styles.extLimbStroke}
-              d="M60 23V14.5"
-              strokeWidth="2.6"
+              d="M36 62C34 72 34 81 36 90"
+              stroke={MASCOT_PALETTE.darkInk1a}
+              strokeWidth="4.4"
               strokeLinecap="round"
             />
             <path
-              d="M60 16.5C53 16.5 48 11.8 49 6.8C54 6.1 59 10.4 60 16.5Z"
-              fill={BRAND_COLORS.lime}
+              d="M84 62C86 72 86 81 84 90"
+              stroke={MASCOT_PALETTE.darkInk1a}
+              strokeWidth="4.4"
+              strokeLinecap="round"
+            />
+
+            {/* Cozy Draped Hoodie Collar Fold */}
+            <path
+              d="M31 61Q60 72 89 61C90 67.5 85 73 60 74.5C35 73 30 67.5 31 61Z"
+              fill={coatFill}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.4"
+              strokeWidth="2.2"
               strokeLinejoin="round"
             />
             <path
-              d="M60 16.5C61 8.4 68 3.2 75 4.4C75.5 11.2 69.2 16.5 60 16.5Z"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.4"
-              strokeLinejoin="round"
+              d="M37 64.5Q60 73 83 64.5"
+              stroke={coatShade}
+              strokeWidth="2.1"
+              strokeLinecap="round"
             />
-          </g>
 
-          {/* Orange Capsule Body */}
-          <rect
-            x="32"
-            y="23"
-            width="56"
-            height="92"
-            rx="28"
-            fill={BRAND_COLORS.orange}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.7"
-          />
-
-          {/* Studio Over-Ear Headphones */}
-          <path
-            className={styles.studentDarkShell}
-            d="M28 53C28 19.5 92 19.5 92 53"
-            strokeWidth="6.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M28 53C28 19.5 92 19.5 92 53"
-            stroke={BRAND_COLORS.muted}
-            strokeWidth="3.1"
-            strokeLinecap="round"
-          />
-          <path
-            d="M41 28C52 22.8 68 22.8 79 28"
-            stroke={BRAND_COLORS.mutedDark}
-            strokeWidth="0.95"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          <rect
-            x="20.5"
-            y="42"
-            width="8.5"
-            height="20"
-            rx="4.2"
-            fill={BRAND_COLORS.muted}
-            className={styles.studentDarkShell}
-            strokeWidth="2.2"
-          />
-          <line
-            x1="23.2"
-            y1="46.5"
-            x2="23.2"
-            y2="57.5"
-            stroke={BRAND_COLORS.mutedDark}
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <rect
-            x="27.5"
-            y="43.5"
-            width="4.5"
-            height="17"
-            rx="2.2"
-            fill={BRAND_COLORS.ink}
-          />
-          <rect
-            x="91"
-            y="42"
-            width="8.5"
-            height="20"
-            rx="4.2"
-            fill={BRAND_COLORS.muted}
-            className={styles.studentDarkShell}
-            strokeWidth="2.2"
-          />
-          <line
-            x1="96.8"
-            y1="46.5"
-            x2="96.8"
-            y2="57.5"
-            stroke={BRAND_COLORS.mutedDark}
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <rect
-            x="88"
-            y="43.5"
-            width="4.5"
-            height="17"
-            rx="2.2"
-            fill={BRAND_COLORS.ink}
-          />
-
-          {/* Inner White Crew-Neck `rp` Tee */}
-          <path
-            d="M33 64Q60 72 87 64L88.5 113Q60 115.5 31.5 113Z"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M42 66Q60 73.5 78 66"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <g clipPath={`url(#${clipId})`}>
-            <g
-              transform="translate(25.5 55.5) scale(0.066)"
+            {/* Crisp White Hoodie Drawstrings */}
+            <path
+              d="M52 72.5V86.5"
               stroke={BRAND_COLORS.ink}
-              strokeWidth="26"
-              strokeLinejoin="round"
-            >
+              strokeWidth="3.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M52 72.5V86.5"
+              stroke={BRAND_COLORS.surface}
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M68 72.5V86.5"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="3.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M68 72.5V86.5"
+              stroke={BRAND_COLORS.surface}
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+
+            {/* Centered Black Circular `rp` Hoodie Chest Branding */}
+            <circle
+              cx="60"
+              cy="86"
+              r="8.8"
+              fill={BRAND_COLORS.ink}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.4"
+            />
+            <g transform="translate(53.4 79.4) scale(0.0129)" strokeLinejoin="round">
               <path
                 fill={BRAND_COLORS.surface}
                 fillRule="evenodd"
@@ -1044,240 +1115,187 @@ function OrangeCreatorRig() {
                 d={brandMark.accentPath}
               />
             </g>
+
+            {/* Hoodie Kangaroo Pocket & Ribbed Hem Trim */}
+            <path
+              d="M36 125L43 107H77L84 125"
+              stroke={coatShade}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M31 129.5Q60 133.5 89 129.5L89 135.5Q60 138.5 31 135.5Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
           </g>
 
-          {/* Open Emerald (`#26d88d`) & White Varsity Bomber Jacket */}
+          {/* Sleek Black Studio Over-Ear Headphones with Circular `rp` Earcup Detail */}
           <g>
-            {/* Left Jacket Front Panel & Pocket */}
             <path
-              d="M32 63.5L47 67.5V114H29.5Q27.5 90 30 67Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M35.5 93.5L42 103L39.5 104.8L33 95.3Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            {/* Striped Left Waistband */}
-            <rect
-              x="29.5"
-              y="109.2"
-              width="17.5"
-              height="4.8"
-              rx="1.2"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-            />
-            <line
-              x1="31"
-              y1="111.6"
-              x2="45.6"
-              y2="111.6"
-              stroke={BRAND_COLORS.surface}
-              strokeWidth="1.6"
+              className={styles.studentDarkShell}
+              d="M27 52C27 17.5 93 17.5 93 52"
+              strokeWidth="6.4"
               strokeLinecap="round"
+            />
+            <path
+              d="M27 52C27 17.5 93 17.5 93 52"
+              stroke={phoneShell}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M40 27C52 21.8 68 21.8 80 27"
+              stroke={BRAND_COLORS.surface}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+              opacity="0.32"
             />
 
-            {/* Right Jacket Front Panel & Pocket */}
-            <path
-              d="M88 63.5L73 67.5V114H90.5Q92.5 90 90 67Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M84.5 93.5L78 103L80.5 104.8L87 95.3Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            {/* Striped Right Waistband */}
+            {/* Left Earcup Cushion + Black Shell + Mini `rp` Mark */}
             <rect
-              x="73"
-              y="109.2"
-              width="17.5"
-              height="4.8"
-              rx="1.2"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
+              x="25.5"
+              y="42"
+              width="5"
+              height="18"
+              rx="2.5"
+              fill={BRAND_COLORS.ink}
             />
-            <line
-              x1="74.4"
-              y1="111.6"
-              x2="89"
-              y2="111.6"
-              stroke={BRAND_COLORS.surface}
-              strokeWidth="1.6"
-              strokeLinecap="round"
+            <ellipse
+              className={styles.studentDarkShell}
+              cx="23.5"
+              cy="51"
+              rx="6.2"
+              ry="9.6"
+              fill={phoneShell}
+              strokeWidth="2.2"
             />
+            <ellipse cx="23.5" cy="51" rx="3.8" ry="6.2" fill={phoneInner} />
+            <circle cx="23.5" cy="51" r="2.2" fill={BRAND_COLORS.surface} />
+            <circle cx="24.2" cy="51" r="1.1" fill={coatFill} />
 
-            {/* Striped Bomber Collar Wings */}
-            <path
-              d="M31 62.5Q39 66.5 47 67.5L47 71.5Q37.5 70 29.5 66.5Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-              strokeLinejoin="round"
+            {/* Right Earcup Cushion + Black Shell + Mini `rp` Mark */}
+            <rect
+              x="89.5"
+              y="42"
+              width="5"
+              height="18"
+              rx="2.5"
+              fill={BRAND_COLORS.ink}
             />
-            <path
-              d="M31.8 64.8Q39 68 45.2 69.2"
-              stroke={BRAND_COLORS.surface}
-              strokeWidth="1.3"
-              strokeLinecap="round"
+            <ellipse
+              className={styles.studentDarkShell}
+              cx="96.5"
+              cy="51"
+              rx="6.2"
+              ry="9.6"
+              fill={phoneShell}
+              strokeWidth="2.2"
             />
-            <path
-              d="M89 62.5Q81 66.5 73 67.5L73 71.5Q82.5 70 90.5 66.5Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M88.2 64.8Q81 68 74.8 69.2"
-              stroke={BRAND_COLORS.surface}
-              strokeWidth="1.3"
-              strokeLinecap="round"
-            />
+            <ellipse cx="96.5" cy="51" rx="3.8" ry="6.2" fill={phoneInner} />
+            <circle cx="96.5" cy="51" r="2.2" fill={BRAND_COLORS.surface} />
+            <circle cx="97.2" cy="51" r="1.1" fill={coatFill} />
           </g>
 
-          {/* Content Creator Selfie Vlog Camera & Peace Sign Pose */}
+          {/* Content Creator Raised Vlog Camera (with deadcat mic & play screen) + Wave/Peace Paw */}
           <g className={styles.creatorPropsGroup}>
-            {/* Left Arm Holding Selfie Stick & Action Vlog Camera */}
+            {/* Left Arm Holding Selfie Vlog Camera with Fluffy Deadcat Mic */}
             <g className={`${styles.armLeft} ${styles.teeArmLeftOrigin}`}>
               <path
-                d="M30 70C20 72 15 80 12 85C9.5 88 8 84 9 79"
+                d="M30 70C20 73 14 82 11 87C9 90 7.5 86 8.5 81"
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="11.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
-                d="M30 70C20 72 15 80 12 85C9.5 88 8 84 9 79"
-                stroke={BRAND_COLORS.surface}
+                d="M30 70C20 73 14 82 11 87C9 90 7.5 86 8.5 81"
+                stroke={coatFill}
                 strokeWidth="7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <rect
-                x="4.5"
-                y="76"
-                width="9"
-                height="5"
-                rx="2.2"
-                transform="rotate(-12 9 78.5)"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.8"
-              />
-              {/* Extendable Selfie Stick */}
+              {/* Extendable Camera Grip Pole */}
               <line
                 x1="7"
                 y1="88"
-                x2="9"
-                y2="73"
+                x2="9.5"
+                y2="60"
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="5.4"
+                strokeWidth="5"
                 strokeLinecap="round"
               />
               <line
                 x1="7"
                 y1="88"
-                x2="9"
-                y2="73"
-                stroke={BRAND_COLORS.muted}
-                strokeWidth="2.8"
+                x2="9.5"
+                y2="60"
+                stroke={MASCOT_PALETTE.darkInk23}
+                strokeWidth="2.6"
                 strokeLinecap="round"
               />
-              <line
-                x1="9"
-                y1="73"
-                x2="11"
-                y2="54"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="3.6"
-                strokeLinecap="round"
-              />
-              <line
-                x1="9"
-                y1="73"
-                x2="11"
-                y2="54"
-                stroke={BRAND_COLORS.mutedDark}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              {/* Orange Fist Gripping Selfie Stick */}
+              {/* Orange 4-Claw Otter Fist Gripping Camera */}
               <circle
                 cx="8.5"
-                cy="79"
-                r="4.5"
-                fill={BRAND_COLORS.orange}
+                cy="79.5"
+                r="4.6"
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2"
               />
+              <ellipse cx="8.5" cy="80.5" rx="2.5" ry="1.6" fill={creamFill} />
               <path
-                d="M6.4 77.6H10.2M6.4 80.2H10.2"
+                d="M6.4 78.6H10.4M6.6 81.2H10.2"
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.2"
                 strokeLinecap="round"
               />
-              {/* Action Vlog Camera */}
-              <rect
-                x="6"
-                y="34"
-                width="6"
-                height="3.2"
-                rx="1.2"
-                fill={BRAND_COLORS.ink}
+
+              {/* Fluffy Grey Deadcat Windscreen Mic */}
+              <path
+                d="M2.5 39C1.5 34.5 6 32.5 9.5 34.5C12.5 31.5 18 34 17 38.5C19 41 16.5 43.5 12 43.2H6C2.5 43.2 0.8 40.8 2.5 39Z"
+                fill={MASCOT_PALETTE.slateMuted}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
               />
+              {/* Vlog Camera Body + Orange Play Screen + REC LED */}
               <rect
                 className={styles.studentDarkShell}
                 x="-2"
-                y="36.5"
-                width="22"
-                height="17"
+                y="41.5"
+                width="23"
+                height="16.5"
                 rx="3.4"
-                fill={BRAND_COLORS.muted}
+                fill={MASCOT_PALETTE.darkInk23}
                 strokeWidth="2.2"
               />
               <rect
-                x="0.8"
-                y="40.5"
-                width="11"
-                height="9"
-                rx="1.5"
-                fill={BRAND_COLORS.mutedDark}
+                x="1"
+                y="44.8"
+                width="12"
+                height="9.8"
+                rx="1.6"
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="1.5"
+                strokeWidth="1.4"
               />
-              <path
-                d="M2.6 42.6L5.6 47.4"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="1.1"
-                strokeLinecap="round"
-                opacity="0.75"
-              />
+              <path d="M5.5 47.2L9.8 49.7L5.5 52.2Z" fill={BRAND_COLORS.surface} />
               <circle
-                cx="15.5"
-                cy="46.5"
-                r="2.7"
+                cx="16.8"
+                cy="51.2"
+                r="2.6"
                 fill={BRAND_COLORS.ink}
                 stroke={BRAND_COLORS.mutedDark}
                 strokeWidth="0.9"
               />
               <rect
                 className={styles.creatorRecLed}
-                x="14"
-                y="39.5"
+                x="15.2"
+                y="44.5"
                 width="3.2"
                 height="2.4"
                 rx="0.8"
@@ -1285,7 +1303,7 @@ function OrangeCreatorRig() {
               />
             </g>
 
-            {/* Right Arm Flashing Peace Sign (`✌️`) */}
+            {/* Right Arm Flashing Cheerful Peace Sign (`✌️`) */}
             <g className={`${styles.armRight} ${styles.teeArmRightOrigin}`}>
               <path
                 d="M90 70C101 72 107 81 105.5 87.5C104 91.5 109.5 86 111.5 78.5"
@@ -1296,35 +1314,24 @@ function OrangeCreatorRig() {
               />
               <path
                 d="M90 70C101 72 107 81 105.5 87.5C104 91.5 109.5 86 111.5 78.5"
-                stroke={BRAND_COLORS.surface}
+                stroke={coatFill}
                 strokeWidth="7"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <rect
-                x="106.5"
-                y="75.5"
-                width="9"
-                height="5"
-                rx="2.2"
-                transform="rotate(14 111 78)"
-                fill={BRAND_COLORS.green}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-              />
-              {/* Orange Peace Sign Hand */}
               <ellipse
                 cx="112"
-                cy="70.5"
-                rx="4.6"
+                cy="71"
+                rx="4.8"
                 ry="4.8"
-                fill={BRAND_COLORS.orange}
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2"
               />
+              <ellipse cx="112" cy="72" rx="2.6" ry="2.2" fill={creamFill} />
               <path
                 d="M110.2 66.8L108.2 57.5C107.8 55.6 110.4 55 111 56.8L112.4 66"
-                fill={BRAND_COLORS.orange}
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinecap="round"
@@ -1332,7 +1339,7 @@ function OrangeCreatorRig() {
               />
               <path
                 d="M113.4 66.2L116 57.2C116.6 55.3 119.2 56.1 118.6 58L115.6 67"
-                fill={BRAND_COLORS.orange}
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinecap="round"
@@ -1347,11 +1354,11 @@ function OrangeCreatorRig() {
             </g>
           </g>
 
-          {/* Musical Groove Notes & Soundwave beside Headphones (`creator-groove`) */}
+          {/* Musical Groove Notes & Soundwave beside Purple Headphones (`creator-groove`) */}
           <g className={styles.creatorNotesGroup}>
             <path
               d="M99 35V24L107 22V32"
-              stroke={BRAND_COLORS.surface}
+              stroke={BRAND_COLORS.ink}
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -1373,7 +1380,7 @@ function OrangeCreatorRig() {
               strokeWidth="1.3"
             />
             <path
-              d="M17 44C14 48 14 55 17 59M12.5 46C10.5 49 10.5 54 12.5 57"
+              d="M15 44C12 48 12 55 15 59M10.5 46C8.5 49 8.5 54 10.5 57"
               stroke={BRAND_COLORS.lime}
               strokeWidth="1.9"
               strokeLinecap="round"
@@ -1390,51 +1397,78 @@ function OrangeCreatorRig() {
             />
           </g>
 
-          {/* Expressive Face */}
+          {/* Expressive Otter Creator Face */}
           <g className={styles.face}>
             <g className={`${styles.eyesOpen} ${styles.podEyesOrigin}`}>
-              <circle cx="47.5" cy="48" r="3" fill={BRAND_COLORS.ink} />
-              <circle cx="72.5" cy="48" r="3" fill={BRAND_COLORS.ink} />
+              <circle cx="48" cy="44.5" r="3.2" fill={BRAND_COLORS.ink} />
+              <circle cx="46.9" cy="43.4" r="1.15" fill={BRAND_COLORS.surface} />
+              <circle cx="72" cy="44.5" r="3.2" fill={BRAND_COLORS.ink} />
+              <circle cx="70.9" cy="43.4" r="1.15" fill={BRAND_COLORS.surface} />
             </g>
             <g
               className={styles.eyesHappy}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.4"
+              strokeWidth="2.3"
               strokeLinecap="round"
             >
-              <path d="M44.5 48.6Q47.5 45 50.5 48.6" />
-              <path d="M69.5 48.6Q72.5 45 75.5 48.6" />
+              <path d="M45 45Q48 41.2 51 45" />
+              <path d="M69 45Q72 41.2 75 45" />
             </g>
             <g
               className={styles.eyesSleep}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
+              strokeWidth="2.2"
               strokeLinecap="round"
             >
-              <path d="M44.5 47.8Q47.5 51 50.5 47.8" />
-              <path d="M69.5 47.8Q72.5 51 75.5 47.8" />
+              <path d="M45 44.5Q48 47.6 51 44.5" />
+              <path d="M69 44.5Q72 47.6 75 44.5" />
             </g>
-            <path
-              className={styles.mouthCalm}
-              d="M55 51Q60 56.5 65 51"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinecap="round"
+
+            {/* Rosy Coral Cheek Blushes */}
+            <ellipse
+              cx="41.5"
+              cy="49.8"
+              rx="3.6"
+              ry="1.9"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.88"
             />
-            <g className={styles.mouthHappy}>
+            <ellipse
+              cx="78.5"
+              cy="49.8"
+              rx="3.6"
+              ry="1.9"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.88"
+            />
+
+            {/* Rounded Black Diamond Otter Nose */}
+            <path
+              d="M60 44.5C63.2 44.5 65 46.3 64.5 48.1C64 49.9 61.7 51.5 60 51.5C58.3 51.5 56 49.9 55.5 48.1C55 46.3 56.8 44.5 60 44.5Z"
+              fill={BRAND_COLORS.ink}
+            />
+
+            {/* Cute `w` Otter Mouth & Happy Open Tongue Smile */}
+            <g className={styles.mouthCalm}>
               <path
-                d="M54.2 50.6H65.8A5.8 5.8 0 0 1 54.2 50.6Z"
-                fill={BRAND_COLORS.ink}
+                d="M60 51.2V53.6M53.8 53Q57 56.2 60 53.6Q63 56.2 66.2 53"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
+            </g>
+            <g className={styles.mouthHappy}>
+              <path d="M54.2 53H65.8A5.8 5.8 0 0 1 54.2 53Z" fill={BRAND_COLORS.ink} />
               <path
-                d="M57 54.2Q60 52.2 63 54.2A4.2 4.2 0 0 1 57 54.2Z"
-                fill={BRAND_COLORS.orange}
+                d="M57 56.6Q60 54.6 63 56.6A4.2 4.2 0 0 1 57 56.6Z"
+                fill={MASCOT_PALETTE.coralAccent}
               />
             </g>
             <circle
               className={styles.mouthSurprised}
               cx="60"
-              cy="52.5"
+              cy="55.2"
               r="2.6"
               fill={BRAND_COLORS.ink}
             />
@@ -1442,19 +1476,19 @@ function OrangeCreatorRig() {
         </g>
       </g>
 
-      {/* Sitting Dangling Jogger Legs & Sneakers */}
+      {/* Sitting Short Dangling Orange Otter Legs & Ink Paws */}
       <g className={styles.sittingLegs}>
         <g className={styles.dangleLeftPod}>
           <path
-            className={styles.studentDarkShell}
-            d="M41.5 141H52.5L51 162H42Z"
-            fill={BRAND_COLORS.muted}
+            d="M41.5 145.5H52.5L51 160H42Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
             strokeWidth="2.1"
             strokeLinejoin="round"
           />
           <path
-            d="M42.5 162H51.5C52 164.5 51.5 167 49.5 167.5H39.5C39 164.5 40.5 162 42.5 162Z"
-            fill={BRAND_COLORS.surface}
+            d="M42.5 160H51.5C52 162.5 51.5 165 49.5 165.5H39.5C39 162.5 40.5 160 42.5 160Z"
+            fill={BRAND_COLORS.ink}
             stroke={BRAND_COLORS.ink}
             strokeWidth="1.8"
             strokeLinejoin="round"
@@ -1462,15 +1496,15 @@ function OrangeCreatorRig() {
         </g>
         <g className={styles.dangleRightPod}>
           <path
-            className={styles.studentDarkShell}
-            d="M67.5 141H78.5L78 162H69Z"
-            fill={BRAND_COLORS.muted}
+            d="M67.5 145.5H78.5L78 160H69Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
             strokeWidth="2.1"
             strokeLinejoin="round"
           />
           <path
-            d="M68.5 162H77.5C79.5 162 81 164.5 80.5 167.5H70.5C68.5 167 68 164.5 68.5 162Z"
-            fill={BRAND_COLORS.surface}
+            d="M68.5 160H77.5C79.5 160 81 162.5 80.5 165.5H70.5C68.5 165 68 162.5 68.5 160Z"
+            fill={BRAND_COLORS.ink}
             stroke={BRAND_COLORS.ink}
             strokeWidth="1.8"
             strokeLinejoin="round"
@@ -1478,9 +1512,27 @@ function OrangeCreatorRig() {
         </g>
       </g>
 
-      <g className={`${styles.peekPaws} ${styles.extLimbFill}`}>
-        <rect x="33" y="150.5" width="9" height="5.5" rx="2.7" />
-        <rect x="78" y="150.5" width="9" height="5.5" rx="2.7" />
+      <g className={styles.peekPaws}>
+        <rect
+          x="33"
+          y="150.5"
+          width="9"
+          height="5.5"
+          rx="2.7"
+          fill={coatFill}
+          stroke={BRAND_COLORS.ink}
+          strokeWidth="1.8"
+        />
+        <rect
+          x="78"
+          y="150.5"
+          width="9"
+          height="5.5"
+          rx="2.7"
+          fill={coatFill}
+          stroke={BRAND_COLORS.ink}
+          strokeWidth="1.8"
+        />
       </g>
 
       <g className={styles.sleepBubbles}>
@@ -1520,15 +1572,33 @@ function OrangeCreatorRig() {
         </g>
       </g>
 
-      <g
-        className={styles.celebrateSparks}
-        stroke={BRAND_COLORS.surface}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      >
-        <line x1="36" y1="14" x2="31" y2="8" />
-        <line x1="60" y1="4" x2="60" y2="-3" stroke={BRAND_COLORS.orange} />
-        <line x1="84" y1="14" x2="89" y2="8" />
+      <g className={styles.celebrateSparks}>
+        <path
+          d="M28 14C30 11 34 11 36 8"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <rect
+          x="74"
+          y="4"
+          width="3.6"
+          height="6"
+          rx="1"
+          transform="rotate(-20 75 7)"
+          fill={BRAND_COLORS.green}
+        />
+        <path
+          d="M84 12C87 8 91 9 94 5"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M93 21L95 17L97 21L101 23L97 25L95 29L93 25L89 23Z"
+          fill={BRAND_COLORS.green}
+        />
+        <circle cx="24" cy="25" r="2.2" fill={MASCOT_PALETTE.spaceBlue} />
       </g>
     </svg>
   );
@@ -1539,813 +1609,639 @@ function OrangeCreatorRig() {
  * Interlocking white + lilac (`#eea6f2`) `rp` mark wearing a lilac beret and holding a paintbrush.
  */
 /**
- * 3. Owl — Toolkit Companion
- * Cute orange-and-white owl with ear tufts, emerald 2-leaf sprout, lime-yellow eye rings,
- * white speckled belly, orange `rp` bandana neckerchief, and yellow-orange feet.
- * Supports idle, waddle walk, spread-wing flutter jump, scholarly book reading with glasses,
- * cheerful wing wave + one-foot hop, sitting, and curled nap poses.
+ * 3. Default Otter ("Berang-berang") — Toolkit Explorer
+ * Cute rounded default otter matched with Ramupod orange primary (`#ff861f`),
+ * warm cream face & belly patch, green backwards snapback cap, green + lilac collar
+ * with circular `rp` medallion, curved orange arms with 4 tiny dark claws, flat wagging tail,
+ * cozy pillow-nap pose, and confetti sparks.
  */
-function OwlRig() {
-  const owlOrange = BRAND_COLORS.orange;
-  const owlOrangeDeep = MASCOT_PALETTE.owlOrangeDeep;
-  const beakGold = MASCOT_PALETTE.beakGold;
-  const speckleLime = MASCOT_PALETTE.speckleLime;
+function DefaultOtterRig() {
+  const coatFill = BRAND_COLORS.orange;
+  const coatShade = MASCOT_PALETTE.owlOrangeDeep;
+  const creamFill = MASCOT_PALETTE.otterCream;
+  const creamShade = MASCOT_PALETTE.otterCreamShade;
+  const armFill = BRAND_COLORS.orange;
+  const armShade = MASCOT_PALETTE.otterArmShade;
+  const pawFill = BRAND_COLORS.ink;
 
   return (
     <svg
-      className={`${styles.svg} ${styles.owlSvg}`}
-      viewBox="0 0 132 124"
+      className={`${styles.svg} ${styles.defaultOtterSvg}`}
+      viewBox="0 0 120 144"
       fill="none"
       overflow="visible"
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse className={styles.groundShadow} cx="66" cy="115" rx="25" ry="3.4" />
+      <g className={styles.otterMainPose}>
+        <ellipse className={styles.groundShadow} cx="60" cy="134" rx="26" ry="3.4" />
 
-      <g className={styles.stageClipOwl}>
-        <g className={`${styles.rigBody} ${styles.owlBodyOrigin}`}>
-          {/* Standing / Waddling / Flying / Waving Owl Pose */}
-          <g className={styles.owlMainPose}>
-            {/* Cute Yellow-Orange 3-Toed Owl Feet */}
+        <g className={styles.stageClipDefaultOtter}>
+          <g className={`${styles.rigBody} ${styles.defaultOtterBodyOrigin}`}>
+            {/* Flat Otter Tail (orange top ridge + dark ink underside, wags via --sprout-rot) */}
+            <g className={`${styles.sprout} ${styles.defaultOtterSproutOrigin}`}>
+              <path
+                className={styles.studentDarkShell}
+                d="M80 105C94 104 109 109.5 113.5 116.5C115.5 119.8 109.5 124 96.5 124.2C88 124.3 82 120.5 79.5 115.5Z"
+                fill={pawFill}
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M81 105.5C94 105 107.5 110 112.5 116.2C105 116.8 93 113.5 81 110Z"
+                fill={coatFill}
+              />
+            </g>
+
+            {/* Standing Sturdy Otter Legs & Ink Flat Paws */}
             <g className={styles.standingLegs}>
-              <g className={`${styles.legLeft} ${styles.owlLegLeftOrigin}`}>
+              <g className={`${styles.legLeft} ${styles.emeraldLegLeftOrigin}`}>
                 <path
-                  d="M55 98V111M55 111L47 113.5M55 111L52.5 115.5M55 111L60.5 114"
+                  d="M32 102H51L48 128.5H32.5Z"
+                  fill={coatFill}
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="4.8"
-                  strokeLinecap="round"
+                  strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M55 98V111M55 111L47 113.5M55 111L52.5 115.5M55 111L60.5 114"
-                  stroke={beakGold}
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
-              <g className={`${styles.legRight} ${styles.owlLegRightOrigin}`}>
-                <path
-                  d="M77 98V111M77 111L71.5 114M77 111L79.5 115.5M77 111L85 113.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="4.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  d="M45 108C48.5 115 48.5 122 46.5 128H42.5C44.5 122 44.5 115 45 108Z"
+                  fill={armShade}
+                  opacity="0.52"
                 />
                 <path
-                  d="M77 98V111M77 111L71.5 114M77 111L79.5 115.5M77 111L85 113.5"
-                  stroke={beakGold}
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
-            </g>
-
-            {/* Tucked / Waving Orange Owl Wings */}
-            <g className={`${styles.regularArms} ${styles.owlWingsTucked}`}>
-              <g className={`${styles.armLeft} ${styles.owlWingLeftOrigin}`}>
-                <path
-                  d="M36 66C24 72 22 86 28 94C33 97 38 92 40 83Z"
-                  fill={owlOrange}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M29 80L34 83M28 86L33 88"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </g>
-              <g className={`${styles.armRight} ${styles.owlWingRightOrigin}`}>
-                <path
-                  d="M96 66C108 72 110 86 104 94C99 97 94 92 92 83Z"
-                  fill={owlOrange}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M103 80L98 83M104 86L99 88"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </g>
-            </g>
-
-            {/* Spread Feathered Flying Wings (Pose 2: active on jumping & celebrating!) */}
-            <g className={styles.owlWingsSpread}>
-              <g className={`${styles.armLeft} ${styles.owlWingLeftOrigin}`}>
-                <path
-                  d="M38 69C24 56 12 46 6 38C10 47 16 54 22 59C12 57 7 58 4 62C12 68 20 71 29 73C20 74 14 76 11 80C19 84 31 82 40 76Z"
-                  fill={BRAND_COLORS.surface}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.1"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M38 70C27 60 18 52 13 46C18 56 26 65 37 74Z"
-                  fill={BRAND_COLORS.lime}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M39 71C31 64 24 58 20 54C24 63 31 70 39 76Z"
-                  fill={owlOrange}
-                  stroke={BRAND_COLORS.ink}
+                  className={styles.studentDarkShell}
+                  d="M27.5 130.8C27.5 127.4 33 126.2 40 126.5C45 126.7 48.2 128.5 47.8 131.2C47.5 132.2 44.5 132.4 39.5 132.4C33 132.4 27.5 132.2 27.5 130.8Z"
+                  fill={pawFill}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
               </g>
-              <g className={`${styles.armRight} ${styles.owlWingRightOrigin}`}>
+              <g className={`${styles.legRight} ${styles.emeraldLegRightOrigin}`}>
                 <path
-                  d="M94 69C108 56 120 46 126 38C122 47 116 54 110 59C120 57 125 58 128 62C120 68 112 71 103 73C112 74 118 76 121 80C113 84 101 82 92 76Z"
-                  fill={BRAND_COLORS.surface}
+                  d="M69 102H88L87.5 128.5H72Z"
+                  fill={coatFill}
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.1"
+                  strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M94 70C105 60 114 52 119 46C114 56 106 65 95 74Z"
-                  fill={BRAND_COLORS.lime}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
+                  d="M75 108C71.5 115 71.5 122 73.5 128H77.5C75.5 122 75.5 115 75 108Z"
+                  fill={armShade}
+                  opacity="0.52"
                 />
                 <path
-                  d="M93 71C101 64 108 58 112 54C108 63 101 70 93 76Z"
-                  fill={owlOrange}
-                  stroke={BRAND_COLORS.ink}
+                  className={styles.studentDarkShell}
+                  d="M72.2 131.2C71.8 128.5 75 126.7 80 126.5C87 126.2 92.5 127.4 92.5 130.8C92.5 132.2 87 132.4 80.5 132.4C75.5 132.4 72.5 132.2 72.2 131.2Z"
+                  fill={pawFill}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
               </g>
             </g>
 
-            {/* Bandana Knot Tails Behind Right Neck */}
+            {/* Articulated Directional Stride Legs (2-segment orange fur + dark otter paws) */}
+            <g className={styles.strideLegs}>
+              <g className={styles.strideLegBack}>
+                <path
+                  d="M49 97H63L61.5 116H51Z"
+                  fill={coatShade}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                />
+                <g className={styles.strideKneeBack}>
+                  <path
+                    d="M51 114H61.5L60.5 128.5H52Z"
+                    fill={coatShade}
+                    stroke={BRAND_COLORS.ink}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <g className={styles.strideFootBack}>
+                    <path
+                      className={styles.studentDarkShell}
+                      d="M50.5 128.5H61.8C66.5 128.5 68.5 133.2 65.5 133.4H50.5C48.5 133.4 48.9 128.5 50.5 128.5Z"
+                      fill={pawFill}
+                      strokeWidth="1.9"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                </g>
+              </g>
+
+              <g className={styles.strideLegFront}>
+                <path
+                  d="M57 97H71L69.5 116H59Z"
+                  fill={coatFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.3"
+                  strokeLinejoin="round"
+                />
+                <g className={styles.strideKneeFront}>
+                  <path
+                    d="M59 114H69.5L68 128.5H59.5Z"
+                    fill={coatFill}
+                    stroke={BRAND_COLORS.ink}
+                    strokeWidth="2.3"
+                    strokeLinejoin="round"
+                  />
+                  <g className={styles.strideFootFront}>
+                    <path
+                      className={styles.studentDarkShell}
+                      d="M58 128.5H69.2C73.8 128.5 75.8 133.2 72.8 133.4H58C56 133.4 56.4 128.5 58 128.5Z"
+                      fill={pawFill}
+                      strokeWidth="1.9"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            {/* Small Rounded Side Ears */}
+            <g>
+              <path
+                d="M31 38.5C24.5 37.5 22.5 42.5 26.8 44.5C29.2 45.4 31 43.8 31 41.5Z"
+                fill={coatShade}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M29.4 40.5C27 40 26 42 27.6 42.8"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M89 38.5C95.5 37.5 97.5 42.5 93.2 44.5C90.8 45.4 89 43.8 89 41.5Z"
+                fill={coatShade}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M90.6 40.5C93 40 94 42 92.4 42.8"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Plump Pear Otter Body: Orange Crown & Coat + Cream Face & Belly */}
             <path
-              d="M93 62L103 56C105 59 104 63 98 65L104 69C101 71 96 69 92 65Z"
-              fill={owlOrange}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinejoin="round"
+              d="M60 22C80 22 89 35 90 54C95 73 95 96 89 111.5C84 117.5 73 119.5 60 119.5C47 119.5 36 117.5 31 111.5C25 96 25 73 30 54C31 35 40 22 60 22Z"
+              fill={coatFill}
+            />
+            <path
+              d="M78 58C87 72 88.5 94 82 114C86 112 88 109.5 89 106C94 92 94 72 89 55C85.5 55.5 81.5 56.5 78 58Z"
+              fill={coatShade}
+              opacity="0.58"
+            />
+            <path
+              d="M60 32.5C74 32.5 85 37 88.5 44.5C89.5 51.5 88.5 58 85.5 62.5C80.5 60 76.5 59.5 73 61.5C79.5 69.5 83.5 82.5 82.5 99C81.5 110.5 73 118 60 118C47 118 38.5 110.5 37.5 99C36.5 82.5 40.5 69.5 47 61.5C43.5 59.5 39.5 60 34.5 62.5C31.5 58 30.5 51.5 31.5 44.5C35 37 46 32.5 60 32.5Z"
+              fill={creamFill}
+            />
+            <path d="M51 55.5Q60 58 69 55.5Q60 62 51 55.5Z" fill={creamShade} />
+            <path
+              d="M39.5 106Q60 113 80.5 106C77.5 114 70 118 60 118C50 118 42.5 114 39.5 106Z"
+              fill={creamShade}
             />
 
-            {/* Plump Orange Owl Outer Body & Ear Tufts */}
+            {/* Green + Lilac Collar & Circular `rp` Medallion */}
+            <g>
+              <path
+                d="M33.5 59.2Q60 71 86.5 59.2L88 64.8Q60 76.6 32 64.8Z"
+                fill={BRAND_COLORS.green}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M33.5 59.2L39.5 61.8L38.2 67.3L32 64.8Z"
+                fill={BRAND_COLORS.lilac}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M86.5 59.2L80.5 61.8L81.8 67.3L88 64.8Z"
+                fill={BRAND_COLORS.lilac}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              <circle cx="60.8" cy="70.5" r="7.4" fill={BRAND_COLORS.lilac} />
+              <circle
+                cx="60"
+                cy="70.5"
+                r="7.1"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.2"
+              />
+              <g transform="translate(54.27 64.77) scale(0.0112)" strokeLinejoin="round">
+                <path
+                  fill={BRAND_COLORS.surface}
+                  fillRule="evenodd"
+                  d={brandMark.whitePath}
+                />
+                <path
+                  fill={BRAND_COLORS.orange}
+                  fillRule="evenodd"
+                  d={brandMark.accentPath}
+                />
+              </g>
+            </g>
+
+            {/* Clean Outer Ink Contour */}
             <path
-              d="M40 32L35 20L49 25C55 21 77 21 83 25L97 20L92 32C98 42 100 58 96 76C92 94 81 102 66 102C51 102 40 94 36 76C32 58 34 42 40 32Z"
-              fill={owlOrange}
+              d="M60 22C80 22 89 35 90 54C95 73 95 96 89 111.5C84 117.5 73 119.5 60 119.5C47 119.5 36 117.5 31 111.5C25 96 25 73 30 54C31 35 40 22 60 22Z"
               stroke={BRAND_COLORS.ink}
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
 
-            {/* White Plump Speckled Owl Belly */}
-            <path
-              d="M42 71C42 64 90 64 90 71C90 91 80 100 66 100C52 100 42 91 42 71Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-            />
-            {/* Soft Lime-Yellow Belly Feather Speckles */}
-            <path
-              d="M52 79Q54.5 82.5 57 79M63.5 81Q66 84.5 68.5 81M75 79Q77.5 82.5 80 79M57 88Q59.5 91.5 62 88M70 88Q72.5 91.5 75 88"
-              stroke={speckleLime}
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-
-            {/* White Owl Facial Disc */}
-            <path
-              d="M38 48C38 35 48 29 59 32L66 36L73 32C84 29 94 35 94 48C94 59 83 65 66 65C49 65 38 59 38 48Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-
-            {/* Emerald 2-Leaf Sprout on Crown */}
-            <g className={`${styles.sprout} ${styles.owlSproutOrigin}`}>
+            {/* Backwards Snapback Cap (Visor Peeking Back-Right + Forehead Keyhole Strap) */}
+            <g>
               <path
-                d="M66 23V14"
+                d="M80 23.5C90 23 100 25.5 101 29.8C101.6 32.5 96.5 34.2 86.5 32.5L81 30.5Z"
+                fill={MASCOT_PALETTE.mossDark}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M34 30.5C35.5 19.5 45.5 13.5 60 13.5C74.5 13.5 84.5 19.5 86 30.5Q77 32 70 30.5C68.5 23.8 64.5 21 60 21C55.5 21 51.5 23.8 50 30.5Q43 32 34 30.5Z"
+                fill={BRAND_COLORS.green}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M47 16.5C43.5 21 42.5 25.5 42.5 30M73 16.5C76.5 21 77.5 25.5 77.5 30"
+                stroke={MASCOT_PALETTE.mossDark}
+                strokeWidth="1.4"
                 strokeLinecap="round"
               />
-              <path
-                d="M66 16C59.5 16 55.5 11.8 56.5 7.8C60.5 7.2 65 10.6 66 16Z"
-                fill={BRAND_COLORS.green}
+              <ellipse
+                cx="60"
+                cy="13.5"
+                rx="3.4"
+                ry="1.9"
+                fill={BRAND_COLORS.lilac}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2"
-                strokeLinejoin="round"
+                strokeWidth="1.6"
               />
-              <path
-                d="M66 16C67 9.4 72.5 5.4 78.5 6.4C79 12 74 16 66 16Z"
-                fill={BRAND_COLORS.green}
+              <rect
+                x="49.5"
+                y="27"
+                width="21"
+                height="3.8"
+                rx="1.8"
+                fill={BRAND_COLORS.surface}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2"
-                strokeLinejoin="round"
+                strokeWidth="1.6"
               />
+              <circle cx="55.5" cy="28.9" r="0.75" fill={BRAND_COLORS.ink} />
+              <circle cx="60" cy="28.9" r="0.75" fill={BRAND_COLORS.ink} />
+              <circle cx="64.5" cy="28.9" r="0.75" fill={BRAND_COLORS.ink} />
             </g>
 
-            {/* Orange Triangular Bandana Neckerchief + White `rp` Logo */}
-            <path
-              d="M39 59Q66 68 93 59L89 66L66 80L43 66Z"
-              fill={owlOrange}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <g transform="translate(56.4 61.5) scale(0.0185)">
-              <path
-                fill={BRAND_COLORS.surface}
-                fillRule="evenodd"
-                d={brandMark.whitePath}
-              />
-              <path
-                fill={BRAND_COLORS.surface}
-                fillRule="evenodd"
-                d={brandMark.accentPath}
-              />
-            </g>
-
-            {/* Owl Face: Lime-Yellow Eye Rings, Big Glossy Eyes & Cute Diamond Beak */}
+            {/* Cute Expressive Otter Face */}
             <g className={styles.face}>
-              <circle cx="52.5" cy="46.5" r="9.5" fill={BRAND_COLORS.lime} />
-              <circle cx="79.5" cy="46.5" r="9.5" fill={BRAND_COLORS.lime} />
-
-              <g className={`${styles.eyesOpen} ${styles.owlEyesOrigin}`}>
-                <circle cx="52.5" cy="46.5" r="5.6" fill={BRAND_COLORS.ink} />
-                <circle cx="79.5" cy="46.5" r="5.6" fill={BRAND_COLORS.ink} />
-                <circle cx="50.7" cy="44.7" r="1.9" fill={BRAND_COLORS.surface} />
-                <circle cx="77.7" cy="44.7" r="1.9" fill={BRAND_COLORS.surface} />
-                <circle cx="54.2" cy="48.2" r="0.85" fill={BRAND_COLORS.surface} />
-                <circle cx="81.2" cy="48.2" r="0.85" fill={BRAND_COLORS.surface} />
+              <g className={`${styles.eyesOpen} ${styles.emeraldEyesOrigin}`}>
+                <circle cx="47.5" cy="40" r="3.3" fill={BRAND_COLORS.ink} />
+                <circle cx="46.3" cy="38.8" r="1.15" fill={BRAND_COLORS.surface} />
+                <circle cx="72.5" cy="40" r="3.3" fill={BRAND_COLORS.ink} />
+                <circle cx="71.3" cy="38.8" r="1.15" fill={BRAND_COLORS.surface} />
               </g>
               <g
                 className={styles.eyesHappy}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2.4"
+                strokeWidth="2.2"
                 strokeLinecap="round"
               >
-                <path d="M47.5 47.5Q52.5 41.2 57.5 47.5" />
-                <path d="M74.5 47.5Q79.5 41.2 84.5 47.5" />
+                <path d="M44 40.5Q47.5 36.5 51 40.5" />
+                <path d="M69 40.5Q72.5 36.5 76 40.5" />
               </g>
               <g
                 className={styles.eyesSleep}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2.2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
               >
-                <path d="M48 46.5Q52.5 50.8 57 46.5" />
-                <path d="M75 46.5Q79.5 50.8 84 46.5" />
+                <path d="M44 40Q47.5 43.2 51 40" />
+                <path d="M69 40Q72.5 43.2 76 40" />
               </g>
 
-              {/* Cute Gold-Orange Owl Beak */}
-              <path
-                className={styles.mouthCalm}
-                d="M61.5 50.5L66 47L70.5 50.5L66 56Z"
-                fill={beakGold}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-                strokeLinejoin="round"
+              <ellipse
+                cx="41.5"
+                cy="45.4"
+                rx="3.8"
+                ry="2"
+                fill={MASCOT_PALETTE.coralAccent}
+                opacity="0.86"
               />
+              <ellipse
+                cx="78.5"
+                cy="45.4"
+                rx="3.8"
+                ry="2"
+                fill={MASCOT_PALETTE.coralAccent}
+                opacity="0.86"
+              />
+
+              <path
+                d="M60 39C63.6 39 65.5 41 64.9 43.1C64.4 45 61.9 46.8 60 46.8C58.1 46.8 55.6 45 55.1 43.1C54.5 41 56.4 39 60 39Z"
+                fill={BRAND_COLORS.ink}
+              />
+
+              <g className={styles.mouthCalm}>
+                <path
+                  d="M60 46.4V49M53.4 48.2Q56.7 51.8 60 49Q63.3 51.8 66.6 48.2"
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
               <g className={styles.mouthHappy}>
                 <path
-                  d="M60.5 50.5L66 46.5L71.5 50.5L66 58Z"
-                  fill={MASCOT_PALETTE.coralAccent}
+                  d="M54.5 48.8H65.5A5.5 5.1 0 0 1 54.5 48.8Z"
+                  fill={BRAND_COLORS.orange}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M60.5 50.5L66 46.5L71.5 50.5Q66 52.5 60.5 50.5Z"
-                  fill={beakGold}
+                  d="M60 46.4V48.8"
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
                 />
               </g>
-              <circle
+              <ellipse
                 className={styles.mouthSurprised}
-                cx="66"
-                cy="52"
-                r="3.1"
-                fill={beakGold}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-              />
-            </g>
-          </g>
-
-          {/* Pose 3: Scholarly Sitting Owl Wearing Round Glasses & Reading Book */}
-          <g className={styles.owlReadPose}>
-            {/* Sitting Orange Body & Ear Tufts */}
-            <path
-              d="M36 41L31 30L45 34C52 30 74 30 80 34L94 30L89 41C95 51 96 68 92 86C88 103 78 111 63 111C48 111 37 103 33 86C29 68 31 51 36 41Z"
-              fill={owlOrange}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M35 55C35 43 45 38 56 41L63 44L70 41C81 38 91 43 91 55C91 65 80 71 63 71C46 71 35 65 35 55Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            {/* Emerald Sprout */}
-            <path
-              d="M63 32V24"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              d="M63 26C57 26 53 22 54 18.5C58 18 62 21 63 26Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-            />
-            <path
-              d="M63 26C64 20 69 16.5 75 17.5C75 22.5 70 26 63 26Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-            />
-            {/* Lime Eye Rings + Eyes + Scholarly Round Glasses */}
-            <circle cx="51" cy="54" r="8.5" fill={BRAND_COLORS.lime} />
-            <circle cx="75" cy="54" r="8.5" fill={BRAND_COLORS.lime} />
-            <circle cx="52.5" cy="55" r="4.8" fill={BRAND_COLORS.ink} />
-            <circle cx="76.5" cy="55" r="4.8" fill={BRAND_COLORS.ink} />
-            <circle cx="51" cy="53.5" r="1.5" fill={BRAND_COLORS.surface} />
-            <circle cx="75" cy="53.5" r="1.5" fill={BRAND_COLORS.surface} />
-            <circle
-              cx="51"
-              cy="54"
-              r="9.2"
-              fill="none"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-            />
-            <circle
-              cx="75"
-              cy="54"
-              r="9.2"
-              fill="none"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-            />
-            <line
-              x1="60.2"
-              y1="54"
-              x2="65.8"
-              y2="54"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-            />
-            <path
-              d="M59.5 58L63 55.5L66.5 58L63 62.5Z"
-              fill={beakGold}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            {/* Open White Book Held in Front + Floating `rp` Spark */}
-            <path
-              d="M58 80L86 73L106 80L92 106L66 101Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <line
-              x1="86"
-              y1="73"
-              x2="78"
-              y2="103"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.9"
-            />
-            {/* Tucked Orange Wing Holding Book & Sitting Feet */}
-            <path
-              d="M36 74C32 84 44 92 61 92"
-              fill={owlOrangeDeep}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M52 109L48 115M55 110L54 116M74 109L78 115"
-              stroke={beakGold}
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <g transform="translate(88 55) scale(0.013)">
-              <path fill={BRAND_COLORS.ink} fillRule="evenodd" d={brandMark.whitePath} />
-              <path
-                fill={BRAND_COLORS.orange}
-                fillRule="evenodd"
-                d={brandMark.accentPath}
-              />
-            </g>
-          </g>
-
-          {/* Pose 5: Cozy Curled Sleeping Owl */}
-          <g className={styles.owlSleepPose}>
-            <path
-              d="M44 82C58 66 90 68 102 85C106 94 102 109 88 112H40C31 112 27 105 31 97C34 89 38 86 44 82Z"
-              fill={owlOrange}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M66 92C78 88 90 91 93 99C88 107 75 109 65 102Z"
-              fill={owlOrangeDeep}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            {/* White Sleeping Facial Disc + Lime Eye Rings */}
-            <path
-              d="M32 94C32 85 40 81 49 84L55 87L61 84C70 81 76 87 76 96C76 105 66 110 53 110C40 110 32 104 32 94Z"
-              fill={BRAND_COLORS.surface}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <circle cx="43" cy="96" r="6.8" fill={BRAND_COLORS.lime} />
-            <circle cx="62" cy="96" r="6.8" fill={BRAND_COLORS.lime} />
-            <path
-              d="M38.5 96.5Q43 100.5 47.5 96.5M57.5 96.5Q62 100.5 66.5 96.5"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M49 101L52.5 98L56 101L52.5 105Z"
-              fill={beakGold}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            {/* Relaxed Emerald Sprout */}
-            <path
-              d="M52 78V71"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M52 73C46 73 43 69 44 66C48 66 51 69 52 73Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-            />
-            <path
-              d="M52 73C53 67 58 64 62 66C62 70 58 73 52 73Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
-            />
-          </g>
-        </g>
-      </g>
-
-      {/* Sitting Dangling Orange Bird Feet */}
-      <g className={styles.sittingLegs}>
-        <g className={styles.dangleLeftOwl}>
-          <path
-            d="M56 108C54 114 54.5 119 56.5 123M56.5 123L52 125M56.5 123L61 125"
-            stroke={beakGold}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-        </g>
-        <g className={styles.dangleRightOwl}>
-          <path
-            d="M76 108C78 114 77.5 119 75.5 123M75.5 123L71 125M75.5 123L80 125"
-            stroke={beakGold}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-        </g>
-      </g>
-
-      <g
-        className={styles.peekPaws}
-        fill={beakGold}
-        stroke={BRAND_COLORS.ink}
-        strokeWidth="1.6"
-      >
-        <rect x="33" y="108" width="9.5" height="5.5" rx="2.7" />
-        <rect x="89.5" y="108" width="9.5" height="5.5" rx="2.7" />
-      </g>
-
-      <g className={styles.sleepBubbles}>
-        <g className={styles.zSmall}>
-          <circle
-            cx="104"
-            cy="56"
-            r="6"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.8"
-          />
-          <path
-            d="M101.8 54H106.2L101.8 58.2H106.2"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-        <g className={styles.zLarge}>
-          <circle
-            cx="115"
-            cy="41"
-            r="8.2"
-            fill={BRAND_COLORS.surface}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
-          />
-          <path
-            d="M111.8 38H118.2L111.8 44H118.2"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-      </g>
-
-      <g
-        className={styles.celebrateSparks}
-        stroke={BRAND_COLORS.ink}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      >
-        <line x1="42" y1="14" x2="37" y2="8" stroke={BRAND_COLORS.orange} />
-        <line x1="66" y1="4" x2="66" y2="-3" stroke={BRAND_COLORS.green} />
-        <line x1="90" y1="14" x2="95" y2="8" stroke={BRAND_COLORS.orange} />
-      </g>
-    </svg>
-  );
-}
-
-/**
- * 4. Lime — The Student (Mahasiswa)
- * Rounded lime body (`#f6fa70`) with emerald primary sprout, round glasses,
- * sleek charcoal-and-cream college varsity jacket over a black `rp` tee,
- * dark backpack, cuffed charcoal jeans, black-and-white canvas sneakers,
- * and a `RAMU` spiral notebook.
- */
-function LimeThinkerRig() {
-  const jacketFill = MASCOT_PALETTE.jacketFill;
-  const varsitySleeve = MASCOT_PALETTE.varsitySleeve;
-  const backpackFill = MASCOT_PALETTE.backpackFill;
-  const backpackPocket = MASCOT_PALETTE.backpackPocket;
-  const pantsFill = MASCOT_PALETTE.pantsFill;
-  const cuffFill = MASCOT_PALETTE.cuffFill;
-  const notebookCover = MASCOT_PALETTE.notebookCover;
-
-  return (
-    <svg
-      className={`${styles.svg} ${styles.limeSvg}`}
-      viewBox="0 0 132 136"
-      fill="none"
-      overflow="visible"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <ellipse className={styles.groundShadow} cx="66" cy="128" rx="28" ry="3.4" />
-
-      <g className={styles.stageClipLime}>
-        <g className={`${styles.rigBody} ${styles.limeBodyOrigin}`}>
-          {/* Sleek Charcoal Student Backpack (behind body) */}
-          <g>
-            <path
-              className={styles.studentDarkShell}
-              d="M24 56C16.5 56 13 62 13 72V91C13 95 17 98 24 98H30V56Z"
-              fill={backpackFill}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              className={styles.studentDarkShell}
-              d="M21 56V52C21 49.5 26 49.5 26 52V56"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <path
-              className={styles.studentDarkShell}
-              d="M13 78H23V93H16C14 93 13 91 13 89Z"
-              fill={backpackPocket}
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-          </g>
-
-          {/* Tapered Cuffed Jeans & Classic Black-and-White Sneakers */}
-          <g className={styles.standingLegs}>
-            <g className={`${styles.legLeft} ${styles.limeLegLeftOrigin}`}>
-              <path
-                className={styles.studentDarkShell}
-                d="M42 103H57L56 120H42Z"
-                fill={pantsFill}
-                strokeWidth="2.3"
-                strokeLinejoin="round"
-              />
-              {/* Rolled Pant Cuff */}
-              <rect
-                className={styles.studentDarkShell}
-                x="41"
-                y="118"
-                width="16"
-                height="4.4"
-                rx="1.5"
-                fill={cuffFill}
-                strokeWidth="1.9"
-              />
-              {/* Classic Black & White Canvas Sneaker */}
-              <path
-                className={styles.studentDarkShell}
-                d="M39 122.5H56C58.5 122.5 59.5 127.8 56.5 128.5H37C34.8 128.5 35.5 122.5 39 122.5Z"
+                cx="60"
+                cy="50.6"
+                rx="2.3"
+                ry="2.6"
                 fill={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M37 126.6H57.5"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M37.5 124.5C39.5 123 42.5 123.5 43.5 126H37Z"
-                fill={BRAND_COLORS.surface}
               />
             </g>
 
-            <g className={`${styles.legRight} ${styles.limeLegRightOrigin}`}>
-              <path
-                className={styles.studentDarkShell}
-                d="M75 103H90L90 120H76Z"
-                fill={pantsFill}
-                strokeWidth="2.3"
-                strokeLinejoin="round"
-              />
-              {/* Rolled Pant Cuff */}
-              <rect
-                className={styles.studentDarkShell}
-                x="75"
-                y="118"
-                width="16"
-                height="4.4"
-                rx="1.5"
-                fill={cuffFill}
-                strokeWidth="1.9"
-              />
-              {/* Classic Black & White Canvas Sneaker */}
-              <path
-                className={styles.studentDarkShell}
-                d="M76 122.5H93C96.5 122.5 97.2 128.5 95 128.5H75.5C72.5 127.8 73.5 122.5 76 122.5Z"
-                fill={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M74.5 126.6H95"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M94.5 124.5C92.5 123 89.5 123.5 88.5 126H95Z"
-                fill={BRAND_COLORS.surface}
-              />
+            {/* Curved Orange Otter Arms Resting Inward Over Belly with 4 Dark Claws */}
+            <g className={styles.regularArms}>
+              <g className={`${styles.armLeft} ${styles.emeraldArmLeftOrigin}`}>
+                <path
+                  d="M34 73.5C37 81 42 86.5 48 89.5C45.5 84.5 40.5 78.5 36.5 73Z"
+                  fill={BRAND_COLORS.ink}
+                />
+                <path
+                  d="M32.5 62C27.5 73 33.5 85.5 44.5 91.5C48 93.3 51.2 90.2 50 85.6C48 78 42.5 69.5 36.5 63.5"
+                  fill={armFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M32.5 73.5C35.5 81 40.5 86 46.5 89C44 82.8 39 76.5 35.5 72Z"
+                  fill={coatShade}
+                />
+                <ellipse cx="46.2" cy="91.2" rx="3.4" ry="2.2" fill={creamFill} />
+                <g stroke={BRAND_COLORS.ink} strokeWidth="1.65" strokeLinecap="round">
+                  <line x1="42.4" y1="88.6" x2="43.1" y2="91.4" />
+                  <line x1="44.7" y1="89.4" x2="45.2" y2="92.2" />
+                  <line x1="47.1" y1="89.5" x2="47.4" y2="92.3" />
+                  <line x1="49.4" y1="88.8" x2="49.5" y2="91.6" />
+                </g>
+              </g>
+
+              <g className={`${styles.armRight} ${styles.emeraldArmRightOrigin}`}>
+                <path
+                  d="M86 73.5C83 81 78 86.5 72 89.5C74.5 84.5 79.5 78.5 83.5 73Z"
+                  fill={BRAND_COLORS.ink}
+                />
+                <path
+                  d="M87.5 62C92.5 73 86.5 85.5 75.5 91.5C72 93.3 68.8 90.2 70 85.6C72 78 77.5 69.5 83.5 63.5"
+                  fill={armFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M87.5 73.5C84.5 81 79.5 86 73.5 89C76 82.8 81 76.5 84.5 72Z"
+                  fill={coatShade}
+                />
+                <ellipse cx="73.8" cy="91.2" rx="3.4" ry="2.2" fill={creamFill} />
+                <g stroke={BRAND_COLORS.ink} strokeWidth="1.65" strokeLinecap="round">
+                  <line x1="70.5" y1="88.8" x2="70.6" y2="91.6" />
+                  <line x1="72.6" y1="89.5" x2="72.9" y2="92.3" />
+                  <line x1="74.8" y1="89.4" x2="75.3" y2="92.2" />
+                  <line x1="76.9" y1="88.6" x2="77.6" y2="91.4" />
+                </g>
+              </g>
             </g>
           </g>
+        </g>
 
-          {/* Emerald Primary Sprout on Head */}
-          <g className={`${styles.sprout} ${styles.limeSproutOrigin}`}>
+        {/* Sitting Dangling Otter Paws Over Card/Ledge Edges */}
+        <g className={styles.sittingLegs}>
+          <g className={styles.dangleLeftOtter}>
             <path
-              className={styles.extLimbStroke}
-              d="M66 24V14.5"
-              strokeWidth="2.5"
+              d="M44 120L42 131"
+              stroke={coatFill}
+              strokeWidth="6.5"
               strokeLinecap="round"
             />
-            <path
-              d="M66 16C59.2 16 54.2 11.4 55.2 7C59.8 6.2 64.8 10.2 66 16Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M66 16C67 8 73.5 3 80.5 4.2C81 10.6 75 16 66 16Z"
-              fill={BRAND_COLORS.green}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
-              strokeLinejoin="round"
+            <ellipse
+              className={styles.studentDarkShell}
+              cx="41.5"
+              cy="132"
+              rx="5.5"
+              ry="3"
+              fill={pawFill}
+              strokeWidth="1.8"
             />
           </g>
+          <g className={styles.dangleRightOtter}>
+            <path
+              d="M76 120L78 131"
+              stroke={coatFill}
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+            <ellipse
+              className={styles.studentDarkShell}
+              cx="78.5"
+              cy="132"
+              rx="5.5"
+              ry="3"
+              fill={pawFill}
+              strokeWidth="1.8"
+            />
+          </g>
+        </g>
 
-          {/* Rounded Lime Student Head & Body */}
+        {/* Peeking Otter Paws */}
+        <g
+          className={styles.peekPaws}
+          fill={armFill}
+          stroke={BRAND_COLORS.ink}
+          strokeWidth="1.7"
+        >
+          <rect x="33" y="122" width="10" height="5.8" rx="2.9" />
+          <rect x="77" y="122" width="10" height="5.8" rx="2.9" />
+        </g>
+
+        {/* Celebration Confetti Sparks (matching Default Otter Image 1) */}
+        <g className={styles.celebrateSparks}>
           <rect
-            x="24"
-            y="24"
-            width="84"
-            height="82"
-            rx="33"
-            fill={BRAND_COLORS.lime}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.8"
+            x="74"
+            y="3"
+            width="3.6"
+            height="6"
+            rx="1"
+            transform="rotate(-20 75 6)"
+            fill={BRAND_COLORS.green}
           />
-
-          {/* Charcoal Jeans Waist / Hips Base */}
           <path
-            className={styles.studentDarkShell}
-            d="M27 94Q66 100 105 94L98 108H34Z"
-            fill={pantsFill}
-            strokeWidth="2.4"
+            d="M84 11C87 7 91 8 94 4"
+            stroke={BRAND_COLORS.lilac}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M94 17L96 13L98 17L102 19L98 21L96 25L94 21L90 19Z"
+            fill={BRAND_COLORS.green}
+          />
+          <path
+            d="M25 14C28 11 32 11 35 8"
+            stroke={BRAND_COLORS.lilac}
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <circle cx="24" cy="24" r="2.2" fill={MASCOT_PALETTE.spaceBlue} />
+        </g>
+      </g>
+
+      {/* Soundly Sleeping Otter on Cozy Cream & Mint Pillow */}
+      <g className={styles.otterSleepPose}>
+        <ellipse className={styles.groundShadow} cx="58" cy="134" rx="54" ry="3.6" />
+
+        <g className={styles.otterSleepBody}>
+          {/* Cozy Buttercream & Mint-Green Pillow */}
+          <path
+            d="M-3 121C-5 124 -4 128 0 129.5C9 132.5 23 132.5 32 128.5C35 126.5 35 121 32 118.5Z"
+            fill={BRAND_COLORS.green}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.9"
             strokeLinejoin="round"
           />
-
-          {/* Inner White `rp` Tee */}
           <path
-            d="M42 64Q66 70 90 64V99Q66 102 42 99Z"
-            fill={BRAND_COLORS.surface}
+            d="M-4 118C-2 112 7 109.5 18 110.5C27 111.5 34 114 35 119C32 124.5 24 127.5 13 127C4 126.5 -2 123 -4 118Z"
+            fill={creamFill}
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.4"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
           />
-          <g transform="translate(49.5 64) scale(0.032)" strokeLinejoin="round">
-            <path fill={BRAND_COLORS.ink} fillRule="evenodd" d={brandMark.whitePath} />
-            <path
-              fill={BRAND_COLORS.orange}
-              fillRule="evenodd"
-              d={brandMark.accentPath}
-            />
+          <path
+            d="M5 115.5Q16 119 27 116"
+            stroke={creamShade}
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+
+          {/* Stretched-Out Orange Tail */}
+          <path
+            d="M95 111C109 113 122 117.5 123 121.5C123.5 124.2 114 125.5 100 121.5L92 117Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M100 120.5C111 123.5 119 123.5 121.5 121.5C116 122.2 108 120.5 100 118Z"
+            fill={coatShade}
+          />
+
+          {/* Hind Leg & Paw Stretched Back */}
+          <path
+            d="M84 115C90 122 97 127 103.5 126.5C106.5 126.2 107 122 102 119C97.5 116 93.5 111 89 109Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <g stroke={BRAND_COLORS.ink} strokeWidth="1.35" strokeLinecap="round">
+            <line x1="103" y1="122" x2="105.6" y2="122.4" />
+            <line x1="102.6" y1="124" x2="105.3" y2="124.6" />
+            <line x1="101.6" y1="125.7" x2="104" y2="126.5" />
           </g>
 
-          {/* Open Charcoal Varsity Jacket with Crisp Cream Trim & `rp` Patch */}
+          {/* Plump Sleeping Otter Torso & Warm Cream Belly */}
           <path
-            className={styles.studentDarkShell}
-            d="M24 63L47 67V99L26 96C23 86 22.5 74 24 63Z"
-            fill={jacketFill}
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          />
-          <path
-            className={styles.studentDarkShell}
-            d="M108 63L85 67V99L106 96C109 86 109.5 74 108 63Z"
-            fill={jacketFill}
-            strokeWidth="2.4"
-            strokeLinejoin="round"
-          />
-          {/* Varsity Ribbed Collar & Hem Trim */}
-          <path
-            d="M26 62L47 66.5L45 71L25 66Z"
-            fill={varsitySleeve}
+            d="M39 95C54 88 81 89 94 103C100 110 99 121 90 124.5C75 128 53 127.5 42 122.5Z"
+            fill={coatFill}
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
           <path
-            d="M106 62L85 66.5L87 71L107 66Z"
-            fill={varsitySleeve}
+            d="M52 93.5C68 90.5 84 95 92 105.5C82 97.5 67 93.5 52 93.5Z"
+            fill={coatShade}
+            opacity="0.55"
+          />
+          <path
+            d="M55 119.5C67 118 79 118.5 85 123C76 126.2 62 126.2 54 123.2Z"
+            fill={creamFill}
+          />
+
+          {/* Green + Lilac Collar & Circular `rp` Medallion */}
+          <path
+            d="M39 91.5C47 96 51 108 45.5 122.5L39.2 120.5C44.2 108 41 97.5 33.5 94.5Z"
+            fill={BRAND_COLORS.green}
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
           <path
-            d="M26 95L46 98M86 98L106 95"
-            stroke={varsitySleeve}
-            strokeWidth="2.4"
-            strokeLinecap="round"
+            d="M39 91.5C43 94 45.8 97.8 47.2 102.5L41.8 103.5C40.5 99.5 38 96.2 34.5 94.5Z"
+            fill={BRAND_COLORS.lilac}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
           />
-          {/* Subtle Jacket Snaps & Pocket */}
-          <circle cx="44" cy="79" r="1.2" fill={varsitySleeve} />
-          <circle cx="44" cy="86.5" r="1.2" fill={varsitySleeve} />
-          <line
-            x1="91"
-            y1="87"
-            x2="100"
-            y2="83"
-            stroke={varsitySleeve}
-            strokeOpacity="0.65"
-            strokeWidth="1.8"
+
+          {/* Cozy Front Paw Tucked Beside Pillow */}
+          <path
+            d="M55 117C53 123.5 44 129.5 34.5 129.8C30 130 28 127.2 30.2 124.5C34 120 42 117 48.5 114.5"
+            fill={armFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          {/* Small White+Orange `rp` Varsity Chest Patch */}
-          <g transform="translate(86 68) scale(0.021)" strokeLinejoin="round">
+          <g stroke={BRAND_COLORS.ink} strokeWidth="1.35" strokeLinecap="round">
+            <line x1="30.5" y1="126.2" x2="28.5" y2="127.5" />
+            <line x1="32" y1="127.8" x2="30.2" y2="129.2" />
+            <line x1="34.2" y1="128.6" x2="32.8" y2="130" />
+          </g>
+
+          {/* Circular `rp` Medallion Resting Over Collar & Arm */}
+          <circle cx="38.2" cy="121.2" r="6.3" fill={BRAND_COLORS.lilac} />
+          <circle
+            cx="37.4"
+            cy="121"
+            r="6"
+            fill={BRAND_COLORS.ink}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.1"
+          />
+          <g transform="translate(32.55 116.15) scale(0.0095)" strokeLinejoin="round">
             <path
               fill={BRAND_COLORS.surface}
               fillRule="evenodd"
@@ -2358,540 +2254,1232 @@ function LimeThinkerRig() {
             />
           </g>
 
-          {/* Jacket Sleeves, Lime Mitten Hands & RAMU Spiral Notebook */}
-          <g className={styles.regularArms}>
-            <g className={`${styles.armLeft} ${styles.limeArmLeftOrigin}`}>
-              {/* RAMU Spiral Notebook tucked under arm */}
-              <g>
-                <rect
-                  x="13"
-                  y="76"
-                  width="22"
-                  height="27"
-                  rx="2.5"
-                  transform="rotate(-10 24 89.5)"
-                  fill={notebookCover}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.2"
-                />
-                <rect
-                  x="17"
-                  y="81"
-                  width="14.5"
-                  height="6"
-                  rx="1"
-                  transform="rotate(-10 24 84)"
-                  fill={BRAND_COLORS.surface}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.2"
-                />
-                <text
-                  x="24.2"
-                  y="85.4"
-                  textAnchor="middle"
-                  transform="rotate(-10 24 84)"
-                  fill={BRAND_COLORS.ink}
-                  fontSize="4.6"
-                  fontWeight="900"
-                  fontFamily="sans-serif"
-                  letterSpacing="0.2"
-                >
-                  RAMU
-                </text>
-                <line
-                  x1="12"
-                  y1="80"
-                  x2="15"
-                  y2="79.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-                <line
-                  x1="13"
-                  y1="85"
-                  x2="16"
-                  y2="84.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-                <line
-                  x1="14"
-                  y1="90"
-                  x2="17"
-                  y2="89.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-                <line
-                  x1="15"
-                  y1="95"
-                  x2="18"
-                  y2="94.5"
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </g>
-              {/* Left Cream Varsity Sleeve + Lime Hand */}
+          {/* Peaceful Head Resting on Pillow (slightly tilted) */}
+          <g transform="rotate(-11 21 102)">
+            {/* Side Ears */}
+            <path
+              d="M2.5 100.5C-2.5 99.5 -3.8 104 0.2 105.5C2.2 106.2 3.5 104.5 3.5 102.5Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M36.5 89.5C41.5 88.5 43.2 93 39.2 94.8C37.2 95.6 35.8 94 35.8 91.8Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M37.5 91.2C39.2 90.8 40 92.4 38.6 93.2"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+
+            {/* Head Dome + Cream Face Mask */}
+            <path
+              d="M20 82C32 82 40 91 39.5 102.5C39 112 31 118.5 20 118.5C9 118.5 1.5 112 1 102.5C0.5 91 8 82 20 82Z"
+              fill={coatFill}
+            />
+            <path
+              d="M20 91.5C29.5 91.5 37 96 38.5 103.5C38 112 30.5 118 20 118C9.5 118 2 112 1.8 103.5C3 96 10.5 91.5 20 91.5Z"
+              fill={creamFill}
+            />
+            <path
+              d="M20 82C32 82 40 91 39.5 102.5C39 112 31 118.5 20 118.5C9 118.5 1.5 112 1 102.5C0.5 91 8 82 20 82Z"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+
+            {/* Backwards Snapback Cap on Sleeping Head */}
+            <g>
               <path
-                d="M24 70C15 77 15 86 24 91"
+                d="M34 84C41 84 47.5 86 48 89C48.3 91 44.5 92 38 90.5L34.5 89Z"
+                fill={MASCOT_PALETTE.mossDark}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="9.5"
-                strokeLinecap="round"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
               />
               <path
-                d="M24 70C15 77 15 86 24 91"
-                stroke={varsitySleeve}
-                strokeWidth="5.4"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="26"
-                cy="91.5"
-                r="4.2"
-                fill={BRAND_COLORS.lime}
+                d="M3 89C4.5 81 11 77 20 77C29 77 35.5 81 37 89Q31.5 90 27 89C25.8 84.4 23.2 82.4 20 82.4C16.8 82.4 14.2 84.4 13 89Q8.5 90 3 89Z"
+                fill={BRAND_COLORS.green}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="2.1"
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+              <ellipse
+                cx="20"
+                cy="77"
+                rx="2.6"
+                ry="1.5"
+                fill={BRAND_COLORS.lilac}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.4"
+              />
+              <rect
+                x="12.8"
+                y="86.6"
+                width="14.4"
+                height="2.9"
+                rx="1.4"
+                fill={BRAND_COLORS.surface}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.35"
               />
             </g>
 
-            <g className={`${styles.armRight} ${styles.limeArmRightOrigin}`}>
-              {/* Right Cream Varsity Sleeve + Cute Lime Mitten Hand */}
+            {/* Cute Tiny Cream Eyebrow Dots */}
+            <ellipse cx="13.5" cy="90.5" rx="1.6" ry="1.05" fill={creamFill} />
+            <ellipse cx="26.5" cy="90.5" rx="1.6" ry="1.05" fill={creamFill} />
+
+            {/* Closed Peaceful Sleeping Eyes */}
+            <path
+              d="M8.5 99.5Q12 103 15.2 99"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M24.8 99Q28 103 31.5 99.5"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+
+            {/* Rosy Coral Cheek Blushes */}
+            <ellipse
+              cx="8"
+              cy="105"
+              rx="3.4"
+              ry="1.9"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.86"
+            />
+            <ellipse
+              cx="32"
+              cy="105"
+              rx="3.4"
+              ry="1.9"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.86"
+            />
+
+            {/* Rounded Black Nose + Content `w` Smile */}
+            <path
+              d="M20 99C23 99 24.6 100.6 24.1 102.3C23.6 103.9 21.5 105.2 20 105.2C18.5 105.2 16.4 103.9 15.9 102.3C15.4 100.6 17 99 20 99Z"
+              fill={BRAND_COLORS.ink}
+            />
+            <path
+              d="M20 105V107.2M14.4 106.5Q17.2 109.6 20 107.2Q22.8 109.6 25.6 106.5"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        </g>
+
+        {/* Floating Green/Lilac `z z Z`, Dream Bubbles & Sparkles */}
+        <g className={styles.zSmall}>
+          <circle
+            cx="6"
+            cy="75"
+            r="4.2"
+            fill="none"
+            stroke={MASCOT_PALETTE.spaceBlue}
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="9.5"
+            cy="83"
+            r="1.8"
+            fill="none"
+            stroke={MASCOT_PALETTE.spaceBlue}
+            strokeWidth="1.2"
+          />
+          <path
+            d="M47 73H52.5L47 78.5H52.5"
+            stroke={BRAND_COLORS.green}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M49.5 60L50.8 57L52.1 60L55 61.3L52.1 62.6L50.8 65.5L49.5 62.6L46.5 61.3Z"
+            fill={BRAND_COLORS.green}
+          />
+        </g>
+        <g className={styles.zLarge}>
+          <path
+            d="M57 62H64.5L57 70H64.5"
+            stroke={BRAND_COLORS.lilac}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M69 49H79.5L69 60.5H79.5"
+            stroke={BRAND_COLORS.lilac}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M15 68L16.4 64.5L17.8 68L21.2 69.4L17.8 70.8L16.4 74.2L15 70.8L11.5 69.4Z"
+            fill={BRAND_COLORS.lilac}
+          />
+          <path
+            d="M1 86L2 83.5L3 86L5.5 87L3 88L2 90.5L1 88L-1.5 87Z"
+            fill={MASCOT_PALETTE.magmaCore}
+          />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 4. Slim Otter Mahasiswa ("Scholar Otter") — Pick a Toolkit Section
+ * Slim silhouette matched to the Ramupod student mascot: open dark navy varsity jacket
+ * with orange striped ribbing, green + lilac `rp` collar & lilac Student ID lanyard,
+ * round thin-framed glasses, backpack with mini otter keychain, stacked books, and
+ * coffee cup + pencil.
+ */
+function ScholarOtterRig() {
+  const coatFill = BRAND_COLORS.orange;
+  const coatShade = MASCOT_PALETTE.owlOrangeDeep;
+  const creamFill = MASCOT_PALETTE.otterCream;
+  const creamShade = MASCOT_PALETTE.otterCreamShade;
+  const jacketFill = MASCOT_PALETTE.blazerFill;
+  const jacketRim = BRAND_COLORS.orange;
+  const backpackFill = MASCOT_PALETTE.backpackFill;
+  const backpackPocket = MASCOT_PALETTE.backpackPocket;
+  const sleeveFill = MASCOT_PALETTE.dustWarm;
+
+  return (
+    <svg
+      className={`${styles.svg} ${styles.limeSvg}`}
+      viewBox="0 0 116 142"
+      fill="none"
+      overflow="visible"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <ellipse className={styles.groundShadow} cx="58" cy="134" rx="25" ry="3.2" />
+
+      <g className={styles.stageClipLime}>
+        <g className={`${styles.rigBody} ${styles.limeBodyOrigin}`}>
+          {/* Slim Flat Otter Paddle Tail Behind Right Hip (orange ridge + ink underside) */}
+          <g className={`${styles.sprout} ${styles.limeSproutOrigin}`}>
+            <path
+              d="M78 108C92 107 104 113 108 120.5C110 124 104 128 92 128C84 128 79 124 76 118Z"
+              fill={BRAND_COLORS.ink}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M79.5 108.8C91.5 108.2 102.5 113.5 106.8 119.5C100.5 120.2 89.5 117 79.5 113.2Z"
+              fill={coatFill}
+            />
+          </g>
+
+          {/* Student Backpack Behind Right Shoulder + Pocket & Hanging Mini Otter Keychain */}
+          <g>
+            <path
+              className={styles.studentDarkShell}
+              d="M74 56L89 53C96 55 101 64 101 76V99C101 103 96 106 89 106H76Z"
+              fill={backpackFill}
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+            <path
+              className={styles.studentDarkShell}
+              d="M84 55C84 50 90 50 90 54"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+            {/* Side Zip Pocket */}
+            <path
+              className={styles.studentDarkShell}
+              d="M87 77H99V96C99 98.5 96.5 100 94 100H87Z"
+              fill={backpackPocket}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Silver Keyring + Cute Hanging Miniature Otter Head Keychain */}
+            <circle
+              cx="96"
+              cy="81"
+              r="2.4"
+              fill="none"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.4"
+            />
+            <line
+              x1="96"
+              y1="83.4"
+              x2="96"
+              y2="86"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.3"
+            />
+            <circle
+              cx="96"
+              cy="89.5"
+              r="4.2"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.4"
+            />
+            <ellipse cx="96" cy="90.6" rx="2.9" ry="2.1" fill={creamFill} />
+            <circle cx="94.7" cy="89.2" r="0.65" fill={BRAND_COLORS.ink} />
+            <circle cx="97.3" cy="89.2" r="0.65" fill={BRAND_COLORS.ink} />
+            <ellipse cx="96" cy="90.3" rx="0.9" ry="0.6" fill={BRAND_COLORS.ink} />
+          </g>
+
+          {/* Slim Bare Otter Legs & Dark Flat Paws */}
+          <g className={styles.standingLegs}>
+            <g className={`${styles.legLeft} ${styles.limeLegLeftOrigin}`}>
               <path
-                d="M108 70C117 76 118 85 113 92"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="9.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M108 70C117 76 118 85 113 92"
-                stroke={varsitySleeve}
-                strokeWidth="5.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M109 92C109 89 115 89 116 93C117 97 111 99 108 95.5Z"
-                fill={BRAND_COLORS.lime}
+                d="M39 115H51L49.5 129H39.5Z"
+                fill={coatFill}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.1"
                 strokeLinejoin="round"
               />
+              <path
+                d="M34 131.5C34 128.5 39 127.6 45 127.8C49 128 51.5 129.5 51 132.2C50.7 133.4 48 133.8 43.8 133.8C38.2 133.8 34 133.2 34 131.5Z"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </g>
+
+            <g className={`${styles.legRight} ${styles.limeLegRightOrigin}`}>
+              <path
+                d="M65 115H77L76.5 129H66.5Z"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M65 132.2C64.5 129.5 67 128 71 127.8C77 127.6 82 128.5 82 131.5C82 133.2 77.8 133.8 72.2 133.8C68 133.8 65.3 133.4 65 132.2Z"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </g>
+          </g>
+
+          {/* Small Rounded Otter Side Ears */}
+          <g>
+            <path
+              d="M29 34.5C23 33.5 21 38 25 40C27.2 40.9 29 39.2 29 37Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M27.4 36.2C25.2 35.8 24.4 37.6 25.8 38.4"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M87 34.5C93 33.5 95 38 91 40C88.8 40.9 87 39.2 87 37Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M88.6 36.2C90.8 35.8 91.6 37.6 90.2 38.4"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Slim Rounded Bare-Headed Otter Body: Orange Coat + Warm Buttercream Mask & Belly */}
+          <path
+            d="M58 15C77 15 86 27 88 49C90 71 89 98 85 117C78 120 38 120 31 117C27 98 26 71 28 49C30 27 39 15 58 15Z"
+            fill={coatFill}
+          />
+          <path
+            d="M78 51C84 68 85 95 81 117H85C89 98 89 71 87 49C84 49.5 81 50 78 51Z"
+            fill={coatShade}
+            opacity="0.48"
+          />
+          <path
+            d="M58 25.5C72.5 25.5 83.5 30 86.5 38.5C87.5 45 86.5 51 84 56H32C29.5 51 28.5 45 29.5 38.5C32.5 30 43.5 25.5 58 25.5ZM37 55H79V117Q58 120 37 117Z"
+            fill={creamFill}
+          />
+          {/* Subtle Chin & Lower Belly Shading */}
+          <path d="M50 53Q58 55.5 66 53Q58 58.5 50 53Z" fill={creamShade} />
+          <path
+            d="M38 109Q58 114 78 109Q76 118 58 119Q40 118 38 109Z"
+            fill={creamShade}
+          />
+          {/* Slim Outer Body Ink Contour */}
+          <path
+            d="M58 15C77 15 86 27 88 49C90 71 89 98 85 117C78 120 38 120 31 117C27 98 26 71 28 49C30 27 39 15 58 15Z"
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2.4"
+            strokeLinejoin="round"
+          />
+
+          {/* Green + Lilac Collar with `rp` Medallion + Lilac Lanyard & Student ID Card */}
+          <g>
+            <path
+              d="M34 55.5Q58 65.5 82 55.5L83 60.5Q58 70.5 33 60.5Z"
+              fill={BRAND_COLORS.green}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M34 55.5L39.5 57.8L38.2 62.5L33 60.5Z"
+              fill={BRAND_COLORS.lilac}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M82 55.5L76.5 57.8L77.8 62.5L83 60.5Z"
+              fill={BRAND_COLORS.lilac}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.1"
+              strokeLinejoin="round"
+            />
+            {/* Lilac Lanyard Ribbon V-Strap Down to ID Card */}
+            <path
+              d="M47 64L56 83L60 83L69 64"
+              fill="none"
+              stroke={BRAND_COLORS.lilac}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M47 64L56 83M69 64L60 83"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="0.9"
+              opacity="0.45"
+            />
+            {/* Circular Black + Lilac `rp` Collar Medallion */}
+            <circle cx="58.6" cy="65.5" r="6.6" fill={BRAND_COLORS.lilac} />
+            <circle
+              cx="58"
+              cy="65.5"
+              r="6.2"
+              fill={BRAND_COLORS.ink}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.1"
+            />
+            <g transform="translate(52.9 60.4) scale(0.0099)" strokeLinejoin="round">
+              <path
+                fill={BRAND_COLORS.surface}
+                fillRule="evenodd"
+                d={brandMark.whitePath}
+              />
+              <path
+                fill={BRAND_COLORS.orange}
+                fillRule="evenodd"
+                d={brandMark.accentPath}
+              />
+            </g>
+
+            {/* Hanging Student ID Card Badge */}
+            <rect
+              x="51"
+              y="84"
+              width="14"
+              height="16.5"
+              rx="2.2"
+              fill={BRAND_COLORS.surface}
+              stroke={BRAND_COLORS.lilac}
+              strokeWidth="2"
+            />
+            <rect
+              x="51"
+              y="84"
+              width="14"
+              height="16.5"
+              rx="2.2"
+              fill="none"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.1"
+            />
+            <rect
+              x="55"
+              y="82"
+              width="6"
+              height="3.2"
+              rx="1"
+              fill={MASCOT_PALETTE.slateMuted}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1"
+            />
+            <rect
+              x="54.2"
+              y="87.5"
+              width="7.6"
+              height="5.2"
+              rx="1"
+              fill={MASCOT_PALETTE.clipboardFill}
+            />
+            <line
+              x1="54.2"
+              y1="95"
+              x2="61.8"
+              y2="95"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+            <line
+              x1="54.2"
+              y1="97.8"
+              x2="59.8"
+              y2="97.8"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Tailored Open Dark Navy/Charcoal Varsity Jacket with Orange Ribbing */}
+          <path
+            className={styles.studentDarkShell}
+            d="M27 56L46 61.5V115L29.5 113C26.5 100 26 78 27 56Z"
+            fill={jacketFill}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            className={styles.studentDarkShell}
+            d="M89 56L70 61.5V115L86.5 113C89.5 100 90 78 89 56Z"
+            fill={jacketFill}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Backpack Shoulder Straps Peeking Over Jacket Shoulders */}
+          <path
+            d="M29 56C33 54 37 56 38 64L34 65C32 60 30 58 29 56Z"
+            fill={backpackFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M87 56C83 54 79 56 78 64L82 65C84 60 86 58 87 56Z"
+            fill={backpackFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          {/* Striped Orange + Dark Varsity Collar */}
+          <path
+            d="M27 56L46 61.5L44.5 66L26.5 60.5Z"
+            fill={BRAND_COLORS.ink}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M28 57.5L45 62.5"
+            stroke={jacketRim}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M89 56L70 61.5L71.5 66L89.5 60.5Z"
+            fill={BRAND_COLORS.ink}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M88 57.5L71 62.5"
+            stroke={jacketRim}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Striped Orange Hem Band, Snap Buttons & Pocket Welt */}
+          <path
+            d="M29.5 110.5L46 112.5M70 112.5L86.5 110.5"
+            stroke={jacketRim}
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M30 114L46 115.5M70 115.5L86 114"
+            stroke={jacketRim}
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          <line
+            x1="75"
+            y1="96"
+            x2="83.5"
+            y2="92"
+            stroke={jacketRim}
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <circle cx="43.5" cy="73" r="1.15" fill={MASCOT_PALETTE.slateMuted} />
+          <circle cx="43.5" cy="84" r="1.15" fill={MASCOT_PALETTE.slateMuted} />
+          <circle cx="43.5" cy="95" r="1.15" fill={MASCOT_PALETTE.slateMuted} />
+          <circle cx="43.5" cy="105" r="1.15" fill={MASCOT_PALETTE.slateMuted} />
+
+          {/* Slim Jacket Arms with Striped Orange Cuffs, Stacked Books (Left) & Coffee Cup + Pencil (Right) */}
+          <g className={styles.regularArms}>
+            <g className={`${styles.armLeft} ${styles.limeArmLeftOrigin}`}>
+              {/* Stacked Books Held Under Left Arm (dark navy + orange hardcover + bookmark tabs) */}
+              <g transform="rotate(-14 25 88)">
+                <rect
+                  x="13"
+                  y="71"
+                  width="18"
+                  height="26"
+                  rx="2.2"
+                  fill={jacketFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2"
+                />
+                <path
+                  d="M29 73H35V95H29Z"
+                  fill={BRAND_COLORS.surface}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.7"
+                />
+                <path
+                  d="M33 72H37.5V96H33Z"
+                  fill={coatFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.7"
+                />
+                {/* Bookmark Ribbons */}
+                <path
+                  d="M30 95L30 100.5L32 98.8L34 100.5L34 95"
+                  fill={BRAND_COLORS.green}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.9"
+                />
+                <path
+                  d="M35 92L39.5 92L38 93.8L39.5 95.5L35 95.5"
+                  fill={MASCOT_PALETTE.coralAccent}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.9"
+                />
+              </g>
+
+              {/* Slim Dark Sleeve & Orange-Striped Cuff */}
+              <path
+                d="M26 64C16 71 14 82 23 89"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="10"
+                strokeLinecap="round"
+              />
+              <path
+                d="M26 64C16 71 14 82 23 89"
+                stroke={jacketFill}
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M17 85L24 89"
+                stroke={jacketRim}
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              {/* Orange 4-Claw Otter Paw Hugging Books */}
+              <ellipse
+                cx="26"
+                cy="90"
+                rx="4.6"
+                ry="3.6"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
+              />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.35" strokeLinecap="round">
+                <line x1="27.5" y1="88" x2="29.8" y2="87.5" />
+                <line x1="28.2" y1="90" x2="30.6" y2="89.8" />
+                <line x1="27.8" y1="92" x2="30.1" y2="92.2" />
+              </g>
+            </g>
+
+            <g className={`${styles.armRight} ${styles.limeArmRightOrigin}`}>
+              {/* Slim Dark Sleeve & Orange-Striped Cuff */}
+              <path
+                d="M90 64C98 72 98 83 90 90"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="10"
+                strokeLinecap="round"
+              />
+              <path
+                d="M90 64C98 72 98 83 90 90"
+                stroke={jacketFill}
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M95 85L89 90"
+                stroke={jacketRim}
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+
+              {/* Takeaway Coffee Cup + Pencil Tucked Behind Cup */}
+              <g transform="rotate(-8 87 89)">
+                {/* Yellow-Orange Pencil + Pink Eraser */}
+                <path
+                  d="M92 67L95 68L92.5 82L89.5 81Z"
+                  fill={MASCOT_PALETTE.beakGold}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+                <rect
+                  x="92.2"
+                  y="64.5"
+                  width="3.2"
+                  height="3"
+                  rx="0.8"
+                  transform="rotate(14 93.8 66)"
+                  fill={MASCOT_PALETTE.coralAccent}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.1"
+                />
+                {/* Coffee Cup Body + Kraft Sleeve + Dark Lid */}
+                <path
+                  d="M80 79H94L91.8 97.5H82.2Z"
+                  fill={BRAND_COLORS.surface}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M81 84.5H93L92.2 92H81.8Z"
+                  fill={sleeveFill}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M79 79H95L93.5 75.5H80.5Z"
+                  fill={BRAND_COLORS.ink}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+              </g>
+
+              {/* Orange Otter Paw Holding Coffee Cup */}
+              <ellipse
+                cx="89"
+                cy="91"
+                rx="4.4"
+                ry="3.4"
+                fill={coatFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.9"
+              />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.3" strokeLinecap="round">
+                <line x1="86" y1="89.5" x2="84.2" y2="89.2" />
+                <line x1="85.8" y1="91.4" x2="84" y2="91.2" />
+                <line x1="86.2" y1="93.2" x2="84.5" y2="93.2" />
+              </g>
+
               {/* Magnifying Glass Prop (thinker-magnify) */}
               <g className={styles.thinkerMagnifierGroup}>
                 <line
-                  x1="115"
-                  y1="92"
-                  x2="126"
-                  y2="83"
+                  x1="93"
+                  y1="88"
+                  x2="104"
+                  y2="79"
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.6"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                 />
                 <circle
-                  cx="131"
-                  cy="78"
-                  r="7"
+                  cx="109"
+                  cy="74"
+                  r="6.8"
                   fill={BRAND_COLORS.surface}
                   fillOpacity="0.65"
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="2.3"
+                  strokeWidth="2.2"
                 />
               </g>
               {/* Science Flask Prop (thinker-experiment) */}
               <g className={styles.thinkerFlaskGroup}>
                 <path
-                  d="M119 77V83L125 94H111L117 83V77Z"
+                  d="M101 74V80L107 90H93L99 80V74Z"
                   fill={BRAND_COLORS.surface}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="2"
                   strokeLinejoin="round"
                 />
-                <path d="M113.5 90H122.5L124 93.2H112Z" fill={BRAND_COLORS.green} />
+                <path d="M95.5 86H104.5L106 89.2H94Z" fill={BRAND_COLORS.green} />
                 <circle
-                  cx="118"
-                  cy="72.5"
-                  r="1.8"
+                  cx="100"
+                  cy="69.5"
+                  r="1.7"
                   fill={BRAND_COLORS.lime}
                   stroke={BRAND_COLORS.ink}
-                  strokeWidth="1.3"
+                  strokeWidth="1.2"
                 />
-                <circle cx="121" cy="68.5" r="1.4" fill={BRAND_COLORS.green} />
+                <circle cx="103" cy="65.5" r="1.3" fill={BRAND_COLORS.green} />
               </g>
             </g>
           </g>
 
-          {/* Open Study Book / RAMU Notebook (shown in reading/writing/sitting states) */}
+          {/* Open Study Book Held Facing Reader (hardcover & spine face viewer, pages face Otter!) */}
           <g className={styles.thinkerBookGroup}>
             <path
-              d="M25 71C24 84 31 91 41 91M107 71C108 84 101 91 91 91"
+              d="M27 66C26 79 31 86 38 86M89 66C90 79 85 86 78 86"
               stroke={BRAND_COLORS.ink}
               strokeWidth="8.5"
               strokeLinecap="round"
             />
             <path
-              d="M25 71C24 84 31 91 41 91M107 71C108 84 101 91 91 91"
-              stroke={varsitySleeve}
+              d="M27 66C26 79 31 86 38 86M89 66C90 79 85 86 78 86"
+              stroke={jacketFill}
               strokeWidth="4.8"
               strokeLinecap="round"
             />
-            <circle
-              cx="41"
-              cy="91"
-              r="3.8"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-            />
-            <circle
-              cx="91"
-              cy="91"
-              r="3.8"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-            />
+            {/* Hanging Green Bookmark Ribbon Beneath Spine */}
             <path
-              d="M41 72L66 77L91 72V99L66 104L41 99Z"
-              fill={BRAND_COLORS.surface}
+              d="M47 95V102.5L49.5 100.5L52 102.5V96"
+              fill={BRAND_COLORS.green}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.3"
+              strokeWidth="1.3"
               strokeLinejoin="round"
             />
-            <line
-              x1="66"
-              y1="77"
-              x2="66"
-              y2="104"
+            {/* White Paper Pages Peeking Along Top Edge (facing reader) */}
+            <path
+              d="M39 70L58 73.5L77 70L74.5 65.5L58 69L41.5 65.5Z"
+              fill={BRAND_COLORS.surface}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
             />
-            <line
-              x1="46"
-              y1="80"
-              x2="61"
-              y2="83"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <line
-              x1="46"
-              y1="86"
-              x2="61"
-              y2="89"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <circle
-              cx="77"
-              cy="87"
-              r="4.5"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="1.6"
-              fill="none"
-            />
-            <circle
-              cx="82.5"
-              cy="87"
-              r="4.5"
-              stroke={BRAND_COLORS.orange}
-              strokeWidth="1.6"
-              fill="none"
-            />
-            {/* Animated Turning Book Page (thinker-turn-page) */}
+            {/* Animated Turning Page Corner Peeking Over Top Rim */}
             <path
               className={styles.thinkerPageFlip}
-              d="M66 77C74 71 84 72 88 78V98C82 94 74 96 66 104Z"
+              d="M58 69C64 62 71 63 74.5 65.5L58 70.5Z"
               fill={BRAND_COLORS.surface}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
+              strokeWidth="1.5"
               strokeLinejoin="round"
             />
-            {/* Writing Pencil/Stylus (thinker-write) */}
+            {/* Left & Right Hardcover Panels Facing Outward */}
+            <path
+              d="M38 69.5L58 73.5V98L38 93.5Z"
+              fill={jacketFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M78 69.5L58 73.5V98L78 93.5Z"
+              fill={jacketFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            {/* Center Book Spine Ridge */}
+            <rect
+              x="56.3"
+              y="73"
+              width="3.4"
+              height="25"
+              rx="1"
+              fill={BRAND_COLORS.ink}
+            />
+            {/* Subtle Orange Stripe on Back Cover & Mini `rp` Mark on Front Cover */}
+            <line
+              x1="42"
+              y1="76"
+              x2="53"
+              y2="78.5"
+              stroke={coatFill}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="42"
+              y1="81"
+              x2="50"
+              y2="82.8"
+              stroke={MASCOT_PALETTE.slateMuted}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <g transform="translate(62.8 78.2) scale(0.0115)" strokeLinejoin="round">
+              <path
+                fill={BRAND_COLORS.surface}
+                fillRule="evenodd"
+                d={brandMark.whitePath}
+              />
+              <path
+                fill={BRAND_COLORS.orange}
+                fillRule="evenodd"
+                d={brandMark.accentPath}
+              />
+            </g>
+            {/* Quill/Pencil Tip Peeking Above Top Pages While Writing */}
             <g className={styles.thinkerQuill}>
               <path
-                d="M78 82L88 73"
+                d="M66 69L74 60"
                 stroke={BRAND_COLORS.orange}
-                strokeWidth="2.4"
+                strokeWidth="2.2"
                 strokeLinecap="round"
               />
-              <circle cx="77.5" cy="82.5" r="1.4" fill={BRAND_COLORS.ink} />
+              <circle cx="65.5" cy="69.5" r="1.2" fill={BRAND_COLORS.ink} />
             </g>
+            {/* Otter Paws Gripping Outer Edges of Hardcover */}
+            <circle
+              cx="38"
+              cy="84"
+              r="3.7"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.9"
+            />
+            <circle
+              cx="78"
+              cy="84"
+              r="3.7"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.9"
+            />
           </g>
 
           {/* Floating Math Thought Glyphs (thinker-ponder) */}
           <g className={styles.thinkerMathMarks}>
             <circle
-              cx="111"
-              cy="28"
-              r="6"
+              cx="96"
+              cy="22"
+              r="5.6"
               fill={BRAND_COLORS.surface}
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.7"
             />
             <path
-              d="M108.5 28H113.5M111 25.5V30.5"
+              d="M93.5 22H98.5M96 19.5V24.5"
               stroke={BRAND_COLORS.ink}
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
             />
             <circle
-              cx="118"
-              cy="14"
-              r="4"
+              cx="102"
+              cy="9"
+              r="3.8"
               fill={BRAND_COLORS.green}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="1.6"
+              strokeWidth="1.5"
             />
           </g>
 
           {/* Eureka Lightbulb Pop (thinker-eureka) */}
           <g className={styles.thinkerEurekaGroup}>
             <circle
-              cx="66"
-              cy="3"
-              r="6.2"
+              cx="58"
+              cy="2"
+              r="5.8"
               fill={BRAND_COLORS.lime}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
+              strokeWidth="1.9"
             />
             <line
-              x1="66"
+              x1="58"
               y1="-7"
-              x2="66"
+              x2="58"
               y2="-10"
               stroke={BRAND_COLORS.orange}
               strokeWidth="2"
               strokeLinecap="round"
             />
             <line
-              x1="56"
+              x1="48.5"
               y1="-2"
-              x2="53.5"
+              x2="46"
               y2="-4"
               stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
+              strokeWidth="1.7"
               strokeLinecap="round"
             />
             <line
-              x1="76"
+              x1="67.5"
               y1="-2"
-              x2="78.5"
+              x2="70"
               y2="-4"
               stroke={BRAND_COLORS.ink}
-              strokeWidth="1.8"
+              strokeWidth="1.7"
               strokeLinecap="round"
             />
           </g>
 
-          {/* Round Glasses + Gaze-Tracking Student Face */}
+          {/* Round Thin-Framed Glasses + Expressive Otter Face */}
           <g className={styles.face}>
-            <g stroke={BRAND_COLORS.ink} strokeWidth="2.3">
-              <line x1="25" y1="46.5" x2="43" y2="49" strokeLinecap="round" />
-              <line x1="89" y1="49" x2="107" y2="46.5" strokeLinecap="round" />
-              <circle cx="53" cy="49.5" r="10.2" fill="none" />
-              <circle cx="79" cy="49.5" r="10.2" fill="none" />
-              <path d="M63 49Q66 47.2 69 49" strokeLinecap="round" />
+            {/* Thin Round Eyeglasses */}
+            <g stroke={BRAND_COLORS.ink} strokeWidth="2.1">
+              <line x1="29" y1="34.5" x2="39.5" y2="36.2" strokeLinecap="round" />
+              <line x1="76.5" y1="36.2" x2="87" y2="34.5" strokeLinecap="round" />
+              <circle cx="47.5" cy="36.5" r="7.8" fill="none" />
+              <circle cx="68.5" cy="36.5" r="7.8" fill="none" />
+              <path d="M55.3 36Q58 34.4 60.7 36" strokeLinecap="round" />
             </g>
-            {/* Glasses Adjustment Shine */}
+            {/* Glasses Reflection Glint */}
             <g className={styles.thinkerGlassesGlint}>
               <line
-                x1="48"
-                y1="45"
-                x2="52"
-                y2="50"
+                x1="43.5"
+                y1="32.5"
+                x2="47"
+                y2="37.5"
                 stroke={BRAND_COLORS.surface}
-                strokeWidth="2.2"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
               <line
-                x1="74"
-                y1="45"
-                x2="78"
-                y2="50"
+                x1="64.5"
+                y1="32.5"
+                x2="68"
+                y2="37.5"
                 stroke={BRAND_COLORS.surface}
-                strokeWidth="2.2"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
             </g>
+
+            {/* Glossy Otter Eyes with Catchlights */}
             <g className={`${styles.eyesOpen} ${styles.limeEyesOrigin}`}>
-              <ellipse cx="53" cy="49.5" rx="2.4" ry="3.3" fill={BRAND_COLORS.ink} />
-              <ellipse cx="79" cy="49.5" rx="2.4" ry="3.3" fill={BRAND_COLORS.ink} />
+              <circle cx="47.5" cy="36.5" r="3" fill={BRAND_COLORS.ink} />
+              <circle cx="46.4" cy="35.4" r="1.05" fill={BRAND_COLORS.surface} />
+              <circle cx="68.5" cy="36.5" r="3" fill={BRAND_COLORS.ink} />
+              <circle cx="67.4" cy="35.4" r="1.05" fill={BRAND_COLORS.surface} />
             </g>
             <g
               className={styles.eyesHappy}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
+              strokeWidth="2.1"
               strokeLinecap="round"
             >
-              <path d="M50.2 50Q53 46.8 55.8 50" />
-              <path d="M76.2 50Q79 46.8 81.8 50" />
+              <path d="M44.5 37Q47.5 33.5 50.5 37" />
+              <path d="M65.5 37Q68.5 33.5 71.5 37" />
             </g>
             <g
               className={styles.eyesSleep}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
+              strokeWidth="2"
               strokeLinecap="round"
             >
-              <path d="M50.2 49.5Q53 52.5 55.8 49.5" />
-              <path d="M76.2 49.5Q79 52.5 81.8 49.5" />
+              <path d="M44.5 36.5Q47.5 39.5 50.5 36.5" />
+              <path d="M65.5 36.5Q68.5 39.5 71.5 36.5" />
             </g>
-            <path
-              className={styles.mouthCalm}
-              d="M63 54.8Q66 57.5 69 54.8"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinecap="round"
+
+            {/* Soft Coral Cheek Blushes */}
+            <ellipse
+              cx="38.5"
+              cy="42"
+              rx="3.4"
+              ry="1.8"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.86"
             />
+            <ellipse
+              cx="77.5"
+              cy="42"
+              rx="3.4"
+              ry="1.8"
+              fill={MASCOT_PALETTE.coralAccent}
+              opacity="0.86"
+            />
+
+            {/* Black Diamond Otter Nose */}
             <path
-              className={styles.mouthHappy}
-              d="M62.4 54.4H69.6A3.6 3.6 0 0 1 62.4 54.4Z"
+              d="M58 37C61.2 37 63 38.8 62.5 40.6C62 42.4 59.7 44 58 44C56.3 44 54 42.4 53.5 40.6C53 38.8 54.8 37 58 37Z"
               fill={BRAND_COLORS.ink}
             />
-            <circle
+
+            {/* Cute `w` Otter Mouth & Joy / Surprised Variants */}
+            <g className={styles.mouthCalm}>
+              <path
+                d="M58 43.6V46M52 45.4Q55 48.6 58 46Q61 48.6 64 45.4"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.95"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+            <g className={styles.mouthHappy}>
+              <path
+                d="M53.2 46H62.8A4.8 4.5 0 0 1 53.2 46Z"
+                fill={BRAND_COLORS.orange}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M58 43.8V46"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
+            </g>
+            <ellipse
               className={styles.mouthSurprised}
-              cx="66"
-              cy="55.5"
-              r="2.4"
+              cx="58"
+              cy="47.8"
+              rx="2.2"
+              ry="2.4"
               fill={BRAND_COLORS.ink}
             />
           </g>
         </g>
       </g>
 
-      {/* Sitting Dangling Student Legs (charcoal jeans + rolled cuffs + B&W sneakers) */}
+      {/* Sitting Short Dangling Bare Otter Legs & Ink Paws */}
       <g className={styles.sittingLegs}>
         <g className={styles.dangleLeftLime}>
           <path
-            className={styles.studentDarkShell}
-            d="M48 124H57L55 137H47Z"
-            fill={pantsFill}
-            strokeWidth="2.1"
+            d="M42 128H50L48.5 139H41.5Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2"
             strokeLinejoin="round"
           />
-          <rect
-            className={styles.studentDarkShell}
-            x="46.5"
-            y="135"
-            width="9.5"
-            height="3.2"
-            rx="1.2"
-            fill={cuffFill}
-            strokeWidth="1.6"
-          />
           <ellipse
-            className={styles.studentDarkShell}
-            cx="49"
-            cy="141"
-            rx="5.2"
-            ry="2.6"
+            cx="43.5"
+            cy="141.5"
+            rx="5"
+            ry="2.4"
             fill={BRAND_COLORS.ink}
+            stroke={BRAND_COLORS.ink}
             strokeWidth="1.5"
-          />
-          <line
-            x1="45"
-            y1="142.2"
-            x2="53"
-            y2="142.2"
-            stroke={BRAND_COLORS.surface}
-            strokeWidth="1.5"
-            strokeLinecap="round"
           />
         </g>
         <g className={styles.dangleRightLime}>
           <path
-            className={styles.studentDarkShell}
-            d="M75 124H84L85 137H77Z"
-            fill={pantsFill}
-            strokeWidth="2.1"
+            d="M66 128H74L74.5 139H67.5Z"
+            fill={coatFill}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="2"
             strokeLinejoin="round"
           />
-          <rect
-            className={styles.studentDarkShell}
-            x="76"
-            y="135"
-            width="9.5"
-            height="3.2"
-            rx="1.2"
-            fill={cuffFill}
-            strokeWidth="1.6"
-          />
           <ellipse
-            className={styles.studentDarkShell}
-            cx="83"
-            cy="141"
-            rx="5.2"
-            ry="2.6"
+            cx="72.5"
+            cy="141.5"
+            rx="5"
+            ry="2.4"
             fill={BRAND_COLORS.ink}
+            stroke={BRAND_COLORS.ink}
             strokeWidth="1.5"
-          />
-          <line
-            x1="79"
-            y1="142.2"
-            x2="87"
-            y2="142.2"
-            stroke={BRAND_COLORS.surface}
-            strokeWidth="1.5"
-            strokeLinecap="round"
           />
         </g>
       </g>
 
-      <g className={`${styles.peekPaws} ${styles.extLimbFill}`}>
-        <rect x="34" y="124.5" width="9.5" height="5.5" rx="2.7" />
-        <rect x="88.5" y="124.5" width="9.5" height="5.5" rx="2.7" />
+      <g className={styles.peekPaws}>
+        <rect
+          x="30"
+          y="130"
+          width="9"
+          height="5.2"
+          rx="2.5"
+          fill={coatFill}
+          stroke={BRAND_COLORS.ink}
+          strokeWidth="1.7"
+        />
+        <rect
+          x="77"
+          y="130"
+          width="9"
+          height="5.2"
+          rx="2.5"
+          fill={coatFill}
+          stroke={BRAND_COLORS.ink}
+          strokeWidth="1.7"
+        />
       </g>
 
       <g className={styles.sleepBubbles}>
         <g className={styles.zSmall}>
           <circle
-            cx="105"
-            cy="28"
-            r="6.2"
+            cx="93"
+            cy="26"
+            r="6"
             fill={BRAND_COLORS.surface}
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.8"
+            strokeWidth="1.7"
           />
           <path
-            d="M102.8 26H107.2L102.8 30.2H107.2"
+            d="M91 24H95L91 28H95"
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.6"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         </g>
         <g className={styles.zLarge}>
           <circle
-            cx="116"
-            cy="13"
-            r="8.5"
+            cx="104"
+            cy="12"
+            r="8.2"
             fill={BRAND_COLORS.surface}
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.9"
+            strokeWidth="1.8"
           />
           <path
-            d="M112.8 10H119.2L112.8 16H119.2"
+            d="M101 9.5H107L101 15H107"
             stroke={BRAND_COLORS.ink}
-            strokeWidth="1.8"
+            strokeWidth="1.7"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         </g>
       </g>
 
-      <g
-        className={styles.celebrateSparks}
-        stroke={BRAND_COLORS.ink}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      >
-        <line x1="40" y1="12" x2="35" y2="6" />
-        <line x1="66" y1="2" x2="66" y2="-4" stroke={BRAND_COLORS.orange} />
-        <line x1="92" y1="12" x2="97" y2="6" />
+      {/* Teal Paper Airplane + Confetti Sparks Matching Student Card */}
+      <g className={styles.celebrateSparks}>
+        <path d="M10 38L24 41L15 47L17 42Z" fill={BRAND_COLORS.green} opacity="0.72" />
+        <rect
+          x="76"
+          y="5"
+          width="3.6"
+          height="6"
+          rx="1"
+          transform="rotate(-20 77 8)"
+          fill={BRAND_COLORS.green}
+        />
+        <path
+          d="M84 12C87 8 91 9 94 5"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M94 21L96 17L98 21L102 23L98 25L96 29L94 25L90 23Z"
+          fill={BRAND_COLORS.green}
+        />
+        <path
+          d="M14 96C17 94 20 96 23 94"
+          stroke={BRAND_COLORS.lilac}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <circle cx="14" cy="82" r="2.2" fill={MASCOT_PALETTE.spaceBlue} />
       </g>
     </svg>
   );
@@ -2922,6 +3510,22 @@ function BlackHackerRig() {
 
       <g className={styles.stageClipHacker}>
         <g className={`${styles.rigBody} ${styles.hackerBodyOrigin}`}>
+          {/* Wide Flat Black Otter Paddle Tail Behind Lower Hoodie */}
+          <g className={styles.hackerTail}>
+            <path
+              className={styles.hackerHoodShell}
+              d="M92 104C108 103 124 109 128.5 117C130.5 120.5 124 125.5 110 125.5C100.5 125.5 94 121.5 91 115.5Z"
+              fill={MASCOT_PALETTE.darkInk1a}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M95 106.5C108 106.2 120.5 110.8 125 116.2C117 117.5 106.5 115.8 95 113Z"
+              fill={MASCOT_PALETTE.darkInk23}
+              opacity="0.7"
+            />
+          </g>
+
           {/* Standing / Walking / Jumping Legs — Black Techwear Pants + Emerald Seams & Sneakers */}
           <g className={styles.standingLegs}>
             <g className={`${styles.legLeft} ${styles.hackerLegLeftOrigin}`}>
@@ -3054,6 +3658,7 @@ function BlackHackerRig() {
                 strokeLinecap="round"
               />
               <circle
+                className={styles.hackerOpenHandRight}
                 cx="101"
                 cy="99.5"
                 r="4.2"
@@ -3061,6 +3666,150 @@ function BlackHackerRig() {
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.5"
               />
+              {/* Plot-Twist Gold Infinity Gauntlet (visible during `hacker-restore`) */}
+              <g className={styles.hackerGauntletGroup}>
+                {/* Metallic Gold Cuff & Palm */}
+                <path
+                  d="M98 86L113 88L111 94L97 92Z"
+                  fill={MASCOT_PALETTE.gauntletShade}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M95 92L112 93L111 105L94 104Z"
+                  fill={MASCOT_PALETTE.gauntletGold}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                {/* Snapping Fingers (Index extended + Thumb & Middle pressed together) */}
+                <path
+                  d="M96 104L94 113"
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="4.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M96 104L94 113"
+                  stroke={MASCOT_PALETTE.gauntletGold}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M111 98Q115 105 107 109L102 104"
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="4.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                <path
+                  d="M111 98Q115 105 107 109L102 104"
+                  stroke={MASCOT_PALETTE.gauntletGold}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+                {/* All 6 Infinity Stones */}
+                <circle
+                  cx="103"
+                  cy="98.5"
+                  r="2.4"
+                  fill={BRAND_COLORS.lime}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="1"
+                />
+                <circle
+                  cx="97.4"
+                  cy="102.2"
+                  r="1.5"
+                  fill={BRAND_COLORS.lilac}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.8"
+                />
+                <circle
+                  cx="101"
+                  cy="102.7"
+                  r="1.5"
+                  fill={MASCOT_PALETTE.spaceBlue}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.8"
+                />
+                <circle
+                  cx="104.8"
+                  cy="102.7"
+                  r="1.5"
+                  fill={MASCOT_PALETTE.coralAccent}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.8"
+                />
+                <circle
+                  cx="108.4"
+                  cy="102"
+                  r="1.5"
+                  fill={BRAND_COLORS.orange}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.8"
+                />
+                <circle
+                  cx="111.2"
+                  cy="97.2"
+                  r="1.5"
+                  fill={BRAND_COLORS.green}
+                  stroke={BRAND_COLORS.ink}
+                  strokeWidth="0.8"
+                />
+                {/* Comic Finger-Snap Shockwave Burst (active during `data-snap="true"`) */}
+                <g className={styles.hackerSnapBurst}>
+                  <circle
+                    cx="107"
+                    cy="110"
+                    r="8.5"
+                    fill="none"
+                    stroke={BRAND_COLORS.lime}
+                    strokeWidth="2"
+                  />
+                  <line
+                    x1="107"
+                    y1="115"
+                    x2="107"
+                    y2="123"
+                    stroke={BRAND_COLORS.lime}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="114"
+                    y1="112"
+                    x2="120"
+                    y2="117"
+                    stroke={BRAND_COLORS.orange}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="100"
+                    y1="114"
+                    x2="95"
+                    y2="120"
+                    stroke={BRAND_COLORS.lilac}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="116"
+                    y1="106"
+                    x2="123"
+                    y2="107"
+                    stroke={BRAND_COLORS.green}
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="107" cy="110" r="3" fill={BRAND_COLORS.surface} />
+                </g>
+              </g>
               {/* Warm Coffee Mug (hacker-coffee) */}
               <g className={styles.hackerCoffeeGroup}>
                 <rect
@@ -3334,17 +4083,83 @@ function BlackHackerRig() {
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.5"
             />
-            {/* Cyber Hack Glow Streaks (visible during `hacker-hacking`) */}
+            {/* Matrix Binary Glow Streaks (visible during `hacker-hacking` & `hacker-remote`) */}
             <g className={styles.hackerSparks}>
-              <path
-                d="M27 78L33 82M95 81L102 76M63 77L65 82"
-                stroke={BRAND_COLORS.lime}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <circle cx="106" cy="83" r="2.2" fill={BRAND_COLORS.green} />
-              <circle cx="24" cy="85" r="2" fill={BRAND_COLORS.lime} />
+              <text
+                x="28"
+                y="82"
+                fill={BRAND_COLORS.lime}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                paintOrder="stroke"
+                fontFamily="monospace"
+                fontSize="8"
+                fontWeight="900"
+              >
+                1
+              </text>
+              <text
+                x="97"
+                y="80"
+                fill={BRAND_COLORS.green}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                paintOrder="stroke"
+                fontFamily="monospace"
+                fontSize="8"
+                fontWeight="900"
+              >
+                0
+              </text>
+              <text
+                x="63"
+                y="81"
+                fill={BRAND_COLORS.lime}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2"
+                paintOrder="stroke"
+                fontFamily="monospace"
+                fontSize="7.5"
+                fontWeight="900"
+              >
+                1
+              </text>
+              <circle cx="106" cy="86" r="1.8" fill={BRAND_COLORS.green} />
+              <circle cx="24" cy="87" r="1.6" fill={BRAND_COLORS.lime} />
             </g>
+          </g>
+
+          {/* Floating Holographic Cyber Cube (visible during `hacker-cube`) */}
+          <g className={styles.hackerCubeGroup}>
+            <polygon
+              points="112,50 124,56 112,62 100,56"
+              fill={BRAND_COLORS.lime}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="100,56 112,62 112,75 100,69"
+              fill={BRAND_COLORS.green}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="124,56 112,62 112,75 124,69"
+              fill={MASCOT_PALETTE.darkInk1e}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M115 65L120 63M115 69L119 67"
+              stroke={BRAND_COLORS.lime}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="96" cy="49" r="1.8" fill={BRAND_COLORS.lime} />
+            <circle cx="127" cy="48" r="1.6" fill={BRAND_COLORS.green} />
           </g>
         </g>
       </g>
@@ -3473,13 +4288,17 @@ function BlackHackerRig() {
 }
 
 /**
- * 6. Emerald — Disguised Icon Robot
- * Cute compact emerald primary (`#26d88d`) cube-bot that disguises itself seamlessly
- * inside the `.principle-icon` badges of "Less in your way. More in your flow.",
- * then wakes up with an antenna, glowing lime visor, and articulated limbs to hop
- * from icon to icon.
+ * 6. Otter Bot ("emerald-robot") — Disguised Icon Otter Robot
+ * Cute compact emerald primary (`#26d88d`) mecha-otter that disguises inside
+ * the `.principle-icon` badges of "Less in your way. More in your flow.",
+ * then wakes with a springy antenna, cyber otter visor + diamond nose & `w` smile,
+ * flat mechanical emerald-and-ink otter tail, and rocket-boot limbs to hop between icons.
  */
 function EmeraldRobotRig() {
+  const coatFill = BRAND_COLORS.green;
+  const coatShade = MASCOT_PALETTE.mossDark;
+  const creamFill = MASCOT_PALETTE.otterCream;
+
   return (
     <svg
       className={`${styles.svg} ${styles.robotSvg}`}
@@ -3490,105 +4309,168 @@ function EmeraldRobotRig() {
       focusable="false"
     >
       <g className={`${styles.rigBody} ${styles.robotBodyOrigin}`}>
-        {/* Iron Man Rocket Thruster Flames Beneath Both Boots (active during `jumping`) */}
+        {/* Rocket Thruster Flames Beneath Both Boots (active during `jumping`) */}
         <g className={styles.robotThrusters}>
-          {/* Left Boot Thruster Plume */}
           <path
-            d="M15 83L21 114L27 83Z"
+            d="M15 80L21 111L27 80Z"
             fill={BRAND_COLORS.orange}
             stroke={BRAND_COLORS.ink}
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          <path d="M18 83L21 105L24 83Z" fill={BRAND_COLORS.lime} />
-          <path d="M19.5 83L21 95L22.5 83Z" fill={BRAND_COLORS.surface} />
-          <circle cx="16" cy="109" r="2.1" fill={BRAND_COLORS.lime} />
-          {/* Right Boot Thruster Plume */}
+          <path d="M18 80L21 102L24 80Z" fill={BRAND_COLORS.lime} />
+          <path d="M19.5 80L21 92L22.5 80Z" fill={BRAND_COLORS.surface} />
+          <circle cx="16" cy="106" r="2.1" fill={BRAND_COLORS.lime} />
           <path
-            d="M41 83L47 114L53 83Z"
+            d="M41 80L47 111L53 80Z"
             fill={BRAND_COLORS.orange}
             stroke={BRAND_COLORS.ink}
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          <path d="M44 83L47 105L50 83Z" fill={BRAND_COLORS.lime} />
-          <path d="M45.5 83L47 95L48.5 83Z" fill={BRAND_COLORS.surface} />
-          <circle cx="52" cy="109" r="2.1" fill={BRAND_COLORS.lime} />
+          <path d="M44 80L47 102L50 80Z" fill={BRAND_COLORS.lime} />
+          <path d="M45.5 80L47 92L48.5 80Z" fill={BRAND_COLORS.surface} />
+          <circle cx="52" cy="106" r="2.1" fill={BRAND_COLORS.lime} />
         </g>
 
-        {/* Articulated Robot Legs (tucked while disguised) */}
+        {/* Articulated Mecha-Otter Tail & Limbs (transform open in `robot-reveal`, fold into icon on `robot-fold`) */}
         <g className={styles.robotLimbs}>
-          <g className={`${styles.legLeft} ${styles.robotLegLeftOrigin}`}>
-            <line
-              x1="22"
-              y1="66"
-              x2="22"
-              y2="79"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="5.6"
-              strokeLinecap="round"
-            />
-            <rect
-              x="14"
-              y="77"
-              width="13"
-              height="6.5"
-              rx="3.2"
+          {/* Flat Mechanical Otter Paddle Tail */}
+          <g className={styles.robotTail}>
+            <path
+              d="M61 48C74 47 84 52 86.5 58.5C88 61.8 82.5 66 70 66C62.5 66 58 62.5 57.5 57.5Z"
               fill={BRAND_COLORS.ink}
-            />
-          </g>
-          <g className={`${styles.legRight} ${styles.robotLegRightOrigin}`}>
-            <line
-              x1="46"
-              y1="66"
-              x2="46"
-              y2="79"
               stroke={BRAND_COLORS.ink}
-              strokeWidth="5.6"
-              strokeLinecap="round"
+              strokeWidth="2.1"
+              strokeLinejoin="round"
             />
-            <rect
-              x="41"
-              y="77"
-              width="13"
-              height="6.5"
-              rx="3.2"
-              fill={BRAND_COLORS.ink}
+            <path
+              d="M62 49C73 48.5 82.5 52.8 85.2 58C79 58.8 69.5 56.2 62 53Z"
+              fill={coatFill}
             />
+            <circle cx="71" cy="53" r="1.4" fill={BRAND_COLORS.surface} opacity="0.7" />
           </g>
 
-          {/* Articulated Robot Arms */}
+          {/* Short Stumpy Otter Robot Legs & Piston Rocket Boots */}
+          <g className={`${styles.legLeft} ${styles.robotLegLeftOrigin}`}>
+            <g className={styles.robotLegPistonLeft}>
+              <line
+                x1="22"
+                y1="65"
+                x2="22"
+                y2="75"
+                stroke={coatFill}
+                strokeWidth="8.5"
+                strokeLinecap="round"
+              />
+              <line
+                x1="22"
+                y1="65"
+                x2="22"
+                y2="75"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+              <rect
+                x="13.5"
+                y="74"
+                width="13.5"
+                height="6.5"
+                rx="3.2"
+                fill={BRAND_COLORS.ink}
+              />
+            </g>
+          </g>
+          <g className={`${styles.legRight} ${styles.robotLegRightOrigin}`}>
+            <g className={styles.robotLegPistonRight}>
+              <line
+                x1="46"
+                y1="65"
+                x2="46"
+                y2="75"
+                stroke={coatFill}
+                strokeWidth="8.5"
+                strokeLinecap="round"
+              />
+              <line
+                x1="46"
+                y1="65"
+                x2="46"
+                y2="75"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+              <rect
+                x="41"
+                y="74"
+                width="13.5"
+                height="6.5"
+                rx="3.2"
+                fill={BRAND_COLORS.ink}
+              />
+            </g>
+          </g>
+
+          {/* Articulated Mecha-Otter Arms with Unfolding Panels & Claw Paws */}
           <g className={`${styles.armLeft} ${styles.robotArmLeftOrigin}`}>
-            <path
-              d="M0 34C-10 36 -12 46 -7 54"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <circle
-              cx="-7"
-              cy="55"
-              r="4.2"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-            />
+            <g className={styles.robotArmShellLeft}>
+              <path
+                d="M1 35C-9 37 -11 46 -6 53"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M1 35C-9 37 -11 46 -6 53"
+                stroke={coatFill}
+                strokeWidth="4.4"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="-6"
+                cy="54"
+                r="4.5"
+                fill={creamFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.1"
+              />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
+                <line x1="-8" y1="55.2" x2="-8" y2="57.2" />
+                <line x1="-6" y1="55.6" x2="-6" y2="57.8" />
+                <line x1="-4" y1="55.2" x2="-4" y2="57.2" />
+              </g>
+            </g>
           </g>
           <g className={`${styles.armRight} ${styles.robotArmRightOrigin}`}>
-            <path
-              d="M68 34C78 36 80 46 75 54"
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <circle
-              cx="75"
-              cy="55"
-              r="4.2"
-              fill={BRAND_COLORS.lime}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-            />
+            <g className={styles.robotArmShellRight}>
+              <path
+                d="M67 35C77 37 79 46 74 53"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M67 35C77 37 79 46 74 53"
+                stroke={coatFill}
+                strokeWidth="4.4"
+                strokeLinecap="round"
+              />
+              <circle
+                cx="74"
+                cy="54"
+                r="4.5"
+                fill={creamFill}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.1"
+              />
+              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
+                <line x1="72" y1="55.2" x2="72" y2="57.2" />
+                <line x1="74" y1="55.6" x2="74" y2="57.8" />
+                <line x1="76" y1="55.2" x2="76" y2="57.2" />
+              </g>
+            </g>
           </g>
         </g>
 
@@ -3615,103 +4497,233 @@ function EmeraldRobotRig() {
           />
         </g>
 
-        {/* Emerald Icon Chassis (68x68 viewBox at 34x34px = 1:1 exact `.principle-icon` match!) */}
+        {/* Emerald Mecha-Otter Armor Chassis + Parting Transformers Doors */}
         <g className={styles.robotChassis}>
-          {/* Side Ear Bolts */}
-          <rect x="-5" y="25" width="5.5" height="18" rx="2.8" fill={BRAND_COLORS.ink} />
-          <rect
-            x="67.5"
-            y="25"
-            width="5.5"
-            height="18"
-            rx="2.8"
-            fill={BRAND_COLORS.ink}
-          />
+          {/* Folding Metal Otter Ears */}
+          <g className={styles.robotEarLeft}>
+            <path
+              d="M4 21C-2.5 20 -4 25.5 0.5 27.8C2.8 29 4.5 27.2 4.5 24.5Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle cx="0.5" cy="24.2" r="1.4" fill={BRAND_COLORS.ink} />
+          </g>
+          <g className={styles.robotEarRight}>
+            <path
+              d="M64 21C70.5 20 72 25.5 67.5 27.8C65.2 29 63.5 27.2 63.5 24.5Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <circle cx="67.5" cy="24.2" r="1.4" fill={BRAND_COLORS.ink} />
+          </g>
+
+          {/* Inner Core Armor Cube (68x68 matches `.principle-icon` 34x34px!) */}
           <rect
             x="1.5"
             y="1.5"
             width="65"
             height="65"
             rx="22.5"
-            fill={BRAND_COLORS.green}
+            fill={coatFill}
             stroke={BRAND_COLORS.ink}
             strokeWidth="3"
           />
-          {/* Subtle Top Bevel Sheen */}
           <path
-            d="M14 8.5H54"
+            d="M16 7.5H52"
             stroke={BRAND_COLORS.surface}
-            strokeOpacity="0.45"
-            strokeWidth="2.8"
+            strokeOpacity="0.48"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+
+          {/* Sliding Left & Right Transformers Armor Chest Doors */}
+          <g className={styles.robotDoorLeft}>
+            <path
+              d="M11 43H34V63.5H16C11 61 9 52 11 43Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <line
+              x1="28"
+              y1="47"
+              x2="28"
+              y2="59"
+              stroke={BRAND_COLORS.lime}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </g>
+          <g className={styles.robotDoorRight}>
+            <path
+              d="M34 43H57C59 52 57 61 52 63.5H34Z"
+              fill={coatShade}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <line
+              x1="40"
+              y1="47"
+              x2="40"
+              y2="59"
+              stroke={BRAND_COLORS.lime}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Lilac Collar Trim Revealed Inside Armor Doors */}
+          <path
+            className={styles.robotCoreChest}
+            d="M8 48.5Q34 56 60 48.5V54Q34 61 8 54Z"
+            fill={BRAND_COLORS.lilac}
+            stroke={BRAND_COLORS.ink}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Horizontal Transformers Scan Slit during Ignition & Reverse Fold */}
+        <g className={styles.robotScanSeam}>
+          <line
+            x1="4"
+            y1="24"
+            x2="64"
+            y2="24"
+            stroke={BRAND_COLORS.orange}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <line
+            x1="8"
+            y1="24"
+            x2="60"
+            y2="24"
+            stroke={BRAND_COLORS.lime}
+            strokeWidth="2.1"
             strokeLinecap="round"
           />
         </g>
 
-        {/* Dark Cyber Visor Screen + Glowing Lime LED Eyes */}
+        {/* Cyber Otter Visor: LED Eyes + Unfolding Muzzle Faceplate + `rp` Core Medallion */}
         <g className={`${styles.face} ${styles.robotVisor}`}>
-          <rect x="8.5" y="15" width="51" height="31" rx="12" fill={BRAND_COLORS.ink} />
+          {/* Unfolding Otter Muzzle Plate */}
+          <g className={styles.robotFaceplate}>
+            <rect
+              x="8"
+              y="26"
+              width="52"
+              height="23.5"
+              rx="11"
+              fill={creamFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+            />
+            <ellipse
+              cx="14.8"
+              cy="37.5"
+              rx="3.5"
+              ry="2"
+              fill={MASCOT_PALETTE.coralAccent}
+            />
+            <ellipse
+              cx="53.2"
+              cy="37.5"
+              rx="3.5"
+              ry="2"
+              fill={MASCOT_PALETTE.coralAccent}
+            />
+            <path
+              d="M34 32.5C37.2 32.5 39 34.2 38.5 36C38 37.6 35.8 39 34 39C32.2 39 30 37.6 29.5 36C29 34.2 30.8 32.5 34 32.5Z"
+              fill={BRAND_COLORS.ink}
+            />
+            <g className={styles.mouthCalm}>
+              <path
+                d="M34 38.8V41M27.8 40.2Q31 43.4 34 41Q37 43.4 40.2 40.2"
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+            <path
+              className={styles.mouthHappy}
+              d="M27.5 39.5Q34 45.5 40.5 39.5"
+              stroke={BRAND_COLORS.orange}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Dark Top Visor Band */}
+          <rect
+            x="8.5"
+            y="13.5"
+            width="51"
+            height="19.5"
+            rx="9.5"
+            fill={BRAND_COLORS.ink}
+          />
+
+          {/* Glowing Round LED Otter Eyes */}
           <g className={`${styles.eyesOpen} ${styles.robotEyesOrigin}`}>
-            <rect
-              x="18"
-              y="23.5"
-              width="9"
-              height="11"
-              rx="4.5"
-              fill={BRAND_COLORS.lime}
-            />
-            <rect
-              x="41"
-              y="23.5"
-              width="9"
-              height="11"
-              rx="4.5"
-              fill={BRAND_COLORS.lime}
-            />
+            <circle cx="22.5" cy="23.5" r="4.4" fill={BRAND_COLORS.lime} />
+            <circle cx="21" cy="21.8" r="1.4" fill={BRAND_COLORS.surface} />
+            <circle cx="45.5" cy="23.5" r="4.4" fill={BRAND_COLORS.lime} />
+            <circle cx="44" cy="21.8" r="1.4" fill={BRAND_COLORS.surface} />
           </g>
           <g
             className={styles.eyesHappy}
             stroke={BRAND_COLORS.lime}
-            strokeWidth="3.4"
+            strokeWidth="3.2"
             strokeLinecap="round"
           >
-            <path d="M17 30.5Q22.5 23.5 28 30.5" />
-            <path d="M40 30.5Q45.5 23.5 51 30.5" />
+            <path d="M17.5 25Q22.5 19.5 27.5 25" />
+            <path d="M40.5 25Q45.5 19.5 50.5 25" />
           </g>
-          <path
-            className={styles.mouthCalm}
-            d="M28 39.5Q34 43 40 39.5"
-            stroke={BRAND_COLORS.green}
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          <path
-            className={styles.mouthHappy}
-            d="M27 38Q34 44 41 38"
-            stroke={BRAND_COLORS.lime}
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          {/* Ramupod `rp` Chest Emblem Plate */}
-          <rect
-            x="21"
-            y="48.5"
-            width="26"
-            height="14.5"
-            rx="7.2"
-            fill={BRAND_COLORS.ink}
-          />
-          <g transform="translate(24.5 46.8) scale(0.0185)" strokeLinejoin="round">
-            <path
-              fill={BRAND_COLORS.surface}
-              fillRule="evenodd"
-              d={brandMark.whitePath}
+
+          {/* Compact Circular `rp` Core Medallion Badge */}
+          <g className={styles.robotCoreChest}>
+            <circle
+              cx="34"
+              cy="55.5"
+              r="7.4"
+              fill={BRAND_COLORS.ink}
+              stroke={BRAND_COLORS.lilac}
+              strokeWidth="1.2"
             />
-            <path
-              fill={BRAND_COLORS.orange}
-              fillRule="evenodd"
-              d={brandMark.accentPath}
-            />
+            <g transform="translate(27.9 49.4) scale(0.012)" strokeLinejoin="round">
+              <path
+                fill={BRAND_COLORS.surface}
+                fillRule="evenodd"
+                d={brandMark.whitePath}
+              />
+              <path
+                fill={BRAND_COLORS.orange}
+                fillRule="evenodd"
+                d={brandMark.accentPath}
+              />
+            </g>
           </g>
+        </g>
+
+        {/* Mechanical Transformation Energy Sparks */}
+        <g
+          className={styles.robotTransformSparks}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        >
+          <path d="M-5 8L-11 2" stroke={BRAND_COLORS.orange} />
+          <path d="M73 8L79 2" stroke={BRAND_COLORS.orange} />
+          <path d="M-8 62L-14 67" stroke={BRAND_COLORS.lime} />
+          <path d="M76 62L82 67" stroke={BRAND_COLORS.lime} />
         </g>
       </g>
     </svg>
@@ -3721,13 +4733,13 @@ function EmeraldRobotRig() {
 export const MascotRenderer = memo(function MascotRenderer({ id }: MascotRendererProps) {
   switch (id) {
     case "emerald-athlete":
-      return <EmeraldAthleteRig />;
+      return <OrangeOtterRig />;
     case "orange-gamer":
       return <OrangeCreatorRig />;
-    case "owl":
-      return <OwlRig />;
+    case "default-otter":
+      return <DefaultOtterRig />;
     case "lime-thinker":
-      return <LimeThinkerRig />;
+      return <ScholarOtterRig />;
     case "black-hacker":
       return <BlackHackerRig />;
     case "emerald-robot":

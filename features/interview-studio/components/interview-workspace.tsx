@@ -21,12 +21,14 @@ import {
   Copy,
   LayoutDashboard,
   Mic,
+  MoreHorizontal,
   PenLine,
   Plus,
   Settings2,
   Trash2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -112,6 +114,7 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
 
   const pageRef = useRef<HTMLDivElement>(null);
   const previousMode = useRef(false);
+  const autoSeededRef = useRef(false);
 
   useEffect(() => {
     const readMode = () => {
@@ -135,6 +138,18 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
     pageRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [inWorkspace]);
+
+  useEffect(() => {
+    if (
+      inWorkspace &&
+      status === "ready" &&
+      store.projects.length === 0 &&
+      !autoSeededRef.current
+    ) {
+      autoSeededRef.current = true;
+      createAndActivateSample();
+    }
+  }, [createAndActivateSample, inWorkspace, status, store.projects.length]);
 
   const selectTab = useCallback(
     (next: StudioTab) => {
@@ -254,87 +269,87 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
                 />
               )}
 
-              <ActionButton
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  setEditingProject(null);
-                  setShowSetupModal(true);
-                }}
-              >
-                <Plus size={15} aria-hidden="true" />
-                {t.actions.newProject}
-              </ActionButton>
+              {activeProject && (
+                <ActionButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setEditingProject(null);
+                    setShowSetupModal(true);
+                  }}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  {t.actions.newProject}
+                </ActionButton>
+              )}
             </div>
 
             {activeProject && (
               <div className={styles.actions}>
                 <ActionButton
                   size="sm"
-                  iconOnly
-                  title={t.setup.modalTitle}
-                  aria-label={t.setup.modalTitle}
                   onClick={() => {
                     setEditingProject(activeProject);
                     setShowSetupModal(true);
                   }}
                 >
-                  <Settings2 size={15} aria-hidden="true" />
+                  <Settings2 size={14} aria-hidden="true" />
+                  <span>{locale === "id" ? "Edit proyek" : "Edit project"}</span>
                 </ActionButton>
-                <ActionButton
+                <ActionMenu
                   size="sm"
-                  iconOnly
-                  title={t.actions.duplicate}
-                  aria-label={t.actions.duplicate}
-                  onClick={() => {
-                    duplicateProject(activeProject);
-                    showSnackbar(t.actions.duplicate, "info");
-                  }}
-                >
-                  <Copy size={15} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  title={activeProject.archived ? t.actions.unarchive : t.actions.archive}
-                  aria-label={
-                    activeProject.archived ? t.actions.unarchive : t.actions.archive
-                  }
-                  onClick={() => archiveProject(activeProject.id)}
-                >
-                  <Archive size={15} aria-hidden="true" />
-                </ActionButton>
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  dangerHover
-                  title={t.actions.delete}
-                  aria-label={t.actions.delete}
-                  onClick={() => setConfirmDeleteId(activeProject.id)}
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                </ActionButton>
+                  label={locale === "id" ? "Lainnya" : "More"}
+                  icon={<MoreHorizontal size={14} aria-hidden="true" />}
+                  ariaLabel={locale === "id" ? "Aksi proyek" : "Project actions"}
+                  items={[
+                    {
+                      id: "duplicate",
+                      label: t.actions.duplicate,
+                      icon: <Copy size={14} aria-hidden="true" />,
+                      onSelect: () => {
+                        duplicateProject(activeProject);
+                        showSnackbar(t.actions.duplicate, "info");
+                      },
+                    },
+                    {
+                      id: "archive",
+                      label: activeProject.archived
+                        ? t.actions.unarchive
+                        : t.actions.archive,
+                      icon: <Archive size={14} aria-hidden="true" />,
+                      onSelect: () => archiveProject(activeProject.id),
+                    },
+                    {
+                      id: "delete",
+                      label: t.actions.delete,
+                      icon: <Trash2 size={14} aria-hidden="true" />,
+                      onSelect: () => setConfirmDeleteId(activeProject.id),
+                    },
+                  ]}
+                />
               </div>
             )}
           </div>
 
           {activeProject && (
-            <SegmentedTabs<StudioTab>
-              ariaLabel={t.title}
-              value={tab}
-              onChange={selectTab}
-              size="sm"
-              mobileSize="xs"
-              options={TABS.map(({ id, icon: Icon }) => ({
-                value: id,
-                label: (
-                  <>
-                    <Icon size={14} aria-hidden="true" />
-                    {t.tabs[id]}
-                  </>
-                ),
-              }))}
-            />
+            <div className={styles.tabsWrap}>
+              <SegmentedTabs<StudioTab>
+                ariaLabel={t.title}
+                value={tab}
+                onChange={selectTab}
+                size="sm"
+                mobileSize="xs"
+                options={TABS.map(({ id, icon: Icon }) => ({
+                  value: id,
+                  label: (
+                    <>
+                      <Icon size={14} aria-hidden="true" />
+                      {t.tabs[id]}
+                    </>
+                  ),
+                }))}
+              />
+            </div>
           )}
         </header>
 
@@ -381,6 +396,7 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
                 allQuestions={allQuestions}
                 t={t}
                 onUpdateProject={updateActiveProject}
+                onNotify={(msg, tone) => showSnackbar(msg, tone)}
                 onBuildAnswer={(qId) => {
                   setWorkshopQuestionId(qId);
                   selectTab("workshop");

@@ -1130,5 +1130,15 @@
     "example": "Impor subtitle 00:00:02,000 hingga 00:00:05,000, geser waktu +1500 ms, terapkan preset Aksesibel, lalu ekspor VTT.",
     "result": "Semua subtitle bergeser akurat ke 00:00:03,500 - 00:00:06,500 dengan durasi 3.000 ms tetap terjaga di pratinjau dan file ekspor.",
     "note": "Seluruh ekstraksi waveform, sinkronisasi timeline, validasi, dan rendering video berjalan lokal di browser tanpa mengunggah media ke server."
+  },
+  "api-client": {
+    "steps": [
+      "Pilih metode HTTP lalu masukkan URL endpoint http:// atau https://, atau klik Impor cURL.",
+      "Atur Params, Headers, Body (JSON/Teks/Form), atau Auth (Bearer/Basic/API Key) sesuai kebutuhan.",
+      "Tekan Kirim (atau Cmd/Ctrl+Enter) untuk melihat status, durasi, ukuran, JSON terformat, raw body, dan header respons."
+    ],
+    "example": "Kirim request GET ke https://jsonplaceholder.typicode.com/todos/1 atau impor perintah cURL POST ber-body JSON.",
+    "result": "Respons 200 OK berformat JSON lengkap dengan waktu respons, ukuran payload, serta cuplikan cURL/Fetch siap salin.",
+    "note": "Mode Direct mengirim request langsung dari browser tanpa melalui server Ramupod. Token, API key, cookie, dan body tidak pernah disimpan ke riwayat lokal."
   }
 }
