@@ -376,7 +376,7 @@
 
 .actionBtnPrimary {
   background: var(--lilac-dark);
-  color: #ffffff;
+  color: var(--white);
   border-color: var(--lilac-dark);
 }
 
@@ -518,7 +518,7 @@
 
 .modalTypeCardActive .modalTypeIcon {
   background: var(--lilac-dark);
-  color: #ffffff;
+  color: var(--white);
   border-color: var(--lilac-dark);
 }
 

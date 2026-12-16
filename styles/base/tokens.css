@@ -11,6 +11,20 @@
   --palette-green: #26d88d;
   --surface: #ffffff;
   --muted: #525252;
+  --white: #ffffff;
+  --black: #000000;
+  --muted-light: #bcbcbc;
+  --gray-700: #3f3f46;
+
+  /* Fixed Document Paper & Studio Stage Tokens */
+  --paper-ink: #191b17;
+  --paper-muted: #92978a;
+  --paper-rule: #e1e4da;
+  --studio-bg: #151724;
+  --studio-surface: #202233;
+  --studio-dot: #303346;
+  --studio-border: #ffffff20;
+  --studio-shadow: #0008;
 
   /* Derived Lighten / Darken Variants (from the 7 core colors) */
   --palette-orange-hover: color-mix(in srgb, var(--palette-orange) 80%, #ffffff);
@@ -94,7 +108,7 @@
   --surface-elevated: color-mix(in srgb, #ffffff 6%, var(--surface));
   --surface-inset: color-mix(in srgb, var(--ink) 92%, #000000);
   --text: #ffffff;
-  --muted: #bcbcbc;
+  --muted: var(--muted-light);
   --border: rgba(255, 255, 255, 0.085);
   --border-strong: rgba(255, 255, 255, 0.16);
   --border-hover: color-mix(in srgb, var(--palette-lime) 45%, transparent);

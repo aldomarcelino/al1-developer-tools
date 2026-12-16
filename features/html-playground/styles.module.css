@@ -3,7 +3,10 @@
    ========================================================================== */
 
 /* Main two-column layout: tabbed editor (left) | preview (right) */
-:global(.workspace-toolbar .action-button.playground-toolbar-btn):where(.scope, .scope *) {
+:global(.workspace-toolbar .action-button.playground-toolbar-btn):where(
+  .scope,
+  .scope *
+) {
   padding-left: 18px;
   padding-right: 18px;
 }
@@ -332,7 +335,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--white);
 }
 
 :global(.playground-iframe):where(.scope, .scope *) {
@@ -340,7 +343,7 @@
   height: 100%;
   border: 0;
   display: block;
-  background: #ffffff;
+  background: var(--white);
 }
 
 /* ---- Console Panel ---- */
@@ -372,7 +375,7 @@
   font-size: 10px;
   font-weight: 700;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--white);
   border-radius: 999px;
   padding: 1px 7px;
   min-width: 18px;
@@ -413,7 +416,7 @@
 }
 
 :global(.console-type):where(.scope, .scope *) {
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -481,7 +484,10 @@
     height: 440px;
   }
 
-  :global(.playground-layout.preview-full .playground-preview-col):where(.scope, .scope *) {
+  :global(.playground-layout.preview-full .playground-preview-col):where(
+    .scope,
+    .scope *
+  ) {
     border-top: 0;
     height: 600px;
   }
@@ -510,7 +516,14 @@
   :global(.playground-layout):where(.scope, .scope *) {
     grid-template-columns: 1fr;
     height: min(68dvh, 520px);
-    min-height: 440px;
+    min-height: 380px;
+  }
+
+  :global(.playground-code-body .line-numbers):where(.scope, .scope *),
+  :global(.code-highlight-layer):where(.scope, .scope *),
+  :global(.code-input-layer):where(.scope, .scope *) {
+    font-size: 16px !important;
+    line-height: 24px !important;
   }
 
   /* Mobile uses .mobile-editor-tabs (HTML | CSS | JS | Preview), so hide duplicate VS Code tabbar */
@@ -550,7 +563,10 @@
 }
 
 @media (max-width: 420px) {
-  :global(.playground-editor-pane .editor-footer > span:last-child):where(.scope, .scope *) {
+  :global(.playground-editor-pane .editor-footer > span:last-child):where(
+    .scope,
+    .scope *
+  ) {
     display: none;
   }
 }

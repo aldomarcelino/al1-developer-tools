@@ -64,7 +64,7 @@
 :global(.keygen-tab-btn.active):where(.scope, .scope *) {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--white);
   font-weight: 650;
   box-shadow: none;
 }

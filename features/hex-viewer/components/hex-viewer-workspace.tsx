@@ -131,7 +131,12 @@ export function HexViewerWorkspace() {
           }}
         />
 
-        <div className={s.hexTableWrap}>
+        <div
+          className={s.hexTableWrap}
+          tabIndex={0}
+          role="region"
+          aria-label={copy.title}
+        >
           <div className={s.hexHeader} aria-hidden="true">
             <span>OFFSET</span>
             <span className={s.hexHeaderBytes}>

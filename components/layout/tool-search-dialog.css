@@ -80,8 +80,17 @@
   -webkit-backdrop-filter: blur(8px);
   align-items: flex-start;
   justify-content: center;
-  padding: max(70px, 12vh) 16px 24px;
+  padding: max(70px, 12dvh) 16px 24px;
   animation: searchBackdropFade 0.16s ease-out;
+}
+
+.search-modal-backdrop:modal {
+  overscroll-behavior: contain;
+}
+
+.search-modal-backdrop::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .search-modal-backdrop[open] {
@@ -565,11 +574,73 @@
     justify-content: center;
   }
   .search-modal-backdrop {
-    padding: 20px 12px;
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
   }
-
+  .search-modal-container {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: searchModalMobileIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .search-modal-header {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    min-height: calc(60px + env(safe-area-inset-top, 0px));
+    max-height: none;
+    padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0
+      max(14px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--border);
+  }
   .search-modal-input {
     font-size: 16px;
+  }
+  .search-modal-clear {
+    width: 44px;
+    height: 44px;
+  }
+  .search-modal-content {
+    flex: 1;
+    min-height: 0;
+  }
+  .search-modal-categories {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .search-cat-pill {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+  .search-modal-results {
+    flex: 1;
+    max-height: none;
+    padding: 8px 10px;
+  }
+  .search-result-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .search-modal-footer {
+    padding: 10px max(16px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px));
+  }
+}
+
+@keyframes searchModalMobileIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

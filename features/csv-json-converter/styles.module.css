@@ -164,7 +164,7 @@
   overflow: auto;
   max-inline-size: 100%;
   min-height: clamp(320px, 46dvh, 560px);
-  max-block-size: min(600px, 68vh);
+  max-block-size: min(600px, 68dvh);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -348,5 +348,45 @@
   .jsonGrid {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .pastePanel,
+  .studioToolbar,
+  .cleanExportBar,
+  .jsonPane {
+    padding: 14px;
+  }
+
+  .pasteTextarea,
+  .jsonTextarea {
+    min-height: 180px;
+  }
+
+  .searchWrap {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .tableToolbarRight {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .tableWrapper {
+    min-height: 260px;
+    max-block-size: 58dvh;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 10px;
+    max-width: 200px;
+  }
+
+  .checkboxLabel {
+    min-height: 36px;
   }
 }

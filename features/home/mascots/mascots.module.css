@@ -110,7 +110,7 @@
 
 .character[data-surface="dark"],
 :global(:root[data-theme="dark"]) .character[data-surface="theme"] {
-  --mascot-limb: #ffffff;
+  --mascot-limb: var(--white);
 }
 
 .extLimbStroke {

@@ -41,7 +41,7 @@
 }
 :global(.section-top .eyebrow):where(.scope, .scope *) {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.8px;
 }
 :global(.section-top h2):where(.scope, .scope *) {
@@ -76,8 +76,8 @@
   width: 100%;
   max-width: 480px;
   min-height: 49px;
-  background: #ffffff;
-  border: 1px solid #ffffff;
+  background: var(--white);
+  border: 1px solid var(--white);
   border-radius: 999px;
   padding: 0 17px;
   color: var(--muted);
@@ -157,8 +157,8 @@
 }
 :global(.categories button:hover:not(.selected)):where(.scope, .scope *) {
   background: var(--lilac-dark);
-  color: #ffffff;
-  border-color: color-mix(in srgb, #ffffff 8%, transparent);
+  color: var(--white);
+  border-color: color-mix(in srgb, var(--white) 8%, transparent);
   transform: translateY(-1px);
 }
 :global(.categories button:active):where(.scope, .scope *) {
@@ -193,7 +193,7 @@
   transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 :global(.categories button:not(.selected) span):where(.scope, .scope *) {
-  background: color-mix(in srgb, #ffffff 12%, transparent);
+  background: color-mix(in srgb, var(--white) 12%, transparent);
   color: var(--palette-lilac);
 }
 
@@ -345,7 +345,7 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--ink);
   background: var(--palette-lime);
   border: 1px solid var(--ink);
@@ -430,7 +430,7 @@
   transform: translateX(3px);
 }
 :global(.coming-soon):where(.scope, .scope *) {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
 }
 :global(.webhook-feature):where(.scope, .scope *) {
@@ -473,10 +473,10 @@
   letter-spacing: -0.6px;
 }
 :global(.feature-heading > span):where(.scope, .scope *) {
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 1px;
   border: 1px solid var(--palette-lime);
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 999px;
 }
 :global(.webhook-feature p):where(.scope, .scope *) {
@@ -580,7 +580,7 @@
 :global(.load-more-btn:hover):where(.scope, .scope *) {
   background: var(--lilac-dark);
   border-color: var(--palette-mint);
-  color: #ffffff;
+  color: var(--white);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 25%, transparent);
 }
@@ -636,7 +636,7 @@
   align-items: center;
 }
 :global(.principles-intro .eyebrow):where(.scope, .scope *) {
-  font-size: 9px;
+  font-size: 11px;
 }
 :global(.principles-intro h2):where(.scope, .scope *) {
   font-size: clamp(36px, 4.5vw, 64px);
@@ -832,7 +832,7 @@
 }
 @media (max-width: 640px) {
   :global(.section-top .eyebrow):where(.scope, .scope *) {
-    font-size: 8px;
+    font-size: 11px;
   }
 }
 @media (max-width: 640px) {
@@ -853,7 +853,7 @@
 }
 @media (max-width: 640px) {
   :global(.search-box input):where(.scope, .scope *) {
-    font-size: 12px;
+    font-size: 16px;
     min-height: 45px;
   }
 }
@@ -902,9 +902,9 @@
 }
 @media (max-width: 640px) {
   :global(.categories button span):where(.scope, .scope *) {
-    font-size: 8px;
-    min-width: 17px;
-    min-height: 17px;
+    font-size: 10.5px;
+    min-width: 19px;
+    min-height: 19px;
   }
 }
 @media (max-width: 640px) {
@@ -914,76 +914,95 @@
 }
 @media (max-width: 640px) {
   :global(.tool-card):where(.scope, .scope *) {
-    padding: 22px 17px 0;
-    min-height: 248px;
+    padding: 15px 16px;
+    min-height: 0;
     border-radius: 17px;
   }
 }
 @media (max-width: 640px) {
   :global(.card-top):where(.scope, .scope *) {
-    margin-bottom: 23px;
+    margin-bottom: 10px;
   }
 }
 @media (max-width: 640px) {
+  :global(.tool-card .tool-icon):where(.scope, .scope *) {
+    width: 38px;
+    height: 38px;
+  }
   :global(.tool-card .tool-icon svg):where(.scope, .scope *) {
-    width: 25px;
-    height: 25px;
+    width: 20px;
+    height: 20px;
   }
 }
 @media (max-width: 640px) {
   :global(.tool-card h3):where(.scope, .scope *) {
-    font-size: 14px;
-    line-height: 1.5;
-    letter-spacing: -0.4px;
+    font-size: 15.5px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
   }
 }
 @media (max-width: 640px) {
   :global(.tool-card > p):where(.scope, .scope *) {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 4px;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+@media (max-width: 640px) {
+  :global(.card-highlights):where(.scope, .scope *) {
+    margin-bottom: 10px;
+    gap: 5px;
+  }
+  :global(.card-highlight-chip):where(.scope, .scope *) {
     font-size: 11px;
-    line-height: 1.9;
-    margin-top: 9px;
-    margin-bottom: 19px;
+    padding: 3px 8px;
   }
 }
 @media (max-width: 640px) {
   :global(.card-bottom):where(.scope, .scope *) {
-    font-size: 8px;
-    padding: 14px 0;
+    font-size: 11.5px;
+    padding: 10px 0 0;
   }
 }
 @media (max-width: 640px) {
   :global(.ready):where(.scope, .scope *) {
-    gap: 3px;
-    font-size: 8px;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 650;
   }
 }
 @media (max-width: 640px) {
   :global(.ready svg):where(.scope, .scope *) {
-    width: 11px;
+    width: 13px;
   }
 }
 @media (max-width: 640px) {
   :global(.coming-soon):where(.scope, .scope *) {
-    font-size: 7px;
+    font-size: 11px;
   }
 }
 @media (max-width: 640px) {
   :global(.featured):where(.scope, .scope *) {
-    font-size: 7px;
-    padding: 4px 6px;
+    font-size: 10.5px;
+    padding: 3px 9px;
   }
 }
 @media (max-width: 640px) {
   :global(.card-arrow):where(.scope, .scope *) {
-    width: 15px;
+    width: 17px;
   }
 }
 @media (max-width: 640px) {
   :global(.webhook-feature):where(.scope, .scope *) {
-    padding: 23px 20px;
-    gap: 15px;
+    padding: 20px 18px;
+    gap: 14px;
     align-items: flex-start;
-    margin-top: 19px;
+    margin-top: 16px;
     border-radius: 20px;
   }
 }
@@ -996,40 +1015,41 @@
 }
 @media (max-width: 640px) {
   :global(.feature-icon svg):where(.scope, .scope *) {
-    width: 23px;
+    width: 22px;
   }
 }
 @media (max-width: 640px) {
   :global(.feature-heading):where(.scope, .scope *) {
-    gap: 10px;
+    gap: 8px;
   }
 }
 @media (max-width: 640px) {
   :global(.feature-heading h3):where(.scope, .scope *) {
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.4;
   }
 }
 @media (max-width: 640px) {
   :global(.feature-heading > span):where(.scope, .scope *) {
-    font-size: 6px;
+    font-size: 10.5px;
   }
 }
 @media (max-width: 640px) {
   :global(.webhook-feature p):where(.scope, .scope *) {
-    font-size: 11px;
+    font-size: 13px;
+    line-height: 1.55;
   }
 }
 @media (max-width: 640px) {
   :global(.feature-link):where(.scope, .scope *) {
-    font-size: 10px;
-    margin-top: 13px;
+    font-size: 12.5px;
+    margin-top: 12px;
   }
 }
 @media (max-width: 640px) {
   :global(.phase-note):where(.scope, .scope *) {
-    font-size: 10px;
-    line-height: 1.9;
+    font-size: 12px;
+    line-height: 1.65;
     padding: 0 5px;
     margin-top: 20px;
   }
@@ -1044,7 +1064,7 @@
 }
 @media (max-width: 640px) {
   :global(.principles-intro .eyebrow):where(.scope, .scope *) {
-    font-size: 8px;
+    font-size: 11px;
   }
 }
 @media (max-width: 640px) {
@@ -1090,12 +1110,12 @@
 }
 @media (max-width: 360px) {
   :global(.tool-card h3):where(.scope, .scope *) {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 }
 @media (max-width: 360px) {
   :global(.tool-card > p):where(.scope, .scope *) {
-    font-size: 10px;
+    font-size: 12.5px;
   }
 }
 @media (max-width: 360px) {

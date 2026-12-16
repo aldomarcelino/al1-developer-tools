@@ -674,6 +674,7 @@
 @media (max-width: 640px) {
   .heroGrid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .summaryEntryGrid {
@@ -684,5 +685,9 @@
   .semesterCard,
   .chartCard {
     padding: 14px;
+  }
+
+  .opportunityRow {
+    align-items: flex-start;
   }
 }

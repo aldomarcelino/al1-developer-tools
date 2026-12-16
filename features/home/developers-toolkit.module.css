@@ -35,7 +35,7 @@
     transparent 0 31px,
     color-mix(in srgb, var(--palette-green) 9%, transparent) 31px 32px
   );
-  color: #ffffff;
+  color: var(--white);
   min-block-size: clamp(460px, 64dvh, 560px);
   padding-block: clamp(44px, 7vw, 96px);
   padding-inline: clamp(26px, 4vw, 52px);
@@ -72,7 +72,7 @@
 
 .heroLead {
   margin: 16px 0 0;
-  color: color-mix(in srgb, #ffffff 77%, var(--ink));
+  color: color-mix(in srgb, var(--white) 77%, var(--ink));
   font-size: clamp(14px, 1.25vw, 16px);
   line-height: 1.6;
   max-width: 48ch;
@@ -112,8 +112,8 @@
 
 .secondaryBtn {
   background: var(--section-card);
-  color: #ffffff;
-  border: 1px solid color-mix(in srgb, #ffffff 24%, transparent);
+  color: var(--white);
+  border: 1px solid color-mix(in srgb, var(--white) 24%, transparent);
 }
 
 .secondaryBtn:hover {
@@ -123,7 +123,7 @@
 
 /* Right Terminal Quick-Jump Card */
 .terminalCard {
-  border: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 18%, transparent);
   border-radius: 14px;
   background: var(--ink);
   padding: 14px;
@@ -138,7 +138,7 @@
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
 }
 
 .dotsRow {
@@ -163,7 +163,7 @@
 
 .terminalName,
 .cmdDescription {
-  color: color-mix(in srgb, #ffffff 73%, var(--ink));
+  color: color-mix(in srgb, var(--white) 73%, var(--ink));
 }
 
 .terminalName {
@@ -186,7 +186,7 @@
   border-radius: 8px;
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--palette-green) 6%, var(--ink));
-  color: #ffffff;
+  color: var(--white);
   font-family: var(--font-code);
   font-size: 12px;
   transition:

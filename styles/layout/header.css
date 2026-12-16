@@ -532,7 +532,7 @@
 }
 
 .ramupod-logo-mark .brand-logo-svg {
-  --brand-ink: #ffffff;
+  --brand-ink: var(--white);
   --brand-accent: var(--palette-orange);
 }
 
@@ -569,8 +569,15 @@
 
   .site-header.header-detail-mobile .header-inner {
     height: 50px;
-    padding: 0 10px;
+    padding-inline: max(10px, env(safe-area-inset-left, 0px))
+      max(10px, env(safe-area-inset-right, 0px));
     gap: 6px;
+  }
+
+  .site-header.header-detail-mobile .header-menu {
+    inset: 50px 0 0 0;
+    top: 50px;
+    height: calc(100dvh - 50px);
   }
 
   /* Shrink logo and hide wordmark on mobile detail page */
@@ -614,19 +621,24 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 9999px;
-    padding: 2px 4px;
+    padding: 2px;
     box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 6%, transparent);
     backdrop-filter: blur(8px);
+  }
+
+  /* Keep Settings accessible inside the mobile drawer on tool pages to free top-bar touch space */
+  .header-detail-mobile .settings-button {
+    display: none;
   }
 
   .header-detail-mobile .header-actions-wrapper .icon-button,
   .header-detail-mobile .header-actions-wrapper .header-search-trigger,
   .header-detail-mobile .header-actions-wrapper .favorite-button,
-  .header-detail-mobile .header-actions-wrapper .settings-button,
   .header-detail-mobile .header-actions-wrapper .mobile-menu {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+    position: relative;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
     border: none;
     background: transparent;
     border-radius: 9999px;
@@ -635,6 +647,12 @@
     align-items: center;
     justify-content: center;
     color: var(--muted);
+  }
+
+  .header-detail-mobile .header-actions-wrapper :is(button, a)::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
   }
 
   .header-detail-mobile .header-actions-wrapper .header-search-trigger:hover {

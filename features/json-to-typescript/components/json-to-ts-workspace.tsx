@@ -119,7 +119,11 @@ export function JsonToTsWorkspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="json-to-typescript" title="JSON to TypeScript" icon={<Braces size={24} />} />
+      <ToolHeader
+        toolSlug="json-to-typescript"
+        title="JSON to TypeScript"
+        icon={<Braces size={24} />}
+      />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -239,7 +243,7 @@ export function JsonToTsWorkspace() {
       </div>
 
       {/* Dual Editor Panes */}
-      <div className="editor-layout" style={{ minHeight: "480px", height: "560px" }}>
+      <div className="editor-layout" data-editor-size="md">
         {/* Left Pane: JSON Input */}
         <section
           className={`editor-pane ${mobileTab === "input" ? "mobile-active" : ""}`}

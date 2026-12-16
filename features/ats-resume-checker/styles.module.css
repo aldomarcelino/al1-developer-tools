@@ -137,7 +137,7 @@
   padding: 15px;
   border: 1px solid var(--ink);
   border-radius: 10px;
-  background: white;
+  background: var(--white);
   box-shadow: 5px 5px 0 var(--ink);
   transform: rotate(-10deg);
 }
@@ -194,7 +194,7 @@
 }
 
 .landingIntro .exampleButton:hover {
-  background: color-mix(in srgb, var(--palette-lilac) 76%, white);
+  background: color-mix(in srgb, var(--palette-lilac) 76%, var(--white));
   border-color: var(--ink);
 }
 
@@ -243,12 +243,12 @@
 
 .landingForm .landingDrop [data-drop-picker] {
   background: var(--ink);
-  color: white;
+  color: var(--white);
   border-color: var(--ink);
 }
 
 .landingForm .landingDrop [data-drop-picker]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 85%, white);
+  background: color-mix(in srgb, var(--ink) 85%, var(--white));
 }
 
 .form.landingForm
@@ -258,7 +258,7 @@
   .landingDrop
   [data-drop-picker]:global(.action-button):is(:hover, :focus-visible):not(:disabled)
   > svg {
-  color: white;
+  color: var(--white);
 }
 
 .landingForm .landingJob {
@@ -402,7 +402,8 @@
   padding: 10px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-control);
-  background: white;
+  background: var(--white);
+  color: var(--ink);
   font-weight: 750;
 }
 
@@ -613,7 +614,7 @@
   border: 1px solid var(--ink);
   border-radius: 9px;
   background: var(--ink);
-  color: white;
+  color: var(--white);
 }
 
 .bandLabel {
@@ -662,7 +663,7 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius-control);
   background: var(--ink);
-  color: white;
+  color: var(--white);
   font-variant-numeric: tabular-nums;
 }
 
@@ -673,7 +674,7 @@
 }
 
 .matchCard .matchAction {
-  background: white;
+  background: var(--white);
   color: var(--ink);
   border-color: var(--ink);
 }
@@ -912,7 +913,7 @@
 }
 
 .resultSectionHeader .detailAction {
-  background: white;
+  background: var(--white);
   color: var(--ink);
   border-color: var(--ink);
 }
@@ -1039,7 +1040,8 @@
   padding: 4px 10px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-button);
-  background: white;
+  background: var(--white);
+  color: var(--ink);
   font-size: 0.8rem;
   font-weight: 750;
 }
@@ -1257,7 +1259,7 @@
   height: auto;
   margin-inline: auto;
   border: 1px solid var(--border);
-  background: white;
+  background: var(--white);
 }
 
 @media (max-width: 760px) {

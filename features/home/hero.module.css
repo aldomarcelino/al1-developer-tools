@@ -328,16 +328,16 @@
 }
 
 .artCapsule[data-hacked="true"] {
-  border-color: #191a15;
-  background: #ffffff;
+  border-color: var(--ink);
+  background: var(--white);
   box-shadow:
     0 0 0 3px rgba(38, 216, 141, 0.45),
     0 8px 20px rgba(25, 26, 21, 0.16);
 }
 
 .artCapsule[data-hacked="true"]::after {
-  border-color: #191a15;
-  background: #191a15;
+  border-color: var(--ink);
+  background: var(--ink);
   transform: translateX(-227%);
 }
 

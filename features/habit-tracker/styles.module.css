@@ -2087,6 +2087,11 @@ fieldset.options {
   .topbar {
     gap: 8px;
   }
+  .topbar :global(.segmented-tabs-container) {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .filterBar {
     width: 100%;
   }
@@ -2104,14 +2109,14 @@ fieldset.options {
     min-width: 0;
   }
   .month .cell span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .rowMain {
-    gap: 5px;
+    gap: 8px;
   }
   .habitIcon {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
   }
   .quick {
     gap: 2px;

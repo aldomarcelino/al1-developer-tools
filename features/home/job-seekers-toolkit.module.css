@@ -102,7 +102,7 @@
 
 .primaryBtn {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 
 .primaryBtn:hover {

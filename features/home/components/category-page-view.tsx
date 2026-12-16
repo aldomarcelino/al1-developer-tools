@@ -23,6 +23,7 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { ToolCard } from "@/features/home/components/tool-card";
 import { WebhookPreviewCard } from "@/features/home/components/webhook-preview-card";
 import { useI18n } from "@/lib/i18n/context";
+import { CSS_TOKENS } from "@/lib/brand-colors";
 import {
   FAVORITE_TOOLS_KEY,
   RECENT_TOOLS_KEY,
@@ -71,7 +72,7 @@ function CategoryArtwork({
             width="260"
             height="170"
             rx="20"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="2"
           />
@@ -106,7 +107,7 @@ function CategoryArtwork({
             width="9"
             height="9"
             rx="2"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
@@ -116,7 +117,7 @@ function CategoryArtwork({
             width="9"
             height="9"
             rx="2"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
@@ -126,7 +127,7 @@ function CategoryArtwork({
             width="9"
             height="9"
             rx="2"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
@@ -136,7 +137,7 @@ function CategoryArtwork({
             width="9"
             height="9"
             rx="2"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
@@ -186,7 +187,7 @@ function CategoryArtwork({
             width="64"
             height="32"
             rx="9"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
@@ -240,7 +241,7 @@ function CategoryArtwork({
             width="138"
             height="164"
             rx="14"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="2"
           />
@@ -329,7 +330,7 @@ function CategoryArtwork({
             rx="4"
             fill="var(--palette-green)"
           />
-          <rect x="62" y="122" width="158" height="14" rx="4" fill="#ffffff" />
+          <rect x="62" y="122" width="158" height="14" rx="4" fill={CSS_TOKENS.white} />
           <rect
             x="42"
             y="148"
@@ -350,7 +351,7 @@ function CategoryArtwork({
             width="252"
             height="162"
             rx="18"
-            fill="#ffffff"
+            fill={CSS_TOKENS.white}
             stroke="var(--ink)"
             strokeWidth="2"
           />

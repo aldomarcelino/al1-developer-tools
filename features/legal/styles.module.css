@@ -65,7 +65,7 @@
   margin-bottom: 44px;
 }
 :global(.legal-contents > span):where(.scope, .scope *) {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.2px;
   font-weight: 650;
   color: var(--muted);

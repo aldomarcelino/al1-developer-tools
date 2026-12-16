@@ -106,6 +106,7 @@
 .hexRow {
   display: grid;
   grid-template-columns: 88px minmax(416px, 1fr) 168px;
+  min-width: max-content;
   gap: 16px;
   align-items: center;
   padding: 2px 14px;
@@ -234,5 +235,29 @@
   .searchGroup {
     max-width: none;
     flex-basis: 100%;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .byteCell {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .asciiChar {
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pagination {
+    gap: 8px;
+  }
+
+  .inspectorGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

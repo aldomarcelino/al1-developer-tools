@@ -99,7 +99,7 @@ const FG_SWATCH_COLORS = [
 
 const BG_SWATCH_COLORS = [
   BRAND_COLORS.surface,
-  "#00000000",
+  BRAND_COLORS.transparent,
   BRAND_COLORS.orange,
   BRAND_COLORS.lilac,
 ] as const;
@@ -244,7 +244,9 @@ export function QrCodeWorkspace() {
       case "geo":
         return geoLat && geoLng ? geoPayload(geoLat, geoLng) : "";
       case "crypto":
-        return cryptoAddress ? cryptoPayload(cryptoCoin, cryptoAddress, cryptoAmount) : "";
+        return cryptoAddress
+          ? cryptoPayload(cryptoCoin, cryptoAddress, cryptoAmount)
+          : "";
       default:
         return "";
     }
@@ -500,12 +502,15 @@ export function QrCodeWorkspace() {
     }
   };
 
-  const activeTypeItem =
-    c.types.find((t) => t.id === mode) || c.types[0];
+  const activeTypeItem = c.types.find((t) => t.id === mode) || c.types[0];
 
   return (
     <div className={`workspace-page page-width utility-tool ${styles.workspace}`}>
-      <ToolHeader toolSlug="qr-code-generator" title={c.toolTitle} icon={<QrCode size={24} />} />
+      <ToolHeader
+        toolSlug="qr-code-generator"
+        title={c.toolTitle}
+        icon={<QrCode size={24} />}
+      />
 
       <div className={styles.layoutGrid}>
         {/* Left Column: Form & Settings */}
@@ -637,17 +642,13 @@ export function QrCodeWorkspace() {
                 <div className="utility-columns">
                   <TextField
                     value={vcard.firstName || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, firstName: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, firstName: e.target.value })}
                     placeholder="John"
                     label={c.firstName}
                   />
                   <TextField
                     value={vcard.lastName || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, lastName: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, lastName: e.target.value })}
                     placeholder="Doe"
                     label={c.lastName}
                   />
@@ -655,17 +656,13 @@ export function QrCodeWorkspace() {
                 <div className="utility-columns">
                   <TextField
                     value={vcard.organization || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, organization: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, organization: e.target.value })}
                     placeholder="Ramupod Tech"
                     label={c.organization}
                   />
                   <TextField
                     value={vcard.title || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, title: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, title: e.target.value })}
                     placeholder="Senior Software Engineer"
                     label={c.jobTitle}
                   />
@@ -674,18 +671,14 @@ export function QrCodeWorkspace() {
                   <TextField
                     type="tel"
                     value={vcard.phoneCell || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, phoneCell: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, phoneCell: e.target.value })}
                     placeholder="+1 555 123 4567"
                     label={c.mobilePhone}
                   />
                   <TextField
                     type="email"
                     value={vcard.email || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, email: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, email: e.target.value })}
                     placeholder="john.doe@example.com"
                     label={c.workEmail}
                   />
@@ -693,17 +686,13 @@ export function QrCodeWorkspace() {
                 <div className="utility-columns">
                   <TextField
                     value={vcard.url || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, url: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, url: e.target.value })}
                     placeholder="https://ramupod.com"
                     label={c.websitePortfolio}
                   />
                   <TextField
                     value={vcard.city || ""}
-                    onChange={(e) =>
-                        setVcard({ ...vcard, city: e.target.value })
-                      }
+                    onChange={(e) => setVcard({ ...vcard, city: e.target.value })}
                     placeholder="San Francisco, CA"
                     label={c.cityState}
                   />
@@ -712,9 +701,7 @@ export function QrCodeWorkspace() {
                   label={c.shortNote}
                   hint={c.vcardHint}
                   value={vcard.note || ""}
-                  onChange={(e) =>
-                    setVcard({ ...vcard, note: e.target.value })
-                  }
+                  onChange={(e) => setVcard({ ...vcard, note: e.target.value })}
                   placeholder={c.shortNotePlaceholder}
                 />
               </>
@@ -805,17 +792,15 @@ export function QrCodeWorkspace() {
               <>
                 <TextField
                   value={eventData.title}
-                  onChange={(e) =>
-                      setEventData({ ...eventData, title: e.target.value })
-                    }
+                  onChange={(e) => setEventData({ ...eventData, title: e.target.value })}
                   placeholder={c.eventTitlePlaceholder}
                   label={c.eventTitleLabel}
                 />
                 <TextField
                   value={eventData.location || ""}
                   onChange={(e) =>
-                      setEventData({ ...eventData, location: e.target.value })
-                    }
+                    setEventData({ ...eventData, location: e.target.value })
+                  }
                   placeholder={c.eventLocationPlaceholder}
                   label={c.eventLocationLabel}
                 />
@@ -823,16 +808,12 @@ export function QrCodeWorkspace() {
                   <DatePicker
                     label={c.startDate}
                     value={eventData.start || ""}
-                    onChange={(val) =>
-                      setEventData({ ...eventData, start: val })
-                    }
+                    onChange={(val) => setEventData({ ...eventData, start: val })}
                   />
                   <DatePicker
                     label={c.endDate}
                     value={eventData.end || ""}
-                    onChange={(val) =>
-                      setEventData({ ...eventData, end: val })
-                    }
+                    onChange={(val) => setEventData({ ...eventData, end: val })}
                   />
                 </div>
                 <label className="utility-check">
@@ -967,7 +948,7 @@ export function QrCodeWorkspace() {
                 <span>{c.bgLabel}</span>
                 <div className={styles.swatchRow}>
                   {BG_SWATCH_COLORS.map((color, idx) => {
-                    const isTransparent = color === "#00000000";
+                    const isTransparent = color === BRAND_COLORS.transparent;
                     return (
                       <button
                         key={color}
@@ -979,7 +960,7 @@ export function QrCodeWorkspace() {
                         style={{
                           backgroundColor: isTransparent ? BRAND_COLORS.surface : color,
                           backgroundImage: isTransparent
-                            ? "linear-gradient(45deg, #bcbcbc 25%, transparent 25%), linear-gradient(-45deg, #bcbcbc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #bcbcbc 75%), linear-gradient(-45deg, transparent 75%, #bcbcbc 75%)"
+                            ? `linear-gradient(45deg, ${BRAND_COLORS.mutedDark} 25%, transparent 25%), linear-gradient(-45deg, ${BRAND_COLORS.mutedDark} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${BRAND_COLORS.mutedDark} 75%), linear-gradient(-45deg, transparent 75%, ${BRAND_COLORS.mutedDark} 75%)`
                             : "none",
                           backgroundSize: "8px 8px",
                         }}
@@ -1036,23 +1017,15 @@ export function QrCodeWorkspace() {
           <section className={styles.previewCard} aria-label={c.previewAria}>
             <div
               className={`${styles.qrContainer} ${
-                bgColor === "#00000000" ? styles.transparentBg : ""
+                bgColor === BRAND_COLORS.transparent ? styles.transparentBg : ""
               }`}
             >
               {current ? (
-                <img
-                  src={current.png}
-                  alt={c.previewAria}
-                  className={styles.qrImage}
-                />
+                <img src={current.png} alt={c.previewAria} className={styles.qrImage} />
               ) : (
                 <div className={styles.emptyState}>
                   <QrCode size={48} strokeWidth={1.2} />
-                  <p>
-                    {payload
-                      ? error || c.preparingPreview
-                      : c.emptyPreview}
-                  </p>
+                  <p>{payload ? error || c.preparingPreview : c.emptyPreview}</p>
                 </div>
               )}
             </div>
@@ -1143,9 +1116,7 @@ export function QrCodeWorkspace() {
                   <h4 className={styles.modalTypeLabel}>{item.label}</h4>
                   <p className={styles.modalTypeDesc}>{item.description}</p>
                 </div>
-                {isSelected && (
-                  <Check size={18} className={styles.modalTypeCheck} />
-                )}
+                {isSelected && <Check size={18} className={styles.modalTypeCheck} />}
               </button>
             );
           })}

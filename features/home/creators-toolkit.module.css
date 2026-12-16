@@ -96,7 +96,7 @@
 
 .primaryBtn {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 
 .primaryBtn:hover {
@@ -109,7 +109,7 @@
 }
 
 .secondaryBtn:hover {
-  background: color-mix(in srgb, var(--palette-lilac) 53%, #fff);
+  background: color-mix(in srgb, var(--palette-lilac) 53%, var(--white));
 }
 
 .dockGrid {
@@ -131,7 +131,7 @@
   min-inline-size: 0;
   min-block-size: 66px;
   padding: 10px 13px;
-  background: color-mix(in srgb, var(--palette-lilac) 12%, #fff);
+  background: color-mix(in srgb, var(--palette-lilac) 12%, var(--white));
   color: var(--ink);
   font-size: 14px;
   transition: background-color 140ms ease;
@@ -146,7 +146,7 @@
 }
 
 .dockItem:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--dock-tone) 32%, #fff);
+  background: color-mix(in srgb, var(--dock-tone) 32%, var(--white));
 }
 
 .dockItem:focus-visible {
@@ -235,7 +235,7 @@
   block-size: 42px;
   border: 1px solid var(--ink);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--studio-tone) 54%, #fff);
+  background: color-mix(in srgb, var(--studio-tone) 54%, var(--white));
 }
 
 .bentoBadge {
@@ -373,7 +373,7 @@
   min-block-size: 110px;
   border-color: var(--ink);
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 
 .bentoCard[data-studio="visuals"] .featuredTool .toolTile:is(:hover, :focus-visible) {

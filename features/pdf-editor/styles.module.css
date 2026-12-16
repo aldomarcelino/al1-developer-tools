@@ -129,7 +129,7 @@
   border-radius: 6px;
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
   transition:
@@ -179,7 +179,7 @@
 
 .pageStage {
   position: relative;
-  background: #ffffff;
+  background: var(--white);
   box-shadow: 0 4px 20px color-mix(in srgb, var(--ink) 8%, transparent);
   border-radius: 2px;
   user-select: none;
@@ -207,7 +207,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
   border-radius: 12px;
@@ -243,7 +243,7 @@
   border-radius: 6px;
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
   transition:
@@ -363,7 +363,7 @@
 
 .colorSwatchSelected {
   border-color: var(--selected-border);
-  box-shadow: 0 0 0 2px var(--surface, #ffffff);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .selectedElementBanner {
@@ -403,8 +403,8 @@
   height: 22px;
   border-radius: 50%;
   background: var(--error);
-  color: #ffffff;
-  border: 2px solid #ffffff;
+  color: var(--white);
+  border: 2px solid var(--white);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -433,7 +433,7 @@
   width: 100%;
   height: 100%;
   border: 1px dashed var(--ink);
-  background: color-mix(in srgb, #ffffff 95%, transparent);
+  background: color-mix(in srgb, var(--white) 95%, transparent);
   padding: 0 2px;
   box-sizing: border-box;
   line-height: 1.25;
@@ -446,7 +446,7 @@
 }
 
 .whiteoutAnnotation {
-  background: #ffffff;
+  background: var(--white);
   width: 100%;
   height: 100%;
 }
@@ -483,7 +483,7 @@
 }
 
 .modalContainer {
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
   border-radius: 14px;
@@ -575,7 +575,7 @@
 
 .colorPillActive {
   border-color: var(--selected-border);
-  box-shadow: 0 0 0 2px var(--surface, #ffffff);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .widthButtons {
@@ -590,13 +590,13 @@
   border-radius: 4px;
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   cursor: pointer;
 }
 
 .tabBtnActive {
   background: var(--foreground, var(--lilac-dark));
-  color: #ffffff;
+  color: var(--white);
   border-color: var(--selected-border);
 }
 
@@ -610,7 +610,7 @@
   border-radius: 6px;
   border: 1px solid
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
-  background: var(--surface, #ffffff);
+  background: var(--surface);
   cursor: pointer;
   color: var(--text);
 }
@@ -621,7 +621,7 @@
 
 .canvasContainer {
   position: relative;
-  background: #ffffff;
+  background: var(--white);
   border: 2px dashed
     var(--border, color-mix(in srgb, var(--palette-lilac) 28%, var(--surface)));
   border-radius: 10px;
@@ -650,7 +650,7 @@
 .signatureGuideLine span {
   font-size: 11px;
   color: var(--palette-lilac);
-  background: #ffffff;
+  background: var(--white);
   padding: 0 8px;
   position: relative;
   top: 8px;
@@ -845,7 +845,7 @@
   padding: 0;
   border: 2px solid var(--selected-border);
   border-radius: 3px;
-  background: #ffffff;
+  background: var(--white);
   touch-action: none;
   z-index: 11;
 }

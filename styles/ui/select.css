@@ -105,3 +105,15 @@
     min-width: 130px;
   }
 }
+
+@media (max-width: 640px), (pointer: coarse) {
+  .select-dropdown {
+    max-inline-size: calc(100dvw - 24px);
+  }
+
+  .select-option {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}

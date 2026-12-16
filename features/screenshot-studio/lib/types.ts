@@ -2,16 +2,7 @@ import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 export type StudioToolMode = "select" | "arrow" | "highlight" | "censor";
 
 export type ResizeHandle =
-  | "start"
-  | "end"
-  | "nw"
-  | "ne"
-  | "sw"
-  | "se"
-  | "n"
-  | "s"
-  | "e"
-  | "w";
+  "start" | "end" | "nw" | "ne" | "sw" | "se" | "n" | "s" | "e" | "w";
 
 export type ArrowAnnotation = {
   id: string;
@@ -76,7 +67,12 @@ export const DEFAULT_QA_SETTINGS: StudioSettings = {
 
 export const DECORATIVE_PRESET_SETTINGS: StudioSettings = {
   padding: 48,
-  background: { kind: "gradient", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
+  background: {
+    kind: "gradient",
+    from: BRAND_COLORS.lilac,
+    to: BRAND_COLORS.lilac,
+    angle: 135,
+  },
   borderRadius: 14,
   shadow: "deep",
   browserFrame: true,
@@ -95,7 +91,7 @@ export const ANNOTATION_COLORS = [
 
 export const CENSOR_COLORS = [
   BRAND_COLORS.ink,
-  "#3f3f46",
+  BRAND_COLORS.gray700,
   BRAND_COLORS.lilac,
   BRAND_COLORS.surface,
 ] as const;
@@ -108,8 +104,32 @@ export const SOLID_BACKGROUNDS = [
 ] as const;
 
 export const GRADIENT_BACKGROUNDS = [
-  { id: "indigo-pink", label: "Indigo Pink", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
-  { id: "ocean", label: "Ocean", from: BRAND_COLORS.lilac, to: BRAND_COLORS.lilac, angle: 135 },
-  { id: "mint", label: "Mint", from: BRAND_COLORS.success, to: BRAND_COLORS.lilac, angle: 135 },
-  { id: "sunset", label: "Sunset", from: BRAND_COLORS.orange, to: BRAND_COLORS.error, angle: 135 },
+  {
+    id: "indigo-pink",
+    label: "Indigo Pink",
+    from: BRAND_COLORS.lilac,
+    to: BRAND_COLORS.lilac,
+    angle: 135,
+  },
+  {
+    id: "ocean",
+    label: "Ocean",
+    from: BRAND_COLORS.lilac,
+    to: BRAND_COLORS.lilac,
+    angle: 135,
+  },
+  {
+    id: "mint",
+    label: "Mint",
+    from: BRAND_COLORS.success,
+    to: BRAND_COLORS.lilac,
+    angle: 135,
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    from: BRAND_COLORS.orange,
+    to: BRAND_COLORS.error,
+    angle: 135,
+  },
 ] as const;

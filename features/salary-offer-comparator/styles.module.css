@@ -4,11 +4,21 @@
 }
 
 /* Offer identity tokens (strictly Ramupod palette) */
-.offerTone0 { --offer-accent: var(--palette-orange); }
-.offerTone1 { --offer-accent: var(--palette-green); }
-.offerTone2 { --offer-accent: var(--palette-lilac); }
-.offerTone3 { --offer-accent: var(--palette-lime); }
-.offerTone4 { --offer-accent: var(--palette-mint); }
+.offerTone0 {
+  --offer-accent: var(--palette-orange);
+}
+.offerTone1 {
+  --offer-accent: var(--palette-green);
+}
+.offerTone2 {
+  --offer-accent: var(--palette-lilac);
+}
+.offerTone3 {
+  --offer-accent: var(--palette-lime);
+}
+.offerTone4 {
+  --offer-accent: var(--palette-mint);
+}
 
 /* Empty State */
 .emptyState {
@@ -117,9 +127,15 @@
 
 @media (max-width: 859px) {
   .mobileOnlyRow {
+    position: sticky;
+    top: 56px;
+    z-index: 15;
     display: flex;
     align-items: center;
     gap: 10px;
+    padding-block: 6px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
   }
 }
 
@@ -638,6 +654,17 @@
 .insightWarning {
   background: var(--warning-bg);
   border-color: var(--warning-border);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .btnSmall,
+  .advancedToggle {
+    min-height: 42px;
+  }
+
+  .checkLabel {
+    min-height: 36px;
+  }
 }
 
 .disclaimer {

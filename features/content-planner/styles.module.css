@@ -1048,6 +1048,10 @@
     flex: 1 1 auto;
     width: 100%;
   }
+
+  .inlineAddRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

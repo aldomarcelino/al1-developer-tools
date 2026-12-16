@@ -1,6 +1,7 @@
 "use client";
 
 import { useToolText } from "@/hooks/use-tool-file";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -41,8 +42,8 @@ const sampleCss = `.card {
   margin: 40px auto;
   padding: 32px;
   border-radius: 16px;
-  background: linear-gradient(135deg, #eea6f2 0%, #eea6f2 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, ${BRAND_COLORS.lilac} 0%, ${BRAND_COLORS.lilac} 100%);
+  color: ${BRAND_COLORS.white};
   font-family: system-ui, -apple-system, sans-serif;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -53,18 +54,18 @@ p  { margin: 0 0 20px; opacity: 0.9; }
 
 button {
   padding: 10px 24px;
-  border: 2px solid #ffffff;
+  border: 2px solid ${BRAND_COLORS.white};
   border-radius: 999px;
   background: transparent;
-  color: #ffffff;
+  color: ${BRAND_COLORS.white};
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 button:hover {
-  background: #ffffff;
-  color: #eea6f2;
+  background: ${BRAND_COLORS.white};
+  color: ${BRAND_COLORS.lilac};
 }`;
 
 const sampleJs = `let count = 0;
@@ -344,7 +345,11 @@ export function HtmlPlaygroundWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader toolSlug="html-playground" title="HTML Playground" icon={<CodeXml size={24} />} />
+      <ToolHeader
+        toolSlug="html-playground"
+        title="HTML Playground"
+        icon={<CodeXml size={24} />}
+      />
 
       {/* Toolbar */}
       <div className="workspace-toolbar">
@@ -369,7 +374,12 @@ export function HtmlPlaygroundWorkspace() {
             <Zap size={14} fill={autoRun ? "currentColor" : "none"} />
             <span>{c.autoLabel}</span>
           </ActionButton>
-          <ActionButton variant="ghost" size="sm" onClick={handleReset} title={c.resetTitle}>
+          <ActionButton
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            title={c.resetTitle}
+          >
             <RotateCcw size={14} />
           </ActionButton>
         </div>
@@ -508,7 +518,8 @@ export function HtmlPlaygroundWorkspace() {
 
           <div className="editor-footer">
             <span>
-              {currentTabMeta.filename} <i></i> {c.linesCount.replace("{n}", String(lineCount))} <i></i>{" "}
+              {currentTabMeta.filename} <i></i>{" "}
+              {c.linesCount.replace("{n}", String(lineCount))} <i></i>{" "}
               {c.charsCount.replace("{n}", String(activeCode.length))}
             </span>
             <span>{c.tabSpaces}</span>

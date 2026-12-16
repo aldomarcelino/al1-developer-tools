@@ -108,14 +108,14 @@
   border-color: var(--btn-primary-hover-border);
 }
 .action-button--danger:not(.action-button--icon):hover:not(:disabled) {
-  color: #ffffff;
+  color: var(--white);
   background: var(--error);
   border-color: var(--ink);
   transform: translateY(-1px);
   box-shadow: 0 2px 0 var(--ink);
 }
 .action-button--danger:not(.action-button--icon):hover:not(:disabled) > svg {
-  color: #ffffff;
+  color: var(--white);
 }
 .action-button--danger:not(.action-button--icon):active:not(:disabled) {
   transform: translateY(1px);

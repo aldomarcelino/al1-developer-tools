@@ -565,7 +565,9 @@
   gap: 2px;
   cursor: grab;
   text-align: left;
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
   z-index: 2;
   user-select: none;
 }
@@ -704,7 +706,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .templateCard:hover {
@@ -849,7 +853,7 @@
 
 .modalCard {
   width: min(94vw, 560px);
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--outline);
@@ -881,7 +885,8 @@
   .modalCard {
     width: 100%;
     border-radius: 22px 22px 0 0;
-    max-height: 88vh;
+    max-height: 88dvh;
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { Clock3 } from "lucide-react";
 import { ActionButton } from "./action-button";
 import type { FieldVariant } from "./field-control";
+import { useI18n } from "@/lib/i18n/context";
+import { formatMessage } from "@/lib/i18n/format-message";
 import fieldStyles from "./field-control.module.css";
 import styles from "./time-picker.module.css";
 
@@ -40,6 +42,10 @@ export function TimePicker({
   "aria-invalid": invalid,
   ...props
 }: TimePickerProps) {
+  const { t } = useI18n();
+  const chooseLabel = formatMessage(t.timePicker.chooseLabel, {
+    label: label.toLowerCase(),
+  });
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const trigger = useRef<HTMLButtonElement>(null);
@@ -169,7 +175,7 @@ export function TimePicker({
           type="button"
           className={styles.trigger}
           disabled={props.disabled || props.readOnly}
-          aria-label={`Choose ${label.toLowerCase()}`}
+          aria-label={chooseLabel}
           aria-haspopup="dialog"
           aria-expanded={expanded}
           aria-controls={expanded ? `${inputId}-popup` : undefined}
@@ -185,7 +191,7 @@ export function TimePicker({
             ref={popup}
             id={`${inputId}-popup`}
             role="dialog"
-            aria-label={`Choose ${label.toLowerCase()}`}
+            aria-label={chooseLabel}
             className={styles.popup}
             style={{ ...position, visibility: position ? "visible" : "hidden" }}
             onKeyDown={(event) => {
@@ -197,8 +203,8 @@ export function TimePicker({
             }}
           >
             <div className={styles.heading}>
-              <span>Choose time</span>
-              <span className={styles.badge}>24-hour</span>
+              <span>{t.timePicker.chooseTime}</span>
+              <span className={styles.badge}>{t.timePicker.twentyFourHour}</span>
             </div>
             <div className={styles.preview}>
               {hour}
@@ -208,8 +214,18 @@ export function TimePicker({
             <div className={styles.columns}>
               {(
                 [
-                  { part: "hour", label: "Hour", values: hours, selected: hour },
-                  { part: "minute", label: "Minute", values: minutes, selected: minute },
+                  {
+                    part: "hour",
+                    label: t.timePicker.hour,
+                    values: hours,
+                    selected: hour,
+                  },
+                  {
+                    part: "minute",
+                    label: t.timePicker.minute,
+                    values: minutes,
+                    selected: minute,
+                  },
                 ] as const
               ).map((column) => (
                 <div key={column.part}>
@@ -279,7 +295,7 @@ export function TimePicker({
                   close();
                 }}
               >
-                Clear
+                {t.timePicker.clear}
               </ActionButton>
               <ActionButton
                 size="sm"
@@ -289,7 +305,7 @@ export function TimePicker({
                   close();
                 }}
               >
-                Done
+                {t.timePicker.done}
               </ActionButton>
             </div>
           </div>,

@@ -423,14 +423,14 @@
     font-size: 12px;
   }
   :global(.webhook-console-state):where(.scope, .scope *) {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   :global(.webhook-console-endpoint):where(.scope, .scope *) {
     padding: 16px;
     gap: 10px;
   }
   :global(.webhook-console-endpoint code):where(.scope, .scope *) {
-    font-size: 10px;
+    font-size: 11px;
   }
   :global(.webhook-console-endpoint > span:last-child):where(.scope, .scope *) {
     margin-left: 0;

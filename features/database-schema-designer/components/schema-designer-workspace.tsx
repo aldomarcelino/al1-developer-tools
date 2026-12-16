@@ -1,7 +1,14 @@
 "use client";
 
 import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
-import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowLeft,
   Undo2,
@@ -50,7 +57,13 @@ import { validateSchema } from "../lib/validation";
 import { CodePanel } from "./code-panel";
 import { ErdCanvas } from "./erd-canvas";
 import { InitialScreen } from "./initial-screen";
-import { ExportModal, ImportModal, ShortcutsModal, TemplatesModal, ValidationModal } from "./modals";
+import {
+  ExportModal,
+  ImportModal,
+  ShortcutsModal,
+  TemplatesModal,
+  ValidationModal,
+} from "./modals";
 import { PropertiesInspector } from "./properties-inspector";
 import { SchemaExplorer } from "./schema-explorer";
 import s from "../styles.module.css";
@@ -66,7 +79,9 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.workspace;
   const [entered, setEntered] = useState(false);
-  const [project, setProject] = useState<SchemaProject>(() => SCHEMA_TEMPLATES[0].build());
+  const [project, setProject] = useState<SchemaProject>(() =>
+    SCHEMA_TEMPLATES[0].build()
+  );
   const [hasSavedProject, setHasSavedProject] = useState(false);
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("design");
   const [showLeft, setShowLeft] = useState(true);
@@ -96,6 +111,13 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
   const [canRedo, setCanRedo] = useState(false);
   const historyRef = useRef(new SchemaHistory(50));
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 960px)").matches) {
+      setShowLeft(false);
+      setShowRight(false);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -179,7 +201,7 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
   const selectedTable = useMemo(
     () =>
       selectedTableIds.length > 0
-        ? project.tables.find((t) => t.id === selectedTableIds[0]) ?? null
+        ? (project.tables.find((t) => t.id === selectedTableIds[0]) ?? null)
         : null,
     [project.tables, selectedTableIds]
   );
@@ -187,7 +209,7 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
   const selectedColumn = useMemo(
     () =>
       selectedTable && selectedColumnId
-        ? selectedTable.columns.find((c) => c.id === selectedColumnId) ?? null
+        ? (selectedTable.columns.find((c) => c.id === selectedColumnId) ?? null)
         : null,
     [selectedTable, selectedColumnId]
   );
@@ -195,7 +217,7 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
   const selectedRel = useMemo(
     () =>
       selectedRelId
-        ? project.relationships.find((r) => r.id === selectedRelId) ?? null
+        ? (project.relationships.find((r) => r.id === selectedRelId) ?? null)
         : null,
     [project.relationships, selectedRelId]
   );
@@ -402,7 +424,9 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
     const junction: TableNode = {
       id: jId,
       name: `${src.name}_${tgt.name}`,
-      description: copy.junctionComment.replace("{src}", src.name).replace("{tgt}", tgt.name),
+      description: copy.junctionComment
+        .replace("{src}", src.name)
+        .replace("{tgt}", tgt.name),
       color: "pink",
       x: snapToGrid(Math.round((src.x + tgt.x) / 2)),
       y: snapToGrid(Math.round((src.y + tgt.y) / 2) + 80),
@@ -633,7 +657,12 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
                   variant="ghost"
                   size="sm"
                   iconOnly
-                  onClick={() => setShowLeft(true)}
+                  onClick={() => {
+                    setShowLeft(true);
+                    if (window.matchMedia("(max-width: 960px)").matches) {
+                      setShowRight(false);
+                    }
+                  }}
                   title={copy.showExplorer}
                   aria-label={copy.showExplorer}
                 >
@@ -799,7 +828,12 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
                   variant="ghost"
                   size="sm"
                   iconOnly
-                  onClick={() => setShowRight(true)}
+                  onClick={() => {
+                    setShowRight(true);
+                    if (window.matchMedia("(max-width: 960px)").matches) {
+                      setShowLeft(false);
+                    }
+                  }}
                   title={copy.showInspector}
                   aria-label={copy.showInspector}
                 >
@@ -866,7 +900,10 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
                             ...t.columns,
                             {
                               id: colId,
-                              name: copy.defaultColumnName.replace("{count}", String(t.columns.length + 1)),
+                              name: copy.defaultColumnName.replace(
+                                "{count}",
+                                String(t.columns.length + 1)
+                              ),
                               type: p.dialect === "sqlite" ? "text" : "varchar",
                               length: p.dialect === "sqlite" ? undefined : 255,
                               nullable: true,
@@ -929,7 +966,9 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
               onUpdateRel={(rId, updater) =>
                 updateProject((p) => ({
                   ...p,
-                  relationships: p.relationships.map((r) => (r.id === rId ? updater(r) : r)),
+                  relationships: p.relationships.map((r) =>
+                    r.id === rId ? updater(r) : r
+                  ),
                 }))
               }
               onDeleteRel={(rId) => {
@@ -1000,11 +1039,18 @@ export function SchemaDesignerWorkspace({ toolContext }: SchemaDesignerWorkspace
             }));
           }
           setEntered(true);
-          showSnackbar(copy.importedTables.replace("{count}", String(res.tables.length)), "success");
+          showSnackbar(
+            copy.importedTables.replace("{count}", String(res.tables.length)),
+            "success"
+          );
         }}
       />
 
-      <ExportModal open={exportOpen} onClose={() => setExportOpen(false)} project={project} />
+      <ExportModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        project={project}
+      />
 
       <ValidationModal
         open={validationOpen}

@@ -363,7 +363,7 @@
   object-fit: cover;
   display: grid;
   place-items: center;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .mediaMetaTitle {
@@ -390,7 +390,7 @@
 .previewStage {
   flex: 1;
   min-height: 0;
-  background: #151724;
+  background: var(--studio-bg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -405,8 +405,8 @@
   padding: clamp(6px, 2vw, 24px);
   overflow: hidden;
   min-height: 0;
-  background-color: #151724;
-  background-image: radial-gradient(#303346 1px, transparent 1px);
+  background-color: var(--studio-bg);
+  background-image: radial-gradient(var(--studio-dot) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
@@ -420,8 +420,8 @@
   aspect-ratio: var(--preview-ratio);
   border-radius: 4px;
   box-shadow:
-    0 0 0 1px #ffffff20,
-    0 14px 36px #0008;
+    0 0 0 1px var(--studio-border),
+    0 14px 36px var(--studio-shadow);
 }
 
 .previewVideo {
@@ -438,9 +438,9 @@
   gap: 10px;
   flex-shrink: 0;
   padding: 7px 12px;
-  background: #202233;
-  color: #ffffff;
-  border-top: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+  background: var(--studio-surface);
+  color: var(--white);
+  border-top: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
 }
 
 .transportBtn {
@@ -450,9 +450,9 @@
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  border: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
-  background: color-mix(in srgb, #ffffff 8%, transparent);
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--white) 16%, transparent);
+  background: color-mix(in srgb, var(--white) 8%, transparent);
+  color: var(--white);
   cursor: pointer;
 }
 

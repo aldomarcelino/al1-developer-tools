@@ -400,7 +400,7 @@
 
 .previewStageDark {
   background-color: var(--ink);
-  background-image: radial-gradient(color-mix(in srgb, #ffffff 9%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--white) 9%, transparent) 1px, transparent 1px);
   background-size: 14px 14px;
 }
 
@@ -552,7 +552,7 @@
 }
 
 .bulkCardPreview {
-  background: #ffffff;
+  background: var(--white);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
@@ -611,7 +611,7 @@
 }
 
 .paperSheet {
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border);
@@ -663,7 +663,7 @@
 }
 
 .guideBarcodeBox {
-  background: #ffffff;
+  background: var(--white);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;

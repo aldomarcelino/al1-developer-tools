@@ -1,0 +1,42 @@
+{
+  "title": "UTM Link Builder",
+  "presets": "Presets",
+  "presetNames": {
+    "instagram": "Instagram",
+    "newsletter": "Newsletter",
+    "google": "Google Ads",
+    "whatsapp": "WhatsApp"
+  },
+  "parametersSection": "Campaign Parameters",
+  "outputSection": "Generated Campaign URL",
+  "destination": "Destination URL",
+  "invalid": "Enter a full HTTP or HTTPS URL without login credentials.",
+  "labels": {
+    "source": "Source (utm_source)",
+    "medium": "Medium (utm_medium)",
+    "campaign": "Campaign (utm_campaign)",
+    "content": "Content (optional)",
+    "term": "Term (optional)"
+  },
+  "placeholders": {
+    "source": "instagram, google, newsletter",
+    "medium": "social, cpc, email",
+    "campaign": "spring-launch",
+    "content": "hero-cta",
+    "term": "running-shoes"
+  },
+  "link": "Campaign URL",
+  "outputPlaceholder": "Your tagged campaign URL will appear here...",
+  "hint": "Enter a destination, source, medium, and campaign. Existing tags are kept when a field is blank.",
+  "copy": "Copy link",
+  "copiedBtn": "Copied",
+  "copied": "Campaign link copied.",
+  "failed": "Could not copy. Select and copy the URL manually.",
+  "openUrl": "Open URL",
+  "example": "Try example",
+  "reset": "Reset",
+  "resetDone": "Cleared campaign fields.",
+  "readyStatus": "Campaign URL is ready ({count} active UTM tags).",
+  "pendingStatus": "Fill Destination URL, Source, Medium, and Campaign to generate a valid UTM link.",
+  "tagsCount": "{count} tags"
+}

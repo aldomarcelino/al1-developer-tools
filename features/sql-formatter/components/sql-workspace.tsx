@@ -189,7 +189,11 @@ export function SqlWorkspace() {
       />
 
       {/* Tool Header */}
-      <ToolHeader toolSlug="sql-formatter" title="SQL Formatter" icon={<Database size={24} />} />
+      <ToolHeader
+        toolSlug="sql-formatter"
+        title="SQL Formatter"
+        icon={<Database size={24} />}
+      />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -287,7 +291,7 @@ export function SqlWorkspace() {
       </div>
 
       {/* Dual Editor Panes */}
-      <div className="editor-layout" style={{ minHeight: "560px", height: "640px" }}>
+      <div className="editor-layout" data-editor-size="lg">
         {/* Left Pane: SQL Input */}
         <section
           className={`editor-pane ${activeTab === "input" ? "mobile-active" : ""}`}
@@ -453,8 +457,7 @@ export function SqlWorkspace() {
           <div className="editor-footer">
             <span>
               {c.charsCount.replace("{n}", String(result.code.length))} <i />{" "}
-              {c.linesCount.replace("{n}", String(outputLineCount))}{" "}
-              <i />{" "}
+              {c.linesCount.replace("{n}", String(outputLineCount))} <i />{" "}
               {(result.queryCount === 1
                 ? c.queriesStatSingular
                 : c.queriesStatPlural

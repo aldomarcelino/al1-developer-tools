@@ -23,6 +23,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { StatTile } from "@/components/ui/stat-tile";
 import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -132,7 +133,7 @@ export function TotpWorkspace() {
     QRCode.toDataURL(otpAuthUri, {
       width: 240,
       margin: 1,
-      color: { dark: "#191a15", light: "#ffffff" },
+      color: { dark: BRAND_COLORS.ink, light: BRAND_COLORS.white },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -201,7 +202,10 @@ export function TotpWorkspace() {
     showSnackbar(copy.qrDownloaded, "success");
   };
 
-  const progressRatio = Math.max(0, Math.min(1, remaining / Math.max(1, effectivePeriod)));
+  const progressRatio = Math.max(
+    0,
+    Math.min(1, remaining / Math.max(1, effectivePeriod))
+  );
   const isExpiringSoon = !error && remaining <= 5;
   const ringRadius = 18;
   const ringCircumference = 2 * Math.PI * ringRadius;

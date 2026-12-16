@@ -611,12 +611,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .day {
-    padding: 3px;
+    min-height: 38px;
+    padding: 5px 2px;
   }
   .mark {
-    min-width: 12px;
-    min-height: 12px;
-    font-size: 0.59rem;
+    min-width: 14px;
+    min-height: 14px;
+    font-size: 0.7rem;
   }
 }
 @media print {

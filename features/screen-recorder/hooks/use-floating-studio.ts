@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { CSS_TOKENS } from "@/lib/brand-colors";
 import type { CompositorInstance } from "../lib/canvas-compositor";
 type PipWindow = Window & {
   documentPictureInPicture?: {
@@ -59,8 +60,7 @@ export function useFloatingStudio(compositor: CompositorInstance | null) {
       for (const link of document.querySelectorAll('link[rel="stylesheet"]'))
         child.document.head.appendChild(link.cloneNode(true));
       const style = child.document.createElement("style");
-      style.textContent =
-        "body{margin:0;padding:16px;background:var(--bg,#ffffff);color:var(--text,#eea6f2);font:13px sans-serif;}";
+      style.textContent = `body{margin:0;padding:16px;background:${CSS_TOKENS.bg};color:${CSS_TOKENS.text};font:13px sans-serif;}`;
       child.document.head.appendChild(style);
       child.document.documentElement.dataset.theme =
         document.documentElement.dataset.theme;

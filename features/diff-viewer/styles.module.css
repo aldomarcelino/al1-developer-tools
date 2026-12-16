@@ -281,13 +281,61 @@
 
 :global([data-theme="dark"] .diff-row-removed td):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 12%, transparent);
-  color: color-mix(in srgb, var(--error) 22%, var(--surface));
+  color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
 
 :global([data-theme="dark"] .diff-pill.additions):where(.scope, .scope *) {
   color: var(--success);
 }
 
+:global(.diff-input-editor):where(.scope, .scope *) {
+  min-height: 640px;
+  height: 700px;
+}
+
 :global([data-theme="dark"] .diff-pill.deletions):where(.scope, .scope *) {
   color: var(--error);
+}
+
+@media (max-width: 720px) {
+  :global(.diff-input-editor):where(.scope, .scope *) {
+    min-height: 360px;
+    height: clamp(340px, 56dvh, 540px);
+  }
+
+  :global(.diff-input-editor .editor-pane.mobile-active):where(.scope, .scope *) {
+    display: flex;
+    height: 100%;
+  }
+
+  :global(.diff-container):where(.scope, .scope *) {
+    min-height: 0;
+    height: clamp(380px, 64dvh, 620px);
+  }
+
+  :global(.diff-table-wrapper--split .diff-table):where(.scope, .scope *) {
+    min-width: 640px;
+  }
+
+  :global(.diff-inputs-layout):where(.scope, .scope *) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global(.diff-toolbar-options):where(.scope, .scope *) {
+    gap: 10px 14px;
+  }
+
+  :global(.diff-checkbox-label):where(.scope, .scope *),
+  :global(.diff-screen-btn):where(.scope, .scope *) {
+    min-height: 38px;
+    font-size: 12.5px;
+  }
+
+  :global(.diff-container-header):where(.scope, .scope *) {
+    height: auto;
+    min-height: 46px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 }

@@ -53,7 +53,7 @@
   overflow: hidden;
   border: 1px solid var(--ink);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
 }
 
@@ -194,7 +194,7 @@
 }
 
 .plannerPreviewBranches span {
-  background: #ffffff;
+  background: var(--white);
 }
 
 .plannerPreviewDone {
@@ -281,7 +281,7 @@
 
 .documentSheet:nth-child(2) {
   z-index: 1;
-  background: #ffffff;
+  background: var(--white);
 }
 
 .documentSheet:last-child {
@@ -454,7 +454,7 @@
   width: 100%;
   max-width: 245px;
   height: 100%;
-  background: #ffffff;
+  background: var(--white);
   border: 1px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
@@ -601,7 +601,7 @@
   margin-block: clamp(28px, 4vw, 56px);
   padding-block: clamp(44px, 6vw, 76px);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--white);
 }
 .directoryHeading {
   margin-bottom: 24px;
@@ -611,11 +611,11 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.075em;
-  color: #ffffff;
+  color: var(--white);
 }
 .directoryHeading p {
   margin-top: 10px;
-  color: #bcbcbc;
+  color: var(--muted-light);
 }
 .categoryGrid {
   display: grid;
@@ -751,7 +751,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-button);
   border: 1px solid var(--ink);
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
   font-size: 10px;
   font-weight: 800;
@@ -766,7 +766,7 @@
   padding: 16px;
   border: 1px solid var(--ink);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
 }
 

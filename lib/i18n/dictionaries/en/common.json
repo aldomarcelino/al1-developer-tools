@@ -8,6 +8,7 @@
     "back": "Back",
     "cancel": "Cancel",
     "closeDialog": "Close dialog",
+    "dismissNotification": "Dismiss notification",
     "on": "On",
     "off": "Off",
     "clear": "Clear",
@@ -129,5 +130,14 @@
     "pauseTimerAria": "Pause timer",
     "resumeTimerAria": "Resume timer",
     "dismissAria": "Dismiss indicator"
+  },
+  "timePicker": {
+    "chooseLabel": "Choose {label}",
+    "chooseTime": "Choose time",
+    "twentyFourHour": "24-hour",
+    "hour": "Hour",
+    "minute": "Minute",
+    "clear": "Clear",
+    "done": "Done"
   }
 }

@@ -318,7 +318,7 @@
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--white);
   max-width: 15ch;
 }
 
@@ -354,8 +354,8 @@
 .bentoOutlinePill {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, #ffffff 35%, transparent);
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--white) 35%, transparent);
+  color: var(--white);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -1059,6 +1059,24 @@
   .kanbanCol {
     flex: 1 1 auto;
     width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .heroPillBar {
+    flex-wrap: wrap;
+    border-radius: 18px;
+    padding: 8px;
+  }
+
+  .bentoBlackBtn {
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+  }
+
+  .inlineAddRow {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

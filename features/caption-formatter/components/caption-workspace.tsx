@@ -13,68 +13,9 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import { formatCaption } from "../lib/caption";
 import styles from "../styles.module.css";
 
-const copy = {
-  en: {
-    title: "Social Caption Formatter",
-    inputTitle: "Draft & Hashtags",
-    draft: "Caption draft",
-    draftPlaceholder: "Write or paste your social media caption here...",
-    tags: "Extra hashtags",
-    tagsPlaceholder: "#campus #StudentLife",
-    tagsHint: "Separate tags with spaces or commas. The # is optional.",
-    invalid: "Use only letters, numbers, or underscores in hashtags.",
-    preview: "Formatted caption",
-    copy: "Copy caption",
-    copied: "Caption copied.",
-    copiedBtn: "Copied",
-    failed: "Could not copy. Select and copy the caption manually.",
-    example: "Try example",
-    exampleLoaded: "Example caption loaded.",
-    clear: "Clear",
-    cleared: "Caption cleared.",
-    sample: "Behind the scenes of our campus event.\n\n\nThanks for coming! #Campus",
-    sampleTags: "#campus #StudentLife",
-    statChars: "Characters",
-    statTags: "Unique Tags",
-    statIg: "IG Limit",
-    hashtagLimitWarn:
-      "You have more than 30 hashtags. Instagram captions allow up to 30 hashtags per post.",
-    infoNotice:
-      "Normalizes extra blank lines, deduplicates hashtags case-insensitively, and formats locally in your browser.",
-  },
-  id: {
-    title: "Rapikan Caption Media Sosial",
-    inputTitle: "Draf & Hashtag",
-    draft: "Draf caption",
-    draftPlaceholder: "Tulis atau tempel draf caption media sosial Anda di sini...",
-    tags: "Hashtag tambahan",
-    tagsPlaceholder: "#kampus #AcaraKampus",
-    tagsHint: "Pisahkan dengan spasi atau koma. Tanda # boleh dihilangkan.",
-    invalid: "Gunakan hanya huruf, angka, atau garis bawah pada hashtag.",
-    preview: "Caption siap disalin",
-    copy: "Salin caption",
-    copied: "Caption disalin.",
-    copiedBtn: "Disalin",
-    failed: "Gagal menyalin. Pilih dan salin caption secara manual.",
-    example: "Coba contoh",
-    exampleLoaded: "Contoh caption dimuat.",
-    clear: "Bersihkan",
-    cleared: "Caption dibersihkan.",
-    sample: "Di balik layar acara kampus kami.\n\n\nTerima kasih sudah datang! #Kampus",
-    sampleTags: "#kampus #AcaraKampus",
-    statChars: "Karakter",
-    statTags: "Hashtag Unik",
-    statIg: "Batas IG",
-    hashtagLimitWarn:
-      "Jumlah hashtag lebih dari 30. Caption Instagram maksimal mendukung 30 hashtag per postingan.",
-    infoNotice:
-      "Merapikan baris kosong berlebih, menghapus duplikat hashtag, dan memformat secara lokal di browser.",
-  },
-};
-
 export function CaptionWorkspace() {
-  const { locale } = useI18n();
-  const labels = copy[locale];
+  const { t } = useI18n();
+  const labels = t.captionFormatter;
   const [draft, setDraft] = useState(() => labels.sample);
   const [tags, setTags] = useState(() => labels.sampleTags);
   const [copiedFlag, setCopiedFlag] = useState(false);
@@ -144,7 +85,10 @@ export function CaptionWorkspace() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardTitleGroup}>
-              <span className={`${styles.partDot} ${styles.partDotInput}`} aria-hidden="true" />
+              <span
+                className={`${styles.partDot} ${styles.partDotInput}`}
+                aria-hidden="true"
+              />
               <h2>{labels.inputTitle}</h2>
             </span>
           </div>
@@ -176,7 +120,10 @@ export function CaptionWorkspace() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span className={styles.cardTitleGroup}>
-              <span className={`${styles.partDot} ${styles.partDotOutput}`} aria-hidden="true" />
+              <span
+                className={`${styles.partDot} ${styles.partDotOutput}`}
+                aria-hidden="true"
+              />
               <h2>{labels.preview}</h2>
             </span>
             <ActionButton

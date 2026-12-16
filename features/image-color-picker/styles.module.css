@@ -317,7 +317,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 84%, transparent);
-  color: #ffffff;
+  color: var(--white);
   font-family: var(--font-code);
   font-size: 11px;
   font-weight: 600;
@@ -331,7 +331,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 84%, transparent);
-  color: #ffffff;
+  color: var(--white);
   font-family: var(--font-code);
   font-size: 11px;
   font-weight: 600;
@@ -418,7 +418,7 @@
   padding: 3px 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 72%, transparent);
-  color: #ffffff;
+  color: var(--white);
 }
 
 .formatList {
@@ -533,7 +533,7 @@
   height: 28px;
   border-radius: 8px;
   border: 1px solid currentColor;
-  background: color-mix(in srgb, #ffffff 16%, transparent);
+  background: color-mix(in srgb, var(--white) 16%, transparent);
   color: inherit;
   display: inline-flex;
   align-items: center;

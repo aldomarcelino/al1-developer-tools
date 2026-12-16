@@ -776,6 +776,11 @@
 
   .floatingIsland {
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .floatingIsland::-webkit-scrollbar {
+    display: none;
   }
 
   .floatingLeftPanel,
@@ -786,10 +791,9 @@
   }
 
   .floatingSplitCode {
-    top: 124px;
-    inline-size: calc(100% - 24px);
-    height: 45%;
     top: auto;
+    inline-size: calc(100% - 24px);
+    height: 45dvh;
   }
 
   .minimap {
@@ -802,6 +806,55 @@
 
   .codePanel {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .floatingTopBar {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+
+  .floatingIsland {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 5px 6px;
+    gap: 4px;
+    max-inline-size: 100%;
+  }
+
+  .floatingLeftPanel,
+  .floatingRightPanel,
+  .floatingSplitCode {
+    z-index: 28;
+  }
+
+  .floatingLeftPanel,
+  .floatingRightPanel {
+    top: auto;
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    inline-size: auto;
+    max-block-size: 62dvh;
+  }
+
+  .floatingSplitCode {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    inline-size: auto;
+    height: 48dvh;
+  }
+
+  .designStage:has(.floatingLeftPanel, .floatingRightPanel, .floatingSplitCode)
+    .canvasHudBottomCenter {
+    display: none;
+  }
+
+  .codeStage {
+    padding-top: 148px;
   }
 }
 

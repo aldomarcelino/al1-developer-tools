@@ -517,7 +517,7 @@
 }
 
 .keySecondary {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   opacity: 0.6;
   margin-top: 1px;
@@ -950,6 +950,22 @@
   .examples > span {
     flex-basis: 100%;
     text-align: center;
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .memBtn,
+  .historyToggle,
+  .historyActionBtn,
+  .clearHistoryBtn {
+    min-height: 40px;
+  }
+  .closeHistoryBtn {
+    width: 40px;
+    height: 40px;
+  }
+  .angleOption {
+    min-height: 34px;
+    font-size: 11px;
   }
 }
 @media (min-width: 768px) {

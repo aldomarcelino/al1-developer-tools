@@ -301,3 +301,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 540px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .item > button,
+  .item > a {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+}

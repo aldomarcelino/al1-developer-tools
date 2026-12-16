@@ -91,14 +91,14 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius-button);
   background: var(--ink);
-  color: white;
+  color: var(--white);
   transition:
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .primary:hover {
-  background: white;
+  background: var(--white);
   color: var(--ink);
 }
 
@@ -123,7 +123,7 @@
   padding: clamp(16px, 2.1vw, 26px);
   border: 1px solid var(--ink);
   border-radius: 19px;
-  background: color-mix(in srgb, var(--palette-lime) 35%, var(--surface));
+  background: color-mix(in srgb, var(--palette-lime) 35%, var(--white));
   color: var(--ink);
   box-shadow: 5px 6px 0 var(--ink);
 }
@@ -177,12 +177,13 @@
   padding: 5px 10px 5px 6px;
   border: 1px solid var(--palette-lime);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--white);
+  color: var(--ink);
 }
 
 .workflow li a:hover {
   border-color: var(--ink);
-  background: color-mix(in srgb, var(--palette-lime) 35%, var(--surface));
+  background: color-mix(in srgb, var(--palette-lime) 35%, var(--white));
 }
 
 .stepIcon,

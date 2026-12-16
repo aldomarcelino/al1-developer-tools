@@ -84,6 +84,20 @@ button.control:not(:disabled) {
   box-shadow: var(--shadow-md);
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  :where(input, textarea, select).control,
+  :where(input, textarea, select).control[data-field-variant="compact"] {
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  button.control[data-field-variant="compact"] {
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+}
+
 @media (forced-colors: active) {
   .control:is(:focus-visible, [aria-expanded="true"]),
   .controlGroup:has(> button:is(:focus-visible, [aria-expanded="true"])) > .control {

@@ -1285,10 +1285,54 @@
   }
 
   .graphPanel {
-    grid-template-rows: auto minmax(340px, 52vh);
+    grid-template-rows: auto minmax(340px, 52dvh);
   }
 
   .settingsBounds {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .graphPanel {
+    grid-template-rows: auto minmax(260px, 46dvh);
+  }
+
+  .iconMiniBtn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  .iconMiniBtn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  .toolIconBtn,
+  .keyboardIconBtn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .keyboardTab {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+
+  .keyBtn {
+    height: 42px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .keyboardGrid {
+    gap: 4px;
+  }
+
+  .exprCard {
+    padding: 10px;
   }
 }

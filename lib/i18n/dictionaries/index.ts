@@ -20,6 +20,8 @@ const namespaceLoaders: {
     barcodeGenerator: () =>
       import("./en/namespaces/barcodeGenerator.json", { with: { type: "json" } }),
     base64Url: () => import("./en/namespaces/base64Url.json", { with: { type: "json" } }),
+    captionFormatter: () =>
+      import("./en/namespaces/captionFormatter.json", { with: { type: "json" } }),
     characterCounter: () =>
       import("./en/namespaces/characterCounter.json", { with: { type: "json" } }),
     chmodCalculator: () =>
@@ -189,6 +191,8 @@ const namespaceLoaders: {
       import("./en/namespaces/totpGenerator.json", { with: { type: "json" } }),
     unitConverter: () =>
       import("./en/namespaces/unitConverter.json", { with: { type: "json" } }),
+    utmLinkBuilder: () =>
+      import("./en/namespaces/utmLinkBuilder.json", { with: { type: "json" } }),
     uuidGenerator: () =>
       import("./en/namespaces/uuidGenerator.json", { with: { type: "json" } }),
     videoStudio: () =>
@@ -213,6 +217,8 @@ const namespaceLoaders: {
     barcodeGenerator: () =>
       import("./id/namespaces/barcodeGenerator.json", { with: { type: "json" } }),
     base64Url: () => import("./id/namespaces/base64Url.json", { with: { type: "json" } }),
+    captionFormatter: () =>
+      import("./id/namespaces/captionFormatter.json", { with: { type: "json" } }),
     characterCounter: () =>
       import("./id/namespaces/characterCounter.json", { with: { type: "json" } }),
     chmodCalculator: () =>
@@ -382,6 +388,8 @@ const namespaceLoaders: {
       import("./id/namespaces/totpGenerator.json", { with: { type: "json" } }),
     unitConverter: () =>
       import("./id/namespaces/unitConverter.json", { with: { type: "json" } }),
+    utmLinkBuilder: () =>
+      import("./id/namespaces/utmLinkBuilder.json", { with: { type: "json" } }),
     uuidGenerator: () =>
       import("./id/namespaces/uuidGenerator.json", { with: { type: "json" } }),
     videoStudio: () =>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
   Clock,
   CreditCard,
   Fuel,
@@ -62,7 +63,11 @@ function inferSuggestedItemDefaults(label: string): {
   ) {
     return { category: "accessories", frequency: "one-time" };
   }
-  if (lower.includes("battery") || lower.includes("repair") || lower.includes("upgrade")) {
+  if (
+    lower.includes("battery") ||
+    lower.includes("repair") ||
+    lower.includes("upgrade")
+  ) {
     return { category: "maintenance", frequency: "one-time" };
   }
   if (lower.includes("tax") || lower.includes("registr") || lower.includes("insurance")) {
@@ -110,7 +115,9 @@ export function ItemCostEditor({
   const [resaleDraft, setResaleDraft] = useState("");
   const [incomeOpen, setIncomeOpen] = useState(false);
   const [transportOpen, setTransportOpen] = useState(
-    scenario.transport.enabled || scenario.category === "motorcycle" || scenario.category === "car"
+    scenario.transport.enabled ||
+      scenario.category === "motorcycle" ||
+      scenario.category === "car"
   );
 
   const incomeInputRef = useRef<HTMLInputElement>(null);
@@ -121,7 +128,11 @@ export function ItemCostEditor({
   }, [scenario.id, scenario.purchasePrice, scenario.resaleValue]);
 
   useEffect(() => {
-    if (scenario.transport.enabled || scenario.category === "motorcycle" || scenario.category === "car") {
+    if (
+      scenario.transport.enabled ||
+      scenario.category === "motorcycle" ||
+      scenario.category === "car"
+    ) {
       setTransportOpen(true);
     }
   }, [scenario.id, scenario.category, scenario.transport.enabled]);
@@ -142,7 +153,10 @@ export function ItemCostEditor({
   const handleAddCostItem = (presetName?: string) => {
     const defaults = presetName
       ? inferSuggestedItemDefaults(presetName)
-      : { category: "maintenance" as CostItemCategory, frequency: "annual" as CostFrequency };
+      : {
+          category: "maintenance" as CostItemCategory,
+          frequency: "annual" as CostFrequency,
+        };
     const newItem: CostItem = {
       id: createScenarioId("ci"),
       name: presetName ?? w.defaultItemName,
@@ -179,7 +193,8 @@ export function ItemCostEditor({
           : e.deltaEqual;
 
   const categoryLabel =
-    (w.categoryLabels as Record<string, string>)[scenario.category] ?? activeCategoryMeta.label;
+    (w.categoryLabels as Record<string, string>)[scenario.category] ??
+    activeCategoryMeta.label;
 
   return (
     <div className={styles.mainGrid}>
@@ -189,7 +204,9 @@ export function ItemCostEditor({
         <section className={styles.panel} aria-label={w.inputsAria}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
-              <span className={styles.stepBadge} aria-hidden="true">1</span>
+              <span className={styles.stepBadge} aria-hidden="true">
+                1
+              </span>
               {e.corePricingTitle}
             </h2>
             <span className={styles.privacyMicroPill}>
@@ -216,7 +233,10 @@ export function ItemCostEditor({
                 ariaLabel={w.productCategory}
                 value={scenario.category}
                 onChange={(v) =>
-                  onUpdateScenario((prev) => ({ ...prev, category: v as ProductCategoryId }))
+                  onUpdateScenario((prev) => ({
+                    ...prev,
+                    category: v as ProductCategoryId,
+                  }))
                 }
                 options={CATEGORY_PRESETS.map((p) => ({
                   value: p.id,
@@ -231,7 +251,9 @@ export function ItemCostEditor({
               label={w.purchasePrice.replace("{symbol}", CURRENCIES[cur].symbol)}
               inputMode="decimal"
               mono
-              placeholder={cur === "IDR" ? w.pricePlaceholderIdr : w.pricePlaceholderDefault}
+              placeholder={
+                cur === "IDR" ? w.pricePlaceholderIdr : w.pricePlaceholderDefault
+              }
               value={priceDraft}
               onChange={(ev) => {
                 setPriceDraft(ev.target.value);
@@ -265,7 +287,11 @@ export function ItemCostEditor({
                   .replace("{months}", String(scenario.durationMonths))
                   .replace("{years}", yearsText)}
               </label>
-              <div className={styles.yearPresetRow} role="group" aria-label={e.yearPresetsAria}>
+              <div
+                className={styles.yearPresetRow}
+                role="group"
+                aria-label={e.yearPresetsAria}
+              >
                 {YEAR_PRESETS.map((yr) => {
                   const months = yr * 12;
                   const active = scenario.durationMonths === months;
@@ -273,7 +299,10 @@ export function ItemCostEditor({
                     <button
                       key={yr}
                       type="button"
-                      className={[styles.yearPresetPill, active && styles.yearPresetPillActive]
+                      className={[
+                        styles.yearPresetPill,
+                        active && styles.yearPresetPillActive,
+                      ]
                         .filter(Boolean)
                         .join(" ")}
                       onClick={() =>
@@ -366,7 +395,9 @@ export function ItemCostEditor({
         <section className={styles.panel} aria-label={e.hiddenCostsTitle}>
           <div className={styles.panelHeader}>
             <h2 className={styles.panelTitle}>
-              <span className={styles.stepBadge} aria-hidden="true">2</span>
+              <span className={styles.stepBadge} aria-hidden="true">
+                2
+              </span>
               {e.hiddenCostsTitle}
               <span className={styles.countBadge}>{scenario.costItems.length}</span>
             </h2>
@@ -452,7 +483,10 @@ export function ItemCostEditor({
                           ...prev,
                           costItems: prev.costItems.map((ci) =>
                             ci.id === item.id
-                              ? { ...ci, amount: Math.max(0, Number(ev.target.value) || 0) }
+                              ? {
+                                  ...ci,
+                                  amount: Math.max(0, Number(ev.target.value) || 0),
+                                }
                               : ci
                           ),
                         }))
@@ -465,17 +499,37 @@ export function ItemCostEditor({
                         onUpdateScenario((prev) => ({
                           ...prev,
                           costItems: prev.costItems.map((ci) =>
-                            ci.id === item.id ? { ...ci, frequency: v as CostFrequency } : ci
+                            ci.id === item.id
+                              ? { ...ci, frequency: v as CostFrequency }
+                              : ci
                           ),
                         }))
                       }
                       options={[
-                        { value: "one-time", label: (w.freqOptions as Record<string, string>)["one-time"] },
-                        { value: "daily", label: (w.freqOptions as Record<string, string>).daily },
-                        { value: "weekly", label: (w.freqOptions as Record<string, string>).weekly },
-                        { value: "monthly", label: (w.freqOptions as Record<string, string>).monthly },
-                        { value: "quarterly", label: (w.freqOptions as Record<string, string>).quarterly },
-                        { value: "annual", label: (w.freqOptions as Record<string, string>).annual },
+                        {
+                          value: "one-time",
+                          label: (w.freqOptions as Record<string, string>)["one-time"],
+                        },
+                        {
+                          value: "daily",
+                          label: (w.freqOptions as Record<string, string>).daily,
+                        },
+                        {
+                          value: "weekly",
+                          label: (w.freqOptions as Record<string, string>).weekly,
+                        },
+                        {
+                          value: "monthly",
+                          label: (w.freqOptions as Record<string, string>).monthly,
+                        },
+                        {
+                          value: "quarterly",
+                          label: (w.freqOptions as Record<string, string>).quarterly,
+                        },
+                        {
+                          value: "annual",
+                          label: (w.freqOptions as Record<string, string>).annual,
+                        },
                       ]}
                     />
                     <CustomSelect
@@ -485,18 +539,41 @@ export function ItemCostEditor({
                         onUpdateScenario((prev) => ({
                           ...prev,
                           costItems: prev.costItems.map((ci) =>
-                            ci.id === item.id ? { ...ci, category: v as CostItemCategory } : ci
+                            ci.id === item.id
+                              ? { ...ci, category: v as CostItemCategory }
+                              : ci
                           ),
                         }))
                       }
                       options={[
-                        { value: "accessories", label: (w.catOptions as Record<string, string>).accessories },
-                        { value: "maintenance", label: (w.catOptions as Record<string, string>).maintenance },
-                        { value: "consumables", label: (w.catOptions as Record<string, string>).consumables },
-                        { value: "subscription", label: (w.catOptions as Record<string, string>).subscription },
-                        { value: "energy", label: (w.catOptions as Record<string, string>).energy },
-                        { value: "one-time", label: (w.catOptions as Record<string, string>)["one-time"] },
-                        { value: "other", label: (w.catOptions as Record<string, string>).other },
+                        {
+                          value: "accessories",
+                          label: (w.catOptions as Record<string, string>).accessories,
+                        },
+                        {
+                          value: "maintenance",
+                          label: (w.catOptions as Record<string, string>).maintenance,
+                        },
+                        {
+                          value: "consumables",
+                          label: (w.catOptions as Record<string, string>).consumables,
+                        },
+                        {
+                          value: "subscription",
+                          label: (w.catOptions as Record<string, string>).subscription,
+                        },
+                        {
+                          value: "energy",
+                          label: (w.catOptions as Record<string, string>).energy,
+                        },
+                        {
+                          value: "one-time",
+                          label: (w.catOptions as Record<string, string>)["one-time"],
+                        },
+                        {
+                          value: "other",
+                          label: (w.catOptions as Record<string, string>).other,
+                        },
                       ]}
                     />
                   </div>
@@ -544,7 +621,10 @@ export function ItemCostEditor({
                             ...prev,
                             transport: {
                               ...prev.transport,
-                              distancePerTripKm: Math.max(0, Number(ev.target.value) || 0),
+                              distancePerTripKm: Math.max(
+                                0,
+                                Number(ev.target.value) || 0
+                              ),
                             },
                           }))
                         }
@@ -578,7 +658,10 @@ export function ItemCostEditor({
                             ...prev,
                             transport: {
                               ...prev.transport,
-                              fuelEfficiencyKmPerUnit: Math.max(0.1, Number(ev.target.value) || 1),
+                              fuelEfficiencyKmPerUnit: Math.max(
+                                0.1,
+                                Number(ev.target.value) || 1
+                              ),
                             },
                           }))
                         }
@@ -612,7 +695,10 @@ export function ItemCostEditor({
                             ...prev,
                             transport: {
                               ...prev.transport,
-                              alternativeCostPerTrip: Math.max(0, Number(ev.target.value) || 0),
+                              alternativeCostPerTrip: Math.max(
+                                0,
+                                Number(ev.target.value) || 0
+                              ),
                             },
                           }))
                         }
@@ -623,15 +709,27 @@ export function ItemCostEditor({
                   {result.transportSummary ? (
                     <Alert variant="info" size="sm">
                       {e.transportSummaryText
-                        .replace("{km}", Math.round(result.transportSummary.monthlyKm).toLocaleString())
-                        .replace("{fuel}", formatCurrency(result.transportSummary.monthlyFuelCost, cur))
+                        .replace(
+                          "{km}",
+                          Math.round(result.transportSummary.monthlyKm).toLocaleString()
+                        )
+                        .replace(
+                          "{fuel}",
+                          formatCurrency(result.transportSummary.monthlyFuelCost, cur)
+                        )
                         .replace(
                           "{perTrip}",
                           result.transportSummary.costPerTrip !== null
                             ? formatCurrency(result.transportSummary.costPerTrip, cur)
                             : "-"
                         )
-                        .replace("{alt}", formatCurrency(result.transportSummary.alternativeMonthlyCost, cur))}
+                        .replace(
+                          "{alt}",
+                          formatCurrency(
+                            result.transportSummary.alternativeMonthlyCost,
+                            cur
+                          )
+                        )}
                     </Alert>
                   ) : null}
                 </>
@@ -670,14 +768,26 @@ export function ItemCostEditor({
                       onChange={(v) =>
                         onUpdateScenario((prev) => ({
                           ...prev,
-                          financing: { ...prev.financing, interestMethod: v as InterestMethod },
+                          financing: {
+                            ...prev.financing,
+                            interestMethod: v as InterestMethod,
+                          },
                         }))
                       }
                       options={[
                         { value: "flat", label: s.installment.methods.flat },
-                        { value: "reducing-balance", label: s.installment.methods["reducing-balance"] },
-                        { value: "zero-interest", label: s.installment.methods["zero-interest"] },
-                        { value: "known-payment", label: s.installment.methods["known-payment"] },
+                        {
+                          value: "reducing-balance",
+                          label: s.installment.methods["reducing-balance"],
+                        },
+                        {
+                          value: "zero-interest",
+                          label: s.installment.methods["zero-interest"],
+                        },
+                        {
+                          value: "known-payment",
+                          label: s.installment.methods["known-payment"],
+                        },
                       ]}
                     />
                     <div className={styles.field}>
@@ -728,7 +838,10 @@ export function ItemCostEditor({
                               ...prev,
                               financing: {
                                 ...prev.financing,
-                                knownMonthlyPayment: Math.max(0, Number(ev.target.value) || 0),
+                                knownMonthlyPayment: Math.max(
+                                  0,
+                                  Number(ev.target.value) || 0
+                                ),
                               },
                             }))
                           }
@@ -747,7 +860,10 @@ export function ItemCostEditor({
                               ...prev,
                               financing: {
                                 ...prev.financing,
-                                interestRateAnnual: Math.max(0, Number(ev.target.value) || 0),
+                                interestRateAnnual: Math.max(
+                                  0,
+                                  Number(ev.target.value) || 0
+                                ),
                               },
                             }))
                           }
@@ -794,8 +910,14 @@ export function ItemCostEditor({
 
                   <Alert variant="warning" size="sm">
                     {e.financingSummaryText
-                      .replace("{monthly}", formatCurrency(financingSummary.monthlyPayment, cur))
-                      .replace("{charges}", formatCurrency(financingSummary.totalFinancingCharges, cur))}
+                      .replace(
+                        "{monthly}",
+                        formatCurrency(financingSummary.monthlyPayment, cur)
+                      )
+                      .replace(
+                        "{charges}",
+                        formatCurrency(financingSummary.totalFinancingCharges, cur)
+                      )}
                   </Alert>
                 </>
               ) : null}
@@ -804,7 +926,9 @@ export function ItemCostEditor({
 
           {/* Electricity & Opportunity Cost */}
           <Accordion
-            open={scenario.energy.enabled || scenario.opportunity.enabled ? true : undefined}
+            open={
+              scenario.energy.enabled || scenario.opportunity.enabled ? true : undefined
+            }
             title={e.energyOppTitle}
             description={e.energyOppDesc}
             icon={<Zap size={15} />}
@@ -835,7 +959,10 @@ export function ItemCostEditor({
                         onChange={(ev) =>
                           onUpdateScenario((prev) => ({
                             ...prev,
-                            energy: { ...prev.energy, watts: Math.max(0, Number(ev.target.value) || 0) },
+                            energy: {
+                              ...prev.energy,
+                              watts: Math.max(0, Number(ev.target.value) || 0),
+                            },
                           }))
                         }
                       />
@@ -916,8 +1043,14 @@ export function ItemCostEditor({
                     <Alert variant="info" size="sm">
                       {e.energySummaryText
                         .replace("{kwh}", result.energySummary.dailyKwh.toFixed(2))
-                        .replace("{monthly}", formatCurrency(result.energySummary.monthlyCost, cur))
-                        .replace("{lifetime}", formatCurrency(result.energySummary.lifetimeCost, cur))}
+                        .replace(
+                          "{monthly}",
+                          formatCurrency(result.energySummary.monthlyCost, cur)
+                        )
+                        .replace(
+                          "{lifetime}",
+                          formatCurrency(result.energySummary.lifetimeCost, cur)
+                        )}
                     </Alert>
                   ) : null}
                 </>
@@ -999,10 +1132,22 @@ export function ItemCostEditor({
                     }))
                   }
                   options={[
-                    { value: "monthly", label: (w.incomeFreqs as Record<string, string>).monthly },
-                    { value: "weekly", label: (w.incomeFreqs as Record<string, string>).weekly },
-                    { value: "annual", label: (w.incomeFreqs as Record<string, string>).annual },
-                    { value: "hourly", label: (w.incomeFreqs as Record<string, string>).hourly },
+                    {
+                      value: "monthly",
+                      label: (w.incomeFreqs as Record<string, string>).monthly,
+                    },
+                    {
+                      value: "weekly",
+                      label: (w.incomeFreqs as Record<string, string>).weekly,
+                    },
+                    {
+                      value: "annual",
+                      label: (w.incomeFreqs as Record<string, string>).annual,
+                    },
+                    {
+                      value: "hourly",
+                      label: (w.incomeFreqs as Record<string, string>).hourly,
+                    },
                   ]}
                 />
                 <div className={styles.field}>
@@ -1052,7 +1197,10 @@ export function ItemCostEditor({
                         ...prev,
                         income: {
                           ...prev.income,
-                          monthlyEssentialExpenses: Math.max(0, Number(ev.target.value) || 0),
+                          monthlyEssentialExpenses: Math.max(
+                            0,
+                            Number(ev.target.value) || 0
+                          ),
                         },
                       }))
                     }
@@ -1095,7 +1243,11 @@ export function ItemCostEditor({
       </div>
 
       {/* RIGHT COLUMN: Unified Sticky Live Summary, Receipt & Charts */}
-      <aside className={`${styles.rightSummaryStack} ${styles.stickyResults}`} aria-label={w.resultsAria}>
+      <aside
+        id="real-cost-live-summary"
+        className={`${styles.rightSummaryStack} ${styles.stickyResults}`}
+        aria-label={w.resultsAria}
+      >
         {/* Unified Live Receipt Summary Card */}
         <section className={styles.panel}>
           <div className={styles.receiptHeaderRow}>
@@ -1159,8 +1311,14 @@ export function ItemCostEditor({
                   </span>
                   <span className={styles.kpiSubVal}>
                     {e.kpiMonthlySub
-                      .replace("{daily}", formatCurrency(result.dailyEquivalent, cur, true))
-                      .replace("{annual}", formatCurrency(result.annualEquivalent, cur, true))}
+                      .replace(
+                        "{daily}",
+                        formatCurrency(result.dailyEquivalent, cur, true)
+                      )
+                      .replace(
+                        "{annual}",
+                        formatCurrency(result.annualEquivalent, cur, true)
+                      )}
                   </span>
                 </div>
               }
@@ -1171,7 +1329,9 @@ export function ItemCostEditor({
               value={
                 <div className={styles.kpiValueStack}>
                   <span className={styles.kpiPrimaryVal}>
-                    {result.costPerUse !== null ? formatCurrency(result.costPerUse, cur) : "-"}
+                    {result.costPerUse !== null
+                      ? formatCurrency(result.costPerUse, cur)
+                      : "-"}
                   </span>
                   <span className={styles.kpiSubVal}>
                     {result.totalExpectedUses > 0
@@ -1193,7 +1353,10 @@ export function ItemCostEditor({
                     {formatCurrency(result.totalAdditionalExpenses, cur)}
                   </span>
                   <span className={styles.kpiSubVal}>
-                    {e.kpiHiddenSub.replace("{gross}", formatCurrency(result.grossSpending, cur, true))}
+                    {e.kpiHiddenSub.replace(
+                      "{gross}",
+                      formatCurrency(result.grossSpending, cur, true)
+                    )}
                   </span>
                 </div>
               }
@@ -1212,7 +1375,10 @@ export function ItemCostEditor({
                     </span>
                     {result.percentOfMonthlyIncome !== null ? (
                       <span className={styles.kpiSubVal}>
-                        {e.kpiWorkSub.replace("{pct}", result.percentOfMonthlyIncome.toFixed(0))}
+                        {e.kpiWorkSub.replace(
+                          "{pct}",
+                          result.percentOfMonthlyIncome.toFixed(0)
+                        )}
                       </span>
                     ) : null}
                   </div>
@@ -1244,7 +1410,10 @@ export function ItemCostEditor({
 
           <div className={styles.chartSectionGroup}>
             <h3 className={styles.subHeading}>{e.timelineHeading}</h3>
-            <CumulativeTimelineChart timeline={result.cumulativeTimeline} currency={cur} />
+            <CumulativeTimelineChart
+              timeline={result.cumulativeTimeline}
+              currency={cur}
+            />
           </div>
 
           {result.savingsWarning ? (
@@ -1256,7 +1425,9 @@ export function ItemCostEditor({
           {result.monthsToSave !== null ? (
             <Alert variant="success" size="sm">
               {w.savingsTimelinePrefix}{" "}
-              <strong>{w.savingsMonths.replace("{months}", result.monthsToSave.toFixed(1))}</strong>{" "}
+              <strong>
+                {w.savingsMonths.replace("{months}", result.monthsToSave.toFixed(1))}
+              </strong>{" "}
               {w.savingsTimelineSuffix}
             </Alert>
           ) : null}
@@ -1267,8 +1438,14 @@ export function ItemCostEditor({
                 .replace("{price}", formatCurrency(result.purchasePrice, cur))
                 .replace("{rate}", String(scenario.opportunity.annualReturnRate))
                 .replace("{years}", yearsText)
-                .replace("{fv}", formatCurrency(result.opportunitySummary.futureValue, cur))
-                .replace("{growth}", formatCurrency(result.opportunitySummary.forgoneGrowth, cur))}
+                .replace(
+                  "{fv}",
+                  formatCurrency(result.opportunitySummary.futureValue, cur)
+                )
+                .replace(
+                  "{growth}",
+                  formatCurrency(result.opportunitySummary.forgoneGrowth, cur)
+                )}
             </Alert>
           ) : null}
 
@@ -1303,6 +1480,26 @@ export function ItemCostEditor({
           </Accordion>
         </section>
       </aside>
+
+      {/* Mobile Sticky Live Summary Bar (visible <= 960px while editing) */}
+      <div
+        className={styles.mobileStickyBar}
+        data-mobile-sticky-summary="true"
+        role="region"
+        aria-label={w.resultsAria}
+      >
+        <div className={styles.mobileStickyMetrics}>
+          <span className={styles.mobileStickyLabel}>{w.estNetOwnershipCost}</span>
+          <strong className={styles.mobileStickyVal}>
+            {formatCurrency(result.netOwnershipCost, cur)}
+            <small> · {formatCurrency(result.monthlyEquivalent, cur)}/mo</small>
+          </strong>
+        </div>
+        <a href="#real-cost-live-summary" className={styles.mobileStickyJump}>
+          <span>{w.resultsAria}</span>
+          <ArrowDown size={14} aria-hidden="true" />
+        </a>
+      </div>
     </div>
   );
 }

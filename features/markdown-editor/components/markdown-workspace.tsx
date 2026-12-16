@@ -13,6 +13,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
+import { EXPORT_COLORS } from "@/lib/brand-colors";
 import { exportMarkdownToPdf } from "@/features/markdown-editor/lib/markdown-pdf";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -194,7 +195,10 @@ export function MarkdownWorkspace() {
     const cleanName = sanitizeMarkdownFilename(filename);
     const blob = new Blob([input], { type: "text/markdown;charset=utf-8" });
     downloadBlob(blob, `${cleanName}.md`);
-    showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.md`), "success");
+    showSnackbar(
+      c.notices.downloadedFile.replace("{name}", `${cleanName}.md`),
+      "success"
+    );
   };
 
   const handleDownloadHtml = () => {
@@ -206,15 +210,15 @@ export function MarkdownWorkspace() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${cleanName} · Ramupod</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.7; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #191a15; background: #ffffff; }
-    h1, h2, h3 { border-bottom: 1px solid #e2e4df; padding-bottom: 6px; }
-    pre { background: #f6f7f5; padding: 16px; border-radius: 8px; border: 1px solid #e2e4df; overflow-x: auto; }
-    code { font-family: ui-monospace, monospace; font-size: 13px; background: #f3f4f1; padding: 2px 5px; border-radius: 4px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.7; max-width: 800px; margin: 40px auto; padding: 0 20px; color: ${EXPORT_COLORS.paperInk}; background: ${EXPORT_COLORS.paperBg}; }
+    h1, h2, h3 { border-bottom: 1px solid ${EXPORT_COLORS.borderSoft}; padding-bottom: 6px; }
+    pre { background: ${EXPORT_COLORS.surfaceSubtle}; padding: 16px; border-radius: 8px; border: 1px solid ${EXPORT_COLORS.borderSoft}; overflow-x: auto; }
+    code { font-family: ui-monospace, monospace; font-size: 13px; background: ${EXPORT_COLORS.surfaceCode}; padding: 2px 5px; border-radius: 4px; }
     pre code { background: transparent; padding: 0; }
-    blockquote { border-left: 3px solid #191a15; margin: 16px 0; padding: 8px 16px; background: #f6f7f5; }
+    blockquote { border-left: 3px solid ${EXPORT_COLORS.paperInk}; margin: 16px 0; padding: 8px 16px; background: ${EXPORT_COLORS.surfaceSubtle}; }
     table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-    th, td { border: 1px solid #d7dad4; padding: 8px 12px; text-align: left; }
-    th { background: #f3f4f1; font-weight: 600; }
+    th, td { border: 1px solid ${EXPORT_COLORS.borderTable}; padding: 8px 12px; text-align: left; }
+    th { background: ${EXPORT_COLORS.surfaceCode}; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -223,7 +227,10 @@ ${html}
 </html>`;
     const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
     downloadBlob(blob, `${cleanName}.html`);
-    showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.html`), "success");
+    showSnackbar(
+      c.notices.downloadedFile.replace("{name}", `${cleanName}.html`),
+      "success"
+    );
   };
 
   const handleDownloadPdf = async () => {
@@ -232,7 +239,10 @@ ${html}
       showSnackbar(c.notices.generatingPdf, "info");
       await exportMarkdownToPdf(html, filename);
       const cleanName = sanitizeMarkdownFilename(filename);
-      showSnackbar(c.notices.downloadedFile.replace("{name}", `${cleanName}.pdf`), "success");
+      showSnackbar(
+        c.notices.downloadedFile.replace("{name}", `${cleanName}.pdf`),
+        "success"
+      );
     } catch (err) {
       console.error("PDF generation failed:", err);
       showSnackbar(c.notices.pdfFailed, "error");
@@ -299,328 +309,332 @@ ${html}
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="markdown-editor" title={c.toolTitle} icon={<NotebookPen size={24} />} />
-
-      <div className={`markdown-studio-shell ${isFullscreen ? "is-fullscreen" : ""}`}>
-      {/* Top Action Toolbar */}
-      <div className="workspace-toolbar markdown-top-toolbar">
-        {/* View mode switcher + live stats on the left */}
-        <div className="markdown-toolbar-left">
-          <div className="desktop-view-tabs">
-            <SegmentedTabs
-              size="sm"
-              value={viewMode}
-              ariaLabel={c.viewModeAria}
-              onChange={(mode) => setViewMode(mode)}
-              options={[
-                { value: "editor", label: c.tabEditor },
-                { value: "split", label: c.tabSplit },
-                { value: "preview", label: c.tabPreview },
-              ]}
-            />
-          </div>
-
-          <div className="markdown-stats-bar">
-            <span className="stat-item">
-              <strong>{stats.words.toLocaleString()}</strong> {c.words}
-            </span>
-            <span className="stat-item">
-              <strong>{stats.characters.toLocaleString()}</strong> {c.chars}
-            </span>
-            <span className="stat-item">
-              <Clock size={13} aria-hidden="true" />
-              <strong>~{stats.readingTimeMinutes}</strong> {c.minRead}
-            </span>
-          </div>
-        </div>
-
-        {/* Filename input & Download dropdown on the right */}
-        <div className="toolbar-group markdown-export-group">
-          <TextField
-            variant="basic"
-            fieldClassName="markdown-filename-field"
-            className="markdown-filename-input"
-            value={filename}
-            onChange={(e) => setFilename(e.target.value)}
-            placeholder={c.filenamePlaceholder}
-            title={c.filenameTitle}
-            aria-label={c.filenameAria}
-            spellCheck={false}
-          />
-
-          <div className="action-dropdown-wrapper" ref={downloadMenuRef}>
-            <ActionButton
-              variant="primary"
-              size="sm"
-              onClick={() => setDownloadMenuOpen(!downloadMenuOpen)}
-              title={c.downloadTitle}
-              aria-expanded={downloadMenuOpen}
-              aria-haspopup="menu"
-              loading={isExportingPdf}
-            >
-              <Download size={14} />
-              {c.download}
-              <ChevronDown size={13} style={{ opacity: 0.7 }} />
-            </ActionButton>
-            {downloadMenuOpen && (
-              <div className="action-dropdown-menu" role="menu">
-                <button
-                  type="button"
-                  className="action-dropdown-item"
-                  onClick={() => {
-                    handleDownloadMd();
-                    setDownloadMenuOpen(false);
-                  }}
-                  role="menuitem"
-                >
-                  <FileText size={14} />
-                  <span>{c.downloadMd}</span>
-                </button>
-                <button
-                  type="button"
-                  className="action-dropdown-item"
-                  onClick={() => {
-                    handleDownloadHtml();
-                    setDownloadMenuOpen(false);
-                  }}
-                  role="menuitem"
-                >
-                  <FileDown size={14} />
-                  <span>{c.downloadHtml}</span>
-                </button>
-                <button
-                  type="button"
-                  className="action-dropdown-item"
-                  onClick={() => {
-                    void handleDownloadPdf();
-                    setDownloadMenuOpen(false);
-                  }}
-                  role="menuitem"
-                  disabled={isExportingPdf}
-                >
-                  <File size={14} />
-                  <span>{c.downloadPdf}</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            iconOnly
-            active={isFullscreen}
-            aria-pressed={isFullscreen}
-            onClick={() => setIsFullscreen((prev) => !prev)}
-            title={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
-            aria-label={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
-          >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          </ActionButton>
-        </div>
-      </div>
-
-      {/* Formatting Toolbar */}
-      <MarkdownFormatToolbar
-        insertSnippet={insertSnippet}
-        onUpload={() => uploadInputRef.current?.click()}
-        onLoadSample={handleLoadSample}
-        onClear={() => {
-          if (input.trim().length > 0) setConfirmClearOpen(true);
-        }}
-        hasContent={input.trim().length > 0}
+      <ToolHeader
+        toolSlug="markdown-editor"
+        title={c.toolTitle}
+        icon={<NotebookPen size={24} />}
       />
 
-      {/* Mobile Tab Switcher */}
-      <div className="mobile-editor-tabs-wrap">
-        <SegmentedTabs
-          size="sm"
-          value={tab}
-          ariaLabel={c.viewModeAria}
-          onChange={(next) => setTab(next)}
-          options={[
-            { value: "editor", label: c.tabEditor },
-            { value: "preview", label: c.tabPreview },
-          ]}
-        />
-      </div>
+      <div className={`markdown-studio-shell ${isFullscreen ? "is-fullscreen" : ""}`}>
+        {/* Top Action Toolbar */}
+        <div className="workspace-toolbar markdown-top-toolbar">
+          {/* View mode switcher + live stats on the left */}
+          <div className="markdown-toolbar-left">
+            <div className="desktop-view-tabs">
+              <SegmentedTabs
+                size="sm"
+                value={viewMode}
+                ariaLabel={c.viewModeAria}
+                onChange={(mode) => setViewMode(mode)}
+                options={[
+                  { value: "editor", label: c.tabEditor },
+                  { value: "split", label: c.tabSplit },
+                  { value: "preview", label: c.tabPreview },
+                ]}
+              />
+            </div>
 
-      {/* Split View Editor & Preview */}
-      <div
-        className={`editor-layout markdown-editor-layout view-${viewMode} ${
-          isDraggingFile ? "is-drag-over" : ""
-        }`}
-        onDragOver={(e) => {
-          if (e.dataTransfer.types.includes("Files")) {
-            e.preventDefault();
-            setIsDraggingFile(true);
-          }
-        }}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            setIsDraggingFile(false);
-          }
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDraggingFile(false);
-          const file = e.dataTransfer.files?.[0];
-          if (file) void loadMarkdownFile(file);
-        }}
-      >
-        {/* Left Pane: Markdown Source Editor */}
-        <section
-          className={`editor-pane markdown-source-pane ${tab === "editor" ? "mobile-active" : ""}`}
-        >
-          <div className="editor-header">
-            <span>
-              <span className="pane-dot green" />
-              {c.sourceHeading} <small>.md</small>
-            </span>
-            <div className="editor-actions">
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                iconOnly
-                active={wrap}
-                aria-pressed={wrap}
-                onClick={() => setWrap(!wrap)}
-                title={wrap ? c.disableWrap : c.enableWrap}
-                aria-label={c.toggleWrapAria}
-              >
-                <WrapText size={14} />
-              </ActionButton>
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                iconOnly
-                active={syncScroll}
-                aria-pressed={syncScroll}
-                onClick={() => setSyncScroll(!syncScroll)}
-                title={c.syncScroll}
-                aria-label={c.syncScroll}
-              >
-                <ArrowUpDown size={14} />
-              </ActionButton>
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                iconOnly
-                success={copiedMd}
-                onClick={handleCopyMarkdown}
-                title={c.copyMarkdown}
-                aria-label={c.copyMarkdown}
-              >
-                {copiedMd ? <Check size={14} /> : <Copy size={14} />}
-              </ActionButton>
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                iconOnly
-                active={viewMode === "editor"}
-                aria-pressed={viewMode === "editor"}
-                onClick={() => setViewMode(viewMode === "editor" ? "split" : "editor")}
-                title={
-                  viewMode === "editor" ? c.exitFullEditor : c.fullEditorMode
-                }
-                aria-label={c.toggleFullEditorAria}
-              >
-                {viewMode === "editor" ? (
-                  <Minimize2 size={14} />
-                ) : (
-                  <Maximize2 size={14} />
-                )}
-              </ActionButton>
+            <div className="markdown-stats-bar">
+              <span className="stat-item">
+                <strong>{stats.words.toLocaleString()}</strong> {c.words}
+              </span>
+              <span className="stat-item">
+                <strong>{stats.characters.toLocaleString()}</strong> {c.chars}
+              </span>
+              <span className="stat-item">
+                <Clock size={13} aria-hidden="true" />
+                <strong>~{stats.readingTimeMinutes}</strong> {c.minRead}
+              </span>
             </div>
           </div>
 
-          <div className="editor-body">
-            <div className="line-numbers" ref={lineNumbersRef} aria-hidden="true">
-              {Array.from({ length: lineCount }).map((_, i) => (
-                <span key={i}>{i + 1}</span>
-              ))}
-            </div>
-            <textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(event) => {
-                setInput(event.target.value);
-                if (event.target.value) trackToolUsed("markdown-editor");
-              }}
-              onKeyDown={handleEditorKeyDown}
-              onScroll={handleScroll}
-              placeholder={c.editorPlaceholder}
+          {/* Filename input & Download dropdown on the right */}
+          <div className="toolbar-group markdown-export-group">
+            <TextField
+              variant="basic"
+              fieldClassName="markdown-filename-field"
+              className="markdown-filename-input"
+              value={filename}
+              onChange={(e) => setFilename(e.target.value)}
+              placeholder={c.filenamePlaceholder}
+              title={c.filenameTitle}
+              aria-label={c.filenameAria}
               spellCheck={false}
-              style={{ whiteSpace: wrap ? "pre-wrap" : "pre" }}
-              aria-label={c.editorAria}
             />
-          </div>
 
-          <div className="editor-footer">
-            <span>
-              {stats.lines} {c.linesLabel} <i></i> {stats.words} {c.words} <i></i>{" "}
-              {stats.characters} {c.chars}
-            </span>
-            <span>{c.gfmSyntax}</span>
-          </div>
-        </section>
-
-        {/* Right Pane: Live HTML Rendered Preview */}
-        <section
-          className={`editor-pane markdown-preview-pane ${
-            tab === "preview" ? "mobile-active" : ""
-          }`}
-        >
-          <div className="editor-header">
-            <span>
-              <span className="pane-dot green" />
-              {c.previewHeading} <span className="valid-tag">{c.renderedTag}</span>
-            </span>
-            <div className="editor-actions">
+            <div className="action-dropdown-wrapper" ref={downloadMenuRef}>
               <ActionButton
-                variant="ghost"
+                variant="primary"
                 size="sm"
-                iconOnly
-                success={copiedHtml}
-                onClick={handleCopyHtml}
-                title={c.copyHtml}
-                aria-label={c.copyHtml}
+                onClick={() => setDownloadMenuOpen(!downloadMenuOpen)}
+                title={c.downloadTitle}
+                aria-expanded={downloadMenuOpen}
+                aria-haspopup="menu"
+                loading={isExportingPdf}
               >
-                {copiedHtml ? <Check size={14} /> : <Copy size={14} />}
+                <Download size={14} />
+                {c.download}
+                <ChevronDown size={13} style={{ opacity: 0.7 }} />
               </ActionButton>
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                iconOnly
-                active={viewMode === "preview"}
-                aria-pressed={viewMode === "preview"}
-                onClick={() => setViewMode(viewMode === "preview" ? "split" : "preview")}
-                title={
-                  viewMode === "preview" ? c.exitFullPreview : c.fullPreviewMode
-                }
-                aria-label={c.toggleFullPreviewAria}
-              >
-                {viewMode === "preview" ? (
-                  <Minimize2 size={14} />
-                ) : (
-                  <Maximize2 size={14} />
-                )}
-              </ActionButton>
+              {downloadMenuOpen && (
+                <div className="action-dropdown-menu" role="menu">
+                  <button
+                    type="button"
+                    className="action-dropdown-item"
+                    onClick={() => {
+                      handleDownloadMd();
+                      setDownloadMenuOpen(false);
+                    }}
+                    role="menuitem"
+                  >
+                    <FileText size={14} />
+                    <span>{c.downloadMd}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="action-dropdown-item"
+                    onClick={() => {
+                      handleDownloadHtml();
+                      setDownloadMenuOpen(false);
+                    }}
+                    role="menuitem"
+                  >
+                    <FileDown size={14} />
+                    <span>{c.downloadHtml}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="action-dropdown-item"
+                    onClick={() => {
+                      void handleDownloadPdf();
+                      setDownloadMenuOpen(false);
+                    }}
+                    role="menuitem"
+                    disabled={isExportingPdf}
+                  >
+                    <File size={14} />
+                    <span>{c.downloadPdf}</span>
+                  </button>
+                </div>
+              )}
             </div>
-          </div>
 
-          <div
-            ref={previewRef}
-            className="markdown-preview"
-            dangerouslySetInnerHTML={{ __html: html }}
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              iconOnly
+              active={isFullscreen}
+              aria-pressed={isFullscreen}
+              onClick={() => setIsFullscreen((prev) => !prev)}
+              title={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+              aria-label={isFullscreen ? c.exitFullscreen : c.enterFullscreen}
+            >
+              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            </ActionButton>
+          </div>
+        </div>
+
+        {/* Formatting Toolbar */}
+        <MarkdownFormatToolbar
+          insertSnippet={insertSnippet}
+          onUpload={() => uploadInputRef.current?.click()}
+          onLoadSample={handleLoadSample}
+          onClear={() => {
+            if (input.trim().length > 0) setConfirmClearOpen(true);
+          }}
+          hasContent={input.trim().length > 0}
+        />
+
+        {/* Mobile Tab Switcher */}
+        <div className="mobile-editor-tabs-wrap">
+          <SegmentedTabs
+            size="sm"
+            value={tab}
+            ariaLabel={c.viewModeAria}
+            onChange={(next) => setTab(next)}
+            options={[
+              { value: "editor", label: c.tabEditor },
+              { value: "preview", label: c.tabPreview },
+            ]}
           />
+        </div>
 
-          <div className="editor-footer">
-            <span>{c.readingTime.replace("{mins}", String(stats.readingTimeMinutes))}</span>
-            <span>{c.html5Compat}</span>
-          </div>
-        </section>
-      </div>
+        {/* Split View Editor & Preview */}
+        <div
+          className={`editor-layout markdown-editor-layout view-${viewMode} ${
+            isDraggingFile ? "is-drag-over" : ""
+          }`}
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes("Files")) {
+              e.preventDefault();
+              setIsDraggingFile(true);
+            }
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsDraggingFile(false);
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void loadMarkdownFile(file);
+          }}
+        >
+          {/* Left Pane: Markdown Source Editor */}
+          <section
+            className={`editor-pane markdown-source-pane ${tab === "editor" ? "mobile-active" : ""}`}
+          >
+            <div className="editor-header">
+              <span>
+                <span className="pane-dot green" />
+                {c.sourceHeading} <small>.md</small>
+              </span>
+              <div className="editor-actions">
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  active={wrap}
+                  aria-pressed={wrap}
+                  onClick={() => setWrap(!wrap)}
+                  title={wrap ? c.disableWrap : c.enableWrap}
+                  aria-label={c.toggleWrapAria}
+                >
+                  <WrapText size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  active={syncScroll}
+                  aria-pressed={syncScroll}
+                  onClick={() => setSyncScroll(!syncScroll)}
+                  title={c.syncScroll}
+                  aria-label={c.syncScroll}
+                >
+                  <ArrowUpDown size={14} />
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  success={copiedMd}
+                  onClick={handleCopyMarkdown}
+                  title={c.copyMarkdown}
+                  aria-label={c.copyMarkdown}
+                >
+                  {copiedMd ? <Check size={14} /> : <Copy size={14} />}
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  active={viewMode === "editor"}
+                  aria-pressed={viewMode === "editor"}
+                  onClick={() => setViewMode(viewMode === "editor" ? "split" : "editor")}
+                  title={viewMode === "editor" ? c.exitFullEditor : c.fullEditorMode}
+                  aria-label={c.toggleFullEditorAria}
+                >
+                  {viewMode === "editor" ? (
+                    <Minimize2 size={14} />
+                  ) : (
+                    <Maximize2 size={14} />
+                  )}
+                </ActionButton>
+              </div>
+            </div>
+
+            <div className="editor-body">
+              <div className="line-numbers" ref={lineNumbersRef} aria-hidden="true">
+                {Array.from({ length: lineCount }).map((_, i) => (
+                  <span key={i}>{i + 1}</span>
+                ))}
+              </div>
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(event) => {
+                  setInput(event.target.value);
+                  if (event.target.value) trackToolUsed("markdown-editor");
+                }}
+                onKeyDown={handleEditorKeyDown}
+                onScroll={handleScroll}
+                placeholder={c.editorPlaceholder}
+                spellCheck={false}
+                style={{ whiteSpace: wrap ? "pre-wrap" : "pre" }}
+                aria-label={c.editorAria}
+              />
+            </div>
+
+            <div className="editor-footer">
+              <span>
+                {stats.lines} {c.linesLabel} <i></i> {stats.words} {c.words} <i></i>{" "}
+                {stats.characters} {c.chars}
+              </span>
+              <span>{c.gfmSyntax}</span>
+            </div>
+          </section>
+
+          {/* Right Pane: Live HTML Rendered Preview */}
+          <section
+            className={`editor-pane markdown-preview-pane ${
+              tab === "preview" ? "mobile-active" : ""
+            }`}
+          >
+            <div className="editor-header">
+              <span>
+                <span className="pane-dot green" />
+                {c.previewHeading} <span className="valid-tag">{c.renderedTag}</span>
+              </span>
+              <div className="editor-actions">
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  success={copiedHtml}
+                  onClick={handleCopyHtml}
+                  title={c.copyHtml}
+                  aria-label={c.copyHtml}
+                >
+                  {copiedHtml ? <Check size={14} /> : <Copy size={14} />}
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  active={viewMode === "preview"}
+                  aria-pressed={viewMode === "preview"}
+                  onClick={() =>
+                    setViewMode(viewMode === "preview" ? "split" : "preview")
+                  }
+                  title={viewMode === "preview" ? c.exitFullPreview : c.fullPreviewMode}
+                  aria-label={c.toggleFullPreviewAria}
+                >
+                  {viewMode === "preview" ? (
+                    <Minimize2 size={14} />
+                  ) : (
+                    <Maximize2 size={14} />
+                  )}
+                </ActionButton>
+              </div>
+            </div>
+
+            <div
+              ref={previewRef}
+              className="markdown-preview"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+
+            <div className="editor-footer">
+              <span>
+                {c.readingTime.replace("{mins}", String(stats.readingTimeMinutes))}
+              </span>
+              <span>{c.html5Compat}</span>
+            </div>
+          </section>
+        </div>
       </div>
 
       {/* Documentation & Cheatsheet Section */}

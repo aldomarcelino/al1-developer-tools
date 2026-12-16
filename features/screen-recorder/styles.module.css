@@ -562,7 +562,7 @@
 
 .recordButtonStart {
   background-color: var(--green);
-  color: #ffffff;
+  color: var(--white);
   box-shadow: none;
 }
 
@@ -616,7 +616,7 @@
   font-weight: 600;
   cursor: pointer;
   background: var(--error);
-  color: #ffffff;
+  color: var(--white);
   border: none;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--error) 25%, transparent);
   transition: all 0.18s ease;
@@ -680,7 +680,7 @@
   left: 14px;
   background: color-mix(in srgb, var(--ink) 65%, transparent);
   backdrop-filter: blur(8px);
-  color: #ffffff;
+  color: var(--white);
   font-size: 12px;
   font-weight: 600;
   display: flex;
@@ -688,7 +688,7 @@
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, #ffffff 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 15%, transparent);
 }
 
 .liveDot {
@@ -807,7 +807,7 @@
 
 .downloadButton {
   background-color: var(--green);
-  color: #ffffff;
+  color: var(--white);
   min-height: 42px;
   padding: 10px 24px;
   font-size: 13px;

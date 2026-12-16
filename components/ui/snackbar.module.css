@@ -9,6 +9,18 @@
   pointer-events: none;
 }
 
+@media (max-width: 640px) {
+  :global(html:has(.mobile-bottom-nav)) .region {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 960px) {
+  :global(html:has([data-mobile-sticky-summary="true"])) .region {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .inlineRegion {
   position: sticky;
   top: 0;

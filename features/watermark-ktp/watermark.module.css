@@ -7,7 +7,7 @@
 
 @media (min-width: 768px) {
   .shell {
-    min-height: calc(100vh - 96px);
+    min-height: calc(100dvh - 96px);
   }
   .emptyStage {
     min-height: calc(100dvh - 185px);
@@ -290,7 +290,9 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
 }
 
 .presetBtn:hover {
@@ -606,7 +608,12 @@
 
   .previewWorkspace {
     order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 10;
     block-size: auto;
+    background: var(--surface-inset, var(--surface));
+    border-bottom: 1px solid var(--border);
   }
 
   .canvasStageWrapper {
@@ -614,8 +621,8 @@
   }
 
   .canvasStage {
-    min-block-size: 300px;
-    max-block-size: 56dvh;
+    min-block-size: 240px;
+    max-block-size: 46dvh;
   }
 
   .configSidebar {
@@ -643,7 +650,8 @@
   }
 
   .canvasStage {
-    min-block-size: 240px;
+    min-block-size: 190px;
+    max-block-size: 38dvh;
     padding: 6px;
   }
 }

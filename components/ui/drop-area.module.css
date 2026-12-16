@@ -108,7 +108,7 @@
   height: 8px;
   border-radius: 2px;
   border: 1.5px solid var(--ink);
-  background: #ffffff;
+  background: var(--white);
   transition:
     background-color 160ms ease,
     transform 160ms ease;
@@ -600,8 +600,11 @@
   .actions {
     width: 100%;
   }
+  .actions :global(.action-button) {
+    min-height: 44px;
+  }
   .stacked {
-    padding: 36px 18px 28px;
+    padding: 28px 18px 24px;
   }
   .stacked .intro {
     flex-basis: auto;

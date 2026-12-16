@@ -803,7 +803,7 @@
   position: relative;
   width: 100%;
   margin-inline: auto;
-  background: white;
+  background: var(--white);
   border-radius: 4px;
   box-shadow: var(--shadow-lg);
 }
@@ -858,7 +858,7 @@
   width: 15px;
   height: 15px;
   padding: 0;
-  border: 2px solid white;
+  border: 2px solid var(--white);
   border-radius: 50%;
   background: var(--palette-lilac);
   pointer-events: auto;

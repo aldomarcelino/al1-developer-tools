@@ -57,7 +57,7 @@
 
 .themeGithub .sheetBody :global(h1),
 .themeGithub .sheetBody :global(h2) {
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, #ffffff);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, var(--white));
   padding-bottom: 0.3em;
   color: var(--ink);
 }
@@ -166,7 +166,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.88em;
   padding: 0.15em 0.35em;
-  background: color-mix(in srgb, var(--ink) 7%, #ffffff);
+  background: color-mix(in srgb, var(--ink) 7%, var(--white));
   border-radius: 4px;
   color: var(--ink);
 }
@@ -175,7 +175,7 @@
   margin: 1.2em 0;
   border-radius: 8px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--white);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
@@ -189,8 +189,8 @@
   font-size: 10px;
   font-family: ui-monospace, monospace;
   text-transform: uppercase;
-  color: color-mix(in srgb, #ffffff 70%, var(--ink));
-  border-bottom: 1px solid color-mix(in srgb, #ffffff 16%, var(--ink));
+  color: color-mix(in srgb, var(--white) 70%, var(--ink));
+  border-bottom: 1px solid color-mix(in srgb, var(--white) 16%, var(--ink));
 }
 
 .sheetBody :global(.md-code-block) {
@@ -200,7 +200,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85em;
   line-height: 1.5;
-  color: color-mix(in srgb, #ffffff 94%, var(--ink));
+  color: color-mix(in srgb, var(--white) 94%, var(--ink));
   background: transparent;
 }
 
@@ -214,7 +214,7 @@
   margin: 1.2em 0;
   padding: 8px 16px;
   border-left: 4px solid var(--ink);
-  background: color-mix(in srgb, var(--ink) 5%, #ffffff);
+  background: color-mix(in srgb, var(--ink) 5%, var(--white));
   color: var(--ink);
   border-radius: 0 6px 6px 0;
 }
@@ -252,7 +252,7 @@
 }
 
 .sheetBody :global(th) {
-  background: color-mix(in srgb, var(--ink) 6%, #ffffff);
+  background: color-mix(in srgb, var(--ink) 6%, var(--white));
   font-weight: 600;
 }
 
@@ -281,8 +281,8 @@
 }
 
 .sheetBody :global(.md-alert-note) {
-  background: color-mix(in srgb, var(--ink) 5%, #ffffff);
-  border-color: color-mix(in srgb, var(--ink) 16%, #ffffff);
+  background: color-mix(in srgb, var(--ink) 5%, var(--white));
+  border-color: color-mix(in srgb, var(--ink) 16%, var(--white));
   color: var(--ink);
 }
 
@@ -299,8 +299,8 @@
 }
 
 .sheetBody :global(.md-alert-important) {
-  background: color-mix(in srgb, var(--ink) 5%, #ffffff);
-  border-color: color-mix(in srgb, var(--ink) 16%, #ffffff);
+  background: color-mix(in srgb, var(--ink) 5%, var(--white));
+  border-color: color-mix(in srgb, var(--ink) 16%, var(--white));
   color: var(--ink);
 }
 
@@ -640,7 +640,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
   transform-origin: top left;
   box-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 8%, transparent);
@@ -712,7 +712,7 @@
   accent-color: var(--ink);
 }
 .sheetBody :global(.md-task-done) {
-  color: color-mix(in srgb, var(--ink) 55%, #ffffff);
+  color: color-mix(in srgb, var(--ink) 55%, var(--white));
 }
 .sheetBody :global(.md-table-wrapper) {
   overflow: hidden;

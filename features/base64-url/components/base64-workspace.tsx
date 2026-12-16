@@ -132,7 +132,11 @@ export function Base64Workspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="base64-url" title="Base64 & URL" icon={<Binary size={24} />} />
+      <ToolHeader
+        toolSlug="base64-url"
+        title="Base64 & URL"
+        icon={<Binary size={24} />}
+      />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -171,11 +175,7 @@ export function Base64Workspace() {
             options={[...c.formatOptions]}
           />
 
-          <ActionButton
-            variant="secondary"
-            onClick={handleSwap}
-            title={c.swapTitle}
-          >
+          <ActionButton variant="secondary" onClick={handleSwap} title={c.swapTitle}>
             <ArrowLeftRight size={14} />
             {c.swap}
           </ActionButton>
@@ -255,7 +255,7 @@ export function Base64Workspace() {
       </div>
 
       {/* Dual Editor Panes */}
-      <div className="editor-layout" style={{ minHeight: "480px", height: "520px" }}>
+      <div className="editor-layout" data-editor-size="md">
         {/* Left Pane: Input */}
         <section
           className={`editor-pane ${mobileTab === "input" ? "mobile-active" : ""}`}
@@ -323,9 +323,7 @@ export function Base64Workspace() {
             <span>
               <span className="pane-dot green" />
               {c.outputHeader}{" "}
-              <small>
-                {direction === "encode" ? mode.toUpperCase() : c.decodedText}
-              </small>
+              <small>{direction === "encode" ? mode.toUpperCase() : c.decodedText}</small>
             </span>
             <div className="editor-actions">
               <ActionButton

@@ -327,7 +327,7 @@
   margin-inline: auto;
   border: 1px solid var(--outline);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--white);
   box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
@@ -442,8 +442,23 @@
     padding: 12px 14px;
   }
 
+  .lineGutter,
+  .codeArea {
+    line-height: 24px;
+  }
+
+  .lineGutter {
+    font-size: 12px;
+  }
+
+  .codeArea {
+    font-size: 16px;
+  }
+
   .snippetBar {
     padding: 8px 14px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
   }
 
   .compileActions {

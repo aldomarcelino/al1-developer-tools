@@ -43,7 +43,7 @@
   :global(.maker-intro h1 span):where(.scope, .scope *) {
     -webkit-text-stroke-color: light-dark(
       var(--ink),
-      color-mix(in srgb, var(--palette-green) 24%, #ffffff)
+      color-mix(in srgb, var(--palette-green) 24%, var(--white))
     );
   }
 }
@@ -307,7 +307,7 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius-button);
   padding: 5px 8px;
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--ink);
 }
 :global(.ticket-front > .ticket-intro):where(.scope, .scope *) {
@@ -410,13 +410,13 @@
 }
 :global(.ticket-stub > div > span):where(.scope, .scope *) {
   display: block;
-  font: 8px/1.7 var(--font-code);
+  font: 10.5px/1.6 var(--font-code);
   color: var(--ink);
   letter-spacing: 1px;
 }
 :global(.ticket-stub > div > span:last-child):where(.scope, .scope *) {
   margin-top: 5px;
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 0;
 }
 :global(.ticket-barcode):where(.scope, .scope *) {
@@ -570,7 +570,7 @@
   background: linear-gradient(
     100deg,
     transparent 10%,
-    color-mix(in srgb, #ffffff 48%, transparent) 50%,
+    color-mix(in srgb, var(--white) 48%, transparent) 50%,
     transparent 90%
   );
   transform: translateX(-110%);

@@ -1417,6 +1417,40 @@ textarea.notesTextarea {
   .actionLabel {
     display: none;
   }
+
+  .iconBtn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .monthCell {
+    min-height: 68px;
+    padding: 5px 4px;
+  }
+
+  .monthHeadCell {
+    padding: 8px 4px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .agendaCheckBtn {
+    min-width: 38px;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .blockCompleteBtn {
+    position: relative;
+  }
+
+  .blockCompleteBtn::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
 }
 
 /* Compact Empty State */

@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionButton } from "@/components/ui/action-button";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -105,7 +106,7 @@ export function PlannerStudioModal({
       return;
     }
     win.document.write(
-      `<!doctype html><html><head><title>${prefs.title || "Ramupod Planner"}</title><style>@page{margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#ffffff}svg{max-width:100vw;max-height:100vh;height:auto}</style></head><body>${svgMarkup}<script>window.onload=()=>{window.print();}</script></body></html>`
+      `<!doctype html><html><head><title>${prefs.title || "Ramupod Planner"}</title><style>@page{margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:${BRAND_COLORS.white}}svg{max-width:100vw;max-height:100vh;height:auto}</style></head><body>${svgMarkup}<script>window.onload=()=>{window.print();}</script></body></html>`
     );
     win.document.close();
   };

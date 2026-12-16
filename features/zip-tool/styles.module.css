@@ -239,4 +239,18 @@
   .renameFields {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .entries li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .entries li > button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }

@@ -1,6 +1,6 @@
 import { memo, useId } from "react";
 import { brandMark } from "@/config/brand";
-import { BRAND_COLORS } from "@/lib/brand-colors";
+import { BRAND_COLORS, MASCOT_PALETTE } from "@/lib/brand-colors";
 import type { MascotId } from "./types";
 import styles from "./mascots.module.css";
 
@@ -15,10 +15,10 @@ interface MascotRendererProps {
  * dress shoes, `CV` clipboard, and overhead pull-up hanging arms.
  */
 function EmeraldAthleteRig() {
-  const blazerFill = "#2c3648";
-  const lapelFill = "#222a38";
-  const trousersFill = "#35383d";
-  const clipboardFill = "#c8cac4";
+  const blazerFill = MASCOT_PALETTE.blazerFill;
+  const lapelFill = MASCOT_PALETTE.lapelFill;
+  const trousersFill = MASCOT_PALETTE.trousersFill;
+  const clipboardFill = MASCOT_PALETTE.clipboardFill;
 
   return (
     <svg
@@ -97,7 +97,7 @@ function EmeraldAthleteRig() {
               <path
                 className={styles.studentDarkShell}
                 d="M50 97H63L61.5 115H51.5Z"
-                fill="#272a2e"
+                fill={MASCOT_PALETTE.charcoalFill}
                 strokeWidth="2.2"
                 strokeLinejoin="round"
               />
@@ -105,7 +105,7 @@ function EmeraldAthleteRig() {
                 <path
                   className={styles.studentDarkShell}
                   d="M51.5 113H61.5L60.5 127H52.5Z"
-                  fill="#272a2e"
+                  fill={MASCOT_PALETTE.charcoalFill}
                   strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
@@ -222,7 +222,7 @@ function EmeraldAthleteRig() {
                   width="7"
                   height="4.2"
                   rx="1.2"
-                  fill="#8c908a"
+                  fill={MASCOT_PALETTE.slateMuted}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.5"
                 />
@@ -1547,9 +1547,9 @@ function OrangeCreatorRig() {
  */
 function OwlRig() {
   const owlOrange = BRAND_COLORS.orange;
-  const owlOrangeDeep = "#e36e12";
-  const beakGold = "#ffbd38";
-  const speckleLime = "#d9e655";
+  const owlOrangeDeep = MASCOT_PALETTE.owlOrangeDeep;
+  const beakGold = MASCOT_PALETTE.beakGold;
+  const speckleLime = MASCOT_PALETTE.speckleLime;
 
   return (
     <svg
@@ -1817,7 +1817,7 @@ function OwlRig() {
               <g className={styles.mouthHappy}>
                 <path
                   d="M60.5 50.5L66 46.5L71.5 50.5L66 58Z"
-                  fill="#ff6b4a"
+                  fill={MASCOT_PALETTE.coralAccent}
                   stroke={BRAND_COLORS.ink}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
@@ -2108,13 +2108,13 @@ function OwlRig() {
  * and a `RAMU` spiral notebook.
  */
 function LimeThinkerRig() {
-  const jacketFill = "#2c2d29";
-  const varsitySleeve = "#f4f4ee";
-  const backpackFill = "#3f413c";
-  const backpackPocket = "#2e302c";
-  const pantsFill = "#3a3c37";
-  const cuffFill = "#282a26";
-  const notebookCover = "#d7d8d2";
+  const jacketFill = MASCOT_PALETTE.jacketFill;
+  const varsitySleeve = MASCOT_PALETTE.varsitySleeve;
+  const backpackFill = MASCOT_PALETTE.backpackFill;
+  const backpackPocket = MASCOT_PALETTE.backpackPocket;
+  const pantsFill = MASCOT_PALETTE.pantsFill;
+  const cuffFill = MASCOT_PALETTE.cuffFill;
+  const notebookCover = MASCOT_PALETTE.notebookCover;
 
   return (
     <svg
@@ -2927,7 +2927,7 @@ function BlackHackerRig() {
             <g className={`${styles.legLeft} ${styles.hackerLegLeftOrigin}`}>
               <path
                 d="M46 112L48 132H58L58 112Z"
-                fill="#1a1b16"
+                fill={MASCOT_PALETTE.darkInk1a}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.1"
                 strokeLinejoin="round"
@@ -2941,7 +2941,7 @@ function BlackHackerRig() {
               {/* Black Sneaker + Lime Sole & Laces */}
               <path
                 d="M43 132C41 132 39 134 39 137H59V132Z"
-                fill="#1a1b16"
+                fill={MASCOT_PALETTE.darkInk1a}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinejoin="round"
@@ -2965,7 +2965,7 @@ function BlackHackerRig() {
             <g className={`${styles.legRight} ${styles.hackerLegRightOrigin}`}>
               <path
                 d="M74 112L74 132H84L86 112Z"
-                fill="#1a1b16"
+                fill={MASCOT_PALETTE.darkInk1a}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.1"
                 strokeLinejoin="round"
@@ -2978,7 +2978,7 @@ function BlackHackerRig() {
               />
               <path
                 d="M73 132V137H93C93 134 91 132 89 132Z"
-                fill="#1a1b16"
+                fill={MASCOT_PALETTE.darkInk1a}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.9"
                 strokeLinejoin="round"
@@ -3027,7 +3027,7 @@ function BlackHackerRig() {
                 cx="31"
                 cy="99.5"
                 r="4.2"
-                fill="#23241d"
+                fill={MASCOT_PALETTE.darkInk23}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.5"
               />
@@ -3057,7 +3057,7 @@ function BlackHackerRig() {
                 cx="101"
                 cy="99.5"
                 r="4.2"
-                fill="#23241d"
+                fill={MASCOT_PALETTE.darkInk23}
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.5"
               />
@@ -3094,13 +3094,13 @@ function BlackHackerRig() {
           <path
             className={styles.hackerHoodShell}
             d="M27 65C27 30 43 16 66 16C89 16 105 30 105 65L103 107C103 114 89 117 66 117C43 117 29 114 29 107Z"
-            fill="#1e1f1a"
+            fill={MASCOT_PALETTE.darkInk1e}
             strokeWidth="2.4"
             strokeLinejoin="round"
           />
           <path
             d="M36 53C36 28 49 19 66 19C83 19 96 28 96 53C96 64 83 70 66 70C49 70 36 64 36 53Z"
-            fill="#0d0e0b"
+            fill={MASCOT_PALETTE.darkInk0d}
             stroke={BRAND_COLORS.green}
             strokeWidth="2.1"
           />
@@ -3300,7 +3300,7 @@ function BlackHackerRig() {
             />
             <path
               d="M38 111L84 114L103 110L97 115L34 116Z"
-              fill="#e4e6df"
+              fill={MASCOT_PALETTE.lightPaper}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2.1"
               strokeLinejoin="round"
@@ -3330,7 +3330,7 @@ function BlackHackerRig() {
               cx="85"
               cy="108"
               r="4"
-              fill="#23241d"
+              fill={MASCOT_PALETTE.darkInk23}
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.5"
             />
@@ -3353,7 +3353,7 @@ function BlackHackerRig() {
         <g className={styles.dangleLeftHacker}>
           <path
             d="M52 128C50 135 50 140 51 144"
-            stroke="#1a1b16"
+            stroke={MASCOT_PALETTE.darkInk1a}
             strokeWidth="6.2"
             strokeLinecap="round"
           />
@@ -3368,7 +3368,7 @@ function BlackHackerRig() {
             cy="145.5"
             rx="6.2"
             ry="3"
-            fill="#1a1b16"
+            fill={MASCOT_PALETTE.darkInk1a}
             stroke={BRAND_COLORS.ink}
             strokeWidth="1.5"
           />
@@ -3385,7 +3385,7 @@ function BlackHackerRig() {
         <g className={styles.dangleRightHacker}>
           <path
             d="M80 128C82 135 82 140 81 144"
-            stroke="#1a1b16"
+            stroke={MASCOT_PALETTE.darkInk1a}
             strokeWidth="6.2"
             strokeLinecap="round"
           />
@@ -3400,7 +3400,7 @@ function BlackHackerRig() {
             cy="145.5"
             rx="6.2"
             ry="3"
-            fill="#1a1b16"
+            fill={MASCOT_PALETTE.darkInk1a}
             stroke={BRAND_COLORS.ink}
             strokeWidth="1.5"
           />

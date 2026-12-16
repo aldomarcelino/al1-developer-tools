@@ -314,7 +314,7 @@
 }
 
 .badgeOverdue {
-  background: color-mix(in srgb, var(--palette-orange) 38%, #ffffff);
+  background: color-mix(in srgb, var(--palette-orange) 38%, var(--white));
 }
 
 .badgeClass {
@@ -326,7 +326,7 @@
 }
 
 .badgeAssignment {
-  background: color-mix(in srgb, var(--palette-orange) 22%, #ffffff);
+  background: color-mix(in srgb, var(--palette-orange) 22%, var(--white));
 }
 
 .badgeStudy {
@@ -334,7 +334,7 @@
 }
 
 .badgeReview {
-  background: color-mix(in srgb, var(--palette-green) 35%, #ffffff);
+  background: color-mix(in srgb, var(--palette-green) 35%, var(--white));
 }
 
 .rowBody {
@@ -708,13 +708,109 @@
     padding: 18px;
   }
 
+  .topBar .secondaryBtn,
+  .heroCtaGroup .primaryBtn,
+  .inlineLink {
+    min-block-size: 42px;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin-inline: -2px;
+    padding-inline: 2px;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabBtn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .focusRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px 10px;
+    padding: 12px;
+  }
+
+  .focusRow > :first-child {
+    justify-self: start;
+    align-self: center;
+  }
+
+  .focusRow .rowBody {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .focusRow .rowActions,
+  .focusRow > a.iconAction {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .classItem {
+    grid-template-columns: 5px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
+  }
+
+  .classItem .classAccent {
+    grid-row: 1 / span 2;
+  }
+
+  .classItem .classStatus {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .rowTitle {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .iconAction {
+    position: relative;
+    width: 40px;
+    height: 40px;
+  }
+
+  .iconAction::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+
   .weekStrip {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(50px, 1fr);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  .weekStrip::-webkit-scrollbar {
+    display: none;
   }
 
   .dayCell {
-    padding: 8px 2px;
+    min-height: 68px;
+    padding: 8px 6px;
+    scroll-snap-align: start;
   }
 
   .quickToolLink {

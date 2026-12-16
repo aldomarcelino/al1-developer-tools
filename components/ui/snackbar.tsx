@@ -4,6 +4,7 @@ import { CircleCheck, CircleAlert, Info, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { SnackbarMessage } from "@/hooks/use-snackbar";
+import { useI18n } from "@/lib/i18n/context";
 import styles from "./snackbar.module.css";
 
 type SnackbarProps = {
@@ -20,6 +21,7 @@ export function Snackbar({
   className = "",
   inline = false,
 }: SnackbarProps) {
+  const { t } = useI18n();
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
   // Keep the server output and the first client render identical. Portals can
@@ -58,7 +60,7 @@ export function Snackbar({
               type="button"
               className={styles.dismiss}
               onClick={onDismiss}
-              aria-label="Dismiss notification"
+              aria-label={t.common.dismissNotification}
             >
               <X size={16} aria-hidden="true" />
             </button>

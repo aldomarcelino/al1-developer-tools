@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  Link2,
-  RotateCcw,
-} from "lucide-react";
+import { Check, Copy, ExternalLink, Link2, RotateCcw } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -34,7 +28,7 @@ const emptyFields: CampaignFields = {
 };
 
 const channelPresets: {
-  id: string;
+  id: "instagram" | "newsletter" | "google" | "whatsapp";
   destination: string;
   fields: CampaignFields;
 }[] = [
@@ -84,98 +78,9 @@ const channelPresets: {
   },
 ];
 
-const copy = {
-  en: {
-    title: "UTM Link Builder",
-    presets: "Presets",
-    presetNames: {
-      instagram: "Instagram",
-      newsletter: "Newsletter",
-      google: "Google Ads",
-      whatsapp: "WhatsApp",
-    } as Record<string, string>,
-    parametersSection: "Campaign Parameters",
-    outputSection: "Generated Campaign URL",
-    destination: "Destination URL",
-    invalid: "Enter a full HTTP or HTTPS URL without login credentials.",
-    labels: {
-      source: "Source (utm_source)",
-      medium: "Medium (utm_medium)",
-      campaign: "Campaign (utm_campaign)",
-      content: "Content (optional)",
-      term: "Term (optional)",
-    },
-    placeholders: {
-      source: "instagram, google, newsletter",
-      medium: "social, cpc, email",
-      campaign: "spring-launch",
-      content: "hero-cta",
-      term: "running-shoes",
-    },
-    link: "Campaign URL",
-    outputPlaceholder: "Your tagged campaign URL will appear here...",
-    hint: "Enter a destination, source, medium, and campaign. Existing tags are kept when a field is blank.",
-    copy: "Copy link",
-    copiedBtn: "Copied",
-    copied: "Campaign link copied.",
-    failed: "Could not copy. Select and copy the URL manually.",
-    openUrl: "Open URL",
-    example: "Try example",
-    reset: "Reset",
-    resetDone: "Cleared campaign fields.",
-    readyStatus: "Campaign URL is ready ({count} active UTM tags).",
-    pendingStatus:
-      "Fill Destination URL, Source, Medium, and Campaign to generate a valid UTM link.",
-    tagsCount: "{count} tags",
-  },
-  id: {
-    title: "Pembuat Link UTM",
-    presets: "Preset",
-    presetNames: {
-      instagram: "Instagram",
-      newsletter: "Newsletter",
-      google: "Google Ads",
-      whatsapp: "WhatsApp",
-    } as Record<string, string>,
-    parametersSection: "Parameter Kampanye",
-    outputSection: "URL Kampanye",
-    destination: "URL Tujuan",
-    invalid: "Masukkan URL HTTP atau HTTPS lengkap tanpa informasi login.",
-    labels: {
-      source: "Sumber (utm_source)",
-      medium: "Medium (utm_medium)",
-      campaign: "Kampanye (utm_campaign)",
-      content: "Konten (opsional)",
-      term: "Kata kunci (opsional)",
-    },
-    placeholders: {
-      source: "instagram, google, newsletter",
-      medium: "social, cpc, email",
-      campaign: "promo-kampus",
-      content: "tombol-utama",
-      term: "kata-kunci",
-    },
-    link: "URL Kampanye",
-    outputPlaceholder: "URL kampanye dengan parameter UTM akan muncul di sini...",
-    hint: "Isi URL tujuan, sumber, medium, dan kampanye. Tag yang sudah ada dipertahankan jika kolomnya kosong.",
-    copy: "Salin link",
-    copiedBtn: "Tersalin",
-    copied: "Link kampanye disalin.",
-    failed: "Gagal menyalin. Pilih dan salin URL secara manual.",
-    openUrl: "Buka URL",
-    example: "Coba contoh",
-    reset: "Reset",
-    resetDone: "Kolom kampanye dikosongkan.",
-    readyStatus: "URL kampanye siap ({count} tag UTM aktif).",
-    pendingStatus:
-      "Isi URL tujuan, Sumber, Medium, dan Kampanye untuk menghasilkan link UTM.",
-    tagsCount: "{count} tag",
-  },
-};
-
 export function UtmWorkspace() {
-  const { locale } = useI18n();
-  const labels = copy[locale];
+  const { t } = useI18n();
+  const labels = t.utmLinkBuilder;
   const [destination, setDestination] = useState("");
   const [fields, setFields] = useState(emptyFields);
   const [copied, setCopied] = useState(false);
@@ -248,10 +153,7 @@ export function UtmWorkspace() {
         </div>
 
         <div className="toolbar-group">
-          <ActionButton
-            size="sm"
-            onClick={() => applyPreset(channelPresets[0])}
-          >
+          <ActionButton size="sm" onClick={() => applyPreset(channelPresets[0])}>
             <Link2 size={14} aria-hidden="true" />
             {labels.example}
           </ActionButton>

@@ -31,7 +31,11 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-import { PAPER_PRESETS, computePrintSheetPlan, renderPrintSheetPageCanvas } from "../lib/print-layout";
+import {
+  PAPER_PRESETS,
+  computePrintSheetPlan,
+  renderPrintSheetPageCanvas,
+} from "../lib/print-layout";
 import { renderPasFoto } from "../lib/renderer";
 import {
   computeSmartFitTransform,
@@ -75,10 +79,7 @@ interface StudioEditorProps {
   onChangePreset: (id: PhotoSizePresetId) => void;
   onChangeCustomDim: (dim: { width: number; height: number; unit: SizeUnit }) => void;
   onChangeDpi: (dpi: number) => void;
-  onUpdatePortrait: (
-    id: string,
-    updater: (p: LoadedPortrait) => LoadedPortrait
-  ) => void;
+  onUpdatePortrait: (id: string, updater: (p: LoadedPortrait) => LoadedPortrait) => void;
   onUpdatePrintConfig: (patch: Partial<PrintSheetConfig>) => void;
   onBackToUpload: () => void;
   onGoToExport: () => void;
@@ -234,7 +235,11 @@ export function StudioEditor({
   };
 
   const handleUndo = () => {
-    if (activeTool === "refine" && activePortrait.maskCanvas && activePortrait.maskHistory.length > 0) {
+    if (
+      activeTool === "refine" &&
+      activePortrait.maskCanvas &&
+      activePortrait.maskHistory.length > 0
+    ) {
       onUpdatePortrait(activePortrait.id, (p) => {
         if (!p.maskCanvas || p.maskHistory.length === 0) return p;
         const ctx = p.maskCanvas.getContext("2d")!;
@@ -264,7 +269,11 @@ export function StudioEditor({
   };
 
   const handleRedo = () => {
-    if (activeTool === "refine" && activePortrait.maskCanvas && activePortrait.maskFuture.length > 0) {
+    if (
+      activeTool === "refine" &&
+      activePortrait.maskCanvas &&
+      activePortrait.maskFuture.length > 0
+    ) {
       onUpdatePortrait(activePortrait.id, (p) => {
         if (!p.maskCanvas || p.maskFuture.length === 0) return p;
         const ctx = p.maskCanvas.getContext("2d")!;
@@ -375,13 +384,9 @@ export function StudioEditor({
       activePortrait.transform.baseRotation + activePortrait.transform.straighten;
     const rotNorm = ((activePortrait.transform.baseRotation % 360) + 360) % 360;
     const effSrcW =
-      rotNorm === 90 || rotNorm === 270
-        ? activePortrait.height
-        : activePortrait.width;
+      rotNorm === 90 || rotNorm === 270 ? activePortrait.height : activePortrait.width;
     const effSrcH =
-      rotNorm === 90 || rotNorm === 270
-        ? activePortrait.width
-        : activePortrait.height;
+      rotNorm === 90 || rotNorm === 270 ? activePortrait.width : activePortrait.height;
 
     const coverScale =
       Math.max(widthPx / effSrcW, heightPx / effSrcH) * activePortrait.transform.zoom;
@@ -529,10 +534,20 @@ export function StudioEditor({
         </div>
 
         <div className={styles.toolGroup}>
-          <ActionButton size="sm" variant="secondary" disabled={!canUndo} onClick={handleUndo}>
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            disabled={!canUndo}
+            onClick={handleUndo}
+          >
             <Undo2 size={13} /> {c.undo}
           </ActionButton>
-          <ActionButton size="sm" variant="secondary" disabled={!canRedo} onClick={handleRedo}>
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            disabled={!canRedo}
+            onClick={handleRedo}
+          >
             <Redo2 size={13} /> {c.redo}
           </ActionButton>
           <ActionButton size="sm" variant="secondary" onClick={handleReset}>
@@ -624,17 +639,27 @@ export function StudioEditor({
                       minWidth: 185,
                     }}
                   >
-                    {(c.guideLabels as [keyof CompositionGuides, string][]).map(([key, label]) => (
-                      <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}>
-                        <Checkbox
-                          checked={guides[key]}
-                          onChange={(e) =>
-                            setGuides((g) => ({ ...g, [key]: e.target.checked }))
-                          }
-                        />
-                        {label}
-                      </label>
-                    ))}
+                    {(c.guideLabels as [keyof CompositionGuides, string][]).map(
+                      ([key, label]) => (
+                        <label
+                          key={key}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 8,
+                            fontSize: 12,
+                          }}
+                        >
+                          <Checkbox
+                            checked={guides[key]}
+                            onChange={(e) =>
+                              setGuides((g) => ({ ...g, [key]: e.target.checked }))
+                            }
+                          />
+                          {label}
+                        </label>
+                      )
+                    )}
                   </div>
                 )}
               </div>
@@ -667,16 +692,50 @@ export function StudioEditor({
                   aria-hidden="true"
                 >
                   {guides.centerLine && (
-                    <line x1="50" y1="0" x2="50" y2="100" stroke="var(--palette-lime)" strokeWidth="0.6" strokeDasharray="2 2" />
+                    <line
+                      x1="50"
+                      y1="0"
+                      x2="50"
+                      y2="100"
+                      stroke="var(--palette-lime)"
+                      strokeWidth="0.6"
+                      strokeDasharray="2 2"
+                    />
                   )}
                   {guides.eyeLevel && (
-                    <line x1="0" y1="42" x2="100" y2="42" stroke="var(--palette-green)" strokeWidth="0.6" strokeDasharray="3 2" />
+                    <line
+                      x1="0"
+                      y1="42"
+                      x2="100"
+                      y2="42"
+                      stroke="var(--palette-green)"
+                      strokeWidth="0.6"
+                      strokeDasharray="3 2"
+                    />
                   )}
                   {guides.headBoundary && (
-                    <ellipse cx="50" cy="40" rx="22" ry="26" fill="none" stroke={BRAND_COLORS.surface} strokeWidth="0.6" strokeDasharray="2 2" opacity="0.8" />
+                    <ellipse
+                      cx="50"
+                      cy="40"
+                      rx="22"
+                      ry="26"
+                      fill="none"
+                      stroke={BRAND_COLORS.surface}
+                      strokeWidth="0.6"
+                      strokeDasharray="2 2"
+                      opacity="0.8"
+                    />
                   )}
                   {guides.shoulderLine && (
-                    <line x1="0" y1="74" x2="100" y2="74" stroke="var(--palette-orange)" strokeWidth="0.6" strokeDasharray="3 2" />
+                    <line
+                      x1="0"
+                      y1="74"
+                      x2="100"
+                      y2="74"
+                      stroke="var(--palette-orange)"
+                      strokeWidth="0.6"
+                      strokeDasharray="3 2"
+                    />
                   )}
                   {guides.ruleOfThirds && (
                     <g stroke={BRAND_COLORS.surface} strokeWidth="0.4" opacity="0.55">
@@ -687,7 +746,16 @@ export function StudioEditor({
                     </g>
                   )}
                   {guides.safeArea && (
-                    <rect x="6" y="6" width="88" height="88" fill="none" stroke="var(--error)" strokeWidth="0.7" strokeDasharray="2 2" />
+                    <rect
+                      x="6"
+                      y="6"
+                      width="88"
+                      height="88"
+                      fill="none"
+                      stroke="var(--error)"
+                      strokeWidth="0.7"
+                      strokeDasharray="2 2"
+                    />
                   )}
                 </svg>
               )}
@@ -723,10 +791,7 @@ export function StudioEditor({
           {/* Photo Quality Assistant */}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {qualityChecks.map((qc) => (
-              <Alert
-                key={qc.id}
-                variant={qc.status === "ok" ? "success" : "warning"}
-              >
+              <Alert key={qc.id} variant={qc.status === "ok" ? "success" : "warning"}>
                 {qc.message}{" "}
                 <em style={{ opacity: 0.75 }}>
                   ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
@@ -845,7 +910,9 @@ export function StudioEditor({
                   max={1200}
                   value={dpi}
                   onChange={(e) =>
-                    onChangeDpi(Math.max(72, Math.min(1200, Number(e.target.value) || 300)))
+                    onChangeDpi(
+                      Math.max(72, Math.min(1200, Number(e.target.value) || 300))
+                    )
                   }
                 />
               </div>
@@ -873,7 +940,10 @@ export function StudioEditor({
                   {c.removingBg.replace("{pct}", String(segmentingPct))}
                 </Alert>
               ) : (
-                <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
+                <ActionButton
+                  variant="primary"
+                  onClick={() => void handleRemoveBackground()}
+                >
                   <Eraser size={15} />
                   {activePortrait.maskCanvas ? c.reprocessBg : c.autoRemoveBg}
                 </ActionButton>
@@ -907,11 +977,12 @@ export function StudioEditor({
                     aria-label={c.transparentAria}
                     title={c.transparentTitle}
                     className={`${styles.swatchBtn} ${
-                      activePortrait.bgPreset === "transparent" ? styles.swatchBtnActive : ""
+                      activePortrait.bgPreset === "transparent"
+                        ? styles.swatchBtnActive
+                        : ""
                     }`}
                     style={{
-                      background:
-                        "repeating-conic-gradient(#bcbcbc 0% 25%, #ffffff 0% 50%) 50% / 10px 10px",
+                      background: `repeating-conic-gradient(${BRAND_COLORS.mutedDark} 0% 25%, ${BRAND_COLORS.white} 0% 50%) 50% / 10px 10px`,
                     }}
                     onClick={() => void selectBgPreset("transparent")}
                   />
@@ -920,7 +991,13 @@ export function StudioEditor({
                     aria-label={c.customColorAria}
                     value={activePortrait.customBgHex}
                     onChange={(e) => void selectBgPreset("custom", e.target.value)}
-                    style={{ width: 32, height: 32, border: "none", background: "none", cursor: "pointer" }}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      border: "none",
+                      background: "none",
+                      cursor: "pointer",
+                    }}
                   />
                 </div>
               </div>
@@ -990,7 +1067,9 @@ export function StudioEditor({
                         ...p,
                         transform: {
                           ...p.transform,
-                          zoom: Math.max(50, Math.min(300, Number(e.target.value) || 100)) / 100,
+                          zoom:
+                            Math.max(50, Math.min(300, Number(e.target.value) || 100)) /
+                            100,
                         },
                       }))
                     }
@@ -1098,7 +1177,10 @@ export function StudioEditor({
               {!activePortrait.maskCanvas ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <p className={styles.hintText}>{c.refineNeedBg}</p>
-                  <ActionButton variant="primary" onClick={() => void handleRemoveBackground()}>
+                  <ActionButton
+                    variant="primary"
+                    onClick={() => void handleRemoveBackground()}
+                  >
                     <Eraser size={14} /> {c.removeBgBtn}
                   </ActionButton>
                 </div>
@@ -1147,7 +1229,15 @@ export function StudioEditor({
                     />
                   </div>
 
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700 }}>
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
                     <Checkbox
                       checked={inspectMask}
                       onChange={(e) => setInspectMask(e.target.checked)}
@@ -1253,8 +1343,13 @@ export function StudioEditor({
                         max={40}
                         value={currentQty}
                         onChange={(e) => {
-                          const qty = Math.max(0, Math.min(40, Number(e.target.value) || 0));
-                          const others = printConfig.items.filter((i) => i.presetId !== pid);
+                          const qty = Math.max(
+                            0,
+                            Math.min(40, Number(e.target.value) || 0)
+                          );
+                          const others = printConfig.items.filter(
+                            (i) => i.presetId !== pid
+                          );
                           onUpdatePrintConfig({
                             items: [...others, { presetId: pid, quantity: qty }],
                           });
@@ -1265,21 +1360,45 @@ export function StudioEditor({
                 })}
               </div>
 
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
                 <Checkbox
                   checked={printConfig.cutGuides}
                   onChange={(e) => onUpdatePrintConfig({ cutGuides: e.target.checked })}
                 />
                 {c.cutGuides}
               </label>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
                 <Checkbox
                   checked={printConfig.cropMarks}
                   onChange={(e) => onUpdatePrintConfig({ cropMarks: e.target.checked })}
                 />
                 {c.cropMarks}
               </label>
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600 }}>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
                 <Checkbox
                   checked={printConfig.allowRotatePacking}
                   onChange={(e) =>
@@ -1316,16 +1435,39 @@ export function StudioEditor({
 
       {/* Fullscreen Preview */}
       {fullscreen && (
-        <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={c.fullscreenDialogAria}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: "92vw", maxHeight: "92vh" }}>
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label={c.fullscreenDialogAria}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              maxWidth: "92vw",
+              maxHeight: "92vh",
+            }}
+          >
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <ActionButton size="sm" variant="secondary" onClick={() => setFullscreen(false)}>
+              <ActionButton
+                size="sm"
+                variant="secondary"
+                onClick={() => setFullscreen(false)}
+              >
                 <X size={15} /> {c.close}
               </ActionButton>
             </div>
             <canvas
               ref={fullscreenCanvasRef}
-              style={{ maxWidth: "100%", maxHeight: "82vh", width: "auto", height: "auto", borderRadius: 8 }}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "82vh",
+                width: "auto",
+                height: "auto",
+                borderRadius: 8,
+              }}
             />
           </div>
         </div>

@@ -800,6 +800,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/#principles" onClick={closeMenu}>
               <span className="nav-link-label">{t.nav.ourApproach}</span>
             </Link>
+            <Link
+              href="/settings"
+              onClick={closeMenu}
+              aria-current={path === "/settings" ? "page" : undefined}
+            >
+              <span className="nav-link-label">{t.nav.settings}</span>
+            </Link>
           </div>
           <div className="tool-menu-content">
             <h2 id="tool-menu-title" className="tool-menu-label">

@@ -11,7 +11,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -45,6 +45,12 @@ export function DiffWorkspace() {
   const [screen, setScreen] = useState<"input" | "diff">("input");
   const [mode, setMode] = useState<"text" | "json">("text");
   const [view, setView] = useState<"split" | "unified">("split");
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 720px)").matches) {
+      setView("unified");
+    }
+  }, []);
   const [original, setOriginal] = useState(sampleOriginalText);
   const [modified, setModified] = useState(sampleModifiedText);
   const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
@@ -171,7 +177,11 @@ export function DiffWorkspace() {
       />
 
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="diff-viewer" title="Text & JSON Diff Viewer" icon={<FileDiff size={24} />} />
+      <ToolHeader
+        toolSlug="diff-viewer"
+        title="Text & JSON Diff Viewer"
+        icon={<FileDiff size={24} />}
+      />
 
       {/* Unified Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -191,11 +201,7 @@ export function DiffWorkspace() {
                 <Play size={14} />
                 {c.compareBtn.replace("{n}", String(stats.totalChanges))}
               </ActionButton>
-              <ActionButton
-                variant="secondary"
-                onClick={handleSwap}
-                title={c.swapTitle}
-              >
+              <ActionButton variant="secondary" onClick={handleSwap} title={c.swapTitle}>
                 <ArrowLeftRight size={14} />
                 {c.swap}
               </ActionButton>
@@ -231,11 +237,7 @@ export function DiffWorkspace() {
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 {copied ? c.copied : c.copyDiff}
               </ActionButton>
-              <ActionButton
-                variant="secondary"
-                onClick={handleSwap}
-                title={c.swapTitle}
-              >
+              <ActionButton variant="secondary" onClick={handleSwap} title={c.swapTitle}>
                 <ArrowLeftRight size={14} />
                 {c.swap}
               </ActionButton>
@@ -324,7 +326,7 @@ export function DiffWorkspace() {
           </div>
 
           {/* Dual Input Editor Panes */}
-          <div className="editor-layout" style={{ minHeight: "640px", height: "700px" }}>
+          <div className="editor-layout diff-input-editor">
             {/* Original Input */}
             <section
               className={`editor-pane ${mobileTab === "original" ? "mobile-active" : ""}`}
@@ -428,9 +430,7 @@ export function DiffWorkspace() {
           <div className="diff-container-header">
             <div className="diff-header-side">
               <span className="pane-dot green" />
-              <span>
-                {view === "split" ? c.splitTitle : c.unifiedTitle}
-              </span>
+              <span>{view === "split" ? c.splitTitle : c.unifiedTitle}</span>
             </div>
             <div className="diff-stats-pills">
               <span>

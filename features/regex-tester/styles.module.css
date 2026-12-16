@@ -433,6 +433,9 @@
     padding: 6px 12px;
     gap: 8px;
   }
+  :global(.regex-hero-input):where(.scope, .scope *) {
+    font-size: 16px;
+  }
   :global(.regex-flags-pillbar):where(.scope, .scope *) {
     width: 100%;
     padding-left: 0;
@@ -440,6 +443,15 @@
     border-left: none;
     border-top: 1px solid var(--border);
     justify-content: flex-end;
+  }
+  :global(.regex-flag-pill):where(.scope, .scope *) {
+    width: 36px;
+    height: 36px;
+  }
+  :global(.regex-token-btn):where(.scope, .scope *) {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
   }
   :global(.regex-matches-grid):where(.scope, .scope *) {
     grid-template-columns: 1fr;

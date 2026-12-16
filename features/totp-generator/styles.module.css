@@ -289,7 +289,7 @@
   padding: 6px 12px;
   border-radius: var(--radius-button);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--white);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.04em;
@@ -322,7 +322,7 @@
 }
 
 .ringTrack {
-  fill: color-mix(in srgb, #ffffff 42%, transparent);
+  fill: color-mix(in srgb, var(--white) 42%, transparent);
   stroke: color-mix(in srgb, var(--ink) 18%, transparent);
   stroke-width: 3.5;
 }
@@ -354,7 +354,7 @@
   width: 100%;
   padding: 14px 12px;
   border-radius: var(--radius-popup);
-  background: color-mix(in srgb, #ffffff 44%, transparent);
+  background: color-mix(in srgb, var(--white) 44%, transparent);
   border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
   text-align: center;
   cursor: pointer;
@@ -365,7 +365,7 @@
 }
 
 .codeButton:hover:not(:disabled) {
-  background: color-mix(in srgb, #ffffff 66%, transparent);
+  background: color-mix(in srgb, var(--white) 66%, transparent);
   border-color: var(--ink);
   transform: translateY(-1px);
 }
@@ -426,7 +426,7 @@
   padding: 6px 12px;
   border-radius: var(--radius-button);
   border: 1px solid var(--ink);
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 12px;
@@ -481,7 +481,7 @@
 }
 
 .qrFrame {
-  background: #ffffff;
+  background: var(--white);
   padding: 10px;
   border-radius: var(--radius-control);
   border: 1.5px solid var(--ink);

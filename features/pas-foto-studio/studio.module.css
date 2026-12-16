@@ -175,7 +175,8 @@
   display: inline-block;
   border-radius: 6px;
   box-shadow: var(--shadow-md);
-  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--white) 0% 50%) 50% /
+    16px 16px;
   overflow: hidden;
   max-width: 100%;
 }
@@ -218,7 +219,7 @@
   gap: 14px;
   position: sticky;
   top: 76px;
-  max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
 }
 
@@ -347,7 +348,11 @@
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--outline);
-  background: color-mix(in srgb, color-mix(in srgb, var(--error) 22%, var(--surface)) 30%, var(--surface));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--error) 22%, var(--surface)) 30%,
+    var(--surface)
+  );
   font-size: 12px;
   font-weight: 600;
   display: flex;
@@ -454,7 +459,7 @@
   }
   .studioGrid {
     grid-template-columns: 1fr;
-    padding-bottom: 74px;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   }
   .toolRail {
     display: none;
@@ -480,13 +485,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
+    min-height: 44px;
     padding: 6px 2px;
     border: none;
     border-radius: 10px;
     background: transparent;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
   }
   .mobileNavBtnActive {

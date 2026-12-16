@@ -243,11 +243,11 @@
   padding: 24px;
   width: min(100%, 172px);
   aspect-ratio: 3 / 4;
-  color: #191b17;
-  background: #fff;
-  border: 1px solid #191b17;
+  color: var(--paper-ink);
+  background: var(--white);
+  border: 1px solid var(--paper-ink);
   border-radius: 10px;
-  box-shadow: 7px 7px 0 #191b17;
+  box-shadow: 7px 7px 0 var(--paper-ink);
   rotate: -7deg;
 }
 
@@ -258,18 +258,18 @@
 .heroPaper i {
   height: 5px;
   border-radius: 2px;
-  background: #e1e4da;
+  background: var(--paper-rule);
 }
 
 .heroPaper i:first-of-type {
   width: 60%;
-  background: #191b17;
+  background: var(--paper-ink);
 }
 
 .heroPaper i:last-of-type {
   width: 38%;
   margin-top: 6px;
-  background: #92978a;
+  background: var(--paper-muted);
 }
 
 .row,
@@ -427,7 +427,8 @@
   box-sizing: border-box;
   padding: clamp(18px, 4vw, var(--paper-margin));
   overflow-wrap: anywhere;
-  background: #fff;
+  color: var(--paper-ink);
+  background: var(--white);
   border: 1px solid var(--border);
   border-radius: 4px;
   box-shadow: var(--shadow-md);
@@ -436,7 +437,7 @@
 .paperInput,
 .paragraphInput {
   color: inherit;
-  background: #fff;
+  background: var(--white);
   font: inherit;
 }
 
@@ -507,6 +508,6 @@
     padding: 0;
     min-height: 0;
     max-width: none;
-    background: white;
+    background: var(--white);
   }
 }

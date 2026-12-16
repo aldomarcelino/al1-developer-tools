@@ -84,12 +84,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
     const previousFocus = document.activeElement;
     dialog.showModal();
     inputRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     return () => {
       dialog.close();
-      document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement)
         previousFocus.focus({ preventScroll: true });
     };
@@ -114,10 +111,7 @@ export function SearchModal({ onClose }: SearchModalProps) {
   };
 
   const handleResultsKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (
-      !["ArrowDown", "ArrowUp"].includes(event.key) ||
-      event.nativeEvent.isComposing
-    )
+    if (!["ArrowDown", "ArrowUp"].includes(event.key) || event.nativeEvent.isComposing)
       return;
     const links = Array.from(event.currentTarget.querySelectorAll("a"));
     const index = links.findIndex((link) => link === event.target);
@@ -209,31 +203,33 @@ export function SearchModal({ onClose }: SearchModalProps) {
                         <Star size={12} aria-hidden="true" />
                         {t.nav.favorites}
                       </div>
-                      {favoriteTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
-                        <Link
-                          key={`fav-${tool.slug}`}
-                          href={`/tools/${tool.slug}`}
-                          className="search-result-item"
-                          prefetch={false}
-                          onNavigate={onClose}
-                        >
-                          <div className="search-result-icon" aria-hidden="true">
-                            <ToolIcon name={tool.icon} size={18} />
-                          </div>
-                          <div className="search-result-body">
-                            <div className="search-result-title-row">
-                              <span className="search-result-name">{tool.name}</span>
-                              <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category, locale)}
-                              </span>
+                      {favoriteTools
+                        .map((tool) => toolCopy(tool, locale))
+                        .map((tool) => (
+                          <Link
+                            key={`fav-${tool.slug}`}
+                            href={`/tools/${tool.slug}`}
+                            className="search-result-item"
+                            prefetch={false}
+                            onNavigate={onClose}
+                          >
+                            <div className="search-result-icon" aria-hidden="true">
+                              <ToolIcon name={tool.icon} size={18} />
                             </div>
-                            <p className="search-result-desc">{tool.description}</p>
-                          </div>
-                          <div className="search-result-action" aria-hidden="true">
-                            <ArrowRight size={14} className="search-result-arrow" />
-                          </div>
-                        </Link>
-                      ))}
+                            <div className="search-result-body">
+                              <div className="search-result-title-row">
+                                <span className="search-result-name">{tool.name}</span>
+                                <span className="search-result-cat">
+                                  {toolCategoryLabel(tool.category, locale)}
+                                </span>
+                              </div>
+                              <p className="search-result-desc">{tool.description}</p>
+                            </div>
+                            <div className="search-result-action" aria-hidden="true">
+                              <ArrowRight size={14} className="search-result-arrow" />
+                            </div>
+                          </Link>
+                        ))}
                     </div>
                   )}
 
@@ -243,31 +239,33 @@ export function SearchModal({ onClose }: SearchModalProps) {
                         <Clock size={12} aria-hidden="true" />
                         {t.nav.recentlyUsed}
                       </div>
-                      {recentTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
-                        <Link
-                          key={`recent-${tool.slug}`}
-                          href={`/tools/${tool.slug}`}
-                          className="search-result-item"
-                          prefetch={false}
-                          onNavigate={onClose}
-                        >
-                          <div className="search-result-icon" aria-hidden="true">
-                            <ToolIcon name={tool.icon} size={18} />
-                          </div>
-                          <div className="search-result-body">
-                            <div className="search-result-title-row">
-                              <span className="search-result-name">{tool.name}</span>
-                              <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category, locale)}
-                              </span>
+                      {recentTools
+                        .map((tool) => toolCopy(tool, locale))
+                        .map((tool) => (
+                          <Link
+                            key={`recent-${tool.slug}`}
+                            href={`/tools/${tool.slug}`}
+                            className="search-result-item"
+                            prefetch={false}
+                            onNavigate={onClose}
+                          >
+                            <div className="search-result-icon" aria-hidden="true">
+                              <ToolIcon name={tool.icon} size={18} />
                             </div>
-                            <p className="search-result-desc">{tool.description}</p>
-                          </div>
-                          <div className="search-result-action" aria-hidden="true">
-                            <ArrowRight size={14} className="search-result-arrow" />
-                          </div>
-                        </Link>
-                      ))}
+                            <div className="search-result-body">
+                              <div className="search-result-title-row">
+                                <span className="search-result-name">{tool.name}</span>
+                                <span className="search-result-cat">
+                                  {toolCategoryLabel(tool.category, locale)}
+                                </span>
+                              </div>
+                              <p className="search-result-desc">{tool.description}</p>
+                            </div>
+                            <div className="search-result-action" aria-hidden="true">
+                              <ArrowRight size={14} className="search-result-arrow" />
+                            </div>
+                          </Link>
+                        ))}
                     </div>
                   )}
                 </div>
@@ -287,7 +285,9 @@ export function SearchModal({ onClose }: SearchModalProps) {
                         className={`search-cat-pill ${selectedCategory === value ? "active" : ""}`}
                         onClick={() => setSelectedCategory(value)}
                       >
-                        {value === "All" ? t.nav.allCategories : toolCategoryLabel(value, locale)}
+                        {value === "All"
+                          ? t.nav.allCategories
+                          : toolCategoryLabel(value, locale)}
                       </button>
                     ))}
                   </div>
@@ -299,65 +299,70 @@ export function SearchModal({ onClose }: SearchModalProps) {
                     onKeyDown={handleResultsKeyDown}
                   >
                     {filteredTools.length > 0 ? (
-                      filteredTools.map((tool) => toolCopy(tool, locale)).map((tool) => (
-                        <Link
-                          key={tool.slug}
-                          href={`/tools/${tool.slug}`}
-                          className="search-result-item"
-                          prefetch={false}
-                          onNavigate={onClose}
-                        >
-                          <div className="search-result-icon" aria-hidden="true">
-                            <ToolIcon name={tool.icon} size={18} />
-                          </div>
-                          <div className="search-result-body">
-                            <div className="search-result-title-row">
-                              <span className="search-result-name">{tool.name}</span>
-                              {favoriteSlugs.includes(tool.slug) && (
-                                <span className="search-result-tag">
-                                  <Star
-                                    size={10}
-                                    fill="currentColor"
-                                    aria-hidden="true"
-                                  />
-                                  {t.nav.favoriteTag}
-                                </span>
-                              )}
-                              {isFeaturedTool(tool.slug) && (
-                                <span className="search-result-tag">
-                                  <span
-                                    className="search-result-tag-dot"
-                                    aria-hidden="true"
-                                  />
-                                  {t.nav.featuredTag}
-                                </span>
-                              )}
-                              <span className="search-result-cat">
-                                {toolCategoryLabel(tool.category, locale)}
-                              </span>
+                      filteredTools
+                        .map((tool) => toolCopy(tool, locale))
+                        .map((tool) => (
+                          <Link
+                            key={tool.slug}
+                            href={`/tools/${tool.slug}`}
+                            className="search-result-item"
+                            prefetch={false}
+                            onNavigate={onClose}
+                          >
+                            <div className="search-result-icon" aria-hidden="true">
+                              <ToolIcon name={tool.icon} size={18} />
                             </div>
-                            <p className="search-result-desc">
-                              {tool.status === "available"
-                                ? tool.description
-                                : t.nav.comingSoonDesc}
-                            </p>
-                            {tool.status === "available" &&
-                              tool.highlights &&
-                              tool.highlights.length > 0 && (
-                                <div className="search-result-highlights">
-                                  {tool.highlights.slice(0, 3).map((item) => (
-                                    <span key={item} className="search-result-highlight">
-                                      {item}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                          </div>
-                          <div className="search-result-action" aria-hidden="true">
-                            <ArrowRight size={14} className="search-result-arrow" />
-                          </div>
-                        </Link>
-                      ))
+                            <div className="search-result-body">
+                              <div className="search-result-title-row">
+                                <span className="search-result-name">{tool.name}</span>
+                                {favoriteSlugs.includes(tool.slug) && (
+                                  <span className="search-result-tag">
+                                    <Star
+                                      size={10}
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    />
+                                    {t.nav.favoriteTag}
+                                  </span>
+                                )}
+                                {isFeaturedTool(tool.slug) && (
+                                  <span className="search-result-tag">
+                                    <span
+                                      className="search-result-tag-dot"
+                                      aria-hidden="true"
+                                    />
+                                    {t.nav.featuredTag}
+                                  </span>
+                                )}
+                                <span className="search-result-cat">
+                                  {toolCategoryLabel(tool.category, locale)}
+                                </span>
+                              </div>
+                              <p className="search-result-desc">
+                                {tool.status === "available"
+                                  ? tool.description
+                                  : t.nav.comingSoonDesc}
+                              </p>
+                              {tool.status === "available" &&
+                                tool.highlights &&
+                                tool.highlights.length > 0 && (
+                                  <div className="search-result-highlights">
+                                    {tool.highlights.slice(0, 3).map((item) => (
+                                      <span
+                                        key={item}
+                                        className="search-result-highlight"
+                                      >
+                                        {item}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                            </div>
+                            <div className="search-result-action" aria-hidden="true">
+                              <ArrowRight size={14} className="search-result-arrow" />
+                            </div>
+                          </Link>
+                        ))
                     ) : (
                       <div className="search-empty-state">
                         <Search size={32} className="search-empty-icon" />

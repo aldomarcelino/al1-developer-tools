@@ -527,6 +527,9 @@
   background: color-mix(in srgb, var(--palette-green) 6%, transparent);
   color: var(--green-dark);
 }
+:global([data-theme="dark"] .markdown-preview .md-alert-tip):where(.scope, .scope *) {
+  color: var(--palette-green);
+}
 
 :global(.markdown-preview .md-alert-warning):where(.scope, .scope *) {
   border-color: color-mix(in srgb, var(--palette-orange) 35%, transparent);
@@ -544,6 +547,9 @@
   border-color: color-mix(in srgb, var(--error) 35%, transparent);
   background: color-mix(in srgb, var(--error) 6%, transparent);
   color: color-mix(in srgb, var(--error) 75%, var(--ink));
+}
+:global([data-theme="dark"] .markdown-preview .md-alert-caution):where(.scope, .scope *) {
+  color: color-mix(in srgb, var(--error) 75%, var(--white));
 }
 
 /* Images */
@@ -588,7 +594,7 @@
   .scope,
   .scope *
 ) {
-  background: color-mix(in srgb, #ffffff 3%, transparent);
+  background: color-mix(in srgb, var(--white) 3%, transparent);
 }
 
 /* Cheat Sheet Table in Docs */
@@ -644,12 +650,12 @@
   }
 
   :global(.markdown-filename-field):where(.scope, .scope *) {
-    inline-size: 132px;
+    inline-size: min(160px, 100%);
   }
 
   :global(.markdown-editor-layout):where(.scope, .scope *) {
-    min-height: 520px;
-    height: 560px;
+    min-height: 360px;
+    height: clamp(360px, 58dvh, 540px);
   }
 
   :global(.markdown-editor-layout .editor-pane.mobile-active):where(.scope, .scope *) {

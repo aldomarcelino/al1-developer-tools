@@ -288,109 +288,111 @@ export function measureMascotEnvironment(
     'section[aria-labelledby="home-title"]'
   );
 
-  // 1. Hero Title Parkour Ledges (Line 1 & Line 2 of `h1#home-title`)
+  // 1. Hero Title Parkour Ledges (Desktop/Tablet only so stacked mobile hero copy stays unobstructed)
   if (heroSection) {
-    const line1El = heroSection.querySelector('[data-mascot-zone="hero-title-line1"]');
-    const line2El = heroSection.querySelector('[data-mascot-zone="hero-title-line2"]');
-    const line1Rect = measureTightTextRect(line1El, originRect, "first");
-    const line2Rect = measureTightTextRect(line2El, originRect, "last");
+    if (tier !== "mobile") {
+      const line1El = heroSection.querySelector('[data-mascot-zone="hero-title-line1"]');
+      const line2El = heroSection.querySelector('[data-mascot-zone="hero-title-line2"]');
+      const line1Rect = measureTightTextRect(line1El, originRect, "first");
+      const line2Rect = measureTightTextRect(line2El, originRect, "last");
 
-    if (line1Rect && line2Rect && line1Rect.width >= 48 && line2Rect.width >= 48) {
-      const terrain1 = measureLetterTerrain(line1El, originRect, line1Rect);
-      const terrain2 = measureLetterTerrain(line2El, originRect, line2Rect);
-      const y1 =
-        terrain1[0]?.topY ?? line1Rect.top + Math.min(16, line1Rect.height * 0.23);
-      const y2 =
-        terrain2[0]?.topY ?? line2Rect.top + Math.min(16, line2Rect.height * 0.24);
-      const pad1 = Math.min(14, line1Rect.width * 0.12);
-      const pad2 = Math.min(14, line2Rect.width * 0.12);
+      if (line1Rect && line2Rect && line1Rect.width >= 48 && line2Rect.width >= 48) {
+        const terrain1 = measureLetterTerrain(line1El, originRect, line1Rect);
+        const terrain2 = measureLetterTerrain(line2El, originRect, line2Rect);
+        const y1 =
+          terrain1[0]?.topY ?? line1Rect.top + Math.min(16, line1Rect.height * 0.23);
+        const y2 =
+          terrain2[0]?.topY ?? line2Rect.top + Math.min(16, line2Rect.height * 0.24);
+        const pad1 = Math.min(14, line1Rect.width * 0.12);
+        const pad2 = Math.min(14, line2Rect.width * 0.12);
 
-      platforms.push({
-        id: "hero-title-line-1",
-        kind: "hero-title-1",
-        xMin: line1Rect.left + pad1,
-        xMax: Math.max(line1Rect.left + pad1 + 24, line1Rect.right - 8),
-        y: y1,
-        terrain: terrain1,
-        surfaceTone: "theme",
-        canSit: false,
-        canPeek: false,
-        neighbors: ["hero-title-line-2"],
-        bounds: line1Rect,
-      });
-
-      platforms.push({
-        id: "hero-title-line-2",
-        kind: "hero-title-2",
-        xMin: line2Rect.left + pad2,
-        xMax: Math.max(line2Rect.left + pad2 + 24, line2Rect.right - 4),
-        y: y2,
-        terrain: terrain2,
-        surfaceTone: "theme",
-        canSit: false,
-        canPeek: false,
-        neighbors: ["hero-title-line-1", "hero-desc-ledge"],
-        bounds: line2Rect,
-      });
-    }
-
-    // Hero description (`hero-summary`) first-line ledge for agile parkour
-    const summaryEl = heroSection.querySelector('[data-mascot-zone="hero-summary"]');
-    const summaryFirstLine = measureTightTextRect(summaryEl, originRect, "first");
-    if (summaryFirstLine && summaryFirstLine.width >= 60) {
-      platforms.push({
-        id: "hero-desc-ledge",
-        kind: "hero-desc",
-        xMin: summaryFirstLine.left + 14,
-        xMax: Math.max(summaryFirstLine.left + 44, summaryFirstLine.right - 14),
-        y: summaryFirstLine.top + 3,
-        surfaceTone: "theme",
-        canSit: false,
-        canPeek: false,
-        neighbors: ["hero-title-line-2", "hero-cta-button"],
-        bounds: summaryFirstLine,
-      });
-    }
-
-    // `Browse All Tools` primary CTA button top pill edge
-    const ctaEl = heroSection.querySelector('[data-mascot-zone="hero-cta"]');
-    if (ctaEl) {
-      const ctaRect = toLocalRect(ctaEl.getBoundingClientRect(), originRect);
-      if (ctaRect.width >= 72) {
-        const pillInset = Math.min(26, ctaRect.width * 0.16);
         platforms.push({
-          id: "hero-cta-button",
-          kind: "cta-edge",
-          xMin: ctaRect.left + pillInset,
-          xMax: Math.max(ctaRect.left + pillInset + 24, ctaRect.right - pillInset),
-          y: ctaRect.top + 2,
+          id: "hero-title-line-1",
+          kind: "hero-title-1",
+          xMin: line1Rect.left + pad1,
+          xMax: Math.max(line1Rect.left + pad1 + 24, line1Rect.right - 8),
+          y: y1,
+          terrain: terrain1,
           surfaceTone: "theme",
           canSit: false,
           canPeek: false,
-          neighbors: ["hero-desc-ledge", "hero-upload-button"],
-          bounds: ctaRect,
+          neighbors: ["hero-title-line-2"],
+          bounds: line1Rect,
+        });
+
+        platforms.push({
+          id: "hero-title-line-2",
+          kind: "hero-title-2",
+          xMin: line2Rect.left + pad2,
+          xMax: Math.max(line2Rect.left + pad2 + 24, line2Rect.right - 4),
+          y: y2,
+          terrain: terrain2,
+          surfaceTone: "theme",
+          canSit: false,
+          canPeek: false,
+          neighbors: ["hero-title-line-1", "hero-desc-ledge"],
+          bounds: line2Rect,
         });
       }
-    }
 
-    // Hero Upload icon button (`[data-drop-picker]`) top ledge for Jobseeker route
-    const uploadEl = heroSection.querySelector<HTMLElement>("[data-drop-picker]");
-    if (uploadEl) {
-      const uploadRect = toLocalRect(uploadEl.getBoundingClientRect(), originRect);
-      if (uploadRect.width >= 24 && uploadRect.height >= 24) {
-        const cx = uploadRect.left + uploadRect.width * 0.5;
+      // Hero description (`hero-summary`) first-line ledge for agile parkour
+      const summaryEl = heroSection.querySelector('[data-mascot-zone="hero-summary"]');
+      const summaryFirstLine = measureTightTextRect(summaryEl, originRect, "first");
+      if (summaryFirstLine && summaryFirstLine.width >= 60) {
         platforms.push({
-          id: "hero-upload-button",
-          kind: "cta-edge",
-          xMin: cx - 6,
-          xMax: cx + 6,
-          y: uploadRect.top + 2,
+          id: "hero-desc-ledge",
+          kind: "hero-desc",
+          xMin: summaryFirstLine.left + 14,
+          xMax: Math.max(summaryFirstLine.left + 44, summaryFirstLine.right - 14),
+          y: summaryFirstLine.top + 3,
           surfaceTone: "theme",
           canSit: false,
           canPeek: false,
-          neighbors: ["hero-cta-button", "hero-desc-ledge"],
-          bounds: uploadRect,
+          neighbors: ["hero-title-line-2", "hero-cta-button"],
+          bounds: summaryFirstLine,
         });
+      }
+
+      // `Browse All Tools` primary CTA button top pill edge
+      const ctaEl = heroSection.querySelector('[data-mascot-zone="hero-cta"]');
+      if (ctaEl) {
+        const ctaRect = toLocalRect(ctaEl.getBoundingClientRect(), originRect);
+        if (ctaRect.width >= 72) {
+          const pillInset = Math.min(26, ctaRect.width * 0.16);
+          platforms.push({
+            id: "hero-cta-button",
+            kind: "cta-edge",
+            xMin: ctaRect.left + pillInset,
+            xMax: Math.max(ctaRect.left + pillInset + 24, ctaRect.right - pillInset),
+            y: ctaRect.top + 2,
+            surfaceTone: "theme",
+            canSit: false,
+            canPeek: false,
+            neighbors: ["hero-desc-ledge", "hero-upload-button"],
+            bounds: ctaRect,
+          });
+        }
+      }
+
+      // Hero Upload icon button (`[data-drop-picker]`) top ledge for Jobseeker route
+      const uploadEl = heroSection.querySelector<HTMLElement>("[data-drop-picker]");
+      if (uploadEl) {
+        const uploadRect = toLocalRect(uploadEl.getBoundingClientRect(), originRect);
+        if (uploadRect.width >= 24 && uploadRect.height >= 24) {
+          const cx = uploadRect.left + uploadRect.width * 0.5;
+          platforms.push({
+            id: "hero-upload-button",
+            kind: "cta-edge",
+            xMin: cx - 6,
+            xMax: cx + 6,
+            y: uploadRect.top + 2,
+            surfaceTone: "theme",
+            canSit: false,
+            canPeek: false,
+            neighbors: ["hero-cta-button", "hero-desc-ledge"],
+            bounds: uploadRect,
+          });
+        }
       }
     }
 

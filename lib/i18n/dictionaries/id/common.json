@@ -8,6 +8,7 @@
     "back": "Kembali",
     "cancel": "Batal",
     "closeDialog": "Tutup",
+    "dismissNotification": "Tutup notifikasi",
     "on": "Aktif",
     "off": "Nonaktif",
     "clear": "Hapus",
@@ -129,5 +130,14 @@
     "pauseTimerAria": "Jeda timer",
     "resumeTimerAria": "Lanjutkan timer",
     "dismissAria": "Tutup indikator"
+  },
+  "timePicker": {
+    "chooseLabel": "Pilih {label}",
+    "chooseTime": "Pilih waktu",
+    "twentyFourHour": "24 jam",
+    "hour": "Jam",
+    "minute": "Menit",
+    "clear": "Hapus",
+    "done": "Selesai"
   }
 }

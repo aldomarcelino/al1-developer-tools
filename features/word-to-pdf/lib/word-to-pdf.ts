@@ -218,7 +218,11 @@ export function extractDocText(buffer: ArrayBuffer): string {
 
     // Read Directory Entries
     const dirBytes = readSectorChain(dirFirstSector);
-    const dirView = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
+    const dirView = new DataView(
+      dirBytes.buffer,
+      dirBytes.byteOffset,
+      dirBytes.byteLength
+    );
     const totalEntries = Math.floor(dirBytes.length / 128);
 
     let wordDocSector = -1;
@@ -290,7 +294,12 @@ function extractTextFromWordStream(bytes: Uint8Array): string {
 function extractPrintableWords(bytes: Uint8Array): string {
   const str = new TextDecoder("latin1").decode(bytes);
   const matches = str.match(/[A-Za-z0-9\s.,!?:;()\-]{4,}/g);
-  return matches ? matches.map((m) => m.trim()).filter((m) => m.length > 3).join("\n\n") : "";
+  return matches
+    ? matches
+        .map((m) => m.trim())
+        .filter((m) => m.length > 3)
+        .join("\n\n")
+    : "";
 }
 
 function parseRtfText(rtf: string): string {
@@ -335,8 +344,7 @@ export async function renderWordDocumentToElement(
 
   const section = document.createElement("section");
   section.className = "docx";
-  section.style.cssText =
-    "padding: 1in; font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: #191a15; background: #ffffff; min-height: 297mm; box-sizing: border-box;";
+  section.style.cssText = `padding: 1in; font-family: Calibri, 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.6; color: ${BRAND_COLORS.ink}; background: ${BRAND_COLORS.white}; min-height: 297mm; box-sizing: border-box;`;
 
   if (!textContent.trim()) {
     const emptyP = document.createElement("p");
@@ -353,14 +361,12 @@ export async function renderWordDocumentToElement(
       if (cleanText.length < 80 && !/[.!?]$/.test(cleanText) && index === 0) {
         const h1 = document.createElement("h1");
         h1.textContent = cleanText;
-        h1.style.cssText =
-          "font-size: 18pt; font-weight: 700; color: #191a15; margin: 0 0 16pt 0; line-height: 1.3;";
+        h1.style.cssText = `font-size: 18pt; font-weight: 700; color: ${BRAND_COLORS.ink}; margin: 0 0 16pt 0; line-height: 1.3;`;
         section.appendChild(h1);
       } else if (cleanText.length < 60 && !/[.!?]$/.test(cleanText)) {
         const h2 = document.createElement("h2");
         h2.textContent = cleanText;
-        h2.style.cssText =
-          "font-size: 14pt; font-weight: 600; color: #191a15; margin: 16pt 0 8pt 0; line-height: 1.3;";
+        h2.style.cssText = `font-size: 14pt; font-weight: 600; color: ${BRAND_COLORS.ink}; margin: 16pt 0 8pt 0; line-height: 1.3;`;
         section.appendChild(h2);
       } else {
         const p = document.createElement("p");
@@ -415,9 +421,7 @@ export async function convertRenderedDocxToPdf(
   );
 
   // Targets each section.docx rendered in wrapper
-  const sections = Array.from(
-    container.querySelectorAll<HTMLElement>("section.docx")
-  );
+  const sections = Array.from(container.querySelectorAll<HTMLElement>("section.docx"));
 
   const targets = sections.length > 0 ? sections : [container];
   const totalTargets = targets.length;

@@ -229,7 +229,11 @@
 
 .hubCard.featured {
   border-color: color-mix(in srgb, var(--palette-lilac) 40%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--palette-lilac) 4%, transparent) 0%, var(--surface) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-lilac) 4%, transparent) 0%,
+    var(--surface) 100%
+  );
   box-shadow: 0 4px 24px color-mix(in srgb, var(--ink) 3%, transparent);
 }
 
@@ -252,7 +256,7 @@
 
 .hubCard.featured .hubIconWrap {
   background: var(--lilac-dark);
-  color: #ffffff;
+  color: var(--white);
 }
 
 .hubBadge {
@@ -899,7 +903,8 @@
 
   .previewActions .compactPreviewAction,
   .previewActions :global(.action-button--icon) {
-    width: 36px;
+    width: 40px;
+    min-height: 40px;
     padding: 0;
   }
 
@@ -923,8 +928,8 @@
     gap: 6px;
   }
   .toolbar :global(.action-button--icon) {
-    width: 34px;
-    min-height: 34px;
+    width: 40px;
+    min-height: 40px;
   }
   .dock {
     top: 78px;

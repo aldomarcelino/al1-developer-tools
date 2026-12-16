@@ -172,3 +172,14 @@ kbd {
   padding-left: 60px;
   padding-right: 60px;
 }
+
+@media (max-width: 640px) {
+  /* Prevent iOS Safari focus auto-zoom on form controls across all tool pages. */
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+    textarea,
+    select
+  ) {
+    font-size: max(16px, 1rem);
+  }
+}

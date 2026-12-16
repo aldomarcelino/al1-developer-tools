@@ -208,7 +208,7 @@
 }
 
 .swatchLightHalf {
-  background: #ffffff;
+  background: var(--white);
 }
 
 .swatchDarkHalf {
@@ -376,6 +376,31 @@
   .themeGrid {
     width: 100%;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .row {
+    padding: 20px 0;
+    gap: 14px;
+  }
+
+  .themeGrid {
+    gap: 8px;
+  }
+
+  .languagePill,
+  .actionButton,
+  .supportButton {
+    min-height: 44px;
+    height: auto;
+    padding-block: 8px;
+  }
+
+  .switchButton::after {
+    content: "";
+    position: absolute;
+    inset: -10px -4px;
   }
 }
 

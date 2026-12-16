@@ -63,15 +63,26 @@ export function SegmentedTabs<T extends string = string>({
     updateIndicator();
   }, [updateIndicator, options]);
 
-  // Keep indicator aligned on window resize or container size change
+  // Keep indicator aligned on window resize, container/button size changes, or web font load
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
     const observer = new ResizeObserver(() => {
       updateIndicator();
     });
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, [updateIndicator]);
+    observer.observe(container);
+    for (const btn of tabRefs.current.values()) {
+      observer.observe(btn);
+    }
+    let alive = true;
+    document.fonts?.ready?.then(() => {
+      if (alive) updateIndicator();
+    });
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
+  }, [updateIndicator, options]);
 
   return (
     <div

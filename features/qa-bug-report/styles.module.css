@@ -128,7 +128,7 @@
   }
 }
 .eyebrow {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--muted);
@@ -153,7 +153,8 @@
 .toolbar {
   margin: 18px 0;
 }
-.scope input:not([type="checkbox"], [data-field-variant]), .scope textarea:not([data-field-variant]) {
+.scope input:not([type="checkbox"], [data-field-variant]),
+.scope textarea:not([data-field-variant]) {
   min-width: 0;
   width: 100%;
   border: 1px solid var(--border);
@@ -205,7 +206,7 @@
   overflow-wrap: anywhere;
 }
 .sessionInfo strong {
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--muted);
   font-weight: 500;
   text-transform: uppercase;
@@ -714,7 +715,9 @@
   display: grid;
   gap: 10px;
   align-content: start;
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
 }
 @media (prefers-reduced-motion: no-preference) {
   .emptyModes article:hover {

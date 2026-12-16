@@ -1289,7 +1289,7 @@ export function PdfEditorWorkspace() {
                         top: `${tempBox.yPct}%`,
                         width: `${tempBox.widthPct}%`,
                         height: `${tempBox.heightPct}%`,
-                        border: "2px dashed #eea6f2",
+                        border: `2px dashed ${BRAND_COLORS.lilac}`,
                         backgroundColor:
                           activeTool === "whiteout"
                             ? BRAND_COLORS.surface

@@ -678,13 +678,8 @@ export function TeleprompterWorkspace() {
   async function importScript(file: File) {
     try {
       const text = await file.text();
-      const content = /\.(srt|vtt)$/i.test(file.name)
-        ? importSrtOrVtt(text, true)
-        : text;
-      const imported = createEmptyScript(
-        file.name.replace(/\.[^.]+$/, ""),
-        content
-      );
+      const content = /\.(srt|vtt)$/i.test(file.name) ? importSrtOrVtt(text, true) : text;
+      const imported = createEmptyScript(file.name.replace(/\.[^.]+$/, ""), content);
       updateWs((prev) => ({
         ...prev,
         activeScriptId: imported.id,
@@ -1015,9 +1010,7 @@ export function TeleprompterWorkspace() {
                   ? []
                   : [{ value: String(script.wpm), label: `${script.wpm} WPM` }]),
               ]}
-              onChange={(value) =>
-                updateScript((s) => ({ ...s, wpm: Number(value) }))
-              }
+              onChange={(value) => updateScript((s) => ({ ...s, wpm: Number(value) }))}
             />
 
             <div className={styles.scriptStats}>
@@ -1305,7 +1298,7 @@ export function TeleprompterWorkspace() {
                       opacity: script.settings.guideOpacity,
                       borderTop:
                         script.settings.guideStyle === "line"
-                          ? "2px solid #ff861f"
+                          ? `2px solid ${BRAND_COLORS.orange}`
                           : undefined,
                       background:
                         script.settings.guideStyle === "band"

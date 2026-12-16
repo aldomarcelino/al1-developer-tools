@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { brandMark } from "@/config/brand";
-import { BRAND_COLORS } from "@/lib/brand-colors";
+import { BRAND_COLORS, MASCOT_PALETTE } from "@/lib/brand-colors";
 import { SETTINGS_CHANGE_EVENT, getBooleanSetting } from "@/lib/browser/settings";
 import styles from "./footer-golem-mascot.module.css";
 
@@ -125,13 +125,13 @@ function pickNextLazyState(
 }
 
 function GolemSvgRig() {
-  const stoneMain = "#574c41";
-  const stoneLight = "#716355";
-  const stoneDark = "#3c342d";
+  const stoneMain = MASCOT_PALETTE.stoneMain;
+  const stoneLight = MASCOT_PALETTE.stoneLight;
+  const stoneDark = MASCOT_PALETTE.stoneDark;
   const magmaOuter = BRAND_COLORS.orange;
-  const magmaCore = "#ffd454";
+  const magmaCore = MASCOT_PALETTE.magmaCore;
   const mossMain = BRAND_COLORS.green;
-  const mossDark = "#18a86b";
+  const mossDark = MASCOT_PALETTE.mossDark;
   const ink = BRAND_COLORS.ink;
 
   return (
@@ -621,7 +621,7 @@ function GolemSvgRig() {
             />
             <path
               d="M70 19Q69 12 72 8"
-              stroke="#c9ec49"
+              stroke={MASCOT_PALETTE.leafBright}
               strokeWidth="2"
               strokeLinecap="round"
             />
@@ -634,7 +634,7 @@ function GolemSvgRig() {
             />
             <path
               d="M72 9C73 3 79 1 83 4C82 9 77 11 72 9Z"
-              fill="#c9ec49"
+              fill={MASCOT_PALETTE.leafBright}
               stroke={ink}
               strokeWidth="1.8"
               strokeLinejoin="round"
@@ -1010,12 +1010,48 @@ function GolemSvgRig() {
       </g>
 
       <g className={styles.dustPuffs}>
-        <circle className={styles.dustPuff} cx="38" cy="141" r="7" fill="#d9c6b0" />
-        <circle className={styles.dustPuff} cx="56" cy="143" r="6" fill="#e6d6c3" />
-        <circle className={styles.dustPuff} cx="84" cy="143" r="6" fill="#e6d6c3" />
-        <circle className={styles.dustPuff} cx="102" cy="141" r="7" fill="#d9c6b0" />
-        <circle className={styles.dustPuff} cx="46" cy="122" r="5" fill="#d9c6b0" />
-        <circle className={styles.dustPuff} cx="94" cy="122" r="5" fill="#d9c6b0" />
+        <circle
+          className={styles.dustPuff}
+          cx="38"
+          cy="141"
+          r="7"
+          fill={MASCOT_PALETTE.dustWarm}
+        />
+        <circle
+          className={styles.dustPuff}
+          cx="56"
+          cy="143"
+          r="6"
+          fill={MASCOT_PALETTE.dustLight}
+        />
+        <circle
+          className={styles.dustPuff}
+          cx="84"
+          cy="143"
+          r="6"
+          fill={MASCOT_PALETTE.dustLight}
+        />
+        <circle
+          className={styles.dustPuff}
+          cx="102"
+          cy="141"
+          r="7"
+          fill={MASCOT_PALETTE.dustWarm}
+        />
+        <circle
+          className={styles.dustPuff}
+          cx="46"
+          cy="122"
+          r="5"
+          fill={MASCOT_PALETTE.dustWarm}
+        />
+        <circle
+          className={styles.dustPuff}
+          cx="94"
+          cy="122"
+          r="5"
+          fill={MASCOT_PALETTE.dustWarm}
+        />
       </g>
 
       {/* Subtle Floating Golem Sparkles */}

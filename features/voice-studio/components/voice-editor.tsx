@@ -196,16 +196,12 @@ export function VoiceEditor({
           onChange={(e) => setText(e.target.value)}
           onSelect={handleSelect}
           onKeyUp={handleSelect}
-          onMouseUp={handleSelect}
+          onPointerUp={handleSelect}
           className={styles.textarea}
-          placeholder={
-            mode === "stt" ? c.placeholderStt : c.placeholderTts
-          }
+          placeholder={mode === "stt" ? c.placeholderStt : c.placeholderTts}
           spellCheck
           standalone
-          aria-label={
-            mode === "stt" ? c.placeholderStt : c.placeholderTts
-          }
+          aria-label={mode === "stt" ? c.placeholderStt : c.placeholderTts}
         />
       </div>
 

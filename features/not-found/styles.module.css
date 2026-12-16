@@ -64,8 +64,8 @@
   gap: 12px;
   border-bottom: 1px solid var(--ink);
   padding: 18px 21px;
-  color: var(--border);
-  font-size: 9px;
+  color: var(--muted-light);
+  font-size: 11px;
 }
 :global(.not-found-terminal-bar > span):where(.scope, .scope *) {
   display: flex;
@@ -79,8 +79,8 @@
   background: var(--palette-orange);
 }
 :global(.not-found-terminal-bar > span:last-child):where(.scope, .scope *) {
-  color: var(--border-strong);
-  font-size: 8px;
+  color: var(--muted-light);
+  font-size: 10.5px;
   letter-spacing: 1px;
 }
 :global(.not-found-terminal-body):where(.scope, .scope *) {
@@ -110,8 +110,8 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: color-mix(in srgb, var(--palette-green) 24%, var(--surface));
-  font-size: 10px;
+  color: color-mix(in srgb, var(--palette-green) 24%, var(--white));
+  font-size: 11px;
 }
 :global(.not-found-terminal-footer):where(.scope, .scope *) {
   display: flex;
@@ -120,8 +120,8 @@
   background: var(--section-card);
   border-top: 1px solid var(--ink);
   padding: 17px 21px;
-  color: var(--border);
-  font-size: 9px;
+  color: var(--muted-light);
+  font-size: 11px;
 }
 :global(.not-found-terminal-footer > svg):where(.scope, .scope *) {
   margin-left: auto;
@@ -224,7 +224,7 @@
     font-size: 95px;
   }
   :global(.not-found-comment):where(.scope, .scope *) {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   :global(.not-found-tools):where(.scope, .scope *) {
     gap: 10px;
@@ -254,7 +254,7 @@
     margin-top: 18px;
   }
   :global(.not-found-label):where(.scope, .scope *) {
-    font-size: 9px;
+    font-size: 11px;
   }
   :global(.not-found-copy > p):where(.scope, .scope *) {
     font-size: 13px;
@@ -279,7 +279,7 @@
     margin: 2px 0 9px;
   }
   :global(.not-found-comment):where(.scope, .scope *) {
-    font-size: 9px;
+    font-size: 11px;
   }
   :global(.not-found-terminal-bar):where(.scope, .scope *) {
     padding: 14px 20px;

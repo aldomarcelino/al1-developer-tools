@@ -12,6 +12,8 @@
   border-radius: var(--radius-tile);
   background: var(--surface);
   transition: box-shadow 160ms ease;
+  min-width: 0;
+  max-width: 100%;
 }
 .section[open] {
   box-shadow: 0 3px 0 var(--outline);

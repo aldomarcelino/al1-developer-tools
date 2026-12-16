@@ -222,7 +222,11 @@ export function CurlWorkspace() {
       />
 
       {/* Tool Header */}
-      <ToolHeader toolSlug="curl-to-code" title="cURL to Code" icon={<Terminal size={24} />} />
+      <ToolHeader
+        toolSlug="curl-to-code"
+        title="cURL to Code"
+        icon={<Terminal size={24} />}
+      />
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
@@ -241,7 +245,8 @@ export function CurlWorkspace() {
             onChange={(val) => {
               setTarget(val as CodeTarget);
               const found = TARGET_OPTIONS.find((t) => t.value === val);
-              if (found) setNoticeWithTimeout(c.switchedTarget.replace("{label}", found.label));
+              if (found)
+                setNoticeWithTimeout(c.switchedTarget.replace("{label}", found.label));
             }}
             options={targetSelectOptions}
             ariaLabel={c.langAria}
@@ -321,7 +326,7 @@ export function CurlWorkspace() {
       </div>
 
       {/* Dual Editor Panes */}
-      <div className="editor-layout" style={{ minHeight: "560px", height: "640px" }}>
+      <div className="editor-layout" data-editor-size="lg">
         {/* Left Pane: cURL Input */}
         <section
           className={`editor-pane ${activeTab === "input" ? "mobile-active" : ""}`}
@@ -495,8 +500,11 @@ export function CurlWorkspace() {
               {c.linesText.replace("{lines}", String(outputLineCount))}
             </span>
             <span suppressHydrationWarning>
-              {result.parsed ? c.methodRequest.replace("{m}", result.parsed.method) : c.idle} <i />{" "}
-              {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i /> {c.clientSide}
+              {result.parsed
+                ? c.methodRequest.replace("{m}", result.parsed.method)
+                : c.idle}{" "}
+              <i /> {mounted ? `${result.executionTimeMs}ms` : "< 1ms"} <i />{" "}
+              {c.clientSide}
             </span>
           </div>
         </section>

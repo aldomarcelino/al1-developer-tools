@@ -1,4 +1,5 @@
 import { contrastRatio, type Rgb } from "../../color-tools/lib/color.ts";
+import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 
 export interface Rgba extends Rgb {
   /** Alpha in range 0..1 */
@@ -263,7 +264,11 @@ export function compositeOver(fg: Rgba, bg: Rgb): Rgb {
   };
 }
 
-export function evaluateWcagContrast(fg: Rgba, bg: Rgba, canvasBackdrop: Rgb = { r: 255, g: 255, b: 255 }): WcagResult {
+export function evaluateWcagContrast(
+  fg: Rgba,
+  bg: Rgba,
+  canvasBackdrop: Rgb = { r: 255, g: 255, b: 255 }
+): WcagResult {
   const opaqueBg = compositeOver(bg, canvasBackdrop);
   const opaqueFg = compositeOver(fg, opaqueBg);
   const ratio = contrastRatio(opaqueFg, opaqueBg);
@@ -276,8 +281,10 @@ export function evaluateWcagContrast(fg: Rgba, bg: Rgba, canvasBackdrop: Rgb = {
   };
 }
 
-export function getReadableTextColor(bg: Rgb): "#191A15" | "#FFFFFF" {
+export function getReadableTextColor(bg: Rgb): string {
   const darkInk: Rgb = { r: 25, g: 26, b: 21 };
   const white: Rgb = { r: 255, g: 255, b: 255 };
-  return contrastRatio(darkInk, bg) >= contrastRatio(white, bg) ? "#191A15" : "#FFFFFF";
+  return contrastRatio(darkInk, bg) >= contrastRatio(white, bg)
+    ? BRAND_COLORS.ink
+    : BRAND_COLORS.white;
 }

@@ -70,6 +70,19 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .menu {
+    max-inline-size: calc(100dvw - 24px);
+    padding: 6px;
+  }
+
+  .item {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu {
     animation: none;
