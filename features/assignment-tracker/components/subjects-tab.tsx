@@ -85,13 +85,13 @@ export function SubjectsTab({
           <TextField
             value={newSemName}
             onChange={(e) => setNewSemName(e.target.value)}
-            placeholder="e.g. Spring 2026 / Semester 6"
+            placeholder={dict.subjects.semesterNamePlaceholder}
             variant="compact"
           />
           <TextField
             value={newSemYear}
             onChange={(e) => setNewSemYear(e.target.value)}
-            placeholder="2025/2026"
+            placeholder={dict.subjects.semesterYearPlaceholder}
             variant="compact"
           />
           <ActionButton
@@ -123,9 +123,15 @@ export function SubjectsTab({
                 <strong>{sem.name}</strong>
                 <span className={styles.statusBadge}>{sem.academicYear}</span>
                 {sem.isActive && !sem.archived && (
-                  <span className={`${styles.badge} ${styles.tone_lime}`}>Active</span>
+                  <span className={`${styles.badge} ${styles.tone_lime}`}>
+                    {dict.subjects.activeBadge}
+                  </span>
                 )}
-                {sem.archived && <span className={styles.statusBadge}>Archived</span>}
+                {sem.archived && (
+                  <span className={styles.statusBadge}>
+                    {dict.subjects.archivedBadge}
+                  </span>
+                )}
               </div>
               <div className={styles.topbarGroup}>
                 {!sem.isActive && !sem.archived && (
@@ -204,7 +210,7 @@ export function SubjectsTab({
             value={subColor}
             onChange={(v) => setSubColor(v as SubjectColorToken)}
             variant="compact"
-            ariaLabel="Color token"
+            ariaLabel={dict.subjects.colorTokenLabel}
             options={SUBJECT_COLORS.map((c) => ({ value: c, label: c }))}
           />
           <ActionButton

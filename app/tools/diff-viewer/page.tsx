@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { DiffWorkspace } from "@/features/diff-viewer/components/diff-workspace";
 import { localizedToolMetadata } from "@/lib/seo/metadata";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
@@ -9,7 +10,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["diffViewer"]}>
       <ToolStructuredData slug="diff-viewer" />
-      <DiffWorkspace />
+      <Suspense>
+        <DiffWorkspace />
+      </Suspense>
       <ToolContext slug="diff-viewer" />
     </I18nNamespaces>
   );

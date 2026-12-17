@@ -3,6 +3,7 @@
 import { RangeInput } from "@/components/ui/range-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import {
   Play,
   Pause,
@@ -60,6 +61,7 @@ export function PreviewCanvas({
   onUpdateOverlayPosition,
   videoRef,
 }: PreviewCanvasProps) {
+  const copy = useI18n().t.videoStudio.previewControls;
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(false);
@@ -259,7 +261,7 @@ export function PreviewCanvas({
                     userSelect: "none",
                     zIndex: 4,
                   }}
-                  title="Drag to reposition"
+                  title={copy.dragReposition}
                 >
                   {ov.kind === "text" ? (
                     <div
@@ -281,7 +283,7 @@ export function PreviewCanvas({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={imgAsset.objectUrl}
-                      alt="Watermark overlay"
+                      alt={copy.watermarkAlt}
                       draggable={false}
                       style={{
                         width: `${Math.max(24, ov.scale * 360)}px`,
@@ -356,7 +358,7 @@ export function PreviewCanvas({
           </div>
         ) : (
           <div style={{ color: "var(--muted)", fontSize: "0.9rem", textAlign: "center" }}>
-            Add a video clip to the timeline to preview
+            {copy.emptyHint}
           </div>
         )}
       </div>
@@ -368,7 +370,7 @@ export function PreviewCanvas({
             type="button"
             className={`${s.transportBtn} ${s.transportBtnPrimary}`}
             onClick={onTogglePlay}
-            aria-label={isPlaying ? "Pause" : "Play"}
+            aria-label={isPlaying ? copy.pause : copy.play}
           >
             {isPlaying ? <Pause size={16} /> : <Play size={16} />}
           </button>
@@ -376,8 +378,8 @@ export function PreviewCanvas({
             type="button"
             className={s.transportBtn}
             onClick={() => onStepFrame(-1 / 30)}
-            aria-label="Previous frame"
-            title="Previous frame"
+            aria-label={copy.prevFrame}
+            title={copy.prevFrame}
           >
             <SkipBack size={15} />
           </button>
@@ -385,8 +387,8 @@ export function PreviewCanvas({
             type="button"
             className={s.transportBtn}
             onClick={() => onStepFrame(1 / 30)}
-            aria-label="Next frame"
-            title="Next frame"
+            aria-label={copy.nextFrame}
+            title={copy.nextFrame}
           >
             <SkipForward size={15} />
           </button>
@@ -402,19 +404,19 @@ export function PreviewCanvas({
           step={0.01}
           value={Math.min(playheadTime, totalDuration)}
           onChange={(e) => onSeek(Number(e.target.value))}
-          aria-label="Seek timeline"
+          aria-label={copy.seekTimeline}
           style={{ flex: 1, minWidth: 120, accentColor: BRAND_COLORS.lime }}
         />
 
         <div className={s.topBarGroup}>
-          <span className={s.timecodeBadge} title="Export resolution">
+          <span className={s.timecodeBadge} title={copy.exportResolution}>
             {outputDims.width}×{outputDims.height}
           </span>
           <button
             type="button"
             className={s.transportBtn}
             onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? "Unmute" : "Mute"}
+            aria-label={muted ? copy.unmute : copy.mute}
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
@@ -427,7 +429,7 @@ export function PreviewCanvas({
               setMuted(false);
               setVolume(Number(e.target.value));
             }}
-            aria-label="Preview volume"
+            aria-label={copy.previewVolume}
             style={{ width: 64, accentColor: BRAND_COLORS.lilac }}
           />
           <button
@@ -436,7 +438,7 @@ export function PreviewCanvas({
             onClick={() =>
               setPreviewScale((sc) => Math.max(0.5, Number((sc - 0.15).toFixed(2))))
             }
-            aria-label="Zoom out preview"
+            aria-label={copy.zoomOut}
           >
             <ZoomOut size={14} />
           </button>
@@ -446,7 +448,7 @@ export function PreviewCanvas({
             onClick={() =>
               setPreviewScale((sc) => Math.min(1.5, Number((sc + 0.15).toFixed(2))))
             }
-            aria-label="Zoom in preview"
+            aria-label={copy.zoomIn}
           >
             <ZoomIn size={14} />
           </button>
@@ -454,7 +456,7 @@ export function PreviewCanvas({
             type="button"
             className={s.transportBtn}
             onClick={() => stageRef.current?.requestFullscreen?.()}
-            aria-label="Fullscreen preview"
+            aria-label={copy.fullscreen}
           >
             <Maximize size={14} />
           </button>

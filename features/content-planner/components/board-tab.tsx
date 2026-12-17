@@ -475,7 +475,7 @@ export function BoardTab({
                       )
                     }
                     variant="compact"
-                    aria-label="Stage name"
+                    aria-label={dict.board.stageNameLabel}
                   />
                   <CustomSelect
                     value={st.category}
@@ -487,13 +487,13 @@ export function BoardTab({
                       )
                     }
                     variant="compact"
-                    ariaLabel="Stage category"
+                    ariaLabel={dict.board.stageCategoryLabel}
                     options={[
-                      { value: "idea", label: "Idea" },
-                      { value: "in_progress", label: "In Progress" },
-                      { value: "ready", label: "Ready" },
-                      { value: "scheduled", label: "Scheduled" },
-                      { value: "published", label: "Published" },
+                      { value: "idea", label: dict.board.categories.idea },
+                      { value: "in_progress", label: dict.board.categories.in_progress },
+                      { value: "ready", label: dict.board.categories.ready },
+                      { value: "scheduled", label: dict.board.categories.scheduled },
+                      { value: "published", label: dict.board.categories.published },
                     ]}
                   />
                   <NumberInput

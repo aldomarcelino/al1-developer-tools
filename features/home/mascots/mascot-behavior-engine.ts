@@ -414,7 +414,7 @@ export class MascotBehaviorEngine {
     const actor = this.actors.get(instanceId);
     if (!actor) return;
 
-    // 1. Emerald — The Jobseeker: Purposeful Hero vault OR confident thumbs-up celebration
+    // 1. Emerald: The Jobseeker: Purposeful Hero vault OR confident thumbs-up celebration
     if (actor.characterId === "emerald-athlete") {
       if (actor.role === "title-climber" && Math.random() < 0.65) {
         const routeOrder = [
@@ -471,7 +471,7 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 2. Orange — The Content Creator: Upbeat vlog take celebration OR comic camera surprise
+    // 2. Orange: The Content Creator: Upbeat vlog take celebration OR comic camera surprise
     if (actor.characterId === "orange-gamer") {
       if (actor.activity === "creator-celebrate" || Math.random() < 0.36) {
         this.setActorActivity(actor, "creator-surprise", 1300, "surprised");
@@ -529,7 +529,7 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 4. Lime — Scholar Otter (Toolkit section): short natural hop to nearby ledge or Eureka celebration
+    // 4. Lime: Scholar Otter (Toolkit section): short natural hop to nearby ledge or Eureka celebration
     if (actor.characterId === "lime-thinker") {
       const currentPlatform = env.platforms.find((p) => p.id === actor.platformId);
       if (
@@ -579,7 +579,7 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 5. Emerald — Disguised Icon Robot: wake up & hop to the next principle icon immediately
+    // 5. Emerald: Disguised Icon Robot: wake up & hop to the next principle icon immediately
     if (actor.characterId === "emerald-robot") {
       const iconPlatforms = env.platforms.filter((p) => p.kind === "principles-zone");
       if (iconPlatforms.length >= 2) {
@@ -591,7 +591,7 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 6. Black — The Hacker in Hero Artwork: jump to & hack next available shape immediately
+    // 6. Black: The Hacker in Hero Artwork: jump to & hack next available shape immediately
     if (actor.instanceId === "hero-stage") {
       const platformMap = new Map(env.platforms.map((p) => [p.id, p]));
       const currentShape = HERO_PLATFORM_TO_SHAPE[actor.platformId] ?? null;
@@ -923,10 +923,10 @@ export class MascotBehaviorEngine {
    * Transformers-style Icon Otter Robot choreography inside `#principles`:
    * 0: Disguised flush inside current emerald `.principle-icon` badge (`robot-disguised`, ~2.2s).
    * 1: Transformers ignition & glowing horizontal scan-slit (`robot-peek`, ~0.95s).
-   * 2: Staggered mechanical unfold — chest doors part, ears/faceplate/arms/boots/tail deploy (`robot-reveal`, ~1.25s).
+   * 2: Staggered mechanical unfold: chest doors part, ears/faceplate/arms/boots/tail deploy (`robot-reveal`, ~1.25s).
    * 3: Rocket-thruster hop in a graceful arc to the next `.principle-icon` (`0 -> 1 -> 2 -> 0`).
    * 4: Waves cheerfully on arrival (`robot-wave`, ~0.92s).
-   * 5: Reverse mechanical fold — limbs retract, doors lock shut back into `.principle-icon` (`robot-fold`, ~0.9s).
+   * 5: Reverse mechanical fold: limbs retract, doors lock shut back into `.principle-icon` (`robot-fold`, ~0.9s).
    */
   private stepIconRobot(
     actor: MascotActorState,

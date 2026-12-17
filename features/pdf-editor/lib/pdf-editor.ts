@@ -16,6 +16,7 @@ export type AnnotationType =
 export type EditorToolMode =
   | "hand"
   | "select"
+  | "editText"
   | "text"
   | "whiteout"
   | "redact"
@@ -43,11 +44,36 @@ export interface PdfAnnotation {
   fontSize?: number;
   fontFamily?: PdfFontFamily;
   color?: string;
+  /** Opaque cover color for direct PDF text replacement */
+  backgroundColor?: string;
+  /** Original PDF text bounds covered when replacing existing PDF text */
+  coverBox?: {
+    xPct: number;
+    yPct: number;
+    widthPct: number;
+    heightPct: number;
+  };
+  /** Source extracted PDF text block ID when editing existing PDF text */
+  sourceTextId?: string;
   fillColor?: string;
   strokeColor?: string;
   strokeWidth?: number;
   opacity?: number;
   imageDataUrl?: string;
+}
+
+export interface PdfTextBlock {
+  id: string;
+  pageIndex: number;
+  text: string;
+  xPct: number;
+  yPct: number;
+  widthPct: number;
+  heightPct: number;
+  fontSize: number;
+  fontFamily: PdfFontFamily;
+  bgColor: string;
+  textColor: string;
 }
 
 export interface PageInfo {
@@ -351,6 +377,252 @@ export async function getPdfJs() {
   return pdfjs;
 }
 
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return (
+    "#" +
+    [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, "0")).join("")
+  );
+}
+
+function inferPdfFontFamily(fontName: string, styleFamily?: string): PdfFontFamily {
+  const raw = `${fontName} ${styleFamily ?? ""}`.toLowerCase();
+  const isBold = raw.includes("bold") || raw.includes("black") || raw.includes("heavy");
+  const isItalic = raw.includes("italic") || raw.includes("oblique");
+  if (raw.includes("mono") || raw.includes("courier") || raw.includes("consolas")) {
+    if (isBold && isItalic) return "CourierBoldOblique";
+    if (isBold) return "CourierBold";
+    if (isItalic) return "CourierOblique";
+    return "Courier";
+  }
+  if (
+    raw.includes("serif") &&
+    !raw.includes("sans-serif") &&
+    !raw.includes("sans serif")
+  ) {
+    if (isBold && isItalic) return "TimesRomanBoldItalic";
+    if (isBold) return "TimesRomanBold";
+    if (isItalic) return "TimesRomanItalic";
+    return "TimesRoman";
+  }
+  if (isBold && isItalic) return "HelveticaBoldOblique";
+  if (isBold) return "HelveticaBold";
+  if (isItalic) return "HelveticaOblique";
+  return "Helvetica";
+}
+
+function sampleBlockColors(
+  canvas: HTMLCanvasElement,
+  xPx: number,
+  yPx: number,
+  wPx: number,
+  hPx: number,
+  dpr: number
+): { bgColor: string; textColor: string } {
+  const fallback = { bgColor: BRAND_COLORS.white, textColor: BRAND_COLORS.ink };
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx || canvas.width <= 0 || canvas.height <= 0) return fallback;
+
+  const pad = 2;
+  const sx = Math.max(0, Math.floor((xPx - pad) * dpr));
+  const sy = Math.max(0, Math.floor((yPx - pad) * dpr));
+  const sw = Math.min(canvas.width - sx, Math.max(2, Math.ceil((wPx + pad * 2) * dpr)));
+  const sh = Math.min(canvas.height - sy, Math.max(2, Math.ceil((hPx + pad * 2) * dpr)));
+  if (sw <= 1 || sh <= 1) return fallback;
+
+  try {
+    const img = ctx.getImageData(sx, sy, sw, sh).data;
+    // Sample border pixels for background color
+    const borderR: number[] = [];
+    const borderG: number[] = [];
+    const borderB: number[] = [];
+    for (let x = 0; x < sw; x += Math.max(1, Math.floor(sw / 16))) {
+      for (const y of [0, sh - 1]) {
+        const idx = (y * sw + x) * 4;
+        borderR.push(img[idx]);
+        borderG.push(img[idx + 1]);
+        borderB.push(img[idx + 2]);
+      }
+    }
+    const median = (arr: number[]) => {
+      if (!arr.length) return 255;
+      const sorted = [...arr].sort((a, b) => a - b);
+      return sorted[Math.floor(sorted.length / 2)];
+    };
+    const bgR = median(borderR);
+    const bgG = median(borderG);
+    const bgB = median(borderB);
+    const bgColor =
+      bgR > 244 && bgG > 244 && bgB > 244 ? BRAND_COLORS.white : rgbToHex(bgR, bgG, bgB);
+
+    // Find pixel with highest contrast against background for ink color
+    let bestDist = 0;
+    let inkR = 25;
+    let inkG = 26;
+    let inkB = 21;
+    const stepX = Math.max(1, Math.floor(sw / 24));
+    const stepY = Math.max(1, Math.floor(sh / 12));
+    for (let y = 1; y < sh - 1; y += stepY) {
+      for (let x = 1; x < sw - 1; x += stepX) {
+        const idx = (y * sw + x) * 4;
+        const dr = img[idx] - bgR;
+        const dg = img[idx + 1] - bgG;
+        const db = img[idx + 2] - bgB;
+        const dist = dr * dr + dg * dg + db * db;
+        if (dist > bestDist) {
+          bestDist = dist;
+          inkR = img[idx];
+          inkG = img[idx + 1];
+          inkB = img[idx + 2];
+        }
+      }
+    }
+    const textColor = bestDist > 1600 ? rgbToHex(inkR, inkG, inkB) : BRAND_COLORS.ink;
+    return { bgColor, textColor };
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Extracts editable text lines from a rendered PDF.js page, grouping adjacent
+ * fragments on the same baseline and sampling their background & ink colors.
+ */
+export async function extractPageTextBlocks(
+  page: {
+    getTextContent: () => Promise<{
+      items: Array<object>;
+      styles?: Record<string, { fontFamily?: string }>;
+    }>;
+  },
+  viewport: {
+    width: number;
+    height: number;
+    scale: number;
+    convertToViewportPoint: (x: number, y: number) => number[];
+  },
+  pageIndex: number,
+  canvas: HTMLCanvasElement | null,
+  dpr: number
+): Promise<PdfTextBlock[]> {
+  if (viewport.width <= 0 || viewport.height <= 0) return [];
+  const textContent = await page.getTextContent();
+  const styles = textContent.styles ?? {};
+
+  interface RawSpan {
+    str: string;
+    x: number;
+    y: number;
+    right: number;
+    bottom: number;
+    baselineY: number;
+    fontSizePt: number;
+    fontFamily: PdfFontFamily;
+  }
+
+  const spans: RawSpan[] = [];
+  for (const rawItem of textContent.items) {
+    const item = rawItem as {
+      str?: string;
+      transform?: number[];
+      width?: number;
+      height?: number;
+      fontName?: string;
+    };
+    if (!item.str || !item.str.trim() || !item.transform || item.transform.length < 6) {
+      continue;
+    }
+    const [a, b, c, d, tx, ty] = item.transform;
+    const fontSizePt = Math.max(6, Math.min(144, Math.hypot(c, d) || item.height || 12));
+    const pdfW = Math.max(item.width || 0, fontSizePt * 0.4 * item.str.length);
+    const pdfH = Math.max(item.height || 0, fontSizePt);
+
+    const [vx1, vy1] = viewport.convertToViewportPoint(tx, ty);
+    const [vx2, vy2] = viewport.convertToViewportPoint(tx + pdfW, ty + pdfH);
+    // Ignore strongly rotated/vertical text for now to keep inline boxes accurate
+    if (Math.abs(b) > Math.abs(a) * 0.35 && Math.abs(a) > 0.01) continue;
+
+    const left = Math.min(vx1, vx2);
+    const right = Math.max(vx1, vx2);
+    const top = Math.min(vy1, vy2);
+    const bottom = Math.max(vy1, vy2);
+    const w = right - left;
+    const h = bottom - top;
+    if (w < 2 || h < 2) continue;
+
+    spans.push({
+      str: item.str,
+      x: left,
+      y: top,
+      right,
+      bottom,
+      baselineY: vy1,
+      fontSizePt,
+      fontFamily: inferPdfFontFamily(
+        item.fontName ?? "",
+        item.fontName ? styles[item.fontName]?.fontFamily : undefined
+      ),
+    });
+  }
+
+  // Sort top-to-bottom, left-to-right
+  spans.sort((u, v) => {
+    const dy = u.baselineY - v.baselineY;
+    if (Math.abs(dy) > Math.max(4, Math.min(u.bottom - u.y, v.bottom - v.y) * 0.45)) {
+      return dy;
+    }
+    return u.x - v.x;
+  });
+
+  // Group adjacent spans on the same baseline into editable lines
+  const merged: RawSpan[] = [];
+  for (const span of spans) {
+    const prev = merged[merged.length - 1];
+    if (prev) {
+      const prevH = prev.bottom - prev.y;
+      const sameLine =
+        Math.abs(span.baselineY - prev.baselineY) <= Math.max(4, prevH * 0.45);
+      const gap = span.x - prev.right;
+      const maxGap = Math.max(8, prevH * 0.9);
+      const sameFontScale =
+        Math.abs(span.fontSizePt - prev.fontSizePt) <= Math.max(2, prev.fontSizePt * 0.2);
+      if (sameLine && gap >= -prevH * 0.4 && gap <= maxGap && sameFontScale) {
+        const needsSpace =
+          gap > prevH * 0.16 && !prev.str.endsWith(" ") && !span.str.startsWith(" ");
+        prev.str = `${prev.str}${needsSpace ? " " : ""}${span.str}`;
+        prev.x = Math.min(prev.x, span.x);
+        prev.y = Math.min(prev.y, span.y);
+        prev.right = Math.max(prev.right, span.right);
+        prev.bottom = Math.max(prev.bottom, span.bottom);
+        continue;
+      }
+    }
+    merged.push({ ...span });
+  }
+
+  return merged.map((span, idx) => {
+    const w = Math.max(10, span.right - span.x);
+    const h = Math.max(10, span.bottom - span.y);
+    const sampled = canvas
+      ? sampleBlockColors(canvas, span.x, span.y, w, h, dpr)
+      : { bgColor: BRAND_COLORS.white, textColor: BRAND_COLORS.ink };
+
+    return {
+      id: `p${pageIndex}-t${idx}-${Math.round(span.x)}-${Math.round(span.y)}`,
+      pageIndex,
+      text: span.str,
+      xPct: Math.max(0, Math.min(99, (span.x / viewport.width) * 100)),
+      yPct: Math.max(0, Math.min(99, (span.y / viewport.height) * 100)),
+      widthPct: Math.max(1, Math.min(100, (w / viewport.width) * 100)),
+      heightPct: Math.max(1, Math.min(100, (h / viewport.height) * 100)),
+      fontSize: Math.round(span.fontSizePt * 10) / 10,
+      fontFamily: span.fontFamily,
+      bgColor: sampled.bgColor,
+      textColor: sampled.textColor,
+    };
+  });
+}
+
 /**
  * Exports edited PDF by applying annotations, rotations, and removals to original PDF bytes.
  */
@@ -481,6 +753,28 @@ export async function exportEditedPdf(
         }
 
         case "text": {
+          // If this is a direct PDF text replacement, cover the original text first
+          if (ann.backgroundColor) {
+            const bgFrac = hexToRgbFraction(ann.backgroundColor);
+            const cover = ann.coverBox
+              ? percentToPdfCoords(
+                  ann.coverBox.xPct,
+                  ann.coverBox.yPct,
+                  ann.coverBox.widthPct,
+                  ann.coverBox.heightPct,
+                  pageWidth,
+                  pageHeight
+                )
+              : { x, y, width, height };
+            const pad = 1.5;
+            page.drawRectangle({
+              x: Math.max(0, cover.x - pad),
+              y: Math.max(0, cover.y - pad),
+              width: cover.width + pad * 2,
+              height: cover.height + pad * 2,
+              color: rgb(bgFrac.r, bgFrac.g, bgFrac.b),
+            });
+          }
           if (!ann.text) break;
           const family = ann.fontFamily || "Helvetica";
           let font = fonts.get(family);

@@ -161,7 +161,7 @@ export function PlannerTab({
       {/* Study Planner Controls & Preview */}
       <div className={styles.twoCol}>
         <section className={styles.panel}>
-          <h3 className={styles.sectionTitle}>Smart Study Planner</h3>
+          <h3 className={styles.sectionTitle}>{dict.planner.smartPlannerTitle}</h3>
           <Alert variant="info">{dict.planner.preserveNotice}</Alert>
 
           <div className={styles.twoCol}>
@@ -179,7 +179,7 @@ export function PlannerTab({
               }}
             />
             <CustomSelect
-              label="Preferred study time"
+              label={dict.planner.preferredTimeLabel}
               layout="stacked"
               variant="compact"
               value={workspace.studyPreferences.preferredTimeWindow}
@@ -189,9 +189,9 @@ export function PlannerTab({
                 })
               }
               options={[
-                { value: "morning", label: "Morning (08:00+)" },
-                { value: "afternoon", label: "Afternoon (14:00+)" },
-                { value: "evening", label: "Evening (19:00+)" },
+                { value: "morning", label: dict.planner.timeWindows.morning },
+                { value: "afternoon", label: dict.planner.timeWindows.afternoon },
+                { value: "evening", label: dict.planner.timeWindows.evening },
               ]}
             />
           </div>
@@ -263,13 +263,13 @@ export function PlannerTab({
 
         {/* Saved / Manual Study Sessions */}
         <section className={styles.panel}>
-          <h3 className={styles.sectionTitle}>Scheduled Study Sessions</h3>
+          <h3 className={styles.sectionTitle}>{dict.planner.scheduledSessionsTitle}</h3>
 
           {openAssignments.length > 0 && (
             <div className={styles.root}>
               <div className={styles.twoCol}>
                 <CustomSelect
-                  label="Assignment"
+                  label={dict.planner.assignmentLabel}
                   layout="stacked"
                   variant="compact"
                   value={manualAsgId || openAssignments[0]?.id || ""}
@@ -280,7 +280,7 @@ export function PlannerTab({
                   }))}
                 />
                 <DatePicker
-                  label="Date"
+                  label={dict.planner.dateLabel}
                   value={manualDate}
                   onChange={(v) => v && setManualDate(v)}
                   locale={lang}
@@ -289,13 +289,13 @@ export function PlannerTab({
               </div>
               <div className={styles.toolbar}>
                 <TextField
-                  label="Start (HH:mm)"
+                  label={dict.planner.startLabel}
                   value={manualTime}
                   onChange={(e) => setManualTime(e.target.value)}
                   variant="compact"
                 />
                 <NumberInput
-                  label="Minutes"
+                  label={dict.planner.minutesLabel}
                   value={manualDuration}
                   min={15}
                   max={240}
@@ -321,7 +321,7 @@ export function PlannerTab({
                     });
                   }}
                 >
-                  <Plus size={14} aria-hidden="true" /> Add Manual Session
+                  <Plus size={14} aria-hidden="true" /> {dict.planner.addManualSession}
                 </ActionButton>
               </div>
             </div>
@@ -329,7 +329,7 @@ export function PlannerTab({
 
           <div className={styles.listRows}>
             {workspace.plannedBlocks.length === 0 ? (
-              <p className={styles.sectionSub}>No sessions scheduled yet.</p>
+              <p className={styles.sectionSub}>{dict.planner.noSessions}</p>
             ) : (
               workspace.plannedBlocks.map((blk) => (
                 <div key={blk.id} className={styles.listRow}>

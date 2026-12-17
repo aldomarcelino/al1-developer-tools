@@ -92,7 +92,7 @@ export function isBlockedIpAddress(rawIp: string): boolean {
 
   // IPv6 checks
   if (!clean.includes(":")) {
-    // Unknown/non-standard literal (e.g. decimal/hex/octal IP encoding) — reject by default
+    // Unknown/non-standard literal (e.g. decimal/hex/octal IP encoding): reject by default
     return true;
   }
 

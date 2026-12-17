@@ -2,7 +2,7 @@ import type { ToolSlug } from "./tool-metadata";
 
 export type ToolGuide = {
   steps: readonly [string, string, string];
-  example: string;
+  example?: string;
   result: string;
   related?: readonly ToolSlug[];
 };
@@ -216,9 +216,9 @@ export const toolGuides = {
   },
   "pdf-compressor": {
     steps: [
-      "Choose or drop one PDF up to 50 MB.",
-      "Choose a compression level and select Compress PDF. If you have a size limit, open Check an Upload Limit first.",
-      "Compare the sizes and download the compressed result when available.",
+      "Choose or drop one PDF up to 50 MiB.",
+      "Choose a compression level and select Compress PDF. Enter an upload limit if you want to check whether the result fits.",
+      "Compare sizes and download the result. If the file stays the same size, you can download the original.",
     ],
     example:
       "Need to submit a PDF under 1 MB? Choose Balanced and enter 1 as the upload limit.",
@@ -457,8 +457,6 @@ export const toolGuides = {
       "Choose text or JSON comparison and adjust whitespace or case options.",
       "Review additions and removals in the side-by-side or unified result.",
     ],
-    example:
-      "Compare an API response before and after changing a field from draft to published.",
     result:
       "Highlighted differences between the two inputs. Comparison does not merge the documents or decide which version is correct.",
   },
@@ -526,13 +524,13 @@ export const toolGuides = {
   },
   "pdf-to-word": {
     steps: [
-      "Open a PDF containing selectable text.",
+      "Open a PDF. For a scan, turn on OCR and choose the language printed on the page.",
       "Choose paragraph flow or original line breaks and an output format.",
       "Convert, download, and review the text and layout in your word processor.",
     ],
     example: "Extract the text of a report into DOCX so you can edit its paragraphs.",
     result:
-      "An editable document reconstructed from PDF text. Image-only scans need OCR elsewhere, and complex layouts may require manual correction.",
+      "An editable document reconstructed from PDF text and OCR. Scan quality and page layout affect how much text is recovered.",
   },
   "markdown-editor": {
     steps: [
@@ -1283,5 +1281,17 @@ export const toolGuides = {
     result:
       "A formatted 200 OK JSON response with timing, payload size, and copyable cURL/Fetch snippets without leaving your browser.",
     related: ["curl-to-code", "json-formatter", "jwt-decoder"],
+  },
+  "personal-journal-studio": {
+    steps: [
+      "Start writing freely, log an optional mood check-in from Overview, or choose from 10 guided journal templates.",
+      "Organize reflections with tags and collections, explore your Mood Calendar and Year in Pixels, and review local insights.",
+      "Enable optional AES-GCM vault encryption in Privacy & Vault, and download JSON backups, PDFs, or shareable Year in Pixels PNGs.",
+    ],
+    example:
+      "Log a Calm mood check-in, write a Gratitude entry with three highlights, and preview a 1080 × 1350 Year in Pixels poster.",
+    result:
+      "Your entry autosaves locally to IndexedDB, updates your Mood Calendar and Year in Pixels immediately, and exports a clean PNG with zero private text.",
+    related: ["habit-tracker", "planner", "notes", "pomodoro"],
   },
 } as const satisfies Record<ToolSlug, ToolGuide>;

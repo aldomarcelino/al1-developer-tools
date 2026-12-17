@@ -143,7 +143,7 @@ export function CalendarTab({
               variant="secondary"
               size="sm"
               iconOnly
-              aria-label="Previous"
+              aria-label={dict.calendar.prev}
               onClick={() => shift(-1)}
             >
               <ChevronLeft size={16} aria-hidden="true" />
@@ -159,7 +159,7 @@ export function CalendarTab({
               variant="secondary"
               size="sm"
               iconOnly
-              aria-label="Next"
+              aria-label={dict.calendar.next}
               onClick={() => shift(1)}
             >
               <ChevronRight size={16} aria-hidden="true" />

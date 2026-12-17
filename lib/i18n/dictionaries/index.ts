@@ -97,6 +97,8 @@ const namespaceLoaders: {
       import("./en/namespaces/ipInspector.json", { with: { type: "json" } }),
     jobApplicationTracker: () =>
       import("./en/namespaces/jobApplicationTracker.json", { with: { type: "json" } }),
+    journalStudio: () =>
+      import("./en/namespaces/journalStudio.json", { with: { type: "json" } }),
     jsonFormatter: () =>
       import("./en/namespaces/jsonFormatter.json", { with: { type: "json" } }),
     jsonPath: () => import("./en/namespaces/jsonPath.json", { with: { type: "json" } }),
@@ -295,6 +297,8 @@ const namespaceLoaders: {
       import("./id/namespaces/ipInspector.json", { with: { type: "json" } }),
     jobApplicationTracker: () =>
       import("./id/namespaces/jobApplicationTracker.json", { with: { type: "json" } }),
+    journalStudio: () =>
+      import("./id/namespaces/journalStudio.json", { with: { type: "json" } }),
     jsonFormatter: () =>
       import("./id/namespaces/jsonFormatter.json", { with: { type: "json" } }),
     jsonPath: () => import("./id/namespaces/jsonPath.json", { with: { type: "json" } }),

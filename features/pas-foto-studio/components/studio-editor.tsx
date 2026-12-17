@@ -3,14 +3,17 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   Brush,
+  CheckCircle2,
   Download,
   Eraser,
   Eye,
   EyeOff,
   FlipHorizontal,
   Grid,
+  ImagePlus,
   Maximize2,
   Move,
   PaintBucket,
@@ -19,10 +22,12 @@ import {
   RotateCcw,
   RotateCw,
   Ruler,
-  SlidersHorizontal,
   ScanLine,
+  SlidersHorizontal,
   Undo2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -75,6 +80,7 @@ interface StudioEditorProps {
   heightCm: number;
   printConfig: PrintSheetConfig;
   onSelectPortrait: (id: string) => void;
+  onAddPhotos: () => void;
   onChangeTool: (tool: EditorTool) => void;
   onChangePreset: (id: PhotoSizePresetId) => void;
   onChangeCustomDim: (dim: { width: number; height: number; unit: SizeUnit }) => void;
@@ -108,6 +114,7 @@ export function StudioEditor({
   heightCm,
   printConfig,
   onSelectPortrait,
+  onAddPhotos,
   onChangeTool,
   onChangePreset,
   onChangeCustomDim,
@@ -135,6 +142,7 @@ export function StudioEditor({
     safeArea: false,
   });
   const [showGuidesMenu, setShowGuidesMenu] = useState(false);
+  const guidesMenuRef = useRef<HTMLDivElement>(null);
   const [brushMode, setBrushMode] = useState<"erase" | "restore">("erase");
   const [brushSize, setBrushSize] = useState(26);
   const [brushHardness, setBrushHardness] = useState(0.75);
@@ -155,8 +163,8 @@ export function StudioEditor({
   );
 
   const qualityChecks = useMemo(
-    () => evaluatePhotoQuality(activePortrait, widthPx, heightPx),
-    [activePortrait, widthPx, heightPx]
+    () => evaluatePhotoQuality(activePortrait, widthPx, heightPx, c.qualityMessages),
+    [activePortrait, widthPx, heightPx, c.qualityMessages]
   );
 
   // Render main canvas (either portrait or print sheet when activeTool === "print")
@@ -215,6 +223,24 @@ export function StudioEditor({
     printConfig,
     dpi,
   ]);
+
+  useEffect(() => {
+    if (!showGuidesMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (guidesMenuRef.current && !guidesMenuRef.current.contains(e.target as Node)) {
+        setShowGuidesMenu(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowGuidesMenu(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [showGuidesMenu]);
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -513,8 +539,68 @@ export function StudioEditor({
       ? activePortrait.maskFuture.length > 0
       : activePortrait.transformFuture.length > 0;
 
+  const undoRedoRef = useRef({ handleUndo, handleRedo, canUndo, canRedo });
+  useEffect(() => {
+    undoRedoRef.current = { handleUndo, handleRedo, canUndo, canRedo };
+  });
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          if (undoRedoRef.current.canRedo) undoRedoRef.current.handleRedo();
+        } else {
+          if (undoRedoRef.current.canUndo) undoRedoRef.current.handleUndo();
+        }
+      } else if (e.ctrlKey && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        if (undoRedoRef.current.canRedo) undoRedoRef.current.handleRedo();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const bgPresetCopy = c.bgPresets as Record<string, string>;
+  const activeBgLabel =
+    activePortrait.bgPreset === "original"
+      ? c.original
+      : activePortrait.bgPreset === "transparent"
+        ? c.transparentAria
+        : activePortrait.bgPreset === "custom"
+          ? activePortrait.customBgHex.toUpperCase()
+          : (bgPresetCopy[activePortrait.bgPreset] ?? activePortrait.bgPreset);
+
+  const guideColors: Record<keyof CompositionGuides, string> = {
+    centerLine: "var(--palette-lime)",
+    eyeLevel: "var(--palette-green)",
+    headBoundary: "var(--outline)",
+    shoulderLine: "var(--palette-orange)",
+    ruleOfThirds: "var(--muted)",
+    safeArea: "var(--error)",
+  };
+
+  const adjustZoom = (delta: number) => {
+    const nextZoom = Math.max(
+      0.5,
+      Math.min(3, Math.round((activePortrait.transform.zoom + delta) * 100) / 100)
+    );
+    pushTransform({ ...activePortrait.transform, zoom: nextZoom });
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div className={styles.editorShell}>
       {/* Top Studio Toolbar */}
       <div className={styles.editorTopBar}>
         <div className={styles.toolGroup}>
@@ -529,8 +615,20 @@ export function StudioEditor({
               options={portraits.map((p) => ({ value: p.id, label: p.name }))}
             />
           ) : (
-            <strong style={{ fontSize: 13 }}>{activePortrait.name}</strong>
+            <span className={styles.fileNamePill} title={activePortrait.name}>
+              {activePortrait.name}
+            </span>
           )}
+          <ActionButton
+            iconOnly
+            size="sm"
+            variant="secondary"
+            onClick={onAddPhotos}
+            aria-label={c.uploadBtn}
+            title={c.uploadBtn}
+          >
+            <ImagePlus size={14} />
+          </ActionButton>
         </div>
 
         <div className={styles.toolGroup}>
@@ -539,6 +637,7 @@ export function StudioEditor({
             variant="secondary"
             disabled={!canUndo}
             onClick={handleUndo}
+            title={`${c.undo} (⌘Z)`}
           >
             <Undo2 size={13} /> {c.undo}
           </ActionButton>
@@ -547,10 +646,16 @@ export function StudioEditor({
             variant="secondary"
             disabled={!canRedo}
             onClick={handleRedo}
+            title={`${c.redo} (⇧⌘Z)`}
           >
             <Redo2 size={13} /> {c.redo}
           </ActionButton>
-          <ActionButton size="sm" variant="secondary" onClick={handleReset}>
+          <ActionButton
+            size="sm"
+            variant="secondary"
+            onClick={handleReset}
+            title={c.notices.reset}
+          >
             <RotateCcw size={13} /> {c.reset}
           </ActionButton>
           <ActionButton
@@ -568,6 +673,7 @@ export function StudioEditor({
             variant="secondary"
             onClick={() => setFullscreen(true)}
             aria-label={c.fullscreenAria}
+            title={c.fullscreenAria}
           >
             <Maximize2 size={13} />
           </ActionButton>
@@ -609,10 +715,15 @@ export function StudioEditor({
                   : `${widthCm} × ${heightCm} cm · ${widthPx} × ${heightPx} px (${dpi} DPI)`}
               </span>
 
-              <div className={styles.toolGroup} style={{ position: "relative" }}>
+              <div
+                ref={guidesMenuRef}
+                className={styles.toolGroup}
+                style={{ position: "relative" }}
+              >
                 {activeTool !== "print" && (
                   <button
                     type="button"
+                    aria-expanded={showGuidesMenu}
                     className={`${styles.miniBtn} ${showGuidesMenu ? styles.miniBtnActive : ""}`}
                     onClick={() => setShowGuidesMenu((s) => !s)}
                   >
@@ -621,42 +732,22 @@ export function StudioEditor({
                 )}
 
                 {showGuidesMenu && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      right: 0,
-                      top: "100%",
-                      marginTop: 6,
-                      zIndex: 20,
-                      padding: 10,
-                      borderRadius: 12,
-                      border: "1px solid var(--outline)",
-                      background: "var(--surface)",
-                      boxShadow: "var(--shadow-md)",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 6,
-                      minWidth: 185,
-                    }}
-                  >
+                  <div className={styles.guidesMenu}>
                     {(c.guideLabels as [keyof CompositionGuides, string][]).map(
                       ([key, label]) => (
-                        <label
-                          key={key}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                            fontSize: 12,
-                          }}
-                        >
+                        <label key={key} className={styles.guideMenuRow}>
                           <Checkbox
                             checked={guides[key]}
                             onChange={(e) =>
                               setGuides((g) => ({ ...g, [key]: e.target.checked }))
                             }
                           />
-                          {label}
+                          <span>{label}</span>
+                          <span
+                            className={styles.guideSwatch}
+                            style={{ borderTopColor: guideColors[key] }}
+                            aria-hidden="true"
+                          />
                         </label>
                       )
                     )}
@@ -761,42 +852,97 @@ export function StudioEditor({
               )}
             </div>
 
-            {activeTool === "print" && printPlan.totalPages > 1 && (
-              <div className={styles.toolGroup}>
-                <button
-                  type="button"
-                  className={styles.miniBtn}
-                  disabled={printPagePreview === 0}
-                  onClick={() => setPrintPagePreview((p) => Math.max(0, p - 1))}
-                >
-                  {c.prevPage}
-                </button>
-                <span style={{ fontSize: 12, fontWeight: 700 }}>
-                  {c.pageOf
-                    .replace("{cur}", String(printPagePreview + 1))
-                    .replace("{total}", String(printPlan.totalPages))}
-                </span>
-                <button
-                  type="button"
-                  className={styles.miniBtn}
-                  disabled={printPagePreview >= printPlan.totalPages - 1}
-                  onClick={() => setPrintPagePreview((p) => p + 1)}
-                >
-                  {c.nextPage}
-                </button>
+            {activeTool === "print" ? (
+              printPlan.totalPages > 1 ? (
+                <div className={styles.toolGroup}>
+                  <button
+                    type="button"
+                    className={styles.miniBtn}
+                    disabled={printPagePreview === 0}
+                    onClick={() => setPrintPagePreview((p) => Math.max(0, p - 1))}
+                  >
+                    {c.prevPage}
+                  </button>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>
+                    {c.pageOf
+                      .replace("{cur}", String(printPagePreview + 1))
+                      .replace("{total}", String(printPlan.totalPages))}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.miniBtn}
+                    disabled={printPagePreview >= printPlan.totalPages - 1}
+                    onClick={() => setPrintPagePreview((p) => p + 1)}
+                  >
+                    {c.nextPage}
+                  </button>
+                </div>
+              ) : null
+            ) : (
+              <div className={styles.canvasFooterBar}>
+                <span className={styles.hintText}>{c.dragHint}</span>
+                <div className={styles.toolGroup}>
+                  <div className={styles.zoomQuickBar}>
+                    <button
+                      type="button"
+                      className={styles.iconMiniBtn}
+                      aria-label={`${c.zoomLabel} -`}
+                      onClick={() => adjustZoom(-0.1)}
+                    >
+                      <ZoomOut size={13} />
+                    </button>
+                    <span className={styles.zoomPct}>
+                      {Math.round(activePortrait.transform.zoom * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.iconMiniBtn}
+                      aria-label={`${c.zoomLabel} +`}
+                      onClick={() => adjustZoom(0.1)}
+                    >
+                      <ZoomIn size={13} />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.miniBtn}
+                    onClick={() => {
+                      const smart = computeSmartFitTransform(
+                        activePortrait,
+                        widthPx / heightPx
+                      );
+                      pushTransform(smart);
+                      onShowNotice(c.notices.smartFit);
+                    }}
+                  >
+                    <ScanLine size={12} /> {c.smartFitBtn}
+                  </button>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Photo Quality Assistant */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {/* Photo Quality Assistant (compact above-the-fold status strip) */}
+          <div className={styles.qualityStrip}>
             {qualityChecks.map((qc) => (
-              <Alert key={qc.id} variant={qc.status === "ok" ? "success" : "warning"}>
-                {qc.message}{" "}
-                <em style={{ opacity: 0.75 }}>
-                  ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
-                </em>
-              </Alert>
+              <div
+                key={qc.id}
+                className={`${styles.qualityPill} ${
+                  qc.status === "ok" ? "" : styles.qualityPillWarn
+                }`}
+              >
+                {qc.status === "ok" ? (
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                ) : (
+                  <AlertTriangle size={14} aria-hidden="true" />
+                )}
+                <span>
+                  {qc.message}{" "}
+                  <em className={styles.qualityKind}>
+                    ({qc.kind === "deterministic" ? c.kindDimension : c.kindVisual})
+                  </em>
+                </span>
+              </div>
             ))}
           </div>
         </div>
@@ -806,16 +952,53 @@ export function StudioEditor({
           {activeTool === "size" && (
             <>
               <h2 className={styles.propsTitle}>{c.sizeTitle}</h2>
+
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  <span>{c.dpiLabel}</span>
+                  <span className={styles.fieldValueTag}>{dpi} DPI</span>
+                </span>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 72px", gap: 6 }}>
+                  <SegmentedTabs
+                    size="sm"
+                    value={[150, 300, 600].includes(dpi) ? String(dpi) : "custom"}
+                    onChange={(v) => {
+                      if (v !== "custom") onChangeDpi(Number(v));
+                    }}
+                    options={[
+                      { value: "150", label: "150" },
+                      { value: "300", label: "300" },
+                      { value: "600", label: "600" },
+                    ]}
+                  />
+                  <NumberInput
+                    className={styles.input}
+                    aria-label={c.dpiLabel}
+                    min={72}
+                    max={1200}
+                    value={dpi}
+                    onChange={(e) =>
+                      onChangeDpi(
+                        Math.max(72, Math.min(1200, Number(e.target.value) || 300))
+                      )
+                    }
+                  />
+                </div>
+              </div>
+
               <div className={styles.sizeGrid}>
-                {PHOTO_SIZE_PRESETS.map((preset) => {
+                {PHOTO_SIZE_PRESETS.filter((p) => p.id !== "custom").map((preset) => {
                   const isActive = presetId === preset.id;
                   const ratio = preset.width / preset.height;
-                  const frameH = 28;
-                  const frameW = Math.max(16, Math.min(34, Math.round(frameH * ratio)));
+                  const frameH = 22;
+                  const frameW = Math.max(14, Math.min(28, Math.round(frameH * ratio)));
+                  const translated =
+                    c.sizePresets[preset.id as keyof typeof c.sizePresets];
                   return (
                     <button
                       key={preset.id}
                       type="button"
+                      aria-pressed={isActive}
                       className={`${styles.sizeCard} ${
                         isActive ? styles.sizeCardActive : ""
                       }`}
@@ -826,23 +1009,29 @@ export function StudioEditor({
                         style={{ width: frameW, height: frameH }}
                         aria-hidden="true"
                       />
-                      <strong style={{ fontSize: 12 }}>{preset.label}</strong>
-                      <span style={{ fontSize: 10, color: "var(--muted)" }}>
-                        {preset.useCase}
+                      <strong style={{ fontSize: 12 }}>
+                        {translated?.label ?? preset.label}
+                      </strong>
+                      <span
+                        style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.3 }}
+                      >
+                        {translated?.useCase ?? preset.useCase}
                       </span>
                     </button>
                   );
                 })}
                 <button
                   type="button"
-                  className={`${styles.sizeCard} ${
+                  aria-pressed={presetId === "custom"}
+                  className={`${styles.sizeCard} ${styles.sizeCardFull} ${
                     presetId === "custom" ? styles.sizeCardActive : ""
                   }`}
                   onClick={() => onChangePreset("custom")}
                 >
+                  <Ruler size={15} aria-hidden="true" />
                   <strong style={{ fontSize: 12 }}>{c.customSize}</strong>
-                  <span style={{ fontSize: 10, color: "var(--muted)" }}>
-                    {c.customUnitsHint}
+                  <span style={{ fontSize: 10.5, color: "var(--muted)" }}>
+                    ({c.customUnitsHint})
                   </span>
                 </button>
               </div>
@@ -890,32 +1079,6 @@ export function StudioEditor({
                 </div>
               )}
 
-              <div className={styles.field}>
-                <span className={styles.fieldLabel}>{c.dpiLabel}</span>
-                <SegmentedTabs
-                  size="sm"
-                  value={[150, 300, 600].includes(dpi) ? String(dpi) : "custom"}
-                  onChange={(v) => {
-                    if (v !== "custom") onChangeDpi(Number(v));
-                  }}
-                  options={[
-                    { value: "150", label: "150 DPI" },
-                    { value: "300", label: "300 DPI" },
-                    { value: "600", label: "600 DPI" },
-                  ]}
-                />
-                <NumberInput
-                  className={styles.input}
-                  min={72}
-                  max={1200}
-                  value={dpi}
-                  onChange={(e) =>
-                    onChangeDpi(
-                      Math.max(72, Math.min(1200, Number(e.target.value) || 300))
-                    )
-                  }
-                />
-              </div>
               <p className={styles.hintText}>{c.sizeHint}</p>
             </>
           )}
@@ -950,28 +1113,39 @@ export function StudioEditor({
               )}
 
               <div className={styles.field}>
-                <span className={styles.fieldLabel}>{c.bgColorLabel}</span>
+                <span className={styles.fieldLabel}>
+                  <span>{c.bgColorLabel}</span>
+                  <span className={styles.fieldValueTag}>{activeBgLabel}</span>
+                </span>
                 <div className={styles.swatchRow}>
                   <button
                     type="button"
-                    className={styles.miniBtn}
+                    aria-pressed={activePortrait.bgPreset === "original"}
+                    className={`${styles.miniBtn} ${
+                      activePortrait.bgPreset === "original" ? styles.miniBtnActive : ""
+                    }`}
                     onClick={() => void selectBgPreset("original")}
                   >
                     {c.original}
                   </button>
-                  {BACKGROUND_PRESETS.map((bg) => (
-                    <button
-                      key={bg.id}
-                      type="button"
-                      aria-label={bg.label}
-                      title={bg.label}
-                      className={`${styles.swatchBtn} ${
-                        activePortrait.bgPreset === bg.id ? styles.swatchBtnActive : ""
-                      }`}
-                      style={{ background: bg.hex }}
-                      onClick={() => void selectBgPreset(bg.id)}
-                    />
-                  ))}
+                  {BACKGROUND_PRESETS.map((bg) => {
+                    const label =
+                      c.bgPresets[bg.id as keyof typeof c.bgPresets] ?? bg.label;
+                    return (
+                      <button
+                        key={bg.id}
+                        type="button"
+                        aria-label={label}
+                        aria-pressed={activePortrait.bgPreset === bg.id}
+                        title={label}
+                        className={`${styles.swatchBtn} ${
+                          activePortrait.bgPreset === bg.id ? styles.swatchBtnActive : ""
+                        }`}
+                        style={{ background: bg.hex }}
+                        onClick={() => void selectBgPreset(bg.id)}
+                      />
+                    );
+                  })}
                   <button
                     type="button"
                     aria-label={c.transparentAria}
@@ -1269,7 +1443,11 @@ export function StudioEditor({
                     onUpdatePrintConfig({ paper: v as PrintSheetConfig["paper"] })
                   }
                   options={[
-                    ...PAPER_PRESETS.map((p) => ({ value: p.id, label: p.label })),
+                    ...PAPER_PRESETS.map((p) => ({
+                      value: p.id,
+                      label:
+                        c.paperPresets[p.id as keyof typeof c.paperPresets] ?? p.label,
+                    })),
                     { value: "custom", label: c.customCm },
                   ]}
                 />

@@ -226,7 +226,19 @@
     "storyMatrixDesc": "Prepare authentic stories across competencies instead of memorizing scripts.",
     "addStory": "New story",
     "noStoriesTitle": "No personal stories yet",
-    "noStoriesDesc": "Create your first experience card to reuse across behavioral questions."
+    "noStoriesDesc": "Create your first experience card to reuse across behavioral questions.",
+    "frameworkLabel": "Framework",
+    "actionPrefix": "Action:",
+    "resultPrefix": "Result:",
+    "storyFields": {
+      "title": "Story title",
+      "organization": "Company / Project",
+      "context": "Context & Challenge",
+      "responsibility": "Personal Responsibility",
+      "actions": "Actions Taken",
+      "results": "Results & Impact",
+      "skills": "Relevant Skills (comma-separated)"
+    }
   },
   "mock": {
     "setupTitle": "Mock Interview Room",
@@ -257,7 +269,21 @@
     "reviewTitle": "Session Review & Recordings",
     "playRecording": "Replay recording",
     "downloadRecording": "Download recording",
-    "deleteRecording": "Delete recording"
+    "deleteRecording": "Delete recording",
+    "loading": "Loading Mock Interview Studio...",
+    "microphoneLabel": "Microphone",
+    "defaultMicrophone": "Default microphone",
+    "cameraLabel": "Camera",
+    "defaultCamera": "Default camera",
+    "followUpTitle": "Follow-up (Rule-based)",
+    "answerNotesLabel": "Answer notes / Text response",
+    "transcriptLabel": "Transcript (optional / editable)",
+    "wordsStat": "Words: {count}",
+    "fillersStat": "Fillers: {count}",
+    "preparedDraftNotes": "Prepared Draft Notes",
+    "newSessionBtn": "New Session",
+    "confidenceBadge": "{seconds}s · Confidence {score}/5",
+    "timestampNotePlaceholder": "Add timestamped self-review note..."
   },
   "research": {
     "tabCompany": "Company & Role Notebook",
@@ -268,7 +294,22 @@
     "whyCompany": "Why this company?",
     "shortlist": "Shortlist",
     "answered": "Answered",
-    "addCustomQ": "Add question for interviewer..."
+    "addCustomQ": "Add question for interviewer...",
+    "fields": {
+      "website": "Website",
+      "industry": "Industry",
+      "products": "Products & Services",
+      "mission": "Mission & Values",
+      "customers": "Target Customers & Competitors",
+      "recentNews": "Recent Developments & Source Links",
+      "whyInterest": "What interests you about this company?",
+      "whyAlignment": "How does this role align with your goals?",
+      "whyContribution": "What relevant experience can you contribute?",
+      "interviewerName": "Interviewer Name",
+      "interviewerRole": "Role / Title",
+      "interviewerTopics": "Background & Topics to Discuss",
+      "interviewerNotes": "Interviewer notes / answer"
+    }
   },
   "progress": {
     "historyTitle": "Practice History",
@@ -277,6 +318,16 @@
     "storageNote": "Data and recordings stay on this device. Clearing browser data removes local projects.",
     "addUnexpectedToBank": "Add unexpected questions to Question Bank",
     "noHistoryTitle": "No practice sessions yet",
-    "noHistoryDesc": "Complete a mock interview session to track duration, confidence, and recordings."
+    "noHistoryDesc": "Complete a mock interview session to track duration, confidence, and recordings.",
+    "loading": "Loading Progress & Exports...",
+    "localRecordingsLabel": "Local recordings: {mb} MB",
+    "reflectionFields": {
+      "interviewDate": "Interview Date",
+      "stage": "Stage",
+      "wentWell": "Answers that went well",
+      "needsImprovement": "Answers to improve",
+      "unexpectedQuestions": "Unexpected questions asked (one per line)",
+      "followUpDraft": "Follow-up Thank-You Email Draft (manual send)"
+    }
   }
 }

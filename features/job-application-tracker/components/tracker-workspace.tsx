@@ -433,7 +433,7 @@ export function TrackerWorkspace() {
               value={store.preferences.preferredView}
               onChange={(view) => updatePreferences({ preferredView: view })}
               options={viewOptions}
-              ariaLabel="Workspace views"
+              ariaLabel={copy.views.ariaLabel}
             />
 
             {store.preferences.preferredView === "board" && (

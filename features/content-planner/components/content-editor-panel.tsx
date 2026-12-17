@@ -253,8 +253,8 @@ export function ContentEditorPanel({
         <TextField
           value={item.title}
           onChange={(e) => onUpdate({ title: e.target.value })}
-          placeholder="Content title..."
-          aria-label="Content title"
+          placeholder={dict.editor.titlePlaceholder}
+          aria-label={dict.editor.titleLabel}
         />
 
         <SegmentedTabs
@@ -311,7 +311,9 @@ export function ContentEditorPanel({
                     onClick={() =>
                       onSaveCustomTemplate({
                         id: `tpl-${Date.now()}`,
-                        name: item.title || `${platformSpec.name} Template`,
+                        name:
+                          item.title ||
+                          `${platformSpec.name} ${dict.editor.templateSuffix}`,
                         format: item.format,
                         sections: formatDef.sections.map((s) => ({
                           key: s.key,
@@ -327,8 +329,11 @@ export function ContentEditorPanel({
                   </ActionButton>
                 </div>
                 <p className={styles.sectionSub}>
-                  {platformSpec.guidanceNote[lang]} (Recommended ~
-                  {platformSpec.recommendedMaxChars} chars)
+                  {platformSpec.guidanceNote[lang]}{" "}
+                  {dict.editor.recommendedChars.replace(
+                    "{count}",
+                    String(platformSpec.recommendedMaxChars)
+                  )}
                 </p>
                 {item.format === "linkedin_carousel" && (
                   <p className={styles.sectionSub}>{dict.editor.handoffCarouselHint}</p>
@@ -376,7 +381,7 @@ export function ContentEditorPanel({
                                 min={1}
                                 max={300}
                                 variant="compact"
-                                aria-label="Seconds"
+                                aria-label={dict.editor.secondsLabel}
                                 onChange={(e) => {
                                   const sec = Number(e.target.value) || 5;
                                   onUpdate({
@@ -392,7 +397,7 @@ export function ContentEditorPanel({
                                 size="sm"
                                 variant="ghost"
                                 iconOnly
-                                aria-label="Remove scene"
+                                aria-label={dict.editor.removeScene}
                                 onClick={() =>
                                   onUpdate({
                                     scenes: item.scenes
@@ -410,7 +415,7 @@ export function ContentEditorPanel({
                           </div>
                           <div className={styles.threeCol}>
                             <TextField
-                              label="Voice-over"
+                              label={dict.editor.voiceOverLabel}
                               value={sc.voiceOver}
                               variant="compact"
                               onChange={(e) =>
@@ -424,7 +429,7 @@ export function ContentEditorPanel({
                               }
                             />
                             <TextField
-                              label="Visual / B-roll"
+                              label={dict.editor.visualLabel}
                               value={sc.visual}
                               variant="compact"
                               onChange={(e) =>
@@ -438,7 +443,7 @@ export function ContentEditorPanel({
                               }
                             />
                             <TextField
-                              label="On-screen text"
+                              label={dict.editor.onScreenTextLabel}
                               value={sc.onScreenText}
                               variant="compact"
                               onChange={(e) =>
@@ -459,16 +464,16 @@ export function ContentEditorPanel({
                 )}
 
                 <TextAreaField
-                  label="Research Notes"
+                  label={dict.editor.researchNotesLabel}
                   value={item.researchNotes}
-                  placeholder="Supporting stats, anecdotes, or source takeaways..."
+                  placeholder={dict.editor.researchNotesPlaceholder}
                   rows={2}
                   onChange={(e) => onUpdate({ researchNotes: e.target.value })}
                 />
                 <TextAreaField
-                  label="Production & Visual Notes"
+                  label={dict.editor.visualNotesLabel}
                   value={item.visualDirection}
-                  placeholder="Slide typography, framing, props..."
+                  placeholder={dict.editor.visualNotesPlaceholder}
                   rows={2}
                   onChange={(e) => onUpdate({ visualDirection: e.target.value })}
                 />
@@ -527,13 +532,13 @@ export function ContentEditorPanel({
                 <TextField
                   value={newTaskText}
                   onChange={(e) => setNewTaskText(e.target.value)}
-                  placeholder="Add production task..."
+                  placeholder={dict.editor.addTaskPlaceholder}
                   variant="compact"
                 />
                 <button
                   type="button"
                   className={styles.inlineAddBtn}
-                  aria-label="Add task"
+                  aria-label={dict.editor.addTaskLabel}
                   onClick={() => {
                     if (!newTaskText.trim()) return;
                     onUpdate({
@@ -571,12 +576,15 @@ export function ContentEditorPanel({
                     <>
                       {combinedText.slice(0, platformSpec.foldPreviewChars)}
                       <div className={styles.previewFoldLine}>
-                        ...more (feed fold ~{platformSpec.foldPreviewChars} chars)
+                        {dict.editor.feedFoldNote.replace(
+                          "{count}",
+                          String(platformSpec.foldPreviewChars)
+                        )}
                       </div>
                       {combinedText.slice(platformSpec.foldPreviewChars)}
                     </>
                   ) : (
-                    combinedText || "Start writing in Draft & Script to preview text."
+                    combinedText || dict.editor.previewEmpty
                   )}
                 </div>
               </div>
@@ -606,14 +614,14 @@ export function ContentEditorPanel({
 
               <div className={styles.twoCol}>
                 <TextField
-                  label="Link title"
+                  label={dict.editor.linkTitleLabel}
                   value={linkTitle}
                   onChange={(e) => setLinkTitle(e.target.value)}
-                  placeholder="e.g. Figma cover mockup"
+                  placeholder={dict.editor.linkTitlePlaceholder}
                   variant="compact"
                 />
                 <TextField
-                  label="External URL"
+                  label={dict.editor.externalUrlLabel}
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://..."
@@ -700,29 +708,29 @@ export function ContentEditorPanel({
                   variant="compact"
                 />
                 <NumberInput
-                  label="Impressions"
+                  label={dict.analytics.metrics.impressions}
                   type="text"
                   value={snapImps}
                   onChange={(e) => setSnapImps(e.target.value)}
-                  placeholder="Blank if unknown"
+                  placeholder={dict.analytics.metrics.blankIfUnknown}
                   variant="compact"
                 />
                 <NumberInput
-                  label="Likes"
+                  label={dict.analytics.metrics.likes}
                   type="text"
                   value={snapLikes}
                   onChange={(e) => setSnapLikes(e.target.value)}
                   variant="compact"
                 />
                 <NumberInput
-                  label="Comments"
+                  label={dict.analytics.metrics.comments}
                   type="text"
                   value={snapComments}
                   onChange={(e) => setSnapComments(e.target.value)}
                   variant="compact"
                 />
                 <NumberInput
-                  label="Saves"
+                  label={dict.analytics.metrics.saves}
                   type="text"
                   value={snapSaves}
                   onChange={(e) => setSnapSaves(e.target.value)}
@@ -736,7 +744,7 @@ export function ContentEditorPanel({
                   onClick={() => {
                     const num = (s: string) => (s.trim() === "" ? null : Number(s));
                     onAddSnapshot({
-                      label: snapLabel || "Snapshot",
+                      label: snapLabel || dict.editor.snapshotDefaultName,
                       recordedAt: snapDate,
                       impressions: num(snapImps),
                       likes: num(snapLikes),
@@ -787,7 +795,7 @@ export function ContentEditorPanel({
         <aside className={styles.panel}>
           <h3 className={styles.sectionTitle}>{dict.editor.metaTitle}</h3>
           <CustomSelect
-            label="Platform"
+            label={dict.common.fields.platform}
             layout="stacked"
             variant="compact"
             value={item.platform}
@@ -798,7 +806,7 @@ export function ContentEditorPanel({
             }))}
           />
           <CustomSelect
-            label="Format"
+            label={dict.common.fields.format}
             layout="stacked"
             variant="compact"
             value={item.format}
@@ -809,7 +817,7 @@ export function ContentEditorPanel({
             }))}
           />
           <CustomSelect
-            label="Stage"
+            label={dict.common.fields.stage}
             layout="stacked"
             variant="compact"
             value={item.statusId}
@@ -820,7 +828,7 @@ export function ContentEditorPanel({
             }))}
           />
           <CustomSelect
-            label="Pillar"
+            label={dict.common.fields.pillar}
             layout="stacked"
             variant="compact"
             value={item.pillarId ?? "none"}
@@ -831,7 +839,7 @@ export function ContentEditorPanel({
             ]}
           />
           <CustomSelect
-            label="Campaign"
+            label={dict.common.fields.campaign}
             layout="stacked"
             variant="compact"
             value={item.campaignId ?? "none"}
@@ -849,10 +857,10 @@ export function ContentEditorPanel({
             variant="compact"
           />
           <TextField
-            label="Planned Time (HH:mm)"
+            label={dict.common.fields.plannedTime}
             value={item.plannedTime ?? ""}
             onChange={(e) => onUpdate({ plannedTime: e.target.value || null })}
-            placeholder="e.g. 09:00"
+            placeholder={dict.common.fields.plannedTimePlaceholder}
             variant="compact"
           />
           <DatePicker
@@ -863,23 +871,26 @@ export function ContentEditorPanel({
             variant="compact"
           />
           <CustomSelect
-            label="Priority"
+            label={dict.common.fields.priority}
             layout="stacked"
             variant="compact"
             value={item.priority}
             onChange={(v) => onUpdate({ priority: v as PriorityLevel })}
-            options={PRIORITIES.map((p) => ({ value: p, label: p }))}
+            options={PRIORITIES.map((p) => ({
+              value: p,
+              label: dict.common.levels[p],
+            }))}
           />
           <CustomSelect
-            label="Effort"
+            label={dict.common.fields.effort}
             layout="stacked"
             variant="compact"
             value={item.estimatedEffort}
             onChange={(v) => onUpdate({ estimatedEffort: v as EffortLevel })}
             options={[
-              { value: "low", label: "low" },
-              { value: "medium", label: "medium" },
-              { value: "high", label: "high" },
+              { value: "low", label: dict.common.levels.low },
+              { value: "medium", label: dict.common.levels.medium },
+              { value: "high", label: dict.common.levels.high },
             ]}
           />
           <label
@@ -896,7 +907,7 @@ export function ContentEditorPanel({
               checked={item.evergreen}
               onChange={(e) => onUpdate({ evergreen: e.target.checked })}
             />
-            <span>Evergreen content</span>
+            <span>{dict.common.fields.evergreen}</span>
           </label>
           <TextField
             label={dict.board.publishedUrl}

@@ -396,7 +396,9 @@ export function ScreenshotStudioWorkspace({
                     <span>{copy.dropHint}</span>
                     <span className={styles.shortcutKeys}>
                       <kbd className={styles.shortcutKbd}>{modifier}</kbd>
-                      <span className={styles.shortcutPlus} aria-hidden="true">+</span>
+                      <span className={styles.shortcutPlus} aria-hidden="true">
+                        +
+                      </span>
                       <kbd className={styles.shortcutKbd}>V</kbd>
                     </span>
                   </span>
@@ -506,7 +508,11 @@ export function ScreenshotStudioWorkspace({
 
               <span className={styles.toolbarDivider} aria-hidden="true" />
 
-              <div role="group" aria-label="History" className={styles.toolGroup}>
+              <div
+                role="group"
+                aria-label={copy.historyAria}
+                className={styles.toolGroup}
+              >
                 <ActionButton
                   variant="ghost"
                   size="sm"
@@ -580,7 +586,11 @@ export function ScreenshotStudioWorkspace({
               <div className={styles.canvasToolbar}>
                 <div className={styles.toolGroup}>
                   <span className={styles.styleLabel}>{copy.colorLabel}</span>
-                  <div className={styles.colorRow} role="group" aria-label={copy.colorLabel}>
+                  <div
+                    className={styles.colorRow}
+                    role="group"
+                    aria-label={copy.colorLabel}
+                  >
                     {palette.map((color) => (
                       <button
                         key={color}
@@ -640,7 +650,10 @@ export function ScreenshotStudioWorkspace({
               </div>
 
               {/* Calm Canva-style Studio Canvas Stage */}
-              <section className={styles.canvasStageWrapper} aria-label="Preview">
+              <section
+                className={styles.canvasStageWrapper}
+                aria-label={copy.previewAria}
+              >
                 <div className={styles.canvasStageInner}>
                   <AnnotationCanvas
                     imageUrl={source.url}
@@ -661,11 +674,7 @@ export function ScreenshotStudioWorkspace({
               </section>
             </div>
 
-            <StudioControls
-              copy={copy}
-              settings={settings}
-              onChange={setSettings}
-            />
+            <StudioControls copy={copy} settings={settings} onChange={setSettings} />
           </div>
         </div>
       )}

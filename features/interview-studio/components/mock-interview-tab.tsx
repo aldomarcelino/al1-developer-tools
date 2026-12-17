@@ -507,33 +507,33 @@ export function MockInterviewTab({
               {devices.length > 0 && (
                 <div className={styles.fieldGrid}>
                   <CustomSelect
-                    label="Microphone"
+                    label={t.mock.microphoneLabel}
                     layout="stacked"
                     value={selectedAudioId}
                     onChange={setSelectedAudioId}
                     options={[
-                      { value: "", label: "Default microphone" },
+                      { value: "", label: t.mock.defaultMicrophone },
                       ...devices
                         .filter((d) => d.kind === "audioinput")
                         .map((d) => ({
                           value: d.deviceId,
-                          label: d.label || "Microphone",
+                          label: d.label || t.mock.microphoneLabel,
                         })),
                     ]}
                   />
                   {recordingMode === "video" && (
                     <CustomSelect
-                      label="Camera"
+                      label={t.mock.cameraLabel}
                       layout="stacked"
                       value={selectedVideoId}
                       onChange={setSelectedVideoId}
                       options={[
-                        { value: "", label: "Default camera" },
+                        { value: "", label: t.mock.defaultCamera },
                         ...devices
                           .filter((d) => d.kind === "videoinput")
                           .map((d) => ({
                             value: d.deviceId,
-                            label: d.label || "Camera",
+                            label: d.label || t.mock.cameraLabel,
                           })),
                       ]}
                     />
@@ -608,7 +608,7 @@ export function MockInterviewTab({
         <h3 className={styles.mockQuestionHeading}>{currentQ.text[lang]}</h3>
 
         {showFollowUp && currentQ.followUps[lang][0] && (
-          <Alert variant="info" title="Follow-up (Rule-based)">
+          <Alert variant="info" title={t.mock.followUpTitle}>
             {currentQ.followUps[lang][0]}
           </Alert>
         )}
@@ -648,14 +648,14 @@ export function MockInterviewTab({
             </div>
 
             <TextAreaField
-              label="Answer notes / Text response"
+              label={t.mock.answerNotesLabel}
               rows={5}
               value={textAnswer}
               onChange={(e) => setTextAnswer(e.target.value)}
             />
 
             <TextAreaField
-              label="Transcript (optional / editable)"
+              label={t.mock.transcriptLabel}
               rows={3}
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
@@ -664,10 +664,15 @@ export function MockInterviewTab({
 
             {(transcript.trim() || textAnswer.trim()) && (
               <div className={styles.metricsStrip}>
-                <span>Words: {speechMetrics.wordCount}</span>
+                <span>
+                  {t.mock.wordsStat.replace("{count}", String(speechMetrics.wordCount))}
+                </span>
                 <span>~{speechMetrics.estimatedWpm} WPM</span>
                 <span>
-                  Fillers: {speechMetrics.fillerMatches.reduce((a, b) => a + b.count, 0)}
+                  {t.mock.fillersStat.replace(
+                    "{count}",
+                    String(speechMetrics.fillerMatches.reduce((a, b) => a + b.count, 0))
+                  )}
                 </span>
               </div>
             )}
@@ -713,7 +718,7 @@ export function MockInterviewTab({
               </ul>
               {savedDraft && (
                 <div className={styles.recBox}>
-                  <strong>Prepared Draft Notes</strong>
+                  <strong>{t.mock.preparedDraftNotes}</strong>
                   <p className={styles.smallText}>
                     {Object.values(savedDraft.sections).filter(Boolean).join(" ")}
                   </p>
@@ -732,7 +737,7 @@ export function MockInterviewTab({
         <h3 className={styles.cardTitle}>{t.mock.reviewTitle}</h3>
         <ActionButton size="sm" onClick={() => setPhase("setup")}>
           <RotateCcw size={14} aria-hidden="true" />
-          New Session
+          {t.mock.newSessionBtn}
         </ActionButton>
       </div>
 
@@ -744,7 +749,9 @@ export function MockInterviewTab({
             <div className={styles.cardHeader}>
               <strong>{q?.text[lang] ?? att.questionId}</strong>
               <span className={styles.badge}>
-                {att.durationSeconds}s · Confidence {att.confidenceAfter}/5
+                {t.mock.confidenceBadge
+                  .replace("{seconds}", String(att.durationSeconds))
+                  .replace("{score}", String(att.confidenceAfter))}
               </span>
             </div>
             {att.textAnswer && <p className={styles.smallText}>{att.textAnswer}</p>}
@@ -804,7 +811,7 @@ export function MockInterviewTab({
             <div className={styles.inlineForm}>
               <TextField
                 variant="compact"
-                placeholder="Add timestamped self-review note..."
+                placeholder={t.mock.timestampNotePlaceholder}
                 value={timestampNoteDraft}
                 onChange={(e) => setTimestampNoteDraft(e.target.value)}
                 fieldClassName={styles.flexField}

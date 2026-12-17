@@ -3,6 +3,63 @@
    Text & JSON Diff Viewer Styles
    ========================================================================== */
 
+.viewControls {
+  align-items: center;
+}
+
+.scope > :global(.diff-input-editor) {
+  min-height: 144px;
+  height: calc(100dvh - var(--diff-panel-top, 280px) - 16px);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.scope :global(.diff-input-editor .editor-pane) {
+  min-height: 0;
+}
+
+.scope > .feedback {
+  margin: 0 0 12px;
+}
+
+:global(body):has(.expanded) {
+  overflow: hidden;
+}
+
+:global(body):has(.expanded) :global(:is(.site-header, .site-footer, .skip-link)),
+:global(main):has(> .expanded) > :not(.expanded) {
+  visibility: hidden;
+}
+
+:global(.workspace-focused) > .scope.expanded {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  padding: clamp(12px, 2vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+
+.expanded > :global(:is(.workspace-heading, .workspace-docs)) {
+  display: none;
+}
+
+.expanded > * {
+  flex-shrink: 0;
+}
+
+.scope.expanded > :global(.diff-input-editor) {
+  flex: 1 0 0;
+  height: auto;
+  min-height: min(280px, 45dvh);
+}
+
 :global(.diff-screen-toggle):where(.scope, .scope *) {
   display: inline-flex;
   align-items: center;
@@ -98,12 +155,9 @@
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
-  overflow: hidden;
-  margin-top: 14px;
+  overflow: clip;
   display: flex;
   flex-direction: column;
-  min-height: 640px;
-  height: 700px;
 }
 
 :global(.diff-container-header):where(.scope, .scope *) {
@@ -139,25 +193,10 @@
   margin: 0 12px;
 }
 
-/* Side By Side Diff Table */
-:global(.diff-table-wrapper):where(.scope, .scope *) {
-  overflow-x: auto;
-  overflow-y: auto;
-  flex: 1;
-  background: var(--surface);
-}
-
-:global(.diff-table-wrapper--split):where(.scope, .scope *) {
-  background:
-    linear-gradient(
-      to right,
-      transparent calc(50% - 0.5px),
-      var(--outline) calc(50% - 0.5px),
-      var(--outline) calc(50% + 0.5px),
-      transparent calc(50% + 0.5px)
-    ),
-    var(--surface);
-  background-attachment: local;
+.splitDivider {
+  width: 1px;
+  padding: 0;
+  background: var(--outline);
 }
 
 :global(.diff-table):where(.scope, .scope *) {
@@ -199,17 +238,9 @@
 :global(.diff-code):where(.scope, .scope *) {
   padding: 0 12px;
   white-space: pre-wrap;
-  tab-size: 2;
-  word-break: break-all;
   overflow-wrap: anywhere;
+  tab-size: 2;
   vertical-align: top;
-}
-
-:global(.diff-sep):where(.scope, .scope *) {
-  width: 1px;
-  min-width: 1px;
-  background: var(--outline);
-  padding: 0;
 }
 
 /* Row states */
@@ -218,7 +249,7 @@
   color: var(--text);
 }
 
-:global(.diff-row-added td):where(.scope, .scope *) {
+:global(:is(.diff-row-added td, td.diff-row-added)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--palette-green) 10%, transparent);
   color: var(--ink);
 }
@@ -227,7 +258,7 @@
   color: var(--green-dark);
 }
 
-:global(.diff-row-removed td):where(.scope, .scope *) {
+:global(:is(.diff-row-removed td, td.diff-row-removed)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 9%, transparent);
   color: color-mix(in srgb, var(--error) 75%, var(--ink));
 }
@@ -274,12 +305,12 @@
 }
 
 /* Dark theme support for Diff Viewer */
-:global([data-theme="dark"] .diff-row-added td):where(.scope, .scope *) {
+:global([data-theme="dark"] :is(.diff-row-added td, td.diff-row-added)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--palette-green) 12%, transparent);
   color: var(--palette-mint);
 }
 
-:global([data-theme="dark"] .diff-row-removed td):where(.scope, .scope *) {
+:global([data-theme="dark"] :is(.diff-row-removed td, td.diff-row-removed)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 12%, transparent);
   color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
@@ -288,33 +319,14 @@
   color: var(--success);
 }
 
-:global(.diff-input-editor):where(.scope, .scope *) {
-  min-height: 640px;
-  height: 700px;
-}
-
 :global([data-theme="dark"] .diff-pill.deletions):where(.scope, .scope *) {
   color: var(--error);
 }
 
 @media (max-width: 720px) {
-  :global(.diff-input-editor):where(.scope, .scope *) {
-    min-height: 360px;
-    height: clamp(340px, 56dvh, 540px);
-  }
-
   :global(.diff-input-editor .editor-pane.mobile-active):where(.scope, .scope *) {
     display: flex;
     height: 100%;
-  }
-
-  :global(.diff-container):where(.scope, .scope *) {
-    min-height: 0;
-    height: clamp(380px, 64dvh, 620px);
-  }
-
-  :global(.diff-table-wrapper--split .diff-table):where(.scope, .scope *) {
-    min-width: 640px;
   }
 
   :global(.diff-inputs-layout):where(.scope, .scope *) {

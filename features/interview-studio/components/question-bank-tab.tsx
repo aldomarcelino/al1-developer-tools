@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Search,
   Shuffle,
-  Sparkles,
+  ListFilter,
   Target,
   X,
 } from "lucide-react";
@@ -404,7 +404,7 @@ export function QuestionBankTab({
               aria-pressed={onlyRecommended}
               onClick={() => setOnlyRecommended((v) => !v)}
             >
-              <Sparkles size={14} aria-hidden="true" />
+              <ListFilter size={14} aria-hidden="true" />
               {t.questions.recommendedOnly}
             </ActionButton>
             <ActionButton

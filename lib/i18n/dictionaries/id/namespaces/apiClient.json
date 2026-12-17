@@ -29,7 +29,7 @@
     "exitFocusBtn": "Keluar Fokus",
     "copiedCurl": "Perintah cURL disalin ke clipboard.",
     "copiedFetch": "Cuplikan JavaScript Fetch disalin ke clipboard.",
-    "copiedSensitiveWarning": "Disalin ke clipboard. Peringatan: berisi kredensial sensitif—periksa sebelum dibagikan.",
+    "copiedSensitiveWarning": "Disalin ke clipboard. Peringatan: berisi kredensial sensitif. Periksa sebelum dibagikan.",
     "invalidUrlToast": "Masukkan URL http:// atau https:// yang valid terlebih dahulu."
   },
   "config": {

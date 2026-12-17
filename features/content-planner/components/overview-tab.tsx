@@ -307,7 +307,7 @@ export function OverviewTab({
           <section className={styles.panel}>
             <h2 className={styles.sectionTitle}>{dict.overview.pillarSnapshot}</h2>
             {pillarMix.length === 0 ? (
-              <p className={styles.sectionSub}>No pillars configured.</p>
+              <p className={styles.sectionSub}>{dict.overview.noPillars}</p>
             ) : (
               <div className={styles.listRows}>
                 {pillarMix.map((row) => (
@@ -322,7 +322,9 @@ export function OverviewTab({
                           {row.pillar.name}
                         </span>
                         <span className={styles.sectionSub}>
-                          Target {row.targetPercent}% · Planned {row.plannedPercent}%
+                          {dict.overview.pillarMixSummary
+                            .replace("{target}", String(row.targetPercent))
+                            .replace("{planned}", String(row.plannedPercent))}
                         </span>
                       </div>
                       <div className={styles.progressTrack}>

@@ -18,9 +18,11 @@
     "interviews": "Interviews",
     "offers": "Offers",
     "attention": "Needs attention",
-    "clearFilter": "Showing filtered view"
+    "clearFilter": "Showing filtered view",
+    "ariaLabel": "Overview statistics"
   },
   "views": {
+    "ariaLabel": "Workspace views",
     "board": "Board",
     "list": "List",
     "calendar": "Calendar",
@@ -249,6 +251,11 @@
     "outcome": "Outcome / feedback",
     "markCompleted": "Completed",
     "addScheduleEvent": "Schedule interview / test",
+    "eventTitlePlaceholder": "e.g. Technical Interview",
+    "sectionsAria": "Application detail sections",
+    "cardActionsAria": "Card actions",
+    "selectAllAria": "Select all",
+    "selectCompanyAria": "Select {company}",
     "addTaskPlaceholder": "Add a preparation task...",
     "addStarterTasks": "Add starter checklist",
     "starterTasks": [

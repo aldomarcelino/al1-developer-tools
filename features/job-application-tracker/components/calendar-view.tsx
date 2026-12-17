@@ -289,7 +289,7 @@ export function CalendarView({
               required
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="e.g. Technical Interview"
+              placeholder={copy.detail.eventTitlePlaceholder}
               label={copy.detail.eventTitle}
               fieldClassName={styles.field}
             />

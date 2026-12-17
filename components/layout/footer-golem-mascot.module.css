@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Footer Golem Living Mascot — Petrified Intro, Border Push, Tilt & Slip
+   Footer Golem Living Mascot: Petrified Intro, Border Push, Tilt & Slip
    ========================================================================== */
 
 .plankTilt {
@@ -374,11 +374,11 @@
     [data-state="shattering"],
     [data-state="shattered-rest"]
   )
-  .sparkles {
+  .floatingDots {
   opacity: 0;
 }
 
-.sparkles {
+.floatingDots {
   transition: opacity 600ms ease;
 }
 

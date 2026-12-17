@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Download, Sparkles } from "lucide-react";
+import { Download, ScanText } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -259,7 +259,7 @@ export function ProjectSetupModal({
           jdSignals.detectedRoles.length > 0) && (
           <div className={styles.jdSignalsBox}>
             <div className={styles.jdSignalsTitle}>
-              <Sparkles size={14} aria-hidden="true" />
+              <ScanText size={14} aria-hidden="true" />
               {t.setup.jdSignalsTitle}
             </div>
             <div className={styles.tagWrap}>

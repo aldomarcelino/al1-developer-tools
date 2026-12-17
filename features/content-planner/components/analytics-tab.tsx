@@ -221,19 +221,21 @@ export function AnalyticsTab({
         <div className={styles.statsStrip}>
           <div className={styles.statCell}>
             <span className={styles.statValue}>{summary.totalItems}</span>
-            <span className={styles.statLabel}>Total items</span>
+            <span className={styles.statLabel}>{dict.analytics.stats.totalItems}</span>
           </div>
           <div className={styles.statCell}>
             <span className={styles.statValue}>{summary.plannedCount}</span>
-            <span className={styles.statLabel}>Planned dates</span>
+            <span className={styles.statLabel}>{dict.analytics.stats.plannedDates}</span>
           </div>
           <div className={styles.statCell}>
             <span className={styles.statValue}>{summary.publishedCount}</span>
-            <span className={styles.statLabel}>Confirmed published</span>
+            <span className={styles.statLabel}>
+              {dict.analytics.stats.confirmedPublished}
+            </span>
           </div>
           <div className={styles.statCell}>
             <span className={styles.statValue}>{summary.itemsWithSnapshots}</span>
-            <span className={styles.statLabel}>With snapshots</span>
+            <span className={styles.statLabel}>{dict.analytics.stats.withSnapshots}</span>
           </div>
         </div>
       </div>
@@ -261,7 +263,7 @@ export function AnalyticsTab({
                 label={dict.analytics.snapshotLabel}
                 value={snapLabel}
                 onChange={(e) => setSnapLabel(e.target.value)}
-                placeholder="e.g. 24h, 7d, 30d"
+                placeholder={dict.analytics.snapshotPlaceholder}
                 variant="compact"
               />
               <DatePicker
@@ -275,75 +277,75 @@ export function AnalyticsTab({
 
             <div className={styles.threeCol}>
               <NumberInput
-                label="Impressions"
+                label={dict.analytics.metrics.impressions}
                 type="text"
                 value={impressions}
                 onChange={(e) => setImpressions(e.target.value)}
-                placeholder="Leave blank if unavailable"
+                placeholder={dict.analytics.metrics.blankIfUnavailable}
                 variant="compact"
               />
               <NumberInput
-                label="Reach"
+                label={dict.analytics.metrics.reach}
                 type="text"
                 value={reach}
                 onChange={(e) => setReach(e.target.value)}
-                placeholder="Leave blank if unavailable"
+                placeholder={dict.analytics.metrics.blankIfUnavailable}
                 variant="compact"
               />
               <NumberInput
-                label="Views"
+                label={dict.analytics.metrics.views}
                 type="text"
                 value={views}
                 onChange={(e) => setViews(e.target.value)}
-                placeholder="Leave blank if unavailable"
+                placeholder={dict.analytics.metrics.blankIfUnavailable}
                 variant="compact"
               />
               <NumberInput
-                label="Likes / Reactions"
+                label={dict.analytics.metrics.likesReactions}
                 type="text"
                 value={likes}
                 onChange={(e) => setLikes(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
               <NumberInput
-                label="Comments"
+                label={dict.analytics.metrics.comments}
                 type="text"
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
               <NumberInput
-                label="Shares / Reposts"
+                label={dict.analytics.metrics.shares}
                 type="text"
                 value={shares}
                 onChange={(e) => setShares(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
               <NumberInput
-                label="Saves"
+                label={dict.analytics.metrics.saves}
                 type="text"
                 value={saves}
                 onChange={(e) => setSaves(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
               <NumberInput
-                label="Clicks"
+                label={dict.analytics.metrics.clicks}
                 type="text"
                 value={clicks}
                 onChange={(e) => setClicks(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
               <NumberInput
-                label="Followers Gained"
+                label={dict.analytics.metrics.followersGained}
                 type="text"
                 value={followersGained}
                 onChange={(e) => setFollowersGained(e.target.value)}
-                placeholder="0 or blank"
+                placeholder={dict.analytics.metrics.zeroOrBlank}
                 variant="compact"
               />
             </div>
@@ -379,9 +381,7 @@ export function AnalyticsTab({
         <section className={styles.panel}>
           <h3 className={styles.sectionTitle}>{dict.analytics.topPostsTitle}</h3>
           {summary.topPosts.length === 0 ? (
-            <p className={styles.sectionSub}>
-              No snapshots logged yet. Add measurements above after publishing.
-            </p>
+            <p className={styles.sectionSub}>{dict.analytics.noSnapshots}</p>
           ) : (
             <div className={styles.listRows}>
               {summary.topPosts.map(({ item, snapshot, derived }) => (
@@ -447,7 +447,7 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Calendar
+            <Download size={14} aria-hidden="true" /> {dict.analytics.exports.csvCalendar}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -461,7 +461,7 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Ideas
+            <Download size={14} aria-hidden="true" /> {dict.analytics.exports.csvIdeas}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -475,7 +475,7 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Metrics
+            <Download size={14} aria-hidden="true" /> {dict.analytics.exports.csvMetrics}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -489,7 +489,8 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Campaigns
+            <Download size={14} aria-hidden="true" />{" "}
+            {dict.analytics.exports.csvCampaigns}
           </ActionButton>
         </div>
 
@@ -500,7 +501,7 @@ export function AnalyticsTab({
             disabled={busyPdf}
             onClick={() => handlePdfExport("calendar")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Calendar
+            <FileText size={14} aria-hidden="true" /> {dict.analytics.exports.pdfCalendar}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -508,7 +509,7 @@ export function AnalyticsTab({
             disabled={busyPdf}
             onClick={() => handlePdfExport("weekly")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Weekly Plan
+            <FileText size={14} aria-hidden="true" /> {dict.analytics.exports.pdfWeekly}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -516,7 +517,8 @@ export function AnalyticsTab({
             disabled={busyPdf}
             onClick={() => handlePdfExport("campaign")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Campaigns
+            <FileText size={14} aria-hidden="true" />{" "}
+            {dict.analytics.exports.pdfCampaigns}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -524,7 +526,8 @@ export function AnalyticsTab({
             disabled={busyPdf}
             onClick={() => handlePdfExport("performance")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Performance
+            <FileText size={14} aria-hidden="true" />{" "}
+            {dict.analytics.exports.pdfPerformance}
           </ActionButton>
         </div>
 
@@ -546,7 +549,7 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> ICS Calendar Snapshot
+            <Download size={14} aria-hidden="true" /> {dict.analytics.exports.icsSnapshot}
           </ActionButton>
           <label
             style={{
@@ -561,7 +564,7 @@ export function AnalyticsTab({
               checked={icsIncludeDeadlines}
               onChange={(e) => setIcsIncludeDeadlines(e.target.checked)}
             />
-            <span>Include production deadlines in .ics</span>
+            <span>{dict.analytics.exports.icsIncludeDeadlines}</span>
           </label>
         </div>
         <p className={styles.sectionSub}>{dict.analytics.icsDisclaimer}</p>
@@ -590,7 +593,7 @@ export function AnalyticsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> Export JSON Backup
+            <Download size={14} aria-hidden="true" /> {dict.analytics.exports.jsonBackup}
           </ActionButton>
           <ActionButton
             variant="secondary"
@@ -625,8 +628,10 @@ export function AnalyticsTab({
             <strong>{dict.analytics.storageTitle}:</strong>
             {storageStats && (
               <span className={styles.statusBadge}>
-                State {formatBytes(storageStats.stateBytes)} · Assets{" "}
-                {formatBytes(storageStats.assetBytes)} ({storageStats.assetCount} files)
+                {dict.analytics.storageStats
+                  .replace("{state}", formatBytes(storageStats.stateBytes))
+                  .replace("{assets}", formatBytes(storageStats.assetBytes))
+                  .replace("{count}", String(storageStats.assetCount))}
               </span>
             )}
           </div>
@@ -676,21 +681,30 @@ export function AnalyticsTab({
           (importPreview.valid ? (
             <div className={styles.root}>
               <Alert variant="success">
-                Valid backup detected: {importPreview.workspaces.length} workspaces,{" "}
-                {importPreview.itemCount} content items, {importPreview.ideaCount} ideas,{" "}
-                {importPreview.campaignCount} campaigns.
+                {dict.analytics.importValidSummary
+                  .replace("{workspaces}", String(importPreview.workspaces.length))
+                  .replace("{items}", String(importPreview.itemCount))
+                  .replace("{ideas}", String(importPreview.ideaCount))
+                  .replace("{campaigns}", String(importPreview.campaignCount))}
               </Alert>
               <div className={styles.listRows}>
                 {importPreview.workspaces.map((w) => (
                   <div key={w.id} className={styles.listRow}>
                     <strong>{w.name}</strong>
-                    <span className={styles.statusBadge}>{w.items.length} items</span>
+                    <span className={styles.statusBadge}>
+                      {dict.analytics.importWorkspaceItems.replace(
+                        "{count}",
+                        String(w.items.length)
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <Alert variant="error">{importPreview.error ?? "Invalid JSON file."}</Alert>
+            <Alert variant="error">
+              {importPreview.error ?? dict.analytics.importInvalidJson}
+            </Alert>
           ))}
       </ModalDialog>
     </div>

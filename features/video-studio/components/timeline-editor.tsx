@@ -126,7 +126,7 @@ export function TimelineEditor({
             variant="ghost"
             onClick={onSplitAtPlayhead}
             disabled={project.videoClips.length === 0}
-            title="Split at playhead (S)"
+            title={copy.timelineControls.splitTooltip}
           >
             <Scissors size={14} />
             {copy.splitClip}
@@ -146,7 +146,7 @@ export function TimelineEditor({
             variant="ghost"
             onClick={() => selectedClipId && onDeleteClip(selectedClipId)}
             disabled={!selectedClipId || project.videoClips.length <= 1}
-            title="Remove clip (Delete)"
+            title={copy.timelineControls.deleteTooltip}
           >
             <Trash2 size={14} />
             {copy.deleteClip}
@@ -159,8 +159,8 @@ export function TimelineEditor({
             }
             disabled={selectedIndex <= 0}
             iconOnly
-            aria-label="Move clip earlier"
-            title="Move clip earlier"
+            aria-label={copy.timelineControls.moveEarlier}
+            title={copy.timelineControls.moveEarlier}
           >
             <ChevronLeft size={14} />
           </ActionButton>
@@ -174,8 +174,8 @@ export function TimelineEditor({
             }
             disabled={selectedIndex < 0 || selectedIndex >= project.videoClips.length - 1}
             iconOnly
-            aria-label="Move clip later"
-            title="Move clip later"
+            aria-label={copy.timelineControls.moveLater}
+            title={copy.timelineControls.moveLater}
           >
             <ChevronRight size={14} />
           </ActionButton>
@@ -187,7 +187,7 @@ export function TimelineEditor({
             variant="ghost"
             aria-pressed={snapEnabled}
             onClick={() => setSnapEnabled((v) => !v)}
-            title="Snap to clip boundaries"
+            title={copy.timelineControls.snapTooltip}
           >
             <Magnet size={14} />
             {copy.snapTimeline}
@@ -197,7 +197,7 @@ export function TimelineEditor({
             variant="ghost"
             onClick={() => setPxPerSecond((z) => Math.max(15, z - 10))}
             iconOnly
-            aria-label="Zoom out timeline"
+            aria-label={copy.timelineControls.zoomOut}
           >
             <ZoomOut size={14} />
           </ActionButton>
@@ -206,7 +206,7 @@ export function TimelineEditor({
             variant="ghost"
             onClick={() => setPxPerSecond((z) => Math.min(120, z + 10))}
             iconOnly
-            aria-label="Zoom in timeline"
+            aria-label={copy.timelineControls.zoomIn}
           >
             <ZoomIn size={14} />
           </ActionButton>
@@ -262,7 +262,9 @@ export function TimelineEditor({
                   onClick={() => onSelectClip(clip.id)}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Clip ${idx + 1}: ${asset?.name ?? "Video"}`}
+                  aria-label={copy.timelineControls.clipAria
+                    .replace("{index}", String(idx + 1))
+                    .replace("{name}", asset?.name ?? copy.timelineControls.videoDefault)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -273,7 +275,7 @@ export function TimelineEditor({
                   {selected && (
                     <div
                       className={`${s.trimHandle} ${s.trimHandleLeft}`}
-                      title="Drag to trim start"
+                      title={copy.timelineControls.trimStart}
                       onPointerDown={(e) => {
                         e.stopPropagation();
                         setTrimDrag({
@@ -320,13 +322,14 @@ export function TimelineEditor({
                         textOverflow: "ellipsis",
                       }}
                     >
-                      {asset?.name ?? "Clip"} ({formatTimestamp(outDur)})
+                      {asset?.name ?? copy.timelineControls.clipDefault} (
+                      {formatTimestamp(outDur)})
                     </span>
                   </div>
                   {selected && (
                     <div
                       className={`${s.trimHandle} ${s.trimHandleRight}`}
-                      title="Drag to trim end"
+                      title={copy.timelineControls.trimEnd}
                       onPointerDown={(e) => {
                         e.stopPropagation();
                         setTrimDrag({
@@ -368,7 +371,7 @@ export function TimelineEditor({
                         whiteSpace: "nowrap",
                       }}
                     >
-                      ♪ {asset?.name ?? "Background Audio"}
+                      ♪ {asset?.name ?? copy.timelineControls.audioDefault}
                     </span>
                   </div>
                 );

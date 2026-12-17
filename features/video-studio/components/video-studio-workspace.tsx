@@ -216,14 +216,20 @@ export function VideoStudioWorkspace({
         try {
           if (file.size > capabilities.recommendedMaxFileSizeMb * 1024 * 1024) {
             showSnackbar(
-              `${file.name} is larger than ${capabilities.recommendedMaxFileSizeMb} MB and may strain browser memory.`,
+              copy.notices.largeFile
+                .replace("{name}", file.name)
+                .replace("{mb}", String(capabilities.recommendedMaxFileSizeMb)),
               "info"
             );
           }
           const asset = await inspectMediaFile(file);
           imported.push(asset);
         } catch (err) {
-          errors.push(err instanceof Error ? err.message : `Failed to load ${file.name}`);
+          errors.push(
+            err instanceof Error
+              ? err.message
+              : copy.notices.loadFailed.replace("{name}", file.name)
+          );
         }
       }
 
@@ -280,7 +286,10 @@ export function VideoStudioWorkspace({
         }
         setEditing(true);
         trackToolUsed(handoffTarget);
-        showSnackbar(`Imported ${imported.length} file(s) locally.`, "success");
+        showSnackbar(
+          copy.notices.importedCount.replace("{count}", String(imported.length)),
+          "success"
+        );
       }
 
       if (errors.length > 0) {
@@ -290,6 +299,7 @@ export function VideoStudioWorkspace({
     },
     [
       capabilities.recommendedMaxFileSizeMb,
+      copy.notices,
       handoffTarget,
       selectedClipId,
       showSnackbar,
@@ -323,12 +333,9 @@ export function VideoStudioWorkspace({
       setLeftTab("media");
       setSmallPane("library");
       setEditing(true);
-      showSnackbar(
-        "Project restored. Relink missing media files to preview and export.",
-        "info"
-      );
+      showSnackbar(copy.notices.restored, "info");
     } catch {
-      showSnackbar("Could not restore saved project.", "error");
+      showSnackbar(copy.notices.restoreError, "error");
     }
   };
 
@@ -338,10 +345,10 @@ export function VideoStudioWorkspace({
       setAssets((prev) =>
         prev.map((a) => (a.id === assetId ? { ...inspected, id: assetId } : a))
       );
-      showSnackbar(`Relinked ${file.name}.`, "success");
+      showSnackbar(copy.notices.relinked.replace("{name}", file.name), "success");
     } catch (err) {
       showSnackbar(
-        err instanceof Error ? err.message : "Failed to relink media.",
+        err instanceof Error ? err.message : copy.notices.relinkError,
         "error"
       );
     }
@@ -671,7 +678,7 @@ export function VideoStudioWorkspace({
                             }`}
                             onClick={() => setMediaFilter(kind)}
                           >
-                            {kind}
+                            {copy.mediaKinds[kind]}
                           </button>
                         ))}
                       </div>
@@ -712,7 +719,7 @@ export function VideoStudioWorkspace({
                                     relinkFileRef.current?.click();
                                   }}
                                 >
-                                  <FolderOpen size={12} /> Relink
+                                  <FolderOpen size={12} /> {copy.relinkBtn}
                                 </button>
                               ) : (
                                 <button
@@ -738,7 +745,7 @@ export function VideoStudioWorkspace({
                                     }
                                   }}
                                 >
-                                  + Timeline
+                                  {copy.addToTimelineBtn}
                                 </button>
                               )}
                               <button
@@ -750,7 +757,10 @@ export function VideoStudioWorkspace({
                                     prev.filter((a) => a.id !== asset.id)
                                   );
                                 }}
-                                aria-label={`Remove ${asset.name}`}
+                                aria-label={copy.removeAssetLabel.replace(
+                                  "{name}",
+                                  asset.name
+                                )}
                               >
                                 <Trash2 size={12} />
                               </button>

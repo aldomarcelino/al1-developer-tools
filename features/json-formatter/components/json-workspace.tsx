@@ -6,6 +6,7 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 
 import { ActionButton } from "@/components/ui/action-button";
 import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
+import { useWorkspaceFullscreen } from "@/hooks/use-workspace-fullscreen";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -57,7 +58,7 @@ export function JsonWorkspace() {
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState("input");
   const [wrap, setWrap] = useState(true);
-  const [expanded, setExpanded] = useState(false);
+  const { expanded, setExpanded } = useWorkspaceFullscreen();
 
   const upload = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -242,17 +243,6 @@ export function JsonWorkspace() {
   return (
     <div
       className={`workspace-page page-width json-formatter ${styles.workspace}${expanded ? ` ${styles.expanded}` : ""}`}
-      onKeyDown={(event) => {
-        if (
-          expanded &&
-          event.key === "Escape" &&
-          !event.defaultPrevented &&
-          !event.nativeEvent.isComposing
-        ) {
-          event.preventDefault();
-          setExpanded(false);
-        }
-      }}
     >
       <ToolHeader toolSlug="json-formatter" title="JSON Formatter" icon={<FileJson size={24} />} />
       <div className="workspace-toolbar">
@@ -279,7 +269,7 @@ export function JsonWorkspace() {
             active={expanded}
             aria-label={c.fullEditor}
             aria-pressed={expanded}
-            onClick={() => setExpanded((current) => !current)}
+            onClick={() => setExpanded(!expanded)}
             title={expanded ? c.exitFullEditor : c.fullEditor}
           >
             {expanded ? (

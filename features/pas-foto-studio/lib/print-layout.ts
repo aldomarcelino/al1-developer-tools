@@ -1,9 +1,5 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import type {
-  LoadedPortrait,
-  PaperPresetId,
-  PrintSheetConfig,
-} from "../types.ts";
+import type { LoadedPortrait, PaperPresetId, PrintSheetConfig } from "../types.ts";
 import { renderPasFoto } from "./renderer.ts";
 import { cmToPixels, resolveOutputDimensions } from "./size-math.ts";
 
@@ -18,45 +14,45 @@ export interface PaperDimensionCm {
 export const PAPER_PRESETS: readonly PaperDimensionCm[] = [
   {
     id: "4r",
-    label: "4R (4 × 6 inci)",
+    label: "4R (4 × 6 in)",
     widthCm: 10.16,
     heightCm: 15.24,
-    note: "Ukuran kertas cetak foto standar (berbeda dengan pas foto 4 × 6 cm)",
+    note: "Standard photo print sheet (distinct from 4 × 6 cm ID photo)",
   },
   {
     id: "3r",
-    label: "3R (3,5 × 5 inci)",
+    label: "3R (3.5 × 5 in)",
     widthCm: 8.89,
     heightCm: 12.7,
-    note: "Kertas foto ringkas",
+    note: "Compact photo sheet",
   },
   {
     id: "5r",
-    label: "5R (5 × 7 inci)",
+    label: "5R (5 × 7 in)",
     widthCm: 12.7,
     heightCm: 17.78,
-    note: "Kertas foto sedang",
+    note: "Medium photo sheet",
   },
   {
     id: "a4",
-    label: "A4 (21 × 29,7 cm)",
+    label: "A4 (21 × 29.7 cm)",
     widthCm: 21,
     heightCm: 29.7,
-    note: "Printer rumah / kantor",
+    note: "Home / office printer",
   },
   {
     id: "a5",
-    label: "A5 (14,8 × 21 cm)",
+    label: "A5 (14.8 × 21 cm)",
     widthCm: 14.8,
     heightCm: 21,
-    note: "Setengah A4",
+    note: "Half A4",
   },
   {
     id: "letter",
-    label: "US Letter (8,5 × 11 inci)",
+    label: "US Letter (8.5 × 11 in)",
     widthCm: 21.59,
     heightCm: 27.94,
-    note: "Kertas Letter",
+    note: "Letter paper",
   },
 ];
 
@@ -192,7 +188,9 @@ export function computePrintSheetPlan(
   const totalPhotoArea = placed.reduce((s, p) => s + p.widthCm * p.heightCm, 0);
   const totalPaperArea = paperW * paperH * totalPages;
   const utilizationPct =
-    totalPaperArea > 0 ? Math.min(100, Math.round((totalPhotoArea / totalPaperArea) * 100)) : 0;
+    totalPaperArea > 0
+      ? Math.min(100, Math.round((totalPhotoArea / totalPaperArea) * 100))
+      : 0;
 
   return {
     paperWidthCm: paperW,

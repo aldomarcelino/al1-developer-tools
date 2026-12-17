@@ -241,7 +241,7 @@ export function ListView({
             <tr>
               <th style={{ width: 36 }}>
                 <Checkbox
-                  aria-label="Select all"
+                  aria-label={copy.detail.selectAllAria}
                   checked={allSelected}
                   onChange={toggleAll}
                 />
@@ -343,7 +343,10 @@ export function ListView({
                   <tr key={app.id}>
                     <td>
                       <Checkbox
-                        aria-label={`Select ${app.companyName}`}
+                        aria-label={copy.detail.selectCompanyAria.replace(
+                          "{company}",
+                          app.companyName
+                        )}
                         checked={selectedIds.includes(app.id)}
                         onChange={() => toggleOne(app.id)}
                       />

@@ -105,10 +105,7 @@ export function PdfCompareWorkspace() {
   const navigateChange = (dir: -1 | 1) => {
     if (!changes.length) return;
     const idx = changes.findIndex((c) => c.id === activeChangeId);
-    const nextIdx =
-      idx === -1
-        ? 0
-        : (idx + dir + changes.length) % changes.length;
+    const nextIdx = idx === -1 ? 0 : (idx + dir + changes.length) % changes.length;
     const next = changes[nextIdx];
     setActiveChangeId(next.id);
     setActivePairId(next.pairId);
@@ -189,7 +186,10 @@ export function PdfCompareWorkspace() {
       out.toBlob(resolve, "image/png")
     );
     if (blob) {
-      downloadBlob(blob, `pdf-compare-p${activePair.originalPage ?? activePair.revisedPage}.png`);
+      downloadBlob(
+        blob,
+        `pdf-compare-p${activePair.originalPage ?? activePair.revisedPage}.png`
+      );
       showSnackbar(copy.pngDownloaded, "success");
     }
   };
@@ -241,7 +241,9 @@ export function PdfCompareWorkspace() {
                 aria-busy={progress.indeterminate || undefined}
                 aria-valuenow={progress.indeterminate ? undefined : progress.current}
                 aria-valuemin={0}
-                aria-valuemax={progress.indeterminate ? undefined : Math.max(1, progress.total)}
+                aria-valuemax={
+                  progress.indeterminate ? undefined : Math.max(1, progress.total)
+                }
               >
                 {progress.indeterminate ? (
                   <div className={styles.progressFillIndeterminate} />
@@ -277,7 +279,7 @@ export function PdfCompareWorkspace() {
                 value={mode}
                 onChange={setMode}
                 size="sm"
-                ariaLabel="Comparison modes"
+                ariaLabel={copy.comparisonModesAria}
                 className={styles.modeTabsGroup}
                 options={ALL_MODES.map((m) => ({
                   value: m,
@@ -306,18 +308,19 @@ export function PdfCompareWorkspace() {
                 <Settings size={14} />
                 {copy.settings}
               </ActionButton>
-              <ActionButton size="sm" variant="primary" onClick={() => setExportOpen(true)}>
+              <ActionButton
+                size="sm"
+                variant="primary"
+                onClick={() => setExportOpen(true)}
+              >
                 <Download size={14} />
                 {copy.exportBtn}
               </ActionButton>
             </div>
           </header>
 
-          <div
-            className={styles.mainGrid}
-            data-right-collapsed={rightCollapsed}
-          >
-            <section className={styles.viewerCard} aria-label="Document viewer">
+          <div className={styles.mainGrid} data-right-collapsed={rightCollapsed}>
+            <section className={styles.viewerCard} aria-label={copy.documentViewerAria}>
               <div className={styles.viewerSubbar}>
                 <span>
                   {metaA?.name} vs {metaB?.name}
@@ -360,7 +363,7 @@ export function PdfCompareWorkspace() {
                     variant="compact"
                     mono
                     hideLabel
-                    label="Page pair number"
+                    label={copy.pagePairLabel}
                     type="number"
                     min={1}
                     max={pairs.length}
@@ -387,7 +390,7 @@ export function PdfCompareWorkspace() {
                 <div className={styles.footerGroup}>
                   <ActionButton
                     iconOnly
-                    aria-label="Zoom out"
+                    aria-label={copy.zoomOutAria}
                     onClick={() =>
                       setZoom((z) => Math.max(0.6, Math.round((z - 0.2) * 10) / 10))
                     }
@@ -397,7 +400,7 @@ export function PdfCompareWorkspace() {
                   <span className={styles.fileMeta}>{Math.round(zoom * 100)}%</span>
                   <ActionButton
                     iconOnly
-                    aria-label="Zoom in"
+                    aria-label={copy.zoomInAria}
                     onClick={() =>
                       setZoom((z) => Math.min(2.0, Math.round((z + 0.2) * 10) / 10))
                     }
@@ -405,7 +408,7 @@ export function PdfCompareWorkspace() {
                     <ZoomIn size={14} />
                   </ActionButton>
                   <ActionButton variant="ghost" onClick={() => setZoom(1)}>
-                    Reset
+                    {copy.zoomReset}
                   </ActionButton>
                 </div>
               </div>
@@ -428,17 +431,21 @@ export function PdfCompareWorkspace() {
                     value={sidebarTab}
                     onChange={setSidebarTab}
                     size="xs"
-                    ariaLabel="Inspector tabs"
+                    ariaLabel={copy.inspectorTabsAria}
                     className={styles.sidebarTabsGroup}
                     options={[
-                      { value: "changes", label: copy.changesTitle, badge: changes.length },
+                      {
+                        value: "changes",
+                        label: copy.changesTitle,
+                        badge: changes.length,
+                      },
                       { value: "pages", label: copy.navigatorTitle, badge: pairs.length },
                     ]}
                   />
                   <ActionButton
                     iconOnly
                     size="sm"
-                    aria-label="Collapse sidebar"
+                    aria-label={copy.collapseSidebarAria}
                     onClick={() => setRightCollapsed(true)}
                   >
                     <PanelRightClose size={14} />

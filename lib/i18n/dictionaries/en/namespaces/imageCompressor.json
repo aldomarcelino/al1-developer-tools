@@ -18,8 +18,10 @@
     "statusQueued": "Queued",
     "downloadTitle": "Download {name}",
     "removeTitle": "Remove {name}",
-    "footerHint": "Click an image to compare its original and result.",
-    "summaryReady": "{ready} ready"
+    "selected": "Comparing",
+    "totalSize": "Ready images total",
+    "smaller": "{percent} smaller",
+    "larger": "{percent} larger"
   },
   "comparison": {
     "compareImages": "Compare images",

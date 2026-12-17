@@ -17,21 +17,14 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { TextField } from "@/components/ui/text-field";
 import { downloadBlob } from "@/lib/browser/download";
 import { formatBytes } from "@/lib/format/file-size";
-import {
-  exportBatchPortraitsZip,
-  exportPortraitDigital,
-} from "../lib/exporter";
+import { exportBatchPortraitsZip, exportPortraitDigital } from "../lib/exporter";
 import {
   computePrintSheetPlan,
   exportPrintSheetPdf,
   renderPrintSheetPageCanvas,
 } from "../lib/print-layout";
 import { renderPasFoto } from "../lib/renderer";
-import type {
-  DigitalExportFormat,
-  LoadedPortrait,
-  PrintSheetConfig,
-} from "../types";
+import type { DigitalExportFormat, LoadedPortrait, PrintSheetConfig } from "../types";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../studio.module.css";
 
@@ -58,15 +51,17 @@ export function ExportStage({
   onOpenPrintEditor,
   onShowNotice,
 }: ExportStageProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const c = t.pasFotoStudio.exportStage;
+  const editorCopy = t.pasFotoStudio.editor;
   const digitalCanvasRef = useRef<HTMLCanvasElement>(null);
   const sheetCanvasRef = useRef<HTMLCanvasElement>(null);
   const [format, setFormat] = useState<DigitalExportFormat>("jpg");
   const [quality, setQuality] = useState(0.9);
   const [targetMode, setTargetMode] = useState("none");
   const [customTargetKb, setCustomTargetKb] = useState(200);
-  const [filename, setFilename] = useState("pas-foto");
+  const [filename, setFilename] = useState(locale === "id" ? "pas-foto" : "id-photo");
+  const [sheetPageIndex, setSheetPageIndex] = useState(0);
   const [estimatedBytes, setEstimatedBytes] = useState<number | null>(null);
   const [targetWarning, setTargetWarning] = useState("");
   const [busy, setBusy] = useState(false);
@@ -78,7 +73,8 @@ export function ExportStage({
 
   const targetMaxBytes = useMemo(() => {
     if (targetMode === "none" || format === "png") return undefined;
-    const kb = targetMode === "custom" ? Math.max(20, customTargetKb) : Number(targetMode);
+    const kb =
+      targetMode === "custom" ? Math.max(20, customTargetKb) : Number(targetMode);
     return kb * 1024;
   }, [targetMode, customTargetKb, format]);
 
@@ -136,12 +132,14 @@ export function ExportStage({
     };
   }, [activePortrait, widthPx, heightPx, dpi, format, quality, targetMaxBytes, c]);
 
-  // Render print sheet preview (page 0)
+  const safeSheetPage = Math.min(sheetPageIndex, Math.max(0, printPlan.totalPages - 1));
+
+  // Render print sheet preview (active page)
   useEffect(() => {
     const sheet = renderPrintSheetPageCanvas(
       activePortrait,
       printPlan,
-      0,
+      safeSheetPage,
       printConfig,
       dpi,
       720
@@ -154,7 +152,7 @@ export function ExportStage({
     }
     sheet.width = 0;
     sheet.height = 0;
-  }, [activePortrait, printPlan, printConfig, dpi]);
+  }, [activePortrait, printPlan, safeSheetPage, printConfig, dpi]);
 
   const handleDownloadDigital = async () => {
     setBusy(true);
@@ -167,8 +165,7 @@ export function ExportStage({
         format,
         { quality, targetMaxBytes }
       );
-      const safeBase =
-        filename.trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "pas-foto";
+      const safeBase = filename.trim().replace(/[^a-zA-Z0-9_-]+/g, "-") || "pas-foto";
       downloadBlob(res.blob, `${safeBase}.${format}`);
       onShowNotice(
         c.downloadedFile
@@ -258,7 +255,12 @@ export function ExportStage({
   const handleDownloadPrintPdf = async () => {
     setBusy(true);
     try {
-      const bytes = await exportPrintSheetPdf(activePortrait, printPlan, printConfig, dpi);
+      const bytes = await exportPrintSheetPdf(
+        activePortrait,
+        printPlan,
+        printConfig,
+        dpi
+      );
       downloadBlob(
         new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
         `lembar-cetak-${printConfig.paper}.pdf`
@@ -315,35 +317,34 @@ export function ExportStage({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <ActionButton size="sm" variant="secondary" onClick={onBackToEdit}>
-          <ArrowLeft size={14} /> {c.backToEditor}
-        </ActionButton>
-      </div>
-
+    <div className={styles.exportShell}>
       <div className={styles.exportGrid}>
         {/* Digital File Export */}
         <section className={styles.card} aria-label={c.digitalAria}>
-          <h2 className={styles.propsTitle}>{c.digitalTitle}</h2>
-
           <div
             style={{
               display: "flex",
+              justifyContent: "space-between",
               alignItems: "center",
-              gap: 16,
-              padding: 12,
-              borderRadius: 14,
-              background: "var(--surface-inset)",
+              gap: 8,
             }}
           >
-            <div className={styles.canvasCheckerWrap} style={{ maxWidth: 110 }}>
+            <h2 className={styles.propsTitle}>{c.digitalTitle}</h2>
+            <ActionButton size="sm" variant="secondary" onClick={onBackToEdit}>
+              <ArrowLeft size={13} /> {c.backToEditor}
+            </ActionButton>
+          </div>
+
+          <div className={styles.exportPreviewBox}>
+            <div className={styles.canvasCheckerWrap} style={{ maxWidth: 96 }}>
               <canvas
                 ref={digitalCanvasRef}
                 style={{ display: "block", width: "100%", height: "auto" }}
               />
             </div>
-            <div style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}>
+            <div
+              style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 4 }}
+            >
               <strong>
                 {widthPx} × {heightPx} px · {dpi} DPI
               </strong>
@@ -399,7 +400,14 @@ export function ExportStage({
                   }))}
                 />
                 {targetMode === "custom" && (
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      marginTop: 4,
+                    }}
+                  >
                     <NumberInput
                       className={styles.input}
                       style={{ maxWidth: 110 }}
@@ -426,15 +434,28 @@ export function ExportStage({
             </Alert>
           ) : null}
 
-          <TextField
-            variant="basic"
-            label={c.filename}
-            value={filename}
-            onChange={(e) => setFilename(e.target.value)}
-          />
+          <div className={styles.filenameRow}>
+            <div className={styles.filenameField}>
+              <TextField
+                variant="basic"
+                label={c.filename}
+                value={filename}
+                onChange={(e) => setFilename(e.target.value)}
+              />
+            </div>
+            <span className={styles.extBadge} aria-hidden="true">
+              .{format}
+            </span>
+          </div>
 
           {batchProgress && (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
               <span style={{ fontSize: 12, fontWeight: 700 }}>
                 {c.processingBatch
                   .replace("{done}", String(batchProgress.done))
@@ -450,9 +471,14 @@ export function ExportStage({
             </div>
           )}
 
-          <div className={styles.toolGroup}>
-            <ActionButton variant="primary" disabled={busy} onClick={() => void handleDownloadDigital()}>
-              <Download size={15} /> {c.downloadFmt.replace("{fmt}", format.toUpperCase())}
+          <div className={styles.cardActions}>
+            <ActionButton
+              variant="primary"
+              disabled={busy}
+              onClick={() => void handleDownloadDigital()}
+            >
+              <Download size={15} />{" "}
+              {c.downloadFmt.replace("{fmt}", format.toUpperCase())}
             </ActionButton>
             {portraits.length > 1 && (
               <ActionButton
@@ -460,23 +486,40 @@ export function ExportStage({
                 disabled={busy}
                 onClick={() => void handleDownloadBatchZip()}
               >
-                <FolderArchive size={15} /> {c.downloadAllZip.replace("{count}", String(portraits.length))}
+                <FolderArchive size={15} />{" "}
+                {c.downloadAllZip.replace("{count}", String(portraits.length))}
               </ActionButton>
             )}
-            <ActionButton variant="secondary" disabled={busy} onClick={() => void handleCopyClipboard()}>
+            <ActionButton
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void handleCopyClipboard()}
+            >
               <ClipboardCopy size={14} /> {c.copy}
             </ActionButton>
-            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-              <ActionButton variant="secondary" disabled={busy} onClick={() => void handleShare()}>
-                <Share2 size={14} /> {c.share}
-              </ActionButton>
-            )}
+            {typeof navigator !== "undefined" &&
+              typeof navigator.share === "function" && (
+                <ActionButton
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void handleShare()}
+                >
+                  <Share2 size={14} /> {c.share}
+                </ActionButton>
+              )}
           </div>
         </section>
 
         {/* Print Sheet Export */}
         <section className={styles.card} aria-label={c.printAria}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
             <h2 className={styles.propsTitle}>
               {c.printTitle.replace("{paper}", printConfig.paper.toUpperCase())}
             </h2>
@@ -485,38 +528,73 @@ export function ExportStage({
             </ActionButton>
           </div>
 
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 14,
-              background: "var(--surface-inset)",
-              display: "flex",
-              justifyContent: "center",
-            }}
-          >
+          <div className={styles.sheetPreviewBox}>
             <canvas
               ref={sheetCanvasRef}
               style={{
                 maxWidth: "100%",
-                maxHeight: 280,
+                maxHeight: 240,
                 width: "auto",
                 height: "auto",
                 boxShadow: "var(--shadow-md)",
                 borderRadius: 4,
               }}
             />
+            {printPlan.totalPages > 1 && (
+              <div className={styles.toolGroup}>
+                <button
+                  type="button"
+                  className={styles.miniBtn}
+                  disabled={safeSheetPage === 0}
+                  onClick={() => setSheetPageIndex((p) => Math.max(0, p - 1))}
+                >
+                  {editorCopy.prevPage}
+                </button>
+                <span
+                  style={{
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {editorCopy.pageOf
+                    .replace("{cur}", String(safeSheetPage + 1))
+                    .replace("{total}", String(printPlan.totalPages))}
+                </span>
+                <button
+                  type="button"
+                  className={styles.miniBtn}
+                  disabled={safeSheetPage >= printPlan.totalPages - 1}
+                  onClick={() => setSheetPageIndex((p) => p + 1)}
+                >
+                  {editorCopy.nextPage}
+                </button>
+              </div>
+            )}
           </div>
 
-          <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div
+            style={{
+              fontSize: 12,
+              color: "var(--muted)",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 10,
+            }}
+          >
             <span>
-              {c.paperLabel} <strong>{printPlan.paperWidthCm.toFixed(1)} × {printPlan.paperHeightCm.toFixed(1)} cm</strong>
+              {c.paperLabel}{" "}
+              <strong>
+                {printPlan.paperWidthCm.toFixed(1)} × {printPlan.paperHeightCm.toFixed(1)}{" "}
+                cm
+              </strong>
             </span>
             <span>
               {c.totalPhotosLabel} <strong>{printPlan.placed.length}</strong>{" "}
-              {(printPlan.totalPages === 1 ? c.pagesSuffixSingular : c.pagesSuffixPlural).replace(
-                "{n}",
-                String(printPlan.totalPages)
-              )}
+              {(printPlan.totalPages === 1
+                ? c.pagesSuffixSingular
+                : c.pagesSuffixPlural
+              ).replace("{n}", String(printPlan.totalPages))}
             </span>
             <span>
               {c.efficiencyLabel} <strong>{printPlan.utilizationPct}%</strong>
@@ -529,21 +607,6 @@ export function ExportStage({
             </Alert>
           )}
 
-          <div className={styles.toolGroup}>
-            <ActionButton variant="primary" disabled={busy} onClick={() => void handleDownloadPrintPdf()}>
-              <Download size={15} /> {c.downloadPrintPdf}
-            </ActionButton>
-            <ActionButton variant="secondary" disabled={busy} onClick={() => void handleDownloadPrintImage("jpg")}>
-              JPG
-            </ActionButton>
-            <ActionButton variant="secondary" disabled={busy} onClick={() => void handleDownloadPrintImage("png")}>
-              PNG
-            </ActionButton>
-            <ActionButton variant="secondary" onClick={handleBrowserPrint}>
-              <Printer size={14} /> {c.browserPrint}
-            </ActionButton>
-          </div>
-
           <p className={styles.hintText}>
             <strong>{c.printTipStrong}</strong>
             {c.printTip1}
@@ -552,6 +615,35 @@ export function ExportStage({
             <em>{c.printTipFit}</em>
             {c.printTip3}
           </p>
+
+          <div className={styles.cardActions}>
+            <ActionButton
+              variant="primary"
+              disabled={busy}
+              onClick={() => void handleDownloadPrintPdf()}
+            >
+              <Download size={15} /> {c.downloadPrintPdf}
+            </ActionButton>
+            <ActionButton
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void handleDownloadPrintImage("jpg")}
+              title={c.downloadFmt.replace("{fmt}", "JPG")}
+            >
+              <Download size={13} /> JPG
+            </ActionButton>
+            <ActionButton
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void handleDownloadPrintImage("png")}
+              title={c.downloadFmt.replace("{fmt}", "PNG")}
+            >
+              <Download size={13} /> PNG
+            </ActionButton>
+            <ActionButton variant="secondary" onClick={handleBrowserPrint}>
+              <Printer size={14} /> {c.browserPrint}
+            </ActionButton>
+          </div>
         </section>
       </div>
     </div>

@@ -112,7 +112,7 @@
     "uploadBtn": "Upload Photo",
     "takePhotoBtn": "Take Photo",
     "trySampleBtn": "Try Sample Photo",
-    "heroAria": "Pas Foto Studio workflow overview",
+    "heroAria": "ID Photo Studio workflow overview",
     "heroLead": "Turn ordinary portraits into official ID photos, swap background colors, adjust sizes, and print in minutes.",
     "trustBadges": [
       {
@@ -132,7 +132,7 @@
         "label": "Print-ready"
       }
     ],
-    "faqTitle": "Quick Guide to Pas Foto Studio",
+    "faqTitle": "Quick Guide to ID Photo Studio",
     "faqs": [
       {
         "q": "How do I create an ID photo online here?",
@@ -165,18 +165,9 @@
     "resetSnack": "Studio reset. All temporary photos have been cleared.",
     "stepsAria": "ID Photo Studio steps",
     "steps": [
-      [
-        "upload",
-        "1. Upload Photo"
-      ],
-      [
-        "edit",
-        "2. Edit Photo"
-      ],
-      [
-        "export",
-        "3. Download & Print"
-      ]
+      ["upload", "1. Upload Photo"],
+      ["edit", "2. Edit Photo"],
+      ["export", "3. Download & Print"]
     ],
     "resetStudio": "Reset Studio",
     "confirmTitle": "Reset ID Photo Studio?",
@@ -211,30 +202,12 @@
     "paperMeta": "Paper {paper} · {w} × {h} cm",
     "guidesBtn": "Guides",
     "guideLabels": [
-      [
-        "centerLine",
-        "Center line"
-      ],
-      [
-        "eyeLevel",
-        "Eye level line"
-      ],
-      [
-        "headBoundary",
-        "Head top boundary"
-      ],
-      [
-        "shoulderLine",
-        "Shoulder line"
-      ],
-      [
-        "ruleOfThirds",
-        "Rule of thirds"
-      ],
-      [
-        "safeArea",
-        "Cut safe area"
-      ]
+      ["centerLine", "Center line"],
+      ["eyeLevel", "Eye level line"],
+      ["headBoundary", "Head top boundary"],
+      ["shoulderLine", "Shoulder line"],
+      ["ruleOfThirds", "Rule of thirds"],
+      ["safeArea", "Cut safe area"]
     ],
     "prevPage": "Previous",
     "pageOf": "Page {cur} / {total}",
@@ -289,54 +262,14 @@
     "adjustTitle": "Photo Adjustments",
     "autoEnhanceBtn": "Light Auto Enhance",
     "adjustSliders": [
-      [
-        "brightness",
-        "Brightness",
-        -60,
-        60
-      ],
-      [
-        "contrast",
-        "Contrast",
-        -60,
-        60
-      ],
-      [
-        "exposure",
-        "Exposure",
-        -60,
-        60
-      ],
-      [
-        "saturation",
-        "Saturation",
-        -80,
-        80
-      ],
-      [
-        "warmth",
-        "Warmth",
-        -60,
-        60
-      ],
-      [
-        "highlights",
-        "Highlights",
-        -60,
-        60
-      ],
-      [
-        "shadows",
-        "Shadows",
-        -60,
-        60
-      ],
-      [
-        "sharpness",
-        "Sharpness",
-        0,
-        100
-      ]
+      ["brightness", "Brightness", -60, 60],
+      ["contrast", "Contrast", -60, 60],
+      ["exposure", "Exposure", -60, 60],
+      ["saturation", "Saturation", -80, 80],
+      ["warmth", "Warmth", -60, 60],
+      ["highlights", "Highlights", -60, 60],
+      ["shadows", "Shadows", -60, 60],
+      ["sharpness", "Sharpness", 0, 100]
     ],
     "resetAdjustments": "Reset Adjustments",
     "refineTitle": "Refine Mask Edges",
@@ -370,6 +303,71 @@
     "continueExport": "Continue to Download & Print",
     "mobileNavAria": "Mobile editor navigation",
     "fullscreenDialogAria": "Fullscreen Preview",
-    "close": "Close"
+    "close": "Close",
+    "sizePresets": {
+      "2x3": {
+        "label": "2 × 3 cm",
+        "useCase": "Student card, police clearance, compact ID"
+      },
+      "3x4": {
+        "label": "3 × 4 cm",
+        "useCase": "Job applications, diplomas, civil forms"
+      },
+      "4x6": {
+        "label": "4 × 6 cm",
+        "useCase": "Official exams, passport, formal filings"
+      },
+      "3x3": {
+        "label": "3 × 3 cm",
+        "useCase": "Membership card & square format"
+      },
+      "4x4": {
+        "label": "4 × 4 cm",
+        "useCase": "Campus forms & square documents"
+      },
+      "5x5": {
+        "label": "5 × 5 cm",
+        "useCase": "Visa / large square documents"
+      },
+      "35x45mm": {
+        "label": "35 × 45 mm",
+        "useCase": "International passport / visa standard"
+      },
+      "2x2in": {
+        "label": "2 × 2 in",
+        "useCase": "US Visa & 51 × 51 mm documents"
+      },
+      "600x600px": {
+        "label": "600 × 600 px",
+        "useCase": "Square digital portal"
+      },
+      "300x400px": {
+        "label": "300 × 400 px",
+        "useCase": "Online recruitment portal upload"
+      }
+    },
+    "bgPresets": {
+      "red": "Red",
+      "blue": "Blue",
+      "white": "White",
+      "light-gray": "Light Gray",
+      "dark-gray": "Dark Gray"
+    },
+    "paperPresets": {
+      "4r": "4R (4 × 6 in)",
+      "3r": "3R (3.5 × 5 in)",
+      "5r": "5R (5 × 7 in)",
+      "a4": "A4 (21 × 29.7 cm)",
+      "a5": "A5 (14.8 × 21 cm)",
+      "letter": "US Letter (8.5 × 11 in)"
+    },
+    "qualityMessages": {
+      "resolutionOk": "Resolution is sufficient for the selected size ({w} × {h} px).",
+      "resolutionLow": "Original resolution ({w} × {h} px) may be too low for optimal print sharpness.",
+      "lightingDark": "Photo appears slightly dark. Try increasing Brightness or Exposure.",
+      "lightingBright": "Photo appears overexposed. Reduce Exposure to preserve facial detail.",
+      "lightingOk": "Estimated facial lighting looks balanced.",
+      "framingWarning": "Photo position is far from center. Make sure head and shoulders are not cropped."
+    }
   }
 }

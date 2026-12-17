@@ -199,14 +199,16 @@ export function ContentLanding({
                 <CalendarDays size={12} aria-hidden="true" />
                 {dict.tabs.calendar}
               </span>
-              <span className={styles.isoCardTitle}>Weekly Cadence</span>
+              <span className={styles.isoCardTitle}>
+                {dict.hero.previewCards.cadenceTitle}
+              </span>
               <div className={styles.isoLineRows}>
                 <div className={styles.isoMiniRow}>
-                  <span>Mon · 08:30</span>
+                  <span>{dict.hero.previewCards.monTime}</span>
                   <strong>LinkedIn</strong>
                 </div>
                 <div className={styles.isoMiniRow}>
-                  <span>Wed · 18:00</span>
+                  <span>{dict.hero.previewCards.wedTime}</span>
                   <strong>TikTok</strong>
                 </div>
               </div>
@@ -222,9 +224,11 @@ export function ContentLanding({
                 <GitBranch size={12} aria-hidden="true" />
                 {dict.tabs.library}
               </span>
-              <span className={styles.isoCardTitle}>5 frontend editor bottlenecks</span>
+              <span className={styles.isoCardTitle}>
+                {dict.hero.previewCards.sampleTopic}
+              </span>
               <div className={styles.isoMiniRow}>
-                <span>LinkedIn Carousel -&gt; 2 linked drafts</span>
+                <span>{dict.hero.previewCards.sampleLinked}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </div>
             </button>
@@ -239,9 +243,11 @@ export function ContentLanding({
                 <Check size={12} aria-hidden="true" />
                 {dict.tabs.board}
               </span>
-              <span className={styles.isoCardTitle}>Production Ready</span>
+              <span className={styles.isoCardTitle}>
+                {dict.hero.previewCards.productionReady}
+              </span>
               <div className={styles.isoMiniRow}>
-                <span>Hook & Script verified</span>
+                <span>{dict.hero.previewCards.hookVerified}</span>
                 <strong>5/5</strong>
               </div>
             </button>
@@ -267,7 +273,7 @@ export function ContentLanding({
                 <span className={styles.isoBar} style={{ height: "75%" }} />
               </div>
               <div className={styles.isoMiniRow}>
-                <span>24h / 7d / 30d logs</span>
+                <span>{dict.hero.previewCards.snapshotLogs}</span>
                 <strong>CSV · ICS</strong>
               </div>
             </button>

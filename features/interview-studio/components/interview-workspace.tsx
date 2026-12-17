@@ -424,7 +424,7 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
             )}
 
             {tab === "mock" && (
-              <Suspense fallback={<p role="status">Loading Mock Interview Studio...</p>}>
+              <Suspense fallback={<p role="status">{t.mock.loading}</p>}>
                 <MockInterviewTab
                   project={activeProject}
                   allQuestions={allQuestions}
@@ -447,7 +447,7 @@ export function InterviewWorkspace({ children }: { children?: ReactNode }) {
             )}
 
             {tab === "progress" && (
-              <Suspense fallback={<p role="status">Loading Progress & Exports...</p>}>
+              <Suspense fallback={<p role="status">{t.progress.loading}</p>}>
                 <ProgressTab
                   project={activeProject}
                   allQuestions={allQuestions}

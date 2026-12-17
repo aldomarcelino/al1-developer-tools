@@ -432,10 +432,10 @@ export function CalendarTab({
                 <thead>
                   <tr>
                     <th>{dict.editor.metaTitle}</th>
-                    <th>Platform</th>
+                    <th>{dict.common.fields.platform}</th>
                     <th>{dict.calendar.dateModePublish}</th>
                     <th>{dict.calendar.dateModeDeadlines}</th>
-                    <th>Stage</th>
+                    <th>{dict.common.fields.stage}</th>
                     <th>{dict.common.duplicate}</th>
                   </tr>
                 </thead>

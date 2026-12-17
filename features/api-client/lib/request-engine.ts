@@ -497,7 +497,7 @@ export async function executeApiRequest(
       };
     }
 
-    // Proxy Mode — explicit user choice, never automatic
+    // Proxy Mode: explicit user choice, never automatic
     const proxyRes = await fetch("/api/api-client/proxy", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

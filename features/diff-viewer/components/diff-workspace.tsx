@@ -1,6 +1,7 @@
 "use client";
 
 import { useToolText } from "@/hooks/use-tool-file";
+import { useWorkspaceFullscreen } from "@/hooks/use-workspace-fullscreen";
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import styles from "../styles.module.css";
@@ -11,7 +12,7 @@ import { Snackbar } from "@/components/ui/snackbar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ActionButton } from "@/components/ui/action-button";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -19,6 +20,8 @@ import {
   Copy,
   FileDiff,
   Info,
+  Maximize2,
+  Minimize2,
   Play,
   ShieldCheck,
   GitCompareArrows,
@@ -30,10 +33,6 @@ import {
   alignDiffRows,
   computeUnifiedDiff,
   DiffOptions,
-  sampleModifiedJson,
-  sampleModifiedText,
-  sampleOriginalJson,
-  sampleOriginalText,
 } from "@/features/diff-viewer/lib/diff";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -45,24 +44,46 @@ export function DiffWorkspace() {
   const [screen, setScreen] = useState<"input" | "diff">("input");
   const [mode, setMode] = useState<"text" | "json">("text");
   const [view, setView] = useState<"split" | "unified">("split");
+  const { expanded, setExpanded } = useWorkspaceFullscreen();
+  const workspaceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(max-width: 720px)").matches) {
       setView("unified");
     }
   }, []);
-  const [original, setOriginal] = useState(sampleOriginalText);
-  const [modified, setModified] = useState(sampleModifiedText);
+  const [original, setOriginal] = useState("");
+  const [modified, setModified] = useState("");
   const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
   const [ignoreCase, setIgnoreCase] = useState(false);
   const [normalizeJson, setNormalizeJson] = useState(true);
   const [copied, setCopied] = useState(false);
   const [mobileTab, setMobileTab] = useState<"original" | "modified">("original");
-  const [notice, setNoticeWithTimeout] = useNotice(c.initialNotice);
+  const [notice, setNoticeWithTimeout] = useNotice();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const uploadOrigRef = useRef<HTMLInputElement>(null);
   const uploadModRef = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    const panel = workspace?.querySelector(".diff-input-editor");
+    if (!workspace || !panel || expanded) return;
+
+    const fitPanel = () => {
+      const top = Math.ceil(panel.getBoundingClientRect().top + window.scrollY);
+      workspace.style.setProperty("--diff-panel-top", `${top}px`);
+    };
+    fitPanel();
+
+    const observer = new ResizeObserver(fitPanel);
+    observer.observe(workspace);
+    window.addEventListener("resize", fitPanel);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fitPanel);
+    };
+  }, [expanded, screen]);
 
   const diffOptions: DiffOptions = useMemo(
     () => ({
@@ -99,13 +120,6 @@ export function DiffWorkspace() {
   const handleModeChange = (newMode: string) => {
     const m = newMode as "text" | "json";
     setMode(m);
-    if (m === "json") {
-      setOriginal(sampleOriginalJson);
-      setModified(sampleModifiedJson);
-    } else {
-      setOriginal(sampleOriginalText);
-      setModified(sampleModifiedText);
-    }
     setNoticeWithTimeout(c.modeSwitched.replace("{m}", m.toUpperCase()));
   };
 
@@ -162,7 +176,10 @@ export function DiffWorkspace() {
   });
 
   return (
-    <div className={`workspace-page page-width ${styles.scope}`}>
+    <div
+      ref={workspaceRef}
+      className={`workspace-page page-width ${styles.scope}${expanded ? ` ${styles.expanded}` : ""}`}
+    >
       <input
         ref={uploadOrigRef}
         type="file"
@@ -191,7 +208,7 @@ export function DiffWorkspace() {
             <>
               <ActionButton
                 variant="primary"
-                disabled={Boolean(comparison.error)}
+                disabled={Boolean(comparison.error) || (!original && !modified)}
                 onClick={() => {
                   setScreen("diff");
                   showSnackbar(c.diffGenerated, "success");
@@ -246,7 +263,7 @@ export function DiffWorkspace() {
         </div>
 
         {/* Right Group - Stats & Configuration */}
-        <div className="toolbar-group">
+        <div className={`toolbar-group ${styles.viewControls}`}>
           {screen === "diff" && (
             <>
               <div className="diff-stats-pills">
@@ -274,6 +291,20 @@ export function DiffWorkspace() {
             onChange={handleModeChange}
             options={[...c.typeOptions]}
           />
+          <ActionButton
+            variant="secondary"
+            iconOnly
+            active={expanded}
+            aria-label={expanded ? c.exitFullscreen : c.fullscreen}
+            title={expanded ? c.exitFullscreen : c.fullscreen}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? (
+              <Minimize2 size={16} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} aria-hidden="true" />
+            )}
+          </ActionButton>
         </div>
       </div>
 
@@ -305,6 +336,18 @@ export function DiffWorkspace() {
           )}
         </div>
       </div>
+
+      {comparison.error && (
+        <div className={`feedback error ${styles.feedback}`} role="alert">
+          {comparison.error}
+        </div>
+      )}
+      {notice && (
+        <div className={`feedback success ${styles.feedback}`} role="status">
+          <Info size={15} />
+          <span>{notice}</span>
+        </div>
+      )}
 
       {/* Mode 1: INPUT MODE */}
       {screen === "input" ? (
@@ -359,6 +402,7 @@ export function DiffWorkspace() {
               </div>
               <div className="editor-body" style={{ height: "100%", flex: 1 }}>
                 <textarea
+                  className="wrap"
                   value={original}
                   onChange={(event) => {
                     setOriginal(event.target.value);
@@ -407,6 +451,7 @@ export function DiffWorkspace() {
               </div>
               <div className="editor-body" style={{ height: "100%", flex: 1 }}>
                 <textarea
+                  className="wrap"
                   value={modified}
                   onChange={(event) => {
                     setModified(event.target.value);
@@ -442,88 +487,60 @@ export function DiffWorkspace() {
           </div>
 
           <div
-            className={`diff-table-wrapper ${view === "split" ? "diff-table-wrapper--split" : ""}`}
+            className="diff-table-wrapper"
+            role="region"
+            aria-label={view === "split" ? c.splitTitle : c.unifiedTitle}
           >
             {view === "split" ? (
-              /* Side By Side Table with Fixed 50/50 Colgroup */
               <table className="diff-table">
                 <colgroup>
                   <col style={{ width: "44px" }} />
                   <col style={{ width: "22px" }} />
-                  <col style={{ width: "calc(50% - 67px)" }} />
-                  <col style={{ width: "1px" }} />
+                  <col />
+                  <col className={styles.splitDivider} />
                   <col style={{ width: "44px" }} />
                   <col style={{ width: "22px" }} />
-                  <col style={{ width: "calc(50% - 67px)" }} />
+                  <col />
                 </colgroup>
                 <tbody>
-                  {sideBySideDiff.map((row, idx) => {
-                    const origType = row.original?.type || "empty";
-                    const modType = row.modified?.type || "empty";
+                  {sideBySideDiff.map((row, index) => (
+                    <tr key={index}>
+                      {(["original", "modified"] as const).map((side) => {
+                        const line = row[side];
+                        const type = line?.type ?? "empty";
+                        const removed = type === "removed";
+                        const added = type === "added";
 
-                    return (
-                      <tr
-                        key={idx}
-                        className={
-                          origType === "removed" || modType === "added"
-                            ? origType === "removed" && modType === "added"
-                              ? "diff-row-modified"
-                              : origType === "removed"
-                                ? "diff-row-removed"
-                                : "diff-row-added"
-                            : "diff-row-unchanged"
-                        }
-                      >
-                        {/* Original Side */}
-                        <td className="diff-num">{row.original?.lineNumber || ""}</td>
-                        <td
-                          className={`diff-marker ${
-                            origType === "removed" ? "diff-unified-marker-del" : ""
-                          }`}
-                        >
-                          {origType === "removed" ? "-" : ""}
-                        </td>
-                        <td
-                          className={`diff-code ${
-                            origType === "empty"
-                              ? "diff-cell-empty"
-                              : origType === "removed"
-                                ? "diff-row-removed"
-                                : ""
-                          }`}
-                        >
-                          {row.original?.text || ""}
-                        </td>
-
-                        <td className="diff-sep" />
-
-                        {/* Modified Side */}
-                        <td className="diff-num">{row.modified?.lineNumber || ""}</td>
-                        <td
-                          className={`diff-marker ${
-                            modType === "added" ? "diff-unified-marker-add" : ""
-                          }`}
-                        >
-                          {modType === "added" ? "+" : ""}
-                        </td>
-                        <td
-                          className={`diff-code ${
-                            modType === "empty"
-                              ? "diff-cell-empty"
-                              : modType === "added"
-                                ? "diff-row-added"
-                                : ""
-                          }`}
-                        >
-                          {row.modified?.text || ""}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                        return (
+                          <Fragment key={side}>
+                            {side === "modified" && <td className={styles.splitDivider} />}
+                            <td className="diff-num">{line?.lineNumber || ""}</td>
+                            <td
+                              className={`diff-marker ${
+                                removed
+                                  ? "diff-unified-marker-del"
+                                  : added
+                                    ? "diff-unified-marker-add"
+                                    : ""
+                              }`}
+                            >
+                              {removed ? "-" : added ? "+" : ""}
+                            </td>
+                            <td
+                              className={`diff-code ${
+                                type === "empty" ? "diff-cell-empty" : `diff-row-${type}`
+                              }`}
+                            >
+                              {line?.text}
+                            </td>
+                          </Fragment>
+                        );
+                      })}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             ) : (
-              /* Unified Single Column Table with Colgroup */
               <table className="diff-table">
                 <colgroup>
                   <col style={{ width: "44px" }} />
@@ -578,19 +595,6 @@ export function DiffWorkspace() {
         </section>
       )}
 
-      {/* Feedback banner */}
-      {comparison.error && (
-        <div className="feedback error" role="alert">
-          {comparison.error}
-        </div>
-      )}
-      {notice && (
-        <div className="feedback success" role="status">
-          <Info size={15} />
-          <span>{notice}</span>
-        </div>
-      )}
-
       {/* Documentation Section */}
       <section className="workspace-docs">
         <div>
@@ -615,7 +619,7 @@ export function DiffWorkspace() {
           </p>
         </div>
       </section>
-      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
+      <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} inline={expanded} />
     </div>
   );
 }

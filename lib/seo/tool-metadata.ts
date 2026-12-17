@@ -61,16 +61,16 @@ export const toolSeo = {
     note: "All semesters, subjects, assignments, study logs, and attachments stay privately in IndexedDB/localStorage on your device. Clearing browser storage removes local records unless exported as JSON or ICS backups.",
   },
   "watermark-ktp-kk": {
-    title: "Watermark KTP & KK Online Gratis - Tanpa Upload Server",
+    title: "KTP & KK Watermark Online - Add Permanent Watermarks Locally",
     description:
-      "Lindungi dokumen pribadimu seperti KTP, KK, SIM, NPWP, dan paspor dengan watermark permanen langsung di browser tanpa mengirim file ke server.",
-    note: "Semua file diproses di memori sementara browser dan tidak pernah dikirim ke server atau disimpan di localStorage. Ekspor PDF merasterisasi halaman agar watermark menyatu permanen, sehingga teks PDF tidak dapat dicari lagi.",
+      "Protect sensitive IDs, family cards, passports, and PDFs with permanent diagonal watermarks and solid redactions 100% locally in your browser without uploads.",
+    note: "All files are processed in temporary browser memory and are never uploaded to a server or stored in localStorage. PDF export rasterizes pages so watermarks are burned into pixels permanently.",
   },
   "pas-foto-studio": {
-    title: "Pas Foto Studio Online Gratis - Edit Ukuran 2x3, 3x4, 4x6 & Background",
+    title: "ID Photo Studio Online - Edit 2x3, 3x4, 4x6 & Print Sheets",
     description:
-      "Ubah foto biasa menjadi pas foto profesional, ganti warna background merah atau biru, atur ukuran pixel & DPI, kompres target KB, dan susun lembar siap cetak 4R/A4.",
-    note: "Semua foto diproses lokal di browser dan hanya disimpan di memori sementara. Persyaratan ukuran serta warna background dapat berbeda pada setiap instansi; pastikan memeriksa ketentuan instansi tujuan sebelum mencetak atau mengunggah.",
+      "Turn ordinary portraits into official ID photos, swap background colors, set custom physical dimensions and DPI, hit target KB limits, and design 4R or A4 print sheets locally.",
+    note: "All photos are processed locally in temporary browser memory without server uploads. Exact photo dimensions and background color requirements vary by institution; always verify official rules before printing or submitting.",
   },
   "graduation-thesis-planner": {
     title: "Graduation & Thesis Planner - Credit and Semester Roadmap",
@@ -169,10 +169,10 @@ export const toolSeo = {
     note: "Upload one DOCX or DOC file up to 25 MB. Documents are parsed and rendered directly in your browser with formatting preserved, including headings, tables, bullet lists, and embedded images. Customize paper size (A4, Letter, Legal), orientation, and margins before instant PDF compilation. No files are uploaded to any server.",
   },
   "pdf-to-word": {
-    title: "PDF to Word - Convert PDF to Editable DOCX & DOC",
+    title: "PDF to Word - Convert PDF to Editable DOCX & RTF",
     description:
-      "Convert PDF documents to editable Microsoft Word files (.docx and .doc) locally in your browser with layout reconstruction and paragraph flow controls.",
-    note: "Upload one PDF file up to 50 MB and 100 pages. Text, headings, formatting (bold, italic), and paragraph structure are extracted and converted directly into editable Word documents in your browser. Choose between Flow Paragraphs for comfortable editing or Exact Line Breaks to preserve original visual line boundaries. 100% private in-browser conversion without server uploads.",
+      "Convert PDF documents to editable DOCX or RTF in your browser. Use OCR for scanned pages in Indonesian or English.",
+    note: "Choose one PDF up to 50 MiB and 100 pages. The converter reconstructs editable text and headings. Turn on OCR to read scanned pages in Indonesian, English, or both. Review the recognized text and layout before sharing. Files stay on your device.",
   },
   "holiday-leave-planner": {
     title: "Holiday & Leave Planner - Public Holidays and Long Weekends",
@@ -690,6 +690,12 @@ export const toolSeo = {
     description:
       "Test REST APIs directly in your browser without accounts or installation. Configure params, headers, JSON body, and auth, import cURL, and inspect formatted responses.",
     note: "Direct Mode sends requests straight from your browser using Fetch without passing payloads through Ramupod servers. Sensitive auth tokens, cookies, API keys, and request/response bodies are kept in memory and excluded from local request history.",
+  },
+  "personal-journal-studio": {
+    title: "Personal Journal Studio - Private Daily Journal & Year in Pixels",
+    description:
+      "Write daily reflections, track moods with a calendar and Year in Pixels, use guided templates, and export PDFs or backups privately in your browser without an account.",
+    note: "All journal entries, moods, templates, and photos are stored locally in your browser via IndexedDB. Optional AES-256-GCM vault encryption protects local data with a passphrase that is never stored or recoverable if forgotten. Clearing browser site data removes local records unless backed up as JSON.",
   },
 } as const;
 export type ToolSlug = keyof typeof toolSeo;

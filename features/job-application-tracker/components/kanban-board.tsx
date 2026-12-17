@@ -184,7 +184,7 @@ function ApplicationCard({
           <button
             type="button"
             className={styles.cardActionBtn}
-            aria-label="Card actions"
+            aria-label={copy.detail.cardActionsAria}
             aria-expanded={menuOpen}
             tabIndex={isOverlay ? -1 : undefined}
             onClick={isOverlay ? undefined : () => setMenuOpen((o) => !o)}

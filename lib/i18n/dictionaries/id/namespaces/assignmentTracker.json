@@ -144,7 +144,11 @@
     "bulkMode": "Pilih massal",
     "overdueTag": "MELEWATI TENGGAT",
     "noDeadline": "Tanpa tenggat",
-    "manualPriorityBadge": "Manual"
+    "manualPriorityBadge": "Manual",
+    "selectedCount": "{count} dipilih",
+    "bulkStatusLabel": "Status massal",
+    "statusForLabel": "Status untuk {title}",
+    "moveLabel": "Pindahkan {title}"
   },
   "statuses": {
     "not_started": "Belum Mulai",
@@ -186,6 +190,8 @@
       "upcoming": "Daftar Tenggat"
     },
     "today": "Hari Ini",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
     "deadlinesLegend": "Tenggat Pengumpulan",
     "sessionsLegend": "Sesi Belajar Terjadwal",
     "weekdays": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
@@ -205,7 +211,21 @@
     "generatePlan": "Buat Pratinjau Jadwal Belajar",
     "applyPlan": "Simpan Jadwal Belajar",
     "preserveNotice": "Sesi yang Anda jadwalkan secara manual tetap dipertahankan. Kekurangan waktu belajar ditampilkan jelas tanpa memaksakan kapasitas harian.",
-    "insufficientWarning": "Kapasitas belajar tidak cukup untuk menuntaskan semua usaha sebelum tenggat. Sisa belum terjadwal:"
+    "insufficientWarning": "Kapasitas belajar tidak cukup untuk menuntaskan semua usaha sebelum tenggat. Sisa belum terjadwal:",
+    "smartPlannerTitle": "Perencana Belajar Cerdas",
+    "preferredTimeLabel": "Waktu belajar pilihan",
+    "timeWindows": {
+      "morning": "Pagi (08:00+)",
+      "afternoon": "Siang / Sore (14:00+)",
+      "evening": "Malam (19:00+)"
+    },
+    "scheduledSessionsTitle": "Sesi Belajar Terjadwal",
+    "assignmentLabel": "Tugas",
+    "dateLabel": "Tanggal",
+    "startLabel": "Mulai (HH:mm)",
+    "minutesLabel": "Menit",
+    "addManualSession": "Tambah Sesi Manual",
+    "noSessions": "Belum ada sesi belajar yang dijadwalkan."
   },
   "subjects": {
     "semestersTitle": "Daftar Semester",
@@ -220,7 +240,12 @@
     "lecturerPlaceholder": "Nama dosen",
     "creditsLabel": "SKS",
     "targetGradeLabel": "Target (%)",
-    "ungradedDisclaimer": "Performa saat ini hanya menghitung tugas yang sudah bernilai; tugas yang belum dinilai tidak pernah dianggap nol."
+    "ungradedDisclaimer": "Performa saat ini hanya menghitung tugas yang sudah bernilai; tugas yang belum dinilai tidak pernah dianggap nol.",
+    "semesterNamePlaceholder": "mis. Genap 2026 / Semester 6",
+    "semesterYearPlaceholder": "2025/2026",
+    "activeBadge": "Aktif",
+    "archivedBadge": "Diarsipkan",
+    "colorTokenLabel": "Token warna"
   },
   "detail": {
     "overviewTab": "Detail & Sub-tugas",
@@ -237,7 +262,83 @@
     "actualSubmittedAt": "Tanggal & Jam Pengumpulan",
     "lateOverride": "Status ketepatan waktu",
     "groupDisclaimer": "Workspace pelacakan pribadi. Anggota kelompok lain tidak melihat perubahan ini secara langsung; koordinasikan pengumpulan bersama secara terpisah.",
-    "focusNote": "Timer memakai waktu sistem aktual agar throttling tab browser tidak mengurangi durasi sesi Anda."
+    "focusNote": "Timer memakai waktu sistem aktual agar throttling tab browser tidak mengurangi durasi sesi Anda.",
+    "manualProgressLabel": "Progres manual (%)",
+    "subtasksTitle": "Sub-tugas & Rincian",
+    "applyTemplateBtn": "Terapkan Template {type}",
+    "customBreakdownDefault": "Rincian Custom",
+    "saveTemplateBtn": "Simpan Template",
+    "removeSubtaskLabel": "Hapus sub-tugas",
+    "subtaskPlaceholder": "Tambah langkah sub-tugas...",
+    "minutesShortPlaceholder": "mnt",
+    "addBtn": "Tambah",
+    "instructionsLabel": "Deskripsi & Instruksi",
+    "instructionsPlaceholder": "Tempel rubrik penilaian, aturan soal, atau deliverable...",
+    "personalNotesLabel": "Catatan Pribadi",
+    "personalNotesPlaceholder": "Catatan singkat, kerangka, atau referensi...",
+    "submissionStateHeading": "Status Pengumpulan: {state}",
+    "submissionStates": {
+      "not_ready": "Belum Siap",
+      "ready_to_submit": "Siap Dikumpulkan",
+      "submitted": "Sudah Dikumpulkan",
+      "submitted_late": "Dikumpulkan Terlambat",
+      "needs_revision": "Perlu Revisi",
+      "resubmitted": "Dikumpulkan Ulang"
+    },
+    "updateSubmissionReceipt": "Perbarui Bukti Kumpul",
+    "submissionMethodLabel": "Platform / Metode Pengumpulan",
+    "submissionMethodPlaceholder": "mis. Google Classroom, Canvas, Email",
+    "submissionUrlLabel": "Tautan Pengumpulan",
+    "requiredFormatLabel": "Format Berkas Wajib",
+    "requiredFormatPlaceholder": "mis. PDF, ZIP",
+    "lateModes": {
+      "auto": "Hitung otomatis dari tenggat vs waktu unggah",
+      "on_time": "Terkonfirmasi Tepat Waktu (Perpanjangan / Dispensasi)",
+      "late": "Dikumpulkan Terlambat"
+    },
+    "customCheckPlaceholder": "Tambah ceklist pengumpulan custom...",
+    "attachProofLabel": "Lampirkan bukti pengumpulan atau berkas draf (IndexedDB):",
+    "docAssistantLink": "Asisten Pengumpulan Dokumen",
+    "deleteAttachmentLabel": "Hapus lampiran",
+    "groupAssignmentToggle": "Tugas Kelompok",
+    "groupNameLabel": "Nama Tim / Kelompok",
+    "groupNamePlaceholder": "mis. Kelompok 4",
+    "memberNamePlaceholder": "Nama anggota",
+    "memberRolePlaceholder": "Tanggung jawab",
+    "addMemberTaskBtn": "Tambah Tugas Anggota",
+    "removeMemberLabel": "Hapus anggota",
+    "meetingNotesLabel": "Catatan Rapat & Checklist Gabungan",
+    "scoreReceivedLabel": "Nilai Diperoleh",
+    "blankIfUngraded": "Kosongkan jika belum dinilai",
+    "maxScoreLabel": "Nilai Maksimal",
+    "courseWeightLabel": "Bobot Nilai (%)",
+    "blankIfUnknown": "Kosongkan jika belum diketahui",
+    "lecturerFeedbackLabel": "Masukan Dosen",
+    "personalReflectionLabel": "Refleksi Pribadi",
+    "openPomodoroLink": "Buka Pomodoro Ramupod",
+    "startStudySession": "Mulai Sesi Belajar",
+    "pauseTimer": "Jeda",
+    "finishAndLog": "Selesai & Catat",
+    "resumeTimer": "Lanjutkan",
+    "manualFocusLabel": "Durasi Sesi Manual (menit)",
+    "sessionNotesLabel": "Catatan Sesi",
+    "sessionNotesPlaceholder": "Apa yang berhasil diselesaikan di sesi ini?",
+    "subjectFieldLabel": "Mata Kuliah",
+    "statusFieldLabel": "Status",
+    "typeFieldLabel": "Jenis Tugas",
+    "hasDueDateLabel": "Memiliki Tenggat",
+    "remainingEffortLabel": "Sisa Perkiraan Usaha (menit)",
+    "priorityOverrideLabel": "Penentuan Prioritas",
+    "recommendedOption": "Disarankan ({priority})",
+    "manualOption": "Manual: {priority}",
+    "difficultyLabel": "Tingkat Kesulitan",
+    "difficulties": {
+      "easy": "Mudah",
+      "moderate": "Sedang",
+      "hard": "Sulit",
+      "very_hard": "Sangat Sulit"
+    },
+    "portalReceiptLabel": "Tautan Portal / Bukti Kumpul (opsional)"
   },
   "insights": {
     "title": "Wawasan Akademik & Evaluasi Mingguan",
@@ -245,7 +346,49 @@
     "weeklyReviewTitle": "Tinjauan Mingguan",
     "exportCenter": "Pusat Ekspor & Cadangan",
     "icsNote": "File ICS mengekspor salinan statis tenggat, target pribadi, dan jadwal belajar, bukan sinkronisasi langsung.",
-    "importJson": "Impor Cadangan JSON"
+    "importJson": "Impor Cadangan JSON",
+    "stats": {
+      "submittedGraded": "Dikumpulkan / Dinilai",
+      "submittedOnTime": "Tepat Waktu",
+      "submittedLate": "Terlambat",
+      "trackedStudyTime": "Waktu Belajar Tercatat"
+    },
+    "remindersTitle": "Pengingat Dalam Aplikasi",
+    "enableNotifications": "Aktifkan Notifikasi Browser",
+    "reminderWindows": {
+      "due7d": "7 hari",
+      "due3d": "3 hari",
+      "due1d": "Besok",
+      "due2h": "2 jam",
+      "overdue": "Terlambat",
+      "readyNotSubmitted": "Siap belum kumpul"
+    },
+    "weeklySummary": "Selesai: {done} ({onTime} tepat waktu) · Belajar: {hours}j · Tenggat minggu depan: {nextWeek}",
+    "reviewPrompts": {
+      "wentWell": "Apa yang berjalan baik minggu ini?",
+      "tookLonger": "Tugas mana yang memakan waktu lebih lama dari perkiraan?",
+      "prioritizeNext": "Apa yang perlu diprioritaskan minggu depan?"
+    },
+    "exports": {
+      "csvAssignments": "CSV Daftar Tugas",
+      "csvSubmissions": "CSV Pengumpulan",
+      "csvStudyLogs": "CSV Log Belajar",
+      "csvGrades": "CSV Nilai",
+      "pdfOverview": "PDF Ringkasan",
+      "pdfDeadlines": "PDF Tenggat",
+      "pdfStudyPlan": "PDF Rencana Belajar",
+      "pdfGrades": "PDF Nilai",
+      "icsSnapshot": "Snapshot Kalender ICS",
+      "icsIncludeBlocks": "Sertakan blok belajar terjadwal",
+      "jsonBackup": "Ekspor Cadangan JSON"
+    },
+    "storageSummary": "Penyimpanan lokal: {kb} KB · {count} lampiran",
+    "importModalTitle": "Pratinjau Impor Cadangan Tugas",
+    "importMerge": "Gabungkan",
+    "importReplace": "Ganti Semua",
+    "importValidSummary": "Terdeteksi {workspaces} workspace, {assignments} tugas, {subjects} mata kuliah.",
+    "importDuplicateNote": " ({count} ID yang sama akan diberi ID baru saat digabungkan.)",
+    "importInvalidJson": "JSON cadangan tidak valid."
   },
   "setupModal": {
     "title": "Pengaturan Workspace Akademik",
@@ -270,6 +413,11 @@
     "all": "Semua",
     "none": "Tidak ada",
     "confirmDeleteTitle": "Konfirmasi Hapus",
-    "confirmDeleteDesc": "Tindakan ini menghapus data terpilih dan lampiran lokal terkait secara permanen dari perangkat ini."
+    "confirmDeleteDesc": "Tindakan ini menghapus data terpilih dan lampiran lokal terkait secara permanen dari perangkat ini.",
+    "loadingAssignment": "Memuat tugas...",
+    "loadingView": "Memuat tampilan...",
+    "copySuffix": "Salinan",
+    "effortPlaceholder": "mis. 90 (opsional)",
+    "weightPlaceholder": "mis. 15"
   }
 }

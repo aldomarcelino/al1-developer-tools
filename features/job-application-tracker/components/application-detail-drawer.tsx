@@ -270,7 +270,7 @@ export function ApplicationDetailDrawer({
             value={tab}
             onChange={setTab}
             options={tabOptions}
-            ariaLabel="Application detail sections"
+            ariaLabel={copy.detail.sectionsAria}
           />
         </div>
 

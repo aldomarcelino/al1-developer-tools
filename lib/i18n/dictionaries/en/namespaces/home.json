@@ -81,20 +81,12 @@
         {
           "title": "Write and cite a lab report",
           "description": "Compile equations in LaTeX, format references, and compare draft revisions.",
-          "labels": [
-            "LaTeX Editor",
-            "Citation Generator",
-            "PDF Compare"
-          ]
+          "labels": ["LaTeX Editor", "Citation Generator", "PDF Compare"]
         },
         {
           "title": "Export clean lecture notes",
           "description": "Draft in Markdown and export formatted PDF pages.",
-          "labels": [
-            "Markdown Editor",
-            "Markdown to PDF",
-            "Notes"
-          ]
+          "labels": ["Markdown Editor", "Markdown to PDF", "Notes"]
         }
       ]
     },
@@ -107,20 +99,12 @@
         {
           "title": "Build a single application PDF",
           "description": "Convert your CV and combine supporting documents under size limits.",
-          "labels": [
-            "Word to PDF",
-            "Merge PDF",
-            "Compress PDF"
-          ]
+          "labels": ["Word to PDF", "Merge PDF", "Compress PDF"]
         },
         {
           "title": "Prepare portal-ready ID photos",
           "description": "Convert iPhone shots, resize dimensions, and create ID photo sheets.",
-          "labels": [
-            "HEIC to JPG",
-            "Resize Photo",
-            "Pas Foto Studio"
-          ]
+          "labels": ["HEIC to JPG", "Resize Photo", "ID Photo Studio"]
         }
       ]
     },
@@ -133,19 +117,12 @@
         {
           "title": "Ship lightweight web assets",
           "description": "Annotate screenshots, compress images, and optimize SVGs before publishing.",
-          "labels": [
-            "Screenshot Studio",
-            "Compress Image",
-            "Optimize SVG"
-          ]
+          "labels": ["Screenshot Studio", "Compress Image", "Optimize SVG"]
         },
         {
           "title": "Record and transcribe demos",
           "description": "Capture screen walkthroughs and turn audio into text.",
-          "labels": [
-            "Screen Recorder",
-            "Speech to Text"
-          ]
+          "labels": ["Screen Recorder", "Speech to Text"]
         }
       ]
     },
@@ -158,19 +135,12 @@
         {
           "title": "Inspect an API token or payload",
           "description": "Decode URL or Base64 strings, inspect JWT claims, and format JSON.",
-          "labels": [
-            "Base64 & URL",
-            "Decode JWT",
-            "Format JSON"
-          ]
+          "labels": ["Base64 & URL", "Decode JWT", "Format JSON"]
         },
         {
           "title": "Capture reproducible bug reports",
           "description": "Check network context and package complete bug reports.",
-          "labels": [
-            "IP & System",
-            "QA Bug Report"
-          ]
+          "labels": ["IP & System", "QA Bug Report"]
         }
       ]
     }

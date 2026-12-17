@@ -16,7 +16,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "Kartu pelajar, SKCK, berkas ringkas",
+    useCase: "Student ID, clearance, compact forms",
   },
   {
     id: "3x4",
@@ -26,7 +26,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "Lamaran kerja, ijazah, KTP/administrasi",
+    useCase: "Job applications, diplomas, civil forms",
   },
   {
     id: "4x6",
@@ -36,7 +36,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "CPNS, BUMN, paspor/berkas resmi",
+    useCase: "Official filings, passport, formal applications",
   },
   {
     id: "3x3",
@@ -46,7 +46,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "Kartu anggota & format persegi",
+    useCase: "Membership card & square format",
   },
   {
     id: "4x4",
@@ -56,7 +56,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "Formulir kampus & dokumen persegi",
+    useCase: "Campus forms & square documents",
   },
   {
     id: "5x5",
@@ -66,7 +66,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "cm",
     isPhysical: true,
     category: "indonesia",
-    useCase: "Visa / dokumen persegi besar",
+    useCase: "Visa / large square documents",
   },
   {
     id: "35x45mm",
@@ -76,17 +76,17 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "mm",
     isPhysical: true,
     category: "international",
-    useCase: "Standar paspor / visa internasional",
+    useCase: "International passport / visa standard",
   },
   {
     id: "2x2in",
-    label: "2 × 2 inci",
+    label: "2 × 2 in",
     width: 2,
     height: 2,
     unit: "in",
     isPhysical: true,
     category: "international",
-    useCase: "Visa AS & dokumen 51 × 51 mm",
+    useCase: "US Visa & 51 × 51 mm documents",
   },
   {
     id: "600x600px",
@@ -96,7 +96,7 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "px",
     isPhysical: false,
     category: "international",
-    useCase: "Portal digital persegi",
+    useCase: "Square digital portal",
   },
   {
     id: "300x400px",
@@ -106,16 +106,16 @@ export const PHOTO_SIZE_PRESETS: readonly PhotoSizePreset[] = [
     unit: "px",
     isPhysical: false,
     category: "international",
-    useCase: "Unggah portal rekrutmen online",
+    useCase: "Online recruitment portal upload",
   },
 ];
 
 export const BACKGROUND_PRESETS = [
-  { id: "red", label: "Merah", hex: BRAND_COLORS.error },
-  { id: "blue", label: "Biru", hex: BRAND_COLORS.lilac },
-  { id: "white", label: "Putih", hex: BRAND_COLORS.surface },
-  { id: "light-gray", label: "Abu Terang", hex: BRAND_COLORS.mutedDark },
-  { id: "dark-gray", label: "Abu Gelap", hex: BRAND_COLORS.muted },
+  { id: "red", label: "Red", hex: BRAND_COLORS.error },
+  { id: "blue", label: "Blue", hex: BRAND_COLORS.lilac },
+  { id: "white", label: "White", hex: BRAND_COLORS.surface },
+  { id: "light-gray", label: "Light Gray", hex: BRAND_COLORS.mutedDark },
+  { id: "dark-gray", label: "Dark Gray", hex: BRAND_COLORS.muted },
 ] as const;
 
 export function createDefaultTransform(): CropTransform {
@@ -182,8 +182,8 @@ export function resolveOutputDimensions(
     if (custom.unit === "px") {
       const widthPx = Math.min(8000, Math.round(w));
       const heightPx = Math.min(8000, Math.round(h));
-      const widthCm = Math.round(((widthPx / safeDpi) * 2.54) * 100) / 100;
-      const heightCm = Math.round(((heightPx / safeDpi) * 2.54) * 100) / 100;
+      const widthCm = Math.round((widthPx / safeDpi) * 2.54 * 100) / 100;
+      const heightCm = Math.round((heightPx / safeDpi) * 2.54 * 100) / 100;
       return {
         widthPx,
         heightPx,
@@ -216,8 +216,8 @@ export function resolveOutputDimensions(
     return {
       widthPx,
       heightPx,
-      widthCm: Math.round(((widthPx / safeDpi) * 2.54) * 100) / 100,
-      heightCm: Math.round(((heightPx / safeDpi) * 2.54) * 100) / 100,
+      widthCm: Math.round((widthPx / safeDpi) * 2.54 * 100) / 100,
+      heightCm: Math.round((heightPx / safeDpi) * 2.54 * 100) / 100,
       aspectRatio: widthPx / heightPx,
       isPhysical: false,
     };

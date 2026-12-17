@@ -51,6 +51,16 @@
       }
     ],
     "privacyNote": "Tersimpan lokal di IndexedDB perangkat ini. Tanpa akun wajib, tanpa auto-post, tanpa scraping.",
+    "previewCards": {
+      "cadenceTitle": "Ritme Mingguan",
+      "monTime": "Sen · 08:30",
+      "wedTime": "Rab · 18:00",
+      "sampleTopic": "5 bottleneck editor frontend",
+      "sampleLinked": "Carousel LinkedIn -> 2 draf turunan",
+      "productionReady": "Siap Produksi",
+      "hookVerified": "Hook & Naskah terverifikasi",
+      "snapshotLogs": "Catatan 24j / 7h / 30h"
+    },
     "faqTitle": "Pertanyaan yang sering diajukan",
     "faqs": [
       {
@@ -138,7 +148,9 @@
     "platformSnapshot": "Distribusi Platform",
     "emptyWorkspaceTitle": "Siap untuk konten pertama Anda",
     "emptyWorkspaceBody": "Mulailah dengan mencatat satu ide singkat atau menjadwalkan draf pertama. Bagian analitik tetap ringkas sampai Anda mencatat performa terbit.",
-    "evergreenReminders": "Pengingat Konten Evergreen"
+    "evergreenReminders": "Pengingat Konten Evergreen",
+    "noPillars": "Belum ada pilar yang diatur.",
+    "pillarMixSummary": "Target {target}% · Terjadwal {planned}%"
   },
   "calendar": {
     "views": {
@@ -187,7 +199,16 @@
     "stagesModalTitle": "Atur Tahap Produksi",
     "addStage": "Tambah tahap",
     "stageLabelPlaceholder": "mis. Review Klien",
-    "wipPlaceholder": "Batas WIP opsional"
+    "wipPlaceholder": "Batas WIP opsional",
+    "stageNameLabel": "Nama tahap",
+    "stageCategoryLabel": "Kategori tahap",
+    "categories": {
+      "idea": "Ide",
+      "in_progress": "Dalam Proses",
+      "ready": "Siap",
+      "scheduled": "Terjadwal",
+      "published": "Terbit"
+    }
   },
   "ideas": {
     "quickCaptureTitle": "Catat Ide Cepat",
@@ -214,6 +235,8 @@
     },
     "convertToContent": "Ubah ke Draf",
     "duplicateIdea": "Duplikasi",
+    "favoriteIdea": "Tandai ide favorit",
+    "bucketLabel": "Bucket ide",
     "scores": {
       "relevance": "Relevansi",
       "impact": "Dampak",
@@ -232,11 +255,16 @@
     "allPlatforms": "Semua platform",
     "allPillars": "Semua pilar",
     "allCampaigns": "Semua kampanye",
+    "evergreenBadge": "Evergreen",
+    "refreshEvergreen": "Segarkan evergreen",
+    "refreshEvergreenTooltip": "Duplikasi & Segarkan Evergreen",
+    "repurposeAction": "Turunkan konten",
     "repurpose": {
       "title": "Studio Repurposing Konten",
       "subtitle": "Ubah satu ide atau postingan utama menjadi beberapa draf terhubung lintas platform tanpa menulis ulang secara otomatis.",
       "selectSource": "Pilih konten atau ide sumber",
       "targetPlatforms": "Target platform & format",
+      "targetPlatformLabel": "Platform format target",
       "createDerivatives": "Buat Draf Turunan",
       "treeTitle": "Pohon Relasi Konten",
       "noSource": "Buat konten terlebih dahulu atau pilih item sumber untuk melihat pohon turunannya.",
@@ -253,13 +281,24 @@
     "plannedShare": "Direncanakan",
     "publishedShare": "Terbit",
     "underrepresented": "Kurang porsi",
+    "colorTokenLabel": "Token warna",
     "campaignsTitle": "Kampanye Konten",
     "addCampaign": "Kampanye Baru",
     "campaignNamePlaceholder": "mis. Peluncuran Fitur Q2",
+    "campaignStart": "Mulai",
+    "campaignEnd": "Selesai",
+    "campaignTargetPosts": "Target posting",
     "goalsTitle": "Target Aktivitas vs Target Hasil",
     "goalActivityNote": "Target aktivitas terkendali (frekuensi publikasi)",
     "goalOutcomeNote": "Target hasil (dipengaruhi respons audiens, dicatat manual)",
     "addGoal": "Tambah Target",
+    "goalPlaceholder": "mis. Terbitkan 3 post LinkedIn / minggu",
+    "goalKindLabel": "Jenis target",
+    "goalActivity": "Target Aktivitas",
+    "goalOutcome": "Target Hasil",
+    "goalTargetLabel": "Target",
+    "goalCurrentOutcomeLabel": "Hasil saat ini",
+    "goalTargetBadge": "Target: {count}",
     "weeklyReviewTitle": "Evaluasi Mingguan",
     "saveReview": "Simpan Evaluasi",
     "reviewPrompts": {
@@ -287,11 +326,54 @@
     "importMerge": "Gabungkan dengan workspace ada",
     "importReplace": "Ganti seluruh workspace",
     "storageTitle": "Penggunaan Penyimpanan Lokal",
-    "storageNotice": "Data disimpan di IndexedDB browser pada perangkat ini. Menghapus data situs akan menghapus draf dan lampiran lokal kecuali sudah diekspor."
+    "storageNotice": "Data disimpan di IndexedDB browser pada perangkat ini. Menghapus data situs akan menghapus draf dan lampiran lokal kecuali sudah diekspor.",
+    "stats": {
+      "totalItems": "Total konten",
+      "plannedDates": "Tanggal terencana",
+      "confirmedPublished": "Terbit terkonfirmasi",
+      "withSnapshots": "Dengan snapshot"
+    },
+    "snapshotPlaceholder": "mis. 24j, 7h, 30h",
+    "metrics": {
+      "impressions": "Impresi",
+      "reach": "Jangkauan",
+      "views": "Penayangan",
+      "likesReactions": "Suka / Reaksi",
+      "likes": "Suka",
+      "comments": "Komentar",
+      "shares": "Bagikan / Repost",
+      "saves": "Simpan",
+      "clicks": "Klik",
+      "followersGained": "Pengikut Baru",
+      "blankIfUnavailable": "Kosongkan jika tidak tersedia",
+      "zeroOrBlank": "0 atau kosong",
+      "blankIfUnknown": "Kosongkan jika belum diketahui"
+    },
+    "noSnapshots": "Belum ada snapshot tercatat. Tambahkan pengukuran di atas setelah konten terbit.",
+    "exports": {
+      "csvCalendar": "CSV Kalender",
+      "csvIdeas": "CSV Ide",
+      "csvMetrics": "CSV Metrik",
+      "csvCampaigns": "CSV Kampanye",
+      "pdfCalendar": "PDF Kalender",
+      "pdfWeekly": "PDF Rencana Mingguan",
+      "pdfCampaigns": "PDF Kampanye",
+      "pdfPerformance": "PDF Performa",
+      "icsSnapshot": "Snapshot Kalender ICS",
+      "icsIncludeDeadlines": "Sertakan tenggat produksi di .ics",
+      "jsonBackup": "Ekspor Cadangan JSON"
+    },
+    "storageStats": "State {state} · Aset {assets} ({count} berkas)",
+    "importValidSummary": "Cadangan valid terdeteksi: {workspaces} workspace, {items} konten, {ideas} ide, {campaigns} kampanye.",
+    "importWorkspaceItems": "{count} konten",
+    "importInvalidJson": "Berkas JSON tidak valid."
   },
   "editor": {
     "backLabel": "Kembali",
     "metaTitle": "Detail Konten",
+    "titlePlaceholder": "Judul konten...",
+    "titleLabel": "Judul konten",
+    "titleQuickPlaceholder": "mis. Alasan kami beralih ke form local-first...",
     "writingTab": "Draf & Naskah",
     "checklistTab": "Checklist",
     "previewTab": "Pratinjau Platform",
@@ -311,7 +393,26 @@
     "previewDisclaimer": "Hanya perkiraan visual. Tampilan asli feed dapat berbeda tergantung perangkat dan bahasa aplikasi.",
     "uploadAsset": "Lampirkan gambar atau berkas (disimpan lokal di IndexedDB)",
     "addLinkAsset": "Tambah tautan aset / referensi eksternal",
-    "saveTemplate": "Simpan struktur sebagai template custom"
+    "saveTemplate": "Simpan struktur sebagai template custom",
+    "templateSuffix": "Template",
+    "recommendedChars": "(Disarankan ~{count} karakter)",
+    "secondsLabel": "Detik",
+    "removeScene": "Hapus adegan",
+    "voiceOverLabel": "Sulih suara (VO)",
+    "visualLabel": "Visual / B-roll",
+    "onScreenTextLabel": "Teks di layar",
+    "researchNotesLabel": "Catatan Riset",
+    "researchNotesPlaceholder": "Data pendukung, contoh nyata, atau poin sumber...",
+    "visualNotesLabel": "Catatan Produksi & Visual",
+    "visualNotesPlaceholder": "Tipografi slide, komposisi kamera, properti...",
+    "addTaskPlaceholder": "Tambah tugas produksi...",
+    "addTaskLabel": "Tambah tugas",
+    "feedFoldNote": "...selengkapnya (lipatan feed ~{count} karakter)",
+    "previewEmpty": "Mulai tulis di Draf & Naskah untuk melihat pratinjau teks.",
+    "linkTitleLabel": "Judul tautan",
+    "linkTitlePlaceholder": "mis. Mockup sampul Figma",
+    "externalUrlLabel": "URL Eksternal",
+    "snapshotDefaultName": "Snapshot"
   },
   "weeklyPlanner": {
     "title": "Asisten Perencanaan Mingguan",
@@ -359,6 +460,32 @@
     "yes": "Ya",
     "no": "Tidak",
     "confirmDeleteTitle": "Konfirmasi hapus",
-    "confirmDeleteDesc": "Tindakan ini menghapus item dan lampiran lokal terkait secara permanen dari perangkat ini."
+    "confirmDeleteDesc": "Tindakan ini menghapus item dan lampiran lokal terkait secara permanen dari perangkat ini.",
+    "loadingEditor": "Memuat editor...",
+    "loadingView": "Memuat tampilan workspace...",
+    "copySuffix": "Salinan",
+    "untitled": "Tanpa judul",
+    "levels": {
+      "low": "rendah",
+      "medium": "sedang",
+      "high": "tinggi",
+      "urgent": "mendesak"
+    },
+    "fields": {
+      "title": "Judul",
+      "platform": "Platform",
+      "format": "Format",
+      "stage": "Tahap",
+      "pillar": "Pilar",
+      "campaign": "Kampanye",
+      "priority": "Prioritas",
+      "effort": "Upaya",
+      "planned": "Terjadwal",
+      "published": "Terbit",
+      "actions": "Aksi",
+      "plannedTime": "Jam Rencana (HH:mm)",
+      "plannedTimePlaceholder": "mis. 09:00",
+      "evergreen": "Konten evergreen"
+    }
   }
 }

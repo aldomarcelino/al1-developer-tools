@@ -7,6 +7,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { RangeInput } from "@/components/ui/range-input";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/context";
 import {
   RotateCw,
   RotateCcw,
@@ -77,27 +78,27 @@ interface ContextualPanelProps {
 
 const SPEED_PRESETS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 
-const ASPECT_PRESETS: { value: AspectRatioPreset; label: string }[] = [
-  { value: "original", label: "Original" },
-  { value: "16:9", label: "16:9 Landscape" },
-  { value: "9:16", label: "9:16 Vertical" },
-  { value: "1:1", label: "1:1 Square" },
-  { value: "4:5", label: "4:5 Portrait" },
-  { value: "4:3", label: "4:3 Classic" },
-  { value: "21:9", label: "21:9 Ultrawide" },
-  { value: "custom", label: "Custom" },
+const ASPECT_PRESETS: AspectRatioPreset[] = [
+  "original",
+  "16:9",
+  "9:16",
+  "1:1",
+  "4:5",
+  "4:3",
+  "21:9",
+  "custom",
 ];
 
 const SOCIAL_PRESETS: {
-  label: string;
+  key: "tiktok" | "youtube" | "igFeed" | "igSquare" | "linkedin";
   aspectRatio: AspectRatioPreset;
   resolutionPreset: ResolutionPreset;
 }[] = [
-  { label: "TikTok / Reels / Shorts", aspectRatio: "9:16", resolutionPreset: "1080p" },
-  { label: "YouTube 1080p", aspectRatio: "16:9", resolutionPreset: "1080p" },
-  { label: "Instagram Feed (4:5)", aspectRatio: "4:5", resolutionPreset: "1080p" },
-  { label: "Instagram Square", aspectRatio: "1:1", resolutionPreset: "1080p" },
-  { label: "LinkedIn Video", aspectRatio: "16:9", resolutionPreset: "720p" },
+  { key: "tiktok", aspectRatio: "9:16", resolutionPreset: "1080p" },
+  { key: "youtube", aspectRatio: "16:9", resolutionPreset: "1080p" },
+  { key: "igFeed", aspectRatio: "4:5", resolutionPreset: "1080p" },
+  { key: "igSquare", aspectRatio: "1:1", resolutionPreset: "1080p" },
+  { key: "linkedin", aspectRatio: "16:9", resolutionPreset: "720p" },
 ];
 
 export function ContextualPanel({
@@ -114,6 +115,8 @@ export function ContextualPanel({
   onNotice,
 }: ContextualPanelProps) {
   const router = useRouter();
+  const videoStudio = useI18n().t.videoStudio;
+  const copy = videoStudio.panel;
   const assetsMap = new Map(assets.map((a) => [a.id, a]));
   const selectedAsset = selectedClip ? assetsMap.get(selectedClip.assetId) : undefined;
 
@@ -137,11 +140,11 @@ export function ContextualPanel({
 
   if (!selectedClip || !selectedAsset) {
     return (
-      <aside className={s.panelCard} aria-label="Properties">
+      <aside className={s.panelCard} aria-label={copy.propertiesAria}>
         <div className={s.panelBody}>
-          <p className={s.fieldLabel}>Inspector</p>
+          <p className={s.fieldLabel}>{copy.propertiesAria}</p>
           <p style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-            Select a clip on the timeline to edit its properties.
+            {copy.selectClipHint}
           </p>
         </div>
       </aside>
@@ -187,7 +190,7 @@ export function ContextualPanel({
   const handleRunSplit = async () => {
     const segs = buildSegments();
     if (segs.length < 2) {
-      onNotice("Need at least 2 segments to split.", "error");
+      onNotice(copy.splitNeedTwo, "error");
       return;
     }
     setSplitBusy(true);
@@ -198,9 +201,9 @@ export function ContextualPanel({
         project.exportSettings.fastTrim
       );
       setSplitResults(res);
-      onNotice(`Split into ${res.length} segments.`, "success");
+      onNotice(copy.splitDone.replace("{count}", String(res.length)), "success");
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Split failed.", "error");
+      onNotice(err instanceof Error ? err.message : copy.splitFailed, "error");
     } finally {
       setSplitBusy(false);
     }
@@ -215,7 +218,10 @@ export function ContextualPanel({
       }))
     );
     const zipBytes = createZip(files);
-    downloadBlob(new Blob([zipBytes], { type: "application/zip" }), "ramupod-split-videos.zip");
+    downloadBlob(
+      new Blob([zipBytes], { type: "application/zip" }),
+      "ramupod-split-videos.zip"
+    );
   };
 
   const handleExtractFrames = async () => {
@@ -224,11 +230,16 @@ export function ContextualPanel({
       const dur = selectedAsset.duration || clipOutDur;
       let timestamps: number[] = [];
       if (frameMode === "current") {
-        const localOffset = Math.max(0, playheadTime - selectedClip.startTime) * selectedClip.speed;
+        const localOffset =
+          Math.max(0, playheadTime - selectedClip.startTime) * selectedClip.speed;
         timestamps = [selectedClip.inPoint + localOffset];
       } else if (frameMode === "interval") {
         const step = Math.max(0.5, frameParam);
-        for (let t = selectedClip.inPoint; t <= selectedClip.outPoint && timestamps.length < 50; t += step) {
+        for (
+          let t = selectedClip.inPoint;
+          t <= selectedClip.outPoint && timestamps.length < 50;
+          t += step
+        ) {
           timestamps.push(t);
         }
       } else {
@@ -246,9 +257,9 @@ export function ContextualPanel({
       if (!timestamps.length && dur > 0) timestamps = [0];
       const frames = await extractFramesFromAsset(selectedAsset, timestamps, frameFormat);
       setExtractedFrames(frames);
-      onNotice(`Extracted ${frames.length} frame(s).`, "success");
+      onNotice(copy.framesExtracted.replace("{count}", String(frames.length)), "success");
     } catch (err) {
-      onNotice(err instanceof Error ? err.message : "Frame extraction failed.", "error");
+      onNotice(err instanceof Error ? err.message : copy.framesFailed, "error");
     } finally {
       setFramesBusy(false);
     }
@@ -271,18 +282,18 @@ export function ContextualPanel({
     target: "image-compressor" | "image-resizer" | "screenshot-studio"
   ) => {
     const file = new File([frame.blob], frame.filename, { type: frame.blob.type });
-    const url = prepareToolFile({ tool: target, label: "Open frame" }, file);
+    const url = prepareToolFile({ tool: target, label: copy.openFrameLabel }, file);
     router.push(url);
   };
 
   return (
-    <aside className={s.panelCard} aria-label="Contextual Properties">
+    <aside className={s.panelCard} aria-label={copy.contextualAria}>
       <div className={s.panelBody}>
         {/* TRIM */}
         {(activeTool === "trim" || activeTool === "studio") && (
           <div className={s.fieldGroup}>
             <div className={s.sectionHeading}>
-              <span>Trim Clip</span>
+              <span>{copy.trimClipTitle}</span>
               <span className={s.timecodeBadge} style={{ color: "var(--muted)" }}>
                 {formatTimestamp(clipOutDur, true)}
               </span>
@@ -303,7 +314,7 @@ export function ContextualPanel({
                     }
                     setStartInput("");
                   }}
-                  label={"Start"}
+                  label={copy.startLabel}
                 />
                 <button
                   type="button"
@@ -311,13 +322,14 @@ export function ContextualPanel({
                   onClick={() => {
                     const local =
                       selectedClip.inPoint +
-                      Math.max(0, playheadTime - selectedClip.startTime) * selectedClip.speed;
+                      Math.max(0, playheadTime - selectedClip.startTime) *
+                        selectedClip.speed;
                     if (local < selectedClip.outPoint - 0.1) {
                       onUpdateClip(selectedClip.id, (c) => ({ ...c, inPoint: local }));
                     }
                   }}
                 >
-                  Set Start at Playhead
+                  {copy.setStartPlayhead}
                 </button>
               </div>
 
@@ -339,7 +351,7 @@ export function ContextualPanel({
                     }
                     setEndInput("");
                   }}
-                  label={"End"}
+                  label={copy.endLabel}
                 />
                 <button
                   type="button"
@@ -347,35 +359,46 @@ export function ContextualPanel({
                   onClick={() => {
                     const local =
                       selectedClip.inPoint +
-                      Math.max(0, playheadTime - selectedClip.startTime) * selectedClip.speed;
+                      Math.max(0, playheadTime - selectedClip.startTime) *
+                        selectedClip.speed;
                     if (local > selectedClip.inPoint + 0.1) {
                       onUpdateClip(selectedClip.id, (c) => ({ ...c, outPoint: local }));
                     }
                   }}
                 >
-                  Set End at Playhead
+                  {copy.setEndPlayhead}
                 </button>
               </div>
             </div>
 
             {activeTool === "trim" && (
               <>
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem" }}>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontSize: "0.8rem",
+                  }}
+                >
                   <Checkbox
                     checked={project.exportSettings.fastTrim}
                     onChange={(e) =>
                       onUpdateProject((p) => ({
                         ...p,
-                        exportSettings: { ...p.exportSettings, fastTrim: e.target.checked },
+                        exportSettings: {
+                          ...p.exportSettings,
+                          fastTrim: e.target.checked,
+                        },
                       }))
                     }
                   />
-                  Fast trim (stream copy, keyframe-aligned)
+                  {copy.fastTrimLabel}
                 </label>
                 <p className={s.noticeBox}>
                   {project.exportSettings.fastTrim
-                    ? "Fast trim copies streams without re-encoding. Exact cut points depend on nearest keyframes."
-                    : "Precise trim re-encodes the selected range for accurate cut boundaries."}
+                    ? copy.fastTrimNote
+                    : copy.preciseTrimNote}
                 </p>
                 <button
                   type="button"
@@ -388,7 +411,7 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  Reset Trim
+                  {copy.resetTrim}
                 </button>
               </>
             )}
@@ -398,21 +421,21 @@ export function ContextualPanel({
         {/* SPLIT */}
         {activeTool === "split" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Split Video</div>
+            <div className={s.sectionHeading}>{copy.splitTitle}</div>
             <div className={s.presetChips}>
               <button
                 type="button"
                 className={`${s.presetChip} ${splitMode === "equal" ? s.presetChipActive : ""}`}
                 onClick={() => setSplitMode("equal")}
               >
-                Equal parts
+                {copy.equalParts}
               </button>
               <button
                 type="button"
                 className={`${s.presetChip} ${splitMode === "interval" ? s.presetChipActive : ""}`}
                 onClick={() => setSplitMode("interval")}
               >
-                Every N seconds
+                {copy.everyNSec}
               </button>
             </div>
             <NumberInput
@@ -422,31 +445,43 @@ export function ContextualPanel({
               onChange={(e) => setSplitValue(Number(e.target.value) || 2)}
               className={`${s.textInput} ${s.monoInput}`}
               style={{ width: 90 }}
-              label={splitMode === "equal" ? "Number of parts" : "Segment duration (seconds)"}
+              label={splitMode === "equal" ? copy.numParts : copy.segDuration}
               fieldClassName={s.fieldLabel}
             />
 
             <div className={s.noticeBox}>
-              <strong>Expected segments ({buildSegments().length}):</strong>
+              <strong>
+                {copy.expectedSegments.replace("{count}", String(buildSegments().length))}
+              </strong>
               <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                 {buildSegments().map((seg) => (
                   <li key={seg.index}>
-                    Part {String(seg.index + 1).padStart(2, "0")}: {formatTimestamp(seg.startTime)}–
-                    {formatTimestamp(seg.endTime)}
+                    {copy.partLabel.replace(
+                      "{index}",
+                      String(seg.index + 1).padStart(2, "0")
+                    )}{" "}
+                    {formatTimestamp(seg.startTime)}–{formatTimestamp(seg.endTime)}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <ActionButton variant="primary" loading={splitBusy} onClick={() => void handleRunSplit()}>
-              Split Video Now
+            <ActionButton
+              variant="primary"
+              loading={splitBusy}
+              onClick={() => void handleRunSplit()}
+            >
+              {copy.splitNow}
             </ActionButton>
 
             {splitResults.length > 0 && (
               <div className={s.fieldGroup}>
-                <ActionButton variant="secondary" onClick={() => void handleDownloadSplitZip()}>
+                <ActionButton
+                  variant="secondary"
+                  onClick={() => void handleDownloadSplitZip()}
+                >
                   <Archive size={14} />
-                  Download All as ZIP
+                  {copy.downloadAllZip}
                 </ActionButton>
                 {splitResults.map((res) => (
                   <button
@@ -467,7 +502,7 @@ export function ContextualPanel({
         {/* COMPRESS */}
         {activeTool === "compress" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Compress Video</div>
+            <div className={s.sectionHeading}>{copy.compressTitle}</div>
             <div className={s.presetChips}>
               {(["high", "balanced", "small"] as const).map((preset) => (
                 <button
@@ -490,13 +525,13 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  {preset === "high" ? "High Quality" : preset === "balanced" ? "Balanced" : "Small File"}
+                  {videoStudio.exportModal.qualities[preset]}
                 </button>
               ))}
             </div>
 
             <div className={s.fieldGroup}>
-              <label className={s.fieldLabel}>Target file size (MB, optional)</label>
+              <label className={s.fieldLabel}>{copy.targetSizeLabel}</label>
               <div className={s.presetChips}>
                 {[10, 25, 50, 100].map((mb) => (
                   <button
@@ -523,7 +558,7 @@ export function ContextualPanel({
               <NumberInput
                 min={1}
                 max={2000}
-                placeholder="Custom MB (e.g. 15)"
+                placeholder={copy.customMbPlaceholder}
                 value={project.exportSettings.targetSizeMb ?? ""}
                 onChange={(e) => {
                   const val = e.target.value ? Number(e.target.value) : null;
@@ -537,13 +572,13 @@ export function ContextualPanel({
                   }));
                 }}
                 className={`${s.textInput} ${s.monoInput}`}
-                aria-label="Custom MB (e.g. 15)"
+                aria-label={copy.customMbPlaceholder}
               />
             </div>
 
             {project.exportSettings.targetSizeMb && (
               <p className={s.noticeBox}>
-                Estimated video bitrate:{" "}
+                {copy.estBitratePrefix}{" "}
                 <strong>
                   {
                     estimateTargetVideoBitrateKbps({
@@ -555,12 +590,12 @@ export function ContextualPanel({
                   }{" "}
                   kbps
                 </strong>
-                . Target size is an estimate and cannot be guaranteed byte-exact.
+                {copy.estBitrateSuffix}
               </p>
             )}
 
             <ActionButton variant="primary" onClick={onOpenExport}>
-              Compress & Export
+              {copy.compressExport}
             </ActionButton>
           </div>
         )}
@@ -568,12 +603,12 @@ export function ContextualPanel({
         {/* CONVERT */}
         {activeTool === "convert" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Convert Format</div>
+            <div className={s.sectionHeading}>{copy.convertTitle}</div>
             {(
               [
-                { format: "mp4", desc: "MP4: Broad device compatibility (H.264 + AAC)" },
-                { format: "webm", desc: "WebM: Web-oriented video format (VP8/VP9 + Opus)" },
-                { format: "gif", desc: "GIF: Animated image without audio" },
+                { format: "mp4", desc: copy.convertOptions.mp4 },
+                { format: "webm", desc: copy.convertOptions.webm },
+                { format: "gif", desc: copy.convertOptions.gif },
               ] as const
             ).map((opt) => (
               <button
@@ -604,12 +639,15 @@ export function ContextualPanel({
               project.exportSettings.audioCodec
             ).valid && (
               <p className={`${s.noticeBox} ${s.noticeError}`}>
-                Selected codec combination is incompatible with {project.exportSettings.format.toUpperCase()}.
+                {copy.incompatibleCodec.replace(
+                  "{format}",
+                  project.exportSettings.format.toUpperCase()
+                )}
               </p>
             )}
 
             <ActionButton variant="primary" onClick={onOpenExport}>
-              Convert & Export
+              {copy.convertExport}
             </ActionButton>
           </div>
         )}
@@ -618,7 +656,7 @@ export function ContextualPanel({
         {(activeTool === "resize" || activeTool === "crop") && (
           <div className={s.fieldGroup}>
             <div className={s.sectionHeading}>
-              {activeTool === "crop" ? "Crop & Transform" : "Resize & Aspect Ratio"}
+              {activeTool === "crop" ? copy.cropTransformTitle : copy.resizeAspectTitle}
             </div>
 
             {activeTool === "crop" && (
@@ -636,7 +674,7 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  Center Crop
+                  {copy.centerCrop}
                 </button>
                 <button
                   type="button"
@@ -648,37 +686,37 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  Reset Crop
+                  {copy.resetCrop}
                 </button>
               </div>
             )}
 
-            <label className={s.fieldLabel}>Aspect Ratio</label>
+            <label className={s.fieldLabel}>{copy.aspectRatioLabel}</label>
             <div className={s.presetChips}>
               {ASPECT_PRESETS.map((ap) => (
                 <button
-                  key={ap.value}
+                  key={ap}
                   type="button"
                   className={`${s.presetChip} ${
-                    project.canvas.aspectRatio === ap.value ? s.presetChipActive : ""
+                    project.canvas.aspectRatio === ap ? s.presetChipActive : ""
                   }`}
                   onClick={() =>
                     onUpdateProject((p) => ({
                       ...p,
-                      canvas: { ...p.canvas, aspectRatio: ap.value },
+                      canvas: { ...p.canvas, aspectRatio: ap },
                     }))
                   }
                 >
-                  {ap.label}
+                  {copy.aspectPresets[ap]}
                 </button>
               ))}
             </div>
 
-            <label className={s.fieldLabel}>Social Presets</label>
+            <label className={s.fieldLabel}>{copy.socialPresetsLabel}</label>
             <div className={s.presetChips}>
               {SOCIAL_PRESETS.map((sp) => (
                 <button
-                  key={sp.label}
+                  key={sp.key}
                   type="button"
                   className={s.presetChip}
                   onClick={() =>
@@ -692,13 +730,13 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  {sp.label}
+                  {copy.socialPresets[sp.key]}
                 </button>
               ))}
             </div>
 
             <CustomSelect
-              label={"Resolution"}
+              label={copy.resolutionLabel}
               layout="stacked"
               value={project.canvas.resolutionPreset}
               onChange={(value) =>
@@ -711,14 +749,14 @@ export function ContextualPanel({
                 }))
               }
               options={[
-                { value: "original", label: "Original (no upscaling)" },
-                { value: "2160p", label: "2160p / 4K" },
-                { value: "1440p", label: "1440p" },
-                { value: "1080p", label: "1080p" },
-                { value: "720p", label: "720p" },
-                { value: "480p", label: "480p" },
-                { value: "360p", label: "360p" },
-                { value: "custom", label: "Custom dimensions" },
+                { value: "original", label: copy.resolutionOptions.original },
+                { value: "2160p", label: copy.resolutionOptions["2160p"] },
+                { value: "1440p", label: copy.resolutionOptions["1440p"] },
+                { value: "1080p", label: copy.resolutionOptions["1080p"] },
+                { value: "720p", label: copy.resolutionOptions["720p"] },
+                { value: "480p", label: copy.resolutionOptions["480p"] },
+                { value: "360p", label: copy.resolutionOptions["360p"] },
+                { value: "custom", label: copy.resolutionOptions.custom },
               ]}
             />
 
@@ -731,11 +769,14 @@ export function ContextualPanel({
                   onChange={(e) =>
                     onUpdateProject((p) => ({
                       ...p,
-                      canvas: { ...p.canvas, customWidth: Number(e.target.value) || 1280 },
+                      canvas: {
+                        ...p.canvas,
+                        customWidth: Number(e.target.value) || 1280,
+                      },
                     }))
                   }
                   className={`${s.textInput} ${s.monoInput}`}
-                  aria-label="Custom width"
+                  aria-label={copy.customWidth}
                 />
                 <NumberInput
                   min={64}
@@ -744,16 +785,19 @@ export function ContextualPanel({
                   onChange={(e) =>
                     onUpdateProject((p) => ({
                       ...p,
-                      canvas: { ...p.canvas, customHeight: Number(e.target.value) || 720 },
+                      canvas: {
+                        ...p.canvas,
+                        customHeight: Number(e.target.value) || 720,
+                      },
                     }))
                   }
                   className={`${s.textInput} ${s.monoInput}`}
-                  aria-label="Custom height"
+                  aria-label={copy.customHeight}
                 />
               </div>
             )}
 
-            <label className={s.fieldLabel}>Canvas Fit & Background</label>
+            <label className={s.fieldLabel}>{copy.canvasFitLabel}</label>
             <div className={s.presetChips}>
               {(["fit", "fill", "stretch"] as const).map((fm) => (
                 <button
@@ -763,10 +807,13 @@ export function ContextualPanel({
                     project.canvas.fitMode === fm ? s.presetChipActive : ""
                   }`}
                   onClick={() =>
-                    onUpdateProject((p) => ({ ...p, canvas: { ...p.canvas, fitMode: fm } }))
+                    onUpdateProject((p) => ({
+                      ...p,
+                      canvas: { ...p.canvas, fitMode: fm },
+                    }))
                   }
                 >
-                  {fm === "fit" ? "Fit with padding" : fm === "fill" ? "Fill (crop)" : "Stretch"}
+                  {copy.fitModes[fm]}
                 </button>
               ))}
             </div>
@@ -786,12 +833,12 @@ export function ContextualPanel({
                     }))
                   }
                 >
-                  {bm}
+                  {copy.bgModes[bm]}
                 </button>
               ))}
             </div>
 
-            <label className={s.fieldLabel}>Rotate & Flip</label>
+            <label className={s.fieldLabel}>{copy.rotateFlipLabel}</label>
             <div className={s.presetChips}>
               <button
                 type="button"
@@ -816,7 +863,8 @@ export function ContextualPanel({
                     ...c,
                     transform: {
                       ...c.transform,
-                      rotation: ((c.transform.rotation + 270) % 360) as 0 | 90 | 180 | 270,
+                      rotation: ((c.transform.rotation + 270) % 360) as
+                        0 | 90 | 180 | 270,
                     },
                   }))
                 }
@@ -833,7 +881,7 @@ export function ContextualPanel({
                   }))
                 }
               >
-                <FlipHorizontal size={14} /> Flip H
+                <FlipHorizontal size={14} /> {copy.flipH}
               </button>
               <button
                 type="button"
@@ -845,7 +893,7 @@ export function ContextualPanel({
                   }))
                 }
               >
-                <FlipVertical size={14} /> Flip V
+                <FlipVertical size={14} /> {copy.flipV}
               </button>
               <button
                 type="button"
@@ -857,7 +905,7 @@ export function ContextualPanel({
                   }))
                 }
               >
-                Reset
+                {copy.reset}
               </button>
             </div>
           </div>
@@ -866,7 +914,7 @@ export function ContextualPanel({
         {/* SPEED */}
         {activeTool === "speed" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Playback Speed</div>
+            <div className={s.sectionHeading}>{copy.speedTitle}</div>
             <div className={s.presetChips}>
               {SPEED_PRESETS.map((sp) => (
                 <button
@@ -875,16 +923,21 @@ export function ContextualPanel({
                   className={`${s.presetChip} ${
                     Math.abs(selectedClip.speed - sp) < 0.01 ? s.presetChipActive : ""
                   }`}
-                  onClick={() => onUpdateClip(selectedClip.id, (c) => ({ ...c, speed: sp }))}
+                  onClick={() =>
+                    onUpdateClip(selectedClip.id, (c) => ({ ...c, speed: sp }))
+                  }
                 >
                   {sp}×
                 </button>
               ))}
             </div>
             <p className={s.noticeBox}>
-              Original clip: {formatTimestamp(selectedClip.outPoint - selectedClip.inPoint, true)} →
-              New duration: <strong>{formatTimestamp(clipOutDur, true)}</strong>. Audio pitch is
-              preserved using FFmpeg atempo filtering.
+              {copy.speedNote
+                .replace(
+                  "{orig}",
+                  formatTimestamp(selectedClip.outPoint - selectedClip.inPoint, true)
+                )
+                .replace("{next}", formatTimestamp(clipOutDur, true))}
             </p>
           </div>
         )}
@@ -892,8 +945,8 @@ export function ContextualPanel({
         {/* VIDEO TO GIF */}
         {activeTool === "gif" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Video to GIF</div>
-            <label className={s.fieldLabel}>Frame Rate (FPS)</label>
+            <div className={s.sectionHeading}>{copy.gifTitle}</div>
+            <label className={s.fieldLabel}>{copy.fpsLabel}</label>
             <div className={s.presetChips}>
               {[5, 10, 15, 20, 24].map((fps) => (
                 <button
@@ -914,23 +967,31 @@ export function ContextualPanel({
               ))}
             </div>
 
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem" }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+              }}
+            >
               <Checkbox
                 checked={project.exportSettings.gifLoop}
                 onChange={(e) =>
                   onUpdateProject((p) => ({
                     ...p,
-                    exportSettings: { ...p.exportSettings, format: "gif", gifLoop: e.target.checked },
+                    exportSettings: {
+                      ...p.exportSettings,
+                      format: "gif",
+                      gifLoop: e.target.checked,
+                    },
                   }))
                 }
               />
-              Loop GIF infinitely
+              {copy.gifLoop}
             </label>
 
-            <p className={s.noticeBox}>
-              Uses adaptive palette generation and Bayer dithering. GIF files are larger than MP4 or
-              WebM for the same clip.
-            </p>
+            <p className={s.noticeBox}>{copy.gifNote}</p>
 
             <ActionButton
               variant="primary"
@@ -942,7 +1003,7 @@ export function ContextualPanel({
                 onOpenExport();
               }}
             >
-              Export GIF
+              {copy.exportGif}
             </ActionButton>
           </div>
         )}
@@ -951,17 +1012,17 @@ export function ContextualPanel({
         {(activeTool === "extract-audio" || activeTool === "remove-audio") && (
           <div className={s.fieldGroup}>
             <div className={s.sectionHeading}>
-              {activeTool === "extract-audio" ? "Extract Audio" : "Audio Controls"}
+              {activeTool === "extract-audio"
+                ? copy.extractAudioTitle
+                : copy.audioControlsTitle}
             </div>
             {!selectedAsset.hasAudio && (
-              <p className={`${s.noticeBox} ${s.noticeError}`}>
-                This video does not appear to contain an audio track.
-              </p>
+              <p className={`${s.noticeBox} ${s.noticeError}`}>{copy.noAudioNotice}</p>
             )}
 
             {activeTool === "extract-audio" ? (
               <>
-                <label className={s.fieldLabel}>Audio Format</label>
+                <label className={s.fieldLabel}>{copy.audioFormatLabel}</label>
                 <div className={s.presetChips}>
                   {(["mp3", "wav", "aac", "m4a", "ogg", "flac"] as const).map((fmt) => (
                     <button
@@ -986,12 +1047,19 @@ export function ContextualPanel({
                   disabled={!selectedAsset.hasAudio}
                   onClick={onOpenExport}
                 >
-                  Extract & Download Audio
+                  {copy.extractAudioBtn}
                 </ActionButton>
               </>
             ) : (
               <>
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem" }}>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontSize: "0.85rem",
+                  }}
+                >
                   <Checkbox
                     checked={selectedClip.muted || !project.exportSettings.includeAudio}
                     onChange={(e) => {
@@ -1003,11 +1071,14 @@ export function ContextualPanel({
                       }));
                     }}
                   />
-                  Remove audio track on export
+                  {copy.removeAudioCheck}
                 </label>
 
                 <label className={s.fieldLabel}>
-                  Clip Volume ({Math.round(selectedClip.volume * 100)}%)
+                  {copy.clipVolume.replace(
+                    "{pct}",
+                    String(Math.round(selectedClip.volume * 100))
+                  )}
                 </label>
                 <RangeInput
                   min={0}
@@ -1023,7 +1094,7 @@ export function ContextualPanel({
                 />
 
                 <ActionButton variant="primary" onClick={onOpenExport}>
-                  Export Video
+                  {copy.exportVideoBtn}
                 </ActionButton>
               </>
             )}
@@ -1033,13 +1104,13 @@ export function ContextualPanel({
         {/* EXTRACT FRAMES */}
         {activeTool === "extract-frames" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Extract Video Frames</div>
+            <div className={s.sectionHeading}>{copy.extractFramesTitle}</div>
             <div className={s.presetChips}>
               {(
                 [
-                  { id: "current", label: "Current frame" },
-                  { id: "interval", label: "Every N sec" },
-                  { id: "count", label: "N evenly spaced" },
+                  { id: "current", label: copy.frameModes.current },
+                  { id: "interval", label: copy.frameModes.interval },
+                  { id: "count", label: copy.frameModes.count },
                 ] as const
               ).map((m) => (
                 <button
@@ -1061,7 +1132,7 @@ export function ContextualPanel({
                 onChange={(e) => setFrameParam(Number(e.target.value) || 4)}
                 className={`${s.textInput} ${s.monoInput}`}
                 style={{ width: 90 }}
-                label={frameMode === "interval" ? "Interval (seconds)" : "Number of frames"}
+                label={frameMode === "interval" ? copy.intervalSeconds : copy.numFrames}
                 fieldClassName={s.fieldLabel}
               />
             )}
@@ -1084,15 +1155,18 @@ export function ContextualPanel({
               loading={framesBusy}
               onClick={() => void handleExtractFrames()}
             >
-              Extract Frames
+              {copy.extractFramesBtn}
             </ActionButton>
 
             {extractedFrames.length > 0 && (
               <div className={s.fieldGroup}>
                 {extractedFrames.length > 1 && (
-                  <ActionButton variant="secondary" onClick={() => void handleDownloadFramesZip()}>
+                  <ActionButton
+                    variant="secondary"
+                    onClick={() => void handleDownloadFramesZip()}
+                  >
                     <Archive size={14} />
-                    Download ZIP ({extractedFrames.length})
+                    {copy.downloadZip.replace("{count}", String(extractedFrames.length))}
                   </ActionButton>
                 )}
                 {extractedFrames.slice(0, 8).map((frame) => (
@@ -1113,7 +1187,12 @@ export function ContextualPanel({
                     <img
                       src={frame.url}
                       alt={frame.filename}
-                      style={{ width: 48, height: 32, objectFit: "cover", borderRadius: 4 }}
+                      style={{
+                        width: 48,
+                        height: 32,
+                        objectFit: "cover",
+                        borderRadius: 4,
+                      }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div className={s.mediaMetaTitle}>{frame.filename}</div>
@@ -1125,7 +1204,7 @@ export function ContextualPanel({
                       type="button"
                       className={s.iconBtn}
                       onClick={() => downloadBlob(frame.blob, frame.filename)}
-                      aria-label="Download frame"
+                      aria-label={copy.downloadFrame}
                     >
                       <Download size={13} />
                     </button>
@@ -1133,7 +1212,7 @@ export function ContextualPanel({
                       type="button"
                       className={s.iconBtn}
                       onClick={() => handleOpenFrameInTool(frame, "image-compressor")}
-                      title="Open in Image Compressor"
+                      title={copy.openInCompressor}
                     >
                       <ExternalLink size={13} />
                     </button>
@@ -1147,7 +1226,7 @@ export function ContextualPanel({
         {/* WATERMARK & TEXT OVERLAY */}
         {activeTool === "watermark" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Text & Watermarks</div>
+            <div className={s.sectionHeading}>{copy.watermarkTitle}</div>
             <div className={s.presetChips}>
               <button
                 type="button"
@@ -1159,7 +1238,7 @@ export function ContextualPanel({
                   }))
                 }
               >
-                <Plus size={14} /> Add Text
+                <Plus size={14} /> {copy.addTextBtn}
               </button>
               {assets
                 .filter((a) => a.kind === "image")
@@ -1194,7 +1273,11 @@ export function ContextualPanel({
                 }}
               >
                 <div className={s.sectionHeading}>
-                  <span>{ov.kind === "text" ? "Text Overlay" : "Image Watermark"}</span>
+                  <span>
+                    {ov.kind === "text"
+                      ? copy.textOverlayLabel
+                      : copy.imageWatermarkLabel}
+                  </span>
                   <button
                     type="button"
                     className={s.iconBtn}
@@ -1224,7 +1307,9 @@ export function ContextualPanel({
                       }
                       standalone
                     />
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                    <div
+                      style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}
+                    >
                       <input
                         type="color"
                         value={ov.color}
@@ -1232,11 +1317,13 @@ export function ContextualPanel({
                           onUpdateProject((p) => ({
                             ...p,
                             overlays: p.overlays.map((item) =>
-                              item.id === ov.id ? { ...item, color: e.target.value } : item
+                              item.id === ov.id
+                                ? { ...item, color: e.target.value }
+                                : item
                             ),
                           }))
                         }
-                        aria-label="Text color"
+                        aria-label={copy.textColorAria}
                       />
                       <NumberInput
                         min={14}
@@ -1253,14 +1340,17 @@ export function ContextualPanel({
                           }))
                         }
                         className={s.textInput}
-                        aria-label="Font size"
+                        aria-label={copy.fontSizeAria}
                       />
                     </div>
                   </>
                 )}
 
                 <label className={s.fieldLabel}>
-                  Opacity ({Math.round(ov.opacity * 100)}%)
+                  {copy.opacityLabel.replace(
+                    "{pct}",
+                    String(Math.round(ov.opacity * 100))
+                  )}
                   <RangeInput
                     min={0.1}
                     max={1}
@@ -1270,14 +1360,16 @@ export function ContextualPanel({
                       onUpdateProject((p) => ({
                         ...p,
                         overlays: p.overlays.map((item) =>
-                          item.id === ov.id ? { ...item, opacity: Number(e.target.value) } : item
+                          item.id === ov.id
+                            ? { ...item, opacity: Number(e.target.value) }
+                            : item
                         ),
                       }))
                     }
                   />
                 </label>
                 <p style={{ fontSize: "0.74rem", color: "var(--muted)", margin: 0 }}>
-                  Tip: Drag the overlay directly on the video preview canvas to reposition it.
+                  {copy.overlayTip}
                 </p>
               </div>
             ))}
@@ -1287,10 +1379,10 @@ export function ContextualPanel({
         {/* SUBTITLES */}
         {activeTool === "subtitles" && (
           <div className={s.fieldGroup}>
-            <div className={s.sectionHeading}>Subtitles</div>
+            <div className={s.sectionHeading}>{copy.subtitlesTitle}</div>
             <div className={s.presetChips}>
               <label className={s.iconBtn} style={{ cursor: "pointer" }}>
-                Import SRT/VTT
+                {copy.importSubtitles}
                 <input
                   type="file"
                   accept=".srt,.vtt"
@@ -1301,7 +1393,13 @@ export function ContextualPanel({
                     const text = await file.text();
                     const parsed = parseSubtitles(text);
                     onUpdateProject((p) => ({ ...p, subtitles: parsed }));
-                    onNotice(`Imported ${parsed.length} subtitle segments.`, "success");
+                    onNotice(
+                      copy.importedSubtitlesNotice.replace(
+                        "{count}",
+                        String(parsed.length)
+                      ),
+                      "success"
+                    );
                   }}
                 />
               </label>
@@ -1313,15 +1411,17 @@ export function ContextualPanel({
                     id: `sub-${Date.now()}`,
                     startTime: playheadTime,
                     endTime: Math.min(totalDuration, playheadTime + 2.5),
-                    text: "New subtitle",
+                    text: copy.newSubtitleText,
                   };
                   onUpdateProject((p) => ({
                     ...p,
-                    subtitles: [...p.subtitles, newSeg].sort((a, b) => a.startTime - b.startTime),
+                    subtitles: [...p.subtitles, newSeg].sort(
+                      (a, b) => a.startTime - b.startTime
+                    ),
                   }));
                 }}
               >
-                <Plus size={14} /> Add
+                <Plus size={14} /> {copy.addSubtitleBtn}
               </button>
               {project.subtitles.length > 0 && (
                 <>
@@ -1330,12 +1430,14 @@ export function ContextualPanel({
                     className={s.presetChip}
                     onClick={() =>
                       downloadBlob(
-                        new Blob([serializeSrt(project.subtitles)], { type: "text/plain" }),
+                        new Blob([serializeSrt(project.subtitles)], {
+                          type: "text/plain",
+                        }),
                         "subtitles.srt"
                       )
                     }
                   >
-                    Download SRT
+                    {copy.downloadSrt}
                   </button>
                   <button
                     type="button"
@@ -1347,7 +1449,7 @@ export function ContextualPanel({
                       )
                     }
                   >
-                    Download VTT
+                    {copy.downloadVtt}
                   </button>
                 </>
               )}
@@ -1373,26 +1475,26 @@ export function ContextualPanel({
                       }))
                     }
                   >
-                    Shift All (s)
+                    {copy.shiftAll}
                   </button>
                 </div>
 
                 <div style={{ display: "flex", gap: 6 }}>
                   <TextField
                     className={s.textInput}
-                    placeholder="Find..."
+                    placeholder={copy.findPlaceholder}
                     value={subSearch}
                     onChange={(e) => setSubSearch(e.target.value)}
                     standalone
-                    aria-label="Find..."
+                    aria-label={copy.findPlaceholder}
                   />
                   <TextField
                     className={s.textInput}
-                    placeholder="Replace..."
+                    placeholder={copy.replacePlaceholder}
                     value={subReplace}
                     onChange={(e) => setSubReplace(e.target.value)}
                     standalone
-                    aria-label="Replace..."
+                    aria-label={copy.replacePlaceholder}
                   />
                   <button
                     type="button"
@@ -1400,28 +1502,50 @@ export function ContextualPanel({
                     onClick={() =>
                       onUpdateProject((p) => ({
                         ...p,
-                        subtitles: replaceSubtitleText(p.subtitles, subSearch, subReplace),
+                        subtitles: replaceSubtitleText(
+                          p.subtitles,
+                          subSearch,
+                          subReplace
+                        ),
                       }))
                     }
                   >
-                    Replace
+                    {copy.replaceBtn}
                   </button>
                 </div>
 
-                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem" }}>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontSize: "0.8rem",
+                  }}
+                >
                   <Checkbox
                     checked={project.exportSettings.burnSubtitles}
                     onChange={(e) =>
                       onUpdateProject((p) => ({
                         ...p,
-                        exportSettings: { ...p.exportSettings, burnSubtitles: e.target.checked },
+                        exportSettings: {
+                          ...p.exportSettings,
+                          burnSubtitles: e.target.checked,
+                        },
                       }))
                     }
                   />
-                  Burn subtitles into video on export
+                  {copy.burnSubtitles}
                 </label>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 220, overflowY: "auto" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 6,
+                    maxHeight: 220,
+                    overflowY: "auto",
+                  }}
+                >
                   {project.subtitles.map((seg) => (
                     <div
                       key={seg.id}
@@ -1435,13 +1559,20 @@ export function ContextualPanel({
                         gap: 4,
                       }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          fontSize: "0.72rem",
+                        }}
+                      >
                         <button
                           type="button"
                           className={s.presetChip}
                           onClick={() => onSeek(seg.startTime)}
                         >
-                          {formatTimestamp(seg.startTime, true)} → {formatTimestamp(seg.endTime, true)}
+                          {formatTimestamp(seg.startTime, true)} →{" "}
+                          {formatTimestamp(seg.endTime, true)}
                         </button>
                         <button
                           type="button"
@@ -1482,7 +1613,7 @@ export function ContextualPanel({
         {(activeTool === "studio" || activeTool === "merge") && (
           <div className={s.fieldGroup}>
             <div className={s.sectionHeading}>
-              <span>Visual Adjustments</span>
+              <span>{copy.visualAdjustmentsTitle}</span>
               <button
                 type="button"
                 className={s.presetChip}
@@ -1493,11 +1624,14 @@ export function ContextualPanel({
                   }))
                 }
               >
-                Reset
+                {copy.reset}
               </button>
             </div>
             <label className={s.fieldLabel}>
-              Brightness ({selectedClip.adjustments.brightness.toFixed(2)})
+              {copy.brightness.replace(
+                "{val}",
+                selectedClip.adjustments.brightness.toFixed(2)
+              )}
               <RangeInput
                 min={-0.4}
                 max={0.4}
@@ -1512,7 +1646,10 @@ export function ContextualPanel({
               />
             </label>
             <label className={s.fieldLabel}>
-              Contrast ({selectedClip.adjustments.contrast.toFixed(2)})
+              {copy.contrast.replace(
+                "{val}",
+                selectedClip.adjustments.contrast.toFixed(2)
+              )}
               <RangeInput
                 min={0.5}
                 max={1.5}
@@ -1527,7 +1664,10 @@ export function ContextualPanel({
               />
             </label>
             <label className={s.fieldLabel}>
-              Saturation ({selectedClip.adjustments.saturation.toFixed(2)})
+              {copy.saturation.replace(
+                "{val}",
+                selectedClip.adjustments.saturation.toFixed(2)
+              )}
               <RangeInput
                 min={0}
                 max={2}
@@ -1541,7 +1681,14 @@ export function ContextualPanel({
                 }
               />
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.82rem" }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: "0.82rem",
+              }}
+            >
               <Checkbox
                 checked={selectedClip.adjustments.grayscale}
                 onChange={(e) =>
@@ -1551,7 +1698,7 @@ export function ContextualPanel({
                   }))
                 }
               />
-              Grayscale
+              {copy.grayscale}
             </label>
           </div>
         )}

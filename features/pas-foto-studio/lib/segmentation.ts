@@ -188,11 +188,14 @@ export function computeSmartFitTransform(
     c.height = 0;
 
     if (count > sampleW * sampleH * 0.05 && maxX > minX && maxY > minY) {
-      const centerX = ((minX + maxX) / 2) / sampleW;
+      const centerX = (minX + maxX) / 2 / sampleW;
       const subjectHeightFrac = (maxY - minY) / sampleH;
       const topFrac = minY / sampleH;
       // Leave ~10% headroom above top of hair
-      const targetZoom = Math.max(0.85, Math.min(2.2, 0.82 / Math.max(0.3, subjectHeightFrac)));
+      const targetZoom = Math.max(
+        0.85,
+        Math.min(2.2, 0.82 / Math.max(0.3, subjectHeightFrac))
+      );
       const offsetX = Math.max(-0.45, Math.min(0.45, (0.5 - centerX) * 1.4));
       const offsetY = Math.max(-0.45, Math.min(0.45, (0.12 - topFrac) * 1.1));
       return {
@@ -218,13 +221,34 @@ export function computeSmartFitTransform(
   };
 }
 
+export interface PhotoQualityMessages {
+  resolutionOk: string;
+  resolutionLow: string;
+  lightingDark: string;
+  lightingBright: string;
+  lightingOk: string;
+  framingWarning: string;
+}
+
+const DEFAULT_QUALITY_MESSAGES: PhotoQualityMessages = {
+  resolutionOk: "Resolution is sufficient for the selected size ({w} × {h} px).",
+  resolutionLow:
+    "Original resolution ({w} × {h} px) may be too low for optimal print sharpness.",
+  lightingDark: "Photo appears slightly dark. Try increasing Brightness or Exposure.",
+  lightingBright: "Photo appears overexposed. Reduce Exposure to preserve facial detail.",
+  lightingOk: "Estimated facial lighting looks balanced.",
+  framingWarning:
+    "Photo position is far from center. Make sure head and shoulders are not cropped.",
+};
+
 /**
  * Evaluates deterministic resolution checks and approximate lighting/framing checks.
  */
 export function evaluatePhotoQuality(
   portrait: LoadedPortrait,
   targetWidthPx: number,
-  targetHeightPx: number
+  targetHeightPx: number,
+  messages: PhotoQualityMessages = DEFAULT_QUALITY_MESSAGES
 ): QualityCheckItem[] {
   const items: QualityCheckItem[] = [];
 
@@ -240,9 +264,9 @@ export function evaluatePhotoQuality(
     id: "resolution",
     kind: "deterministic",
     status: res.sufficient ? "ok" : "warning",
-    message: res.sufficient
-      ? `Resolusi cukup untuk ukuran yang dipilih (${portrait.width} × ${portrait.height} px).`
-      : `Resolusi asli (${portrait.width} × ${portrait.height} px) mungkin terlalu rendah untuk hasil cetak optimal.`,
+    message: (res.sufficient ? messages.resolutionOk : messages.resolutionLow)
+      .replace("{w}", String(portrait.width))
+      .replace("{h}", String(portrait.height)),
   });
 
   // 2. Approximate luminance check on center portrait area
@@ -266,34 +290,31 @@ export function evaluatePhotoQuality(
       id: "lighting",
       kind: "approximate",
       status: "warning",
-      message: "Foto tampak agak gelap. Coba naikkan Kecerahan atau Eksposur.",
+      message: messages.lightingDark,
     });
   } else if (avgLum > 228) {
     items.push({
       id: "lighting",
       kind: "approximate",
       status: "warning",
-      message: "Foto tampak terlalu terang. Kurangi Eksposur agar detail wajah tetap jelas.",
+      message: messages.lightingBright,
     });
   } else {
     items.push({
       id: "lighting",
       kind: "approximate",
       status: "ok",
-      message: "Perkiraan pencahayaan wajah tampak seimbang.",
+      message: messages.lightingOk,
     });
   }
 
   // 3. Framing / offset warning
-  if (
-    Math.abs(portrait.transform.x) > 0.42 ||
-    Math.abs(portrait.transform.y) > 0.42
-  ) {
+  if (Math.abs(portrait.transform.x) > 0.42 || Math.abs(portrait.transform.y) > 0.42) {
     items.push({
       id: "framing",
       kind: "approximate",
       status: "warning",
-      message: "Posisi foto cukup jauh dari tengah. Pastikan kepala dan bahu tidak terpotong.",
+      message: messages.framingWarning,
     });
   }
 

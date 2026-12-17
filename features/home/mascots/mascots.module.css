@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Living UI Mascots — Compositor Motion, Joint Pivots & Controls
+   Living UI Mascots: Compositor Motion, Joint Pivots & Controls
    Strictly reuses tokens from `styles/base/tokens.css`
    ========================================================================== */
 
@@ -1112,7 +1112,7 @@
   display: inline;
 }
 
-/* Black — The Hacker Props */
+/* Black: The Hacker Props */
 .character:is(
     [data-activity="hacker-laptop"],
     [data-activity="hacker-hacking"],

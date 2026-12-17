@@ -385,7 +385,7 @@ export function AssignmentWorkspaceShell({ children }: { children?: ReactNode })
       ref={pageRef}
       tabIndex={-1}
       role="region"
-      aria-label="Assignment Tracker Workspace"
+      aria-label={dict.topbar.workspace}
     >
       {/* Topbar */}
       <header className={styles.topbar}>
@@ -539,7 +539,9 @@ export function AssignmentWorkspaceShell({ children }: { children?: ReactNode })
             </div>
           </div>
         ) : selectedAssignment ? (
-          <Suspense fallback={<div className={styles.panel}>Loading assignment...</div>}>
+          <Suspense
+            fallback={<div className={styles.panel}>{dict.common.loadingAssignment}</div>}
+          >
             <AssignmentDetailPanel
               workspace={activeWorkspace}
               assignment={selectedAssignment}
@@ -549,7 +551,10 @@ export function AssignmentWorkspaceShell({ children }: { children?: ReactNode })
                 updateAssignment(selectedAssignment.id, patch, note)
               }
               onDuplicate={() => {
-                const copy = duplicateAssignment(selectedAssignment.id, "Copy");
+                const copy = duplicateAssignment(
+                  selectedAssignment.id,
+                  dict.common.copySuffix
+                );
                 if (copy) setSelectedAssignmentId(copy.id);
               }}
               onDelete={() => {
@@ -568,7 +573,9 @@ export function AssignmentWorkspaceShell({ children }: { children?: ReactNode })
             />
           </Suspense>
         ) : (
-          <Suspense fallback={<div className={styles.panel}>Loading view...</div>}>
+          <Suspense
+            fallback={<div className={styles.panel}>{dict.common.loadingView}</div>}
+          >
             {tab === "overview" && (
               <OverviewTab
                 workspace={activeWorkspace}
@@ -780,7 +787,7 @@ export function AssignmentWorkspaceShell({ children }: { children?: ReactNode })
               variant="compact"
             />
             <TextField
-              label="Portal / Receipt URL (optional)"
+              label={dict.detail.portalReceiptLabel}
               value={submitModal.submissionUrl}
               onChange={(e) =>
                 setSubmitModal((p) => (p ? { ...p, submissionUrl: e.target.value } : p))

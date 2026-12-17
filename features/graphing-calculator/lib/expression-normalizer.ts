@@ -73,7 +73,7 @@ export function normalizeMathNotation(raw: string): string {
   s = s
     .replace(/[×·]/g, "*")
     .replace(/÷/g, "/")
-    .replace(/[−–—]/g, "-")
+    .replace(/[−–\u2014]/g, "-")
     .replace(/²/g, "^2")
     .replace(/³/g, "^3")
     .replace(/⁴/g, "^4")

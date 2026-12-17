@@ -92,5 +92,13 @@
   "copied": "Copied",
   "pngDownloaded": "PNG snapshot downloaded",
   "swappedNotice": "Swapped Original and Revised PDFs",
-  "resetNotice": "Cleared comparison workspace"
+  "resetNotice": "Cleared comparison workspace",
+  "comparisonModesAria": "Comparison modes",
+  "documentViewerAria": "Document viewer",
+  "pagePairLabel": "Page pair number",
+  "zoomOutAria": "Zoom out",
+  "zoomInAria": "Zoom in",
+  "zoomReset": "Reset",
+  "inspectorTabsAria": "Inspector tabs",
+  "collapseSidebarAria": "Collapse sidebar"
 }

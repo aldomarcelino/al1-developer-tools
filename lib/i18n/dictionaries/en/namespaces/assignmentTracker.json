@@ -144,7 +144,11 @@
     "bulkMode": "Bulk select",
     "overdueTag": "OVERDUE",
     "noDeadline": "No deadline",
-    "manualPriorityBadge": "Manual"
+    "manualPriorityBadge": "Manual",
+    "selectedCount": "{count} selected",
+    "bulkStatusLabel": "Bulk status",
+    "statusForLabel": "Status for {title}",
+    "moveLabel": "Move {title}"
   },
   "statuses": {
     "not_started": "Not Started",
@@ -186,6 +190,8 @@
       "upcoming": "Deadlines"
     },
     "today": "Today",
+    "prev": "Previous",
+    "next": "Next",
     "deadlinesLegend": "Deadline",
     "sessionsLegend": "Planned Study Session",
     "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -205,7 +211,21 @@
     "generatePlan": "Preview Realistic Study Plan",
     "applyPlan": "Save Generated Schedule",
     "preserveNotice": "Manually scheduled study sessions are preserved. Insufficient available hours are reported explicitly rather than overflowing daily limits.",
-    "insufficientWarning": "Available study time is below required effort before deadlines. Remaining unscheduled work:"
+    "insufficientWarning": "Available study time is below required effort before deadlines. Remaining unscheduled work:",
+    "smartPlannerTitle": "Smart Study Planner",
+    "preferredTimeLabel": "Preferred study time",
+    "timeWindows": {
+      "morning": "Morning (08:00+)",
+      "afternoon": "Afternoon (14:00+)",
+      "evening": "Evening (19:00+)"
+    },
+    "scheduledSessionsTitle": "Scheduled Study Sessions",
+    "assignmentLabel": "Assignment",
+    "dateLabel": "Date",
+    "startLabel": "Start (HH:mm)",
+    "minutesLabel": "Minutes",
+    "addManualSession": "Add Manual Session",
+    "noSessions": "No sessions scheduled yet."
   },
   "subjects": {
     "semestersTitle": "Semesters",
@@ -220,7 +240,12 @@
     "lecturerPlaceholder": "Lecturer name",
     "creditsLabel": "Credits / SKS",
     "targetGradeLabel": "Target (%)",
-    "ungradedDisclaimer": "Current performance reflects graded items only; ungraded assignments are never treated as zero."
+    "ungradedDisclaimer": "Current performance reflects graded items only; ungraded assignments are never treated as zero.",
+    "semesterNamePlaceholder": "e.g. Spring 2026 / Semester 6",
+    "semesterYearPlaceholder": "2025/2026",
+    "activeBadge": "Active",
+    "archivedBadge": "Archived",
+    "colorTokenLabel": "Color token"
   },
   "detail": {
     "overviewTab": "Details & Subtasks",
@@ -237,7 +262,83 @@
     "actualSubmittedAt": "Submission Date & Time",
     "lateOverride": "Late status calculation",
     "groupDisclaimer": "Personal group tracking workspace only. Other members do not see live updates here; coordinate shared submissions directly.",
-    "focusNote": "Elapsed time uses system clock timestamps so browser tab throttling does not distort session duration."
+    "focusNote": "Elapsed time uses system clock timestamps so browser tab throttling does not distort session duration.",
+    "manualProgressLabel": "Manual progress (%)",
+    "subtasksTitle": "Subtasks & Breakdown",
+    "applyTemplateBtn": "Apply {type} Template",
+    "customBreakdownDefault": "Custom Breakdown",
+    "saveTemplateBtn": "Save Template",
+    "removeSubtaskLabel": "Remove subtask",
+    "subtaskPlaceholder": "Add subtask step...",
+    "minutesShortPlaceholder": "min",
+    "addBtn": "Add",
+    "instructionsLabel": "Description & Instructions",
+    "instructionsPlaceholder": "Paste rubric requirements, prompt rules, or deliverables...",
+    "personalNotesLabel": "Personal Notes",
+    "personalNotesPlaceholder": "Scratchpad notes, outlines, or references...",
+    "submissionStateHeading": "Submission State: {state}",
+    "submissionStates": {
+      "not_ready": "Not Ready",
+      "ready_to_submit": "Ready to Submit",
+      "submitted": "Submitted",
+      "submitted_late": "Submitted Late",
+      "needs_revision": "Needs Revision",
+      "resubmitted": "Resubmitted"
+    },
+    "updateSubmissionReceipt": "Update Submission Receipt",
+    "submissionMethodLabel": "Submission Platform / Method",
+    "submissionMethodPlaceholder": "e.g. Google Classroom, Canvas, Email",
+    "submissionUrlLabel": "Submission URL",
+    "requiredFormatLabel": "Required File Format",
+    "requiredFormatPlaceholder": "e.g. PDF, ZIP",
+    "lateModes": {
+      "auto": "Derive from deadline vs upload time",
+      "on_time": "Confirmed On-Time (Extension / Override)",
+      "late": "Submitted Late"
+    },
+    "customCheckPlaceholder": "Add custom submission check...",
+    "attachProofLabel": "Attach submission proof or draft file (IndexedDB):",
+    "docAssistantLink": "Document Submission Assistant",
+    "deleteAttachmentLabel": "Delete attachment",
+    "groupAssignmentToggle": "Group Assignment",
+    "groupNameLabel": "Team / Group Name",
+    "groupNamePlaceholder": "e.g. Team Alpha",
+    "memberNamePlaceholder": "Member name",
+    "memberRolePlaceholder": "Responsibility",
+    "addMemberTaskBtn": "Add Member Task",
+    "removeMemberLabel": "Remove member",
+    "meetingNotesLabel": "Meeting Notes & Merge Checklist",
+    "scoreReceivedLabel": "Score Received",
+    "blankIfUngraded": "Blank if ungraded",
+    "maxScoreLabel": "Maximum Possible Score",
+    "courseWeightLabel": "Course Weight (%)",
+    "blankIfUnknown": "Blank if unknown",
+    "lecturerFeedbackLabel": "Lecturer Feedback",
+    "personalReflectionLabel": "Personal Reflection",
+    "openPomodoroLink": "Open Ramupod Pomodoro",
+    "startStudySession": "Start Study Session",
+    "pauseTimer": "Pause",
+    "finishAndLog": "Finish & Log",
+    "resumeTimer": "Resume",
+    "manualFocusLabel": "Manual Session Duration (minutes)",
+    "sessionNotesLabel": "Session Notes",
+    "sessionNotesPlaceholder": "What did you complete in this block?",
+    "subjectFieldLabel": "Subject",
+    "statusFieldLabel": "Status",
+    "typeFieldLabel": "Assignment Type",
+    "hasDueDateLabel": "Has Due Date",
+    "remainingEffortLabel": "Remaining Effort (minutes)",
+    "priorityOverrideLabel": "Priority Override",
+    "recommendedOption": "Recommended ({priority})",
+    "manualOption": "Manual: {priority}",
+    "difficultyLabel": "Difficulty",
+    "difficulties": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "hard": "Hard",
+      "very_hard": "Very Hard"
+    },
+    "portalReceiptLabel": "Portal / Receipt URL (optional)"
   },
   "insights": {
     "title": "Academic Insights & Weekly Review",
@@ -245,7 +346,49 @@
     "weeklyReviewTitle": "Weekly Academic Review",
     "exportCenter": "Exports & Backups",
     "icsNote": "ICS files contain a static snapshot of deadlines, target dates, and study blocks. Browser reminders require keeping the tab open unless exported to a calendar app.",
-    "importJson": "Import JSON Backup"
+    "importJson": "Import JSON Backup",
+    "stats": {
+      "submittedGraded": "Submitted / Graded",
+      "submittedOnTime": "Submitted On Time",
+      "submittedLate": "Submitted Late",
+      "trackedStudyTime": "Tracked Study Time"
+    },
+    "remindersTitle": "In-App Reminders",
+    "enableNotifications": "Enable Browser Notifications",
+    "reminderWindows": {
+      "due7d": "7 days",
+      "due3d": "3 days",
+      "due1d": "Tomorrow",
+      "due2h": "2 hours",
+      "overdue": "Overdue",
+      "readyNotSubmitted": "Ready unsubmitted"
+    },
+    "weeklySummary": "Done: {done} ({onTime} on time) · Study: {hours}h · Next week due: {nextWeek}",
+    "reviewPrompts": {
+      "wentWell": "What went well this week?",
+      "tookLonger": "Which assignments took longer than expected?",
+      "prioritizeNext": "What should be prioritized next week?"
+    },
+    "exports": {
+      "csvAssignments": "CSV Assignments",
+      "csvSubmissions": "CSV Submissions",
+      "csvStudyLogs": "CSV Study Logs",
+      "csvGrades": "CSV Grades",
+      "pdfOverview": "PDF Overview",
+      "pdfDeadlines": "PDF Deadlines",
+      "pdfStudyPlan": "PDF Study Plan",
+      "pdfGrades": "PDF Grades",
+      "icsSnapshot": "ICS Calendar Snapshot",
+      "icsIncludeBlocks": "Include planned study sessions",
+      "jsonBackup": "Export JSON Backup"
+    },
+    "storageSummary": "Local storage: {kb} KB · {count} attachments",
+    "importModalTitle": "Import Assignment Backup Preview",
+    "importMerge": "Merge",
+    "importReplace": "Replace All",
+    "importValidSummary": "Detected {workspaces} workspace(s), {assignments} assignments, {subjects} subjects.",
+    "importDuplicateNote": " ({count} matching existing IDs will be assigned fresh IDs on merge.)",
+    "importInvalidJson": "Invalid backup JSON."
   },
   "setupModal": {
     "title": "Academic Workspace Setup",
@@ -270,6 +413,11 @@
     "all": "All",
     "none": "None",
     "confirmDeleteTitle": "Confirm Deletion",
-    "confirmDeleteDesc": "This permanently removes the selected item and any local attachments from this browser."
+    "confirmDeleteDesc": "This permanently removes the selected item and any local attachments from this browser.",
+    "loadingAssignment": "Loading assignment...",
+    "loadingView": "Loading view...",
+    "copySuffix": "Copy",
+    "effortPlaceholder": "e.g. 90 (optional)",
+    "weightPlaceholder": "e.g. 15"
   }
 }

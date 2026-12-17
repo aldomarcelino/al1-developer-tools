@@ -114,6 +114,8 @@
     "addIndexTitle": "Add index on this column",
     "indexesCount": "Indexes ({count})",
     "uniqueSuffix": "(UQ)",
+    "columnTypeAria": "Column type",
+    "deleteIndexAria": "Delete index",
     "emptyState": "Select a table, column, or relationship on the canvas to inspect and edit its properties. Drag from any yellow column handle to another column to connect tables.",
     "quickGuideTitle": "Quick Guide:",
     "quickGuidePk": "PK: Uniquely identifies every row.",

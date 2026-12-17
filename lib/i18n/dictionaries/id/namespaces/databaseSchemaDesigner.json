@@ -114,6 +114,8 @@
     "addIndexTitle": "Tambah indeks pada kolom ini",
     "indexesCount": "Indeks ({count})",
     "uniqueSuffix": "(UQ)",
+    "columnTypeAria": "Tipe kolom",
+    "deleteIndexAria": "Hapus indeks",
     "emptyState": "Pilih tabel, kolom, atau relasi di kanvas untuk melihat dan mengubah propertinya. Seret titik kuning di samping kolom ke kolom lain untuk menghubungkan tabel.",
     "quickGuideTitle": "Panduan Singkat:",
     "quickGuidePk": "PK: Penanda unik untuk setiap baris.",

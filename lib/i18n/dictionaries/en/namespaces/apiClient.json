@@ -29,7 +29,7 @@
     "exitFocusBtn": "Exit Focus",
     "copiedCurl": "Copied cURL command to clipboard.",
     "copiedFetch": "Copied JavaScript Fetch snippet to clipboard.",
-    "copiedSensitiveWarning": "Copied snippet to clipboard. Warning: it includes sensitive credentials—review before sharing.",
+    "copiedSensitiveWarning": "Copied snippet to clipboard. Warning: it includes sensitive credentials. Review it before sharing.",
     "invalidUrlToast": "Enter a valid http:// or https:// URL first."
   },
   "config": {

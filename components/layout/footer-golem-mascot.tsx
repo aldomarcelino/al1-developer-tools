@@ -1740,11 +1740,11 @@ function GolemSvgRig({
         </g>
       </g>
 
-      {/* Subtle Floating Golem Sparkles */}
-      <g className={styles.sparkles}>
+      {/* Floating Golem Dots */}
+      <g className={styles.floatingDots}>
         <g className={styles.sparkA}>
-          <path
-            d="M93 17L94.8 21.2L99 23L94.8 24.8L93 29L91.2 24.8L87 23L91.2 21.2Z"
+          <circle
+            cx="93" cy="23" r="4.5"
             fill={BRAND_COLORS.lime}
             stroke={ink}
             strokeWidth="1.3"
@@ -1752,8 +1752,8 @@ function GolemSvgRig({
           />
         </g>
         <g className={styles.sparkB}>
-          <path
-            d="M126 70L127.3 73L130.3 74.3L127.3 75.6L126 78.6L124.7 75.6L121.7 74.3L124.7 73Z"
+          <circle
+            cx="126" cy="74.3" r="3.4"
             fill={BRAND_COLORS.lime}
             stroke={ink}
             strokeWidth="1.2"
@@ -1761,8 +1761,8 @@ function GolemSvgRig({
           />
         </g>
         <g className={styles.sparkC}>
-          <path
-            d="M12 68L13.3 71L16.3 72.3L13.3 73.6L12 76.6L10.7 73.6L7.7 72.3L10.7 71Z"
+          <circle
+            cx="12" cy="72.3" r="3.4"
             fill={BRAND_COLORS.lime}
             stroke={ink}
             strokeWidth="1.2"
@@ -2719,7 +2719,7 @@ function OtterKnightRig() {
         </g>
       </g>
 
-      {/* Mario Healing Burst `+` Plus Signs & Sparkles */}
+      {/* Healing animation with plus signs and dots */}
       <g className={styles.knightHealSparks}>
         <path
           d="M28 42H36M32 38V46"
@@ -2739,14 +2739,14 @@ function OtterKnightRig() {
           strokeWidth="3.4"
           strokeLinecap="round"
         />
-        <path
-          d="M40 16L42.5 11L45 16L50 18.5L45 21L42.5 26L40 21L35 18.5Z"
+        <circle
+          cx="42.5" cy="18.5" r="5"
           fill={BRAND_COLORS.lime}
           stroke={ink}
           strokeWidth="1.3"
         />
-        <path
-          d="M86 14L88.5 9L91 14L96 16.5L91 19L88.5 24L86 19L81 16.5Z"
+        <circle
+          cx="88.5" cy="16.5" r="5"
           fill={MASCOT_PALETTE.magmaCore}
           stroke={ink}
           strokeWidth="1.3"
@@ -3906,7 +3906,7 @@ export function FooterCreatorMascot({
         const dir = Math.sign(dx);
         rt.walkDir = dir;
         const theta = rt.stridePhase * Math.PI * 2;
-        // Gentle, steady heavy march (0.72x at footplant, 1.28x mid-step — no jerky stutter)
+        // Gentle, steady heavy march (0.72x at footplant, 1.28x mid-step: no jerky stutter)
         const pulse = (0.72 + 0.56 * Math.sin(theta) * Math.sin(theta)) / 1.0;
         const moveDist = Math.min(Math.abs(dx), baseSpeedPxPerSec * pulse * dtSec);
         rt.x += dir * moveDist;
@@ -4099,7 +4099,7 @@ export function FooterCreatorMascot({
         rt.btnTy = -15 * lift;
         rt.btnRot = -4.5 * lift;
         if (p >= 1) {
-          // Golem only steals and carries the button away — never voluntarily returns it
+          // Golem only steals and carries the button away: never voluntarily returns it
           rt.carryStartX = rt.x;
           rt.targetX = CENTER_DROP_X - 30;
           rt.state = "carry-to-center";
@@ -4599,7 +4599,7 @@ export function FooterCreatorMascot({
           rt.knightX = koX;
           rt.knightDir = -1;
           if (kp < 0.28) {
-            // Stand upright in exact fall spot — no awkward teleport/slide back to guardX
+            // Stand upright in exact fall spot: no awkward teleport/slide back to guardX
             const up = easeInOutCubic(kp / 0.28);
             rt.knightY = FLOOR_Y + 4 * (1 - up) - Math.sin(up * Math.PI) * 4;
             rt.knightRot = 78 * (1 - up);

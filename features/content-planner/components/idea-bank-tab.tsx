@@ -105,7 +105,7 @@ export function IdeaBankTab({
               size="sm"
               variant="ghost"
               iconOnly
-              aria-label="Favorite idea"
+              aria-label={dict.ideas.favoriteIdea}
               onClick={() => onUpdateIdea(idea.id, { favorite: !idea.favorite })}
             >
               <Star
@@ -122,7 +122,7 @@ export function IdeaBankTab({
               onClick={() =>
                 onAddIdea({
                   ...idea,
-                  title: `${idea.title} (Copy)`,
+                  title: `${idea.title} (${dict.common.copySuffix})`,
                   convertedContentId: null,
                 })
               }
@@ -186,7 +186,7 @@ export function IdeaBankTab({
             value={idea.bucket}
             onChange={(b) => onUpdateIdea(idea.id, { bucket: b as IdeaBucket })}
             variant="compact"
-            ariaLabel="Bucket"
+            ariaLabel={dict.ideas.bucketLabel}
             options={[
               { value: "inbox", label: dict.ideas.buckets.inbox },
               { value: "saved", label: dict.ideas.buckets.saved },
@@ -255,7 +255,7 @@ export function IdeaBankTab({
             value={quickPlatform}
             onChange={(v) => setQuickPlatform(v as PlatformId)}
             variant="compact"
-            ariaLabel="Platform"
+            ariaLabel={dict.common.fields.platform}
             options={workspace.activePlatforms.map((p) => ({
               value: p,
               label: PLATFORM_SPECS[p].name,
@@ -265,7 +265,7 @@ export function IdeaBankTab({
             value={quickFormat}
             onChange={(v) => setQuickFormat(v as ContentFormat)}
             variant="compact"
-            ariaLabel="Format"
+            ariaLabel={dict.common.fields.format}
             options={CONTENT_FORMATS.map((f) => ({
               value: f,
               label: f.replace(/_/g, " "),
@@ -275,7 +275,7 @@ export function IdeaBankTab({
             value={quickPillarId}
             onChange={setQuickPillarId}
             variant="compact"
-            ariaLabel="Pillar"
+            ariaLabel={dict.common.fields.pillar}
             options={[
               { value: "none", label: dict.library.allPillars },
               ...workspace.pillars

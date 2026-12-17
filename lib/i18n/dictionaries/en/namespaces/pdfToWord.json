@@ -1,44 +1,93 @@
 {
-  "readingPdf": "Reading PDF document...",
-  "extractedMsg": "Successfully extracted {pages} page(s) and {words} words.",
+  "readingPdf": "Reading PDF…",
   "parseError": "Failed to parse PDF document.",
   "invalidPdf": "Invalid PDF file.",
   "readError": "Failed to read the selected file.",
-  "notReadyError": "Document extraction is not ready yet.",
-  "generatingMsg": "Generating .{fmt} file...",
-  "downloadedProgress": "Word (.{fmt}) downloaded successfully!",
-  "downloadedNotice": "Downloaded \"{name}\" successfully.",
+  "generatingMsg": "Creating the {fmt} file…",
+  "downloadedNotice": "Download started for {name}.",
   "genError": "Failed to generate Word document.",
   "dropLabel": "Upload PDF document",
-  "dropTitle": "Convert PDF to Word (.DOCX, .DOC)",
-  "dropDesc": "Drop your PDF here. Extracts text, headings, and formatting directly into an editable Microsoft Word document in your browser.",
-  "dropHint": "Supports PDF files up to 50 MB and 100 pages.",
+  "dropTitle": "Convert PDF to Word",
+  "dropDesc": "Choose a PDF to preview its text and images, then download a Word document.",
+  "dropHint": "One PDF up to 50 MiB and 100 pages.",
   "selectPdf": "Select PDF File",
-  "pagesUnit": "{n} page(s)",
-  "wordsUnit": "{n} words",
-  "imagesUnit": "{n} image(s)",
-  "anotherPdf": "Convert Another PDF",
   "outputFormat": "Output Format",
-  "selectFormatAria": "Select Word output format",
   "layoutMode": "Layout Mode",
-  "selectLayoutAria": "Select layout reconstruction mode",
-  "preserveImages": "Preserve Embedded Images, Photos & Scans",
-  "convertDownload": "Convert & Download Word (.{fmt})",
+  "preserveImages": "Include images and scanned pages",
+  "convertDownload": "Download {fmt}",
   "reset": "Reset",
-  "previewTitle": "Extracted Content Preview",
-  "pagesStat": "{n} pages",
-  "parasStat": "{n} paragraphs",
-  "imagesStat": "{n} images",
-  "charsStat": "{n} chars",
+  "previewTitle": "Content preview",
   "pageBadge": "Page {p} of {total}",
   "pageEmpty": "No text or images found on this page.",
   "extractedImgAlt": "Extracted graphic page {p}",
-  "imageLabel": "Image",
-  "configHeading": "Conversion Settings",
-  "replacePdf": "Replace",
-  "resetMsg": "Document cleared.",
-  "copyText": "Copy Text",
+  "configHeading": "Export to Word",
+  "replacePdf": "Replace PDF",
+  "copyText": "Copy all text",
   "copiedMsg": "Extracted text copied to clipboard.",
-  "wordsStat": "{n} words",
-  "privacyNote": "Your PDF stays on your device. Conversion runs locally in your browser."
+  "privacyNote": "Your PDF stays on your device. Conversion runs locally in your browser.",
+  "readingPage": "Reading page {page} of {total}…",
+  "oneFile": "Choose one PDF at a time.",
+  "emptyPdf": "The selected PDF is empty.",
+  "largePdf": "Choose a PDF up to 50 MiB.",
+  "password": "This PDF is password-protected. Open an unlocked copy.",
+  "pageLimit": "Choose a PDF with 100 pages or fewer.",
+  "previewLoading": "The preview appears once the PDF has been read.",
+  "previewUnavailable": "Choose a readable PDF to see its preview.",
+  "copyFailed": "Could not copy the extracted text.",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "scanNote": "Use OCR to turn scanned text into editable Word text.",
+  "noContent": "No text or images could be extracted with these settings. Try OCR or include scanned pages as images.",
+  "formatOptions": [
+    {
+      "value": "docx",
+      "label": "DOCX (.docx)"
+    },
+    {
+      "value": "rtf",
+      "label": "Rich Text (.rtf)"
+    }
+  ],
+  "layoutOptions": [
+    {
+      "value": "flow",
+      "label": "Paragraph flow"
+    },
+    {
+      "value": "exact",
+      "label": "Original line breaks"
+    }
+  ],
+  "layoutHint": {
+    "flow": "Joins wrapped lines into paragraphs you can edit in Word.",
+    "exact": "Keeps each source line separate. The Word layout is reconstructed."
+  },
+  "ocrLabel": "Scan text (OCR)",
+  "ocrOptions": [
+    {
+      "value": "ind",
+      "label": "Indonesian"
+    },
+    {
+      "value": "eng",
+      "label": "English"
+    },
+    {
+      "value": "ind+eng",
+      "label": "Indonesian and English"
+    }
+  ],
+  "enableOcr": "Read scan with OCR",
+  "ocrPage": "Recognizing text on page {page} of {total}…",
+  "ocrRecognized": "OCR added editable text from {n} scanned pages.",
+  "ocrEmpty": "OCR found no text on {n} pages.",
+  "ocrFailed": "OCR could not process {n} pages. Retry to try reading them again.",
+  "cancelReading": "Cancel",
+  "readCancelled": "Reading stopped.",
+  "retryReading": "Retry",
+  "scanDetected": "Pages without selectable text",
+  "ocrLanguage": "Text language",
+  "disableOcr": "Turn off OCR",
+  "advancedSettings": "Advanced settings",
+  "documentPages": "Total pages {n}"
 }

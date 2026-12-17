@@ -73,11 +73,7 @@ import {
 } from "./graph-canvas";
 import { MathKeyboard } from "./math-keyboard";
 import { AnalysisTablePanel } from "./analysis-table-panel";
-import {
-  AlgebraPanel,
-  CalculusPanel,
-  CalculatorPanel,
-} from "./algebra-calculus-panels";
+import { AlgebraPanel, CalculusPanel, CalculatorPanel } from "./algebra-calculus-panels";
 import { MathTex } from "./math-tex";
 import styles from "../styles.module.css";
 
@@ -122,8 +118,11 @@ export function GraphingCalculatorWorkspace() {
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [mode, setMode] = useState<WorkspaceMode>("graphing");
-  const [mobileView, setMobileView] = useState<"graph" | "expressions" | "analysis">("graph");
-  const [expressions, setExpressions] = useState<MathExpressionItem[]>(INITIAL_EXPRESSIONS);
+  const [mobileView, setMobileView] = useState<"graph" | "expressions" | "analysis">(
+    "graph"
+  );
+  const [expressions, setExpressions] =
+    useState<MathExpressionItem[]>(INITIAL_EXPRESSIONS);
   const [activeExprId, setActiveExprId] = useState<string>("expr-1");
   const [sliders, setSliders] = useState<Record<string, ParameterSlider>>({});
   const [viewport, setViewport] = useState<GraphViewport>(DEFAULT_VIEWPORT);
@@ -362,7 +361,8 @@ export function GraphingCalculatorWorkspace() {
 
   // Explicit coordinate points
   const explicitPoints = useMemo(() => {
-    const pts: Array<{ id: string; x: number; y: number; color: string; label: string }> = [];
+    const pts: Array<{ id: string; x: number; y: number; color: string; label: string }> =
+      [];
     for (const item of expressions) {
       if (!item.visible) continue;
       const info = parsedMap.get(item.id);
@@ -470,7 +470,10 @@ export function GraphingCalculatorWorkspace() {
     async (text: string) => {
       try {
         await navigator.clipboard.writeText(text);
-        showSnackbar(isIndonesian ? "Disalin ke clipboard." : "Copied to clipboard.", "success");
+        showSnackbar(
+          isIndonesian ? "Disalin ke clipboard." : "Copied to clipboard.",
+          "success"
+        );
       } catch {
         showSnackbar(isIndonesian ? "Gagal menyalin." : "Copy failed.", "error");
       }
@@ -593,7 +596,10 @@ export function GraphingCalculatorWorkspace() {
       axisColor: cs.getPropertyValue("--ink").trim() || BRAND_COLORS.ink,
       textColor: cs.getPropertyValue("--muted").trim() || BRAND_COLORS.muted,
     });
-    downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "ramupod-graph.svg");
+    downloadBlob(
+      new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+      "ramupod-graph.svg"
+    );
   }
 
   function sendExpressionToGraph(rawExpr: string) {
@@ -611,9 +617,14 @@ export function GraphingCalculatorWorkspace() {
     const el = graphPanelRef.current;
     if (!el) return;
     if (!document.fullscreenElement) {
-      el.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => {});
+      el.requestFullscreen?.()
+        .then(() => setIsFullscreen(true))
+        .catch(() => {});
     } else {
-      document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => {});
+      document
+        .exitFullscreen?.()
+        .then(() => setIsFullscreen(false))
+        .catch(() => {});
     }
   }
 
@@ -672,7 +683,11 @@ export function GraphingCalculatorWorkspace() {
         />
 
         <div className={styles.headerActions}>
-          <ActionButton variant="secondary" size="sm" onClick={() => setShowExamples(true)}>
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowExamples(true)}
+          >
             <BookOpen size={14} /> {copy.examplesBtn}
           </ActionButton>
           <ActionButton variant="secondary" size="sm" onClick={() => setShowHelp(true)}>
@@ -716,7 +731,9 @@ export function GraphingCalculatorWorkspace() {
         {/* Left Panel: Mode-specific controls & Expression Editor */}
         <aside
           className={`${styles.leftPanel} ${
-            mobileView === "expressions" || mode !== "graphing" ? styles.mobileShow : styles.mobileHide
+            mobileView === "expressions" || mode !== "graphing"
+              ? styles.mobileShow
+              : styles.mobileHide
           }`}
         >
           {mode === "graphing" && (
@@ -761,8 +778,13 @@ export function GraphingCalculatorWorkspace() {
                         <input
                           type="color"
                           value={item.color}
-                          aria-label={`Color for expression ${idx + 1}`}
-                          onChange={(e) => updateExpression(item.id, { color: e.target.value })}
+                          aria-label={copy.colorForExpr.replace(
+                            "{index}",
+                            String(idx + 1)
+                          )}
+                          onChange={(e) =>
+                            updateExpression(item.id, { color: e.target.value })
+                          }
                           className={styles.colorSwatchInput}
                         />
                       </div>
@@ -772,8 +794,10 @@ export function GraphingCalculatorWorkspace() {
                           mono
                           value={item.raw}
                           placeholder="f(x) = x^2 - 4"
-                          aria-label={`Expression ${idx + 1}`}
-                          onChange={(e) => updateExpression(item.id, { raw: e.target.value })}
+                          aria-label={copy.exprLabel.replace("{index}", String(idx + 1))}
+                          onChange={(e) =>
+                            updateExpression(item.id, { raw: e.target.value })
+                          }
                           className={styles.exprInput}
                         />
                         {item.raw.trim() && !info?.error && (
@@ -791,7 +815,7 @@ export function GraphingCalculatorWorkspace() {
                         <button
                           type="button"
                           className={styles.iconMiniBtn}
-                          aria-label={item.visible ? "Hide expression" : "Show expression"}
+                          aria-label={item.visible ? copy.hideExpr : copy.showExpr}
                           onClick={(e) => {
                             e.stopPropagation();
                             updateExpression(item.id, { visible: !item.visible });
@@ -802,7 +826,7 @@ export function GraphingCalculatorWorkspace() {
                         <button
                           type="button"
                           className={styles.iconMiniBtn}
-                          aria-label="Duplicate expression"
+                          aria-label={copy.duplicateExpr}
                           onClick={(e) => {
                             e.stopPropagation();
                             duplicateExpression(item);
@@ -813,7 +837,7 @@ export function GraphingCalculatorWorkspace() {
                         <button
                           type="button"
                           className={styles.iconMiniBtn}
-                          aria-label="Delete expression"
+                          aria-label={copy.deleteExpr}
                           onClick={(e) => {
                             e.stopPropagation();
                             deleteExpression(item.id);
@@ -846,7 +870,9 @@ export function GraphingCalculatorWorkspace() {
                             <button
                               type="button"
                               className={styles.iconMiniBtn}
-                              aria-label={s.animating ? "Pause parameter" : "Animate parameter"}
+                              aria-label={
+                                s.animating ? copy.pauseParam : copy.animateParam
+                              }
                               onClick={() =>
                                 setSliders((prev) => ({
                                   ...prev,
@@ -859,7 +885,7 @@ export function GraphingCalculatorWorkspace() {
                             <button
                               type="button"
                               className={styles.iconMiniBtn}
-                              aria-label={`Reset ${name}`}
+                              aria-label={copy.resetParam.replace("{name}", name)}
                               onClick={() =>
                                 setSliders((prev) => ({
                                   ...prev,
@@ -876,7 +902,7 @@ export function GraphingCalculatorWorkspace() {
                           max={s.max}
                           step={s.step}
                           value={s.value}
-                          aria-label={`Parameter ${name}`}
+                          aria-label={copy.paramLabel.replace("{name}", name)}
                           onChange={(e) =>
                             setSliders((prev) => ({
                               ...prev,
@@ -894,12 +920,15 @@ export function GraphingCalculatorWorkspace() {
                 open={showKeyboard}
                 onClose={() => setShowKeyboard(false)}
                 onInsert={(snippet) => {
-                  const target = expressions.find((e) => e.id === activeExprId) ?? expressions[0];
+                  const target =
+                    expressions.find((e) => e.id === activeExprId) ?? expressions[0];
                   if (target) updateExpression(target.id, { raw: target.raw + snippet });
                 }}
                 onBackspace={() => {
-                  const target = expressions.find((e) => e.id === activeExprId) ?? expressions[0];
-                  if (target) updateExpression(target.id, { raw: target.raw.slice(0, -1) });
+                  const target =
+                    expressions.find((e) => e.id === activeExprId) ?? expressions[0];
+                  if (target)
+                    updateExpression(target.id, { raw: target.raw.slice(0, -1) });
                 }}
                 labels={copy.keyboard}
               />
@@ -930,7 +959,9 @@ export function GraphingCalculatorWorkspace() {
             <CalculatorPanel
               isIndonesian={isIndonesian}
               angleMode={settings.angleMode}
-              onToggleAngleMode={(m) => setSettings((prev) => ({ ...prev, angleMode: m }))}
+              onToggleAngleMode={(m) =>
+                setSettings((prev) => ({ ...prev, angleMode: m }))
+              }
               onSendToGraph={sendExpressionToGraph}
               onSendToAlgebra={(expr) => {
                 setAlgebraSeedExpr(expr);
@@ -984,7 +1015,7 @@ export function GraphingCalculatorWorkspace() {
               <SegmentedTabs
                 size="xs"
                 value={settings.angleMode}
-                ariaLabel="Angle mode"
+                ariaLabel={copy.angleModeAria}
                 onChange={(val) =>
                   setSettings((prev) => ({
                     ...prev,
@@ -1037,8 +1068,8 @@ export function GraphingCalculatorWorkspace() {
                 iconOnly
                 active={isFullscreen}
                 onClick={toggleFullscreen}
-                aria-label="Fullscreen"
-                title="Fullscreen"
+                aria-label={copy.fullscreen}
+                title={copy.fullscreen}
               >
                 {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </ActionButton>
@@ -1052,32 +1083,32 @@ export function GraphingCalculatorWorkspace() {
                   variant="compact"
                   value={viewport.xMin}
                   onChange={(e) =>
-                      setViewport((v) => ({ ...v, xMin: Number(e.target.value) }))
-                    }
+                    setViewport((v) => ({ ...v, xMin: Number(e.target.value) }))
+                  }
                   label={"x min"}
                 />
                 <NumberInput
                   variant="compact"
                   value={viewport.xMax}
                   onChange={(e) =>
-                      setViewport((v) => ({ ...v, xMax: Number(e.target.value) }))
-                    }
+                    setViewport((v) => ({ ...v, xMax: Number(e.target.value) }))
+                  }
                   label={"x max"}
                 />
                 <NumberInput
                   variant="compact"
                   value={viewport.yMin}
                   onChange={(e) =>
-                      setViewport((v) => ({ ...v, yMin: Number(e.target.value) }))
-                    }
+                    setViewport((v) => ({ ...v, yMin: Number(e.target.value) }))
+                  }
                   label={"y min"}
                 />
                 <NumberInput
                   variant="compact"
                   value={viewport.yMax}
                   onChange={(e) =>
-                      setViewport((v) => ({ ...v, yMax: Number(e.target.value) }))
-                    }
+                    setViewport((v) => ({ ...v, yMax: Number(e.target.value) }))
+                  }
                   label={"y max"}
                 />
               </div>
@@ -1178,8 +1209,7 @@ export function GraphingCalculatorWorkspace() {
             seriesForTable={Array.from(evaluators.entries()).map(([id, ev]) => ({
               id,
               label: ev.label,
-              color:
-                expressions.find((e) => e.id === id)?.color ?? FUNCTION_COLORS[0],
+              color: expressions.find((e) => e.id === id)?.color ?? FUNCTION_COLORS[0],
               evaluate: ev.evalFn,
             }))}
             onHighlightPoint={(pt) => {
@@ -1243,9 +1273,7 @@ export function GraphingCalculatorWorkspace() {
       {/* Educational Guide & Reusable QnA (ToolFaq) */}
       <section
         className={styles.eduSection}
-        aria-label={
-          isIndonesian ? "Panduan operasi & FAQ" : "Supported operations & FAQ"
-        }
+        aria-label={isIndonesian ? "Panduan operasi & FAQ" : "Supported operations & FAQ"}
       >
         <div className={styles.eduGrid}>
           <div className={styles.eduCard}>
@@ -1262,7 +1290,9 @@ export function GraphingCalculatorWorkspace() {
                   : "Linear, quadratic, polynomial, rational (automatic asymptote breaks), exponential, logarithmic, trigonometric, absolute value, radical functions, and explicit points."}
               </li>
               <li>
-                <strong>{isIndonesian ? "Aljabar Simbolik:" : "Symbolic Algebra:"}</strong>{" "}
+                <strong>
+                  {isIndonesian ? "Aljabar Simbolik:" : "Symbolic Algebra:"}
+                </strong>{" "}
                 {isIndonesian
                   ? "Sederhanakan, ekspansi, faktorisasi, selesaikan persamaan, substitusi, dan periksa jawaban siswa."
                   : "Simplify, expand, factor, solve equations, substitute, and verify student answers."}
@@ -1296,9 +1326,7 @@ export function GraphingCalculatorWorkspace() {
         </div>
 
         <ToolFaq
-          title={
-            isIndonesian ? "Pertanyaan Umum" : "Frequently Asked Questions"
-          }
+          title={isIndonesian ? "Pertanyaan Umum" : "Frequently Asked Questions"}
           items={[
             {
               id: "sliders",

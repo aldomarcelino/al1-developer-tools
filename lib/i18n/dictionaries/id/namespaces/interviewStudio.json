@@ -226,7 +226,19 @@
     "storyMatrixDesc": "Siapkan cerita autentik lintas kompetensi daripada menghafal ratusan skrip.",
     "addStory": "Cerita baru",
     "noStoriesTitle": "Belum ada cerita pribadi",
-    "noStoriesDesc": "Buat kartu pengalaman pertama Anda untuk digunakan di berbagai pertanyaan perilaku."
+    "noStoriesDesc": "Buat kartu pengalaman pertama Anda untuk digunakan di berbagai pertanyaan perilaku.",
+    "frameworkLabel": "Kerangka Jawaban",
+    "actionPrefix": "Aksi:",
+    "resultPrefix": "Hasil:",
+    "storyFields": {
+      "title": "Judul cerita",
+      "organization": "Perusahaan / Proyek",
+      "context": "Konteks & Tantangan",
+      "responsibility": "Tanggung Jawab Pribadi",
+      "actions": "Aksi yang Dilakukan",
+      "results": "Hasil & Dampak",
+      "skills": "Keahlian Terkait (pisahkan dengan koma)"
+    }
   },
   "mock": {
     "setupTitle": "Ruang Simulasi Interview",
@@ -257,7 +269,21 @@
     "reviewTitle": "Tinjauan Sesi & Rekaman",
     "playRecording": "Putar rekaman",
     "downloadRecording": "Unduh rekaman",
-    "deleteRecording": "Hapus rekaman"
+    "deleteRecording": "Hapus rekaman",
+    "loading": "Memuat Ruang Simulasi Interview...",
+    "microphoneLabel": "Mikrofon",
+    "defaultMicrophone": "Mikrofon default",
+    "cameraLabel": "Kamera",
+    "defaultCamera": "Kamera default",
+    "followUpTitle": "Pertanyaan Lanjutan (Berbasis Aturan)",
+    "answerNotesLabel": "Catatan jawaban / Respons teks",
+    "transcriptLabel": "Transkrip (opsional / dapat diedit)",
+    "wordsStat": "Kata: {count}",
+    "fillersStat": "Kata jeda: {count}",
+    "preparedDraftNotes": "Catatan Draf Tersimpan",
+    "newSessionBtn": "Sesi Baru",
+    "confidenceBadge": "{seconds} dtk · Kesiapan {score}/5",
+    "timestampNotePlaceholder": "Tambah catatan evaluasi berwaktu..."
   },
   "research": {
     "tabCompany": "Catatan Perusahaan & Peran",
@@ -268,7 +294,22 @@
     "whyCompany": "Mengapa perusahaan ini?",
     "shortlist": "Daftar pilihan",
     "answered": "Sudah terjawab",
-    "addCustomQ": "Tambah pertanyaan untuk pewawancara..."
+    "addCustomQ": "Tambah pertanyaan untuk pewawancara...",
+    "fields": {
+      "website": "Situs Web",
+      "industry": "Industri",
+      "products": "Produk & Layanan",
+      "mission": "Misi & Nilai",
+      "customers": "Target Pelanggan & Kompetitor",
+      "recentNews": "Perkembangan Terbaru & Tautan Sumber",
+      "whyInterest": "Apa yang membuat Anda tertarik dengan perusahaan ini?",
+      "whyAlignment": "Bagaimana peran ini selaras dengan tujuan Anda?",
+      "whyContribution": "Pengalaman relevan apa yang dapat Anda kontribusikan?",
+      "interviewerName": "Nama Pewawancara",
+      "interviewerRole": "Peran / Jabatan",
+      "interviewerTopics": "Latar Belakang & Topik Diskusi",
+      "interviewerNotes": "Catatan pewawancara / jawaban"
+    }
   },
   "progress": {
     "historyTitle": "Riwayat Latihan",
@@ -277,6 +318,16 @@
     "storageNote": "Data dan rekaman tersimpan di perangkat ini. Menghapus data browser akan menghapus proyek lokal.",
     "addUnexpectedToBank": "Tambahkan pertanyaan tak terduga ke Bank Pertanyaan",
     "noHistoryTitle": "Belum ada sesi latihan",
-    "noHistoryDesc": "Selesaikan satu sesi simulasi interview untuk memantau durasi, kepercayaan diri, dan rekaman."
+    "noHistoryDesc": "Selesaikan satu sesi simulasi interview untuk memantau durasi, kepercayaan diri, dan rekaman.",
+    "loading": "Memuat Progres & Ekspor...",
+    "localRecordingsLabel": "Rekaman lokal: {mb} MB",
+    "reflectionFields": {
+      "interviewDate": "Tanggal Interview",
+      "stage": "Tahap",
+      "wentWell": "Jawaban yang sudah berjalan baik",
+      "needsImprovement": "Jawaban yang perlu diperbaiki",
+      "unexpectedQuestions": "Pertanyaan tak terduga (satu per baris)",
+      "followUpDraft": "Draf Email Terima Kasih (kirim manual)"
+    }
   }
 }

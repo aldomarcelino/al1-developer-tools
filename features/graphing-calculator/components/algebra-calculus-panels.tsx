@@ -115,7 +115,11 @@ export function AlgebraPanel({
 
       {subMode === "solve" ? (
         <div className={styles.paneStack}>
-          <div className={styles.opPills} role="radiogroup" aria-label="Algebra operation">
+          <div
+            className={styles.opPills}
+            role="radiogroup"
+            aria-label={isIndonesian ? "Operasi aljabar" : "Algebra operation"}
+          >
             {opLabels.map((op) => (
               <button
                 key={op.id}
@@ -135,8 +139,8 @@ export function AlgebraPanel({
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               onKeyDown={(e) => {
-                  if (e.key === "Enter") handleRun();
-                }}
+                if (e.key === "Enter") handleRun();
+              }}
               placeholder={operation === "solve" ? "2x + 5 = 15" : "x^2 - 5x + 6"}
               label={isIndonesian ? "Ekspresi atau Persamaan" : "Expression or Equation"}
               fieldClassName={styles.fieldGrow}
@@ -202,7 +206,8 @@ export function AlgebraPanel({
                           className={styles.smallBtn}
                           onClick={() => onSendToGraph(result.plottableBody!)}
                         >
-                          <LineChart size={13} /> {isIndonesian ? "Plot ke Grafik" : "Plot"}
+                          <LineChart size={13} />{" "}
+                          {isIndonesian ? "Plot ke Grafik" : "Plot"}
                         </button>
                       )}
                     </div>
@@ -322,8 +327,8 @@ export function AlgebraPanel({
             value={studentAnswer}
             onChange={(e) => setStudentAnswer(e.target.value)}
             onKeyDown={(e) => {
-                if (e.key === "Enter") handleVerify();
-              }}
+              if (e.key === "Enter") handleVerify();
+            }}
             label={isIndonesian ? "Jawaban Anda" : "Your Answer"}
             fieldClassName={styles.fieldGrow}
           />
@@ -468,12 +473,22 @@ export function CalculusPanel({
   return (
     <div className={styles.modePane}>
       <div className={styles.paneStack}>
-        <div className={styles.opPills} role="radiogroup" aria-label="Calculus operation">
+        <div
+          className={styles.opPills}
+          role="radiogroup"
+          aria-label={isIndonesian ? "Operasi kalkulus" : "Calculus operation"}
+        >
           {(
             [
               ["derivative", isIndonesian ? "Turunan" : "Derivative"],
-              ["integral-definite", isIndonesian ? "Integral Tentu" : "Definite Integral"],
-              ["integral-indefinite", isIndonesian ? "Integral Tak Tentu" : "Indefinite Integral"],
+              [
+                "integral-definite",
+                isIndonesian ? "Integral Tentu" : "Definite Integral",
+              ],
+              [
+                "integral-indefinite",
+                isIndonesian ? "Integral Tak Tentu" : "Indefinite Integral",
+              ],
               ["limit", isIndonesian ? "Limit" : "Limit"],
             ] as const
           ).map(([opId, label]) => (
@@ -504,7 +519,9 @@ export function CalculusPanel({
               min={1}
               max={4}
               value={order}
-              onChange={(e) => setOrder(Math.max(1, Math.min(4, Number(e.target.value) || 1)))}
+              onChange={(e) =>
+                setOrder(Math.max(1, Math.min(4, Number(e.target.value) || 1)))
+              }
               label={isIndonesian ? "Orde" : "Order"}
               fieldClassName={styles.fieldSmall}
             />
@@ -695,7 +712,9 @@ export function CalculatorPanel({
             ))}
           </div>
           <span className={styles.mutedHint}>
-            {isIndonesian ? "Menggunakan engine ilmiah Ramupod" : "Powered by Ramupod Scientific Engine"}
+            {isIndonesian
+              ? "Menggunakan engine ilmiah Ramupod"
+              : "Powered by Ramupod Scientific Engine"}
           </span>
         </div>
 
@@ -703,8 +722,8 @@ export function CalculatorPanel({
           value={expr}
           onChange={(e) => setExpr(e.target.value)}
           onKeyDown={(e) => {
-              if (e.key === "Enter") handleEval();
-            }}
+            if (e.key === "Enter") handleEval();
+          }}
           placeholder="2 * sin(pi / 6) + sqrt(16)"
           label={isIndonesian ? "Ekspresi Ilmiah" : "Scientific Expression"}
           fieldClassName={styles.fieldGrow}

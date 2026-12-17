@@ -3,11 +3,7 @@
 import { NumberInput } from "@/components/ui/number-input";
 import { useMemo, useState } from "react";
 import { Copy, Download, LocateFixed, Table2 } from "lucide-react";
-import type {
-  FunctionAnalysisResult,
-  GraphMarker,
-  Point2D,
-} from "../types";
+import type { FunctionAnalysisResult, GraphMarker, Point2D } from "../types";
 import { formatMathNumber } from "../lib/numerical-engine";
 import { downloadBlob } from "@/lib/browser/download";
 import { MathTex } from "./math-tex";
@@ -61,7 +57,11 @@ export function AnalysisTablePanel({
       end >= start
     ) {
       const maxRows = 120;
-      for (let x = start, count = 0; x <= end + step * 1e-6 && count < maxRows; x += step, count++) {
+      for (
+        let x = start, count = 0;
+        x <= end + step * 1e-6 && count < maxRows;
+        x += step, count++
+      ) {
         xValues.push(Number(x.toPrecision(8)));
       }
     }
@@ -87,15 +87,23 @@ export function AnalysisTablePanel({
   }, [tableStart, tableEnd, tableStep, customXs, seriesForTable]);
 
   function exportCsv() {
-    const header = ["x", ...seriesForTable.map((s) => `"${s.label.replace(/"/g, '""')}"`)].join(",");
+    const header = [
+      "x",
+      ...seriesForTable.map((s) => `"${s.label.replace(/"/g, '""')}"`),
+    ].join(",");
     const lines = tableRows.map((row) =>
       [
         formatMathNumber(row.x, tablePrecision),
-        ...row.values.map((v) => (v === null ? "undefined" : formatMathNumber(v, tablePrecision))),
+        ...row.values.map((v) =>
+          v === null ? "undefined" : formatMathNumber(v, tablePrecision)
+        ),
       ].join(",")
     );
     const csv = [header, ...lines].join("\n");
-    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "function-table.csv");
+    downloadBlob(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+      "function-table.csv"
+    );
   }
 
   function copyTableText() {
@@ -103,14 +111,19 @@ export function AnalysisTablePanel({
     const lines = tableRows.map((row) =>
       [
         formatMathNumber(row.x, tablePrecision),
-        ...row.values.map((v) => (v === null ? "undefined" : formatMathNumber(v, tablePrecision))),
+        ...row.values.map((v) =>
+          v === null ? "undefined" : formatMathNumber(v, tablePrecision)
+        ),
       ].join("\t")
     );
     onCopyText([header, ...lines].join("\n"));
   }
 
   return (
-    <section className={styles.analysisPanel} aria-label={isIndonesian ? "Analisis fungsi & tabel" : "Function analysis & table"}>
+    <section
+      className={styles.analysisPanel}
+      aria-label={isIndonesian ? "Analisis fungsi & tabel" : "Function analysis & table"}
+    >
       <div className={styles.analysisHeader}>
         <div className={styles.analysisTabs} role="tablist">
           <button
@@ -184,7 +197,11 @@ export function AnalysisTablePanel({
                       <dt>{isIndonesian ? "Titik Potong Y" : "Y-intercept"}</dt>
                       <dd>
                         {a.yIntercept === null ? (
-                          isIndonesian ? "Tak terdefinisi di x = 0" : "Undefined at x = 0"
+                          isIndonesian ? (
+                            "Tak terdefinisi di x = 0"
+                          ) : (
+                            "Undefined at x = 0"
+                          )
                         ) : (
                           <button
                             type="button"
@@ -207,7 +224,8 @@ export function AnalysisTablePanel({
                               className={styles.coordChipBtn}
                               onClick={() => onHighlightPoint({ x: ex.x, y: ex.y })}
                             >
-                              {ex.kind}: ({formatMathNumber(ex.x, 3)}, {formatMathNumber(ex.y, 3)})
+                              {ex.kind}: ({formatMathNumber(ex.x, 3)},{" "}
+                              {formatMathNumber(ex.y, 3)})
                             </button>
                           ))}
                         </dd>
@@ -269,7 +287,14 @@ export function AnalysisTablePanel({
                       ({formatMathNumber(m.x, 4)}, {formatMathNumber(m.y, 4)})
                     </strong>
                     <span className={styles.intersectionMeta}>
-                      {m.labels.join(" ∩ ")} · {m.exact ? (isIndonesian ? "Eksak" : "Exact") : isIndonesian ? "Numerik" : "Approx"}
+                      {m.labels.join(" ∩ ")} ·{" "}
+                      {m.exact
+                        ? isIndonesian
+                          ? "Eksak"
+                          : "Exact"
+                        : isIndonesian
+                          ? "Numerik"
+                          : "Approx"}
                     </span>
                   </div>
                   <div className={styles.intersectionBtns}>
@@ -277,9 +302,11 @@ export function AnalysisTablePanel({
                       type="button"
                       className={styles.smallBtn}
                       onClick={() =>
-                        onCopyText(`(${formatMathNumber(m.x, 6)}, ${formatMathNumber(m.y, 6)})`)
+                        onCopyText(
+                          `(${formatMathNumber(m.x, 6)}, ${formatMathNumber(m.y, 6)})`
+                        )
                       }
-                      aria-label="Copy coordinate"
+                      aria-label={isIndonesian ? "Salin koordinat" : "Copy coordinate"}
                     >
                       <Copy size={13} />
                     </button>
@@ -287,7 +314,7 @@ export function AnalysisTablePanel({
                       type="button"
                       className={styles.smallBtn}
                       onClick={() => onZoomToPoint({ x: m.x, y: m.y })}
-                      aria-label="Zoom to point"
+                      aria-label={isIndonesian ? "Fokus ke titik" : "Zoom to point"}
                     >
                       <LocateFixed size={13} />
                     </button>
@@ -327,7 +354,9 @@ export function AnalysisTablePanel({
               min="1"
               max="10"
               value={tablePrecision}
-              onChange={(e) => setTablePrecision(Math.max(1, Math.min(10, Number(e.target.value) || 4)))}
+              onChange={(e) =>
+                setTablePrecision(Math.max(1, Math.min(10, Number(e.target.value) || 4)))
+              }
               label={isIndonesian ? "Presisi" : "Decimals"}
             />
             <div className={styles.tableExportBtns}>

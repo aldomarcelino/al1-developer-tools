@@ -258,7 +258,7 @@ export function AnswerWorkshopTab({
                 }))}
               />
               <CustomSelect
-                label="Framework"
+                label={t.workshop.frameworkLabel}
                 layout="stacked"
                 value={draft.framework}
                 onChange={(v) => saveDraft({ ...draft, framework: v as AnswerFramework })}
@@ -497,10 +497,10 @@ export function AnswerWorkshopTab({
                     <span className={styles.smallMuted}>{story.organization}</span>
                   )}
                   <p className={styles.smallText}>
-                    <strong>Action:</strong> {story.actions || "-"}
+                    <strong>{t.workshop.actionPrefix}</strong> {story.actions || "-"}
                   </p>
                   <p className={styles.smallText}>
-                    <strong>Result:</strong> {story.results || "-"}
+                    <strong>{t.workshop.resultPrefix}</strong> {story.results || "-"}
                   </p>
                   <div className={styles.tagWrap}>
                     {story.competencies.map((c) => (
@@ -532,44 +532,44 @@ export function AnswerWorkshopTab({
           <form className={styles.modalForm} onSubmit={saveStory}>
             <div className={styles.fieldGrid}>
               <TextField
-                label="Story title"
+                label={t.workshop.storyFields.title}
                 required
                 autoFocus
                 value={stTitle}
                 onChange={(e) => setStTitle(e.target.value)}
               />
               <TextField
-                label="Company / Project"
+                label={t.workshop.storyFields.organization}
                 value={stOrg}
                 onChange={(e) => setStOrg(e.target.value)}
               />
             </div>
             <TextAreaField
-              label="Context & Challenge"
+              label={t.workshop.storyFields.context}
               rows={2}
               value={stContext}
               onChange={(e) => setStContext(e.target.value)}
             />
             <TextAreaField
-              label="Personal Responsibility"
+              label={t.workshop.storyFields.responsibility}
               rows={2}
               value={stResp}
               onChange={(e) => setStResp(e.target.value)}
             />
             <TextAreaField
-              label="Actions Taken"
+              label={t.workshop.storyFields.actions}
               rows={3}
               value={stActions}
               onChange={(e) => setStActions(e.target.value)}
             />
             <TextAreaField
-              label="Results & Impact"
+              label={t.workshop.storyFields.results}
               rows={2}
               value={stResults}
               onChange={(e) => setStResults(e.target.value)}
             />
             <TextField
-              label="Relevant Skills (comma-separated)"
+              label={t.workshop.storyFields.skills}
               value={stSkills}
               onChange={(e) => setStSkills(e.target.value)}
             />

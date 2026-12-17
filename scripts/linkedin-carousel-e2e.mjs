@@ -58,7 +58,7 @@ try {
   await template.waitFor();
   await dialog.getByRole("button", { name: "Use template" }).click();
   const title = page.getByLabel("Project name");
-  await title.fill("Demo carousel — Indonesia");
+  await title.fill("Demo carousel: Indonesia");
   await page.getByLabel("Slide title", { exact: true }).fill("Teknis tanpa ribet");
   await page
     .getByRole("button", { name: "Add slide after current", exact: true })
@@ -180,7 +180,7 @@ try {
     .click();
   const backup = await backupPromise;
   const project = JSON.parse(await readFile(await backup.path(), "utf8"));
-  assert.equal(project.name, "Demo carousel — Indonesia");
+  assert.equal(project.name, "Demo carousel: Indonesia");
   assert.equal(project.slides.length, 5);
   assert.equal(project.slides[2].title, "A second page 🍀");
   assert.equal(project.slides[2].elements.length, 1);
@@ -190,14 +190,14 @@ try {
   await backup.saveAs(join(output, "developer-project.json"));
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   await page.reload();
-  await page.getByRole("button", { name: /Demo carousel — Indonesia/ }).waitFor();
+  await page.getByRole("button", { name: /Demo carousel: Indonesia/ }).waitFor();
   await page
     .getByLabel("Import project", { exact: true })
     .setInputFiles(await backup.path());
   await page.getByLabel("Project name").waitFor();
   assert.equal(
     await page.getByLabel("Project name").inputValue(),
-    "Demo carousel — Indonesia"
+    "Demo carousel: Indonesia"
   );
   await page.setViewportSize({ width: 390, height: 844 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

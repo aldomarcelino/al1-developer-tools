@@ -38,19 +38,6 @@ interface ExportModalProps {
   onUpdateProject: (updater: (prev: TimelineProject) => TimelineProject) => void;
 }
 
-const STAGE_LABELS: Record<ExportStage, string> = {
-  idle: "Ready",
-  preparing: "1. Preparing media & local engine...",
-  resolving: "2. Resolving timeline...",
-  "processing-video": "3. Processing video...",
-  "processing-audio": "4. Processing audio...",
-  encoding: "5. Encoding output...",
-  finalizing: "6. Finalizing media...",
-  ready: "7. Export complete!",
-  cancelled: "Export cancelled",
-  error: "Export failed",
-};
-
 export function ExportModal({
   open,
   onClose,
@@ -59,6 +46,7 @@ export function ExportModal({
   onUpdateProject,
 }: ExportModalProps) {
   const { t } = useI18n();
+  const copy = t.videoStudio.exportModal;
   const [stage, setStage] = useState<ExportStage>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -183,7 +171,7 @@ export function ExportModal({
           >
             <CheckCircle2 size={18} />
             <span>
-              <strong>Export succeeded!</strong> {result.filename}
+              <strong>{copy.exportSucceeded}</strong> {result.filename}
             </span>
           </div>
 
@@ -219,12 +207,12 @@ export function ExportModal({
 
           <div className={s.statsGrid}>
             <div className={s.statBox}>
-              <div className={s.statLabel}>Output Size</div>
+              <div className={s.statLabel}>{copy.outputSize}</div>
               <div className={s.statValue}>{formatBytes(result.sizeBytes)}</div>
             </div>
             {reductionPct !== null && (
               <div className={s.statBox}>
-                <div className={s.statLabel}>Size Change</div>
+                <div className={s.statLabel}>{copy.sizeChange}</div>
                 <div className={s.statValue}>
                   {reductionPct >= 0
                     ? `-${reductionPct}%`
@@ -233,13 +221,13 @@ export function ExportModal({
               </div>
             )}
             <div className={s.statBox}>
-              <div className={s.statLabel}>Duration</div>
+              <div className={s.statLabel}>{copy.duration}</div>
               <div className={s.statValue}>
                 {formatTimestamp(result.durationSeconds, true)}
               </div>
             </div>
             <div className={s.statBox}>
-              <div className={s.statLabel}>Process Time</div>
+              <div className={s.statLabel}>{copy.processTime}</div>
               <div className={s.statValue}>
                 {(result.processingTimeMs / 1000).toFixed(1)}s
               </div>
@@ -252,7 +240,7 @@ export function ExportModal({
               onClick={() => downloadBlob(result.blob, result.filename)}
             >
               <Download size={15} />
-              Download {result.filename}
+              {copy.downloadFile.replace("{name}", result.filename)}
             </ActionButton>
             <ActionButton
               variant="secondary"
@@ -261,10 +249,10 @@ export function ExportModal({
                 setResult(null);
               }}
             >
-              Export Again
+              {copy.exportAgain}
             </ActionButton>
             <ActionButton variant="secondary" onClick={onClose}>
-              Continue Editing
+              {copy.continueEditing}
             </ActionButton>
           </div>
         </div>
@@ -284,13 +272,13 @@ export function ExportModal({
                     exportSettings: { ...p.exportSettings, filename: e.target.value },
                   }))
                 }
-                label={"Output Filename"}
+                label={copy.outputFilename}
               />
             </div>
 
             <div className={s.fieldGroup}>
               <CustomSelect
-                label={"Format"}
+                label={copy.formatLabel}
                 layout="stacked"
                 id="export-format"
                 disabled={isRunning}
@@ -307,15 +295,15 @@ export function ExportModal({
                   }))
                 }
                 options={[
-                  { value: "mp4", label: "MP4 (Broad compatibility)" },
-                  { value: "webm", label: "WebM (Web video)" },
-                  { value: "gif", label: "GIF (Animated image)" },
-                  { value: "mp3", label: "MP3 (Audio only)" },
-                  { value: "wav", label: "WAV (Lossless audio)" },
-                  { value: "aac", label: "AAC (Audio)" },
-                  { value: "m4a", label: "M4A (Audio)" },
-                  { value: "ogg", label: "OGG (Audio)" },
-                  { value: "flac", label: "FLAC (Lossless audio)" },
+                  { value: "mp4", label: copy.formats.mp4 },
+                  { value: "webm", label: copy.formats.webm },
+                  { value: "gif", label: copy.formats.gif },
+                  { value: "mp3", label: copy.formats.mp3 },
+                  { value: "wav", label: copy.formats.wav },
+                  { value: "aac", label: copy.formats.aac },
+                  { value: "m4a", label: copy.formats.m4a },
+                  { value: "ogg", label: copy.formats.ogg },
+                  { value: "flac", label: copy.formats.flac },
                 ]}
               />
             </div>
@@ -325,7 +313,7 @@ export function ExportModal({
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className={s.fieldGroup}>
                 <CustomSelect
-                  label={"Quality Preset"}
+                  label={copy.qualityPreset}
                   layout="stacked"
                   disabled={isRunning}
                   value={settings.qualityPreset}
@@ -339,16 +327,16 @@ export function ExportModal({
                     }))
                   }
                   options={[
-                    { value: "high", label: "High quality" },
-                    { value: "balanced", label: "Balanced" },
-                    { value: "small", label: "Small file" },
-                    { value: "custom", label: "Custom" },
+                    { value: "high", label: copy.qualities.high },
+                    { value: "balanced", label: copy.qualities.balanced },
+                    { value: "small", label: copy.qualities.small },
+                    { value: "custom", label: copy.qualities.custom },
                   ]}
                 />
               </div>
 
               <div className={s.fieldGroup}>
-                <label className={s.fieldLabel}>Audio Track</label>
+                <label className={s.fieldLabel}>{copy.audioTrackLabel}</label>
                 <label
                   style={{
                     display: "flex",
@@ -371,7 +359,7 @@ export function ExportModal({
                       }))
                     }
                   />
-                  Include audio
+                  {copy.includeAudio}
                 </label>
               </div>
             </div>
@@ -385,7 +373,7 @@ export function ExportModal({
             style={{ alignSelf: "flex-start" }}
           >
             {showAdvanced ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            Advanced Settings
+            {copy.advancedSettings}
           </button>
 
           {showAdvanced && (
@@ -402,7 +390,7 @@ export function ExportModal({
             >
               <div className={s.fieldGroup}>
                 <CustomSelect
-                  label={"Video Codec"}
+                  label={copy.videoCodec}
                   layout="stacked"
                   disabled={isRunning}
                   value={settings.videoCodec}
@@ -416,16 +404,16 @@ export function ExportModal({
                     }))
                   }
                   options={[
-                    { value: "auto", label: "Auto" },
-                    { value: "libx264", label: "H.264 (libx264)" },
-                    { value: "libvpx", label: "VP8 (libvpx)" },
-                    { value: "libvpx-vp9", label: "VP9 (libvpx-vp9)" },
+                    { value: "auto", label: copy.codecs.auto },
+                    { value: "libx264", label: copy.codecs.libx264 },
+                    { value: "libvpx", label: copy.codecs.libvpx },
+                    { value: "libvpx-vp9", label: copy.codecs["libvpx-vp9"] },
                   ]}
                 />
               </div>
               <div className={s.fieldGroup}>
                 <CustomSelect
-                  label={"Audio Bitrate (kbps)"}
+                  label={copy.audioBitrate}
                   layout="stacked"
                   disabled={isRunning}
                   value={String(settings.audioBitrateKbps)}
@@ -452,22 +440,22 @@ export function ExportModal({
           {/* Export Summary */}
           <div className={s.statsGrid}>
             <div className={s.statBox}>
-              <div className={s.statLabel}>Duration</div>
+              <div className={s.statLabel}>{copy.duration}</div>
               <div className={s.statValue}>{formatTimestamp(totalDuration, true)}</div>
             </div>
             <div className={s.statBox}>
-              <div className={s.statLabel}>Resolution</div>
+              <div className={s.statLabel}>{copy.resolution}</div>
               <div className={s.statValue}>
                 {dims.width}×{dims.height}
               </div>
             </div>
             <div className={s.statBox}>
-              <div className={s.statLabel}>Format</div>
+              <div className={s.statLabel}>{copy.formatLabel}</div>
               <div className={s.statValue}>{settings.format.toUpperCase()}</div>
             </div>
             {estimatedBytes !== null && (
               <div className={s.statBox}>
-                <div className={s.statLabel}>Est. Size</div>
+                <div className={s.statLabel}>{copy.estSize}</div>
                 <div className={s.statValue}>~{formatBytes(estimatedBytes)}</div>
               </div>
             )}
@@ -481,9 +469,9 @@ export function ExportModal({
           {isRunning && (
             <div className={s.fieldGroup} aria-live="polite">
               <div className={s.fieldLabel}>
-                <span>{STAGE_LABELS[stage]}</span>
+                <span>{copy.stages[stage]}</span>
                 <span>
-                  {progress !== null ? `${Math.round(progress * 100)}%` : "Working..."}
+                  {progress !== null ? `${Math.round(progress * 100)}%` : copy.working}
                 </span>
               </div>
               <div className={s.progressTrack}>
@@ -502,19 +490,19 @@ export function ExportModal({
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             {isRunning ? (
               <ActionButton variant="secondary" onClick={handleCancel}>
-                Cancel Export
+                {copy.cancelExport}
               </ActionButton>
             ) : (
               <>
                 <ActionButton variant="secondary" onClick={onClose}>
-                  Cancel
+                  {copy.cancel}
                 </ActionButton>
                 <ActionButton
                   variant="primary"
                   disabled={!codecValidation.valid || project.videoClips.length === 0}
                   onClick={() => void handleStartExport()}
                 >
-                  Start Export
+                  {copy.startExport}
                 </ActionButton>
               </>
             )}

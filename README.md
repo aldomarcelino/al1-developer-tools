@@ -4,7 +4,7 @@
 
 Thoughtful online tools for documents, text, data, and everyday tasks. Ramupod is an independent product, created and maintained by Aldo Marcelino NF Lubis. The wordmark is written `ramupod`.
 
-**Website: [Ramupod — free online tools](https://ramupod.com/)** · [All tools](https://ramupod.com/#tools) · [About Ramupod](https://ramupod.com/about)
+**Website: [Ramupod free online tools](https://ramupod.com/)** · [All tools](https://ramupod.com/#tools) · [About Ramupod](https://ramupod.com/about)
 
 Built with Next.js App Router, React, TypeScript, and Tailwind CSS. Cloudflare Workers is the deployment target; frontend and future API routes stay in this repository.
 
@@ -53,10 +53,10 @@ Notes are not encrypted or synced. Clearing browser storage removes them, so exp
 - `npm run lint`-
 - `npm test`
 - `npm run typecheck`
-- `npm run build` — Next.js production build.
+- Run `npm run build` for a Next.js production build.
 - `npm run build:cloudflare`
-- `npm run preview:cloudflare` — run the built app in local Workers runtime.
-- `npm run deploy:dry-run` — validate deployment configuration without building or publishing.
+- Run `npm run preview:cloudflare` to preview the build in the local Workers runtime.
+- Run `npm run deploy:dry-run` to validate deployment configuration without building or publishing.
 
 ## Deploy to Cloudflare Workers
 
@@ -106,7 +106,7 @@ With the built app running, `npm run test:seo -- http://127.0.0.1:8787` checks u
 
 The maker profile contains a keyboard-accessible digital business card. Connect reveals real LinkedIn/email/GitHub actions; Copy email reports clipboard failures, Save contact downloads a local vCard, and the issue link opens GitHub's new-issue page without submitting anything automatically. The homepage keeps its original four-card showcase: Image Compressor & Converter in the first dark card, browser-processing copy in the lime card, JSON Formatter in the third white editor preview, and the tool count last. Both tool previews link directly to their workspaces. The image card uses a real bundled JPG/WebP example with measured file sizes; regenerate it with `node scripts/generate-home-previews.mjs`.
 
-The header logo has a silent **“Ramu a little spark”** easter egg: eight lightweight SVG particles—leaves, a twig, a chip, code, braces, a bolt, and a sparkle—gather into the Ramupod mark, followed by “Good things, brought together.” The wordmark still links home. Keyboard activation works through a native button, a live region announces the message, and reduced motion shows only the static caption. Repeated clicks replace the current burst and reset one bounded timer; all temporary elements clear after 2.2 seconds and the timer is cleaned up on unmount.
+The header logo has a silent **“Ramu a little spark”** easter egg: lightweight SVG particles (leaves, a twig, chips, code, braces, bolts, a hexagon, and a ring) gather into the Ramupod mark, followed by “Good things, brought together.” The wordmark still links home. Keyboard activation works through a native button, a live region announces the message, and reduced motion shows only the static caption. Repeated clicks replace the current burst and reset one bounded timer; all temporary elements clear after 2.2 seconds and the timer is cleaned up on unmount.
 
 The earlier C4 piano interaction has been retired. Its unused audio file and third-party attribution remain at `/audio/piano-do-c4.mp3` and `/audio/ATTRIBUTION.txt` for provenance and URL compatibility; the interface no longer plays audio or shows a Sound credits link.
 

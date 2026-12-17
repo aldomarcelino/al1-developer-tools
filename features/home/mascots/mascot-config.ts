@@ -17,10 +17,10 @@ export const TIER_SCALE: Record<ViewportTier, number> = {
 
 /**
  * Distinct personalities, silhouettes, and movement profiles for the Ramupod mascots:
- * 1. `emerald-athlete` — Dedicated Jobseeker Otter ("Berang-berang") matched with Ramupod orange primary, white collared dress shirt, black tie, green lanyard with orange ID badge, briefcase & `CV ✓` card, hustling/parkouring across Hero text.
- * 2. `orange-gamer` — Expressive Otter Content Creator ("Ramu") in Ramupod orange hoodie, sleek black studio headphones, gear backpack & vlog camera, exploring & chasing cursor across All Tools.
- * 3. `default-otter` — Legacy Default Otter preset kept for type completeness.
- * 4. `lime-thinker` — Otter Mahasiswa (Slim Scholar Otter) in open dark varsity jacket with orange stripes, round glasses, lilac `rp` student ID lanyard, backpack with mini otter keychain, stacked books & coffee cup with pencil, roaming the `Pick a toolkit` section.
+ * 1. `emerald-athlete`: Dedicated Jobseeker Otter ("Berang-berang") matched with Ramupod orange primary, white collared dress shirt, black tie, green lanyard with orange ID badge, briefcase & `CV ✓` card, hustling/parkouring across Hero text.
+ * 2. `orange-gamer`: Expressive Otter Content Creator ("Ramu") in Ramupod orange hoodie, sleek black studio headphones, gear backpack & vlog camera, exploring & chasing cursor across All Tools.
+ * 3. `default-otter`: Legacy Default Otter preset kept for type completeness.
+ * 4. `lime-thinker`: Otter Mahasiswa (Slim Scholar Otter) in open dark varsity jacket with orange stripes, round glasses, lilac `rp` student ID lanyard, backpack with mini otter keychain, stacked books & coffee cup with pencil, roaming the `Pick a toolkit` section.
  */
 export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
   "emerald-athlete": {
@@ -147,10 +147,10 @@ export const MASCOT_PERSONALITIES: Record<MascotId, MascotPersonality> = {
 
 /**
  * Logical mascot slots across the Ramupod landing page:
- * - `hero-climber` (Emerald — The Jobseeker): Walks & vaults across Hero Title/Desc/CTA.
- * - `hero-stage` (Black — The Hacker): Codes on laptop inside Hero ring, jumps to pink switcher & hacks it OFF (white).
- * - `toolkit-hacker` (Lime — Scholar Otter): Slim Otter Mahasiswa in varsity jacket, glasses, student ID, books, coffee cup & backpack roaming freely across the `Pick a toolkit` section (title, cards, and floor).
- * - `tools-chaser` (Orange — The Content Creator): Expressive creator in a lilac varsity jacket & studio headphones who vlogs, grooves, and sprints across `#tools` chasing the cursor.
+ * - `hero-climber` (Emerald: The Jobseeker): Walks & vaults across Hero Title/Desc/CTA.
+ * - `hero-stage` (Black: The Hacker): Codes on laptop inside Hero ring, jumps to pink switcher & hacks it OFF (white).
+ * - `toolkit-hacker` (Lime: Scholar Otter): Slim Otter Mahasiswa in varsity jacket, glasses, student ID, books, coffee cup & backpack roaming freely across the `Pick a toolkit` section (title, cards, and floor).
+ * - `tools-chaser` (Orange: The Content Creator): Expressive creator in a lilac varsity jacket & studio headphones who vlogs, grooves, and sprints across `#tools` chasing the cursor.
  */
 export const MASCOT_SLOTS: Record<MascotInstanceId, MascotSlotConfig> = {
   "hero-climber": {

@@ -40,7 +40,11 @@ interface PropertiesInspectorProps {
   onCollapse: () => void;
   onUpdateTable: (tableId: string, updater: (t: TableNode) => TableNode) => void;
   onAddColumn: (tableId: string) => void;
-  onUpdateColumn: (tableId: string, colId: string, updater: (c: ColumnDef) => ColumnDef) => void;
+  onUpdateColumn: (
+    tableId: string,
+    colId: string,
+    updater: (c: ColumnDef) => ColumnDef
+  ) => void;
   onMoveColumn: (tableId: string, index: number, delta: -1 | 1) => void;
   onDeleteColumn: (tableId: string, colId: string) => void;
   onUpdateRel: (relId: string, updater: (r: RelationshipDef) => RelationshipDef) => void;
@@ -121,7 +125,9 @@ export function PropertiesInspector({
       {/* Relationship Inspector */}
       {selectedRel && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>{copy.relationshipTitle}</div>
+          <div style={{ fontWeight: 800, fontSize: "0.86rem" }}>
+            {copy.relationshipTitle}
+          </div>
           <div style={{ fontFamily: "var(--font-code)", fontSize: "0.78rem" }}>
             {tableMap.get(selectedRel.sourceTableId)?.name} →{" "}
             {tableMap.get(selectedRel.targetTableId)?.name}
@@ -208,7 +214,10 @@ export function PropertiesInspector({
               mono
               value={selectedTable.name}
               onChange={(e) =>
-                onUpdateTable(selectedTable.id, (tbl) => ({ ...tbl, name: e.target.value }))
+                onUpdateTable(selectedTable.id, (tbl) => ({
+                  ...tbl,
+                  name: e.target.value,
+                }))
               }
             />
 
@@ -229,7 +238,9 @@ export function PropertiesInspector({
             )}
 
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}>
+              <span
+                style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--muted)" }}
+              >
                 {copy.colorLabel}
               </span>
               {COLORS.map((c) => (
@@ -257,7 +268,14 @@ export function PropertiesInspector({
           </div>
 
           {/* Columns List */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginTop: 4,
+            }}
+          >
             <span style={{ fontSize: "0.78rem", fontWeight: 800 }}>
               {copy.columnsCount.replace("{count}", String(selectedTable.columns.length))}
             </span>
@@ -285,7 +303,9 @@ export function PropertiesInspector({
                   style={{
                     padding: 8,
                     borderRadius: 10,
-                    border: isActive ? "1.5px solid var(--ink)" : "1px solid var(--border)",
+                    border: isActive
+                      ? "1.5px solid var(--ink)"
+                      : "1px solid var(--border)",
                     background: "var(--surface-inset)",
                     display: "flex",
                     flexDirection: "column",
@@ -309,7 +329,7 @@ export function PropertiesInspector({
                     <CustomSelect
                       variant="compact"
                       className={s.colTypeSelect}
-                      ariaLabel="Column type"
+                      ariaLabel={copy.columnTypeAria}
                       value={col.type}
                       options={typeOptions}
                       onChange={(value) =>
@@ -321,7 +341,15 @@ export function PropertiesInspector({
                     />
                   </div>
 
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: "0.72rem", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      fontSize: "0.72rem",
+                      alignItems: "center",
+                    }}
+                  >
                     <label className={s.checkLabel}>
                       <Checkbox
                         checked={col.primaryKey}
@@ -441,7 +469,10 @@ export function PropertiesInspector({
           {selectedTable.indexes.length > 0 && (
             <div style={{ marginTop: 4 }}>
               <div style={{ fontSize: "0.76rem", fontWeight: 800, marginBottom: 4 }}>
-                {copy.indexesCount.replace("{count}", String(selectedTable.indexes.length))}
+                {copy.indexesCount.replace(
+                  "{count}",
+                  String(selectedTable.indexes.length)
+                )}
               </div>
               {selectedTable.indexes.map((idx) => (
                 <div
@@ -467,7 +498,7 @@ export function PropertiesInspector({
                     iconOnly
                     dangerHover
                     className={s.miniIconBtn}
-                    aria-label="Delete index"
+                    aria-label={copy.deleteIndexAria}
                     onClick={() =>
                       onUpdateTable(selectedTable.id, (tbl) => ({
                         ...tbl,

@@ -82,37 +82,37 @@ export function ResearchTab({
             <h3 className={styles.cardTitle}>{t.research.companyOverview}</h3>
             <div className={styles.fieldGrid}>
               <TextField
-                label="Website"
+                label={t.research.fields.website}
                 placeholder="https://..."
                 value={project.research.website}
                 onChange={(e) => updateResearch("website", e.target.value)}
               />
               <TextField
-                label="Industry"
+                label={t.research.fields.industry}
                 value={project.research.industry}
                 onChange={(e) => updateResearch("industry", e.target.value)}
               />
             </div>
             <TextAreaField
-              label="Products & Services"
+              label={t.research.fields.products}
               rows={2}
               value={project.research.products}
               onChange={(e) => updateResearch("products", e.target.value)}
             />
             <TextAreaField
-              label="Mission & Values"
+              label={t.research.fields.mission}
               rows={2}
               value={project.research.mission}
               onChange={(e) => updateResearch("mission", e.target.value)}
             />
             <TextAreaField
-              label="Target Customers & Competitors"
+              label={t.research.fields.customers}
               rows={2}
               value={project.research.customers}
               onChange={(e) => updateResearch("customers", e.target.value)}
             />
             <TextAreaField
-              label="Recent Developments & Source Links"
+              label={t.research.fields.recentNews}
               rows={2}
               value={project.research.recentNews}
               onChange={(e) => updateResearch("recentNews", e.target.value)}
@@ -123,19 +123,19 @@ export function ResearchTab({
             <div className={styles.panelCard}>
               <h3 className={styles.cardTitle}>{t.research.whyCompany}</h3>
               <TextAreaField
-                label="What interests you about this company?"
+                label={t.research.fields.whyInterest}
                 rows={2}
                 value={project.research.whyInterest}
                 onChange={(e) => updateResearch("whyInterest", e.target.value)}
               />
               <TextAreaField
-                label="How does this role align with your goals?"
+                label={t.research.fields.whyAlignment}
                 rows={2}
                 value={project.research.whyAlignment}
                 onChange={(e) => updateResearch("whyAlignment", e.target.value)}
               />
               <TextAreaField
-                label="What relevant experience can you contribute?"
+                label={t.research.fields.whyContribution}
                 rows={2}
                 value={project.research.whyContribution}
                 onChange={(e) => updateResearch("whyContribution", e.target.value)}
@@ -146,18 +146,18 @@ export function ResearchTab({
               <h3 className={styles.cardTitle}>{t.research.interviewerResearch}</h3>
               <div className={styles.fieldGrid}>
                 <TextField
-                  label="Interviewer Name"
+                  label={t.research.fields.interviewerName}
                   value={project.research.interviewerName}
                   onChange={(e) => updateResearch("interviewerName", e.target.value)}
                 />
                 <TextField
-                  label="Role / Title"
+                  label={t.research.fields.interviewerRole}
                   value={project.research.interviewerRole}
                   onChange={(e) => updateResearch("interviewerRole", e.target.value)}
                 />
               </div>
               <TextAreaField
-                label="Background & Topics to Discuss"
+                label={t.research.fields.interviewerTopics}
                 rows={2}
                 value={project.research.interviewerTopics}
                 onChange={(e) => updateResearch("interviewerTopics", e.target.value)}
@@ -252,7 +252,7 @@ export function ResearchTab({
                 </div>
                 <strong className={styles.interviewerQText}>{iq.text[lang]}</strong>
                 <TextAreaField
-                  label="Interviewer notes / answer"
+                  label={t.research.fields.interviewerNotes}
                   rows={2}
                   value={iq.interviewerResponse}
                   onChange={(e) =>

@@ -51,6 +51,16 @@
       }
     ],
     "privacyNote": "Stored locally in IndexedDB on this device. No account, no auto-posting, no scraping.",
+    "previewCards": {
+      "cadenceTitle": "Weekly Cadence",
+      "monTime": "Mon · 08:30",
+      "wedTime": "Wed · 18:00",
+      "sampleTopic": "5 frontend editor bottlenecks",
+      "sampleLinked": "LinkedIn Carousel -> 2 linked drafts",
+      "productionReady": "Production Ready",
+      "hookVerified": "Hook & Script verified",
+      "snapshotLogs": "24h / 7d / 30d logs"
+    },
     "faqTitle": "Frequently asked questions",
     "faqs": [
       {
@@ -138,7 +148,9 @@
     "platformSnapshot": "Platform Distribution",
     "emptyWorkspaceTitle": "Ready for your first piece of content",
     "emptyWorkspaceBody": "Start by capturing a quick idea or creating your first scheduled draft. Analytics stay clean until you log real published snapshots.",
-    "evergreenReminders": "Evergreen Refresh Reminders"
+    "evergreenReminders": "Evergreen Refresh Reminders",
+    "noPillars": "No pillars configured.",
+    "pillarMixSummary": "Target {target}% · Planned {planned}%"
   },
   "calendar": {
     "views": {
@@ -187,7 +199,16 @@
     "stagesModalTitle": "Customize Production Workflow",
     "addStage": "Add stage",
     "stageLabelPlaceholder": "e.g. Legal Review",
-    "wipPlaceholder": "Optional WIP limit"
+    "wipPlaceholder": "Optional WIP limit",
+    "stageNameLabel": "Stage name",
+    "stageCategoryLabel": "Stage category",
+    "categories": {
+      "idea": "Idea",
+      "in_progress": "In Progress",
+      "ready": "Ready",
+      "scheduled": "Scheduled",
+      "published": "Published"
+    }
   },
   "ideas": {
     "quickCaptureTitle": "Fast Idea Capture",
@@ -214,6 +235,8 @@
     },
     "convertToContent": "Convert to Draft",
     "duplicateIdea": "Duplicate",
+    "favoriteIdea": "Favorite idea",
+    "bucketLabel": "Bucket",
     "scores": {
       "relevance": "Relevance",
       "impact": "Impact",
@@ -232,11 +255,16 @@
     "allPlatforms": "All platforms",
     "allPillars": "All pillars",
     "allCampaigns": "All campaigns",
+    "evergreenBadge": "Evergreen",
+    "refreshEvergreen": "Refresh evergreen",
+    "refreshEvergreenTooltip": "Duplicate & Refresh Evergreen",
+    "repurposeAction": "Repurpose",
     "repurpose": {
       "title": "Content Repurposing Studio",
       "subtitle": "Turn one strong source post or idea into linked drafts across platforms without rewriting automatically.",
       "selectSource": "Select source content or idea",
       "targetPlatforms": "Target platforms & formats",
+      "targetPlatformLabel": "Target format platform",
       "createDerivatives": "Create Linked Drafts",
       "treeTitle": "Content Relationship Tree",
       "noSource": "Create a content item or select one below to view derivative relationships.",
@@ -253,13 +281,24 @@
     "plannedShare": "Planned",
     "publishedShare": "Published",
     "underrepresented": "Under target",
+    "colorTokenLabel": "Color token",
     "campaignsTitle": "Content Campaigns",
     "addCampaign": "New Campaign",
     "campaignNamePlaceholder": "e.g. Product Launch Q2",
+    "campaignStart": "Start",
+    "campaignEnd": "End",
+    "campaignTargetPosts": "Target posts",
     "goalsTitle": "Activity vs Outcome Goals",
     "goalActivityNote": "Controllable activity goal (what you publish)",
     "goalOutcomeNote": "Outcome milestone (depends on audience response, tracked manually)",
     "addGoal": "Add Goal",
+    "goalPlaceholder": "e.g. Publish 3 LinkedIn posts / week",
+    "goalKindLabel": "Goal kind",
+    "goalActivity": "Activity Goal",
+    "goalOutcome": "Outcome Milestone",
+    "goalTargetLabel": "Target",
+    "goalCurrentOutcomeLabel": "Current outcome",
+    "goalTargetBadge": "Target: {count}",
     "weeklyReviewTitle": "Weekly Retrospective Review",
     "saveReview": "Save Review",
     "reviewPrompts": {
@@ -287,11 +326,54 @@
     "importMerge": "Merge into workspaces",
     "importReplace": "Replace all workspaces",
     "storageTitle": "Local Storage Usage",
-    "storageNotice": "Data is saved in browser IndexedDB on this device. Clearing site storage removes local drafts and attachments unless exported."
+    "storageNotice": "Data is saved in browser IndexedDB on this device. Clearing site storage removes local drafts and attachments unless exported.",
+    "stats": {
+      "totalItems": "Total items",
+      "plannedDates": "Planned dates",
+      "confirmedPublished": "Confirmed published",
+      "withSnapshots": "With snapshots"
+    },
+    "snapshotPlaceholder": "e.g. 24h, 7d, 30d",
+    "metrics": {
+      "impressions": "Impressions",
+      "reach": "Reach",
+      "views": "Views",
+      "likesReactions": "Likes / Reactions",
+      "likes": "Likes",
+      "comments": "Comments",
+      "shares": "Shares / Reposts",
+      "saves": "Saves",
+      "clicks": "Clicks",
+      "followersGained": "Followers Gained",
+      "blankIfUnavailable": "Leave blank if unavailable",
+      "zeroOrBlank": "0 or blank",
+      "blankIfUnknown": "Blank if unknown"
+    },
+    "noSnapshots": "No snapshots logged yet. Add measurements above after publishing.",
+    "exports": {
+      "csvCalendar": "CSV Calendar",
+      "csvIdeas": "CSV Ideas",
+      "csvMetrics": "CSV Metrics",
+      "csvCampaigns": "CSV Campaigns",
+      "pdfCalendar": "PDF Calendar",
+      "pdfWeekly": "PDF Weekly Plan",
+      "pdfCampaigns": "PDF Campaigns",
+      "pdfPerformance": "PDF Performance",
+      "icsSnapshot": "ICS Calendar Snapshot",
+      "icsIncludeDeadlines": "Include production deadlines in .ics",
+      "jsonBackup": "Export JSON Backup"
+    },
+    "storageStats": "State {state} · Assets {assets} ({count} files)",
+    "importValidSummary": "Valid backup detected: {workspaces} workspaces, {items} content items, {ideas} ideas, {campaigns} campaigns.",
+    "importWorkspaceItems": "{count} items",
+    "importInvalidJson": "Invalid JSON file."
   },
   "editor": {
     "backLabel": "Back",
     "metaTitle": "Content Details",
+    "titlePlaceholder": "Content title...",
+    "titleLabel": "Content title",
+    "titleQuickPlaceholder": "e.g. Why we switched to local-first forms...",
     "writingTab": "Draft & Script",
     "checklistTab": "Checklist",
     "previewTab": "Platform Preview",
@@ -311,7 +393,26 @@
     "previewDisclaimer": "Approximation only. Actual social feeds vary by device width, font, and user locale.",
     "uploadAsset": "Attach image or file (stored locally in IndexedDB)",
     "addLinkAsset": "Add external asset / reference link",
-    "saveTemplate": "Save structure as custom template"
+    "saveTemplate": "Save structure as custom template",
+    "templateSuffix": "Template",
+    "recommendedChars": "(Recommended ~{count} chars)",
+    "secondsLabel": "Seconds",
+    "removeScene": "Remove scene",
+    "voiceOverLabel": "Voice-over",
+    "visualLabel": "Visual / B-roll",
+    "onScreenTextLabel": "On-screen text",
+    "researchNotesLabel": "Research Notes",
+    "researchNotesPlaceholder": "Supporting stats, anecdotes, or source takeaways...",
+    "visualNotesLabel": "Production & Visual Notes",
+    "visualNotesPlaceholder": "Slide typography, framing, props...",
+    "addTaskPlaceholder": "Add production task...",
+    "addTaskLabel": "Add task",
+    "feedFoldNote": "...more (feed fold ~{count} chars)",
+    "previewEmpty": "Start writing in Draft & Script to preview text.",
+    "linkTitleLabel": "Link title",
+    "linkTitlePlaceholder": "e.g. Figma cover mockup",
+    "externalUrlLabel": "External URL",
+    "snapshotDefaultName": "Snapshot"
   },
   "weeklyPlanner": {
     "title": "Weekly Planning Assistant",
@@ -359,6 +460,32 @@
     "yes": "Yes",
     "no": "No",
     "confirmDeleteTitle": "Confirm deletion",
-    "confirmDeleteDesc": "This permanently removes the selected record and any linked local assets from this device."
+    "confirmDeleteDesc": "This permanently removes the selected record and any linked local assets from this device.",
+    "loadingEditor": "Loading editor...",
+    "loadingView": "Loading workspace view...",
+    "copySuffix": "Copy",
+    "untitled": "Untitled",
+    "levels": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "urgent": "urgent"
+    },
+    "fields": {
+      "title": "Title",
+      "platform": "Platform",
+      "format": "Format",
+      "stage": "Stage",
+      "pillar": "Pillar",
+      "campaign": "Campaign",
+      "priority": "Priority",
+      "effort": "Effort",
+      "planned": "Planned",
+      "published": "Published",
+      "actions": "Actions",
+      "plannedTime": "Planned Time (HH:mm)",
+      "plannedTimePlaceholder": "e.g. 09:00",
+      "evergreen": "Evergreen content"
+    }
   }
 }

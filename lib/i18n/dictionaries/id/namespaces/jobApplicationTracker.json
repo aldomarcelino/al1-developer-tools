@@ -18,9 +18,11 @@
     "interviews": "Interview",
     "offers": "Offer",
     "attention": "Perlu perhatian",
-    "clearFilter": "Menampilkan hasil filter"
+    "clearFilter": "Menampilkan hasil filter",
+    "ariaLabel": "Statistik ringkasan"
   },
   "views": {
+    "ariaLabel": "Tampilan ruang kerja",
     "board": "Papan",
     "list": "Daftar",
     "calendar": "Kalender",
@@ -249,6 +251,11 @@
     "outcome": "Hasil / umpan balik",
     "markCompleted": "Selesai",
     "addScheduleEvent": "Jadwalkan interview / tes",
+    "eventTitlePlaceholder": "mis. Interview Teknis",
+    "sectionsAria": "Bagian detail lamaran",
+    "cardActionsAria": "Aksi kartu",
+    "selectAllAria": "Pilih semua",
+    "selectCompanyAria": "Pilih {company}",
     "addTaskPlaceholder": "Tambah tugas persiapan...",
     "addStarterTasks": "Tambah daftar persiapan awal",
     "starterTasks": [

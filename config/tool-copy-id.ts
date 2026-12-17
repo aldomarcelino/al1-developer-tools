@@ -255,7 +255,7 @@ export const indonesianTools: Record<
     name: "PDF ke Word",
     description:
       "Ubah PDF menjadi dokumen Word yang bisa diedit. Pilih cara menata halaman dan paragraf.",
-    highlights: ["PDF ke DOCX", "PDF ke DOC", "Atur tata letak"],
+    highlights: ["PDF ke DOCX", "PDF ke RTF", "Atur tata letak"],
   },
   "word-to-pdf": {
     name: "Word ke PDF",
@@ -790,6 +790,16 @@ export const indonesianTools: Record<
       "GET/POST/PUT/PATCH/DELETE",
       "Pretty JSON & Headers",
       "Impor cURL & Ekspor Fetch",
+    ],
+  },
+  "personal-journal-studio": {
+    name: "Studio Jurnal Pribadi",
+    description:
+      "Tulis refleksi harian, pantau suasana hati dengan Year in Pixels, gunakan templat terpandu, dan simpan jurnal lokal terenkripsi secara privat di browser.",
+    highlights: [
+      "Editor jurnal kaya fitur & 10+ templat",
+      "Kalender suasana hati & Year in Pixels",
+      "100% lokal di IndexedDB + brankas AES-GCM opsional",
     ],
   },
 };

@@ -3,12 +3,16 @@ import { encodeCanvas } from "../../lib/browser/image-codec.ts";
 import { inspectImage } from "../../lib/pdf/inspect-image.ts";
 import { validatePdfFile } from "../../lib/pdf/validate-file.ts";
 
-export const presets = {
-  light: { label: "Light · higher image quality", quality: 85, maxSide: Infinity },
-  balanced: { label: "Balanced · smaller images", quality: 72, maxSide: 1800 },
-  strong: { label: "Strong · lowest image quality", quality: 55, maxSide: 1200 },
+const presets = {
+  light: { quality: 85, maxSide: Infinity },
+  balanced: { quality: 72, maxSide: 1800 },
+  strong: { quality: 55, maxSide: 1200 },
 } as const;
 export type Preset = keyof typeof presets;
+export type CompressionProgress =
+  | { phase: "reading" }
+  | { phase: "images"; completed: number; total: number }
+  | { phase: "saving" };
 
 async function recompressJpeg(
   contents: Uint8Array,
@@ -50,22 +54,26 @@ async function recompressJpeg(
   }
 }
 
-export async function compressPdf(file: File, preset: Preset): Promise<Blob | null> {
+export async function compressPdf(
+  file: File,
+  preset: Preset,
+  onProgress?: (progress: CompressionProgress) => void
+): Promise<Blob | null> {
   const validation = validatePdfFile(file);
   if (!validation.valid) throw new Error(validation.error);
 
-  const { EncryptedPDFError, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } =
+  const { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } =
     await import("pdf-lib");
   const pdf = await PDFDocument.load(await file.arrayBuffer(), {
+    ignoreEncryption: true,
     updateMetadata: false,
     throwOnInvalidObject: true,
-  }).catch((error: unknown) => {
-    throw new Error(
-      error instanceof EncryptedPDFError
-        ? "Password-protected or encrypted PDFs are unsupported."
-        : "Could not read this PDF. Choose a valid PDF file."
-    );
+  }).catch(() => {
+    throw new Error("Could not read this PDF. Choose a valid PDF file.");
   });
+  if (pdf.isEncrypted) {
+    throw new Error("Password-protected or encrypted PDFs are unsupported.");
+  }
   const name = PDFName.of;
   const objects = pdf.context.enumerateIndirectObjects();
   const hasSignature = (dict: PdfDictionary) =>
@@ -82,15 +90,20 @@ export async function compressPdf(file: File, preset: Preset): Promise<Blob | nu
     throw new Error("This PDF is digitally signed. Compress an unsigned copy instead.");
   }
 
-  for (const [ref, object] of objects) {
-    if (!(object instanceof PDFRawStream)) continue;
+  const candidates = objects.flatMap(([ref, object]) => {
+    if (!(object instanceof PDFRawStream)) return [];
     const { dict } = object;
     const color = dict.lookup(name("ColorSpace"));
+    const filter = dict.lookup(name("Filter"));
+    const codec =
+      filter instanceof PDFArray && filter.size() === 1 ? filter.lookup(0) : filter;
+    const bits = dict.lookup(name("BitsPerComponent"));
     if (
       dict.lookup(name("Subtype")) !== name("Image") ||
-      dict.lookup(name("Filter")) !== name("DCTDecode") ||
+      codec !== name("DCTDecode") ||
       (color !== name("DeviceRGB") && color !== name("DeviceGray")) ||
-      dict.lookupMaybe(name("BitsPerComponent"), PDFNumber)?.asNumber() !== 8 ||
+      !(bits instanceof PDFNumber) ||
+      bits.asNumber() !== 8 ||
       [
         "Decode",
         "DecodeParms",
@@ -102,22 +115,27 @@ export async function compressPdf(file: File, preset: Preset): Promise<Blob | nu
         "SMaskInData",
       ].some((key) => dict.has(name(key)))
     )
-      continue;
+      return [];
 
     const width = dict.lookup(name("Width"));
     const height = dict.lookup(name("Height"));
-    if (!(width instanceof PDFNumber) || !(height instanceof PDFNumber)) continue;
+    if (!(width instanceof PDFNumber) || !(height instanceof PDFNumber)) return [];
 
+    return [{ ref, object, width: width.asNumber(), height: height.asNumber() }];
+  });
+
+  for (const [index, { ref, object, width, height }] of candidates.entries()) {
+    onProgress?.({ phase: "images", completed: index, total: candidates.length });
     // Keep unsupported or un-decodable images in their original form.
     const image = await recompressJpeg(
       object.contents,
-      width.asNumber(),
-      height.asNumber(),
+      width,
+      height,
       presets[preset]
     ).catch(() => null);
     if (!image) continue;
 
-    const replacement = dict.clone();
+    const replacement = object.dict.clone();
     replacement.set(name("ColorSpace"), name("DeviceRGB"));
     replacement.set(name("Width"), PDFNumber.of(image.width));
     replacement.set(name("Height"), PDFNumber.of(image.height));
@@ -125,6 +143,7 @@ export async function compressPdf(file: File, preset: Preset): Promise<Blob | nu
     pdf.context.assign(ref, PDFRawStream.of(replacement, image.bytes));
   }
 
+  onProgress?.({ phase: "saving" });
   const bytes = await pdf.save({ addDefaultPage: false, updateFieldAppearances: false });
   return bytes.byteLength < file.size
     ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" })

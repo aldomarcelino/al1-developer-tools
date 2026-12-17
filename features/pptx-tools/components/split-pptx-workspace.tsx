@@ -28,10 +28,7 @@ import {
   sanitizeOutputFilename,
   validatePptxFileMeta,
 } from "@/lib/pptx-engine/validation/input-validator";
-import {
-  inspectPptxInWorker,
-  splitPptxInWorker,
-} from "@/lib/pptx-engine/workers/client";
+import { inspectPptxInWorker, splitPptxInWorker } from "@/lib/pptx-engine/workers/client";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -166,7 +163,9 @@ export function SplitPptxWorkspace() {
 
   const toggleSlide = (idx: number) => {
     setSelectedSlides((prev) =>
-      prev.includes(idx) ? prev.filter((n) => n !== idx) : [...prev, idx].sort((a, b) => a - b)
+      prev.includes(idx)
+        ? prev.filter((n) => n !== idx)
+        : [...prev, idx].sort((a, b) => a - b)
     );
   };
 
@@ -196,7 +195,16 @@ export function SplitPptxWorkspace() {
     }
     if (mode === "every-n") return everyN >= 1;
     return inspection.slideCount > 0;
-  }, [inspection, buffer, processing, mode, selectedSlides, parsedRange, allowOverlap, everyN]);
+  }, [
+    inspection,
+    buffer,
+    processing,
+    mode,
+    selectedSlides,
+    parsedRange,
+    allowOverlap,
+    everyN,
+  ]);
 
   const handleProcess = async () => {
     if (!buffer || !inspection || !canProcess) return;
@@ -322,7 +330,7 @@ export function SplitPptxWorkspace() {
 
           <div className={styles.splitLayout}>
             {/* Left: Slide Organizer */}
-            <section className={styles.panel} aria-label="Slide Organizer">
+            <section className={styles.panel} aria-label={copy.split.slideOrganizerAria}>
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
                   <span className={`${styles.geoAccent} ${styles.accentOrange}`} />
@@ -361,7 +369,9 @@ export function SplitPptxWorkspace() {
                   <ActionButton
                     size="sm"
                     variant="secondary"
-                    onClick={() => setSelectedSlides(inspection.slides.map((s) => s.index))}
+                    onClick={() =>
+                      setSelectedSlides(inspection.slides.map((s) => s.index))
+                    }
                   >
                     {copy.split.selectAll}
                   </ActionButton>
@@ -523,7 +533,9 @@ export function SplitPptxWorkspace() {
                     value={rangeInput}
                     onChange={(e) => setRangeInput(e.target.value)}
                     placeholder={copy.split.rangePlaceholder}
-                    error={parsedRange.errors.length > 0 ? parsedRange.errors.join(" ") : null}
+                    error={
+                      parsedRange.errors.length > 0 ? parsedRange.errors.join(" ") : null
+                    }
                   />
 
                   {parsedRange.overlaps.length > 0 && (
@@ -644,7 +656,8 @@ export function SplitPptxWorkspace() {
                       variant="primary"
                       onClick={() => handleDownload(result.zipBlob!, result.zipFileName!)}
                     >
-                      <Archive size={16} /> {copy.downloadZip} ({formatBytes(result.zipBlob.size)})
+                      <Archive size={16} /> {copy.downloadZip} (
+                      {formatBytes(result.zipBlob.size)})
                     </ActionButton>
                   )}
 
@@ -669,7 +682,11 @@ export function SplitPptxWorkspace() {
                   </div>
 
                   <div className={styles.resultFooter}>
-                    <ActionButton size="sm" variant="secondary" onClick={handleRemoveFile}>
+                    <ActionButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={handleRemoveFile}
+                    >
                       {copy.startOver}
                     </ActionButton>
                     <Link href="/tools/merge-pptx" className={styles.crossLink}>

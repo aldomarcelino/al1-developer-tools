@@ -1,5 +1,6 @@
 {
-  "initialNotice": "Contoh perbandingan sudah dimuat. Klik 'Bandingkan' untuk melihat perbedaannya.",
+  "fullscreen": "Layar penuh",
+  "exitFullscreen": "Keluar dari layar penuh",
   "compareError": "Input ini tidak dapat dibandingkan.",
   "swappedNotice": "Teks awal dan teks revisi berhasil ditukar.",
   "modeSwitched": "Beralih ke mode perbandingan {m}.",

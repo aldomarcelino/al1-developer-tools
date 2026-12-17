@@ -66,7 +66,7 @@ export function OverviewStatsBar({
   ];
 
   return (
-    <section className={styles.statsGrid} aria-label="Overview statistics">
+    <section className={styles.statsGrid} aria-label={copy.stats.ariaLabel}>
       {cards.map((card) => {
         const isActive = activeFilter === card.key;
         return (

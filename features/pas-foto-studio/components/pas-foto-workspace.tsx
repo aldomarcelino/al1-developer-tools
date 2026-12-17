@@ -2,7 +2,7 @@
 
 import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, UserSquare2 } from "lucide-react";
+import { ChevronRight, RotateCcw, UserSquare2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -95,8 +95,7 @@ export function PasFotoWorkspace() {
     }
   };
 
-  const activePortrait =
-    portraits.find((p) => p.id === activeId) ?? portraits[0] ?? null;
+  const activePortrait = portraits.find((p) => p.id === activeId) ?? portraits[0] ?? null;
 
   const outputDims = useMemo(
     () => resolveOutputDimensions(presetId, customDim, dpi),
@@ -191,6 +190,38 @@ export function PasFotoWorkspace() {
             onFiles={(files) => void handleFiles(files)}
           />
           <div className={styles.stepper}>
+            <nav className={styles.stepList} aria-label={c.stepsAria}>
+              {(c.steps as [StudioStage, string][]).map(([stepKey, stepLabel], idx) => {
+                const isActive = stage === stepKey;
+                const isDone =
+                  (stage === "edit" && stepKey === "upload") ||
+                  (stage === "export" && (stepKey === "upload" || stepKey === "edit"));
+                return (
+                  <span
+                    key={stepKey}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                  >
+                    {idx > 0 && (
+                      <ChevronRight
+                        size={14}
+                        className={styles.stepSep}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      className={`${styles.stepBtn} ${
+                        isActive ? styles.stepBtnActive : isDone ? styles.stepBtnDone : ""
+                      }`}
+                      onClick={() => setStage(stepKey)}
+                    >
+                      {stepLabel}
+                    </button>
+                  </span>
+                );
+              })}
+            </nav>
             <ActionButton
               size="sm"
               variant="secondary"
@@ -208,6 +239,8 @@ export function PasFotoWorkspace() {
       {stage === "upload" && (
         <LandingStage
           fileInputRef={fileInputRef}
+          presetId={presetId}
+          onChangePreset={setPresetId}
           onFiles={(files) => void handleFiles(files)}
           onOpenCamera={() => setCameraOpen(true)}
           onTrySample={handleTrySample}
@@ -228,6 +261,7 @@ export function PasFotoWorkspace() {
           heightCm={outputDims.heightCm}
           printConfig={printConfig}
           onSelectPortrait={setActiveId}
+          onAddPhotos={() => fileInputRef.current?.click()}
           onChangeTool={setActiveTool}
           onChangePreset={setPresetId}
           onChangeCustomDim={setCustomDim}

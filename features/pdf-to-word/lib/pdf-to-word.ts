@@ -9,14 +9,17 @@ import {
 } from "docx";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { deflateSync } from "fflate";
+import { MAX_PDF_FILE_SIZE } from "@/lib/pdf/validate-file";
+import { recognizePdfPage, startOcr, type OcrLanguage } from "./pdf-word-ocr";
 
-export type WordOutputFormat = "docx" | "doc";
+export type WordOutputFormat = "docx" | "rtf";
 export type LayoutMode = "flow" | "exact";
 
 export interface PdfToWordOptions {
   format: WordOutputFormat;
   layout: LayoutMode;
   includeImages?: boolean;
+  ocr?: OcrLanguage;
 }
 
 export interface ExtractedTextRun {
@@ -51,6 +54,14 @@ export interface ExtractedImage {
   format: "png" | "jpeg";
 }
 
+interface PdfImageData {
+  width: number;
+  height: number;
+  kind?: number;
+  data?: Uint8Array | Uint8ClampedArray;
+  bitmap?: ImageBitmap;
+}
+
 export type PageElement =
   | { type: "paragraph"; paragraph: ExtractedParagraph; y: number }
   | { type: "image"; image: ExtractedImage; y: number };
@@ -70,10 +81,11 @@ export interface PdfExtractionResult {
   totalWords: number;
   totalCharacters: number;
   totalImages?: number;
+  ocr?: { recognized: number; empty: number; failed: number };
 }
 
 export interface ConversionProgress {
-  status: "idle" | "parsing" | "converting" | "done" | "error";
+  status: "idle" | "parsing" | "ocr" | "converting" | "done" | "error";
   message: string;
   percent: number;
   current: number;
@@ -81,22 +93,18 @@ export interface ConversionProgress {
 }
 
 export const PDF_WORD_LIMITS = {
-  maxFileSize: 50 * 1024 * 1024, // 50 MB
+  maxFileSize: MAX_PDF_FILE_SIZE,
   maxPages: 100,
   defaultFormat: "docx" as WordOutputFormat,
   defaultLayout: "flow" as LayoutMode,
   defaultIncludeImages: true,
 };
 
-export const FORMAT_OPTIONS = [
-  { value: "docx", label: "DOCX (Modern Word, Recommended)" },
-  { value: "doc", label: "DOC (Word 97-2004 Document)" },
-] as const;
-
-export const LAYOUT_OPTIONS = [
-  { value: "flow", label: "Flow Paragraphs (Continuous, Easy to Edit)" },
-  { value: "exact", label: "Exact Line Breaks (Preserve Visual Lines)" },
-] as const;
+export class PdfToWordError extends Error {
+  constructor(readonly code: "password" | "pageLimit" | "parseError") {
+    super(code);
+  }
+}
 
 /**
  * Dynamically loads pdfjs-dist on client side and configures the local worker.
@@ -118,32 +126,16 @@ export async function getPdfJs() {
 /**
  * Validates selected PDF file format and size limits.
  */
-export function validatePdfFile(file: File): { valid: boolean; error?: string } {
+export function validatePdfFile(
+  file: File
+): "invalidPdf" | "emptyPdf" | "largePdf" | null {
   const isPdfExtension = /\.pdf$/i.test(file.name);
-  const isPdfMime = file.type === "application/pdf" || file.type === "";
+  const isPdfMime = file.type === "application/pdf";
 
-  if (!isPdfExtension && !isPdfMime) {
-    return {
-      valid: false,
-      error: "Please select a valid PDF file (.pdf).",
-    };
-  }
-
-  if (file.size <= 0) {
-    return {
-      valid: false,
-      error: "The selected file is empty. Please choose a valid PDF.",
-    };
-  }
-
-  if (file.size > PDF_WORD_LIMITS.maxFileSize) {
-    return {
-      valid: false,
-      error: `File size exceeds the 50 MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB).`,
-    };
-  }
-
-  return { valid: true };
+  if (!isPdfExtension && !isPdfMime) return "invalidPdf";
+  if (file.size <= 0) return "emptyPdf";
+  if (file.size > PDF_WORD_LIMITS.maxFileSize) return "largePdf";
+  return null;
 }
 
 /**
@@ -158,14 +150,15 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * Cleans the base name and appends the selected Word extension (.docx or .doc).
+ * Cleans the base name and appends the selected output extension.
  */
 export function sanitizeWordFilename(
   originalName: string,
   format: WordOutputFormat
 ): string {
   const stripped = originalName.replace(/\.pdf$/i, "").trim();
-  const safeName = stripped.replace(/[^a-zA-Z0-9_\-. ]/g, "_") || "converted_document";
+  const safeName =
+    stripped.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_") || "converted_document";
   return `${safeName}.${format}`;
 }
 
@@ -539,11 +532,7 @@ export async function extractImagesFromPage(
         if (Array.isArray(args) && args.length >= 6) {
           ctm = multiplyMatrices(ctm, args as number[]);
         }
-      } else if (
-        fn === OPS.paintImageXObject ||
-        fn === OPS.paintImageMaskXObject ||
-        fn === OPS.paintInlineImageXObject
-      ) {
+      } else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
         const bounds = computeImageBounds(ctm);
 
         // Filter out zero-sized or invisible frames
@@ -557,15 +546,15 @@ export async function extractImagesFromPage(
         }
         seenBounds.add(boundKey);
 
-        let imgObj: any = null;
+        let imgObj: PdfImageData | null = null;
         try {
           if (fn === OPS.paintInlineImageXObject) {
             imgObj = args[0];
-          } else {
-            const imgName = String(args[0]);
+          } else if (typeof args[0] === "string") {
+            const imgName = args[0];
             const container = imgName.startsWith("g_") ? page.commonObjs : page.objs;
-            imgObj = await new Promise((resolve) => {
-              container.get(imgName, (res: any) => resolve(res));
+            imgObj = await new Promise<PdfImageData | null>((resolve) => {
+              container.get(imgName, resolve);
             });
           }
         } catch {
@@ -580,15 +569,15 @@ export async function extractImagesFromPage(
         let dataUrl: string | undefined;
 
         // In browser: check if bitmap or canvas can be used
-        const hasBitmap =
-          imgObj.bitmap ||
-          (typeof ImageBitmap !== "undefined" && imgObj instanceof ImageBitmap);
-        if (hasBitmap && typeof document !== "undefined") {
+        const bitmap =
+          typeof ImageBitmap !== "undefined" && imgObj instanceof ImageBitmap
+            ? imgObj
+            : imgObj.bitmap;
+        if (bitmap && typeof document !== "undefined") {
+          const canvas = document.createElement("canvas");
           try {
-            const bitmap = imgObj.bitmap || imgObj;
             width = bitmap.width;
             height = bitmap.height;
-            const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext("2d");
@@ -605,6 +594,8 @@ export async function extractImagesFromPage(
             }
           } catch {
             pngBytes = null;
+          } finally {
+            canvas.width = canvas.height = 0;
           }
         }
 
@@ -692,15 +683,33 @@ export async function extractImagesFromPage(
   return images;
 }
 
+function recognizeParagraphs(text: string, pageNumber: number, layout: LayoutMode) {
+  const separator = layout === "exact" ? /\n/ : /\n(?:[ \t]*\n)+/;
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(separator)
+    .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((line): ExtractedParagraph => ({
+      text: line,
+      pageNumber,
+      isHeading: false,
+      runs: [{ text: line, bold: false, italic: false, fontSize: 11 }],
+    }));
+}
+
 /**
  * Extracts all text, images, and layout structure from a loaded PDFDocumentProxy.
  */
 export async function extractTextFromPdf(
   pdfDoc: PDFDocumentProxy,
   options: PdfToWordOptions,
-  onProgress?: (progress: ConversionProgress) => void
+  onProgress?: (progress: ConversionProgress) => void,
+  signal?: AbortSignal
 ): Promise<PdfExtractionResult> {
-  const totalPages = Math.min(pdfDoc.numPages, PDF_WORD_LIMITS.maxPages);
+  const totalPages = pdfDoc.numPages;
+  if (totalPages > PDF_WORD_LIMITS.maxPages) throw new PdfToWordError("pageLimit");
+  if (totalPages === 0) throw new PdfToWordError("parseError");
   const pages: ExtractedPage[] = [];
 
   let totalParagraphs = 0;
@@ -709,119 +718,160 @@ export async function extractTextFromPdf(
   let totalImages = 0;
 
   const includeImages = options.includeImages !== false;
+  const ocr = { recognized: 0, empty: 0, failed: 0 };
+  let ocrWorker: Awaited<ReturnType<typeof startOcr>> | undefined;
+  let reportOcr: (progress: number) => void = () => {};
 
-  for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-    const percent = Math.round((pageNum / totalPages) * 70);
-    onProgress?.({
-      status: "parsing",
-      message: `Extracting page ${pageNum} of ${totalPages} (text & images)...`,
-      percent,
-      current: pageNum,
-      total: totalPages,
-    });
+  try {
+    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+      signal?.throwIfAborted();
+      const percent = Math.round(((pageNum - 1) / totalPages) * 100);
+      onProgress?.({
+        status: "parsing",
+        message: `Extracting page ${pageNum} of ${totalPages} (text & images)...`,
+        percent,
+        current: pageNum,
+        total: totalPages,
+      });
 
-    const page = await pdfDoc.getPage(pageNum);
-    const textContent = await page.getTextContent();
+      const page = await pdfDoc.getPage(pageNum);
+      const textContent = await page.getTextContent();
 
-    const rawItems: RawTextItem[] = [];
-    for (const item of textContent.items) {
-      if ("str" in item && typeof item.str === "string" && item.str.trim().length > 0) {
-        const tx = item.transform[4] || 0;
-        const ty = item.transform[5] || 0;
-        const fontSize =
-          Math.hypot(item.transform[0], item.transform[1]) || item.height || 11;
+      const rawItems: RawTextItem[] = [];
+      for (const item of textContent.items) {
+        if ("str" in item && typeof item.str === "string" && item.str.trim().length > 0) {
+          const tx = item.transform[4] || 0;
+          const ty = item.transform[5] || 0;
+          const fontSize =
+            Math.hypot(item.transform[0], item.transform[1]) || item.height || 11;
 
-        rawItems.push({
-          str: item.str,
-          x: tx,
-          y: ty,
-          width: item.width || 0,
-          height: item.height || fontSize,
-          fontName: item.fontName || "",
-          fontSize,
-        });
-      }
-    }
-
-    const paragraphs = processPageTextItems(rawItems, pageNum, options.layout);
-    const pageText = paragraphs.map((p) => p.text).join("\n\n");
-
-    let images: ExtractedImage[] = [];
-    if (includeImages) {
-      images = await extractImagesFromPage(page, pageNum);
-
-      // Scanned page fallback: if page has 0 text items and 0 images, render page to canvas
-      if (
-        paragraphs.length === 0 &&
-        images.length === 0 &&
-        typeof document !== "undefined"
-      ) {
-        try {
-          const viewport = page.getViewport({ scale: 1.5 });
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-            const dataUrl = canvas.toDataURL("image/png");
-            const base64 = dataUrl.split(",")[1];
-            if (base64) {
-              const binary = atob(base64);
-              const bytes = new Uint8Array(binary.length);
-              for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
-
-              images.push({
-                id: `p${pageNum}_scanned`,
-                pageNumber: pageNum,
-                x: 0,
-                y: 0,
-                topY: viewport.height,
-                width: viewport.width / 1.5,
-                height: viewport.height / 1.5,
-                naturalWidth: viewport.width,
-                naturalHeight: viewport.height,
-                data: bytes,
-                dataUrl,
-                format: "png",
-              });
-            }
-          }
-        } catch {
-          // Ignore render fallback failure
+          rawItems.push({
+            str: item.str,
+            x: tx,
+            y: ty,
+            width: item.width || 0,
+            height: item.height || fontSize,
+            fontName: item.fontName || "",
+            fontSize,
+          });
         }
       }
+
+      let paragraphs = processPageTextItems(rawItems, pageNum, options.layout);
+      const imageOnly = paragraphs.length === 0;
+      if (imageOnly && options.ocr) {
+        if (ocr.failed) {
+          ocr.failed++;
+        } else {
+          reportOcr = (progress) =>
+            onProgress?.({
+              status: "ocr",
+              message: `Recognizing text on page ${pageNum} of ${totalPages}...`,
+              percent: Math.round(((pageNum - 1 + progress) / totalPages) * 100),
+              current: pageNum,
+              total: totalPages,
+            });
+          reportOcr(0);
+          try {
+            ocrWorker ??= await startOcr(
+              options.ocr,
+              (progress) => reportOcr(progress),
+              signal
+            );
+            const recognized = await recognizePdfPage(ocrWorker, page, signal);
+            paragraphs = recognizeParagraphs(recognized, pageNum, options.layout);
+            if (paragraphs.length) ocr.recognized++;
+            else ocr.empty++;
+          } catch {
+            signal?.throwIfAborted();
+            ocr.failed++;
+          }
+        }
+      }
+      const pageText = paragraphs.map((p) => p.text).join("\n\n");
+
+      let images: ExtractedImage[] = [];
+      if (includeImages && (!imageOnly || paragraphs.length === 0)) {
+        images = await extractImagesFromPage(page, pageNum);
+
+        // Scanned page fallback: if page has 0 text items and 0 images, render page to canvas
+        if (
+          paragraphs.length === 0 &&
+          images.length === 0 &&
+          typeof document !== "undefined"
+        ) {
+          const canvas = document.createElement("canvas");
+          try {
+            const viewport = page.getViewport({ scale: 1.5 });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+              const dataUrl = canvas.toDataURL("image/png");
+              const base64 = dataUrl.split(",")[1];
+              if (base64) {
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
+
+                images.push({
+                  id: `p${pageNum}_scanned`,
+                  pageNumber: pageNum,
+                  x: 0,
+                  y: 0,
+                  topY: viewport.height,
+                  width: viewport.width / 1.5,
+                  height: viewport.height / 1.5,
+                  naturalWidth: viewport.width,
+                  naturalHeight: viewport.height,
+                  data: bytes,
+                  dataUrl,
+                  format: "png",
+                });
+              }
+            }
+          } catch {
+            // Ignore render fallback failure
+          } finally {
+            canvas.width = canvas.height = 0;
+          }
+        }
+      }
+
+      // Build unified elements sorted by Y descending (top to bottom of page)
+      const elements: PageElement[] = [
+        ...paragraphs.map((p) => ({
+          type: "paragraph" as const,
+          paragraph: p,
+          y: p.y ?? 0,
+        })),
+        ...images.map((img) => ({
+          type: "image" as const,
+          image: img,
+          y: img.topY,
+        })),
+      ];
+      elements.sort((a, b) => b.y - a.y);
+
+      for (const p of paragraphs) {
+        totalParagraphs += 1;
+        totalCharacters += p.text.length;
+        totalWords += p.text.split(/\s+/).filter(Boolean).length;
+      }
+      totalImages += images.length;
+
+      pages.push({
+        pageNumber: pageNum,
+        paragraphs,
+        images,
+        elements,
+        text: pageText,
+      });
+      page.cleanup();
     }
-
-    // Build unified elements sorted by Y descending (top to bottom of page)
-    const elements: PageElement[] = [
-      ...paragraphs.map((p) => ({
-        type: "paragraph" as const,
-        paragraph: p,
-        y: p.y ?? 0,
-      })),
-      ...images.map((img) => ({
-        type: "image" as const,
-        image: img,
-        y: img.topY,
-      })),
-    ];
-    elements.sort((a, b) => b.y - a.y);
-
-    for (const p of paragraphs) {
-      totalParagraphs += 1;
-      totalCharacters += p.text.length;
-      totalWords += p.text.split(/\s+/).filter(Boolean).length;
-    }
-    totalImages += images.length;
-
-    pages.push({
-      pageNumber: pageNum,
-      paragraphs,
-      images,
-      elements,
-      text: pageText,
-    });
+  } finally {
+    await ocrWorker?.terminate().catch(() => {});
   }
 
   return {
@@ -831,7 +881,37 @@ export async function extractTextFromPdf(
     totalWords,
     totalCharacters,
     totalImages,
+    ocr: options.ocr ? ocr : undefined,
   };
+}
+
+export async function readPdfForWord(
+  buffer: ArrayBuffer,
+  options: PdfToWordOptions,
+  onProgress?: (progress: ConversionProgress) => void,
+  signal?: AbortSignal
+) {
+  const pdfjs = await getPdfJs();
+  signal?.throwIfAborted();
+  const task = pdfjs.getDocument({ data: buffer });
+  try {
+    const pdf = await task.promise;
+    return await extractTextFromPdf(pdf, options, onProgress, signal);
+  } catch (error) {
+    signal?.throwIfAborted();
+    if (error instanceof PdfToWordError) throw error;
+    if (error instanceof pdfjs.PasswordException) throw new PdfToWordError("password");
+    throw new PdfToWordError("parseError");
+  } finally {
+    await task.destroy().catch(() => {});
+  }
+}
+
+function fitWordImage(image: ExtractedImage) {
+  const width = image.width || image.naturalWidth;
+  const height = image.height || image.naturalHeight;
+  const scale = Math.min(1, 450 / width, 650 / height);
+  return { width: width * scale, height: height * scale };
 }
 
 /**
@@ -847,16 +927,6 @@ export async function generateDocxBlob(
   for (let pageIdx = 0; pageIdx < extraction.pages.length; pageIdx++) {
     const page = extraction.pages[pageIdx];
 
-    // Page break before subsequent pages
-    if (pageIdx > 0) {
-      docChildren.push(
-        new Paragraph({
-          pageBreakBefore: true,
-          children: [],
-        })
-      );
-    }
-
     const elements =
       page.elements && page.elements.length > 0
         ? page.elements
@@ -866,7 +936,12 @@ export async function generateDocxBlob(
             y: p.y ?? 0,
           }));
 
-    for (const elem of elements) {
+    if (!elements.length) {
+      docChildren.push(new Paragraph({ pageBreakBefore: pageIdx > 0 }));
+    }
+
+    for (const [index, elem] of elements.entries()) {
+      const pageBreakBefore = pageIdx > 0 && index === 0;
       if (elem.type === "paragraph") {
         const p = elem.paragraph;
         if (p.isHeading && p.headingLevel) {
@@ -877,6 +952,7 @@ export async function generateDocxBlob(
 
           docChildren.push(
             new Paragraph({
+              pageBreakBefore,
               text: p.text,
               heading: docHeading,
               spacing: {
@@ -898,6 +974,7 @@ export async function generateDocxBlob(
 
           docChildren.push(
             new Paragraph({
+              pageBreakBefore,
               children: textRuns.length ? textRuns : [new TextRun(p.text)],
               spacing: {
                 after: 120,
@@ -909,27 +986,19 @@ export async function generateDocxBlob(
       } else if (elem.type === "image" && includeImages) {
         const img = elem.image;
         if (img.data && img.data.length > 0) {
-          const maxPtWidth = 520;
-          const displayWidth = img.width > 0 ? img.width : 400;
-          const displayHeight = img.height > 0 ? img.height : 300;
-          const scale = displayWidth > maxPtWidth ? maxPtWidth / displayWidth : 1;
-          const targetPtWidth = displayWidth * scale;
-          const targetPtHeight = displayHeight * scale;
-
-          // Convert PDF points (1/72 in) to docx pixel units (1/96 in)
-          const pxWidth = Math.max(32, Math.round(targetPtWidth * (96 / 72)));
-          const pxHeight = Math.max(32, Math.round(targetPtHeight * (96 / 72)));
+          const size = fitWordImage(img);
 
           docChildren.push(
             new Paragraph({
+              pageBreakBefore,
               children: [
                 new ImageRun({
                   data: img.data,
                   transformation: {
-                    width: pxWidth,
-                    height: pxHeight,
+                    width: Math.max(1, Math.round(size.width * (96 / 72))),
+                    height: Math.max(1, Math.round(size.height * (96 / 72))),
                   },
-                  type: "png",
+                  type: img.format === "jpeg" ? "jpg" : "png",
                 }),
               ],
               alignment: AlignmentType.CENTER,
@@ -966,9 +1035,9 @@ export async function generateDocxBlob(
 }
 
 /**
- * Generates an RTF/DOC formatted Blob compatible with Word 97-2004 (.doc).
+ * Generates an RTF document that Word can open.
  */
-export function generateDocBlob(
+export function generateRtfBlob(
   extraction: PdfExtractionResult,
   options: PdfToWordOptions
 ): Blob {
@@ -979,7 +1048,7 @@ export function generateDocBlob(
       .replace(/}/g, "\\}")
       .replace(/[^\x00-\x7F]/g, (char) => {
         const code = char.charCodeAt(0);
-        return `\\u${code}?`;
+        return `\\u${code >= 0x8000 ? code - 0x10000 : code}?`;
       });
   }
 
@@ -989,6 +1058,7 @@ export function generateDocBlob(
     "{\\rtf1\\ansi\\ansicpg1252\\deff0\\nouicompat\\deflang1033",
     "{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}{\\f1\\fnil\\fcharset0 Calibri-Bold;}{\\f2\\fnil\\fcharset0 Calibri-Italic;}}",
     "{\\colortbl ;\\red14\\green54\\blue60;\\red35\\green37\\blue39;}",
+    "\\paperw11906\\paperh16838\\margl1440\\margr1440\\margt1440\\margb1440",
     "\\viewkind4\\uc1\\pard\\sa120\\sl276\\slmult1\\f0\\fs22 ",
   ];
 
@@ -1041,21 +1111,17 @@ export function generateDocBlob(
       } else if (elem.type === "image" && includeImages) {
         const img = elem.image;
         if (img.data && img.data.length > 0) {
-          const maxPtWidth = 520;
-          const displayWidth = img.width > 0 ? img.width : 400;
-          const displayHeight = img.height > 0 ? img.height : 300;
-          const scale = displayWidth > maxPtWidth ? maxPtWidth / displayWidth : 1;
-          const targetPtWidth = displayWidth * scale;
-          const targetPtHeight = displayHeight * scale;
-          const twipsWidth = Math.round(targetPtWidth * 20);
-          const twipsHeight = Math.round(targetPtHeight * 20);
+          const size = fitWordImage(img);
+          const twipsWidth = Math.round(size.width * 20);
+          const twipsHeight = Math.round(size.height * 20);
+          const blip = img.format === "jpeg" ? "jpegblip" : "pngblip";
 
           let hex = "";
           for (let i = 0; i < img.data.length; i++) {
             hex += img.data[i].toString(16).padStart(2, "0");
           }
           rtfParts.push(
-            `\\pard\\qc\\sa140 {\\pict\\pngblip\\picw${img.naturalWidth || Math.round(displayWidth)}\\pich${img.naturalHeight || Math.round(displayHeight)}\\picwgoal${twipsWidth}\\pichgoal${twipsHeight}\n${hex}\n}\\par\\pard\\sa120 `
+            `\\pard\\qc\\sa140 {\\pict\\${blip}\\picw${img.naturalWidth}\\pich${img.naturalHeight}\\picwgoal${twipsWidth}\\pichgoal${twipsHeight}\n${hex}\n}\\par\\pard\\sa120 `
           );
         }
       }
@@ -1065,11 +1131,11 @@ export function generateDocBlob(
   rtfParts.push("}");
 
   const rtfContent = rtfParts.join("");
-  return new Blob([rtfContent], { type: "application/msword" });
+  return new Blob([rtfContent], { type: "application/rtf" });
 }
 
 /**
- * High-level orchestrator: converts a PDF ArrayBuffer to a Word (.docx or .doc) Blob.
+ * High-level orchestrator: converts a PDF ArrayBuffer to a DOCX or RTF Blob.
  */
 export async function convertPdfToWord(
   arrayBuffer: ArrayBuffer,
@@ -1084,18 +1150,7 @@ export async function convertPdfToWord(
     total: 0,
   });
 
-  const pdfjs = await getPdfJs();
-  const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
-
-  onProgress?.({
-    status: "parsing",
-    message: `Reading document with ${pdfDoc.numPages} page(s)...`,
-    percent: 15,
-    current: 0,
-    total: pdfDoc.numPages,
-  });
-
-  const extraction = await extractTextFromPdf(pdfDoc, options, onProgress);
+  const extraction = await readPdfForWord(arrayBuffer, options, onProgress);
 
   onProgress?.({
     status: "converting",
@@ -1109,7 +1164,7 @@ export async function convertPdfToWord(
   if (options.format === "docx") {
     blob = await generateDocxBlob(extraction, options);
   } else {
-    blob = generateDocBlob(extraction, options);
+    blob = generateRtfBlob(extraction, options);
   }
 
   onProgress?.({

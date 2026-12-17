@@ -275,13 +275,13 @@ export function LibraryTab({
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Platform</th>
-                <th>Pillar</th>
-                <th>Stage</th>
-                <th>Planned</th>
-                <th>Published</th>
-                <th>Actions</th>
+                <th>{dict.common.fields.title}</th>
+                <th>{dict.common.fields.platform}</th>
+                <th>{dict.common.fields.pillar}</th>
+                <th>{dict.common.fields.stage}</th>
+                <th>{dict.common.fields.planned}</th>
+                <th>{dict.common.fields.published}</th>
+                <th>{dict.common.fields.actions}</th>
               </tr>
             </thead>
             <tbody>
@@ -308,14 +308,14 @@ export function LibraryTab({
                             textAlign: "left",
                           }}
                         >
-                          {item.title || "Untitled"}
+                          {item.title || dict.common.untitled}
                         </button>
                         {item.evergreen && (
                           <span
                             className={`${styles.badge} ${styles.tone_green}`}
                             style={{ marginLeft: "6px" }}
                           >
-                            Evergreen
+                            {dict.library.evergreenBadge}
                           </span>
                         )}
                       </td>
@@ -335,8 +335,8 @@ export function LibraryTab({
                               size="sm"
                               variant="secondary"
                               iconOnly
-                              aria-label="Refresh evergreen"
-                              tooltip="Duplicate & Refresh Evergreen"
+                              aria-label={dict.library.refreshEvergreen}
+                              tooltip={dict.library.refreshEvergreenTooltip}
                               onClick={() => onDuplicateContent(item.id, true)}
                             >
                               <RefreshCw size={14} aria-hidden="true" />
@@ -346,7 +346,7 @@ export function LibraryTab({
                             size="sm"
                             variant="ghost"
                             iconOnly
-                            aria-label="Repurpose"
+                            aria-label={dict.library.repurposeAction}
                             onClick={() => {
                               setSelectedSourceId(item.id);
                               setView("repurpose");
@@ -578,7 +578,7 @@ export function LibraryTab({
             <h3 className={styles.sectionTitle}>{dict.library.repurpose.promptTitle}</h3>
             <Alert variant="info">{dict.library.repurpose.promptNote}</Alert>
             <CustomSelect
-              label="Target format platform"
+              label={dict.library.repurpose.targetPlatformLabel}
               layout="stacked"
               variant="compact"
               value={promptPlatform}

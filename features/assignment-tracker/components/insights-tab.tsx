@@ -119,21 +119,21 @@ export function InsightsTab({
       <div className={styles.statsStrip}>
         <div className={styles.statCell}>
           <span className={styles.statValue}>{report.completedCount}</span>
-          <span className={styles.statLabel}>Submitted / Graded</span>
+          <span className={styles.statLabel}>{dict.insights.stats.submittedGraded}</span>
         </div>
         <div className={styles.statCell}>
           <span className={styles.statValue}>{report.submittedOnTimeCount}</span>
-          <span className={styles.statLabel}>Submitted On Time</span>
+          <span className={styles.statLabel}>{dict.insights.stats.submittedOnTime}</span>
         </div>
         <div className={styles.statCell}>
           <span className={styles.statValue}>{report.submittedLateCount}</span>
-          <span className={styles.statLabel}>Submitted Late</span>
+          <span className={styles.statLabel}>{dict.insights.stats.submittedLate}</span>
         </div>
         <div className={styles.statCell}>
           <span className={styles.statValue}>
             {(report.totalTrackedMinutes / 60).toFixed(1)}h
           </span>
-          <span className={styles.statLabel}>Tracked Study Time</span>
+          <span className={styles.statLabel}>{dict.insights.stats.trackedStudyTime}</span>
         </div>
       </div>
 
@@ -161,7 +161,7 @@ export function InsightsTab({
           >
             <div className={styles.sectionHeader}>
               <h3 className={styles.sectionTitle}>
-                <Bell size={15} aria-hidden="true" /> In-App Reminders
+                <Bell size={15} aria-hidden="true" /> {dict.insights.remindersTitle}
               </h3>
               {"Notification" in (typeof window !== "undefined" ? window : {}) && (
                 <ActionButton
@@ -174,19 +174,19 @@ export function InsightsTab({
                     });
                   }}
                 >
-                  Enable Browser Notifications
+                  {dict.insights.enableNotifications}
                 </ActionButton>
               )}
             </div>
             <div className={styles.pillToggleGroup}>
               {(
                 [
-                  ["due7d", "7 days"],
-                  ["due3d", "3 days"],
-                  ["due1d", "Tomorrow"],
-                  ["due2h", "2 hours"],
-                  ["overdue", "Overdue"],
-                  ["readyNotSubmitted", "Ready unsubmitted"],
+                  ["due7d", dict.insights.reminderWindows.due7d],
+                  ["due3d", dict.insights.reminderWindows.due3d],
+                  ["due1d", dict.insights.reminderWindows.due1d],
+                  ["due2h", dict.insights.reminderWindows.due2h],
+                  ["overdue", dict.insights.reminderWindows.overdue],
+                  ["readyNotSubmitted", dict.insights.reminderWindows.readyNotSubmitted],
                 ] as const
               ).map(([key, label]) => (
                 <label
@@ -218,9 +218,11 @@ export function InsightsTab({
                 {dict.insights.weeklyReviewTitle} ({weekStart})
               </h3>
               <p className={styles.sectionSub}>
-                Done: {weeklyStats.completedCount} ({weeklyStats.onTimeCount} on time) ·
-                Study: {(weeklyStats.actualStudyMinutes / 60).toFixed(1)}h · Next week
-                due: {weeklyStats.nextWeekDueCount}
+                {dict.insights.weeklySummary
+                  .replace("{done}", String(weeklyStats.completedCount))
+                  .replace("{onTime}", String(weeklyStats.onTimeCount))
+                  .replace("{hours}", (weeklyStats.actualStudyMinutes / 60).toFixed(1))
+                  .replace("{nextWeek}", String(weeklyStats.nextWeekDueCount))}
               </p>
             </div>
             <ActionButton
@@ -238,19 +240,19 @@ export function InsightsTab({
           </div>
 
           <TextAreaField
-            label="What went well this week?"
+            label={dict.insights.reviewPrompts.wentWell}
             value={reviewForm.wentWell}
             rows={2}
             onChange={(e) => setReviewForm((p) => ({ ...p, wentWell: e.target.value }))}
           />
           <TextAreaField
-            label="Which assignments took longer than expected?"
+            label={dict.insights.reviewPrompts.tookLonger}
             value={reviewForm.tookLonger}
             rows={2}
             onChange={(e) => setReviewForm((p) => ({ ...p, tookLonger: e.target.value }))}
           />
           <TextAreaField
-            label="What should be prioritized next week?"
+            label={dict.insights.reviewPrompts.prioritizeNext}
             value={reviewForm.prioritizeNext}
             rows={2}
             onChange={(e) =>
@@ -277,7 +279,8 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Assignments
+            <Download size={14} aria-hidden="true" />{" "}
+            {dict.insights.exports.csvAssignments}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -291,7 +294,8 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Submissions
+            <Download size={14} aria-hidden="true" />{" "}
+            {dict.insights.exports.csvSubmissions}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -305,7 +309,7 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Study Logs
+            <Download size={14} aria-hidden="true" /> {dict.insights.exports.csvStudyLogs}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -319,7 +323,7 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> CSV Grades
+            <Download size={14} aria-hidden="true" /> {dict.insights.exports.csvGrades}
           </ActionButton>
         </div>
 
@@ -330,7 +334,7 @@ export function InsightsTab({
             disabled={busyPdf}
             onClick={() => handlePdf("overview")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Overview
+            <FileText size={14} aria-hidden="true" /> {dict.insights.exports.pdfOverview}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -338,7 +342,7 @@ export function InsightsTab({
             disabled={busyPdf}
             onClick={() => handlePdf("deadlines")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Deadlines
+            <FileText size={14} aria-hidden="true" /> {dict.insights.exports.pdfDeadlines}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -346,7 +350,7 @@ export function InsightsTab({
             disabled={busyPdf}
             onClick={() => handlePdf("study_plan")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Study Plan
+            <FileText size={14} aria-hidden="true" /> {dict.insights.exports.pdfStudyPlan}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -354,7 +358,7 @@ export function InsightsTab({
             disabled={busyPdf}
             onClick={() => handlePdf("grades")}
           >
-            <FileText size={14} aria-hidden="true" /> PDF Grades
+            <FileText size={14} aria-hidden="true" /> {dict.insights.exports.pdfGrades}
           </ActionButton>
         </div>
 
@@ -376,7 +380,7 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> ICS Calendar Snapshot
+            <Download size={14} aria-hidden="true" /> {dict.insights.exports.icsSnapshot}
           </ActionButton>
           <label
             style={{
@@ -391,7 +395,7 @@ export function InsightsTab({
               checked={icsIncludeBlocks}
               onChange={(e) => setIcsIncludeBlocks(e.target.checked)}
             />
-            <span>Include planned study sessions</span>
+            <span>{dict.insights.exports.icsIncludeBlocks}</span>
           </label>
         </div>
         <p className={styles.sectionSub}>{dict.insights.icsNote}</p>
@@ -420,7 +424,7 @@ export function InsightsTab({
               )
             }
           >
-            <Download size={14} aria-hidden="true" /> Export JSON Backup
+            <Download size={14} aria-hidden="true" /> {dict.insights.exports.jsonBackup}
           </ActionButton>
           <ActionButton
             size="sm"
@@ -448,8 +452,9 @@ export function InsightsTab({
           />
           {storageStats && (
             <span className={styles.statusBadge}>
-              Local storage: {Math.round(storageStats.stateBytes / 1024)} KB ·{" "}
-              {storageStats.assetCount} attachments
+              {dict.insights.storageSummary
+                .replace("{kb}", String(Math.round(storageStats.stateBytes / 1024)))
+                .replace("{count}", String(storageStats.assetCount))}
             </span>
           )}
         </div>
@@ -458,7 +463,7 @@ export function InsightsTab({
       <ModalDialog
         open={Boolean(importPreview)}
         onClose={() => setImportPreview(null)}
-        title="Import Assignment Backup Preview"
+        title={dict.insights.importModalTitle}
         maxWidth={480}
         footer={
           importPreview?.valid ? (
@@ -473,7 +478,7 @@ export function InsightsTab({
                   setImportPreview(null);
                 }}
               >
-                Merge
+                {dict.insights.importMerge}
               </ActionButton>
               <ActionButton
                 variant="primary"
@@ -482,7 +487,7 @@ export function InsightsTab({
                   setImportPreview(null);
                 }}
               >
-                Replace All
+                {dict.insights.importReplace}
               </ActionButton>
             </>
           ) : (
@@ -495,14 +500,20 @@ export function InsightsTab({
         {importPreview &&
           (importPreview.valid ? (
             <Alert variant="success">
-              Detected {importPreview.workspaces.length} workspace(s),{" "}
-              {importPreview.assignmentCount} assignments, {importPreview.subjectCount}{" "}
-              subjects.
+              {dict.insights.importValidSummary
+                .replace("{workspaces}", String(importPreview.workspaces.length))
+                .replace("{assignments}", String(importPreview.assignmentCount))
+                .replace("{subjects}", String(importPreview.subjectCount))}
               {importPreview.duplicateIdsCount > 0 &&
-                ` (${importPreview.duplicateIdsCount} matching existing IDs will be assigned fresh IDs on merge.)`}
+                dict.insights.importDuplicateNote.replace(
+                  "{count}",
+                  String(importPreview.duplicateIdsCount)
+                )}
             </Alert>
           ) : (
-            <Alert variant="error">{importPreview.error ?? "Invalid backup JSON."}</Alert>
+            <Alert variant="error">
+              {importPreview.error ?? dict.insights.importInvalidJson}
+            </Alert>
           ))}
       </ModalDialog>
     </div>

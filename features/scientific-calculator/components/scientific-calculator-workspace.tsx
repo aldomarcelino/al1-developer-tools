@@ -315,10 +315,7 @@ export function ScientificCalculatorWorkspace() {
       setMemory(nextMem);
       showSnackbar(c.memAdded.replace("{m}", String(nextMem)));
     } catch (err) {
-      showSnackbar(
-        err instanceof Error ? err.message : c.memAddError,
-        "error"
-      );
+      showSnackbar(err instanceof Error ? err.message : c.memAddError, "error");
     }
   }, [expression, ans, angleUnit, memory, showSnackbar, c]);
 
@@ -330,10 +327,7 @@ export function ScientificCalculatorWorkspace() {
       setMemory(nextMem);
       showSnackbar(c.memSubtracted.replace("{m}", String(nextMem)));
     } catch (err) {
-      showSnackbar(
-        err instanceof Error ? err.message : c.memSubError,
-        "error"
-      );
+      showSnackbar(err instanceof Error ? err.message : c.memSubError, "error");
     }
   }, [expression, ans, angleUnit, memory, showSnackbar, c]);
 
@@ -451,7 +445,11 @@ export function ScientificCalculatorWorkspace() {
         allowInputFocusRef.current = true;
       }}
     >
-      <ToolHeader toolSlug="scientific-calculator" title="Scientific Calculator" icon={<Calculator size={24} />} />
+      <ToolHeader
+        toolSlug="scientific-calculator"
+        title="Scientific Calculator"
+        icon={<Calculator size={24} />}
+      />
 
       <div
         className={`${styles.container} ${
@@ -482,7 +480,10 @@ export function ScientificCalculatorWorkspace() {
                   <span className={`${styles.badge} ${styles.badgeActive}`}>2ND</span>
                 )}
                 {memory !== 0 && (
-                  <span className={styles.badge} title={c.memTitle.replace("{m}", String(memory))}>
+                  <span
+                    className={styles.badge}
+                    title={c.memTitle.replace("{m}", String(memory))}
+                  >
                     M: {memory}
                   </span>
                 )}
@@ -642,9 +643,9 @@ export function ScientificCalculatorWorkspace() {
                 isSecond ? styles.keyActive : ""
               }`}
               onClick={() => setIsSecond((s) => !s)}
-              aria-label="Second function shift"
+              aria-label={c.keys.shiftAria}
               aria-pressed={isSecond}
-              title="Show alternate scientific functions"
+              title={c.keys.shiftTitle}
             >
               2nd
             </button>
@@ -652,7 +653,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText("(")}
-              aria-label="Open parenthesis"
+              aria-label={c.keys.openParen}
             >
               (
             </button>
@@ -660,7 +661,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(")")}
-              aria-label="Close parenthesis"
+              aria-label={c.keys.closeParen}
             >
               )
             </button>
@@ -668,8 +669,8 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyAction}`}
               onClick={handleDelete}
-              aria-label="Backspace"
-              title="Backspace"
+              aria-label={c.keys.backspace}
+              title={c.keys.backspace}
             >
               <Delete size={18} />
             </button>
@@ -677,8 +678,8 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyAction}`}
               onClick={handleClear}
-              aria-label="All Clear"
-              title="Clear all"
+              aria-label={c.keys.allClearAria}
+              title={c.clearAllAc}
             >
               AC
             </button>
@@ -688,7 +689,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "asin(" : "sin(")}
-              aria-label={isSecond ? "Arcsine" : "Sine"}
+              aria-label={isSecond ? c.keys.arcsine : c.keys.sine}
             >
               <span>{isSecond ? "sin⁻¹" : "sin"}</span>
             </button>
@@ -696,7 +697,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "acos(" : "cos(")}
-              aria-label={isSecond ? "Arccosine" : "Cosine"}
+              aria-label={isSecond ? c.keys.arccosine : c.keys.cosine}
             >
               <span>{isSecond ? "cos⁻¹" : "cos"}</span>
             </button>
@@ -704,7 +705,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "atan(" : "tan(")}
-              aria-label={isSecond ? "Arctangent" : "Tangent"}
+              aria-label={isSecond ? c.keys.arctangent : c.keys.tangent}
             >
               <span>{isSecond ? "tan⁻¹" : "tan"}</span>
             </button>
@@ -712,7 +713,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText("%")}
-              aria-label="Percent"
+              aria-label={c.keys.percent}
             >
               %
             </button>
@@ -720,7 +721,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText("/")}
-              aria-label="Divide"
+              aria-label={c.keys.divide}
             >
               <Divide size={20} strokeWidth={2.25} aria-hidden="true" />
             </button>
@@ -730,7 +731,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "e^(" : "ln(")}
-              aria-label={isSecond ? "e to the power of x" : "Natural logarithm"}
+              aria-label={isSecond ? c.keys.expE : c.keys.ln}
             >
               <span>{isSecond ? "eˣ" : "ln"}</span>
             </button>
@@ -738,7 +739,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "10^(" : "log(")}
-              aria-label={isSecond ? "10 to the power of x" : "Base 10 logarithm"}
+              aria-label={isSecond ? c.keys.exp10 : c.keys.log10}
             >
               <span>{isSecond ? "10ˣ" : "log"}</span>
             </button>
@@ -746,7 +747,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "^2" : "^")}
-              aria-label={isSecond ? "Square" : "Exponentiation power"}
+              aria-label={isSecond ? c.keys.square : c.keys.power}
             >
               <span>{isSecond ? "x²" : "xʸ"}</span>
             </button>
@@ -754,7 +755,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "cbrt(" : "sqrt(")}
-              aria-label={isSecond ? "Cube root" : "Square root"}
+              aria-label={isSecond ? c.keys.cbrt : c.keys.sqrt}
             >
               <span>{isSecond ? "∛" : "√"}</span>
             </button>
@@ -762,7 +763,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText("*")}
-              aria-label="Multiply"
+              aria-label={c.keys.multiply}
             >
               <X size={20} strokeWidth={2.25} aria-hidden="true" />
             </button>
@@ -772,7 +773,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText("pi")}
-              aria-label="Pi constant"
+              aria-label={c.keys.pi}
             >
               π
             </button>
@@ -801,7 +802,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText("-")}
-              aria-label="Subtract"
+              aria-label={c.keys.subtract}
             >
               <Minus size={20} strokeWidth={2.25} aria-hidden="true" />
             </button>
@@ -811,7 +812,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText("e")}
-              aria-label="Euler's number e"
+              aria-label={c.keys.euler}
             >
               e
             </button>
@@ -840,7 +841,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText("+")}
-              aria-label="Add"
+              aria-label={c.keys.add}
             >
               <Plus size={20} strokeWidth={2.25} aria-hidden="true" />
             </button>
@@ -850,7 +851,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText(isSecond ? "1/(" : "!")}
-              aria-label={isSecond ? "Reciprocal 1/x" : "Factorial"}
+              aria-label={isSecond ? c.keys.reciprocal : c.keys.factorial}
             >
               <span>{isSecond ? "1/x" : "x!"}</span>
             </button>
@@ -879,7 +880,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyOp}`}
               onClick={() => insertText(" mod ")}
-              aria-label="Modulo"
+              aria-label={c.keys.modulo}
             >
               mod
             </button>
@@ -889,8 +890,8 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyFunc}`}
               onClick={() => insertText("ans")}
-              aria-label="Previous answer"
-              title="Previous answer"
+              aria-label={c.keys.prevAnswer}
+              title={c.keys.prevAnswer}
             >
               Ans
             </button>
@@ -898,8 +899,8 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyNumber}`}
               onClick={handleToggleSign}
-              aria-label="Change expression sign"
-              title="Change the sign of the expression (±)"
+              aria-label={c.keys.toggleSignAria}
+              title={c.keys.toggleSignTitle}
             >
               ±
             </button>
@@ -914,7 +915,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyNumber}`}
               onClick={() => insertText(".")}
-              aria-label="Decimal point"
+              aria-label={c.keys.decimal}
             >
               .
             </button>
@@ -922,7 +923,7 @@ export function ScientificCalculatorWorkspace() {
               type="button"
               className={`${styles.key} ${styles.keyEquals}`}
               onClick={handleCalculate}
-              aria-label="Equals calculate"
+              aria-label={c.keys.equals}
             >
               <Equal size={20} strokeWidth={2.25} aria-hidden="true" />
             </button>

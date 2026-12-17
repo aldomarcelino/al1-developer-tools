@@ -114,6 +114,7 @@ import {
   Scale,
   Mail,
   Subtitles,
+  BookHeart,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolIcon } from "@/config/tools";
@@ -236,4 +237,5 @@ export const toolIcons = {
   scale: Scale,
   coverletter: Mail,
   subtitlestudio: Subtitles,
+  journal: BookHeart,
 } satisfies Record<ToolIcon, LucideIcon>;

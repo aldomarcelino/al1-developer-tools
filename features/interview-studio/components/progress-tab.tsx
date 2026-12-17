@@ -232,7 +232,10 @@ export function ProgressTab({
 
           <div className={styles.storageBar}>
             <span className={styles.smallMuted}>
-              Local recordings: {(totalRecordingBytes / (1024 * 1024)).toFixed(2)} MB
+              {t.progress.localRecordingsLabel.replace(
+                "{mb}",
+                (totalRecordingBytes / (1024 * 1024)).toFixed(2)
+              )}
             </span>
             {totalRecordingBytes > 0 && (
               <ActionButton
@@ -255,7 +258,7 @@ export function ProgressTab({
         <h3 className={styles.cardTitle}>{t.progress.reflectionTitle}</h3>
         <div className={styles.fieldGrid}>
           <TextField
-            label="Interview Date"
+            label={t.progress.reflectionFields.interviewDate}
             type="date"
             value={project.reflection.interviewDate}
             onChange={(e) =>
@@ -266,7 +269,7 @@ export function ProgressTab({
             }
           />
           <CustomSelect
-            label="Stage"
+            label={t.progress.reflectionFields.stage}
             layout="stacked"
             value={project.reflection.stage}
             onChange={(v) =>
@@ -280,7 +283,7 @@ export function ProgressTab({
         </div>
         <div className={styles.fieldGrid}>
           <TextAreaField
-            label="Answers that went well"
+            label={t.progress.reflectionFields.wentWell}
             rows={3}
             value={project.reflection.wentWell}
             onChange={(e) =>
@@ -291,7 +294,7 @@ export function ProgressTab({
             }
           />
           <TextAreaField
-            label="Answers to improve"
+            label={t.progress.reflectionFields.needsImprovement}
             rows={3}
             value={project.reflection.needsImprovement}
             onChange={(e) =>
@@ -303,7 +306,7 @@ export function ProgressTab({
           />
         </div>
         <TextAreaField
-          label="Unexpected questions asked (one per line)"
+          label={t.progress.reflectionFields.unexpectedQuestions}
           rows={2}
           value={project.reflection.unexpectedQuestions}
           onChange={(e) =>
@@ -324,7 +327,7 @@ export function ProgressTab({
           </ActionButton>
         </div>
         <TextAreaField
-          label="Follow-up Thank-You Email Draft (manual send)"
+          label={t.progress.reflectionFields.followUpDraft}
           rows={3}
           value={
             project.reflection.followUpDraft ||

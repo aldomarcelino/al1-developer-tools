@@ -256,7 +256,7 @@ export function QuickAddModal({
             type="text"
             value={effortStr}
             onChange={(e) => setEffortStr(e.target.value)}
-            placeholder="e.g. 90 (optional)"
+            placeholder={dict.common.effortPlaceholder}
             variant="compact"
           />
           <CustomSelect
@@ -310,7 +310,7 @@ export function QuickAddModal({
                 type="text"
                 value={weightStr}
                 onChange={(e) => setWeightStr(e.target.value)}
-                placeholder="e.g. 15"
+                placeholder={dict.common.weightPlaceholder}
                 variant="compact"
               />
             </div>

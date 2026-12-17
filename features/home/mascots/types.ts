@@ -37,7 +37,7 @@ export type MascotAnimationState =
 
 export type MascotActivityId =
   | "none"
-  // Emerald — The Jobseeker
+  // Emerald: The Jobseeker
   | "jobseeker-hustle"
   | "jobseeker-review-cv"
   | "jobseeker-check-watch"
@@ -46,13 +46,13 @@ export type MascotActivityId =
   | "jobseeker-nod"
   | "jobseeker-coffee"
   | "jobseeker-point-upload"
-  // Orange — The Content Creator
+  // Orange: The Content Creator
   | "creator-vlog"
   | "creator-film-pan"
   | "creator-groove"
   | "creator-celebrate"
   | "creator-surprise"
-  // Default Otter — Toolkit Explorer
+  // Default Otter: Toolkit Explorer
   | "otter-idle"
   | "otter-walk"
   | "otter-hop"
@@ -60,7 +60,7 @@ export type MascotActivityId =
   | "otter-look"
   | "otter-cheer"
   | "otter-celebrate"
-  // Lime — The Thinker
+  // Lime: The Thinker
   | "thinker-read"
   | "thinker-turn-page"
   | "thinker-adjust-glasses"
@@ -70,7 +70,7 @@ export type MascotActivityId =
   | "thinker-magnify"
   | "thinker-eureka"
   | "thinker-celebrate"
-  // Black — The Hacker
+  // Black: The Hacker
   | "hacker-idle"
   | "hacker-laptop"
   | "hacker-hacking"
@@ -79,7 +79,7 @@ export type MascotActivityId =
   | "hacker-cube"
   | "hacker-restore"
   | "hacker-celebrate"
-  // Emerald — Disguised Icon Robot
+  // Emerald: Disguised Icon Robot
   | "robot-disguised"
   | "robot-peek"
   | "robot-reveal"

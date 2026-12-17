@@ -112,8 +112,259 @@
   flex-wrap: wrap;
 }
 
-.historyGroup,
-.zoomGroup {
+/* Compact Top-Level Annotate / Edit Text Mode Switcher */
+.modeSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  flex-shrink: 0;
+}
+
+.modeTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.modeTab:hover {
+  color: var(--text);
+}
+
+.modeTab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.modeTabActive {
+  background: var(--ink);
+  color: var(--white);
+  border-color: var(--ink);
+}
+
+.modeTabActive:hover {
+  color: var(--white);
+}
+
+.modeTabEditActive {
+  background: var(--palette-lime);
+  color: var(--ink);
+  border-color: var(--outline);
+}
+
+.modeTabEditActive:hover {
+  color: var(--ink);
+}
+
+.editModeBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Floating Competitor-Style Dark Pill Footer */
+.floatingFooter {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--white) 14%, transparent);
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  color: var(--white);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 28%, transparent);
+  pointer-events: auto;
+}
+
+.floatingGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.floatingDivider {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: color-mix(in srgb, var(--white) 20%, transparent);
+  flex-shrink: 0;
+}
+
+.floatingIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--white);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.floatingIconBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--white) 15%, transparent);
+}
+
+.floatingIconBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.floatingIconBtn:focus-visible {
+  outline: 2px solid var(--palette-lime);
+  outline-offset: 1px;
+}
+
+.floatingIconBtnDanger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 28%, transparent);
+  color: var(--white);
+}
+
+.floatingPillValue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--white) 16%, transparent);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.floatingSlash {
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--white) 72%, transparent);
+  padding: 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edit Text Sidebar List */
+.editTextStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.editedTextList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.editedTextItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+}
+
+.editedTextItemActive {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 24%, var(--surface));
+}
+
+.editedTextSnippet {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .modeSwitcher {
+    order: 4;
+    width: auto;
+    margin-inline: auto;
+  }
+  .modeTab {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .floatingFooter {
+    bottom: 10px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .floatingDesktopOnly {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeTab,
+  .floatingIconBtn {
+    transition: none;
+  }
+}
+
+.historyGroup {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -144,14 +395,6 @@
 .iconBtn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-
-.zoomIndicator {
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 44px;
-  text-align: center;
-  color: var(--muted, var(--palette-lilac));
 }
 
 .headerExport {
@@ -185,6 +428,58 @@
   user-select: none;
   flex: none;
   margin: 0 auto;
+  will-change: transform;
+  transform-origin: center top;
+}
+
+.pinchZoomBadge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: none;
+}
+
+.pdfTextBlockHit {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 1px dashed color-mix(in srgb, var(--palette-orange) 45%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--palette-lime) 14%, transparent);
+  cursor: text;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.pdfTextBlockHit:hover,
+.pdfTextBlockHit:focus-visible {
+  border-color: var(--palette-orange);
+  border-style: solid;
+  background: color-mix(in srgb, var(--palette-lime) 36%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--palette-orange) 22%, transparent);
+  outline: none;
+}
+
+.pdfTextCoverPatch {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 2px;
 }
 
 .pdfCanvas {
@@ -687,6 +982,7 @@
   border-inline: 0;
   border-radius: 0;
   overscroll-behavior-x: contain;
+  padding-bottom: 64px;
 }
 
 .panViewport,
@@ -950,8 +1246,7 @@
     flex-wrap: nowrap;
     gap: 4px;
   }
-  .historyGroup,
-  .zoomGroup {
+  .historyGroup {
     gap: 2px;
   }
   .iconBtn {
@@ -962,15 +1257,6 @@
     background: transparent;
     border-radius: 10px;
     touch-action: manipulation;
-  }
-  .zoomIndicator {
-    min-width: 36px;
-    font-variant-numeric: tabular-nums;
-  }
-  .fitWidthAction {
-    padding-inline: 8px;
-    min-height: 44px;
-    font-size: 11px;
   }
   .headerExport {
     display: block;
@@ -1283,25 +1569,10 @@
   }
 }
 
-@media (max-width: 400px) {
-  .fitWidthLabel {
-    display: none;
-  }
-  .canvasActions > .fitWidthAction {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-  }
-}
-
 @media (max-width: 359px) {
   .iconBtn {
     width: 40px;
     min-width: 40px;
-  }
-  .fitWidthAction {
-    font-size: 10px;
-    padding-inline: 4px;
   }
   .mobileSettingsPanel {
     padding: 10px;
@@ -1312,9 +1583,6 @@
   .iconBtn {
     width: 44px;
     min-width: 44px;
-  }
-  .zoomIndicator {
-    display: none;
   }
 }
 
@@ -1328,9 +1596,6 @@
   }
   .fileMeta {
     max-width: 150px;
-  }
-  .zoomGroup {
-    display: none;
   }
   .mobileHint {
     display: none;
@@ -1461,15 +1726,6 @@
     width: 100%;
     gap: 8px;
   }
-  .canvasActions .zoomGroup {
-    display: flex;
-    justify-content: center;
-    gap: 0;
-  }
-  .canvasActions .zoomIndicator {
-    display: block;
-    min-width: 34px;
-  }
   .canvasActions .iconBtn {
     width: 44px;
     min-width: 44px;
@@ -1479,13 +1735,6 @@
     width: 100%;
     padding-inline: 6px;
   }
-  .canvasActions > .fitWidthAction {
-    width: 100%;
-    min-width: 0;
-    padding-inline: 6px;
-    font-size: 12px;
-  }
-  .canvasActions .fitWidthLabel,
   .canvasActions .mobileControlLabel {
     display: inline;
   }

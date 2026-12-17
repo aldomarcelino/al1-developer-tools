@@ -133,7 +133,8 @@ export type ToolIcon =
   | "pipette"
   | "scale"
   | "coverletter"
-  | "subtitlestudio";
+  | "subtitlestudio"
+  | "journal";
 
 export type Tool = {
   slug: string;

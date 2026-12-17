@@ -1,6 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local image previews. */
-import { Download, Images, LoaderCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  Download,
+  Images,
+  LoaderCircle,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { formatBytes } from "@/lib/format/file-size";
 import { downloadBlob } from "@/lib/browser/download";
@@ -25,7 +33,7 @@ type Props = {
   onDownloadAll: () => void;
 };
 export function ImageBatchQueue(props: Props) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const c = t.imageCompressor.batchQueue;
   const { items, sources, results, statuses, errors, selectedId, busy } = props;
   const ready = Object.keys(results).length;
@@ -38,12 +46,32 @@ export function ImageBatchQueue(props: Props) {
     (sum, result) => sum + result.blob.size,
     0
   );
+  const formatPercent = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+  const sizeChange = (before: number, after: number) => {
+    if (before === after || before === 0) return null;
+    const smaller = after < before;
+    const percent = Math.abs(after - before) / before;
+    return {
+      smaller,
+      label: (smaller ? c.smaller : c.larger).replace(
+        "{percent}",
+        percent < 0.001
+          ? `<${formatPercent.format(0.001)}`
+          : formatPercent.format(percent)
+      ),
+    };
+  };
+  const batchChange = sizeChange(originalSize, outputSize);
   return (
     <section className="compressor-batch" aria-label={c.queueAria}>
       <div className="compressor-batch-heading">
         <div>
           <h2>
-            <Images size={17} /> {items.length} {items.length === 1 ? c.imageSingular : c.imagePlural}
+            <Images size={17} /> {items.length}{" "}
+            {items.length === 1 ? c.imageSingular : c.imagePlural}
           </h2>
           <p role="status">
             {busy
@@ -87,17 +115,21 @@ export function ImageBatchQueue(props: Props) {
           </ActionButton>
         </div>
       </div>
-      <progress
-        className="compressor-batch-progress"
-        max={items.length}
-        value={ready + failed}
-        aria-label={c.processedAria}
-      />
+      {busy && (
+        <progress
+          className="compressor-batch-progress"
+          max={items.length}
+          value={ready + failed}
+          aria-label={c.processedAria}
+        />
+      )}
       <div className="compressor-batch-list">
         {items.map((item) => {
           const source = sources[item.id],
             result = results[item.id];
           const status = statuses[item.id] ?? "queued";
+          const selected = selectedId === item.id;
+          const change = result ? sizeChange(item.file.size, result.blob.size) : null;
           return (
             <div
               key={item.id}
@@ -118,7 +150,7 @@ export function ImageBatchQueue(props: Props) {
                   </span>
                 )}
                 <span className="compressor-batch-name">
-                  <strong>{item.file.name}</strong>
+                  <strong title={item.file.name}>{item.file.name}</strong>
                   <span>
                     {formatBytes(item.file.size)}
                     {result
@@ -126,15 +158,21 @@ export function ImageBatchQueue(props: Props) {
                       : ""}
                   </span>
                 </span>
+                {selected && (
+                  <span className="compressor-batch-selected">{c.selected}</span>
+                )}
               </button>
-              <span className={`compressor-batch-status is-${status}`}>
+              <span
+                className={`compressor-batch-status is-${status}`}
+                data-change={change ? (change.smaller ? "smaller" : "larger") : undefined}
+              >
                 {status === "processing" ? (
                   <LoaderCircle size={13} className="counter-spinner" />
                 ) : null}
                 {status === "error"
                   ? errors[item.id]
                   : status === "ready"
-                    ? c.statusReady
+                    ? (change?.label ?? c.statusReady)
                     : status === "processing"
                       ? c.statusProcessing
                       : c.statusQueued}
@@ -164,15 +202,23 @@ export function ImageBatchQueue(props: Props) {
           );
         })}
       </div>
-      <div className="compressor-batch-summary">
-        <span>{c.footerHint}</span>
-        {ready ? (
+      {ready > 0 && (
+        <div className="compressor-batch-summary">
+          <span>{c.totalSize}</span>
           <strong>
-            {formatBytes(originalSize)} → {formatBytes(outputSize)} ·{" "}
-            {c.summaryReady.replace("{ready}", String(ready))}
+            {formatBytes(originalSize)} <ArrowRight size={13} aria-hidden="true" />{" "}
+            {formatBytes(outputSize)}
           </strong>
-        ) : null}
-      </div>
+          {batchChange && (
+            <span
+              className="compressor-batch-status"
+              data-change={batchChange.smaller ? "smaller" : "larger"}
+            >
+              {batchChange.label}
+            </span>
+          )}
+        </div>
+      )}
     </section>
   );
 }

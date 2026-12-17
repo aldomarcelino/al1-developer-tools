@@ -36,8 +36,21 @@
     "functions": "Functions",
     "algebra": "Algebra",
     "calculus": "Calculus",
-    "close": "Close"
+    "close": "Close",
+    "backspace": "Backspace"
   },
+  "colorForExpr": "Color for expression {index}",
+  "exprLabel": "Expression {index}",
+  "hideExpr": "Hide expression",
+  "showExpr": "Show expression",
+  "duplicateExpr": "Duplicate expression",
+  "deleteExpr": "Delete expression",
+  "pauseParam": "Pause parameter",
+  "animateParam": "Animate parameter",
+  "resetParam": "Reset {name}",
+  "paramLabel": "Parameter {name}",
+  "angleModeAria": "Angle mode",
+  "fullscreen": "Fullscreen",
   "helpItems": [
     "Enter functions such as f(x) = x^2 - 4, y = sin(x), or coordinate points like (2, 3).",
     "Use undefined letters (a, b, c) to automatically create interactive parameter sliders.",

@@ -267,7 +267,10 @@ export function LatexWorkspace() {
             </div>
           </div>
 
-          <div className={styles.snippetBar} aria-label="LaTeX snippets">
+          <div
+            className={styles.snippetBar}
+            aria-label={locale === "id" ? "Cuplikan LaTeX" : "LaTeX snippets"}
+          >
             <span className={styles.snippetLabel}>
               {locale === "id" ? "Sisipkan:" : "Insert:"}
             </span>
@@ -441,7 +444,12 @@ export function LatexWorkspace() {
       </div>
 
       {showRuntime && (
-        <iframe title="LaTeX compiler" ref={frame} src={latexRuntimePath} hidden />
+        <iframe
+          title={locale === "id" ? "Kompilator LaTeX" : "LaTeX compiler"}
+          ref={frame}
+          src={latexRuntimePath}
+          hidden
+        />
       )}
     </section>
   );

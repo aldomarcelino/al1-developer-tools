@@ -18,6 +18,7 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
   const translated:
     { steps: string[]; example?: string; result?: string; note: string } | undefined =
     locale === "id" ? localizedGuides[slug] : undefined;
+  const example = translated?.example ?? guide.example;
   const toolName = toolCopy(tool, locale).name;
   const related = guide.related
     ? guide.related.flatMap((relatedSlug) => {
@@ -46,8 +47,12 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <h3>{copy.example}</h3>
-        <pre className={styles.example}>{translated?.example ?? guide.example}</pre>
+        {example && (
+          <>
+            <h3>{copy.example}</h3>
+            <pre className={styles.example}>{example}</pre>
+          </>
+        )}
         <p>{translated?.result ?? guide.result}</p>
       </div>
       <div className={styles.details}>

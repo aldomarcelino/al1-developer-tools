@@ -253,12 +253,17 @@ export function AssignmentsTab({
 
         {bulkMode && selectedIds.length > 0 && (
           <div className={styles.toolbar}>
-            <span className={styles.statusBadge}>{selectedIds.length} selected</span>
+            <span className={styles.statusBadge}>
+              {dict.assignments.selectedCount.replace(
+                "{count}",
+                String(selectedIds.length)
+              )}
+            </span>
             <CustomSelect
               value={bulkTarget}
               onChange={(v) => setBulkTarget(v as AssignmentStatus)}
               variant="compact"
-              ariaLabel="Bulk status"
+              ariaLabel={dict.assignments.bulkStatusLabel}
               options={ALL_STATUSES.map((st) => ({
                 value: st,
                 label: dict.statuses[st],
@@ -371,7 +376,10 @@ export function AssignmentsTab({
                               onUpdateStatus(item.id, next as AssignmentStatus)
                             }
                             variant="compact"
-                            ariaLabel={`Status for ${item.title}`}
+                            ariaLabel={dict.assignments.statusForLabel.replace(
+                              "{title}",
+                              item.title
+                            )}
                             options={ALL_STATUSES.map((st) => ({
                               value: st,
                               label: dict.statuses[st],
@@ -465,7 +473,10 @@ export function AssignmentsTab({
                           onUpdateStatus(item.id, next as AssignmentStatus)
                         }
                         variant="compact"
-                        ariaLabel={`Move ${item.title}`}
+                        ariaLabel={dict.assignments.moveLabel.replace(
+                          "{title}",
+                          item.title
+                        )}
                         options={ALL_STATUSES.map((st) => ({
                           value: st,
                           label: dict.statuses[st],

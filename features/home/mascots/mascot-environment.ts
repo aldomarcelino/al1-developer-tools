@@ -696,7 +696,7 @@ export function measureMascotEnvironment(
     }
   }
 
-  // 3. Product Pillar Tool Cards (`[data-mascot-zone="pillar-card"]`) — inside each card's artwork stage
+  // 3. Product Pillar Tool Cards (`[data-mascot-zone="pillar-card"]`): inside each card's artwork stage
   if (tier !== "mobile") {
     const pillarEls = Array.from(
       container.querySelectorAll<HTMLElement>('[data-mascot-zone="pillar-card"]')

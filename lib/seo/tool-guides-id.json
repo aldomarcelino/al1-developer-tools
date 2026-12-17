@@ -161,9 +161,9 @@
   },
   "pdf-compressor": {
     "steps": [
-      "Pilih atau seret satu PDF hingga 50 MB.",
-      "Pilih tingkat kompresi. Jika ada batas unggahan, cek batas itu lebih dulu.",
-      "Bandingkan ukuran awal dan hasil, lalu unduh PDF yang sudah dikompres."
+      "Pilih atau seret satu PDF hingga 50 MiB.",
+      "Pilih tingkat kompresi lalu klik Kompres PDF. Masukkan batas unggahan jika ingin mengecek apakah hasilnya memenuhi batas.",
+      "Bandingkan ukuran awal dan hasil. Jika ukuran tetap sama, kamu bisa mengunduh PDF asli."
     ],
     "example": "Untuk mengirim PDF di bawah 1 MB, pilih kompresi seimbang dan masukkan batas 1 MB.",
     "result": "Jika hasil masih terlalu besar, coba kompresi kuat dan pastikan gambar tetap terbaca.",
@@ -378,7 +378,6 @@
       "Pilih perbandingan teks atau JSON, lalu atur opsi spasi dan kapitalisasi.",
       "Periksa penambahan dan penghapusan dalam tampilan berdampingan atau gabungan."
     ],
-    "example": "Bandingkan respons API sebelum dan sesudah nilai status berubah dari draft ke published.",
     "result": "Perbedaan antara kedua masukan akan disorot.",
     "note": "Alat membandingkan masukan tanpa menggabungkannya. Kamu tetap menentukan versi yang benar."
   },
@@ -444,13 +443,13 @@
   },
   "pdf-to-word": {
     "steps": [
-      "Buka PDF yang teksnya bisa diseleksi.",
+      "Buka PDF. Untuk hasil scan, aktifkan OCR lalu pilih bahasa tulisan pada halaman.",
       "Pilih alur paragraf atau pertahankan baris asli, lalu pilih format hasil.",
       "Konversi dan unduh, kemudian periksa dokumen di aplikasi pengolah kata."
     ],
     "example": "Ambil teks laporan ke DOCX agar paragrafnya bisa diedit.",
-    "result": "Dokumen Word dibuat ulang dari teks PDF.",
-    "note": "Scan yang hanya berisi gambar perlu OCR di alat lain. Tata letak kompleks mungkin perlu dirapikan manual."
+    "result": "Dokumen Word dibuat ulang dari teks PDF dan hasil OCR.",
+    "note": "OCR mendukung bahasa Indonesia dan Inggris. Periksa kembali teks dan tata letak hasil scan sebelum membagikan dokumen."
   },
   "markdown-editor": {
     "steps": [
@@ -1140,5 +1139,15 @@
     "example": "Kirim request GET ke https://jsonplaceholder.typicode.com/todos/1 atau impor perintah cURL POST ber-body JSON.",
     "result": "Respons 200 OK berformat JSON lengkap dengan waktu respons, ukuran payload, serta cuplikan cURL/Fetch siap salin.",
     "note": "Mode Direct mengirim request langsung dari browser tanpa melalui server Ramupod. Token, API key, cookie, dan body tidak pernah disimpan ke riwayat lokal."
+  },
+  "personal-journal-studio": {
+    "steps": [
+      "Mulai menulis bebas, catat suasana hati opsional dari Ringkasan, atau pilih satu dari 10 templat jurnal terpandu.",
+      "Kelompokkan refleksi dengan tag dan koleksi, jelajahi Kalender Suasana Hati dan Year in Pixels, lalu tinjau wawasan lokal.",
+      "Aktifkan enkripsi brankas AES-GCM opsional di Privasi & Brankas, serta unduh cadangan JSON, PDF, atau gambar Year in Pixels."
+    ],
+    "example": "Catat suasana hati Tenang, tulis Jurnal Syukur dengan tiga momen kecil, lalu pratinjau poster Year in Pixels 1080 × 1350.",
+    "result": "Catatan tersimpan otomatis ke IndexedDB lokal, langsung memperbarui Kalender Suasana Hati dan Year in Pixels, serta mengekspor PNG bersih tanpa teks pribadi.",
+    "note": "Seluruh catatan jurnal, suasana hati, templat, dan foto tersimpan lokal di browser melalui IndexedDB. Enkripsi brankas AES-256-GCM opsional tidak menyimpan frasa sandi sehingga frasa sandi yang lupa tidak dapat dipulihkan."
   }
 }

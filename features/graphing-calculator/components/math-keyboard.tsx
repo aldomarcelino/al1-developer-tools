@@ -18,6 +18,7 @@ interface MathKeyboardProps {
     algebra: string;
     calculus: string;
     close: string;
+    backspace: string;
   };
 }
 
@@ -121,7 +122,7 @@ export function MathKeyboard({
             type="button"
             className={styles.keyboardIconBtn}
             onClick={onBackspace}
-            aria-label="Backspace"
+            aria-label={labels.backspace}
           >
             <Delete size={15} />
           </button>

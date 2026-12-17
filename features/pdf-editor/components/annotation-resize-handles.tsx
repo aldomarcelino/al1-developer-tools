@@ -74,8 +74,16 @@ export function AnnotationResizeHandles({
     const active = gesture.current;
     if (!active || active.pointerId !== event.pointerId) return;
     gesture.current = null;
-    if (cancel) onPreview(active.original);
-    else if (active.latest !== active.original) onCommit(active.latest);
+    if (cancel) {
+      onPreview(active.original);
+    } else if (
+      active.latest.xPct !== active.original.xPct ||
+      active.latest.yPct !== active.original.yPct ||
+      active.latest.widthPct !== active.original.widthPct ||
+      active.latest.heightPct !== active.original.heightPct
+    ) {
+      onCommit(active.latest);
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
   };
@@ -123,9 +131,9 @@ export function AnnotationResizeHandles({
       title={copy.resizeHint}
       onPointerDown={start}
       onPointerMove={move}
-      onPointerUp={(event) => finish(event)}
-      onPointerCancel={(event) => finish(event, true)}
-      onLostPointerCapture={(event) => finish(event, true)}
+      onPointerUp={(event) => finish(event, false)}
+      onPointerCancel={(event) => finish(event, false)}
+      onLostPointerCapture={(event) => finish(event, false)}
       onKeyDown={(event) => keyboardResize(event, corner)}
     />
   ));

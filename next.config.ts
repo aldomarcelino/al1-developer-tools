@@ -30,6 +30,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   turbopack: {
     resolveAlias: {
       "blake3-wasm/browser.js": "./features/latex-editor/lib/siglum-blake3.ts",
@@ -124,6 +125,15 @@ const nextConfig: NextConfig = {
               false,
               true
             ),
+          },
+        ],
+      },
+      {
+        source: "/vendor/pdf-to-word-ocr-7.0.0/worker.min.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
           },
         ],
       },

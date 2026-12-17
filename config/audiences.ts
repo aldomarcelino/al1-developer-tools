@@ -52,6 +52,7 @@ export const studentToolGroups = {
     "pdf-to-image",
     "pdf-compare",
     "notes",
+    "personal-journal-studio",
     "character-counter",
   ],
   planning: [
@@ -68,7 +69,12 @@ export const jobSeekerToolGroups = {
   identity: ["cv-builder", "pas-foto-studio", "heic-to-jpg"],
   protect: ["watermark-ktp-kk", "pdf-compressor", "image-resizer"],
   documents: ["pdf-merge-split", "word-to-pdf", "image-to-pdf", "pdf-editor"],
-  tracking: ["job-application-tracker", "timezone-planner", "date-calculator"],
+  tracking: [
+    "job-application-tracker",
+    "personal-journal-studio",
+    "timezone-planner",
+    "date-calculator",
+  ],
 } as const;
 
 export const creatorToolGroups = {
@@ -84,6 +90,7 @@ export const creatorToolGroups = {
     "linkedin-carousel-maker",
     "caption-formatter",
     "utm-link-builder",
+    "personal-journal-studio",
     "lorem-ipsum-generator",
   ],
   media: ["screen-recorder", "speech-to-text", "text-to-speech"],
@@ -141,7 +148,8 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     workflows: [
       {
         title: "Write and cite a lab report",
-        description: "Compile equations in LaTeX, format references, and compare draft revisions.",
+        description:
+          "Compile equations in LaTeX, format references, and compare draft revisions.",
         steps: [
           { slug: "latex-editor", label: "LaTeX Editor" },
           { slug: "citation-generator", label: "Citation Generator" },
@@ -192,11 +200,12 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       },
       {
         title: "Prepare portal-ready ID photos",
-        description: "Convert iPhone shots, resize dimensions, and create ID photo sheets.",
+        description:
+          "Convert iPhone shots, resize dimensions, and create ID photo sheets.",
         steps: [
           { slug: "heic-to-jpg", label: "HEIC to JPG" },
           { slug: "image-resizer", label: "Resize Photo" },
-          { slug: "pas-foto-studio", label: "Pas Foto Studio" },
+          { slug: "pas-foto-studio", label: "ID Photo Studio" },
         ],
       },
     ],
@@ -205,7 +214,8 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     slug: "creators",
     name: "Creator Toolkit",
     shortLabel: "For Creators",
-    headline: "Prepare visuals, captions, campaign links, and recordings in your browser.",
+    headline:
+      "Prepare visuals, captions, campaign links, and recordings in your browser.",
     description:
       "Turn screenshots into post-ready visuals, build LinkedIn carousels, and record demos to share.",
     metaDescription:
@@ -224,7 +234,8 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
     workflows: [
       {
         title: "Ship lightweight web assets",
-        description: "Annotate screenshots, compress images, and optimize SVGs before publishing.",
+        description:
+          "Annotate screenshots, compress images, and optimize SVGs before publishing.",
         steps: [
           { slug: "screenshot-studio", label: "Screenshot Studio" },
           { slug: "image-compressor", label: "Compress Image" },
@@ -252,13 +263,7 @@ const audienceDefinitions: readonly AudienceToolkit[] = [
       "Free browser tools for developers: JSON formatter, JWT decoder, regex tester, SQL formatter, Base64, diff viewer, cron builder, and bug reports.",
     accent: "green",
     toolSlugs: rankToolSlugs(
-      [
-        "json-formatter",
-        "jwt-decoder",
-        "regex-tester",
-        "sql-formatter",
-        "qa-bug-report",
-      ],
+      ["json-formatter", "jwt-decoder", "regex-tester", "sql-formatter", "qa-bug-report"],
       developerToolGroups
     ),
     workflows: [

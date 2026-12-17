@@ -92,5 +92,13 @@
   "copied": "Tersalin",
   "pngDownloaded": "Tangkapan PNG berhasil diunduh",
   "swappedNotice": "Posisi PDF Asli dan Revisi ditukar",
-  "resetNotice": "Workspace perbandingan dibersihkan"
+  "resetNotice": "Workspace perbandingan dibersihkan",
+  "comparisonModesAria": "Mode perbandingan",
+  "documentViewerAria": "Penampil dokumen",
+  "pagePairLabel": "Nomor pasangan halaman",
+  "zoomOutAria": "Perkecil",
+  "zoomInAria": "Perbesar",
+  "zoomReset": "Reset",
+  "inspectorTabsAria": "Tab inspektur",
+  "collapseSidebarAria": "Ciutkan bilah samping"
 }

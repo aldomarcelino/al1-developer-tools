@@ -56,7 +56,7 @@ const SECTION_HEADING_PATTERNS: Array<{ kind: SectionKind; pattern: RegExp }> = 
 function classifyHeading(line: string): SectionKind | null {
   const cleaned = line
     .replace(/^[\d.\-*•]+\s*/, "")
-    .replace(/[:|—–-]+$/, "")
+    .replace(/[:|\u2014–-]+$/, "")
     .trim();
   if (!cleaned || cleaned.length > 48 || cleaned.split(/\s+/).length > 5) {
     return null;
@@ -121,7 +121,7 @@ const QUANTIFIED_RE =
   /(?:\d+(?:[.,]\d+)?\s*%|\$\s*\d+|Rp\s*\d+|\b\d+\s*(?:\+|users|customers|clients|members|people|engineers|products|features|teams|services|projects|minutes|hours|days|weeks|months|pengguna|klien|anggota|orang|produk|fitur|tim|layanan|proyek|menit|jam|hari)\b|\b(?:from|dari)\s+\d+.*\b(?:to|menjadi|ke)\s+\d+)/i;
 
 const DATE_EXPR_RE =
-  /\b(?:(?:Jan|Feb|Mar|Apr|May|Mei|Jun|Jul|Aug|Agu|Sep|Oct|Okt|Nov|Dec|Des)[a-z]*\.?\s+\d{4}|\d{1,2}\/\d{4}|(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|Present|Current|Now|Sekarang|Saat ini))\b/gi;
+  /\b(?:(?:Jan|Feb|Mar|Apr|May|Mei|Jun|Jul|Aug|Agu|Sep|Oct|Okt|Nov|Dec|Des)[a-z]*\.?\s+\d{4}|\d{1,2}\/\d{4}|(?:19|20)\d{2}\s*[-–\u2014]\s*(?:(?:19|20)\d{2}|Present|Current|Now|Sekarang|Saat ini))\b/gi;
 
 export function extractResumeData(parsed: ParsedResume): ExtractedResumeData {
   const lines = parsed.lines.map((l) => l.text);

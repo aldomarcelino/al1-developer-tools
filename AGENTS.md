@@ -1,12 +1,8 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## Next.js documentation
 
-## This is NOT the Next.js you know
+Read the relevant version-matched guide in `node_modules/next/dist/docs/` before writing any Next.js code. Resolve the `next` package from the app when it is not visible at the repository root. Follow the documented APIs, file conventions, and deprecation notices.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+This section is maintained in the repository. `agentRules: false` in `next.config.ts` turns off automatic rewriting of this section.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

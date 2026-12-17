@@ -39,11 +39,11 @@ export function SiteFooter() {
     { href: "/about", label: f.about },
     { href: "/about#whats-new", label: f.whatsNew },
     {
-      href: `${email}?subject=${encodeURIComponent(`Ramupod — ${f.suggestTool}`)}`,
+      href: `${email}?subject=${encodeURIComponent(`Ramupod: ${f.suggestTool}`)}`,
       label: f.suggestTool,
     },
     {
-      href: `${email}?subject=${encodeURIComponent(`Ramupod — ${f.reportIssue}`)}`,
+      href: `${email}?subject=${encodeURIComponent(`Ramupod: ${f.reportIssue}`)}`,
       label: f.reportIssue,
     },
     { href: "/settings", label: f.settings },

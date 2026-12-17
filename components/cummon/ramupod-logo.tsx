@@ -20,21 +20,19 @@ const sparkPaths = {
     "M9 3H7a2 2 0 0 0-2 2v4c0 2-1 3-3 3 2 0 3 1 3 3v4a2 2 0 0 0 2 2h2",
     "M15 3h2a2 2 0 0 1 2 2v4c0 2 1 3 3 3-2 0-3 1-3 3v4a2 2 0 0 1-2 2h-2",
   ],
-  star: ["m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z"],
-  spark: [
-    "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2",
-  ],
+  hexagon: ["M12 3l8 4.5v9L12 21l-8-4.5v-9Z"],
+  ring: ["M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"],
 } as const;
 
 const pieces = [
-  { shape: "star", x: 125, y: 0, rotation: 15 },
+  { shape: "hexagon", x: 125, y: 0, rotation: 15 },
   { shape: "code", x: 105, y: 38, rotation: -25 },
   { shape: "leaf", x: 55, y: 58, rotation: 30 },
   { shape: "chip", x: -8, y: 64, rotation: -15 },
   { shape: "bolt", x: -65, y: 55, rotation: 40 },
   { shape: "twig", x: -110, y: 32, rotation: -20 },
   { shape: "braces", x: -128, y: -4, rotation: 25 },
-  { shape: "spark", x: -108, y: -38, rotation: -35 },
+  { shape: "ring", x: -108, y: -38, rotation: -35 },
   { shape: "leaf", x: -58, y: -56, rotation: 20 },
   { shape: "chip", x: 12, y: -62, rotation: -10 },
   { shape: "code", x: 68, y: -54, rotation: 35 },

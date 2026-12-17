@@ -61,6 +61,7 @@
     "fileRemovedMsg": "Presentasi dihapus.",
     "downloadStartedMsg": "Mengunduh {name}...",
     "selectSlideAria": "Pilih slide {index}",
+    "slideOrganizerAria": "Pengatur Slide",
     "rangeHint": "Pisahkan rentang dengan koma, mis. 1-3, 4-8, 10.",
     "outputPrefixPlaceholder": "split-deck"
   },

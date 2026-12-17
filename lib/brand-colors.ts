@@ -69,6 +69,8 @@ export const MASCOT_PALETTE = {
   gauntletGold: "#f5b82e",
   gauntletShade: "#c98512",
   spaceBlue: "#38bdf8",
+  otterHead: "#ff6b2d",
+  otterHeadShade: "#d84b1e",
   otterCream: "#fde8a6",
   otterCreamShade: "#fbc15f",
   otterArm: "#e26a12",

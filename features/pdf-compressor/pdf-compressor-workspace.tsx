@@ -2,12 +2,13 @@
 
 import { useRef, useState } from "react";
 import {
-  CheckCircle2,
+  Check,
   FileArchive,
   FileDown,
   FileText,
   FolderOpen,
   RotateCcw,
+  ScanLine,
   Upload,
 } from "lucide-react";
 
@@ -15,29 +16,45 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
 import { DropArea } from "@/components/ui/drop-area";
-import { SegmentedTabs, type TabOption } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
-import { StatTile } from "@/components/ui/stat-tile";
 import { TextField } from "@/components/ui/text-field";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
-import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
-import { validatePdfFile } from "@/lib/pdf/validate-file";
+import { MAX_PDF_FILE_SIZE, validatePdfFile } from "@/lib/pdf/validate-file";
 
-import { compressPdf, type Preset } from "./compress-pdf";
+import { compressPdf, type CompressionProgress, type Preset } from "./compress-pdf";
 import styles from "./styles.module.css";
 
 const levels = ["light", "balanced", "strong"] as const satisfies readonly Preset[];
+const bytesPerMB = 1_000_000;
+
+function parseLimit(value: string) {
+  if (!/^\d*(?:[.,]\d{0,6})?$/.test(value)) return null;
+  const mb = Number(value.replace(",", "."));
+  const bytes = Math.round(mb * bytesPerMB);
+  return bytes > 0 && Number.isSafeInteger(bytes) ? bytes : null;
+}
 
 export function PdfCompressorWorkspace() {
   const { locale, t } = useI18n();
   const copy = t.pdfCompressor;
-  const numberLocale = locale === "id" ? "id-ID" : "en-US";
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const running = useRef(false);
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  const [file, setFile] = useState<File | null>(null);
+  const [preset, setPreset] = useState<Preset>("balanced");
+  const [target, setTarget] = useState("");
+  const [result, setResult] = useState<{ blob: Blob | null; preset: Preset } | null>(
+    null
+  );
+  const [error, setError] = useState("");
+  const [progress, setProgress] = useState<CompressionProgress | null>(null);
+  const busy = progress !== null;
 
   const knownErrors: Record<string, string> = {
     "Please choose a valid PDF file (.pdf extension).": copy.invalid,
@@ -47,118 +64,118 @@ export function PdfCompressorWorkspace() {
     "This PDF is digitally signed. Compress an unsigned copy instead.": copy.signed,
   };
 
-  const [file, setFile] = useState<File | null>(null);
-  const [preset, setPreset] = useState<Preset>("balanced");
-  const [target, setTarget] = useState("");
-  const [result, setResult] = useState<Blob | null | undefined>();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const levelOptions: TabOption<Preset>[] = levels.map((value) => ({
-    value,
-    label: copy.levels[value].label,
-    badge: value === "balanced" ? copy.recommended : undefined,
-  }));
-
-  function selectFiles(files: File[]) {
-    if (files.length !== 1) {
-      setError(copy.oneFile);
-      showSnackbar(copy.oneFile, "error");
-      return;
-    }
-    const validation = validatePdfFile(files[0]);
-    if (!validation.valid) {
-      const message =
-        locale === "en"
-          ? validation.error ?? copy.error
-          : knownErrors[validation.error ?? ""] ??
-            copy.tooLarge.replace("{size}", formatBytes(files[0].size));
-      setError(message);
-      showSnackbar(message, "error");
-      return;
-    }
-    setError("");
-    setFile(files[0]);
-    setResult(undefined);
-    showSnackbar(copy.fileLoaded.replace("{name}", files[0].name), "info");
+  function formatSize(bytes: number) {
+    const [value, unit] =
+      bytes >= bytesPerMB
+        ? ([bytes / bytesPerMB, "megabyte"] as const)
+        : bytes >= 1_000
+          ? ([bytes / 1_000, "kilobyte"] as const)
+          : ([bytes, "byte"] as const);
+    return new Intl.NumberFormat(locale, {
+      style: "unit",
+      unit,
+      maximumFractionDigits: unit === "megabyte" ? 3 : 1,
+    }).format(value);
   }
 
-  async function compress(source: File) {
-    setBusy(true);
+  function selectFiles(files: File[]) {
+    if (running.current || files.length === 0) return;
+    if (files.length !== 1) {
+      setError(copy.oneFile);
+      return;
+    }
+
+    const source = files[0];
+    const validation = validatePdfFile(source);
+    if (!validation.valid) {
+      setError(
+        source.size > MAX_PDF_FILE_SIZE
+          ? copy.tooLarge.replace("{size}", formatSize(source.size))
+          : (knownErrors[validation.error ?? ""] ?? copy.error)
+      );
+      return;
+    }
+
+    setFile(source);
+    setResult(null);
     setError("");
+  }
+
+  async function compress(source: File, level: Preset) {
+    if (running.current) return;
+    running.current = true;
+    setPreset(level);
+    setError("");
+    setProgress({ phase: "reading" });
     try {
-      const compressed = await compressPdf(source, preset);
-      setResult(compressed);
-      trackToolUsed("pdf-compressor");
-      if (compressed) {
-        const pct = ((1 - compressed.size / source.size) * 100).toLocaleString(
-          numberLocale,
-          { minimumFractionDigits: 1, maximumFractionDigits: 1 }
-        );
-        showSnackbar(copy.compressSuccess.replace("{percent}", pct), "success");
-      } else {
-        showSnackbar(copy.compressUnchanged, "info");
+      const blob = await compressPdf(source, level, setProgress);
+      setResult({ blob, preset: level });
+      const heading = resultHeadingRef.current;
+      if (heading && heading.getBoundingClientRect().bottom > window.innerHeight) {
+        heading.scrollIntoView({ block: "start" });
       }
+      trackToolUsed("pdf-compressor");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
-      const localized =
-        locale === "en" ? message || copy.error : knownErrors[message] ?? copy.error;
-      setError(localized);
-      showSnackbar(localized, "error");
+      setError(knownErrors[message] ?? copy.error);
     } finally {
-      setBusy(false);
+      running.current = false;
+      setProgress(null);
     }
   }
 
   function handleReset() {
+    if (running.current) return;
     setFile(null);
-    setResult(undefined);
-    setError("");
+    setPreset("balanced");
     setTarget("");
-    showSnackbar(copy.resetNotice, "info");
+    setResult(null);
+    setError("");
+    dismissSnackbar();
   }
 
   useToolFile("pdf-compressor", (source) => selectFiles([source]));
 
-  const resultSize = result?.size ?? file?.size ?? 0;
-  const targetNum = Number(target);
-  const targetBytes = Number.isFinite(targetNum) && targetNum > 0 ? targetNum * 1_000_000 : 0;
+  const targetBytes = parseLimit(target.trim());
+  const savedBytes = file && result?.blob ? file.size - result.blob.size : 0;
+  const outputSize = file ? (result?.blob?.size ?? file.size) : 0;
+  const savings = file ? savedBytes / file.size : 0;
+  const percent = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
   const savingsPercent =
-    file && result
-      ? ((1 - result.size / file.size) * 100).toLocaleString(numberLocale, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        })
-      : null;
-  const ratioPercent =
-    file && result ? Math.max(4, Math.min(100, (result.size / file.size) * 100)) : 100;
-
-  const statusTone = busy
-    ? "busy"
-    : result === undefined
-      ? "ready"
-      : result
-        ? "done"
-        : "unchanged";
-  const statusLabel = busy
-    ? copy.statusBusy
-    : result === undefined
-      ? copy.statusReady
-      : result
-        ? copy.statusDone
-        : copy.statusUnchanged;
+    savings > 0 && savings < 0.001
+      ? `<${percent.format(0.001)}`
+      : percent.format(savings);
+  const overLimit = targetBytes !== null && outputSize > targetBytes;
+  const tryStrong = result && result.preset !== "strong" && (!result.blob || overLimit);
+  const progressLabel =
+    progress?.phase === "images"
+      ? copy.processingImages
+          .replace("{current}", String(progress.completed + 1))
+          .replace("{total}", String(progress.total))
+      : progress?.phase === "saving"
+        ? copy.saving
+        : copy.reading;
+  const errorAlert = error ? (
+    <Alert variant="error" className={styles.error} onDismiss={() => setError("")}>
+      {error}
+    </Alert>
+  ) : null;
 
   return (
     <div
       className={`workspace-page page-width ${styles.scope}`}
       onDragOver={(event) => {
-        if (file) event.preventDefault();
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = running.current ? "none" : "copy";
       }}
       onDrop={(event) => {
-        if (file) {
-          event.preventDefault();
-          selectFiles(Array.from(event.dataTransfer.files));
-        }
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        selectFiles(Array.from(event.dataTransfer.files));
       }}
     >
       <ToolHeader
@@ -168,25 +185,27 @@ export function PdfCompressorWorkspace() {
       />
 
       {!file ? (
-        <div className={`drop-stage ${styles.dropStage}`}>
-          <DropArea
-            accept=".pdf,application/pdf"
-            fileKind="pdf"
-            variant="stacked"
-            iconTone="lime"
-            label={copy.dropLabel}
-            inputRef={fileInputRef}
-            title={copy.add}
-            description={copy.drop}
-            hint={copy.limit}
-            icon={<Upload size={26} />}
-            buttonLabel={copy.choose}
-            buttonIcon={<FolderOpen size={14} />}
-            buttonVariant="primary"
-            disabled={busy}
-            onFiles={selectFiles}
-          />
-        </div>
+        <>
+          {errorAlert}
+          <div className={`drop-stage ${styles.dropStage}`}>
+            <DropArea
+              accept=".pdf,application/pdf"
+              fileKind="pdf"
+              variant="stacked"
+              iconTone="lime"
+              label={copy.dropLabel}
+              title={copy.add}
+              description={copy.drop}
+              hint={copy.limit}
+              formatBadges={false}
+              icon={<Upload size={26} />}
+              buttonLabel={copy.choose}
+              buttonIcon={<FolderOpen size={15} />}
+              buttonVariant="primary"
+              onFiles={selectFiles}
+            />
+          </div>
+        </>
       ) : (
         <>
           <DropArea
@@ -194,237 +213,210 @@ export function PdfCompressorWorkspace() {
             accept=".pdf,application/pdf"
             inputRef={fileInputRef}
             title={copy.add}
+            disabled={busy}
             onFiles={selectFiles}
           />
 
-          <div className={styles.toolbar}>
-            <div className={styles.toolbarGroup}>
-              <div className={styles.fileBadge} title={file.name}>
-                <FileText size={15} aria-hidden="true" />
-                <span className={styles.fileName}>{file.name}</span>
-                <span className={styles.fileSize}>{formatBytes(file.size)}</span>
+          <div className={styles.fileBar}>
+            <div className={styles.fileDetails}>
+              <div className={styles.fileIcon}>
+                <FileText size={20} aria-hidden="true" />
               </div>
-              <span className={styles.statusBadge} data-tone={statusTone}>
-                {statusLabel}
-              </span>
+              <div className={styles.fileText}>
+                <p title={file.name}>{file.name}</p>
+                <span>{formatSize(file.size)}</span>
+              </div>
             </div>
-
-            <div className={styles.toolbarGroup}>
+            <div className={styles.actions}>
               <ActionButton
                 size="sm"
-                variant="secondary"
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <FolderOpen size={14} aria-hidden="true" />
+                <FolderOpen size={15} aria-hidden="true" />
                 {copy.replace}
               </ActionButton>
               <ActionButton
                 size="sm"
-                variant="secondary"
-                dangerHover
+                variant="ghost"
                 disabled={busy}
                 onClick={handleReset}
               >
-                <RotateCcw size={14} aria-hidden="true" />
+                <RotateCcw size={15} aria-hidden="true" />
                 {copy.reset}
               </ActionButton>
             </div>
           </div>
+          {errorAlert}
 
-          <div className={styles.editorGrid}>
+          <div className={styles.grid}>
             <form
               className={styles.panel}
               onSubmit={(event) => {
                 event.preventDefault();
-                if (!busy) void compress(file);
+                void compress(file, preset);
               }}
             >
-              <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <h2 className={styles.sectionTitle}>{copy.level}</h2>
-                </div>
-                <SegmentedTabs
-                  value={preset}
-                  onChange={(next) => {
-                    setPreset(next);
-                  }}
-                  options={levelOptions}
-                  size="sm"
-                  ariaLabel={copy.level}
-                  className={styles.levelTabs}
-                />
-                <p className={styles.levelDescription}>{copy.levels[preset].description}</p>
-              </div>
+              <fieldset className={styles.levels} disabled={busy}>
+                <legend>{copy.level}</legend>
+                {levels.map((level) => (
+                  <label key={level} className={styles.level}>
+                    <input
+                      type="radio"
+                      name="compression-level"
+                      value={level}
+                      checked={preset === level}
+                      onChange={() => setPreset(level)}
+                      aria-labelledby={`pdf-level-${level}`}
+                      aria-describedby={`pdf-compression-${level}`}
+                    />
+                    <span>
+                      <strong id={`pdf-level-${level}`}>
+                        {copy.levels[level].label}
+                      </strong>
+                      <span id={`pdf-compression-${level}`}>
+                        {copy.levels[level].description}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
 
-              <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionTitle}>{copy.uploadLimit}</span>
-                  <span className={styles.optionalTag}>{copy.optional}</span>
-                </div>
-                <TextField
-                  variant="basic"
-                  mono
-                  type="number"
-                  name="upload-limit"
-                  inputMode="decimal"
-                  min={0.01}
-                  max={50}
-                  step="any"
-                  label={copy.maximum}
-                  hint={copy.uploadHint}
-                  placeholder={copy.limitPlaceholder}
-                  value={target}
-                  disabled={busy}
-                  fieldClassName={styles.limitField}
-                  onChange={(event) => setTarget(event.target.value)}
-                />
-              </div>
+              <TextField
+                variant="basic"
+                type="text"
+                inputMode="decimal"
+                name="upload-limit"
+                label={copy.maximum}
+                hint={copy.uploadHint}
+                error={
+                  target.trim() && targetBytes === null ? copy.invalidLimit : undefined
+                }
+                value={target}
+                disabled={busy}
+                onChange={(event) => setTarget(event.target.value)}
+              />
 
-              <div className={styles.panelFooter}>
-                {busy ? (
-                  <div
-                    className={styles.progressTrack}
-                    role="progressbar"
-                    aria-label={copy.busy}
-                    aria-busy="true"
-                  >
-                    <div className={styles.progressFillIndeterminate} />
-                  </div>
-                ) : null}
-                <div className={styles.actionsRow}>
-                  <ActionButton type="submit" variant="primary" loading={busy}>
-                    {busy ? null : <FileArchive size={16} aria-hidden="true" />}
-                    {busy
-                      ? copy.busy
-                      : result !== undefined
-                        ? copy.recompress
-                        : copy.compress}
-                  </ActionButton>
-                </div>
-              </div>
+              <ActionButton
+                className={styles.compressButton}
+                type="submit"
+                variant="primary"
+                loading={busy}
+              >
+                {busy ? null : <FileArchive size={17} aria-hidden="true" />}
+                {busy ? copy.busy : copy.compress}
+              </ActionButton>
             </form>
 
-            <section
-              className={styles.panel}
-              aria-labelledby="pdf-result-heading"
-              aria-live="polite"
-            >
-              {result === undefined ? (
-                <div className={styles.readyCard}>
-                  <div className={styles.readyIcon}>
+            <section className={styles.panel} aria-labelledby="pdf-result-heading">
+              <h2 id="pdf-result-heading" ref={resultHeadingRef}>
+                {copy.result}
+              </h2>
+              {progress ? (
+                <div className={styles.emptyResult}>
+                  <div className={styles.resultIcon}>
                     <FileArchive size={22} aria-hidden="true" />
                   </div>
-                  <h2 id="pdf-result-heading">{copy.readyTitle}</h2>
-                  <p>{copy.readyHint}</p>
+                  <p role="status">{progressLabel}</p>
+                  <progress
+                    className={styles.progress}
+                    aria-label={copy.busy}
+                    value={progress.phase === "images" ? progress.completed : undefined}
+                    max={progress.phase === "images" ? progress.total : undefined}
+                  />
                 </div>
-              ) : (
+              ) : result ? (
                 <>
-                  <div className={styles.resultHeader}>
-                    <div className={styles.resultTitleGroup}>
-                      {result ? (
-                        <CheckCircle2
-                          size={20}
-                          className={styles.resultIcon}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                      <h2 id="pdf-result-heading">
-                        {result ? copy.done : copy.unchanged}
-                      </h2>
-                    </div>
-                    {savingsPercent ? (
-                      <span className={styles.statusBadge} data-tone="done">
-                        {copy.smaller.replace("{percent}", savingsPercent)}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className={styles.statsGrid}>
-                    <StatTile label={copy.original} value={formatBytes(file.size)} />
-                    <StatTile
-                      label={copy.compressed}
-                      value={formatBytes(resultSize)}
-                      tone={result ? "mint" : "default"}
-                    />
-                    <StatTile
-                      label={copy.savings}
-                      value={savingsPercent ? `-${savingsPercent}%` : copy.noSavings}
-                      tone={result ? "lime" : "default"}
-                    />
-                  </div>
-
-                  {result ? (
-                    <div className={styles.comparisonBlock}>
-                      <div className={styles.comparisonHeader}>
-                        <span>{copy.comparisonTitle}</span>
-                        <span className={styles.comparisonValue}>
-                          {formatBytes(result.size)} / {formatBytes(file.size)}
+                  <div className={styles.resultSummary} role="status">
+                    {result.blob && <Check size={22} aria-hidden="true" />}
+                    <div>
+                      <strong>
+                        {result.blob
+                          ? copy.smaller.replace("{percent}", savingsPercent)
+                          : copy.unchanged}
+                      </strong>
+                      <p>
+                        {result.blob
+                          ? copy.saved.replace("{size}", formatSize(savedBytes))
+                          : copy.optimized}{" "}
+                        <span className={styles.resultLevel}>
+                          {copy.resultLevel.replace(
+                            "{level}",
+                            copy.levels[result.preset].label
+                          )}
                         </span>
-                      </div>
-                      <div className={styles.progressTrack} aria-hidden="true">
-                        <div
-                          className={styles.ratioFill}
-                          style={{ width: `${ratioPercent}%` }}
-                        />
-                      </div>
+                      </p>
                     </div>
-                  ) : (
-                    <p className={styles.unchangedNote}>
-                      {copy.originalSize.replace("{size}", formatBytes(file.size))}{" "}
-                      {preset === "strong" ? copy.optimized : copy.tryStrong}
-                    </p>
+                  </div>
+
+                  <dl className={styles.comparison}>
+                    <div>
+                      <dt>{copy.original}</dt>
+                      <dd>{formatSize(file.size)}</dd>
+                      <dd className={styles.sizeTrack} aria-hidden="true">
+                        <span />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{result.blob ? copy.compressed : copy.retained}</dt>
+                      <dd>{formatSize(outputSize)}</dd>
+                      <dd className={styles.sizeTrack} aria-hidden="true">
+                        <span
+                          data-output={Boolean(result.blob)}
+                          style={{ width: `${(1 - savings) * 100}%` }}
+                        />
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {targetBytes !== null && (
+                    <Alert
+                      variant={overLimit ? "warning" : "success"}
+                      size="sm"
+                      role="status"
+                    >
+                      {overLimit
+                        ? copy.exceeds.replace(
+                            "{size}",
+                            formatSize(outputSize - targetBytes)
+                          )
+                        : copy.fits.replace("{limit}", formatSize(targetBytes))}
+                    </Alert>
                   )}
 
-                  <div className={styles.panelFooter}>
-                    <div className={styles.actionsRow}>
-                      {result ? (
-                        <ActionButton
-                          variant="primary"
-                          onClick={() => {
-                            downloadBlob(
-                              result,
-                              `${file.name.replace(/\.pdf$/i, "")}-compressed.pdf`
-                            );
-                            showSnackbar(copy.downloaded, "success");
-                          }}
-                        >
-                          <FileDown size={16} aria-hidden="true" />
-                          {copy.download}
-                        </ActionButton>
-                      ) : null}
-                      <ActionButton
-                        variant="secondary"
-                        disabled={busy}
-                        onClick={() => setResult(undefined)}
-                      >
-                        {copy.tryOther}
+                  <div className={styles.actions}>
+                    <ActionButton
+                      variant="primary"
+                      onClick={() => {
+                        const filename = result.blob
+                          ? `${file.name.replace(/\.pdf$/i, "")}-compressed.pdf`
+                          : file.name;
+                        downloadBlob(result.blob ?? file, filename);
+                        showSnackbar(copy.downloaded, "success");
+                      }}
+                    >
+                      <FileDown size={16} aria-hidden="true" />
+                      {result.blob ? copy.download : copy.downloadOriginal}
+                    </ActionButton>
+                    {tryStrong && (
+                      <ActionButton onClick={() => void compress(file, "strong")}>
+                        {copy.tryStrong}
                       </ActionButton>
-                    </div>
+                    )}
                   </div>
                 </>
+              ) : (
+                <div className={styles.emptyResult}>
+                  <div className={styles.resultIcon}>
+                    <ScanLine size={23} aria-hidden="true" />
+                  </div>
+                  <p>{copy.readyHint}</p>
+                </div>
               )}
             </section>
           </div>
         </>
       )}
-
-      {error ? (
-        <Alert variant="error" className={styles.statusAlert}>
-          {error}
-        </Alert>
-      ) : null}
-
-      {!error && file && result !== undefined && targetBytes > 0 ? (
-        <Alert
-          variant={resultSize <= targetBytes ? "success" : "warning"}
-          className={styles.statusAlert}
-        >
-          {resultSize <= targetBytes
-            ? copy.fits.replace("{limit}", target)
-            : copy.exceeds.replace("{limit}", target)}
-        </Alert>
-      ) : null}
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>

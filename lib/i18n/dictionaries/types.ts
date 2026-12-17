@@ -46,6 +46,7 @@ import type imageResizerEditorNs from "./en/namespaces/imageResizerEditor.json";
 import type invoiceGeneratorNs from "./en/namespaces/invoiceGenerator.json";
 import type ipInspectorNs from "./en/namespaces/ipInspector.json";
 import type jobApplicationTrackerNs from "./en/namespaces/jobApplicationTracker.json";
+import type journalStudioNs from "./en/namespaces/journalStudio.json";
 import type jsonFormatterNs from "./en/namespaces/jsonFormatter.json";
 import type jsonPathNs from "./en/namespaces/jsonPath.json";
 import type jsonToTypescriptNs from "./en/namespaces/jsonToTypescript.json";
@@ -159,6 +160,7 @@ export interface NamespaceMap {
   invoiceGenerator: typeof invoiceGeneratorNs;
   ipInspector: typeof ipInspectorNs;
   jobApplicationTracker: typeof jobApplicationTrackerNs;
+  journalStudio: typeof journalStudioNs;
   jsonFormatter: typeof jsonFormatterNs;
   jsonPath: typeof jsonPathNs;
   jsonToTypescript: typeof jsonToTypescriptNs;

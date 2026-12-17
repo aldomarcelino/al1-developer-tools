@@ -1,5 +1,6 @@
 {
-  "initialNotice": "Sample comparison loaded. Click 'Compare Diff' to view changes.",
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen",
   "compareError": "Could not compare these inputs.",
   "swappedNotice": "Swapped original and modified contents.",
   "modeSwitched": "Switched to {m} comparison mode.",

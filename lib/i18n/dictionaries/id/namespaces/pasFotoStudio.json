@@ -1,6 +1,6 @@
 {
   "camera": {
-    "noCameraSupport": "Browser tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.",
+    "noCameraSupport": "Browser tidak mendukung akses kamera langsung. Gunakan tombol Unggah Foto.",
     "cameraDenied": "Izin kamera ditolak atau kamera tidak tersedia. Izinkan akses kamera di browser atau unggah foto dari galeri.",
     "dialogAria": "Ambil Foto Kamera",
     "heading": "Ambil Foto Pas Foto",
@@ -97,19 +97,19 @@
     "browserPrint": "Cetak Browser",
     "printTipStrong": "Tips Cetak:",
     "printTip1": " Cetak dengan skala 100% atau ",
-    "printTipActual": "Actual Size",
+    "printTipActual": "Ukuran Asli",
     "printTip2": ". Nonaktifkan ",
-    "printTipFit": "Fit to Page",
+    "printTipFit": "Sesuaikan Halaman",
     "printTip3": " agar ukuran pas foto tidak berubah. Margin cetak printer dapat memengaruhi tepi kertas."
   },
   "landing": {
     "illusFrame1": "Foto Biasa",
-    "illusFrame2": "Ganti Background",
+    "illusFrame2": "Ganti Latar",
     "illusFrame3": "Lembar Siap Cetak",
-    "dropTitle": "Upload foto potret untuk dibuat pas foto",
+    "dropTitle": "Unggah foto potret untuk dibuat pas foto",
     "dropDesc": "Mendukung JPG, PNG, WebP, dan HEIC/HEIF dari galeri atau kamera.",
     "dropHint": "Foto diproses di browser. Maksimal 30 MB per foto.",
-    "uploadBtn": "Upload Foto",
+    "uploadBtn": "Unggah Foto",
     "takePhotoBtn": "Ambil Foto",
     "trySampleBtn": "Coba Foto Contoh",
     "heroAria": "Ringkasan alur Pas Foto Studio",
@@ -165,18 +165,9 @@
     "resetSnack": "Studio berhasil direset. Semua foto sementara telah dihapus.",
     "stepsAria": "Tahapan Pas Foto Studio",
     "steps": [
-      [
-        "upload",
-        "1. Upload Foto"
-      ],
-      [
-        "edit",
-        "2. Edit Foto"
-      ],
-      [
-        "export",
-        "3. Unduh & Cetak"
-      ]
+      ["upload", "1. Unggah Foto"],
+      ["edit", "2. Edit Foto"],
+      ["export", "3. Unduh & Cetak"]
     ],
     "resetStudio": "Reset Studio",
     "confirmTitle": "Reset Pas Foto Studio?",
@@ -198,7 +189,7 @@
       "autoEnhance": "Penyesuaian pencahayaan otomatis diterapkan.",
       "smartFit": "Posisi wajah disesuaikan otomatis."
     },
-    "uploadBtn": "Upload",
+    "uploadBtn": "Unggah",
     "selectPhotoAria": "Pilih foto",
     "undo": "Urungkan",
     "redo": "Ulangi",
@@ -211,30 +202,12 @@
     "paperMeta": "Kertas {paper} · {w} × {h} cm",
     "guidesBtn": "Garis Bantu",
     "guideLabels": [
-      [
-        "centerLine",
-        "Garis tengah"
-      ],
-      [
-        "eyeLevel",
-        "Garis sejajar mata"
-      ],
-      [
-        "headBoundary",
-        "Batas atas kepala"
-      ],
-      [
-        "shoulderLine",
-        "Garis bahu"
-      ],
-      [
-        "ruleOfThirds",
-        "Rule of thirds"
-      ],
-      [
-        "safeArea",
-        "Zona aman potong"
-      ]
+      ["centerLine", "Garis tengah"],
+      ["eyeLevel", "Garis sejajar mata"],
+      ["headBoundary", "Batas atas kepala"],
+      ["shoulderLine", "Garis bahu"],
+      ["ruleOfThirds", "Kisi sepertiga"],
+      ["safeArea", "Zona aman potong"]
     ],
     "prevPage": "Sebelumnya",
     "pageOf": "Halaman {cur} / {total}",
@@ -279,75 +252,35 @@
     "recentColors": "Warna Terakhir Dipakai",
     "bgHint": "Merah (#ff0000) dan Biru (#eea6f2) adalah warna awal populer, namun ketentuan warna selalu bergantung pada instansi penerima.",
     "positionTitle": "Posisi & Pembingkaian",
-    "smartFitBtn": "Smart Fit Wajah",
+    "smartFitBtn": "Paskan Wajah Otomatis",
     "zoomLabel": "Zoom",
-    "straightenLabel": "Luruskan (Straighten)",
+    "straightenLabel": "Luruskan",
     "rotate90": "Putar 90°",
     "flipHorizontal": "Balik Horizontal",
     "recenter": "Pusatkan Ulang",
     "dragHint": "Seret langsung foto pada kanvas untuk menggeser posisi wajah.",
     "adjustTitle": "Penyesuaian Foto",
-    "autoEnhanceBtn": "Auto Enhance Ringan",
+    "autoEnhanceBtn": "Perbaikan Cahaya Otomatis",
     "adjustSliders": [
-      [
-        "brightness",
-        "Kecerahan",
-        -60,
-        60
-      ],
-      [
-        "contrast",
-        "Kontras",
-        -60,
-        60
-      ],
-      [
-        "exposure",
-        "Eksposur",
-        -60,
-        60
-      ],
-      [
-        "saturation",
-        "Saturasi",
-        -80,
-        80
-      ],
-      [
-        "warmth",
-        "Kehangatan",
-        -60,
-        60
-      ],
-      [
-        "highlights",
-        "Sorotan (Highlights)",
-        -60,
-        60
-      ],
-      [
-        "shadows",
-        "Bayangan (Shadows)",
-        -60,
-        60
-      ],
-      [
-        "sharpness",
-        "Ketajaman",
-        0,
-        100
-      ]
+      ["brightness", "Kecerahan", -60, 60],
+      ["contrast", "Kontras", -60, 60],
+      ["exposure", "Eksposur", -60, 60],
+      ["saturation", "Saturasi", -80, 80],
+      ["warmth", "Kehangatan", -60, 60],
+      ["highlights", "Sorotan", -60, 60],
+      ["shadows", "Bayangan", -60, 60],
+      ["sharpness", "Ketajaman", 0, 100]
     ],
     "resetAdjustments": "Reset Penyesuaian",
-    "refineTitle": "Rapikan Tepi Mask",
+    "refineTitle": "Rapikan Tepi Seleksi",
     "refineNeedBg": "Hapus background terlebih dahulu agar kuas perapian aktif.",
     "removeBgBtn": "Hapus Background",
     "eraseBgBtn": "Hapus Background",
     "restoreSubjectBtn": "Pulihkan Subjek",
     "brushSize": "Ukuran Kuas",
     "edgeHardness": "Kekerasan Tepi",
-    "inspectMask": "Lihat Mask Hitam-Putih",
-    "resetMask": "Reset Mask",
+    "inspectMask": "Lihat Seleksi Hitam-Putih",
+    "resetMask": "Reset Seleksi",
     "printDesignerTitle": "Desainer Lembar Cetak",
     "paperSizeLabel": "Ukuran Kertas",
     "customCm": "Kustom (cm)",
@@ -365,11 +298,76 @@
     ],
     "sizeQtyMix": "Kombinasi Ukuran & Jumlah",
     "cutGuides": "Garis panduan potong",
-    "cropMarks": "Tanda sudut potong (crop marks)",
+    "cropMarks": "Tanda sudut potong",
     "autoRotatePack": "Putar foto otomatis untuk hemat kertas",
     "continueExport": "Lanjut ke Unduh & Cetak",
     "mobileNavAria": "Navigasi editor mobile",
     "fullscreenDialogAria": "Pratinjau Layar Penuh",
-    "close": "Tutup"
+    "close": "Tutup",
+    "sizePresets": {
+      "2x3": {
+        "label": "2 × 3 cm",
+        "useCase": "Kartu pelajar, SKCK, berkas ringkas"
+      },
+      "3x4": {
+        "label": "3 × 4 cm",
+        "useCase": "Lamaran kerja, ijazah, administrasi"
+      },
+      "4x6": {
+        "label": "4 × 6 cm",
+        "useCase": "CPNS, BUMN, paspor/berkas resmi"
+      },
+      "3x3": {
+        "label": "3 × 3 cm",
+        "useCase": "Kartu anggota & format persegi"
+      },
+      "4x4": {
+        "label": "4 × 4 cm",
+        "useCase": "Formulir kampus & dokumen persegi"
+      },
+      "5x5": {
+        "label": "5 × 5 cm",
+        "useCase": "Visa / dokumen persegi besar"
+      },
+      "35x45mm": {
+        "label": "35 × 45 mm",
+        "useCase": "Standar paspor / visa internasional"
+      },
+      "2x2in": {
+        "label": "2 × 2 inci",
+        "useCase": "Visa AS & dokumen 51 × 51 mm"
+      },
+      "600x600px": {
+        "label": "600 × 600 px",
+        "useCase": "Portal digital persegi"
+      },
+      "300x400px": {
+        "label": "300 × 400 px",
+        "useCase": "Unggah portal rekrutmen online"
+      }
+    },
+    "bgPresets": {
+      "red": "Merah",
+      "blue": "Biru",
+      "white": "Putih",
+      "light-gray": "Abu Terang",
+      "dark-gray": "Abu Gelap"
+    },
+    "paperPresets": {
+      "4r": "4R (4 × 6 inci)",
+      "3r": "3R (3,5 × 5 inci)",
+      "5r": "5R (5 × 7 inci)",
+      "a4": "A4 (21 × 29,7 cm)",
+      "a5": "A5 (14,8 × 21 cm)",
+      "letter": "US Letter (8,5 × 11 inci)"
+    },
+    "qualityMessages": {
+      "resolutionOk": "Resolusi cukup untuk ukuran yang dipilih ({w} × {h} px).",
+      "resolutionLow": "Resolusi asli ({w} × {h} px) mungkin terlalu rendah untuk hasil cetak optimal.",
+      "lightingDark": "Foto tampak agak gelap. Coba naikkan Kecerahan atau Eksposur.",
+      "lightingBright": "Foto tampak terlalu terang. Kurangi Eksposur agar detail wajah tetap jelas.",
+      "lightingOk": "Perkiraan pencahayaan wajah tampak seimbang.",
+      "framingWarning": "Posisi foto cukup jauh dari tengah. Pastikan kepala dan bahu tidak terpotong."
+    }
   }
 }

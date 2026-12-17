@@ -114,7 +114,7 @@ function executePinnedHttpRequest(params: {
           });
         }
 
-        // Redirects are disabled — return 3xx status & Location header without following
+        // Redirects are disabled: return 3xx status & Location header without following
         const redirectLocation =
           status >= 300 && status < 400 && typeof res.headers.location === "string"
             ? res.headers.location

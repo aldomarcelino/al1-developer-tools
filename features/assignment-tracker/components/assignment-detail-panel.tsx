@@ -267,7 +267,7 @@ export function AssignmentDetailPanel({
                 </div>
                 {assignment.progressMode === "manual" && (
                   <NumberInput
-                    label="Manual progress (%)"
+                    label={dict.detail.manualProgressLabel}
                     value={assignment.manualProgressPercent}
                     min={0}
                     max={100}
@@ -282,7 +282,7 @@ export function AssignmentDetailPanel({
 
               <section className={styles.panel}>
                 <div className={styles.sectionHeader}>
-                  <h3 className={styles.sectionTitle}>Subtasks & Breakdown</h3>
+                  <h3 className={styles.sectionTitle}>{dict.detail.subtasksTitle}</h3>
                   <div className={styles.topbarGroup}>
                     {BREAKDOWN_TEMPLATES[assignment.assignmentType] && (
                       <ActionButton
@@ -309,7 +309,10 @@ export function AssignmentDetailPanel({
                           });
                         }}
                       >
-                        Apply {dict.types[assignment.assignmentType]} Template
+                        {dict.detail.applyTemplateBtn.replace(
+                          "{type}",
+                          dict.types[assignment.assignmentType]
+                        )}
                       </ActionButton>
                     )}
                     {assignment.subtasks.length > 0 && (
@@ -319,7 +322,7 @@ export function AssignmentDetailPanel({
                         onClick={() =>
                           onSaveTemplate({
                             id: `ctpl-${Date.now()}`,
-                            name: assignment.title || "Custom Breakdown",
+                            name: assignment.title || dict.detail.customBreakdownDefault,
                             assignmentType: assignment.assignmentType,
                             steps: assignment.subtasks.map((s) => ({
                               title: s.title,
@@ -328,7 +331,7 @@ export function AssignmentDetailPanel({
                           })
                         }
                       >
-                        Save Template
+                        {dict.detail.saveTemplateBtn}
                       </ActionButton>
                     )}
                   </div>
@@ -366,7 +369,7 @@ export function AssignmentDetailPanel({
                           size="sm"
                           variant="ghost"
                           iconOnly
-                          aria-label="Remove subtask"
+                          aria-label={dict.detail.removeSubtaskLabel}
                           onClick={() =>
                             onUpdate({
                               subtasks: assignment.subtasks.filter((_, i) => i !== idx),
@@ -384,13 +387,13 @@ export function AssignmentDetailPanel({
                   <TextField
                     value={newSubtaskTitle}
                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                    placeholder="Add subtask step..."
+                    placeholder={dict.detail.subtaskPlaceholder}
                     variant="compact"
                   />
                   <NumberInput
                     value={newSubtaskMins}
                     type="text"
-                    placeholder="min"
+                    placeholder={dict.detail.minutesShortPlaceholder}
                     variant="compact"
                     onChange={(e) => setNewSubtaskMins(e.target.value)}
                   />
@@ -421,24 +424,24 @@ export function AssignmentDetailPanel({
                       setNewSubtaskTitle("");
                     }}
                   >
-                    <Plus size={14} aria-hidden="true" /> Add
+                    <Plus size={14} aria-hidden="true" /> {dict.detail.addBtn}
                   </ActionButton>
                 </div>
               </section>
 
               <section className={styles.panel}>
                 <TextAreaField
-                  label="Description & Instructions"
+                  label={dict.detail.instructionsLabel}
                   value={assignment.instructions}
                   rows={3}
-                  placeholder="Paste rubric requirements, prompt rules, or deliverables..."
+                  placeholder={dict.detail.instructionsPlaceholder}
                   onChange={(e) => onUpdate({ instructions: e.target.value })}
                 />
                 <TextAreaField
-                  label="Personal Notes"
+                  label={dict.detail.personalNotesLabel}
                   value={assignment.notes}
                   rows={3}
-                  placeholder="Scratchpad notes, outlines, or references..."
+                  placeholder={dict.detail.personalNotesPlaceholder}
                   onChange={(e) => onUpdate({ notes: e.target.value })}
                 />
               </section>
@@ -450,7 +453,10 @@ export function AssignmentDetailPanel({
               <div className={styles.sectionHeader}>
                 <div>
                   <h3 className={styles.sectionTitle}>
-                    Submission State: {subState.replace(/_/g, " ")}
+                    {dict.detail.submissionStateHeading.replace(
+                      "{state}",
+                      dict.detail.submissionStates[subState]
+                    )}
                   </h3>
                   <p className={styles.sectionSub}>{dict.detail.confirmSubmitDesc}</p>
                 </div>
@@ -460,31 +466,31 @@ export function AssignmentDetailPanel({
                 >
                   <Send size={15} aria-hidden="true" />
                   {assignment.submissionConfirmed
-                    ? "Update Submission Receipt"
+                    ? dict.detail.updateSubmissionReceipt
                     : dict.overview.quickActions.markSubmitted}
                 </ActionButton>
               </div>
 
               <div className={styles.twoCol}>
                 <TextField
-                  label="Submission Platform / Method"
+                  label={dict.detail.submissionMethodLabel}
                   value={assignment.submissionMethod}
                   onChange={(e) => onUpdate({ submissionMethod: e.target.value })}
-                  placeholder="e.g. Google Classroom, Canvas, Email"
+                  placeholder={dict.detail.submissionMethodPlaceholder}
                   variant="compact"
                 />
                 <TextField
-                  label="Submission URL"
+                  label={dict.detail.submissionUrlLabel}
                   value={assignment.submissionUrl}
                   onChange={(e) => onUpdate({ submissionUrl: e.target.value })}
                   placeholder="https://..."
                   variant="compact"
                 />
                 <TextField
-                  label="Required File Format"
+                  label={dict.detail.requiredFormatLabel}
                   value={assignment.requiredFileFormat}
                   onChange={(e) => onUpdate({ requiredFileFormat: e.target.value })}
-                  placeholder="e.g. PDF, ZIP"
+                  placeholder={dict.detail.requiredFormatPlaceholder}
                   variant="compact"
                 />
                 <CustomSelect
@@ -498,12 +504,9 @@ export function AssignmentDetailPanel({
                     })
                   }
                   options={[
-                    { value: "auto", label: "Derive from deadline vs upload time" },
-                    {
-                      value: "on_time",
-                      label: "Confirmed On-Time (Extension / Override)",
-                    },
-                    { value: "late", label: "Submitted Late" },
+                    { value: "auto", label: dict.detail.lateModes.auto },
+                    { value: "on_time", label: dict.detail.lateModes.on_time },
+                    { value: "late", label: dict.detail.lateModes.late },
                   ]}
                 />
               </div>
@@ -540,7 +543,7 @@ export function AssignmentDetailPanel({
                 <TextField
                   value={newChecklistTitle}
                   onChange={(e) => setNewChecklistTitle(e.target.value)}
-                  placeholder="Add custom submission check..."
+                  placeholder={dict.detail.customCheckPlaceholder}
                   variant="compact"
                 />
                 <button
@@ -567,7 +570,7 @@ export function AssignmentDetailPanel({
 
               <div className={styles.sectionHeader}>
                 <label className={styles.statLabel}>
-                  Attach submission proof or draft file (IndexedDB):{" "}
+                  {dict.detail.attachProofLabel}{" "}
                   <input
                     type="file"
                     onChange={async (e) => {
@@ -584,7 +587,7 @@ export function AssignmentDetailPanel({
                   className={styles.statusBadge}
                 >
                   <ExternalLink size={12} aria-hidden="true" />
-                  Document Submission Assistant
+                  {dict.detail.docAssistantLink}
                 </a>
               </div>
 
@@ -597,7 +600,7 @@ export function AssignmentDetailPanel({
                         size="sm"
                         variant="ghost"
                         iconOnly
-                        aria-label="Delete attachment"
+                        aria-label={dict.detail.deleteAttachmentLabel}
                         onClick={() => onRemoveAttachment(att)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -628,17 +631,17 @@ export function AssignmentDetailPanel({
                     checked={assignment.isGroupProject}
                     onChange={(e) => onUpdate({ isGroupProject: e.target.checked })}
                   />
-                  <span>Group Assignment</span>
+                  <span>{dict.detail.groupAssignmentToggle}</span>
                 </label>
               </div>
 
               <Alert variant="info">{dict.detail.groupDisclaimer}</Alert>
 
               <TextField
-                label="Team / Group Name"
+                label={dict.detail.groupNameLabel}
                 value={assignment.groupName}
                 onChange={(e) => onUpdate({ groupName: e.target.value })}
-                placeholder="e.g. Team Alpha"
+                placeholder={dict.detail.groupNamePlaceholder}
                 variant="compact"
               />
 
@@ -646,13 +649,13 @@ export function AssignmentDetailPanel({
                 <TextField
                   value={newMemberName}
                   onChange={(e) => setNewMemberName(e.target.value)}
-                  placeholder="Member name"
+                  placeholder={dict.detail.memberNamePlaceholder}
                   variant="compact"
                 />
                 <TextField
                   value={newMemberTask}
                   onChange={(e) => setNewMemberTask(e.target.value)}
-                  placeholder="Responsibility"
+                  placeholder={dict.detail.memberRolePlaceholder}
                   variant="compact"
                 />
                 <ActionButton
@@ -676,7 +679,7 @@ export function AssignmentDetailPanel({
                     setNewMemberTask("");
                   }}
                 >
-                  <Plus size={14} aria-hidden="true" /> Add Member Task
+                  <Plus size={14} aria-hidden="true" /> {dict.detail.addMemberTaskBtn}
                 </ActionButton>
               </div>
 
@@ -709,7 +712,7 @@ export function AssignmentDetailPanel({
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      aria-label="Remove member"
+                      aria-label={dict.detail.removeMemberLabel}
                       onClick={() =>
                         onUpdate({
                           groupMembers: assignment.groupMembers.filter(
@@ -725,7 +728,7 @@ export function AssignmentDetailPanel({
               </div>
 
               <TextAreaField
-                label="Meeting Notes & Merge Checklist"
+                label={dict.detail.meetingNotesLabel}
                 value={assignment.groupMeetingNotes}
                 rows={3}
                 onChange={(e) => onUpdate({ groupMeetingNotes: e.target.value })}
@@ -738,14 +741,14 @@ export function AssignmentDetailPanel({
               <h3 className={styles.sectionTitle}>{dict.detail.gradeTab}</h3>
               <div className={styles.twoCol}>
                 <NumberInput
-                  label="Score Received"
+                  label={dict.detail.scoreReceivedLabel}
                   type="text"
                   value={
                     assignment.receivedScore === null
                       ? ""
                       : String(assignment.receivedScore)
                   }
-                  placeholder="Blank if ungraded"
+                  placeholder={dict.detail.blankIfUngraded}
                   variant="compact"
                   onChange={(e) => {
                     const s = e.target.value.trim();
@@ -760,7 +763,7 @@ export function AssignmentDetailPanel({
                   }}
                 />
                 <NumberInput
-                  label="Maximum Possible Score"
+                  label={dict.detail.maxScoreLabel}
                   type="text"
                   value={
                     assignment.maxScore === null ? "100" : String(assignment.maxScore)
@@ -775,14 +778,14 @@ export function AssignmentDetailPanel({
                   }}
                 />
                 <NumberInput
-                  label="Course Weight (%)"
+                  label={dict.detail.courseWeightLabel}
                   type="text"
                   value={
                     assignment.gradeWeightPercent === null
                       ? ""
                       : String(assignment.gradeWeightPercent)
                   }
-                  placeholder="Blank if unknown"
+                  placeholder={dict.detail.blankIfUnknown}
                   variant="compact"
                   onChange={(e) => {
                     const s = e.target.value.trim();
@@ -795,13 +798,13 @@ export function AssignmentDetailPanel({
               </div>
 
               <TextAreaField
-                label="Lecturer Feedback"
+                label={dict.detail.lecturerFeedbackLabel}
                 value={assignment.lecturerFeedback}
                 rows={2}
                 onChange={(e) => onUpdate({ lecturerFeedback: e.target.value })}
               />
               <TextAreaField
-                label="Personal Reflection"
+                label={dict.detail.personalReflectionLabel}
                 value={assignment.gradeReflection}
                 rows={2}
                 onChange={(e) => onUpdate({ gradeReflection: e.target.value })}
@@ -820,7 +823,7 @@ export function AssignmentDetailPanel({
                   className={styles.statusBadge}
                 >
                   <ExternalLink size={12} aria-hidden="true" />
-                  Open Ramupod Pomodoro
+                  {dict.detail.openPomodoroLink}
                 </a>
               </div>
               <Alert variant="info">{dict.detail.focusNote}</Alert>
@@ -830,30 +833,31 @@ export function AssignmentDetailPanel({
               <div className={styles.topbarGroup}>
                 {!isTimerForThis ? (
                   <ActionButton variant="primary" onClick={() => onStartTimer(null)}>
-                    <Play size={15} aria-hidden="true" /> Start Study Session
+                    <Play size={15} aria-hidden="true" /> {dict.detail.startStudySession}
                   </ActionButton>
                 ) : activeTimer?.running ? (
                   <>
                     <ActionButton variant="secondary" onClick={onPauseTimer}>
-                      <Pause size={15} aria-hidden="true" /> Pause
+                      <Pause size={15} aria-hidden="true" /> {dict.detail.pauseTimer}
                     </ActionButton>
                     <ActionButton
                       variant="primary"
                       onClick={() => onFinishTimer(manualFocusNotes)}
                     >
-                      <Square size={15} aria-hidden="true" /> Finish & Log
+                      <Square size={15} aria-hidden="true" /> {dict.detail.finishAndLog}
                     </ActionButton>
                   </>
                 ) : (
                   <>
                     <ActionButton variant="primary" onClick={onResumeTimer}>
-                      <Play size={15} aria-hidden="true" /> Resume
+                      <Play size={15} aria-hidden="true" /> {dict.detail.resumeTimer}
                     </ActionButton>
                     <ActionButton
                       variant="secondary"
                       onClick={() => onFinishTimer(manualFocusNotes)}
                     >
-                      <CheckCircle2 size={15} aria-hidden="true" /> Finish & Log
+                      <CheckCircle2 size={15} aria-hidden="true" />{" "}
+                      {dict.detail.finishAndLog}
                     </ActionButton>
                   </>
                 )}
@@ -861,17 +865,17 @@ export function AssignmentDetailPanel({
 
               <div className={styles.twoCol}>
                 <NumberInput
-                  label="Manual Session Duration (minutes)"
+                  label={dict.detail.manualFocusLabel}
                   type="text"
                   value={manualFocusMins}
                   onChange={(e) => setManualFocusMins(e.target.value)}
                   variant="compact"
                 />
                 <TextField
-                  label="Session Notes"
+                  label={dict.detail.sessionNotesLabel}
                   value={manualFocusNotes}
                   onChange={(e) => setManualFocusNotes(e.target.value)}
-                  placeholder="What did you complete in this block?"
+                  placeholder={dict.detail.sessionNotesPlaceholder}
                   variant="compact"
                 />
               </div>
@@ -917,7 +921,7 @@ export function AssignmentDetailPanel({
         {/* Right Metadata & Priority Override Inspector */}
         <aside className={styles.panel}>
           <CustomSelect
-            label="Subject"
+            label={dict.detail.subjectFieldLabel}
             layout="stacked"
             variant="compact"
             value={assignment.subjectId ?? "none"}
@@ -932,7 +936,7 @@ export function AssignmentDetailPanel({
           />
 
           <CustomSelect
-            label="Status"
+            label={dict.detail.statusFieldLabel}
             layout="stacked"
             variant="compact"
             value={assignment.status}
@@ -944,7 +948,7 @@ export function AssignmentDetailPanel({
           />
 
           <CustomSelect
-            label="Assignment Type"
+            label={dict.detail.typeFieldLabel}
             layout="stacked"
             variant="compact"
             value={assignment.assignmentType}
@@ -969,7 +973,7 @@ export function AssignmentDetailPanel({
               checked={assignment.hasDeadline}
               onChange={(e) => onUpdate({ hasDeadline: e.target.checked })}
             />
-            <span>Has Due Date</span>
+            <span>{dict.detail.hasDueDateLabel}</span>
           </label>
 
           {assignment.hasDeadline && (
@@ -992,14 +996,14 @@ export function AssignmentDetailPanel({
           )}
 
           <NumberInput
-            label="Remaining Effort (minutes)"
+            label={dict.detail.remainingEffortLabel}
             type="text"
             value={
               assignment.remainingMinutes === null
                 ? ""
                 : String(assignment.remainingMinutes)
             }
-            placeholder="Blank if unknown"
+            placeholder={dict.detail.blankIfUnknown}
             variant="compact"
             onChange={(e) => {
               const s = e.target.value.trim();
@@ -1011,7 +1015,7 @@ export function AssignmentDetailPanel({
           />
 
           <CustomSelect
-            label="Priority Override"
+            label={dict.detail.priorityOverrideLabel}
             layout="stacked"
             variant="compact"
             value={assignment.manualPriority ?? "auto"}
@@ -1023,24 +1027,27 @@ export function AssignmentDetailPanel({
             options={[
               {
                 value: "auto",
-                label: `Recommended (${dict.priorities[ev.recommendedPriority]})`,
+                label: dict.detail.recommendedOption.replace(
+                  "{priority}",
+                  dict.priorities[ev.recommendedPriority]
+                ),
               },
               ...PRIORITY_LEVELS.map((p) => ({
                 value: p,
-                label: `Manual: ${dict.priorities[p]}`,
+                label: dict.detail.manualOption.replace("{priority}", dict.priorities[p]),
               })),
             ]}
           />
 
           <CustomSelect
-            label="Difficulty"
+            label={dict.detail.difficultyLabel}
             layout="stacked"
             variant="compact"
             value={assignment.difficulty}
             onChange={(v) => onUpdate({ difficulty: v as DifficultyLevel })}
             options={DIFFICULTY_LEVELS.map((d) => ({
               value: d,
-              label: d.replace(/_/g, " "),
+              label: dict.detail.difficulties[d],
             }))}
           />
         </aside>

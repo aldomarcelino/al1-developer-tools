@@ -939,8 +939,8 @@
   {
     "slug": "pdf-to-word",
     "name": "PDF to Word",
-    "description": "Convert PDF files into editable Word documents (.docx and .doc) locally in your browser with layout and paragraph flow controls.",
-    "highlights": ["PDF to DOCX", "PDF to DOC", "Flow Layout"],
+    "description": "Convert PDF files to editable DOCX or RTF in your browser with paragraph and line-break controls.",
+    "highlights": ["PDF to DOCX", "PDF to RTF", "Flow Layout"],
     "keywords": [
       "pdf to word",
       "pdf to docx",
@@ -2451,7 +2451,7 @@
   },
   {
     "slug": "pas-foto-studio",
-    "name": "Pas Foto Studio",
+    "name": "ID Photo Studio",
     "description": "Turn ordinary portraits into ID photos, replace backgrounds, set 2x3, 3x4, or 4x6 cm dimensions, compress under target KB, and design print-ready sheets locally.",
     "highlights": ["2x3, 3x4 & 4x6 cm", "Background & DPI", "Print-ready sheets"],
     "keywords": [
@@ -3205,6 +3205,33 @@
     ],
     "category": "Developer",
     "icon": "network",
+    "phase": 1,
+    "status": "available"
+  },
+  {
+    "slug": "personal-journal-studio",
+    "name": "Personal Journal Studio",
+    "description": "Write daily reflections, track moods with Year in Pixels, explore guided templates, and keep an encrypted local-first journal privately in your browser.",
+    "highlights": [
+      "Rich journal editor & 10+ templates",
+      "Mood calendar & shareable Year in Pixels",
+      "100% local IndexedDB + optional AES-GCM vault"
+    ],
+    "keywords": [
+      "personal journal",
+      "daily journal",
+      "mood tracker",
+      "year in pixels",
+      "gratitude journal",
+      "private diary",
+      "reflection journal",
+      "jurnal harian",
+      "catatan suasana hati",
+      "jurnal syukur"
+    ],
+    "category": "Text",
+    "secondaryCategories": ["Utilities"],
+    "icon": "journal",
     "phase": 1,
     "status": "available"
   }

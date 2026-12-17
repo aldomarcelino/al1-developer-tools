@@ -308,7 +308,7 @@ export function ContentWorkspaceShell({ children }: { children?: ReactNode }) {
       ref={pageRef}
       tabIndex={-1}
       role="region"
-      aria-label="Content Planner Workspace"
+      aria-label={dict.topbar.workspaceLabel}
     >
       {/* Topbar */}
       <header className={styles.topbar}>
@@ -485,14 +485,16 @@ export function ContentWorkspaceShell({ children }: { children?: ReactNode }) {
             </div>
           </div>
         ) : editingItem ? (
-          <Suspense fallback={<div className={styles.panel}>Loading editor...</div>}>
+          <Suspense
+            fallback={<div className={styles.panel}>{dict.common.loadingEditor}</div>}
+          >
             <ContentEditorPanel
               workspace={activeWorkspace}
               item={editingItem}
               onBack={() => setEditingContentId(null)}
               onUpdate={(patch) => updateContentItem(editingItem.id, patch)}
               onDuplicate={() => {
-                const copy = duplicateContentItem(editingItem.id, "Copy");
+                const copy = duplicateContentItem(editingItem.id, dict.common.copySuffix);
                 if (copy) setEditingContentId(copy.id);
               }}
               onDelete={() => {
@@ -508,7 +510,7 @@ export function ContentWorkspaceShell({ children }: { children?: ReactNode }) {
           </Suspense>
         ) : (
           <Suspense
-            fallback={<div className={styles.panel}>Loading workspace view...</div>}
+            fallback={<div className={styles.panel}>{dict.common.loadingView}</div>}
           >
             {tab === "overview" && (
               <OverviewTab
@@ -654,14 +656,14 @@ export function ContentWorkspaceShell({ children }: { children?: ReactNode }) {
       >
         <div className={styles.root}>
           <TextField
-            label="Title"
+            label={dict.common.fields.title}
             value={quickNewModal.title}
             onChange={(e) => setQuickNewModal((p) => ({ ...p, title: e.target.value }))}
-            placeholder="e.g. Why we switched to local-first forms..."
+            placeholder={dict.editor.titleQuickPlaceholder}
             variant="compact"
           />
           <CustomSelect
-            label="Platform"
+            label={dict.common.fields.platform}
             layout="stacked"
             variant="compact"
             value={quickNewModal.platform}
@@ -674,7 +676,7 @@ export function ContentWorkspaceShell({ children }: { children?: ReactNode }) {
             }))}
           />
           <CustomSelect
-            label="Format"
+            label={dict.common.fields.format}
             layout="stacked"
             variant="compact"
             value={quickNewModal.format}

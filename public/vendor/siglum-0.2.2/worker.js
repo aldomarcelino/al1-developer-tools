@@ -210,7 +210,7 @@ class VirtualFileSystem {
      *
      * additionalFiles (custom fonts) land at the VFS root, which fontconfig does
      * not scan (FONTS_CONF only covers the texmf opentype/truetype/type1 trees).
-     * So `\setmainfont{Family Name}` can't find them — only filename/Path-based
+     * So `\setmainfont{Family Name}` can't find them: only filename/Path-based
      * references work. We copy any root-level font into the matching texmf font
      * dir so fontconfig indexes it by its internal name table, exactly like an
      * installed font. The original path stays put for filename references.
@@ -368,7 +368,7 @@ class VirtualFileSystem {
 
     /**
      * Replay a cached finalize() output instead of recomputing it. This skips
-     * processFontMaps() — ~200ms of deterministic FS.analyzePath font probing —
+     * processFontMaps(): ~200ms of deterministic FS.analyzePath font probing,
      * plus the pdftex.map rewrite and ls-R generation.
      */
     applyFinalizeOutput(cached) {
@@ -444,7 +444,7 @@ class VirtualFileSystem {
         if (bundleData instanceof ArrayBuffer) {
             return new Uint8Array(bundleData.slice(start, end));
         }
-        // TypedArray — slice() copies into a new buffer
+        // TypedArray: slice() copies into a new buffer
         return bundleData.slice(start, end);
     }
 
@@ -566,7 +566,7 @@ class VirtualFileSystem {
             this.MEMFS._lazyVfs = { vfs: null };
             const holder = this.MEMFS._lazyVfs;
 
-            // Inline MEMFS read logic — avoids capturing the original read closure
+            // Inline MEMFS read logic: avoids capturing the original read closure
             // (which lives in the Emscripten module scope and pins wasmMemory).
             // This is the standard Emscripten MEMFS.stream_ops.read implementation.
             const resolve = (node) => {
@@ -690,13 +690,13 @@ function configureTexEnvironment(ENV) {
     // /CreationDate, /ModDate and /ID so identical input yields byte-identical output.
     // This enables safe output caching and stable hashing. We deliberately do NOT set
     // FORCE_SOURCE_DATE, so \today / \year still reflect the real date in the document.
-    ENV['SOURCE_DATE_EPOCH'] = '1577836800'; // 2020-01-01T00:00:00Z — fixed reference
+    ENV['SOURCE_DATE_EPOCH'] = '1577836800'; // 2020-01-01T00:00:00Z: fixed reference
 }
 
 // fontconfig config written into the VFS. <dir> entries point at the texmf font
 // tree (only fetched/bundled fonts are ever present, so the runtime scan is
 // naturally bounded). fontconfig scans these dirs and matches a requested family
-// name to a mounted file by reading each font's name table — the authoritative
+// name to a mounted file by reading each font's name table: the authoritative
 // name→file resolution, mirroring a native install. No <cachedir> is set: the
 // VFS is recreated per compile, so a cache could not persist anyway, and the
 // engine's built-in fallback config (used if this file is absent) does not point
@@ -830,7 +830,7 @@ function destroyModule(module) {
         }
     } catch (e) {}
 
-    // 4. Null out HEAP typed array views — these reference the Wasm Memory buffer
+    // 4. Null out HEAP typed array views: these reference the Wasm Memory buffer
     // and keep it alive even after the Module object is otherwise unreachable.
     // Explicit list ensures non-enumerable Emscripten internals are covered.
     const heapKeys = ['HEAPU8', 'HEAPU16', 'HEAPU32', 'HEAP8', 'HEAP16', 'HEAP32',
@@ -908,7 +908,7 @@ let workerBundlesUrl = null;
 
 // Worker-level memory cache for bundles (persists across compiles)
 // This avoids re-reading from OPFS on every compile
-// NOT evicted automatically — bundle set is bounded by the document's dependencies.
+// NOT evicted automatically: bundle set is bounded by the document's dependencies.
 // Use the 'cleanup' message to release explicitly when idle.
 const workerBundleCache = new Map();
 
@@ -1599,7 +1599,7 @@ async function initBusyTeX(wasmModule, jsUrl, memorySnapshot = null) {
  */
 async function getOrCreateModule() {
     // Destroy previous module to free WASM memory (prevents 900MB accumulation).
-    // Skip if the module hasn't been used yet (e.g. just pre-instantiated during init) —
+    // Skip if the module hasn't been used yet (e.g. just pre-instantiated during init),
     // this lets the first compile reuse the eagerly-created module instead of paying
     // ~150ms for a redundant destroy+reinstantiate.
     if (globalModule && globalModuleUsed) {
@@ -1763,7 +1763,7 @@ async function handleCompile(request) {
 
     // Load bundles from OPFS/network if names provided (worker-direct loading)
     // This avoids main thread memory usage for bundle data
-    // Done BEFORE totalStart — bundle I/O is setup, not compilation.
+    // Done BEFORE totalStart: bundle I/O is setup, not compilation.
     if (bundleNames && bundleNames.length > 0) {
         workerLog(`Loading ${bundleNames.length} bundles (worker-direct)...`);
         const effectiveUrl = bundlesUrl || workerBundlesUrl;

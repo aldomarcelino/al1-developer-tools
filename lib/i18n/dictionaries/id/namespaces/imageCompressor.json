@@ -18,8 +18,10 @@
     "statusQueued": "Dalam antrean",
     "downloadTitle": "Unduh {name}",
     "removeTitle": "Hapus {name}",
-    "footerHint": "Klik gambar untuk membandingkan versi asli dan hasilnya.",
-    "summaryReady": "{ready} siap"
+    "selected": "Dibandingkan",
+    "totalSize": "Total gambar siap",
+    "smaller": "{percent} lebih kecil",
+    "larger": "{percent} lebih besar"
   },
   "comparison": {
     "compareImages": "Bandingkan gambar",

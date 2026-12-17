@@ -1,44 +1,93 @@
 {
-  "readingPdf": "Membaca dokumen PDF...",
-  "extractedMsg": "Berhasil mengekstrak {pages} halaman dan {words} kata.",
+  "readingPdf": "Membaca PDF…",
   "parseError": "Gagal membaca dokumen PDF.",
   "invalidPdf": "File PDF tidak valid.",
   "readError": "Gagal membaca file yang dipilih.",
-  "notReadyError": "Ekstraksi dokumen belum selesai.",
-  "generatingMsg": "Menyiapkan file .{fmt}...",
-  "downloadedProgress": "File Word (.{fmt}) berhasil diunduh!",
-  "downloadedNotice": "\"{name}\" berhasil diunduh.",
+  "generatingMsg": "Membuat file {fmt}…",
+  "downloadedNotice": "Unduhan {name} dimulai.",
   "genError": "Gagal membuat dokumen Word.",
   "dropLabel": "Unggah dokumen PDF",
-  "dropTitle": "Ubah PDF ke Word (.DOCX, .DOC)",
-  "dropDesc": "Taruh file PDF di sini. Teks, judul, dan format langsung diekstrak menjadi dokumen Word yang bisa diedit di browser Anda.",
-  "dropHint": "Mendukung file PDF hingga 50 MB dan 100 halaman.",
+  "dropTitle": "Ubah PDF ke Word",
+  "dropDesc": "Pilih PDF untuk melihat pratinjau teks dan gambar, lalu unduh dokumen Word.",
+  "dropHint": "Satu PDF hingga 50 MiB dan 100 halaman.",
   "selectPdf": "Pilih File PDF",
-  "pagesUnit": "{n} halaman",
-  "wordsUnit": "{n} kata",
-  "imagesUnit": "{n} gambar",
-  "anotherPdf": "Pilih PDF Lain",
   "outputFormat": "Format Hasil",
-  "selectFormatAria": "Pilih format output Word",
   "layoutMode": "Mode Tata Letak",
-  "selectLayoutAria": "Pilih mode tata letak dokumen",
-  "preserveImages": "Sertakan Gambar, Foto & Hasil Scan",
-  "convertDownload": "Konversi & Unduh Word (.{fmt})",
+  "preserveImages": "Sertakan gambar dan halaman scan",
+  "convertDownload": "Unduh {fmt}",
   "reset": "Reset",
-  "previewTitle": "Pratinjau Konten Hasil Ekstrak",
-  "pagesStat": "{n} halaman",
-  "parasStat": "{n} paragraf",
-  "imagesStat": "{n} gambar",
-  "charsStat": "{n} karakter",
+  "previewTitle": "Pratinjau konten",
   "pageBadge": "Halaman {p} dari {total}",
   "pageEmpty": "Tidak ada teks atau gambar yang terbaca di halaman ini.",
   "extractedImgAlt": "Gambar dari halaman {p}",
-  "imageLabel": "Gambar",
-  "configHeading": "Pengaturan Konversi",
-  "replacePdf": "Ganti",
-  "resetMsg": "Dokumen dihapus.",
-  "copyText": "Salin Teks",
+  "configHeading": "Ekspor ke Word",
+  "replacePdf": "Ganti PDF",
+  "copyText": "Salin semua teks",
   "copiedMsg": "Teks hasil ekstrak disalin ke clipboard.",
-  "wordsStat": "{n} kata",
-  "privacyNote": "PDF Anda tetap di perangkat Anda. Konversi berjalan lokal di browser."
+  "privacyNote": "PDF Anda tetap di perangkat Anda. Konversi berjalan lokal di browser.",
+  "readingPage": "Membaca halaman {page} dari {total}…",
+  "oneFile": "Pilih satu PDF saja.",
+  "emptyPdf": "File PDF yang dipilih kosong.",
+  "largePdf": "Pilih PDF hingga 50 MiB.",
+  "password": "PDF ini dilindungi kata sandi. Gunakan salinan yang sudah dibuka kuncinya.",
+  "pageLimit": "Pilih PDF dengan maksimal 100 halaman.",
+  "previewLoading": "Pratinjau akan tampil setelah PDF selesai dibaca.",
+  "previewUnavailable": "Pilih PDF yang dapat dibaca untuk melihat pratinjau.",
+  "copyFailed": "Teks hasil ekstraksi gagal disalin.",
+  "previousPage": "Halaman sebelumnya",
+  "nextPage": "Halaman berikutnya",
+  "scanNote": "Gunakan OCR agar teks hasil scan bisa diedit di Word.",
+  "noContent": "Pengaturan ini belum menghasilkan teks atau gambar. Coba OCR atau sertakan halaman scan sebagai gambar.",
+  "formatOptions": [
+    {
+      "value": "docx",
+      "label": "DOCX (.docx)"
+    },
+    {
+      "value": "rtf",
+      "label": "Teks berformat (.rtf)"
+    }
+  ],
+  "layoutOptions": [
+    {
+      "value": "flow",
+      "label": "Gabungkan baris menjadi paragraf"
+    },
+    {
+      "value": "exact",
+      "label": "Pertahankan baris asli"
+    }
+  ],
+  "layoutHint": {
+    "flow": "Gabungkan baris menjadi paragraf yang mudah diedit di Word.",
+    "exact": "Pertahankan tiap baris dari PDF saat menyusun ulang dokumen Word."
+  },
+  "ocrLabel": "Baca teks scan (OCR)",
+  "ocrOptions": [
+    {
+      "value": "ind",
+      "label": "Bahasa Indonesia"
+    },
+    {
+      "value": "eng",
+      "label": "Bahasa Inggris"
+    },
+    {
+      "value": "ind+eng",
+      "label": "Indonesia dan Inggris"
+    }
+  ],
+  "enableOcr": "Baca scan dengan OCR",
+  "ocrPage": "Mengenali teks pada halaman {page} dari {total}…",
+  "ocrRecognized": "OCR menambahkan teks yang bisa diedit dari {n} halaman scan.",
+  "ocrEmpty": "OCR tidak menemukan teks pada {n} halaman.",
+  "ocrFailed": "OCR gagal memproses {n} halaman. Kamu bisa mencoba lagi.",
+  "cancelReading": "Batal",
+  "readCancelled": "Pembacaan dihentikan.",
+  "retryReading": "Coba lagi",
+  "scanDetected": "Ada halaman tanpa teks yang bisa diseleksi",
+  "ocrLanguage": "Bahasa teks",
+  "disableOcr": "Nonaktifkan OCR",
+  "advancedSettings": "Pengaturan lanjutan",
+  "documentPages": "Total halaman {n}"
 }

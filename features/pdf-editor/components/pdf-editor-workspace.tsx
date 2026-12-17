@@ -2,7 +2,7 @@
 
 import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { formatMessage } from "@/lib/i18n/format-message";
-import { TextField, TextAreaField } from "@/components/ui/text-field";
+import { TextField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
@@ -21,7 +21,6 @@ import {
   Scaling,
   MoreHorizontal,
   SlidersHorizontal,
-  Check,
   Pencil,
   Hand,
   Maximize2,
@@ -42,8 +41,8 @@ import {
   Redo2,
   Download,
   RotateCcw,
-  ChevronLeft,
-  ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Eraser,
   EyeOff,
   ArrowUpRight,
@@ -66,6 +65,7 @@ import { AnnotationResizeHandles } from "./annotation-resize-handles";
 import {
   getPdfJs,
   exportEditedPdf,
+  extractPageTextBlocks,
   sanitizeBaseFilename,
   formatFileSize,
   screenToPercent,
@@ -75,6 +75,7 @@ import {
   HIGHLIGHT_COLORS,
   TEXT_COLORS,
   type PdfAnnotation,
+  type PdfTextBlock,
   type EditorToolMode,
 } from "../lib/pdf-editor";
 import styles from "../styles.module.css";
@@ -82,6 +83,11 @@ import styles from "../styles.module.css";
 const FONT_SIZES = [
   6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72, 96, 120, 144,
 ];
+let annotationSeq = 0;
+function nextAnnotationId(): string {
+  annotationSeq += 1;
+  return `ann-${annotationSeq}-${Math.random().toString(36).slice(2, 7)}`;
+}
 const annotationTools = [
   { value: "hand", icon: Hand, labelKey: "hand", hintKey: "handHint" },
   { value: "select", icon: MousePointer, labelKey: "select", hintKey: "selectHint" },
@@ -132,7 +138,6 @@ export function PdfEditorWorkspace() {
   );
   const editorRef = useRef<HTMLDivElement>(null);
   const panelTriggerRef = useRef<HTMLButtonElement>(null);
-  const [mobileTextDraft, setMobileTextDraft] = useState("");
 
   // Document state
   const [file, setFile] = useState<File | null>(null);
@@ -141,6 +146,11 @@ export function PdfEditorWorkspace() {
   const [numPages, setNumPages] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [scale, setScale] = useState<number>(1);
+  const scaleRef = useRef<number>(1);
+  const [visualZoom, setVisualZoom] = useState<number>(1);
+  const [pinchOrigin, setPinchOrigin] = useState<string>("center top");
+  const [showZoomHud, setShowZoomHud] = useState<boolean>(false);
+  const [pageTextBlocks, setPageTextBlocks] = useState<PdfTextBlock[]>([]);
   const [fitMode, setFitMode] = useState<"page" | "width" | "manual">("width");
   const [expanded, setExpanded] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -166,8 +176,17 @@ export function PdfEditorWorkspace() {
 
   // Annotations & History
   const [annotations, setAnnotations] = useState<PdfAnnotation[]>([]);
+  const annotationsRef = useRef<PdfAnnotation[]>([]);
   const [history, setHistory] = useState<PdfAnnotation[][]>([[]]);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
+
+  useEffect(() => {
+    annotationsRef.current = annotations;
+  }, [annotations]);
+
+  useEffect(() => {
+    scaleRef.current = scale;
+  }, [scale]);
 
   // Active Tool & Properties
   const [activeTool, setActiveTool] = useState<EditorToolMode>("select");
@@ -294,6 +313,133 @@ export function PdfEditorWorkspace() {
     return () => observer.disconnect();
   }, [file]);
 
+  // Smooth trackpad pinch-to-zoom (Ctrl+wheel), Safari gesture events, and 2-finger touch pinch
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || !file) return;
+
+    const MIN_SCALE = 0.25;
+    const MAX_SCALE = 3;
+    let baseScale = scaleRef.current;
+    let targetScale = scaleRef.current;
+    let commitTimer: number | null = null;
+    let hudTimer: number | null = null;
+    let activePinch = false;
+    let touchStartDist = 0;
+
+    const computeOrigin = (clientX: number, clientY: number) => {
+      const stage = overlayRef.current;
+      if (!stage) return "center top";
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return "center top";
+      const ox = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const oy = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      return `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+    };
+
+    const scheduleCommit = () => {
+      if (commitTimer !== null) window.clearTimeout(commitTimer);
+      commitTimer = window.setTimeout(() => {
+        commitTimer = null;
+        activePinch = false;
+        const committed = Math.round(targetScale * 100) / 100;
+        setFitMode("manual");
+        setScale(committed);
+        setVisualZoom(1);
+        if (hudTimer !== null) window.clearTimeout(hudTimer);
+        hudTimer = window.setTimeout(() => setShowZoomHud(false), 550);
+      }, 140);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      // Trackpad pinch gestures set ctrlKey=true on macOS/Windows/Linux browsers
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      if (!activePinch) {
+        activePinch = true;
+        baseScale = scaleRef.current;
+        targetScale = baseScale;
+        setPinchOrigin(computeOrigin(event.clientX, event.clientY));
+      }
+      const factor = Math.exp(-event.deltaY * 0.0085);
+      targetScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale * factor));
+      setVisualZoom(targetScale / baseScale);
+      setShowZoomHud(true);
+      scheduleCommit();
+    };
+
+    type GestureEvent = Event & { scale?: number; clientX?: number; clientY?: number };
+    const onGestureStart = (event: GestureEvent) => {
+      event.preventDefault();
+      activePinch = true;
+      baseScale = scaleRef.current;
+      targetScale = baseScale;
+      if (typeof event.clientX === "number" && typeof event.clientY === "number") {
+        setPinchOrigin(computeOrigin(event.clientX, event.clientY));
+      }
+      setShowZoomHud(true);
+    };
+    const onGestureChange = (event: GestureEvent) => {
+      event.preventDefault();
+      if (!activePinch || typeof event.scale !== "number") return;
+      targetScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, baseScale * event.scale));
+      setVisualZoom(targetScale / baseScale);
+    };
+    const onGestureEnd = (event: GestureEvent) => {
+      event.preventDefault();
+      if (!activePinch) return;
+      scheduleCommit();
+    };
+
+    const touchDist = (t1: Touch, t2: Touch) =>
+      Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      touchStartDist = touchDist(event.touches[0], event.touches[1]);
+      if (touchStartDist < 10) return;
+      activePinch = true;
+      baseScale = scaleRef.current;
+      targetScale = baseScale;
+      const midX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      setPinchOrigin(computeOrigin(midX, midY));
+      setShowZoomHud(true);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!activePinch || event.touches.length !== 2 || touchStartDist < 10) return;
+      event.preventDefault();
+      const ratio = touchDist(event.touches[0], event.touches[1]) / touchStartDist;
+      targetScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, baseScale * ratio));
+      setVisualZoom(targetScale / baseScale);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!activePinch || event.touches.length >= 2) return;
+      touchStartDist = 0;
+      scheduleCommit();
+    };
+
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    viewport.addEventListener("gesturestart", onGestureStart, { passive: false });
+    viewport.addEventListener("gesturechange", onGestureChange, { passive: false });
+    viewport.addEventListener("gestureend", onGestureEnd, { passive: false });
+    viewport.addEventListener("touchstart", onTouchStart, { passive: true });
+    viewport.addEventListener("touchmove", onTouchMove, { passive: false });
+    viewport.addEventListener("touchend", onTouchEnd);
+
+    return () => {
+      if (commitTimer !== null) window.clearTimeout(commitTimer);
+      if (hudTimer !== null) window.clearTimeout(hudTimer);
+      viewport.removeEventListener("wheel", onWheel);
+      viewport.removeEventListener("gesturestart", onGestureStart);
+      viewport.removeEventListener("gesturechange", onGestureChange);
+      viewport.removeEventListener("gestureend", onGestureEnd);
+      viewport.removeEventListener("touchstart", onTouchStart);
+      viewport.removeEventListener("touchmove", onTouchMove);
+      viewport.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [file]);
+
   useEffect(() => {
     if (!expanded) return;
     const workspace = editorRef.current?.parentElement;
@@ -330,7 +476,7 @@ export function PdfEditorWorkspace() {
           return;
         }
         if (editingTextId) {
-          if (isMobile) pushToHistory(annotations);
+          pushToHistory(annotationsRef.current);
           setEditingTextId(null);
           return;
         }
@@ -471,6 +617,15 @@ export function PdfEditorWorkspace() {
         });
         renderTaskRef.current = task;
         await task.promise;
+        if (cancelled) return;
+        const blocks = await extractPageTextBlocks(
+          page,
+          viewport,
+          currentPage,
+          canvas,
+          dpr
+        );
+        if (!cancelled) setPageTextBlocks(blocks);
       } catch (error) {
         if (
           !cancelled &&
@@ -537,7 +692,6 @@ export function PdfEditorWorkspace() {
       ...prev,
       [currentPage]: ((prev[currentPage] || 0) + 90) % 360,
     }));
-    showSnackbar(copy.rotated.replace("{page}", String(currentPage + 1)), "info");
   };
 
   // Handle page deletion
@@ -593,7 +747,7 @@ export function PdfEditorWorkspace() {
     showSnackbar(copy.signatureAdded, "success");
   };
 
-  // Add image stamp
+  // Add image stamp (preserving natural aspect ratio)
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -601,23 +755,81 @@ export function PdfEditorWorkspace() {
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
-      const newAnn: PdfAnnotation = {
-        id: `ann-${Date.now()}`,
-        pageIndex: currentPage,
-        type: "image",
-        xPct: 35,
-        yPct: 40,
-        widthPct: 30,
-        heightPct: 20,
-        imageDataUrl: dataUrl,
+      const insertWithAspect = (naturalW: number, naturalH: number) => {
+        const stageW = stageDimensions.width || 600;
+        const stageH = stageDimensions.height || 800;
+        const targetWidthPx = stageW * 0.3;
+        const ratio = naturalW > 0 && naturalH > 0 ? naturalH / naturalW : 2 / 3;
+        let widthPct = 30;
+        let heightPct = ((targetWidthPx * ratio) / stageH) * 100;
+        if (heightPct > 45) {
+          const clampRatio = 45 / heightPct;
+          heightPct = 45;
+          widthPct *= clampRatio;
+        }
+        const newAnn: PdfAnnotation = {
+          id: `ann-${Date.now()}`,
+          pageIndex: currentPage,
+          type: "image",
+          xPct: Math.max(5, (100 - widthPct) / 2),
+          yPct: Math.max(5, (100 - heightPct) / 2),
+          widthPct,
+          heightPct,
+          imageDataUrl: dataUrl,
+        };
+        pushToHistory([...annotationsRef.current, newAnn]);
+        setSelectedId(newAnn.id);
+        setActiveTool("select");
+        showSnackbar(copy.imageAdded, "success");
       };
-      pushToHistory([...annotations, newAnn]);
-      setSelectedId(newAnn.id);
-      setActiveTool("select");
-      showSnackbar(copy.imageAdded, "success");
+
+      const img = new window.Image();
+      img.onload = () => insertWithAspect(img.naturalWidth, img.naturalHeight);
+      img.onerror = () => insertWithAspect(3, 2);
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
     e.target.value = "";
+  };
+
+  // Start direct in-place editing of an existing PDF text block
+  const startEditingPdfTextBlock = (block: PdfTextBlock) => {
+    const existing = annotationsRef.current.find(
+      (a) => a.pageIndex === currentPage && a.sourceTextId === block.id
+    );
+    if (existing) {
+      setSelectedId(existing.id);
+      setEditingTextId(existing.id);
+      setMobilePanel(null);
+      return;
+    }
+
+    const coverBox = {
+      xPct: block.xPct,
+      yPct: block.yPct,
+      widthPct: block.widthPct,
+      heightPct: block.heightPct,
+    };
+    const newAnn = fitTextBox({
+      id: nextAnnotationId(),
+      pageIndex: currentPage,
+      type: "text",
+      xPct: block.xPct,
+      yPct: block.yPct,
+      widthPct: Math.max(block.widthPct, 4),
+      heightPct: Math.max(block.heightPct, 2),
+      text: block.text,
+      fontSize: block.fontSize,
+      fontFamily: block.fontFamily,
+      color: block.textColor,
+      backgroundColor: block.bgColor,
+      coverBox,
+      sourceTextId: block.id,
+    });
+    pushToHistory([...annotationsRef.current, newAnn]);
+    setSelectedId(newAnn.id);
+    setEditingTextId(newAnn.id);
+    setMobilePanel(null);
   };
 
   function fitTextBox(annotation: PdfAnnotation): PdfAnnotation {
@@ -663,9 +875,9 @@ export function PdfEditorWorkspace() {
 
     if (activeTool === "hand") return;
 
-    if (activeTool === "select") {
+    if (activeTool === "select" || activeTool === "editText") {
       // Clicked blank space deselects
-      if (isMobile && editingTextId) pushToHistory(annotations);
+      if (isMobile && editingTextId) pushToHistory(annotationsRef.current);
       setMobilePanel(null);
       setSelectedId(null);
       setEditingTextId(null);
@@ -683,7 +895,7 @@ export function PdfEditorWorkspace() {
         stageDimensions.height
       );
       const newAnn = fitTextBox({
-        id: `ann-${Date.now()}`,
+        id: nextAnnotationId(),
         pageIndex: currentPage,
         type: "text",
         xPct: pct.xPct,
@@ -698,7 +910,6 @@ export function PdfEditorWorkspace() {
       pushToHistory([...annotations, newAnn]);
       setSelectedId(newAnn.id);
       setEditingTextId(newAnn.id);
-      setMobileTextDraft("");
       setMobilePanel(null);
       setActiveTool("select");
       return;
@@ -885,7 +1096,7 @@ export function PdfEditorWorkspace() {
       // Ignored
     }
     // Record moved state in history
-    setHistory((prev) => [...prev.slice(0, historyIndex + 1), annotations]);
+    setHistory((prev) => [...prev.slice(0, historyIndex + 1), annotationsRef.current]);
     setHistoryIndex((prev) => prev + 1);
   };
 
@@ -954,16 +1165,14 @@ export function PdfEditorWorkspace() {
   const hasToolSettings = ["text", "highlight", "rectangle", "circle"].includes(
     selectedAnnotation?.type || activeTool
   );
-  const editingAnnotation = annotations.find((ann) => ann.id === editingTextId);
   const chooseTool = (value: EditorToolMode) => {
     setActiveTool(value);
     setSelectedId(null);
     setEditingTextId(null);
     setMobilePanel(null);
-  };
-  const finishMobileText = () => {
-    pushToHistory(annotations);
-    setEditingTextId(null);
+    if (value === "editText" && pageTextBlocks.length === 0) {
+      showSnackbar(copy.noPdfText, "info");
+    }
   };
   useToolFile("pdf-editor", (source) => void handleFiles([source]));
 
@@ -1007,7 +1216,6 @@ export function PdfEditorWorkspace() {
       ) : (
         <div
           ref={editorRef}
-          data-editing-text={(isMobile && !!editingAnnotation) || undefined}
           className={`${styles.editorLayout} ${expanded ? styles.expanded : ""}`}
           aria-label={copy.editor}
         >
@@ -1017,11 +1225,39 @@ export function PdfEditorWorkspace() {
                 {file.name}
               </span>
               <span className={styles.fileBadge}>{formatFileSize(file.size)}</span>
-              <span className={styles.fileBadge}>
-                {copy.pageIndicator
-                  .replace("{page}", String(visiblePageIndex + 1))
-                  .replace("{total}", String(visiblePagesCount))}
-              </span>
+            </div>
+
+            <div
+              className={styles.modeSwitcher}
+              role="tablist"
+              aria-label={copy.editorModeLabel}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTool !== "editText"}
+                className={`${styles.modeTab} ${
+                  activeTool !== "editText" ? styles.modeTabActive : ""
+                }`}
+                onClick={() => {
+                  if (activeTool === "editText") chooseTool("select");
+                }}
+              >
+                <Pencil size={13} aria-hidden="true" />
+                <span>{copy.annotateMode}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTool === "editText"}
+                className={`${styles.modeTab} ${
+                  activeTool === "editText" ? styles.modeTabEditActive : ""
+                }`}
+                onClick={() => chooseTool("editText")}
+              >
+                <FilePenLine size={13} aria-hidden="true" />
+                <span>{copy.editModeShort}</span>
+              </button>
             </div>
 
             <div className={styles.mobileHeaderActions} data-pdf-view-control>
@@ -1096,56 +1332,6 @@ export function PdfEditorWorkspace() {
                 </button>
               </div>
 
-              <div className={styles.zoomGroup}>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  onClick={() => {
-                    setFitMode("manual");
-                    setScale((s) => Math.max(0.25, s - 0.25));
-                  }}
-                  title={copy.zoomOut}
-                  aria-label={copy.zoomOutLabel}
-                >
-                  <ZoomOut size={15} />
-                </button>
-                <span className={styles.zoomIndicator}>{Math.round(scale * 100)}%</span>
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  onClick={() => {
-                    setFitMode("manual");
-                    setScale((s) => Math.min(2.5, s + 0.25));
-                  }}
-                  title={copy.zoomIn}
-                  aria-label={copy.zoomInLabel}
-                >
-                  <ZoomIn size={15} />
-                </button>
-              </div>
-
-              <ActionButton
-                size="sm"
-                className={styles.fitWidthAction}
-                aria-label={copy.fitWidth}
-                onClick={() => setFitMode("width")}
-                active={fitMode === "width"}
-              >
-                <ScanLine size={15} aria-hidden="true" />
-                <span className={styles.fitWidthLabel}>{copy.fitWidth}</span>
-              </ActionButton>
-              {expanded && (
-                <ActionButton
-                  size="sm"
-                  iconOnly={isMobile}
-                  aria-label={copy.fitPage}
-                  active={fitMode === "page"}
-                  onClick={() => setFitMode("page")}
-                >
-                  <Scaling size={15} aria-hidden="true" />
-                  {!isMobile && copy.fitPage}
-                </ActionButton>
-              )}
               <button
                 ref={expandButtonRef}
                 type="button"
@@ -1203,7 +1389,20 @@ export function PdfEditorWorkspace() {
             </nav>
           )}
 
-          <div className={styles.canvasColumn}>
+          <div className={styles.canvasColumn} style={{ position: "relative" }}>
+            {activeTool === "editText" && (
+              <div className={styles.editModeBanner} role="status">
+                <FilePenLine size={14} aria-hidden="true" />
+                <span>
+                  {pageTextBlocks.length > 0 ? copy.editModeBanner : copy.noPdfText}
+                </span>
+              </div>
+            )}
+            {showZoomHud && (
+              <div className={styles.pinchZoomBadge} aria-live="polite">
+                {Math.round(scale * visualZoom * 100)}%
+              </div>
+            )}
             {/* Interactive Viewport */}
             <div
               ref={viewportRef}
@@ -1245,6 +1444,8 @@ export function PdfEditorWorkspace() {
                 style={{
                   width: stageDimensions.width ? `${stageDimensions.width}px` : "auto",
                   height: stageDimensions.height ? `${stageDimensions.height}px` : "auto",
+                  transform: visualZoom !== 1 ? `scale(${visualZoom})` : undefined,
+                  transformOrigin: pinchOrigin,
                 }}
               >
                 {/* PDF.js canvas */}
@@ -1268,7 +1469,7 @@ export function PdfEditorWorkspace() {
                         ? "grab"
                         : activeTool === "select"
                           ? "default"
-                          : activeTool === "text"
+                          : activeTool === "text" || activeTool === "editText"
                             ? "text"
                             : "crosshair",
                   }}
@@ -1280,6 +1481,61 @@ export function PdfEditorWorkspace() {
                     setTempBox(null);
                   }}
                 >
+                  {/* Direct PDF text cover patches (hide original PDF text underneath edits) */}
+                  {annotations
+                    .filter(
+                      (ann) =>
+                        ann.pageIndex === currentPage &&
+                        ann.type === "text" &&
+                        ann.backgroundColor &&
+                        ann.coverBox
+                    )
+                    .map((ann) => (
+                      <div
+                        key={`cover-${ann.id}`}
+                        className={styles.pdfTextCoverPatch}
+                        style={{
+                          left: `calc(${ann.coverBox!.xPct}% - 2px)`,
+                          top: `calc(${ann.coverBox!.yPct}% - 1px)`,
+                          width: `calc(${ann.coverBox!.widthPct}% + 4px)`,
+                          height: `calc(${ann.coverBox!.heightPct}% + 2px)`,
+                          backgroundColor: ann.backgroundColor,
+                        }}
+                      />
+                    ))}
+
+                  {/* Interactive existing PDF text blocks for direct in-place editing */}
+                  {activeTool === "editText" &&
+                    pageTextBlocks
+                      .filter(
+                        (block) =>
+                          !annotations.some(
+                            (ann) =>
+                              ann.pageIndex === currentPage &&
+                              ann.sourceTextId === block.id
+                          )
+                      )
+                      .map((block) => (
+                        <button
+                          key={block.id}
+                          type="button"
+                          className={styles.pdfTextBlockHit}
+                          style={{
+                            left: `${block.xPct}%`,
+                            top: `${block.yPct}%`,
+                            width: `${block.widthPct}%`,
+                            height: `${block.heightPct}%`,
+                          }}
+                          title={copy.editPdfTextHint}
+                          aria-label={`${copy.editPdfText}: ${block.text}`}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startEditingPdfTextBlock(block);
+                          }}
+                        />
+                      ))}
+
                   {/* Temporary preview box while dragging */}
                   {tempBox && (
                     <div
@@ -1351,7 +1607,7 @@ export function PdfEditorWorkspace() {
                               }
                               onCommit={(resized) =>
                                 pushToHistory(
-                                  annotations.map((item) =>
+                                  annotationsRef.current.map((item) =>
                                     item.id === ann.id ? resized : item
                                   )
                                 )
@@ -1404,12 +1660,12 @@ export function PdfEditorWorkspace() {
 
                           {ann.type === "text" && (
                             <>
-                              {isEditing && !isMobile ? (
+                              {isEditing ? (
                                 <textarea
                                   autoFocus
                                   className={styles.textInputInline}
                                   aria-label={copy.annotationText}
-                                  placeholder={copy.clickEdit}
+                                  placeholder={ann.sourceTextId ? "" : copy.clickEdit}
                                   rows={1}
                                   wrap="off"
                                   value={ann.text || ""}
@@ -1417,6 +1673,7 @@ export function PdfEditorWorkspace() {
                                     fontSize: `${(ann.fontSize || 12) * scale}px`,
                                     ...textFontStyle(ann.fontFamily),
                                     color: ann.color || BRAND_COLORS.ink,
+                                    backgroundColor: ann.backgroundColor || "transparent",
                                   }}
                                   onChange={(e) => {
                                     const textVal = e.target.value;
@@ -1427,7 +1684,7 @@ export function PdfEditorWorkspace() {
                                   }}
                                   onBlur={() => {
                                     setEditingTextId(null);
-                                    pushToHistory(annotations);
+                                    pushToHistory(annotationsRef.current);
                                   }}
                                   onPointerDown={(e) => e.stopPropagation()}
                                 />
@@ -1438,14 +1695,14 @@ export function PdfEditorWorkspace() {
                                     fontSize: `${(ann.fontSize || 12) * scale}px`,
                                     ...textFontStyle(ann.fontFamily),
                                     color: ann.color || BRAND_COLORS.ink,
+                                    backgroundColor: ann.backgroundColor || undefined,
                                   }}
                                   onDoubleClick={() => {
-                                    setMobileTextDraft(ann.text || "");
                                     setEditingTextId(ann.id);
                                     setMobilePanel(null);
                                   }}
                                 >
-                                  {ann.text || copy.clickEdit}
+                                  {ann.text || (ann.sourceTextId ? "" : copy.clickEdit)}
                                 </div>
                               )}
                             </>
@@ -1494,12 +1751,16 @@ export function PdfEditorWorkspace() {
               </div>
             </div>
 
-            {/* Canvas Footer: Page Navigator, Rotate, Delete Page */}
-            <div className={styles.canvasFooter}>
-              <div className={styles.pageNavControls}>
+            {/* Floating Footer Pill: Page Nav, Zoom, Fit, Rotate, Delete */}
+            <div
+              className={styles.floatingFooter}
+              role="toolbar"
+              aria-label={copy.canvas}
+            >
+              <div className={styles.floatingGroup}>
                 <button
                   type="button"
-                  className={styles.iconBtn}
+                  className={styles.floatingIconBtn}
                   onClick={() => {
                     setCurrentPage(availablePages[visiblePageIndex - 1]);
                     setSelectedId(null);
@@ -1509,16 +1770,11 @@ export function PdfEditorWorkspace() {
                   title={copy.prev}
                   aria-label={copy.prevLabel}
                 >
-                  <ChevronLeft size={16} />
+                  <ChevronUp size={16} />
                 </button>
-                <span className={styles.pageIndicator}>
-                  {copy.pageIndicator
-                    .replace("{page}", String(visiblePageIndex + 1))
-                    .replace("{total}", String(visiblePagesCount))}
-                </span>
                 <button
                   type="button"
-                  className={styles.iconBtn}
+                  className={styles.floatingIconBtn}
                   onClick={() => {
                     setCurrentPage(availablePages[visiblePageIndex + 1]);
                     setSelectedId(null);
@@ -1528,28 +1784,78 @@ export function PdfEditorWorkspace() {
                   title={copy.next}
                   aria-label={copy.nextLabel}
                 >
-                  <ChevronRight size={16} />
+                  <ChevronDown size={16} />
+                </button>
+                <span className={styles.floatingPillValue}>{visiblePageIndex + 1}</span>
+                <span className={styles.floatingSlash}>/ {visiblePagesCount}</span>
+              </div>
+
+              <span className={styles.floatingDivider} aria-hidden="true" />
+
+              <div className={styles.floatingGroup}>
+                <button
+                  type="button"
+                  className={styles.floatingIconBtn}
+                  onClick={() => {
+                    setFitMode("manual");
+                    setScale((s) => Math.max(0.25, s - 0.25));
+                  }}
+                  title={copy.zoomOut}
+                  aria-label={copy.zoomOutLabel}
+                >
+                  <ZoomOut size={15} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.floatingIconBtn}
+                  onClick={() => {
+                    setFitMode("manual");
+                    setScale((s) => Math.min(3, s + 0.25));
+                  }}
+                  title={copy.zoomIn}
+                  aria-label={copy.zoomInLabel}
+                >
+                  <ZoomIn size={15} />
+                </button>
+                <span className={styles.floatingPillValue}>
+                  {Math.round(scale * visualZoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className={styles.floatingIconBtn}
+                  onClick={() =>
+                    setFitMode((mode) => (mode === "width" ? "page" : "width"))
+                  }
+                  title={fitMode === "width" ? copy.fitPage : copy.fitWidth}
+                  aria-label={fitMode === "width" ? copy.fitPage : copy.fitWidth}
+                >
+                  {fitMode === "width" ? <Scaling size={15} /> : <ScanLine size={15} />}
                 </button>
               </div>
 
-              <div className={styles.pageActionControls}>
+              <span
+                className={`${styles.floatingDivider} ${styles.floatingDesktopOnly}`}
+                aria-hidden="true"
+              />
+
+              <div className={`${styles.floatingGroup} ${styles.floatingDesktopOnly}`}>
                 <button
                   type="button"
-                  className={styles.actionTextBtn}
+                  className={styles.floatingIconBtn}
                   onClick={handleRotatePage}
                   title={copy.rotateLabel}
+                  aria-label={copy.rotate90}
                 >
-                  <RotateCw size={14} />
-                  <span>{copy.rotate90}</span>
+                  <RotateCw size={15} />
                 </button>
                 <button
                   type="button"
-                  className={`${styles.actionTextBtn} ${styles.actionTextBtnDanger}`}
+                  className={`${styles.floatingIconBtn} ${styles.floatingIconBtnDanger}`}
                   onClick={handleDeletePage}
                   title={copy.deleteCurrentPage}
+                  aria-label={copy.deletePage}
                 >
-                  <Trash2 size={14} />
-                  <span>{copy.deletePage}</span>
+                  <Trash2 size={15} />
                 </button>
               </div>
             </div>
@@ -1580,136 +1886,212 @@ export function PdfEditorWorkspace() {
               </ActionButton>
             </div>
 
-            {/* Reuse the desktop tools as the mobile overflow panel. */}
-            <div
-              id="pdf-editor-tools"
-              className={`${styles.sidebarCard} ${styles.mobileToolPanel}`}
-              data-open={mobilePanel === "tools" || undefined}
-            >
-              <div className={styles.mobilePanelHeader}>
-                <h3>{copy.allTools}</h3>
-                <ActionButton
-                  iconOnly
-                  size="sm"
-                  aria-label={copy.closeTools}
-                  onClick={() => {
-                    setMobilePanel(null);
-                    panelTriggerRef.current?.focus();
-                  }}
-                >
-                  <X size={18} />
-                </ActionButton>
-              </div>
-              <div className={styles.cardHeader}>
-                <h3 className={styles.sectionTitle}>{copy.annotationTools}</h3>
-              </div>
+            {/* Mode-Aware Sidebar Card: Direct PDF Text Edit panel vs Annotation Tools */}
+            {activeTool === "editText" ? (
+              <div className={styles.sidebarCard}>
+                <div className={styles.cardHeader}>
+                  <h3 className={styles.sectionTitle}>{copy.editPdfText}</h3>
+                </div>
+                <div className={styles.editTextStatusBadge}>
+                  <FilePenLine size={14} aria-hidden="true" />
+                  <span>
+                    {copy.detectedTextCount.replace(
+                      "{count}",
+                      String(pageTextBlocks.length)
+                    )}
+                  </span>
+                </div>
+                <p className={styles.toolHint}>
+                  {pageTextBlocks.length > 0 ? copy.editPdfTextHint : copy.noPdfText}
+                </p>
 
+                {annotations.some(
+                  (ann) => ann.pageIndex === currentPage && Boolean(ann.sourceTextId)
+                ) && (
+                  <div className={styles.propertyRow}>
+                    <label className={styles.propertyLabel}>
+                      {copy.editedTextsTitle}
+                    </label>
+                    <div className={styles.editedTextList}>
+                      {annotations
+                        .filter(
+                          (ann) =>
+                            ann.pageIndex === currentPage && Boolean(ann.sourceTextId)
+                        )
+                        .map((ann) => (
+                          <div
+                            key={ann.id}
+                            className={`${styles.editedTextItem} ${
+                              selectedId === ann.id ? styles.editedTextItemActive : ""
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              className={styles.editedTextSnippet}
+                              onClick={() => {
+                                setSelectedId(ann.id);
+                                setEditingTextId(ann.id);
+                              }}
+                              title={ann.text || copy.restoreOriginalText}
+                            >
+                              {ann.text || "(empty)"}
+                            </button>
+                            <ActionButton
+                              size="sm"
+                              iconOnly
+                              variant="ghost"
+                              aria-label={copy.restoreOriginalText}
+                              tooltip={copy.restoreOriginalText}
+                              onClick={() => handleDeleteAnnotation(ann.id)}
+                            >
+                              <RotateCcw size={13} />
+                            </ActionButton>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  onChange={handleImageUpload}
+                />
+              </div>
+            ) : (
               <div
-                className={styles.toolGrid}
-                role="group"
-                aria-label={copy.annotationToolsLabel}
+                id="pdf-editor-tools"
+                className={`${styles.sidebarCard} ${styles.mobileToolPanel}`}
+                data-open={mobilePanel === "tools" || undefined}
               >
-                {localizedTools.map(({ value, label, icon: Icon, hint }) => (
+                <div className={styles.mobilePanelHeader}>
+                  <h3>{copy.allTools}</h3>
                   <ActionButton
-                    key={value}
+                    iconOnly
+                    size="sm"
+                    aria-label={copy.closeTools}
+                    onClick={() => {
+                      setMobilePanel(null);
+                      panelTriggerRef.current?.focus();
+                    }}
+                  >
+                    <X size={18} />
+                  </ActionButton>
+                </div>
+                <div className={styles.cardHeader}>
+                  <h3 className={styles.sectionTitle}>{copy.annotationTools}</h3>
+                </div>
+
+                <div
+                  className={styles.toolGrid}
+                  role="group"
+                  aria-label={copy.annotationToolsLabel}
+                >
+                  {localizedTools.map(({ value, label, icon: Icon, hint }) => (
+                    <ActionButton
+                      key={value}
+                      size="sm"
+                      iconOnly
+                      aria-label={label}
+                      tooltip={`${label} - ${hint}`}
+                      active={activeTool === value}
+                      aria-pressed={activeTool === value}
+                      className={styles.toolAction}
+                      onClick={() => chooseTool(value)}
+                    >
+                      <Icon size={18} aria-hidden="true" />
+                      <span className={styles.mobileToolLabel}>{label}</span>
+                    </ActionButton>
+                  ))}
+                  <ActionButton
                     size="sm"
                     iconOnly
-                    aria-label={label}
-                    tooltip={`${label} - ${hint}`}
-                    active={activeTool === value}
-                    aria-pressed={activeTool === value}
+                    aria-label={copy.sign}
+                    tooltip={copy.drawSign}
                     className={styles.toolAction}
-                    onClick={() => chooseTool(value)}
+                    onClick={() => {
+                      setMobilePanel(null);
+                      setIsSignatureModalOpen(true);
+                    }}
                   >
-                    <Icon size={18} aria-hidden="true" />
-                    <span className={styles.mobileToolLabel}>{label}</span>
+                    <PenTool size={18} aria-hidden="true" />
+                    <span className={styles.mobileToolLabel}>{copy.sign}</span>
                   </ActionButton>
-                ))}
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  aria-label={copy.sign}
-                  tooltip={copy.drawSign}
-                  className={styles.toolAction}
-                  onClick={() => {
-                    setMobilePanel(null);
-                    setIsSignatureModalOpen(true);
-                  }}
-                >
-                  <PenTool size={18} aria-hidden="true" />
-                  <span className={styles.mobileToolLabel}>{copy.sign}</span>
-                </ActionButton>
-                <ActionButton
-                  size="sm"
-                  iconOnly
-                  aria-label={copy.image}
-                  tooltip={copy.insertImage}
-                  className={styles.toolAction}
-                  onClick={() => {
-                    setMobilePanel(null);
-                    imageInputRef.current?.click();
-                  }}
-                >
-                  <ImageIcon size={18} aria-hidden="true" />
-                  <span className={styles.mobileToolLabel}>{copy.image}</span>
-                </ActionButton>
-              </div>
-              <p className={styles.toolHint}>
-                {localizedTools.find((tool) => tool.value === activeTool)?.hint}
-              </p>
+                  <ActionButton
+                    size="sm"
+                    iconOnly
+                    aria-label={copy.image}
+                    tooltip={copy.insertImage}
+                    className={styles.toolAction}
+                    onClick={() => {
+                      setMobilePanel(null);
+                      imageInputRef.current?.click();
+                    }}
+                  >
+                    <ImageIcon size={18} aria-hidden="true" />
+                    <span className={styles.mobileToolLabel}>{copy.image}</span>
+                  </ActionButton>
+                </div>
+                <p className={styles.toolHint}>
+                  {localizedTools.find((tool) => tool.value === activeTool)?.hint}
+                </p>
 
-              <div className={styles.mobileDocumentActions}>
-                <ActionButton
-                  onClick={() => {
-                    handleRotatePage();
-                    setMobilePanel(null);
-                  }}
-                >
-                  <RotateCw size={16} /> {copy.rotatePage}
-                </ActionButton>
-                <ActionButton
-                  variant="danger"
-                  onClick={() => {
-                    handleDeletePage();
-                    setMobilePanel(null);
-                  }}
-                >
-                  <Trash2 size={16} /> {copy.deletePageAction}
-                </ActionButton>
-                <ActionButton onClick={handleReset}>
-                  <RotateCcw size={16} /> {copy.changeFileAction}
-                </ActionButton>
-              </div>
-              <div className={styles.propertyRow}>
-                <TextField
-                  id="pdf-watermark-input"
-                  value={watermarkText}
-                  onChange={(e) => setWatermarkText(e.target.value)}
-                  placeholder={copy.watermarkExample}
-                  className={styles.watermarkInput}
-                  label={copy.watermark}
+                <div className={styles.mobileDocumentActions}>
+                  <ActionButton
+                    onClick={() => {
+                      handleRotatePage();
+                      setMobilePanel(null);
+                    }}
+                  >
+                    <RotateCw size={16} /> {copy.rotatePage}
+                  </ActionButton>
+                  <ActionButton
+                    variant="danger"
+                    onClick={() => {
+                      handleDeletePage();
+                      setMobilePanel(null);
+                    }}
+                  >
+                    <Trash2 size={16} /> {copy.deletePageAction}
+                  </ActionButton>
+                  <ActionButton onClick={handleReset}>
+                    <RotateCcw size={16} /> {copy.changeFileAction}
+                  </ActionButton>
+                </div>
+                <div className={styles.propertyRow}>
+                  <TextField
+                    id="pdf-watermark-input"
+                    value={watermarkText}
+                    onChange={(e) => setWatermarkText(e.target.value)}
+                    placeholder={copy.watermarkExample}
+                    className={styles.watermarkInput}
+                    label={copy.watermark}
+                  />
+                </div>
+
+                <label className={styles.pageNumCheckbox}>
+                  <Checkbox
+                    checked={addPageNumbers}
+                    onChange={(e) => setAddPageNumbers(e.target.checked)}
+                  />
+                  <span>{copy.numberPages}</span>
+                </label>
+
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  onChange={handleImageUpload}
                 />
               </div>
+            )}
 
-              <label className={styles.pageNumCheckbox}>
-                <Checkbox
-                  checked={addPageNumbers}
-                  onChange={(e) => setAddPageNumbers(e.target.checked)}
-                />
-                <span>{copy.numberPages}</span>
-              </label>
-
-              <input
-                ref={imageInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                hidden
-                onChange={handleImageUpload}
-              />
-            </div>
-
-            {/* Contextual Properties (Text, Highlight, Shapes, or Selected Element) */}
+            {/* Contextual Properties (Text, Edit Text, Highlight, Shapes, or Selected Element) */}
             {(activeTool === "text" ||
+              activeTool === "editText" ||
               activeTool === "highlight" ||
               activeTool === "rectangle" ||
               activeTool === "circle" ||
@@ -1766,7 +2148,9 @@ export function PdfEditorWorkspace() {
                 )}
 
                 {/* Text Tool Settings */}
-                {(activeTool === "text" || selectedAnnotation?.type === "text") && (
+                {(activeTool === "text" ||
+                  activeTool === "editText" ||
+                  selectedAnnotation?.type === "text") && (
                   <>
                     <div className={styles.propertyRow}>
                       <CustomSelect
@@ -1815,7 +2199,7 @@ export function PdfEditorWorkspace() {
                       <div className={styles.colorPickerGroup}>
                         {TEXT_COLORS.map((c) => (
                           <button
-                            key={c.value}
+                            key={`${c.label}-${c.value}`}
                             type="button"
                             className={`${styles.colorSwatch} ${(selectedAnnotation?.color || textColor) === c.value ? styles.colorSwatchSelected : ""}`}
                             style={{ backgroundColor: c.value }}
@@ -1844,7 +2228,7 @@ export function PdfEditorWorkspace() {
                     <div className={styles.colorPickerGroup}>
                       {HIGHLIGHT_COLORS.map((c) => (
                         <button
-                          key={c.value}
+                          key={`${c.label}-${c.value}`}
                           type="button"
                           className={`${styles.colorSwatch} ${(selectedAnnotation?.color || highlightColor) === c.value ? styles.colorSwatchSelected : ""}`}
                           style={{ backgroundColor: c.value }}
@@ -1879,7 +2263,7 @@ export function PdfEditorWorkspace() {
                       <div className={styles.colorPickerGroup}>
                         {TEXT_COLORS.map((c) => (
                           <button
-                            key={c.value}
+                            key={`${c.label}-${c.value}`}
                             type="button"
                             className={`${styles.colorSwatch} ${(selectedAnnotation?.strokeColor || strokeColor) === c.value ? styles.colorSwatchSelected : ""}`}
                             style={{ backgroundColor: c.value }}
@@ -1920,155 +2304,126 @@ export function PdfEditorWorkspace() {
               </div>
             )}
 
-            {isMobile && editingAnnotation?.type === "text" ? (
-              <div className={styles.mobileTextEditor}>
-                <div className={styles.mobileTextHeader}>
-                  <label htmlFor="mobile-annotation-text">{copy.editText}</label>
-                  <ActionButton size="sm" variant="primary" onClick={finishMobileText}>
-                    <Check size={16} /> {copy.done}
-                  </ActionButton>
+            <div className={styles.mobileDock}>
+              {(hasToolSettings || selectedAnnotation) && (
+                <div className={styles.mobileContextBar}>
+                  <span>
+                    {selectedAnnotation
+                      ? `${copy.selected} ${annotationNames[selectedAnnotation.type] ?? selectedAnnotation.type}`
+                      : copy.activeTool.replace(
+                          "{type}",
+                          annotationNames[activeTool] ?? activeTool
+                        )}
+                  </span>
+                  {selectedAnnotation?.type === "text" && (
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      aria-label={copy.editSelected}
+                      onClick={() => {
+                        setEditingTextId(selectedAnnotation.id);
+                        setMobilePanel(null);
+                      }}
+                    >
+                      <Pencil size={17} />
+                    </ActionButton>
+                  )}
+                  {hasToolSettings && (
+                    <ActionButton
+                      size="sm"
+                      aria-label={copy.elementSettings}
+                      active={mobilePanel === "settings"}
+                      aria-expanded={mobilePanel === "settings"}
+                      aria-controls="pdf-editor-settings"
+                      onClick={(event) => {
+                        panelTriggerRef.current = event.currentTarget;
+                        setMobilePanel((panel) =>
+                          panel === "settings" ? null : "settings"
+                        );
+                      }}
+                    >
+                      <SlidersHorizontal size={16} /> {copy.style}
+                    </ActionButton>
+                  )}
+                  {selectedAnnotation && (
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      variant="danger"
+                      aria-label={copy.deleteSelected}
+                      onClick={() => {
+                        handleDeleteAnnotation(selectedAnnotation.id);
+                        setMobilePanel(null);
+                      }}
+                    >
+                      <Trash2 size={17} />
+                    </ActionButton>
+                  )}
                 </div>
-                <TextAreaField
-                  id="mobile-annotation-text"
-                  aria-label={copy.annotationText}
-                  autoFocus
-                  rows={2}
-                  value={mobileTextDraft}
-                  onChange={(event) => {
-                    setMobileTextDraft(event.target.value);
-                    const updated = fitTextBox({
-                      ...editingAnnotation,
-                      text: event.target.value,
-                    });
-                    setAnnotations((prev) =>
-                      prev.map((ann) => (ann.id === updated.id ? updated : ann))
-                    );
+              )}
+              <div
+                className={styles.mobilePrimaryTools}
+                role="group"
+                aria-label={copy.quickTools}
+              >
+                {localizedTools
+                  .filter((tool) => ["hand", "select", "text"].includes(tool.value))
+                  .map(({ value, label, icon: Icon }) => (
+                    <ActionButton
+                      key={value}
+                      iconOnly
+                      tooltip={false}
+                      aria-label={label}
+                      active={activeTool === value}
+                      aria-pressed={activeTool === value}
+                      onClick={() => chooseTool(value)}
+                    >
+                      <Icon size={21} />
+                      <span>{label === copy.hand ? "Move" : label}</span>
+                    </ActionButton>
+                  ))}
+                <ActionButton
+                  iconOnly
+                  tooltip={false}
+                  aria-label={copy.sign}
+                  onClick={() => {
+                    setMobilePanel(null);
+                    setIsSignatureModalOpen(true);
                   }}
-                  placeholder={copy.textPlaceholder}
-                  standalone
-                />
-              </div>
-            ) : (
-              <div className={styles.mobileDock}>
-                {(hasToolSettings || selectedAnnotation) && (
-                  <div className={styles.mobileContextBar}>
-                    <span>
-                      {selectedAnnotation
-                        ? `${copy.selected} ${annotationNames[selectedAnnotation.type] ?? selectedAnnotation.type}`
-                        : copy.activeTool.replace(
-                            "{type}",
-                            annotationNames[activeTool] ?? activeTool
-                          )}
-                    </span>
-                    {selectedAnnotation?.type === "text" && (
-                      <ActionButton
-                        size="sm"
-                        iconOnly
-                        aria-label={copy.editSelected}
-                        onClick={() => {
-                          setMobileTextDraft(selectedAnnotation.text || "");
-                          setEditingTextId(selectedAnnotation.id);
-                          setMobilePanel(null);
-                        }}
-                      >
-                        <Pencil size={17} />
-                      </ActionButton>
-                    )}
-                    {hasToolSettings && (
-                      <ActionButton
-                        size="sm"
-                        aria-label={copy.elementSettings}
-                        active={mobilePanel === "settings"}
-                        aria-expanded={mobilePanel === "settings"}
-                        aria-controls="pdf-editor-settings"
-                        onClick={(event) => {
-                          panelTriggerRef.current = event.currentTarget;
-                          setMobilePanel((panel) =>
-                            panel === "settings" ? null : "settings"
-                          );
-                        }}
-                      >
-                        <SlidersHorizontal size={16} /> {copy.style}
-                      </ActionButton>
-                    )}
-                    {selectedAnnotation && (
-                      <ActionButton
-                        size="sm"
-                        iconOnly
-                        variant="danger"
-                        aria-label={copy.deleteSelected}
-                        onClick={() => {
-                          handleDeleteAnnotation(selectedAnnotation.id);
-                          setMobilePanel(null);
-                        }}
-                      >
-                        <Trash2 size={17} />
-                      </ActionButton>
-                    )}
-                  </div>
-                )}
-                <div
-                  className={styles.mobilePrimaryTools}
-                  role="group"
-                  aria-label={copy.quickTools}
                 >
-                  {localizedTools
-                    .filter((tool) => ["hand", "select", "text"].includes(tool.value))
-                    .map(({ value, label, icon: Icon }) => (
-                      <ActionButton
-                        key={value}
-                        iconOnly
-                        tooltip={false}
-                        aria-label={label}
-                        active={activeTool === value}
-                        aria-pressed={activeTool === value}
-                        onClick={() => chooseTool(value)}
-                      >
-                        <Icon size={21} />
-                        <span>{label === copy.hand ? "Move" : label}</span>
-                      </ActionButton>
-                    ))}
-                  <ActionButton
-                    iconOnly
-                    tooltip={false}
-                    aria-label={copy.sign}
-                    onClick={() => {
-                      setMobilePanel(null);
-                      setIsSignatureModalOpen(true);
-                    }}
-                  >
-                    <PenTool size={21} />
-                    <span>{copy.sign}</span>
-                  </ActionButton>
-                  <ActionButton
-                    iconOnly
-                    tooltip={false}
-                    aria-label={copy.moreTools}
-                    aria-expanded={mobilePanel === "tools"}
-                    aria-controls="pdf-editor-tools"
-                    active={mobilePanel === "tools"}
-                    onClick={(event) => {
-                      panelTriggerRef.current = event.currentTarget;
-                      setMobilePanel((panel) => (panel === "tools" ? null : "tools"));
-                    }}
-                  >
-                    <MoreHorizontal size={21} />
-                    <span>{copy.more}</span>
-                  </ActionButton>
-                </div>
-                <p className={styles.mobileHint}>
-                  {selectedAnnotation
-                    ? copy.moveHint
-                    : activeTool === "hand"
-                      ? copy.panHint
+                  <PenTool size={21} />
+                  <span>{copy.sign}</span>
+                </ActionButton>
+                <ActionButton
+                  iconOnly
+                  tooltip={false}
+                  aria-label={copy.moreTools}
+                  aria-expanded={mobilePanel === "tools"}
+                  aria-controls="pdf-editor-tools"
+                  active={mobilePanel === "tools"}
+                  onClick={(event) => {
+                    panelTriggerRef.current = event.currentTarget;
+                    setMobilePanel((panel) => (panel === "tools" ? null : "tools"));
+                  }}
+                >
+                  <MoreHorizontal size={21} />
+                  <span>{copy.more}</span>
+                </ActionButton>
+              </div>
+              <p className={styles.mobileHint}>
+                {selectedAnnotation
+                  ? copy.moveHint
+                  : activeTool === "hand"
+                    ? copy.panHint
+                    : activeTool === "editText"
+                      ? copy.editPdfTextHint
                       : activeTool === "text"
                         ? copy.typeHint
                         : activeTool === "select"
                           ? copy.editHint
                           : copy.drawHint}
-                </p>
-              </div>
-            )}
+              </p>
+            </div>
           </aside>
         </div>
       )}

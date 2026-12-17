@@ -9,11 +9,11 @@ interface MascotRendererProps {
 }
 
 /**
- * 1. Otter ("Berang-berang") — The Hero Jobseeker Mascot
- * Cute rounded otter matched with Ramupod orange primary (`#ff861f`),
- * warm cream head & belly patch, white collared dress shirt with rolled cuffs,
- * black necktie, green lanyard with orange ID badge, dark briefcase with orange clasp,
- * and a raised `CV ✓` card held in its paw.
+ * 1. Ramu Jobseeker ("Berang-berang"): The Hero Jobseeker Mascot
+ * Updated to the new Ramu character sheet: swept double spiky orange hair tuft,
+ * mint-green iris ring eyes & expressive eyebrows, rounded cream cheeks tapering to the collar,
+ * wider oval nose, coral blushes, two-tone orange+ink tail, dressed in crisp white collared
+ * shirt, black necktie, green lanyard with orange ID badge, charcoal briefcase & raised `CV ✓` card.
  */
 function OrangeOtterRig() {
   const coatFill = BRAND_COLORS.orange;
@@ -41,18 +41,18 @@ function OrangeOtterRig() {
 
       <g className={styles.stageClipEmerald}>
         <g className={`${styles.rigBody} ${styles.emeraldBodyOrigin}`}>
-          {/* Rounded Orange Otter Tail Behind Left Hip/Briefcase (wags via --sprout-rot) */}
+          {/* Two-Tone Ramu Otter Tail Behind Left Hip/Briefcase (orange top + ink underside) */}
           <g className={`${styles.sprout} ${styles.emeraldSproutOrigin}`}>
             <path
-              d="M36 106C21 107 6 113 4.5 121.5C3.5 126.5 11.5 129 24.5 127.5C31.5 126.6 35.5 122 37.5 116.5Z"
-              fill={coatFill}
+              d="M36 105C22 106 8 109.5 4.5 117.5C2.5 122.5 9.5 128 24.5 128C32 128 36 123.5 38 117.5Z"
+              fill={BRAND_COLORS.ink}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
             <path
-              d="M7 123C12 126.5 22 126.5 32.5 122.2C27 125.6 14 127.5 7 123Z"
-              fill={coatShade}
+              d="M36.5 106C23 106.8 10 110.2 6.5 116.5C12.5 118.8 24 118.2 36.8 113.5Z"
+              fill={coatFill}
             />
           </g>
 
@@ -161,39 +161,39 @@ function OrangeOtterRig() {
             </g>
           </g>
 
-          {/* Small Rounded Side Ears */}
+          {/* Small Rounded Ramu Side Ears */}
           <g>
             <path
-              d="M31 37.5C24 36.2 21.8 41.8 26.5 44C29 45 31 43.2 31 40.8Z"
+              d="M30 36.5C22.8 35.2 20.5 41 25.4 43.2C28 44.2 30.2 42.4 30.2 39.8Z"
               fill={coatFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2"
               strokeLinejoin="round"
             />
             <path
-              d="M29.2 39.8C26.7 39.2 25.8 41.3 27.4 42.2"
+              d="M28.2 38.8C25.7 38.3 24.8 40.4 26.4 41.3"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.4"
               strokeLinecap="round"
             />
             <path
-              d="M89 37.5C96 36.2 98.2 41.8 93.5 44C91 45 89 43.2 89 40.8Z"
+              d="M90 36.5C97.2 35.2 99.5 41 94.6 43.2C92 44.2 89.8 42.4 89.8 39.8Z"
               fill={coatFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2"
               strokeLinejoin="round"
             />
             <path
-              d="M90.8 39.8C93.3 39.2 94.2 41.3 92.6 42.2"
+              d="M91.8 38.8C94.3 38.3 95.2 40.4 93.6 41.3"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.4"
               strokeLinecap="round"
             />
           </g>
 
-          {/* Plump Otter Body Base: Orange Head/Hips + Warm Cream Face Mask & Lower Belly */}
+          {/* Ramu Head with Swept Double Hair Tuft, Rounded Cheeks & Tapered Neck + Lower Body */}
           <path
-            d="M60 20C80 20 89.5 33.5 90.5 53C95.5 72 95.5 96 89.5 111.5C84.5 118 73.5 120 60 120C46.5 120 35.5 118 30.5 111.5C24.5 96 24.5 72 29.5 53C30.5 33.5 40 20 60 20Z"
+            d="M75.5 22C85.5 26 91 34.8 92 44.5C92.6 51.2 90 56.2 87.5 58.5C94 72 94.5 96 89 111.5C84 118 73.5 120 60 120C46.5 120 36 118 31 111.5C25.5 96 26 72 32.5 58.5C30 56.2 27.4 51.2 28 44.5C28.8 36.2 32.5 29 39 24.5C35.8 22.8 33.4 20.8 32.8 18.8C36.6 13.8 45.2 13 54 14.2C52 10.4 49.4 7.2 46.5 5.8C58.2 4.2 71 9.5 75.5 22Z"
             fill={coatFill}
           />
           {/* Subtle Orange Flank Shading */}
@@ -202,9 +202,9 @@ function OrangeOtterRig() {
             fill={coatShade}
             opacity="0.58"
           />
-          {/* Cream Face Mask + Lower Belly Visible Beneath Dress Shirt */}
+          {/* Ramu Scalloped Cream Face Mask + Lower Belly Visible Beneath Dress Shirt */}
           <path
-            d="M60 30.5C64 30.5 67.5 31.8 70.5 33.5C77.5 34 85 38 88.5 44.5C89.5 51.5 88.5 57.5 85 62C80 60 76 61.5 73 65C79 73.5 82.5 86 81.5 101C80.5 112 72.5 118.8 60 118.8C47.5 118.8 39.5 112 38.5 101C37.5 86 41 73.5 47 65C44 61.5 40 60 35 62C31.5 57.5 30.5 51.5 31.5 44.5C35 38 42.5 34 49.5 33.5C52.5 31.8 56 30.5 60 30.5Z"
+            d="M60 31.8C64.6 31.8 68.4 30.2 73.6 30.6C81.8 31.2 88.2 36.2 90.6 44.2C91.4 50.4 89.2 55.8 85.5 59.5H34.5C30.8 55.8 28.6 50.4 29.4 44.2C31.8 36.2 38.2 31.2 46.4 30.6C51.6 30.2 55.4 31.8 60 31.8ZM38.5 98H81.5C80.5 111.5 72.5 118.8 60 118.8C47.5 118.8 39.5 111.5 38.5 98Z"
             fill={creamFill}
           />
           {/* Golden-Apricot Chin Crescent & Lower Belly Shading */}
@@ -338,70 +338,79 @@ function OrangeOtterRig() {
             />
           </g>
 
-          {/* Clean Outer Ink Contour Around Head & Lower Body */}
+          {/* Clean Outer Ink Contour Around Ramu Hair Tuft, Head & Lower Body */}
           <path
-            d="M32 58.5C30.5 55.5 29.8 54 29.5 53C30.5 33.5 40 20 60 20C80 20 89.5 33.5 90.5 53C90.2 54 89.5 55.5 88 58.5M89.8 100C89.9 104.5 89.7 108.5 89.5 111.5C84.5 118 73.5 120 60 120C46.5 120 35.5 118 30.5 111.5C30.3 108.5 30.1 104.5 30.2 100"
+            d="M32.5 58.5C30 56.2 27.4 51.2 28 44.5C28.8 36.2 32.5 29 39 24.5C35.8 22.8 33.4 20.8 32.8 18.8C36.6 13.8 45.2 13 54 14.2C52 10.4 49.4 7.2 46.5 5.8C58.2 4.2 71 9.5 75.5 22C85.5 26 91 34.8 92 44.5C92.6 51.2 90 56.2 87.5 58.5M89.6 100C89.8 104.5 89.5 108.5 89 111.5C84 118 73.5 120 60 120C46.5 120 36 118 31 111.5C30.5 108.5 30.2 104.5 30.4 100"
             stroke={BRAND_COLORS.ink}
-            strokeWidth="2.3"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
-          {/* Cute Expressive Otter Face */}
+          {/* Expressive New Ramu Face: Eyebrows, Green-Ringed Eyes, Oval Nose & Coral-Tongue Smiles */}
           <g className={styles.face}>
+            {/* Expressive Curved Dark Eyebrows */}
+            <g stroke={BRAND_COLORS.ink} strokeWidth="2.1" strokeLinecap="round">
+              <path d="M41.8 30.8Q46.2 28.4 50.6 30.2" />
+              <path d="M69.4 30.2Q73.8 28.4 78.2 30.8" />
+            </g>
+
+            {/* Ramu Eyes with Mint-Green Outer Iris Ring, Dark Pupil & Catchlight */}
             <g className={`${styles.eyesOpen} ${styles.emeraldEyesOrigin}`}>
-              <circle cx="47.5" cy="39" r="3.4" fill={BRAND_COLORS.ink} />
-              <circle cx="46.3" cy="37.8" r="1.15" fill={BRAND_COLORS.surface} />
-              <circle cx="72.5" cy="39" r="3.4" fill={BRAND_COLORS.ink} />
-              <circle cx="71.3" cy="37.8" r="1.15" fill={BRAND_COLORS.surface} />
+              <ellipse cx="46.2" cy="38.2" rx="4.3" ry="4.6" fill={BRAND_COLORS.green} />
+              <ellipse cx="47.2" cy="38.2" rx="3.3" ry="3.7" fill={BRAND_COLORS.ink} />
+              <circle cx="46" cy="36.8" r="1.25" fill={BRAND_COLORS.surface} />
+              <ellipse cx="73.8" cy="38.2" rx="4.3" ry="4.6" fill={BRAND_COLORS.green} />
+              <ellipse cx="72.8" cy="38.2" rx="3.3" ry="3.7" fill={BRAND_COLORS.ink} />
+              <circle cx="71.6" cy="36.8" r="1.25" fill={BRAND_COLORS.surface} />
             </g>
             <g
               className={styles.eyesHappy}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
+              strokeWidth="2.3"
               strokeLinecap="round"
             >
-              <path d="M44 39.5Q47.5 35.5 51 39.5" />
-              <path d="M69 39.5Q72.5 35.5 76 39.5" />
+              <path d="M43.2 39Q47 34.8 50.8 39" />
+              <path d="M69.2 39Q73 34.8 76.8 39" />
             </g>
             <g
               className={styles.eyesSleep}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
+              strokeWidth="2.2"
               strokeLinecap="round"
             >
-              <path d="M44 39Q47.5 42.2 51 39" />
-              <path d="M69 39Q72.5 42.2 76 39" />
+              <path d="M43.4 38.6Q47 41.8 50.6 38.6" />
+              <path d="M69.4 38.6Q73 41.8 76.6 38.6" />
             </g>
 
-            {/* Rosy Coral-Orange Cheek Blushes */}
+            {/* Rosy Coral Cheek Blushes */}
             <ellipse
-              cx="41"
-              cy="44.4"
+              cx="39.5"
+              cy="44.2"
               rx="3.9"
-              ry="2.1"
+              ry="2.2"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.88"
+              opacity="0.9"
             />
             <ellipse
-              cx="79"
-              cy="44.4"
+              cx="80.5"
+              cy="44.2"
               rx="3.9"
-              ry="2.1"
+              ry="2.2"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.88"
+              opacity="0.9"
             />
 
-            {/* Rounded Black Diamond Nose */}
+            {/* Soft Rounded Dark Bean Nose */}
             <path
-              d="M60 37.8C63.8 37.8 65.8 39.8 65.1 42C64.6 44 62 45.8 60 45.8C58 45.8 55.4 44 54.9 42C54.2 39.8 56.2 37.8 60 37.8Z"
+              d="M60 37.6C64.8 37.6 67.2 39.7 66.5 42.2C65.8 44.5 62.6 45.6 60 45.6C57.4 45.6 54.2 44.5 53.5 42.2C52.8 39.7 55.2 37.6 60 37.6Z"
               fill={BRAND_COLORS.ink}
             />
 
-            {/* Cute `w` Otter Mouth & Joy / Surprised Variants */}
+            {/* Cute Wide `w` Ramu Mouth & Sheet-Matched Happy / Surprised Variants */}
             <g className={styles.mouthCalm}>
               <path
-                d="M60 45.4V48M53.4 47.2Q56.7 50.8 60 48Q63.3 50.8 66.6 47.2"
+                d="M60 45.4V47.6M52.4 47Q56.2 51.2 60 47.6Q63.8 51.2 67.6 47"
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.1"
                 strokeLinecap="round"
@@ -410,27 +419,27 @@ function OrangeOtterRig() {
             </g>
             <g className={styles.mouthHappy}>
               <path
-                d="M54.5 47.8H65.5A5.5 5.1 0 0 1 54.5 47.8Z"
-                fill={BRAND_COLORS.orange}
+                d="M53.4 47.6H66.6A6.6 6.2 0 0 1 53.4 47.6Z"
+                fill={BRAND_COLORS.ink}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="1.9"
+                strokeWidth="1.4"
                 strokeLinejoin="round"
               />
               <path
-                d="M60 45.4V47.8"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.9"
-                strokeLinecap="round"
+                d="M56.2 51.4Q60 49.4 63.8 51.4A4.6 3.2 0 0 1 56.2 51.4Z"
+                fill={MASCOT_PALETTE.coralAccent}
               />
             </g>
-            <ellipse
-              className={styles.mouthSurprised}
-              cx="60"
-              cy="49.6"
-              rx="2.3"
-              ry="2.6"
-              fill={BRAND_COLORS.ink}
-            />
+            <g className={styles.mouthSurprised}>
+              <ellipse cx="60" cy="49.8" rx="2.7" ry="3.4" fill={BRAND_COLORS.ink} />
+              <ellipse
+                cx="60"
+                cy="51.3"
+                rx="1.6"
+                ry="1.3"
+                fill={MASCOT_PALETTE.coralAccent}
+              />
+            </g>
           </g>
 
           {/* White Rolled-Cuff Dress Sleeves, Orange Otter Paws, Briefcase & Raised `CV ✓` Card */}
@@ -705,25 +714,25 @@ function OrangeOtterRig() {
           {/* Overhead Pull-Up Arms when Hanging ("bergelantung") on Hero Letters */}
           <g className={styles.hangArms}>
             <path
-              d="M35 62C25 45 31 24 43 14"
+              d="M35 62C22 45 26 24 37 14"
               stroke={BRAND_COLORS.ink}
               strokeWidth="8.6"
               strokeLinecap="round"
             />
             <path
-              d="M35 62C25 45 31 24 43 14"
+              d="M35 62C22 45 26 24 37 14"
               stroke={armFill}
               strokeWidth="5.2"
               strokeLinecap="round"
             />
             <path
-              d="M35 62C30.5 54 29 45.5 30 37.5"
+              d="M35 62C29.5 54 27.5 45.5 28 37.5"
               stroke={shirtFill}
               strokeWidth="6.2"
               strokeLinecap="round"
             />
             <ellipse
-              cx="43.5"
+              cx="37.5"
               cy="14"
               rx="4.2"
               ry="3"
@@ -732,25 +741,25 @@ function OrangeOtterRig() {
               strokeWidth="2"
             />
             <path
-              d="M85 62C95 45 89 24 77 14"
+              d="M85 62C98 45 94 24 83 14"
               stroke={BRAND_COLORS.ink}
               strokeWidth="8.6"
               strokeLinecap="round"
             />
             <path
-              d="M85 62C95 45 89 24 77 14"
+              d="M85 62C98 45 94 24 83 14"
               stroke={armFill}
               strokeWidth="5.2"
               strokeLinecap="round"
             />
             <path
-              d="M85 62C89.5 54 91 45.5 90 37.5"
+              d="M85 62C90.5 54 92.5 45.5 92 37.5"
               stroke={shirtFill}
               strokeWidth="6.2"
               strokeLinecap="round"
             />
             <ellipse
-              cx="76.5"
+              cx="82.5"
               cy="14"
               rx="4.2"
               ry="3"
@@ -795,7 +804,7 @@ function OrangeOtterRig() {
 }
 
 /**
- * 2. Creator Otter ("Ramu") — The Content Creator (All Tools)
+ * 2. Creator Otter ("Ramu"): The Content Creator (All Tools)
  * Built on the default Ramupod orange otter (`#ff861f` coat, buttercream cheeks,
  * flat wagging paddle tail) customized with a bright orange hoodie (`rp` chest badge
  * & drawstrings), sleek black studio headphones with `rp` earcups, dark
@@ -825,19 +834,18 @@ function OrangeCreatorRig() {
 
       <g className={styles.stageClipPod}>
         <g className={`${styles.rigBody} ${styles.gamerBodyOrigin}`}>
-          {/* Wide Expressive Orange Paddle Tail Behind Hip (wags via --sprout-rot) */}
+          {/* Two-Tone Ramu Otter Tail Behind Hip (orange top + ink underside) */}
           <g className={`${styles.sprout} ${styles.podSproutOrigin}`}>
             <path
-              d="M84 122C99 121 113 127 116.5 135C118.5 139 111.5 144 97.5 144C88.5 144 83 139.5 81.5 133.5Z"
-              fill={coatFill}
+              d="M84 122C98 121 112 125.5 116 133.5C118 138 111 144 97 144C88.5 144 83 139.5 81.5 133.5Z"
+              fill={BRAND_COLORS.ink}
               stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
             <path
-              d="M84 130C94 132 105 133 115.5 135.5C113 140.5 107.5 143.5 97.5 143.5C89 143.5 83.5 139.5 82 134Z"
-              fill={coatShade}
-              opacity="0.72"
+              d="M84.5 123C97.5 122.4 110.5 126.5 114.5 132.5C108 134.8 96.5 134 84 129.5Z"
+              fill={coatFill}
             />
           </g>
 
@@ -1010,30 +1018,30 @@ function OrangeCreatorRig() {
             </g>
           </g>
 
-          {/* Plump Otter Head & Long Cozy Hoodie Body */}
+          {/* Ramu Head with Rounded Cheeks, Tapered Neck & Long Cozy Hoodie Body */}
           <path
-            d="M60 24C80 24 89 37 90 56C94 81 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26 81 30 56C31 37 40 24 60 24Z"
+            d="M60 25C80.5 25 90.5 36.5 91.8 49C92.4 55 90.5 59 88.5 61.5C93.5 83 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26.5 83 31.5 61.5C29.5 59 27.6 55 28.2 49C29.5 36.5 39.5 25 60 25Z"
             fill={coatFill}
           />
           {/* Subtle Right-Flank Hood/Body Shading */}
           <path
-            d="M78 62C87 80 89 110 83.5 135H89C94 114 94 82 89 58C85.5 59 81.5 60 78 62Z"
+            d="M78 62C87 80 89 110 83.5 135H89C94 114 94 82 88.5 61.5C85 61 81.5 61 78 62Z"
             fill={coatShade}
             opacity="0.58"
           />
-          {/* Warm Buttercream Cheeks & Muzzle Mask */}
+          {/* Ramu Scalloped Buttercream Cheeks & Muzzle Mask */}
           <path
-            d="M60 35C74 35 84.5 39.5 87.5 47.5C88.5 54 86.5 61 81 64.5C74.5 68 45.5 68 39 64.5C33.5 61 31.5 54 32.5 47.5C35.5 39.5 46 35 60 35Z"
+            d="M60 36.8C64.6 36.8 68.4 35.2 73.6 35.6C81.8 36.2 88.2 41.2 90.2 49.2C91 55.2 88.6 60.5 83 64C76 67.5 44 67.5 37 64C31.4 60.5 29 55.2 29.8 49.2C31.8 41.2 38.2 36.2 46.4 35.6C51.6 35.2 55.4 36.8 60 36.8Z"
             fill={creamFill}
           />
           {/* Subtle Lower Muzzle / Chin Shadow */}
-          <path d="M51 58.5Q60 61 69 58.5Q60 64.5 51 58.5Z" fill={creamShade} />
+          <path d="M51 59.5Q60 62 69 59.5Q60 65.5 51 59.5Z" fill={creamShade} />
 
-          {/* Clean Outer Otter Head & Long Hoodie Contour */}
+          {/* Clean Outer Ramu Head & Long Hoodie Contour */}
           <path
-            d="M60 24C80 24 89 37 90 56C94 81 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26 81 30 56C31 37 40 24 60 24Z"
+            d="M60 25C80.5 25 90.5 36.5 91.8 49C92.4 55 90.5 59 88.5 61.5C93.5 83 94 114 89 135C82 137.5 38 137.5 31 135C26 114 26.5 83 31.5 61.5C29.5 59 27.6 55 28.2 49C29.5 36.5 39.5 25 60 25Z"
             stroke={BRAND_COLORS.ink}
-            strokeWidth="2.6"
+            strokeWidth="2.4"
             strokeLinejoin="round"
           />
 
@@ -1198,6 +1206,21 @@ function OrangeCreatorRig() {
             <ellipse cx="96.5" cy="51" rx="3.8" ry="6.2" fill={phoneInner} />
             <circle cx="96.5" cy="51" r="2.2" fill={BRAND_COLORS.surface} />
             <circle cx="97.2" cy="51" r="1.1" fill={coatFill} />
+          </g>
+
+          {/* Signature Swept Double Ramu Hair Tuft Popping Above Studio Headphone Arch */}
+          <g>
+            <path
+              d="M37.5 32.5C34.2 29.8 32 27.6 31.5 25.4C35.6 20.2 44.5 19.2 53.6 20.4C51.6 16.4 49 13 46 11.4C58 9.6 71 15.2 75.8 28.2C78.8 30 81.2 32.2 82.8 34.4H36.8Z"
+              fill={coatFill}
+            />
+            <path
+              d="M36 30.8C33.8 28.8 32 27 31.5 25.4C35.6 20.2 44.5 19.2 53.6 20.4C51.6 16.4 49 13 46 11.4C58 9.6 71 15.2 75.8 28.2"
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </g>
 
           {/* Content Creator Raised Vlog Camera (with deadcat mic & play screen) + Wave/Peace Paw */}
@@ -1397,13 +1420,22 @@ function OrangeCreatorRig() {
             />
           </g>
 
-          {/* Expressive Otter Creator Face */}
+          {/* Expressive New Ramu Creator Face: Eyebrows, Green-Ringed Eyes, Bean Nose & Smiles */}
           <g className={styles.face}>
+            {/* Expressive Curved Dark Eyebrows */}
+            <g stroke={BRAND_COLORS.ink} strokeWidth="2.1" strokeLinecap="round">
+              <path d="M41.8 36.8Q46.2 34.4 50.6 36.2" />
+              <path d="M69.4 36.2Q73.8 34.4 78.2 36.8" />
+            </g>
+
+            {/* Ramu Eyes with Mint-Green Outer Iris Ring, Glossy Dark Pupil & Catchlight */}
             <g className={`${styles.eyesOpen} ${styles.podEyesOrigin}`}>
-              <circle cx="48" cy="44.5" r="3.2" fill={BRAND_COLORS.ink} />
-              <circle cx="46.9" cy="43.4" r="1.15" fill={BRAND_COLORS.surface} />
-              <circle cx="72" cy="44.5" r="3.2" fill={BRAND_COLORS.ink} />
-              <circle cx="70.9" cy="43.4" r="1.15" fill={BRAND_COLORS.surface} />
+              <ellipse cx="46.2" cy="44.2" rx="4.2" ry="4.5" fill={BRAND_COLORS.green} />
+              <ellipse cx="47.2" cy="44.2" rx="3.2" ry="3.6" fill={BRAND_COLORS.ink} />
+              <circle cx="46" cy="42.8" r="1.2" fill={BRAND_COLORS.surface} />
+              <ellipse cx="73.8" cy="44.2" rx="4.2" ry="4.5" fill={BRAND_COLORS.green} />
+              <ellipse cx="72.8" cy="44.2" rx="3.2" ry="3.6" fill={BRAND_COLORS.ink} />
+              <circle cx="71.6" cy="42.8" r="1.2" fill={BRAND_COLORS.surface} />
             </g>
             <g
               className={styles.eyesHappy}
@@ -1411,8 +1443,8 @@ function OrangeCreatorRig() {
               strokeWidth="2.3"
               strokeLinecap="round"
             >
-              <path d="M45 45Q48 41.2 51 45" />
-              <path d="M69 45Q72 41.2 75 45" />
+              <path d="M43.2 45Q47 40.8 50.8 45" />
+              <path d="M69.2 45Q73 40.8 76.8 45" />
             </g>
             <g
               className={styles.eyesSleep}
@@ -1420,38 +1452,38 @@ function OrangeCreatorRig() {
               strokeWidth="2.2"
               strokeLinecap="round"
             >
-              <path d="M45 44.5Q48 47.6 51 44.5" />
-              <path d="M69 44.5Q72 47.6 75 44.5" />
+              <path d="M43.4 44.6Q47 47.8 50.6 44.6" />
+              <path d="M69.4 44.6Q73 47.8 76.6 44.6" />
             </g>
 
             {/* Rosy Coral Cheek Blushes */}
             <ellipse
-              cx="41.5"
-              cy="49.8"
-              rx="3.6"
-              ry="1.9"
+              cx="39.8"
+              cy="50.2"
+              rx="3.8"
+              ry="2.1"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.88"
+              opacity="0.9"
             />
             <ellipse
-              cx="78.5"
-              cy="49.8"
-              rx="3.6"
-              ry="1.9"
+              cx="80.2"
+              cy="50.2"
+              rx="3.8"
+              ry="2.1"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.88"
+              opacity="0.9"
             />
 
-            {/* Rounded Black Diamond Otter Nose */}
+            {/* Soft Rounded Dark Bean Nose */}
             <path
-              d="M60 44.5C63.2 44.5 65 46.3 64.5 48.1C64 49.9 61.7 51.5 60 51.5C58.3 51.5 56 49.9 55.5 48.1C55 46.3 56.8 44.5 60 44.5Z"
+              d="M60 44C64.6 44 67 46 66.3 48.5C65.6 50.8 62.6 51.8 60 51.8C57.4 51.8 54.4 50.8 53.7 48.5C53 46 55.4 44 60 44Z"
               fill={BRAND_COLORS.ink}
             />
 
-            {/* Cute `w` Otter Mouth & Happy Open Tongue Smile */}
+            {/* Cute Wide `w` Ramu Mouth & Sheet-Matched Happy / Surprised Variants */}
             <g className={styles.mouthCalm}>
               <path
-                d="M60 51.2V53.6M53.8 53Q57 56.2 60 53.6Q63 56.2 66.2 53"
+                d="M60 51.6V53.8M52.6 53.2Q56.3 57.2 60 53.8Q63.7 57.2 67.4 53.2"
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="2.1"
                 strokeLinecap="round"
@@ -1459,19 +1491,28 @@ function OrangeCreatorRig() {
               />
             </g>
             <g className={styles.mouthHappy}>
-              <path d="M54.2 53H65.8A5.8 5.8 0 0 1 54.2 53Z" fill={BRAND_COLORS.ink} />
               <path
-                d="M57 56.6Q60 54.6 63 56.6A4.2 4.2 0 0 1 57 56.6Z"
+                d="M53.4 53.6H66.6A6.6 6.2 0 0 1 53.4 53.6Z"
+                fill={BRAND_COLORS.ink}
+                stroke={BRAND_COLORS.ink}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M56.2 57.4Q60 55.4 63.8 57.4A4.6 3.2 0 0 1 56.2 57.4Z"
                 fill={MASCOT_PALETTE.coralAccent}
               />
             </g>
-            <circle
-              className={styles.mouthSurprised}
-              cx="60"
-              cy="55.2"
-              r="2.6"
-              fill={BRAND_COLORS.ink}
-            />
+            <g className={styles.mouthSurprised}>
+              <ellipse cx="60" cy="55.8" rx="2.7" ry="3.4" fill={BRAND_COLORS.ink} />
+              <ellipse
+                cx="60"
+                cy="57.3"
+                rx="1.6"
+                ry="1.3"
+                fill={MASCOT_PALETTE.coralAccent}
+              />
+            </g>
           </g>
         </g>
       </g>
@@ -1605,11 +1646,11 @@ function OrangeCreatorRig() {
 }
 
 /**
- * 3. Pink — The Artist
+ * 3. Pink: The Artist
  * Interlocking white + lilac (`#eea6f2`) `rp` mark wearing a lilac beret and holding a paintbrush.
  */
 /**
- * 3. Default Otter ("Berang-berang") — Toolkit Explorer
+ * 3. Default Otter ("Berang-berang"): Toolkit Explorer
  * Cute rounded default otter matched with Ramupod orange primary (`#ff861f`),
  * warm cream face & belly patch, green backwards snapback cap, green + lilac collar
  * with circular `rp` medallion, curved orange arms with 4 tiny dark claws, flat wagging tail,
@@ -2382,7 +2423,7 @@ function DefaultOtterRig() {
           </g>
         </g>
 
-        {/* Floating Green/Lilac `z z Z`, Dream Bubbles & Sparkles */}
+        {/* Floating Green/Lilac Zs and Dream Bubbles */}
         <g className={styles.zSmall}>
           <circle
             cx="6"
@@ -2407,10 +2448,7 @@ function DefaultOtterRig() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path
-            d="M49.5 60L50.8 57L52.1 60L55 61.3L52.1 62.6L50.8 65.5L49.5 62.6L46.5 61.3Z"
-            fill={BRAND_COLORS.green}
-          />
+          <circle cx="50.8" cy="61.3" r="2.7" fill={BRAND_COLORS.green} />
         </g>
         <g className={styles.zLarge}>
           <path
@@ -2442,7 +2480,7 @@ function DefaultOtterRig() {
 }
 
 /**
- * 4. Slim Otter Mahasiswa ("Scholar Otter") — Pick a Toolkit Section
+ * 4. Slim Otter Mahasiswa ("Scholar Otter"): Pick a Toolkit Section
  * Slim silhouette matched to the Ramupod student mascot: open dark navy varsity jacket
  * with orange striped ribbing, green + lilac `rp` collar & lilac Student ID lanyard,
  * round thin-framed glasses, backpack with mini otter keychain, stacked books, and
@@ -2472,17 +2510,17 @@ function ScholarOtterRig() {
 
       <g className={styles.stageClipLime}>
         <g className={`${styles.rigBody} ${styles.limeBodyOrigin}`}>
-          {/* Slim Flat Otter Paddle Tail Behind Right Hip (orange ridge + ink underside) */}
+          {/* Two-Tone Ramu Otter Tail Behind Right Hip (orange ridge + ink underside) */}
           <g className={`${styles.sprout} ${styles.limeSproutOrigin}`}>
             <path
-              d="M78 108C92 107 104 113 108 120.5C110 124 104 128 92 128C84 128 79 124 76 118Z"
+              d="M78 107C92 106 105 110.5 108.5 118.5C110.5 123 104 128 91.5 128C83.5 128 78.5 123.5 76 117.5Z"
               fill={BRAND_COLORS.ink}
               stroke={BRAND_COLORS.ink}
               strokeWidth="2.1"
               strokeLinejoin="round"
             />
             <path
-              d="M79.5 108.8C91.5 108.2 102.5 113.5 106.8 119.5C100.5 120.2 89.5 117 79.5 113.2Z"
+              d="M79 108C91.5 107.4 103.5 111.5 107 117.5C101 119.8 90 119 78.5 114.5Z"
               fill={coatFill}
             />
           </g>
@@ -2527,6 +2565,15 @@ function ScholarOtterRig() {
               stroke={MASCOT_PALETTE.slateMuted}
               strokeWidth="1.3"
             />
+            {/* Miniature Ramu Head Keychain with Mini Swept Hair Tuft */}
+            <path
+              d="M93.5 85.8C94.5 83.8 97.2 84.2 98 86"
+              fill={coatFill}
+              stroke={BRAND_COLORS.ink}
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <circle
               cx="96"
               cy="89.5"
@@ -2536,9 +2583,11 @@ function ScholarOtterRig() {
               strokeWidth="1.4"
             />
             <ellipse cx="96" cy="90.6" rx="2.9" ry="2.1" fill={creamFill} />
-            <circle cx="94.7" cy="89.2" r="0.65" fill={BRAND_COLORS.ink} />
-            <circle cx="97.3" cy="89.2" r="0.65" fill={BRAND_COLORS.ink} />
-            <ellipse cx="96" cy="90.3" rx="0.9" ry="0.6" fill={BRAND_COLORS.ink} />
+            <circle cx="94.6" cy="89.2" r="0.85" fill={BRAND_COLORS.green} />
+            <circle cx="94.8" cy="89.2" r="0.6" fill={BRAND_COLORS.ink} />
+            <circle cx="97.4" cy="89.2" r="0.85" fill={BRAND_COLORS.green} />
+            <circle cx="97.2" cy="89.2" r="0.6" fill={BRAND_COLORS.ink} />
+            <ellipse cx="96" cy="90.3" rx="0.95" ry="0.6" fill={BRAND_COLORS.ink} />
           </g>
 
           {/* Slim Bare Otter Legs & Dark Flat Paws */}
@@ -2578,48 +2627,49 @@ function ScholarOtterRig() {
             </g>
           </g>
 
-          {/* Small Rounded Otter Side Ears */}
+          {/* Small Rounded Ramu Side Ears */}
           <g>
             <path
-              d="M29 34.5C23 33.5 21 38 25 40C27.2 40.9 29 39.2 29 37Z"
-              fill={coatShade}
+              d="M28.5 34.5C22.2 33.4 20.2 38.2 24.4 40.2C26.7 41.1 28.5 39.4 28.5 37.2Z"
+              fill={coatFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.9"
               strokeLinejoin="round"
             />
             <path
-              d="M27.4 36.2C25.2 35.8 24.4 37.6 25.8 38.4"
+              d="M27 36.4C24.8 36 24 37.8 25.4 38.6"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.3"
               strokeLinecap="round"
             />
             <path
-              d="M87 34.5C93 33.5 95 38 91 40C88.8 40.9 87 39.2 87 37Z"
-              fill={coatShade}
+              d="M87.5 34.5C93.8 33.4 95.8 38.2 91.6 40.2C89.3 41.1 87.5 39.4 87.5 37.2Z"
+              fill={coatFill}
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.9"
               strokeLinejoin="round"
             />
             <path
-              d="M88.6 36.2C90.8 35.8 91.6 37.6 90.2 38.4"
+              d="M89 36.4C91.2 36 92 37.8 90.6 38.6"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.3"
               strokeLinecap="round"
             />
           </g>
 
-          {/* Slim Rounded Bare-Headed Otter Body: Orange Coat + Warm Buttercream Mask & Belly */}
+          {/* Slim Ramu Body with Swept Double Hair Tuft, Rounded Cheeks & Tapered Neck */}
           <path
-            d="M58 15C77 15 86 27 88 49C90 71 89 98 85 117C78 120 38 120 31 117C27 98 26 71 28 49C30 27 39 15 58 15Z"
+            d="M72.5 18.5C82.5 22.5 87.8 31.2 88.8 41.5C89.4 47.8 87.5 52.5 85.2 55.5C89.5 74 88.5 99 85 117C78 120 38 120 31 117C27.5 99 26.5 74 30.8 55.5C28.5 52.5 26.6 47.8 27.2 41.5C28 33.5 31.5 26.5 37.8 22C34.8 20.4 32.5 18.5 32 16.5C35.6 11.8 43.8 11 52 12.2C50 8.5 47.6 5.5 44.8 4.2C56 2.8 68 7.8 72.5 18.5Z"
             fill={coatFill}
           />
           <path
-            d="M78 51C84 68 85 95 81 117H85C89 98 89 71 87 49C84 49.5 81 50 78 51Z"
+            d="M78 55C84 72 85 95 81 117H85C89 98 89 73 85.2 55.5C82.5 55 80.5 55 78 55Z"
             fill={coatShade}
             opacity="0.48"
           />
+          {/* Ramu Scalloped Cream Face Mask + Warm Belly */}
           <path
-            d="M58 25.5C72.5 25.5 83.5 30 86.5 38.5C87.5 45 86.5 51 84 56H32C29.5 51 28.5 45 29.5 38.5C32.5 30 43.5 25.5 58 25.5ZM37 55H79V117Q58 120 37 117Z"
+            d="M58 29C62.2 29 65.8 27.6 70.6 28C78.4 28.6 84.8 33.4 87.2 41.2C88 46.8 86.2 52 83.2 56H32.8C29.8 52 28 46.8 28.8 41.2C31.2 33.4 37.6 28.6 45.4 28C50.2 27.6 53.8 29 58 29ZM37 55.5H79V117Q58 120 37 117Z"
             fill={creamFill}
           />
           {/* Subtle Chin & Lower Belly Shading */}
@@ -2628,11 +2678,11 @@ function ScholarOtterRig() {
             d="M38 109Q58 114 78 109Q76 118 58 119Q40 118 38 109Z"
             fill={creamShade}
           />
-          {/* Slim Outer Body Ink Contour */}
+          {/* Slim Outer Ramu Hair Tuft & Body Ink Contour */}
           <path
-            d="M58 15C77 15 86 27 88 49C90 71 89 98 85 117C78 120 38 120 31 117C27 98 26 71 28 49C30 27 39 15 58 15Z"
+            d="M72.5 18.5C82.5 22.5 87.8 31.2 88.8 41.5C89.4 47.8 87.5 52.5 85.2 55.5C89.5 74 88.5 99 85 117C78 120 38 120 31 117C27.5 99 26.5 74 30.8 55.5C28.5 52.5 26.6 47.8 27.2 41.5C28 33.5 31.5 26.5 37.8 22C34.8 20.4 32.5 18.5 32 16.5C35.6 11.8 43.8 11 52 12.2C50 8.5 47.6 5.5 44.8 4.2C56 2.8 68 7.8 72.5 18.5Z"
             stroke={BRAND_COLORS.ink}
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
 
@@ -3193,83 +3243,61 @@ function ScholarOtterRig() {
             />
           </g>
 
-          {/* Eureka Lightbulb Pop (thinker-eureka) */}
+          {/* Eureka Lightbulb Pop (thinker-eureka) Cleared Above Ramu Hair Tuft */}
           <g className={styles.thinkerEurekaGroup}>
             <circle
               cx="58"
-              cy="2"
-              r="5.8"
+              cy="-6"
+              r="5.6"
               fill={BRAND_COLORS.lime}
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.9"
             />
             <line
               x1="58"
-              y1="-7"
+              y1="-14.5"
               x2="58"
-              y2="-10"
+              y2="-17.5"
               stroke={BRAND_COLORS.orange}
               strokeWidth="2"
               strokeLinecap="round"
             />
             <line
               x1="48.5"
-              y1="-2"
+              y1="-10"
               x2="46"
-              y2="-4"
+              y2="-12"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.7"
               strokeLinecap="round"
             />
             <line
               x1="67.5"
-              y1="-2"
+              y1="-10"
               x2="70"
-              y2="-4"
+              y2="-12"
               stroke={BRAND_COLORS.ink}
               strokeWidth="1.7"
               strokeLinecap="round"
             />
           </g>
 
-          {/* Round Thin-Framed Glasses + Expressive Otter Face */}
+          {/* Round Thin-Framed Glasses + Expressive New Ramu Face */}
           <g className={styles.face}>
-            {/* Thin Round Eyeglasses */}
-            <g stroke={BRAND_COLORS.ink} strokeWidth="2.1">
-              <line x1="29" y1="34.5" x2="39.5" y2="36.2" strokeLinecap="round" />
-              <line x1="76.5" y1="36.2" x2="87" y2="34.5" strokeLinecap="round" />
-              <circle cx="47.5" cy="36.5" r="7.8" fill="none" />
-              <circle cx="68.5" cy="36.5" r="7.8" fill="none" />
-              <path d="M55.3 36Q58 34.4 60.7 36" strokeLinecap="round" />
-            </g>
-            {/* Glasses Reflection Glint */}
-            <g className={styles.thinkerGlassesGlint}>
-              <line
-                x1="43.5"
-                y1="32.5"
-                x2="47"
-                y2="37.5"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <line
-                x1="64.5"
-                y1="32.5"
-                x2="68"
-                y2="37.5"
-                stroke={BRAND_COLORS.surface}
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
+            {/* Expressive Curved Dark Eyebrows */}
+            <g stroke={BRAND_COLORS.ink} strokeWidth="1.95" strokeLinecap="round">
+              <path d="M41.2 28.8Q45.4 26.6 49.6 28.2" />
+              <path d="M66.4 28.2Q70.6 26.6 74.8 28.8" />
             </g>
 
-            {/* Glossy Otter Eyes with Catchlights */}
+            {/* Ramu Eyes with Mint-Green Outer Iris Ring, Dark Pupil & Catchlight */}
             <g className={`${styles.eyesOpen} ${styles.limeEyesOrigin}`}>
-              <circle cx="47.5" cy="36.5" r="3" fill={BRAND_COLORS.ink} />
-              <circle cx="46.4" cy="35.4" r="1.05" fill={BRAND_COLORS.surface} />
-              <circle cx="68.5" cy="36.5" r="3" fill={BRAND_COLORS.ink} />
-              <circle cx="67.4" cy="35.4" r="1.05" fill={BRAND_COLORS.surface} />
+              <ellipse cx="45.8" cy="36.2" rx="3.9" ry="4.2" fill={BRAND_COLORS.green} />
+              <ellipse cx="46.7" cy="36.2" rx="3" ry="3.4" fill={BRAND_COLORS.ink} />
+              <circle cx="45.6" cy="34.9" r="1.1" fill={BRAND_COLORS.surface} />
+              <ellipse cx="70.2" cy="36.2" rx="3.9" ry="4.2" fill={BRAND_COLORS.green} />
+              <ellipse cx="69.3" cy="36.2" rx="3" ry="3.4" fill={BRAND_COLORS.ink} />
+              <circle cx="68.2" cy="34.9" r="1.1" fill={BRAND_COLORS.surface} />
             </g>
             <g
               className={styles.eyesHappy}
@@ -3277,8 +3305,8 @@ function ScholarOtterRig() {
               strokeWidth="2.1"
               strokeLinecap="round"
             >
-              <path d="M44.5 37Q47.5 33.5 50.5 37" />
-              <path d="M65.5 37Q68.5 33.5 71.5 37" />
+              <path d="M43.4 36.8Q46.6 33 49.8 36.8" />
+              <path d="M66.2 36.8Q69.4 33 72.6 36.8" />
             </g>
             <g
               className={styles.eyesSleep}
@@ -3286,38 +3314,68 @@ function ScholarOtterRig() {
               strokeWidth="2"
               strokeLinecap="round"
             >
-              <path d="M44.5 36.5Q47.5 39.5 50.5 36.5" />
-              <path d="M65.5 36.5Q68.5 39.5 71.5 36.5" />
+              <path d="M43.4 36.4Q46.6 39.4 49.8 36.4" />
+              <path d="M66.2 36.4Q69.4 39.4 72.6 36.4" />
+            </g>
+
+            {/* Thin Round Eyeglasses Framing Ramu's Green-Ringed Eyes */}
+            <g stroke={BRAND_COLORS.ink} strokeWidth="2">
+              <line x1="28.5" y1="34.4" x2="39" y2="36" strokeLinecap="round" />
+              <line x1="77" y1="36" x2="87.5" y2="34.4" strokeLinecap="round" />
+              <circle cx="46.6" cy="36.2" r="7.5" fill="none" />
+              <circle cx="69.4" cy="36.2" r="7.5" fill="none" />
+              <path d="M54.1 35.8Q58 34.2 61.9 35.8" strokeLinecap="round" />
+            </g>
+            {/* Glasses Reflection Glint */}
+            <g className={styles.thinkerGlassesGlint}>
+              <line
+                x1="42.5"
+                y1="32.2"
+                x2="46"
+                y2="37.2"
+                stroke={BRAND_COLORS.surface}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <line
+                x1="65.5"
+                y1="32.2"
+                x2="69"
+                y2="37.2"
+                stroke={BRAND_COLORS.surface}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </g>
 
             {/* Soft Coral Cheek Blushes */}
             <ellipse
-              cx="38.5"
-              cy="42"
-              rx="3.4"
-              ry="1.8"
+              cx="37.4"
+              cy="42.4"
+              rx="3.5"
+              ry="1.9"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.86"
+              opacity="0.88"
             />
             <ellipse
-              cx="77.5"
-              cy="42"
-              rx="3.4"
-              ry="1.8"
+              cx="78.6"
+              cy="42.4"
+              rx="3.5"
+              ry="1.9"
               fill={MASCOT_PALETTE.coralAccent}
-              opacity="0.86"
+              opacity="0.88"
             />
 
-            {/* Black Diamond Otter Nose */}
+            {/* Soft Rounded Dark Bean Nose */}
             <path
-              d="M58 37C61.2 37 63 38.8 62.5 40.6C62 42.4 59.7 44 58 44C56.3 44 54 42.4 53.5 40.6C53 38.8 54.8 37 58 37Z"
+              d="M58 36.6C62.2 36.6 64.4 38.5 63.8 40.8C63.2 43 60.4 44 58 44C55.6 44 52.8 43 52.2 40.8C51.6 38.5 53.8 36.6 58 36.6Z"
               fill={BRAND_COLORS.ink}
             />
 
-            {/* Cute `w` Otter Mouth & Joy / Surprised Variants */}
+            {/* Cute Wide `w` Ramu Mouth & Sheet-Matched Happy / Surprised Variants */}
             <g className={styles.mouthCalm}>
               <path
-                d="M58 43.6V46M52 45.4Q55 48.6 58 46Q61 48.6 64 45.4"
+                d="M58 43.8V45.8M51.2 45.2Q54.6 49 58 45.8Q61.4 49 64.8 45.2"
                 stroke={BRAND_COLORS.ink}
                 strokeWidth="1.95"
                 strokeLinecap="round"
@@ -3326,27 +3384,27 @@ function ScholarOtterRig() {
             </g>
             <g className={styles.mouthHappy}>
               <path
-                d="M53.2 46H62.8A4.8 4.5 0 0 1 53.2 46Z"
-                fill={BRAND_COLORS.orange}
+                d="M52 45.8H64A6 5.6 0 0 1 52 45.8Z"
+                fill={BRAND_COLORS.ink}
                 stroke={BRAND_COLORS.ink}
-                strokeWidth="1.7"
+                strokeWidth="1.3"
                 strokeLinejoin="round"
               />
               <path
-                d="M58 43.8V46"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="1.7"
-                strokeLinecap="round"
+                d="M54.6 49.2Q58 47.4 61.4 49.2A4.2 2.9 0 0 1 54.6 49.2Z"
+                fill={MASCOT_PALETTE.coralAccent}
               />
             </g>
-            <ellipse
-              className={styles.mouthSurprised}
-              cx="58"
-              cy="47.8"
-              rx="2.2"
-              ry="2.4"
-              fill={BRAND_COLORS.ink}
-            />
+            <g className={styles.mouthSurprised}>
+              <ellipse cx="58" cy="48" rx="2.5" ry="3.1" fill={BRAND_COLORS.ink} />
+              <ellipse
+                cx="58"
+                cy="49.4"
+                rx="1.5"
+                ry="1.2"
+                fill={MASCOT_PALETTE.coralAccent}
+              />
+            </g>
           </g>
         </g>
       </g>
@@ -3486,12 +3544,12 @@ function ScholarOtterRig() {
 }
 
 /**
- * 5. Black — The Hacker
+ * 5. Black: The Hacker
  * Dark hoodie character with cyber lime visor, white+orange `rp` emblem, lime sprout,
  * coding laptop, coffee mug, and holographic `rp` cube.
  */
 /**
- * 5. Black — The Hacker
+ * 5. Black: The Hacker
  * Dark techwear hoodie with emerald lining & seams, lime drawstrings & sleeve stripes,
  * glowing yellow-lime cyber visor, emerald 2-leaf sprout, `rp` chest mark, and white
  * Ramupod-branded laptop for hacking the Hero switcher.
@@ -3526,7 +3584,7 @@ function BlackHackerRig() {
             />
           </g>
 
-          {/* Standing / Walking / Jumping Legs — Black Techwear Pants + Emerald Seams & Sneakers */}
+          {/* Standing / Walking / Jumping Legs: Black Techwear Pants + Emerald Seams & Sneakers */}
           <g className={styles.standingLegs}>
             <g className={`${styles.legLeft} ${styles.hackerLegLeftOrigin}`}>
               <path
@@ -4288,7 +4346,7 @@ function BlackHackerRig() {
 }
 
 /**
- * 6. Otter Bot ("emerald-robot") — Disguised Icon Otter Robot
+ * 6. Otter Bot ("emerald-robot"): Disguised Icon Otter Robot
  * Cute compact emerald primary (`#26d88d`) mecha-otter that disguises inside
  * the `.principle-icon` badges of "Less in your way. More in your flow.",
  * then wakes with a springy antenna, cyber otter visor + diamond nose & `w` smile,

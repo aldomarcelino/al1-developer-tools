@@ -164,7 +164,7 @@ export function StrategyTab({
             value={pillarColor}
             onChange={(v) => setPillarColor(v as PillarColorToken)}
             variant="compact"
-            ariaLabel="Color token"
+            ariaLabel={dict.strategy.colorTokenLabel}
             options={PILLAR_COLORS.map((c) => ({ value: c, label: c }))}
           />
           <ActionButton variant="primary" size="sm" onClick={handleAddPillar}>
@@ -248,21 +248,21 @@ export function StrategyTab({
 
         <div className={styles.toolbar}>
           <DatePicker
-            label="Start"
+            label={dict.strategy.campaignStart}
             value={campStart}
             onChange={(v) => v && setCampStart(v)}
             locale={lang}
             variant="compact"
           />
           <DatePicker
-            label="End"
+            label={dict.strategy.campaignEnd}
             value={campEnd}
             onChange={(v) => v && setCampEnd(v)}
             locale={lang}
             variant="compact"
           />
           <NumberInput
-            label="Target posts"
+            label={dict.strategy.campaignTargetPosts}
             value={campTarget}
             min={1}
             max={100}
@@ -341,24 +341,24 @@ export function StrategyTab({
             <TextField
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
-              placeholder="e.g. Publish 3 LinkedIn posts / week"
+              placeholder={dict.strategy.goalPlaceholder}
               variant="compact"
             />
             <CustomSelect
               value={goalKind}
               onChange={(v) => setGoalKind(v as "activity" | "outcome")}
               variant="compact"
-              ariaLabel="Goal kind"
+              ariaLabel={dict.strategy.goalKindLabel}
               options={[
-                { value: "activity", label: "Activity Goal" },
-                { value: "outcome", label: "Outcome Milestone" },
+                { value: "activity", label: dict.strategy.goalActivity },
+                { value: "outcome", label: dict.strategy.goalOutcome },
               ]}
             />
             <CustomSelect
               value={goalPlatform}
               onChange={(v) => setGoalPlatform(v as PlatformId | "all")}
               variant="compact"
-              ariaLabel="Platform"
+              ariaLabel={dict.common.fields.platform}
               options={[
                 { value: "all", label: dict.common.all },
                 ...workspace.activePlatforms.map((p) => ({
@@ -372,7 +372,7 @@ export function StrategyTab({
               min={1}
               max={1000000}
               variant="compact"
-              aria-label="Target"
+              aria-label={dict.strategy.goalTargetLabel}
               onChange={(e) => {
                 const n = Number(e.target.value);
                 setGoalTarget(Number.isFinite(n) && n > 0 ? n : 1);
@@ -402,7 +402,7 @@ export function StrategyTab({
                       min={0}
                       max={10000000}
                       variant="compact"
-                      aria-label="Current outcome"
+                      aria-label={dict.strategy.goalCurrentOutcomeLabel}
                       onChange={(e) => {
                         const n = Number(e.target.value);
                         onSaveGoal({
@@ -412,7 +412,12 @@ export function StrategyTab({
                       }}
                     />
                   )}
-                  <span className={styles.statusBadge}>Target: {goal.targetCount}</span>
+                  <span className={styles.statusBadge}>
+                    {dict.strategy.goalTargetBadge.replace(
+                      "{count}",
+                      String(goal.targetCount)
+                    )}
+                  </span>
                   <ActionButton
                     variant="ghost"
                     size="sm"
