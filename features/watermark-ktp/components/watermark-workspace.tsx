@@ -20,7 +20,7 @@ import { DropArea } from "@/components/ui/drop-area";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
-import { TextField } from "@/components/ui/text-field";
+import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
@@ -615,9 +615,9 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
                 <span className={styles.hideOnMobile}>{copy.title}</span>
               </span>
               <span className={styles.toolbarDivider} aria-hidden="true" />
-              <TextField
-                variant="compact"
-                fieldClassName={styles.headerFilenameField}
+              <InlineTitleInput
+                size="sm"
+                className={styles.headerFilename}
                 aria-label={copy.exportPanel.filenameLabel}
                 value={exportFilename}
                 onChange={(e) => setExportFilename(e.target.value)}

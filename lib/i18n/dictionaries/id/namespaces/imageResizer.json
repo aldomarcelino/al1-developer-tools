@@ -15,7 +15,7 @@
   "cropHint": "Seret kotak atau pegangan di tepinya. Untuk mengatur dengan keyboard, pilih pegangan dengan Tab, lalu gunakan tombol panah.",
   "editorZoom": "Perbesaran",
   "fitLabel": "Pas di layar",
-  "zoomHint": "Pada 100%, seluruh gambar terlihat. Perbesar dan gulir untuk mengatur potongan lebih dekat. Area potong tetap mengikuti piksel gambar asli.",
+  "zoomHint": "Gulir untuk menggeser tampilan gambar yang diperbesar.",
   "settingsLabel": "Pengaturan ukuran dan format hasil",
   "sizeAndOutput": "Ukuran dan format",
   "socialGroupLabel": "Media sosial",
@@ -52,7 +52,7 @@
   "outputFormat": "Format hasil",
   "quality": "Kualitas",
   "formatHint": "PNG menjaga kualitas asli tanpa pengaturan kualitas. JPG memakai warna latar untuk area transparan. Metadata gambar tidak ikut tersimpan.",
-  "generateImage": "Buat gambar",
+  "generateImage": "Lihat pratinjau",
   "downloadImage": "Unduh gambar",
   "emptyTitle": "Siapkan gambar dengan ukuran yang pas",
   "emptyBody": "Pilih gambar untuk menyiapkan pasfoto, foto profil, banner, atau potongan dengan ukuran sendiri.",
@@ -60,7 +60,6 @@
   "loadedNotice": "Berhasil memuat {name}.",
   "removedNotice": "Gambar dihapus.",
   "resetCropNotice": "Pengaturan potongan dikembalikan ke default.",
-  "generatedNotice": "Gambar berhasil dibuat ({w} × {h} px).",
   "shapeLabels": {
     "rectangle": "Persegi",
     "circle": "Lingkaran",
@@ -69,5 +68,9 @@
     "star": "Bintang",
     "hexagon": "Heksagon",
     "diamond": "Belah ketupat"
-  }
+  },
+  "advancedCrop": "Bentuk dan latar",
+  "originalSize": "Ukuran asli",
+  "outputSize": "Ukuran hasil",
+  "resultPreview": "Pratinjau gambar hasil resize"
 }

@@ -2220,9 +2220,9 @@
   },
   {
     "slug": "exif-viewer-remover",
-    "name": "EXIF Viewer & Remover",
-    "description": "Inspect JPEG photo metadata like camera, time, orientation, and GPS, then download a clean copy with ICC color profile preserved.",
-    "highlights": ["GPS & EXIF Check", "Clean Copy", "Keeps ICC Profile"],
+    "name": "Image Metadata Viewer & Remover",
+    "description": "Inspect metadata and Content Credentials in JPEG, PNG, and WebP. Remove selected metadata locally and verify the exported copy.",
+    "highlights": ["EXIF & GPS", "Content Credentials", "Verified Cleanup"],
     "keywords": [
       "exif viewer",
       "exif remover",

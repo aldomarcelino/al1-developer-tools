@@ -138,6 +138,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/vendor/c2pa-web-0.17.3/compile-worker.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+          },
+        ],
+      },
+      {
+        source: "/vendor/c2pa-web-0.17.3/worker.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'",
+          },
+        ],
+      },
+      {
         source: "/tools/api-client",
         headers: [
           {

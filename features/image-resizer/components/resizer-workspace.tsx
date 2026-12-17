@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Crop,
+  ArrowRight,
+  ChevronDown,
   Download,
   Image as ImageIcon,
   LockKeyhole,
@@ -251,6 +253,11 @@ export function ResizerWorkspace() {
 
   function selectSocialPreset(nextId: SizePresetSelection) {
     if (nextId === "custom") {
+      if (activeSocialPreset) {
+        setPreset("custom");
+        setCustomW(String(activeSocialPreset.ratio));
+        setCustomH("1");
+      }
       setSizePreset("custom");
       return;
     }
@@ -268,16 +275,17 @@ export function ResizerWorkspace() {
   function changePreset(value: string, ratio?: number) {
     setSizePreset("custom");
     setPreset(value);
-    if (source) setArea(areaAroundCenter(source.width, source.height, ratio, crop), source, false);
+    if (source)
+      setArea(areaAroundCenter(source.width, source.height, ratio, crop), source, false);
   }
 
   function dimension(value: string, axis: "width" | "height") {
-    setSizePreset("custom");
+    selectSocialPreset("custom");
     if (axis === "width") setWidth(value);
     else setHeight(value);
     if (locked && source) {
       const area = pixelArea(crop, source.width, source.height);
-      const next = pairedDimension(value, area.width / area.height, axis);
+      const next = pairedDimension(value, aspect ?? area.width / area.height, axis);
       if (axis === "width") setHeight(next);
       else setWidth(next);
     }
@@ -311,10 +319,6 @@ export function ResizerWorkspace() {
         height: Number(height),
       });
       trackToolUsed("image-resizer");
-      showSnackbar(
-        c.generatedNotice.replace("{w}", width).replace("{h}", height),
-        "success"
-      );
     } catch (e) {
       if (run === version.current && alive.current) {
         const msg = e instanceof Error ? e.message : "Could not export this image.";
@@ -395,12 +399,18 @@ export function ResizerWorkspace() {
 
           <div className={styles.workspaceBody}>
             <div className={styles.topBar}>
-              <div className={styles.topBarGroup}>
-                <span className={styles.fileBadge}>
-                  <ImageIcon size={14} aria-hidden="true" />
-                  {source.file.name} · {source.width} × {source.height} px ·{" "}
-                  {formatBytes(source.file.size)}
+              <div className={styles.fileDetails}>
+                <span className={styles.fileIcon}>
+                  <ImageIcon size={18} aria-hidden="true" />
                 </span>
+                <div className={styles.fileInfo}>
+                  <strong title={source.file.name}>{source.file.name}</strong>
+                  <span>
+                    {source.width} × {source.height} px · {formatBytes(source.file.size)}
+                  </span>
+                </div>
+              </div>
+              <div className={styles.topBarGroup}>
                 <ActionButton
                   variant="secondary"
                   size="sm"
@@ -410,22 +420,22 @@ export function ResizerWorkspace() {
                   <Upload size={14} aria-hidden="true" />
                   {c.replaceImage}
                 </ActionButton>
+                <ActionButton
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    loadVersion.current++;
+                    setLoading(false);
+                    setSource(null);
+                    setResult(null);
+                    setError("");
+                    showSnackbar(c.removedNotice, "info");
+                  }}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  {c.removeImage}
+                </ActionButton>
               </div>
-              <ActionButton
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  loadVersion.current++;
-                  setLoading(false);
-                  setSource(null);
-                  setResult(null);
-                  setError("");
-                  showSnackbar(c.removedNotice, "info");
-                }}
-              >
-                <Trash2 size={14} aria-hidden="true" />
-                {c.removeImage}
-              </ActionButton>
             </div>
 
             <div className={styles.layout}>
@@ -433,7 +443,10 @@ export function ResizerWorkspace() {
               <section className={styles.panel} aria-label={c.cropEditorLabel}>
                 <div className={styles.cardHeader}>
                   <span className={styles.cardTitleGroup}>
-                    <span className={`${styles.partDot} ${styles.partDotEditor}`} aria-hidden="true" />
+                    <span
+                      className={`${styles.partDot} ${styles.partDotEditor}`}
+                      aria-hidden="true"
+                    />
                     <h2>{c.cropHeading}</h2>
                   </span>
                   <ActionButton
@@ -470,8 +483,7 @@ export function ResizerWorkspace() {
                   <p className={styles.hint}>{c.cropHint}</p>
                   <label className={styles.fieldGroup}>
                     <span className={styles.fieldLabel}>
-                      {c.editorZoom} · {zoom}%
-                      {zoom === 100 ? ` · ${c.fitLabel}` : ""}
+                      {c.editorZoom} · {zoom}%{zoom === 100 ? ` · ${c.fitLabel}` : ""}
                     </span>
                     <RangeInput
                       min={100}
@@ -481,7 +493,7 @@ export function ResizerWorkspace() {
                       onChange={(e) => setZoom(Number(e.target.value))}
                     />
                   </label>
-                  <p className={styles.hint}>{c.zoomHint}</p>
+                  {zoom > 100 && <p className={styles.hint}>{c.zoomHint}</p>}
                 </div>
               </section>
 
@@ -489,12 +501,59 @@ export function ResizerWorkspace() {
               <section className={styles.panel} aria-label={c.settingsLabel}>
                 <div className={styles.cardHeader}>
                   <span className={styles.cardTitleGroup}>
-                    <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+                    <span
+                      className={`${styles.partDot} ${styles.partDotSettings}`}
+                      aria-hidden="true"
+                    />
                     <h2>{c.sizeAndOutput}</h2>
                   </span>
                 </div>
 
                 <div className={styles.cardBody}>
+                  <div className={styles.numGrid}>
+                    <TextField
+                      variant="basic"
+                      mono
+                      type="number"
+                      label={c.widthPx}
+                      min={1}
+                      max={8192}
+                      step={1}
+                      value={width}
+                      onChange={(e) => dimension(e.target.value, "width")}
+                    />
+                    <TextField
+                      variant="basic"
+                      mono
+                      type="number"
+                      label={c.heightPx}
+                      min={1}
+                      max={8192}
+                      step={1}
+                      value={height}
+                      onChange={(e) => dimension(e.target.value, "height")}
+                    />
+                  </div>
+
+                  <ActionButton
+                    variant="secondary"
+                    active={locked}
+                    aria-pressed={locked}
+                    onClick={() => {
+                      setLocked(!locked);
+                      if (!locked) {
+                        const a = pixelArea(crop, source.width, source.height);
+                        setHeight(pairedDimension(width, a.width / a.height, "width"));
+                      }
+                    }}
+                  >
+                    {locked ? <LockKeyhole size={15} /> : <LockKeyholeOpen size={15} />}
+                    {locked ? c.ratioLocked : c.ratioUnlocked}
+                  </ActionButton>
+                  <p className={styles.hint}>
+                    {locked ? c.ratioLockedHint : c.ratioUnlockedHint}
+                  </p>
+
                   {/* Social media presets */}
                   <div className={styles.fieldGroup}>
                     <span id="social-presets-label" className={styles.fieldLabel}>
@@ -547,110 +606,6 @@ export function ResizerWorkspace() {
                       </button>
                     </div>
                   </div>
-
-                  {/* Shape selection */}
-                  <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>{c.cropShape}</span>
-                    <div className={styles.shapeGrid}>
-                      {SHAPE_ICONS.map((item) => {
-                        const Icon = item.icon;
-                        const label = c.shapeLabels[item.value];
-                        return (
-                          <button
-                            key={item.value}
-                            type="button"
-                            className={`${styles.shapeBtn} ${
-                              shape === item.value ? styles.shapeBtnActive : ""
-                            }`}
-                            onClick={() => setShape(item.value)}
-                            title={label}
-                            aria-label={label}
-                            aria-pressed={shape === item.value}
-                          >
-                            <Icon size={18} />
-                            <span>{label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {shape === "rounded" && (
-                    <label className={styles.fieldGroup}>
-                      <span className={styles.fieldLabel}>
-                        {c.cornerRoundness} · {cornerRadius}%
-                      </span>
-                      <RangeInput
-                        min={5}
-                        max={50}
-                        step={1}
-                        value={cornerRadius}
-                        onChange={(e) => setCornerRadius(Number(e.target.value))}
-                      />
-                    </label>
-                  )}
-
-                  {shape !== "rectangle" && aspect !== 1 && (
-                    <div className={styles.aspectTip}>
-                      <span>{c.symmetricTip}</span>
-                      <ActionButton
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => changePreset("square", 1)}
-                      >
-                        {c.setSquare}
-                      </ActionButton>
-                    </div>
-                  )}
-
-                  {shape !== "rectangle" && (
-                    <div className={styles.fieldGroup}>
-                      <span className={styles.fieldLabel}>{c.backgroundFill}</span>
-                      <div className={styles.bgOptions}>
-                        {format !== "image/jpeg" && (
-                          <button
-                            type="button"
-                            className={`${styles.bgBtn} ${
-                              bgColor === "transparent" ? styles.bgBtnActive : ""
-                            }`}
-                            onClick={() => setBgColor("transparent")}
-                          >
-                            {c.transparent}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className={`${styles.bgBtn} ${
-                            bgColor === BRAND_COLORS.surface ? styles.bgBtnActive : ""
-                          }`}
-                          onClick={() => setBgColor(BRAND_COLORS.surface)}
-                        >
-                          {c.white}
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.bgBtn} ${
-                            bgColor === BRAND_COLORS.ink ? styles.bgBtnActive : ""
-                          }`}
-                          onClick={() => setBgColor(BRAND_COLORS.ink)}
-                        >
-                          {c.black}
-                        </button>
-                        <label className={styles.customColorWrap} title={c.customColor}>
-                          <input
-                            type="color"
-                            value={bgColor === "transparent" ? BRAND_COLORS.surface : bgColor}
-                            onChange={(e) => setBgColor(e.target.value)}
-                            className={styles.colorPicker}
-                          />
-                          <span>{c.customColor}</span>
-                        </label>
-                      </div>
-                      <p className={styles.hint}>
-                        {format === "image/jpeg" ? c.jpgBgHint : c.alphaBgHint}
-                      </p>
-                    </div>
-                  )}
 
                   <CustomSelect
                     variant="basic"
@@ -707,52 +662,6 @@ export function ResizerWorkspace() {
                     </div>
                   )}
 
-                  <p className={styles.hint}>{c.aspectPrintNote}</p>
-
-                  <div className={styles.numGrid}>
-                    <TextField
-                      variant="basic"
-                      mono
-                      type="number"
-                      label={c.widthPx}
-                      min={1}
-                      max={8192}
-                      step={1}
-                      value={width}
-                      onChange={(e) => dimension(e.target.value, "width")}
-                    />
-                    <TextField
-                      variant="basic"
-                      mono
-                      type="number"
-                      label={c.heightPx}
-                      min={1}
-                      max={8192}
-                      step={1}
-                      value={height}
-                      onChange={(e) => dimension(e.target.value, "height")}
-                    />
-                  </div>
-
-                  <ActionButton
-                    variant="secondary"
-                    active={locked}
-                    aria-pressed={locked}
-                    onClick={() => {
-                      setLocked(!locked);
-                      if (!locked) {
-                        const a = pixelArea(crop, source.width, source.height);
-                        setHeight(pairedDimension(width, a.width / a.height, "width"));
-                      }
-                    }}
-                  >
-                    {locked ? <LockKeyhole size={15} /> : <LockKeyholeOpen size={15} />}
-                    {locked ? c.ratioLocked : c.ratioUnlocked}
-                  </ActionButton>
-                  <p className={styles.hint}>
-                    {locked ? c.ratioLockedHint : c.ratioUnlockedHint} {c.maxDimensionsHint}
-                  </p>
-
                   <div className={styles.fieldGroup}>
                     <span className={styles.fieldLabel}>{c.outputFormat}</span>
                     <SegmentedTabs
@@ -764,59 +673,190 @@ export function ResizerWorkspace() {
                     />
                   </div>
 
-                  <label className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>
-                      {c.quality} · {quality}%
-                    </span>
-                    <RangeInput
-                      min={10}
-                      max={100}
-                      value={quality}
-                      disabled={format === "image/png"}
-                      onChange={(e) => setQuality(Number(e.target.value))}
-                    />
-                  </label>
-                  <p className={styles.hint}>{c.formatHint}</p>
-
-                  {dimensionsError && (
-                    <Alert variant="error">{dimensionsError}</Alert>
+                  {format !== "image/png" && (
+                    <label className={styles.fieldGroup}>
+                      <span className={styles.fieldLabel}>
+                        {c.quality} · {quality}%
+                      </span>
+                      <RangeInput
+                        min={10}
+                        max={100}
+                        value={quality}
+                        onChange={(e) => setQuality(Number(e.target.value))}
+                      />
+                    </label>
                   )}
 
-                  <ActionButton
-                    variant="primary"
-                    loading={busy}
-                    disabled={!!dimensionsError || loading}
-                    onClick={() => void generate()}
-                  >
-                    {c.generateImage}
-                  </ActionButton>
+                  <details className={styles.advanced}>
+                    <summary>
+                      <span>{c.advancedCrop}</span>
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </summary>
+                    <div className={styles.advancedBody}>
+                      {/* Shape selection */}
+                      <div className={styles.fieldGroup}>
+                        <span className={styles.fieldLabel}>{c.cropShape}</span>
+                        <div className={styles.shapeGrid}>
+                          {SHAPE_ICONS.map((item) => {
+                            const Icon = item.icon;
+                            const label = c.shapeLabels[item.value];
+                            return (
+                              <button
+                                key={item.value}
+                                type="button"
+                                className={`${styles.shapeBtn} ${
+                                  shape === item.value ? styles.shapeBtnActive : ""
+                                }`}
+                                onClick={() => setShape(item.value)}
+                                title={label}
+                                aria-label={label}
+                                aria-pressed={shape === item.value}
+                              >
+                                <Icon size={18} />
+                                <span>{label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  {result && (
-                    <div className={styles.result} aria-live="polite">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={result.url} alt="Exported crop preview" />
-                      <p className={styles.hint}>
-                        {result.width} × {result.height} px · {formatBytes(result.blob.size)} ·{" "}
-                        {result.name}
-                      </p>
+                      {shape === "rounded" && (
+                        <label className={styles.fieldGroup}>
+                          <span className={styles.fieldLabel}>
+                            {c.cornerRoundness} · {cornerRadius}%
+                          </span>
+                          <RangeInput
+                            min={5}
+                            max={50}
+                            step={1}
+                            value={cornerRadius}
+                            onChange={(e) => setCornerRadius(Number(e.target.value))}
+                          />
+                        </label>
+                      )}
+
+                      {shape !== "rectangle" && aspect !== 1 && (
+                        <div className={styles.aspectTip}>
+                          <span>{c.symmetricTip}</span>
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => changePreset("square", 1)}
+                          >
+                            {c.setSquare}
+                          </ActionButton>
+                        </div>
+                      )}
+
+                      {shape !== "rectangle" && (
+                        <div className={styles.fieldGroup}>
+                          <span className={styles.fieldLabel}>{c.backgroundFill}</span>
+                          <div className={styles.bgOptions}>
+                            {format !== "image/jpeg" && (
+                              <button
+                                type="button"
+                                className={`${styles.bgBtn} ${
+                                  bgColor === "transparent" ? styles.bgBtnActive : ""
+                                }`}
+                                onClick={() => setBgColor("transparent")}
+                              >
+                                {c.transparent}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className={`${styles.bgBtn} ${
+                                bgColor === BRAND_COLORS.surface ? styles.bgBtnActive : ""
+                              }`}
+                              onClick={() => setBgColor(BRAND_COLORS.surface)}
+                            >
+                              {c.white}
+                            </button>
+                            <button
+                              type="button"
+                              className={`${styles.bgBtn} ${
+                                bgColor === BRAND_COLORS.ink ? styles.bgBtnActive : ""
+                              }`}
+                              onClick={() => setBgColor(BRAND_COLORS.ink)}
+                            >
+                              {c.black}
+                            </button>
+                            <label
+                              className={styles.customColorWrap}
+                              title={c.customColor}
+                            >
+                              <input
+                                type="color"
+                                value={
+                                  bgColor === "transparent"
+                                    ? BRAND_COLORS.surface
+                                    : bgColor
+                                }
+                                onChange={(e) => setBgColor(e.target.value)}
+                                className={styles.colorPicker}
+                              />
+                              <span>{c.customColor}</span>
+                            </label>
+                          </div>
+                          <p className={styles.hint}>
+                            {format === "image/jpeg" ? c.jpgBgHint : c.alphaBgHint}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </details>
+
+                  {dimensionsError && <Alert variant="error">{dimensionsError}</Alert>}
+
+                  <div className={styles.exportPanel}>
+                    <div className={styles.dimensionsSummary}>
+                      <div>
+                        <span>{c.originalSize}</span>
+                        <strong>
+                          {source.width} × {source.height} px
+                        </strong>
+                      </div>
+                      <ArrowRight size={16} aria-hidden="true" />
+                      <div>
+                        <span>{c.outputSize}</span>
+                        <strong>
+                          {dimensionsError ? "—" : `${width} × ${height} px`}
+                        </strong>
+                      </div>
+                    </div>
+                    {result && (
+                      <div className={styles.result} aria-live="polite">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={result.url} alt={c.resultPreview} />
+                        <p className={styles.hint}>
+                          {result.name} · {formatBytes(result.blob.size)}
+                        </p>
+                      </div>
+                    )}
+                    {result ? (
                       <ActionButton
                         variant="primary"
                         onClick={() => downloadBlob(result.blob, result.name)}
                       >
-                        <Download size={15} />
+                        <Download size={16} aria-hidden="true" />
                         {c.downloadImage}
                       </ActionButton>
-                    </div>
-                  )}
+                    ) : (
+                      <ActionButton
+                        variant="primary"
+                        loading={busy}
+                        disabled={!!dimensionsError || loading}
+                        onClick={() => void generate()}
+                      >
+                        {c.generateImage}
+                      </ActionButton>
+                    )}
+                  </div>
                 </div>
               </section>
             </div>
 
-            {error ? (
-              <Alert variant="error">{error}</Alert>
-            ) : (
-              <Alert variant="info">{c.localNotice}</Alert>
-            )}
+            {error && <Alert variant="error">{error}</Alert>}
           </div>
         </>
       )}

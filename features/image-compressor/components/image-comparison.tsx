@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Previews use local object URLs. */
 import { useEffect, useState } from "react";
 import { LoaderCircle, MoveHorizontal, Minimize2, Maximize2 } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
 import { RangeInput } from "@/components/ui/range-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatBytes } from "@/lib/format/file-size";
@@ -59,7 +60,7 @@ export function ImageComparison({
           <div className="compressor-preview-heading">
             <h2>{c.compareImages}</h2>
             <p id="compressor-compare-help">
-              {viewMode === "split" ? c.splitHelp : c.sideHelp}
+              {viewMode === "split" && result ? c.splitHelp : c.sideHelp}
             </p>
             {busy && (
               <span
@@ -118,77 +119,105 @@ export function ImageComparison({
         </div>
 
         {/* View Mode 1: Interactive Draggable Split Viewport */}
-        {viewMode === "split" && (
-          <div className="compressor-split-viewport">
-            {/* Background: Result */}
-            <img
-              src={result ? result.url : source.url}
-              alt={c.compressedOutput}
-              className="compressor-split-image"
-            />
+        {viewMode === "split" && result && (
+          <>
+            <div className="compressor-split-viewport">
+              {/* Background: Result */}
+              <div
+                className="compressor-split-overlay"
+                style={{ clipPath: `inset(0 0 0 ${splitPos}%)` }}
+              >
+                <img
+                  src={result.url}
+                  alt={c.compressedOutput}
+                  className="compressor-split-image"
+                />
+              </div>
 
-            {/* Overlay: Original Image clipped to split percentage */}
-            <div
-              className="compressor-split-overlay"
-              style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
-            >
-              <img
-                src={source.url}
-                alt={c.originalImage}
-                className="compressor-split-image"
+              {/* Overlay: Original Image clipped to split percentage */}
+              <div
+                className="compressor-split-overlay"
+                style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
+              >
+                <img
+                  src={source.url}
+                  alt={c.originalImage}
+                  className="compressor-split-image"
+                />
+              </div>
+
+              {/* Draggable Divider Line & Knob */}
+              <div
+                className="compressor-split-divider"
+                style={{ left: `${splitPos}%` }}
+                aria-hidden="true"
+              >
+                <div className="compressor-split-handle">
+                  <MoveHorizontal size={14} />
+                </div>
+              </div>
+
+              <RangeInput
+                overlay
+                min={0}
+                max={100}
+                value={Math.round(splitPos)}
+                aria-label={c.dividerAria}
+                aria-describedby="compressor-compare-help"
+                aria-valuetext={c.visiblePct.replace(
+                  "{pct}",
+                  String(Math.round(splitPos))
+                )}
+                onChange={(event) => setSplitPos(event.currentTarget.valueAsNumber)}
+                onPointerDown={(event) => {
+                  const input = event.currentTarget;
+                  event.preventDefault();
+                  input.focus();
+                  input.setPointerCapture(event.pointerId);
+                  updateSplit(input, event.clientX);
+                }}
+                onPointerMove={(event) => {
+                  if (event.currentTarget.hasPointerCapture(event.pointerId))
+                    updateSplit(event.currentTarget, event.clientX);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                  event.preventDefault();
+                  const delta = event.key === "ArrowLeft" ? -5 : 5;
+                  setSplitPos((position) => Math.max(0, Math.min(100, position + delta)));
+                }}
               />
             </div>
-
-            {/* Draggable Divider Line & Knob */}
-            <div className="compressor-split-divider" style={{ left: `${splitPos}%` }}>
-              <div className="compressor-split-handle">
-                <MoveHorizontal size={14} />
-              </div>
+            <div className="compressor-split-controls">
+              <ActionButton
+                size="sm"
+                onClick={() => setSplitPos(100)}
+                aria-pressed={splitPos === 100}
+              >
+                {c.original}
+                <small>{formatBytes(source.file.size)}</small>
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                onClick={() => setSplitPos(50)}
+                aria-pressed={splitPos === 50}
+              >
+                {c.centerDivider}
+              </ActionButton>
+              <ActionButton
+                size="sm"
+                onClick={() => setSplitPos(0)}
+                aria-pressed={splitPos === 0}
+              >
+                {c.result}
+                <small>{formatBytes(result.blob.size)}</small>
+              </ActionButton>
             </div>
-
-            {/* Tags on bottom corners */}
-            <div className="compressor-badge-left">
-              {c.original} · {formatBytes(source.file.size)}
-            </div>
-            <div className="compressor-badge-right">
-              {result
-                ? `${c.result} · ${formatBytes(result.blob.size)}`
-                : error
-                  ? c.couldNotCreateResult
-                  : c.processing}
-            </div>
-            <RangeInput
-              overlay
-              min={0}
-              max={100}
-              value={Math.round(splitPos)}
-              aria-label={c.dividerAria}
-              aria-describedby="compressor-compare-help"
-              aria-valuetext={c.visiblePct.replace("{pct}", String(Math.round(splitPos)))}
-              onChange={(event) => setSplitPos(event.currentTarget.valueAsNumber)}
-              onPointerDown={(event) => {
-                const input = event.currentTarget;
-                event.preventDefault();
-                input.focus();
-                input.setPointerCapture(event.pointerId);
-                updateSplit(input, event.clientX);
-              }}
-              onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId))
-                  updateSplit(event.currentTarget, event.clientX);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                event.preventDefault();
-                const delta = event.key === "ArrowLeft" ? -5 : 5;
-                setSplitPos((position) => Math.max(0, Math.min(100, position + delta)));
-              }}
-            />
-          </div>
+          </>
         )}
 
         {/* View Mode 2: Side-by-Side View */}
-        {viewMode === "side" && (
+        {(viewMode === "side" || !result) && (
           <div className="compressor-side-by-side">
             <div className="compressor-side-card">
               <div className="compressor-side-header">
@@ -209,7 +238,7 @@ export function ImageComparison({
             </div>
 
             <div className="compressor-side-card">
-              <div className="compressor-side-header">
+              <div className="compressor-side-header" data-side="result">
                 <span>{c.result}</span>
                 <span style={{ color: "var(--accent)", fontWeight: 700 }}>
                   {result ? formatBytes(result.blob.size) : "-"}
@@ -220,7 +249,7 @@ export function ImageComparison({
                   <img src={result.url} alt={c.compressedAlt} />
                 ) : (
                   <span style={{ color: "var(--muted)", fontSize: "12px" }}>
-                    {error ? c.sideErrorHint : c.compressing}
+                    {error ? c.sideErrorHint : busy ? c.compressing : c.processing}
                   </span>
                 )}
               </div>

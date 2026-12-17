@@ -15,7 +15,7 @@
   "cropHint": "Drag the selection or its handles. Tab to a handle and use arrow keys for precise adjustments.",
   "editorZoom": "Editor zoom",
   "fitLabel": "Fit",
-  "zoomHint": "At 100%, the entire image fits inside the editor. Zoom in for finer adjustments and scroll to pan. Your crop stays attached to the original pixels.",
+  "zoomHint": "Scroll to pan around the zoomed image.",
   "settingsLabel": "Resize and export settings",
   "sizeAndOutput": "Size & output",
   "socialGroupLabel": "Social media",
@@ -52,7 +52,7 @@
   "outputFormat": "Output format",
   "quality": "Quality",
   "formatHint": "PNG uses lossless encoding and ignores quality. JPG fills transparent areas with white. Metadata is not preserved.",
-  "generateImage": "Generate image",
+  "generateImage": "Preview image",
   "downloadImage": "Download image",
   "emptyTitle": "A better fit for every image",
   "emptyBody": "Create square thumbnails, social portraits, landscape banners, or a custom crop. Start with an image to preview the selection and set your final dimensions.",
@@ -60,7 +60,6 @@
   "loadedNotice": "Loaded {name}.",
   "removedNotice": "Image removed.",
   "resetCropNotice": "Crop settings reset to defaults.",
-  "generatedNotice": "Image generated ({w} × {h} px).",
   "shapeLabels": {
     "rectangle": "Rectangle",
     "circle": "Circle",
@@ -69,5 +68,9 @@
     "star": "Star",
     "hexagon": "Hexagon",
     "diamond": "Diamond"
-  }
+  },
+  "advancedCrop": "Shape and background",
+  "originalSize": "Original size",
+  "outputSize": "Output size",
+  "resultPreview": "Resized image preview"
 }

@@ -455,10 +455,9 @@ export const indonesianTools: Record<
     highlights: ["Tandai dan samarkan", "Bingkai browser", "PNG dari browser"],
   },
   "exif-viewer-remover": {
-    name: "Cek dan Hapus EXIF",
-    description:
-      "Cek info kamera, waktu, orientasi, dan lokasi foto JPEG. Simpan salinan tanpa EXIF dengan profil warna tetap utuh.",
-    highlights: ["Cek GPS dan EXIF", "Salinan tanpa EXIF", "Profil ICC tetap ada"],
+    name: "Penampil & Penghapus Metadata Gambar",
+    description: "Periksa metadata dan Content Credentials pada JPEG, PNG, serta WebP. Hapus metadata tertentu dan verifikasi hasilnya di browser.",
+    highlights: ["EXIF dan GPS", "Content Credentials", "Pembersihan terverifikasi"],
   },
   "pdf-compare": {
     name: "Bandingkan PDF",

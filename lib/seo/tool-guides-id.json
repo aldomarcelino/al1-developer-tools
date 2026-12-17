@@ -702,13 +702,13 @@
   },
   "exif-viewer-remover": {
     "steps": [
-      "Pilih, seret, atau tempel satu foto JPEG.",
-      "Periksa kamera, waktu pengambilan, orientasi, koordinat GPS, dan profil ICC.",
-      "Unduh salinan tanpa metadata pribadi dengan profil warna tetap ada."
+      "Seret, pilih, atau tempel gambar JPEG, PNG, atau WebP.",
+      "Tinjau inventaris metadata atau periksa Content Credentials yang tertanam.",
+      "Pilih blok metadata yang ingin dihapus, lalu tinjau dan unduh hasil yang terverifikasi."
     ],
-    "example": "Cek lokasi pengambilan pada foto ponsel, lalu hapus metadatanya sebelum dibagikan.",
-    "result": "JPEG baru tetap menghadap ke arah yang sama dan profil ICC-nya dipertahankan.",
-    "note": "Alat menghapus EXIF, GPS, XMP, IPTC, komentar, dan gambar mini. Penyesuaian orientasi dapat mengodekan ulang JPEG."
+    "example": "Periksa koordinat GPS pada foto lalu hapus blok EXIF sebelum membagikannya.",
+    "result": "Salinan terverifikasi dengan blok metadata pilihan dihapus tanpa kompresi ulang.",
+    "note": "Pemeriksaan dilakukan di perangkat. Kredensial jarak jauh dan penanda yang tertanam pada piksel tidak diperiksa."
   },
   "pdf-compare": {
     "steps": [

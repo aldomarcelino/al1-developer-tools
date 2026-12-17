@@ -800,14 +800,12 @@ export const toolGuides = {
   },
   "exif-viewer-remover": {
     steps: [
-      "Drop, choose, or paste one JPEG (.jpg or .jpeg) photo.",
-      "Inspect camera details, capture time, orientation, GPS coordinates, and ICC color profile status.",
-      "Click Download clean copy to strip EXIF, XMP, IPTC, comments, and thumbnails while keeping the ICC profile.",
+      "Drop, select, or paste JPEG, PNG, or WebP images.",
+      "Review the metadata inventory or check the embedded Content Credentials.",
+      "Choose which metadata blocks to remove, then review and download the verified result.",
     ],
-    example:
-      "Check a smartphone JPEG for embedded GPS location and strip all private metadata before sharing online.",
-    result:
-      "A verified clean JPEG (<name>-clean.jpg) with private metadata removed, visual orientation preserved, and ICC profile intact.",
+    example: "Check a photo for GPS coordinates and remove the EXIF block before sharing it.",
+    result: "A verified copy with selected metadata blocks removed and compressed image data preserved.",
     related: ["image-compressor", "image-resizer", "heic-to-jpg"],
   },
   "pdf-compare": {

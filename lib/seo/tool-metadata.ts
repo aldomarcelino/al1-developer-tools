@@ -428,10 +428,9 @@ export const toolSeo = {
     note: "Open or paste one PNG, JPG, or WebP screenshot up to 30 MB and 40 megapixels. Add arrows, highlight boxes, and solid censor boxes, move or resize any annotation, and undo or redo changes. Solid censor boxes overwrite underlying pixels in the exported PNG so original data cannot be recovered. Customize padding, background color, rounded corners, shadow, and an optional browser frame, then export at original resolution plus frame and padding. All processing runs locally in your browser without uploads or persistence.",
   },
   "exif-viewer-remover": {
-    title: "EXIF Viewer & Remover - Inspect & Strip JPEG Metadata",
-    description:
-      "Inspect JPEG camera, capture time, orientation, and GPS metadata in your browser, and download a clean copy with EXIF, XMP, IPTC, comments, and thumbnails removed.",
-    note: "Open or paste one JPEG (.jpg or .jpeg) up to 30 MB and 40 megapixels. View camera make and model, capture time, orientation, GPS coordinates, and ICC color profile status. Download a clean copy that removes EXIF, XMP, IPTC, JPEG comments, and embedded EXIF thumbnails while preserving the ICC color profile. Rotated or mirrored photos are normalized so visual orientation stays intact. Exported files are verified before download, and everything runs locally in your browser without uploads.",
+    title: "Image Metadata Viewer & Remover",
+    description: "Inspect metadata and Content Credentials in JPEG, PNG, and WebP. Clean selected metadata and verify the export locally.",
+    note: "Inspect JPEG, PNG, and WebP up to 30 MB and 40 megapixels each. Cleanup removes selected metadata blocks without re-encoding the image. Embedded credentials are checked independently. Remote credentials and pixel-level watermarks are outside the inspection.",
   },
   "pdf-compare": {
     title: "Compare PDFs - Text & Visual PDF Diff Checker",

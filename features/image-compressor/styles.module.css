@@ -278,7 +278,7 @@
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 440px;
+  min-height: clamp(240px, 47dvh, 520px);
   overflow: hidden;
   background: repeating-conic-gradient(var(--soft) 0% 25%, var(--surface) 0% 50%) 50% /
     16px 16px;
@@ -292,7 +292,7 @@
 
 @media (max-width: 640px) {
   :global(.compressor-split-viewport):where(.scope, .scope *) {
-    height: 320px;
+    min-height: clamp(220px, 43dvh, 360px);
   }
 }
 
@@ -330,8 +330,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--surface);
   border: 2px solid var(--selected-border);
@@ -343,27 +343,28 @@
   cursor: ew-resize;
 }
 
-:global(.compressor-badge-left):where(.scope, .scope *),
-:global(.compressor-badge-right):where(.scope, .scope *) {
-  position: absolute;
-  bottom: 14px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 650;
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
-  color: var(--white);
-  backdrop-filter: blur(4px);
-  z-index: 5;
-  pointer-events: none;
+:global(.compressor-split-controls):where(.scope, .scope *) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
 }
 
-:global(.compressor-badge-left):where(.scope, .scope *) {
-  left: 14px;
+:global(.compressor-split-controls button):where(.scope, .scope *) {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 5px;
 }
 
-:global(.compressor-badge-right):where(.scope, .scope *) {
-  right: 14px;
+:global(.compressor-split-controls small):where(.scope, .scope *) {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+:global(.compressor-split-viewport .ramupod-range-overlay):where(.scope, .scope *) {
+  touch-action: pan-y;
 }
 
 /* Side-by-Side Cards View */
@@ -376,7 +377,8 @@
 
 @media (max-width: 640px) {
   :global(.compressor-side-by-side):where(.scope, .scope *) {
-    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px;
   }
 }
 
@@ -400,7 +402,7 @@
 }
 
 :global(.compressor-side-body):where(.scope, .scope *) {
-  height: 400px;
+  height: clamp(230px, 44dvh, 500px);
   background: repeating-conic-gradient(var(--soft) 0% 25%, var(--surface) 0% 50%) 50% /
     14px 14px;
   display: flex;
@@ -612,7 +614,8 @@
 }
 @media (max-width: 640px) {
   :global(.compressor-side-body):where(.scope, .scope *) {
-    height: 340px;
+    height: clamp(145px, 48vw, 300px);
+    padding: 5px;
   }
   :global(.compressor-preview-actions):where(.scope, .scope *) {
     justify-content: flex-start;
@@ -624,7 +627,7 @@
     .scope,
     .scope *
   ) {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -855,5 +858,18 @@
     .compressor-batch-heading > .compressor-batch-actions > button:last-child
   ):where(.scope, .scope *) {
     flex: 1 1 auto;
+  }
+}
+
+:global(.compressor-side-header[data-side="result"]):where(.scope, .scope *) {
+  background: color-mix(in srgb, var(--palette-green) 18%, var(--surface));
+}
+
+@media (max-width: 640px) {
+  :global(.compressor-side-header):where(.scope, .scope *),
+  :global(.compressor-side-footer):where(.scope, .scope *) {
+    flex-wrap: wrap;
+    gap: 3px 5px;
+    padding: 6px 8px;
   }
 }

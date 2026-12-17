@@ -15,7 +15,7 @@ export type InlineTitleInputProps = Omit<
 
 /**
  * Reusable borderless inline input for document titles and filenames.
- * Never renders a border or focus ring box when clicked or focused.
+ * Keeps its transparent, borderless appearance while editing.
  */
 export function InlineTitleInput({
   size = "md",
