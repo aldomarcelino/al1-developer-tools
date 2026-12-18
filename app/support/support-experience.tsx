@@ -47,7 +47,12 @@ function TreatIllustration({ id }: { id: Suggestion }) {
   switch (id) {
     case "snack":
       return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <svg
+          className={styles.choiceIllustration}
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M16 4.5C9.65 4.5 4.5 9.65 4.5 16S9.65 27.5 16 27.5 27.5 22.35 27.5 16c0-1.15-.17-2.26-.48-3.3-.97.3-2.06.05-2.82-.7-.75-.76-1-1.85-.7-2.82A11.45 11.45 0 0 0 16 4.5Z"
             fill="var(--palette-orange)"
@@ -58,21 +63,46 @@ function TreatIllustration({ id }: { id: Suggestion }) {
           <circle cx="12" cy="12" r="1.7" fill="var(--ink)" />
           <circle cx="19.5" cy="17.5" r="1.9" fill="var(--ink)" />
           <circle cx="12.5" cy="20.5" r="1.6" fill="var(--ink)" />
-          <circle cx="17.5" cy="11" r="1.3" fill="var(--palette-lime)" />
+          <path
+            d="m10 15 1.4.6M17.5 10.5l-.9 1.2"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="25.5"
+            cy="6.5"
+            r="1.5"
+            fill="var(--palette-orange)"
+            stroke="var(--ink)"
+            strokeWidth="1.2"
+          />
+          <circle cx="29" cy="10" r="0.9" fill="currentColor" />
         </svg>
       );
     case "coffee":
       return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <svg
+          className={styles.choiceIllustration}
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
-            d="M12.5 7.5c0-1.3 1.1-2.2 1.1-3.4M18 7.5c0-1.3 1.1-2.2 1.1-3.4"
-            stroke="var(--ink)"
+            d="M11.5 8c-1.5-1.8 1.9-2.6.7-4.6M17.5 7.5c-1.3-1.7 1.9-2.6.8-4.4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M5 26.5h20"
+            stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
           <path
             d="M7 11.5h15v8.5a6.5 6.5 0 0 1-6.5 6.5h-2A6.5 6.5 0 0 1 7 20v-8.5Z"
-            fill="var(--palette-lime)"
+            fill="var(--white)"
             stroke="var(--ink)"
             strokeWidth="1.8"
             strokeLinejoin="round"
@@ -83,12 +113,8 @@ function TreatIllustration({ id }: { id: Suggestion }) {
             strokeWidth="1.8"
             strokeLinecap="round"
           />
-          <rect
-            x="9.5"
-            y="15"
-            width="10"
-            height="5"
-            rx="1.5"
+          <path
+            d="M14.5 21s-3.2-1.9-3.2-3.7a1.8 1.8 0 0 1 3.2-.9 1.8 1.8 0 0 1 3.2.9c0 1.8-3.2 3.7-3.2 3.7Z"
             fill="var(--palette-orange)"
             stroke="var(--ink)"
             strokeWidth="1.4"
@@ -97,31 +123,42 @@ function TreatIllustration({ id }: { id: Suggestion }) {
       );
     case "meal":
       return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <svg
+          className={styles.choiceIllustration}
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
-            d="M5 15.5h22c0 6.1-4.9 11-11 11s-11-4.9-11-11Z"
+            d="M4 15.5h24c0 6.1-5.4 11-12 11s-12-4.9-12-11Z"
             fill="var(--palette-green)"
             stroke="var(--ink)"
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
           <path
-            d="M9.5 15.5a6.5 6.5 0 0 1 13 0"
+            d="M8 15.5a7 7 0 0 1 14 0"
             fill="var(--palette-lime)"
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
           <circle
-            cx="15.5"
-            cy="12"
-            r="2.1"
+            cx="21"
+            cy="12.4"
+            r="3.1"
             fill="var(--palette-orange)"
             stroke="var(--ink)"
             strokeWidth="1.4"
           />
           <path
-            d="M11 26.5h10"
+            d="M11 26.5h10M8.7 19.4a7.5 7.5 0 0 0 2.3 2.5"
             stroke="var(--ink)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M10 6l-1-1.5M15 5V3.5"
+            stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
@@ -129,24 +166,35 @@ function TreatIllustration({ id }: { id: Suggestion }) {
       );
     case "custom":
       return (
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <svg
+          className={styles.choiceIllustration}
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
-            d="M16 26.5s-8.5-5.3-8.5-11.6a4.9 4.9 0 0 1 8.5-3.3 4.9 4.9 0 0 1 8.5 3.3c0 6.3-8.5 11.6-8.5 11.6Z"
+            d="M16 27s-10-5.8-10-12.2a5.8 5.8 0 0 1 10-4 5.8 5.8 0 0 1 10 4C26 21.2 16 27 16 27Z"
             fill="var(--palette-lilac)"
             stroke="var(--ink)"
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
           <path
-            d="M23.5 5.5v4M21.5 7.5h4"
+            d="M10 15a2.1 2.1 0 0 1 2.1-2.1"
             stroke="var(--ink)"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
+          <path
+            d="M25.5 3v5M23 5.5h5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
           <circle
-            cx="8"
-            cy="7.5"
-            r="1.8"
+            cx="6.5"
+            cy="5.5"
+            r="1.6"
             fill="var(--palette-lime)"
             stroke="var(--ink)"
             strokeWidth="1.4"
@@ -473,12 +521,13 @@ export function SupportExperience({
   const { t, locale } = useI18n();
   const copy = t.support;
   const [suggestion, setSuggestion] = useState<Suggestion>();
+  const choices = useRef<HTMLDivElement>(null);
   const customInput = useRef<HTMLInputElement>(null);
+  const mascotStage = useRef<HTMLDivElement>(null);
   const shareTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [custom, setCustom] = useState(0);
   const [invalidEntry, setInvalidEntry] = useState(false);
   const [qrisOpen, setQrisOpen] = useState(false);
-  const [gesture, setGesture] = useState(0);
   const [justShared, setJustShared] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
   const [manualLink, setManualLink] = useState("");
@@ -521,7 +570,19 @@ export function SupportExperience({
   const bubbleKey = suggestion ?? "default";
   const bubbleText = copy.speechBubbles[bubbleKey];
 
-  const react = () => setGesture((current) => current + 1);
+  function react() {
+    const stage = mascotStage.current;
+    if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stage.getAnimations().forEach((animation) => animation.cancel());
+    stage.animate(
+      [
+        { transform: "translateY(0) scale(1)" },
+        { transform: "translateY(-7px) scale(1.025)", offset: 0.42 },
+        { transform: "translateY(0) scale(1)" },
+      ],
+      { duration: 360, easing: "cubic-bezier(0.22, 1.25, 0.36, 1)" }
+    );
+  }
 
   useEffect(() => {
     const timer = shareTimer;
@@ -542,7 +603,6 @@ export function SupportExperience({
     setSuggestion(undefined);
     setCustom(0);
     setInvalidEntry(false);
-    react();
   }
 
   function toggleSuggestion(id: Suggestion) {
@@ -554,13 +614,11 @@ export function SupportExperience({
       flushSync(() => {
         setSuggestion("custom");
         setInvalidEntry(false);
-        react();
       });
       customInput.current?.focus();
     } else {
       setSuggestion(id);
       setInvalidEntry(false);
-      react();
     }
     trackSupportEvent("support_amount_selected", { suggestion: id });
   }
@@ -605,7 +663,10 @@ export function SupportExperience({
       <div className={styles.top} data-payments={orderedProviders.length > 0}>
         <section className={styles.hero} aria-labelledby="support-title">
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{copy.eyebrow}</p>
+            <p className={styles.eyebrow}>
+              <Heart size={14} aria-hidden="true" />
+              {copy.title}
+            </p>
             <h1 id="support-title">{copy.headline}</h1>
             <p className={styles.lead}>
               {orderedProviders.length ? copy.lead : copy.leadWithoutPayments}
@@ -626,11 +687,8 @@ export function SupportExperience({
               className={`${styles.artAccent} ${styles.artAccentGreen}`}
               aria-hidden="true"
             />
-            <div className={styles.mascotStage}>
-              <div
-                key={gesture}
-                className={`${styles.mascotMotion} ${gesture ? styles.gesture : ""}`}
-              >
+            <div className={styles.mascotStage} ref={mascotStage}>
+              <div className={styles.mascotMotion}>
                 {(Object.keys(mascotAssets) as MascotAssetKey[]).map((key) => {
                   const isActive = activeMascot === key;
                   return (
@@ -653,12 +711,8 @@ export function SupportExperience({
                 })}
               </div>
             </div>
-            <div className={styles.bubbleSlot}>
-              <div
-                key={bubbleKey}
-                className={`${styles.speechBubble} ${gesture ? styles.bubblePop : ""}`}
-                aria-live="polite"
-              >
+            <div className={styles.bubbleSlot} aria-live="polite" aria-atomic="true">
+              <div key={bubbleKey} className={styles.speechBubble}>
                 <p>{bubbleText}</p>
               </div>
             </div>
@@ -667,12 +721,9 @@ export function SupportExperience({
 
         {orderedProviders.length > 0 && (
           <div className={styles.payment}>
-            <fieldset
-              className={styles.amounts}
-              aria-describedby={hasQr ? "support-amount-note" : undefined}
-            >
+            <fieldset className={styles.amounts} aria-describedby="support-amount-note">
               <legend>{copy.amountTitle}</legend>
-              <div className={styles.choices}>
+              <div className={styles.choices} ref={choices}>
                 {(Object.keys(suggestions) as Suggestion[]).map((id) => {
                   const { amount: presetAmount } = suggestions[id];
                   const isSelected = suggestion === id;
@@ -690,9 +741,12 @@ export function SupportExperience({
                       aria-pressed={isSelected}
                       onClick={() => toggleSuggestion(id)}
                     >
-                      <span className={styles.choiceIcon} aria-hidden="true">
-                        <TreatIllustration id={id} />
-                      </span>
+                      <TreatIllustration id={id} />
+                      <Check
+                        className={styles.choiceCheck}
+                        size={18}
+                        aria-hidden="true"
+                      />
                       <strong className={styles.choicePrimary}>{primaryText}</strong>
                       <span className={styles.choiceSecondary}>{secondaryText}</span>
                     </button>
@@ -746,21 +800,23 @@ export function SupportExperience({
                 </p>
               )}
 
-              {(hasQr || suggestion) && (
-                <div className={styles.choiceDetails}>
-                  {hasQr && <p id="support-amount-note">{copy.qrisAmountNote}</p>}
-                  {suggestion && (
-                    <ActionButton
-                      size="sm"
-                      variant="ghost"
-                      className={styles.clearSelection}
-                      onClick={clearSuggestion}
-                    >
-                      {copy.clearAmount}
-                    </ActionButton>
-                  )}
-                </div>
-              )}
+              <div className={styles.choiceDetails}>
+                <p id="support-amount-note">{copy.amountHint}</p>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  className={styles.clearSelection}
+                  disabled={!suggestion}
+                  onClick={() => {
+                    choices.current
+                      ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+                      ?.focus();
+                    clearSuggestion();
+                  }}
+                >
+                  {copy.clearAmount}
+                </ActionButton>
+              </div>
             </fieldset>
 
             <section className={styles.paymentSection} aria-labelledby="support-payment">

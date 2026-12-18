@@ -25,7 +25,6 @@
   },
   "support": {
     "title": "Dukung Ramupod",
-    "eyebrow": "Dibuat untuk semua. Tumbuh berkat dukunganmu.",
     "headline": "Traktiran kecil, bantuan besar.",
     "lead": "Kalau Ramupod memudahkan harimu, kamu bisa traktir Ramu dan ikut menjaga alat-alat ini tetap gratis.",
     "leadWithoutPayments": "Terima kasih sudah memakai Ramupod. Masukanmu membantu kami membuat alat yang lebih baik.",
@@ -38,13 +37,14 @@
       "custom": "Ramu memeluk hati"
     },
     "speechBubbles": {
-      "default": "Ramu senang bisa bantu!",
-      "snack": "Camilan kecil? Manis sekali!",
-      "coffee": "Kreativitas bertenaga kopi!",
-      "meal": "Wah, traktiran yang bikin hangat!",
-      "custom": "Terima kasih sudah memikirkan Ramu!"
+      "default": "Senang bisa membantu!",
+      "snack": "Wah, camilan!",
+      "coffee": "Waktunya ngopi!",
+      "meal": "Wah, makanan enak!",
+      "custom": "Perhatian banget, sih!"
     },
     "amountTitle": "Pilih traktiran (opsional)",
+    "amountHint": "Pilih traktiran atau beri nominal sesukamu.",
     "amounts": {
       "snack": "Camilan",
       "coffee": "Secangkir kopi",
@@ -55,8 +55,7 @@
     "customLabel": "Nominal lain (IDR)",
     "clearAmount": "Hapus pilihan",
     "invalidAmount": "Masukkan nominal rupiah bulat dari Rp 1 hingga {max}.",
-    "qrisAmountNote": "Nominal hanya saran opsional, bukan tagihan. Masukkan pilihanmu di aplikasi pembayaran.",
-    "externalAmountNote": "Halaman pembayaran eksternal terbuka di tab baru. Pilih nominal akhirmu di sana.",
+    "externalAmountNote": "Halaman pembayaran eksternal terbuka di tab baru. Tentukan nominal akhir di halaman tersebut.",
     "paymentTitle": "Metode pembayaran",
     "methods": {
       "qris": {
@@ -85,7 +84,7 @@
     "qrisSteps": [
       "Buka aplikasi mobile banking atau dompet digital.",
       "Pindai QR atau pilih dari galeri jika aplikasimu mendukungnya.",
-      "Periksa nama merchant di aplikasi, masukkan nominal pilihanmu, lalu selesaikan pembayaran di sana."
+      "Nominal belum ditentukan di kode QR. Periksa nama merchant, masukkan nominal pilihanmu, lalu konfirmasi di aplikasi."
     ],
     "impactTitle": "Traktiranmu membantu Ramupod terus berjalan.",
     "impact": {

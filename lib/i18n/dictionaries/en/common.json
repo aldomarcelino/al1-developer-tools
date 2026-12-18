@@ -25,7 +25,6 @@
   },
   "support": {
     "title": "Support Ramupod",
-    "eyebrow": "Built for everyone. Supported by you.",
     "headline": "Small tips. Big help.",
     "lead": "If Ramupod made your day a little easier, you can give Ramu a small treat and help keep these tools free.",
     "leadWithoutPayments": "Thanks for making Ramupod part of your day. Every bit of feedback helps us make better tools.",
@@ -38,13 +37,14 @@
       "custom": "Ramu holding a heart"
     },
     "speechBubbles": {
-      "default": "I’m happy to help!",
-      "snack": "A little snack? How sweet!",
-      "coffee": "Coffee-powered creativity!",
-      "meal": "That's a lovely treat!",
-      "custom": "Thank you for thinking of me!"
+      "default": "Happy to help!",
+      "snack": "Ooh, a little snack!",
+      "coffee": "Coffee time!",
+      "meal": "Something delicious!",
+      "custom": "You're so thoughtful!"
     },
     "amountTitle": "Pick a treat (optional)",
+    "amountHint": "Pick a treat or give any amount you like.",
     "amounts": {
       "snack": "A snack",
       "coffee": "A coffee",
@@ -55,8 +55,7 @@
     "customLabel": "Custom amount (IDR)",
     "clearAmount": "Clear selection",
     "invalidAmount": "Enter a whole amount from Rp 1 to {max}.",
-    "qrisAmountNote": "Amounts are optional suggestions, not payment requests. Enter your preferred amount in your payment app.",
-    "externalAmountNote": "External payment pages open in a new tab. Choose your final amount there.",
+    "externalAmountNote": "External payment pages open in a new tab. Set your final amount on the payment page.",
     "paymentTitle": "Payment methods",
     "methods": {
       "qris": {
@@ -85,7 +84,7 @@
     "qrisSteps": [
       "Open your mobile banking or e-wallet app.",
       "Scan the QR or import it from your gallery if the app supports it.",
-      "Check the merchant name in your app, enter your preferred amount, and complete the payment there."
+      "The QR has no preset amount. Check the merchant name, enter your preferred amount, and confirm in your app."
     ],
     "impactTitle": "Little contributions make a big difference.",
     "impact": {
