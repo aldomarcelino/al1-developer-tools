@@ -11,6 +11,8 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { TextField } from "@/components/ui/text-field";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { downloadBlob } from "@/lib/browser/download";
+import { trackToolUsed } from "@/lib/browser/analytics";
+import { getAnalyticsConsent } from "@/lib/browser/analytics-consent";
 import { formatBytes } from "@/lib/format/file-size";
 import { loadImage, MAX_IMAGE_BYTES } from "@/lib/browser/image-codec";
 import { useI18n } from "@/lib/i18n/context";
@@ -179,6 +181,7 @@ export function ExifWorkspace() {
     if (!files.length) return;
     const job = begin(c.inspecting);
     if (!job) return;
+    const trackInspection = getAnalyticsConsent() === "granted";
     const added: Photo[] = [];
     let bytesLoaded = photos.reduce((total, item) => total + item.blob.size, 0);
     try {
@@ -222,6 +225,7 @@ export function ExifWorkspace() {
       if (!job.signal.aborted && files.length > 20)
         setErrors((prev) => [...prev, c.fileLimit]);
       if (added.length && (!job.signal.aborted || ownedUrls.current.has(added[0].url))) {
+        if (trackInspection && !job.signal.aborted) trackToolUsed("exif-viewer-remover");
         setPhotos((prev) => [...prev, ...added]);
         setSelected(added[0].id);
         setSearch("");

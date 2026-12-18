@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Coffee, Globe, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { AnalyticsPreferences } from "@/components/layout/analytics-preferences";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -28,7 +29,7 @@ import {
 import styles from "../styles.module.css";
 import { LocalDataManager } from "./local-data-manager";
 
-export function SettingsPage() {
+export function SettingsPage({ analyticsAvailable }: { analyticsAvailable: boolean }) {
   const router = useRouter();
   const { locale, isAutoDetected, setLocale, t } = useI18n();
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
@@ -320,6 +321,7 @@ export function SettingsPage() {
           </div>
         </section>
 
+        {analyticsAvailable && <AnalyticsPreferences />}
         <LocalDataManager />
 
         {/* Support */}

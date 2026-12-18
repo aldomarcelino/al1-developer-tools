@@ -30,6 +30,37 @@ export function stopAlarm(): void {
   activeStopper = null;
 }
 
+/** A quiet percussive tap with a short body and an even shorter attack. */
+export function playStartSound(volume: number): void {
+  if (!(volume > 0)) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const play = () => {
+    const now = ctx.currentTime;
+    const level = Math.min(volume, 1) * 0.16;
+    for (const [frequency, strength, duration] of [
+      [480, 1, 0.105],
+      [920, 0.26, 0.036],
+    ]) {
+      const tone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      tone.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.0001, level * strength), now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      tone.connect(gain);
+      gain.connect(ctx.destination);
+      tone.onended = () => gain.disconnect();
+      tone.start(now);
+      tone.stop(now + duration);
+    }
+  };
+
+  if (ctx.state === "running") play();
+  else void ctx.resume().then(play).catch(() => {});
+}
+
 /** A short click independent of the completion alarm. */
 export function playTickSound(volume: number): void {
   const ctx = sharedCtx;

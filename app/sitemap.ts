@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/about",
+    "/support",
     "/student-dashboard",
     "/privacy",
     "/terms",

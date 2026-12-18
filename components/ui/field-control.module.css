@@ -75,6 +75,21 @@ button.control:not(:disabled) {
   cursor: not-allowed;
 }
 
+.control[data-field-variant="inline"] {
+  --field-border: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+input.control[data-field-variant="inline"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .popup {
   border: 1px solid var(--outline);
   border-radius: var(--radius-popup);

@@ -16,6 +16,102 @@
     "tool": "alat",
     "tools": "alat"
   },
+  "analytics": {
+    "title": "Analitik opsional",
+    "description": "Izinkan Google Analytics mengukur kunjungan halaman dan alat yang digunakan. Pilihan tersimpan di browser ini dan bisa diubah di Pengaturan.",
+    "privacyPolicy": "Kebijakan Privasi",
+    "decline": "Tolak analitik",
+    "allow": "Izinkan analitik"
+  },
+  "support": {
+    "title": "Dukung Ramupod",
+    "eyebrow": "Dibuat untuk semua. Tumbuh berkat dukunganmu.",
+    "headline": "Traktiran kecil, bantuan besar.",
+    "lead": "Kalau Ramupod memudahkan harimu, kamu bisa traktir Ramu dan ikut menjaga alat-alat ini tetap gratis.",
+    "leadWithoutPayments": "Terima kasih sudah memakai Ramupod. Masukanmu membantu kami membuat alat yang lebih baik.",
+    "trust": "Selalu gratis. Traktir kalau mau.",
+    "mascotAlt": "Ramu, berang-berang Ramupod, memeluk hati",
+    "mascotTreatAlt": {
+      "snack": "Ramu memegang biskuit",
+      "coffee": "Ramu memegang segelas kopi",
+      "meal": "Ramu memegang semangkuk makanan",
+      "custom": "Ramu memeluk hati"
+    },
+    "speechBubbles": {
+      "default": "Ramu senang bisa bantu!",
+      "snack": "Camilan kecil? Manis sekali!",
+      "coffee": "Kreativitas bertenaga kopi!",
+      "meal": "Wah, traktiran yang bikin hangat!",
+      "custom": "Terima kasih sudah memikirkan Ramu!"
+    },
+    "amountTitle": "Pilih traktiran (opsional)",
+    "amounts": {
+      "snack": "Camilan",
+      "coffee": "Secangkir kopi",
+      "meal": "Makan enak",
+      "custom": "Nominal lain"
+    },
+    "customHint": "Isi sendiri",
+    "customLabel": "Nominal lain (IDR)",
+    "clearAmount": "Hapus pilihan",
+    "invalidAmount": "Masukkan nominal rupiah bulat dari Rp 1 hingga {max}.",
+    "qrisAmountNote": "Nominal hanya saran opsional, bukan tagihan. Masukkan pilihanmu di aplikasi pembayaran.",
+    "externalAmountNote": "Halaman pembayaran eksternal terbuka di tab baru. Pilih nominal akhirmu di sana.",
+    "paymentTitle": "Metode pembayaran",
+    "methods": {
+      "qris": {
+        "description": "Bayar lewat GoPay, OVO, DANA, ShopeePay, atau mobile banking yang mendukung QRIS.",
+        "action": "Tampilkan QRIS"
+      },
+      "trakteer": {
+        "description": "Dukung Ramupod lewat platform kreator Indonesia.",
+        "action": "Dukung via Trakteer"
+      },
+      "buymeacoffee": {
+        "description": "Beri apresiasi lewat Buy Me a Coffee.",
+        "action": "Traktir Ramu kopi"
+      }
+    },
+    "previewLabel": "Hanya pratinjau",
+    "previewQris": "Lihat contoh QRIS",
+    "hideQris": "Sembunyikan QRIS",
+    "qrisPlaceholder": "Kode merchant akan muncul di sini setelah tersedia.",
+    "qrisPreviewLabel": "Hanya pratinjau · tidak ada QR untuk dipindai",
+    "qrisError": "Gambar QR gagal dimuat. Coba metode lain.",
+    "merchant": "Merchant:",
+    "suggested": "Saran nominal:",
+    "saveQris": "Simpan gambar QR",
+    "qrisAlt": "QRIS pembayaran merchant Ramupod",
+    "qrisSteps": [
+      "Buka aplikasi mobile banking atau dompet digital.",
+      "Pindai QR atau pilih dari galeri jika aplikasimu mendukungnya.",
+      "Periksa nama merchant di aplikasi, masukkan nominal pilihanmu, lalu selesaikan pembayaran di sana."
+    ],
+    "impactTitle": "Traktiranmu membantu Ramupod terus berjalan.",
+    "impact": {
+      "hosting": {
+        "title": "Menjaga situs tetap online",
+        "description": "Membantu biaya hosting dan infrastruktur."
+      },
+      "maintenance": {
+        "title": "Merawat alat yang ada",
+        "description": "Mendukung perbaikan bug, kinerja, dan aksesibilitas."
+      },
+      "newTools": {
+        "title": "Membuat alat baru",
+        "description": "Membantu pengembangan alat untuk pelajar, kreator, developer, dan pencari kerja."
+      }
+    },
+    "otherTitle": "Dukungan bisa datang dengan banyak cara.",
+    "otherDescription": "Bagikan alat ke teman, laporkan masalah, atau beri ide alat yang ingin kamu pakai.",
+    "share": "Bagikan Ramupod",
+    "suggest": "Usulkan alat",
+    "issue": "Laporkan masalah",
+    "feedback": "Kirim masukan",
+    "copied": "Tautan Ramupod disalin.",
+    "copyManually": "Pilih tautan di bawah untuk menyalinnya.",
+    "manualLink": "Tautan Ramupod"
+  },
   "nav": {
     "home": "Beranda",
     "mainNavigation": "Navigasi utama",

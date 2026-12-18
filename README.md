@@ -73,10 +73,25 @@ No R2, KV, image service, D1 binding, or paid resource is required today. Worker
 
 ### Google Analytics 4
 
+Google Analytics loads after the visitor selects **Allow analytics**. The visitor can change the choice under **Optional analytics** in Settings. Declining leaves the tools available and stops measurement.
+
 1. In Google Analytics, open the production Web Data Stream and turn off **Enhanced measurement**. Ramupod sends its own page views for browser navigation and collects explicit tool events.
 2. Add the stream’s `G-...` Measurement ID as `GA_MEASUREMENT_ID` in the Cloudflare production **build** variables (or `.env.production.local` for a build made locally), then rebuild and deploy. Leave this variable empty to disable analytics. It is ignored for development and non-indexable builds.
-3. In GA4, create an event-scoped custom dimension named **Tool ID** with event parameter `tool_id`. In Realtime, check for `page_view` on navigation and `tool_used` when you use a tool.
+3. In GA4, create event-scoped custom dimensions **Tool ID** (`tool_id`) and **Tool Language** (`tool_language`). In Realtime, check for `page_view` on navigation and `tool_used` when you use a tool after granting consent.
 4. In Explorations, use **Total users** with **Date** for daily visitors, and **Total users** without Date for unique users across the selected period. For tool usage, use **Tool ID** and **Event count**, filtered to `tool_used`. Each tool is counted at most once per page visit once it is used. Successful operations or edits on live tools count as usage, including automatic IP inspection once it returns a result.
+
+### Support page
+
+The `/support` page uses the public destinations in `config/support.ts` by default. Set one of the following build variables to override a destination. An explicitly empty value disables that method.
+
+- `TRAKTEER_SUPPORT_URL` points to the official Trakteer profile, tip, or gift page.
+- `SUPPORT_BUY_ME_A_COFFEE_URL` points to the official Buy Me a Coffee profile.
+- `SUPPORT_QRIS_IMAGE` points to the original static merchant file under `public/payments/`, for example `/payments/ramupod-qris.png`. Use the original image with its quiet zone intact, and verify it and the merchant name in a payment app before publishing. Use `SUPPORT_QRIS_MERCHANT_NAME` only for the verified public merchant label.
+- `SUPPORT_PREVIEW_PLACEHOLDERS=true` shows non-paying previews of unconfigured methods when `INDEX_SITE=false`. Next.js development shows them by default unless set to `false`.
+
+Set the variables at build time. Indexable builds show only configured methods. Enter an amount in the payment app or external provider page. The support page uses no payment widgets or transaction APIs. With analytics consent, it records interactions using method IDs and preset categories. Custom amounts and payments are excluded.
+
+Payment marks are served locally in `public/brand/payments`. Sources: [Bank Indonesia’s QRIS mark](https://commons.wikimedia.org/wiki/File:Logo_QRIS.svg), [Trakteer’s published logo](https://edge-cdn.trakteer.id/images/mix/trakteer-logo-new.png?v=14-05-2025), and the [Buy Me a Coffee brand kit](https://buymeacoffee.com/brand).
 
 ## Future webhook backend
 

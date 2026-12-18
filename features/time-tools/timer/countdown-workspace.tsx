@@ -437,9 +437,13 @@ export function CountdownWorkspace() {
                           ? isIndonesian
                             ? "Jeda"
                             : "Pause"
-                          : isIndonesian
-                            ? "Mulai"
-                            : "Start"}
+                          : item.status === "paused"
+                            ? isIndonesian
+                              ? "Lanjutkan"
+                              : "Resume"
+                            : isIndonesian
+                              ? "Mulai"
+                              : "Start"}
                       </ActionButton>
                       <ActionButton
                         size="sm"

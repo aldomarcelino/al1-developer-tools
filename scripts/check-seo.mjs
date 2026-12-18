@@ -1,24 +1,41 @@
 import assert from "node:assert/strict";
+import { audienceToolkits } from "../config/audiences.ts";
 import tools from "../config/tools.json" with { type: "json" };
 import categories from "../config/tool-categories.json" with { type: "json" };
+import { toolSeo } from "../lib/seo/tool-metadata.ts";
+import {
+  getToolSocialPreview,
+  toolSocialPreviews,
+} from "../lib/seo/tool-social-previews.ts";
 
 const base = process.argv[2] || "http://127.0.0.1:8787";
 const origin = process.argv[3];
 // A canonical origin may be configured while preview indexing stays disabled.
 const indexSite = Boolean(origin) && process.argv[4] !== "noindex";
+const availableTools = tools.filter(({ status }) => status === "available");
 const populatedCategories = new Set(
-  tools.filter(({ status }) => status === "available").map(({ category }) => category)
+  availableTools.flatMap(({ category, secondaryCategories }) => [
+    category,
+    ...(secondaryCategories ?? []),
+  ])
 );
 const placeholders = new Set(
   categories
     .filter(({ name }) => !populatedCategories.has(name))
     .map(({ slug }) => `/categories/${slug}`)
 );
+const plannedPaths = new Set(
+  tools.filter(({ status }) => status !== "available").map(({ slug }) => `/tools/${slug}`)
+);
+const isPublicPage = (path) => !plannedPaths.has(path) && !placeholders.has(path);
 const paths = [
   "/",
   "/about",
+  "/support",
   "/privacy",
   "/terms",
+  "/student-dashboard",
+  ...audienceToolkits.map(({ slug }) => `/for/${slug}`),
   ...categories.map(({ slug }) => `/categories/${slug}`),
   ...tools.map(({ slug }) => `/tools/${slug}`),
 ];
@@ -32,6 +49,17 @@ function attributes(tag) {
     ])
   );
 }
+function metadataTags(html) {
+  const tags = [...html.matchAll(/<meta\s[^>]*>/g)].map(([tag]) => attributes(tag));
+  return (key) => tags.find((tag) => tag.name === key || tag.property === key)?.content;
+}
+
+function canonicalHref(html) {
+  return [...html.matchAll(/<link\s[^>]*>/g)]
+    .map(([tag]) => attributes(tag))
+    .find((tag) => tag.rel === "canonical")?.href;
+}
+
 for (const path of paths) {
   const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
   assert.equal(response.status, 200, path);
@@ -48,9 +76,7 @@ for (const path of paths) {
   const html = await response.text();
   assert.match(html, /<html[^>]+lang="en"/, `${path}: HTML language`);
   const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
-  const tags = [...html.matchAll(/<meta\s[^>]*>/g)].map(([tag]) => attributes(tag));
-  const meta = (key) =>
-    tags.find((tag) => tag.name === key || tag.property === key)?.content;
+  const meta = metadataTags(html);
   assert.ok(title && !titles.has(title), `${path}: unique title`);
   titles.add(title);
   assert.ok(title.includes("Ramupod"), `${path}: product title`);
@@ -79,9 +105,7 @@ for (const path of paths) {
     html.includes('href="/privacy"') && html.includes('href="/terms"'),
     `${path}: legal links`
   );
-  const canonical = [...html.matchAll(/<link\s[^>]*>/g)]
-    .map(([tag]) => attributes(tag))
-    .find((tag) => tag.rel === "canonical")?.href;
+  const canonical = canonicalHref(html);
   if (origin) {
     assert.equal(
       new URL(canonical).href,
@@ -93,16 +117,14 @@ for (const path of paths) {
       new URL(canonical).href,
       `${path}: OG URL`
     );
-    assert.equal(
-      meta("og:image"),
-      new URL("/social-preview.jpg", origin).href,
-      `${path}: image`
-    );
+    const preview = path.startsWith("/tools/") && getToolSocialPreview(path.slice(7), "en");
+    const expectedImage = new URL(preview?.path ?? "/social-preview.jpg", origin).href;
+    assert.equal(meta("og:image"), expectedImage, `${path}: Open Graph image`);
+    assert.equal(meta("twitter:image"), expectedImage, `${path}: X card image`);
   } else {
     assert.equal(canonical, undefined, `${path}: no invented canonical`);
   }
-  const noindex =
-    path.endsWith("webhook-inspector") || placeholders.has(path) || !indexSite;
+  const noindex = !indexSite || !isPublicPage(path);
   assert.ok(
     meta("robots")
       ?.split(/,\s*/)
@@ -126,11 +148,9 @@ for (const path of paths) {
     const category = categories.find(
       (category) => path === `/categories/${category.slug}`
     );
-    const expectedTools = tools.filter(
+    const expectedTools = availableTools.filter(
       (tool) =>
-        (tool.category === category.name ||
-          tool.secondaryCategories?.includes(category.name)) &&
-        tool.status === "available"
+        tool.category === category.name || tool.secondaryCategories?.includes(category.name)
     );
     for (const tool of expectedTools) {
       assert.ok(
@@ -174,7 +194,7 @@ for (const path of paths) {
     );
     assert.ok(html.includes('href="/favicon-96x96.png"'), "raster favicon linked");
   }
-  if (path.startsWith("/tools/") && !path.endsWith("webhook-inspector")) {
+  if (path.startsWith("/tools/") && isPublicPage(path)) {
     assert.match(html, /<h2>How to use /, `${path}: server-rendered instructions`);
     assert.ok(html.includes("Try an example"), `${path}: visible example`);
     assert.ok(html.includes("What to know before using"), `${path}: limitations`);
@@ -188,7 +208,14 @@ for (const path of paths) {
       ),
       "about page with factual creator schema"
     );
-  if (origin && path.startsWith("/tools/") && !path.endsWith("webhook-inspector"))
+  const footer =
+    html.match(/<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>(.*?)<\/footer>/s)?.[1] ?? "";
+  assert.ok(footer.includes('href="/support"'), `${path}: link to Support in the footer`);
+  if (path === "/about") {
+    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
+    assert.ok(main.includes('href="/support"'), "About links to Support in the page content");
+  }
+  if (origin && path.startsWith("/tools/") && isPublicPage(path))
     assert.ok(
       data.some((entry) =>
         entry["@graph"]?.some(
@@ -213,17 +240,16 @@ for (const [alias, target] of redirects) {
   assert.equal(response.status, 308, alias);
   assert.equal(new URL(response.headers.get("location"), base).pathname, target);
 }
-const sitemap = await (await fetch(new URL("/sitemap.xml", base))).text();
-assert.ok(!sitemap.includes("webhook-inspector"), "coming soon excluded from sitemap");
-if (indexSite) {
-  assert.equal(
-    (sitemap.match(/<loc>/g) || []).length,
-    paths.filter((path) => path !== "/tools/webhook-inspector" && !placeholders.has(path))
-      .length,
-    "homepage, maker, legal pages, and available tools"
-  );
-  assert.ok(sitemap.includes(new URL("/about", origin).href));
-} else assert.equal((sitemap.match(/<loc>/g) || []).length, 0);
+const sitemapResponse = await fetch(new URL("/sitemap.xml", base));
+assert.equal(sitemapResponse.status, 200, "sitemap status");
+const sitemap = await sitemapResponse.text();
+const locations = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(
+  ([, location]) => location
+);
+const expectedLocations = indexSite
+  ? paths.filter(isPublicPage).map((path) => new URL(path, origin).href)
+  : [];
+assert.deepEqual(locations.sort(), expectedLocations.sort(), "exact sitemap URLs");
 const robotsResponse = await fetch(new URL("/robots.txt", base));
 assert.equal(robotsResponse.status, 200, "robots status");
 const robots = await robotsResponse.text();
@@ -233,10 +259,6 @@ if (indexSite) {
     robots.includes(new URL("/sitemap.xml", origin).href),
     "robots production sitemap"
   );
-  const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  for (const location of locations) {
-    assert.equal(new URL(location).origin, new URL(origin).origin, "sitemap origin");
-  }
 } else assert.ok(!robots.includes("Sitemap:"), "preview has no sitemap advertisement");
 const missing = await fetch(new URL("/deployment-check-missing-page", base));
 assert.equal(missing.status, 404, "unknown page");
@@ -256,21 +278,58 @@ for (const [path, contentType] of [
     `${path}: content type`
   );
 }
-const image = await fetch(new URL("/social-preview.jpg", base));
-assert.equal(image.status, 200);
-assert.ok(image.headers.get("content-type")?.includes("image/jpeg"));
-const bytes = new DataView(await image.arrayBuffer());
-assert.equal(bytes.getUint16(0), 0xffd8, "JPEG signature");
-let dimensions;
-for (let offset = 2; offset < bytes.byteLength - 8;) {
-  const marker = bytes.getUint8(offset + 1);
-  if (marker === 0xc0 || marker === 0xc2) {
-    dimensions = [bytes.getUint16(offset + 7), bytes.getUint16(offset + 5)];
-    break;
+async function checkJpeg(path, width, height) {
+  const image = await fetch(new URL(path, base));
+  assert.equal(image.status, 200, `${path}: image status`);
+  assert.match(image.headers.get("content-type") ?? "", /^image\/jpeg\b/, path);
+  const bytes = new DataView(await image.arrayBuffer());
+  assert.equal(bytes.getUint16(0), 0xffd8, `${path}: JPEG signature`);
+  let dimensions;
+  for (let offset = 2; offset < bytes.byteLength - 8;) {
+    const marker = bytes.getUint8(offset + 1);
+    if (marker === 0xc0 || marker === 0xc2) {
+      dimensions = [bytes.getUint16(offset + 7), bytes.getUint16(offset + 5)];
+      break;
+    }
+    offset += 2 + bytes.getUint16(offset + 2);
   }
-  offset += 2 + bytes.getUint16(offset + 2);
+  assert.deepEqual(dimensions, [width, height], `${path}: social image dimensions`);
 }
-assert.deepEqual(dimensions, [1200, 630], "social image dimensions");
+await checkJpeg("/social-preview.jpg", 1200, 630);
+for (const [slug, copy] of Object.entries(toolSocialPreviews)) {
+  for (const locale of ["en", "id"]) {
+    const preview = getToolSocialPreview(slug, locale);
+    await checkJpeg(preview.path, preview.width, preview.height);
+    if (!origin) continue;
+
+    const path = `/tools/${slug}`;
+    const response = await fetch(new URL(`${path}?fullscreen=1&utm_source=release-check`, base), {
+      headers: { "accept-language": locale, "user-agent": "Twitterbot/1.0" },
+    });
+    assert.equal(response.status, 200, `${path} (${locale}): share URL`);
+    const html = await response.text();
+    const head = html.match(/<head\b[^>]*>(.*?)<\/head>/s)?.[1] ?? "";
+    const meta = metadataTags(head);
+    const title = (head.match(/<title>(.*?)<\/title>/s)?.[1] ?? "").replaceAll("&amp;", "&");
+    const expected = locale === "id" ? copy.idMetadata : toolSeo[slug];
+    const canonical = new URL(path, origin).href;
+    const image = new URL(preview.path, origin).href;
+    assert.match(html, new RegExp(`<html[^>]+lang="${locale}"`), `${path}: share language`);
+    assert.equal(title, `${expected.title} · Ramupod`, `${path} (${locale}): title`);
+    assert.equal(meta("description"), expected.description, `${path} (${locale}): description`);
+    assert.equal(canonicalHref(head), canonical, `${path} (${locale}): clean canonical`);
+    assert.equal(meta("og:url"), canonical, `${path} (${locale}): clean share URL`);
+    assert.equal(meta("og:locale"), locale === "id" ? "id_ID" : "en_US");
+    for (const prefix of ["og", "twitter"]) {
+      assert.equal(meta(`${prefix}:title`), title, `${path} (${locale}): share title`);
+      assert.equal(meta(`${prefix}:description`), expected.description, `${path} (${locale}): share description`);
+      assert.equal(meta(`${prefix}:image`), image, `${path} (${locale}): share image`);
+      assert.equal(meta(`${prefix}:image:alt`), preview.alt, `${path} (${locale}): share image alt`);
+    }
+    assert.equal(meta("og:image:width"), String(preview.width));
+    assert.equal(meta("og:image:height"), String(preview.height));
+  }
+}
 for (const [path, size] of [
   ["/favicon-96x96.png", 96],
   ["/brand/ramupod-logo-512.png", 512],
@@ -284,5 +343,5 @@ for (const [path, size] of [
   assert.equal(bytes.getUint32(20), size, `${path}: height`);
 }
 console.log(
-  `SEO checks passed: ${paths.length} pages, security headers, ${redirects.length} redirects, robots, sitemap, 404, assets, and social image.`
+  `SEO checks passed: ${paths.length} pages, ${redirects.length} redirects, sitemap, 404, security headers, and localized social previews.`
 );

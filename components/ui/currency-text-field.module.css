@@ -10,9 +10,19 @@
   padding-inline: 10px;
 }
 
-.prefixGroup:focus-within:not([data-disabled="true"]) {
+.prefixGroup:focus-within:not([data-disabled="true"], [data-field-variant="inline"]) {
   background: var(--control-hover-bg);
   border-color: var(--field-focus-border, var(--focus-ring));
+}
+
+.prefixGroup[data-field-variant="inline"] {
+  gap: 4px;
+}
+
+.prefixGroup[data-field-variant="inline"] .prefixSymbol,
+.prefixGroup[data-field-variant="inline"] .prefixInput::placeholder {
+  color: inherit;
+  font: inherit;
 }
 
 .prefixGroup[data-invalid="true"] {

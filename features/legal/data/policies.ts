@@ -15,7 +15,7 @@ export const privacyPolicy: LegalDocument = {
     "How Ramupod processes tool inputs, stores Notes in your browser, and handles hosting data and privacy requests.",
   summary:
     "Most tools process inputs in your browser. Here is what stays on your device, how IP inspection uses network services, and how to stay in control.",
-  updated: "2026-12-06",
+  updated: "2026-12-18",
   sections: [
     {
       id: "operator",
@@ -77,7 +77,8 @@ export const privacyPolicy: LegalDocument = {
       id: "analytics",
       title: "Website analytics",
       paragraphs: [
-        "When enabled on our production site, Google Analytics measures visits and tool usage. Google Analytics can use browser cookies to distinguish repeat visits and receives page paths, referral information, and standard browser and device information. Ramupod sends a tool identifier when you use a tool. Analytics events exclude the contents of your tools, including pasted text, file names and contents, notes, generated results, and QA evidence. The page URLs we send omit query strings and fragments.",
+        "When available on the production site, Google Analytics loads only after you choose Allow analytics. It measures page visits and tool usage and may use cookies to distinguish repeat visits. It receives page paths, referral information, and standard browser and device information. Ramupod sends a tool identifier when you use a tool. Analytics events exclude tool contents, including pasted text, file names and contents, notes, generated results, and QA evidence. Page URLs omit query strings and fragments.",
+        "Your choice is stored in this browser. You can change it under Optional analytics in Settings. Declining or withdrawing permission stops analytics collection and leaves the tools available.",
       ],
     },
     {

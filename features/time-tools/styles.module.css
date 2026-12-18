@@ -446,6 +446,22 @@
   gap: 10px;
 }
 
+.pomodoroMascot {
+  place-self: end center;
+  width: 80px;
+  height: auto;
+}
+
+@media (min-width: 860px) {
+  .focusPresets {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .pomodoroMascot {
+    width: min(12vw, 146px);
+  }
+}
+
 .presetGrid .presetCard {
   display: grid;
   align-content: center;

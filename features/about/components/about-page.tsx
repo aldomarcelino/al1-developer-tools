@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Code2,
   Globe,
+  Heart,
   Link2,
   Mail,
   MessageCircle,
@@ -52,6 +53,9 @@ export function AboutPage() {
             <a href={`mailto:${creator.email}`}>
               <Mail size={17} /> {t.about.getInTouch}
             </a>
+            <Link href="/support">
+              <Heart size={17} aria-hidden="true" /> {t.support.title}
+            </Link>
           </div>
         </div>
         <MakerCard />

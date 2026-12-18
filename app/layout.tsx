@@ -79,10 +79,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AppShell>{children}</AppShell>
             <GlobalTimerIndicator />
           </TimeToolsProvider>
+          {analyticsMeasurementId && nonce && (
+            <GoogleAnalytics measurementId={analyticsMeasurementId} nonce={nonce} />
+          )}
         </I18nProvider>
-        {analyticsMeasurementId && nonce && (
-          <GoogleAnalytics measurementId={analyticsMeasurementId} nonce={nonce} />
-        )}
       </body>
     </html>
   );

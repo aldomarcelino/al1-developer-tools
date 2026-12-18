@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Script from "next/script";
-import { useEffect, useRef } from "react";
-import { initializeAnalytics, trackPageView } from "@/lib/browser/analytics";
+import { useEffect } from "react";
+import { syncAnalyticsPage } from "@/lib/browser/analytics";
+import { AnalyticsPreferences, useAnalyticsConsent } from "./analytics-preferences";
 
 export function GoogleAnalytics({
   measurementId,
@@ -13,24 +13,11 @@ export function GoogleAnalytics({
   nonce: string;
 }) {
   const pathname = usePathname();
-  const previousPage = useRef<string>(null);
+  const consent = useAnalyticsConsent();
 
   useEffect(() => {
-    const page = window.location.origin + pathname;
-    if (previousPage.current === page) return;
+    if (pathname) syncAnalyticsPage(measurementId, pathname, nonce);
+  }, [consent, measurementId, nonce, pathname]);
 
-    const referrer =
-      previousPage.current ??
-      (document.referrer ? new URL(document.referrer).origin : "");
-    initializeAnalytics(measurementId, page, referrer);
-    trackPageView(page, referrer);
-    previousPage.current = page;
-  }, [measurementId, pathname]);
-
-  return (
-    <Script
-      src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-      nonce={nonce}
-    />
-  );
+  return <AnalyticsPreferences banner />;
 }

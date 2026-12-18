@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import type {
   CountdownState,
   PersistedTimeToolsState,
@@ -43,6 +44,7 @@ import {
 import { formatCountdownMs } from "../core/time-formatting";
 import {
   playAlarmSound,
+  playStartSound,
   stopAlarm,
   unlockAudioOnGesture,
 } from "../services/audio-manager";
@@ -63,6 +65,13 @@ function localDateKey(ts: number): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+function startsNewTimedSession({
+  status,
+  durationMs,
+}: Pick<CountdownState, "status" | "durationMs">): boolean {
+  return (status === "idle" || status === "completed") && durationMs > 0;
 }
 
 interface TimeToolsContextValue {
@@ -394,10 +403,20 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, [hydrated, state.settings.updateTabTitle, state.pomodoro, state.countdown]);
 
+  const { startSoundEnabled, muted, alarmVolume } = state.settings;
+  const playStartCue = useCallback(() => {
+    if (startSoundEnabled && !muted && alarmVolume > 0) playStartSound(alarmVolume);
+    else unlockAudioOnGesture();
+  }, [startSoundEnabled, muted, alarmVolume]);
+
   const pomodoroStartPause = useCallback(() => {
-    unlockAudioOnGesture();
-    stopAlarm();
     const now = Date.now();
+    stopAlarm();
+    if (startsNewTimedSession(state.pomodoro)) {
+      playStartCue();
+      trackToolUsed("pomodoro");
+    }
+    else unlockAudioOnGesture();
     commit((prev) => {
       if (prev.pomodoro.status === "running") {
         return { ...prev, pomodoro: pausePomodoro(prev.pomodoro, now) };
@@ -412,7 +431,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
         },
       };
     });
-  }, [commit]);
+  }, [commit, playStartCue, state.pomodoro]);
 
   const pomodoroReset = useCallback(() => {
     stopAlarm();
@@ -568,8 +587,12 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   // Stopwatch
   const stopwatchStartPause = useCallback(() => {
-    if (state.settings.stopwatchTickEnabled) unlockAudioOnGesture();
     const now = Date.now();
+    if (state.stopwatch.status === "idle") {
+      playStartCue();
+      trackToolUsed("stopwatch");
+    }
+    else if (state.settings.stopwatchTickEnabled) unlockAudioOnGesture();
     commit((prev) => ({
       ...prev,
       stopwatch:
@@ -577,7 +600,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
           ? pauseStopwatch(prev.stopwatch, now)
           : startStopwatch(prev.stopwatch, now),
     }));
-  }, [commit, state.settings.stopwatchTickEnabled]);
+  }, [commit, playStartCue, state.settings.stopwatchTickEnabled, state.stopwatch.status]);
 
   const stopwatchReset = useCallback(() => {
     commit((prev) => ({
@@ -664,9 +687,13 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   // Countdown + Multi-timer
   const countdownStartPause = useCallback(() => {
-    unlockAudioOnGesture();
-    stopAlarm();
     const now = Date.now();
+    stopAlarm();
+    if (startsNewTimedSession(state.countdown)) {
+      playStartCue();
+      trackToolUsed("timer");
+    }
+    else unlockAudioOnGesture();
     commit((prev) => ({
       ...prev,
       countdown:
@@ -674,7 +701,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
           ? pauseCountdown(prev.countdown, now)
           : startCountdown(prev.countdown, now),
     }));
-  }, [commit]);
+  }, [commit, playStartCue, state.countdown]);
 
   const countdownReset = useCallback(() => {
     stopAlarm();
@@ -725,9 +752,10 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   const addExtraCountdown = useCallback(
     (label: string, durationMs: number) => {
-      if (durationMs <= 0) return;
-      unlockAudioOnGesture();
+      if (durationMs <= 0 || state.extraCountdowns.length >= 5) return;
       const now = Date.now();
+      unlockAudioOnGesture();
+      trackToolUsed("timer");
       commit((prev) => {
         if (prev.extraCountdowns.length >= 5) return prev;
         const item: CountdownState = {
@@ -746,14 +774,19 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
         };
       });
     },
-    [commit]
+    [commit, state.extraCountdowns.length]
   );
 
   const toggleExtraCountdown = useCallback(
     (id: string) => {
-      unlockAudioOnGesture();
-      stopAlarm();
       const now = Date.now();
+      stopAlarm();
+      const timer = state.extraCountdowns.find((item) => item.id === id);
+      if (timer && startsNewTimedSession(timer)) {
+        playStartCue();
+        trackToolUsed("timer");
+      }
+      else unlockAudioOnGesture();
       commit((prev) => ({
         ...prev,
         extraCountdowns: prev.extraCountdowns.map((c) =>
@@ -765,7 +798,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
         ),
       }));
     },
-    [commit]
+    [commit, playStartCue, state.extraCountdowns]
   );
 
   const resetExtraCountdown = useCallback(

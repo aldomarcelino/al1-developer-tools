@@ -121,6 +121,7 @@ export function createDefaultSettings(): TimeToolsSettings {
   return {
     alarmSound: "chime",
     alarmVolume: 0.7,
+    startSoundEnabled: true,
     tickVolume: 0.4,
     pomodoroTickEnabled: false,
     stopwatchTickEnabled: false,

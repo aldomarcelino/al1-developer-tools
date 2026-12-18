@@ -37,6 +37,7 @@ export function SiteFooter() {
   const email = `mailto:${creator.email}`;
   const communityLinks = [
     { href: "/about", label: f.about },
+    { href: "/support", label: t.support.title },
     { href: "/about#whats-new", label: f.whatsNew },
     {
       href: `${email}?subject=${encodeURIComponent(`Ramupod: ${f.suggestTool}`)}`,
@@ -105,6 +106,7 @@ export function SiteFooter() {
               <nav className="footer-tool-links" aria-label={f.exploreHeading}>
                 <Link href="/#tools">{f.allTools}</Link>
                 <Link href="/tools/notes">{f.notes}</Link>
+                <Link href="/support">{t.support.title}</Link>
                 <Link href="/settings">{f.settings}</Link>
               </nav>
               {socialNav}

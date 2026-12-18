@@ -16,6 +16,102 @@
     "tool": "tool",
     "tools": "tools"
   },
+  "analytics": {
+    "title": "Optional analytics",
+    "description": "Allow Google Analytics to measure page visits and which tools are used. The choice is saved in this browser and can be changed in Settings.",
+    "privacyPolicy": "Privacy Policy",
+    "decline": "Decline analytics",
+    "allow": "Allow analytics"
+  },
+  "support": {
+    "title": "Support Ramupod",
+    "eyebrow": "Built for everyone. Supported by you.",
+    "headline": "Small tips. Big help.",
+    "lead": "If Ramupod made your day a little easier, you can give Ramu a small treat and help keep these tools free.",
+    "leadWithoutPayments": "Thanks for making Ramupod part of your day. Every bit of feedback helps us make better tools.",
+    "trust": "Always free. Always optional.",
+    "mascotAlt": "Ramu the Ramupod otter holding a heart",
+    "mascotTreatAlt": {
+      "snack": "Ramu holding a cookie",
+      "coffee": "Ramu holding a cup of coffee",
+      "meal": "Ramu holding a bowl of food",
+      "custom": "Ramu holding a heart"
+    },
+    "speechBubbles": {
+      "default": "I’m happy to help!",
+      "snack": "A little snack? How sweet!",
+      "coffee": "Coffee-powered creativity!",
+      "meal": "That's a lovely treat!",
+      "custom": "Thank you for thinking of me!"
+    },
+    "amountTitle": "Pick a treat (optional)",
+    "amounts": {
+      "snack": "A snack",
+      "coffee": "A coffee",
+      "meal": "A meal",
+      "custom": "Custom"
+    },
+    "customHint": "Your pick",
+    "customLabel": "Custom amount (IDR)",
+    "clearAmount": "Clear selection",
+    "invalidAmount": "Enter a whole amount from Rp 1 to {max}.",
+    "qrisAmountNote": "Amounts are optional suggestions, not payment requests. Enter your preferred amount in your payment app.",
+    "externalAmountNote": "External payment pages open in a new tab. Choose your final amount there.",
+    "paymentTitle": "Payment methods",
+    "methods": {
+      "qris": {
+        "description": "Pay with GoPay, OVO, DANA, ShopeePay, or compatible mobile banking.",
+        "action": "Show QRIS"
+      },
+      "trakteer": {
+        "description": "Support Ramupod through an Indonesian creator platform.",
+        "action": "Support via Trakteer"
+      },
+      "buymeacoffee": {
+        "description": "A little appreciation through Buy Me a Coffee.",
+        "action": "Buy Ramu a Coffee"
+      }
+    },
+    "previewLabel": "Preview only",
+    "previewQris": "Preview QRIS",
+    "hideQris": "Hide QRIS",
+    "qrisPlaceholder": "The merchant code will appear here when it’s ready.",
+    "qrisPreviewLabel": "Preview only · no scannable QR",
+    "qrisError": "The QR image could not be loaded. Try another method.",
+    "merchant": "Merchant:",
+    "suggested": "Suggested tip:",
+    "saveQris": "Save QR image",
+    "qrisAlt": "Ramupod merchant payment QRIS",
+    "qrisSteps": [
+      "Open your mobile banking or e-wallet app.",
+      "Scan the QR or import it from your gallery if the app supports it.",
+      "Check the merchant name in your app, enter your preferred amount, and complete the payment there."
+    ],
+    "impactTitle": "Little contributions make a big difference.",
+    "impact": {
+      "hosting": {
+        "title": "Keep the lights on",
+        "description": "Help cover hosting and infrastructure."
+      },
+      "maintenance": {
+        "title": "Keep tools running",
+        "description": "Support bug fixes, faster tools, and accessibility."
+      },
+      "newTools": {
+        "title": "Build what’s next",
+        "description": "Help create useful tools for students, creators, developers, and job seekers."
+      }
+    },
+    "otherTitle": "There’s more than one way to help.",
+    "otherDescription": "Share a tool with a friend, tell us what’s broken, or suggest something useful to build.",
+    "share": "Share Ramupod",
+    "suggest": "Suggest a tool",
+    "issue": "Report an issue",
+    "feedback": "Send feedback",
+    "copied": "Ramupod link copied.",
+    "copyManually": "Select the link below to copy it.",
+    "manualLink": "Ramupod link"
+  },
   "nav": {
     "home": "Home",
     "mainNavigation": "Main navigation",

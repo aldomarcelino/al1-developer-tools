@@ -61,9 +61,9 @@ export const toolSeo = {
     note: "All semesters, subjects, assignments, study logs, and attachments stay privately in IndexedDB/localStorage on your device. Clearing browser storage removes local records unless exported as JSON or ICS backups.",
   },
   "watermark-ktp-kk": {
-    title: "KTP & KK Watermark Online - Add Permanent Watermarks Locally",
+    title: "Watermark KTP & KK Online – No Upload",
     description:
-      "Protect sensitive IDs, family cards, passports, and PDFs with permanent diagonal watermarks and solid redactions 100% locally in your browser without uploads.",
+      "Add a permanent watermark to Indonesian ID cards, family cards, or PDFs. Cover sensitive details with solid redaction and export privately in your browser.",
     note: "All files are processed in temporary browser memory and are never uploaded to a server or stored in localStorage. PDF export rasterizes pages so watermarks are burned into pixels permanently.",
   },
   "pas-foto-studio": {
@@ -169,9 +169,9 @@ export const toolSeo = {
     note: "Upload one DOCX or DOC file up to 25 MB. Documents are parsed and rendered directly in your browser with formatting preserved, including headings, tables, bullet lists, and embedded images. Customize paper size (A4, Letter, Legal), orientation, and margins before instant PDF compilation. No files are uploaded to any server.",
   },
   "pdf-to-word": {
-    title: "PDF to Word - Convert PDF to Editable DOCX & RTF",
+    title: "PDF to Word Converter with OCR – PDF to DOCX",
     description:
-      "Convert PDF documents to editable DOCX or RTF in your browser. Use OCR for scanned pages in Indonesian or English.",
+      "Convert PDFs to editable Word (DOCX) or RTF in your browser. Use OCR to extract text from scanned pages in English or Indonesian, without uploading files.",
     note: "Choose one PDF up to 50 MiB and 100 pages. The converter reconstructs editable text and headings. Turn on OCR to read scanned pages in Indonesian, English, or both. Review the recognized text and layout before sharing. Files stay on your device.",
   },
   "holiday-leave-planner": {
@@ -284,9 +284,9 @@ export const toolSeo = {
     note: "Paste text, choose cleanup options and a case style, then copy or download the result. Cleanup runs before case conversion. Duplicate removal is case-sensitive. Word-based styles split camelCase, acronyms, whitespace, and punctuation. Your original input stays available for editing.",
   },
   "image-compressor": {
-    title: "Image Compressor & Converter - JPG, PNG, WebP & GIF",
+    title: "Online Image Compressor – JPG, PNG & WebP",
     description:
-      "Compress, resize, and convert JPG, PNG, WebP, and GIF images in your browser. Compare file sizes and download your result without uploading images to a server.",
+      "Compress JPG, PNG, WebP, and GIF images in your browser. Adjust quality, compare file sizes, and download results individually or as a ZIP without uploads.",
     note: "Add up to 20 images (30 MB and 60 megapixels each, 150 MB total) by browsing, dropping, or pasting. Select a row to compare its original and result, download individually, or download ready images together as a ZIP. Percentage resizing preserves each image’s aspect ratio. Custom bounds preserve aspect ratio when locked; unlocking uses exact dimensions. PNG ignores the quality slider; resizing may reduce its size. JPEG uses a white background for transparency. Output may be larger than the original. GIF inputs preserve animation frames, delays, and loops when exporting to GIF; converting GIF to other formats exports the first frame. Images are processed locally and are not uploaded.",
   },
   "character-counter": {
@@ -302,9 +302,9 @@ export const toolSeo = {
     note: "Format meeting notes and ideas with headings, lists, checklists, quotes, and code. Pin important notes and search by title or content. Changes save to this browser after a short pause. Export JSON backups regularly: notes do not sync, and clearing site data removes them. Avoid passwords, API keys, and sensitive credentials.",
   },
   "json-formatter": {
-    title: "JSON Formatter & Validator Online",
+    title: "Online JSON Formatter, Validator & Minifier",
     description:
-      "Format, validate, and minify JSON online. Choose indentation, upload a JSON file, and copy or download the result. Processing stays in your browser.",
+      "Format, validate, and minify JSON in your browser. Paste JSON or open a file, choose your indentation, then copy or download the result.",
     note: "Paste JSON or upload a file, choose indentation, then select Format or Minify. Native JavaScript number precision applies; encode large integer IDs as strings.",
   },
   "markdown-editor": {
@@ -445,9 +445,9 @@ export const toolSeo = {
     note: "Plot multiple functions with adaptive sampling across discontinuities, explore parameter sliders, find roots and function intersections, inspect tables of values, simplify or factor algebraic expressions, calculate derivatives, integrals, and limits, and verify homework answers locally in your browser without uploads or accounts.",
   },
   pomodoro: {
-    title: "Pomodoro Timer Online - Focus & Study Timer",
+    title: "Online Pomodoro Timer for Focus & Breaks",
     description:
-      "Free Pomodoro timer with customizable focus, short break, and long break sessions, routine presets, alarms, and background timestamp accuracy.",
+      "Start a free Pomodoro timer for work or study. Choose a routine preset, customize focus and break intervals, and get an alarm when each session ends.",
     note: "Run structured focus and break cycles directly in your browser. Timers use timestamp calculations so sessions stay accurate across tab switches and device sleep, with cross-tab alarm coordination and zero account requirements.",
   },
   stopwatch: {

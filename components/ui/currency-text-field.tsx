@@ -1,6 +1,7 @@
 "use client";
 
 import React, { forwardRef, useId, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   formatCurrencyInputDisplay,
   parseCurrencyInput,
@@ -33,6 +34,10 @@ export interface CurrencyTextFieldProps extends Omit<
   prefixSymbol?: boolean | string;
   /** Allow negative values (default: false). */
   allowNegative?: boolean;
+  /** Group digits while editing a non-negative, whole-number amount. */
+  groupWholeDigitsOnChange?: boolean;
+  /** Report a rejected entry in whole-number editing mode. */
+  onInvalidWholeInput?: () => void;
 }
 
 /**
@@ -52,6 +57,8 @@ export const CurrencyTextField = forwardRef<HTMLInputElement, CurrencyTextFieldP
       symbol,
       prefixSymbol = false,
       allowNegative = false,
+      groupWholeDigitsOnChange = false,
+      onInvalidWholeInput,
       label,
       hideLabel,
       hint,
@@ -82,6 +89,8 @@ export const CurrencyTextField = forwardRef<HTMLInputElement, CurrencyTextFieldP
     );
 
     const spec = useMemo(() => resolveCurrencyInputSpec(formatOptions), [formatOptions]);
+    const formatWhileEditing =
+      groupWholeDigitsOnChange && spec.decimals === 0 && !allowNegative;
 
     const resolvedPrefix =
       typeof prefixSymbol === "string" ? prefixSymbol : prefixSymbol ? spec.symbol : "";
@@ -110,7 +119,53 @@ export const CurrencyTextField = forwardRef<HTMLInputElement, CurrencyTextFieldP
     };
 
     const handleChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
-      const raw = ev.target.value;
+      const input = ev.currentTarget;
+      const raw = input.value;
+      if (formatWhileEditing) {
+        const separator = formatCurrencyInputDisplay(1000, formatOptions).replace(
+          /\d/g,
+          ""
+        );
+        const trimmed = raw.trim();
+        const numberText =
+          resolvedPrefix && trimmed.toLowerCase().startsWith(resolvedPrefix.toLowerCase())
+            ? trimmed.slice(resolvedPrefix.length).trimStart()
+            : trimmed;
+        const digits = separator ? numberText.replaceAll(separator, "") : numberText;
+        const amount = Number(digits);
+        const grouped = formatCurrencyInputDisplay(amount, formatOptions);
+        const edit = ev.nativeEvent as InputEvent;
+        const insertsGroup = separator && edit.data === separator;
+        const insertsWholeValue =
+          edit.inputType === "insertFromPaste" || (edit.data?.length ?? 0) > 1;
+        if (
+          (trimmed &&
+            (!/^\d+$/.test(digits) || !Number.isSafeInteger(amount) || amount <= 0)) ||
+          insertsGroup ||
+          (insertsWholeValue && digits !== numberText && numberText !== grouped)
+        ) {
+          onInvalidWholeInput?.();
+          return;
+        }
+
+        const digitsBeforeCaret = raw
+          .slice(0, input.selectionStart ?? raw.length)
+          .replace(/\D/g, "").length;
+        let caret = 0;
+        let remaining = digitsBeforeCaret;
+        while (caret < grouped.length && remaining > 0) {
+          if (/\d/.test(grouped.charAt(caret))) remaining -= 1;
+          caret += 1;
+        }
+        flushSync(() => {
+          setDraft(grouped);
+          onValueChange(amount);
+        });
+        if (input.value !== grouped) input.value = grouped;
+        input.setSelectionRange(caret, caret);
+        return;
+      }
+
       setDraft(raw);
       if (!raw.trim()) {
         onValueChange(0);
@@ -131,7 +186,7 @@ export const CurrencyTextField = forwardRef<HTMLInputElement, CurrencyTextFieldP
           ref={ref}
           id={id}
           type="text"
-          inputMode="decimal"
+          inputMode={formatWhileEditing ? "numeric" : "decimal"}
           standalone={!framed}
           label={label}
           hideLabel={hideLabel}
@@ -185,7 +240,7 @@ export const CurrencyTextField = forwardRef<HTMLInputElement, CurrencyTextFieldP
           ref={ref}
           id={framed ? controlId : id}
           type="text"
-          inputMode="decimal"
+          inputMode={formatWhileEditing ? "numeric" : "decimal"}
           placeholder={placeholder}
           disabled={disabled}
           aria-labelledby={framed ? (labelId ?? labelledBy) : labelledBy}

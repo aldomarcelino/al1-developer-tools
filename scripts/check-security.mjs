@@ -50,22 +50,42 @@ async function css(html) {
     .map(([tag]) => tag)
     .filter((tag) => /rel="stylesheet"/.test(tag));
   const urls = links.map((tag) => tag.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
-  return (
-    await Promise.all(urls.map(async (url) => (await fetch(new URL(url, base))).text()))
-  ).join("\n");
+  assert.ok(urls.length > 0, "page links to stylesheets");
+  const stylesheets = await Promise.all(
+    urls.map(async (url) => {
+      const response = await fetch(new URL(url, base));
+      assert.equal(response.status, 200, `${url}: stylesheet status`);
+      assert.match(response.headers.get("content-type") ?? "", /^text\/css\b/, url);
+      return response.text();
+    })
+  );
+  return stylesheets.join("\n");
 }
-const homeCss = await css(first.html);
-const regexCss = await css((await check("/tools/regex-tester")).html);
-assert.ok(homeCss.includes(".hero"), "home feature CSS loaded");
-assert.ok(!homeCss.includes(".regex-hero-card"), "home excludes Regex CSS");
-assert.ok(regexCss.includes(".regex-hero-card"), "Regex CSS loaded");
+function hasClass(stylesheet, className) {
+  return [...stylesheet.matchAll(/\.([\w-]+)/g)].some(([, name]) => name === className);
+}
+const [homeCss, regexCss, compressorCss] = await Promise.all([
+  css(first.html),
+  check("/tools/regex-tester").then(({ html }) => css(html)),
+  check("/tools/image-compressor").then(({ html }) => css(html)),
+]);
+// Read the compiled CSS Module class from the rendered hero instead of assuming a bundler naming scheme.
+const hero = first.html.match(/<section\b[^>]*\baria-labelledby="home-title"[^>]*>/)?.[0];
+const heroClass = hero
+  ?.match(/\bclass="([^"]+)"/)?.[1]
+  .split(/\s+/)
+  .find((name) => name !== "page-width");
+assert.ok(heroClass && hasClass(homeCss, heroClass), "home feature CSS loaded");
+assert.ok(!hasClass(homeCss, "regex-hero-card"), "home excludes Regex CSS");
+assert.ok(hasClass(regexCss, "regex-hero-card"), "Regex CSS loaded");
 assert.ok(
-  regexCss.includes(".tool-context"),
+  hasClass(regexCss, "tool-context"),
   "shared related-tool component owns its CSS"
 );
-assert.ok(regexCss.includes(".ramupod-spark-piece"), "shared logo owns its effects CSS");
+assert.ok(hasClass(regexCss, "ramupod-spark-piece"), "shared logo owns its effects CSS");
+assert.ok(hasClass(compressorCss, "compressor-controls-card"), "Compressor CSS loaded");
 assert.ok(
-  !regexCss.includes(".compressor-controls-card"),
+  !hasClass(regexCss, "compressor-controls-card"),
   "Regex excludes Compressor CSS"
 );
 console.log(

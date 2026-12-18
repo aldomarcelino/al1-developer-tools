@@ -26,6 +26,7 @@
     "test:image-metadata": "node --experimental-strip-types scripts/test-image-metadata.mjs",
     "test:image-metadata:e2e": "node scripts/image-metadata-e2e.mjs",
     "test:seo": "node scripts/check-seo.mjs",
+    "test:analytics:e2e": "node scripts/analytics-consent-e2e.mjs",
     "check:colors": "node scripts/check-colors.mjs",
     "brand:generate": "node --experimental-strip-types scripts/generate-brand-assets.mjs",
     "test:security": "node scripts/check-security.mjs",

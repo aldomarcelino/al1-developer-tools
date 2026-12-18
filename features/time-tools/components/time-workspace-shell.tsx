@@ -174,6 +174,7 @@ export function TimeWorkspaceShell({
       if (event.key === " ") {
         if (target?.closest("button, a[href], [role='button'], [role='tab']")) return;
         event.preventDefault();
+        if (event.repeat) return;
         onShortcutStartPause?.();
       } else if (event.key.toLowerCase() === "r") {
         event.preventDefault();
@@ -394,6 +395,15 @@ export function TimeWorkspaceShell({
         {/* Audio */}
         <div className={styles.settingsGroup}>
           <h3>{isIndonesian ? "Audio & Alarm" : "Audio & Alarm"}</h3>
+          <label className={styles.checkRow}>
+            <Checkbox
+              checked={settings.startSoundEnabled}
+              onChange={(event) =>
+                updateSettings({ startSoundEnabled: event.target.checked })
+              }
+            />
+            <span>{isIndonesian ? "Bunyikan suara saat Mulai" : "Play sound on Start"}</span>
+          </label>
           <div className={styles.audioRow}>
             <div className={styles.fieldCol}>
               <CustomSelect
@@ -428,7 +438,7 @@ export function TimeWorkspaceShell({
           </div>
           <label className={styles.fieldCol}>
             <span>
-              {isIndonesian ? "Volume alarm" : "Alarm volume"} ·{" "}
+              {isIndonesian ? "Volume mulai & alarm" : "Start & alarm volume"} ·{" "}
               {Math.round(state.settings.alarmVolume * 100)}%
             </span>
             <RangeInput

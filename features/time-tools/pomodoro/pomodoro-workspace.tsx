@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ArrowRight, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -220,7 +221,10 @@ export function PomodoroWorkspace() {
         </div>
 
         {/* Presets */}
-        <section className={styles.supportCard} aria-label={isIndonesian ? "Preset fokus" : "Focus presets"}>
+        <section
+          className={`${styles.supportCard} ${styles.focusPresets}`}
+          aria-label={isIndonesian ? "Preset fokus" : "Focus presets"}
+        >
           <div className={styles.supportHead}>
             <h2>{isIndonesian ? "Preset Rutinitas Fokus" : "Focus Routine Presets"}</h2>
             <span className={styles.mutedText}>
@@ -248,6 +252,14 @@ export function PomodoroWorkspace() {
               );
             })}
           </div>
+          <Image
+            src="/mascot/ramu-pomodoro.webp"
+            alt=""
+            width={1728}
+            height={2361}
+            sizes="(min-width: 1220px) 146px, (min-width: 860px) 12vw, 80px"
+            className={styles.pomodoroMascot}
+          />
         </section>
 
         <PomodoroTasksStats />

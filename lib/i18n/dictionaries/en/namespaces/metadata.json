@@ -7,6 +7,10 @@
     "title": "About Ramupod",
     "description": "Ramupod is an independent collection of free online tools for documents, text, data, and everyday tasks, created and maintained by Aldo Marcelino NF Lubis."
   },
+  "support": {
+    "title": "Support Ramupod",
+    "description": "Help maintain Ramupod’s free browser tools with an optional Trakteer tip, by sharing a tool, or by sending feedback."
+  },
   "privacy": {
     "title": "Privacy Policy",
     "description": "How Ramupod processes tool inputs, stores Notes in your browser, and handles hosting data and privacy requests."

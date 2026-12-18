@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalizedMetadata, type MetadataNamespace } from "@/lib/i18n/metadata";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { toolSeo, type ToolSlug } from "./tool-metadata";
+import { getIndonesianToolMetadata, getToolSocialPreview } from "./tool-social-previews";
 
 export const siteName = brand.name;
 
@@ -15,15 +16,16 @@ export function pageMetadata(
   description: string,
   path: string,
   locale: Locale,
-  index = true
+  index = true,
+  preview?: ReturnType<typeof getToolSocialPreview>
 ): Metadata {
   const url = siteUrl ? new URL(path, siteUrl).href : undefined;
   const image = siteUrl
     ? {
-        url: new URL("/social-preview.jpg", siteUrl).href,
-        width: 1200,
-        height: 630,
-        alt: brand.name,
+        url: new URL(preview?.path ?? "/social-preview.jpg", siteUrl).href,
+        width: preview?.width ?? 1200,
+        height: preview?.height ?? 630,
+        alt: preview?.alt ?? brand.name,
       }
     : undefined;
   const brandedTitle = `${title} · ${brand.name}`;
@@ -60,7 +62,7 @@ export function pageMetadata(
       card: "summary_large_image",
       title: brandedTitle,
       description,
-      ...(image ? { images: [image.url] } : {}),
+      ...(image ? { images: [{ url: image.url, alt: image.alt }] } : {}),
     },
   };
 }
@@ -73,6 +75,10 @@ export function localizedPageMetadata(namespace: MetadataNamespace, path: string
 
 export function toolMetadataContent(slug: ToolSlug, locale: Locale) {
   const seo = toolSeo[slug];
+  if (locale === "id") {
+    const localized = getIndonesianToolMetadata(slug);
+    if (localized) return localized;
+  }
   const tool = availableTool(slug);
   if (locale === "id" && tool) {
     const copy = toolCopy(tool, locale);
@@ -83,7 +89,14 @@ export function toolMetadataContent(slug: ToolSlug, locale: Locale) {
 
 export function toolMetadata(slug: ToolSlug, locale: Locale = "en"): Metadata {
   const { title, description } = toolMetadataContent(slug, locale);
-  return pageMetadata(title, description, `/tools/${slug}`, locale);
+  return pageMetadata(
+    title,
+    description,
+    `/tools/${slug}`,
+    locale,
+    true,
+    getToolSocialPreview(slug, locale)
+  );
 }
 
 export function localizedToolMetadata(slug: ToolSlug) {

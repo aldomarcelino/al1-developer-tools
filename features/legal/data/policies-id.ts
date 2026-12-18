@@ -70,7 +70,8 @@ export const privacyPolicyId: LegalDocument = {
       id: "analytics",
       title: "Analitik situs",
       paragraphs: [
-        "Saat diaktifkan pada situs produksi, Google Analytics mengukur kunjungan dan penggunaan alat. Layanan ini dapat memakai cookie browser untuk membedakan kunjungan berulang dan menerima jalur halaman, informasi rujukan, serta informasi umum browser dan perangkat. Ramupod mengirim penanda alat saat alat digunakan. Peristiwa analitik tidak menyertakan isi alat, termasuk teks yang ditempel, nama dan isi file, catatan, hasil, atau bukti QA. URL yang dikirim tidak menyertakan parameter kueri atau fragmen.",
+        "Jika tersedia di situs produksi, Google Analytics hanya dimuat setelah kamu memilih Izinkan analitik. Layanan ini mengukur kunjungan dan penggunaan alat serta dapat memakai cookie untuk membedakan kunjungan berulang. Google menerima jalur halaman, informasi rujukan, serta informasi umum browser dan perangkat. Ramupod mengirim penanda alat saat alat digunakan. Peristiwa analitik tidak menyertakan isi alat, termasuk teks yang ditempel, nama dan isi file, catatan, hasil, atau bukti QA. URL yang dikirim tidak menyertakan parameter kueri atau fragmen.",
+        "Pilihan tersimpan di browser ini dan bisa diubah di bagian Analitik opsional pada Pengaturan. Menolak atau mencabut izin menghentikan pengumpulan analitik. Semua alat tetap bisa digunakan.",
       ],
     },
     {
