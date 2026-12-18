@@ -9,6 +9,29 @@
   pointer-events: none;
 }
 
+.region[popover] {
+  inset-block-start: auto;
+  inset-inline-end: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.region[popover]::backdrop {
+  pointer-events: none;
+}
+
+.liveRegion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
   :global(html:has(.mobile-bottom-nav)) .region {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px));

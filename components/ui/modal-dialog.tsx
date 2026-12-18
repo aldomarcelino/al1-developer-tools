@@ -57,6 +57,7 @@ export function ModalDialog({
     if ("closedBy" in HTMLDialogElement.prototype) return;
 
     const isOutside = (e: PointerEvent) => {
+      if (e.target !== dialog) return false;
       const rect = dialog.getBoundingClientRect();
       return (
         e.clientX < rect.left ||

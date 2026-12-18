@@ -13,7 +13,7 @@ export function HeroSection() {
   return (
     <SmartFileDrop
       intro={
-        <>
+        <div className={styles.heroContent}>
           <h1 id="home-title">
             <span data-mascot-zone="hero-title-line1">{t.home.heroLead}</span>{" "}
             <span className={styles.headlineAccent} data-mascot-zone="hero-title-line2">
@@ -32,7 +32,7 @@ export function HeroSection() {
           <p className={styles.heroNote} data-mascot-zone="hero-note">
             <Check size={15} aria-hidden="true" /> {t.home.freeNoAccount}
           </p>
-        </>
+        </div>
       }
       artwork={<HeroArtwork />}
     />

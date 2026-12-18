@@ -4,6 +4,35 @@
   scroll-margin-top: 96px;
 }
 
+.intro {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.intro h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.intro p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.workspace {
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-tile);
+  background: var(--surface-inset);
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -11,50 +40,6 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-button);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.tab:hover {
-  background: var(--control-hover-bg);
-  color: var(--text);
-  border-color: var(--ink);
-}
-
-.tabActive {
-  background: var(--selected-bg);
-  color: var(--selected-text);
-  border-color: var(--selected-border);
-}
-
-.count {
-  font-family: var(--font-code);
-  font-size: 11px;
-  opacity: 0.78;
 }
 
 .clearButton {
@@ -83,10 +68,17 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (max-width: 1050px) {
-  .grid {
+.recommendations {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (640px < width <= 1050px) {
+  .grid:not(.recommendations) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -185,10 +177,6 @@
 }
 
 @media (max-width: 640px), (pointer: coarse) {
-  .tab {
-    min-height: 40px;
-  }
-
   .clearButton {
     min-height: 40px;
   }
@@ -215,6 +203,7 @@
 }
 
 .empty {
+  margin: 0;
   padding: 18px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-control);

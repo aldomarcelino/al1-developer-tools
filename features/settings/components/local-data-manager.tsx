@@ -155,7 +155,6 @@ export function LocalDataManager() {
           setOpen(false);
           setSelected({});
           setFailedSelections([]);
-          dismissSnackbar();
         }}
         title={t.settings.localDataLabel}
         maxWidth={680}
@@ -190,7 +189,7 @@ export function LocalDataManager() {
           )
         }
       >
-        <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} inline />
+        <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} dialogOverlay />
         <p className={styles.description}>
           {copy.instructions}
           <Link href="/privacy" className={styles.inlineLink}>
@@ -333,6 +332,7 @@ export function LocalDataManager() {
           ))}
         </ul>
       </ConfirmDialog>
+      {!open && snackbar && <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />}
     </section>
   );
 }

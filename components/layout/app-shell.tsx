@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const syncQuickAccess = () => {
       const hasFavorites = getFavoriteTools().length > 0;
       const hasRecents = getRecentTools().length > 0;
-      setQuickAccessLabel(hasFavorites ? "Favorites" : hasRecents ? "Recents" : null);
+      setQuickAccessLabel(hasRecents ? "Recents" : hasFavorites ? "Favorites" : null);
     };
 
     syncQuickAccess();

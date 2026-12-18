@@ -691,6 +691,7 @@
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,

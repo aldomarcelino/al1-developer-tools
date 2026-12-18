@@ -19,11 +19,15 @@
     "developersDesc": "Format, validate, and inspect payloads."
   },
   "quickAccess": {
+    "title": "Pick up where you left off.",
+    "subtitle": "Your tools, always within reach.",
+    "firstVisitTitle": "Find a tool to get started.",
+    "firstVisitSubtitle": "Try one of our recommendations. Tools you open will show up here.",
+    "recommended": "Recommended",
     "favorites": "Favorites",
     "recents": "Recents",
     "clearInSettings": "Clear in Settings",
-    "emptyFavorites": "No favorite tools yet. Open any tool and click the star icon in the header to pin it here.",
-    "emptyRecents": "No recently used tools yet."
+    "emptyFavorites": "Star a tool to keep it here."
   },
   "toolkits": {
     "allToolkits": "All toolkits",

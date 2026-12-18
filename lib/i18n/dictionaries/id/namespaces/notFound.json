@@ -1,14 +1,10 @@
 {
   "label": "Halaman tidak ditemukan",
-  "lead": "Halaman ini tidak ada.",
-  "closing": "Yuk, kembali.",
-  "summary": "Tautannya mungkin sudah berubah. Kembali ke beranda atau pilih alat yang kamu perlukan.",
+  "closing": "Ramu siap bantu.",
+  "summary": "Halaman ini mungkin sudah pindah. Jelajahi semua alat atau coba salah satu rekomendasi di bawah.",
   "home": "Kembali ke beranda",
   "browse": "Lihat semua alat",
-  "comment": "// rute ini tidak ditemukan",
-  "terminalMessage": "Rute tidak ditemukan.",
-  "terminalFooter": "Alat Ramupod masih bisa dipakai.",
-  "suggested": "Saran alat",
-  "suggestedIntro": "Alat yang bisa langsung dicoba",
-  "suggestedTagline": "Pilih salah satu untuk mulai."
+  "mascotName": "Ramu the Master of Tools",
+  "mascotAlt": "Ramu memegang kunci pas dan gambar rancangan.",
+  "suggested": "Rekomendasi alat"
 }

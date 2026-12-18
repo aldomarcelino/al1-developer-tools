@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Coffee, Globe, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { ArrowLeft, Globe, Heart, Monitor, Moon, Sun, Trash2 } from "lucide-react";
 import { AnalyticsPreferences } from "@/components/layout/analytics-preferences";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -10,8 +11,6 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { LOCALE_OPTIONS, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/context";
 import { loadNamespace } from "@/lib/i18n/dictionaries";
-import { brand } from "@/config/brand";
-import { creator } from "@/config/creator";
 import {
   KEEP_FILE_COPIES_KEY,
   RECENT_FILES_ENABLED_KEY,
@@ -328,22 +327,15 @@ export function SettingsPage({ analyticsAvailable }: { analyticsAvailable: boole
         <section className={styles.row} aria-labelledby="setting-support-label">
           <div className={styles.info}>
             <h2 id="setting-support-label" className={styles.label}>
-              {t.settings.supportLabel} {brand.name}
+              {t.support.title}
             </h2>
-            <p className={styles.description}>
-              {brand.name} {t.settings.supportDescription}
-            </p>
+            <p className={styles.description}>{t.settings.supportDescription}</p>
           </div>
           <div className={styles.controlGroup}>
-            <a
-              href={creator.portfolio}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.supportButton}
-            >
-              <Coffee size={15} aria-hidden="true" />
-              {t.settings.buyCoffee}
-            </a>
+            <Link href="/support" className={styles.supportButton}>
+              <Heart size={15} aria-hidden="true" />
+              {t.settings.supportAction}
+            </Link>
           </div>
         </section>
       </div>

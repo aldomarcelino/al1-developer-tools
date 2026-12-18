@@ -23,6 +23,13 @@
     "decline": "Decline analytics",
     "allow": "Allow analytics"
   },
+  "feedback": {
+    "suggestionMessageLabel": "What tool would you like to see?",
+    "issueMessageLabel": "What went wrong?",
+    "issueMessageHint": "Include the page or tool and the steps that led to the issue.",
+    "send": "Send",
+    "emailNote": "Send opens a draft in your email app."
+  },
   "support": {
     "title": "Support Ramupod",
     "headline": "Small tips. Big help.",
@@ -167,6 +174,8 @@
       "privacyReassurance": "Most processing stays on your device.",
       "exploreHeading": "Explore",
       "whatsNew": "What’s New",
+      "suggestHeading": "What’s missing from your toolkit?",
+      "suggestDescription": "Help us build something useful for your everyday work.",
       "suggestTool": "Suggest a Tool",
       "reportIssue": "Report an Issue",
       "socialLabel": "Connect with the creator",

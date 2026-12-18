@@ -27,7 +27,8 @@ const placeholders = new Set(
 const plannedPaths = new Set(
   tools.filter(({ status }) => status !== "available").map(({ slug }) => `/tools/${slug}`)
 );
-const isPublicPage = (path) => !plannedPaths.has(path) && !placeholders.has(path);
+const isPublicPage = (path) =>
+  path !== "/settings" && !plannedPaths.has(path) && !placeholders.has(path);
 const paths = [
   "/",
   "/about",
@@ -35,6 +36,7 @@ const paths = [
   "/privacy",
   "/terms",
   "/student-dashboard",
+  "/settings",
   ...audienceToolkits.map(({ slug }) => `/for/${slug}`),
   ...categories.map(({ slug }) => `/categories/${slug}`),
   ...tools.map(({ slug }) => `/tools/${slug}`),
@@ -254,6 +256,9 @@ const robotsResponse = await fetch(new URL("/robots.txt", base));
 assert.equal(robotsResponse.status, 200, "robots status");
 const robots = await robotsResponse.text();
 assert.match(robots, /User-Agent: \*/i, "robots user agent");
+assert.match(robots, /^Allow:\s*\/\s*$/im, "public pages can be crawled");
+assert.match(robots, /^Disallow:\s*\/api\/\s*$/im, "API routes are excluded from crawling");
+assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im, "noindex pages can be crawled");
 if (indexSite) {
   assert.ok(
     robots.includes(new URL("/sitemap.xml", origin).href),

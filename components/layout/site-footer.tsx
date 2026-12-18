@@ -1,9 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, GitFork, Mail, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { BrandLogo } from "@/components/cummon/brand-logo";
+import { FeedbackDialogs, type FeedbackKind } from "./feedback-dialogs";
 import { FooterCreatorMascot } from "./footer-golem-mascot";
 import { audienceToolkits } from "@/config/audiences";
 import { brand } from "@/config/brand";
@@ -27,6 +30,7 @@ export function SiteFooter() {
   const { locale, t } = useI18n();
   const f = t.nav.footer;
   const pathname = usePathname();
+  const [feedbackKind, setFeedbackKind] = useState<FeedbackKind | null>(null);
   const isToolPage = pathname?.startsWith("/tools/");
   const toolkitLabels = {
     students: f.students,
@@ -39,17 +43,7 @@ export function SiteFooter() {
     { href: "/about", label: f.about },
     { href: "/support", label: t.support.title },
     { href: "/about#whats-new", label: f.whatsNew },
-    {
-      href: `${email}?subject=${encodeURIComponent(`Ramupod: ${f.suggestTool}`)}`,
-      label: f.suggestTool,
-    },
-    {
-      href: `${email}?subject=${encodeURIComponent(`Ramupod: ${f.reportIssue}`)}`,
-      label: f.reportIssue,
-    },
-    { href: "/settings", label: f.settings },
   ];
-  const formatCount = new Intl.NumberFormat(locale);
   const logo = (
     <Link href="/" className="brand footer-logo" translate="no">
       <BrandLogo size={isToolPage ? 30 : 36} />
@@ -93,6 +87,31 @@ export function SiteFooter() {
       }
     >
       <div className="page-width footer-shell">
+        {!isToolPage && (
+          <section className="footer-suggest" aria-labelledby="footer-suggest-title">
+            <div>
+              <h2 id="footer-suggest-title">{f.suggestHeading}</h2>
+              <p>{f.suggestDescription}</p>
+            </div>
+            <Image
+              className="footer-suggest-mascot"
+              src="/mascot/ramu-tool-master.webp"
+              alt=""
+              width={1728}
+              height={2304}
+              unoptimized
+            />
+            <button
+              className="footer-suggest-button"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setFeedbackKind("suggestion")}
+            >
+              {f.suggestTool}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          </section>
+        )}
         {isToolPage ? (
           <div className="footer-compact-row">
             <div className="footer-compact-brand">
@@ -113,8 +132,8 @@ export function SiteFooter() {
             </div>
           </div>
         ) : (
-          <div className="footer-bento-grid">
-            <div className="footer-brand-card">
+          <div className="footer-directory">
+            <div className="footer-brand">
               {logo}
               <p className="footer-brand-tagline">{f.tagline}</p>
               <p className="footer-summary">{f.summary}</p>
@@ -127,7 +146,6 @@ export function SiteFooter() {
 
             <nav className="footer-nav-col" aria-labelledby="footer-explore">
               <h2 className="footer-col-heading" id="footer-explore">
-                <span className="footer-col-dot footer-dot-green" aria-hidden="true" />
                 {f.exploreHeading}
               </h2>
               <ul className="footer-link-list" role="list">
@@ -135,9 +153,6 @@ export function SiteFooter() {
                   <li key={category.slug}>
                     <Link href={`/categories/${category.slug}`} prefetch={false}>
                       {categoryCopy(category, locale).filterLabel}
-                      <span className="footer-count-tag">
-                        {formatCount.format(category.tools.length)}
-                      </span>
                     </Link>
                   </li>
                 ))}
@@ -149,14 +164,12 @@ export function SiteFooter() {
 
             <nav className="footer-nav-col" aria-labelledby="footer-toolkits">
               <h2 className="footer-col-heading" id="footer-toolkits">
-                <span className="footer-col-dot footer-dot-lime" aria-hidden="true" />
                 {f.toolkitsHeading}
               </h2>
               <ul className="footer-link-list" role="list">
-                {audienceToolkits.map(({ slug, accent }) => (
+                {audienceToolkits.map(({ slug }) => (
                   <li key={slug}>
-                    <Link href={`/for/${slug}`} data-accent={accent} prefetch={false}>
-                      <span className="footer-toolkit-dot" aria-hidden="true" />
+                    <Link href={`/for/${slug}`} prefetch={false}>
                       {toolkitLabels[slug]}
                     </Link>
                   </li>
@@ -166,23 +179,41 @@ export function SiteFooter() {
 
             <nav className="footer-nav-col" aria-labelledby="footer-community">
               <h2 className="footer-col-heading" id="footer-community">
-                <span className="footer-col-dot footer-dot-lilac" aria-hidden="true" />
                 <span translate="no">{brand.name}</span>
               </h2>
               <ul className="footer-link-list" role="list">
                 {communityLinks.map(({ href, label }) => (
                   <li key={href}>
-                    {href.startsWith("mailto:") ? (
-                      <a href={href}>{label}</a>
-                    ) : (
-                      <Link href={href} prefetch={false}>
-                        {label}
-                      </Link>
-                    )}
+                    <Link href={href} prefetch={false}>
+                      {label}
+                    </Link>
                   </li>
                 ))}
+                <li>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setFeedbackKind("issue")}
+                  >
+                    {f.reportIssue}
+                  </button>
+                </li>
+                <li>
+                  <Link href="/settings" prefetch={false}>
+                    {f.settings}
+                  </Link>
+                </li>
               </ul>
             </nav>
+          </div>
+        )}
+
+        {!isToolPage && (
+          <div className="footer-signature" aria-hidden="true" translate="no">
+            <span>
+              {brand.wordmark}
+              <span className="footer-signature-period">.</span>
+            </span>
           </div>
         )}
 
@@ -210,6 +241,14 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+      {!isToolPage && (
+        <FeedbackDialogs
+          activeKind={feedbackKind}
+          onDismiss={(kind) =>
+            setFeedbackKind((current) => (current === kind ? null : current))
+          }
+        />
+      )}
     </footer>
   );
 }

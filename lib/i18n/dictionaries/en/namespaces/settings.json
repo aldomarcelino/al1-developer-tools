@@ -18,9 +18,8 @@
   "clearToolHistory": "Clear tool history",
   "localDataLabel": "Manage local data",
   "localDataPrivacyLink": "How your data is handled →",
-  "supportLabel": "Support",
-  "supportDescription": "is free, with no accounts. If it saves you time, you can buy me a coffee.",
-  "buyCoffee": "Buy me a coffee",
+  "supportDescription": "Ramupod is free to use without an account. If it saves you time, you can leave a tip, share a tool, or send feedback.",
+  "supportAction": "See ways to support",
   "notices": {
     "recentFilesCleared": "Recent files cleared.",
     "toolHistoryCleared": "Tool history cleared.",

@@ -18,9 +18,8 @@
   "clearToolHistory": "Hapus riwayat alat",
   "localDataLabel": "Kelola data lokal",
   "localDataPrivacyLink": "Lihat cara data disimpan →",
-  "supportLabel": "Dukung Ramupod",
-  "supportDescription": "gratis dan bisa dipakai tanpa akun. Kalau Ramupod membantu, kamu bisa ikut mendukung dengan traktir kopi.",
-  "buyCoffee": "Traktir kopi",
+  "supportDescription": "Ramupod gratis dan bisa dipakai tanpa akun. Kalau Ramupod membantu, kamu bisa memberi traktiran, membagikan alat, atau mengirim masukan.",
+  "supportAction": "Lihat cara mendukung",
   "notices": {
     "recentFilesCleared": "Riwayat file sudah dihapus.",
     "toolHistoryCleared": "Riwayat alat sudah dihapus.",

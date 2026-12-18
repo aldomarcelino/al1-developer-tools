@@ -19,11 +19,15 @@
     "developersDesc": "Rapikan struktur JSON dan temukan kesalahan sintaks."
   },
   "quickAccess": {
+    "title": "Lanjutkan pekerjaanmu.",
+    "subtitle": "Alatmu selalu dalam jangkauan.",
+    "firstVisitTitle": "Pilih alat untuk mulai.",
+    "firstVisitSubtitle": "Coba salah satu rekomendasi. Alat yang kamu buka akan muncul di sini.",
+    "recommended": "Rekomendasi",
     "favorites": "Favorit",
     "recents": "Baru dibuka",
     "clearInSettings": "Hapus lewat pengaturan",
-    "emptyFavorites": "Belum ada favorit. Klik ikon bintang saat membuka alat agar muncul di sini.",
-    "emptyRecents": "Alat yang baru dibuka akan muncul di sini."
+    "emptyFavorites": "Tandai alat dengan bintang untuk menyimpannya di sini."
   },
   "toolkits": {
     "allToolkits": "Semua paket alat",

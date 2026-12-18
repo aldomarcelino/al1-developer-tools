@@ -633,11 +633,11 @@
 }
 
 .updates {
-  margin-block-start: 16px;
-  padding: clamp(20px, 2.8vw, 32px);
+  margin-block: clamp(28px, 4vw, 52px);
+  padding: clamp(22px, 3vw, 36px);
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
-  background: var(--surface);
+  background: var(--surface-inset);
   scroll-margin-block-start: 16px;
 }
 
@@ -645,7 +645,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-block-end: 16px;
+  margin-block-end: clamp(18px, 2vw, 24px);
 }
 
 .updatesDot {
@@ -659,9 +659,10 @@
 
 .updates h2 {
   margin: 0;
-  font-size: clamp(19px, 2vw, 24px);
+  font-size: clamp(23px, 2.5vw, 32px);
   font-weight: 800;
   letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .updatesGrid {
@@ -685,7 +686,7 @@
   padding: 16px;
   border: 1px solid var(--border-strong);
   border-radius: calc(var(--radius-tile) - 8px);
-  background: var(--surface-inset);
+  background: var(--surface);
   color: var(--text);
   text-decoration: none;
   transition:

@@ -1,98 +1,81 @@
 "use client";
 
-import styles from "../styles.module.css";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CornerDownRight, Search, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { ToolIcon } from "@/components/cummon/tool-icon";
+import { featuredToolSlugs } from "@/config/tool-presentation";
+import { availableTools, toolCategoryLabel, toolCopy } from "@/config/tools";
 import { useI18n } from "@/lib/i18n/context";
-import { toolCategoryLabel, toolCopy, tools } from "@/config/tools";
+import styles from "../styles.module.css";
 
-const suggestions = ["json-formatter", "json-to-typescript", "timestamp-converter"];
+const suggestedTools = featuredToolSlugs.flatMap((slug) => {
+  const tool = availableTools.find((entry) => entry.slug === slug);
+  return tool ? [tool] : [];
+});
 
 export function NotFoundPage() {
   const { t, locale } = useI18n();
   const copy = t.notFound;
-  const suggestedTools = suggestions.flatMap((slug) => {
-    const tool = tools.find(
-      (entry) => entry.slug === slug && entry.status === "available"
-    );
-    return tool ? [toolCopy(tool, locale)] : [];
-  });
-
   return (
-    <div className={`not-found-page page-width ${styles.scope}`}>
-      <section className="not-found-main" aria-labelledby="not-found-title">
-        <div className="not-found-copy">
-          <span className="not-found-label">
-            <span />
-            404 · {copy.label.toLocaleUpperCase(locale)}
-          </span>
+    <div className={`page-width ${styles.page}`}>
+      <section className={styles.hero} aria-labelledby="not-found-title">
+        <div className={styles.copy}>
+          <span className={styles.status}>404</span>
           <h1 id="not-found-title">
-            {copy.lead}
-            <br />
-            <span>{copy.closing}</span>
+            {copy.label}. <span>{copy.closing}</span>
           </h1>
           <p>{copy.summary}</p>
-          <div className="not-found-actions">
-            <Link href="/" className="button primary">
-              <ArrowLeft size={16} />
-              {copy.home}
-            </Link>
-            <Link href="/#tools" className="button">
-              <Search size={16} />
+          <div className={styles.actions}>
+            <Link href="/#tools" className="button primary">
+              <Search size={16} aria-hidden="true" />
               {copy.browse}
             </Link>
-          </div>
-        </div>
-        <div className="not-found-terminal" aria-hidden="true">
-          <div className="not-found-terminal-bar">
-            <span>
-              <i />
-              <i />
-              <i />
-            </span>
-            <span>
-              <Terminal size={13} />
-              route.resolve()
-            </span>
-            <span>ramupod</span>
-          </div>
-          <div className="not-found-terminal-body">
-            <span className="not-found-comment">{copy.comment}</span>
-            <span className="not-found-number">
-              404<span>_</span>
-            </span>
-            <span className="not-found-terminal-message">
-              <CornerDownRight size={16} />
-              {copy.terminalMessage}
-            </span>
-          </div>
-          <div className="not-found-terminal-footer">
-            <span className="not-found-terminal-dot" />
-            {copy.terminalFooter}
-            <ArrowRight size={15} />
-          </div>
-        </div>
-      </section>
-      <nav className="not-found-suggestions" aria-label={copy.suggested}>
-        <div className="not-found-suggestions-heading">
-          <h2>{copy.suggestedIntro}</h2>
-          <span>{copy.suggestedTagline}</span>
-        </div>
-        <div className="not-found-tools">
-          {suggestedTools.map((tool) => (
-            <Link href={`/tools/${tool.slug}`} key={tool.slug}>
-              <span className="not-found-tool-icon">
-                <ToolIcon name={tool.icon} size={21} />
-              </span>
-              <span>
-                {tool.name}
-                <small>{toolCategoryLabel(tool.category, locale)}</small>
-              </span>
-              <ArrowRight size={16} aria-hidden="true" />
+            <Link href="/" className="button">
+              <ArrowLeft size={16} aria-hidden="true" />
+              {copy.home}
             </Link>
-          ))}
+          </div>
         </div>
+        <figure className={styles.mascot}>
+          <span className={styles.artNumber} aria-hidden="true">
+            404
+          </span>
+          <Image
+            className={styles.mascotImage}
+            src="/mascot/ramu-tool-master.webp"
+            alt={copy.mascotAlt}
+            width={1728}
+            height={2304}
+            loading="eager"
+            unoptimized
+          />
+          <figcaption>{copy.mascotName}</figcaption>
+        </figure>
+      </section>
+      <nav aria-labelledby="not-found-suggestions">
+        <h2 className={styles.suggestionsTitle} id="not-found-suggestions">
+          {copy.suggested}
+        </h2>
+        <ul className={styles.tools}>
+          {suggestedTools.map((entry) => {
+            const tool = toolCopy(entry, locale);
+            return (
+              <li key={tool.slug}>
+                <Link href={`/tools/${tool.slug}`} prefetch={false}>
+                  <span className={styles.toolIcon} aria-hidden="true">
+                    <ToolIcon name={tool.icon} size={20} />
+                  </span>
+                  <span className={styles.toolCopy}>
+                    <strong>{tool.name}</strong>
+                    <small>{toolCategoryLabel(tool.category, locale)}</small>
+                  </span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
     </div>
   );

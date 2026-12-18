@@ -14,6 +14,7 @@ import {
   ScanLine,
   Share2,
 } from "lucide-react";
+import { FeedbackDialogs, type FeedbackKind } from "@/components/layout/feedback-dialogs";
 import { ActionButton } from "@/components/ui/action-button";
 import { CurrencyTextField } from "@/components/ui/currency-text-field";
 import { ModalDialog } from "@/components/ui/modal-dialog";
@@ -511,16 +512,15 @@ export function SupportExperience({
   providers,
   homeUrl,
   email,
-  issuesUrl,
 }: {
   providers: SupportProvider[];
   homeUrl?: string;
   email: string;
-  issuesUrl: string;
 }) {
   const { t, locale } = useI18n();
   const copy = t.support;
   const [suggestion, setSuggestion] = useState<Suggestion>();
+  const [feedbackKind, setFeedbackKind] = useState<FeedbackKind | null>(null);
   const choices = useRef<HTMLDivElement>(null);
   const customInput = useRef<HTMLInputElement>(null);
   const mascotStage = useRef<HTMLDivElement>(null);
@@ -884,18 +884,22 @@ export function SupportExperience({
               )}
               {copy.share}
             </ActionButton>
-            <a className={styles.linkAction} href={subject(copy.suggest)}>
-              <Lightbulb size={16} aria-hidden="true" /> {copy.suggest}
-            </a>
-            <a
+            <button
+              type="button"
               className={styles.linkAction}
-              href={issuesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              aria-haspopup="dialog"
+              onClick={() => setFeedbackKind("suggestion")}
+            >
+              <Lightbulb size={16} aria-hidden="true" /> {copy.suggest}
+            </button>
+            <button
+              type="button"
+              className={styles.linkAction}
+              aria-haspopup="dialog"
+              onClick={() => setFeedbackKind("issue")}
             >
               <Bug size={16} aria-hidden="true" /> {copy.issue}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            </button>
             <a className={styles.linkAction} href={subject(copy.feedback)}>
               <Mail size={16} aria-hidden="true" /> {copy.feedback}
             </a>
@@ -916,6 +920,12 @@ export function SupportExperience({
         </div>
         <CommunityIllustration />
       </section>
+      <FeedbackDialogs
+        activeKind={feedbackKind}
+        onDismiss={(kind) =>
+          setFeedbackKind((current) => (current === kind ? null : current))
+        }
+      />
     </div>
   );
 }

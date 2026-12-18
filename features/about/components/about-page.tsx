@@ -60,7 +60,7 @@ export function AboutPage() {
         </div>
         <MakerCard />
       </section>
-      <section className="maker-principles" aria-label="Why Ramupod exists">
+      <section className="maker-principles" aria-label={t.about.principlesLabel}>
         <article>
           <span aria-hidden="true">
             <Wrench size={21} />

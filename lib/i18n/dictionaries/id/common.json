@@ -23,6 +23,13 @@
     "decline": "Tolak analitik",
     "allow": "Izinkan analitik"
   },
+  "feedback": {
+    "suggestionMessageLabel": "Alat apa yang kamu inginkan?",
+    "issueMessageLabel": "Apa masalahnya?",
+    "issueMessageHint": "Sebutkan halaman atau alatnya dan langkah yang memunculkan masalah.",
+    "send": "Kirim",
+    "emailNote": "Tombol Kirim membuka draf di aplikasi emailmu."
+  },
   "support": {
     "title": "Dukung Ramupod",
     "headline": "Traktiran kecil, bantuan besar.",
@@ -167,6 +174,8 @@
       "privacyReassurance": "Sebagian besar pemrosesan tetap di perangkatmu.",
       "exploreHeading": "Jelajahi",
       "whatsNew": "Yang Baru",
+      "suggestHeading": "Alat apa yang kamu butuhkan?",
+      "suggestDescription": "Bantu kami membuat alat yang berguna untuk pekerjaan sehari-hari.",
       "suggestTool": "Usulkan Alat",
       "reportIssue": "Laporkan Masalah",
       "socialLabel": "Hubungi pembuat Ramupod",

@@ -66,10 +66,14 @@ export function pageMetadata(
     },
   };
 }
-export function localizedPageMetadata(namespace: MetadataNamespace, path: string) {
+export function localizedPageMetadata(
+  namespace: MetadataNamespace,
+  path: string,
+  index = true
+) {
   return async function generateMetadata(): Promise<Metadata> {
     const { title, description, locale } = await getLocalizedMetadata(namespace);
-    return pageMetadata(title, description, path, locale);
+    return pageMetadata(title, description, path, locale, index);
   };
 }
 
