@@ -171,6 +171,8 @@
 }
 
 .exploreLink {
+  --button-sweep-fill: var(--card-accent);
+  --button-sweep-text: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -188,12 +190,6 @@
     background-color 0.15s ease,
     border-color 0.15s ease,
     color 0.15s ease;
-}
-
-.exploreLink:hover {
-  background: var(--card-accent);
-  border-color: var(--ink);
-  color: var(--ink);
 }
 
 @media (max-width: 1080px) {

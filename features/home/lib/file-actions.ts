@@ -115,6 +115,7 @@ const photo = [
     "Potong atau ubah ukuran gambar",
   ]),
   pickColors,
+  direct({ tool: "background-remover" }, ["Remove background", "Hapus background"], 30 * mb),
   direct({ tool: "screenshot-studio" }, [
     "Style or annotate a screenshot",
     "Hias atau beri anotasi tangkapan layar",

@@ -192,6 +192,11 @@ export const indonesianTools: Record<
       "Ekspor DOCX, BibTeX & RIS",
     ],
   },
+  "background-remover": {
+    name: "Hapus Background Foto",
+    description: "Hapus background foto secara otomatis di browser. Bandingkan dengan foto asli lalu unduh PNG transparan atau pilih warna baru.",
+    highlights: ["Hapus otomatis", "Foto tetap di perangkat", "PNG transparan"],
+  },
   "image-resizer": {
     name: "Potong dan Ubah Ukuran Gambar",
     description:

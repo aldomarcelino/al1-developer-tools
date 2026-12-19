@@ -470,6 +470,15 @@ export const toolGuides = {
     result:
       "The numeric sequences 12 and 34 match. Syntax and behavior follow JavaScript regular expressions.",
   },
+  "background-remover": {
+    steps: [
+      "Choose, drop, or paste a JPG, PNG, or WebP photo.",
+      "Compare the automatic cutout with the original. Keep the background transparent or pick a color.",
+      "Download the result as a PNG at the source dimensions.",
+    ],
+    result: "A PNG of the main subject on a transparent or solid-color background.",
+    related: ["image-resizer", "image-compressor", "pas-foto-studio"],
+  },
   "image-resizer": {
     steps: [
       "Open a JPG, PNG, or WebP image and choose a crop area.",

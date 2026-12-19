@@ -78,7 +78,10 @@ export function AudienceToolkits() {
                 </ul>
 
                 <div className={styles.cardFooter}>
-                  <Link href={`/for/${audience.slug}`} className={styles.exploreLink}>
+                  <Link
+                    href={`/for/${audience.slug}`}
+                    className={`${styles.exploreLink} button-sweep`}
+                  >
                     <span>
                       {t.home.toolkits.openPrefix} {audience.name}
                     </span>

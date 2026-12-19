@@ -30,7 +30,7 @@
   stroke-width: 1.8;
   flex-shrink: 0;
 }
-.action-button:hover:not(:disabled) {
+.action-button:hover:not(:disabled):not(:where(.button-sweep)) {
   background: var(--control-hover-bg);
   border-color: var(--outline);
   transform: translateY(-1px);

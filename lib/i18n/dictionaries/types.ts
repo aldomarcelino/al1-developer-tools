@@ -64,6 +64,7 @@ import type metadataNs from "./en/namespaces/metadata.json";
 import type notFoundNs from "./en/namespaces/notFound.json";
 import type notesAppNs from "./en/namespaces/notesApp.json";
 import type ogImageMakerNs from "./en/namespaces/ogImageMaker.json";
+import type backgroundRemoverNs from "./en/namespaces/backgroundRemover.json";
 import type pasFotoStudioNs from "./en/namespaces/pasFotoStudio.json";
 import type pdfCompareNs from "./en/namespaces/pdfCompare.json";
 import type pdfCompressorNs from "./en/namespaces/pdfCompressor.json";
@@ -178,6 +179,7 @@ export interface NamespaceMap {
   notFound: typeof notFoundNs;
   notesApp: typeof notesAppNs;
   ogImageMaker: typeof ogImageMakerNs;
+  backgroundRemover: typeof backgroundRemoverNs;
   pasFotoStudio: typeof pasFotoStudioNs;
   pdfCompare: typeof pdfCompareNs;
   pdfCompressor: typeof pdfCompressorNs;

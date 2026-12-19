@@ -1,17 +1,16 @@
 "use client";
 
-import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
-  Crop,
   BookOpen,
   CalendarDays,
+  FileCode2,
   GraduationCap,
-  ScanLine,
+  ImageDown,
   Video,
 } from "lucide-react";
 import { availableTools } from "@/config/tools";
@@ -19,8 +18,8 @@ import styles from "../discovery.module.css";
 
 function GraduationPlannerPreview({ unit }: { unit: string }) {
   return (
-    <div className={styles.preview}>
-      <div className={styles.previewBar}>
+    <div className={styles.previewWindow}>
+      <div className={styles.previewToolbar}>
         <GraduationCap size={14} />
         <span>Roadmap</span>
       </div>
@@ -51,93 +50,61 @@ function GraduationPlannerPreview({ unit }: { unit: string }) {
 
 function ImageCompressorPreview() {
   return (
-    <div className={styles.cropPreview}>
-      <div className={styles.cropStage}>
+    <div className={styles.previewWindow}>
+      <div className={styles.previewToolbar}>
+        <ImageDown size={14} />
+        <span>photo.jpg</span>
+      </div>
+      <div className={styles.compressionStage}>
         <svg
-          className={styles.cropArtwork}
-          viewBox="0 0 320 180"
+          className={styles.compressionArtwork}
+          viewBox="0 0 160 76"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          <rect width="320" height="180" fill={BRAND_COLORS.surface} />
-          <path
-            d="M0 45H320M0 90H320M0 135H320M64 0V180M128 0V180M192 0V180M256 0V180"
-            stroke="var(--ink)"
-            strokeOpacity="0.08"
-          />
           <circle
-            cx="244"
-            cy="50"
-            r="26"
+            cx="118"
+            cy="23"
+            r="12"
             fill="var(--palette-lime)"
             stroke="var(--ink)"
             strokeWidth="2"
           />
           <path
-            d="M28 152L108 66L172 132L214 94L292 152H28Z"
-            fill="var(--palette-orange)"
+            d="M10 67L51 28L85 57L107 39L150 67Z"
+            fill="var(--card-bg)"
             stroke="var(--ink)"
             strokeWidth="2"
             strokeLinejoin="round"
           />
-          <path
-            d="M132 152L214 82L292 152H132Z"
-            fill="var(--palette-lilac)"
-            stroke="var(--ink)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <rect
-            x="16"
-            y="14"
-            width="64"
-            height="20"
-            rx="10"
-            fill="var(--palette-green)"
-            stroke="var(--ink)"
-            strokeWidth="1.5"
-          />
-          <circle cx="28" cy="24" r="3" fill="var(--ink)" />
-          <rect x="36" y="22.5" width="32" height="3" rx="1.5" fill="var(--ink)" />
         </svg>
-        <span className={styles.cropFrame}>
-          <ScanLine size={14} />
-        </span>
       </div>
-      <span className={styles.cropTool}>
-        <Crop size={15} />
-      </span>
+      <div className={styles.previewStatus}>
+        <span>1.2 MB</span>
+        <ArrowRight size={11} />
+        <strong className={styles.compressionResult}>240 KB</strong>
+      </div>
     </div>
   );
 }
 
-function RecordingTimer() {
-  const [seconds, setSeconds] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSeconds((previous) => (previous + 1) % 61);
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return <span>REC 00:{String(seconds).padStart(2, "0")}</span>;
-}
-
 function ScreenRecorderPreview() {
   return (
-    <div className={styles.recorderPreview} aria-hidden="true">
-      <div className={styles.recorderTop}>
+    <div className={styles.previewWindow}>
+      <div className={styles.previewToolbar}>
+        <Video size={14} />
         <span className={styles.recorderRec}>
           <span className={styles.recorderDot} />
-          <RecordingTimer />
+          REC
         </span>
-        <Video size={14} />
       </div>
-      <div className={styles.recorderTimeline}>
-        <span className={styles.recorderBar} />
-        <span className={styles.recorderBarShort} />
+      <div className={styles.recorderStage}>
+        <div className={styles.recorderTimeline}>
+          <span className={styles.recorderVideoTrack} />
+          <span className={styles.recorderAudioTrack} />
+          <span className={styles.recorderPlayhead} />
+        </div>
       </div>
     </div>
   );
@@ -145,8 +112,11 @@ function ScreenRecorderPreview() {
 
 function JsonFormatterPreview() {
   return (
-    <div className={styles.codePreview}>
-      <div className={styles.codePreviewBar}>example.json</div>
+    <div className={`${styles.previewWindow} ${styles.codePreview}`}>
+      <div className={styles.previewToolbar}>
+        <FileCode2 size={14} />
+        <span>example.json</span>
+      </div>
       <pre>
         <code>
           <span>{"{"}</span>
@@ -173,7 +143,7 @@ function JsonFormatterPreview() {
           <span>{"}"}</span>
         </code>
       </pre>
-      <div className={styles.codePreviewStatus}>
+      <div className={`${styles.previewStatus} ${styles.codePreviewStatus}`}>
         <Check size={12} /> Valid JSON
       </div>
     </div>

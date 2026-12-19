@@ -499,6 +499,25 @@
     "status": "available"
   },
   {
+    "slug": "background-remover",
+    "name": "Background Remover",
+    "description": "Automatically remove a photo background, compare the result, and download a transparent or colored PNG directly from your browser.",
+    "highlights": ["Automatic cutout", "Photo stays on device", "Transparent PNG"],
+    "keywords": [
+      "remove background",
+      "background remover",
+      "remove bg",
+      "transparent png",
+      "hapus background",
+      "hapus latar belakang foto",
+      "ganti background foto"
+    ],
+    "category": "Image",
+    "icon": "eraser",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "image-resizer",
     "name": "Image Resizer & Cropper",
     "description": "Crop images, choose exact pixel dimensions, and export JPG, PNG, or WebP locally.",

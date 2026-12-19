@@ -24,7 +24,11 @@ export function HeroSection() {
             {t.home.heroSummary}
           </p>
           <div className={styles.heroLinks}>
-            <a href="#tools" className="button primary" data-mascot-zone="hero-cta">
+            <a
+              href="#tools"
+              className="button primary button-sweep button-sweep-green"
+              data-mascot-zone="hero-cta"
+            >
               {t.home.browseAllTools} <ArrowDown size={16} aria-hidden="true" />
             </a>
             <ToolSearchTrigger className={styles.searchTrigger} />

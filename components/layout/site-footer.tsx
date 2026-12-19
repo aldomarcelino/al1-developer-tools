@@ -102,7 +102,7 @@ export function SiteFooter() {
               unoptimized
             />
             <button
-              className="footer-suggest-button"
+              className={`footer-suggest-button${pathname === "/" ? " button-sweep" : ""}`}
               type="button"
               aria-haspopup="dialog"
               onClick={() => setFeedbackKind("suggestion")}

@@ -128,6 +128,8 @@ const namespaceLoaders: {
     notesApp: () => import("./en/namespaces/notesApp.json", { with: { type: "json" } }),
     ogImageMaker: () =>
       import("./en/namespaces/ogImageMaker.json", { with: { type: "json" } }),
+    backgroundRemover: () =>
+      import("./en/namespaces/backgroundRemover.json", { with: { type: "json" } }),
     pasFotoStudio: () =>
       import("./en/namespaces/pasFotoStudio.json", { with: { type: "json" } }),
     pdfCompare: () =>
@@ -328,6 +330,8 @@ const namespaceLoaders: {
     notesApp: () => import("./id/namespaces/notesApp.json", { with: { type: "json" } }),
     ogImageMaker: () =>
       import("./id/namespaces/ogImageMaker.json", { with: { type: "json" } }),
+    backgroundRemover: () =>
+      import("./id/namespaces/backgroundRemover.json", { with: { type: "json" } }),
     pasFotoStudio: () =>
       import("./id/namespaces/pasFotoStudio.json", { with: { type: "json" } }),
     pdfCompare: () =>

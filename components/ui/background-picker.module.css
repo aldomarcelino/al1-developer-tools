@@ -1,0 +1,92 @@
+.root {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.root legend {
+  margin-block-end: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.root[data-compact] legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.root[data-compact] .color[data-inactive] {
+  display: none;
+}
+
+.controls,
+.color {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.controls > button {
+  gap: 0.375rem;
+}
+
+.swatch {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.swatch[data-mode="transparent"] {
+  background: repeating-conic-gradient(var(--border) 0% 25%, var(--surface) 0% 50%) 0 0 /
+    8px 8px;
+}
+
+.swatch[data-mode="white"] {
+  background: white;
+}
+
+.color[data-inactive] {
+  visibility: hidden;
+}
+
+.color {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.color input[type="color"] {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hex {
+  inline-size: 6.25rem;
+}
+
+@media (max-width: 640px) {
+  .controls > button {
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .color {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}

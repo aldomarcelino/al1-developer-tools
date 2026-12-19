@@ -31,6 +31,7 @@ export type FileRouteAction =
         | "diff-viewer"
         | "base64-url"
         | "heic-to-jpg"
+        | "background-remover"
         | "image-resizer"
         | "image-compressor"
         | "image-color-picker"

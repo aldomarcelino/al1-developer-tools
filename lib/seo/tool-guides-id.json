@@ -391,6 +391,15 @@
     "result": "Pola menemukan angka 12 dan 34.",
     "note": "Sintaks dan perilaku mengikuti regex JavaScript. Uji pola dengan ukuran masukan yang realistis."
   },
+  "background-remover": {
+    "steps": [
+      "Pilih, seret, atau tempel foto JPG, PNG, atau WebP.",
+      "Bandingkan hasil dengan foto asli. Biarkan background transparan atau ganti warnanya.",
+      "Unduh hasilnya sebagai PNG dengan ukuran piksel yang sama."
+    ],
+    "result": "PNG berisi subjek utama dengan background transparan atau berwarna.",
+    "note": "Model dimuat saat pertama dipakai. Foto diproses di perangkat Anda. Hasil bergantung pada seberapa jelas subjek terlihat, terutama di sekitar rambut dan tepi yang halus. PNG berisi satu frame."
+  },
   "image-resizer": {
     "steps": [
       "Buka JPG, PNG, atau WebP, lalu pilih area potong.",

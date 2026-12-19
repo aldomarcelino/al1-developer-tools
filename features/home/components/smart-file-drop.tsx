@@ -324,7 +324,7 @@ export function SmartFileDrop({
                 <span className={heroStyles.dropRelease}>{t.home.smartDrop.release}</span>
               </div>
               <ActionButton
-                className={heroStyles.dropPicker}
+                className={`${heroStyles.dropPicker} button-sweep`}
                 variant="ghost"
                 iconOnly
                 tooltip={false}

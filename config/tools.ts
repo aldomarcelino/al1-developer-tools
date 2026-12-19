@@ -20,6 +20,7 @@ export function categoryCopy<T extends (typeof categoryData)[number]>(category: 
 export type ToolIcon =
   | "heic"
   | "crop"
+  | "eraser"
   | "video"
   | "bug"
   | "vector"

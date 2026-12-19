@@ -99,14 +99,17 @@
   color: var(--muted);
 }
 
-.dropPicker:global(.action-button):hover,
-.dropPicker:global(.action-button):focus-visible,
 .intro[data-dragging="true"] .dropPicker:global(.action-button),
 .dropPicker:global(.action-button)[data-upload-highlighted="true"] {
   border-color: var(--ink);
   background: var(--palette-green);
   box-shadow: none;
   color: var(--ink);
+}
+
+.dropPicker:global(.action-button.button-sweep) {
+  --button-sweep-fill: var(--palette-green);
+  --button-sweep-text: var(--ink);
 }
 
 .dropPicker:global(.action-button)[data-upload-highlighted="true"] {

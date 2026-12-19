@@ -1,6 +1,7 @@
 import {
   ImageUp,
   Crop,
+  Eraser,
   Bug,
   CalendarDays,
   CalendarClock,
@@ -123,6 +124,7 @@ import type { ToolIcon } from "@/config/tools";
 export const toolIcons = {
   heic: ImageUp,
   crop: Crop,
+  eraser: Eraser,
   bug: Bug,
   vector: VectorSquare,
   network: Network,

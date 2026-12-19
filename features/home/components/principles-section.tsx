@@ -28,7 +28,7 @@ export function PrinciplesSection() {
           {t.home.principles.titleLine2}
         </h2>
         <p>{t.home.principles.intro}</p>
-        <Link href="/tools/json-formatter" className="button lime-button">
+        <Link href="/tools/json-formatter" className="button lime-button button-sweep">
           {t.home.principles.cta} <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>

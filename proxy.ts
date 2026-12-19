@@ -29,6 +29,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|brand/|previews/|audio/|ffmpeg/|wasm/|vendor/pdf-to-word-ocr-7\\.0\\.0/|vendor/c2pa-web-0\\.17\\.3/|social-preview|playground-sandbox\\.html).*)",
+    "/((?!_next/|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|brand/|previews/|audio/|ffmpeg/|wasm/|vendor/background-remover-1/|vendor/pdf-to-word-ocr-7\\.0\\.0/|vendor/c2pa-web-0\\.17\\.3/|social-preview|playground-sandbox\\.html).*)",
   ],
 };

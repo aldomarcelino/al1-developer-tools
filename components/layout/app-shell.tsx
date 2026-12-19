@@ -758,7 +758,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {!isToolPage && (
               <Link
                 href={path === "/" ? "#tools" : "/#tools"}
-                className="button primary brand-primary header-cta"
+                className="button primary brand-primary header-cta button-sweep"
                 onClick={closeMenu}
               >
                 {t.nav.allTools} <ArrowDown size={16} aria-hidden="true" />

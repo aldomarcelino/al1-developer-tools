@@ -84,6 +84,11 @@ export const toolSeo = {
       "Convert HEIC and HEIF photos to JPG or PNG locally in your browser. Adjust JPG quality, convert a batch, and download individual images or a ZIP without uploads.",
     note: "Choose up to 20 HEIC/HEIF photos, 20 MB each and 100 MB combined. Convert to JPG for smaller shareable images or PNG for lossless output encoding. PNG is usually larger and ignores the JPG quality setting. Files are decoded one at a time in browser workers, with a 90-second deadline per image. Images are limited to 40 megapixels and 12,000 pixels per side; batch results are limited to 150 MB. Only the primary still image is exported: photo metadata, HDR data, depth maps, and Live Photo motion are not preserved. Unsupported or corrupt files fail individually. Files remain on your device, and ZIP downloads include successful results only.",
   },
+  "background-remover": {
+    title: "Remove Image Background Online - Transparent PNG",
+    description: "Remove backgrounds from JPG, PNG, and WebP photos in your browser. Compare the original and result, set a background color, and download a PNG.",
+    note: "The segmentation model loads on first use. Photos are processed on your device. Results depend on how clearly the main subject stands out, especially around hair and fine edges. PNG exports keep the source dimensions and use a single still frame.",
+  },
   "image-resizer": {
     title: "Image Resizer & Cropper - Resize to Custom Dimensions",
     description:

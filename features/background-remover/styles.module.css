@@ -1,0 +1,291 @@
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.intake[inert] {
+  visibility: hidden;
+}
+
+.frame .dropArea {
+  padding-block: 64px 52px;
+}
+
+@media (min-width: 900px) {
+  .frame .dropArea {
+    min-height: calc(clamp(460px, 66dvh, 620px) + 32px);
+  }
+}
+
+.editor {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-rows: auto minmax(4rem, 1fr) auto;
+  gap: 0.375rem;
+  padding: clamp(0.375rem, 1.25vw, 0.75rem);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+
+.editor[data-processing] :is(.toolbar, .actions) {
+  visibility: hidden;
+}
+
+.toolbar,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.replace {
+  margin-inline-start: auto;
+}
+
+.toolbar {
+  grid-row: 1;
+}
+
+.stage {
+  display: grid;
+  grid-area: 2 / 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  contain: size;
+  place-items: center;
+  overflow: hidden;
+  padding: 0.375rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
+.stage[hidden] {
+  display: none;
+}
+
+.stage[data-checkerboard="true"] {
+  background: repeating-conic-gradient(var(--border) 0% 25%, var(--surface) 0% 50%) 50% /
+    16px 16px;
+}
+
+.stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.stage[data-loading] img,
+.status {
+  grid-area: 1 / 1;
+}
+
+.stage[data-loading] {
+  background: transparent;
+}
+
+.stage[data-loading] img {
+  opacity: 0.3;
+}
+
+.status {
+  z-index: 1;
+}
+
+.status svg {
+  display: block;
+  animation: spin 1s linear infinite;
+}
+
+.actions {
+  grid-row: 3;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status svg {
+    animation: none;
+  }
+}
+
+.brushCanvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.brushCanvas[hidden] {
+  display: none;
+}
+
+.brushCanvas[data-brushing="true"] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.brushControls,
+.brushSize {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.brushControls {
+  gap: 0.375rem;
+}
+
+.download {
+  margin-inline-start: auto;
+}
+
+.brushSize {
+  font-size: 0.75rem;
+}
+
+.brushSize input {
+  width: clamp(3.5rem, 9vw, 6rem);
+}
+
+.previewTools,
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.zoom {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.stage:has(.viewport) {
+  position: relative;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0.375rem;
+  container-type: size;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.viewportContent {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.zoomImage {
+  position: relative;
+  width: calc(min(100cqw, 100cqh * var(--preview-ratio)) * var(--preview-zoom));
+  aspect-ratio: var(--preview-ratio);
+}
+
+.zoomImage img,
+.zoomImage canvas {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.brushCursor {
+  display: none;
+  position: absolute;
+  left: var(--cursor-x);
+  top: var(--cursor-y);
+  width: var(--brush-size);
+  aspect-ratio: 1;
+  border: 1px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px black;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.zoomImage[data-cursor]:has(canvas[data-brushing="true"]) .brushCursor {
+  display: block;
+}
+
+.brushCanvas[data-brushing="true"] {
+  cursor: none;
+}
+
+.editor:fullscreen,
+.editor[data-expanded] {
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .brushControls {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .brushSize {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .brushSize span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .brushSize input {
+    width: min(100%, 6rem);
+  }
+
+  .actions > fieldset {
+    flex: 1 1 0;
+  }
+
+  .download {
+    width: 34px;
+    padding: 0;
+  }
+
+  .download span {
+    display: none;
+  }
+
+  .download[aria-busy="true"] > svg:not(:first-child) {
+    display: none;
+  }
+}
+
+.editor[data-expanded] {
+  position: fixed;
+  z-index: 120;
+}
