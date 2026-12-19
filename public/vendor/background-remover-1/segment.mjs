@@ -1,5 +1,6 @@
 import { env, InferenceSession, Tensor } from "./ort.wasm.min.mjs";
 import { refineMask } from "./refine-mask.mjs";
+import { removeConnectedWhite, shouldKeepSeparateArtwork } from "./flat-background.mjs";
 
 const modelSize = 320;
 const plane = modelSize * modelSize;
@@ -57,6 +58,12 @@ function createRefinedMatte(image, modelPixels, mask) {
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height);
+  if (shouldKeepSeparateArtwork(modelPixels, mask, modelSize)) {
+    removeConnectedWhite(pixels.data, width, height);
+    context.putImageData(pixels, 0, 0);
+    return canvas;
+  }
+
   const alpha = refineMask(
     mask,
     { original: pixels.data, model: modelPixels },
