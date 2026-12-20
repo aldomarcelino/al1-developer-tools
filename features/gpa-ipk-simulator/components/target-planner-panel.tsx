@@ -9,17 +9,10 @@ import { NumberInput } from "@/components/ui/number-input";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { StatTile } from "@/components/ui/stat-tile";
 import { useI18n } from "@/lib/i18n/context";
-import {
-  calculateMultiSemesterPlan,
-  calculateTargetGpa,
-} from "../lib/calculators";
+import { calculateMultiSemesterPlan, calculateTargetGpa } from "../lib/calculators";
 import { formatGpa } from "../lib/grading";
 import { planGradeCombinations } from "../lib/simulators";
-import type {
-  AcademicProfile,
-  CumulativeMetrics,
-  SemesterRecord,
-} from "../lib/types";
+import type { AcademicProfile, CumulativeMetrics, SemesterRecord } from "../lib/types";
 import styles from "../styles.module.css";
 
 interface TargetPlannerPanelProps {
@@ -57,22 +50,20 @@ export function TargetPlannerPanel({
   // Synced values vs Manual Override
   const currentGpa = manualOverride
     ? overrideCurrentGpa
-    : completedMetrics.cumulativeGpa ?? 0;
+    : (completedMetrics.cumulativeGpa ?? 0);
   const completedCredits = manualOverride
     ? overrideCompletedCredits
     : completedMetrics.totalGpaBearingCredits;
   const targetGpa = manualOverride
     ? overrideTargetGpa
-    : profile.targets[0]?.targetGpa ?? 3.5;
+    : (profile.targets[0]?.targetGpa ?? 3.5);
 
   const remainingGradCredits = Math.max(
     0,
     profile.graduationCreditRequirement - completedCredits
   );
   const [manualRemaining, setManualRemaining] = useState(remainingGradCredits || 24);
-  const effectiveRemaining = manualOverride
-    ? manualRemaining
-    : remainingGradCredits;
+  const effectiveRemaining = manualOverride ? manualRemaining : remainingGradCredits;
 
   const targetRes = useMemo(
     () =>
@@ -109,9 +100,7 @@ export function TargetPlannerPanel({
   // Grade Combination Finder
   const courseSemesters = useMemo(
     () =>
-      profile.semesters.filter(
-        (s) => s.entryMode === "courses" && s.courses.length > 0
-      ),
+      profile.semesters.filter((s) => s.entryMode === "courses" && s.courses.length > 0),
     [profile.semesters]
   );
   const preferredSem: SemesterRecord | undefined = useMemo(
@@ -121,9 +110,7 @@ export function TargetPlannerPanel({
     [courseSemesters]
   );
 
-  const [selectedSemId, setSelectedSemId] = useState<string>(
-    preferredSem?.id ?? ""
-  );
+  const [selectedSemId, setSelectedSemId] = useState<string>(preferredSem?.id ?? "");
   const activeSem = useMemo(
     () => courseSemesters.find((s) => s.id === selectedSemId) ?? preferredSem,
     [courseSemesters, selectedSemId, preferredSem]
@@ -145,7 +132,15 @@ export function TargetPlannerPanel({
       lockedGrades,
       maxResults: 6,
     });
-  }, [activeSem, currentGpa, completedCredits, combTarget, combMode, profile.policy, lockedGrades]);
+  }, [
+    activeSem,
+    currentGpa,
+    completedCredits,
+    combTarget,
+    combMode,
+    profile.policy,
+    lockedGrades,
+  ]);
 
   const feasibilityMessage =
     targetRes.feasibility === "already_achieved"
@@ -184,7 +179,9 @@ export function TargetPlannerPanel({
                 const isManual = v === "manual";
                 if (isManual) {
                   setOverrideCurrentGpa(completedMetrics.cumulativeGpa ?? 3.25);
-                  setOverrideCompletedCredits(completedMetrics.totalGpaBearingCredits || 60);
+                  setOverrideCompletedCredits(
+                    completedMetrics.totalGpaBearingCredits || 60
+                  );
                   setOverrideTargetGpa(profile.targets[0]?.targetGpa ?? 3.5);
                   setManualRemaining(remainingGradCredits || 24);
                 }
@@ -228,7 +225,9 @@ export function TargetPlannerPanel({
                 max={200}
                 step={1}
                 value={futureCredits}
-                onChange={(e) => setFutureCredits(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) =>
+                  setFutureCredits(Math.max(0, Number(e.target.value) || 0))
+                }
               />
             </label>
             <label className={styles.stackCol} style={{ gap: 4 }}>
@@ -304,7 +303,9 @@ export function TargetPlannerPanel({
                 step={1}
                 disabled={!manualOverride}
                 value={effectiveRemaining}
-                onChange={(e) => setManualRemaining(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) =>
+                  setManualRemaining(Math.max(0, Number(e.target.value) || 0))
+                }
               />
             </label>
             <label className={styles.stackCol} style={{ gap: 4 }}>
@@ -314,7 +315,9 @@ export function TargetPlannerPanel({
                 max={30}
                 step={1}
                 value={creditsPerSem}
-                onChange={(e) => setCreditsPerSem(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) =>
+                  setCreditsPerSem(Math.max(1, Number(e.target.value) || 1))
+                }
               />
             </label>
           </div>
@@ -327,7 +330,8 @@ export function TargetPlannerPanel({
                 data-reached={step.reachesTarget ? "true" : undefined}
               >
                 <span className={styles.kicker}>
-                  {c.roadmapStep.replace("{idx}", String(step.index))} · {step.credits} SKS
+                  {c.roadmapStep.replace("{idx}", String(step.index))} · {step.credits}{" "}
+                  SKS
                 </span>
                 <strong className={styles.heroMetaVal}>
                   IPK {formatGpa(step.projectedCumulativeGpa, locale, 2)}
@@ -388,11 +392,7 @@ export function TargetPlannerPanel({
           <Alert
             variant="info"
             action={
-              <ActionButton
-                size="sm"
-                variant="primary"
-                onClick={onAddPlannedWithCourses}
-              >
+              <ActionButton size="sm" variant="primary" onClick={onAddPlannedWithCourses}>
                 <Plus size={14} /> {c.combAddPlanned}
               </ActionButton>
             }
@@ -407,7 +407,9 @@ export function TargetPlannerPanel({
             <div className={styles.comboGrades}>
               {activeSem.courses.map((crs) => (
                 <div key={crs.id} className={styles.comboChip}>
-                  <span>{crs.name || crs.code || "Course"} ({crs.credits})</span>
+                  <span>
+                    {crs.name || crs.code || "Course"} ({crs.credits})
+                  </span>
                   <CustomSelect
                     variant="compact"
                     ariaLabel={crs.name || crs.code || "Grade"}

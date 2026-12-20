@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("hex-viewer");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["hexViewer","notFound"]}>
+    <I18nNamespaces namespaces={["hexViewer", "notFound"]}>
       <ToolStructuredData slug="hex-viewer" />
       <HexViewerWorkspace />
       <ToolContext slug="hex-viewer" />

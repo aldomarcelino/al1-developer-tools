@@ -10,7 +10,7 @@ export const generateMetadata = localizedToolMetadata("linkedin-carousel-maker")
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["home","linkedinCarousel"]}>
+    <I18nNamespaces namespaces={["home", "linkedinCarousel"]}>
       <ToolStructuredData slug="linkedin-carousel-maker" />
       <CarouselWorkspace />
       <ToolContext slug="linkedin-carousel-maker" />

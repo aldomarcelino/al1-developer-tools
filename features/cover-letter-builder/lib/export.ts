@@ -132,7 +132,13 @@ export async function exportToPdfBytes(doc: CoverLetterDocument): Promise<Uint8A
   const surface = hexToRgb(BRAND_COLORS.surface);
 
   let page = pdf.addPage(pageDims);
-  page.drawRectangle({ x: 0, y: 0, width: pageDims[0], height: pageDims[1], color: surface });
+  page.drawRectangle({
+    x: 0,
+    y: 0,
+    width: pageDims[0],
+    height: pageDims[1],
+    color: surface,
+  });
   let y = pageDims[1] - marginPt;
 
   const fontSize = doc.styling.fontSizePt;
@@ -141,7 +147,13 @@ export async function exportToPdfBytes(doc: CoverLetterDocument): Promise<Uint8A
   const ensureSpace = (needed: number) => {
     if (y - needed < marginPt) {
       page = pdf.addPage(pageDims);
-      page.drawRectangle({ x: 0, y: 0, width: pageDims[0], height: pageDims[1], color: surface });
+      page.drawRectangle({
+        x: 0,
+        y: 0,
+        width: pageDims[0],
+        height: pageDims[1],
+        color: surface,
+      });
       y = pageDims[1] - marginPt;
     }
   };
@@ -171,10 +183,7 @@ export async function exportToPdfBytes(doc: CoverLetterDocument): Promise<Uint8A
     for (const line of lines) {
       ensureSpace(lineHeightPt);
       const textWidth = font.widthOfTextAtSize(line, size);
-      const x =
-        align === "center"
-          ? marginPt + (contentWidth - textWidth) / 2
-          : marginPt;
+      const x = align === "center" ? marginPt + (contentWidth - textWidth) / 2 : marginPt;
       page.drawText(line, { x, y, size, font, color });
       y -= size * doc.styling.lineHeight;
     }
@@ -221,7 +230,12 @@ export async function exportToPdfBytes(doc: CoverLetterDocument): Promise<Uint8A
   y -= 18;
 
   // Date & Recipient
-  drawWrapped(formatDocumentDate(doc.language, doc.styling.dateFormat), fontRegular, fontSize, muted);
+  drawWrapped(
+    formatDocumentDate(doc.language, doc.styling.dateFormat),
+    fontRegular,
+    fontSize,
+    muted
+  );
   y -= 8;
 
   if (doc.job.hiringManagerName.trim()) {
@@ -263,9 +277,7 @@ export async function exportToPdfBytes(doc: CoverLetterDocument): Promise<Uint8A
 export async function exportToDocxBlob(doc: CoverLetterDocument): Promise<Blob> {
   const { AlignmentType, Document, Packer, Paragraph, TextRun } = await import("docx");
   const align =
-    doc.styling.headerAlign === "center"
-      ? AlignmentType.CENTER
-      : AlignmentType.LEFT;
+    doc.styling.headerAlign === "center" ? AlignmentType.CENTER : AlignmentType.LEFT;
   const sizeHalfPt = Math.round(doc.styling.fontSizePt * 2);
   const marginTwips = Math.round(doc.styling.marginMm * 56.6929);
 
@@ -340,7 +352,9 @@ export async function exportToDocxBlob(doc: CoverLetterDocument): Promise<Blob> 
   children.push(
     new Paragraph({
       spacing: { after: 180 },
-      children: [new TextRun({ text: doc.greeting.trim(), bold: true, size: sizeHalfPt })],
+      children: [
+        new TextRun({ text: doc.greeting.trim(), bold: true, size: sizeHalfPt }),
+      ],
     })
   );
 
@@ -365,7 +379,11 @@ export async function exportToDocxBlob(doc: CoverLetterDocument): Promise<Blob> 
     children.push(
       new Paragraph({
         children: [
-          new TextRun({ text: doc.applicant.fullName.trim(), bold: true, size: sizeHalfPt }),
+          new TextRun({
+            text: doc.applicant.fullName.trim(),
+            bold: true,
+            size: sizeHalfPt,
+          }),
         ],
       })
     );

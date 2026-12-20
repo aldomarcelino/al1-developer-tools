@@ -254,9 +254,7 @@ export function ImageExportSettings({
                   onClick={() => setLockAspectRatio(!lockAspectRatio)}
                   aria-pressed={lockAspectRatio}
                   aria-label={c.lockAspect}
-                  title={
-                    lockAspectRatio ? c.aspectLocked : c.aspectUnlocked
-                  }
+                  title={lockAspectRatio ? c.aspectLocked : c.aspectUnlocked}
                 >
                   {lockAspectRatio ? <Lock size={13} /> : <Unlock size={13} />}
                 </button>
@@ -264,9 +262,7 @@ export function ImageExportSettings({
             )}
             {scaleMode === "custom" ? (
               <p className="compressor-control-help">
-                {lockAspectRatio
-                  ? c.fitBoundsHelp
-                  : c.exactDimsHelp}
+                {lockAspectRatio ? c.fitBoundsHelp : c.exactDimsHelp}
               </p>
             ) : null}
           </div>
@@ -290,7 +286,9 @@ export function ImageExportSettings({
                   aria-hidden="true"
                 />
                 <div className="compressor-size-stat">
-                  <span>{c.result} · {result.format.split("/")[1].toUpperCase()}</span>
+                  <span>
+                    {c.result} · {result.format.split("/")[1].toUpperCase()}
+                  </span>
                   <strong
                     className={`compressor-result-value ${sizeDifference > 0 ? "is-reduced" : sizeDifference < 0 ? "is-increased" : ""}`}
                   >
@@ -318,9 +316,7 @@ export function ImageExportSettings({
                 </div>
               </>
             ) : (
-              <span>
-                {error ? c.adjustHint : c.preparing}
-              </span>
+              <span>{error ? c.adjustHint : c.preparing}</span>
             )}
           </div>
           <ActionButton

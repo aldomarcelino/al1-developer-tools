@@ -35,7 +35,9 @@ export function FloatingPanel({
       {title !== undefined || headerActions ? (
         <div className={styles.header}>
           {title !== undefined ? <span className={styles.title}>{title}</span> : null}
-          {headerActions ? <div className={styles.headerActions}>{headerActions}</div> : null}
+          {headerActions ? (
+            <div className={styles.headerActions}>{headerActions}</div>
+          ) : null}
         </div>
       ) : null}
       <div className={[styles.body, bodyClassName].filter(Boolean).join(" ")}>

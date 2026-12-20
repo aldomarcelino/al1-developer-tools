@@ -21,7 +21,11 @@ export function useWorkspaceFullscreen() {
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
-      if (event.target instanceof Element && event.target.closest('dialog, [role="dialog"]')) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('dialog, [role="dialog"]')
+      )
+        return;
       event.preventDefault();
       setExpanded(false);
     };

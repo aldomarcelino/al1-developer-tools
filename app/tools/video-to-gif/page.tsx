@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-to-gif");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-to-gif" />
       <VideoStudioWorkspace initialMode="gif" handoffTarget="video-to-gif" />
       <ToolContext slug="video-to-gif" />

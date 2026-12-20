@@ -20,11 +20,7 @@ export function loadResearchWorkspace(): ResearchWorkspaceData | null {
     const raw = localStorage.getItem(META_LS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ResearchWorkspaceData;
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      !Array.isArray(parsed.projects)
-    ) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.projects)) {
       return null;
     }
     if (parsed.projects.length > 0) return parsed;
@@ -62,10 +58,7 @@ function openPdfDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function savePdfAttachment(
-  referenceId: string,
-  file: Blob
-): Promise<void> {
+export async function savePdfAttachment(referenceId: string, file: Blob): Promise<void> {
   const db = await openPdfDb();
   try {
     await new Promise<void>((resolve, reject) => {

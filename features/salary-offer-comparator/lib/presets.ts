@@ -1,8 +1,4 @@
-import type {
-  JobOffer,
-  PriorityCategory,
-  PriorityPresetId,
-} from "./types.ts";
+import type { JobOffer, PriorityCategory, PriorityPresetId } from "./types.ts";
 
 export const BENEFIT_KEYS = [
   "healthInsurance",
@@ -24,7 +20,10 @@ export const BENEFIT_KEYS = [
 
 export type BenefitKey = (typeof BENEFIT_KEYS)[number];
 
-export function createDefaultBenefits(): Record<string, { status: "unknown"; estimatedAnnualValue: null }> {
+export function createDefaultBenefits(): Record<
+  string,
+  { status: "unknown"; estimatedAnnualValue: null }
+> {
   const map: Record<string, { status: "unknown"; estimatedAnnualValue: null }> = {};
   for (const key of BENEFIT_KEYS) {
     map[key] = { status: "unknown", estimatedAnnualValue: null };
@@ -34,15 +33,39 @@ export function createDefaultBenefits(): Record<string, { status: "unknown"; est
 
 export function createDefaultPriorities(): PriorityCategory[] {
   return [
-    { id: "compensation", labelKey: "prioCompensation", weight: 8, enabled: true, autoCalculated: "compensation" },
-    { id: "work-life", labelKey: "prioWorkLife", weight: 8, enabled: true, autoCalculated: "work-life" },
+    {
+      id: "compensation",
+      labelKey: "prioCompensation",
+      weight: 8,
+      enabled: true,
+      autoCalculated: "compensation",
+    },
+    {
+      id: "work-life",
+      labelKey: "prioWorkLife",
+      weight: 8,
+      enabled: true,
+      autoCalculated: "work-life",
+    },
     { id: "career-growth", labelKey: "prioCareerGrowth", weight: 7, enabled: true },
     { id: "job-stability", labelKey: "prioJobStability", weight: 6, enabled: true },
-    { id: "benefits", labelKey: "prioBenefits", weight: 6, enabled: true, autoCalculated: "benefits" },
+    {
+      id: "benefits",
+      labelKey: "prioBenefits",
+      weight: 6,
+      enabled: true,
+      autoCalculated: "benefits",
+    },
     { id: "flexibility", labelKey: "prioFlexibility", weight: 7, enabled: true },
     { id: "culture", labelKey: "prioCulture", weight: 6, enabled: true },
     { id: "learning", labelKey: "prioLearning", weight: 6, enabled: true },
-    { id: "commute", labelKey: "prioCommute", weight: 7, enabled: true, autoCalculated: "commute" },
+    {
+      id: "commute",
+      labelKey: "prioCommute",
+      weight: 7,
+      enabled: true,
+      autoCalculated: "commute",
+    },
     { id: "interest", labelKey: "prioInterest", weight: 6, enabled: true },
   ];
 }
@@ -122,7 +145,11 @@ export const PRIORITY_PRESET_WEIGHTS: Record<PriorityPresetId, Record<string, nu
   },
 };
 
-export function createBlankOffer(id: string, companyName: string, currency: JobOffer["currency"] = "IDR"): JobOffer {
+export function createBlankOffer(
+  id: string,
+  companyName: string,
+  currency: JobOffer["currency"] = "IDR"
+): JobOffer {
   return {
     id,
     companyName,
@@ -191,9 +218,15 @@ export function createIndonesianExampleOffers(): JobOffer[] {
   offerA.quickMonthlyExpenses = 2_500_000;
   offerA.commuteMinutesPerDay = 90;
   offerA.workingHoursPerWeek = 42;
-  offerA.benefits.healthInsurance = { status: "available", estimatedAnnualValue: 6_000_000 };
+  offerA.benefits.healthInsurance = {
+    status: "available",
+    estimatedAnnualValue: 6_000_000,
+  };
   offerA.benefits.remoteFlexibility = { status: "unavailable", estimatedAnnualValue: 0 };
-  offerA.benefits.learningBudget = { status: "available", estimatedAnnualValue: 3_000_000 };
+  offerA.benefits.learningBudget = {
+    status: "available",
+    estimatedAnnualValue: 3_000_000,
+  };
   offerA.priorityRatings = {
     "career-growth": 8,
     "job-stability": 8,
@@ -218,9 +251,15 @@ export function createIndonesianExampleOffers(): JobOffer[] {
   offerB.quickMonthlyExpenses = 300_000;
   offerB.commuteMinutesPerDay = 0;
   offerB.workingHoursPerWeek = 40;
-  offerB.benefits.healthInsurance = { status: "available", estimatedAnnualValue: 4_500_000 };
+  offerB.benefits.healthInsurance = {
+    status: "available",
+    estimatedAnnualValue: 4_500_000,
+  };
   offerB.benefits.remoteFlexibility = { status: "available", estimatedAnnualValue: 0 };
-  offerB.benefits.learningBudget = { status: "available", estimatedAnnualValue: 5_000_000 };
+  offerB.benefits.learningBudget = {
+    status: "available",
+    estimatedAnnualValue: 5_000_000,
+  };
   offerB.priorityRatings = {
     "career-growth": 8,
     "job-stability": 7,

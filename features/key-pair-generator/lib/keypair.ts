@@ -1,4 +1,5 @@
-export type KeyAlgorithmOption = "ed25519" | "ecdsa-p256" | "ecdsa-p384" | "rsa-2048" | "rsa-4096";
+export type KeyAlgorithmOption =
+  "ed25519" | "ecdsa-p256" | "ecdsa-p384" | "rsa-2048" | "rsa-4096";
 
 export interface GeneratedKeyPair {
   algorithm: KeyAlgorithmOption;
@@ -62,7 +63,10 @@ function concatUint8(arrays: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function buildOpenSshPublicBlob(algorithm: KeyAlgorithmOption, jwk: JsonWebKey): { type: string; blob: Uint8Array } | null {
+function buildOpenSshPublicBlob(
+  algorithm: KeyAlgorithmOption,
+  jwk: JsonWebKey
+): { type: string; blob: Uint8Array } | null {
   if (algorithm === "ed25519" && jwk.x) {
     const keyBytes = base64UrlToBytes(jwk.x);
     return {
@@ -75,7 +79,11 @@ function buildOpenSshPublicBlob(algorithm: KeyAlgorithmOption, jwk: JsonWebKey):
     const n = base64UrlToBytes(jwk.n);
     return {
       type: "ssh-rsa",
-      blob: concatUint8([encodeSshString("ssh-rsa"), encodeSshMpint(e), encodeSshMpint(n)]),
+      blob: concatUint8([
+        encodeSshString("ssh-rsa"),
+        encodeSshMpint(e),
+        encodeSshMpint(n),
+      ]),
     };
   }
   if ((algorithm === "ecdsa-p256" || algorithm === "ecdsa-p384") && jwk.x && jwk.y) {
@@ -86,7 +94,11 @@ function buildOpenSshPublicBlob(algorithm: KeyAlgorithmOption, jwk: JsonWebKey):
     const q = new Uint8Array([0x04, ...x, ...y]);
     return {
       type: keyType,
-      blob: concatUint8([encodeSshString(keyType), encodeSshString(curve), encodeSshString(q)]),
+      blob: concatUint8([
+        encodeSshString(keyType),
+        encodeSshString(curve),
+        encodeSshString(q),
+      ]),
     };
   }
   return null;
@@ -103,7 +115,10 @@ export async function generateCryptoKeyPair(
 
   let pair: CryptoKeyPair;
   if (algorithm === "ed25519") {
-    pair = (await subtle.generateKey("Ed25519", true, ["sign", "verify"])) as CryptoKeyPair;
+    pair = (await subtle.generateKey("Ed25519", true, [
+      "sign",
+      "verify",
+    ])) as CryptoKeyPair;
   } else if (algorithm === "ecdsa-p256" || algorithm === "ecdsa-p384") {
     pair = await subtle.generateKey(
       { name: "ECDSA", namedCurve: algorithm === "ecdsa-p256" ? "P-256" : "P-384" },
@@ -132,7 +147,9 @@ export async function generateCryptoKeyPair(
 
   const ssh = buildOpenSshPublicBlob(algorithm, pubJwk);
   const cleanComment = comment.trim().replace(/\s+/g, "-") || "ramupod-key";
-  const openSshPublic = ssh ? `${ssh.type} ${bytesToBase64(ssh.blob)} ${cleanComment}` : "";
+  const openSshPublic = ssh
+    ? `${ssh.type} ${bytesToBase64(ssh.blob)} ${cleanComment}`
+    : "";
 
   const fpTarget = ssh ? ssh.blob : new Uint8Array(spki);
   const digest = await subtle.digest("SHA-256", fpTarget.slice().buffer);

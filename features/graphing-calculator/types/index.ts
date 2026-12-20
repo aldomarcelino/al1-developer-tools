@@ -33,12 +33,7 @@ export interface ParsedExpressionInfo {
   /** Error message if invalid */
   error?: string;
   errorCode?:
-    | "syntax"
-    | "parentheses"
-    | "unsupported"
-    | "circular"
-    | "complexity"
-    | "empty";
+    "syntax" | "parentheses" | "unsupported" | "circular" | "complexity" | "empty";
 }
 
 export interface ParameterSlider {
@@ -84,18 +79,10 @@ export interface GraphMarker {
 }
 
 export type AlgebraOperation =
-  | "simplify"
-  | "expand"
-  | "factor"
-  | "solve"
-  | "substitute"
-  | "evaluate";
+  "simplify" | "expand" | "factor" | "solve" | "substitute" | "evaluate";
 
 export type CalculusOperation =
-  | "derivative"
-  | "integral-definite"
-  | "integral-indefinite"
-  | "limit";
+  "derivative" | "integral-definite" | "integral-indefinite" | "limit";
 
 export type VerificationStatus = "correct" | "incorrect" | "inconclusive";
 
@@ -137,7 +124,17 @@ export interface VerificationResult {
 export interface FunctionAnalysisResult {
   exprId: string;
   label: string;
-  functionType: "linear" | "quadratic" | "polynomial" | "rational" | "trigonometric" | "exponential" | "logarithmic" | "radical" | "absolute" | "general";
+  functionType:
+    | "linear"
+    | "quadratic"
+    | "polynomial"
+    | "rational"
+    | "trigonometric"
+    | "exponential"
+    | "logarithmic"
+    | "radical"
+    | "absolute"
+    | "general";
   roots: { x: number; exact: boolean }[];
   yIntercept: number | null;
   extrema: { x: number; y: number; kind: "min" | "max"; exact: boolean }[];

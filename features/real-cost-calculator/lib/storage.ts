@@ -83,16 +83,15 @@ export function parseRealCostBackupJson(jsonText: string): {
         ? (parsed as { scenarios: unknown[] }).scenarios
         : [parsed];
 
-    const valid = list.filter(
-      (item): item is CostScenario =>
-        Boolean(
-          item &&
-            typeof item === "object" &&
-            "id" in item &&
-            "name" in item &&
-            "purchasePrice" in item &&
-            "durationMonths" in item
-        )
+    const valid = list.filter((item): item is CostScenario =>
+      Boolean(
+        item &&
+        typeof item === "object" &&
+        "id" in item &&
+        "name" in item &&
+        "purchasePrice" in item &&
+        "durationMonths" in item
+      )
     );
 
     if (valid.length === 0) {

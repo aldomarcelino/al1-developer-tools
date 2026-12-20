@@ -61,7 +61,7 @@ export function InsightsNegotiationSection({
 
   const desiredMonthlyReal =
     goalMode === "match"
-      ? refMetrics?.realMonthlyIncome ?? 0
+      ? (refMetrics?.realMonthlyIncome ?? 0)
       : goalMode === "pct"
         ? (refMetrics?.realMonthlyIncome ?? 0) * (1 + desiredPctIncrease / 100)
         : customMonthlyTarget;
@@ -184,7 +184,9 @@ export function InsightsNegotiationSection({
                 min={0}
                 label={copy.desiredMonthlyReal}
                 value={customMonthlyTarget || ""}
-                onChange={(e) => setCustomMonthlyTarget(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) =>
+                  setCustomMonthlyTarget(Math.max(0, Number(e.target.value) || 0))
+                }
               />
             ) : (
               <div />
@@ -192,14 +194,30 @@ export function InsightsNegotiationSection({
           </div>
 
           {negResult && (
-            <div style={{ display: "grid", gap: "8px", padding: "14px", borderRadius: "14px", background: "var(--surface-inset)", border: "1px solid var(--border)" }}>
-              <div className={local.metricLine} style={{ borderTop: "none", paddingTop: 0 }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "8px",
+                padding: "14px",
+                borderRadius: "14px",
+                background: "var(--surface-inset)",
+                border: "1px solid var(--border)",
+              }}
+            >
+              <div
+                className={local.metricLine}
+                style={{ borderTop: "none", paddingTop: 0 }}
+              >
                 <span>{copy.targetMonthlyRealLabel}</span>
-                <strong className={local.inputMono}>{fmt(negResult.targetMonthlyReal)}</strong>
+                <strong className={local.inputMono}>
+                  {fmt(negResult.targetMonthlyReal)}
+                </strong>
               </div>
               <div className={local.metricLine}>
                 <span>{copy.requiredAnnualTakeHome}</span>
-                <strong className={local.inputMono}>{fmt(negResult.requiredAnnualTakeHome)}</strong>
+                <strong className={local.inputMono}>
+                  {fmt(negResult.requiredAnnualTakeHome)}
+                </strong>
               </div>
               <div className={local.metricLine}>
                 <span>{copy.requiredGrossMonthly}</span>
@@ -278,39 +296,58 @@ export function InsightsNegotiationSection({
 
           <div className={local.fieldGrid}>
             <label className={local.field}>
-              <span>{copy.simSalaryRaise} ({simState.salaryRaisePct}%)</span>
+              <span>
+                {copy.simSalaryRaise} ({simState.salaryRaisePct}%)
+              </span>
               <RangeInput
                 min={-20}
                 max={50}
                 value={simState.salaryRaisePct}
-                onChange={(e) => setSimState((s) => ({ ...s, salaryRaisePct: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setSimState((s) => ({ ...s, salaryRaisePct: Number(e.target.value) }))
+                }
               />
             </label>
             <label className={local.field}>
-              <span>{copy.simOfficeDays} ({simState.officeDaysPerWeek})</span>
+              <span>
+                {copy.simOfficeDays} ({simState.officeDaysPerWeek})
+              </span>
               <RangeInput
                 min={0}
                 max={7}
                 value={simState.officeDaysPerWeek}
-                onChange={(e) => setSimState((s) => ({ ...s, officeDaysPerWeek: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setSimState((s) => ({
+                    ...s,
+                    officeDaysPerWeek: Number(e.target.value),
+                  }))
+                }
               />
             </label>
             <label className={local.field}>
-              <span>{copy.simAnnualGrowth} ({simState.annualGrowthPct}%)</span>
+              <span>
+                {copy.simAnnualGrowth} ({simState.annualGrowthPct}%)
+              </span>
               <RangeInput
                 min={0}
                 max={20}
                 value={simState.annualGrowthPct}
-                onChange={(e) => setSimState((s) => ({ ...s, annualGrowthPct: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setSimState((s) => ({ ...s, annualGrowthPct: Number(e.target.value) }))
+                }
               />
             </label>
             <label className={local.field}>
-              <span>{copy.simInflation} ({simState.inflationPct}%)</span>
+              <span>
+                {copy.simInflation} ({simState.inflationPct}%)
+              </span>
               <RangeInput
                 min={0}
                 max={15}
                 value={simState.inflationPct}
-                onChange={(e) => setSimState((s) => ({ ...s, inflationPct: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setSimState((s) => ({ ...s, inflationPct: Number(e.target.value) }))
+                }
               />
             </label>
           </div>
@@ -320,7 +357,9 @@ export function InsightsNegotiationSection({
               size="sm"
               ariaLabel={copy.simulatorTitle}
               value={String(simState.years)}
-              onChange={(val) => setSimState((s) => ({ ...s, years: Number(val) as 1 | 3 | 5 }))}
+              onChange={(val) =>
+                setSimState((s) => ({ ...s, years: Number(val) as 1 | 3 | 5 }))
+              }
               options={([1, 3, 5] as const).map((yr) => ({
                 value: String(yr),
                 label: `${yr} ${copy.yearsUnit}`,
@@ -329,18 +368,40 @@ export function InsightsNegotiationSection({
           </div>
 
           {simProjection && (
-            <div style={{ display: "grid", gap: "8px", padding: "14px", borderRadius: "14px", background: "var(--surface-inset)", border: "1px solid var(--border)" }}>
-              <div className={local.metricLine} style={{ borderTop: "none", paddingTop: 0 }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "8px",
+                padding: "14px",
+                borderRadius: "14px",
+                background: "var(--surface-inset)",
+                border: "1px solid var(--border)",
+              }}
+            >
+              <div
+                className={local.metricLine}
+                style={{ borderTop: "none", paddingTop: 0 }}
+              >
                 <span>{copy.simMonthlyReal}</span>
-                <strong className={local.inputMono}>{fmt(simProjection.simulatedMonthlyReal)}</strong>
+                <strong className={local.inputMono}>
+                  {fmt(simProjection.simulatedMonthlyReal)}
+                </strong>
               </div>
               <div className={local.metricLine}>
-                <span>{copy.simNominalCumulative} ({simProjection.years}y)</span>
-                <strong className={local.inputMono}>{fmt(simProjection.nominalCumulativeReal)}</strong>
+                <span>
+                  {copy.simNominalCumulative} ({simProjection.years}y)
+                </span>
+                <strong className={local.inputMono}>
+                  {fmt(simProjection.nominalCumulativeReal)}
+                </strong>
               </div>
               <div className={local.metricLine}>
-                <span>{copy.simInflationAdjusted} ({simProjection.years}y)</span>
-                <strong className={local.inputMono}>{fmt(simProjection.inflationAdjustedCumulativeReal)}</strong>
+                <span>
+                  {copy.simInflationAdjusted} ({simProjection.years}y)
+                </span>
+                <strong className={local.inputMono}>
+                  {fmt(simProjection.inflationAdjustedCumulativeReal)}
+                </strong>
               </div>
             </div>
           )}
@@ -361,13 +422,28 @@ export function InsightsNegotiationSection({
             return (
               <div
                 key={offer.id}
-                style={{ padding: "14px", borderRadius: "14px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "10px" }}
+                style={{
+                  padding: "14px",
+                  borderRadius: "14px",
+                  border: "1px solid var(--border)",
+                  background: "var(--surface-inset)",
+                  display: "grid",
+                  gap: "10px",
+                }}
               >
                 <strong style={{ fontSize: "13px" }}>
                   {offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}
                 </strong>
                 {flags.length === 0 ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "var(--success)" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "12px",
+                      color: "var(--success)",
+                    }}
+                  >
                     <CheckCircle2 size={15} />
                     <span>{copy.noRedFlags}</span>
                   </div>
@@ -378,7 +454,15 @@ export function InsightsNegotiationSection({
                     return (
                       <label
                         key={flag.id}
-                        style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "12px", cursor: "pointer", textDecoration: checked ? "line-through" : "none", opacity: checked ? 0.65 : 1 }}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "8px",
+                          fontSize: "12px",
+                          cursor: "pointer",
+                          textDecoration: checked ? "line-through" : "none",
+                          opacity: checked ? 0.65 : 1,
+                        }}
                       >
                         <Checkbox
                           checked={checked}

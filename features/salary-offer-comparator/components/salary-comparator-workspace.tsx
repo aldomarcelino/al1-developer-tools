@@ -135,7 +135,11 @@ export function SalaryComparatorWorkspace() {
   );
 
   const startCurrentVsNew = () => {
-    const cur = createBlankOffer("offer-current", copy.currentJobDefault, defaultCurrency);
+    const cur = createBlankOffer(
+      "offer-current",
+      copy.currentJobDefault,
+      defaultCurrency
+    );
     const next = createBlankOffer("offer-new", copy.newOfferDefault, defaultCurrency);
     setMode("current-vs-new");
     setComparisonCurrency(defaultCurrency);
@@ -400,7 +404,12 @@ export function SalaryComparatorWorkspace() {
                 />
               </div>
 
-              <ActionButton type="button" size="sm" variant="secondary" onClick={startExample}>
+              <ActionButton
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={startExample}
+              >
                 <BriefcaseBusiness size={13} />
                 {copy.btnTryExample}
               </ActionButton>
@@ -492,7 +501,9 @@ export function SalaryComparatorWorkspace() {
                   }
                   inputDepth={inputDepth}
                   onChange={(updated) =>
-                    setOffers((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+                    setOffers((prev) =>
+                      prev.map((o) => (o.id === updated.id ? updated : o))
+                    )
                   }
                   onSetBaseline={() => setBaselineOfferId(offer.id)}
                   onDuplicate={() => {
@@ -533,7 +544,11 @@ export function SalaryComparatorWorkspace() {
                     const letter = String.fromCharCode(65 + offers.length);
                     setOffers((prev) => [
                       ...prev,
-                      createBlankOffer(`offer-${Date.now()}`, `${copy.offerLabel} ${letter}`, comparisonCurrency),
+                      createBlankOffer(
+                        `offer-${Date.now()}`,
+                        `${copy.offerLabel} ${letter}`,
+                        comparisonCurrency
+                      ),
                     ]);
                   }}
                 >
@@ -646,12 +661,22 @@ export function SalaryComparatorWorkspace() {
                   onChange={(e) => setSessionName(e.target.value)}
                 />
               </div>
-              <ActionButton type="button" size="sm" variant="secondary" onClick={handleSaveSession}>
+              <ActionButton
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={handleSaveSession}
+              >
                 <Save size={13} />
                 {copy.saveLocalBtn}
               </ActionButton>
               {sessions.length > 0 && (
-                <ActionButton type="button" size="sm" variant="danger" onClick={handleClearAllSaved}>
+                <ActionButton
+                  type="button"
+                  size="sm"
+                  variant="danger"
+                  onClick={handleClearAllSaved}
+                >
                   <Trash2 size={13} />
                   {copy.clearSavedBtn}
                 </ActionButton>
@@ -663,7 +688,11 @@ export function SalaryComparatorWorkspace() {
         </div>
       )}
 
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void loadComparison(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void loadComparison(file)}
+      />
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
   );

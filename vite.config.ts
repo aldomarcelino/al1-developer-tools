@@ -29,13 +29,15 @@ export default defineConfig(({ mode }) => {
         process.env.GA_MEASUREMENT_ID ?? env.GA_MEASUREMENT_ID ?? ""
       ),
       "process.env.TRAKTEER_SUPPORT_URL":
-        JSON.stringify(process.env.TRAKTEER_SUPPORT_URL ?? env.TRAKTEER_SUPPORT_URL) ?? "undefined",
+        JSON.stringify(process.env.TRAKTEER_SUPPORT_URL ?? env.TRAKTEER_SUPPORT_URL) ??
+        "undefined",
       "process.env.SUPPORT_BUY_ME_A_COFFEE_URL":
         JSON.stringify(
           process.env.SUPPORT_BUY_ME_A_COFFEE_URL ?? env.SUPPORT_BUY_ME_A_COFFEE_URL
         ) ?? "undefined",
       "process.env.SUPPORT_QRIS_IMAGE":
-        JSON.stringify(process.env.SUPPORT_QRIS_IMAGE ?? env.SUPPORT_QRIS_IMAGE) ?? "undefined",
+        JSON.stringify(process.env.SUPPORT_QRIS_IMAGE ?? env.SUPPORT_QRIS_IMAGE) ??
+        "undefined",
       "process.env.SUPPORT_QRIS_MERCHANT_NAME": JSON.stringify(
         process.env.SUPPORT_QRIS_MERCHANT_NAME ?? env.SUPPORT_QRIS_MERCHANT_NAME ?? ""
       ),

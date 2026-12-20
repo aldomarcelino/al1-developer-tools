@@ -547,13 +547,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : (
             <div ref={brandRef} className="brand header-brand">
               <RamupodLogo />
-              <Link
-                href="/"
-                className="brand-wordmark"
-                aria-label={`Ramupod · ${t.nav.home}`}
-              >
-                {brand.wordmark}
-              </Link>
+              {path === "/" && (
+                <Link
+                  href="/"
+                  className="brand-wordmark"
+                  aria-label={`Ramupod · ${t.nav.home}`}
+                >
+                  {brand.wordmark}
+                </Link>
+              )}
             </div>
           )}
 
@@ -595,6 +597,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="nav-link-label">{t.nav.tools}</span>{" "}
                 <ChevronDown size={15} />
               </button>
+              <Link
+                href="/about"
+                aria-current={path === "/about" ? "page" : undefined}
+                onClick={closeMenu}
+                onMouseEnter={handleOtherNavHover}
+              >
+                <span className="nav-link-label">{t.nav.about}</span>
+              </Link>
               {extraNavItems.map((item) => (
                 <Link
                   key={item.id}
@@ -786,6 +796,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mobile-nav-links">
             <Link href="/" onClick={closeMenu}>
               <span className="nav-link-label">{t.nav.home}</span>
+            </Link>
+            <Link
+              href="/about"
+              onClick={closeMenu}
+              aria-current={path === "/about" ? "page" : undefined}
+            >
+              <span className="nav-link-label">{t.nav.about}</span>
             </Link>
             {quickAccessLabel && (
               <Link

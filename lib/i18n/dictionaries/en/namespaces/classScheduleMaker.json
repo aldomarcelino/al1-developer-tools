@@ -10,15 +10,7 @@
       "Friday",
       "Saturday"
     ],
-    "short": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ]
+    "short": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   },
   "workspace": {
     "tabsAria": "Primary workspace",

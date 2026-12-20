@@ -30,11 +30,17 @@ export async function exportPageAsImageBlob(
   const page = doc.pages[pageIndex];
   if (!page) throw new Error("Page not found");
 
-  const effectiveConfig = doc.useCustomConfig && doc.customConfig ? doc.customConfig : config;
-  const rendered = renderWatermarkedPage(page.sourceCanvas, effectiveConfig, page.redactions, {
-    rotation: doc.rotation,
-    positionOverride: page.customPosition,
-  });
+  const effectiveConfig =
+    doc.useCustomConfig && doc.customConfig ? doc.customConfig : config;
+  const rendered = renderWatermarkedPage(
+    page.sourceCanvas,
+    effectiveConfig,
+    page.redactions,
+    {
+      rotation: doc.rotation,
+      positionOverride: page.customPosition,
+    }
+  );
 
   try {
     const mime = format === "png" ? "image/png" : "image/jpeg";
@@ -68,7 +74,8 @@ export async function exportDocumentAsFlattenedPdf(
   pdfDoc.setProducer("");
   pdfDoc.setCreator("");
 
-  const effectiveConfig = doc.useCustomConfig && doc.customConfig ? doc.customConfig : config;
+  const effectiveConfig =
+    doc.useCustomConfig && doc.customConfig ? doc.customConfig : config;
   const pageIndices =
     selectedPages && selectedPages.length > 0
       ? selectedPages.filter((idx) => idx >= 0 && idx < doc.pages.length)
@@ -78,10 +85,15 @@ export async function exportDocumentAsFlattenedPdf(
     if (signal?.aborted) throw new Error("CANCELLED");
     const pageIdx = pageIndices[i];
     const page = doc.pages[pageIdx];
-    const rendered = renderWatermarkedPage(page.sourceCanvas, effectiveConfig, page.redactions, {
-      rotation: doc.rotation,
-      positionOverride: page.customPosition,
-    });
+    const rendered = renderWatermarkedPage(
+      page.sourceCanvas,
+      effectiveConfig,
+      page.redactions,
+      {
+        rotation: doc.rotation,
+        positionOverride: page.customPosition,
+      }
+    );
 
     try {
       const jpgBlob = await canvasToBlob(rendered, "image/jpeg", jpegQuality);
@@ -156,7 +168,11 @@ export async function exportAllDocumentsAsZip(
         const bytes = new Uint8Array(await blob.arrayBuffer());
         const suffix = doc.pages.length > 1 ? `-hal-${p + 1}` : "";
         const filename = uniqueName(
-          sanitizeExportFilename(`${doc.name}${suffix}`, `dokumen-${i + 1}${suffix}`, format)
+          sanitizeExportFilename(
+            `${doc.name}${suffix}`,
+            `dokumen-${i + 1}${suffix}`,
+            format
+          )
         );
         entries.push({ name: filename, bytes });
       }

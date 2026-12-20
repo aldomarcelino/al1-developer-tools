@@ -83,7 +83,14 @@ export async function svgToSinglePdfBlob(
 ): Promise<Blob> {
   const [{ PDFDocument }, pngBlob] = await Promise.all([
     import("pdf-lib"),
-    svgToRasterBlob(svg, width, height, "png", 3, transparentBg ? BRAND_COLORS.surface : bgColor),
+    svgToRasterBlob(
+      svg,
+      width,
+      height,
+      "png",
+      3,
+      transparentBg ? BRAND_COLORS.surface : bgColor
+    ),
   ]);
 
   const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());

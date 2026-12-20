@@ -1,4 +1,9 @@
-import type { LayoutSignals, ParsedLine, ParsedResume, ResumeSourceType } from "./types.ts";
+import type {
+  LayoutSignals,
+  ParsedLine,
+  ParsedResume,
+  ResumeSourceType,
+} from "./types.ts";
 
 export const MAX_RESUME_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 const MAX_DOCX_ENTRIES = 200;
@@ -169,7 +174,8 @@ export async function parseDocxArrayBuffer(
         /^word\/(header|footer)\d*\.xml$/.test(e.filename)
     );
     for (const hf of hfEntries) {
-      if (hf.directory || !("getData" in hf) || typeof hf.getData !== "function") continue;
+      if (hf.directory || !("getData" in hf) || typeof hf.getData !== "function")
+        continue;
       if ((hf.uncompressedSize ?? 0) > 512 * 1024) continue;
       const hfXml = await hf.getData(new TextWriter());
       const hfParas = extractParagraphsFromWordXml(hfXml);
@@ -253,7 +259,10 @@ export async function parsePdfArrayBuffer(
       );
 
       // Group items into visual rows by Y coordinate (within 4pt tolerance)
-      const rows: Array<{ y: number; items: Array<{ x: number; text: string; fontSize: number }> }> = [];
+      const rows: Array<{
+        y: number;
+        items: Array<{ x: number; text: string; fontSize: number }>;
+      }> = [];
       for (const it of items) {
         const x = it.transform[4] ?? 0;
         const y = it.transform[5] ?? 0;
@@ -276,11 +285,18 @@ export async function parsePdfArrayBuffer(
         if (row.items.length >= 2) {
           const minX = row.items[0].x;
           const maxX = row.items[row.items.length - 1].x;
-          if (maxX - minX > viewport.width * 0.42 && row.items.some((it, i) => i > 0 && it.x - row.items[i - 1].x > 70)) {
+          if (
+            maxX - minX > viewport.width * 0.42 &&
+            row.items.some((it, i) => i > 0 && it.x - row.items[i - 1].x > 70)
+          ) {
             splitRows++;
           }
         }
-        const lineText = row.items.map((i) => i.text).join(" ").replace(/\s+/g, " ").trim();
+        const lineText = row.items
+          .map((i) => i.text)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
         if (lineText) {
           allLines.push({
             text: lineText,
@@ -298,7 +314,13 @@ export async function parsePdfArrayBuffer(
 
       pageTexts.push(
         rows
-          .map((r) => r.items.map((i) => i.text).join(" ").replace(/\s+/g, " ").trim())
+          .map((r) =>
+            r.items
+              .map((i) => i.text)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim()
+          )
           .filter(Boolean)
           .join("\n")
       );

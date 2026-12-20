@@ -4,12 +4,7 @@ import { renderBarcodeSvg, type BarcodeAppearanceOptions } from "./render.ts";
 import { svgToRasterBlob } from "./export.ts";
 
 export type PaperPresetId =
-  | "a4"
-  | "a5"
-  | "letter"
-  | "thermal-4x6"
-  | "thermal-2x1"
-  | "custom";
+  "a4" | "a5" | "letter" | "thermal-4x6" | "thermal-2x1" | "custom";
 
 export interface PaperPreset {
   id: PaperPresetId;
@@ -22,9 +17,27 @@ export interface PaperPreset {
 export const PAPER_PRESETS: readonly PaperPreset[] = [
   { id: "a4", name: "A4 (210 × 297 mm)", widthMm: 210, heightMm: 297, isThermal: false },
   { id: "a5", name: "A5 (148 × 210 mm)", widthMm: 148, heightMm: 210, isThermal: false },
-  { id: "letter", name: "US Letter (215.9 × 279.4 mm)", widthMm: 215.9, heightMm: 279.4, isThermal: false },
-  { id: "thermal-4x6", name: "Thermal 4×6 in (101.6 × 152.4 mm)", widthMm: 101.6, heightMm: 152.4, isThermal: true },
-  { id: "thermal-2x1", name: "Thermal 2×1 in (50.8 × 25.4 mm)", widthMm: 50.8, heightMm: 25.4, isThermal: true },
+  {
+    id: "letter",
+    name: "US Letter (215.9 × 279.4 mm)",
+    widthMm: 215.9,
+    heightMm: 279.4,
+    isThermal: false,
+  },
+  {
+    id: "thermal-4x6",
+    name: "Thermal 4×6 in (101.6 × 152.4 mm)",
+    widthMm: 101.6,
+    heightMm: 152.4,
+    isThermal: true,
+  },
+  {
+    id: "thermal-2x1",
+    name: "Thermal 2×1 in (50.8 × 25.4 mm)",
+    widthMm: 50.8,
+    heightMm: 25.4,
+    isThermal: true,
+  },
   { id: "custom", name: "Custom Size", widthMm: 210, heightMm: 297, isThermal: false },
 ] as const;
 
@@ -102,14 +115,21 @@ export function computeLabelSheetLayout(config: LabelSheetConfig): LabelSheetMet
   const rows = Math.max(1, Math.min(40, Math.floor(config.rows) || 1));
   const labelsPerPage = cols * rows;
   const totalLabels = Math.max(1, Math.min(2000, Math.floor(config.copies) || 1));
-  const startOffset = Math.max(0, Math.min(labelsPerPage - 1, (Math.floor(config.startPosition) || 1) - 1));
+  const startOffset = Math.max(
+    0,
+    Math.min(labelsPerPage - 1, (Math.floor(config.startPosition) || 1) - 1)
+  );
   const totalSlotsNeeded = startOffset + totalLabels;
   const totalPages = Math.max(1, Math.ceil(totalSlotsNeeded / labelsPerPage));
 
   const usedWidthMm =
-    config.marginLeftMm + cols * config.labelWidthMm + Math.max(0, cols - 1) * config.gapXMm;
+    config.marginLeftMm +
+    cols * config.labelWidthMm +
+    Math.max(0, cols - 1) * config.gapXMm;
   const usedHeightMm =
-    config.marginTopMm + rows * config.labelHeightMm + Math.max(0, rows - 1) * config.gapYMm;
+    config.marginTopMm +
+    rows * config.labelHeightMm +
+    Math.max(0, rows - 1) * config.gapYMm;
 
   const overflowWarnings: string[] = [];
   if (usedWidthMm > config.paperWidthMm + 0.05) {
@@ -123,7 +143,9 @@ export function computeLabelSheetLayout(config: LabelSheetConfig): LabelSheetMet
     );
   }
   if (config.labelWidthMm < 20 || config.labelHeightMm < 12) {
-    overflowWarnings.push("Label size is very small; verify scanner readability after printing.");
+    overflowWarnings.push(
+      "Label size is very small; verify scanner readability after printing."
+    );
   }
 
   const cells: LabelCellPosition[] = [];
@@ -240,7 +262,8 @@ export async function exportLabelSheetPdf(params: {
       const textWidth = font.widthOfTextAtSize(truncated, size);
       let tx = xPt + padPt;
       if (config.align === "center") tx = xPt + Math.max(padPt, (wPt - textWidth) / 2);
-      else if (config.align === "right") tx = xPt + Math.max(padPt, wPt - padPt - textWidth);
+      else if (config.align === "right")
+        tx = xPt + Math.max(padPt, wPt - padPt - textWidth);
 
       cursorTopY -= size;
       if (cursorTopY > yBottomPt + padPt) {
@@ -255,7 +278,12 @@ export async function exportLabelSheetPdf(params: {
       }
       const metaLine = [config.sku, config.price].filter(Boolean).join("  |  ");
       if (metaLine) {
-        drawLine(metaLine, Math.min(8.5, Math.max(6, hPt * 0.09)), false, rgb(0.32, 0.32, 0.32));
+        drawLine(
+          metaLine,
+          Math.min(8.5, Math.max(6, hPt * 0.09)),
+          false,
+          rgb(0.32, 0.32, 0.32)
+        );
       }
     }
 
@@ -286,7 +314,8 @@ export async function exportLabelSheetPdf(params: {
       const textWidth = fontRegular.widthOfTextAtSize(config.customText, size);
       let tx = xPt + padPt;
       if (config.align === "center") tx = xPt + Math.max(padPt, (wPt - textWidth) / 2);
-      else if (config.align === "right") tx = xPt + Math.max(padPt, wPt - padPt - textWidth);
+      else if (config.align === "right")
+        tx = xPt + Math.max(padPt, wPt - padPt - textWidth);
       page.drawText(config.customText, {
         x: tx,
         y: yBottomPt + padPt,

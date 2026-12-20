@@ -17,7 +17,9 @@ export function generateSmartInsights(
   const insights: SmartInsight[] = [];
   const fmt = (val: number) => formatCurrency(Math.round(val), comparisonCurrency);
 
-  const byGross = [...metrics].sort((a, b) => b.annualExpectedCash - a.annualExpectedCash);
+  const byGross = [...metrics].sort(
+    (a, b) => b.annualExpectedCash - a.annualExpectedCash
+  );
   const byReal = [...metrics].sort((a, b) => b.realMonthlyIncome - a.realMonthlyIncome);
   const topGrossOffer = offers.find((o) => o.id === byGross[0].offerId);
   const topRealOffer = offers.find((o) => o.id === byReal[0].offerId);
@@ -41,11 +43,16 @@ export function generateSmartInsights(
   }
 
   // 2. Commute hours saved
-  const byCommute = [...metrics].sort((a, b) => a.annualCommutingHours - b.annualCommutingHours);
+  const byCommute = [...metrics].sort(
+    (a, b) => a.annualCommutingHours - b.annualCommutingHours
+  );
   const leastCommute = offers.find((o) => o.id === byCommute[0].offerId);
-  const mostCommute = offers.find((o) => o.id === byCommute[byCommute.length - 1].offerId);
+  const mostCommute = offers.find(
+    (o) => o.id === byCommute[byCommute.length - 1].offerId
+  );
   const commuteDiff =
-    byCommute[byCommute.length - 1].annualCommutingHours - byCommute[0].annualCommutingHours;
+    byCommute[byCommute.length - 1].annualCommutingHours -
+    byCommute[0].annualCommutingHours;
   if (leastCommute && mostCommute && commuteDiff >= 24) {
     insights.push({
       id: "commute-saved",
@@ -79,7 +86,10 @@ export function generateSmartInsights(
   // 4. Variable compensation reliance
   for (let i = 0; i < offers.length; i++) {
     const m = metrics[i];
-    if (m.annualExpectedCash > 0 && m.annualVariableExpected / m.annualExpectedCash >= 0.2) {
+    if (
+      m.annualExpectedCash > 0 &&
+      m.annualVariableExpected / m.annualExpectedCash >= 0.2
+    ) {
       const pct = Math.round((m.annualVariableExpected / m.annualExpectedCash) * 100);
       insights.push({
         id: `variable-${offers[i].id}`,

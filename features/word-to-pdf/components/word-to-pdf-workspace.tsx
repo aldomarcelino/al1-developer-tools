@@ -2,14 +2,7 @@
 
 import { useToolFile } from "@/hooks/use-tool-file";
 import { useRef, useState } from "react";
-import {
-  Download,
-  FileSliders,
-  FileText,
-  RefreshCw,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Download, FileSliders, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -158,11 +151,7 @@ export function WordToPdfWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${local.scope}`}>
-      <ToolHeader
-        toolSlug="word-to-pdf"
-        title={c.title}
-        icon={<FileText size={24} />}
-      />
+      <ToolHeader toolSlug="word-to-pdf" title={c.title} icon={<FileText size={24} />} />
 
       {!file ? (
         <div className="drop-stage">
@@ -245,7 +234,10 @@ export function WordToPdfWorkspace() {
 
           <div className={local.splitLayout}>
             {/* Left: Page Setup & Export */}
-            <aside className={`${local.panel} ${local.configPanel}`} aria-label={c.configHeading}>
+            <aside
+              className={`${local.panel} ${local.configPanel}`}
+              aria-label={c.configHeading}
+            >
               <div className={local.panelHeader}>
                 <h2 className={local.panelTitle}>
                   <span className={`${local.geoAccent} ${local.accentLime}`} />

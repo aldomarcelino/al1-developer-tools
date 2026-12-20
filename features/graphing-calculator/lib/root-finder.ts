@@ -176,17 +176,8 @@ function bisectRoot(
   return Number.isFinite(finalY) && Math.abs(finalY) < 1e-3 ? snapNearZero(finalX) : null;
 }
 
-function refineTangentZero(
-  evaluate: RealEvaluator,
-  a: number,
-  b: number
-): number | null {
-  const minPt = goldenSectionSearch(
-    (x) => Math.abs(safeEval(evaluate, x)),
-    a,
-    b,
-    "min"
-  );
+function refineTangentZero(evaluate: RealEvaluator, a: number, b: number): number | null {
+  const minPt = goldenSectionSearch((x) => Math.abs(safeEval(evaluate, x)), a, b, "min");
   if (!minPt) return null;
   const val = safeEval(evaluate, minPt.x);
   return Number.isFinite(val) && Math.abs(val) < 1e-4 ? snapNearZero(minPt.x) : null;

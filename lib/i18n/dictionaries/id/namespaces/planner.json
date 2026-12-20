@@ -303,65 +303,37 @@
     "student": {
       "name": "Planner Mahasiswa & Pelajar",
       "description": "Jadwal kuliah, tenggat tugas, sesi belajar fokus, dan persiapan ujian.",
-      "highlights": [
-        "2 blok belajar",
-        "3 tugas akademik",
-        "Rutinitas persiapan ujian"
-      ]
+      "highlights": ["2 blok belajar", "3 tugas akademik", "Rutinitas persiapan ujian"]
     },
     "work": {
       "name": "Planner Kerja Profesional",
       "description": "Fokus kerja pagi, rapat tim, tugas admin, dan jeda istirahat teratur.",
-      "highlights": [
-        "Blok kerja mendalam",
-        "Standup tim",
-        "3 tugas prioritas"
-      ]
+      "highlights": ["Blok kerja mendalam", "Standup tim", "3 tugas prioritas"]
     },
     "freelancer": {
       "name": "Planner Freelancer",
       "description": "Deliverable klien, pencatatan faktur, blok fokus, dan waktu pribadi.",
-      "highlights": [
-        "Deliverable klien",
-        "Admin & keuangan",
-        "Blok fokus"
-      ]
+      "highlights": ["Deliverable klien", "Admin & keuangan", "Blok fokus"]
     },
     "creator": {
       "name": "Planner Kreator Konten",
       "description": "Riset topik, penulisan naskah, produksi, penyuntingan, dan jadwal tayang.",
-      "highlights": [
-        "Blok penulisan naskah",
-        "Rekam & sunting",
-        "Daftar periksa tayang"
-      ]
+      "highlights": ["Blok penulisan naskah", "Rekam & sunting", "Daftar periksa tayang"]
     },
     "minimal_daily": {
       "name": "Planner Harian Minimalis",
       "description": "Struktur ringkas: tiga prioritas utama, satu blok fokus, dan ruang bernapas.",
-      "highlights": [
-        "Struktur 3 prioritas",
-        "Fokus pagi",
-        "Bebas distraksi"
-      ]
+      "highlights": ["Struktur 3 prioritas", "Fokus pagi", "Bebas distraksi"]
     },
     "balanced": {
       "name": "Planner Hidup Seimbang",
       "description": "Menyeimbangkan kerja, kesehatan, keluarga, belajar, dan waktu istirahat.",
-      "highlights": [
-        "Olahraga pagi",
-        "Kerja & belajar",
-        "Makan malam keluarga"
-      ]
+      "highlights": ["Olahraga pagi", "Kerja & belajar", "Makan malam keluarga"]
     },
     "blank": {
       "name": "Planner Kosong",
       "description": "Mulai dari halaman bersih dengan kategori bawaan saja.",
-      "highlights": [
-        "Halaman bersih",
-        "8 kategori bawaan",
-        "Bebas disesuaikan"
-      ]
+      "highlights": ["Halaman bersih", "8 kategori bawaan", "Bebas disesuaikan"]
     }
   },
   "back": "Kembali",

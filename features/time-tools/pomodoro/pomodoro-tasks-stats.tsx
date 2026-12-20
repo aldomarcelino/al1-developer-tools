@@ -122,7 +122,10 @@ export function PomodoroTasksStats() {
   }
 
   return (
-    <section className={styles.supportCard} aria-label={isIndonesian ? "Tugas & Statistik" : "Tasks & Statistics"}>
+    <section
+      className={styles.supportCard}
+      aria-label={isIndonesian ? "Tugas & Statistik" : "Tasks & Statistics"}
+    >
       <div className={styles.supportHead}>
         <SegmentedTabs
           size="sm"
@@ -163,7 +166,9 @@ export function PomodoroTasksStats() {
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               aria-label={isIndonesian ? "Nama tugas" : "Task name"}
-              placeholder={isIndonesian ? "Tugas yang ingin dikerjakan…" : "What are you working on?"}
+              placeholder={
+                isIndonesian ? "Tugas yang ingin dikerjakan…" : "What are you working on?"
+              }
               fieldClassName={styles.taskNameField}
             />
             <NumberInput
@@ -201,7 +206,11 @@ export function PomodoroTasksStats() {
                         onClick={() => togglePomodoroTask(task.id)}
                         aria-label={task.completed ? "Mark incomplete" : "Mark complete"}
                       >
-                        {task.completed ? <CheckSquare size={16} /> : <Square size={16} />}
+                        {task.completed ? (
+                          <CheckSquare size={16} />
+                        ) : (
+                          <Square size={16} />
+                        )}
                       </button>
                       <button
                         type="button"
@@ -230,10 +239,7 @@ export function PomodoroTasksStats() {
               </ul>
               {state.pomodoroTasks.some((t) => t.completed) && (
                 <div className={styles.rightRow}>
-                  <ActionButton
-                    size="sm"
-                    onClick={clearCompletedPomodoroTasks}
-                  >
+                  <ActionButton size="sm" onClick={clearCompletedPomodoroTasks}>
                     <Check size={13} />{" "}
                     {isIndonesian ? "Bersihkan yang selesai" : "Clear completed"}
                   </ActionButton>
@@ -264,7 +270,10 @@ export function PomodoroTasksStats() {
             />
           </div>
 
-          <div className={styles.weekChart} aria-label={isIndonesian ? "Grafik fokus mingguan" : "Weekly focus chart"}>
+          <div
+            className={styles.weekChart}
+            aria-label={isIndonesian ? "Grafik fokus mingguan" : "Weekly focus chart"}
+          >
             {stats.weekDays.map((day) => {
               const pct = Math.round((day.minutes / stats.maxMin) * 100);
               return (
@@ -287,10 +296,7 @@ export function PomodoroTasksStats() {
               <Download size={13} /> CSV
             </ActionButton>
             {state.focusHistory.length > 0 && (
-              <ActionButton
-                size="sm"
-                onClick={() => setConfirmClearStats(true)}
-              >
+              <ActionButton size="sm" onClick={() => setConfirmClearStats(true)}>
                 <Trash2 size={13} /> {isIndonesian ? "Reset statistik" : "Reset stats"}
               </ActionButton>
             )}
@@ -361,7 +367,9 @@ export function PomodoroTasksStats() {
           setConfirmClearStats(false);
         }}
         eyebrow="Pomodoro"
-        title={isIndonesian ? "Hapus riwayat statistik fokus?" : "Reset focus statistics?"}
+        title={
+          isIndonesian ? "Hapus riwayat statistik fokus?" : "Reset focus statistics?"
+        }
         description={
           isIndonesian
             ? "Semua catatan riwayat sesi fokus yang tersimpan akan dihapus."

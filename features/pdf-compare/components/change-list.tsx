@@ -93,11 +93,7 @@ export function ChangeListPanel({
   if (collapsed && !embedded) {
     return (
       <aside className={styles.collapsedRail} aria-label={copy.changesTitle}>
-        <ActionButton
-          iconOnly
-          aria-label={copy.changesTitle}
-          onClick={onToggleCollapse}
-        >
+        <ActionButton iconOnly aria-label={copy.changesTitle} onClick={onToggleCollapse}>
           <PanelRightOpen size={15} />
         </ActionButton>
       </aside>
@@ -133,7 +129,12 @@ export function ChangeListPanel({
             >
               <ChevronRight size={14} />
             </ActionButton>
-            <ActionButton iconOnly size="sm" aria-label={extra.collapse} onClick={onToggleCollapse}>
+            <ActionButton
+              iconOnly
+              size="sm"
+              aria-label={extra.collapse}
+              onClick={onToggleCollapse}
+            >
               <PanelRightClose size={14} />
             </ActionButton>
           </div>
@@ -214,7 +215,8 @@ export function ChangeListPanel({
             >
               <div className={styles.changeHeader}>
                 <span>
-                  A:{chg.originalPage ?? "-"} → B:{chg.revisedPage ?? "-"} · {extra.categories[chg.category]}
+                  A:{chg.originalPage ?? "-"} → B:{chg.revisedPage ?? "-"} ·{" "}
+                  {extra.categories[chg.category]}
                 </span>
                 <ActionButton
                   iconOnly

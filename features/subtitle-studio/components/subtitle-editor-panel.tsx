@@ -23,10 +23,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
-import {
-  formatVttTimestamp,
-  parseTimestampMs,
-} from "../lib/formats";
+import { formatVttTimestamp, parseTimestampMs } from "../lib/formats";
 import {
   DEFAULT_SUBTITLE_STYLE,
   SUBTITLE_STYLE_PRESETS,
@@ -86,7 +83,9 @@ export function SubtitleEditorPanel({
   const { locale, t } = useI18n();
   const copy = t.subtitleStudio;
 
-  const [tab, setTab] = useState<"subtitles" | "style" | "timing" | "review">("subtitles");
+  const [tab, setTab] = useState<"subtitles" | "style" | "timing" | "review">(
+    "subtitles"
+  );
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [replaceText, setReplaceText] = useState("");
@@ -153,11 +152,12 @@ export function SubtitleEditorPanel({
             variant="compact"
             ariaLabel={copy.activeTrackLabel}
             value={activeTrack?.id ?? ""}
-            onChange={(value) =>
-              onUpdateProject((p) => ({ ...p, activeTrackId: value }))
-            }
+            onChange={(value) => onUpdateProject((p) => ({ ...p, activeTrackId: value }))}
             options={[
-              ...project.tracks.map((tr) => ({ value: String(tr.id), label: `${tr.name} (${tr.language})` })),
+              ...project.tracks.map((tr) => ({
+                value: String(tr.id),
+                label: `${tr.name} (${tr.language})`,
+              })),
             ]}
           />
           <button
@@ -311,7 +311,16 @@ export function SubtitleEditorPanel({
           </div>
 
           {showSearch && (
-            <div style={{ padding: "10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
+            <div
+              style={{
+                padding: "10px",
+                borderRadius: "12px",
+                border: "1px solid var(--border)",
+                background: "var(--surface-inset)",
+                display: "grid",
+                gap: "8px",
+              }}
+            >
               <div className={local.row}>
                 <TextField
                   className={local.input}
@@ -334,14 +343,28 @@ export function SubtitleEditorPanel({
               </div>
               <div className={local.row} style={{ justifyContent: "space-between" }}>
                 <div className={local.row}>
-                  <label style={{ fontSize: "12px", display: "inline-flex", gap: "4px", alignItems: "center" }}>
+                  <label
+                    style={{
+                      fontSize: "12px",
+                      display: "inline-flex",
+                      gap: "4px",
+                      alignItems: "center",
+                    }}
+                  >
                     <Checkbox
                       checked={caseSensitive}
                       onChange={(e) => setCaseSensitive(e.target.checked)}
                     />
                     {copy.caseSensitiveLabel}
                   </label>
-                  <label style={{ fontSize: "12px", display: "inline-flex", gap: "4px", alignItems: "center" }}>
+                  <label
+                    style={{
+                      fontSize: "12px",
+                      display: "inline-flex",
+                      gap: "4px",
+                      alignItems: "center",
+                    }}
+                  >
                     <Checkbox
                       checked={wholeWord}
                       onChange={(e) => setWholeWord(e.target.checked)}
@@ -369,7 +392,16 @@ export function SubtitleEditorPanel({
           )}
 
           {showTranscriptPaste && (
-            <div style={{ padding: "10px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
+            <div
+              style={{
+                padding: "10px",
+                borderRadius: "12px",
+                border: "1px solid var(--border)",
+                background: "var(--surface-inset)",
+                display: "grid",
+                gap: "8px",
+              }}
+            >
               <TextAreaField
                 className={local.textarea}
                 placeholder={copy.transcriptPastePh}
@@ -405,7 +437,8 @@ export function SubtitleEditorPanel({
             {cues.map((cue, idx) => {
               const isSelected = cue.id === selectedCueId;
               const durMs = Math.max(0, cue.endMs - cue.startMs);
-              const cps = durMs > 0 ? cue.text.replace(/\s+/g, "").length / (durMs / 1000) : 0;
+              const cps =
+                durMs > 0 ? cue.text.replace(/\s+/g, "").length / (durMs / 1000) : 0;
 
               return (
                 <div
@@ -428,7 +461,9 @@ export function SubtitleEditorPanel({
                           const ms = parseTimestampMs(e.target.value);
                           if (ms !== null && ms < cue.endMs) {
                             updateActiveCues((prev) =>
-                              prev.map((c) => (c.id === cue.id ? { ...c, startMs: ms } : c))
+                              prev.map((c) =>
+                                c.id === cue.id ? { ...c, startMs: ms } : c
+                              )
                             );
                           }
                         }}
@@ -510,7 +545,9 @@ export function SubtitleEditorPanel({
                     onClick={(e) => e.stopPropagation()}
                     onChange={(e) =>
                       updateActiveCues((prev) =>
-                        prev.map((c) => (c.id === cue.id ? { ...c, text: e.target.value } : c))
+                        prev.map((c) =>
+                          c.id === cue.id ? { ...c, text: e.target.value } : c
+                        )
                       )
                     }
                     aria-label={`${copy.cueTextLabel} #${idx + 1}`}
@@ -527,7 +564,13 @@ export function SubtitleEditorPanel({
       {tab === "style" && (
         <div style={{ display: "grid", gap: "12px" }}>
           <strong style={{ fontSize: "12px" }}>{copy.stylePresetsLabel}</strong>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(115px, 1fr))", gap: "8px" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(115px, 1fr))",
+              gap: "8px",
+            }}
+          >
             {SUBTITLE_STYLE_PRESETS.map((preset) => (
               <button
                 key={preset.id}
@@ -557,10 +600,10 @@ export function SubtitleEditorPanel({
               layout="stacked"
               value={project.style.backgroundMode}
               onChange={(value) =>
-                  patchStyle({
-                    backgroundMode: value as SubtitleStyle["backgroundMode"],
-                  })
-                }
+                patchStyle({
+                  backgroundMode: value as SubtitleStyle["backgroundMode"],
+                })
+              }
               options={[
                 { value: "none", label: copy.bgNone },
                 { value: "translucent", label: copy.bgTranslucent },
@@ -589,7 +632,14 @@ export function SubtitleEditorPanel({
           </div>
 
           <strong style={{ fontSize: "12px" }}>{copy.positionAnchorLabel}</strong>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "6px", maxWidth: "240px" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "6px",
+              maxWidth: "240px",
+            }}
+          >
             {ANCHORS.map((a) => (
               <button
                 key={a.id}
@@ -601,7 +651,10 @@ export function SubtitleEditorPanel({
                   patchStyle({ anchor: a.id, offsetXPct: a.x, offsetYPct: a.y })
                 }
               >
-                {a.id.split("-").map((w) => w[0].toUpperCase()).join("")}
+                {a.id
+                  .split("-")
+                  .map((w) => w[0].toUpperCase())
+                  .join("")}
               </button>
             ))}
           </div>
@@ -619,7 +672,16 @@ export function SubtitleEditorPanel({
       {/* TAB 3: TIMING TOOLS */}
       {tab === "timing" && (
         <div style={{ display: "grid", gap: "12px" }}>
-          <div style={{ padding: "12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
+          <div
+            style={{
+              padding: "12px",
+              borderRadius: "12px",
+              border: "1px solid var(--border)",
+              background: "var(--surface-inset)",
+              display: "grid",
+              gap: "8px",
+            }}
+          >
             <strong style={{ fontSize: "13px" }}>{copy.shiftTimingTitle}</strong>
             <div className={local.row}>
               <NumberInput
@@ -658,7 +720,16 @@ export function SubtitleEditorPanel({
             </div>
           </div>
 
-          <div style={{ padding: "12px", borderRadius: "12px", border: "1px solid var(--border)", background: "var(--surface-inset)", display: "grid", gap: "8px" }}>
+          <div
+            style={{
+              padding: "12px",
+              borderRadius: "12px",
+              border: "1px solid var(--border)",
+              background: "var(--surface-inset)",
+              display: "grid",
+              gap: "8px",
+            }}
+          >
             <strong style={{ fontSize: "13px" }}>{copy.driftTitle}</strong>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
               <label style={{ fontSize: "11px" }}>
@@ -721,7 +792,9 @@ export function SubtitleEditorPanel({
               type="button"
               className={local.btnSmall}
               onClick={() => {
-                updateActiveCues((prev) => removeOverlaps(prev, project.validationConfig.minGapMs));
+                updateActiveCues((prev) =>
+                  removeOverlaps(prev, project.validationConfig.minGapMs)
+                );
                 onNotify(copy.overlapsRemovedMsg);
               }}
             >
@@ -788,9 +861,14 @@ export function SubtitleEditorPanel({
             </button>
           </div>
 
-          <div style={{ display: "grid", gap: "6px", maxHeight: "340px", overflowY: "auto" }}>
+          <div
+            style={{ display: "grid", gap: "6px", maxHeight: "340px", overflowY: "auto" }}
+          >
             {findings.length === 0 ? (
-              <div className={local.badgeSuccess} style={{ padding: "12px", borderRadius: "12px" }}>
+              <div
+                className={local.badgeSuccess}
+                style={{ padding: "12px", borderRadius: "12px" }}
+              >
                 {copy.noValidationIssues}
               </div>
             ) : (

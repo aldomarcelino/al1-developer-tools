@@ -242,7 +242,9 @@ export function ClassEditorModal({
               setError("");
             }}
             autoFocus
-            label={academicMode === "school" ? ed.subjectNameRequired : ed.courseNameRequired}
+            label={
+              academicMode === "school" ? ed.subjectNameRequired : ed.courseNameRequired
+            }
           />
         </div>
 
@@ -340,7 +342,9 @@ export function ClassEditorModal({
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label} htmlFor="cls-credits">{ed.credits}</label>
+                    <label className={styles.label} htmlFor="cls-credits">
+                      {ed.credits}
+                    </label>
                     <TextField
                       variant="basic"
                       type="number"
@@ -428,7 +432,10 @@ export function ClassEditorModal({
 
             <div className={styles.grid2}>
               <label className={styles.checkboxLabel}>
-                <Checkbox checked={overnight} onChange={(e) => setOvernight(e.target.checked)} />
+                <Checkbox
+                  checked={overnight}
+                  onChange={(e) => setOvernight(e.target.checked)}
+                />
                 <span>{ed.overnight}</span>
               </label>
               <label className={styles.checkboxLabel}>
@@ -444,7 +451,10 @@ export function ClassEditorModal({
 
         {error && <Alert variant="error">{error}</Alert>}
 
-        <div className={styles.toolbarGroup} style={{ justifyContent: "space-between", paddingTop: "6px" }}>
+        <div
+          className={styles.toolbarGroup}
+          style={{ justifyContent: "space-between", paddingTop: "6px" }}
+        >
           <div className={styles.toolbarGroup}>
             {isEditing && editingSession && onDelete && (
               <ActionButton

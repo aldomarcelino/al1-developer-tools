@@ -60,7 +60,8 @@ export function evaluateJsonPath(data: unknown, expression: string): unknown[] {
     const next: unknown[] = [];
 
     if (token === "..") {
-      const targetKey = tokens[i + 1] && !tokens[i + 1].startsWith("[") ? tokens[++i] : null;
+      const targetKey =
+        tokens[i + 1] && !tokens[i + 1].startsWith("[") ? tokens[++i] : null;
       for (const node of current) {
         collectRecursive(node, targetKey, next);
       }
@@ -133,8 +134,10 @@ export function inferJsonSchema(value: unknown, isRoot = true): Record<string, u
     return { ...base, type: Number.isInteger(value) ? "integer" : "number" };
   }
   if (typeof value === "string") {
-    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return { ...base, type: "string", format: "date-time" };
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return { ...base, type: "string", format: "email" };
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value))
+      return { ...base, type: "string", format: "date-time" };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+      return { ...base, type: "string", format: "email" };
     return { ...base, type: "string" };
   }
   if (Array.isArray(value)) {

@@ -84,8 +84,7 @@ function drawWatermarkBlock(
   const maxLineWidth = Math.max(
     ...lines.map(
       (line) =>
-        ctx.measureText(line).width +
-        Math.max(0, line.length - 1) * letterSpacingPx
+        ctx.measureText(line).width + Math.max(0, line.length - 1) * letterSpacingPx
     )
   );
 
@@ -157,11 +156,9 @@ export function renderWatermarkedPage(
   // 1. Draw rotated document image
   ctx.save();
   ctx.translate(outWidth / 2, outHeight / 2);
-  ctx.rotate((((rotation % 360) + 360) % 360 * Math.PI) / 180);
-  const drawW =
-    Math.abs((rotation % 180) / 90) === 1 ? outHeight : outWidth;
-  const drawH =
-    Math.abs((rotation % 180) / 90) === 1 ? outWidth : outHeight;
+  ctx.rotate(((((rotation % 360) + 360) % 360) * Math.PI) / 180);
+  const drawW = Math.abs((rotation % 180) / 90) === 1 ? outHeight : outWidth;
+  const drawH = Math.abs((rotation % 180) / 90) === 1 ? outWidth : outHeight;
   ctx.drawImage(sourceCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
 
@@ -219,7 +216,8 @@ export function renderWatermarkedPage(
       config
     );
   } else if (config.layout === "repeated") {
-    const densityFactor = config.patternDensity === 1 ? 1.35 : config.patternDensity === 3 ? 0.72 : 1;
+    const densityFactor =
+      config.patternDensity === 1 ? 1.35 : config.patternDensity === 3 ? 0.72 : 1;
     const tileFont = Math.max(10, baseFontSize * 0.78);
     const stepX = Math.max(120, tileFont * 11 * config.horizontalSpacing * densityFactor);
     const stepY = Math.max(80, tileFont * 4.5 * config.verticalSpacing * densityFactor);
@@ -246,10 +244,26 @@ export function renderWatermarkedPage(
 
     // Top & Bottom
     drawWatermarkBlock(ctx, [joined], outWidth / 2, margin, 0, edgeFont, config);
-    drawWatermarkBlock(ctx, [joined], outWidth / 2, outHeight - margin, 0, edgeFont, config);
+    drawWatermarkBlock(
+      ctx,
+      [joined],
+      outWidth / 2,
+      outHeight - margin,
+      0,
+      edgeFont,
+      config
+    );
     // Left & Right
     drawWatermarkBlock(ctx, [joined], margin, outHeight / 2, -90, edgeFont, config);
-    drawWatermarkBlock(ctx, [joined], outWidth - margin, outHeight / 2, 90, edgeFont, config);
+    drawWatermarkBlock(
+      ctx,
+      [joined],
+      outWidth - margin,
+      outHeight / 2,
+      90,
+      edgeFont,
+      config
+    );
   }
 
   ctx.restore();

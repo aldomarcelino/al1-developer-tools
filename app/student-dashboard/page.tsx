@@ -19,7 +19,7 @@ export async function generateMetadata() {
 
 export default function StudentDashboardPage() {
   return (
-    <I18nNamespaces namespaces={["planner","settings","studentDashboard"]}>
+    <I18nNamespaces namespaces={["planner", "settings", "studentDashboard"]}>
       <StudentDashboardWorkspace />
     </I18nNamespaces>
   );

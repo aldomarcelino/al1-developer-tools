@@ -1,4 +1,96 @@
 {
+  "paletteRecommendation": {
+    "title": "Color Palette",
+    "collection": "Palette editor",
+    "mode": "Palette editing mode",
+    "manual": "Manual",
+    "makeGrayscale": "Make grayscale",
+    "automatic": "Automatic",
+    "mood": "Mood",
+    "generate": "Next palette",
+    "matchPrimary": "Match primary",
+    "invalid": "Use HEX, RGB, or HSL.",
+    "roles": {
+      "primary": {
+        "name": "Primary"
+      },
+      "accent": {
+        "name": "Accent"
+      },
+      "background": {
+        "name": "Background"
+      },
+      "surface": {
+        "name": "Surface"
+      },
+      "text": {
+        "name": "Text"
+      },
+      "border": {
+        "name": "Border"
+      }
+    },
+    "chooseColor": "Pick the {role} color",
+    "lockColor": "Lock {role} color",
+    "copyColor": "Copy {role} color",
+    "format": "Color format",
+    "copyPalette": "Copy palette",
+    "copyCss": "Copy CSS",
+    "copied": "Copied to clipboard.",
+    "copyFailed": "Could not copy. You can select and copy the color values.",
+    "previewType": "Preview type",
+    "previewWebsite": "Landing page",
+    "previewDashboard": "Dashboard",
+    "website": {
+      "title": "Design with color.",
+      "description": "Assign colors to buttons, backgrounds, cards, and text. See them in context, check readability, and copy the CSS for your next website or app.",
+      "tryPresets": "Explore {count} palettes",
+      "editManual": "Edit manually",
+      "swatchHint": "Select a swatch to edit.",
+      "contrastTitle": "Check readability",
+      "contrastDescription": "See how text reads on page backgrounds, cards, buttons, and badges as you edit.",
+      "showContrast": "Show contrast",
+      "exportTitle": "Use it in your project",
+      "exportDescription": "Take your CSS variables straight into a website or app."
+    },
+    "dashboard": {
+      "title": "Palette dashboard",
+      "summary": "Check readability and manage the colors in your system.",
+      "roles": "Color roles",
+      "locked": "Locked colors",
+      "passing": "Text pairs that pass",
+      "presets": "Try another palette",
+      "chartTitle": "Contrast by color pair",
+      "chartTarget": "AA threshold · 4.5:1"
+    },
+    "contrastTitle": "Text contrast",
+    "textOnBackground": "Text / Background",
+    "textOnSurface": "Text / Surface",
+    "textOnPrimary": "Label / Primary",
+    "textOnAccent": "Label / Accent",
+    "contrastPass": "Pass",
+    "contrastFail": "Low contrast",
+    "contrastSummary": "{pass} of {total} passed",
+    "contrastStandard": "WCAG AA · 4.5:1 for normal text",
+    "contrastHelp": "Button and badge labels use whichever of black or white has better contrast.",
+    "checkContrast": "Check contrast in detail",
+    "editShort": "Edit",
+    "closeShort": "Close",
+    "openEditor": "Edit palette",
+    "minimizeEditor": "Minimize editor",
+    "moods": {
+      "calm": "Calm",
+      "vibrant": "Vibrant",
+      "earthy": "Earthy",
+      "dark": "Dark"
+    },
+    "currentPalette": "Your palette",
+    "editRole": "Edit {role} color",
+    "previousPalette": "Previous palette",
+    "presetCount": "{count} palettes",
+    "presetPosition": "Palette {current} of {total}",
+    "exportTitle": "Export palette"
+  },
   "toolTitle": "Color Tools",
   "invalid": "Invalid color.",
   "copyFailed": "Could not copy. Select the value and copy it manually.",

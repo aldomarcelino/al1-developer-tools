@@ -49,8 +49,16 @@ export function exportToBibtex(items: CslItem[]): string {
       const fields: Array<[string, string | undefined]> = [
         ["title", item.title],
         ["author", formatBibtexAuthor(item.author)],
-        [item.type === "book" ? "publisher" : "journal", item.type === "book" ? item.publisher : item["container-title"]],
-        ["year", item.issued?.["date-parts"]?.[0]?.[0] ? String(item.issued["date-parts"][0][0]) : undefined],
+        [
+          item.type === "book" ? "publisher" : "journal",
+          item.type === "book" ? item.publisher : item["container-title"],
+        ],
+        [
+          "year",
+          item.issued?.["date-parts"]?.[0]?.[0]
+            ? String(item.issued["date-parts"][0][0])
+            : undefined,
+        ],
         ["volume", item.volume],
         ["number", item.issue],
         ["pages", item.page],
@@ -104,7 +112,11 @@ export function parseBibtex(raw: string): CslItem[] {
       .map((part): CslName | null => {
         const clean = part.replace(/^\{|\}$/g, "").trim();
         if (!clean) return null;
-        if (part.trim().startsWith("{") && part.trim().endsWith("}") && !clean.includes(",")) {
+        if (
+          part.trim().startsWith("{") &&
+          part.trim().endsWith("}") &&
+          !clean.includes(",")
+        ) {
           return { literal: clean };
         }
         if (clean.includes(",")) {
@@ -149,7 +161,9 @@ export function parseBibtex(raw: string): CslItem[] {
         ? { "container-title": cleanString(fields.journal || fields.booktitle) }
         : {}),
       ...(fields.publisher ? { publisher: cleanString(fields.publisher) } : {}),
-      ...(Number.isFinite(yearNum) && yearNum > 0 ? { issued: normalizeDateParts(yearNum) } : {}),
+      ...(Number.isFinite(yearNum) && yearNum > 0
+        ? { issued: normalizeDateParts(yearNum) }
+        : {}),
       ...(fields.volume ? { volume: fields.volume } : {}),
       ...(fields.number ? { issue: fields.number } : {}),
       ...(fields.pages ? { page: fields.pages.replaceAll("--", "-") } : {}),
@@ -181,11 +195,14 @@ export function exportToRis(items: CslItem[]): string {
                   : "JOUR";
       const lines = [`TY  - ${ty}`, `TI  - ${item.title}`];
       for (const a of item.author ?? []) {
-        lines.push(`AU  - ${a.literal ?? (a.family && a.given ? `${a.family}, ${a.given}` : a.family || a.given || "")}`);
+        lines.push(
+          `AU  - ${a.literal ?? (a.family && a.given ? `${a.family}, ${a.given}` : a.family || a.given || "")}`
+        );
       }
       if (item["container-title"]) lines.push(`JO  - ${item["container-title"]}`);
       if (item.publisher) lines.push(`PB  - ${item.publisher}`);
-      if (item.issued?.["date-parts"]?.[0]?.[0]) lines.push(`PY  - ${item.issued["date-parts"][0][0]}`);
+      if (item.issued?.["date-parts"]?.[0]?.[0])
+        lines.push(`PY  - ${item.issued["date-parts"][0][0]}`);
       if (item.volume) lines.push(`VL  - ${item.volume}`);
       if (item.issue) lines.push(`IS  - ${item.issue}`);
       if (item.page) lines.push(`SP  - ${item.page}`);
@@ -297,8 +314,16 @@ export function exportToCsv(items: CslItem[]): string {
   const rows = items.map((item) =>
     [
       esc(item.title),
-      esc((item.author ?? []).map((a) => a.literal ?? `${a.family ?? ""}, ${a.given ?? ""}`).join("; ")),
-      esc(item.issued?.["date-parts"]?.[0]?.[0] ? String(item.issued["date-parts"][0][0]) : ""),
+      esc(
+        (item.author ?? [])
+          .map((a) => a.literal ?? `${a.family ?? ""}, ${a.given ?? ""}`)
+          .join("; ")
+      ),
+      esc(
+        item.issued?.["date-parts"]?.[0]?.[0]
+          ? String(item.issued["date-parts"][0][0])
+          : ""
+      ),
       esc(item.type),
       esc(item["container-title"]),
       esc(item.publisher),

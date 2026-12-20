@@ -244,7 +244,11 @@ export function JsonWorkspace() {
     <div
       className={`workspace-page page-width json-formatter ${styles.workspace}${expanded ? ` ${styles.expanded}` : ""}`}
     >
-      <ToolHeader toolSlug="json-formatter" title="JSON Formatter" icon={<FileJson size={24} />} />
+      <ToolHeader
+        toolSlug="json-formatter"
+        title="JSON Formatter"
+        icon={<FileJson size={24} />}
+      />
       <div className="workspace-toolbar">
         <div className="toolbar-group">
           <ActionButton variant="primary" onClick={() => run("format")} disabled={busy}>
@@ -379,7 +383,9 @@ export function JsonWorkspace() {
                   <span
                     key={i}
                     className={isError ? "line-error" : ""}
-                    title={isError ? c.errorOnLine.replace("{line}", String(i + 1)) : undefined}
+                    title={
+                      isError ? c.errorOnLine.replace("{line}", String(i + 1)) : undefined
+                    }
                   >
                     {i + 1}
                   </span>

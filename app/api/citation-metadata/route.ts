@@ -63,7 +63,8 @@ function extractMetaMap(html: string): Record<string, string> {
 }
 
 function extractJsonLd(html: string): Record<string, unknown> | null {
-  const scriptRe = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  const scriptRe =
+    /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let match: RegExpExecArray | null;
   while ((match = scriptRe.exec(html)) !== null) {
     try {
@@ -147,7 +148,9 @@ export async function GET(request: NextRequest) {
 
     if (!response || !response.ok) {
       return NextResponse.json(
-        { error: `Website returned HTTP ${response?.status ?? 502}. Enter details manually.` },
+        {
+          error: `Website returned HTTP ${response?.status ?? 502}. Enter details manually.`,
+        },
         { status: 502 }
       );
     }
@@ -172,9 +175,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const html = new TextDecoder("utf-8", { fatal: false }).decode(
-      Buffer.concat(chunks)
-    );
+    const html = new TextDecoder("utf-8", { fatal: false }).decode(Buffer.concat(chunks));
     const meta = extractMetaMap(html);
     const jsonLd = extractJsonLd(html);
 
@@ -221,7 +222,9 @@ export async function GET(request: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { error: "Could not reach website within timeout. Please enter metadata manually." },
+      {
+        error: "Could not reach website within timeout. Please enter metadata manually.",
+      },
       { status: 504 }
     );
   }

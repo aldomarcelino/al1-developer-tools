@@ -32,7 +32,8 @@ import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 export function RegexWorkspace() {
   const { locale, t } = useI18n();
   const copy = t.regexTester;
-  const templateCopy: Record<string, { name: string; description: string }> = copy.templates;
+  const templateCopy: Record<string, { name: string; description: string }> =
+    copy.templates;
   const [selectedTemplate, setSelectedTemplate] = useState(patternLibrary[0].name);
   const [pattern, setPattern] = useState(patternLibrary[0].pattern);
   const [flags, setFlags] = useState<RegexFlags>(patternLibrary[0].flags);
@@ -50,9 +51,11 @@ export function RegexWorkspace() {
 
   const testResult = useRegexTest(pattern, flags, testString, replaceString);
   const workerErrors: Record<string, string> = copy.workerErrors;
-  const patternError = testResult.error && (
-    locale === "en" ? testResult.error : workerErrors[testResult.error] ?? copy.patternError
-  );
+  const patternError =
+    testResult.error &&
+    (locale === "en"
+      ? testResult.error
+      : (workerErrors[testResult.error] ?? copy.patternError));
 
   const toggleFlag = (key: keyof RegexFlags) => {
     setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -63,7 +66,9 @@ export function RegexWorkspace() {
     setPattern(tmpl.pattern);
     setFlags(tmpl.flags);
     setTestString(tmpl.sampleText);
-    setNoticeWithTimeout(copy.loadedPattern.replace("{pattern}", templateCopy[tmpl.name].name));
+    setNoticeWithTimeout(
+      copy.loadedPattern.replace("{pattern}", templateCopy[tmpl.name].name)
+    );
   };
 
   const handleCopyMatches = async () => {
@@ -109,7 +114,12 @@ export function RegexWorkspace() {
       }
       // Matched segment with mark
       segments.push(
-        <mark key={idx} title={copy.matchTitle.replace("{number}", String(idx + 1)).replace("{index}", String(m.index))}>
+        <mark
+          key={idx}
+          title={copy.matchTitle
+            .replace("{number}", String(idx + 1))
+            .replace("{index}", String(m.index))}
+        >
           {m.text}
         </mark>
       );
@@ -267,7 +277,9 @@ export function RegexWorkspace() {
 
           <div className="editor-footer">
             <span>
-              {copy.textStats.replace("{chars}", String(testString.length)).replace("{lines}", String(lineCount))}
+              {copy.textStats
+                .replace("{chars}", String(testString.length))
+                .replace("{lines}", String(lineCount))}
             </span>
             <span>{copy.testText}</span>
           </div>
@@ -417,9 +429,7 @@ export function RegexWorkspace() {
                 <RegexMatchList matches={testResult.matches} />
               ) : (
                 <div className="regex-empty-matches">
-                  {pattern
-                    ? copy.noMatches
-                    : copy.noPattern}
+                  {pattern ? copy.noMatches : copy.noPattern}
                 </div>
               )
             ) : (
@@ -448,8 +458,8 @@ export function RegexWorkspace() {
 
           <div className="editor-footer">
             <span suppressHydrationWarning>
-              {mounted ? `${testResult.executionTimeMs}ms` : "< 1ms"} {copy.executionTime} ·{" "}
-              {testResult.matchCount} {copy.occurrences}
+              {mounted ? `${testResult.executionTimeMs}ms` : "< 1ms"} {copy.executionTime}{" "}
+              · {testResult.matchCount} {copy.occurrences}
             </span>
             <span>{activeTab === "matches" ? copy.inspector : copy.replacement}</span>
           </div>
@@ -468,9 +478,7 @@ export function RegexWorkspace() {
       <section className="workspace-docs">
         <div>
           <h2>{copy.docsHeading}</h2>
-          <p>
-            {copy.docsSummary}
-          </p>
+          <p>{copy.docsSummary}</p>
         </div>
 
         <div className="docs-details">

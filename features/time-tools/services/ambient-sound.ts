@@ -9,7 +9,10 @@ let ambientCtx: AudioContext | null = null;
 let activeSource: AudioBufferSourceNode | null = null;
 let activeGain: GainNode | null = null;
 
-function createNoiseBuffer(ctx: AudioContext, kind: Exclude<AmbientSoundId, "none">): AudioBuffer {
+function createNoiseBuffer(
+  ctx: AudioContext,
+  kind: Exclude<AmbientSoundId, "none">
+): AudioBuffer {
   const sampleRate = ctx.sampleRate;
   const seconds = 4;
   const length = sampleRate * seconds;
@@ -79,10 +82,7 @@ export function setAmbientVolume(volume: number): void {
   }
 }
 
-export function startAmbientSound(
-  kind: AmbientSoundId,
-  volume: number
-): boolean {
+export function startAmbientSound(kind: AmbientSoundId, volume: number): boolean {
   stopAmbientSound();
   if (kind === "none" || typeof window === "undefined" || !window.AudioContext) {
     return false;

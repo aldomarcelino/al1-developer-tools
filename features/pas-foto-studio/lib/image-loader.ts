@@ -39,12 +39,7 @@ export function isSupportedPortraitSignature(
   // JPEG
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
   // PNG
-  if (
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  ) {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
     return true;
   }
   // WebP
@@ -61,12 +56,7 @@ export function isSupportedPortraitSignature(
     return true;
   }
   // HEIC / HEIF (ISO BMFF ftyp box)
-  if (
-    bytes[4] === 0x66 &&
-    bytes[5] === 0x74 &&
-    bytes[6] === 0x79 &&
-    bytes[7] === 0x70
-  ) {
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
     return true;
   }
   return isHeicFile({ name: fileName, type: mimeType });

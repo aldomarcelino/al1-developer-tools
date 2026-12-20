@@ -114,24 +114,10 @@ export interface SubtitleStyle {
 }
 
 export type AspectRatioPreset =
-  | "original"
-  | "16:9"
-  | "9:16"
-  | "1:1"
-  | "4:5"
-  | "4:3"
-  | "21:9"
-  | "custom";
+  "original" | "16:9" | "9:16" | "1:1" | "4:5" | "4:3" | "21:9" | "custom";
 
 export type ResolutionPreset =
-  | "original"
-  | "2160p"
-  | "1440p"
-  | "1080p"
-  | "720p"
-  | "480p"
-  | "360p"
-  | "custom";
+  "original" | "2160p" | "1440p" | "1080p" | "720p" | "480p" | "360p" | "custom";
 
 export type CanvasFitMode = "fit" | "fill" | "stretch";
 export type CanvasBackgroundMode = "black" | "white" | "blur" | "custom";
@@ -160,13 +146,7 @@ export interface ExportSettings {
   includeAudio: boolean;
   videoCodec: "auto" | "libx264" | "libvpx" | "libvpx-vp9";
   audioCodec:
-    | "auto"
-    | "aac"
-    | "libmp3lame"
-    | "libopus"
-    | "pcm_s16le"
-    | "flac"
-    | "libvorbis";
+    "auto" | "aac" | "libmp3lame" | "libopus" | "pcm_s16le" | "flac" | "libvorbis";
   videoBitrateKbps: number | null;
   audioBitrateKbps: number;
   crf: number | null;

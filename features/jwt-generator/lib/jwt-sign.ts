@@ -38,7 +38,10 @@ export async function generateAsymmetricPemPair(
           true,
           ["sign", "verify"]
         )
-      : await subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      : await subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
+          "sign",
+          "verify",
+        ]);
 
   const [spki, pkcs8] = await Promise.all([
     subtle.exportKey("spki", pair.publicKey),
@@ -78,7 +81,11 @@ export async function signJwtToken(options: {
     throw new Error("Header and Payload must be valid JSON objects.");
   }
 
-  const finalHeader = { ...headerObj, alg: options.algorithm, typ: headerObj.typ ?? "JWT" };
+  const finalHeader = {
+    ...headerObj,
+    alg: options.algorithm,
+    typ: headerObj.typ ?? "JWT",
+  };
   const signingInput = `${base64UrlEncodeJson(finalHeader)}.${base64UrlEncodeJson(payloadObj)}`;
   const inputBytes = new TextEncoder().encode(signingInput);
 

@@ -8,6 +8,7 @@ export const BRAND_COLORS = {
   ink: "#191a15",
   surface: "#ffffff",
   white: "#ffffff",
+  black: "#000000",
   muted: "#525252",
   mutedDark: "#bcbcbc",
   gray700: "#3f3f46",
@@ -32,6 +33,12 @@ export const EXPORT_COLORS = {
   surfaceCode: "#f3f4f1",
   borderSoft: "#e2e4df",
   borderTable: "#d7dad4",
+} as const;
+
+/** Sample and default colors for editable image backgrounds. */
+export const IMAGE_BACKGROUND_COLORS = {
+  customExample: "#787878",
+  cutoutDefault: "#d5e8ff",
 } as const;
 
 /** SVG mascot illustration palette centralized alongside canonical brand colors. */

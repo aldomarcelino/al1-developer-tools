@@ -56,7 +56,7 @@ export function analyzeIpv4Cidr(input: string): SubnetInfo {
   }
 
   const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-  const wildcard = (~mask) >>> 0;
+  const wildcard = ~mask >>> 0;
   const network = (ipNum & mask) >>> 0;
   const broadcast = (network | wildcard) >>> 0;
   const totalAddresses = Math.pow(2, 32 - prefix);

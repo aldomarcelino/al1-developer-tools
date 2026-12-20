@@ -62,9 +62,7 @@ export function WebcamSettings({
           <Camera size={18} className={styles.sectionHeaderIcon} />
           <h3>{c.heading}</h3>
         </div>
-        <span className={styles.sectionSubtitle}>
-          {c.subtitle}
-        </span>
+        <span className={styles.sectionSubtitle}>{c.subtitle}</span>
       </div>
 
       <div className={styles.webcamToggleRow}>
@@ -194,9 +192,7 @@ export function WebcamSettings({
                 </div>
               )}
             </div>
-            <span className={styles.webcamPreviewNote}>
-              {c.previewNote}
-            </span>
+            <span className={styles.webcamPreviewNote}>{c.previewNote}</span>
           </div>
         </div>
       )}

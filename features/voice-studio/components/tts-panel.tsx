@@ -3,7 +3,15 @@
 import { trackToolUsed } from "@/lib/browser/analytics";
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { Play, Pause, Square, Volume2, TextSelect, RotateCcw, FileText } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Square,
+  Volume2,
+  TextSelect,
+  RotateCcw,
+  FileText,
+} from "lucide-react";
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -163,7 +171,9 @@ export function TtsPanel({
         if (textToRead.length > 0) {
           const pct = Math.min(
             100,
-            Math.round(((event.charIndex + (event.charLength || 1)) / textToRead.length) * 100)
+            Math.round(
+              ((event.charIndex + (event.charLength || 1)) / textToRead.length) * 100
+            )
           );
           setProgress(pct);
         }
@@ -274,7 +284,9 @@ export function TtsPanel({
               }`}
             >
               {playbackState === "playing" && <span className={styles.statusDot} />}
-              <span>{playbackState === "playing" ? c.speakingStatus : c.pausedStatus}</span>
+              <span>
+                {playbackState === "playing" ? c.speakingStatus : c.pausedStatus}
+              </span>
             </span>
           )}
 

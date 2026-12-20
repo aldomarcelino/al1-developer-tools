@@ -29,9 +29,12 @@ export function simulateWhatIfScenario(
     includePlanned: true,
   });
 
-  const targetSemId = scenario.semesterId ?? profile.semesters[profile.semesters.length - 1]?.id;
+  const targetSemId =
+    scenario.semesterId ?? profile.semesters[profile.semesters.length - 1]?.id;
   const origSem = profile.semesters.find((s) => s.id === targetSemId);
-  const origSemMetrics = origSem ? calculateSemesterMetrics(origSem, profile.policy) : null;
+  const origSemMetrics = origSem
+    ? calculateSemesterMetrics(origSem, profile.policy)
+    : null;
 
   const clonedSemesters = profile.semesters.map((s) => {
     if (s.id !== targetSemId) return s;
@@ -118,12 +121,16 @@ export function simulateCourseRetake(params: {
 
   if (retakePolicy === "grade_replacement" || retakePolicy === "latest_attempt") {
     nextWeighted =
-      origWeightedTotal - originalCredits * origPts.points + retakeCredits * newPts.points;
+      origWeightedTotal -
+      originalCredits * origPts.points +
+      retakeCredits * newPts.points;
     nextCredits = completedGpaCredits - originalCredits + retakeCredits;
   } else if (retakePolicy === "highest_grade") {
     if (newPts.points > origPts.points) {
       nextWeighted =
-        origWeightedTotal - originalCredits * origPts.points + retakeCredits * newPts.points;
+        origWeightedTotal -
+        originalCredits * origPts.points +
+        retakeCredits * newPts.points;
       nextCredits = completedGpaCredits - originalCredits + retakeCredits;
     }
   } else {
@@ -152,9 +159,7 @@ export interface RetakeOpportunity {
   projectedImprovementWithA: number;
 }
 
-export function rankRetakeOpportunities(
-  profile: AcademicProfile
-): RetakeOpportunity[] {
+export function rankRetakeOpportunities(profile: AcademicProfile): RetakeOpportunity[] {
   const cum = calculateCumulativeMetrics(profile.semesters, profile.policy);
   if (cum.cumulativeGpa === null || cum.totalGpaBearingCredits <= 0) return [];
 
@@ -349,7 +354,10 @@ export function generateAcademicInsights(
     );
   }
 
-  if (cum.cumulativeGpa !== null && profile.graduationCreditRequirement > cum.totalGpaBearingCredits) {
+  if (
+    cum.cumulativeGpa !== null &&
+    profile.graduationCreditRequirement > cum.totalGpaBearingCredits
+  ) {
     const rem = profile.graduationCreditRequirement - cum.totalGpaBearingCredits;
     const target = profile.targets[0];
     if (target) {

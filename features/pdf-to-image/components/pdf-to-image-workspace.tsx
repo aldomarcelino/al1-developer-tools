@@ -347,7 +347,11 @@ export function PdfToImageWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${local.scope}`}>
-      <ToolHeader toolSlug="pdf-to-image" title={copy.title} icon={<Images size={24} />} />
+      <ToolHeader
+        toolSlug="pdf-to-image"
+        title={copy.title}
+        icon={<Images size={24} />}
+      />
 
       {!file ? (
         <div className="drop-stage">
@@ -437,7 +441,10 @@ export function PdfToImageWorkspace() {
 
           <div className={local.splitLayout}>
             {/* Left: Export Settings & Actions */}
-            <aside className={`${local.panel} ${local.configPanel}`} aria-label={copy.configHeading}>
+            <aside
+              className={`${local.panel} ${local.configPanel}`}
+              aria-label={copy.configHeading}
+            >
               <div className={local.panelHeader}>
                 <h2 className={local.panelTitle}>
                   <span className={`${local.geoAccent} ${local.accentOrange}`} />
@@ -540,11 +547,7 @@ export function PdfToImageWorkspace() {
 
               {pages.length > 0 && (
                 <div className={local.statsGrid}>
-                  <StatTile
-                    label={copy.renderedPages}
-                    value={pages.length}
-                    tone="mint"
-                  />
+                  <StatTile label={copy.renderedPages} value={pages.length} tone="mint" />
                   <StatTile
                     label={copy.formatStat}
                     value={options.format.toUpperCase()}

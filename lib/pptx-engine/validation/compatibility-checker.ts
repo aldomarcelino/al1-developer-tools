@@ -33,13 +33,17 @@ export function checkMergeCompatibility(
   }
 
   if (sources.some((s) => s.features.hasCharts)) {
-    warnings.push("One or more presentations contain charts; embedded chart data will be preserved.");
+    warnings.push(
+      "One or more presentations contain charts; embedded chart data will be preserved."
+    );
   }
   if (sources.some((s) => s.features.hasMedia)) {
     warnings.push("Embedded audio/video assets will be copied into the merged file.");
   }
   if (sources.length > 1) {
-    warnings.push("Each presentation's slide masters, layouts, and themes are preserved separately to prevent style overrides.");
+    warnings.push(
+      "Each presentation's slide masters, layouts, and themes are preserved separately to prevent style overrides."
+    );
   }
 
   return { compatible: true, warnings };

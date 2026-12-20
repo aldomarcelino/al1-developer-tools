@@ -1,8 +1,4 @@
-export type NotificationSupportStatus =
-  | "granted"
-  | "denied"
-  | "default"
-  | "unsupported";
+export type NotificationSupportStatus = "granted" | "denied" | "default" | "unsupported";
 
 export function getNotificationStatus(): NotificationSupportStatus {
   if (typeof window === "undefined" || !("Notification" in window)) {
@@ -23,11 +19,7 @@ export async function requestNotificationPermission(): Promise<NotificationSuppo
   }
 }
 
-export function sendTimerNotification(
-  title: string,
-  body: string,
-  tag: string
-): boolean {
+export function sendTimerNotification(title: string, body: string, tag: string): boolean {
   if (getNotificationStatus() !== "granted") return false;
   try {
     new Notification(title, {

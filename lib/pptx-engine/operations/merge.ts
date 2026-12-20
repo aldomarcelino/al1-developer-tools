@@ -181,7 +181,11 @@ export async function mergePresentations(
   const registeredMasterPaths = new Set<string>();
   for (const rel of outPresRels) {
     if (rel.type === REL_TYPES.slideMaster) {
-      const resolved = resolveOoxmlTarget("ppt/presentation.xml", rel.target, rel.targetMode);
+      const resolved = resolveOoxmlTarget(
+        "ppt/presentation.xml",
+        rel.target,
+        rel.targetMode
+      );
       if (resolved) registeredMasterPaths.add(resolved);
     }
   }
@@ -236,7 +240,11 @@ export async function mergePresentations(
           outRels.push({ ...rel });
           continue;
         }
-        const resolvedTarget = resolveOoxmlTarget(srcPartPath, rel.target, rel.targetMode);
+        const resolvedTarget = resolveOoxmlTarget(
+          srcPartPath,
+          rel.target,
+          rel.targetMode
+        );
         if (!resolvedTarget || !srcPkg.entries.has(resolvedTarget)) {
           continue;
         }
@@ -251,10 +259,7 @@ export async function mergePresentations(
         );
 
         // Register any newly imported slideMaster into presentation.xml's sldMasterIdLst
-        if (
-          rel.type === REL_TYPES.slideMaster &&
-          !registeredMasterPaths.has(outTarget)
-        ) {
+        if (rel.type === REL_TYPES.slideMaster && !registeredMasterPaths.has(outTarget)) {
           registeredMasterPaths.add(outTarget);
           const masterRId = allocateNextRId(outPresRels);
           outPresRels.push({

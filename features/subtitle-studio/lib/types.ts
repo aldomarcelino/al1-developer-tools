@@ -1,6 +1,7 @@
 export type SubtitleFormat = "srt" | "vtt" | "ass" | "txt" | "csv" | "json";
 export type AspectRatioPreset = "original" | "9:16" | "16:9" | "1:1" | "4:5";
-export type ValidationProfileId = "general" | "accessibility" | "short-form" | "educational";
+export type ValidationProfileId =
+  "general" | "accessibility" | "short-form" | "educational";
 
 export type SubtitlePositionAnchor =
   | "top-left"

@@ -79,9 +79,7 @@ export function formatBibliographyBatch(
   const styleXml = resolveStyleXml(styleId, customStyles);
   const itemMap = new Map<string, CslItem>(items.map((item) => [item.id, item]));
   const isNoteStyle =
-    styleId === "chicago-note" ||
-    styleId === "turabian" ||
-    /class="note"/.test(styleXml);
+    styleId === "chicago-note" || styleId === "turabian" || /class="note"/.test(styleXml);
 
   const sys = {
     retrieveLocale: (lang: string) =>
@@ -108,7 +106,11 @@ export function formatBibliographyBatch(
     };
   }
 
-  if (bibResult && Array.isArray(bibResult[0]?.entry_ids) && Array.isArray(bibResult[1])) {
+  if (
+    bibResult &&
+    Array.isArray(bibResult[0]?.entry_ids) &&
+    Array.isArray(bibResult[1])
+  ) {
     const rawIds = bibResult[0].entry_ids as string[][];
     const rawEntries = bibResult[1] as string[];
     rawEntries.forEach((html, idx) => {
@@ -131,11 +133,17 @@ export function formatBibliographyBatch(
     const item = items[i];
     const clusterId = `c-${item.id}`;
     const res = citeproc.processCitationCluster(
-      { citationID: clusterId, citationItems: [{ id: item.id }], properties: { noteIndex: i + 1 } },
+      {
+        citationID: clusterId,
+        citationItems: [{ id: item.id }],
+        properties: { noteIndex: i + 1 },
+      },
       preClusters,
       []
     );
-    const renderedPair = res?.[1]?.find((entry: [number, string, string]) => entry[2] === clusterId);
+    const renderedPair = res?.[1]?.find(
+      (entry: [number, string, string]) => entry[2] === clusterId
+    );
     const parentheticalHtml = renderedPair?.[1] ?? "";
     const parenthetical = stripHtml(parentheticalHtml);
     preClusters.push([clusterId, i + 1]);
@@ -159,7 +167,9 @@ export function formatBibliographyBatch(
       ...byId[item.id],
       inTextParenthetical: parenthetical,
       inTextNarrative,
-      ...(isNoteStyle ? { footnoteHtml: parentheticalHtml, footnoteText: parenthetical } : {}),
+      ...(isNoteStyle
+        ? { footnoteHtml: parentheticalHtml, footnoteText: parenthetical }
+        : {}),
     };
   }
 

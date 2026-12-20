@@ -7,10 +7,7 @@ declare module "citeproc" {
   export class Engine {
     constructor(sys: SysAdapter, styleXml: string, lang?: string);
     updateItems(ids: string[]): void;
-    makeBibliography(): [
-      { entry_ids?: string[][] },
-      string[]
-    ] | false;
+    makeBibliography(): [{ entry_ids?: string[][] }, string[]] | false;
     processCitationCluster(
       cluster: {
         citationID?: string;

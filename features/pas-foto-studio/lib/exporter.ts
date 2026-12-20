@@ -40,7 +40,11 @@ export async function exportPortraitDigital(
       const pdfDoc = await PDFDocument.create();
       pdfDoc.setTitle("");
       pdfDoc.setAuthor("");
-      const jpgBlob = await canvasToBlob(rendered, "image/jpeg", options?.quality ?? 0.92);
+      const jpgBlob = await canvasToBlob(
+        rendered,
+        "image/jpeg",
+        options?.quality ?? 0.92
+      );
       const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
       const embedded = await pdfDoc.embedJpg(jpgBytes);
       const ptW = (widthPx / dpi) * 72;
@@ -52,17 +56,15 @@ export async function exportPortraitDigital(
       return {
         blob,
         actualBytes: blob.size,
-        targetAchieved: options?.targetMaxBytes ? blob.size <= options.targetMaxBytes : true,
+        targetAchieved: options?.targetMaxBytes
+          ? blob.size <= options.targetMaxBytes
+          : true,
         usedQuality: options?.quality ?? 0.92,
       };
     }
 
     const mime =
-      format === "png"
-        ? "image/png"
-        : format === "webp"
-          ? "image/webp"
-          : "image/jpeg";
+      format === "png" ? "image/png" : format === "webp" ? "image/webp" : "image/jpeg";
 
     if (format === "png" || !options?.targetMaxBytes) {
       const q = options?.quality ?? 0.9;
@@ -70,7 +72,9 @@ export async function exportPortraitDigital(
       return {
         blob,
         actualBytes: blob.size,
-        targetAchieved: options?.targetMaxBytes ? blob.size <= options.targetMaxBytes : true,
+        targetAchieved: options?.targetMaxBytes
+          ? blob.size <= options.targetMaxBytes
+          : true,
         usedQuality: q,
       };
     }
@@ -156,7 +160,10 @@ export async function exportBatchPortraitsZip(
       n += 1;
     }
     used.add(candidate);
-    entries.push({ name: candidate, bytes: new Uint8Array(await res.blob.arrayBuffer()) });
+    entries.push({
+      name: candidate,
+      bytes: new Uint8Array(await res.blob.arrayBuffer()),
+    });
     options?.onProgress?.(i + 1, portraits.length);
   }
 

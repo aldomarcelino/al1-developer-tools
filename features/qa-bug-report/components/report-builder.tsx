@@ -159,26 +159,26 @@ export function ReportBuilder({
               value={session.environment.value}
               maxLength={300}
               onChange={(e) =>
-                  onChange({
-                    environment: {
-                      value: e.target.value,
-                      source: e.target.value ? "manual" : "not-provided",
-                    },
-                  })
-                }
+                onChange({
+                  environment: {
+                    value: e.target.value,
+                    source: e.target.value ? "manual" : "not-provided",
+                  },
+                })
+              }
               label={c.envLabel}
             />
             <TextField
               value={session.build.value}
               maxLength={300}
               onChange={(e) =>
-                  onChange({
-                    build: {
-                      value: e.target.value,
-                      source: e.target.value ? "manual" : "not-provided",
-                    },
-                  })
-                }
+                onChange({
+                  build: {
+                    value: e.target.value,
+                    source: e.target.value ? "manual" : "not-provided",
+                  },
+                })
+              }
               label={c.buildLabel}
             />
             {(
@@ -231,7 +231,10 @@ export function ReportBuilder({
             />
           </div>
           <h3 className={styles.smallHeading}>
-            {c.attachedRequests.replace("{count}", String(session.report.requestIds.length))}
+            {c.attachedRequests.replace(
+              "{count}",
+              String(session.report.requestIds.length)
+            )}
           </h3>
           {session.report.requestIds.length ? (
             <ul className={styles.notes}>

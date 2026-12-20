@@ -45,14 +45,18 @@ export function BarcodeGuide({ activeFormat, onUseFormat }: BarcodeGuideProps) {
         fontSize: 8,
       });
       if (!("error" in rendered)) {
-        map[fmt.id] = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rendered.svg)}`;
+        map[fmt.id] =
+          `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rendered.svg)}`;
       }
     }
     return map;
   }, []);
 
   return (
-    <section className={`${styles.guideSection} ${styles.noPrint}`} aria-label={c.guideAria}>
+    <section
+      className={`${styles.guideSection} ${styles.noPrint}`}
+      aria-label={c.guideAria}
+    >
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>
           <span className={styles.geometricAccent} aria-hidden="true" />
@@ -88,12 +92,17 @@ export function BarcodeGuide({ activeFormat, onUseFormat }: BarcodeGuideProps) {
             <article key={fmt.id} className={styles.guideCard}>
               <div className={styles.formatInfoTitle}>
                 <span>{fmt.name}</span>
-                <span className={styles.formatBadge}>{BARCODE_CATEGORY_LABELS[fmt.category]}</span>
+                <span className={styles.formatBadge}>
+                  {BARCODE_CATEGORY_LABELS[fmt.category]}
+                </span>
               </div>
 
               {sampleSvgs[fmt.id] && (
                 <div className={styles.guideBarcodeBox}>
-                  <img src={sampleSvgs[fmt.id]} alt={c.exampleAlt.replace("{name}", fmt.name)} />
+                  <img
+                    src={sampleSvgs[fmt.id]}
+                    alt={c.exampleAlt.replace("{name}", fmt.name)}
+                  />
                 </div>
               )}
 

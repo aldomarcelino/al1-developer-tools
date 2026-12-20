@@ -1,24 +1,11 @@
 export type GradingScalePresetId =
-  | "id_4_0"
-  | "id_ab_bc"
-  | "standard_4_0"
-  | "us_plus_minus"
-  | "custom";
+  "id_4_0" | "id_ab_bc" | "standard_4_0" | "us_plus_minus" | "custom";
 
 export type RetakePolicy =
-  | "grade_replacement"
-  | "latest_attempt"
-  | "highest_grade"
-  | "both_counted";
+  "grade_replacement" | "latest_attempt" | "highest_grade" | "both_counted";
 
 export type CourseStatus =
-  | "graded"
-  | "pass"
-  | "fail"
-  | "withdrawn"
-  | "incomplete"
-  | "audit"
-  | "ungraded";
+  "graded" | "pass" | "fail" | "withdrawn" | "incomplete" | "audit" | "ungraded";
 
 export interface GradeDefinition {
   label: string;
@@ -124,10 +111,7 @@ export interface CumulativeMetrics {
 }
 
 export type TargetFeasibility =
-  | "already_achieved"
-  | "achievable"
-  | "impossible"
-  | "invalid_credits";
+  "already_achieved" | "achievable" | "impossible" | "invalid_credits";
 
 export interface TargetSimulationResult {
   requiredFutureGpa: number | null;

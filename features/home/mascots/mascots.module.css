@@ -207,24 +207,12 @@
 .dangleRightLime,
 .dangleLeftHacker,
 .dangleRightHacker,
-.robotLimbs,
-.robotAntenna,
-.robotChassis,
+.robotPose,
+.robotBeacon,
+.robotArms,
+.robotSideCaps,
 .robotVisor,
-.robotThrusters,
-.robotTail,
-.robotDoorLeft,
-.robotDoorRight,
-.robotEarLeft,
-.robotEarRight,
-.robotArmShellLeft,
-.robotArmShellRight,
-.robotLegPistonLeft,
-.robotLegPistonRight,
-.robotFaceplate,
-.robotCoreChest,
-.robotScanSeam,
-.robotTransformSparks {
+.robotThrusters {
   transform-box: view-box;
 }
 
@@ -248,334 +236,164 @@
   transform-origin: 66px 137px;
 }
 
-.robotBodyOrigin {
-  transform-origin: 34px 34px;
+.robotBob {
+  transform: translateY(var(--bob-y, 0px));
 }
 
-.robotAntennaOrigin {
-  transform-origin: 34px 1px;
+.robotPose {
+  transform-origin: 34px 34px;
+  transition: opacity 220ms ease;
+}
+
+.character[data-state="jumping"] .robotPose {
+  --robot-tilt: var(--body-tilt, 0deg);
+  /* Fit the shell's straight edges and rounded corners in the 68-unit (34px) frame. */
+  transform: rotate(var(--robot-tilt))
+    scale(
+      calc(68 / (55.2 * (cos(var(--robot-tilt)) + abs(sin(var(--robot-tilt)))) + 12.8))
+    );
+}
+
+.robotShell {
+  transition:
+    rx 240ms ease,
+    stroke-opacity 220ms ease;
+}
+
+.robotPanels {
+  transition: opacity 160ms ease;
+}
+
+.robotAntennaOrigin,
+.robotBeacon {
+  transform-origin: 34px 2px;
 }
 
 .robotArmLeftOrigin {
-  transform-origin: 0px 34px;
+  transform-origin: -8px 45px;
 }
 
 .robotArmRightOrigin {
-  transform-origin: 68px 34px;
-}
-
-.robotLegLeftOrigin {
-  transform-origin: 22px 66px;
-}
-
-.robotLegRightOrigin {
-  transform-origin: 46px 66px;
+  transform-origin: 76px 45px;
 }
 
 .robotEyesOrigin {
-  transform-origin: 34px 24.5px;
+  transform-origin: 34px 26.25px;
 }
 
-.robotLimbs,
-.robotAntenna,
-.robotChassis,
+.robotArms {
+  transform-origin: 34px 52px;
+}
+
+.robotSideCaps,
+.robotVisor {
+  transform-origin: 34px 26.25px;
+}
+
+.robotArms,
+.robotSideCaps,
+.robotBeacon,
 .robotVisor {
   transition:
-    opacity 220ms ease,
-    transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotDoorLeft {
-  transform-origin: 4px 34px;
-  transition: transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotDoorRight {
-  transform-origin: 64px 34px;
-  transition: transform 280ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotEarLeft {
-  transform-origin: 4px 24px;
-  transition:
-    opacity 200ms ease,
-    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-
-.robotEarRight {
-  transform-origin: 64px 24px;
-  transition:
-    opacity 200ms ease,
-    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-
-.robotFaceplate {
-  transform-origin: 34px 36px;
-  transition:
-    opacity 200ms ease,
-    transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-.robotCoreChest {
-  transform-origin: 34px 55px;
-  transition:
-    opacity 200ms ease,
-    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotArmShellLeft {
-  transform-origin: 1px 35px;
-  transition:
     opacity 180ms ease,
-    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+    transform 260ms var(--mascot-spring);
 }
 
-.robotArmShellRight {
-  transform-origin: 67px 35px;
-  transition:
-    opacity 180ms ease,
-    transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-
-.robotLegPistonLeft {
-  transform-origin: 22px 65px;
-  transition:
-    opacity 180ms ease,
-    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotLegPistonRight {
-  transform-origin: 46px 65px;
-  transition:
-    opacity 180ms ease,
-    transform 240ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.robotTail {
-  transform-origin: 58px 57px;
-  transition:
-    opacity 180ms ease,
-    transform 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
+.robotDisplay,
+.robotScanSeam {
+  transition: opacity 160ms ease;
 }
 
 .robotScanSeam {
   opacity: 0;
-  transform-origin: 34px 24px;
-  transition:
-    opacity 160ms ease,
-    transform 200ms ease;
-}
-
-.robotTransformSparks {
-  opacity: 0;
-  transform-origin: 34px 34px;
-  transition:
-    opacity 180ms ease,
-    transform 240ms ease-out;
 }
 
 .robotThrusters {
-  display: none;
-  transform-origin: 34px 83px;
-}
-
-.character[data-mascot-id="emerald-robot"][data-state="jumping"] .robotThrusters {
-  display: inline;
-}
-
-/* Stage 0: Compact Icon Cube Disguise */
-.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
-  :is(.robotLimbs, .robotAntenna, .robotChassis, .robotVisor) {
   opacity: 0;
-  transform: scale(0.84);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
-  :is(.robotEarLeft, .robotArmShellLeft) {
-  opacity: 0;
-  transform: rotate(-76deg) scale(0.35);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
-  :is(.robotEarRight, .robotArmShellRight) {
-  opacity: 0;
-  transform: rotate(76deg) scale(0.35);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"]
-  :is(.robotLegPistonLeft, .robotLegPistonRight) {
-  opacity: 0;
-  transform: translateY(-16px) scaleY(0.25);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-disguised"] .robotTail {
-  opacity: 0;
-  transform: translateX(-18px) rotate(-32deg) scale(0.35);
-}
-
-/* Stage 1: Transformers Ignition & Scan Slit (`robot-peek`) */
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotChassis {
-  opacity: 0.92;
-  transform: scale(0.95);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotScanSeam {
-  opacity: 1;
-  transform: scaleX(1.04);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotAntenna {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"] .robotVisor {
-  opacity: 1;
-  transform: scaleY(0.92);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
-  :is(.robotFaceplate, .robotCoreChest, .robotLimbs, .robotEarLeft, .robotEarRight) {
-  opacity: 0;
-  transform: scale(0.6);
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-peek"]
-  :is(
-    .robotArmShellLeft,
-    .robotArmShellRight,
-    .robotLegPistonLeft,
-    .robotLegPistonRight,
-    .robotTail
-  ) {
-  opacity: 0;
-}
-
-/* Stage 2: Staggered Mechanical Unfold into Full Mecha-Otter (`robot-reveal`) */
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"] .robotDoorLeft {
-  transform: translateX(-7px) rotate(-11deg);
-  transition-delay: 20ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"] .robotDoorRight {
-  transform: translateX(7px) rotate(11deg);
-  transition-delay: 20ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
-  :is(.robotEarLeft, .robotEarRight) {
-  transition-delay: 85ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
-  :is(.robotFaceplate, .robotCoreChest) {
-  transition-delay: 140ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
-  :is(.robotArmShellLeft, .robotArmShellRight) {
-  transition-delay: 200ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-reveal"]
-  :is(.robotLegPistonLeft, .robotLegPistonRight, .robotTail) {
-  transition-delay: 260ms;
+  transform-origin: 34px 73px;
+  transition: opacity 180ms ease;
 }
 
 .character[data-mascot-id="emerald-robot"]:is(
     [data-activity="robot-reveal"],
-    [data-activity="robot-fold"]
-  )
-  .robotTransformSparks {
-  opacity: 1;
-  transform: scale(1.06);
-}
-
-/* Full Active Mecha-Otter Armor Opening during `robot-hop` & `robot-wave` */
-.character[data-mascot-id="emerald-robot"]:is(
-    [data-activity="robot-hop"],
     [data-activity="robot-wave"]
   )
-  .robotDoorLeft {
-  transform: translateX(-7px) rotate(-11deg);
+  .robotThrusters {
+  opacity: 0.7;
 }
 
-.character[data-mascot-id="emerald-robot"]:is(
-    [data-activity="robot-hop"],
-    [data-activity="robot-wave"]
-  )
-  .robotDoorRight {
-  transform: translateX(7px) rotate(11deg);
-}
-
-/* Stage 5: Reverse Transformers Collapse Back Into `.principle-icon` (`robot-fold`) */
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
-  .robotArmShellLeft {
-  opacity: 0;
-  transform: rotate(-76deg) scale(0.35);
-  transition-delay: 0ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
-  .robotArmShellRight {
-  opacity: 0;
-  transform: rotate(76deg) scale(0.35);
-  transition-delay: 0ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
-  :is(.robotLegPistonLeft, .robotLegPistonRight) {
-  opacity: 0;
-  transform: translateY(-16px) scaleY(0.25);
-  transition-delay: 40ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotTail {
-  opacity: 0;
-  transform: translateX(-18px) rotate(-32deg) scale(0.35);
-  transition-delay: 40ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotEarLeft {
-  opacity: 0;
-  transform: rotate(-78deg) scale(0.35);
-  transition-delay: 140ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotEarRight {
-  opacity: 0;
-  transform: rotate(78deg) scale(0.35);
-  transition-delay: 140ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
-  :is(.robotFaceplate, .robotCoreChest) {
-  opacity: 0;
-  transform: translateY(6px) scale(0.6);
-  transition-delay: 180ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotAntenna {
-  opacity: 0;
-  transform: translateY(14px) scale(0.6);
-  transition-delay: 220ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"]
-  :is(.robotDoorLeft, .robotDoorRight) {
-  transform: translateX(0) rotate(0deg);
-  transition-delay: 240ms;
-}
-
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotScanSeam {
+.character[data-mascot-id="emerald-robot"][data-state="jumping"] .robotThrusters {
   opacity: 1;
-  transition-delay: 260ms;
 }
 
-.character[data-mascot-id="emerald-robot"][data-activity="robot-fold"] .robotChassis {
-  opacity: 0.94;
-  transform: scale(0.95);
-  transition-delay: 300ms;
+.character[data-activity="robot-disguised"] .robotPose {
+  opacity: 0;
+}
+
+.character:is(
+    [data-activity="robot-peek"],
+    [data-activity="robot-fold"],
+    [data-activity="robot-disguised"]
+  )
+  :is(.robotArms, .robotSideCaps, .robotBeacon) {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.character:is(
+    [data-activity="robot-peek"],
+    [data-activity="robot-fold"],
+    [data-activity="robot-disguised"]
+  )
+  :is(.robotDisplay, .robotPanels) {
+  opacity: 0;
+}
+
+.character:is(
+    [data-activity="robot-peek"],
+    [data-activity="robot-fold"],
+    [data-activity="robot-disguised"]
+  )
+  .robotShell {
+  rx: 22.6px;
+  stroke-opacity: 0;
+}
+
+.character:is(
+    [data-activity="robot-peek"],
+    [data-activity="robot-fold"],
+    [data-activity="robot-disguised"]
+  )
+  .robotVisor {
+  transform: scaleY(0.24);
+}
+
+.character:is([data-activity="robot-peek"], [data-activity="robot-fold"]) .robotScanSeam {
+  opacity: 1;
+}
+
+.character[data-activity="robot-reveal"] .robotSideCaps {
+  transition-delay: 45ms;
+}
+
+.character[data-activity="robot-reveal"] .robotBeacon {
+  transition-delay: 90ms;
+}
+
+.character[data-activity="robot-reveal"] .robotArms {
+  transition-delay: 145ms;
+}
+
+.character[data-activity="robot-reveal"] .robotPanels {
+  transition-delay: 100ms;
+}
+
+.character[data-activity="robot-fold"] :is(.robotSideCaps, .robotBeacon) {
+  transition-delay: 55ms;
+}
+
+.character[data-activity="robot-fold"] .robotShell {
+  transition-delay: 90ms;
 }
 
 .emeraldSproutOrigin {

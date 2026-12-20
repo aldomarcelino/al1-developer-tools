@@ -87,10 +87,7 @@ export function formatDuration(
   return `${h}${units.hour} ${m}${units.minute}`;
 }
 
-export function getOrderedWeekdays(
-  firstDay: Weekday,
-  visibleDays: Weekday[]
-): Weekday[] {
+export function getOrderedWeekdays(firstDay: Weekday, visibleDays: Weekday[]): Weekday[] {
   const set = new Set(visibleDays);
   const ordered: Weekday[] = [];
   for (let i = 0; i < 7; i++) {
@@ -100,14 +97,18 @@ export function getOrderedWeekdays(
   return ordered;
 }
 
-export function sessionEffectiveRange(session: Pick<ClassSession, "startMin" | "endMin" | "overnight">): [number, number] {
+export function sessionEffectiveRange(
+  session: Pick<ClassSession, "startMin" | "endMin" | "overnight">
+): [number, number] {
   if (session.overnight && session.endMin <= session.startMin) {
     return [session.startMin, session.endMin + 1440];
   }
   return [session.startMin, session.endMin];
 }
 
-export function mergeIntervals(intervals: Array<[number, number]>): Array<[number, number]> {
+export function mergeIntervals(
+  intervals: Array<[number, number]>
+): Array<[number, number]> {
   if (intervals.length === 0) return [];
   const sorted = [...intervals].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const merged: Array<[number, number]> = [[sorted[0][0], sorted[0][1]]];

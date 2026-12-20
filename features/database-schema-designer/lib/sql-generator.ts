@@ -79,7 +79,10 @@ export function generateSql(
   const dialect = project.dialect;
   const spec = DIALECTS[dialect];
   const tableMap = new Map(project.tables.map((t) => [t.id, t]));
-  const { ordered, deferredRels } = sortTablesTopologically(project.tables, project.relationships);
+  const { ordered, deferredRels } = sortTablesTopologically(
+    project.tables,
+    project.relationships
+  );
 
   const statements: string[] = [];
 
@@ -119,7 +122,11 @@ export function generateSql(
       const parts: string[] = [quoteIdentifier(col.name, dialect)];
       let colType = formatColumnTypeSql(col, dialect);
 
-      if (col.autoIncrement && dialect === "postgresql" && colType.toLowerCase().includes("serial")) {
+      if (
+        col.autoIncrement &&
+        dialect === "postgresql" &&
+        colType.toLowerCase().includes("serial")
+      ) {
         parts.push(colType);
       } else {
         parts.push(colType);
@@ -132,7 +139,11 @@ export function generateSql(
         }
       }
 
-      if (col.primaryKey && !isCompositePk && !(dialect === "sqlite" && col.autoIncrement)) {
+      if (
+        col.primaryKey &&
+        !isCompositePk &&
+        !(dialect === "sqlite" && col.autoIncrement)
+      ) {
         parts.push("PRIMARY KEY");
       }
 
@@ -188,7 +199,10 @@ export function generateSql(
           rel.name?.trim() || `fk_${table.name}_${srcCols.map((c) => c.name).join("_")}`;
 
         let fkClause = `CONSTRAINT ${quoteIdentifier(fkName, dialect)} FOREIGN KEY (${srcList}) REFERENCES ${tableFullName(target, dialect)} (${tgtList})`;
-        if (spec.supportedReferentialActions.includes(rel.onDelete) && rel.onDelete !== "NO ACTION") {
+        if (
+          spec.supportedReferentialActions.includes(rel.onDelete) &&
+          rel.onDelete !== "NO ACTION"
+        ) {
           fkClause += ` ON DELETE ${rel.onDelete}`;
         }
         if (

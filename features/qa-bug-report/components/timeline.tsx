@@ -68,8 +68,8 @@ export function Timeline({
           max={900}
           value={before}
           onChange={(e) =>
-              onWindow(Math.max(0, Math.min(900, Number(e.target.value))), after)
-            }
+            onWindow(Math.max(0, Math.min(900, Number(e.target.value))), after)
+          }
           label={c.secondsBefore}
         />
         <NumberInput
@@ -77,8 +77,8 @@ export function Timeline({
           max={900}
           value={after}
           onChange={(e) =>
-              onWindow(before, Math.max(0, Math.min(900, Number(e.target.value))))
-            }
+            onWindow(before, Math.max(0, Math.min(900, Number(e.target.value))))
+          }
           label={c.secondsAfter}
         />
         <NumberInput
@@ -86,11 +86,11 @@ export function Timeline({
           max={600000}
           value={rules.slowMs}
           onChange={(e) =>
-              onRules({
-                ...rules,
-                slowMs: Math.max(1, Math.min(600000, Number(e.target.value))),
-              })
-            }
+            onRules({
+              ...rules,
+              slowMs: Math.max(1, Math.min(600000, Number(e.target.value))),
+            })
+          }
           label={c.slowThreshold}
         />
       </div>
@@ -151,11 +151,11 @@ export function Timeline({
             value={offset}
             min={0}
             max={Math.max(
-                0,
-                (Date.parse(session.endedAt ?? session.startedAt) -
-                  Date.parse(session.startedAt)) /
-                  1000
-              )}
+              0,
+              (Date.parse(session.endedAt ?? session.startedAt) -
+                Date.parse(session.startedAt)) /
+                1000
+            )}
             onChange={(e) => setOffset(e.target.value)}
             label={c.secondsFromStart}
           />

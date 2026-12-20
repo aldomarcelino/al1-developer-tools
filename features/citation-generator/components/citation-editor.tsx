@@ -71,7 +71,8 @@ export function CitationEditor({
 }: CitationEditorProps) {
   const { locale, t } = useI18n();
   const c = t.citationGenerator.editor;
-  const sourceTypeOptions = locale === "id" ? SOURCE_TYPE_OPTIONS_ID : SOURCE_TYPE_OPTIONS;
+  const sourceTypeOptions =
+    locale === "id" ? SOURCE_TYPE_OPTIONS_ID : SOURCE_TYPE_OPTIONS;
   const authors = item.author ?? [];
   const year = item.issued?.["date-parts"]?.[0]?.[0];
   const publisher =
@@ -99,7 +100,7 @@ export function CitationEditor({
   return (
     <div className={styles.editorFields}>
       <TextField
-variant="basic"
+        variant="basic"
         ref={titleRef}
         name="citation-title"
         label={c.sourceTitle}
@@ -117,7 +118,7 @@ variant="basic"
           options={sourceTypeOptions}
         />
         <TextField
-variant="basic"
+          variant="basic"
           name="citation-year"
           label={c.publicationYear}
           placeholder={c.yearPlaceholder}
@@ -136,9 +137,7 @@ variant="basic"
       </div>
       <fieldset className={styles.authors}>
         <legend>{c.authorsLegend}</legend>
-        {!authors.length && (
-          <p className={styles.muted}>{c.noAuthorsHint}</p>
-        )}
+        {!authors.length && <p className={styles.muted}>{c.noAuthorsHint}</p>}
         {authors.map((author, index) => {
           const isLiteral = author.literal !== undefined;
           return (
@@ -176,7 +175,7 @@ variant="basic"
               </label>
               {isLiteral ? (
                 <TextField
-variant="basic"
+                  variant="basic"
                   name={`citation-author-${index}-name`}
                   label={c.nameAsPublished}
                   value={author.literal ?? ""}
@@ -188,7 +187,7 @@ variant="basic"
               ) : (
                 <div className={styles.grid2}>
                   <TextField
-variant="basic"
+                    variant="basic"
                     name={`citation-author-${index}-given`}
                     label={c.givenName}
                     value={author.given ?? ""}
@@ -197,7 +196,7 @@ variant="basic"
                     }
                   />
                   <TextField
-variant="basic"
+                    variant="basic"
                     name={`citation-author-${index}-family`}
                     label={c.familyName}
                     value={author.family ?? ""}
@@ -220,7 +219,7 @@ variant="basic"
         </ActionButton>
       </fieldset>
       <TextField
-variant="basic"
+        variant="basic"
         name="citation-venue"
         label={venueLabel}
         value={item[venue] ?? ""}
@@ -232,7 +231,7 @@ variant="basic"
         <div className={styles.editorFields}>
           <div className={styles.grid2}>
             <TextField
-variant="basic"
+              variant="basic"
               name="citation-doi"
               label="DOI"
               placeholder="10.1038/…"
@@ -248,7 +247,7 @@ variant="basic"
               }}
             />
             <TextField
-variant="basic"
+              variant="basic"
               name="citation-url"
               label="URL"
               type="url"
@@ -272,7 +271,7 @@ variant="basic"
               ] as const
             ).map(([key, label]) => (
               <TextField
-variant="basic"
+                variant="basic"
                 key={key}
                 name={`citation-${key}`}
                 label={label}

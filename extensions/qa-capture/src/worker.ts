@@ -422,7 +422,8 @@ async function handle(
   if (m.action === "rec-setup-start") {
     const request = await recordingSetup(sender, m.nonce);
     const withMic = typeof m.withMic === "boolean" ? m.withMic : request.withMic;
-    const withCamera = typeof m.withCamera === "boolean" ? m.withCamera : request.withCamera;
+    const withCamera =
+      typeof m.withCamera === "boolean" ? m.withCamera : request.withCamera;
     const result = await handle(
       {
         action: "rec-start",

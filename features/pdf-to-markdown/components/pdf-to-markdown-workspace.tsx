@@ -51,7 +51,9 @@ export function PdfToMarkdownWorkspace() {
   const c = t.pdfToMarkdown;
   const [file, setFile] = useState<File | null>(null);
   const [arrayBuffer, setArrayBuffer] = useState<ArrayBuffer | null>(null);
-  const [options, setOptions] = useState<PdfToMarkdownOptions>(PDF_MD_LIMITS.defaultOptions);
+  const [options, setOptions] = useState<PdfToMarkdownOptions>(
+    PDF_MD_LIMITS.defaultOptions
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [result, setResult] = useState<PdfMarkdownResult | null>(null);
@@ -410,20 +412,12 @@ export function PdfToMarkdownWorkspace() {
                     <span>{copied ? c.copiedBtn : c.copyMdBtn}</span>
                   </ActionButton>
 
-                  <ActionButton
-                    variant="primary"
-                    size="sm"
-                    onClick={handleDownloadMd}
-                  >
+                  <ActionButton variant="primary" size="sm" onClick={handleDownloadMd}>
                     <Download size={14} />
                     <span>{c.downloadMdBtn}</span>
                   </ActionButton>
 
-                  <ActionButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleDownloadTxt}
-                  >
+                  <ActionButton variant="secondary" size="sm" onClick={handleDownloadTxt}>
                     <span>.txt</span>
                   </ActionButton>
 
@@ -491,7 +485,9 @@ export function PdfToMarkdownWorkspace() {
                 <span className={styles.footerStat}>
                   <Clock size={13} aria-hidden="true" />
                   <span>{c.statReadTime}</span>
-                  <strong>{c.minUnit.replace("{n}", String(result.readingTimeMinutes))}</strong>
+                  <strong>
+                    {c.minUnit.replace("{n}", String(result.readingTimeMinutes))}
+                  </strong>
                 </span>
               </div>
             </div>

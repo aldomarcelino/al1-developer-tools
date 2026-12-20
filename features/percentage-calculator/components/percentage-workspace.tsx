@@ -176,7 +176,11 @@ export function PercentageWorkspace() {
                 }
               }}
             >
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {copied ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
               <span>{copied ? copy.copied : copy.copy}</span>
             </ActionButton>
           </div>

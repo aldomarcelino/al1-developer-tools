@@ -23,7 +23,10 @@ export function sampleFunctionSegments(
     return [];
   }
 
-  const count = Math.max(240, Math.min(1200, Math.round(Math.max(BASE_SAMPLES, pixelWidth * 0.85))));
+  const count = Math.max(
+    240,
+    Math.min(1200, Math.round(Math.max(BASE_SAMPLES, pixelWidth * 0.85)))
+  );
   const dx = xSpan / count;
   const jumpThreshold = ySpan * 1.4;
 
@@ -87,15 +90,7 @@ export function sampleFunctionSegments(
         }
 
         // Steep but continuous: adaptively insert midpoints
-        const refined = refineSteepSegment(
-          evaluate,
-          prev.x,
-          prev.y,
-          x,
-          y,
-          ySpan,
-          0
-        );
+        const refined = refineSteepSegment(evaluate, prev.x, prev.y, x, y, ySpan, 0);
         if (refined === null) {
           flush();
           current.push({ x, y });
@@ -165,7 +160,10 @@ function refineSteepSegment(
   }
 
   if (depth >= MAX_REFINE_DEPTH || Math.abs(y2 - y1) <= ySpan * 0.5) {
-    return [{ x: midX, y: midY }, { x: x2, y: y2 }];
+    return [
+      { x: midX, y: midY },
+      { x: x2, y: y2 },
+    ];
   }
 
   const left = refineSteepSegment(evaluate, x1, y1, midX, midY, ySpan, depth + 1);

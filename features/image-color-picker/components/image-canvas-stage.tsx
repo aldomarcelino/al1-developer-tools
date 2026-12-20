@@ -243,7 +243,8 @@ export function ImageCanvasStage({
           ctx.fillStyle = `rgba(${data[idx]}, ${data[idx + 1]}, ${data[idx + 2]}, ${a})`;
           ctx.fillRect(gx * cell, gy * cell, cell, cell);
         } else {
-          ctx.fillStyle = (gx + gy) % 2 === 0 ? BRAND_COLORS.mutedDark : BRAND_COLORS.mutedDark;
+          ctx.fillStyle =
+            (gx + gy) % 2 === 0 ? BRAND_COLORS.mutedDark : BRAND_COLORS.mutedDark;
           ctx.fillRect(gx * cell, gy * cell, cell, cell);
         }
       }
@@ -279,7 +280,11 @@ export function ImageCanvasStage({
   }, [hoverState, asset.imageData, samplingSize]);
 
   const clampTransform = useCallback(
-    (next: { scale: number; offsetX: number; offsetY: number }, vpWidth: number, vpHeight: number) => {
+    (
+      next: { scale: number; offsetX: number; offsetY: number },
+      vpWidth: number,
+      vpHeight: number
+    ) => {
       const margin = 48;
       const imgW = asset.width * next.scale;
       const imgH = asset.height * next.scale;
@@ -443,12 +448,7 @@ export function ImageCanvasStage({
       startImgX: mapped.clampedX,
       startImgY: mapped.clampedY,
     };
-    updateHoverAndOptionallyPick(
-      e.clientX,
-      e.clientY,
-      e.pointerType === "touch",
-      true
-    );
+    updateHoverAndOptionallyPick(e.clientX, e.clientY, e.pointerType === "touch", true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -553,7 +553,10 @@ export function ImageCanvasStage({
     const lw = 136;
     const lh = 124;
     if (hoverState.isTouch) {
-      loupeLeft = Math.max(8, Math.min(hoverState.vpWidth - lw - 8, hoverState.clientX - lw / 2));
+      loupeLeft = Math.max(
+        8,
+        Math.min(hoverState.vpWidth - lw - 8, hoverState.clientX - lw / 2)
+      );
       loupeTop =
         hoverState.clientY > lh + 32
           ? hoverState.clientY - lh - 28
@@ -684,12 +687,7 @@ export function ImageCanvasStage({
         role="application"
         aria-label={copy.canvasAria}
         style={{
-          cursor:
-            mode === "pan"
-              ? "grab"
-              : mode === "region"
-                ? "crosshair"
-                : "crosshair",
+          cursor: mode === "pan" ? "grab" : mode === "region" ? "crosshair" : "crosshair",
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

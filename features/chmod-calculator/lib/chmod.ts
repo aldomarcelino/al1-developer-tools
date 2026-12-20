@@ -26,13 +26,19 @@ function digitToTriplet(d: number): PermissionSet {
 }
 
 export function chmodToOctal(state: ChmodState): string {
-  const special = (state.setuid ? 4 : 0) + (state.setgid ? 2 : 0) + (state.sticky ? 1 : 0);
+  const special =
+    (state.setuid ? 4 : 0) + (state.setgid ? 2 : 0) + (state.sticky ? 1 : 0);
   const base = `${tripletToDigit(state.owner)}${tripletToDigit(state.group)}${tripletToDigit(state.others)}`;
   return special > 0 ? `${special}${base}` : base;
 }
 
 export function chmodToSymbolic(state: ChmodState): string {
-  const fmt = (p: PermissionSet, specialBit: boolean, charLower: string, charUpper: string) => {
+  const fmt = (
+    p: PermissionSet,
+    specialBit: boolean,
+    charLower: string,
+    charUpper: string
+  ) => {
     const r = p.read ? "r" : "-";
     const w = p.write ? "w" : "-";
     const x = specialBit ? (p.execute ? charLower : charUpper) : p.execute ? "x" : "-";
@@ -60,7 +66,9 @@ export function octalToChmod(raw: string): ChmodState | null {
   };
 }
 
-export function applyUmask(umaskOctal: string): { fileOctal: string; dirOctal: string } | null {
+export function applyUmask(
+  umaskOctal: string
+): { fileOctal: string; dirOctal: string } | null {
   const parsed = octalToChmod(umaskOctal);
   if (!parsed) return null;
   const mask = parseInt(umaskOctal.trim().slice(-3), 8);

@@ -67,7 +67,9 @@ export function tokenizeForDiff(
 ): string[] {
   if (!text) return [];
   if (granularity === "line") {
-    return text.split(/\n/).filter((line, idx, arr) => idx < arr.length - 1 || line !== "");
+    return text
+      .split(/\n/)
+      .filter((line, idx, arr) => idx < arr.length - 1 || line !== "");
   }
   // Word-level tokens preserving spaces and newlines as separate tokens for readable reconstruction
   return text.match(/\S+|\n|[ \t]+/g) ?? [];

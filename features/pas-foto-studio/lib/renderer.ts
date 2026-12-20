@@ -1,9 +1,5 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import type {
-  BackgroundPresetId,
-  LoadedPortrait,
-  PhotoAdjustments,
-} from "../types.ts";
+import type { BackgroundPresetId, LoadedPortrait, PhotoAdjustments } from "../types.ts";
 import { BACKGROUND_PRESETS } from "./size-math.ts";
 
 export function resolveBackgroundHex(
@@ -129,10 +125,7 @@ export function renderPasFoto(
   }
 ): HTMLCanvasElement {
   const scale = options?.maxPreviewDimension
-    ? Math.min(
-        1,
-        options.maxPreviewDimension / Math.max(targetWidthPx, targetHeightPx)
-      )
+    ? Math.min(1, options.maxPreviewDimension / Math.max(targetWidthPx, targetHeightPx))
     : 1;
 
   const outW = Math.max(1, Math.round(targetWidthPx * scale));
@@ -145,7 +138,11 @@ export function renderPasFoto(
   const subCtx = subjectCanvas.getContext("2d")!;
   subCtx.drawImage(portrait.sourceCanvas, 0, 0);
 
-  if (!options?.skipAdjustments && !options?.forceOriginal && hasAdjustments(portrait.adjustments)) {
+  if (
+    !options?.skipAdjustments &&
+    !options?.forceOriginal &&
+    hasAdjustments(portrait.adjustments)
+  ) {
     applyPixelAdjustments(
       subCtx,
       subjectCanvas.width,
@@ -154,7 +151,11 @@ export function renderPasFoto(
     );
   }
 
-  if (!options?.forceOriginal && portrait.bgPreset !== "original" && portrait.maskCanvas) {
+  if (
+    !options?.forceOriginal &&
+    portrait.bgPreset !== "original" &&
+    portrait.maskCanvas
+  ) {
     subCtx.globalCompositeOperation = "destination-in";
     subCtx.drawImage(
       portrait.maskCanvas,
@@ -185,13 +186,9 @@ export function renderPasFoto(
   const totalDeg = portrait.transform.baseRotation + portrait.transform.straighten;
   const rotNorm = ((portrait.transform.baseRotation % 360) + 360) % 360;
   const effSrcW =
-    rotNorm === 90 || rotNorm === 270
-      ? subjectCanvas.height
-      : subjectCanvas.width;
+    rotNorm === 90 || rotNorm === 270 ? subjectCanvas.height : subjectCanvas.width;
   const effSrcH =
-    rotNorm === 90 || rotNorm === 270
-      ? subjectCanvas.width
-      : subjectCanvas.height;
+    rotNorm === 90 || rotNorm === 270 ? subjectCanvas.width : subjectCanvas.height;
 
   // Base cover scale so portrait fills the frame naturally at zoom=1
   const coverScale = Math.max(outW / effSrcW, outH / effSrcH) * portrait.transform.zoom;

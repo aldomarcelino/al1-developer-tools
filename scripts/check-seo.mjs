@@ -63,7 +63,9 @@ function canonicalHref(html) {
 }
 
 for (const path of paths) {
-  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
+  const response = await fetch(new URL(path, base), {
+    headers: { "accept-language": "en" },
+  });
   assert.equal(response.status, 200, path);
   assert.equal(
     response.headers.get("x-content-type-options"),
@@ -119,7 +121,8 @@ for (const path of paths) {
       new URL(canonical).href,
       `${path}: OG URL`
     );
-    const preview = path.startsWith("/tools/") && getToolSocialPreview(path.slice(7), "en");
+    const preview =
+      path.startsWith("/tools/") && getToolSocialPreview(path.slice(7), "en");
     const expectedImage = new URL(preview?.path ?? "/social-preview.jpg", origin).href;
     assert.equal(meta("og:image"), expectedImage, `${path}: Open Graph image`);
     assert.equal(meta("twitter:image"), expectedImage, `${path}: X card image`);
@@ -152,7 +155,8 @@ for (const path of paths) {
     );
     const expectedTools = availableTools.filter(
       (tool) =>
-        tool.category === category.name || tool.secondaryCategories?.includes(category.name)
+        tool.category === category.name ||
+        tool.secondaryCategories?.includes(category.name)
     );
     for (const tool of expectedTools) {
       assert.ok(
@@ -211,11 +215,16 @@ for (const path of paths) {
       "about page with factual creator schema"
     );
   const footer =
-    html.match(/<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>(.*?)<\/footer>/s)?.[1] ?? "";
+    html.match(
+      /<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>(.*?)<\/footer>/s
+    )?.[1] ?? "";
   assert.ok(footer.includes('href="/support"'), `${path}: link to Support in the footer`);
   if (path === "/about") {
     const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? "";
-    assert.ok(main.includes('href="/support"'), "About links to Support in the page content");
+    assert.ok(
+      main.includes('href="/support"'),
+      "About links to Support in the page content"
+    );
   }
   if (origin && path.startsWith("/tools/") && isPublicPage(path))
     assert.ok(
@@ -257,7 +266,11 @@ assert.equal(robotsResponse.status, 200, "robots status");
 const robots = await robotsResponse.text();
 assert.match(robots, /User-Agent: \*/i, "robots user agent");
 assert.match(robots, /^Allow:\s*\/\s*$/im, "public pages can be crawled");
-assert.match(robots, /^Disallow:\s*\/api\/\s*$/im, "API routes are excluded from crawling");
+assert.match(
+  robots,
+  /^Disallow:\s*\/api\/\s*$/im,
+  "API routes are excluded from crawling"
+);
 assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im, "noindex pages can be crawled");
 if (indexSite) {
   assert.ok(
@@ -276,7 +289,9 @@ for (const [path, contentType] of [
   ["/audio/ATTRIBUTION.txt", "text/plain"],
   ["/favicon.ico", "image/"],
 ]) {
-  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
+  const response = await fetch(new URL(path, base), {
+    headers: { "accept-language": "en" },
+  });
   assert.equal(response.status, 200, `${path}: asset status`);
   assert.ok(
     response.headers.get("content-type")?.includes(contentType),
@@ -308,28 +323,50 @@ for (const [slug, copy] of Object.entries(toolSocialPreviews)) {
     if (!origin) continue;
 
     const path = `/tools/${slug}`;
-    const response = await fetch(new URL(`${path}?fullscreen=1&utm_source=release-check`, base), {
-      headers: { "accept-language": locale, "user-agent": "Twitterbot/1.0" },
-    });
+    const response = await fetch(
+      new URL(`${path}?fullscreen=1&utm_source=release-check`, base),
+      {
+        headers: { "accept-language": locale, "user-agent": "Twitterbot/1.0" },
+      }
+    );
     assert.equal(response.status, 200, `${path} (${locale}): share URL`);
     const html = await response.text();
     const head = html.match(/<head\b[^>]*>(.*?)<\/head>/s)?.[1] ?? "";
     const meta = metadataTags(head);
-    const title = (head.match(/<title>(.*?)<\/title>/s)?.[1] ?? "").replaceAll("&amp;", "&");
+    const title = (head.match(/<title>(.*?)<\/title>/s)?.[1] ?? "").replaceAll(
+      "&amp;",
+      "&"
+    );
     const expected = locale === "id" ? copy.idMetadata : toolSeo[slug];
     const canonical = new URL(path, origin).href;
     const image = new URL(preview.path, origin).href;
-    assert.match(html, new RegExp(`<html[^>]+lang="${locale}"`), `${path}: share language`);
+    assert.match(
+      html,
+      new RegExp(`<html[^>]+lang="${locale}"`),
+      `${path}: share language`
+    );
     assert.equal(title, `${expected.title} · Ramupod`, `${path} (${locale}): title`);
-    assert.equal(meta("description"), expected.description, `${path} (${locale}): description`);
+    assert.equal(
+      meta("description"),
+      expected.description,
+      `${path} (${locale}): description`
+    );
     assert.equal(canonicalHref(head), canonical, `${path} (${locale}): clean canonical`);
     assert.equal(meta("og:url"), canonical, `${path} (${locale}): clean share URL`);
     assert.equal(meta("og:locale"), locale === "id" ? "id_ID" : "en_US");
     for (const prefix of ["og", "twitter"]) {
       assert.equal(meta(`${prefix}:title`), title, `${path} (${locale}): share title`);
-      assert.equal(meta(`${prefix}:description`), expected.description, `${path} (${locale}): share description`);
+      assert.equal(
+        meta(`${prefix}:description`),
+        expected.description,
+        `${path} (${locale}): share description`
+      );
       assert.equal(meta(`${prefix}:image`), image, `${path} (${locale}): share image`);
-      assert.equal(meta(`${prefix}:image:alt`), preview.alt, `${path} (${locale}): share image alt`);
+      assert.equal(
+        meta(`${prefix}:image:alt`),
+        preview.alt,
+        `${path} (${locale}): share image alt`
+      );
     }
     assert.equal(meta("og:image:width"), String(preview.width));
     assert.equal(meta("og:image:height"), String(preview.height));
@@ -339,7 +376,9 @@ for (const [path, size] of [
   ["/favicon-96x96.png", 96],
   ["/brand/ramupod-logo-512.png", 512],
 ]) {
-  const response = await fetch(new URL(path, base), { headers: { "accept-language": "en" } });
+  const response = await fetch(new URL(path, base), {
+    headers: { "accept-language": "en" },
+  });
   assert.equal(response.status, 200, `${path}: image available`);
   assert.ok(response.headers.get("content-type")?.includes("image/png"));
   const bytes = new DataView(await response.arrayBuffer());

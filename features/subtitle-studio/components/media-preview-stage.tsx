@@ -120,7 +120,9 @@ export function MediaPreviewStage({
       tr.cues.filter((c) => currentTimeMs >= c.startMs && currentTimeMs <= c.endMs)
     );
 
-  const totalDurationMs = mediaMeta?.durationMs || Math.max(10_000, ...tracks.flatMap((tr) => tr.cues.map((c) => c.endMs)));
+  const totalDurationMs =
+    mediaMeta?.durationMs ||
+    Math.max(10_000, ...tracks.flatMap((tr) => tr.cues.map((c) => c.endMs)));
 
   const aspectStyle: React.CSSProperties =
     aspectRatioPreset === "9:16"
@@ -140,8 +142,14 @@ export function MediaPreviewStage({
     const rect = frame.getBoundingClientRect();
 
     const onMove = (ev: PointerEvent) => {
-      const xPct = Math.max(5, Math.min(95, ((ev.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(8, Math.min(94, ((ev.clientY - rect.top) / rect.height) * 100));
+      const xPct = Math.max(
+        5,
+        Math.min(95, ((ev.clientX - rect.left) / rect.width) * 100)
+      );
+      const yPct = Math.max(
+        8,
+        Math.min(94, ((ev.clientY - rect.top) / rect.height) * 100)
+      );
       onStylePositionChange(Math.round(xPct), Math.round(yPct));
     };
     const onUp = () => {
@@ -206,24 +214,43 @@ export function MediaPreviewStage({
               className={local.videoEl}
               playsInline
               muted={muted}
-              onTimeUpdate={(e) => onTimeUpdateMs(Math.round(e.currentTarget.currentTime * 1000))}
+              onTimeUpdate={(e) =>
+                onTimeUpdateMs(Math.round(e.currentTarget.currentTime * 1000))
+              }
               onEnded={() => onPlayStateChange(false)}
               onClick={togglePlay}
             />
           ) : mediaUrl && mediaMeta?.kind === "audio" ? (
-            <div style={{ display: "grid", placeItems: "center", gap: "10px", padding: "24px", color: "var(--surface)" }}>
+            <div
+              style={{
+                display: "grid",
+                placeItems: "center",
+                gap: "10px",
+                padding: "24px",
+                color: "var(--surface)",
+              }}
+            >
               <audio
                 ref={mediaElementRef as React.RefObject<HTMLAudioElement>}
                 src={mediaUrl}
                 muted={muted}
-                onTimeUpdate={(e) => onTimeUpdateMs(Math.round(e.currentTarget.currentTime * 1000))}
+                onTimeUpdate={(e) =>
+                  onTimeUpdateMs(Math.round(e.currentTarget.currentTime * 1000))
+                }
                 onEnded={() => onPlayStateChange(false)}
               />
               <Volume2 size={36} />
               <strong style={{ fontSize: "14px" }}>{mediaMeta.fileName}</strong>
             </div>
           ) : (
-            <div style={{ padding: "24px", textAlign: "center", color: "var(--muted)", fontSize: "13px" }}>
+            <div
+              style={{
+                padding: "24px",
+                textAlign: "center",
+                color: "var(--muted)",
+                fontSize: "13px",
+              }}
+            >
               {copy.noMediaPreviewHint}
             </div>
           )}
@@ -260,7 +287,10 @@ export function MediaPreviewStage({
                     textTransform,
                     color: style.textColor,
                     backgroundColor: bgCss,
-                    padding: style.backgroundMode === "none" ? "2px 4px" : `${style.paddingPx}px ${style.paddingPx + 4}px`,
+                    padding:
+                      style.backgroundMode === "none"
+                        ? "2px 4px"
+                        : `${style.paddingPx}px ${style.paddingPx + 4}px`,
                     borderRadius: `${style.borderRadiusPx}px`,
                     WebkitTextStroke:
                       style.outlineWidthPx > 0
@@ -358,9 +388,7 @@ export function MediaPreviewStage({
                 setPlaybackRate(r);
                 if (mediaElementRef.current) mediaElementRef.current.playbackRate = r;
               }}
-              options={[
-                ...SPEEDS.map((s) => ({ value: String(s), label: `${s}×` })),
-              ]}
+              options={[...SPEEDS.map((s) => ({ value: String(s), label: `${s}×` }))]}
             />
             <button
               type="button"
@@ -374,7 +402,9 @@ export function MediaPreviewStage({
               <button
                 type="button"
                 className={local.btnSmall}
-                onClick={() => previewBoxRef.current?.requestFullscreen?.().catch(() => {})}
+                onClick={() =>
+                  previewBoxRef.current?.requestFullscreen?.().catch(() => {})
+                }
                 aria-label={copy.fullscreenBtn}
               >
                 <Maximize2 size={13} />

@@ -79,18 +79,23 @@ export function generateGraphSvg(options: GraphExportOptions): string {
     textColor,
   } = options;
 
-  const toPxX = (x: number) => ((x - viewport.xMin) / (viewport.xMax - viewport.xMin)) * width;
-  const toPxY = (y: number) => ((viewport.yMax - y) / (viewport.yMax - viewport.yMin)) * height;
+  const toPxX = (x: number) =>
+    ((x - viewport.xMin) / (viewport.xMax - viewport.xMin)) * width;
+  const toPxY = (y: number) =>
+    ((viewport.yMax - y) / (viewport.yMax - viewport.yMin)) * height;
 
   const parts: string[] = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
   ];
 
   if (!transparentBackground) {
-    parts.push(`<rect x="0" y="0" width="${width}" height="${height}" fill="${escapeXml(backgroundColor)}" />`);
+    parts.push(
+      `<rect x="0" y="0" width="${width}" height="${height}" fill="${escapeXml(backgroundColor)}" />`
+    );
   }
 
-  const targetTicks = settings.gridDensity === "dense" ? 12 : settings.gridDensity === "sparse" ? 5 : 8;
+  const targetTicks =
+    settings.gridDensity === "dense" ? 12 : settings.gridDensity === "sparse" ? 5 : 8;
   const stepX = niceTickStep(viewport.xMax - viewport.xMin, targetTicks);
   const stepY = niceTickStep(viewport.yMax - viewport.yMin, targetTicks);
 
@@ -160,7 +165,10 @@ export function generateGraphSvg(options: GraphExportOptions): string {
     for (const seg of item.segments) {
       if (seg.length < 2) continue;
       const d = seg
-        .map((pt, idx) => `${idx === 0 ? "M" : "L"}${toPxX(pt.x).toFixed(2)},${toPxY(pt.y).toFixed(2)}`)
+        .map(
+          (pt, idx) =>
+            `${idx === 0 ? "M" : "L"}${toPxX(pt.x).toFixed(2)},${toPxY(pt.y).toFixed(2)}`
+        )
         .join(" ");
       parts.push(
         `<path d="${d}" stroke="${escapeXml(item.color)}" stroke-width="${item.lineWidth}"${dashAttr} />`

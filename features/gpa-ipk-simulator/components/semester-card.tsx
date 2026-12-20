@@ -106,7 +106,7 @@ function GuardedSummaryInput({
       step={step}
       className={styles.summaryMetricInput}
       placeholder={placeholder}
-      value={draft !== null ? draft : value ?? ""}
+      value={draft !== null ? draft : (value ?? "")}
       onFocus={() => setDraft(value !== undefined ? String(value) : "")}
       onChange={(e) => {
         const raw = e.target.value;
@@ -234,8 +234,7 @@ export function SemesterCard({
             className={styles.tonePill}
             data-tone={semester.status === "planned" ? "lilac" : "mint"}
           >
-            IPS:{" "}
-            {metrics.gpa !== null ? formatGpa(metrics.gpa, locale, 2) : "-"} ·{" "}
+            IPS: {metrics.gpa !== null ? formatGpa(metrics.gpa, locale, 2) : "-"} ·{" "}
             {metrics.gpaBearingCredits} SKS
           </span>
           <ActionButton
@@ -300,7 +299,9 @@ export function SemesterCard({
 
           {semester.entryMode === "summary" ? (
             <>
-              <Alert variant="info" size="xs">{c.summaryHint}</Alert>
+              <Alert variant="info" size="xs">
+                {c.summaryHint}
+              </Alert>
               <div className={styles.summaryEntryGrid}>
                 <label className={styles.stackCol} style={{ gap: 4 }}>
                   <span className={styles.kicker}>{c.summaryGpaLabel}</span>
@@ -311,9 +312,7 @@ export function SemesterCard({
                     step="0.01"
                     inputMode="decimal"
                     placeholder={c.summaryGpaPlaceholder}
-                    onCommit={(summaryGpa) =>
-                      onChange({ ...semester, summaryGpa })
-                    }
+                    onCommit={(summaryGpa) => onChange({ ...semester, summaryGpa })}
                   />
                 </label>
                 <label className={styles.stackCol} style={{ gap: 4 }}>
@@ -349,7 +348,9 @@ export function SemesterCard({
           ) : (
             <>
               {semester.courses.length === 0 ? (
-                <Alert variant="info" size="xs">{c.emptyCourses}</Alert>
+                <Alert variant="info" size="xs">
+                  {c.emptyCourses}
+                </Alert>
               ) : (
                 <>
                   <div className={styles.courseHeaderRow} aria-hidden="true">
@@ -391,9 +392,7 @@ export function SemesterCard({
                           <CourseCreditsInput
                             value={course.credits}
                             ariaLabel={c.credits}
-                            onCommit={(credits) =>
-                              updateCourse(course.id, { credits })
-                            }
+                            onCommit={(credits) => updateCourse(course.id, { credits })}
                           />
                           <CustomSelect
                             variant="compact"

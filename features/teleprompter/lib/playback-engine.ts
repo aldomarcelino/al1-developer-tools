@@ -25,12 +25,18 @@ export function computeTimedScrollSpeed(
   return Math.max(12, Math.min(300, dist / secs));
 }
 
-export function mirrorTransformCss(mirrorH: boolean, mirrorV: boolean): string | undefined {
+export function mirrorTransformCss(
+  mirrorH: boolean,
+  mirrorV: boolean
+): string | undefined {
   if (!mirrorH && !mirrorV) return undefined;
   return `scale(${mirrorH ? -1 : 1}, ${mirrorV ? -1 : 1})`;
 }
 
-export function aspectDimensions(ratio: AspectRatioPreset): { width: number; height: number } {
+export function aspectDimensions(ratio: AspectRatioPreset): {
+  width: number;
+  height: number;
+} {
   switch (ratio) {
     case "16:9":
       return { width: 1280, height: 720 };
@@ -47,7 +53,10 @@ export function detectSupportedVideoMime(): {
   mimeType: string;
   extension: "webm" | "mp4";
 } {
-  if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+  if (
+    typeof MediaRecorder === "undefined" ||
+    typeof MediaRecorder.isTypeSupported !== "function"
+  ) {
     return { mimeType: "video/webm", extension: "webm" };
   }
   const candidates: Array<{ mime: string; ext: "webm" | "mp4" }> = [

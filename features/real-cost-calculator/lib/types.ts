@@ -31,13 +31,7 @@ export type CostItemCategory =
   | "other";
 
 export type CostFrequency =
-  | "one-time"
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "quarterly"
-  | "annual"
-  | "custom-months";
+  "one-time" | "daily" | "weekly" | "monthly" | "quarterly" | "annual" | "custom-months";
 
 export interface CostItem {
   id: string;
@@ -52,7 +46,8 @@ export interface CostItem {
   notes?: string;
 }
 
-export type InterestMethod = "known-payment" | "zero-interest" | "flat" | "reducing-balance";
+export type InterestMethod =
+  "known-payment" | "zero-interest" | "flat" | "reducing-balance";
 
 export interface FinancingPlan {
   enabled: boolean;
@@ -164,7 +159,11 @@ export interface CalculationResult {
   monthsToSave: number | null;
   savingsWarning?: string;
   categoryTotals: CategoryTotals;
-  cumulativeTimeline: Array<{ month: number; cumulativeGross: number; cumulativeNet: number }>;
+  cumulativeTimeline: Array<{
+    month: number;
+    cumulativeGross: number;
+    cumulativeNet: number;
+  }>;
   energySummary?: {
     dailyKwh: number;
     monthlyCost: number;

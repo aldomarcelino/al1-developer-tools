@@ -1,5 +1,9 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { contrastTextColor, computeAcademicInsights, computeDayOverlapLanes } from "./engine.ts";
+import {
+  contrastTextColor,
+  computeAcademicInsights,
+  computeDayOverlapLanes,
+} from "./engine.ts";
 import {
   formatDuration,
   formatMinutes,
@@ -24,11 +28,7 @@ export type WallpaperPresetId =
   | "custom";
 
 export type WallpaperLayoutMode =
-  | "vertical-agenda"
-  | "compact-grid"
-  | "stacked-cards"
-  | "minimal-text"
-  | "bento";
+  "vertical-agenda" | "compact-grid" | "stacked-cards" | "minimal-text" | "bento";
 
 export interface WallpaperPreset {
   id: WallpaperPresetId;
@@ -39,18 +39,90 @@ export interface WallpaperPreset {
 }
 
 export const WALLPAPER_PRESETS: readonly WallpaperPreset[] = [
-  { id: "mobile-1080x1920", label: "Phone HD (1080 × 1920)", category: "Mobile", width: 1080, height: 1920 },
-  { id: "mobile-1080x2400", label: "Android Tall (1080 × 2400)", category: "Mobile", width: 1080, height: 2400 },
-  { id: "mobile-1170x2532", label: "iPhone Pro (1170 × 2532)", category: "Mobile", width: 1170, height: 2532 },
-  { id: "mobile-1440x3200", label: "QHD+ Phone (1440 × 3200)", category: "Mobile", width: 1440, height: 3200 },
-  { id: "desktop-1920x1080", label: "Desktop FHD (1920 × 1080)", category: "Desktop", width: 1920, height: 1080 },
-  { id: "desktop-2560x1440", label: "Desktop QHD (2560 × 1440)", category: "Desktop", width: 2560, height: 1440 },
-  { id: "desktop-3840x2160", label: "Desktop 4K (3840 × 2160)", category: "Desktop", width: 3840, height: 2160 },
-  { id: "tablet-2048x2732", label: "iPad Pro (2048 × 2732)", category: "Tablet", width: 2048, height: 2732 },
-  { id: "social-story", label: "Instagram Story (1080 × 1920)", category: "Social", width: 1080, height: 1920 },
-  { id: "social-square", label: "Square Post (1080 × 1080)", category: "Social", width: 1080, height: 1080 },
-  { id: "social-portrait", label: "Portrait Post (1080 × 1350)", category: "Social", width: 1080, height: 1350 },
-  { id: "custom", label: "Custom Dimensions", category: "Mobile", width: 1080, height: 1920 },
+  {
+    id: "mobile-1080x1920",
+    label: "Phone HD (1080 × 1920)",
+    category: "Mobile",
+    width: 1080,
+    height: 1920,
+  },
+  {
+    id: "mobile-1080x2400",
+    label: "Android Tall (1080 × 2400)",
+    category: "Mobile",
+    width: 1080,
+    height: 2400,
+  },
+  {
+    id: "mobile-1170x2532",
+    label: "iPhone Pro (1170 × 2532)",
+    category: "Mobile",
+    width: 1170,
+    height: 2532,
+  },
+  {
+    id: "mobile-1440x3200",
+    label: "QHD+ Phone (1440 × 3200)",
+    category: "Mobile",
+    width: 1440,
+    height: 3200,
+  },
+  {
+    id: "desktop-1920x1080",
+    label: "Desktop FHD (1920 × 1080)",
+    category: "Desktop",
+    width: 1920,
+    height: 1080,
+  },
+  {
+    id: "desktop-2560x1440",
+    label: "Desktop QHD (2560 × 1440)",
+    category: "Desktop",
+    width: 2560,
+    height: 1440,
+  },
+  {
+    id: "desktop-3840x2160",
+    label: "Desktop 4K (3840 × 2160)",
+    category: "Desktop",
+    width: 3840,
+    height: 2160,
+  },
+  {
+    id: "tablet-2048x2732",
+    label: "iPad Pro (2048 × 2732)",
+    category: "Tablet",
+    width: 2048,
+    height: 2732,
+  },
+  {
+    id: "social-story",
+    label: "Instagram Story (1080 × 1920)",
+    category: "Social",
+    width: 1080,
+    height: 1920,
+  },
+  {
+    id: "social-square",
+    label: "Square Post (1080 × 1080)",
+    category: "Social",
+    width: 1080,
+    height: 1080,
+  },
+  {
+    id: "social-portrait",
+    label: "Portrait Post (1080 × 1350)",
+    category: "Social",
+    width: 1080,
+    height: 1350,
+  },
+  {
+    id: "custom",
+    label: "Custom Dimensions",
+    category: "Mobile",
+    width: 1080,
+    height: 1920,
+  },
 ] as const;
 
 export interface WallpaperConfig {
@@ -148,7 +220,10 @@ function drawPattern(
 }
 
 type ScheduleCanvasCopy = {
-  weekdays: { full: Readonly<Record<number, string>>; short: Readonly<Record<number, string>> };
+  weekdays: {
+    full: Readonly<Record<number, string>>;
+    short: Readonly<Record<number, string>>;
+  };
   summaryLine: string;
   classFallback: string;
   freeDay: string;
@@ -247,7 +322,9 @@ export async function renderScheduleToCanvas(
   const isPortrait = H >= W;
   const padX = Math.round(W * 0.055);
   const topY = isPortrait ? Math.max(48, wallpaper.topSafePx) : Math.round(H * 0.06);
-  const bottomLimit = isPortrait ? H - Math.max(40, wallpaper.bottomSafePx) : H - Math.round(H * 0.06);
+  const bottomLimit = isPortrait
+    ? H - Math.max(40, wallpaper.bottomSafePx)
+    : H - Math.round(H * 0.06);
   const fontStack =
     design.fontFamily === "mono"
       ? '"JetBrains Mono", monospace'
@@ -287,7 +364,10 @@ export async function renderScheduleToCanvas(
     const summaryText = copy.summaryLine
       .replace("{subjects}", String(insights.totalSubjects))
       .replace("{credits}", String(insights.totalCredits))
-      .replace("{duration}", formatDuration(insights.totalScheduledMinutes, copy.durationUnits));
+      .replace(
+        "{duration}",
+        formatDuration(insights.totalScheduledMinutes, copy.durationUnits)
+      );
     ctx.fillStyle = design.accentColor;
     ctx.fillText(summaryText, headerX, cursorY, W - padX * 2);
     cursorY += badgeSize * 1.9;
@@ -297,7 +377,9 @@ export async function renderScheduleToCanvas(
 
   const orderedDays = getOrderedWeekdays(
     settings.firstDayOfWeek,
-    design.showWeekends ? settings.visibleDays : settings.visibleDays.filter((d) => d !== 0 && d !== 6)
+    design.showWeekends
+      ? settings.visibleDays
+      : settings.visibleDays.filter((d) => d !== 0 && d !== 6)
   );
   const contentW = W - padX * 2;
   const contentH = Math.max(200, bottomLimit - cursorY - (wallpaper.quote ? 48 : 10));
@@ -315,7 +397,10 @@ export async function renderScheduleToCanvas(
     );
     const rowH = Math.min(
       88,
-      Math.max(40, Math.floor((contentH - daysToRender.length * 42) / Math.max(1, totalSessions)))
+      Math.max(
+        40,
+        Math.floor((contentH - daysToRender.length * 42) / Math.max(1, totalSessions))
+      )
     );
     const dayHeadSize = Math.round(Math.min(28, Math.max(18, rowH * 0.38)));
 
@@ -362,7 +447,9 @@ export async function renderScheduleToCanvas(
         ctx.fillStyle = fg;
         ctx.font = `700 ${cardTitleSize}px ${fontStack}`;
         const label =
-          design.showCode && c?.code ? `${c.code} · ${c.name}` : (c?.name ?? copy.classFallback);
+          design.showCode && c?.code
+            ? `${c.code} · ${c.name}`
+            : (c?.name ?? copy.classFallback);
         ctx.fillText(label, padX + innerPad, y + 10, contentW - innerPad * 2);
 
         const timeStr = design.showTime
@@ -376,7 +463,12 @@ export async function renderScheduleToCanvas(
         if (meta) {
           ctx.globalAlpha = 0.85;
           ctx.font = `600 ${metaSize}px ${fontStack}`;
-          ctx.fillText(meta, padX + innerPad, y + 14 + cardTitleSize, contentW - innerPad * 2);
+          ctx.fillText(
+            meta,
+            padX + innerPad,
+            y + 14 + cardTitleSize,
+            contentW - innerPad * 2
+          );
           ctx.globalAlpha = 1;
         }
         y += rowH;
@@ -497,7 +589,12 @@ export async function renderScheduleToCanvas(
     ctx.globalAlpha = 0.65;
     ctx.font = `600 italic ${qSize}px ${fontStack}`;
     ctx.textAlign = "center";
-    ctx.fillText(`"${wallpaper.quote.trim()}"`, W / 2, bottomLimit - qSize * 1.4, contentW);
+    ctx.fillText(
+      `"${wallpaper.quote.trim()}"`,
+      W / 2,
+      bottomLimit - qSize * 1.4,
+      contentW
+    );
     ctx.globalAlpha = 1;
   }
 
@@ -532,7 +629,10 @@ export async function exportScheduleImageBlob(
 
 export type PrintPaperId = "a4" | "a5" | "a3" | "letter";
 
-export const PRINT_PAPERS: Record<PrintPaperId, { name: string; wMm: number; hMm: number }> = {
+export const PRINT_PAPERS: Record<
+  PrintPaperId,
+  { name: string; wMm: number; hMm: number }
+> = {
   a4: { name: "A4 (210 × 297 mm)", wMm: 210, hMm: 297 },
   a5: { name: "A5 (148 × 210 mm)", wMm: 148, hMm: 210 },
   a3: { name: "A3 (297 × 420 mm)", wMm: 297, hMm: 420 },

@@ -131,9 +131,9 @@
 
 .packetHeader {
   display: flex;
+  align-self: flex-start;
   align-items: center;
   gap: 8px;
-  align-self: flex-start;
   max-inline-size: 100%;
   padding: 9px 13px;
   border: 1px solid var(--ink);
@@ -227,6 +227,13 @@
   position: sticky;
   top: 96px;
   min-inline-size: 0;
+}
+
+.mascot {
+  display: block;
+  width: clamp(80px, 8vw, 104px);
+  height: auto;
+  margin-block-start: 12px;
 }
 
 .sectionTitle {

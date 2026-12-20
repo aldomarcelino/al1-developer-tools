@@ -147,8 +147,13 @@ export function runAlgebraOperation(
       }
 
       const formatted = realSolutions.map((s) => `${variable} = ${s}`).join(", ");
-      const latex = realSolutions.map((s) => `${variable} = ${toLatexSafe(s)}`).join(",\\; ");
-      const domainRestriction = extractDomainRestrictions(`(${lhs}) - (${rhs})`, variable);
+      const latex = realSolutions
+        .map((s) => `${variable} = ${toLatexSafe(s)}`)
+        .join(",\\; ");
+      const domainRestriction = extractDomainRestrictions(
+        `(${lhs}) - (${rhs})`,
+        variable
+      );
       const steps = generateAlgebraSteps("solve", equation, variable);
 
       return {
@@ -361,8 +366,12 @@ export function runCalculusOperation(
     }
 
     if (operation === "integral-definite") {
-      const a = Number(compileRealExpression(options.lowerBound || "0", "rad").evaluate({}));
-      const b = Number(compileRealExpression(options.upperBound || "1", "rad").evaluate({}));
+      const a = Number(
+        compileRealExpression(options.lowerBound || "0", "rad").evaluate({})
+      );
+      const b = Number(
+        compileRealExpression(options.upperBound || "1", "rad").evaluate({})
+      );
       if (!Number.isFinite(a) || !Number.isFinite(b)) {
         return {
           operation,
@@ -397,7 +406,11 @@ export function runCalculusOperation(
       }
 
       const compiled = compileRealExpression(body, options.angleMode ?? "rad");
-      const numeric = numericalIntegrate((x) => compiled.evaluate({ [variable]: x }), a, b);
+      const numeric = numericalIntegrate(
+        (x) => compiled.evaluate({ [variable]: x }),
+        a,
+        b
+      );
       if (!Number.isFinite(numeric)) {
         return {
           operation,
@@ -468,11 +481,23 @@ export function runCalculusOperation(
           const dir = options.limitDirection ?? "both";
           if (dir === "left" && Number.isFinite(left)) {
             const approx = formatMathNumber(left, 6);
-            return { operation, input: rawInput, result: approx, latex: approx, exact: false };
+            return {
+              operation,
+              input: rawInput,
+              result: approx,
+              latex: approx,
+              exact: false,
+            };
           }
           if (dir === "right" && Number.isFinite(right)) {
             const approx = formatMathNumber(right, 6);
-            return { operation, input: rawInput, result: approx, latex: approx, exact: false };
+            return {
+              operation,
+              input: rawInput,
+              result: approx,
+              latex: approx,
+              exact: false,
+            };
           }
           if (
             dir === "both" &&
@@ -481,9 +506,19 @@ export function runCalculusOperation(
             Math.abs(left - right) < 1e-3
           ) {
             const approx = formatMathNumber((left + right) / 2, 6);
-            return { operation, input: rawInput, result: approx, latex: approx, exact: false };
+            return {
+              operation,
+              input: rawInput,
+              result: approx,
+              latex: approx,
+              exact: false,
+            };
           }
-          if (Number.isFinite(left) && Number.isFinite(right) && Math.abs(left - right) > 1e-2) {
+          if (
+            Number.isFinite(left) &&
+            Number.isFinite(right) &&
+            Math.abs(left - right) > 1e-2
+          ) {
             return {
               operation,
               input: rawInput,
@@ -520,9 +555,7 @@ export function runCalculusOperation(
       latex: "",
       exact: false,
       error:
-        error instanceof Error
-          ? error.message
-          : "Could not evaluate calculus operation.",
+        error instanceof Error ? error.message : "Could not evaluate calculus operation.",
     };
   }
 }
@@ -533,7 +566,8 @@ export function runCalculusOperation(
 export function verifyStudentAnswer(params: {
   problem: string;
   studentAnswer: string;
-  operation: "simplify" | "expand" | "factor" | "solve" | "derivative" | "integral-indefinite";
+  operation:
+    "simplify" | "expand" | "factor" | "solve" | "derivative" | "integral-indefinite";
   variable?: string;
 }): VerificationResult {
   const variable = params.variable || "x";
@@ -551,12 +585,14 @@ export function verifyStudentAnswer(params: {
   try {
     if (params.operation === "solve") {
       const eq = problemNorm.includes("=") ? problemNorm : `${problemNorm} = 0`;
-      const expectedSols = parseNerdamerSolutions(nerdamer.solve(eq, variable).toString()).filter(
-        (s) => !/\bi\b/.test(s)
-      );
+      const expectedSols = parseNerdamerSolutions(
+        nerdamer.solve(eq, variable).toString()
+      ).filter((s) => !/\bi\b/.test(s));
       const studentParts = answerNorm
         .split(",")
-        .map((part) => part.replace(new RegExp(`^\\s*${variable}\\s*=\\s*`, "i"), "").trim())
+        .map((part) =>
+          part.replace(new RegExp(`^\\s*${variable}\\s*=\\s*`, "i"), "").trim()
+        )
         .filter(Boolean);
 
       if (expectedSols.length === 0 && /no\s+real|none|empty/i.test(answerNorm)) {
@@ -601,8 +637,10 @@ export function verifyStudentAnswer(params: {
       if (!allStudentValid) {
         return {
           status: "incorrect",
-          reasonEn: "Incorrect. At least one submitted value does not satisfy the equation.",
-          reasonId: "Salah. Minimal ada satu nilai jawaban yang tidak memenuhi persamaan.",
+          reasonEn:
+            "Incorrect. At least one submitted value does not satisfy the equation.",
+          reasonId:
+            "Salah. Minimal ada satu nilai jawaban yang tidak memenuhi persamaan.",
           expected: expectedSols.map((s) => `${variable} = ${s}`).join(", "),
         };
       }
@@ -624,13 +662,16 @@ export function verifyStudentAnswer(params: {
       if (targetExpr.includes("integrate(")) {
         return {
           status: "inconclusive",
-          reasonEn: "Symbolic antiderivative is not available for conclusive verification.",
+          reasonEn:
+            "Symbolic antiderivative is not available for conclusive verification.",
           reasonId: "Antiturunan simbolik tidak tersedia untuk verifikasi pasti.",
         };
       }
       // Strip optional + C constant from student answer before comparing derivatives/difference
       const cleanedAns = answerNorm.replace(/\+\s*c\b/gi, "").trim();
-      const diffDeriv = nerdamer.diff(`(${targetExpr}) - (${cleanedAns})`, variable).toString();
+      const diffDeriv = nerdamer
+        .diff(`(${targetExpr}) - (${cleanedAns})`, variable)
+        .toString();
       if (diffDeriv === "0") {
         return {
           status: "correct",
@@ -688,7 +729,8 @@ export function verifyStudentAnswer(params: {
     return {
       status: "inconclusive",
       reasonEn: "Could not verify symbolic equivalence conclusively for this form.",
-      reasonId: "Tidak dapat memverifikasi ekuivalensi simbolik secara pasti untuk bentuk ini.",
+      reasonId:
+        "Tidak dapat memverifikasi ekuivalensi simbolik secara pasti untuk bentuk ini.",
       expected: targetExpr,
     };
   } catch {
@@ -790,7 +832,8 @@ function classifyFunction(
   variable: string
 ): FunctionAnalysisResult["functionType"] {
   const lower = body.toLowerCase();
-  if (/\b(sin|cos|tan|asin|acos|atan|sec|csc|cot)\s*\(/.test(lower)) return "trigonometric";
+  if (/\b(sin|cos|tan|asin|acos|atan|sec|csc|cot)\s*\(/.test(lower))
+    return "trigonometric";
   if (/\b(ln|log|log10|log2)\s*\(/.test(lower)) return "logarithmic";
   if (/\babs\s*\(/.test(lower)) return "absolute";
   if (/\b(sqrt|cbrt|nthroot)\s*\(/.test(lower)) return "radical";
@@ -806,7 +849,9 @@ function classifyFunction(
 }
 
 function stripAssignmentPrefix(expr: string): string {
-  const fnMatch = expr.match(/^\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(\s*[a-zA-Z]\s*\)\s*=\s*(.+)$/);
+  const fnMatch = expr.match(
+    /^\s*[a-zA-Z][a-zA-Z0-9_]*\s*\(\s*[a-zA-Z]\s*\)\s*=\s*(.+)$/
+  );
   if (fnMatch) return fnMatch[1].trim();
   const yMatch = expr.match(/^\s*y\s*=\s*(.+)$/i);
   if (yMatch) return yMatch[1].trim();

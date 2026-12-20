@@ -12,7 +12,10 @@ export function RegexMatchList({ matches }: { matches: RegexMatch[] }) {
               {copy.matchNumber.replace("{number}", String(idx + 1))}
             </span>
             <span>
-              {copy.matchIndex.replace("{start}", String(match.index)).replace("{end}", String(match.index + match.length)).replace("{length}", String(match.length))}
+              {copy.matchIndex
+                .replace("{start}", String(match.index))
+                .replace("{end}", String(match.index + match.length))
+                .replace("{length}", String(match.length))}
             </span>
           </div>
 
@@ -25,9 +28,13 @@ export function RegexMatchList({ matches }: { matches: RegexMatch[] }) {
               {match.groups.map((grp, gIdx) => (
                 <div key={gIdx} className="regex-group-row">
                   <span className="regex-group-tag">
-                    {grp.name ? `${grp.name}:` : copy.group.replace("{index}", String(grp.index))}
+                    {grp.name
+                      ? `${grp.name}:`
+                      : copy.group.replace("{index}", String(grp.index))}
                   </span>
-                  <span className="regex-group-content">{grp.value || copy.emptyGroup}</span>
+                  <span className="regex-group-content">
+                    {grp.value || copy.emptyGroup}
+                  </span>
                 </div>
               ))}
             </div>

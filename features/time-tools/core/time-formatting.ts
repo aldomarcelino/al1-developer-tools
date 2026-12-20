@@ -56,7 +56,9 @@ export function parseDurationInput(raw: string): number | null {
   }
 
   // Unit tokens: 1h 20m 30s
-  const unitMatches = Array.from(s.matchAll(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|m|min|mins|s|sec|secs)\b/g));
+  const unitMatches = Array.from(
+    s.matchAll(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|m|min|mins|s|sec|secs)\b/g)
+  );
   if (unitMatches.length > 0) {
     let totalMs = 0;
     for (const match of unitMatches) {
@@ -80,7 +82,11 @@ export function parseDurationInput(raw: string): number | null {
   return null;
 }
 
-export function splitMsToHms(ms: number): { hours: number; minutes: number; seconds: number } {
+export function splitMsToHms(ms: number): {
+  hours: number;
+  minutes: number;
+  seconds: number;
+} {
   const totalSec = Math.max(0, Math.round(ms / 1000));
   return {
     hours: Math.floor(totalSec / 3600),

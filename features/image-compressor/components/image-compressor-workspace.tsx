@@ -129,12 +129,7 @@ export function ImageCompressorWorkspace() {
       );
       showSnackbar(c.downloadedZip.replace("{count}", String(ready.length)), "success");
     } catch (error) {
-      showSnackbar(
-        error instanceof Error
-          ? error.message
-          : c.zipError,
-        "error"
-      );
+      showSnackbar(error instanceof Error ? error.message : c.zipError, "error");
     } finally {
       setZipping(false);
     }
@@ -169,7 +164,11 @@ export function ImageCompressorWorkspace() {
         }
       }}
     >
-      <ToolHeader toolSlug="image-compressor" title={c.title} icon={<ImageIcon size={24} />} />
+      <ToolHeader
+        toolSlug="image-compressor"
+        title={c.title}
+        icon={<ImageIcon size={24} />}
+      />
 
       {batch.items.length > 0 ? (
         <ImageBatchQueue

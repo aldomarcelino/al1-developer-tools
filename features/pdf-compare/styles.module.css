@@ -45,7 +45,9 @@
   border: 1.5px dashed var(--border);
   border-radius: var(--radius-tile);
   background: var(--surface);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
   align-content: space-between;
 }
 

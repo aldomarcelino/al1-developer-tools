@@ -37,7 +37,11 @@ export function parseSlideRangeSyntax(
 ): ParsedRangeResult {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return { ranges: [], errors: ["Enter at least one slide range (e.g. 1-5, 6-10)."], overlaps: [] };
+    return {
+      ranges: [],
+      errors: ["Enter at least one slide range (e.g. 1-5, 6-10)."],
+      overlaps: [],
+    };
   }
 
   const tokens = trimmed

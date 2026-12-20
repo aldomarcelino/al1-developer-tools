@@ -1,12 +1,7 @@
 export type StudioStage = "upload" | "edit" | "export";
 
 export type EditorTool =
-  | "size"
-  | "background"
-  | "position"
-  | "adjust"
-  | "refine"
-  | "print";
+  "size" | "background" | "position" | "adjust" | "refine" | "print";
 
 export type SizeUnit = "cm" | "mm" | "in" | "px";
 
@@ -73,14 +68,7 @@ export interface CompositionGuides {
   safeArea: boolean;
 }
 
-export type PaperPresetId =
-  | "4r"
-  | "3r"
-  | "5r"
-  | "a4"
-  | "a5"
-  | "letter"
-  | "custom";
+export type PaperPresetId = "4r" | "3r" | "5r" | "a4" | "a5" | "letter" | "custom";
 
 export interface PrintPhotoItem {
   presetId: PhotoSizePresetId;

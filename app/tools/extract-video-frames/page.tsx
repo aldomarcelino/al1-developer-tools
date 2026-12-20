@@ -8,9 +8,12 @@ export const generateMetadata = localizedToolMetadata("extract-video-frames");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="extract-video-frames" />
-      <VideoStudioWorkspace initialMode="extract-frames" handoffTarget="extract-video-frames" />
+      <VideoStudioWorkspace
+        initialMode="extract-frames"
+        handoffTarget="extract-video-frames"
+      />
       <ToolContext slug="extract-video-frames" />
     </I18nNamespaces>
   );

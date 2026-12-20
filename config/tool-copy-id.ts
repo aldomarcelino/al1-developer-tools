@@ -194,7 +194,8 @@ export const indonesianTools: Record<
   },
   "background-remover": {
     name: "Hapus Background Foto",
-    description: "Hapus background foto secara otomatis di browser. Bandingkan dengan foto asli lalu unduh PNG transparan atau pilih warna baru.",
+    description:
+      "Hapus background foto secara otomatis di browser. Bandingkan dengan foto asli lalu unduh PNG transparan atau pilih warna baru.",
     highlights: ["Hapus otomatis", "Foto tetap di perangkat", "PNG transparan"],
   },
   "image-resizer": {
@@ -296,6 +297,12 @@ export const indonesianTools: Record<
     description:
       "Ubah warna antara HEX, RGB, dan HSL. Cek juga kontras teks dengan latarnya.",
     highlights: ["HEX, RGB, HSL", "Kontras WCAG", "Pratinjau warna"],
+  },
+  "color-palette": {
+    name: "Palet Warna",
+    description:
+      "Buat sistem warna untuk website atau aplikasi dengan rekomendasi otomatis, editor warna, dan pratinjau langsung.",
+    highlights: ["6 peran warna", "Pratinjau langsung", "Ekspor CSS"],
   },
   "timestamp-converter": {
     name: "Konversi Timestamp",
@@ -461,7 +468,8 @@ export const indonesianTools: Record<
   },
   "exif-viewer-remover": {
     name: "Penampil & Penghapus Metadata Gambar",
-    description: "Periksa metadata dan Content Credentials pada JPEG, PNG, serta WebP. Hapus metadata tertentu dan verifikasi hasilnya di browser.",
+    description:
+      "Periksa metadata dan Content Credentials pada JPEG, PNG, serta WebP. Hapus metadata tertentu dan verifikasi hasilnya di browser.",
     highlights: ["EXIF dan GPS", "Content Credentials", "Pembersihan terverifikasi"],
   },
   "pdf-compare": {

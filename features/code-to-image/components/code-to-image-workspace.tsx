@@ -44,10 +44,7 @@ import {
   ThemeId,
   BackgroundId,
 } from "../lib/code-to-image-types.ts";
-import {
-  getTokenColor,
-  autoDetectLanguage,
-} from "../lib/code-highlighter.ts";
+import { getTokenColor, autoDetectLanguage } from "../lib/code-highlighter.ts";
 import {
   exportCodeToPng,
   exportCodeToSvg,
@@ -94,7 +91,10 @@ export function CodeToImageWorkspace() {
   }, [isDownloadMenuOpen]);
 
   // Active theme and background preset
-  const activeTheme = useMemo(() => THEMES[settings.theme] || THEMES["one-dark"], [settings.theme]);
+  const activeTheme = useMemo(
+    () => THEMES[settings.theme] || THEMES["one-dark"],
+    [settings.theme]
+  );
   const activeBg = useMemo(
     () => BACKGROUND_PRESETS[settings.background] || BACKGROUND_PRESETS.palette,
     [settings.background]
@@ -140,12 +140,12 @@ export function CodeToImageWorkspace() {
   }, []);
 
   // Update a single setting
-  const updateSetting = useCallback(<K extends keyof CodeToImageSettings>(
-    key: K,
-    value: CodeToImageSettings[K]
-  ) => {
-    setSettings((prev) => ({ ...prev, [key]: value }));
-  }, []);
+  const updateSetting = useCallback(
+    <K extends keyof CodeToImageSettings>(key: K, value: CodeToImageSettings[K]) => {
+      setSettings((prev) => ({ ...prev, [key]: value }));
+    },
+    []
+  );
 
   // In-image code editing
   const handleCodeChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -155,7 +155,10 @@ export function CodeToImageWorkspace() {
 
   // Load a preset template
   const handleLoadTemplate = useCallback(
-    (templateKey: string, tmpl: { title: string; language: SupportedLanguage; code: string }) => {
+    (
+      templateKey: string,
+      tmpl: { title: string; language: SupportedLanguage; code: string }
+    ) => {
       setSettings((prev) => ({
         ...prev,
         code: tmpl.code,
@@ -315,10 +318,7 @@ export function CodeToImageWorkspace() {
     [c.aspectRatioOptions]
   );
 
-  const shadowOptions = useMemo(
-    () => [...c.shadowOptions],
-    [c.shadowOptions]
-  );
+  const shadowOptions = useMemo(() => [...c.shadowOptions], [c.shadowOptions]);
 
   // Tab options for SegmentedTabs
   const paddingOptions: TabOption<string>[] = useMemo(
@@ -353,7 +353,11 @@ export function CodeToImageWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
-      <ToolHeader toolSlug="code-to-image" title="Code to Image" icon={<Code2 size={24} />} />
+      <ToolHeader
+        toolSlug="code-to-image"
+        title="Code to Image"
+        icon={<Code2 size={24} />}
+      />
 
       <div className={styles.container}>
         {/* Top Control Bar */}
@@ -416,7 +420,9 @@ export function CodeToImageWorkspace() {
                 size="sm"
                 active={settings.showLineNumbers}
                 aria-pressed={settings.showLineNumbers}
-                onClick={() => updateSetting("showLineNumbers", !settings.showLineNumbers)}
+                onClick={() =>
+                  updateSetting("showLineNumbers", !settings.showLineNumbers)
+                }
                 title={c.toggleLinesTitle}
               >
                 <Hash size={14} />
@@ -510,7 +516,11 @@ export function CodeToImageWorkspace() {
                 </ActionButton>
 
                 {isDownloadMenuOpen && (
-                  <div className={styles.downloadMenu} role="menu" aria-label={c.downloadMenuAria}>
+                  <div
+                    className={styles.downloadMenu}
+                    role="menu"
+                    aria-label={c.downloadMenuAria}
+                  >
                     {/* PNG Option */}
                     <div
                       className={styles.downloadMenuItem}
@@ -526,13 +536,20 @@ export function CodeToImageWorkspace() {
                           <ImageIcon size={15} />
                           <span>{c.pngTitle}</span>
                         </div>
-                        <span style={{ fontSize: 11, color: "var(--green)", fontWeight: 700 }}>
+                        <span
+                          style={{ fontSize: 11, color: "var(--green)", fontWeight: 700 }}
+                        >
                           {exportScale}x
                         </span>
                       </div>
                       <div className={styles.downloadMenuDesc}>{c.pngDesc}</div>
-                      <div className={styles.resolutionRow} onClick={(e) => e.stopPropagation()}>
-                        <span style={{ fontSize: 11, color: "var(--muted)", marginRight: 4 }}>
+                      <div
+                        className={styles.resolutionRow}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span
+                          style={{ fontSize: 11, color: "var(--muted)", marginRight: 4 }}
+                        >
                           {c.scaleLabel}
                         </span>
                         {([1, 2, 3] as const).map((s) => (
@@ -585,7 +602,9 @@ export function CodeToImageWorkspace() {
                           <ImageIcon size={15} />
                           <span>{c.webpTitle}</span>
                         </div>
-                        <span style={{ fontSize: 11, color: "var(--muted)" }}>{exportScale}x</span>
+                        <span style={{ fontSize: 11, color: "var(--muted)" }}>
+                          {exportScale}x
+                        </span>
                       </div>
                       <div className={styles.downloadMenuDesc}>{c.webpDesc}</div>
                     </button>
@@ -600,7 +619,11 @@ export function CodeToImageWorkspace() {
             <div className={styles.backgroundSection}>
               <Palette size={14} />
               <span>{c.bgLabel}</span>
-              <div className={styles.swatchesRow} role="radiogroup" aria-label={c.bgPresetAria}>
+              <div
+                className={styles.swatchesRow}
+                role="radiogroup"
+                aria-label={c.bgPresetAria}
+              >
                 {/* Standard Preset Swatches */}
                 {Object.values(BACKGROUND_PRESETS)
                   .filter((bg) => bg.id !== "custom" && bg.id !== "transparent")
@@ -619,7 +642,11 @@ export function CodeToImageWorkspace() {
                         onClick={() => updateSetting("background", bg.id as BackgroundId)}
                       >
                         {isSelected && (
-                          <Check size={12} strokeWidth={3} className={styles.swatchCheck} />
+                          <Check
+                            size={12}
+                            strokeWidth={3}
+                            className={styles.swatchCheck}
+                          />
                         )}
                       </button>
                     );
@@ -742,15 +769,22 @@ export function CodeToImageWorkspace() {
 
                   {settings.windowStyle === "minimal" && (
                     <div className={styles.minimalButtons}>
-                      <span className={styles.minimalDot} style={{ backgroundColor: activeTheme.comment }} />
-                      <span className={styles.minimalDot} style={{ backgroundColor: activeTheme.comment }} />
-                      <span className={styles.minimalDot} style={{ backgroundColor: activeTheme.comment }} />
+                      <span
+                        className={styles.minimalDot}
+                        style={{ backgroundColor: activeTheme.comment }}
+                      />
+                      <span
+                        className={styles.minimalDot}
+                        style={{ backgroundColor: activeTheme.comment }}
+                      />
+                      <span
+                        className={styles.minimalDot}
+                        style={{ backgroundColor: activeTheme.comment }}
+                      />
                     </div>
                   )}
 
-                  {settings.windowStyle === "windows" && (
-                    <div style={{ width: 44 }} />
-                  )}
+                  {settings.windowStyle === "windows" && <div style={{ width: 44 }} />}
 
                   {/* Inline Editable Window Title (Click directly to rename!) */}
                   <InlineTitleInput
@@ -769,7 +803,10 @@ export function CodeToImageWorkspace() {
 
                   {/* Right side controls/badge */}
                   {settings.windowStyle === "windows" ? (
-                    <div className={styles.windowsButtons} style={{ color: activeTheme.comment }}>
+                    <div
+                      className={styles.windowsButtons}
+                      style={{ color: activeTheme.comment }}
+                    >
                       <span>─</span>
                       <span>□</span>
                       <span>✕</span>
@@ -790,7 +827,10 @@ export function CodeToImageWorkspace() {
               )}
 
               {/* Window Body: Line Numbers + Code Editor Overlay with Auto New Line */}
-              <div className={styles.windowBody} style={{ backgroundColor: activeTheme.background }}>
+              <div
+                className={styles.windowBody}
+                style={{ backgroundColor: activeTheme.background }}
+              >
                 {/* Direct Code Editor Area */}
                 <div className={styles.codeEditorWrapper}>
                   {/* Real-time Syntax Highlight Layer */}
@@ -819,11 +859,15 @@ export function CodeToImageWorkspace() {
 
                         {/* Content of the line, auto-wrapping if long */}
                         <span className={styles.lineContent}>
-                          {lineTokens.length === 0 || (lineTokens.length === 1 && lineTokens[0].value === "") ? (
+                          {lineTokens.length === 0 ||
+                          (lineTokens.length === 1 && lineTokens[0].value === "") ? (
                             <span>&#8203;</span>
                           ) : (
                             lineTokens.map((tok, tokIdx) => (
-                              <span key={tokIdx} style={{ color: getTokenColor(tok, activeTheme) }}>
+                              <span
+                                key={tokIdx}
+                                style={{ color: getTokenColor(tok, activeTheme) }}
+                              >
                                 {tok.value}
                               </span>
                             ))

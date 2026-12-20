@@ -78,7 +78,10 @@ export function parseSubtitleContent(
   content: string,
   format: SubtitleFormat
 ): ParsedSubtitleResult {
-  const cleaned = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const cleaned = content
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
   const warnings: string[] = [];
 
   if (format === "json") {
@@ -88,7 +91,13 @@ export function parseSubtitleContent(
       throw new Error("Invalid JSON subtitle structure.");
     }
     const cues: SubtitleCue[] = list
-      .filter((c) => c && typeof c.text === "string" && typeof c.startMs === "number" && typeof c.endMs === "number")
+      .filter(
+        (c) =>
+          c &&
+          typeof c.text === "string" &&
+          typeof c.startMs === "number" &&
+          typeof c.endMs === "number"
+      )
       .map((c, idx) => ({
         id: typeof c.id === "string" ? c.id : `cue-json-${idx + 1}`,
         startMs: Math.max(0, Math.round(c.startMs)),
@@ -110,7 +119,12 @@ export function parseSubtitleContent(
       const endMs = parseAssTimeMs(parts[2]);
       if (startMs === null || endMs === null || endMs <= startMs) continue;
       const speaker = parts[4]?.trim() || undefined;
-      const rawText = parts.slice(9).join(",").replace(/\{[^}]*\}/g, "").replace(/\\N/g, "\n").trim();
+      const rawText = parts
+        .slice(9)
+        .join(",")
+        .replace(/\{[^}]*\}/g, "")
+        .replace(/\\N/g, "\n")
+        .trim();
       if (!rawText) continue;
       cues.push({
         id: `cue-ass-${cues.length + 1}-${startMs}`,
@@ -131,7 +145,8 @@ export function parseSubtitleContent(
     const lines = cleaned.split("\n").filter((l) => l.trim());
     for (let i = 0; i < lines.length; i++) {
       if (i === 0 && /start/i.test(lines[0])) continue;
-      const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) ?? lines[i].split(",");
+      const cols =
+        lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) ?? lines[i].split(",");
       if (cols.length < 3) continue;
       const unquote = (s: string) => s.trim().replace(/^"|"$/g, "").replaceAll('""', '"');
       const startMs = parseTimestampMs(unquote(cols[0]));
@@ -163,7 +178,9 @@ export function parseSubtitleContent(
       isEstimatedTiming: true,
     }));
     if (cues.length > 0) {
-      warnings.push("Plain text has no timestamps; estimated 3-second intervals were assigned.");
+      warnings.push(
+        "Plain text has no timestamps; estimated 3-second intervals were assigned."
+      );
     }
     return { cues, format, warnings };
   }
@@ -177,7 +194,11 @@ export function parseSubtitleContent(
       .map((l) => l.trimEnd())
       .filter((l) => l.trim().length > 0);
     if (lines.length === 0) continue;
-    if (lines[0].startsWith("WEBVTT") || lines[0].startsWith("NOTE") || lines[0].startsWith("STYLE")) {
+    if (
+      lines[0].startsWith("WEBVTT") ||
+      lines[0].startsWith("NOTE") ||
+      lines[0].startsWith("STYLE")
+    ) {
       continue;
     }
     const timeIdx = lines.findIndex((l) => l.includes("-->"));
@@ -188,7 +209,10 @@ export function parseSubtitleContent(
     const startMs = parseTimestampMs(startRaw);
     const endMs = parseTimestampMs(endRaw);
     if (startMs === null || endMs === null || endMs <= startMs) continue;
-    const text = lines.slice(timeIdx + 1).join("\n").trim();
+    const text = lines
+      .slice(timeIdx + 1)
+      .join("\n")
+      .trim();
     if (!text) continue;
 
     cues.push({
@@ -206,7 +230,8 @@ export function serializeSrt(cues: SubtitleCue[], includeSpeaker = false): strin
   return [...cues]
     .sort((a, b) => a.startMs - b.startMs)
     .map((cue, i) => {
-      const body = includeSpeaker && cue.speaker ? `${cue.speaker}: ${cue.text}` : cue.text;
+      const body =
+        includeSpeaker && cue.speaker ? `${cue.speaker}: ${cue.text}` : cue.text;
       return `${i + 1}\n${formatSrtTimestamp(cue.startMs)} --> ${formatSrtTimestamp(cue.endMs)}\n${body}`;
     })
     .join("\n\n")
@@ -217,7 +242,8 @@ export function serializeVtt(cues: SubtitleCue[], includeSpeaker = false): strin
   const body = [...cues]
     .sort((a, b) => a.startMs - b.startMs)
     .map((cue) => {
-      const text = includeSpeaker && cue.speaker ? `<v ${cue.speaker}>${cue.text}` : cue.text;
+      const text =
+        includeSpeaker && cue.speaker ? `<v ${cue.speaker}>${cue.text}` : cue.text;
       return `${formatVttTimestamp(cue.startMs)} --> ${formatVttTimestamp(cue.endMs)}\n${text}`;
     })
     .join("\n\n");
@@ -236,21 +262,37 @@ function hexToAssBgr(hex: string, alpha01 = 1): string {
   return `&H${a}${b}${g}${r}`;
 }
 
-export function serializeAss(cues: SubtitleCue[], style: SubtitleStyle, title = "Ramupod Subtitles"): string {
+export function serializeAss(
+  cues: SubtitleCue[],
+  style: SubtitleStyle,
+  title = "Ramupod Subtitles"
+): string {
   const primary = hexToAssBgr(style.textColor, 1);
   const outline = hexToAssBgr(style.outlineColor, 1);
-  const back = hexToAssBgr(style.backgroundColor, style.backgroundMode === "none" ? 0 : style.backgroundOpacity);
-  const borderStyle = style.backgroundMode === "solid" || style.backgroundMode === "boxed" ? 3 : 1;
+  const back = hexToAssBgr(
+    style.backgroundColor,
+    style.backgroundMode === "none" ? 0 : style.backgroundOpacity
+  );
+  const borderStyle =
+    style.backgroundMode === "solid" || style.backgroundMode === "boxed" ? 3 : 1;
   const alignment =
-    style.anchor === "bottom-left" ? 1
-    : style.anchor === "bottom-center" ? 2
-    : style.anchor === "bottom-right" ? 3
-    : style.anchor === "middle-left" ? 4
-    : style.anchor === "center" ? 5
-    : style.anchor === "middle-right" ? 6
-    : style.anchor === "top-left" ? 7
-    : style.anchor === "top-center" ? 8
-    : 9;
+    style.anchor === "bottom-left"
+      ? 1
+      : style.anchor === "bottom-center"
+        ? 2
+        : style.anchor === "bottom-right"
+          ? 3
+          : style.anchor === "middle-left"
+            ? 4
+            : style.anchor === "center"
+              ? 5
+              : style.anchor === "middle-right"
+                ? 6
+                : style.anchor === "top-left"
+                  ? 7
+                  : style.anchor === "top-center"
+                    ? 8
+                    : 9;
 
   const header = [
     "[Script Info]",
@@ -279,7 +321,11 @@ export function serializeAss(cues: SubtitleCue[], style: SubtitleStyle, title = 
 
 export function serializeTranscriptTxt(
   cues: SubtitleCue[],
-  options: { includeTimestamps?: boolean; includeSpeakers?: boolean; includeNumbers?: boolean } = {}
+  options: {
+    includeTimestamps?: boolean;
+    includeSpeakers?: boolean;
+    includeNumbers?: boolean;
+  } = {}
 ): string {
   return [...cues]
     .sort((a, b) => a.startMs - b.startMs)
@@ -287,7 +333,9 @@ export function serializeTranscriptTxt(
       const prefixParts: string[] = [];
       if (options.includeNumbers) prefixParts.push(`${idx + 1}.`);
       if (options.includeTimestamps) {
-        prefixParts.push(`[${formatVttTimestamp(cue.startMs)} - ${formatVttTimestamp(cue.endMs)}]`);
+        prefixParts.push(
+          `[${formatVttTimestamp(cue.startMs)} - ${formatVttTimestamp(cue.endMs)}]`
+        );
       }
       if (options.includeSpeakers && cue.speaker) prefixParts.push(`${cue.speaker}:`);
       const prefix = prefixParts.length ? `${prefixParts.join(" ")} ` : "";
@@ -312,11 +360,18 @@ export function getFormatConversionWarnings(
   style: SubtitleStyle
 ): string[] {
   const warnings: string[] = [];
-  if (format === "srt" && (style.backgroundMode !== "none" || style.anchor !== "bottom-center")) {
-    warnings.push("SRT stores plain text and timing only; box backgrounds and custom positioning are not preserved.");
+  if (
+    format === "srt" &&
+    (style.backgroundMode !== "none" || style.anchor !== "bottom-center")
+  ) {
+    warnings.push(
+      "SRT stores plain text and timing only; box backgrounds and custom positioning are not preserved."
+    );
   }
   if (format === "vtt" && style.backgroundMode === "boxed") {
-    warnings.push("VTT has limited player support for rounded box backgrounds; use ASS or burned-in video for exact styling.");
+    warnings.push(
+      "VTT has limited player support for rounded box backgrounds; use ASS or burned-in video for exact styling."
+    );
   }
   return warnings;
 }

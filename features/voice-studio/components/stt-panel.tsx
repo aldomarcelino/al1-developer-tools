@@ -159,9 +159,7 @@ export function SttPanel({
         if (!micCheck.ok) {
           shouldListenRef.current = false;
           isStartingRef.current = false;
-          setErrorMessage(
-            micCheck.message || c.micDeniedInit
-          );
+          setErrorMessage(micCheck.message || c.micDeniedInit);
           setIsListening(false);
           return;
         }
@@ -266,7 +264,9 @@ export function SttPanel({
             shouldListenRef.current = false;
             setIsListening(false);
             isStartingRef.current = false;
-            setErrorMessage(micCheck.ok ? c.micDeniedInit : micCheck.message || c.micDeniedInit);
+            setErrorMessage(
+              micCheck.ok ? c.micDeniedInit : micCheck.message || c.micDeniedInit
+            );
             onInterimChangeRef.current("");
             return;
           }
@@ -316,9 +316,7 @@ export function SttPanel({
       } catch (err) {
         isStartingRef.current = false;
         shouldListenRef.current = false;
-        setErrorMessage(
-          err instanceof Error ? err.message : c.startFailed
-        );
+        setErrorMessage(err instanceof Error ? err.message : c.startFailed);
         setIsListening(false);
       }
     };
@@ -380,11 +378,7 @@ export function SttPanel({
           onDismiss={() => setErrorMessage(null)}
           dismissLabel={c.dismiss}
           action={
-            <ActionButton
-              size="sm"
-              variant="secondary"
-              onClick={startListening}
-            >
+            <ActionButton size="sm" variant="secondary" onClick={startListening}>
               <RotateCcw size={13} />
               <span>{c.tryAgain}</span>
             </ActionButton>

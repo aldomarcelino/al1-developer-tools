@@ -212,7 +212,10 @@ export function OgImageWorkspace() {
     // Eyebrow pill
     if (eyebrow.trim()) {
       ctx.font = "800 22px Manrope, sans-serif";
-      const badgeW = Math.min(contentWidth, ctx.measureText(eyebrow.toUpperCase()).width + 44);
+      const badgeW = Math.min(
+        contentWidth,
+        ctx.measureText(eyebrow.toUpperCase()).width + 44
+      );
       ctx.fillStyle = theme.accent;
       ctx.strokeStyle = BRAND_COLORS.ink;
       ctx.lineWidth = 3;

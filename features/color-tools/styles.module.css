@@ -380,3 +380,6 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+.checker {
+  scroll-margin-top: 90px;
+}

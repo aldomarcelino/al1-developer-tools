@@ -266,7 +266,7 @@ export default function Settings({
           title={t.restoreBackup}
           accept=".json,application/json"
           loading={reading}
-          onFiles={([file]) => file ? loadBackup(file) : undefined}
+          onFiles={([file]) => (file ? loadBackup(file) : undefined)}
         />
         {error && <Alert variant="error">{error}</Alert>}
         <div className={styles.dangerActions}>

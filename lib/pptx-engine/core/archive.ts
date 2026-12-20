@@ -30,7 +30,9 @@ export function normalizeArchivePath(path: string): string {
  * Reads a PPTX ZIP package into memory with strict ZIP-bomb, encryption,
  * and path-traversal validation.
  */
-export async function readPptxArchive(input: Blob | ArrayBuffer | Uint8Array): Promise<PptxEntryMap> {
+export async function readPptxArchive(
+  input: Blob | ArrayBuffer | Uint8Array
+): Promise<PptxEntryMap> {
   const blob =
     input instanceof Blob
       ? input
@@ -56,10 +58,14 @@ export async function readPptxArchive(input: Blob | ArrayBuffer | Uint8Array): P
     for await (const entry of reader.getEntriesGenerator()) {
       entryCount++;
       if (entryCount > PPTX_LIMITS.maxEntries) {
-        throw new Error("Presentation contains too many archive entries (limit: 10,000).");
+        throw new Error(
+          "Presentation contains too many archive entries (limit: 10,000)."
+        );
       }
       if (entry.encrypted) {
-        throw new Error("Password-protected or encrypted presentations are not supported.");
+        throw new Error(
+          "Password-protected or encrypted presentations are not supported."
+        );
       }
       if (entry.symlink) {
         throw new Error("Unsupported symbolic link inside presentation archive.");
@@ -71,10 +77,7 @@ export async function readPptxArchive(input: Blob | ArrayBuffer | Uint8Array): P
         throw new Error(`Unsafe archive path detected: ${entry.filename}`);
       }
 
-      if (
-        Number.isFinite(entry.uncompressedSize) &&
-        entry.uncompressedSize > 0
-      ) {
+      if (Number.isFinite(entry.uncompressedSize) && entry.uncompressedSize > 0) {
         totalUncompressed += entry.uncompressedSize;
         if (totalUncompressed > PPTX_LIMITS.maxDecompressedBytes) {
           throw new Error("Presentation exceeds the 500 MiB decompressed safety limit.");
@@ -96,13 +99,17 @@ export async function readPptxArchive(input: Blob | ArrayBuffer | Uint8Array): P
   }
 
   if (!entries.has("[Content_Types].xml") || !entries.has("ppt/presentation.xml")) {
-    throw new Error("Invalid PPTX file: missing [Content_Types].xml or ppt/presentation.xml.");
+    throw new Error(
+      "Invalid PPTX file: missing [Content_Types].xml or ppt/presentation.xml."
+    );
   }
 
   // Reject macro-enabled presentations if vbaProject.bin is present
   for (const key of entries.keys()) {
     if (key.toLowerCase().endsWith("vbaproject.bin")) {
-      throw new Error("Macro-enabled presentations (.pptm / VBA macros) are not supported.");
+      throw new Error(
+        "Macro-enabled presentations (.pptm / VBA macros) are not supported."
+      );
     }
   }
 
@@ -128,9 +135,14 @@ const STORE_EXTENSIONS = new Set([
  * Already-compressed media files use level 0 (STORE) for speed and size.
  */
 export async function writePptxArchive(entries: PptxEntryMap): Promise<Blob> {
-  const writer = new ZipWriter(new BlobWriter("application/vnd.openxmlformats-officedocument.presentationml.presentation"), {
-    useWebWorkers: false,
-  });
+  const writer = new ZipWriter(
+    new BlobWriter(
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    ),
+    {
+      useWebWorkers: false,
+    }
+  );
 
   const sortedPaths = [...entries.keys()].sort((a, b) => a.localeCompare(b));
   for (const path of sortedPaths) {

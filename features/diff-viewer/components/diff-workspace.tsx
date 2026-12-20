@@ -513,7 +513,9 @@ export function DiffWorkspace() {
 
                         return (
                           <Fragment key={side}>
-                            {side === "modified" && <td className={styles.splitDivider} />}
+                            {side === "modified" && (
+                              <td className={styles.splitDivider} />
+                            )}
                             <td className="diff-num">{line?.lineNumber || ""}</td>
                             <td
                               className={`diff-marker ${

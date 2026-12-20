@@ -1,12 +1,7 @@
 export type CreationMode = "guided" | "template" | "scratch";
 export type DocumentLanguage = "en" | "id";
 export type ToneOption =
-  | "professional"
-  | "formal"
-  | "confident"
-  | "friendly"
-  | "concise"
-  | "enthusiastic";
+  "professional" | "formal" | "confident" | "friendly" | "concise" | "enthusiastic";
 export type LengthOption = "short" | "standard" | "detailed";
 export type CareerSituation =
   | "fresh-graduate"

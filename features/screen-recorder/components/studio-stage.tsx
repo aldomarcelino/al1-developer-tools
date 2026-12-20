@@ -131,13 +131,7 @@ export function StudioStage({
       className={studio.stage}
       style={{ aspectRatio: `${compositor.canvas.width} / ${compositor.canvas.height}` }}
     >
-      <video
-        ref={video}
-        muted
-        autoPlay
-        playsInline
-        aria-label={c.previewAria}
-      />
+      <video ref={video} muted autoPlay playsInline aria-label={c.previewAria} />
       <div
         className={studio.interaction}
         data-mode={mode}

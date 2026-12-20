@@ -62,12 +62,32 @@ function readableOn(rgb: Rgb): string {
     : BRAND_COLORS.surface;
 }
 
-export function ColorWorkspace() {
+export function ColorWorkspace({
+  initialValue,
+  initialForeground,
+  initialBackground,
+}: {
+  initialValue?: string;
+  initialForeground?: string;
+  initialBackground?: string;
+}) {
   const { locale, t } = useI18n();
   const copy = t.colorTools;
-  const [value, setValue] = useState<string>(BRAND_COLORS.ink);
-  const [foreground, setForeground] = useState<string>(BRAND_COLORS.ink);
-  const [background, setBackground] = useState<string>(BRAND_COLORS.lime);
+  const [value, setValue] = useState<string>(
+    initialValue && inspectColorValue(initialValue, "", false).rgb
+      ? initialValue
+      : BRAND_COLORS.ink
+  );
+  const [foreground, setForeground] = useState<string>(
+    initialForeground && inspectColorValue(initialForeground, "", false).rgb
+      ? initialForeground
+      : BRAND_COLORS.ink
+  );
+  const [background, setBackground] = useState<string>(
+    initialBackground && inspectColorValue(initialBackground, "", false).rgb
+      ? initialBackground
+      : BRAND_COLORS.lime
+  );
   const [paletteMode, setPaletteMode] = useState<"shades" | "harmonies">("shades");
   const [copied, setCopied] = useState("");
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
@@ -97,7 +117,10 @@ export function ColorWorkspace() {
       await navigator.clipboard.writeText(text);
       trackToolUsed("color-tools");
       setCopied(text);
-      showSnackbar(copy.copied.replace("{value}", () => text), "success");
+      showSnackbar(
+        copy.copied.replace("{value}", () => text),
+        "success"
+      );
     } catch {
       showSnackbar(copy.copyFailed, "error");
     }
@@ -124,10 +147,7 @@ export function ColorWorkspace() {
 
   let statusVariant: AlertVariant = "info";
   let statusMessage = "";
-  if (color.error) {
-    statusVariant = "error";
-    statusMessage = color.error;
-  } else if (fg.error || bg.error) {
+  if (fg.error || bg.error) {
     statusVariant = "error";
     statusMessage = fg.error || bg.error;
   } else if (ratio !== null && formattedRatio !== null) {
@@ -153,13 +173,11 @@ export function ColorWorkspace() {
         title={copy.toolTitle}
         icon={<Palette size={22} />}
       />
-
       <div className={`workspace-toolbar ${s.toolbar}`}>
         <div className={`toolbar-group ${s.presetGroup}`}>
           <span className={s.presetLabel}>{copy.presets}</span>
           {PRESETS.map((preset) => {
-            const isActive =
-              color.formats?.hex.toUpperCase() === preset.toUpperCase();
+            const isActive = color.formats?.hex.toUpperCase() === preset.toUpperCase();
             return (
               <button
                 key={preset}
@@ -342,11 +360,13 @@ export function ColorWorkspace() {
           )}
         </section>
 
-        <section className={s.panel} aria-label={copy.checker}>
+        <section
+          id="contrast-checker"
+          className={`${s.panel} ${s.checker}`}
+          aria-label={copy.checker}
+        >
           <div className={s.panelHeader}>
-            <span className={`${s.sectionPill} ${s.sectionPillLilac}`}>
-              {copy.check}
-            </span>
+            <span className={`${s.sectionPill} ${s.sectionPillLilac}`}>{copy.check}</span>
             <ActionButton
               size="sm"
               onClick={() => {
@@ -401,6 +421,8 @@ export function ColorWorkspace() {
             ))}
           </div>
 
+          {statusMessage && <Alert variant={statusVariant}>{statusMessage}</Alert>}
+
           {ratio !== null && formattedRatio !== null && (
             <>
               <div
@@ -448,9 +470,9 @@ export function ColorWorkspace() {
         </section>
       </div>
 
-      {statusMessage && (
-        <Alert variant={statusVariant} className={s.statusAlert}>
-          {statusMessage}
+      {color.error && (
+        <Alert variant="error" className={s.statusAlert}>
+          {color.error}
         </Alert>
       )}
 

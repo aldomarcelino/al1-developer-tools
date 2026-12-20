@@ -9,6 +9,16 @@ export type ToolGuide = {
 
 // Visible, server-rendered instructions. Examples describe actual tool workflows.
 export const toolGuides = {
+  "color-palette": {
+    steps: [
+      "Edit any color in Manual mode, or choose Automatic to generate a recommendation based on your mood.",
+      "Lock colors you want to keep and check how your palette looks on the website and dashboard previews.",
+      "Check text contrast, then copy the color values or CSS variables.",
+    ],
+    example: "Set Primary to #6750A4, select Calm, and choose Match primary.",
+    result: "Six editable color roles and CSS variables ready to use in your project.",
+    related: ["color-tools"],
+  },
   "habit-tracker": {
     steps: [
       "Start with an editable template or create a habit and choose a schedule you can keep.",
@@ -813,8 +823,10 @@ export const toolGuides = {
       "Review the metadata inventory or check the embedded Content Credentials.",
       "Choose which metadata blocks to remove, then review and download the verified result.",
     ],
-    example: "Check a photo for GPS coordinates and remove the EXIF block before sharing it.",
-    result: "A verified copy with selected metadata blocks removed and compressed image data preserved.",
+    example:
+      "Check a photo for GPS coordinates and remove the EXIF block before sharing it.",
+    result:
+      "A verified copy with selected metadata blocks removed and compressed image data preserved.",
     related: ["image-compressor", "image-resizer", "heic-to-jpg"],
   },
   "pdf-compare": {

@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-compressor");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-compressor" />
       <VideoStudioWorkspace initialMode="compress" handoffTarget="video-compressor" />
       <ToolContext slug="video-compressor" />

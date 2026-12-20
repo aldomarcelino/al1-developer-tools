@@ -6,7 +6,7 @@ import { I18nNamespaces } from "@/lib/i18n/scope";
 export const generateMetadata = localizedToolMetadata("pdf-merge-split");
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["pdfMerge","pdfScanInterleave","settings"]}>
+    <I18nNamespaces namespaces={["pdfMerge", "pdfScanInterleave", "settings"]}>
       <ToolStructuredData slug="pdf-merge-split" />
       <PdfWorkspace />
       <ToolContext slug="pdf-merge-split" />

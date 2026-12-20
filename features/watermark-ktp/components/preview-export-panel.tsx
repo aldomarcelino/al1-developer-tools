@@ -136,7 +136,15 @@ export function PreviewExportPanel({
 
     rendered.width = 0;
     rendered.height = 0;
-  }, [page, config, activeDoc.rotation, compareBefore, fullscreen, draftBox, redactionColor]);
+  }, [
+    page,
+    config,
+    activeDoc.rotation,
+    compareBefore,
+    fullscreen,
+    draftBox,
+    redactionColor,
+  ]);
 
   const getNormalizedCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -285,7 +293,9 @@ export function PreviewExportPanel({
             size="sm"
             variant="ghost"
             iconOnly
-            onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.15) * 100) / 100))}
+            onClick={() =>
+              setZoom((z) => Math.max(0.5, Math.round((z - 0.15) * 100) / 100))
+            }
             title={copy.preview.zoomOut}
             aria-label={copy.preview.zoomOut}
           >
@@ -296,7 +306,9 @@ export function PreviewExportPanel({
             size="sm"
             variant="ghost"
             iconOnly
-            onClick={() => setZoom((z) => Math.min(2.5, Math.round((z + 0.15) * 100) / 100))}
+            onClick={() =>
+              setZoom((z) => Math.min(2.5, Math.round((z + 0.15) * 100) / 100))
+            }
             title={copy.preview.zoomIn}
             aria-label={copy.preview.zoomIn}
           >
@@ -321,35 +333,37 @@ export function PreviewExportPanel({
       </div>
 
       {/* Multi-page PDF export page selector (only shown when relevant) */}
-      {activeDoc.kind === "pdf" && activeDoc.pages.length > 1 && exportFormat === "pdf" && (
-        <div className={styles.pdfPagesBar}>
-          <label className={styles.checkRow}>
-            <Checkbox
-              checked={applyToAllPdfPages}
-              onChange={(e) => onToggleApplyAllPdfPages(e.target.checked)}
-            />
-            <span>{copy.preview.pdfPagesApplyAll}</span>
-          </label>
-          {!applyToAllPdfPages && (
-            <div className={styles.toolGroup}>
-              {activeDoc.pages.map((p) => {
-                const selected = selectedPdfPages.includes(p.pageIndex);
-                return (
-                  <ActionButton
-                    key={p.pageIndex}
-                    size="sm"
-                    variant="secondary"
-                    active={selected}
-                    onClick={() => onTogglePdfPageSelection(p.pageIndex)}
-                  >
-                    {copy.preview.pageShort.replace("{num}", String(p.pageIndex + 1))}
-                  </ActionButton>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+      {activeDoc.kind === "pdf" &&
+        activeDoc.pages.length > 1 &&
+        exportFormat === "pdf" && (
+          <div className={styles.pdfPagesBar}>
+            <label className={styles.checkRow}>
+              <Checkbox
+                checked={applyToAllPdfPages}
+                onChange={(e) => onToggleApplyAllPdfPages(e.target.checked)}
+              />
+              <span>{copy.preview.pdfPagesApplyAll}</span>
+            </label>
+            {!applyToAllPdfPages && (
+              <div className={styles.toolGroup}>
+                {activeDoc.pages.map((p) => {
+                  const selected = selectedPdfPages.includes(p.pageIndex);
+                  return (
+                    <ActionButton
+                      key={p.pageIndex}
+                      size="sm"
+                      variant="secondary"
+                      active={selected}
+                      onClick={() => onTogglePdfPageSelection(p.pageIndex)}
+                    >
+                      {copy.preview.pageShort.replace("{num}", String(p.pageIndex + 1))}
+                    </ActionButton>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
       {/* Calm Canva-style Studio Stage (solid surface, centered document) */}
       <div className={styles.canvasStageWrapper}>
@@ -397,10 +411,7 @@ export function PreviewExportPanel({
         {warnings.length > 0 && (
           <div className={styles.warningsStack}>
             {warnings.map((w) => (
-              <Alert
-                key={w.code}
-                variant={w.severity === "warning" ? "warning" : "info"}
-              >
+              <Alert key={w.code} variant={w.severity === "warning" ? "warning" : "info"}>
                 {copy.warnings[w.code]}
               </Alert>
             ))}

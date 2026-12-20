@@ -359,10 +359,7 @@ export function ExportDialog({
             <Download size={14} />
             {copy.exportCsv}
           </ActionButton>
-          <ActionButton
-            variant="secondary"
-            onClick={() => void onExportCurrentPng()}
-          >
+          <ActionButton variant="secondary" onClick={() => void onExportCurrentPng()}>
             <Download size={14} />
             {copy.exportPng}
           </ActionButton>

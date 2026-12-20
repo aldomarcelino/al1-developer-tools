@@ -56,7 +56,9 @@ export function createDefaultSubtitleStyle(): SubtitleStyle {
   };
 }
 
-export function createDefaultExportSettings(filename = "ramupod-video-export"): ExportSettings {
+export function createDefaultExportSettings(
+  filename = "ramupod-video-export"
+): ExportSettings {
   return {
     filename,
     format: "mp4",
@@ -179,7 +181,8 @@ export function recalculateSequentialTimeline(clips: VideoClip[]): VideoClip[] {
 
 export function getVideoTrackDuration(clips: VideoClip[]): number {
   return clips.reduce(
-    (sum, clip) => sum + computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed),
+    (sum, clip) =>
+      sum + computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed),
     0
   );
 }
@@ -202,7 +205,11 @@ export function splitVideoClipAtTime(
   if (index === -1) return clips;
 
   const target = clips[index];
-  const clipDuration = computeClipOutputDuration(target.inPoint, target.outPoint, target.speed);
+  const clipDuration = computeClipOutputDuration(
+    target.inPoint,
+    target.outPoint,
+    target.speed
+  );
   const localTimelineOffset = timelineTime - target.startTime;
 
   // Prevent splitting too close to boundaries (< 0.1s)
@@ -220,11 +227,19 @@ export function splitVideoClipAtTime(
     ...target,
     id: `vclip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     inPoint: splitSourcePoint,
-    transform: { ...target.transform, crop: target.transform.crop ? { ...target.transform.crop } : null },
+    transform: {
+      ...target.transform,
+      crop: target.transform.crop ? { ...target.transform.crop } : null,
+    },
     adjustments: { ...target.adjustments },
   };
 
-  const next = [...clips.slice(0, index), firstHalf, secondHalf, ...clips.slice(index + 1)];
+  const next = [
+    ...clips.slice(0, index),
+    firstHalf,
+    secondHalf,
+    ...clips.slice(index + 1),
+  ];
   return recalculateSequentialTimeline(next);
 }
 
@@ -255,7 +270,10 @@ export function duplicateVideoClip(clips: VideoClip[], clipId: string): VideoCli
   const copy: VideoClip = {
     ...target,
     id: `vclip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    transform: { ...target.transform, crop: target.transform.crop ? { ...target.transform.crop } : null },
+    transform: {
+      ...target.transform,
+      crop: target.transform.crop ? { ...target.transform.crop } : null,
+    },
     adjustments: { ...target.adjustments },
   };
   const next = [...clips.slice(0, index + 1), copy, ...clips.slice(index + 1)];
@@ -275,9 +293,18 @@ export function resolveClipAtTime(
     const clip = clips[i];
     const duration = computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed);
     const end = clip.startTime + duration;
-    if (timelineTime >= clip.startTime && (timelineTime < end || i === clips.length - 1)) {
-      const clampedOffset = Math.max(0, Math.min(duration, timelineTime - clip.startTime));
-      const sourceTime = Math.min(clip.outPoint, clip.inPoint + clampedOffset * clip.speed);
+    if (
+      timelineTime >= clip.startTime &&
+      (timelineTime < end || i === clips.length - 1)
+    ) {
+      const clampedOffset = Math.max(
+        0,
+        Math.min(duration, timelineTime - clip.startTime)
+      );
+      const sourceTime = Math.min(
+        clip.outPoint,
+        clip.inPoint + clampedOffset * clip.speed
+      );
       return { clip, sourceTime, index: i };
     }
   }

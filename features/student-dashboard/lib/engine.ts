@@ -4,7 +4,11 @@ import type { StoredScheduleStore } from "../../class-schedule-maker/lib/storage
 import type { Weekday } from "../../class-schedule-maker/lib/types.ts";
 import { calculateCumulativeMetrics } from "../../gpa-ipk-simulator/lib/calculators.ts";
 import type { GpaWorkspaceData } from "../../gpa-ipk-simulator/lib/types.ts";
-import { buildRoadmap, calculate, type Plan as GraduationPlan } from "../../graduation-planner/plan.ts";
+import {
+  buildRoadmap,
+  calculate,
+  type Plan as GraduationPlan,
+} from "../../graduation-planner/plan.ts";
 import { dailySummary } from "../../habit-tracker/lib/engine.ts";
 import type { Workspace as HabitWorkspace } from "../../habit-tracker/lib/model.ts";
 import { expandBlocksInRange, isTaskActive } from "../../planner/lib/engine.ts";
@@ -101,10 +105,9 @@ export function buildClassesForWeekday(
       }
     }
 
-    const locationParts = [
-      session.room || course?.defaultRoom,
-      course?.building,
-    ].filter(Boolean);
+    const locationParts = [session.room || course?.defaultRoom, course?.building].filter(
+      Boolean
+    );
 
     return {
       id: session.id,
@@ -124,7 +127,10 @@ export function buildClassesForWeekday(
   });
 }
 
-function classifyDeadlineBucket(daysDelta: number, completed: boolean): DeadlineBucket | null {
+function classifyDeadlineBucket(
+  daysDelta: number,
+  completed: boolean
+): DeadlineBucket | null {
   if (completed) return "completed";
   if (daysDelta < 0) return "overdue";
   if (daysDelta === 0) return "today";
@@ -220,7 +226,8 @@ export function buildTodaysFocus(
           title: task.title,
           subtitle: catMap.get(task.categoryId),
           timeLabel: task.dueDate,
-          score: 1000 + Math.min(30, Math.abs(delta)) * 5 + PRIORITY_WEIGHT[task.priority],
+          score:
+            1000 + Math.min(30, Math.abs(delta)) * 5 + PRIORITY_WEIGHT[task.priority],
           completed: false,
           canQuickComplete: task.recurrence === null,
           taskId: task.id,
@@ -252,7 +259,10 @@ export function buildTodaysFocus(
       todayStr
     );
     for (const block of todayBlocks) {
-      if (block.kind === "task_block" || /study|belajar|review|quiz|exam/i.test(block.title)) {
+      if (
+        block.kind === "task_block" ||
+        /study|belajar|review|quiz|exam/i.test(block.title)
+      ) {
         const timeLabel =
           block.allDay || block.startMinutes === null || block.endMinutes === null
             ? "All day"
@@ -336,7 +346,13 @@ export function buildWeeklyOverview(
   const weekEnd = addDaysToKey(weekStart, 6);
   const tasksById = planner ? new Map(planner.tasks.map((t) => [t.id, t])) : new Map();
   const expandedBlocks = planner
-    ? expandBlocksInRange(planner.blocks, planner.exceptions, tasksById, weekStart, weekEnd)
+    ? expandBlocksInRange(
+        planner.blocks,
+        planner.exceptions,
+        tasksById,
+        weekStart,
+        weekEnd
+      )
     : [];
 
   return Array.from({ length: 7 }, (_, offset) => {
@@ -359,7 +375,8 @@ export function buildWeeklyOverview(
     let assignmentsCount = 0;
     if (planner) {
       for (const task of planner.tasks) {
-        if (task.archived || task.status === "cancelled" || task.dueDate !== date) continue;
+        if (task.archived || task.status === "cancelled" || task.dueDate !== date)
+          continue;
         assignmentsCount++;
         items.push({
           id: `w-task-${task.id}`,
@@ -429,7 +446,9 @@ export function buildAcademicProgress(
   const gpaMetrics = profile
     ? calculateCumulativeMetrics(profile.semesters, profile.policy)
     : null;
-  const gradCalc = graduationPlan ? calculate(graduationPlan.config, graduationPlan.scenario) : null;
+  const gradCalc = graduationPlan
+    ? calculate(graduationPlan.config, graduationPlan.scenario)
+    : null;
   const gradRoadmap = graduationPlan ? buildRoadmap(graduationPlan, todayStr) : null;
   const activeSchedule = getActiveSchedule(scheduleStore);
 
@@ -441,9 +460,7 @@ export function buildAcademicProgress(
         : null;
 
   const requiredCredits =
-    profile?.graduationCreditRequirement ??
-    graduationPlan?.config.total ??
-    null;
+    profile?.graduationCreditRequirement ?? graduationPlan?.config.total ?? null;
 
   const graduationPercent =
     earnedCredits !== null && requiredCredits && requiredCredits > 0
@@ -505,7 +522,9 @@ export function buildStudyActivity(
   const hasHabitData = Boolean(habitWorkspace && habitWorkspace.habits.length > 0);
 
   const flashcardsDueToday = flashcards
-    ? flashcards.reviewItems.filter((item) => !item.suspended && item.nextReviewAt <= nowMs).length
+    ? flashcards.reviewItems.filter(
+        (item) => !item.suspended && item.nextReviewAt <= nowMs
+      ).length
     : 0;
   const weekStartMs = nowMs - 7 * 86_400_000;
   const flashcardsReviewedThisWeek = flashcards
@@ -515,7 +534,9 @@ export function buildStudyActivity(
   return {
     hasPomodoroData: focusHistory.length > 0,
     hasHabitData,
-    hasFlashcardData: Boolean(flashcards && (flashcards.decks.length > 0 || flashcards.reviewLogs.length > 0)),
+    hasFlashcardData: Boolean(
+      flashcards && (flashcards.decks.length > 0 || flashcards.reviewLogs.length > 0)
+    ),
     todayFocusMinutes,
     weeklyFocusMinutes,
     todayFocusSessions,
@@ -578,10 +599,17 @@ export function buildDashboardSnapshot(params: {
   return {
     todayStr,
     nowMinutes,
-    detectedSemester: activeSchedule?.settings.semester || academicProgress.currentSemester,
+    detectedSemester:
+      activeSchedule?.settings.semester || academicProgress.currentSemester,
     detectedStudentName: activeSchedule?.settings.studentName || null,
-    hasScheduleData: Boolean(activeSchedule && (activeSchedule.courses.length > 0 || activeSchedule.sessions.length > 0)),
-    hasPlannerData: Boolean(params.planner && (params.planner.tasks.length > 0 || params.planner.blocks.length > 0)),
+    hasScheduleData: Boolean(
+      activeSchedule &&
+      (activeSchedule.courses.length > 0 || activeSchedule.sessions.length > 0)
+    ),
+    hasPlannerData: Boolean(
+      params.planner &&
+      (params.planner.tasks.length > 0 || params.planner.blocks.length > 0)
+    ),
     todayClasses,
     deadlines,
     focusItems,

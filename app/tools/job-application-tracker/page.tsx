@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("job-application-tracker")
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["jobApplicationTracker","settings"]}>
+    <I18nNamespaces namespaces={["jobApplicationTracker", "settings"]}>
       <ToolStructuredData slug="job-application-tracker" />
       <TrackerWorkspace />
       <ToolContext slug="job-application-tracker" />

@@ -60,7 +60,12 @@ export function SchemaExplorer({
         </ActionButton>
       }
     >
-      <ActionButton variant="primary" size="sm" className={s.fullWidthBtn} onClick={onAddTable}>
+      <ActionButton
+        variant="primary"
+        size="sm"
+        className={s.fullWidthBtn}
+        onClick={onAddTable}
+      >
         <Plus size={14} /> {copy.addTable}
       </ActionButton>
 
@@ -98,7 +103,10 @@ export function SchemaExplorer({
       {project.relationships.length > 0 && (
         <>
           <div className={s.sectionLabel} style={{ marginTop: 4 }}>
-            {copy.relationshipsCount.replace("{count}", String(project.relationships.length))}
+            {copy.relationshipsCount.replace(
+              "{count}",
+              String(project.relationships.length)
+            )}
           </div>
           <div className={s.explorerList}>
             {project.relationships.map((rel) => {

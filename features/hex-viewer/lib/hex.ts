@@ -23,7 +23,9 @@ export function buildHexRows(data: Uint8Array, startOffset = 0, rowCount = 64): 
   for (let offset = startOffset; offset < maxEnd; offset += 16) {
     const slice = data.subarray(offset, Math.min(data.length, offset + 16));
     const bytes = Array.from(slice);
-    const ascii = bytes.map((b) => (b >= 32 && b <= 126 ? String.fromCharCode(b) : ".")).join("");
+    const ascii = bytes
+      .map((b) => (b >= 32 && b <= 126 ? String.fromCharCode(b) : "."))
+      .join("");
     rows.push({
       offset,
       offsetHex: offset.toString(16).padStart(8, "0").toUpperCase(),
@@ -34,7 +36,10 @@ export function buildHexRows(data: Uint8Array, startOffset = 0, rowCount = 64): 
   return rows;
 }
 
-export function inspectByteAt(data: Uint8Array, offset: number): ByteInspectorInfo | null {
+export function inspectByteAt(
+  data: Uint8Array,
+  offset: number
+): ByteInspectorInfo | null {
   if (offset < 0 || offset >= data.length) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const uint8 = view.getUint8(offset);

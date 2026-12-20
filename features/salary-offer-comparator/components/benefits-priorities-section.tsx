@@ -102,7 +102,14 @@ export function BenefitsPrioritiesSection({
                       };
                       return (
                         <td key={offer.id}>
-                          <div style={{ display: "flex", gap: "6px", alignItems: "center", minWidth: "160px" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "6px",
+                              alignItems: "center",
+                              minWidth: "160px",
+                            }}
+                          >
                             <CustomSelect
                               variant="basic"
                               ariaLabel={label}
@@ -143,7 +150,9 @@ export function BenefitsPrioritiesSection({
                                         [key]: {
                                           ...entry,
                                           estimatedAnnualValue:
-                                            e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                                            e.target.value === ""
+                                              ? null
+                                              : Math.max(0, Number(e.target.value)),
                                         },
                                       },
                                     })
@@ -229,7 +238,13 @@ export function BenefitsPrioritiesSection({
                       <span>
                         <strong>{getCategoryLabel(cat)}</strong>
                         {cat.autoCalculated && (
-                          <span style={{ fontSize: "11px", color: "var(--muted)", marginLeft: "6px" }}>
+                          <span
+                            style={{
+                              fontSize: "11px",
+                              color: "var(--muted)",
+                              marginLeft: "6px",
+                            }}
+                          >
                             ({copy.autoCalculatedBadge})
                           </span>
                         )}
@@ -237,7 +252,14 @@ export function BenefitsPrioritiesSection({
                     </label>
                   </td>
                   <td>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: "120px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minWidth: "120px",
+                      }}
+                    >
                       <RangeInput
                         min={1}
                         max={10}
@@ -250,7 +272,10 @@ export function BenefitsPrioritiesSection({
                           onUpdatePriorities(next);
                         }}
                       />
-                      <span className={local.inputMono} style={{ fontSize: "12px", minWidth: "20px" }}>
+                      <span
+                        className={local.inputMono}
+                        style={{ fontSize: "12px", minWidth: "20px" }}
+                      >
                         {cat.weight}
                       </span>
                     </div>
@@ -260,7 +285,9 @@ export function BenefitsPrioritiesSection({
                     if (cat.autoCalculated) {
                       return (
                         <td key={offer.id} className={local.inputMono}>
-                          {autoScore !== null && autoScore !== undefined ? `${autoScore.toFixed(1)} / 10` : copy.benUnknown}
+                          {autoScore !== null && autoScore !== undefined
+                            ? `${autoScore.toFixed(1)} / 10`
+                            : copy.benUnknown}
                         </td>
                       );
                     }
@@ -272,7 +299,11 @@ export function BenefitsPrioritiesSection({
                             variant="basic"
                             ariaLabel={`${offer.companyName || "Offer"} ${getCategoryLabel(cat)}`}
                             disabled={!cat.enabled}
-                            value={rating !== null && rating !== undefined ? String(rating) : ""}
+                            value={
+                              rating !== null && rating !== undefined
+                                ? String(rating)
+                                : ""
+                            }
                             onChange={(val) => {
                               const nextVal = val === "" ? null : Number(val);
                               onUpdateOffer({

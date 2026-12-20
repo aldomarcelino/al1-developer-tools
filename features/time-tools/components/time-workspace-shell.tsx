@@ -24,7 +24,11 @@ import { NumberInput } from "@/components/ui/number-input";
 import { useI18n } from "@/lib/i18n/context";
 import type { AlarmSoundId, TimeToolKind } from "../types";
 import { useTimeTools } from "../context/time-tools-context";
-import { playAlarmSound, playTickSound, unlockAudioOnGesture } from "../services/audio-manager";
+import {
+  playAlarmSound,
+  playTickSound,
+  unlockAudioOnGesture,
+} from "../services/audio-manager";
 import {
   getNotificationStatus,
   requestNotificationPermission,
@@ -58,12 +62,8 @@ export function TimeWorkspaceShell({
 }: TimeWorkspaceShellProps) {
   const { locale } = useI18n();
   const isIndonesian = locale === "id";
-  const {
-    state,
-    pomodoroApplyConfig,
-    updateSettings,
-    resetAllTimeTools,
-  } = useTimeTools();
+  const { state, pomodoroApplyConfig, updateSettings, resetAllTimeTools } =
+    useTimeTools();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmResetAll, setConfirmResetAll] = useState(false);
@@ -73,19 +73,22 @@ export function TimeWorkspaceShell({
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const { settings, pomodoro, stopwatch, countdown, extraCountdowns } = state;
-  const tickVolume = settings[TICK_SETTINGS[activeTool]] && !settings.muted ? settings.tickVolume : 0;
+  const tickVolume =
+    settings[TICK_SETTINGS[activeTool]] && !settings.muted ? settings.tickVolume : 0;
   const tickEnd =
     activeTool === "pomodoro" && pomodoro.status === "running"
       ? pomodoro.targetEndAt
       : activeTool === "timer"
-        ? (countdown.status === "running" ? countdown.targetEndAt : null) ??
+        ? ((countdown.status === "running" ? countdown.targetEndAt : null) ??
           extraCountdowns.reduce<number | null>((closest, timer) => {
             if (timer.status !== "running" || timer.targetEndAt === null) return closest;
             return Math.min(closest ?? Infinity, timer.targetEndAt);
-          }, null)
+          }, null))
         : null;
   const tickOrigin =
-    activeTool === "stopwatch" && stopwatch.status === "running" && stopwatch.startedAt !== null
+    activeTool === "stopwatch" &&
+    stopwatch.status === "running" &&
+    stopwatch.startedAt !== null
       ? stopwatch.startedAt - stopwatch.accumulatedMs
       : tickEnd;
 
@@ -101,7 +104,11 @@ export function TimeWorkspaceShell({
       if (tickEnd !== null && nextTickAt >= tickEnd) return;
 
       timeout = window.setTimeout(() => {
-        if (!document.hidden && document.hasFocus() && (tickEnd === null || Date.now() < tickEnd)) {
+        if (
+          !document.hidden &&
+          document.hasFocus() &&
+          (tickEnd === null || Date.now() < tickEnd)
+        ) {
           playTickSound(tickVolume);
         }
         scheduleTick(origin);
@@ -157,7 +164,8 @@ export function TimeWorkspaceShell({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey)
+        return;
       if (event.key === "Escape") {
         if (isFullscreen && !document.querySelector("dialog[open]")) toggleFullscreen();
         return;
@@ -239,8 +247,12 @@ export function TimeWorkspaceShell({
   const ToolIcon =
     activeTool === "pomodoro" ? Timer : activeTool === "stopwatch" ? Clock : Hourglass;
   const muteLabel = state.settings.muted
-    ? isIndonesian ? "Aktifkan suara" : "Unmute sound"
-    : isIndonesian ? "Bisukan suara" : "Mute sound";
+    ? isIndonesian
+      ? "Aktifkan suara"
+      : "Unmute sound"
+    : isIndonesian
+      ? "Bisukan suara"
+      : "Mute sound";
 
   async function handleEnableNotifications(checked: boolean) {
     if (!checked) {
@@ -332,7 +344,9 @@ export function TimeWorkspaceShell({
           className={styles.fullscreenExitBtn}
           onClick={toggleFullscreen}
           aria-label={isIndonesian ? "Keluar layar penuh" : "Exit fullscreen"}
-          tooltip={isIndonesian ? "Keluar layar penuh (Esc / F)" : "Exit Fullscreen (Esc / F)"}
+          tooltip={
+            isIndonesian ? "Keluar layar penuh (Esc / F)" : "Exit Fullscreen (Esc / F)"
+          }
         >
           <Minimize2 size={18} />
         </ActionButton>
@@ -352,9 +366,7 @@ export function TimeWorkspaceShell({
           <label className={styles.checkRow}>
             <Checkbox
               checked={state.settings.updateTabTitle}
-              onChange={(e) =>
-                updateSettings({ updateTabTitle: e.target.checked })
-              }
+              onChange={(e) => updateSettings({ updateTabTitle: e.target.checked })}
             />
             <span>
               {isIndonesian
@@ -365,9 +377,7 @@ export function TimeWorkspaceShell({
           <label className={styles.checkRow}>
             <Checkbox
               checked={state.settings.showGlobalIndicator}
-              onChange={(e) =>
-                updateSettings({ showGlobalIndicator: e.target.checked })
-              }
+              onChange={(e) => updateSettings({ showGlobalIndicator: e.target.checked })}
             />
             <span>
               {isIndonesian
@@ -379,9 +389,7 @@ export function TimeWorkspaceShell({
             <label className={styles.checkRow}>
               <Checkbox
                 checked={state.settings.keepScreenAwake}
-                onChange={(e) =>
-                  updateSettings({ keepScreenAwake: e.target.checked })
-                }
+                onChange={(e) => updateSettings({ keepScreenAwake: e.target.checked })}
               />
               <span>
                 {isIndonesian
@@ -402,7 +410,9 @@ export function TimeWorkspaceShell({
                 updateSettings({ startSoundEnabled: event.target.checked })
               }
             />
-            <span>{isIndonesian ? "Bunyikan suara saat Mulai" : "Play sound on Start"}</span>
+            <span>
+              {isIndonesian ? "Bunyikan suara saat Mulai" : "Play sound on Start"}
+            </span>
           </label>
           <div className={styles.audioRow}>
             <div className={styles.fieldCol}>
@@ -410,9 +420,7 @@ export function TimeWorkspaceShell({
                 label={isIndonesian ? "Suara alarm" : "Alarm sound"}
                 layout="stacked"
                 value={state.settings.alarmSound}
-                onChange={(val) =>
-                  updateSettings({ alarmSound: val as AlarmSoundId })
-                }
+                onChange={(val) => updateSettings({ alarmSound: val as AlarmSoundId })}
                 options={[
                   { value: "chime", label: "Soft Chime" },
                   { value: "beep", label: "Digital Beep" },
@@ -446,9 +454,7 @@ export function TimeWorkspaceShell({
               max={1}
               step={0.05}
               value={state.settings.alarmVolume}
-              onChange={(e) =>
-                updateSettings({ alarmVolume: Number(e.target.value) })
-              }
+              onChange={(e) => updateSettings({ alarmVolume: Number(e.target.value) })}
             />
           </label>
         </div>
@@ -480,7 +486,9 @@ export function TimeWorkspaceShell({
               max={1}
               step={0.05}
               value={settings.tickVolume}
-              onChange={(event) => updateSettings({ tickVolume: Number(event.target.value) })}
+              onChange={(event) =>
+                updateSettings({ tickVolume: Number(event.target.value) })
+              }
             />
           </label>
         </div>
@@ -493,9 +501,7 @@ export function TimeWorkspaceShell({
           <label className={styles.checkRow}>
             <Checkbox
               disabled={notifStatus === "unsupported"}
-              checked={
-                state.settings.notificationsEnabled && notifStatus === "granted"
-              }
+              checked={state.settings.notificationsEnabled && notifStatus === "granted"}
               onChange={(e) => void handleEnableNotifications(e.target.checked)}
             />
             <span>
@@ -526,7 +532,10 @@ export function TimeWorkspaceShell({
                 value={state.pomodoroConfig.focusMinutes}
                 onChange={(e) =>
                   pomodoroApplyConfig({
-                    focusMinutes: Math.max(1, Math.min(180, Number(e.target.value) || 25)),
+                    focusMinutes: Math.max(
+                      1,
+                      Math.min(180, Number(e.target.value) || 25)
+                    ),
                     activePresetId: "custom",
                   })
                 }
@@ -540,7 +549,10 @@ export function TimeWorkspaceShell({
                 value={state.pomodoroConfig.shortBreakMinutes}
                 onChange={(e) =>
                   pomodoroApplyConfig({
-                    shortBreakMinutes: Math.max(1, Math.min(60, Number(e.target.value) || 5)),
+                    shortBreakMinutes: Math.max(
+                      1,
+                      Math.min(60, Number(e.target.value) || 5)
+                    ),
                     activePresetId: "custom",
                   })
                 }
@@ -554,7 +566,10 @@ export function TimeWorkspaceShell({
                 value={state.pomodoroConfig.longBreakMinutes}
                 onChange={(e) =>
                   pomodoroApplyConfig({
-                    longBreakMinutes: Math.max(1, Math.min(90, Number(e.target.value) || 15)),
+                    longBreakMinutes: Math.max(
+                      1,
+                      Math.min(90, Number(e.target.value) || 15)
+                    ),
                     activePresetId: "custom",
                   })
                 }
@@ -568,7 +583,10 @@ export function TimeWorkspaceShell({
                 value={state.pomodoroConfig.longBreakInterval}
                 onChange={(e) =>
                   pomodoroApplyConfig({
-                    longBreakInterval: Math.max(2, Math.min(10, Number(e.target.value) || 4)),
+                    longBreakInterval: Math.max(
+                      2,
+                      Math.min(10, Number(e.target.value) || 4)
+                    ),
                   })
                 }
               />
@@ -577,20 +595,14 @@ export function TimeWorkspaceShell({
           <label className={styles.checkRow}>
             <Checkbox
               checked={state.pomodoroConfig.autoStartBreaks}
-              onChange={(e) =>
-                pomodoroApplyConfig({ autoStartBreaks: e.target.checked })
-              }
+              onChange={(e) => pomodoroApplyConfig({ autoStartBreaks: e.target.checked })}
             />
-            <span>
-              {isIndonesian ? "Mulai istirahat otomatis" : "Auto-start breaks"}
-            </span>
+            <span>{isIndonesian ? "Mulai istirahat otomatis" : "Auto-start breaks"}</span>
           </label>
           <label className={styles.checkRow}>
             <Checkbox
               checked={state.pomodoroConfig.autoStartFocus}
-              onChange={(e) =>
-                pomodoroApplyConfig({ autoStartFocus: e.target.checked })
-              }
+              onChange={(e) => pomodoroApplyConfig({ autoStartFocus: e.target.checked })}
             />
             <span>
               {isIndonesian ? "Mulai sesi fokus otomatis" : "Auto-start focus sessions"}
@@ -621,18 +633,15 @@ export function TimeWorkspaceShell({
           <h3>{isIndonesian ? "Pintasan Keyboard" : "Keyboard Shortcuts"}</h3>
           <p className={styles.mutedText}>
             <code>Space</code> {isIndonesian ? "Mulai/Jeda" : "Start/Pause"} ·{" "}
-            <code>R</code> {isIndonesian ? "Reset" : "Reset"} ·{" "}
-            <code>L</code> {isIndonesian ? "Putaran (Stopwatch)" : "Lap"} ·{" "}
-            <code>F</code> {isIndonesian ? "Layar penuh" : "Fullscreen"} ·{" "}
-            <code>M</code> {isIndonesian ? "Bisukan" : "Mute"}
+            <code>R</code> {isIndonesian ? "Reset" : "Reset"} · <code>L</code>{" "}
+            {isIndonesian ? "Putaran (Stopwatch)" : "Lap"} · <code>F</code>{" "}
+            {isIndonesian ? "Layar penuh" : "Fullscreen"} · <code>M</code>{" "}
+            {isIndonesian ? "Bisukan" : "Mute"}
           </p>
         </div>
 
         <div className={styles.settingsDangerRow}>
-          <ActionButton
-            variant="danger"
-            onClick={() => setConfirmResetAll(true)}
-          >
+          <ActionButton variant="danger" onClick={() => setConfirmResetAll(true)}>
             {isIndonesian ? "Reset semua data timer" : "Reset all timer data"}
           </ActionButton>
         </div>

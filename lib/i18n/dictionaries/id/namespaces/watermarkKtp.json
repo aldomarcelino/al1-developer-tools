@@ -6,11 +6,7 @@
     "Dokumen tidak dikirim ke server",
     "Gratis tanpa registrasi"
   ],
-  "steps": [
-    "1. Upload dokumen",
-    "2. Atur watermark",
-    "3. Unduh dokumen"
-  ],
+  "steps": ["1. Upload dokumen", "2. Atur watermark", "3. Unduh dokumen"],
   "upload": {
     "title": "Tarik & lepas foto KTP, KK, atau PDF ke sini",
     "description": "Mendukung JPG, PNG, WebP, dan PDF banyak halaman. Semua diproses lokal di browser.",

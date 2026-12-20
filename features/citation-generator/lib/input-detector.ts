@@ -42,19 +42,29 @@ export function detectCitationInput(rawInput: string): DetectedInput {
 
   const doiUrlMatch = DOI_URL_RE.exec(trimmed);
   if (doiUrlMatch) {
-    return { kind: "doi", normalized: doiUrlMatch[1].replace(/[.,;)]+$/, ""), raw: rawInput };
+    return {
+      kind: "doi",
+      normalized: doiUrlMatch[1].replace(/[.,;)]+$/, ""),
+      raw: rawInput,
+    };
   }
 
   const doiMatch = DOI_BARE_RE.exec(trimmed);
   if (doiMatch) {
-    return { kind: "doi", normalized: doiMatch[1].replace(/[.,;)]+$/, ""), raw: rawInput };
+    return {
+      kind: "doi",
+      normalized: doiMatch[1].replace(/[.,;)]+$/, ""),
+      raw: rawInput,
+    };
   }
 
   if (URL_RE.test(trimmed)) {
     return { kind: "url", normalized: trimmed, raw: rawInput };
   }
 
-  const isbnCleaned = trimmed.replace(/^(?:isbn(?:-1[03])?:?\s*)/i, "").replace(/[-\s]/g, "");
+  const isbnCleaned = trimmed
+    .replace(/^(?:isbn(?:-1[03])?:?\s*)/i, "")
+    .replace(/[-\s]/g, "");
   if (isValidIsbn13(isbnCleaned) || isValidIsbn10(isbnCleaned)) {
     return { kind: "isbn", normalized: isbnCleaned.toUpperCase(), raw: rawInput };
   }

@@ -218,10 +218,7 @@ export function SvgWorkspace() {
                 >
                   <Shapes size={15} aria-hidden="true" /> {c.loadSample}
                 </ActionButton>
-                <ActionButton
-                  variant="ghost"
-                  onClick={() => void handlePasteStart()}
-                >
+                <ActionButton variant="ghost" onClick={() => void handlePasteStart()}>
                   <ClipboardPaste size={15} aria-hidden="true" /> {c.pasteSvg}
                 </ActionButton>
               </>
@@ -248,312 +245,327 @@ export function SvgWorkspace() {
 
           <div className={styles.optimizeSection}>
             <div className={styles.topBar}>
-            <div className={styles.topBarGroup}>
-              <span className={styles.fileBadge}>
-                <FileCode2 size={14} aria-hidden="true" />
-                {filename}.svg
-              </span>
-              <ActionButton
-                variant="secondary"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Upload size={14} aria-hidden="true" /> {c.dropLabel}
-              </ActionButton>
-              <ActionButton
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  edit(sampleSvg);
-                  setFilename("sample");
-                  showSnackbar(c.sampleLoaded, "success");
-                }}
-              >
-                <Shapes size={14} aria-hidden="true" /> {c.loadSample}
-              </ActionButton>
-            </div>
-            <ActionButton
-              variant="danger"
-              size="sm"
-              onClick={() => {
-                edit("");
-                showSnackbar(c.clearedMsg, "info");
-              }}
-            >
-              <Trash2 size={14} aria-hidden="true" /> {c.clearSource}
-            </ActionButton>
-          </div>
-
-          <div className={styles.stats} aria-live="polite">
-            <div className={styles.statCard}>
-              <span className={styles.statLabel}>{c.original}</span>
-              <strong className={styles.statValue}>
-                {result ? formatBytes(result.originalBytes) : "-"}
-              </strong>
-            </div>
-            <div className={styles.statCard}>
-              <span className={styles.statLabel}>{c.optimized}</span>
-              <strong className={styles.statValue}>
-                {result ? formatBytes(result.optimizedBytes) : "-"}
-              </strong>
-            </div>
-            <div
-              className={`${styles.statCard} ${styles.saving}`}
-              data-increased={saved < 0}
-            >
-              <span className={styles.statLabel}>
-                {saved < 0 ? c.sizeIncrease : c.saved}
-              </span>
-              <strong className={styles.statValue}>
-                {result ? `${Math.abs(saved).toFixed(1)}%` : "-"}
-              </strong>
-            </div>
-          </div>
-
-          <div className={styles.workspaces}>
-            <section className={styles.panel} aria-label={c.svgInputAria}>
-              <div className={styles.cardHeader}>
-                <span className={styles.cardTitleGroup}>
-                  <span className={`${styles.partDot} ${styles.partDotSource}`} aria-hidden="true" />
-                  <h2>{c.sourceSvg}</h2>
-                </span>
-                <div className={styles.cardActions}>
-                  <ActionButton
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    success={copiedSource}
-                    title={c.copySourceTitle}
-                    aria-label={c.copySourceTitle}
-                    disabled={!source}
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(source);
-                        setCopiedSource(true);
-                        setTimeout(() => setCopiedSource(false), 1800);
-                        showSnackbar(c.sourceCopied, "success");
-                      } catch {
-                        showSnackbar(c.copyErr, "error");
-                      }
-                    }}
-                  >
-                    {copiedSource ? <Check size={14} /> : <Copy size={14} />}
-                  </ActionButton>
-                  <ActionButton
-                    variant="danger"
-                    size="sm"
-                    iconOnly
-                    title={c.clearSource}
-                    aria-label={c.clearSource}
-                    disabled={!source}
-                    onClick={() => {
-                      edit("");
-                      showSnackbar(c.clearedMsg, "info");
-                    }}
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                  </ActionButton>
-                </div>
-              </div>
-
-              <div className={styles.cardBody}>
-                <div className={styles.sourceEditorWrap} data-invalid={!!error}>
-                  <div
-                    ref={backdropRef}
-                    className={styles.sourceBackdrop}
-                    aria-hidden="true"
-                  >
-                    {highlightedSource}
-                    {"\n"}
-                  </div>
-                  <textarea
-                    className={styles.sourceInput}
-                    value={source}
-                    aria-label={c.svgSourceAria}
-                    aria-invalid={!!error}
-                    spellCheck={false}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    wrap="off"
-                    placeholder={
-                      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n  <!-- Paste your SVG here -->\n</svg>'
-                    }
-                    onChange={(event) => edit(event.target.value)}
-                    onScroll={(event) => {
-                      if (backdropRef.current) {
-                        backdropRef.current.scrollTop = event.currentTarget.scrollTop;
-                        backdropRef.current.scrollLeft = event.currentTarget.scrollLeft;
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </section>
-
-            <SvgPreview result={result} pending={pending} />
-          </div>
-
-          {/* Inline status / validation alert below the two-column editor area */}
-          {error ? (
-            <Alert variant="error">{error}</Alert>
-          ) : result?.warnings.length ? (
-            <Alert variant="warning">{result.warnings.join(" • ")}</Alert>
-          ) : result ? (
-            <Alert variant="success">{c.svgReady}</Alert>
-          ) : (
-            <Alert variant="info">{pending ? c.optimizing : c.svgIdle}</Alert>
-          )}
-
-          <div className={styles.bottomGrid}>
-            <section className={styles.panel} aria-label={c.optSettingsAria}>
-              <div className={styles.cardHeader}>
-                <span className={styles.cardTitleGroup}>
-                  <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
-                  <h2>{c.optTitle}</h2>
+              <div className={styles.topBarGroup}>
+                <span className={styles.fileBadge}>
+                  <FileCode2 size={14} aria-hidden="true" />
+                  {filename}.svg
                 </span>
                 <ActionButton
                   variant="secondary"
                   size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload size={14} aria-hidden="true" /> {c.dropLabel}
+                </ActionButton>
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
-                    setOptions(defaultOptions);
-                    showSnackbar(c.resetSettingsMsg, "info");
+                    edit(sampleSvg);
+                    setFilename("sample");
+                    showSnackbar(c.sampleLoaded, "success");
                   }}
                 >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  {c.resetSettings}
+                  <Shapes size={14} aria-hidden="true" /> {c.loadSample}
                 </ActionButton>
               </div>
+              <ActionButton
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  edit("");
+                  showSnackbar(c.clearedMsg, "info");
+                }}
+              >
+                <Trash2 size={14} aria-hidden="true" /> {c.clearSource}
+              </ActionButton>
+            </div>
 
-              <div className={styles.cardBody}>
-                <div className={styles.options}>
-                  {optionLabels.map((item) => (
-                    <label className={styles.check} key={item.key}>
-                      <Checkbox
-                        checked={options[item.key]}
-                        onChange={(event) =>
-                          setOptions((previous) => ({
-                            ...previous,
-                            [item.key]: event.target.checked,
-                          }))
+            <div className={styles.stats} aria-live="polite">
+              <div className={styles.statCard}>
+                <span className={styles.statLabel}>{c.original}</span>
+                <strong className={styles.statValue}>
+                  {result ? formatBytes(result.originalBytes) : "-"}
+                </strong>
+              </div>
+              <div className={styles.statCard}>
+                <span className={styles.statLabel}>{c.optimized}</span>
+                <strong className={styles.statValue}>
+                  {result ? formatBytes(result.optimizedBytes) : "-"}
+                </strong>
+              </div>
+              <div
+                className={`${styles.statCard} ${styles.saving}`}
+                data-increased={saved < 0}
+              >
+                <span className={styles.statLabel}>
+                  {saved < 0 ? c.sizeIncrease : c.saved}
+                </span>
+                <strong className={styles.statValue}>
+                  {result ? `${Math.abs(saved).toFixed(1)}%` : "-"}
+                </strong>
+              </div>
+            </div>
+
+            <div className={styles.workspaces}>
+              <section className={styles.panel} aria-label={c.svgInputAria}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitleGroup}>
+                    <span
+                      className={`${styles.partDot} ${styles.partDotSource}`}
+                      aria-hidden="true"
+                    />
+                    <h2>{c.sourceSvg}</h2>
+                  </span>
+                  <div className={styles.cardActions}>
+                    <ActionButton
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      success={copiedSource}
+                      title={c.copySourceTitle}
+                      aria-label={c.copySourceTitle}
+                      disabled={!source}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(source);
+                          setCopiedSource(true);
+                          setTimeout(() => setCopiedSource(false), 1800);
+                          showSnackbar(c.sourceCopied, "success");
+                        } catch {
+                          showSnackbar(c.copyErr, "error");
                         }
-                      />
-                      <span>{c.options[item.key]}</span>
-                    </label>
-                  ))}
+                      }}
+                    >
+                      {copiedSource ? <Check size={14} /> : <Copy size={14} />}
+                    </ActionButton>
+                    <ActionButton
+                      variant="danger"
+                      size="sm"
+                      iconOnly
+                      title={c.clearSource}
+                      aria-label={c.clearSource}
+                      disabled={!source}
+                      onClick={() => {
+                        edit("");
+                        showSnackbar(c.clearedMsg, "info");
+                      }}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </ActionButton>
+                  </div>
                 </div>
 
-                <label className={styles.precision}>
-                  <span>{c.precisionLabel}</span>
-                  <strong>{options.precision}</strong>
-                  <RangeInput
-                    min={1}
-                    max={5}
-                    step={1}
-                    disabled={!options.numbers}
-                    value={options.precision}
-                    onChange={(event) =>
-                      setOptions((previous) => ({
-                        ...previous,
-                        precision: Number(event.target.value),
-                      }))
-                    }
-                  />
-                  <span className={styles.hint}>{c.precisionHint}</span>
-                </label>
-              </div>
-            </section>
-
-            <section className={styles.panel} aria-label={c.exportAria}>
-              <div className={styles.cardHeader}>
-                <span className={styles.cardTitleGroup}>
-                  <span className={`${styles.partDot} ${styles.partDotExport}`} aria-hidden="true" />
-                  <h2>{c.exportTitle}</h2>
-                </span>
-                <div className={styles.cardActions}>
-                  <ActionButton
-                    variant="primary"
-                    size="sm"
-                    success={copiedOutput}
-                    title={c.copyCodeTitle}
-                    aria-label={c.copyCodeTitle}
-                    disabled={!output || pending}
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(output);
-                        trackToolUsed("svg-optimizer");
-                        setCopiedOutput(true);
-                        setTimeout(() => setCopiedOutput(false), 1800);
-                        showSnackbar(c.copiedMsg.replace("{lbl}", selectedFormat.label), "success");
-                      } catch {
-                        showSnackbar(c.copyErr, "error");
+                <div className={styles.cardBody}>
+                  <div className={styles.sourceEditorWrap} data-invalid={!!error}>
+                    <div
+                      ref={backdropRef}
+                      className={styles.sourceBackdrop}
+                      aria-hidden="true"
+                    >
+                      {highlightedSource}
+                      {"\n"}
+                    </div>
+                    <textarea
+                      className={styles.sourceInput}
+                      value={source}
+                      aria-label={c.svgSourceAria}
+                      aria-invalid={!!error}
+                      spellCheck={false}
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      wrap="off"
+                      placeholder={
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n  <!-- Paste your SVG here -->\n</svg>'
                       }
-                    }}
-                  >
-                    {copiedOutput ? <Check size={14} /> : <Copy size={14} />}
-                    {c.copy}
-                  </ActionButton>
+                      onChange={(event) => edit(event.target.value)}
+                      onScroll={(event) => {
+                        if (backdropRef.current) {
+                          backdropRef.current.scrollTop = event.currentTarget.scrollTop;
+                          backdropRef.current.scrollLeft = event.currentTarget.scrollLeft;
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <SvgPreview result={result} pending={pending} />
+            </div>
+
+            {/* Inline status / validation alert below the two-column editor area */}
+            {error ? (
+              <Alert variant="error">{error}</Alert>
+            ) : result?.warnings.length ? (
+              <Alert variant="warning">{result.warnings.join(" • ")}</Alert>
+            ) : result ? (
+              <Alert variant="success">{c.svgReady}</Alert>
+            ) : (
+              <Alert variant="info">{pending ? c.optimizing : c.svgIdle}</Alert>
+            )}
+
+            <div className={styles.bottomGrid}>
+              <section className={styles.panel} aria-label={c.optSettingsAria}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitleGroup}>
+                    <span
+                      className={`${styles.partDot} ${styles.partDotSettings}`}
+                      aria-hidden="true"
+                    />
+                    <h2>{c.optTitle}</h2>
+                  </span>
                   <ActionButton
                     variant="secondary"
                     size="sm"
-                    disabled={!output || pending}
                     onClick={() => {
-                      const targetName = `${
-                        format === "jsx" || format === "tsx" ? componentName : filename
-                      }.${selectedFormat.extension}`;
-                      downloadBlob(
-                        new Blob([output], { type: selectedFormat.mime }),
-                        targetName
-                      );
-                      showSnackbar(c.downloadedMsg.replace("{name}", targetName), "success");
+                      setOptions(defaultOptions);
+                      showSnackbar(c.resetSettingsMsg, "info");
                     }}
                   >
-                    <Download size={14} aria-hidden="true" /> {c.download}
+                    <RotateCcw size={13} aria-hidden="true" />
+                    {c.resetSettings}
                   </ActionButton>
                 </div>
-              </div>
 
-              <div className={styles.cardBody}>
-                <div className={styles.tabs}>
-                  <SegmentedTabs
-                    value={format}
-                    onChange={setFormat}
-                    options={exportFormats}
-                    ariaLabel={c.outputFmtAria}
-                    size="sm"
-                  />
+                <div className={styles.cardBody}>
+                  <div className={styles.options}>
+                    {optionLabels.map((item) => (
+                      <label className={styles.check} key={item.key}>
+                        <Checkbox
+                          checked={options[item.key]}
+                          onChange={(event) =>
+                            setOptions((previous) => ({
+                              ...previous,
+                              [item.key]: event.target.checked,
+                            }))
+                          }
+                        />
+                        <span>{c.options[item.key]}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  <label className={styles.precision}>
+                    <span>{c.precisionLabel}</span>
+                    <strong>{options.precision}</strong>
+                    <RangeInput
+                      min={1}
+                      max={5}
+                      step={1}
+                      disabled={!options.numbers}
+                      value={options.precision}
+                      onChange={(event) =>
+                        setOptions((previous) => ({
+                          ...previous,
+                          precision: Number(event.target.value),
+                        }))
+                      }
+                    />
+                    <span className={styles.hint}>{c.precisionHint}</span>
+                  </label>
+                </div>
+              </section>
+
+              <section className={styles.panel} aria-label={c.exportAria}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.cardTitleGroup}>
+                    <span
+                      className={`${styles.partDot} ${styles.partDotExport}`}
+                      aria-hidden="true"
+                    />
+                    <h2>{c.exportTitle}</h2>
+                  </span>
+                  <div className={styles.cardActions}>
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
+                      success={copiedOutput}
+                      title={c.copyCodeTitle}
+                      aria-label={c.copyCodeTitle}
+                      disabled={!output || pending}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(output);
+                          trackToolUsed("svg-optimizer");
+                          setCopiedOutput(true);
+                          setTimeout(() => setCopiedOutput(false), 1800);
+                          showSnackbar(
+                            c.copiedMsg.replace("{lbl}", selectedFormat.label),
+                            "success"
+                          );
+                        } catch {
+                          showSnackbar(c.copyErr, "error");
+                        }
+                      }}
+                    >
+                      {copiedOutput ? <Check size={14} /> : <Copy size={14} />}
+                      {c.copy}
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      disabled={!output || pending}
+                      onClick={() => {
+                        const targetName = `${
+                          format === "jsx" || format === "tsx" ? componentName : filename
+                        }.${selectedFormat.extension}`;
+                        downloadBlob(
+                          new Blob([output], { type: selectedFormat.mime }),
+                          targetName
+                        );
+                        showSnackbar(
+                          c.downloadedMsg.replace("{name}", targetName),
+                          "success"
+                        );
+                      }}
+                    >
+                      <Download size={14} aria-hidden="true" /> {c.download}
+                    </ActionButton>
+                  </div>
                 </div>
 
-                {reactFormat ? (
-                  <TextField
+                <div className={styles.cardBody}>
+                  <div className={styles.tabs}>
+                    <SegmentedTabs
+                      value={format}
+                      onChange={setFormat}
+                      options={exportFormats}
+                      ariaLabel={c.outputFmtAria}
+                      size="sm"
+                    />
+                  </div>
+
+                  {reactFormat ? (
+                    <TextField
+                      variant="basic"
+                      mono
+                      label={c.reactNameLabel}
+                      fieldClassName={styles.componentNameField}
+                      value={componentName}
+                      maxLength={60}
+                      onChange={(event) => setComponentName(event.target.value)}
+                      spellCheck={false}
+                      error={!validName ? c.reactNameErr : null}
+                    />
+                  ) : null}
+
+                  <TextAreaField
                     variant="basic"
                     mono
-                    label={c.reactNameLabel}
-                    fieldClassName={styles.componentNameField}
-                    value={componentName}
-                    maxLength={60}
-                    onChange={(event) => setComponentName(event.target.value)}
+                    readOnly
+                    fieldClassName={styles.editorField}
+                    className={styles.outputEditor}
+                    value={output}
+                    aria-label={c.outputCodeAria.replace("{lbl}", selectedFormat.label)}
                     spellCheck={false}
-                    error={!validName ? c.reactNameErr : null}
+                    wrap="off"
+                    placeholder={pending ? c.generatingOutput : c.outputPlaceholder}
                   />
-                ) : null}
 
-                <TextAreaField
-                  variant="basic"
-                  mono
-                  readOnly
-                  fieldClassName={styles.editorField}
-                  className={styles.outputEditor}
-                  value={output}
-                  aria-label={c.outputCodeAria.replace("{lbl}", selectedFormat.label)}
-                  spellCheck={false}
-                  wrap="off"
-                  placeholder={pending ? c.generatingOutput : c.outputPlaceholder}
-                />
-
-                <p className={styles.hint}>{c.exportHint}</p>
-              </div>
-            </section>
-          </div>
+                  <p className={styles.hint}>{c.exportHint}</p>
+                </div>
+              </section>
+            </div>
           </div>
         </>
       )}

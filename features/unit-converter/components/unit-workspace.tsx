@@ -93,12 +93,7 @@ export function UnitWorkspace() {
           />
         </div>
 
-        <ActionButton
-          size="sm"
-          variant="secondary"
-          dangerHover
-          onClick={handleReset}
-        >
+        <ActionButton size="sm" variant="secondary" dangerHover onClick={handleReset}>
           <RotateCcw size={14} aria-hidden="true" />
           {copy.reset}
         </ActionButton>
@@ -108,9 +103,7 @@ export function UnitWorkspace() {
         <section className={styles.panel} aria-label={copy.input}>
           <div className={styles.heading}>
             <h2>{copy.convert}</h2>
-            <span className={styles.categoryBadge}>
-              {copy.categories[category]}
-            </span>
+            <span className={styles.categoryBadge}>{copy.categories[category]}</span>
           </div>
 
           <TextField

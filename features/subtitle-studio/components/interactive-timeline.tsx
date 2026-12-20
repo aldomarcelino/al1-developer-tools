@@ -87,7 +87,10 @@ export function InteractiveTimeline({
   const handleTrackSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
-    const ms = Math.max(0, Math.min(effectiveDurationMs, Math.round((x / pxPerSec) * 1000)));
+    const ms = Math.max(
+      0,
+      Math.min(effectiveDurationMs, Math.round((x / pxPerSec) * 1000))
+    );
     onSeekMs(ms);
   };
 
@@ -173,7 +176,9 @@ export function InteractiveTimeline({
             className={local.btnSmall}
             onClick={() => {
               const w = scrollRef.current?.clientWidth ?? 700;
-              setPxPerSec(Math.max(20, Math.min(180, (w - 20) / (effectiveDurationMs / 1000))));
+              setPxPerSec(
+                Math.max(20, Math.min(180, (w - 20) / (effectiveDurationMs / 1000)))
+              );
             }}
             title={copy.fitTimeline}
           >
@@ -233,7 +238,13 @@ export function InteractiveTimeline({
                     className={local.resizeHandleLeft}
                     onPointerDown={(e) => startBlockDrag(e, cue, "resize-left")}
                   />
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
                     {cue.text}
                   </span>
                   <div

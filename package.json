@@ -111,13 +111,13 @@
     "react-dom": "^19.3.1",
     "react-image-crop": "^11.1.2",
     "react-server-dom-webpack": "^19.3.1",
-    "svgo": "^4.1.0",
+    "svgo": "4.1.0",
     "tesseract.js": "7.0.0",
     "vinext": "^1.3.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.0-beta.v.4",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/css-tree": "^3.2.0",
     "@types/katex": "^0.16.8",
@@ -128,19 +128,23 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitejs/plugin-rsc": "^0.5.38",
-    "cf": "^1.0.0-beta.21",
+    "cf": "^1.2.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.2",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^8.3.0"
+    "vite": "^8.4.4"
   },
   "private": true,
   "engines": {
     "node": ">=24.22.0 <25"
   },
   "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    },
     "fflate": "0.8.3",
     "undici": "7.30.1",
     "zod": "4.6.7"

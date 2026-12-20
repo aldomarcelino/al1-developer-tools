@@ -37,14 +37,19 @@ export function ScheduleHero({
         <ToolHeader title={landing.title} />
         <p className={styles.heroDesc}>{landing.description}</p>
         <div className={styles.heroActions}>
-          <ActionButton variant="primary" onClick={hasSchedule ? onOpenEditor : onTryExample}>
+          <ActionButton
+            variant="primary"
+            onClick={hasSchedule ? onOpenEditor : onTryExample}
+          >
             {hasSchedule ? landing.resume : landing.tryExample}
             <ArrowRight aria-hidden="true" />
           </ActionButton>
           <ActionButton onClick={onCreateNew}>
             <Plus aria-hidden="true" /> {landing.create}
           </ActionButton>
-          {hasSchedule && <ActionButton onClick={onTryExample}>{landing.tryExample}</ActionButton>}
+          {hasSchedule && (
+            <ActionButton onClick={onTryExample}>{landing.tryExample}</ActionButton>
+          )}
           <ActionButton onClick={onUseTemplate}>
             <LayoutTemplate aria-hidden="true" /> {landing.templates}
           </ActionButton>
@@ -57,7 +62,9 @@ export function ScheduleHero({
       <div className={styles.heroVisual}>
         <figure className={styles.sampleBoard}>
           <figcaption className={styles.sampleHeader}>
-            <span className={styles.sampleIcon}><CalendarDays size={22} aria-hidden="true" /></span>
+            <span className={styles.sampleIcon}>
+              <CalendarDays size={22} aria-hidden="true" />
+            </span>
             <span>
               <strong>{landing.preview}</strong>
               <small>{example.settings.name}</small>
@@ -66,18 +73,29 @@ export function ScheduleHero({
           <div className={styles.sampleWeek}>
             {example.settings.visibleDays.map((day) => (
               <div className={styles.sampleDay} key={day}>
-                <span className={styles.sampleDayName} title={weekdays.full[day]}>{weekdays.short[day]}</span>
+                <span className={styles.sampleDayName} title={weekdays.full[day]}>
+                  {weekdays.short[day]}
+                </span>
                 <ul>
-                  {example.sessions.filter((session) => session.day === day).map((session) => {
-                    const course = courses.get(session.courseId);
-                    if (!course) return null;
-                    return (
-                      <li className={styles.sampleClass} key={session.id} style={{ background: course.color }}>
-                        <strong>{course.name}</strong>
-                        <span>{formatMinutes(session.startMin)}–{formatMinutes(session.endMin)}</span>
-                      </li>
-                    );
-                  })}
+                  {example.sessions
+                    .filter((session) => session.day === day)
+                    .map((session) => {
+                      const course = courses.get(session.courseId);
+                      if (!course) return null;
+                      return (
+                        <li
+                          className={styles.sampleClass}
+                          key={session.id}
+                          style={{ background: course.color }}
+                        >
+                          <strong>{course.name}</strong>
+                          <span>
+                            {formatMinutes(session.startMin)}–
+                            {formatMinutes(session.endMin)}
+                          </span>
+                        </li>
+                      );
+                    })}
                 </ul>
               </div>
             ))}

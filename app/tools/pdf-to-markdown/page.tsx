@@ -9,7 +9,7 @@ export const generateMetadata = localizedToolMetadata(slug);
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["markdownEditor","pdfToMarkdown"]}>
+    <I18nNamespaces namespaces={["markdownEditor", "pdfToMarkdown"]}>
       <ToolStructuredData slug={slug} />
       <PdfToMarkdownWorkspace />
       <ToolContext slug={slug} />

@@ -101,7 +101,11 @@ export function SettingsModal({
 
   return (
     <>
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void handleJsonUpload(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void handleJsonUpload(file)}
+      />
       <ModalDialog
         open
         onClose={onClose}

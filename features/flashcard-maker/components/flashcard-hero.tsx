@@ -32,11 +32,18 @@ export function FlashcardHero({
         <ToolHeader title={workspace.heroTitle} />
         <p className={styles.heroDesc}>{landing.description}</p>
         <div className={styles.heroActions}>
-          <ActionButton variant="primary" disabled={loading} onClick={hasDecks ? onOpenLibrary : onTryExample}>
+          <ActionButton
+            variant="primary"
+            disabled={loading}
+            onClick={hasDecks ? onOpenLibrary : onTryExample}
+          >
             {hasDecks ? landing.openLibrary : landing.tryExample}
             <ArrowRight aria-hidden="true" />
           </ActionButton>
-          <ActionButton disabled={loading} onClick={hasDecks ? onTryExample : onOpenLibrary}>
+          <ActionButton
+            disabled={loading}
+            onClick={hasDecks ? onTryExample : onOpenLibrary}
+          >
             <Layers aria-hidden="true" />
             {hasDecks ? landing.tryExample : landing.createDeck}
           </ActionButton>
@@ -48,9 +55,16 @@ export function FlashcardHero({
         <div className={styles.previewStack}>
           <div className={styles.stackBack} aria-hidden="true" />
           <div className={styles.stackMid} aria-hidden="true" />
-          <ActionButton className={styles.stackFront} onClick={() => setFlipped((shown) => !shown)}>
-            <span className={styles.previewSide}>{flipped ? study.answerSide : study.questionSide}</span>
-            <strong lang={flipped ? undefined : "ja"} aria-live="polite">{flipped ? card.back : card.front}</strong>
+          <ActionButton
+            className={styles.stackFront}
+            onClick={() => setFlipped((shown) => !shown)}
+          >
+            <span className={styles.previewSide}>
+              {flipped ? study.answerSide : study.questionSide}
+            </span>
+            <strong lang={flipped ? undefined : "ja"} aria-live="polite">
+              {flipped ? card.back : card.front}
+            </strong>
             {flipped && <small>{card.pronunciation}</small>}
             <span className={styles.previewReveal}>
               <RotateCw size={14} aria-hidden="true" />

@@ -216,18 +216,14 @@ export function calculateCumulativeMetrics(
       status: sem.status,
       semesterGpa: semMetrics.gpa,
       cumulativeGpa:
-        totalGpaBearingCredits > 0
-          ? totalWeightedPoints / totalGpaBearingCredits
-          : null,
+        totalGpaBearingCredits > 0 ? totalWeightedPoints / totalGpaBearingCredits : null,
       semesterCredits: semMetrics.registeredCredits,
       cumulativeCredits: totalGpaBearingCredits,
     });
   }
 
   const cumulativeGpa =
-    totalGpaBearingCredits > 0
-      ? totalWeightedPoints / totalGpaBearingCredits
-      : null;
+    totalGpaBearingCredits > 0 ? totalWeightedPoints / totalGpaBearingCredits : null;
 
   const withGpa = trajectory.filter((t) => t.semesterGpa !== null);
   const latestSemesterGpa =
@@ -288,8 +284,7 @@ export function calculateTargetGpa(params: {
 
   const totalCredits = comp + fut;
   const maxAchievableGpa = (currentGpa * comp + maxGpa * fut) / totalCredits;
-  const requiredFutureGpa =
-    (targetGpa * totalCredits - currentGpa * comp) / fut;
+  const requiredFutureGpa = (targetGpa * totalCredits - currentGpa * comp) / fut;
 
   let feasibility: TargetFeasibility;
   if (comp > 0 && currentGpa >= targetGpa && requiredFutureGpa <= 0) {
@@ -386,7 +381,8 @@ export function calculateMultiSemesterPlan(params: {
   return {
     overallRequiredAvgGpa: single.requiredFutureGpa,
     maxAchievableGraduationGpa: single.maxAchievableGpa,
-    feasible: single.feasibility === "achievable" || single.feasibility === "already_achieved",
+    feasible:
+      single.feasibility === "achievable" || single.feasibility === "already_achieved",
     steps,
     targetReachedAtStep,
   };

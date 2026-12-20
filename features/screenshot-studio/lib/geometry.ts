@@ -155,7 +155,14 @@ export function getArrowHeadPoints(
   x2: number,
   y2: number,
   strokeWidth: number
-): { tipX: number; tipY: number; leftX: number; leftY: number; rightX: number; rightY: number } {
+): {
+  tipX: number;
+  tipY: number;
+  leftX: number;
+  leftY: number;
+  rightX: number;
+  rightY: number;
+} {
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const headLength = Math.max(12, strokeWidth * 3.4);
   const spread = Math.PI / 6.5;

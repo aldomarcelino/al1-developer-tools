@@ -5,7 +5,7 @@ export type AudienceDictionary = Dictionary["home"]["audiences"];
 
 export function applyAudienceCopy<T extends AudienceToolkit>(
   audience: T,
-  audiences: AudienceDictionary,
+  audiences: AudienceDictionary
 ): T {
   const { workflows, ...copy } = audiences[audience.slug];
   return {

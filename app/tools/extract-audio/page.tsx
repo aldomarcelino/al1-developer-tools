@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("extract-audio");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="extract-audio" />
       <VideoStudioWorkspace initialMode="extract-audio" handoffTarget="extract-audio" />
       <ToolContext slug="extract-audio" />

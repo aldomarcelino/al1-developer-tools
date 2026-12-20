@@ -35,7 +35,10 @@ export function ScanInterleave({
   const pages =
     front && back ? interleaveScanPages(front, back, settings.reverseBack) : null;
   const pagesCount = (count: number) =>
-    (count === 1 ? copy.pagesSingular : copy.pagesPlural).replace("{count}", String(count));
+    (count === 1 ? copy.pagesSingular : copy.pagesPlural).replace(
+      "{count}",
+      String(count)
+    );
   const options = sources.map((source, index) => ({
     value: source.id,
     label: `${index + 1}. ${source.name} · ${pagesCount(source.document.getPageCount())}`,

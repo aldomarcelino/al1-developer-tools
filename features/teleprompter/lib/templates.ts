@@ -16,15 +16,30 @@ export const DISPLAY_PRESETS: Record<
   Exclude<DisplayPresetId, "custom">,
   { name: string; nameId: string; textColor: string; bgColor: string }
 > = {
-  classic: { name: "Classic", nameId: "Klasik", textColor: BRAND_COLORS.surface, bgColor: BRAND_COLORS.ink },
-  paper: { name: "Paper", nameId: "Kertas Hangat", textColor: BRAND_COLORS.ink, bgColor: BRAND_COLORS.orange },
+  classic: {
+    name: "Classic",
+    nameId: "Klasik",
+    textColor: BRAND_COLORS.surface,
+    bgColor: BRAND_COLORS.ink,
+  },
+  paper: {
+    name: "Paper",
+    nameId: "Kertas Hangat",
+    textColor: BRAND_COLORS.ink,
+    bgColor: BRAND_COLORS.orange,
+  },
   high_contrast: {
     name: "High Contrast",
     nameId: "Kontras Tinggi",
     textColor: BRAND_COLORS.lime,
     bgColor: BRAND_COLORS.ink,
   },
-  studio: { name: "Studio", nameId: "Studio", textColor: BRAND_COLORS.mutedDark, bgColor: BRAND_COLORS.ink },
+  studio: {
+    name: "Studio",
+    nameId: "Studio",
+    textColor: BRAND_COLORS.mutedDark,
+    bgColor: BRAND_COLORS.ink,
+  },
 };
 
 export function defaultDisplaySettings(): TeleprompterDisplaySettings {
@@ -78,7 +93,13 @@ export const STARTER_PROFILES: StarterPresetProfile[] = [
     id: "academic",
     name: "Academic Presentation",
     nameId: "Presentasi Akademik",
-    patch: { presetId: "paper", textColor: BRAND_COLORS.ink, bgColor: BRAND_COLORS.orange, fontSize: 38, scrollMode: "timed" },
+    patch: {
+      presetId: "paper",
+      textColor: BRAND_COLORS.ink,
+      bgColor: BRAND_COLORS.orange,
+      fontSize: 38,
+      scrollMode: "timed",
+    },
   },
   {
     id: "interview",
@@ -90,7 +111,13 @@ export const STARTER_PROFILES: StarterPresetProfile[] = [
     id: "mirror_rig",
     name: "Physical Teleprompter Mirror",
     nameId: "Teleprompter Kaca Fisik",
-    patch: { mirrorH: true, presetId: "classic", textColor: BRAND_COLORS.surface, bgColor: BRAND_COLORS.ink, fontSize: 52 },
+    patch: {
+      mirrorH: true,
+      presetId: "classic",
+      textColor: BRAND_COLORS.surface,
+      bgColor: BRAND_COLORS.ink,
+      fontSize: 52,
+    },
   },
 ];
 

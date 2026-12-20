@@ -39,7 +39,12 @@ function showError(value: unknown) {
   error.hidden = false;
 }
 async function send(action: string, payload: Record<string, unknown> = {}) {
-  const result = await chrome.runtime.sendMessage({ qa: "quick", action, nonce, ...payload });
+  const result = await chrome.runtime.sendMessage({
+    qa: "quick",
+    action,
+    nonce,
+    ...payload,
+  });
   if (result.error) throw new Error(String(result.error));
   return result;
 }

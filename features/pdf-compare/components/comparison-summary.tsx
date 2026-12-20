@@ -98,7 +98,7 @@ export function ComparisonSummaryStrip({ copy, summary, onFilterPages }: Props) 
                     minimumFractionDigits: 1,
                     maximumFractionDigits: 1,
                   })
-                : summary.averageVisualSimilarity.toFixed(1),
+                : summary.averageVisualSimilarity.toFixed(1)
             )}
           </button>
         )}

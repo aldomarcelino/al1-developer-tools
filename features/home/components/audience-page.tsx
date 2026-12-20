@@ -46,7 +46,9 @@ export function AudiencePage({
               <Icon size={14} aria-hidden="true" />
               {audience.shortLabel}
             </span>
-            <span className={styles.countPill}>{audience.tools.length} {t.nav.availableToolsCount}</span>
+            <span className={styles.countPill}>
+              {audience.tools.length} {t.nav.availableToolsCount}
+            </span>
           </div>
 
           <h1 className={styles.title}>{audience.headline}</h1>

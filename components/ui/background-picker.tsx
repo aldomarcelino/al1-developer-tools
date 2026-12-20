@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IMAGE_BACKGROUND_COLORS } from "@/lib/brand-colors";
 import { ActionButton } from "./action-button";
 import { TextField } from "./text-field";
 import styles from "./background-picker.module.css";
@@ -81,7 +82,7 @@ export function BackgroundPicker({
             aria-label={labels.hexColor}
             aria-invalid={hexDraft !== null || undefined}
             title={labels.hexFormat}
-            placeholder="#787878"
+            placeholder={IMAGE_BACKGROUND_COLORS.customExample}
             value={hexDraft ?? color.toUpperCase()}
             spellCheck={false}
             autoCapitalize="off"

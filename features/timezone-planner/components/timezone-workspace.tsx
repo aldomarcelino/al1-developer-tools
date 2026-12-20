@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarPlus, CalendarSearch, Check, Clock3, Copy, Globe2, Plus, X } from "lucide-react";
+import {
+  CalendarPlus,
+  CalendarSearch,
+  Check,
+  Clock3,
+  Copy,
+  Globe2,
+  Plus,
+  X,
+} from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -33,11 +42,14 @@ export function TimezoneWorkspace() {
     times: ZoneTime[];
   } | null>(null);
   const [failure, setFailure] = useState<{ key: string; text: string } | null>(null);
-  const [notice, setNotice] = useState<{ text: string; variant: "info" | "warning" } | null>(
-    null
-  );
+  const [notice, setNotice] = useState<{
+    text: string;
+    variant: "info" | "warning";
+  } | null>(null);
   const [copied, setCopied] = useState(false);
-  const [summaryFormat, setSummaryFormat] = useState<"readable" | "chat" | "compact">("readable");
+  const [summaryFormat, setSummaryFormat] = useState<"readable" | "chat" | "compact">(
+    "readable"
+  );
   const [meetingTitle, setMeetingTitle] = useState("");
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
   const [searching, setSearching] = useState(false);
@@ -120,7 +132,8 @@ export function TimezoneWorkspace() {
 
     if (summaryFormat === "chat") {
       const lines = latest.times.map(
-        (v) => `- *${zoneLabel(v.zone)}*: ${v.weekday}, ${v.date} · ${v.time} (UTC${v.offset})`
+        (v) =>
+          `- *${zoneLabel(v.zone)}*: ${v.weekday}, ${v.date} · ${v.time} (UTC${v.offset})`
       );
       return [heading ? `*${heading}*` : null, ...lines, utcLine]
         .filter(Boolean)
@@ -128,7 +141,8 @@ export function TimezoneWorkspace() {
     }
 
     const lines = latest.times.map(
-      (v) => `• ${zoneLabel(v.zone)} (${v.zone}): ${v.weekday}, ${v.date} · ${v.time} (UTC${v.offset})`
+      (v) =>
+        `• ${zoneLabel(v.zone)} (${v.zone}): ${v.weekday}, ${v.date} · ${v.time} (UTC${v.offset})`
     );
     return [heading || null, ...lines, utcLine].filter(Boolean).join("\n");
   })();
@@ -138,7 +152,10 @@ export function TimezoneWorkspace() {
     const start = new Date(latest.instant);
     const end = new Date(start.getTime() + 30 * 60_000);
     const fmt = (d: Date) =>
-      d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+      d
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\.\d{3}Z$/, "Z");
     const summaryText = meetingTitle.trim() || c.shareTitle;
     const desc = meetingSummary.replace(/\n/g, "\\n");
     const ics = [
@@ -279,10 +296,7 @@ export function TimezoneWorkspace() {
           <div className={styles.cityGrid}>
             {latest.times.map((value, index) => (
               <section
-                className={[
-                  styles.cityCard,
-                  index === 0 ? styles.cityCardRef : "",
-                ]
+                className={[styles.cityCard, index === 0 ? styles.cityCardRef : ""]
                   .filter(Boolean)
                   .join(" ")}
                 key={value.zone}
@@ -300,7 +314,10 @@ export function TimezoneWorkspace() {
                       iconOnly
                       dangerHover
                       disabled={searching}
-                      aria-label={c.removeCityAria.replace("{lbl}", zoneLabel(value.zone))}
+                      aria-label={c.removeCityAria.replace(
+                        "{lbl}",
+                        zoneLabel(value.zone)
+                      )}
                       onClick={() => {
                         setZones(comparisons.filter((zone) => zone !== value.zone));
                         showSnackbar(
@@ -312,7 +329,9 @@ export function TimezoneWorkspace() {
                       <X size={14} />
                     </ActionButton>
                   ) : (
-                    <span className={`${styles.pill} ${styles.pillRef}`}>{c.refBadge}</span>
+                    <span className={`${styles.pill} ${styles.pillRef}`}>
+                      {c.refBadge}
+                    </span>
                   )}
                 </div>
 
@@ -368,11 +387,7 @@ export function TimezoneWorkspace() {
               </div>
 
               <div className={styles.shareActions}>
-                <ActionButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleDownloadIcs}
-                >
+                <ActionButton variant="secondary" size="sm" onClick={handleDownloadIcs}>
                   <CalendarPlus size={14} aria-hidden="true" />
                   <span>{c.downloadIcs}</span>
                 </ActionButton>

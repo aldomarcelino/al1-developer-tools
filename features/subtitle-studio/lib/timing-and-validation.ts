@@ -45,14 +45,20 @@ export function applyTwoPointDrift(
   });
 }
 
-export function splitCueAtMs(cue: SubtitleCue, splitMs: number): [SubtitleCue, SubtitleCue] {
+export function splitCueAtMs(
+  cue: SubtitleCue,
+  splitMs: number
+): [SubtitleCue, SubtitleCue] {
   const clampedSplit = Math.max(
     cue.startMs + 100,
     Math.min(cue.endMs - 100, Math.round(splitMs))
   );
   const words = cue.text.trim().split(/\s+/).filter(Boolean);
   const ratio = (clampedSplit - cue.startMs) / Math.max(1, cue.endMs - cue.startMs);
-  const splitIdx = Math.max(1, Math.min(words.length - 1, Math.round(words.length * ratio)));
+  const splitIdx = Math.max(
+    1,
+    Math.min(words.length - 1, Math.round(words.length * ratio))
+  );
   const firstText = words.length > 1 ? words.slice(0, splitIdx).join(" ") : cue.text;
   const secondText = words.length > 1 ? words.slice(splitIdx).join(" ") : cue.text;
 
@@ -67,7 +73,10 @@ export function splitCueAtMs(cue: SubtitleCue, splitMs: number): [SubtitleCue, S
   ];
 }
 
-export function mergeAdjacentCues(cues: SubtitleCue[], selectedIds: Set<string>): SubtitleCue[] {
+export function mergeAdjacentCues(
+  cues: SubtitleCue[],
+  selectedIds: Set<string>
+): SubtitleCue[] {
   const sorted = [...cues].sort((a, b) => a.startMs - b.startMs);
   const target = sorted.filter((c) => selectedIds.has(c.id));
   if (target.length < 2) return cues;
@@ -76,7 +85,10 @@ export function mergeAdjacentCues(cues: SubtitleCue[], selectedIds: Set<string>)
     ...target[0],
     startMs: Math.min(...target.map((c) => c.startMs)),
     endMs: Math.max(...target.map((c) => c.endMs)),
-    text: target.map((c) => c.text.trim()).filter(Boolean).join("\n"),
+    text: target
+      .map((c) => c.text.trim())
+      .filter(Boolean)
+      .join("\n"),
   };
 
   const result: SubtitleCue[] = [];

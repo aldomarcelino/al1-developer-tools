@@ -40,10 +40,13 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   useToolFile("text-to-speech", (file) => {
-    void file.text().then((text) => {
-      setMode("tts");
-      setText(text);
-    }).catch(() => showSnackbar(t.common.importFileError, "error"));
+    void file
+      .text()
+      .then((text) => {
+        setMode("tts");
+        setText(text);
+      })
+      .catch(() => showSnackbar(t.common.importFileError, "error"));
   });
 
   // Mode switcher options

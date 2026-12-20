@@ -1,4 +1,14 @@
 {
+  "color-palette": {
+    "steps": [
+      "Edit warna dalam mode Manual, atau pilih Otomatis untuk membuat rekomendasi berdasarkan suasana.",
+      "Kunci warna yang ingin dipertahankan, lalu lihat hasilnya di pratinjau website dan dashboard.",
+      "Periksa kontras teks, lalu salin kode warna atau variabel CSS."
+    ],
+    "example": "Isi warna Utama dengan #6750A4, pilih Tenang, lalu klik Padukan dengan warna utama.",
+    "result": "Enam peran warna yang bisa diedit dan variabel CSS yang siap dipakai di proyek Anda.",
+    "note": "Periksa kontras warna sebelum digunakan untuk teks."
+  },
   "habit-tracker": {
     "steps": [
       "Pilih template atau buat kebiasaan dengan jadwal yang realistis.",

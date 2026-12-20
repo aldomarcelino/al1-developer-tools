@@ -7,7 +7,11 @@ let initialized = false;
 async function getWasmModule(): Promise<WebAssembly.Module> {
   if (wasmModulePromise) return wasmModulePromise;
   wasmModulePromise = (async () => {
-    if (typeof window === "undefined" && typeof process !== "undefined" && process.versions?.node) {
+    if (
+      typeof window === "undefined" &&
+      typeof process !== "undefined" &&
+      process.versions?.node
+    ) {
       const fs = await import("node:fs/promises");
       const path = await import("node:path");
       const wasmPath = path.resolve(process.cwd(), "public/wasm/jxl_enc.wasm");

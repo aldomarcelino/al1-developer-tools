@@ -14,14 +14,36 @@ interface SkillDef {
 }
 
 const SKILL_DICTIONARY: SkillDef[] = [
-  { canonical: "JavaScript", category: "technical", aliases: ["javascript", "js", "ecmascript"] },
+  {
+    canonical: "JavaScript",
+    category: "technical",
+    aliases: ["javascript", "js", "ecmascript"],
+  },
   { canonical: "TypeScript", category: "technical", aliases: ["typescript", "ts"] },
-  { canonical: "React", category: "technical", aliases: ["react", "react.js", "reactjs"], excludeFollowing: /^\s+native\b/i },
-  { canonical: "React Native", category: "technical", aliases: ["react native", "react-native"] },
+  {
+    canonical: "React",
+    category: "technical",
+    aliases: ["react", "react.js", "reactjs"],
+    excludeFollowing: /^\s+native\b/i,
+  },
+  {
+    canonical: "React Native",
+    category: "technical",
+    aliases: ["react native", "react-native"],
+  },
   { canonical: "Next.js", category: "technical", aliases: ["next.js", "nextjs"] },
-  { canonical: "Node.js", category: "technical", aliases: ["node.js", "nodejs", "node js"] },
+  {
+    canonical: "Node.js",
+    category: "technical",
+    aliases: ["node.js", "nodejs", "node js"],
+  },
   { canonical: "Python", category: "technical", aliases: ["python"] },
-  { canonical: "Java", category: "technical", aliases: ["java"], excludeFollowing: /^(?:script|\s*script)\b/i },
+  {
+    canonical: "Java",
+    category: "technical",
+    aliases: ["java"],
+    excludeFollowing: /^(?:script|\s*script)\b/i,
+  },
   { canonical: "Go", category: "technical", aliases: ["golang"] },
   { canonical: "C++", category: "technical", aliases: ["c++"] },
   { canonical: "C#", category: "technical", aliases: ["c#"] },
@@ -33,35 +55,107 @@ const SKILL_DICTIONARY: SkillDef[] = [
   { canonical: "MongoDB", category: "technical", aliases: ["mongodb", "mongo"] },
   { canonical: "Redis", category: "technical", aliases: ["redis"] },
   { canonical: "GraphQL", category: "technical", aliases: ["graphql"] },
-  { canonical: "REST API", category: "technical", aliases: ["rest api", "restful api", "restful"] },
+  {
+    canonical: "REST API",
+    category: "technical",
+    aliases: ["rest api", "restful api", "restful"],
+  },
   { canonical: "HTML", category: "technical", aliases: ["html", "html5"] },
-  { canonical: "CSS", category: "technical", aliases: ["css", "css3", "tailwind css", "tailwindcss"] },
+  {
+    canonical: "CSS",
+    category: "technical",
+    aliases: ["css", "css3", "tailwind css", "tailwindcss"],
+  },
   { canonical: "Git", category: "tool", aliases: ["git", "github", "gitlab"] },
   { canonical: "Docker", category: "tool", aliases: ["docker", "containerization"] },
   { canonical: "Kubernetes", category: "tool", aliases: ["kubernetes", "k8s"] },
   { canonical: "AWS", category: "tool", aliases: ["aws", "amazon web services"] },
-  { canonical: "Google Cloud", category: "tool", aliases: ["gcp", "google cloud", "google cloud platform"] },
+  {
+    canonical: "Google Cloud",
+    category: "tool",
+    aliases: ["gcp", "google cloud", "google cloud platform"],
+  },
   { canonical: "Azure", category: "tool", aliases: ["azure", "microsoft azure"] },
-  { canonical: "CI/CD", category: "tool", aliases: ["ci/cd", "ci cd", "github actions", "jenkins"] },
+  {
+    canonical: "CI/CD",
+    category: "tool",
+    aliases: ["ci/cd", "ci cd", "github actions", "jenkins"],
+  },
   { canonical: "Figma", category: "tool", aliases: ["figma"] },
-  { canonical: "UI/UX Design", category: "domain", aliases: ["ui/ux", "ux design", "ui design", "desain ui/ux"] },
-  { canonical: "Microsoft Excel", category: "tool", aliases: ["excel", "microsoft excel", "ms excel"] },
+  {
+    canonical: "UI/UX Design",
+    category: "domain",
+    aliases: ["ui/ux", "ux design", "ui design", "desain ui/ux"],
+  },
+  {
+    canonical: "Microsoft Excel",
+    category: "tool",
+    aliases: ["excel", "microsoft excel", "ms excel"],
+  },
   { canonical: "Tableau", category: "tool", aliases: ["tableau"] },
   { canonical: "Power BI", category: "tool", aliases: ["power bi", "powerbi"] },
-  { canonical: "SEO", category: "domain", aliases: ["seo", "search engine optimization", "optimasi mesin pencari"] },
-  { canonical: "Digital Marketing", category: "domain", aliases: ["digital marketing", "pemasaran digital"] },
-  { canonical: "Data Analysis", category: "domain", aliases: ["data analysis", "data analytics", "analisis data"] },
-  { canonical: "Machine Learning", category: "domain", aliases: ["machine learning", "ml"] },
-  { canonical: "Project Management", category: "domain", aliases: ["project management", "manajemen proyek"] },
-  { canonical: "Agile / Scrum", category: "domain", aliases: ["agile", "scrum", "kanban"] },
-  { canonical: "Communication", category: "soft", aliases: ["communication", "komunikasi"] },
+  {
+    canonical: "SEO",
+    category: "domain",
+    aliases: ["seo", "search engine optimization", "optimasi mesin pencari"],
+  },
+  {
+    canonical: "Digital Marketing",
+    category: "domain",
+    aliases: ["digital marketing", "pemasaran digital"],
+  },
+  {
+    canonical: "Data Analysis",
+    category: "domain",
+    aliases: ["data analysis", "data analytics", "analisis data"],
+  },
+  {
+    canonical: "Machine Learning",
+    category: "domain",
+    aliases: ["machine learning", "ml"],
+  },
+  {
+    canonical: "Project Management",
+    category: "domain",
+    aliases: ["project management", "manajemen proyek"],
+  },
+  {
+    canonical: "Agile / Scrum",
+    category: "domain",
+    aliases: ["agile", "scrum", "kanban"],
+  },
+  {
+    canonical: "Communication",
+    category: "soft",
+    aliases: ["communication", "komunikasi"],
+  },
   { canonical: "Leadership", category: "soft", aliases: ["leadership", "kepemimpinan"] },
-  { canonical: "Teamwork", category: "soft", aliases: ["teamwork", "collaboration", "kerja sama tim", "kolaborasi"] },
-  { canonical: "Problem Solving", category: "soft", aliases: ["problem solving", "pemecahan masalah"] },
-  { canonical: "Bachelor's Degree", category: "education", aliases: ["bachelor", "bachelor's degree", "s1", "sarjana", "undergraduate"] },
-  { canonical: "Master's Degree", category: "education", aliases: ["master's degree", "s2", "magister"] },
+  {
+    canonical: "Teamwork",
+    category: "soft",
+    aliases: ["teamwork", "collaboration", "kerja sama tim", "kolaborasi"],
+  },
+  {
+    canonical: "Problem Solving",
+    category: "soft",
+    aliases: ["problem solving", "pemecahan masalah"],
+  },
+  {
+    canonical: "Bachelor's Degree",
+    category: "education",
+    aliases: ["bachelor", "bachelor's degree", "s1", "sarjana", "undergraduate"],
+  },
+  {
+    canonical: "Master's Degree",
+    category: "education",
+    aliases: ["master's degree", "s2", "magister"],
+  },
   { canonical: "AWS Certified", category: "certification", aliases: ["aws certified"] },
-  { canonical: "PMP", category: "certification", aliases: ["pmp", "project management professional"] },
+  {
+    canonical: "PMP",
+    category: "certification",
+    aliases: ["pmp", "project management professional"],
+  },
 ];
 
 function escapeRegex(s: string): string {
@@ -75,10 +169,7 @@ function findAliasMatch(
 ): { matched: boolean; index: number } {
   const escaped = escapeRegex(alias);
   // Word/token boundary that handles C++, C#, .js
-  const pattern = new RegExp(
-    `(?<![a-z0-9])${escaped}(?![a-z0-9])`,
-    "gi"
-  );
+  const pattern = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "gi");
   let m: RegExpExecArray | null;
   while ((m = pattern.exec(haystack)) !== null) {
     if (excludeFollowing) {

@@ -65,7 +65,10 @@ export function SvgPreview({
     <section className={styles.panel} aria-label={c.ariaLabel}>
       <div className={styles.cardHeader}>
         <span className={styles.cardTitleGroup}>
-          <span className={`${styles.partDot} ${styles.partDotPreview}`} aria-hidden="true" />
+          <span
+            className={`${styles.partDot} ${styles.partDotPreview}`}
+            aria-hidden="true"
+          />
           <h2>{c.title}</h2>
         </span>
         <SegmentedTabs

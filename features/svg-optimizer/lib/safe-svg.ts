@@ -1,5 +1,5 @@
 import { generate, parse, walk, lexer, type CssNode } from "css-tree";
-import type { CustomPlugin, XastElement, XastParent } from "svgo/browser";
+import type { CustomPlugin, XastElement, XastParent } from "./svgo-core.js";
 import { svgLimits } from "./options.ts";
 
 const properties = new Set(

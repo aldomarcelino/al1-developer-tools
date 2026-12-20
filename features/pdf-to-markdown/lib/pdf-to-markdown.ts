@@ -147,7 +147,10 @@ export async function getPdfJs() {
   const pdfjs = await import("pdfjs-dist");
   if (typeof window !== "undefined" && !pdfjs.GlobalWorkerOptions.workerSrc) {
     const origin = window.location.origin;
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL("/pdf.worker.min.mjs", origin).toString();
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      "/pdf.worker.min.mjs",
+      origin
+    ).toString();
   }
   return pdfjs;
 }
@@ -234,7 +237,12 @@ export function convertPdfPageToMarkdown(
       const maxY = Math.max(y1, y2);
       const centerX = item.x + item.width / 2;
       const centerY = item.y;
-      if (centerX >= minX - 2 && centerX <= maxX + 2 && centerY >= minY - 3 && centerY <= maxY + 3) {
+      if (
+        centerX >= minX - 2 &&
+        centerX <= maxX + 2 &&
+        centerY >= minY - 3 &&
+        centerY <= maxY + 3
+      ) {
         return ann.url;
       }
     }
@@ -335,7 +343,9 @@ export function convertPdfPageToMarkdown(
 
     if (options.detectLists && !isHeading) {
       // Bullet list checks (e.g. •, -, *, etc.)
-      const bulletMatch = trimmedRaw.match(/^([•\u2022\u25cf\u25cb\u25aa\u25ab\u2013\u2014\-*])\s*(.*)/);
+      const bulletMatch = trimmedRaw.match(
+        /^([•\u2022\u25cf\u25cb\u25aa\u25ab\u2013\u2014\-*])\s*(.*)/
+      );
       if (bulletMatch) {
         isListItem = true;
         // Clean out bullet symbol and replace with Markdown dash
@@ -350,7 +360,10 @@ export function convertPdfPageToMarkdown(
         if (numberedMatch) {
           isListItem = true;
           const num = numberedMatch[1];
-          const cleanContent = formattedMd.replace(/^(\*\*|\*|`)*(\d+)[\.\)](\*\*|\*|`)*\s*/, "");
+          const cleanContent = formattedMd.replace(
+            /^(\*\*|\*|`)*(\d+)[\.\)](\*\*|\*|`)*\s*/,
+            ""
+          );
           formattedMd = `${num}. ${cleanContent}`;
         }
       }
@@ -405,7 +418,12 @@ export function convertPdfPageToMarkdown(
     const prev = idx > 0 ? processedLines[idx - 1] : null;
 
     // Check if consecutive monospace lines form a fenced code block
-    if (options.detectCodeBlocks && cur.isMonospace && !cur.isHeading && !cur.isListItem) {
+    if (
+      options.detectCodeBlocks &&
+      cur.isMonospace &&
+      !cur.isHeading &&
+      !cur.isListItem
+    ) {
       flushParagraph();
       inCodeBlock = true;
       codeBlockLines.push(cur.rawText);
@@ -480,7 +498,10 @@ export async function extractMarkdownFromPdf(
       const transform = item.transform;
       const x = transform[4] || 0;
       const y = transform[5] || 0;
-      const fontSize = Math.sqrt((transform[0] || 0) ** 2 + (transform[1] || 0) ** 2) || item.height || 11;
+      const fontSize =
+        Math.sqrt((transform[0] || 0) ** 2 + (transform[1] || 0) ** 2) ||
+        item.height ||
+        11;
       items.push({
         str: item.str,
         x,

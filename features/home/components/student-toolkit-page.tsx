@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -76,7 +77,8 @@ const copy = {
     groups: {
       study: {
         title: "Study, math & research",
-        description: "Write LaTeX reports, format citations, plot graphs, and run calculations.",
+        description:
+          "Write LaTeX reports, format citations, plot graphs, and run calculations.",
       },
       writing: {
         title: "Writing, notes & docs",
@@ -84,7 +86,8 @@ const copy = {
       },
       planning: {
         title: "Schedule, thesis & focus",
-        description: "Plan credits, build class schedules, and time focused study sessions.",
+        description:
+          "Plan credits, build class schedules, and time focused study sessions.",
       },
     },
     other: "Other toolkits",
@@ -129,7 +132,17 @@ export function StudentToolkitPage({
           </div>
         </div>
         <section className={styles.workflow} aria-labelledby="student-workflow">
-          <h2 id="student-workflow">{labels.workflow}</h2>
+          <div className={styles.workflowHeading}>
+            <h2 id="student-workflow">{labels.workflow}</h2>
+            <Image
+              className={styles.mascot}
+              src="/mascot/ramu-mahasiswa-v2.webp"
+              alt=""
+              width={1728}
+              height={2304}
+              unoptimized
+            />
+          </div>
           <ol>
             {workflow.map(({ slug, icon }, index) => (
               <li key={slug}>

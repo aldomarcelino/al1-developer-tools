@@ -42,7 +42,8 @@ export function detectMediaCapabilities(): MediaCapabilitiesReport {
   const hasDocument = typeof document !== "undefined";
   const hasNavigator = typeof navigator !== "undefined";
 
-  const webAssembly = typeof WebAssembly === "object" && typeof WebAssembly.compile === "function";
+  const webAssembly =
+    typeof WebAssembly === "object" && typeof WebAssembly.compile === "function";
   const webWorkers = hasWindow && typeof Worker === "function";
   const sharedArrayBuffer = typeof SharedArrayBuffer === "function";
   const crossOriginIsolated = hasWindow && Boolean(window.crossOriginIsolated);
@@ -95,11 +96,13 @@ export function detectMediaCapabilities(): MediaCapabilitiesReport {
   const webAudio =
     hasWindow &&
     (typeof window.AudioContext === "function" ||
-      typeof (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext ===
-        "function");
+      typeof (window as unknown as { webkitAudioContext?: unknown })
+        .webkitAudioContext === "function");
 
   const deviceMemoryGb =
-    hasNavigator && "deviceMemory" in navigator && typeof (navigator as { deviceMemory?: number }).deviceMemory === "number"
+    hasNavigator &&
+    "deviceMemory" in navigator &&
+    typeof (navigator as { deviceMemory?: number }).deviceMemory === "number"
       ? (navigator as { deviceMemory: number }).deviceMemory
       : null;
 
@@ -133,8 +136,22 @@ export function detectMediaCapabilities(): MediaCapabilitiesReport {
   };
 }
 
-export const SUPPORTED_IMPORT_VIDEO_EXTENSIONS = ["mp4", "webm", "mov", "mkv", "avi", "m4v"] as const;
-export const SUPPORTED_IMPORT_AUDIO_EXTENSIONS = ["mp3", "wav", "aac", "m4a", "ogg", "flac"] as const;
+export const SUPPORTED_IMPORT_VIDEO_EXTENSIONS = [
+  "mp4",
+  "webm",
+  "mov",
+  "mkv",
+  "avi",
+  "m4v",
+] as const;
+export const SUPPORTED_IMPORT_AUDIO_EXTENSIONS = [
+  "mp3",
+  "wav",
+  "aac",
+  "m4a",
+  "ogg",
+  "flac",
+] as const;
 export const SUPPORTED_IMPORT_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"] as const;
 export const SUPPORTED_IMPORT_SUBTITLE_EXTENSIONS = ["srt", "vtt"] as const;
 
@@ -232,13 +249,21 @@ export function validateCodecContainerPair(
   if (!info) {
     return { valid: false, reason: `Unsupported output format: ${format}` };
   }
-  if (info.kind === "video" && videoCodec !== "auto" && !info.videoCodecs.includes(videoCodec)) {
+  if (
+    info.kind === "video" &&
+    videoCodec !== "auto" &&
+    !info.videoCodecs.includes(videoCodec)
+  ) {
     return {
       valid: false,
       reason: `Video codec ${videoCodec} is not compatible with ${format.toUpperCase()} container.`,
     };
   }
-  if (info.supportsAudio && audioCodec !== "auto" && !info.audioCodecs.includes(audioCodec)) {
+  if (
+    info.supportsAudio &&
+    audioCodec !== "auto" &&
+    !info.audioCodecs.includes(audioCodec)
+  ) {
     return {
       valid: false,
       reason: `Audio codec ${audioCodec} is not compatible with ${format.toUpperCase()} container.`,

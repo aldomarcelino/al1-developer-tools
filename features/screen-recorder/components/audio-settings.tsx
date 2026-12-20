@@ -60,16 +60,10 @@ export function AudioSettings({
           <Volume2 size={18} className={styles.sectionHeaderIcon} />
           <h3>{c.audioOptions}</h3>
         </div>
-        <span className={styles.sectionSubtitle}>
-          {c.audioSubtitle}
-        </span>
+        <span className={styles.sectionSubtitle}>{c.audioSubtitle}</span>
       </div>
 
-      <div
-        className={styles.audioOptionsGrid}
-        role="radiogroup"
-        aria-label={c.radioAria}
-      >
+      <div className={styles.audioOptionsGrid} role="radiogroup" aria-label={c.radioAria}>
         {options.map((opt) => {
           const isSelected = mode === opt.id;
           return (
@@ -113,8 +107,8 @@ export function AudioSettings({
             </span>
           ) : (
             <span>
-              <strong>{c.tipTitle}</strong> When the browser dialog appears, check
-              the <em>&quot;Share audio&quot;</em> or{" "}
+              <strong>{c.tipTitle}</strong> When the browser dialog appears, check the{" "}
+              <em>&quot;Share audio&quot;</em> or{" "}
               <em>&quot;Also share tab audio&quot;</em> checkbox.
             </span>
           )}

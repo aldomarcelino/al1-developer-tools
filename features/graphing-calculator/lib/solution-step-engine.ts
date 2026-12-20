@@ -91,9 +91,7 @@ function splitAdditiveTerms(node: math.MathNode): math.MathNode[] | null {
       if (left && right) {
         return [
           ...left,
-          ...right.map(
-            (r) => new math.OperatorNode("-", "unaryMinus", [r])
-          ),
+          ...right.map((r) => new math.OperatorNode("-", "unaryMinus", [r])),
         ];
       }
       return null;
@@ -153,8 +151,12 @@ function generateLinearOrQuadraticSolveSteps(
 
         if (Math.abs(curLhsC) > 1e-12) {
           const prevStr = `${formatLinear(curLhsB, curLhsC, variable)} = ${formatNum(curRhsC)}`;
-          const opWordEn = curLhsC > 0 ? `Subtract ${formatNum(curLhsC)}` : `Add ${formatNum(-curLhsC)}`;
-          const opWordId = curLhsC > 0 ? `Kurangi ${formatNum(curLhsC)}` : `Tambah ${formatNum(-curLhsC)}`;
+          const opWordEn =
+            curLhsC > 0 ? `Subtract ${formatNum(curLhsC)}` : `Add ${formatNum(-curLhsC)}`;
+          const opWordId =
+            curLhsC > 0
+              ? `Kurangi ${formatNum(curLhsC)}`
+              : `Tambah ${formatNum(-curLhsC)}`;
           curRhsC = curRhsC - curLhsC;
           curLhsC = 0;
           const nextStr = `${formatLinear(curLhsB, 0, variable)} = ${formatNum(curRhsC)}`;
@@ -306,7 +308,9 @@ function extractQuadraticCoefficients(
 
 function formatNum(n: number): string {
   const snapped = Math.abs(n) < 1e-11 ? 0 : n;
-  return Number.isInteger(snapped) ? String(snapped) : String(Number(snapped.toPrecision(6)));
+  return Number.isInteger(snapped)
+    ? String(snapped)
+    : String(Number(snapped.toPrecision(6)));
 }
 
 function formatLinear(b: number, c: number, variable: string): string {
@@ -327,12 +331,18 @@ function formatQuadratic(a: number, b: number, c: number, variable: string): str
   const parts: string[] = [];
   if (Math.abs(a) > 1e-12) {
     parts.push(
-      a === 1 ? `${variable}^2` : a === -1 ? `-${variable}^2` : `${formatNum(a)}*${variable}^2`
+      a === 1
+        ? `${variable}^2`
+        : a === -1
+          ? `-${variable}^2`
+          : `${formatNum(a)}*${variable}^2`
     );
   }
   if (Math.abs(b) > 1e-12) {
     if (parts.length === 0) {
-      parts.push(b === 1 ? variable : b === -1 ? `-${variable}` : `${formatNum(b)}*${variable}`);
+      parts.push(
+        b === 1 ? variable : b === -1 ? `-${variable}` : `${formatNum(b)}*${variable}`
+      );
     } else {
       parts.push(
         b > 0

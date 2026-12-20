@@ -2,12 +2,7 @@ export type WorkspaceMode = "write" | "rehearse" | "record";
 
 export type ScrollMode = "continuous" | "manual" | "timed";
 
-export type DisplayPresetId =
-  | "classic"
-  | "paper"
-  | "high_contrast"
-  | "studio"
-  | "custom";
+export type DisplayPresetId = "classic" | "paper" | "high_contrast" | "studio" | "custom";
 
 export type GuideStyle = "line" | "arrows" | "band" | "none";
 

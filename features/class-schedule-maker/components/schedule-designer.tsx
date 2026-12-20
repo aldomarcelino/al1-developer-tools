@@ -3,7 +3,11 @@
 import { TextField } from "@/components/ui/text-field";
 import React, { useMemo } from "react";
 import { Palette, RotateCcw } from "lucide-react";
-import { contrastTextColor, computeAcademicInsights, computeDayOverlapLanes } from "../lib/engine";
+import {
+  contrastTextColor,
+  computeAcademicInsights,
+  computeDayOverlapLanes,
+} from "../lib/engine";
 import { createDefaultDesign, SCHEDULE_TEMPLATES } from "../lib/templates";
 import { formatDuration, formatMinutes, getOrderedWeekdays } from "../lib/time";
 import { useI18n } from "@/lib/i18n/context";
@@ -20,12 +24,19 @@ interface ScheduleDesignerProps {
   onUpdateSchedule: (updater: (prev: ScheduleDocument) => ScheduleDocument) => void;
 }
 
-export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: ScheduleDesignerProps) {
+export function ScheduleDesigner({
+  schedule,
+  onReset,
+  onUpdateSchedule,
+}: ScheduleDesignerProps) {
   const { t } = useI18n();
   const des = t.classScheduleMaker.designer;
   const wd = t.classScheduleMaker.weekdays;
   const { design, settings } = schedule;
-  const courseMap = useMemo(() => new Map(schedule.courses.map((c) => [c.id, c])), [schedule.courses]);
+  const courseMap = useMemo(
+    () => new Map(schedule.courses.map((c) => [c.id, c])),
+    [schedule.courses]
+  );
   const insights = useMemo(() => computeAcademicInsights(schedule), [schedule]);
 
   const orderedDays = useMemo(
@@ -62,7 +73,8 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
   const startMin = settings.startMin;
   const endMin = Math.max(startMin + 60, settings.endMin);
   const spanMin = endMin - startMin;
-  const previewH = design.density === "compact" ? 310 : design.density === "spacious" ? 440 : 370;
+  const previewH =
+    design.density === "compact" ? 310 : design.density === "spacious" ? 440 : 370;
 
   const fontStack =
     design.fontFamily === "mono"
@@ -116,11 +128,19 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
                 >
                   <span className={styles.paletteDots} aria-hidden="true">
                     {[...new Set(tpl.palette)].slice(0, 4).map((hex) => (
-                      <span key={hex} className={styles.paletteDot} style={{ background: hex }} />
+                      <span
+                        key={hex}
+                        className={styles.paletteDot}
+                        style={{ background: hex }}
+                      />
                     ))}
                   </span>
-                  <strong style={{ fontSize: "12.5px", color: "var(--text)" }}>{copy.name}</strong>
-                  <span style={{ fontSize: "11px", color: "var(--muted)", lineHeight: 1.3 }}>
+                  <strong style={{ fontSize: "12.5px", color: "var(--text)" }}>
+                    {copy.name}
+                  </strong>
+                  <span
+                    style={{ fontSize: "11px", color: "var(--muted)", lineHeight: 1.3 }}
+                  >
                     {copy.tagline}
                   </span>
                 </ActionButton>
@@ -156,7 +176,9 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
 
         <div className={styles.grid3}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-bg">{des.background}</label>
+            <label className={styles.label} htmlFor="des-bg">
+              {des.background}
+            </label>
             <TextField
               variant="basic"
               standalone
@@ -169,7 +191,9 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-txt">{des.textInk}</label>
+            <label className={styles.label} htmlFor="des-txt">
+              {des.textInk}
+            </label>
             <TextField
               variant="basic"
               standalone
@@ -182,7 +206,9 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="des-acc">{des.accent}</label>
+            <label className={styles.label} htmlFor="des-acc">
+              {des.accent}
+            </label>
             <TextField
               variant="basic"
               standalone
@@ -202,7 +228,9 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
             label={des.fontFamily}
             layout="stacked"
             value={design.fontFamily}
-            onChange={(v) => updateDesign({ fontFamily: v as DesignSettings["fontFamily"] })}
+            onChange={(v) =>
+              updateDesign({ fontFamily: v as DesignSettings["fontFamily"] })
+            }
             options={[
               { value: "ui", label: des.fontSans },
               { value: "mono", label: des.fontMono },
@@ -266,27 +294,45 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
           <span className={styles.label}>{des.contentVisibility}</span>
           <div className={styles.grid3}>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showShapes} onChange={(e) => updateDesign({ showShapes: e.target.checked })} />
+              <Checkbox
+                checked={design.showShapes}
+                onChange={(e) => updateDesign({ showShapes: e.target.checked })}
+              />
               <span>{des.visShapes}</span>
             </label>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showCode} onChange={(e) => updateDesign({ showCode: e.target.checked })} />
+              <Checkbox
+                checked={design.showCode}
+                onChange={(e) => updateDesign({ showCode: e.target.checked })}
+              />
               <span>{des.visCode}</span>
             </label>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showRoom} onChange={(e) => updateDesign({ showRoom: e.target.checked })} />
+              <Checkbox
+                checked={design.showRoom}
+                onChange={(e) => updateDesign({ showRoom: e.target.checked })}
+              />
               <span>{des.visRoom}</span>
             </label>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showLecturer} onChange={(e) => updateDesign({ showLecturer: e.target.checked })} />
+              <Checkbox
+                checked={design.showLecturer}
+                onChange={(e) => updateDesign({ showLecturer: e.target.checked })}
+              />
               <span>{des.visLecturer}</span>
             </label>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showTime} onChange={(e) => updateDesign({ showTime: e.target.checked })} />
+              <Checkbox
+                checked={design.showTime}
+                onChange={(e) => updateDesign({ showTime: e.target.checked })}
+              />
               <span>{des.visTimes}</span>
             </label>
             <label className={styles.checkboxLabel}>
-              <Checkbox checked={design.showSummary} onChange={(e) => updateDesign({ showSummary: e.target.checked })} />
+              <Checkbox
+                checked={design.showSummary}
+                onChange={(e) => updateDesign({ showSummary: e.target.checked })}
+              />
               <span>{des.visSummary}</span>
             </label>
           </div>
@@ -343,7 +389,9 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
             <div style={{ fontSize: "19px", fontWeight: 850, letterSpacing: "-0.03em" }}>
               {design.titleOverride || settings.name}
             </div>
-            {(design.subtitle || settings.semester || (design.showStudentName && settings.studentName)) && (
+            {(design.subtitle ||
+              settings.semester ||
+              (design.showStudentName && settings.studentName)) && (
               <div style={{ fontSize: "12px", opacity: 0.75, marginTop: "2px" }}>
                 {[
                   design.subtitle || settings.semester,
@@ -354,11 +402,24 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
               </div>
             )}
             {design.showSummary && (
-              <div style={{ fontSize: "11.5px", fontWeight: 700, color: design.accentColor, marginTop: "4px" }}>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  color: design.accentColor,
+                  marginTop: "4px",
+                }}
+              >
                 {des.summaryLine
                   .replace("{subjects}", String(insights.totalSubjects))
                   .replace("{credits}", String(insights.totalCredits))
-                  .replace("{duration}", formatDuration(insights.totalScheduledMinutes, t.classScheduleMaker.durationUnits))}
+                  .replace(
+                    "{duration}",
+                    formatDuration(
+                      insights.totalScheduledMinutes,
+                      t.classScheduleMaker.durationUnits
+                    )
+                  )}
               </div>
             )}
           </div>
@@ -376,7 +437,10 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
               const daySessions = schedule.sessions.filter((s) => s.day === day);
               const positioned = computeDayOverlapLanes(daySessions);
               return (
-                <div key={day} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <div
+                  key={day}
+                  style={{ display: "flex", flexDirection: "column", gap: "4px" }}
+                >
                   <div
                     style={{
                       textAlign: "center",
@@ -422,7 +486,14 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
                             lineHeight: 1.2,
                           }}
                         >
-                          <div style={{ fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          <div
+                            style={{
+                              fontWeight: 800,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
                             {design.showCode && c?.code ? `${c.code} ` : ""}
                             {c?.name ?? t.classScheduleMaker.planner.classFallback}
                           </div>
@@ -431,11 +502,13 @@ export function ScheduleDesigner({ schedule, onReset, onUpdateSchedule }: Schedu
                               {formatMinutes(item.session.startMin, settings.timeFormat)}
                             </div>
                           )}
-                          {design.showRoom && height >= 52 && (item.session.room ?? c?.defaultRoom) && (
-                            <div style={{ opacity: 0.85, fontSize: "9.5px" }}>
-                              {item.session.room ?? c?.defaultRoom}
-                            </div>
-                          )}
+                          {design.showRoom &&
+                            height >= 52 &&
+                            (item.session.room ?? c?.defaultRoom) && (
+                              <div style={{ opacity: 0.85, fontSize: "9.5px" }}>
+                                {item.session.room ?? c?.defaultRoom}
+                              </div>
+                            )}
                         </div>
                       );
                     })}

@@ -62,13 +62,17 @@ interface ExportShareStudioProps {
   example: ScheduleDocument;
   schedule: ScheduleDocument;
   allSchedules: ScheduleDocument[];
-  onImportIntoSchedule: (courses: ScheduleDocument["courses"], sessions: ScheduleDocument["sessions"]) => void;
+  onImportIntoSchedule: (
+    courses: ScheduleDocument["courses"],
+    sessions: ScheduleDocument["sessions"]
+  ) => void;
   onRestoreBackup: (schedules: ScheduleDocument[]) => void;
   onDeleteAllData: () => void;
   onNotify: (msg: string, variant?: "success" | "error" | "info") => void;
 }
 
-export function ExportShareStudio({ stagedFile,
+export function ExportShareStudio({
+  stagedFile,
   initialTab = "wallpaper",
   example,
   schedule,
@@ -79,14 +83,23 @@ export function ExportShareStudio({ stagedFile,
   onNotify,
 }: ExportShareStudioProps) {
   const { t } = useI18n();
-  const { exportStudio: ex, weekdays, planner, designer, durationUnits } = t.classScheduleMaker;
-  const canvasCopy = useMemo(() => ({
+  const {
+    exportStudio: ex,
     weekdays,
-    summaryLine: designer.summaryLine,
-    classFallback: planner.classFallback,
-    freeDay: ex.freeDay,
+    planner,
+    designer,
     durationUnits,
-  }), [weekdays, designer.summaryLine, planner.classFallback, ex.freeDay, durationUnits]);
+  } = t.classScheduleMaker;
+  const canvasCopy = useMemo(
+    () => ({
+      weekdays,
+      summaryLine: designer.summaryLine,
+      classFallback: planner.classFallback,
+      freeDay: ex.freeDay,
+      durationUnits,
+    }),
+    [weekdays, designer.summaryLine, planner.classFallback, ex.freeDay, durationUnits]
+  );
   const [tab, setTab] = useState<StudioSubTab>(initialTab);
 
   // Wallpaper state
@@ -111,7 +124,9 @@ export function ExportShareStudio({ stagedFile,
   // Import state
   const [manualDraft, setManualText] = useState<string>();
   const manualText = manualDraft ?? ex.manualExample;
-  const [importError, setImportError] = useState<"noImportRows" | "fileReadFailed" | "backupInvalid" | "csvEmpty">();
+  const [importError, setImportError] = useState<
+    "noImportRows" | "fileReadFailed" | "backupInvalid" | "csvEmpty"
+  >();
   const [importPreview, setImportPreview] = useState<ImportedRowPreview[]>([]);
 
   useEffect(() => {
@@ -168,8 +183,17 @@ export function ExportShareStudio({ stagedFile,
   const handleDownloadWallpaper = async () => {
     setExporting(true);
     try {
-      const blob = await exportScheduleImageBlob(schedule, wallpaper, imgFormat, transparentImg, canvasCopy);
-      downloadBlob(blob, `${filename || "class-schedule"}.${imgFormat === "jpeg" ? "jpg" : imgFormat}`);
+      const blob = await exportScheduleImageBlob(
+        schedule,
+        wallpaper,
+        imgFormat,
+        transparentImg,
+        canvasCopy
+      );
+      downloadBlob(
+        blob,
+        `${filename || "class-schedule"}.${imgFormat === "jpeg" ? "jpg" : imgFormat}`
+      );
       onNotify(
         ex.msgExportedImg
           .replace("{fmt}", imgFormat.toUpperCase())
@@ -190,7 +214,13 @@ export function ExportShareStudio({ stagedFile,
         onNotify(ex.msgClipboardUnsupported, "error");
         return;
       }
-      const blob = await exportScheduleImageBlob(schedule, wallpaper, "png", transparentImg, canvasCopy);
+      const blob = await exportScheduleImageBlob(
+        schedule,
+        wallpaper,
+        "png",
+        transparentImg,
+        canvasCopy
+      );
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       onNotify(ex.msgImgCopied, "success");
     } catch {
@@ -201,7 +231,13 @@ export function ExportShareStudio({ stagedFile,
   const handleExportPdf = async () => {
     setExporting(true);
     try {
-      const blob = await exportSchedulePdfBlob(schedule, paper, orientation, grayscale, canvasCopy);
+      const blob = await exportSchedulePdfBlob(
+        schedule,
+        paper,
+        orientation,
+        grayscale,
+        canvasCopy
+      );
       downloadBlob(blob, `${filename || "class-schedule"}-${paper}.pdf`);
       onNotify(ex.msgPdfExported, "success");
     } catch {
@@ -219,7 +255,10 @@ export function ExportShareStudio({ stagedFile,
       onNotify(ex.errCalendarPeriod, "error");
       return;
     }
-    downloadBlob(new Blob([res.ics], { type: "text/calendar;charset=utf-8" }), `${filename || "schedule"}.ics`);
+    downloadBlob(
+      new Blob([res.ics], { type: "text/calendar;charset=utf-8" }),
+      `${filename || "schedule"}.ics`
+    );
     onNotify(ex.msgIcsExported, "success");
   };
 
@@ -250,7 +289,10 @@ export function ExportShareStudio({ stagedFile,
           return;
         }
         onRestoreBackup(parsed.schedules);
-        onNotify(ex.msgRestoredJson.replace("{count}", String(parsed.schedules.length)), "success");
+        onNotify(
+          ex.msgRestoredJson.replace("{count}", String(parsed.schedules.length)),
+          "success"
+        );
       }
     } catch {
       setImportError("fileReadFailed");
@@ -264,7 +306,9 @@ export function ExportShareStudio({ stagedFile,
     else void handleImportFile([file], "csv");
   });
 
-  function restoreIncoming(file: File) { void handleImportFile([file], "json"); }
+  function restoreIncoming(file: File) {
+    void handleImportFile([file], "json");
+  }
 
   const previewManual = () => {
     const rows = parseManualScheduleLines(manualText);
@@ -283,12 +327,20 @@ export function ExportShareStudio({ stagedFile,
   const isPortrait = wallpaper.height >= wallpaper.width;
   const frameW = isPortrait ? 260 : 380;
   const frameH = Math.round((frameW * wallpaper.height) / Math.max(1, wallpaper.width));
-  const safeTopPct = Math.round((wallpaper.topSafePx / Math.max(1, wallpaper.height)) * 100);
-  const safeBotPct = Math.round((wallpaper.bottomSafePx / Math.max(1, wallpaper.height)) * 100);
+  const safeTopPct = Math.round(
+    (wallpaper.topSafePx / Math.max(1, wallpaper.height)) * 100
+  );
+  const safeBotPct = Math.round(
+    (wallpaper.bottomSafePx / Math.max(1, wallpaper.height)) * 100
+  );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void restoreIncoming(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void restoreIncoming(file)}
+      />
       <div className={styles.topToolbar}>
         <SegmentedTabs<StudioSubTab>
           size="sm"
@@ -296,10 +348,38 @@ export function ExportShareStudio({ stagedFile,
           value={tab}
           onChange={setTab}
           options={[
-            { value: "wallpaper", label: <><Smartphone size={14} /> {ex.tabWallpaper}</> },
-            { value: "print", label: <><Printer size={14} /> {ex.tabPrint}</> },
-            { value: "calendar", label: <><CalendarPlus size={14} /> {ex.tabIcs}</> },
-            { value: "import", label: <><FileUp size={14} /> {ex.tabImport}</> },
+            {
+              value: "wallpaper",
+              label: (
+                <>
+                  <Smartphone size={14} /> {ex.tabWallpaper}
+                </>
+              ),
+            },
+            {
+              value: "print",
+              label: (
+                <>
+                  <Printer size={14} /> {ex.tabPrint}
+                </>
+              ),
+            },
+            {
+              value: "calendar",
+              label: (
+                <>
+                  <CalendarPlus size={14} /> {ex.tabIcs}
+                </>
+              ),
+            },
+            {
+              value: "import",
+              label: (
+                <>
+                  <FileUp size={14} /> {ex.tabImport}
+                </>
+              ),
+            },
           ]}
         />
       </div>
@@ -321,14 +401,19 @@ export function ExportShareStudio({ stagedFile,
                 layout="stacked"
                 value={wallpaper.presetId}
                 onChange={(v) => handlePresetChange(v as WallpaperPresetId)}
-                options={WALLPAPER_PRESETS.map((p) => ({ value: p.id, label: ex.presets[p.id] }))}
+                options={WALLPAPER_PRESETS.map((p) => ({
+                  value: p.id,
+                  label: ex.presets[p.id],
+                }))}
               />
               <CustomSelect
                 variant="basic"
                 label={ex.layoutMode}
                 layout="stacked"
                 value={wallpaper.layout}
-                onChange={(v) => setWallpaper((w) => ({ ...w, layout: v as WallpaperLayoutMode }))}
+                onChange={(v) =>
+                  setWallpaper((w) => ({ ...w, layout: v as WallpaperLayoutMode }))
+                }
                 options={[
                   { value: "stacked-cards", label: ex.layoutCards },
                   { value: "vertical-agenda", label: ex.layoutAgenda },
@@ -342,7 +427,9 @@ export function ExportShareStudio({ stagedFile,
             {wallpaper.presetId === "custom" && (
               <div className={styles.grid2}>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="wp-w">{ex.widthPx}</label>
+                  <label className={styles.label} htmlFor="wp-w">
+                    {ex.widthPx}
+                  </label>
                   <TextField
                     variant="basic"
                     type="number"
@@ -352,11 +439,18 @@ export function ExportShareStudio({ stagedFile,
                     min={400}
                     max={4096}
                     value={wallpaper.width}
-                    onChange={(e) => setWallpaper((w) => ({ ...w, width: Number(e.target.value) || 1080 }))}
+                    onChange={(e) =>
+                      setWallpaper((w) => ({
+                        ...w,
+                        width: Number(e.target.value) || 1080,
+                      }))
+                    }
                   />
                 </div>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="wp-h">{ex.heightPx}</label>
+                  <label className={styles.label} htmlFor="wp-h">
+                    {ex.heightPx}
+                  </label>
                   <TextField
                     variant="basic"
                     type="number"
@@ -366,7 +460,12 @@ export function ExportShareStudio({ stagedFile,
                     min={400}
                     max={4096}
                     value={wallpaper.height}
-                    onChange={(e) => setWallpaper((w) => ({ ...w, height: Number(e.target.value) || 1920 }))}
+                    onChange={(e) =>
+                      setWallpaper((w) => ({
+                        ...w,
+                        height: Number(e.target.value) || 1920,
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -380,7 +479,9 @@ export function ExportShareStudio({ stagedFile,
                   className={styles.input}
                   placeholder={schedule.settings.name}
                   value={wallpaper.customTitle}
-                  onChange={(e) => setWallpaper((w) => ({ ...w, customTitle: e.target.value }))}
+                  onChange={(e) =>
+                    setWallpaper((w) => ({ ...w, customTitle: e.target.value }))
+                  }
                   label={ex.wallpaperTitleLabel}
                 />
               </div>
@@ -407,7 +508,9 @@ export function ExportShareStudio({ stagedFile,
                     max={720}
                     step={20}
                     value={wallpaper.topSafePx}
-                    onChange={(e) => setWallpaper((w) => ({ ...w, topSafePx: Number(e.target.value) }))}
+                    onChange={(e) =>
+                      setWallpaper((w) => ({ ...w, topSafePx: Number(e.target.value) }))
+                    }
                   />
                 </div>
                 <div className={styles.field}>
@@ -419,7 +522,12 @@ export function ExportShareStudio({ stagedFile,
                     max={420}
                     step={20}
                     value={wallpaper.bottomSafePx}
-                    onChange={(e) => setWallpaper((w) => ({ ...w, bottomSafePx: Number(e.target.value) }))}
+                    onChange={(e) =>
+                      setWallpaper((w) => ({
+                        ...w,
+                        bottomSafePx: Number(e.target.value),
+                      }))
+                    }
                   />
                 </div>
               </div>
@@ -431,7 +539,10 @@ export function ExportShareStudio({ stagedFile,
               onFiles={handleBgUpload}
             />
             {wallpaper.bgImageDataUrl && (
-              <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
+              <div
+                className={styles.toolbarGroup}
+                style={{ justifyContent: "space-between" }}
+              >
                 <div className={styles.field} style={{ flex: 1 }}>
                   <span className={styles.label}>{ex.readabilityOverlay}</span>
                   <RangeInput
@@ -440,7 +551,10 @@ export function ExportShareStudio({ stagedFile,
                     step={0.05}
                     value={wallpaper.textOverlayOpacity}
                     onChange={(e) =>
-                      setWallpaper((w) => ({ ...w, textOverlayOpacity: Number(e.target.value) }))
+                      setWallpaper((w) => ({
+                        ...w,
+                        textOverlayOpacity: Number(e.target.value),
+                      }))
                     }
                   />
                 </div>
@@ -493,8 +607,13 @@ export function ExportShareStudio({ stagedFile,
             </div>
 
             <div className={styles.toolbarGroup}>
-              <ActionButton variant="primary" loading={exporting} onClick={handleDownloadWallpaper}>
-                <Download size={15} /> {ex.downloadFmt.replace("{fmt}", imgFormat.toUpperCase())}
+              <ActionButton
+                variant="primary"
+                loading={exporting}
+                onClick={handleDownloadWallpaper}
+              >
+                <Download size={15} />{" "}
+                {ex.downloadFmt.replace("{fmt}", imgFormat.toUpperCase())}
               </ActionButton>
               <ActionButton onClick={handleCopyImage}>
                 <Copy size={15} /> {ex.copyImage}
@@ -526,7 +645,10 @@ export function ExportShareStudio({ stagedFile,
 
             {isPortrait && deviceView !== "full" && (
               <label className={styles.checkboxLabel}>
-                <Checkbox checked={showSafeGuides} onChange={(e) => setShowSafeGuides(e.target.checked)} />
+                <Checkbox
+                  checked={showSafeGuides}
+                  onChange={(e) => setShowSafeGuides(e.target.checked)}
+                />
                 <span>{ex.showSafeGuides}</span>
               </label>
             )}
@@ -537,7 +659,8 @@ export function ExportShareStudio({ stagedFile,
                 style={{
                   maxWidth: `${frameW}px`,
                   aspectRatio: `${frameW} / ${frameH}`,
-                  borderRadius: deviceView === "full" ? "12px" : isPortrait ? "28px" : "12px",
+                  borderRadius:
+                    deviceView === "full" ? "12px" : isPortrait ? "28px" : "12px",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -546,21 +669,36 @@ export function ExportShareStudio({ stagedFile,
                   <img
                     src={previewUrl}
                     alt={ex.previewAlt}
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block",
+                    }}
                   />
                 )}
                 {deviceView === "lock" && isPortrait && (
                   <div className={styles.lockClockOverlay}>
-                    <div style={{ fontSize: "32px", fontWeight: 800, lineHeight: 1 }}>09:41</div>
-                    <div style={{ fontSize: "11px", fontWeight: 600 }}>{ex.mockClockDate}</div>
+                    <div style={{ fontSize: "32px", fontWeight: 800, lineHeight: 1 }}>
+                      09:41
+                    </div>
+                    <div style={{ fontSize: "11px", fontWeight: 600 }}>
+                      {ex.mockClockDate}
+                    </div>
                   </div>
                 )}
                 {isPortrait && deviceView !== "full" && showSafeGuides && (
                   <>
-                    <div className={styles.safeAreaGuide} style={{ top: 0, height: `${safeTopPct}%` }}>
+                    <div
+                      className={styles.safeAreaGuide}
+                      style={{ top: 0, height: `${safeTopPct}%` }}
+                    >
                       {ex.clockSafeGuide}
                     </div>
-                    <div className={styles.safeAreaGuide} style={{ bottom: 0, height: `${safeBotPct}%` }}>
+                    <div
+                      className={styles.safeAreaGuide}
+                      style={{ bottom: 0, height: `${safeBotPct}%` }}
+                    >
                       {ex.bottomSafeGuide}
                     </div>
                   </>
@@ -605,7 +743,10 @@ export function ExportShareStudio({ stagedFile,
             />
             <div style={{ display: "flex", alignItems: "flex-end" }}>
               <label className={styles.checkboxLabel}>
-                <Checkbox checked={grayscale} onChange={(e) => setGrayscale(e.target.checked)} />
+                <Checkbox
+                  checked={grayscale}
+                  onChange={(e) => setGrayscale(e.target.checked)}
+                />
                 <span>{ex.grayscaleMode}</span>
               </label>
             </div>
@@ -674,7 +815,11 @@ export function ExportShareStudio({ stagedFile,
             <ActionButton
               onClick={() => {
                 const csv = exportScheduleToCsv(schedule);
-                downloadFile(csv, "text/csv;charset=utf-8", `${filename || "class-schedule"}.csv`);
+                downloadFile(
+                  csv,
+                  "text/csv;charset=utf-8",
+                  `${filename || "class-schedule"}.csv`
+                );
               }}
             >
               <Download size={15} /> {ex.exportCsv}
@@ -683,7 +828,13 @@ export function ExportShareStudio({ stagedFile,
               success={copiedText}
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(exportScheduleToFormattedText(schedule, weekdays.full, planner.classFallback));
+                  await navigator.clipboard.writeText(
+                    exportScheduleToFormattedText(
+                      schedule,
+                      weekdays.full,
+                      planner.classFallback
+                    )
+                  );
                   setCopiedText(true);
                   setTimeout(() => setCopiedText(false), 1800);
                   onNotify(ex.msgTextCopied, "success");
@@ -720,7 +871,11 @@ export function ExportShareStudio({ stagedFile,
             <ActionButton
               size="sm"
               onClick={() =>
-                downloadFile(exportScheduleToCsv(example), "text/csv;charset=utf-8", "schedule-template.csv")
+                downloadFile(
+                  exportScheduleToCsv(example),
+                  "text/csv;charset=utf-8",
+                  "schedule-template.csv"
+                )
               }
             >
               <Download size={14} /> {ex.csvTemplate}
@@ -742,18 +897,25 @@ export function ExportShareStudio({ stagedFile,
                 label={ex.manualPasteLabel}
               />
               <div>
-                <ActionButton
-                  size="sm"
-                  onClick={previewManual}
-                >
+                <ActionButton size="sm" onClick={previewManual}>
                   {ex.previewPasted}
                 </ActionButton>
               </div>
             </div>
 
             <div className={styles.field} style={{ gap: "10px" }}>
-              <DropArea variant="compact" title={ex.dropCsv} accept=".csv,text/csv" onFiles={(files) => handleImportFile(files, "csv")} />
-              <DropArea variant="compact" title={ex.restoreJson} accept=".json,application/json" onFiles={(files) => handleImportFile(files, "json")} />
+              <DropArea
+                variant="compact"
+                title={ex.dropCsv}
+                accept=".csv,text/csv"
+                onFiles={(files) => handleImportFile(files, "csv")}
+              />
+              <DropArea
+                variant="compact"
+                title={ex.restoreJson}
+                accept=".json,application/json"
+                onFiles={(files) => handleImportFile(files, "json")}
+              />
             </div>
           </div>
 
@@ -761,8 +923,20 @@ export function ExportShareStudio({ stagedFile,
 
           {importPreview.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              <div style={{ overflowX: "auto", border: "1px solid var(--border)", borderRadius: "10px" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12.5px" }}>
+              <div
+                style={{
+                  overflowX: "auto",
+                  border: "1px solid var(--border)",
+                  borderRadius: "10px",
+                }}
+              >
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    fontSize: "12.5px",
+                  }}
+                >
                   <thead>
                     <tr style={{ background: "var(--surface-inset)", textAlign: "left" }}>
                       <th style={{ padding: "8px" }}>#</th>
@@ -773,11 +947,21 @@ export function ExportShareStudio({ stagedFile,
                   </thead>
                   <tbody>
                     {importPreview.map((row) => (
-                      <tr key={row.rowIndex} style={{ borderTop: "1px solid var(--border)" }}>
+                      <tr
+                        key={row.rowIndex}
+                        style={{ borderTop: "1px solid var(--border)" }}
+                      >
                         <td style={{ padding: "8px" }}>{row.rowIndex}</td>
                         <td style={{ padding: "8px" }}>{row.courseName || "-"}</td>
-                        <td style={{ padding: "8px" }}>{row.day !== null ? weekdays.full[row.day] : "-"}</td>
-                        <td style={{ padding: "8px", color: row.error ? "var(--error)" : "var(--success)" }}>
+                        <td style={{ padding: "8px" }}>
+                          {row.day !== null ? weekdays.full[row.day] : "-"}
+                        </td>
+                        <td
+                          style={{
+                            padding: "8px",
+                            color: row.error ? "var(--error)" : "var(--success)",
+                          }}
+                        >
                           {rowError(row) ?? ex.statusReady}
                         </td>
                       </tr>
@@ -798,7 +982,10 @@ export function ExportShareStudio({ stagedFile,
                     onImportIntoSchedule(committed.courses, committed.sessions);
                     setImportPreview([]);
                     onNotify(
-                      ex.msgImportedSessions.replace("{count}", String(committed.sessions.length)),
+                      ex.msgImportedSessions.replace(
+                        "{count}",
+                        String(committed.sessions.length)
+                      ),
                       "success"
                     );
                   }}

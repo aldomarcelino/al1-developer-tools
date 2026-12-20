@@ -1,4 +1,9 @@
-import { optimize, type CustomPlugin, type Config, type XastElement } from "svgo/browser";
+import {
+  optimize,
+  type CustomPlugin,
+  type Config,
+  type XastElement,
+} from "./svgo-core.js";
 import { svgExports } from "./exports.ts";
 import { safetyPlugin, cleanCss, isSolidPaint } from "./safe-svg.ts";
 import {

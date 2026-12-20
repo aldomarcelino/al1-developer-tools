@@ -69,9 +69,7 @@ function classifyHeading(line: string): SectionKind | null {
 
 export function extractContactInfo(text: string): ContactInfo {
   const emails = [
-    ...new Set(
-      text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) ?? []
-    ),
+    ...new Set(text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) ?? []),
   ];
 
   const rawPhones =
@@ -84,7 +82,9 @@ export function extractContactInfo(text: string): ContactInfo {
         .filter((p) => {
           const digits = p.replace(/\D/g, "");
           // Avoid matching year ranges like 2021 - 2024
-          return digits.length >= 8 && digits.length <= 15 && !/^(19|20)\d{2}/.test(digits);
+          return (
+            digits.length >= 8 && digits.length <= 15 && !/^(19|20)\d{2}/.test(digits)
+          );
         })
     ),
   ];
@@ -101,8 +101,9 @@ export function extractContactInfo(text: string): ContactInfo {
   const githubUrls = urls.filter((u) => /github\.com/i.test(u));
   const portfolioUrls = urls.filter(
     (u) =>
-      !/linkedin\.com|github\.com|gmail\.com|yahoo\.com|outlook\.com|hotmail\.com/i.test(u) &&
-      !emails.some((e) => e.toLowerCase().includes(u.toLowerCase()))
+      !/linkedin\.com|github\.com|gmail\.com|yahoo\.com|outlook\.com|hotmail\.com/i.test(
+        u
+      ) && !emails.some((e) => e.toLowerCase().includes(u.toLowerCase()))
   );
 
   return {

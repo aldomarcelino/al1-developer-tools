@@ -1,4 +1,8 @@
-import { tokenizeCode, type SupportedLanguage, type Token } from "../../../lib/code-tokenizer.ts";
+import {
+  tokenizeCode,
+  type SupportedLanguage,
+  type Token,
+} from "../../../lib/code-tokenizer.ts";
 import type { CodeTheme } from "./code-to-image-types.ts";
 
 export function escapeHtml(str: string): string {
@@ -12,7 +16,11 @@ export function escapeHtml(str: string): string {
 
 export function autoDetectLanguage(code: string): SupportedLanguage {
   const trimmed = code.trim();
-  if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || (trimmed.startsWith("<") && trimmed.includes("</"))) {
+  if (
+    trimmed.startsWith("<!DOCTYPE") ||
+    trimmed.startsWith("<html") ||
+    (trimmed.startsWith("<") && trimmed.includes("</"))
+  ) {
     return "html";
   }
   if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
@@ -34,10 +42,16 @@ export function autoDetectLanguage(code: string): SupportedLanguage {
   if (/^SELECT\b|FROM\b|INSERT\s+INTO\b|CREATE\s+TABLE\b/i.test(trimmed)) {
     return "sql";
   }
-  if (trimmed.startsWith("#!/bin/bash") || trimmed.startsWith("#!/bin/sh") || /^(npm|pnpm|yarn|git|docker|curl|echo|chmod|mkdir|cd)\s/m.test(trimmed)) {
+  if (
+    trimmed.startsWith("#!/bin/bash") ||
+    trimmed.startsWith("#!/bin/sh") ||
+    /^(npm|pnpm|yarn|git|docker|curl|echo|chmod|mkdir|cd)\s/m.test(trimmed)
+  ) {
     return "bash";
   }
-  if (/^def\s+[a-zA-Z_]|^import\s+[a-zA-Z_]|from\s+[a-zA-Z_]+\s+import|:\s*$/m.test(trimmed)) {
+  if (
+    /^def\s+[a-zA-Z_]|^import\s+[a-zA-Z_]|from\s+[a-zA-Z_]+\s+import|:\s*$/m.test(trimmed)
+  ) {
     return "python";
   }
   if (/^pub\s+fn\b|fn\s+main\b|impl\b|let\s+mut\b/m.test(trimmed)) {

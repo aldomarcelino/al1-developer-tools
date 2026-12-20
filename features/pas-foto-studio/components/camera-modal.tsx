@@ -122,18 +122,38 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
       snapNow();
       return;
     }
-    const timer = window.setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    const timer = window.setTimeout(
+      () => setCountdown((c) => (c !== null ? c - 1 : null)),
+      1000
+    );
     return () => window.clearTimeout(timer);
   }, [countdown, snapNow]);
 
   if (!open) return null;
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true" aria-label={c.dialogAria}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={c.dialogAria}
+    >
       <div className={styles.cameraModal}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{c.heading}</h2>
-          <ActionButton iconOnly size="sm" variant="secondary" onClick={onClose} aria-label={c.closeAria}>
+          <ActionButton
+            iconOnly
+            size="sm"
+            variant="secondary"
+            onClick={onClose}
+            aria-label={c.closeAria}
+          >
             <X size={15} />
           </ActionButton>
         </div>
@@ -144,11 +164,7 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
           <div className={styles.cameraViewport}>
             {capturedUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={capturedUrl}
-                alt={c.previewAlt}
-                className={styles.cameraVideo}
-              />
+              <img src={capturedUrl} alt={c.previewAlt} className={styles.cameraVideo} />
             ) : (
               <>
                 <video
@@ -228,7 +244,14 @@ export function CameraModal({ open, onClose, onCaptureFile }: CameraModalProps) 
           <li>{c.tip2}</li>
         </ul>
 
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
           {!capturedUrl ? (
             <>
               <div className={styles.toolGroup}>

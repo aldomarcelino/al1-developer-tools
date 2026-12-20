@@ -58,7 +58,12 @@ export function Alert({
       <div className={styles.main}>
         {icon !== false ? (
           <span className={styles.icon} aria-hidden="true">
-            {icon ?? <Icon size={size === "xs" ? 11 : size === "sm" ? 13 : 15} strokeWidth={2.2} />}
+            {icon ?? (
+              <Icon
+                size={size === "xs" ? 11 : size === "sm" ? 13 : 15}
+                strokeWidth={2.2}
+              />
+            )}
           </span>
         ) : null}
         <div className={styles.content}>

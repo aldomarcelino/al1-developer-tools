@@ -4,7 +4,10 @@ import type { CalculationResult, CostScenario } from "./types.ts";
 
 export type ShareCardPreset = "1:1" | "4:5" | "9:16" | "16:9";
 
-export const SHARE_CARD_DIMENSIONS: Record<ShareCardPreset, { w: number; h: number; label: string }> = {
+export const SHARE_CARD_DIMENSIONS: Record<
+  ShareCardPreset,
+  { w: number; h: number; label: string }
+> = {
   "1:1": { w: 1080, h: 1080, label: "Square (1080 × 1080)" },
   "4:5": { w: 1080, h: 1350, label: "Portrait (1080 × 1350)" },
   "9:16": { w: 1080, h: 1920, label: "Story (1080 × 1920)" },
@@ -84,7 +87,12 @@ export function renderShareCardToCanvas(
 
   ctx.fillStyle = isDark ? BRAND_COLORS.lime : BRAND_COLORS.ink;
   ctx.font = `800 ${Math.round(w * 0.072)}px ${font}`;
-  ctx.fillText(formatCurrency(result.netOwnershipCost, scenario.currency), pad + 32, y + 72, w - pad * 2 - 64);
+  ctx.fillText(
+    formatCurrency(result.netOwnershipCost, scenario.currency),
+    pad + 32,
+    y + 72,
+    w - pad * 2 - 64
+  );
 
   ctx.fillStyle = muted;
   ctx.font = `600 ${Math.round(w * 0.028)}px ${font}`;
@@ -100,7 +108,10 @@ export function renderShareCardToCanvas(
   // Supporting rows
   const rows: Array<[string, string]> = [
     ["Monthly Equivalent", formatCurrency(result.monthlyEquivalent, scenario.currency)],
-    ["Additional Expenses", formatCurrency(result.totalAdditionalExpenses, scenario.currency)],
+    [
+      "Additional Expenses",
+      formatCurrency(result.totalAdditionalExpenses, scenario.currency),
+    ],
     ["Resale Recovery", `-${formatCurrency(result.resaleRecovery, scenario.currency)}`],
   ];
   if (result.costPerUse !== null) {
@@ -140,7 +151,10 @@ export async function exportShareCardPngBlob(
 ): Promise<Blob> {
   const canvas = renderShareCardToCanvas(scenario, result, options);
   return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed."))), "image/png");
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("PNG export failed."))),
+      "image/png"
+    );
   });
 }
 
@@ -166,7 +180,8 @@ export function exportRealCostCsv(
     "",
     "Month,Cumulative Gross,Cumulative Net",
     ...result.cumulativeTimeline.map(
-      (pt) => `${pt.month},${pt.cumulativeGross.toFixed(2)},${pt.cumulativeNet.toFixed(2)}`
+      (pt) =>
+        `${pt.month},${pt.cumulativeGross.toFixed(2)},${pt.cumulativeNet.toFixed(2)}`
     ),
   ];
   return lines.map((l) => (l.includes(",") ? l : esc(l))).join("\n");
@@ -186,29 +201,60 @@ export async function exportRealCostPdfBlob(
   const page = doc.addPage([595.28, 841.89]);
   let y = 785;
   const draw = (text: string, size = 11, isBold = false) => {
-    page.drawText(text, { x: 52, y, size, font: isBold ? bold : font, color: rgb(0.1, 0.1, 0.08) });
+    page.drawText(text, {
+      x: 52,
+      y,
+      size,
+      font: isBold ? bold : font,
+      color: rgb(0.1, 0.1, 0.08),
+    });
     y -= size + 8;
   };
 
   draw(`Real Cost Report: ${scenario.name}`, 18, true);
-  draw(`Category: ${scenario.category}   |   Duration: ${scenario.durationMonths} months   |   Currency: ${scenario.currency}`, 10);
+  draw(
+    `Category: ${scenario.category}   |   Duration: ${scenario.durationMonths} months   |   Currency: ${scenario.currency}`,
+    10
+  );
   y -= 8;
 
   draw(`Purchase Price: ${formatCurrency(result.purchasePrice, scenario.currency)}`, 12);
-  draw(`Additional Expenses: ${formatCurrency(result.totalAdditionalExpenses, scenario.currency)}`, 12);
-  draw(`Resale Recovery: -${formatCurrency(result.resaleRecovery, scenario.currency)}`, 12);
-  draw(`Net Ownership Cost: ${formatCurrency(result.netOwnershipCost, scenario.currency)}`, 14, true);
-  draw(`Monthly Equivalent: ${formatCurrency(result.monthlyEquivalent, scenario.currency)}`, 12);
+  draw(
+    `Additional Expenses: ${formatCurrency(result.totalAdditionalExpenses, scenario.currency)}`,
+    12
+  );
+  draw(
+    `Resale Recovery: -${formatCurrency(result.resaleRecovery, scenario.currency)}`,
+    12
+  );
+  draw(
+    `Net Ownership Cost: ${formatCurrency(result.netOwnershipCost, scenario.currency)}`,
+    14,
+    true
+  );
+  draw(
+    `Monthly Equivalent: ${formatCurrency(result.monthlyEquivalent, scenario.currency)}`,
+    12
+  );
   if (result.costPerUse !== null) {
-    draw(`Cost Per Use: ${formatCurrency(result.costPerUse, scenario.currency)} (${Math.round(result.totalExpectedUses)} uses)`, 12);
+    draw(
+      `Cost Per Use: ${formatCurrency(result.costPerUse, scenario.currency)} (${Math.round(result.totalExpectedUses)} uses)`,
+      12
+    );
   }
   if (includeIncome && result.workHoursRequired !== null) {
-    draw(`Work Time Equivalent: ${result.workHoursRequired.toFixed(1)} hours (${result.workDaysRequired?.toFixed(1)} days)`, 12);
+    draw(
+      `Work Time Equivalent: ${result.workHoursRequired.toFixed(1)} hours (${result.workDaysRequired?.toFixed(1)} days)`,
+      12
+    );
   }
 
   y -= 10;
   draw("Insights & Formula", 13, true);
-  draw("Net Ownership Cost = Purchase Price + One-Time + Recurring + Maintenance + Financing - Resale Value", 9.5);
+  draw(
+    "Net Ownership Cost = Purchase Price + One-Time + Recurring + Maintenance + Financing - Resale Value",
+    9.5
+  );
   for (const ins of insights) {
     draw(`- ${ins.slice(0, 95)}`, 10);
   }

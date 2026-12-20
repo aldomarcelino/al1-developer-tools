@@ -58,7 +58,11 @@ export function extractSlidesToEntries(
       const relId = getAttr(node, "r:id") ?? "";
       const rel = relById.get(relId);
       if (!rel) continue;
-      const target = resolveOoxmlTarget("ppt/presentation.xml", rel.target, rel.targetMode);
+      const target = resolveOoxmlTarget(
+        "ppt/presentation.xml",
+        rel.target,
+        rel.targetMode
+      );
       if (target && sourceEntries.has(target)) {
         sourceSlides.push({ slideId, relId, partPath: target });
       }
@@ -84,7 +88,11 @@ export function extractSlidesToEntries(
     }
   }
   for (const rel of nonSlidePresRels) {
-    const resolved = resolveOoxmlTarget("ppt/presentation.xml", rel.target, rel.targetMode);
+    const resolved = resolveOoxmlTarget(
+      "ppt/presentation.xml",
+      rel.target,
+      rel.targetMode
+    );
     if (resolved) rootKeepParts.push(resolved);
   }
   for (const s of chosenSlides) {
@@ -116,7 +124,9 @@ export function extractSlidesToEntries(
     // Reuse original slideId if not yet used in this output (handles duplicates safely)
     const parsedOrigId = Number(chosen.slideId);
     let slideIdNum =
-      Number.isInteger(parsedOrigId) && parsedOrigId >= 256 && !usedSlideIds.has(parsedOrigId)
+      Number.isInteger(parsedOrigId) &&
+      parsedOrigId >= 256 &&
+      !usedSlideIds.has(parsedOrigId)
         ? parsedOrigId
         : nextSlideIdNum;
     while (usedSlideIds.has(slideIdNum)) {

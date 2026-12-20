@@ -37,7 +37,7 @@ export type DropAreaProps = {
   actions?: ReactNode;
   privacyLabel?: ReactNode | false;
   showBackgroundShapes?: boolean;
-  /** Background mascot image path, or false to hide it. Picks a random mascot per render when omitted. */
+  /** Background mascot image path, or false to hide it. Picks a default mascot once when omitted. */
   mascotSrc?: string | false;
   disabled?: boolean;
   loading?: boolean;
@@ -51,9 +51,9 @@ export type DropAreaProps = {
 
 const DEFAULT_MASCOTS = [
   "/mascot/ramu.webp",
-  "/mascot/ramu-content-creator.webp",
-  "/mascot/ramu-developer.webp",
-  "/mascot/ramu-mahasiswa.webp",
+  "/mascot/ramu-content-creator-v2.webp",
+  "/mascot/ramu-developer-v2.webp",
+  "/mascot/ramu-mahasiswa-v2.webp",
   "/mascot/ramu-jobseeker.webp",
   "/mascot/ramu-designer.webp",
 ] as const;
@@ -425,13 +425,19 @@ export function DropArea({
   }, [unavailable, hidden]);
   const resolvedKind = inferFileKind(accept, fileKind);
   const resolvedFormats = extractFormatBadges(accept, formatBadges);
-  const [randomMascot, setRandomMascot] = useState<string | null>(null);
+  const [mascotIndex, setMascotIndex] = useState<number | null>(null);
+  const usesDefaultMascot = !embedded && !hidden && mascotSrc === undefined;
+
   useEffect(() => {
-    if (mascotSrc !== undefined) return;
-    const index = Math.floor(Math.random() * DEFAULT_MASCOTS.length);
-    setRandomMascot(DEFAULT_MASCOTS[index]);
-  }, [mascotSrc]);
-  const resolvedMascotSrc = mascotSrc === false ? null : (mascotSrc ?? randomMascot);
+    if (usesDefaultMascot) {
+      setMascotIndex(
+        (index) => index ?? Math.floor(Math.random() * DEFAULT_MASCOTS.length)
+      );
+    }
+  }, [usesDefaultMascot]);
+
+  const defaultMascot = mascotIndex === null ? null : DEFAULT_MASCOTS[mascotIndex];
+  const resolvedMascotSrc = mascotSrc === false ? null : (mascotSrc ?? defaultMascot);
   const hasMascot = !embedded && mascotSrc !== false;
   const defaultPrivacyLabel =
     privacyLabel === false

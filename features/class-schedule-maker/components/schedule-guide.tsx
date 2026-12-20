@@ -16,22 +16,43 @@ export function ScheduleGuide() {
       items={[
         {
           question: g.q1Title,
-          answer: <>{g.q1BodyPrefix}<strong>{g.q1BodyCta}</strong>{g.q1BodySuffix}</>,
+          answer: (
+            <>
+              {g.q1BodyPrefix}
+              <strong>{g.q1BodyCta}</strong>
+              {g.q1BodySuffix}
+            </>
+          ),
         },
         {
           question: g.q2Title,
-          answer: <>{g.q2BodyPrefix}<Link href="/tools/graduation-thesis-planner">{g.q2Link}</Link>{g.q2BodySuffix}</>,
+          answer: (
+            <>
+              {g.q2BodyPrefix}
+              <Link href="/tools/graduation-thesis-planner">{g.q2Link}</Link>
+              {g.q2BodySuffix}
+            </>
+          ),
         },
         {
           question: g.q3Title,
-          answer: <>{g.q3BodyPrefix}<strong>{g.q3BodyCta}</strong>{g.q3BodySuffix}</>,
+          answer: (
+            <>
+              {g.q3BodyPrefix}
+              <strong>{g.q3BodyCta}</strong>
+              {g.q3BodySuffix}
+            </>
+          ),
         },
         {
           question: g.q4Title,
           answer: (
             <>
-              {g.q4BodyPrefix}<strong>{g.q4BodyCta}</strong>{g.q4BodySuffix}
-              <Link href="/tools/pomodoro">{g.q4Link}</Link>{g.q4BodyEnd}
+              {g.q4BodyPrefix}
+              <strong>{g.q4BodyCta}</strong>
+              {g.q4BodySuffix}
+              <Link href="/tools/pomodoro">{g.q4Link}</Link>
+              {g.q4BodyEnd}
             </>
           ),
         },
@@ -39,8 +60,11 @@ export function ScheduleGuide() {
           question: g.q5Title,
           answer: (
             <>
-              {g.q5BodyPrefix}<strong>{g.q5BodyCta}</strong>{g.q5BodySuffix}
-              <Link href="/tools/pdf-editor">{g.q5Link}</Link>{g.q5BodyEnd}
+              {g.q5BodyPrefix}
+              <strong>{g.q5BodyCta}</strong>
+              {g.q5BodySuffix}
+              <Link href="/tools/pdf-editor">{g.q5Link}</Link>
+              {g.q5BodyEnd}
             </>
           ),
         },
@@ -48,9 +72,13 @@ export function ScheduleGuide() {
           question: g.q6Title,
           answer: (
             <>
-              {g.q6BodyPrefix}<strong>{g.q6BodyCta}</strong>{g.q6BodySuffix}
-              <Link href="/tools/notes">{g.q6Link1}</Link>{g.q6BodyMid}
-              <Link href="/tools/image-compressor">{g.q6Link2}</Link>{g.q6BodyEnd}
+              {g.q6BodyPrefix}
+              <strong>{g.q6BodyCta}</strong>
+              {g.q6BodySuffix}
+              <Link href="/tools/notes">{g.q6Link1}</Link>
+              {g.q6BodyMid}
+              <Link href="/tools/image-compressor">{g.q6Link2}</Link>
+              {g.q6BodyEnd}
             </>
           ),
         },

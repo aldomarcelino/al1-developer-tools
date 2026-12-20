@@ -57,19 +57,8 @@
       "description": "Alamat dompet Bitcoin, Ethereum, atau Solana"
     }
   ],
-  "fgLabels": [
-    "Hitam",
-    "Hijau Tua",
-    "Biru Dongker",
-    "Merah Marun",
-    "Abu Arang"
-  ],
-  "bgLabels": [
-    "Putih",
-    "Transparan",
-    "Krem",
-    "Abu Lembut"
-  ],
+  "fgLabels": ["Hitam", "Hijau Tua", "Biru Dongker", "Merah Marun", "Abu Arang"],
+  "bgLabels": ["Putih", "Transparan", "Krem", "Abu Lembut"],
   "qrError": "Gagal membuat kode QR. Konten terlalu panjang untuk kapasitas atau tingkat koreksi error saat ini.",
   "snack": {
     "downloadedPng": "Kode QR PNG berhasil diunduh.",

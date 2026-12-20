@@ -63,15 +63,23 @@ export function validateGeneratedPptx(entries: PptxEntryMap): PackageValidationR
             seenIds.add(id);
 
             if (!rId || seenRIds.has(rId)) {
-              errors.push(`Duplicate or empty slide r:id "${rId}" in ppt/presentation.xml.`);
+              errors.push(
+                `Duplicate or empty slide r:id "${rId}" in ppt/presentation.xml.`
+              );
             }
             seenRIds.add(rId);
 
             const rel = relMap.get(rId);
             if (!rel) {
-              errors.push(`Missing relationship "${rId}" in ppt/_rels/presentation.xml.rels.`);
+              errors.push(
+                `Missing relationship "${rId}" in ppt/_rels/presentation.xml.rels.`
+              );
             } else {
-              const target = resolveOoxmlTarget("ppt/presentation.xml", rel.target, rel.targetMode);
+              const target = resolveOoxmlTarget(
+                "ppt/presentation.xml",
+                rel.target,
+                rel.targetMode
+              );
               if (!target || !entries.has(target)) {
                 errors.push(`Missing slide part "${rel.target}" referenced by "${rId}".`);
               }
@@ -94,12 +102,16 @@ export function validateGeneratedPptx(entries: PptxEntryMap): PackageValidationR
       // Derive owning part path from .rels path
       let owningPart = "";
       if (path !== "_rels/.rels") {
-        owningPart = path.replace(/\/_rels\/([^/]+)\.rels$/, "/$1").replace(/^_rels\/([^/]+)\.rels$/, "$1");
+        owningPart = path
+          .replace(/\/_rels\/([^/]+)\.rels$/, "/$1")
+          .replace(/^_rels\/([^/]+)\.rels$/, "$1");
       }
       for (const rel of rels) {
         const target = resolveOoxmlTarget(owningPart, rel.target, rel.targetMode);
         if (target && !entries.has(target)) {
-          errors.push(`Unresolved internal relationship in ${path}: ${rel.id} -> ${rel.target} (resolved: ${target})`);
+          errors.push(
+            `Unresolved internal relationship in ${path}: ${rel.id} -> ${rel.target} (resolved: ${target})`
+          );
         }
       }
     } catch (err) {

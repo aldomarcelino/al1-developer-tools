@@ -6,7 +6,7 @@ import { I18nNamespaces } from "@/lib/i18n/scope";
 export const generateMetadata = localizedToolMetadata("hash-generator");
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["hashGenerator","settings"]}>
+    <I18nNamespaces namespaces={["hashGenerator", "settings"]}>
       <ToolStructuredData slug="hash-generator" />
       <HashWorkspace />
       <ToolContext slug="hash-generator" />

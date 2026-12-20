@@ -90,7 +90,9 @@ export function buildSingleClipVideoFilter(options: {
   if (options.fitMode === "stretch") {
     filters.push(`scale=${tw}:${th}`);
   } else if (options.fitMode === "fill") {
-    filters.push(`scale=${tw}:${th}:force_original_aspect_ratio=increase,crop=${tw}:${th}`);
+    filters.push(
+      `scale=${tw}:${th}:force_original_aspect_ratio=increase,crop=${tw}:${th}`
+    );
   } else {
     // Fit with padding
     if (options.backgroundMode === "blur") {
@@ -121,7 +123,14 @@ export function buildCodecArgs(settings: ExportSettings, hasAudio: boolean): str
     args.push("-c:v", vCodec, "-preset", "veryfast", "-pix_fmt", "yuv420p");
 
     if (settings.videoBitrateKbps) {
-      args.push("-b:v", `${settings.videoBitrateKbps}k`, "-maxrate", `${Math.round(settings.videoBitrateKbps * 1.25)}k`, "-bufsize", `${settings.videoBitrateKbps * 2}k`);
+      args.push(
+        "-b:v",
+        `${settings.videoBitrateKbps}k`,
+        "-maxrate",
+        `${Math.round(settings.videoBitrateKbps * 1.25)}k`,
+        "-bufsize",
+        `${settings.videoBitrateKbps * 2}k`
+      );
     } else {
       const crf =
         settings.crf !== null
@@ -155,7 +164,16 @@ export function buildCodecArgs(settings: ExportSettings, hasAudio: boolean): str
             : settings.qualityPreset === "small"
               ? 36
               : 30;
-      args.push("-crf", String(crf), "-b:v", settings.qualityPreset === "high" ? "2000k" : settings.qualityPreset === "small" ? "600k" : "1200k");
+      args.push(
+        "-crf",
+        String(crf),
+        "-b:v",
+        settings.qualityPreset === "high"
+          ? "2000k"
+          : settings.qualityPreset === "small"
+            ? "600k"
+            : "1200k"
+      );
     }
     if (vCodec === "libvpx-vp9") {
       args.push("-deadline", "realtime", "-cpu-used", "4");
@@ -250,8 +268,12 @@ export function buildGifArgs(options: {
 
   const chain: string[] = [];
   if (options.crop) {
-    const cw = makeEven(Math.max(16, Math.round(options.crop.width * options.sourceWidth)));
-    const ch = makeEven(Math.max(16, Math.round(options.crop.height * options.sourceHeight)));
+    const cw = makeEven(
+      Math.max(16, Math.round(options.crop.width * options.sourceWidth))
+    );
+    const ch = makeEven(
+      Math.max(16, Math.round(options.crop.height * options.sourceHeight))
+    );
     const cx = Math.max(0, Math.round(options.crop.x * options.sourceWidth));
     const cy = Math.max(0, Math.round(options.crop.y * options.sourceHeight));
     chain.push(`crop=${cw}:${ch}:${cx}:${cy}`);

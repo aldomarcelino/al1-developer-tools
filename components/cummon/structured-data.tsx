@@ -89,7 +89,12 @@ export async function ToolStructuredData({ slug }: { slug: ToolSlug }) {
           {
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: messages.nav.allTools, item: siteUrl.href },
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: messages.nav.allTools,
+                item: siteUrl.href,
+              },
               { "@type": "ListItem", position: 2, name: copy.name, item: url },
             ],
           },
@@ -152,7 +157,12 @@ export async function CategoryStructuredData({
           {
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: messages.nav.home, item: siteUrl.href },
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: messages.nav.home,
+                item: siteUrl.href,
+              },
               { "@type": "ListItem", position: 2, name: copy.filterLabel, item: url },
             ],
           },

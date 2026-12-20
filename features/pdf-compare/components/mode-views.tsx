@@ -10,12 +10,7 @@ import type { DocumentSide } from "../hooks/use-pdf-compare";
 import { computePixelDiff } from "../lib/visual-diff";
 
 type PdfCompareCopy = Dictionary["pdfCompare"];
-import type {
-  CompareMode,
-  CompareSettings,
-  PagePair,
-  VisualSensitivity,
-} from "../types";
+import type { CompareMode, CompareSettings, PagePair, VisualSensitivity } from "../types";
 import styles from "../styles.module.css";
 
 const extraCopyByLocale = {
@@ -322,7 +317,9 @@ export function ComparisonModeView({
       <div className={styles.root}>
         <div className={styles.viewerSubbar}>
           <label className={styles.footerGroup}>
-            <span>{copy.overlayOpacity}: {overlayOpacity}%</span>
+            <span>
+              {copy.overlayOpacity}: {overlayOpacity}%
+            </span>
             <RangeInput
               min={0}
               max={100}
@@ -330,10 +327,7 @@ export function ComparisonModeView({
               onChange={(e) => setOverlayOpacity(Number(e.target.value))}
             />
           </label>
-          <ActionButton
-            variant="secondary"
-            onClick={() => setOverlayShowA((v) => !v)}
-          >
+          <ActionButton variant="secondary" onClick={() => setOverlayShowA((v) => !v)}>
             {overlayShowA ? extra.aVisible : extra.aHidden}
           </ActionButton>
         </div>
@@ -397,10 +391,7 @@ export function ComparisonModeView({
       <div className={styles.root}>
         <div className={styles.viewerSubbar}>
           <div className={styles.footerGroup}>
-            <ActionButton
-              variant="primary"
-              onClick={() => setBlinkPlaying((p) => !p)}
-            >
+            <ActionButton variant="primary" onClick={() => setBlinkPlaying((p) => !p)}>
               {blinkPlaying ? <Pause size={14} /> : <Play size={14} />}
               {blinkPlaying ? copy.blinkPause : copy.blinkPlay}
             </ActionButton>
@@ -417,7 +408,9 @@ export function ComparisonModeView({
             </ActionButton>
           </div>
           <label className={styles.footerGroup}>
-            <span>{copy.blinkInterval}: {blinkInterval} ms</span>
+            <span>
+              {copy.blinkInterval}: {blinkInterval} ms
+            </span>
             <RangeInput
               min={500}
               max={2000}

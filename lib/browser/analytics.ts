@@ -123,7 +123,10 @@ export function trackToolUsed(toolId: string) {
 
 type SupportEvent =
   | ["support_amount_selected", { suggestion: "snack" | "coffee" | "meal" | "custom" }]
-  | ["support_method_selected" | "support_external_link_clicked", { support_provider: SupportProviderId }]
+  | [
+      "support_method_selected" | "support_external_link_clicked",
+      { support_provider: SupportProviderId },
+    ]
   | ["support_qris_viewed" | "support_qris_downloaded" | "support_share_clicked"];
 
 export function trackSupportEvent(...event: SupportEvent) {

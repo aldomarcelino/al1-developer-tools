@@ -1,6 +1,6 @@
 import { env, InferenceSession, Tensor } from "./ort.wasm.min.mjs";
 import { refineMask } from "./refine-mask.mjs";
-import { removeConnectedWhite, shouldKeepSeparateArtwork } from "./flat-background.mjs";
+import { removeWhiteBackdrop, shouldKeepSeparateArtwork } from "./flat-background.mjs";
 
 const modelSize = 320;
 const plane = modelSize * modelSize;
@@ -47,9 +47,10 @@ async function predictMask(input) {
   }
 }
 
-function createRefinedMatte(image, modelPixels, mask) {
+function createCutoutLayer(image, modelPixels, mask, keepArtwork) {
   // Bound the CPU and memory cost of edge refinement for large uploads.
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const maxSide = keepArtwork ? 2560 : 1600;
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
   const width = Math.max(1, Math.round(image.width * scale));
   const height = Math.max(1, Math.round(image.height * scale));
   const canvas = new OffscreenCanvas(width, height);
@@ -58,8 +59,8 @@ function createRefinedMatte(image, modelPixels, mask) {
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height);
-  if (shouldKeepSeparateArtwork(modelPixels, mask, modelSize)) {
-    removeConnectedWhite(pixels.data, width, height);
+  if (keepArtwork) {
+    removeWhiteBackdrop(pixels.data, width, height, mask, modelSize);
     context.putImageData(pixels, 0, 0);
     return canvas;
   }
@@ -89,10 +90,15 @@ self.onmessage = async ({ data: image }) => {
 
     const modelImage = new OffscreenCanvas(modelSize, modelSize);
     const modelContext = modelImage.getContext("2d", { willReadFrequently: true });
-    modelContext.fillStyle = "#fff";
-    modelContext.fillRect(0, 0, modelSize, modelSize);
     modelContext.drawImage(image, 0, 0, modelSize, modelSize);
-    const modelPixels = modelContext.getImageData(0, 0, modelSize, modelSize).data;
+    let modelPixels = modelContext.getImageData(0, 0, modelSize, modelSize).data;
+    const opaque = modelPixels.every((value, index) => index % 4 !== 3 || value === 255);
+    if (!opaque) {
+      modelContext.globalCompositeOperation = "destination-over";
+      modelContext.fillStyle = "#fff";
+      modelContext.fillRect(0, 0, modelSize, modelSize);
+      modelPixels = modelContext.getImageData(0, 0, modelSize, modelSize).data;
+    }
     const input = prepareInput(modelPixels);
     const normal = await predictMask(input);
 
@@ -130,14 +136,22 @@ self.onmessage = async ({ data: image }) => {
       normal[index] = Math.max(0, Math.min(1, (confidence - 0.12) / 0.76));
     }
 
-    const mask = createRefinedMatte(image, modelPixels, normal);
+    const keepArtwork =
+      opaque && shouldKeepSeparateArtwork(modelPixels, normal, modelSize);
+    const layer = createCutoutLayer(image, modelPixels, normal, keepArtwork);
+    if (keepArtwork && layer.width === image.width && layer.height === image.height) {
+      self.postMessage({ blob: await layer.convertToBlob({ type: "image/png" }) });
+      return;
+    }
 
     const canvas = new OffscreenCanvas(image.width, image.height);
     const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0);
-    context.globalCompositeOperation = "destination-in";
+    if (!keepArtwork) {
+      context.drawImage(image, 0, 0);
+      context.globalCompositeOperation = "destination-in";
+    }
     context.imageSmoothingQuality = "high";
-    context.drawImage(mask, 0, 0, canvas.width, canvas.height);
+    context.drawImage(layer, 0, 0, canvas.width, canvas.height);
     self.postMessage({ blob: await canvas.convertToBlob({ type: "image/png" }) });
   } catch {
     self.postMessage({ error: "processing" });

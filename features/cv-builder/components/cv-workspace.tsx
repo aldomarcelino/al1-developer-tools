@@ -661,10 +661,17 @@ export function CvWorkspace() {
             <header className={s.toolbar}>
               {incomingPhoto && (
                 <div className={s.identity}>
-                  <ActionButton size="sm" onClick={() => void applyIncomingPhoto(incomingPhoto)}>
+                  <ActionButton
+                    size="sm"
+                    onClick={() => void applyIncomingPhoto(incomingPhoto)}
+                  >
                     {copy.photo} · {incomingPhoto.name}
                   </ActionButton>
-                  <ActionButton size="sm" variant="ghost" onClick={() => setIncomingPhoto(undefined)}>
+                  <ActionButton
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setIncomingPhoto(undefined)}
+                  >
                     {t.common.cancel}
                   </ActionButton>
                 </div>

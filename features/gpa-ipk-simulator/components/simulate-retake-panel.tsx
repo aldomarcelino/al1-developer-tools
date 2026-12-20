@@ -60,8 +60,7 @@ export function SimulateRetakePanel({
     profile.scenarios[0]?.id ?? ""
   );
   const activeScenario =
-    profile.scenarios.find((s) => s.id === activeScenarioId) ??
-    profile.scenarios[0];
+    profile.scenarios.find((s) => s.id === activeScenarioId) ?? profile.scenarios[0];
 
   const updateActiveScenario = (patch: Partial<ScenarioRecord>) => {
     if (!activeScenario) return;
@@ -73,14 +72,9 @@ export function SimulateRetakePanel({
   };
 
   // Retake Optimizer state (auto-synced with completedMetrics)
-  const opportunities = useMemo(
-    () => rankRetakeOpportunities(profile),
-    [profile]
-  );
+  const opportunities = useMemo(() => rankRetakeOpportunities(profile), [profile]);
   const bestGrade = profile.policy.scales[0]?.label ?? "A";
-  const [origCredits, setOrigCredits] = useState(
-    opportunities[0]?.course.credits ?? 3
-  );
+  const [origCredits, setOrigCredits] = useState(opportunities[0]?.course.credits ?? 3);
   const [origGrade, setOrigGrade] = useState(
     opportunities[0]?.course.grade ??
       profile.policy.scales[Math.min(3, profile.policy.scales.length - 1)]?.label ??
@@ -180,8 +174,7 @@ export function SimulateRetakePanel({
             {activeSimSem && activeScenario ? (
               <div className={styles.courseRows}>
                 {activeSimSem.courses.map((crs) => {
-                  const currentVal =
-                    activeScenario.gradeOverrides[crs.id] ?? crs.grade;
+                  const currentVal = activeScenario.gradeOverrides[crs.id] ?? crs.grade;
                   return (
                     <div key={crs.id} className={styles.opportunityRow}>
                       <span style={{ fontSize: 13, fontWeight: 700 }}>
@@ -264,7 +257,10 @@ export function SimulateRetakePanel({
                           updateActiveScenario({
                             extraCourses: activeScenario.extraCourses.map((item) =>
                               item.id === ext.id
-                                ? { ...item, credits: Math.max(1, Number(e.target.value) || 1) }
+                                ? {
+                                    ...item,
+                                    credits: Math.max(1, Number(e.target.value) || 1),
+                                  }
                                 : item
                             ),
                           })
@@ -423,7 +419,9 @@ export function SimulateRetakePanel({
                   min={1}
                   max={12}
                   value={origCredits}
-                  onChange={(e) => setOrigCredits(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) =>
+                    setOrigCredits(Math.max(1, Number(e.target.value) || 1))
+                  }
                 />
               </label>
               <label className={styles.stackCol} style={{ gap: 4 }}>
@@ -441,7 +439,9 @@ export function SimulateRetakePanel({
                   min={1}
                   max={12}
                   value={retakeCredits}
-                  onChange={(e) => setRetakeCredits(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) =>
+                    setRetakeCredits(Math.max(1, Number(e.target.value) || 1))
+                  }
                 />
               </label>
               <label className={styles.stackCol} style={{ gap: 4 }}>
@@ -462,7 +462,10 @@ export function SimulateRetakePanel({
                 value={retakePolicy}
                 onChange={(v) => setRetakePolicy(v as RetakePolicy)}
                 options={[
-                  { value: "grade_replacement", label: sCopy.retakePolicies.grade_replacement },
+                  {
+                    value: "grade_replacement",
+                    label: sCopy.retakePolicies.grade_replacement,
+                  },
                   { value: "latest_attempt", label: sCopy.retakePolicies.latest_attempt },
                   { value: "highest_grade", label: sCopy.retakePolicies.highest_grade },
                   { value: "both_counted", label: sCopy.retakePolicies.both_counted },

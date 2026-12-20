@@ -56,7 +56,10 @@ export function parseDelimitedRecords(raw: string, delimiter: string): string[][
 }
 
 export function detectBulkDelimiter(raw: string): BulkDelimiterMode {
-  if (/^\s*(?:Question|Q|\d+\.)\s*[:.]/im.test(raw) && /^\s*(?:Answer|A)\s*:/im.test(raw)) {
+  if (
+    /^\s*(?:Question|Q|\d+\.)\s*[:.]/im.test(raw) &&
+    /^\s*(?:Answer|A)\s*:/im.test(raw)
+  ) {
     return "qa";
   }
   const firstLine = raw.split(/\r?\n/)[0] ?? "";
@@ -181,7 +184,13 @@ export function exportCardsToCsv(cards: Flashcard[]): string {
   };
   const header = "Front,Back,Hint,Tags,Type";
   const rows = cards.map((c) =>
-    [esc(c.front), esc(c.back), esc(c.hint ?? ""), esc(c.tags.join("; ")), esc(c.type)].join(",")
+    [
+      esc(c.front),
+      esc(c.back),
+      esc(c.hint ?? ""),
+      esc(c.tags.join("; ")),
+      esc(c.type),
+    ].join(",")
   );
   return [header, ...rows].join("\n");
 }
@@ -190,7 +199,9 @@ export function exportCardsToAnkiTsv(cards: Flashcard[]): string {
   const esc = (v: string) =>
     sanitizeSpreadsheetCell(v).replace(/\t/g, "    ").replace(/\r?\n/g, "<br>");
   const header = "#separator:tab\n#html:true";
-  const rows = cards.map((c) => `${esc(c.front)}\t${esc(c.back)}\t${esc(c.tags.join(" "))}`);
+  const rows = cards.map(
+    (c) => `${esc(c.front)}\t${esc(c.back)}\t${esc(c.tags.join(" "))}`
+  );
   return `${header}\n${rows.join("\n")}`;
 }
 

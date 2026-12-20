@@ -15,7 +15,8 @@ export const BUILTIN_CITATION_STYLES: readonly CitationStyleMeta[] = [
     name: "APA 7th Edition",
     shortName: "APA 7",
     category: "author-date",
-    description: "Psychology, education, social sciences, and most Indonesian university theses.",
+    description:
+      "Psychology, education, social sciences, and most Indonesian university theses.",
     exampleInText: "(Smith, 2024)",
   },
   {
@@ -23,7 +24,8 @@ export const BUILTIN_CITATION_STYLES: readonly CitationStyleMeta[] = [
     name: "APA 6th Edition",
     shortName: "APA 6",
     category: "author-date",
-    description: "Legacy APA edition still requested by some Indonesian journals and faculties.",
+    description:
+      "Legacy APA edition still requested by some Indonesian journals and faculties.",
     exampleInText: "(Smith, 2024)",
   },
   {
@@ -63,7 +65,8 @@ export const BUILTIN_CITATION_STYLES: readonly CitationStyleMeta[] = [
     name: "Harvard (Cite Them Right)",
     shortName: "Harvard",
     category: "author-date",
-    description: "Widely used in UK, Australian, and international business/economics programs.",
+    description:
+      "Widely used in UK, Australian, and international business/economics programs.",
     exampleInText: "(Smith, 2024)",
   },
   {

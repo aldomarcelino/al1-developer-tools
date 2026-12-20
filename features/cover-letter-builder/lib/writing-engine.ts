@@ -58,8 +58,12 @@ function joinNaturalList(items: string[], lang: DocumentLanguage): string {
 }
 
 function generateOpeningParagraph(doc: CoverLetterDocument): string {
-  const role = doc.job.targetJobTitle.trim() || (doc.language === "id" ? "[Posisi yang Dilamar]" : "[Target Position]");
-  const company = doc.job.companyName.trim() || (doc.language === "id" ? "[Nama Perusahaan]" : "[Company Name]");
+  const role =
+    doc.job.targetJobTitle.trim() ||
+    (doc.language === "id" ? "[Posisi yang Dilamar]" : "[Target Position]");
+  const company =
+    doc.job.companyName.trim() ||
+    (doc.language === "id" ? "[Nama Perusahaan]" : "[Company Name]");
   const source = doc.job.vacancySource.trim();
   const edu = doc.background.education.trim();
   const currentRole = doc.background.currentRole.trim();
@@ -68,7 +72,10 @@ function generateOpeningParagraph(doc: CoverLetterDocument): string {
 
   if (doc.language === "id") {
     const sourceClause = source ? ` yang saya temukan melalui ${source}` : "";
-    if (doc.careerSituation === "fresh-graduate" || doc.careerSituation === "internship") {
+    if (
+      doc.careerSituation === "fresh-graduate" ||
+      doc.careerSituation === "internship"
+    ) {
       const eduPart = edu ? ` Sebagai lulusan atau mahasiswa ${edu}, saya` : " Saya";
       const prefix =
         doc.tone === "formal"
@@ -105,7 +112,9 @@ function generateOpeningParagraph(doc: CoverLetterDocument): string {
   }
 
   if (doc.careerSituation === "career-switcher") {
-    const prevClause = currentRole ? ` Building on my background as a ${currentRole},` : "";
+    const prevClause = currentRole
+      ? ` Building on my background as a ${currentRole},`
+      : "";
     return `I am writing to apply for the ${role} role at ${company}${sourceClause}.${prevClause} I bring transferable problem-solving skills and focused preparation to make an immediate impact.`;
   }
 
@@ -151,7 +160,9 @@ function generateExperienceParagraph(doc: CoverLetterDocument): string {
     }
 
     if (skills) {
-      parts.push(`Saya terbiasa menggunakan ${skills}${soft ? `, serta mengedepankan ${soft}` : ""}.`);
+      parts.push(
+        `Saya terbiasa menggunakan ${skills}${soft ? `, serta mengedepankan ${soft}` : ""}.`
+      );
     } else if (soft) {
       parts.push(`Dalam bekerja, saya mengedepankan ${soft}.`);
     }
@@ -187,7 +198,9 @@ function generateExperienceParagraph(doc: CoverLetterDocument): string {
     if (highlight) {
       parts.push(`${context}, ${highlight.charAt(0).toLowerCase()}${highlight.slice(1)}`);
     } else {
-      parts.push(`${context}, I contributed directly to delivering reliable outcomes with the team.`);
+      parts.push(
+        `${context}, I contributed directly to delivering reliable outcomes with the team.`
+      );
     }
   } else if (bestFit) {
     parts.push(bestFit);
@@ -204,7 +217,9 @@ function generateExperienceParagraph(doc: CoverLetterDocument): string {
   if (keyAch) {
     parts.push(keyAch);
   } else if (achievements.length > 0 && doc.length !== "short") {
-    parts.push(`Notably, ${achievements[0].charAt(0).toLowerCase()}${achievements[0].slice(1)}`);
+    parts.push(
+      `Notably, ${achievements[0].charAt(0).toLowerCase()}${achievements[0].slice(1)}`
+    );
   }
 
   if (certs && doc.length === "detailed") {
@@ -219,7 +234,9 @@ function generateExperienceParagraph(doc: CoverLetterDocument): string {
 }
 
 function generateMotivationParagraph(doc: CoverLetterDocument): string {
-  const company = doc.job.companyName.trim() || (doc.language === "id" ? "perusahaan Anda" : "your organization");
+  const company =
+    doc.job.companyName.trim() ||
+    (doc.language === "id" ? "perusahaan Anda" : "your organization");
   const whyRole = doc.motivation.whyRole.trim();
   const whyCompany = doc.motivation.whyCompany.trim();
   const valueProp = doc.motivation.valueProposition.trim();
@@ -231,7 +248,9 @@ function generateMotivationParagraph(doc: CoverLetterDocument): string {
     if (whyCompany) {
       parts.push(`Saya tertarik bergabung dengan ${company} karena ${whyCompany}.`);
     } else {
-      parts.push(`Saya sangat menghargai visi dan standar kerja yang dibangun oleh ${company}.`);
+      parts.push(
+        `Saya sangat menghargai visi dan standar kerja yang dibangun oleh ${company}.`
+      );
     }
     if (whyRole) {
       parts.push(`Peran ini selaras dengan minat saya dalam ${whyRole}.`);
@@ -240,7 +259,9 @@ function generateMotivationParagraph(doc: CoverLetterDocument): string {
       parts.push(switchReason);
     }
     if (valueProp) {
-      parts.push(`Dengan ${valueProp}, saya yakin dapat memberikan kontribusi yang bermakna bagi tim.`);
+      parts.push(
+        `Dengan ${valueProp}, saya yakin dapat memberikan kontribusi yang bermakna bagi tim.`
+      );
     }
     return parts.join(" ");
   }
@@ -249,7 +270,9 @@ function generateMotivationParagraph(doc: CoverLetterDocument): string {
   if (whyCompany) {
     parts.push(`I am particularly drawn to ${company} because of ${whyCompany}.`);
   } else {
-    parts.push(`I admire ${company}'s work and would welcome the opportunity to contribute to your team.`);
+    parts.push(
+      `I admire ${company}'s work and would welcome the opportunity to contribute to your team.`
+    );
   }
   if (whyRole) {
     parts.push(`This position aligns directly with my focus on ${whyRole}.`);
@@ -258,13 +281,16 @@ function generateMotivationParagraph(doc: CoverLetterDocument): string {
     parts.push(switchReason);
   }
   if (valueProp) {
-    parts.push(`By bringing ${valueProp}, I aim to support your team's priorities from day one.`);
+    parts.push(
+      `By bringing ${valueProp}, I aim to support your team's priorities from day one.`
+    );
   }
   return parts.join(" ");
 }
 
 function generateClosingParagraph(doc: CoverLetterDocument): string {
-  const company = doc.job.companyName.trim() || (doc.language === "id" ? "tim Anda" : "your team");
+  const company =
+    doc.job.companyName.trim() || (doc.language === "id" ? "tim Anda" : "your team");
   if (doc.language === "id") {
     if (doc.tone === "concise") {
       return `Terima kasih atas waktu dan pertimbangan Bapak/Ibu. Saya siap mengikuti tahap wawancara untuk berdiskusi lebih lanjut.`;
@@ -425,8 +451,11 @@ export function generateApplicationEmail(
   doc: CoverLetterDocument,
   includeAttachmentNote: boolean
 ): { subject: string; body: string } {
-  const role = doc.job.targetJobTitle.trim() || (doc.language === "id" ? "[Posisi]" : "[Position]");
-  const name = doc.applicant.fullName.trim() || (doc.language === "id" ? "[Nama Anda]" : "[Your Name]");
+  const role =
+    doc.job.targetJobTitle.trim() || (doc.language === "id" ? "[Posisi]" : "[Position]");
+  const name =
+    doc.applicant.fullName.trim() ||
+    (doc.language === "id" ? "[Nama Anda]" : "[Your Name]");
   const bodySections = doc.sections
     .filter((s) => s.enabled && s.body.trim())
     .map((s) => s.body.trim());

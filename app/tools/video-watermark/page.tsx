@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-watermark");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-watermark" />
       <VideoStudioWorkspace initialMode="watermark" handoffTarget="video-watermark" />
       <ToolContext slug="video-watermark" />

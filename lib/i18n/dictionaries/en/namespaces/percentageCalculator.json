@@ -19,26 +19,10 @@
   "formulaLabel": "Formula",
   "hint": "Use a dot for decimals. Results update as you type and display up to 12 significant digits.",
   "fields": {
-    "of": [
-      "Percentage (%)",
-      "Number",
-      "Result"
-    ],
-    "ratio": [
-      "Part",
-      "Total",
-      "Percentage"
-    ],
-    "change": [
-      "Original value",
-      "New value",
-      "Percentage change"
-    ],
-    "discount": [
-      "Original price",
-      "Discount (%)",
-      "Price after discount"
-    ]
+    "of": ["Percentage (%)", "Number", "Result"],
+    "ratio": ["Part", "Total", "Percentage"],
+    "change": ["Original value", "New value", "Percentage change"],
+    "discount": ["Original price", "Discount (%)", "Price after discount"]
   },
   "modes": {
     "of": "Percentage of a number",

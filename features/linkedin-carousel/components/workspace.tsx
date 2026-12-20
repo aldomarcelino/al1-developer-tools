@@ -502,11 +502,13 @@ export function CarouselWorkspace() {
   useToolFile("linkedin-carousel-maker", (file, mode) => {
     if (mode === "backup") void importProject(file);
     else if (mode === "image") {
-      void importImage(file).then((image) => {
-        const draft = startProject(locale);
-        draft.slides[0] = { ...draft.slides[0], image };
-        open(draft, "design");
-      }).catch(() => showSnackbar(labels.fileError, "error"));
+      void importImage(file)
+        .then((image) => {
+          const draft = startProject(locale);
+          draft.slides[0] = { ...draft.slides[0], image };
+          open(draft, "design");
+        })
+        .catch(() => showSnackbar(labels.fileError, "error"));
     } else {
       setStagedFile(stageToolFile(file));
       setModal("paste");

@@ -148,8 +148,7 @@ export function HeicWorkspace() {
         try {
           const blob = await convertHeic(item.file, format, quality, abort.signal);
           if (abort.signal.aborted || !mounted.current) break;
-          if (bytes + blob.size > HEIC_MAX_RESULT_BYTES)
-            throw new Error(c.batchExceeds);
+          if (bytes + blob.size > HEIC_MAX_RESULT_BYTES) throw new Error(c.batchExceeds);
           bytes += blob.size;
           readyCount++;
           trackToolUsed("heic-to-jpg");
@@ -312,7 +311,10 @@ export function HeicWorkspace() {
               <section className={styles.panel} aria-label={c.settingsAria}>
                 <div className={styles.cardHeader}>
                   <span className={styles.cardTitleGroup}>
-                    <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+                    <span
+                      className={`${styles.partDot} ${styles.partDotSettings}`}
+                      aria-hidden="true"
+                    />
                     <h2>{c.settingsTitle}</h2>
                   </span>
                 </div>
@@ -371,7 +373,10 @@ export function HeicWorkspace() {
               <section className={styles.panel} aria-label={c.queueAria}>
                 <div className={styles.cardHeader}>
                   <span className={styles.cardTitleGroup}>
-                    <span className={`${styles.partDot} ${styles.partDotQueue}`} aria-hidden="true" />
+                    <span
+                      className={`${styles.partDot} ${styles.partDotQueue}`}
+                      aria-hidden="true"
+                    />
                     <h2>{c.queueTitle.replace("{n}", String(items.length))}</h2>
                   </span>
                   <ActionButton
@@ -462,7 +467,9 @@ export function HeicWorkspace() {
                             <ActionButton
                               variant="secondary"
                               size="sm"
-                              onClick={() => downloadBlob(item.result!.blob, item.result!.name)}
+                              onClick={() =>
+                                downloadBlob(item.result!.blob, item.result!.name)
+                              }
                             >
                               <Download size={14} />
                               {c.download}

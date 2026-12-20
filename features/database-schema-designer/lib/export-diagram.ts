@@ -107,8 +107,14 @@ export function generateSchemaSvg(
       tgt.columns.findIndex((c) => c.id === rel.targetColumnIds[0])
     );
     const rowH = project.displayMode === "compact" ? 26 : 30;
-    const sy = oy + src.y + (project.displayMode === "overview" ? 24 : 42 + srcIdx * rowH + rowH / 2);
-    const ty = oy + tgt.y + (project.displayMode === "overview" ? 24 : 42 + tgtIdx * rowH + rowH / 2);
+    const sy =
+      oy +
+      src.y +
+      (project.displayMode === "overview" ? 24 : 42 + srcIdx * rowH + rowH / 2);
+    const ty =
+      oy +
+      tgt.y +
+      (project.displayMode === "overview" ? 24 : 42 + tgtIdx * rowH + rowH / 2);
 
     const srcLeft = ox + src.x;
     const srcRight = srcLeft + TABLE_WIDTH;
@@ -164,7 +170,8 @@ export function generateSchemaSvg(
           `<text x="${x + 12}" y="${ry}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="${col.primaryKey ? "700" : "500"}" fill="${textCol}">${escapeXml(badge + col.name)}</text>`
         );
         if (project.displayMode === "detailed") {
-          const typeLabel = formatColumnTypeSql(col, project.dialect) + (col.nullable ? "?" : "");
+          const typeLabel =
+            formatColumnTypeSql(col, project.dialect) + (col.nullable ? "?" : "");
           svgParts.push(
             `<text x="${x + TABLE_WIDTH - 12}" y="${ry}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${mutedCol}">${escapeXml(typeLabel)}</text>`
           );
@@ -235,7 +242,9 @@ export function generateMarkdownDocs(project: SchemaProject): string {
     lines.push(`## ${table.schema ? `${table.schema}.` : ""}${table.name}`);
     if (table.description.trim()) lines.push("", table.description.trim());
     lines.push("");
-    lines.push("| Column | Type | Nullable | Key / Constraints | Default | Description |");
+    lines.push(
+      "| Column | Type | Nullable | Key / Constraints | Default | Description |"
+    );
     lines.push("| --- | --- | --- | --- | --- | --- |");
 
     for (const col of table.columns) {
@@ -259,7 +268,9 @@ export function generateMarkdownDocs(project: SchemaProject): string {
         const cols = idx.columnIds
           .map((id) => table.columns.find((c) => c.id === id)?.name)
           .filter(Boolean);
-        lines.push(`- \`${idx.name}\` (${cols.join(", ")})${idx.unique ? " [UNIQUE]" : ""}`);
+        lines.push(
+          `- \`${idx.name}\` (${cols.join(", ")})${idx.unique ? " [UNIQUE]" : ""}`
+        );
       }
     }
     lines.push("");

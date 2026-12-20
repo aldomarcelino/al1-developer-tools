@@ -6,7 +6,7 @@ import { I18nNamespaces } from "@/lib/i18n/scope";
 export const generateMetadata = localizedToolMetadata("percentage-calculator");
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["percentageCalculator","settings"]}>
+    <I18nNamespaces namespaces={["percentageCalculator", "settings"]}>
       <ToolStructuredData slug="percentage-calculator" />
       <PercentageWorkspace />
       <ToolContext slug="percentage-calculator" />

@@ -44,9 +44,11 @@ interface QaChrome {
     };
   };
   scripting: {
-    executeScript(options: { target: { tabId: number } } & (
-      { files: string[]; func?: never } | { func: () => void; files?: never }
-    )): Promise<unknown>;
+    executeScript(
+      options: { target: { tabId: number } } & (
+        { files: string[]; func?: never } | { func: () => void; files?: never }
+      )
+    ): Promise<unknown>;
   };
   debugger: {
     attach(target: { tabId: number }, version: string): Promise<void>;

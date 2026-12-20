@@ -13,10 +13,7 @@
   ],
   "tryExample": "Try example",
   "exampleLoaded": "Example loaded.",
-  "exampleItems": [
-    "Product photography",
-    "Image editing"
-  ],
+  "exampleItems": ["Product photography", "Image editing"],
   "examplePaymentReceipt": "Bank transfer - REF-001",
   "examplePaymentInvoice": "Bank transfer. Include the invoice number as the reference.",
   "pdfDownloaded": "PDF downloaded.",

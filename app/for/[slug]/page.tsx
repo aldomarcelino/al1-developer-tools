@@ -35,22 +35,46 @@ export default async function Page({ params }: Props) {
   if (audience.slug === "students") {
     const { locale } = await getRequestLocale();
     const home = await loadNamespace(locale, "home");
-    return <StudentToolkitPage audience={audience} locale={locale} audiences={home.audiences} />;
+    return (
+      <StudentToolkitPage
+        audience={audience}
+        locale={locale}
+        audiences={home.audiences}
+      />
+    );
   }
   if (audience.slug === "job-seekers") {
     const { locale } = await getRequestLocale();
     const home = await loadNamespace(locale, "home");
-    return <JobSeekersToolkitPage audience={audience} locale={locale} audiences={home.audiences} />;
+    return (
+      <JobSeekersToolkitPage
+        audience={audience}
+        locale={locale}
+        audiences={home.audiences}
+      />
+    );
   }
   if (audience.slug === "creators") {
     const { locale } = await getRequestLocale();
     const home = await loadNamespace(locale, "home");
-    return <CreatorsToolkitPage audience={audience} locale={locale} audiences={home.audiences} />;
+    return (
+      <CreatorsToolkitPage
+        audience={audience}
+        locale={locale}
+        audiences={home.audiences}
+      />
+    );
   }
   if (audience.slug === "developers") {
     const { locale } = await getRequestLocale();
     const home = await loadNamespace(locale, "home");
-    return <DevelopersToolkitPage audience={audience} locale={locale} audiences={home.audiences} />;
+    return (
+      <DevelopersToolkitPage
+        audience={audience}
+        locale={locale}
+        audiences={home.audiences}
+      />
+    );
   }
   return (
     <I18nNamespaces namespaces={["home"]}>

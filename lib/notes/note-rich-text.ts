@@ -204,8 +204,7 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
         };
       }
       if (type === "image") {
-        if (!attrs.src)
-          throw new Error("Image source is required.");
+        if (!attrs.src) throw new Error("Image source is required.");
         if (!isSafeImageSrc(attrs.src))
           throw new Error("Invalid or unsafe image source.");
         if (
@@ -224,7 +223,9 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
           attrs.width !== undefined &&
           attrs.width !== null &&
           (typeof attrs.width !== "string" ||
-            !/^(?:[1-9][0-9]?|100)%$|^(?:[5-9][0-9]|[1-9][0-9]{2,3})px$/.test(attrs.width.trim()))
+            !/^(?:[1-9][0-9]?|100)%$|^(?:[5-9][0-9]|[1-9][0-9]{2,3})px$/.test(
+              attrs.width.trim()
+            ))
         )
           throw new Error("Invalid image width.");
         if (
@@ -245,7 +246,8 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
           ...(typeof attrs.width === "string" && attrs.width.trim()
             ? { width: attrs.width.trim() }
             : {}),
-          ...(typeof attrs.alignment === "string" && ["left", "center", "right"].includes(attrs.alignment)
+          ...(typeof attrs.alignment === "string" &&
+          ["left", "center", "right"].includes(attrs.alignment)
             ? { alignment: attrs.alignment }
             : {}),
         };
@@ -253,7 +255,8 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
     }
     if (type === "heading" && !node.attrs) throw new Error("Heading level is required.");
     if (type === "taskItem" && !node.attrs) node.attrs = { checked: false };
-    if (type === "image" && !node.attrs?.src) throw new Error("Image source is required.");
+    if (type === "image" && !node.attrs?.src)
+      throw new Error("Image source is required.");
     if (n.content !== undefined) {
       if (
         ["text", "hardBreak", "horizontalRule", "image"].includes(type) ||

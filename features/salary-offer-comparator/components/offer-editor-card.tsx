@@ -81,13 +81,22 @@ export function OfferEditorCard({
       <div className={local.cardHeader}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
           <span className={local.offerBadge}>{letter}</span>
-          <strong style={{ fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <strong
+            style={{
+              fontSize: "14px",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {offer.companyName || `${copy.offerLabel} ${letter}`}
           </strong>
           {isBaseline && <span className={local.baselineTag}>{baselineLabel}</span>}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}>
+        <div
+          style={{ display: "flex", alignItems: "center", gap: "4px", flexWrap: "wrap" }}
+        >
           {!isBaseline && (
             <ActionButton
               type="button"
@@ -170,7 +179,9 @@ export function OfferEditorCard({
           min={0}
           label={`${copy.baseSalary} (${offer.currency})`}
           value={offer.baseSalary || ""}
-          onChange={(e) => patch({ baseSalary: Math.max(0, Number(e.target.value) || 0) })}
+          onChange={(e) =>
+            patch({ baseSalary: Math.max(0, Number(e.target.value) || 0) })
+          }
         />
         <CustomSelect
           variant="basic"
@@ -209,7 +220,8 @@ export function OfferEditorCard({
             const next = val as WorkArrangement;
             patch({
               workArrangement: next,
-              officeDaysPerWeek: next === "remote" ? 0 : next === "onsite" ? offer.workingDaysPerWeek : 3,
+              officeDaysPerWeek:
+                next === "remote" ? 0 : next === "onsite" ? offer.workingDaysPerWeek : 3,
             });
           }}
           options={[
@@ -230,7 +242,9 @@ export function OfferEditorCard({
           label={copy.officeDaysPerWeek}
           value={offer.officeDaysPerWeek}
           onChange={(e) =>
-            patch({ officeDaysPerWeek: Math.max(0, Math.min(7, Number(e.target.value) || 0)) })
+            patch({
+              officeDaysPerWeek: Math.max(0, Math.min(7, Number(e.target.value) || 0)),
+            })
           }
         />
       )}
@@ -244,7 +258,9 @@ export function OfferEditorCard({
           max={100}
           label={copy.workingHoursWeek}
           value={offer.workingHoursPerWeek}
-          onChange={(e) => patch({ workingHoursPerWeek: Math.max(0, Number(e.target.value) || 0) })}
+          onChange={(e) =>
+            patch({ workingHoursPerWeek: Math.max(0, Number(e.target.value) || 0) })
+          }
         />
         <TextField
           variant="basic"
@@ -254,7 +270,9 @@ export function OfferEditorCard({
           max={360}
           label={copy.commuteMinutesDay}
           value={offer.commuteMinutesPerDay}
-          onChange={(e) => patch({ commuteMinutesPerDay: Math.max(0, Number(e.target.value) || 0) })}
+          onChange={(e) =>
+            patch({ commuteMinutesPerDay: Math.max(0, Number(e.target.value) || 0) })
+          }
         />
       </div>
 
@@ -266,7 +284,9 @@ export function OfferEditorCard({
           min={0}
           label={copy.quickMonthlyExpenses}
           value={offer.quickMonthlyExpenses || ""}
-          onChange={(e) => patch({ quickMonthlyExpenses: Math.max(0, Number(e.target.value) || 0) })}
+          onChange={(e) =>
+            patch({ quickMonthlyExpenses: Math.max(0, Number(e.target.value) || 0) })
+          }
           disabled={offer.useDetailedExpenses}
         />
         <TextField
@@ -276,7 +296,9 @@ export function OfferEditorCard({
           min={0}
           label={copy.quickAnnualBonus}
           value={offer.quickAnnualBonus || ""}
-          onChange={(e) => patch({ quickAnnualBonus: Math.max(0, Number(e.target.value) || 0) })}
+          onChange={(e) =>
+            patch({ quickAnnualBonus: Math.max(0, Number(e.target.value) || 0) })
+          }
         />
       </div>
 
@@ -305,7 +327,12 @@ export function OfferEditorCard({
               label={`${copy.effectiveDeductionPct} (%)`}
               value={offer.effectiveDeductionPct || ""}
               onChange={(e) =>
-                patch({ effectiveDeductionPct: Math.max(0, Math.min(90, Number(e.target.value) || 0)) })
+                patch({
+                  effectiveDeductionPct: Math.max(
+                    0,
+                    Math.min(90, Number(e.target.value) || 0)
+                  ),
+                })
               }
             />
           ) : offer.taxMethod === "manual-deductions" ? (
@@ -385,7 +412,9 @@ export function OfferEditorCard({
               max={24}
               label={copy.paymentsPerYear}
               value={offer.paymentsPerYear}
-              onChange={(e) => patch({ paymentsPerYear: Math.max(1, Number(e.target.value) || 12) })}
+              onChange={(e) =>
+                patch({ paymentsPerYear: Math.max(1, Number(e.target.value) || 12) })
+              }
             />
             <TextField
               variant="basic"
@@ -396,42 +425,46 @@ export function OfferEditorCard({
           </div>
 
           {/* BPJS & Other Manual Deductions */}
-          {offer.salaryGrossNet === "gross" && offer.taxMethod === "manual-deductions" && (
-            <div className={local.fieldGrid}>
-              <TextField
-                variant="basic"
-                mono
-                type="number"
-                min={0}
-                label={copy.bpjsKesehatanMonthly}
-                value={offer.manualDeductions.bpjsKesehatanMonthly || ""}
-                onChange={(e) =>
-                  patch({
-                    manualDeductions: {
-                      ...offer.manualDeductions,
-                      bpjsKesehatanMonthly: Math.max(0, Number(e.target.value) || 0),
-                    },
-                  })
-                }
-              />
-              <TextField
-                variant="basic"
-                mono
-                type="number"
-                min={0}
-                label={copy.bpjsKetenagakerjaanMonthly}
-                value={offer.manualDeductions.bpjsKetenagakerjaanMonthly || ""}
-                onChange={(e) =>
-                  patch({
-                    manualDeductions: {
-                      ...offer.manualDeductions,
-                      bpjsKetenagakerjaanMonthly: Math.max(0, Number(e.target.value) || 0),
-                    },
-                  })
-                }
-              />
-            </div>
-          )}
+          {offer.salaryGrossNet === "gross" &&
+            offer.taxMethod === "manual-deductions" && (
+              <div className={local.fieldGrid}>
+                <TextField
+                  variant="basic"
+                  mono
+                  type="number"
+                  min={0}
+                  label={copy.bpjsKesehatanMonthly}
+                  value={offer.manualDeductions.bpjsKesehatanMonthly || ""}
+                  onChange={(e) =>
+                    patch({
+                      manualDeductions: {
+                        ...offer.manualDeductions,
+                        bpjsKesehatanMonthly: Math.max(0, Number(e.target.value) || 0),
+                      },
+                    })
+                  }
+                />
+                <TextField
+                  variant="basic"
+                  mono
+                  type="number"
+                  min={0}
+                  label={copy.bpjsKetenagakerjaanMonthly}
+                  value={offer.manualDeductions.bpjsKetenagakerjaanMonthly || ""}
+                  onChange={(e) =>
+                    patch({
+                      manualDeductions: {
+                        ...offer.manualDeductions,
+                        bpjsKetenagakerjaanMonthly: Math.max(
+                          0,
+                          Number(e.target.value) || 0
+                        ),
+                      },
+                    })
+                  }
+                />
+              </div>
+            )}
 
           {/* Working Calendar & Unpaid Overtime */}
           <div className={local.fieldGrid}>
@@ -443,7 +476,9 @@ export function OfferEditorCard({
               max={60}
               label={copy.paidLeaveDays}
               value={offer.annualPaidLeaveDays}
-              onChange={(e) => patch({ annualPaidLeaveDays: Math.max(0, Number(e.target.value) || 0) })}
+              onChange={(e) =>
+                patch({ annualPaidLeaveDays: Math.max(0, Number(e.target.value) || 0) })
+              }
             />
             <TextField
               variant="basic"
@@ -453,7 +488,9 @@ export function OfferEditorCard({
               max={40}
               label={copy.publicHolidays}
               value={offer.publicHolidaysPerYear}
-              onChange={(e) => patch({ publicHolidaysPerYear: Math.max(0, Number(e.target.value) || 0) })}
+              onChange={(e) =>
+                patch({ publicHolidaysPerYear: Math.max(0, Number(e.target.value) || 0) })
+              }
             />
             <TextField
               variant="basic"
@@ -464,7 +501,9 @@ export function OfferEditorCard({
               label={copy.unpaidOvertimeWeek}
               value={offer.expectedUnpaidOvertimeWeekly}
               onChange={(e) =>
-                patch({ expectedUnpaidOvertimeWeekly: Math.max(0, Number(e.target.value) || 0) })
+                patch({
+                  expectedUnpaidOvertimeWeekly: Math.max(0, Number(e.target.value) || 0),
+                })
               }
             />
             <TextField
@@ -487,7 +526,14 @@ export function OfferEditorCard({
 
           {/* Additional Compensation Items */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+              }}
+            >
               <strong style={{ fontSize: "12px" }}>{copy.additionalCompTitle}</strong>
               <ActionButton
                 type="button"
@@ -535,7 +581,10 @@ export function OfferEditorCard({
                   value={item.amount || ""}
                   onChange={(e) => {
                     const next = [...offer.additionalComp];
-                    next[idx] = { ...item, amount: Math.max(0, Number(e.target.value) || 0) };
+                    next[idx] = {
+                      ...item,
+                      amount: Math.max(0, Number(e.target.value) || 0),
+                    };
                     patch({ additionalComp: next });
                   }}
                 />
@@ -545,7 +594,10 @@ export function OfferEditorCard({
                   value={item.frequency}
                   onChange={(val) => {
                     const next = [...offer.additionalComp];
-                    next[idx] = { ...item, frequency: val as "monthly" | "annual" | "one-time" };
+                    next[idx] = {
+                      ...item,
+                      frequency: val as "monthly" | "annual" | "one-time",
+                    };
                     patch({ additionalComp: next });
                   }}
                   options={[
@@ -573,7 +625,15 @@ export function OfferEditorCard({
 
           {/* Detailed Recurring Expenses */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "8px",
+              }}
+            >
               <label className={local.checkLabel}>
                 <Checkbox
                   checked={offer.useDetailedExpenses}
@@ -629,7 +689,10 @@ export function OfferEditorCard({
                     value={exp.amount || ""}
                     onChange={(e) => {
                       const next = [...offer.detailedExpenses];
-                      next[idx] = { ...exp, amount: Math.max(0, Number(e.target.value) || 0) };
+                      next[idx] = {
+                        ...exp,
+                        amount: Math.max(0, Number(e.target.value) || 0),
+                      };
                       patch({ detailedExpenses: next });
                     }}
                   />
@@ -656,7 +719,9 @@ export function OfferEditorCard({
                     variant="danger"
                     onClick={() =>
                       patch({
-                        detailedExpenses: offer.detailedExpenses.filter((_, i) => i !== idx),
+                        detailedExpenses: offer.detailedExpenses.filter(
+                          (_, i) => i !== idx
+                        ),
                       })
                     }
                     aria-label={copy.removeOffer}
@@ -669,7 +734,14 @@ export function OfferEditorCard({
 
           {/* One-Time Switching Costs */}
           <div style={{ display: "grid", gap: "8px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+              }}
+            >
               <strong style={{ fontSize: "12px" }}>{copy.switchingCostsTitle}</strong>
               <ActionButton
                 type="button"
@@ -679,7 +751,12 @@ export function OfferEditorCard({
                   patch({
                     oneTimeSwitchingCosts: [
                       ...offer.oneTimeSwitchingCosts,
-                      { id: `sw-${Date.now()}`, label: copy.relocationLabel, amount: 0, reimbursement: 0 },
+                      {
+                        id: `sw-${Date.now()}`,
+                        label: copy.relocationLabel,
+                        amount: 0,
+                        reimbursement: 0,
+                      },
                     ],
                   })
                 }
@@ -710,7 +787,10 @@ export function OfferEditorCard({
                   value={cost.amount || ""}
                   onChange={(e) => {
                     const next = [...offer.oneTimeSwitchingCosts];
-                    next[idx] = { ...cost, amount: Math.max(0, Number(e.target.value) || 0) };
+                    next[idx] = {
+                      ...cost,
+                      amount: Math.max(0, Number(e.target.value) || 0),
+                    };
                     patch({ oneTimeSwitchingCosts: next });
                   }}
                 />
@@ -724,7 +804,10 @@ export function OfferEditorCard({
                   value={cost.reimbursement || ""}
                   onChange={(e) => {
                     const next = [...offer.oneTimeSwitchingCosts];
-                    next[idx] = { ...cost, reimbursement: Math.max(0, Number(e.target.value) || 0) };
+                    next[idx] = {
+                      ...cost,
+                      reimbursement: Math.max(0, Number(e.target.value) || 0),
+                    };
                     patch({ oneTimeSwitchingCosts: next });
                   }}
                 />
@@ -734,7 +817,9 @@ export function OfferEditorCard({
                   variant="danger"
                   onClick={() =>
                     patch({
-                      oneTimeSwitchingCosts: offer.oneTimeSwitchingCosts.filter((_, i) => i !== idx),
+                      oneTimeSwitchingCosts: offer.oneTimeSwitchingCosts.filter(
+                        (_, i) => i !== idx
+                      ),
                     })
                   }
                   aria-label={copy.removeOffer}

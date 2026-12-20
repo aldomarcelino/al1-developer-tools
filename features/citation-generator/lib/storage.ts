@@ -53,13 +53,15 @@ export async function loadCitationStore(): Promise<CitationStoreState> {
   try {
     if ("indexedDB" in window) {
       const db = await openDb();
-      const result = await new Promise<CitationStoreState | undefined>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.get(STORE_KEY);
-        req.onsuccess = () => resolve(req.result as CitationStoreState | undefined);
-        req.onerror = () => reject(req.error);
-      });
+      const result = await new Promise<CitationStoreState | undefined>(
+        (resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(STORE_KEY);
+          req.onsuccess = () => resolve(req.result as CitationStoreState | undefined);
+          req.onerror = () => reject(req.error);
+        }
+      );
       db.close();
       if (result && Array.isArray(result.projects) && result.projects.length > 0) {
         return result;

@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-merger");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-merger" />
       <VideoStudioWorkspace initialMode="merge" handoffTarget="video-merger" />
       <ToolContext slug="video-merger" />

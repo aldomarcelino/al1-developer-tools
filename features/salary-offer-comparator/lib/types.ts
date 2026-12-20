@@ -4,12 +4,7 @@ export type ComparisonMode = "current-vs-new" | "multi-offer";
 export type InputDepthMode = "quick" | "advanced";
 
 export type EmploymentType =
-  | "permanent"
-  | "contract"
-  | "freelance"
-  | "contractor"
-  | "internship"
-  | "other";
+  "permanent" | "contract" | "freelance" | "contractor" | "internship" | "other";
 
 export type WorkArrangement = "remote" | "hybrid" | "onsite";
 export type SalaryPeriod = "hourly" | "daily" | "weekly" | "monthly" | "annual";
@@ -34,11 +29,7 @@ export interface EquityGrant {
 }
 
 export type ExpenseFrequency =
-  | "per-office-day"
-  | "per-working-day"
-  | "weekly"
-  | "monthly"
-  | "annual";
+  "per-office-day" | "per-working-day" | "weekly" | "monthly" | "annual";
 
 export interface WorkExpenseItem {
   id: string;

@@ -39,7 +39,8 @@ export const indonesianCategories: Record<
   career: {
     filterLabel: "Karier",
     title: "Alat untuk karier",
-    description: "Buat CV untuk lamaran kerja atau magang, lalu unduh sebagai Word atau cetak.",
+    description:
+      "Buat CV untuk lamaran kerja atau magang, lalu unduh sebagai Word atau cetak.",
   },
   files: {
     filterLabel: "File",

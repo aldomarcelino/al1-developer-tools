@@ -8,12 +8,7 @@ import {
 } from "./color-math.ts";
 
 export type ExtractionMode =
-  | "balanced"
-  | "dominant"
-  | "vibrant"
-  | "muted"
-  | "light"
-  | "dark";
+  "balanced" | "dominant" | "vibrant" | "muted" | "light" | "dark";
 
 export type SamplingSize = 1 | 3 | 5;
 
@@ -119,7 +114,12 @@ interface ColorBucket {
   sampleY: number;
 }
 
-function computeModeWeight(lab: Oklab, chroma: number, areaWeight: number, mode: ExtractionMode): number {
+function computeModeWeight(
+  lab: Oklab,
+  chroma: number,
+  areaWeight: number,
+  mode: ExtractionMode
+): number {
   switch (mode) {
     case "dominant":
       return areaWeight;
@@ -138,11 +138,7 @@ function computeModeWeight(lab: Oklab, chroma: number, areaWeight: number, mode:
   }
 }
 
-function scoreCluster(
-  centroid: Oklab,
-  areaWeight: number,
-  mode: ExtractionMode
-): number {
+function scoreCluster(centroid: Oklab, areaWeight: number, mode: ExtractionMode): number {
   const chroma = Math.hypot(centroid.a, centroid.b);
   switch (mode) {
     case "dominant":
@@ -272,7 +268,7 @@ export function extractPalette(
 
   const buckets = Array.from(activeMap.values()).sort((a, b) => {
     if (b.modeWeight !== a.modeWeight) return b.modeWeight - a.modeWeight;
-    return (a.r << 16 | a.g << 8 | a.b) - (b.r << 16 | b.g << 8 | b.b);
+    return ((a.r << 16) | (a.g << 8) | a.b) - ((b.r << 16) | (b.g << 8) | b.b);
   });
 
   // If image has fewer unique buckets than requested count, return them directly

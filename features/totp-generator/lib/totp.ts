@@ -65,7 +65,10 @@ export function parseOtpAuthUri(uri: string): Partial<TotpParams> | null {
     const algorithm: TotpParams["algorithm"] =
       algoRaw === "SHA256" ? "SHA-256" : algoRaw === "SHA512" ? "SHA-512" : "SHA-1";
     const digits = url.searchParams.get("digits") === "8" ? 8 : 6;
-    const period = Math.max(10, Math.min(120, Number(url.searchParams.get("period")) || 30));
+    const period = Math.max(
+      10,
+      Math.min(120, Number(url.searchParams.get("period")) || 30)
+    );
 
     return {
       secret,
@@ -114,7 +117,9 @@ async function computeHotp(
   view.setUint32(0, Math.floor(counter / 0x100000000), false);
   view.setUint32(4, counter >>> 0, false);
 
-  const sig = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", cryptoKey, counterBuf));
+  const sig = new Uint8Array(
+    await globalThis.crypto.subtle.sign("HMAC", cryptoKey, counterBuf)
+  );
   const offset = sig[sig.length - 1] & 0x0f;
   const binary =
     ((sig[offset] & 0x7f) << 24) |

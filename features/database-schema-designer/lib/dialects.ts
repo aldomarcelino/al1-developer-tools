@@ -1,4 +1,9 @@
-import type { ColumnDef, DatabaseDialect, ReferentialAction, SchemaProject } from "./types.ts";
+import type {
+  ColumnDef,
+  DatabaseDialect,
+  ReferentialAction,
+  SchemaProject,
+} from "./types.ts";
 
 export interface DialectSpec {
   id: DatabaseDialect;
@@ -59,7 +64,13 @@ export const DIALECTS: Record<DatabaseDialect, DialectSpec> = {
     ],
     supportsSchemas: true,
     supportsCheckConstraints: true,
-    supportedReferentialActions: ["CASCADE", "SET NULL", "SET DEFAULT", "RESTRICT", "NO ACTION"],
+    supportedReferentialActions: [
+      "CASCADE",
+      "SET NULL",
+      "SET DEFAULT",
+      "RESTRICT",
+      "NO ACTION",
+    ],
     autoIncrementKeyword: "GENERATED ALWAYS AS IDENTITY",
     defaultNowExpression: "now()",
     defaultUuidExpression: "gen_random_uuid()",
@@ -123,7 +134,13 @@ export const DIALECTS: Record<DatabaseDialect, DialectSpec> = {
     allTypes: ["integer", "text", "real", "blob", "numeric", "boolean", "datetime"],
     supportsSchemas: false,
     supportsCheckConstraints: true,
-    supportedReferentialActions: ["CASCADE", "SET NULL", "SET DEFAULT", "RESTRICT", "NO ACTION"],
+    supportedReferentialActions: [
+      "CASCADE",
+      "SET NULL",
+      "SET DEFAULT",
+      "RESTRICT",
+      "NO ACTION",
+    ],
     autoIncrementKeyword: "AUTOINCREMENT",
     defaultNowExpression: "CURRENT_TIMESTAMP",
     defaultUuidExpression: "",
@@ -183,10 +200,17 @@ export function quoteIdentifier(name: string, dialect: DatabaseDialect): string 
 }
 
 export function normalizeBaseType(type: string): string {
-  return type.trim().toLowerCase().replace(/\(.*\)$/, "").trim();
+  return type
+    .trim()
+    .toLowerCase()
+    .replace(/\(.*\)$/, "")
+    .trim();
 }
 
-export function isTypeSupportedInDialect(type: string, dialect: DatabaseDialect): boolean {
+export function isTypeSupportedInDialect(
+  type: string,
+  dialect: DatabaseDialect
+): boolean {
   const clean = type.trim().toLowerCase();
   if (!clean) return false;
   const base = normalizeBaseType(clean);
@@ -199,7 +223,12 @@ export function formatColumnTypeSql(col: ColumnDef, dialect: DatabaseDialect): s
   if (!base) return dialect === "sqlite" ? "text" : "varchar(255)";
   const lower = base.toLowerCase();
 
-  if (lower === "varchar" || lower === "nvarchar" || lower === "char" || lower === "nchar") {
+  if (
+    lower === "varchar" ||
+    lower === "nvarchar" ||
+    lower === "char" ||
+    lower === "nchar"
+  ) {
     const len = col.length && col.length > 0 ? col.length : 255;
     return `${base}(${len})`;
   }
@@ -222,7 +251,9 @@ export function checkDialectCompatibility(
 
   for (const table of project.tables) {
     if (table.schema && !spec.supportsSchemas) {
-      warnings.push(`Table "${table.name}" uses schema "${table.schema}", which ${spec.label} ignores.`);
+      warnings.push(
+        `Table "${table.name}" uses schema "${table.schema}", which ${spec.label} ignores.`
+      );
     }
     for (const col of table.columns) {
       if (!isTypeSupportedInDialect(col.type, targetDialect)) {
@@ -230,7 +261,11 @@ export function checkDialectCompatibility(
           `Column "${table.name}.${col.name}" has type "${col.type}", which is not native in ${spec.label}.`
         );
       }
-      if (col.autoIncrement && targetDialect === "sqlite" && normalizeBaseType(col.type) !== "integer") {
+      if (
+        col.autoIncrement &&
+        targetDialect === "sqlite" &&
+        normalizeBaseType(col.type) !== "integer"
+      ) {
         warnings.push(
           `SQLite AUTOINCREMENT on "${table.name}.${col.name}" requires INTEGER PRIMARY KEY.`
         );

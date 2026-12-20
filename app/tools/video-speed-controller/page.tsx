@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-speed-controller");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-speed-controller" />
       <VideoStudioWorkspace initialMode="speed" handoffTarget="video-speed-controller" />
       <ToolContext slug="video-speed-controller" />

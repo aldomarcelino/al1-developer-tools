@@ -1,4 +1,96 @@
 {
+  "paletteRecommendation": {
+    "title": "Palet Warna",
+    "collection": "Editor palet",
+    "mode": "Mode editor palet",
+    "manual": "Manual",
+    "makeGrayscale": "Buat palet hitam putih",
+    "automatic": "Otomatis",
+    "mood": "Suasana",
+    "generate": "Palet berikutnya",
+    "matchPrimary": "Padukan warna utama",
+    "invalid": "Gunakan HEX, RGB, atau HSL.",
+    "roles": {
+      "primary": {
+        "name": "Utama"
+      },
+      "accent": {
+        "name": "Aksen"
+      },
+      "background": {
+        "name": "Latar"
+      },
+      "surface": {
+        "name": "Permukaan"
+      },
+      "text": {
+        "name": "Teks"
+      },
+      "border": {
+        "name": "Garis"
+      }
+    },
+    "chooseColor": "Pilih warna {role}",
+    "lockColor": "Kunci warna {role}",
+    "copyColor": "Salin warna {role}",
+    "format": "Format warna",
+    "copyPalette": "Salin palet",
+    "copyCss": "Salin CSS",
+    "copied": "Disalin ke papan klip.",
+    "copyFailed": "Gagal menyalin. Pilih dan salin kode warna secara manual.",
+    "previewType": "Jenis pratinjau",
+    "previewWebsite": "Landing page",
+    "previewDashboard": "Dashboard",
+    "website": {
+      "title": "Rancang dengan warna.",
+      "description": "Tentukan warna untuk tombol, latar, kartu, dan teks. Lihat hasilnya langsung, cek keterbacaan, lalu salin CSS untuk website atau aplikasi kamu.",
+      "tryPresets": "Jelajahi {count} palet",
+      "editManual": "Edit manual",
+      "swatchHint": "Pilih warna untuk mengedit.",
+      "contrastTitle": "Cek keterbacaan",
+      "contrastDescription": "Periksa kontras teks pada latar, kartu, tombol, dan label sambil mengedit palet.",
+      "showContrast": "Lihat kontras",
+      "exportTitle": "Pakai di proyekmu",
+      "exportDescription": "Pakai variabel CSS langsung di website atau aplikasi."
+    },
+    "dashboard": {
+      "title": "Dashboard palet",
+      "summary": "Cek keterbacaan dan kelola warna dalam sistemmu.",
+      "roles": "Peran warna",
+      "locked": "Warna terkunci",
+      "passing": "Pasangan teks lolos",
+      "presets": "Coba palet lain",
+      "chartTitle": "Kontras per pasangan warna",
+      "chartTarget": "Batas AA · 4,5:1"
+    },
+    "contrastTitle": "Kontras teks",
+    "textOnBackground": "Teks / Latar",
+    "textOnSurface": "Teks / Permukaan",
+    "textOnPrimary": "Label / Utama",
+    "textOnAccent": "Label / Aksen",
+    "contrastPass": "Lolos",
+    "contrastFail": "Kontras rendah",
+    "contrastSummary": "{pass} dari {total} lolos",
+    "contrastStandard": "WCAG AA · 4,5:1 untuk teks biasa",
+    "contrastHelp": "Label tombol dan lencana memakai hitam atau putih, sesuai warna mana yang memberi kontras lebih baik.",
+    "checkContrast": "Periksa detail kontras",
+    "editShort": "Edit",
+    "closeShort": "Tutup",
+    "openEditor": "Edit palet",
+    "minimizeEditor": "Minimalkan editor",
+    "moods": {
+      "calm": "Tenang",
+      "vibrant": "Cerah",
+      "earthy": "Alami",
+      "dark": "Gelap"
+    },
+    "currentPalette": "Palet kamu",
+    "editRole": "Edit warna {role}",
+    "previousPalette": "Palet sebelumnya",
+    "presetCount": "{count} palet",
+    "presetPosition": "Palet {current} dari {total}",
+    "exportTitle": "Ekspor palet"
+  },
   "toolTitle": "Alat Warna",
   "invalid": "Warna tidak valid.",
   "copyFailed": "Gagal menyalin. Blok nilai untuk menyalinnya secara manual.",

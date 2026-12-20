@@ -379,7 +379,10 @@ export function useMascotMovement({
     !hidden && !paused && !reducedMotion && isPageVisible && isVisibleOnScreen;
 
   useEffect(() => {
-    if (hidden) return;
+    if (hidden) {
+      syncAllFrames();
+      return;
+    }
 
     if (paused || reducedMotion) {
       const engine = getEngine();
@@ -388,6 +391,10 @@ export function useMascotMovement({
         for (const actor of engine.getActors()) {
           actor.animation = "idle";
           actor.activity = defaultActivityFor(actor.characterId);
+          if (actor.role === "icon-robot") {
+            actor.parkourStep = 0;
+            actor.jump = null;
+          }
           actor.blinkActiveMs = 0;
           actor.vx = 0;
           actor.scaleX = 1;

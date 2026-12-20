@@ -103,8 +103,10 @@ export function analyzeAtsCompatibility(
         confidence: "high",
         title: "Clean, selectable text extracted",
         titleId: "Teks terbaca dengan jelas",
-        explanation: "The document contains machine-readable text without encoding corruption.",
-        explanationId: "Dokumen memiliki teks yang dapat dibaca mesin tanpa kerusakan karakter.",
+        explanation:
+          "The document contains machine-readable text without encoding corruption.",
+        explanationId:
+          "Dokumen memiliki teks yang dapat dibaca mesin tanpa kerusakan karakter.",
         evidence: `${extracted.wordCount} words across ${parsed.pageCount} page(s).`,
         recommendation: "Keep exporting text-based files when applying.",
         recommendationId: "Pertahankan ekspor file berbasis teks saat melamar.",
@@ -149,7 +151,10 @@ export function analyzeAtsCompatibility(
     if (!kinds.has("skills")) missingCore.push("Skills / Keahlian");
     if (
       !kinds.has("experience") &&
-      !(extracted.isLikelyEarlyCareer && (kinds.has("projects") || kinds.has("organizations")))
+      !(
+        extracted.isLikelyEarlyCareer &&
+        (kinds.has("projects") || kinds.has("organizations"))
+      )
     ) {
       missingCore.push("Experience / Pengalaman (or Projects)");
     }
@@ -208,11 +213,12 @@ export function analyzeAtsCompatibility(
         titleId: "Bagian CV standar terdeteksi dengan baik",
         explanation:
           "Core sections were recognized cleanly, adapted for your career stage.",
-        explanationId:
-          "Bagian utama CV terdeteksi dengan baik sesuai tahap karier Anda.",
+        explanationId: "Bagian utama CV terdeteksi dengan baik sesuai tahap karier Anda.",
         evidence: `Detected sections: ${extracted.sections.map((s) => s.heading).join(", ")}.`,
-        recommendation: "Keep section headings on their own lines without decorative icons.",
-        recommendationId: "Pertahankan judul bagian pada baris tersendiri tanpa ikon dekoratif.",
+        recommendation:
+          "Keep section headings on their own lines without decorative icons.",
+        recommendationId:
+          "Pertahankan judul bagian pada baris tersendiri tanpa ikon dekoratif.",
       });
     }
 
@@ -240,8 +246,10 @@ export function analyzeAtsCompatibility(
         explanationId:
           "Beberapa judul mengarah ke kategori yang sama sehingga item terkait bisa terpisah.",
         evidence: `Repeated section types: ${duplicates.join(", ")}.`,
-        recommendation: "Consolidate entries under a single clear heading where possible.",
-        recommendationId: "Gabungkan entri di bawah satu judul yang jelas jika memungkinkan.",
+        recommendation:
+          "Consolidate entries under a single clear heading where possible.",
+        recommendationId:
+          "Gabungkan entri di bawah satu judul yang jelas jika memungkinkan.",
       });
     }
   }
@@ -311,8 +319,10 @@ export function analyzeAtsCompatibility(
         explanationId:
           "Sebagian ATS melewatkan header dan footer dokumen. Hindari menaruh email atau nomor telepon hanya di sana.",
         evidence: "Non-empty header/footer XML parts found in DOCX.",
-        recommendation: "Keep essential contact details in the main body at the top of page 1.",
-        recommendationId: "Simpan detail kontak utama di badan utama bagian atas halaman pertama.",
+        recommendation:
+          "Keep essential contact details in the main body at the top of page 1.",
+        recommendationId:
+          "Simpan detail kontak utama di badan utama bagian atas halaman pertama.",
       });
     }
 
@@ -332,8 +342,10 @@ export function analyzeAtsCompatibility(
         explanationId:
           "Terlalu banyak simbol bintang atau ikon geometris dapat berubah menjadi karakter acak di tampilan teks ATS.",
         evidence: "6+ decorative Unicode symbols found in resume text.",
-        recommendation: "Use standard round bullets (-) or plain dashes instead of decorative icons.",
-        recommendationId: "Gunakan bullet standar (-) atau tanda hubung biasa sebagai pengganti ikon dekoratif.",
+        recommendation:
+          "Use standard round bullets (-) or plain dashes instead of decorative icons.",
+        recommendationId:
+          "Gunakan bullet standar (-) atau tanda hubung biasa sebagai pengganti ikon dekoratif.",
       });
     }
 
@@ -354,7 +366,8 @@ export function analyzeAtsCompatibility(
           "CV yang terlalu panjang dapat mengencerkan kepadatan kata kunci dan menyulitkan pemindaian cepat.",
         evidence: `${parsed.pageCount} pages, ${extracted.wordCount} words.`,
         recommendation: "Aim for 1-2 concise pages focused on relevant experience.",
-        recommendationId: "Usahakan 1-2 halaman ringkas yang berfokus pada pengalaman relevan.",
+        recommendationId:
+          "Usahakan 1-2 halaman ringkas yang berfokus pada pengalaman relevan.",
       });
     }
 
@@ -459,8 +472,10 @@ export function analyzeAtsCompatibility(
         explanationId:
           "ATS membaca tanggal untuk menghitung durasi pengalaman dan urutan kronologis.",
         evidence: "0 standard date ranges detected.",
-        recommendation: "Use consistent date formats like 'Jan 2023 - Present' or '2021 - 2025'.",
-        recommendationId: "Gunakan format tanggal yang konsisten seperti 'Jan 2023 - Sekarang' atau '2021 - 2025'.",
+        recommendation:
+          "Use consistent date formats like 'Jan 2023 - Present' or '2021 - 2025'.",
+        recommendationId:
+          "Gunakan format tanggal yang konsisten seperti 'Jan 2023 - Sekarang' atau '2021 - 2025'.",
       });
     } else {
       const id = "con_dates_ok";
@@ -574,8 +589,25 @@ export function analyzeAtsCompatibility(
 }
 
 const STOP_WORDS = new Set([
-  "the", "and", "for", "with", "that", "this", "from", "your", "have", "will",
-  "yang", "dan", "untuk", "dengan", "dari", "pada", "dalam", "atau", "adalah",
+  "the",
+  "and",
+  "for",
+  "with",
+  "that",
+  "this",
+  "from",
+  "your",
+  "have",
+  "will",
+  "yang",
+  "dan",
+  "untuk",
+  "dengan",
+  "dari",
+  "pada",
+  "dalam",
+  "atau",
+  "adalah",
 ]);
 
 export function analyzeResumeQuality(

@@ -9,13 +9,7 @@ import {
 import type { ExtractedSwatch } from "./palette-extractor.ts";
 
 export type CopyFormatId =
-  | "hex"
-  | "rgb"
-  | "hsl"
-  | "css"
-  | "gradient"
-  | "json"
-  | "tailwind";
+  "hex" | "rgb" | "hsl" | "css" | "gradient" | "json" | "tailwind";
 
 export type SortCriteria = "dominance" | "hue" | "brightness" | "saturation";
 
@@ -109,7 +103,10 @@ export function generatePaletteSvg(
   const count = Math.max(1, swatches.length);
   const pad = 28;
   const gap = 12;
-  const swatchWidth = Math.max(96, Math.min(148, Math.floor((880 - pad * 2 - gap * (count - 1)) / count)));
+  const swatchWidth = Math.max(
+    96,
+    Math.min(148, Math.floor((880 - pad * 2 - gap * (count - 1)) / count))
+  );
   const totalWidth = Math.max(480, pad * 2 + count * swatchWidth + (count - 1) * gap);
   const hasImage = Boolean(options.imageDataUrl);
   const imgHeight = hasImage ? 220 : 0;
@@ -170,7 +167,10 @@ export async function renderPalettePngBlob(
   const scale = 2;
   const pad = 32;
   const gap = 14;
-  const swatchWidth = Math.max(108, Math.min(160, Math.floor((960 - pad * 2 - gap * (count - 1)) / count)));
+  const swatchWidth = Math.max(
+    108,
+    Math.min(160, Math.floor((960 - pad * 2 - gap * (count - 1)) / count))
+  );
   const width = Math.max(520, pad * 2 + count * swatchWidth + (count - 1) * gap);
   const hasImage = Boolean(options.sourceCanvas);
   const imgHeight = hasImage ? 240 : 0;

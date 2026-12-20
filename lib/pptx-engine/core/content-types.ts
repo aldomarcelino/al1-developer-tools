@@ -48,10 +48,7 @@ export function parseContentTypes(entries: PptxEntryMap): ContentTypesModel {
   return { defaults, overrides };
 }
 
-export function writeContentTypes(
-  entries: PptxEntryMap,
-  model: ContentTypesModel
-): void {
+export function writeContentTypes(entries: PptxEntryMap, model: ContentTypesModel): void {
   const children: OrderedXmlNode[] = [];
 
   const sortedDefaults = [...model.defaults.entries()].sort((a, b) =>
@@ -77,11 +74,7 @@ export function writeContentTypes(
   }
 
   const root: OrderedXmlNode = { Types: children };
-  setAttr(
-    root,
-    "xmlns",
-    "http://schemas.openxmlformats.org/package/2006/content-types"
-  );
+  setAttr(root, "xmlns", "http://schemas.openxmlformats.org/package/2006/content-types");
 
   entries.set("[Content_Types].xml", encodeXmlString(buildXmlOrdered([root])));
 }

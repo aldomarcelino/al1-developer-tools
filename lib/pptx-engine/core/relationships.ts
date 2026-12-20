@@ -89,7 +89,10 @@ export function resolveOoxmlTarget(
 /**
  * Computes a relative OOXML target path from `fromPartPath` to `toPartPath`.
  */
-export function makeRelativeOoxmlTarget(fromPartPath: string, toPartPath: string): string {
+export function makeRelativeOoxmlTarget(
+  fromPartPath: string,
+  toPartPath: string
+): string {
   const fromParts = fromPartPath.includes("/")
     ? fromPartPath.slice(0, fromPartPath.lastIndexOf("/")).split("/").filter(Boolean)
     : [];
@@ -141,16 +144,15 @@ export function buildRelsXml(rels: OoxmlRelationship[]): string {
   });
 
   const root: OrderedXmlNode = { Relationships: relNodes };
-  setAttr(
-    root,
-    "xmlns",
-    "http://schemas.openxmlformats.org/package/2006/relationships"
-  );
+  setAttr(root, "xmlns", "http://schemas.openxmlformats.org/package/2006/relationships");
 
   return buildXmlOrdered([root]);
 }
 
-export function readPartRels(entries: PptxEntryMap, partPath: string): OoxmlRelationship[] {
+export function readPartRels(
+  entries: PptxEntryMap,
+  partPath: string
+): OoxmlRelationship[] {
   const relsPath = getRelsPathForPart(partPath);
   const bytes = entries.get(relsPath);
   if (!bytes) return [];

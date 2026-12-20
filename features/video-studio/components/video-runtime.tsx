@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import type { FFmpeg } from "@ffmpeg/ffmpeg";
-import type { VideoRuntimeRequest, VideoRuntimeResponse } from "../lib/media-engine/protocol";
+import type {
+  VideoRuntimeRequest,
+  VideoRuntimeResponse,
+} from "../lib/media-engine/protocol";
 
 async function loadConcatenatedWasmBlobUrl(): Promise<string> {
   const [part0Res, part1Res] = await Promise.all([
@@ -12,7 +15,10 @@ async function loadConcatenatedWasmBlobUrl(): Promise<string> {
   if (!part0Res.ok || !part1Res.ok) {
     throw new Error("Could not load local FFmpeg WebAssembly binary.");
   }
-  const [buf0, buf1] = await Promise.all([part0Res.arrayBuffer(), part1Res.arrayBuffer()]);
+  const [buf0, buf1] = await Promise.all([
+    part0Res.arrayBuffer(),
+    part1Res.arrayBuffer(),
+  ]);
   const blob = new Blob([buf0, buf1], { type: "application/wasm" });
   return URL.createObjectURL(blob);
 }
@@ -99,7 +105,12 @@ export function VideoRuntime() {
         ffmpeg.on("log", onLog);
 
         try {
-          send({ type: "vs:progress", jobId: req.jobId, progress: null, stage: "resolving" });
+          send({
+            type: "vs:progress",
+            jobId: req.jobId,
+            progress: null,
+            stage: "resolving",
+          });
 
           for (const input of req.inputs) {
             await ffmpeg.writeFile(input.name, new Uint8Array(input.buffer));
@@ -130,10 +141,16 @@ export function VideoRuntime() {
             );
           }
 
-          send({ type: "vs:progress", jobId: req.jobId, progress: 0.99, stage: "finalizing" });
+          send({
+            type: "vs:progress",
+            jobId: req.jobId,
+            progress: 0.99,
+            stage: "finalizing",
+          });
           createdFiles.push(req.outputName);
           const data = await ffmpeg.readFile(req.outputName);
-          const bytes = data instanceof Uint8Array ? data : new TextEncoder().encode(data);
+          const bytes =
+            data instanceof Uint8Array ? data : new TextEncoder().encode(data);
           const buffer = bytes.slice().buffer;
 
           send(

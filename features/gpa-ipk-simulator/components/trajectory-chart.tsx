@@ -15,10 +15,7 @@ interface TrajectoryChartProps {
   projectedMetrics: CumulativeMetrics;
 }
 
-export function TrajectoryChart({
-  profile,
-  projectedMetrics,
-}: TrajectoryChartProps) {
+export function TrajectoryChart({ profile, projectedMetrics }: TrajectoryChartProps) {
   const { locale, t } = useI18n();
   const c = t.gpaIpkSimulator.transcript;
   const [distMode, setDistMode] = useState<"courses" | "credits">("courses");
@@ -38,9 +35,7 @@ export function TrajectoryChart({
   const innerH = height - padY * 2;
 
   const getX = (idx: number) =>
-    points.length <= 1
-      ? padX + innerW / 2
-      : padX + (idx / (points.length - 1)) * innerW;
+    points.length <= 1 ? padX + innerW / 2 : padX + (idx / (points.length - 1)) * innerW;
 
   const getY = (val: number) => {
     const clamped = Math.max(0, Math.min(maxGpa, val));
@@ -68,7 +63,7 @@ export function TrajectoryChart({
   const activePoint =
     hoveredIdx !== null && points[hoveredIdx]
       ? points[hoveredIdx]
-      : points[points.length - 1] ?? null;
+      : (points[points.length - 1] ?? null);
 
   const dist = projectedMetrics.gradeDistribution;
   const maxDistVal = Math.max(
@@ -76,10 +71,7 @@ export function TrajectoryChart({
     ...dist.map((d) => (distMode === "courses" ? d.courses : d.credits))
   );
 
-  const insights = generateAcademicInsights(
-    profile,
-    locale === "id" ? "id" : "en"
-  );
+  const insights = generateAcademicInsights(profile, locale === "id" ? "id" : "en");
 
   return (
     <div className={styles.stackCol}>

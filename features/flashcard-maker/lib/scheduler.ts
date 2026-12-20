@@ -1,9 +1,4 @@
-import type {
-  Flashcard,
-  ReviewItem,
-  ReviewRating,
-  StudyDirection,
-} from "./types.ts";
+import type { Flashcard, ReviewItem, ReviewRating, StudyDirection } from "./types.ts";
 
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
@@ -36,7 +31,10 @@ export function createInitialReviewItem(
 
 const defaultIntervalUnits = { minute: "m", hour: "h", day: "d", month: "mo", year: "y" };
 
-export function formatIntervalLabel(intervalDays: number, units = defaultIntervalUnits): string {
+export function formatIntervalLabel(
+  intervalDays: number,
+  units = defaultIntervalUnits
+): string {
   const mins = Math.round(intervalDays * 1440);
   if (mins < 60) return `${Math.max(1, mins)}${units.minute}`;
   const hours = Math.round(intervalDays * 24);
@@ -67,7 +65,10 @@ export function scheduleNextReview(
   if (rating === "again") {
     ef = Math.max(1.3, ef - 0.2);
     intervalDays = 10 / 1440; // 10 minutes
-    state = item.schedulingState === "new" || item.schedulingState === "learning" ? "learning" : "relearning";
+    state =
+      item.schedulingState === "new" || item.schedulingState === "learning"
+        ? "learning"
+        : "relearning";
     if (item.schedulingState === "review") lapseCount += 1;
   } else if (rating === "hard") {
     ef = Math.max(1.3, ef - 0.15);
@@ -124,7 +125,10 @@ export function previewAllRatings(
   units = defaultIntervalUnits
 ): Record<ReviewRating, string> {
   return {
-    again: formatIntervalLabel(scheduleNextReview(item, "again", now).intervalDays, units),
+    again: formatIntervalLabel(
+      scheduleNextReview(item, "again", now).intervalDays,
+      units
+    ),
     hard: formatIntervalLabel(scheduleNextReview(item, "hard", now).intervalDays, units),
     good: formatIntervalLabel(scheduleNextReview(item, "good", now).intervalDays, units),
     easy: formatIntervalLabel(scheduleNextReview(item, "easy", now).intervalDays, units),
@@ -176,8 +180,7 @@ export function buildReviewQueue(params: {
     const dueReview = active
       .filter(
         (x) =>
-          x.reviewItem.schedulingState === "review" &&
-          x.reviewItem.nextReviewAt <= now
+          x.reviewItem.schedulingState === "review" && x.reviewItem.nextReviewAt <= now
       )
       .sort((a, b) => a.reviewItem.nextReviewAt - b.reviewItem.nextReviewAt);
     const newCards = active

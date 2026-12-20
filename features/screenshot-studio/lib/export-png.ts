@@ -165,7 +165,12 @@ export function drawAnnotationOnContext(
 }
 
 export function renderStudioToCanvas(
-  sourceImage: CanvasImageSource & { naturalWidth?: number; naturalHeight?: number; width: number; height: number },
+  sourceImage: CanvasImageSource & {
+    naturalWidth?: number;
+    naturalHeight?: number;
+    width: number;
+    height: number;
+  },
   annotations: readonly Annotation[],
   settings: StudioSettings,
   targetCanvas?: HTMLCanvasElement

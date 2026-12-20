@@ -101,11 +101,6 @@ export interface LoadedDocument {
 }
 
 export interface WatermarkWarning {
-  code:
-    | "empty-text"
-    | "too-faint"
-    | "too-opaque"
-    | "outside-bounds"
-    | "border-croppable";
+  code: "empty-text" | "too-faint" | "too-opaque" | "outside-bounds" | "border-croppable";
   severity: "warning" | "info";
 }

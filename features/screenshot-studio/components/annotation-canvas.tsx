@@ -1,7 +1,12 @@
 "use client";
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   clamp,
   computeStudioLayout,
@@ -301,6 +306,7 @@ export function AnnotationCanvas({
         ref={stageRef}
         className={styles.stageFrame}
         style={{
+          width: `min(100cqw, calc(100cqh * ${layout.totalWidth / layout.totalHeight}))`,
           aspectRatio: `${layout.totalWidth} / ${layout.totalHeight}`,
           background: stageBackground,
         }}
@@ -325,9 +331,18 @@ export function AnnotationCanvas({
               }}
             >
               <span className={styles.browserDots} aria-hidden="true">
-                <span className={styles.browserDot} style={{ background: "var(--error)" }} />
-                <span className={styles.browserDot} style={{ background: "var(--palette-orange)" }} />
-                <span className={styles.browserDot} style={{ background: "var(--palette-green)" }} />
+                <span
+                  className={styles.browserDot}
+                  style={{ background: "var(--error)" }}
+                />
+                <span
+                  className={styles.browserDot}
+                  style={{ background: "var(--palette-orange)" }}
+                />
+                <span
+                  className={styles.browserDot}
+                  style={{ background: "var(--palette-green)" }}
+                />
               </span>
               {settings.frameTitle.trim() ? (
                 <span className={styles.browserTitle}>{settings.frameTitle.trim()}</span>
@@ -336,7 +351,13 @@ export function AnnotationCanvas({
           )}
           <div className={styles.imageLayer}>
             {/* eslint-disable-next-line @next/next/no-img-element -- Local raster stays in browser memory. */}
-            <img src={imageUrl} alt={imageName} className={styles.sourceImg} />
+            <img
+              src={imageUrl}
+              alt={imageName}
+              width={imageWidth}
+              height={imageHeight}
+              className={styles.sourceImg}
+            />
             <svg
               ref={svgRef}
               className={styles.overlaySvg}
@@ -382,7 +403,12 @@ export function AnnotationCanvas({
                               ["nw", ann.x, ann.y, "nwse-resize"],
                               ["ne", ann.x + ann.width, ann.y, "nesw-resize"],
                               ["sw", ann.x, ann.y + ann.height, "nesw-resize"],
-                              ["se", ann.x + ann.width, ann.y + ann.height, "nwse-resize"],
+                              [
+                                "se",
+                                ann.x + ann.width,
+                                ann.y + ann.height,
+                                "nwse-resize",
+                              ],
                             ] as const
                           ).map(([handle, cx, cy, cursor]) => (
                             <circle
@@ -394,7 +420,9 @@ export function AnnotationCanvas({
                               stroke="var(--palette-lilac)"
                               strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                               style={{ cursor }}
-                              onPointerDown={(e) => handleResizePointerDown(e, ann, handle)}
+                              onPointerDown={(e) =>
+                                handleResizePointerDown(e, ann, handle)
+                              }
                             />
                           ))}
                         </>
@@ -437,7 +465,12 @@ export function AnnotationCanvas({
                               ["nw", ann.x, ann.y, "nwse-resize"],
                               ["ne", ann.x + ann.width, ann.y, "nesw-resize"],
                               ["sw", ann.x, ann.y + ann.height, "nesw-resize"],
-                              ["se", ann.x + ann.width, ann.y + ann.height, "nwse-resize"],
+                              [
+                                "se",
+                                ann.x + ann.width,
+                                ann.y + ann.height,
+                                "nwse-resize",
+                              ],
                             ] as const
                           ).map(([handle, cx, cy, cursor]) => (
                             <circle
@@ -449,7 +482,9 @@ export function AnnotationCanvas({
                               stroke="var(--palette-lilac)"
                               strokeWidth={Math.max(2, 2 / Math.max(previewScale, 0.25))}
                               style={{ cursor }}
-                              onPointerDown={(e) => handleResizePointerDown(e, ann, handle)}
+                              onPointerDown={(e) =>
+                                handleResizePointerDown(e, ann, handle)
+                              }
                             />
                           ))}
                         </>

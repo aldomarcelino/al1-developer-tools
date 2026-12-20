@@ -63,7 +63,10 @@ export function PdfWorkspace() {
   const scan = t.pdfScanInterleave;
   const copy = t.pdfMerge;
   const pagesCount = (count: number) =>
-    (count === 1 ? scan.pagesSingular : scan.pagesPlural).replace("{count}", String(count));
+    (count === 1 ? scan.pagesSingular : scan.pagesPlural).replace(
+      "{count}",
+      String(count)
+    );
   const errors: Record<string, string> = copy.errors;
   const localFileErrors = new Set([
     copy.fileCountLimit,

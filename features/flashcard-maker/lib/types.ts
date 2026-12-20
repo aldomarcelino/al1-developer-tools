@@ -7,12 +7,7 @@ export type SchedulingState = "new" | "learning" | "review" | "relearning" | "su
 export type ReviewRating = "again" | "hard" | "good" | "easy";
 
 export type DeckCoverPattern =
-  | "blocks"
-  | "circles"
-  | "grid"
-  | "stripes"
-  | "mono"
-  | "editorial";
+  "blocks" | "circles" | "grid" | "stripes" | "mono" | "editorial";
 
 export interface DeckCoverStyle {
   color: string;

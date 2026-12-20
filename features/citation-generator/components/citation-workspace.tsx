@@ -107,7 +107,9 @@ export function CitationWorkspace() {
   const { t } = useI18n();
   const c = t.citationGenerator.workspace;
   const formatReferenceCount = (count: number) =>
-    count === 1 ? c.referenceCountOne : c.referenceCountMany.replace("{count}", String(count));
+    count === 1
+      ? c.referenceCountOne
+      : c.referenceCountMany.replace("{count}", String(count));
   const [store, setStore] = useState<CitationStoreState>(createDefaultCitationStore);
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<WorkspaceView>("source");
@@ -470,11 +472,14 @@ export function CitationWorkspace() {
       goTo("projects");
       void uploadStyle([file]);
     } else {
-      void file.text().then((text) => {
-        setImportText(text);
-        setInputMode("import");
-        goTo("source");
-      }).catch(() => setImportError(c.importParseError));
+      void file
+        .text()
+        .then((text) => {
+          setImportText(text);
+          setInputMode("import");
+          goTo("source");
+        })
+        .catch(() => setImportError(c.importParseError));
     }
   });
 
@@ -565,7 +570,7 @@ export function CitationWorkspace() {
         onChange={(styleId) => updateProject((entry) => ({ ...entry, styleId }))}
       />
       <CustomSelect
-variant="basic"
+        variant="basic"
         label={c.citationLanguage}
         layout="stacked"
         value={project.locale}
@@ -639,7 +644,7 @@ variant="basic"
               aria-busy={lookingUp}
             >
               <TextField
-variant="basic"
+                variant="basic"
                 ref={lookupRef}
                 name="citation-lookup"
                 label={c.lookupLabel}
@@ -694,7 +699,10 @@ variant="basic"
               </ActionButton>
             </div>
             {candidates.length > 0 && (
-              <section className={styles.candidateList} aria-label={c.matchingSourcesAria}>
+              <section
+                className={styles.candidateList}
+                aria-label={c.matchingSourcesAria}
+              >
                 <div className={styles.toolbarRow}>
                   <h3 aria-live="polite">
                     {c.matchingSourcesCount.replace("{n}", String(candidates.length))}
@@ -791,7 +799,11 @@ variant="basic"
               {formSettings}
               {draftFormatted ? (
                 <>
-                  <CitationOutput output={draftFormatted} onCopy={copyText} labels={c.output} />
+                  <CitationOutput
+                    output={draftFormatted}
+                    onCopy={copyText}
+                    labels={c.output}
+                  />
                   <Accordion
                     title={c.compareStyles}
                     variant="inline"
@@ -838,7 +850,7 @@ variant="basic"
           >
             <form className={styles.editorFields} onSubmit={importEntries}>
               <TextAreaField
-variant="basic"
+                variant="basic"
                 ref={importRef}
                 name="bibliography-import"
                 label={c.importLabel}
@@ -864,7 +876,7 @@ variant="basic"
               aria-busy={bulkLoading}
             >
               <TextAreaField
-variant="basic"
+                variant="basic"
                 ref={bulkRef}
                 name="bibliography-dois"
                 label={c.doisLabel}
@@ -907,7 +919,9 @@ variant="basic"
               </span>
               <div>
                 <h2 className={styles.panelTitle}>{c.bibHeading}</h2>
-                <p className={styles.muted}>{formatReferenceCount(project.items.length)}</p>
+                <p className={styles.muted}>
+                  {formatReferenceCount(project.items.length)}
+                </p>
               </div>
             </div>
             {project.items.length > 0 && (
@@ -937,7 +951,7 @@ variant="basic"
                   {formSettings}
                   <div className={styles.exportGroup}>
                     <CustomSelect
-variant="basic"
+                      variant="basic"
                       label={c.exportFormat}
                       layout="stacked"
                       value={exportFormat}
@@ -956,7 +970,7 @@ variant="basic"
                 </div>
                 <div className={styles.filters}>
                   <TextField
-variant="basic"
+                    variant="basic"
                     name="reference-search"
                     type="search"
                     label={c.searchRefs}
@@ -965,7 +979,7 @@ variant="basic"
                     onChange={(event) => setBibSearch(event.target.value)}
                   />
                   <CustomSelect
-variant="basic"
+                    variant="basic"
                     label={c.sourceType}
                     layout="stacked"
                     value={bibTypeFilter}
@@ -977,7 +991,7 @@ variant="basic"
                   />
                   {chapters.length > 0 && (
                     <CustomSelect
-variant="basic"
+                      variant="basic"
                       label={c.chapterOrTag}
                       layout="stacked"
                       value={activeChapter}
@@ -1031,7 +1045,8 @@ variant="basic"
                               )}
                               {duplicateIds.has(id) && (
                                 <span className={styles.warningPill}>
-                                  <AlertTriangle size={14} aria-hidden="true" /> {c.possibleDuplicate}
+                                  <AlertTriangle size={14} aria-hidden="true" />{" "}
+                                  {c.possibleDuplicate}
                                 </span>
                               )}
                               {issue && (
@@ -1042,7 +1057,8 @@ variant="basic"
                               )}
                               {item._verified && (
                                 <span className={styles.verified}>
-                                  <CheckCircle2 size={14} aria-hidden="true" /> {c.metadataMatched}
+                                  <CheckCircle2 size={14} aria-hidden="true" />{" "}
+                                  {c.metadataMatched}
                                 </span>
                               )}
                             </div>
@@ -1079,7 +1095,10 @@ variant="basic"
                                 size="sm"
                                 iconOnly
                                 dangerHover
-                                aria-label={c.deleteRefAria.replace("{title}", item.title)}
+                                aria-label={c.deleteRefAria.replace(
+                                  "{title}",
+                                  item.title
+                                )}
                                 onClick={() => {
                                   setConfirmation({
                                     title: c.deleteRefTitle,
@@ -1156,7 +1175,7 @@ variant="basic"
                 </ActionButton>
               ))}
               <TextField
-variant="basic"
+                variant="basic"
                 name="project-name"
                 label={c.activeProjectName}
                 value={project.name}

@@ -6,6 +6,7 @@ const ALLOWED_FILES = new Set([
   "styles/base/tokens.css",
   "lib/brand-colors.ts",
   "features/code-to-image/lib/code-to-image-palettes.ts",
+  "features/color-palette/lib/palette-presets.ts",
   "features/regex-tester/lib/regex.ts",
   "lib/seo/tool-guides.ts",
 ]);

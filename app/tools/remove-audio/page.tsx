@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("remove-audio");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="remove-audio" />
       <VideoStudioWorkspace initialMode="remove-audio" handoffTarget="remove-audio" />
       <ToolContext slug="remove-audio" />

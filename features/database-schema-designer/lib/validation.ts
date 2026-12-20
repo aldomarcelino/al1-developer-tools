@@ -89,7 +89,8 @@ export function validateSchema(project: SchemaProject): ValidationIssue[] {
             severity: "error",
             code: "NULLABLE_PRIMARY_KEY",
             message: `Primary key column "${table.name}.${col.name}" should be NOT NULL.`,
-            beginnerTip: "Primary keys uniquely identify each row and cannot contain NULL values.",
+            beginnerTip:
+              "Primary keys uniquely identify each row and cannot contain NULL values.",
             tableId: table.id,
             columnId: col.id,
           });
@@ -117,7 +118,8 @@ export function validateSchema(project: SchemaProject): ValidationIssue[] {
         severity: "warning",
         code: "WIDE_TABLE",
         message: `Table "${table.name}" has ${table.columns.length} columns; consider normalizing into related tables.`,
-        beginnerTip: "Splitting large tables into smaller focused entities reduces redundancy (3NF).",
+        beginnerTip:
+          "Splitting large tables into smaller focused entities reduces redundancy (3NF).",
         tableId: table.id,
       });
     }
@@ -195,7 +197,8 @@ export function validateSchema(project: SchemaProject): ValidationIssue[] {
           severity: "error",
           code: "INCOMPATIBLE_FK_TYPE",
           message: `Foreign key "${srcTable.name}.${srcCol.name}" (${srcCol.type}) is incompatible with "${tgtTable.name}.${tgtCol.name}" (${tgtCol.type}).`,
-          beginnerTip: "A foreign key column must match the data type of the primary/unique key it points to.",
+          beginnerTip:
+            "A foreign key column must match the data type of the primary/unique key it points to.",
           tableId: srcTable.id,
           columnId: srcCol.id,
           relationshipId: rel.id,

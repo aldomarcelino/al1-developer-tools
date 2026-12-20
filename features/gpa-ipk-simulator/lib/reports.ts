@@ -94,7 +94,12 @@ export async function generateAcademicSummaryPdf(
   let page = pdf.addPage([595.28, 841.89]);
   let y = 794;
 
-  const line = (text: string, size = 10, isBold = false, color = rgb(0.08, 0.09, 0.09)) => {
+  const line = (
+    text: string,
+    size = 10,
+    isBold = false,
+    color = rgb(0.08, 0.09, 0.09)
+  ) => {
     if (y - size - 8 < 48) {
       page = pdf.addPage([595.28, 841.89]);
       y = 794;

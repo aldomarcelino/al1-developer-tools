@@ -21,10 +21,7 @@ function escapeCsvCell(value: string): string {
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-export function generateCsvReport(
-  pairs: PagePair[],
-  changes: DetectedChange[]
-): string {
+export function generateCsvReport(pairs: PagePair[], changes: DetectedChange[]): string {
   const visualByPair = new Map<string, string>();
   for (const p of pairs) {
     if (p.visualDiff) {

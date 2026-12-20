@@ -182,7 +182,9 @@ try {
       await expectUses(page, "timer");
 
       await visit(page, "/tools/exif-viewer-remover");
-      await page.waitForFunction(() => window.dataLayer?.some((c) => c[1] === "page_view"));
+      await page.waitForFunction(() =>
+        window.dataLayer?.some((c) => c[1] === "page_view")
+      );
       const fixture = fileURLToPath(
         new URL("./fixtures/image-metadata/plain.jpg", import.meta.url)
       );

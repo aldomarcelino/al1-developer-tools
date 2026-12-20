@@ -30,7 +30,7 @@ type FieldControlProps = {
   "aria-invalid"?: true;
 };
 
-function FieldFrame({
+export function FieldFrame({
   label,
   hideLabel,
   hint,

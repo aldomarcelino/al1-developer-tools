@@ -2,9 +2,17 @@ import { loadScheduleStore } from "../../class-schedule-maker/lib/storage";
 import { loadFlashcardStore } from "../../flashcard-maker/lib/storage";
 import { loadLocalGpaWorkspace } from "../../gpa-ipk-simulator/lib/storage";
 import { readPlan, type Plan as GraduationPlan } from "../../graduation-planner/plan";
-import { openStore as openHabitStore, readStore as readHabitStore } from "../../habit-tracker/lib/storage";
+import {
+  openStore as openHabitStore,
+  readStore as readHabitStore,
+} from "../../habit-tracker/lib/storage";
 import type { Workspace as HabitWorkspace } from "../../habit-tracker/lib/model";
-import { emptyWorkspace, newTask, type PlannerWorkspaceData, type Priority } from "../../planner/lib/model";
+import {
+  emptyWorkspace,
+  newTask,
+  type PlannerWorkspaceData,
+  type Priority,
+} from "../../planner/lib/model";
 import {
   openPlannerStore,
   readLocalFallback as readPlannerFallback,

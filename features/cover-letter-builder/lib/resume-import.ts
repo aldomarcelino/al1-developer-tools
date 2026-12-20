@@ -17,7 +17,9 @@ export function parseResumeTextForImport(rawText: string): ParsedResumeCandidate
 
   const emailMatch = rawText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   const phoneMatch = rawText.match(/(?:\+?\d[\d\s()-]{7,16}\d)/);
-  const linkedinMatch = rawText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+/i);
+  const linkedinMatch = rawText.match(
+    /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+/i
+  );
 
   const firstLine = lines[0] ?? "";
   const fullName =

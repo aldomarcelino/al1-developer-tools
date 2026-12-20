@@ -23,6 +23,7 @@ import { usePreviewZoom } from "./use-preview-zoom";
 import { useCutoutBrush } from "./use-cutout-brush";
 import { DropArea } from "@/components/ui/drop-area";
 import { useToolFile } from "@/hooks/use-tool-file";
+import { IMAGE_BACKGROUND_COLORS } from "@/lib/brand-colors";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import {
@@ -72,7 +73,9 @@ export function BackgroundRemover() {
   const [source, setSource] = useState<Source | null>(null);
   const [cutout, setCutout] = useState<Cutout | null>(null);
   const [background, setBackground] = useState<BackgroundMode>("transparent");
-  const [customColor, setCustomColor] = useState("#d5e8ff");
+  const [customColor, setCustomColor] = useState<string>(
+    IMAGE_BACKGROUND_COLORS.cutoutDefault
+  );
   const [processing, setProcessing] = useState<"validating" | "removing" | null>(null);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
@@ -243,7 +246,7 @@ export function BackgroundRemover() {
     if (!source || !cutout) return;
     const name = imageFilename(source.name, "image/png").replace(
       /\.png$/,
-      "-no-background.png"
+      "-no-background-ramupod.png"
     );
     setError("");
     if (background === "transparent" && !brushCount) {

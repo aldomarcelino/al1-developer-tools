@@ -1,24 +1,8 @@
 {
   "heroAria": "Pembuat Jadwal Kuliah & Sekolah",
   "weekdays": {
-    "full": [
-      "Minggu",
-      "Senin",
-      "Selasa",
-      "Rabu",
-      "Kamis",
-      "Jumat",
-      "Sabtu"
-    ],
-    "short": [
-      "Min",
-      "Sen",
-      "Sel",
-      "Rab",
-      "Kam",
-      "Jum",
-      "Sab"
-    ]
+    "full": ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
+    "short": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
   },
   "workspace": {
     "tabsAria": "Ruang kerja utama",

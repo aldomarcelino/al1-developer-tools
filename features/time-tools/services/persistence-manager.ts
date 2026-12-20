@@ -57,11 +57,41 @@ export const COUNTDOWN_PRESETS: readonly CountdownPreset[] = [
   { id: "1m", labelEn: "1 min", labelId: "1 mnt", durationMs: 60_000, accent: "lime" },
   { id: "3m", labelEn: "3 min", labelId: "3 mnt", durationMs: 180_000, accent: "mint" },
   { id: "5m", labelEn: "5 min", labelId: "5 mnt", durationMs: 300_000, accent: "orange" },
-  { id: "10m", labelEn: "10 min", labelId: "10 mnt", durationMs: 600_000, accent: "lilac" },
-  { id: "15m", labelEn: "15 min", labelId: "15 mnt", durationMs: 900_000, accent: "lime" },
-  { id: "30m", labelEn: "30 min", labelId: "30 mnt", durationMs: 1_800_000, accent: "mint" },
-  { id: "45m", labelEn: "45 min", labelId: "45 mnt", durationMs: 2_700_000, accent: "orange" },
-  { id: "1h", labelEn: "1 hour", labelId: "1 jam", durationMs: 3_600_000, accent: "lilac" },
+  {
+    id: "10m",
+    labelEn: "10 min",
+    labelId: "10 mnt",
+    durationMs: 600_000,
+    accent: "lilac",
+  },
+  {
+    id: "15m",
+    labelEn: "15 min",
+    labelId: "15 mnt",
+    durationMs: 900_000,
+    accent: "lime",
+  },
+  {
+    id: "30m",
+    labelEn: "30 min",
+    labelId: "30 mnt",
+    durationMs: 1_800_000,
+    accent: "mint",
+  },
+  {
+    id: "45m",
+    labelEn: "45 min",
+    labelId: "45 mnt",
+    durationMs: 2_700_000,
+    accent: "orange",
+  },
+  {
+    id: "1h",
+    labelEn: "1 hour",
+    labelId: "1 jam",
+    durationMs: 3_600_000,
+    accent: "lilac",
+  },
 ];
 
 export function createDefaultPomodoroConfig(): PomodoroConfig {

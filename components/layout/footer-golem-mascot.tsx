@@ -284,17 +284,17 @@ function GolemSvgRig({
 }: {
   setFragRef: (index: number) => (node: SVGGElement | null) => void;
 }) {
-  const stoneMain = MASCOT_PALETTE.stoneMain;
-  const stoneLight = MASCOT_PALETTE.stoneLight;
-  const stoneDark = MASCOT_PALETTE.stoneDark;
-  const stoneDeep = MASCOT_PALETTE.charcoalFill;
-  const magmaOuter = BRAND_COLORS.orange;
-  const magmaCore = MASCOT_PALETTE.magmaCore;
+  const stoneMain = BRAND_COLORS.ink;
+  const stoneLight = MASCOT_PALETTE.dustWarm;
+  const stoneDark = MASCOT_PALETTE.darkInk1e;
+  const stoneDeep = MASCOT_PALETTE.darkInk0d;
+  const magmaOuter = MASCOT_PALETTE.magmaCore;
+  const magmaCore = BRAND_COLORS.lime;
   const eyeGlow = BRAND_COLORS.lime;
-  const mossMain = MASCOT_PALETTE.leafBright;
-  const mossRich = BRAND_COLORS.green;
-  const mossDark = MASCOT_PALETTE.mossDark;
-  const ink = BRAND_COLORS.ink;
+  const tanLight = MASCOT_PALETTE.dustLight;
+  const moss = BRAND_COLORS.green;
+  const mossShade = MASCOT_PALETTE.mossDark;
+  const ink = BRAND_COLORS.black;
 
   return (
     <svg
@@ -335,14 +335,14 @@ function GolemSvgRig({
           {/* Left Boulder Moss Drape */}
           <path
             d="M17 44C16 37 22 33 27 36C31 32 37 35 36 41C40 43 38 49 32 49C28 53 21 51 19 47Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.7"
             strokeLinejoin="round"
           />
           <path
             d="M21 41C25 38 29 38 33 41"
-            stroke={mossMain}
+            stroke={moss}
             strokeWidth="1.6"
             strokeLinecap="round"
           />
@@ -371,14 +371,14 @@ function GolemSvgRig({
           {/* Right Boulder Moss Drape */}
           <path
             d="M102 42C101 36 106 32 112 35C116 31 123 35 121 41C124 44 121 49 116 49C112 52 105 50 103 46Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.7"
             strokeLinejoin="round"
           />
           <path
             d="M107 40C111 38 115 39 118 42"
-            stroke={mossMain}
+            stroke={moss}
             strokeWidth="1.6"
             strokeLinecap="round"
           />
@@ -790,7 +790,7 @@ function GolemSvgRig({
           {/* Trailing Moss Tuft Over Right Pauldron Edge */}
           <path
             d="M111 45C114 41 120 42 122 46C126 47 125 53 120 52C117 54 112 51 111 45Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.6"
             strokeLinejoin="round"
@@ -980,14 +980,14 @@ function GolemSvgRig({
         {/* Moss Accents on Chest Collar Ridge */}
         <path
           d="M49 48C50 45 55 44 58 47C59 50 54 51 50 50Z"
-          fill={mossRich}
+          fill={moss}
           stroke={ink}
           strokeWidth="1.4"
           strokeLinejoin="round"
         />
         <path
           d="M84 51C86 48 91 49 92 52C91 55 86 55 84 53Z"
-          fill={mossRich}
+          fill={moss}
           stroke={ink}
           strokeWidth="1.4"
           strokeLinejoin="round"
@@ -996,7 +996,7 @@ function GolemSvgRig({
         {/* Crisp Ramupod "rp" Chest Emblem */}
         <g transform="translate(55.4 49.5) scale(0.029)" strokeLinejoin="round">
           <path
-            fill={BRAND_COLORS.surface}
+            fill={tanLight}
             fillRule="evenodd"
             stroke={ink}
             strokeWidth="62"
@@ -1004,7 +1004,7 @@ function GolemSvgRig({
             d={brandMark.whitePath}
           />
           <path
-            fill={BRAND_COLORS.orange}
+            fill={magmaCore}
             fillRule="evenodd"
             stroke={ink}
             strokeWidth="62"
@@ -1048,20 +1048,20 @@ function GolemSvgRig({
             />
             <path
               d="M70 18Q70 11 71 7"
-              stroke={mossMain}
+              stroke={moss}
               strokeWidth="1.7"
               strokeLinecap="round"
             />
             <path
               d="M70.5 9.5C64.5 9 61 5 63.5 2C67.5 1 70.5 4.5 70.5 9.5Z"
-              fill={mossRich}
+              fill={moss}
               stroke={ink}
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
             <path
               d="M71 8.5C72.5 3 78.5 1 82 4C80.5 8.5 75.5 10 71 8.5Z"
-              fill={mossMain}
+              fill={moss}
               stroke={ink}
               strokeWidth="1.6"
               strokeLinejoin="round"
@@ -1356,7 +1356,7 @@ function GolemSvgRig({
           {/* Dormant moss patch atop the stone boulder */}
           <path
             d="M55 64C56 58 63 55 69 57C73 53 81 55 83 61C84 65 78 67 73 65C69 68 62 67 59 65C56 66 54 65 55 64Z"
-            fill={mossDark}
+            fill={mossShade}
             stroke={ink}
             strokeWidth="1.9"
             strokeLinejoin="round"
@@ -1626,7 +1626,7 @@ function GolemSvgRig({
           />
           <path
             d="M84 51C86 48 91 49 92 52C91 55 86 55 84 53Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.4"
           />
@@ -1685,7 +1685,7 @@ function GolemSvgRig({
           />
           <path
             d="M18 44C17 37 23 33 28 36C32 33 37 36 35 42C38 45 35 49 29 48Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.5"
           />
@@ -1702,7 +1702,7 @@ function GolemSvgRig({
           />
           <path
             d="M102 42C101 36 106 32 112 35C116 32 122 36 120 42C122 46 117 50 112 48Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.5"
           />
@@ -1725,13 +1725,13 @@ function GolemSvgRig({
           />
           <path
             d="M70 16Q70 11 71 8"
-            stroke={mossMain}
+            stroke={moss}
             strokeWidth="1.8"
             strokeLinecap="round"
           />
           <path
             d="M70.5 9.5C65 9 62 5 64.5 2.5C68 1.5 70.5 5 70.5 9.5Z"
-            fill={mossRich}
+            fill={moss}
             stroke={ink}
             strokeWidth="1.4"
           />
@@ -1744,8 +1744,10 @@ function GolemSvgRig({
       <g className={styles.floatingDots}>
         <g className={styles.sparkA}>
           <circle
-            cx="93" cy="23" r="4.5"
-            fill={BRAND_COLORS.lime}
+            cx="93"
+            cy="23"
+            r="4.5"
+            fill={magmaCore}
             stroke={ink}
             strokeWidth="1.3"
             strokeLinejoin="round"
@@ -1753,8 +1755,10 @@ function GolemSvgRig({
         </g>
         <g className={styles.sparkB}>
           <circle
-            cx="126" cy="74.3" r="3.4"
-            fill={BRAND_COLORS.lime}
+            cx="126"
+            cy="74.3"
+            r="3.4"
+            fill={magmaCore}
             stroke={ink}
             strokeWidth="1.2"
             strokeLinejoin="round"
@@ -1762,8 +1766,10 @@ function GolemSvgRig({
         </g>
         <g className={styles.sparkC}>
           <circle
-            cx="12" cy="72.3" r="3.4"
-            fill={BRAND_COLORS.lime}
+            cx="12"
+            cy="72.3"
+            r="3.4"
+            fill={magmaCore}
             stroke={ink}
             strokeWidth="1.2"
             strokeLinejoin="round"
@@ -1778,7 +1784,7 @@ function GolemSvgRig({
             cx="94"
             cy="24"
             r="6.2"
-            fill={BRAND_COLORS.surface}
+            fill={tanLight}
             stroke={ink}
             strokeWidth="1.8"
           />
@@ -1795,7 +1801,7 @@ function GolemSvgRig({
             cx="106"
             cy="11"
             r="8.4"
-            fill={BRAND_COLORS.surface}
+            fill={tanLight}
             stroke={ink}
             strokeWidth="1.9"
           />
@@ -2740,13 +2746,17 @@ function OtterKnightRig() {
           strokeLinecap="round"
         />
         <circle
-          cx="42.5" cy="18.5" r="5"
+          cx="42.5"
+          cy="18.5"
+          r="5"
           fill={BRAND_COLORS.lime}
           stroke={ink}
           strokeWidth="1.3"
         />
         <circle
-          cx="88.5" cy="16.5" r="5"
+          cx="88.5"
+          cy="16.5"
+          r="5"
           fill={MASCOT_PALETTE.magmaCore}
           stroke={ink}
           strokeWidth="1.3"

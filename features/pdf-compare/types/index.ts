@@ -1,25 +1,10 @@
 export type CompareMode =
-  | "side-by-side"
-  | "overlay"
-  | "swipe"
-  | "blink"
-  | "visual-diff"
-  | "text-diff";
+  "side-by-side" | "overlay" | "swipe" | "blink" | "visual-diff" | "text-diff";
 
-export type MatchStatus =
-  | "unchanged"
-  | "modified"
-  | "added"
-  | "removed"
-  | "reordered";
+export type MatchStatus = "unchanged" | "modified" | "added" | "removed" | "reordered";
 
 export type ChangeCategory =
-  | "added"
-  | "removed"
-  | "modified"
-  | "visual"
-  | "page-added"
-  | "page-removed";
+  "added" | "removed" | "modified" | "visual" | "page-added" | "page-removed";
 
 export type DiffGranularity = "word" | "line";
 export type VisualSensitivity = "low" | "balanced" | "high";

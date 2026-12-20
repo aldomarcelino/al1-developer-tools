@@ -57,19 +57,8 @@
       "description": "Bitcoin, Ethereum, or Solana wallet addresses"
     }
   ],
-  "fgLabels": [
-    "Black",
-    "Teal Forest",
-    "Navy Blue",
-    "Crimson",
-    "Charcoal"
-  ],
-  "bgLabels": [
-    "White",
-    "Transparent",
-    "Cream",
-    "Soft Gray"
-  ],
+  "fgLabels": ["Black", "Teal Forest", "Navy Blue", "Crimson", "Charcoal"],
+  "bgLabels": ["White", "Transparent", "Cream", "Soft Gray"],
   "qrError": "Could not generate QR code. Content is too long for this capacity or error correction level.",
   "snack": {
     "downloadedPng": "QR code PNG downloaded successfully.",

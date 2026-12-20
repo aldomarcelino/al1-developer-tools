@@ -14,16 +14,78 @@ export interface CategoryPresetMeta {
 }
 
 export const CATEGORY_PRESETS: readonly CategoryPresetMeta[] = [
-  { id: "smartphone", label: "Smartphone", suggestedFields: ["Case & Screen Protector", "Charger", "Battery Replacement", "Insurance"] },
-  { id: "laptop", label: "Laptop & Computer", suggestedFields: ["Accessories", "Software Licenses", "Electricity", "Upgrades & Repairs"] },
-  { id: "motorcycle", label: "Motorcycle", suggestedFields: ["Registration & Tax", "Insurance", "Fuel", "Maintenance & Tires", "Parking"] },
-  { id: "car", label: "Car", suggestedFields: ["Registration", "Insurance", "Fuel / EV Charging", "Maintenance", "Parking & Tolls"] },
-  { id: "clothing", label: "Clothing & Shoes", suggestedFields: ["Cleaning", "Repairs", "Expected Wears"] },
-  { id: "appliances", label: "Home Appliances", suggestedFields: ["Installation", "Electricity", "Water", "Consumables & Repairs"] },
-  { id: "printer", label: "Printer", suggestedFields: ["Ink / Toner", "Paper", "Maintenance", "Pages Printed"] },
-  { id: "coffee-machine", label: "Coffee Machine", suggestedFields: ["Coffee Beans", "Filters", "Milk", "Cleaning & Electricity"] },
-  { id: "subscription", label: "Subscription & Software", suggestedFields: ["Billing Interval", "Setup Fee", "Add-ons", "Price Increases"] },
-  { id: "custom", label: "Custom Product / Service", suggestedFields: ["Any custom one-time or recurring items"] },
+  {
+    id: "smartphone",
+    label: "Smartphone",
+    suggestedFields: [
+      "Case & Screen Protector",
+      "Charger",
+      "Battery Replacement",
+      "Insurance",
+    ],
+  },
+  {
+    id: "laptop",
+    label: "Laptop & Computer",
+    suggestedFields: [
+      "Accessories",
+      "Software Licenses",
+      "Electricity",
+      "Upgrades & Repairs",
+    ],
+  },
+  {
+    id: "motorcycle",
+    label: "Motorcycle",
+    suggestedFields: [
+      "Registration & Tax",
+      "Insurance",
+      "Fuel",
+      "Maintenance & Tires",
+      "Parking",
+    ],
+  },
+  {
+    id: "car",
+    label: "Car",
+    suggestedFields: [
+      "Registration",
+      "Insurance",
+      "Fuel / EV Charging",
+      "Maintenance",
+      "Parking & Tolls",
+    ],
+  },
+  {
+    id: "clothing",
+    label: "Clothing & Shoes",
+    suggestedFields: ["Cleaning", "Repairs", "Expected Wears"],
+  },
+  {
+    id: "appliances",
+    label: "Home Appliances",
+    suggestedFields: ["Installation", "Electricity", "Water", "Consumables & Repairs"],
+  },
+  {
+    id: "printer",
+    label: "Printer",
+    suggestedFields: ["Ink / Toner", "Paper", "Maintenance", "Pages Printed"],
+  },
+  {
+    id: "coffee-machine",
+    label: "Coffee Machine",
+    suggestedFields: ["Coffee Beans", "Filters", "Milk", "Cleaning & Electricity"],
+  },
+  {
+    id: "subscription",
+    label: "Subscription & Software",
+    suggestedFields: ["Billing Interval", "Setup Fee", "Add-ons", "Price Increases"],
+  },
+  {
+    id: "custom",
+    label: "Custom Product / Service",
+    suggestedFields: ["Any custom one-time or recurring items"],
+  },
 ] as const;
 
 export function createDefaultScenario(name = "My Purchase"): CostScenario {
@@ -110,10 +172,37 @@ export const ILLUSTRATIVE_EXAMPLES: readonly ExampleScenarioEntry[] = [
         resaleValue: 4_500_000,
         usage: { quantity: 1, unit: "day" },
         costItems: [
-          { id: "i1", name: "Case & Screen Protector", category: "accessories", amount: 450_000, frequency: "one-time", startMonth: 1 },
-          { id: "i2", name: "Fast Charger & Cable", category: "accessories", amount: 350_000, frequency: "one-time", startMonth: 1 },
-          { id: "i3", name: "Battery Replacement (Year 2)", category: "maintenance", amount: 900_000, frequency: "one-time", startMonth: 24 },
-          { id: "i4", name: "Cloud Backup Storage", category: "subscription", amount: 45_000, frequency: "monthly" },
+          {
+            id: "i1",
+            name: "Case & Screen Protector",
+            category: "accessories",
+            amount: 450_000,
+            frequency: "one-time",
+            startMonth: 1,
+          },
+          {
+            id: "i2",
+            name: "Fast Charger & Cable",
+            category: "accessories",
+            amount: 350_000,
+            frequency: "one-time",
+            startMonth: 1,
+          },
+          {
+            id: "i3",
+            name: "Battery Replacement (Year 2)",
+            category: "maintenance",
+            amount: 900_000,
+            frequency: "one-time",
+            startMonth: 24,
+          },
+          {
+            id: "i4",
+            name: "Cloud Backup Storage",
+            category: "subscription",
+            amount: 45_000,
+            frequency: "monthly",
+          },
         ],
       };
     },
@@ -133,11 +222,37 @@ export const ILLUSTRATIVE_EXAMPLES: readonly ExampleScenarioEntry[] = [
         resaleValue: 6_000_000,
         usage: { quantity: 5, unit: "week" },
         costItems: [
-          { id: "l1", name: "Sleeve, Hub & Stand", category: "accessories", amount: 850_000, frequency: "one-time", startMonth: 1 },
-          { id: "l2", name: "Thermal Paste & Cleaning", category: "maintenance", amount: 300_000, frequency: "annual" },
-          { id: "l3", name: "Productivity Suite", category: "subscription", amount: 120_000, frequency: "monthly" },
+          {
+            id: "l1",
+            name: "Sleeve, Hub & Stand",
+            category: "accessories",
+            amount: 850_000,
+            frequency: "one-time",
+            startMonth: 1,
+          },
+          {
+            id: "l2",
+            name: "Thermal Paste & Cleaning",
+            category: "maintenance",
+            amount: 300_000,
+            frequency: "annual",
+          },
+          {
+            id: "l3",
+            name: "Productivity Suite",
+            category: "subscription",
+            amount: 120_000,
+            frequency: "monthly",
+          },
         ],
-        energy: { enabled: true, watts: 50, hoursPerDay: 7, daysPerMonth: 22, pricePerKwh: 1444, standbyWatts: 1 },
+        energy: {
+          enabled: true,
+          watts: 50,
+          hoursPerDay: 7,
+          daysPerMonth: 22,
+          pricePerKwh: 1444,
+          standbyWatts: 1,
+        },
       };
     },
   },
@@ -156,8 +271,20 @@ export const ILLUSTRATIVE_EXAMPLES: readonly ExampleScenarioEntry[] = [
         resaleValue: 1_200_000,
         usage: { quantity: 2, unit: "day" },
         costItems: [
-          { id: "c1", name: "Coffee Beans & Milk", category: "consumables", amount: 350_000, frequency: "monthly" },
-          { id: "c2", name: "Descaler & Filters", category: "maintenance", amount: 150_000, frequency: "quarterly" },
+          {
+            id: "c1",
+            name: "Coffee Beans & Milk",
+            category: "consumables",
+            amount: 350_000,
+            frequency: "monthly",
+          },
+          {
+            id: "c2",
+            name: "Descaler & Filters",
+            category: "maintenance",
+            amount: 150_000,
+            frequency: "quarterly",
+          },
         ],
       };
     },
@@ -177,9 +304,28 @@ export const ILLUSTRATIVE_EXAMPLES: readonly ExampleScenarioEntry[] = [
         resaleValue: 11_000_000,
         usage: { quantity: 10, unit: "week" },
         costItems: [
-          { id: "m1", name: "Annual Tax (PKB)", category: "one-time", amount: 380_000, frequency: "annual" },
-          { id: "m2", name: "Routine Service & Oil", category: "maintenance", amount: 180_000, frequency: "quarterly" },
-          { id: "m3", name: "Tires & Brakes", category: "maintenance", amount: 650_000, frequency: "annual", startMonth: 18 },
+          {
+            id: "m1",
+            name: "Annual Tax (PKB)",
+            category: "one-time",
+            amount: 380_000,
+            frequency: "annual",
+          },
+          {
+            id: "m2",
+            name: "Routine Service & Oil",
+            category: "maintenance",
+            amount: 180_000,
+            frequency: "quarterly",
+          },
+          {
+            id: "m3",
+            name: "Tires & Brakes",
+            category: "maintenance",
+            amount: 650_000,
+            frequency: "annual",
+            startMonth: 18,
+          },
         ],
         transport: {
           enabled: true,
@@ -195,8 +341,44 @@ export const ILLUSTRATIVE_EXAMPLES: readonly ExampleScenarioEntry[] = [
 ];
 
 export const DEFAULT_SUBSCRIPTIONS: SubscriptionEntry[] = [
-  { id: "sub-1", name: "Streaming Video", category: "Entertainment", price: 120_000, billing: "monthly", annualIncreasePct: 5, usesPerMonth: 12, enabled: true },
-  { id: "sub-2", name: "Music Streaming", category: "Entertainment", price: 55_000, billing: "monthly", annualIncreasePct: 0, usesPerMonth: 25, enabled: true },
-  { id: "sub-3", name: "Cloud Storage", category: "Productivity", price: 320_000, billing: "annual", annualIncreasePct: 0, usesPerMonth: 30, enabled: true },
-  { id: "sub-4", name: "AI Assistant Pro", category: "AI & Dev Tools", price: 320_000, billing: "monthly", annualIncreasePct: 0, usesPerMonth: 40, enabled: false },
+  {
+    id: "sub-1",
+    name: "Streaming Video",
+    category: "Entertainment",
+    price: 120_000,
+    billing: "monthly",
+    annualIncreasePct: 5,
+    usesPerMonth: 12,
+    enabled: true,
+  },
+  {
+    id: "sub-2",
+    name: "Music Streaming",
+    category: "Entertainment",
+    price: 55_000,
+    billing: "monthly",
+    annualIncreasePct: 0,
+    usesPerMonth: 25,
+    enabled: true,
+  },
+  {
+    id: "sub-3",
+    name: "Cloud Storage",
+    category: "Productivity",
+    price: 320_000,
+    billing: "annual",
+    annualIncreasePct: 0,
+    usesPerMonth: 30,
+    enabled: true,
+  },
+  {
+    id: "sub-4",
+    name: "AI Assistant Pro",
+    category: "AI & Dev Tools",
+    price: 320_000,
+    billing: "monthly",
+    annualIncreasePct: 0,
+    usesPerMonth: 40,
+    enabled: false,
+  },
 ];

@@ -1,8 +1,4 @@
-import type {
-  DetectedChange,
-  DiffSpan,
-  TextCompareSettings,
-} from "../types/index.ts";
+import type { DetectedChange, DiffSpan, TextCompareSettings } from "../types/index.ts";
 import { tokenizeForDiff } from "./text-normalizer.ts";
 
 const MAX_DP_CELLS = 1_800_000;

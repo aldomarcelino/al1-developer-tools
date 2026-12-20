@@ -142,8 +142,24 @@
   pointer-events: none;
 }
 
+.workflowHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mascot {
+  display: block;
+  flex: none;
+  width: clamp(60px, 6vw, 76px);
+  height: auto;
+  margin-block: -30px -14px;
+}
+
 .workflow h2 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: clamp(16px, 1.75vw, 22px);
   font-weight: 800;
   letter-spacing: -0.045em;

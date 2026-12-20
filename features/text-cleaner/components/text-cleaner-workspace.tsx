@@ -123,7 +123,9 @@ export function TextCleanerWorkspace() {
             labelPosition="side"
             label={copy.caseStyle}
             value={options.caseStyle}
-            onChange={(value) => setOptions({ ...options, caseStyle: value as CaseStyle })}
+            onChange={(value) =>
+              setOptions({ ...options, caseStyle: value as CaseStyle })
+            }
             options={[
               { value: "original", label: copy.keepOriginal },
               { value: "lower", label: copy.lower },
@@ -340,10 +342,7 @@ export function TextCleanerWorkspace() {
       </div>
 
       {text && (
-        <Alert
-          variant={charDiff > 0 ? "success" : "info"}
-          className={styles.statusAlert}
-        >
+        <Alert variant={charDiff > 0 ? "success" : "info"} className={styles.statusAlert}>
           {diffLabel}
         </Alert>
       )}

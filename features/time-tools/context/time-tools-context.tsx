@@ -415,8 +415,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     if (startsNewTimedSession(state.pomodoro)) {
       playStartCue();
       trackToolUsed("pomodoro");
-    }
-    else unlockAudioOnGesture();
+    } else unlockAudioOnGesture();
     commit((prev) => {
       if (prev.pomodoro.status === "running") {
         return { ...prev, pomodoro: pausePomodoro(prev.pomodoro, now) };
@@ -591,8 +590,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     if (state.stopwatch.status === "idle") {
       playStartCue();
       trackToolUsed("stopwatch");
-    }
-    else if (state.settings.stopwatchTickEnabled) unlockAudioOnGesture();
+    } else if (state.settings.stopwatchTickEnabled) unlockAudioOnGesture();
     commit((prev) => ({
       ...prev,
       stopwatch:
@@ -692,8 +690,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     if (startsNewTimedSession(state.countdown)) {
       playStartCue();
       trackToolUsed("timer");
-    }
-    else unlockAudioOnGesture();
+    } else unlockAudioOnGesture();
     commit((prev) => ({
       ...prev,
       countdown:
@@ -785,8 +782,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       if (timer && startsNewTimedSession(timer)) {
         playStartCue();
         trackToolUsed("timer");
-      }
-      else unlockAudioOnGesture();
+      } else unlockAudioOnGesture();
       commit((prev) => ({
         ...prev,
         extraCountdowns: prev.extraCountdowns.map((c) =>

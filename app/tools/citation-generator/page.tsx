@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("citation-generator");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["citationGenerator","settings"]}>
+    <I18nNamespaces namespaces={["citationGenerator", "settings"]}>
       <ToolStructuredData slug="citation-generator" />
       <CitationWorkspace />
       <ToolContext slug="citation-generator" />

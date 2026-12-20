@@ -84,14 +84,10 @@ export function GpaWorkspace() {
   const activeProfile =
     ws.profiles.find((p) => p.id === ws.activeProfileId) ?? ws.profiles[0];
 
-  const updateActiveProfile = (
-    updater: (prev: AcademicProfile) => AcademicProfile
-  ) => {
+  const updateActiveProfile = (updater: (prev: AcademicProfile) => AcademicProfile) => {
     setWs((prev) => ({
       ...prev,
-      profiles: prev.profiles.map((p) =>
-        p.id === activeProfile.id ? updater(p) : p
-      ),
+      profiles: prev.profiles.map((p) => (p.id === activeProfile.id ? updater(p) : p)),
     }));
   };
 
@@ -198,8 +194,7 @@ export function GpaWorkspace() {
       "info",
       {
         label: c.notices.undo,
-        onClick: () =>
-          updateActiveProfile((p) => ({ ...p, semesters: snapshot })),
+        onClick: () => updateActiveProfile((p) => ({ ...p, semesters: snapshot })),
       }
     );
   };
@@ -216,8 +211,7 @@ export function GpaWorkspace() {
     }));
     showSnackbar(c.notices.courseDeleted, "info", {
       label: c.notices.undo,
-      onClick: () =>
-        updateActiveProfile((p) => ({ ...p, semesters: snapshot })),
+      onClick: () => updateActiveProfile((p) => ({ ...p, semesters: snapshot })),
     });
   };
 
@@ -236,10 +230,7 @@ export function GpaWorkspace() {
     });
   };
 
-  const handleAddRetakeToPlanned = (
-    course: CourseRecord,
-    expectedGrade: string
-  ) => {
+  const handleAddRetakeToPlanned = (course: CourseRecord, expectedGrade: string) => {
     const planned = activeProfile.semesters.find(
       (s) => s.status === "planned" && s.entryMode === "courses"
     );
@@ -257,9 +248,7 @@ export function GpaWorkspace() {
       updateActiveProfile((p) => ({
         ...p,
         semesters: p.semesters.map((s) =>
-          s.id === planned.id
-            ? { ...s, courses: [...s.courses, retakeCourse] }
-            : s
+          s.id === planned.id ? { ...s, courses: [...s.courses, retakeCourse] } : s
         ),
       }));
     } else {
@@ -369,11 +358,7 @@ export function GpaWorkspace() {
             onChange={(id) => setWs((prev) => ({ ...prev, activeProfileId: id }))}
             options={ws.profiles.map((p) => ({ value: p.id, label: p.name }))}
           />
-          <ActionButton
-            size="sm"
-            variant="secondary"
-            onClick={handleCreateProfile}
-          >
+          <ActionButton size="sm" variant="secondary" onClick={handleCreateProfile}>
             <Plus size={14} /> {c.toolbar.newProfile}
           </ActionButton>
           <ActionButton
@@ -403,18 +388,10 @@ export function GpaWorkspace() {
           dismissLabel={c.sample.dismiss}
           action={
             <div className={styles.toolbarGroup}>
-              <ActionButton
-                size="sm"
-                variant="secondary"
-                onClick={handleClearStartFresh}
-              >
+              <ActionButton size="sm" variant="secondary" onClick={handleClearStartFresh}>
                 {c.sample.clearStart}
               </ActionButton>
-              <ActionButton
-                size="sm"
-                variant="primary"
-                onClick={handleQuickEntry}
-              >
+              <ActionButton size="sm" variant="primary" onClick={handleQuickEntry}>
                 {c.sample.quickEntry}
               </ActionButton>
             </div>
@@ -498,15 +475,17 @@ export function GpaWorkspace() {
         }))}
       />
 
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void importBackup(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void importBackup(file)}
+      />
       <GradingBackupModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         profile={activeProfile}
         canDeleteProfile={ws.profiles.length > 1}
-        onUpdateProfile={(patch) =>
-          updateActiveProfile((p) => ({ ...p, ...patch }))
-        }
+        onUpdateProfile={(patch) => updateActiveProfile((p) => ({ ...p, ...patch }))}
         onDeleteProfile={handleDeleteProfile}
         onExportJson={() => {
           downloadBlob(

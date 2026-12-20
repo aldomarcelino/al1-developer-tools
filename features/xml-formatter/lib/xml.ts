@@ -28,7 +28,9 @@ export function formatXml(xml: string, indentSpaces = 2): string {
   const check = validateXml(xml);
   if (!check.valid) {
     throw new Error(
-      check.line ? `Line ${check.line}:${check.col}: ${check.errorMessage}` : check.errorMessage
+      check.line
+        ? `Line ${check.line}:${check.col}: ${check.errorMessage}`
+        : check.errorMessage
     );
   }
   const parser = new XMLParser({
@@ -56,7 +58,9 @@ export function minifyXml(xml: string): string {
   const check = validateXml(xml);
   if (!check.valid) {
     throw new Error(
-      check.line ? `Line ${check.line}:${check.col}: ${check.errorMessage}` : check.errorMessage
+      check.line
+        ? `Line ${check.line}:${check.col}: ${check.errorMessage}`
+        : check.errorMessage
     );
   }
   return xml

@@ -4345,443 +4345,151 @@ function BlackHackerRig() {
   );
 }
 
-/**
- * 6. Otter Bot ("emerald-robot"): Disguised Icon Otter Robot
- * Cute compact emerald primary (`#26d88d`) mecha-otter that disguises inside
- * the `.principle-icon` badges of "Less in your way. More in your flow.",
- * then wakes with a springy antenna, cyber otter visor + diamond nose & `w` smile,
- * flat mechanical emerald-and-ink otter tail, and rocket-boot limbs to hop between icons.
- */
+/** The little hover robot that wakes up inside a principle icon. */
 function EmeraldRobotRig() {
-  const coatFill = BRAND_COLORS.green;
-  const coatShade = MASCOT_PALETTE.mossDark;
-  const creamFill = MASCOT_PALETTE.otterCream;
+  const ink = MASCOT_PALETTE.darkInk0d;
+  const shell = BRAND_COLORS.green;
+  const gold = MASCOT_PALETTE.magmaCore;
 
   return (
     <svg
-      className={`${styles.svg} ${styles.robotSvg}`}
+      className={styles.svg}
       viewBox="0 0 68 68"
       fill="none"
       overflow="visible"
       aria-hidden="true"
       focusable="false"
     >
-      <g className={`${styles.rigBody} ${styles.robotBodyOrigin}`}>
-        {/* Rocket Thruster Flames Beneath Both Boots (active during `jumping`) */}
-        <g className={styles.robotThrusters}>
-          <path
-            d="M15 80L21 111L27 80Z"
-            fill={BRAND_COLORS.orange}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <path d="M18 80L21 102L24 80Z" fill={BRAND_COLORS.lime} />
-          <path d="M19.5 80L21 92L22.5 80Z" fill={BRAND_COLORS.surface} />
-          <circle cx="16" cy="106" r="2.1" fill={BRAND_COLORS.lime} />
-          <path
-            d="M41 80L47 111L53 80Z"
-            fill={BRAND_COLORS.orange}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.2"
-            strokeLinejoin="round"
-          />
-          <path d="M44 80L47 102L50 80Z" fill={BRAND_COLORS.lime} />
-          <path d="M45.5 80L47 92L48.5 80Z" fill={BRAND_COLORS.surface} />
-          <circle cx="52" cy="106" r="2.1" fill={BRAND_COLORS.lime} />
-        </g>
-
-        {/* Articulated Mecha-Otter Tail & Limbs (transform open in `robot-reveal`, fold into icon on `robot-fold`) */}
-        <g className={styles.robotLimbs}>
-          {/* Flat Mechanical Otter Paddle Tail */}
-          <g className={styles.robotTail}>
-            <path
-              d="M61 48C74 47 84 52 86.5 58.5C88 61.8 82.5 66 70 66C62.5 66 58 62.5 57.5 57.5Z"
-              fill={BRAND_COLORS.ink}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.1"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M62 49C73 48.5 82.5 52.8 85.2 58C79 58.8 69.5 56.2 62 53Z"
-              fill={coatFill}
-            />
-            <circle cx="71" cy="53" r="1.4" fill={BRAND_COLORS.surface} opacity="0.7" />
-          </g>
-
-          {/* Short Stumpy Otter Robot Legs & Piston Rocket Boots */}
-          <g className={`${styles.legLeft} ${styles.robotLegLeftOrigin}`}>
-            <g className={styles.robotLegPistonLeft}>
-              <line
-                x1="22"
-                y1="65"
-                x2="22"
-                y2="75"
-                stroke={coatFill}
-                strokeWidth="8.5"
-                strokeLinecap="round"
-              />
-              <line
-                x1="22"
-                y1="65"
-                x2="22"
-                y2="75"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="3.6"
-                strokeLinecap="round"
-              />
-              <rect
-                x="13.5"
-                y="74"
-                width="13.5"
-                height="6.5"
-                rx="3.2"
-                fill={BRAND_COLORS.ink}
-              />
-            </g>
-          </g>
-          <g className={`${styles.legRight} ${styles.robotLegRightOrigin}`}>
-            <g className={styles.robotLegPistonRight}>
-              <line
-                x1="46"
-                y1="65"
-                x2="46"
-                y2="75"
-                stroke={coatFill}
-                strokeWidth="8.5"
-                strokeLinecap="round"
-              />
-              <line
-                x1="46"
-                y1="65"
-                x2="46"
-                y2="75"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="3.6"
-                strokeLinecap="round"
-              />
-              <rect
-                x="41"
-                y="74"
-                width="13.5"
-                height="6.5"
-                rx="3.2"
-                fill={BRAND_COLORS.ink}
-              />
-            </g>
-          </g>
-
-          {/* Articulated Mecha-Otter Arms with Unfolding Panels & Claw Paws */}
-          <g className={`${styles.armLeft} ${styles.robotArmLeftOrigin}`}>
-            <g className={styles.robotArmShellLeft}>
-              <path
-                d="M1 35C-9 37 -11 46 -6 53"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M1 35C-9 37 -11 46 -6 53"
-                stroke={coatFill}
-                strokeWidth="4.4"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="-6"
-                cy="54"
-                r="4.5"
-                fill={creamFill}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="2.1"
-              />
-              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
-                <line x1="-8" y1="55.2" x2="-8" y2="57.2" />
-                <line x1="-6" y1="55.6" x2="-6" y2="57.8" />
-                <line x1="-4" y1="55.2" x2="-4" y2="57.2" />
-              </g>
-            </g>
-          </g>
-          <g className={`${styles.armRight} ${styles.robotArmRightOrigin}`}>
-            <g className={styles.robotArmShellRight}>
-              <path
-                d="M67 35C77 37 79 46 74 53"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M67 35C77 37 79 46 74 53"
-                stroke={coatFill}
-                strokeWidth="4.4"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="74"
-                cy="54"
-                r="4.5"
-                fill={creamFill}
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="2.1"
-              />
-              <g stroke={BRAND_COLORS.ink} strokeWidth="1.4" strokeLinecap="round">
-                <line x1="72" y1="55.2" x2="72" y2="57.2" />
-                <line x1="74" y1="55.6" x2="74" y2="57.8" />
-                <line x1="76" y1="55.2" x2="76" y2="57.2" />
-              </g>
-            </g>
-          </g>
-        </g>
-
-        {/* Top Springy Beacon Antenna */}
+      <g className={styles.robotBob}>
         <g
-          className={`${styles.sprout} ${styles.robotAntennaOrigin} ${styles.robotAntenna}`}
-        >
-          <line
-            x1="34"
-            y1="1"
-            x2="34"
-            y2="-11"
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="3.6"
-            strokeLinecap="round"
-          />
-          <circle
-            cx="34"
-            cy="-13"
-            r="5"
-            fill={BRAND_COLORS.lime}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="2.4"
-          />
-        </g>
-
-        {/* Emerald Mecha-Otter Armor Chassis + Parting Transformers Doors */}
-        <g className={styles.robotChassis}>
-          {/* Folding Metal Otter Ears */}
-          <g className={styles.robotEarLeft}>
-            <path
-              d="M4 21C-2.5 20 -4 25.5 0.5 27.8C2.8 29 4.5 27.2 4.5 24.5Z"
-              fill={coatShade}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <circle cx="0.5" cy="24.2" r="1.4" fill={BRAND_COLORS.ink} />
-          </g>
-          <g className={styles.robotEarRight}>
-            <path
-              d="M64 21C70.5 20 72 25.5 67.5 27.8C65.2 29 63.5 27.2 63.5 24.5Z"
-              fill={coatShade}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <circle cx="67.5" cy="24.2" r="1.4" fill={BRAND_COLORS.ink} />
-          </g>
-
-          {/* Inner Core Armor Cube (68x68 matches `.principle-icon` 34x34px!) */}
-          <rect
-            x="1.5"
-            y="1.5"
-            width="65"
-            height="65"
-            rx="22.5"
-            fill={coatFill}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="3"
-          />
-          <path
-            d="M16 7.5H52"
-            stroke={BRAND_COLORS.surface}
-            strokeOpacity="0.48"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-
-          {/* Sliding Left & Right Transformers Armor Chest Doors */}
-          <g className={styles.robotDoorLeft}>
-            <path
-              d="M11 43H34V63.5H16C11 61 9 52 11 43Z"
-              fill={coatShade}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <line
-              x1="28"
-              y1="47"
-              x2="28"
-              y2="59"
-              stroke={BRAND_COLORS.lime}
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </g>
-          <g className={styles.robotDoorRight}>
-            <path
-              d="M34 43H57C59 52 57 61 52 63.5H34Z"
-              fill={coatShade}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <line
-              x1="40"
-              y1="47"
-              x2="40"
-              y2="59"
-              stroke={BRAND_COLORS.lime}
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Lilac Collar Trim Revealed Inside Armor Doors */}
-          <path
-            className={styles.robotCoreChest}
-            d="M8 48.5Q34 56 60 48.5V54Q34 61 8 54Z"
-            fill={BRAND_COLORS.lilac}
-            stroke={BRAND_COLORS.ink}
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </g>
-
-        {/* Horizontal Transformers Scan Slit during Ignition & Reverse Fold */}
-        <g className={styles.robotScanSeam}>
-          <line
-            x1="4"
-            y1="24"
-            x2="64"
-            y2="24"
-            stroke={BRAND_COLORS.orange}
-            strokeWidth="4.2"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          <line
-            x1="8"
-            y1="24"
-            x2="60"
-            y2="24"
-            stroke={BRAND_COLORS.lime}
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-        </g>
-
-        {/* Cyber Otter Visor: LED Eyes + Unfolding Muzzle Faceplate + `rp` Core Medallion */}
-        <g className={`${styles.face} ${styles.robotVisor}`}>
-          {/* Unfolding Otter Muzzle Plate */}
-          <g className={styles.robotFaceplate}>
-            <rect
-              x="8"
-              y="26"
-              width="52"
-              height="23.5"
-              rx="11"
-              fill={creamFill}
-              stroke={BRAND_COLORS.ink}
-              strokeWidth="2.2"
-            />
-            <ellipse
-              cx="14.8"
-              cy="37.5"
-              rx="3.5"
-              ry="2"
-              fill={MASCOT_PALETTE.coralAccent}
-            />
-            <ellipse
-              cx="53.2"
-              cy="37.5"
-              rx="3.5"
-              ry="2"
-              fill={MASCOT_PALETTE.coralAccent}
-            />
-            <path
-              d="M34 32.5C37.2 32.5 39 34.2 38.5 36C38 37.6 35.8 39 34 39C32.2 39 30 37.6 29.5 36C29 34.2 30.8 32.5 34 32.5Z"
-              fill={BRAND_COLORS.ink}
-            />
-            <g className={styles.mouthCalm}>
-              <path
-                d="M34 38.8V41M27.8 40.2Q31 43.4 34 41Q37 43.4 40.2 40.2"
-                stroke={BRAND_COLORS.ink}
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-            <path
-              className={styles.mouthHappy}
-              d="M27.5 39.5Q34 45.5 40.5 39.5"
-              stroke={BRAND_COLORS.orange}
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Dark Top Visor Band */}
-          <rect
-            x="8.5"
-            y="13.5"
-            width="51"
-            height="19.5"
-            rx="9.5"
-            fill={BRAND_COLORS.ink}
-          />
-
-          {/* Glowing Round LED Otter Eyes */}
-          <g className={`${styles.eyesOpen} ${styles.robotEyesOrigin}`}>
-            <circle cx="22.5" cy="23.5" r="4.4" fill={BRAND_COLORS.lime} />
-            <circle cx="21" cy="21.8" r="1.4" fill={BRAND_COLORS.surface} />
-            <circle cx="45.5" cy="23.5" r="4.4" fill={BRAND_COLORS.lime} />
-            <circle cx="44" cy="21.8" r="1.4" fill={BRAND_COLORS.surface} />
-          </g>
-          <g
-            className={styles.eyesHappy}
-            stroke={BRAND_COLORS.lime}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <path d="M17.5 25Q22.5 19.5 27.5 25" />
-            <path d="M40.5 25Q45.5 19.5 50.5 25" />
-          </g>
-
-          {/* Compact Circular `rp` Core Medallion Badge */}
-          <g className={styles.robotCoreChest}>
-            <circle
-              cx="34"
-              cy="55.5"
-              r="7.4"
-              fill={BRAND_COLORS.ink}
-              stroke={BRAND_COLORS.lilac}
-              strokeWidth="1.2"
-            />
-            <g transform="translate(27.9 49.4) scale(0.012)" strokeLinejoin="round">
-              <path
-                fill={BRAND_COLORS.surface}
-                fillRule="evenodd"
-                d={brandMark.whitePath}
-              />
-              <path
-                fill={BRAND_COLORS.orange}
-                fillRule="evenodd"
-                d={brandMark.accentPath}
-              />
-            </g>
-          </g>
-        </g>
-
-        {/* Mechanical Transformation Energy Sparks */}
-        <g
-          className={styles.robotTransformSparks}
-          strokeWidth="2.4"
+          className={styles.robotPose}
+          stroke={ink}
           strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <path d="M-5 8L-11 2" stroke={BRAND_COLORS.orange} />
-          <path d="M73 8L79 2" stroke={BRAND_COLORS.orange} />
-          <path d="M-8 62L-14 67" stroke={BRAND_COLORS.lime} />
-          <path d="M76 62L82 67" stroke={BRAND_COLORS.lime} />
+          <path
+            className={`${styles.robotThrusters} ${styles.extLimbStroke}`}
+            d="M13 75L11 81M19 79L15 95M26 79L25 84M55 75L58 84"
+            strokeWidth="1.8"
+          />
+
+          <g className={styles.robotArms}>
+            <g className={`${styles.armLeft} ${styles.robotArmLeftOrigin}`}>
+              <g transform="rotate(14 -8 52)">
+                <rect
+                  x="-11.5"
+                  y="42"
+                  width="7"
+                  height="21"
+                  rx="3.5"
+                  fill={shell}
+                  strokeWidth="2.2"
+                />
+                <path
+                  d="M-8 46V52"
+                  stroke={BRAND_COLORS.white}
+                  strokeOpacity=".48"
+                  strokeWidth="1.4"
+                />
+                <path d="M-11 57H-5" strokeWidth="1.9" />
+              </g>
+            </g>
+            <g className={`${styles.armRight} ${styles.robotArmRightOrigin}`}>
+              <g transform="rotate(-14 76 52)">
+                <rect
+                  x="72.5"
+                  y="42"
+                  width="7"
+                  height="21"
+                  rx="3.5"
+                  fill={shell}
+                  strokeWidth="2.2"
+                />
+                <path
+                  d="M76 46V52"
+                  stroke={BRAND_COLORS.white}
+                  strokeOpacity=".48"
+                  strokeWidth="1.4"
+                />
+                <path d="M73 57H79" strokeWidth="1.9" />
+              </g>
+            </g>
+          </g>
+
+          <g className={styles.robotSideCaps} fill={gold} strokeWidth="2.2">
+            <rect x="-4.5" y="15" width="11" height="18.5" rx="4" />
+            <rect x="61.5" y="15" width="11" height="18.5" rx="4" />
+          </g>
+
+          <g className={styles.robotBeacon}>
+            <g className={`${styles.sprout} ${styles.robotAntennaOrigin}`}>
+              <path d="M34 2V-9" strokeWidth="2.4" />
+              <circle cx="34" cy="-12" r="4.7" fill={gold} strokeWidth="2.4" />
+            </g>
+          </g>
+
+          <rect
+            className={styles.robotShell}
+            x="1.4"
+            y="1.4"
+            width="65.2"
+            height="65.2"
+            rx="5"
+            fill={shell}
+            strokeWidth="2.8"
+          />
+          <g className={styles.robotPanels}>
+            <path
+              d="M58 6H60Q62 6 62 8V60Q62 62 60 62H54L58 56Z"
+              fill={MASCOT_PALETTE.mossDark}
+              stroke="none"
+              opacity=".5"
+            />
+            <path
+              d="M6.6 60V9Q6.6 6.8 9 6.8H19"
+              stroke={BRAND_COLORS.white}
+              strokeOpacity=".38"
+              strokeWidth="1.8"
+            />
+
+            <path d="M3 42L16 46L21 51H46L51 46L65 42" strokeWidth="1.8" />
+            <path
+              d="M11 45V57Q11 61 16 65M57 45V57Q57 61 52 65M34 51V65"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M30 55V62M38 55V62"
+              stroke={BRAND_COLORS.lime}
+              strokeOpacity=".65"
+              strokeWidth="1.6"
+            />
+          </g>
+
+          <rect
+            className={styles.robotVisor}
+            x="8.5"
+            y="12.5"
+            width="51"
+            height="27.5"
+            rx="7.5"
+            fill={ink}
+            strokeWidth="1.4"
+          />
+          <g className={styles.robotDisplay} stroke="none">
+            <g className={`${styles.eyesOpen} ${styles.robotEyesOrigin}`} fill={gold}>
+              <circle cx="22.5" cy="26.25" r="4.5" />
+              <circle cx="45.5" cy="26.25" r="4.5" />
+            </g>
+            <g className={styles.eyesHappy} stroke={gold} strokeWidth="3.4">
+              <path d="M18.5 28Q22.5 22 26.5 28M41.5 28Q45.5 22 49.5 28" />
+            </g>
+          </g>
+          <path
+            className={styles.robotScanSeam}
+            d="M15 26.25H53"
+            stroke={gold}
+            strokeWidth="2"
+          />
         </g>
       </g>
     </svg>

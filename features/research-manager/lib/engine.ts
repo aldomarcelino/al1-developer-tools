@@ -36,10 +36,25 @@ export const MATRIX_TEMPLATES: Record<
     label: "General Literature Review",
     labelId: "Tinjauan Pustaka Umum",
     columns: [
-      { id: "objective", title: "Research Objective", titleId: "Tujuan Penelitian", visible: true },
-      { id: "theory", title: "Theoretical Framework", titleId: "Kerangka Teori", visible: true },
+      {
+        id: "objective",
+        title: "Research Objective",
+        titleId: "Tujuan Penelitian",
+        visible: true,
+      },
+      {
+        id: "theory",
+        title: "Theoretical Framework",
+        titleId: "Kerangka Teori",
+        visible: true,
+      },
       { id: "method", title: "Methodology", titleId: "Metodologi", visible: true },
-      { id: "sample", title: "Population / Sample", titleId: "Populasi / Sampel", visible: true },
+      {
+        id: "sample",
+        title: "Population / Sample",
+        titleId: "Populasi / Sampel",
+        visible: true,
+      },
       { id: "findings", title: "Key Findings", titleId: "Temuan Utama", visible: true },
       { id: "limitations", title: "Limitations", titleId: "Keterbatasan", visible: true },
       { id: "gap", title: "Research Gap", titleId: "Celah Penelitian", visible: true },
@@ -51,10 +66,25 @@ export const MATRIX_TEMPLATES: Record<
     labelId: "Penelitian Kuantitatif",
     columns: [
       { id: "objective", title: "Objective", titleId: "Tujuan", visible: true },
-      { id: "variables", title: "Variables (X / Y)", titleId: "Variabel (X / Y)", visible: true },
+      {
+        id: "variables",
+        title: "Variables (X / Y)",
+        titleId: "Variabel (X / Y)",
+        visible: true,
+      },
       { id: "sample", title: "Sample Size", titleId: "Ukuran Sampel", visible: true },
-      { id: "data_collection", title: "Data Collection", titleId: "Pengumpulan Data", visible: true },
-      { id: "analysis", title: "Statistical Analysis", titleId: "Metode Analisis", visible: true },
+      {
+        id: "data_collection",
+        title: "Data Collection",
+        titleId: "Pengumpulan Data",
+        visible: true,
+      },
+      {
+        id: "analysis",
+        title: "Statistical Analysis",
+        titleId: "Metode Analisis",
+        visible: true,
+      },
       { id: "findings", title: "Key Results", titleId: "Hasil Utama", visible: true },
       { id: "limitations", title: "Limitations", titleId: "Keterbatasan", visible: true },
     ],
@@ -63,11 +93,36 @@ export const MATRIX_TEMPLATES: Record<
     label: "Computer Science / Engineering",
     labelId: "Ilmu Komputer / Teknik",
     columns: [
-      { id: "problem", title: "Problem Statement", titleId: "Rumusan Masalah", visible: true },
-      { id: "architecture", title: "Proposed Model / System", titleId: "Model / Sistem Usulan", visible: true },
-      { id: "dataset", title: "Dataset / Benchmark", titleId: "Dataset / Benchmark", visible: true },
-      { id: "metrics", title: "Evaluation Metrics", titleId: "Metrik Evaluasi", visible: true },
-      { id: "findings", title: "Results vs Baseline", titleId: "Hasil vs Baseline", visible: true },
+      {
+        id: "problem",
+        title: "Problem Statement",
+        titleId: "Rumusan Masalah",
+        visible: true,
+      },
+      {
+        id: "architecture",
+        title: "Proposed Model / System",
+        titleId: "Model / Sistem Usulan",
+        visible: true,
+      },
+      {
+        id: "dataset",
+        title: "Dataset / Benchmark",
+        titleId: "Dataset / Benchmark",
+        visible: true,
+      },
+      {
+        id: "metrics",
+        title: "Evaluation Metrics",
+        titleId: "Metrik Evaluasi",
+        visible: true,
+      },
+      {
+        id: "findings",
+        title: "Results vs Baseline",
+        titleId: "Hasil vs Baseline",
+        visible: true,
+      },
       { id: "limitations", title: "Limitations", titleId: "Keterbatasan", visible: true },
     ],
   },
@@ -75,11 +130,31 @@ export const MATRIX_TEMPLATES: Record<
     label: "Systematic Literature Review (SLR)",
     labelId: "Systematic Literature Review (SLR)",
     columns: [
-      { id: "database", title: "Database / Source", titleId: "Basis Data", visible: true },
-      { id: "inclusion", title: "Inclusion Criteria", titleId: "Kriteria Inklusi", visible: true },
+      {
+        id: "database",
+        title: "Database / Source",
+        titleId: "Basis Data",
+        visible: true,
+      },
+      {
+        id: "inclusion",
+        title: "Inclusion Criteria",
+        titleId: "Kriteria Inklusi",
+        visible: true,
+      },
       { id: "method", title: "Study Design", titleId: "Desain Studi", visible: true },
-      { id: "findings", title: "Synthesis / Findings", titleId: "Sintesis Temuan", visible: true },
-      { id: "gap", title: "Identified Gap", titleId: "Celah Teridentifikasi", visible: true },
+      {
+        id: "findings",
+        title: "Synthesis / Findings",
+        titleId: "Sintesis Temuan",
+        visible: true,
+      },
+      {
+        id: "gap",
+        title: "Identified Gap",
+        titleId: "Celah Teridentifikasi",
+        visible: true,
+      },
     ],
   },
 };
@@ -154,7 +229,12 @@ export function createEmptyProject(
     matrix: createMatrixFromTemplate("general"),
     map: { nodes: [], edges: [] },
     milestones: [
-      { id: makeId("ms"), title: "Collect 15 core papers", targetCount: 15, completed: false },
+      {
+        id: makeId("ms"),
+        title: "Collect 15 core papers",
+        targetCount: 15,
+        completed: false,
+      },
       { id: makeId("ms"), title: "Complete literature review matrix", completed: false },
     ],
     updatedAt: new Date().toISOString(),
@@ -239,7 +319,8 @@ export function createDemoWorkspace(): ResearchWorkspaceData {
   proj.matrix.entries[ref1.id] = {
     objective: "Introduce self-attention sequence transduction without recurrence.",
     method: "Empirical benchmark evaluation on WMT 2014 translation tasks.",
-    findings: "Achieved state-of-the-art BLEU scores with significantly faster parallel training.",
+    findings:
+      "Achieved state-of-the-art BLEU scores with significantly faster parallel training.",
     limitations: "Quadratic memory complexity with respect to sequence length.",
     gap: "Opportunities for linear-time attention mechanisms.",
   };
@@ -262,12 +343,38 @@ export function createDemoWorkspace(): ResearchWorkspaceData {
   proj.map = {
     nodes: [
       { id: "n_q", kind: "question", label: "Research Question", x: 260, y: 40 },
-      { id: "n_r1", kind: "reference", label: "Vaswani et al. (2017)", referenceId: ref1.id, x: 90, y: 170 },
-      { id: "n_r2", kind: "reference", label: "Shneiderman (2022)", referenceId: ref2.id, x: 420, y: 170 },
+      {
+        id: "n_r1",
+        kind: "reference",
+        label: "Vaswani et al. (2017)",
+        referenceId: ref1.id,
+        x: 90,
+        y: 170,
+      },
+      {
+        id: "n_r2",
+        kind: "reference",
+        label: "Shneiderman (2022)",
+        referenceId: ref2.id,
+        x: 420,
+        y: 170,
+      },
     ],
     edges: [
-      { id: "e_1", fromId: "n_r1", toId: "n_q", label: "Technical foundation", isVerifiedCitation: false },
-      { id: "e_2", fromId: "n_r2", toId: "n_q", label: "HCI design framework", isVerifiedCitation: false },
+      {
+        id: "e_1",
+        fromId: "n_r1",
+        toId: "n_q",
+        label: "Technical foundation",
+        isVerifiedCitation: false,
+      },
+      {
+        id: "e_2",
+        fromId: "n_r2",
+        toId: "n_q",
+        label: "HCI design framework",
+        isVerifiedCitation: false,
+      },
     ],
   };
 
@@ -343,7 +450,9 @@ export function filterSmartCollection(
     case "unread":
       return refs.filter((r) => r.readingStatus === "to_read");
     case "recently_added":
-      return [...refs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 10);
+      return [...refs]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 10);
     case "missing_metadata":
       return refs.filter((r) => evaluateCitationItem(r.csl).length > 0);
     case "has_annotations":
@@ -359,7 +468,10 @@ export function filterSmartCollection(
 }
 
 function normalizeDoi(doi?: string): string {
-  return (doi ?? "").trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "");
+  return (doi ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "");
 }
 
 export function findDuplicateReference(
@@ -421,10 +533,7 @@ export function exportMatrixToMarkdown(
     ...visibleCols.map((c) => (locale === "id" && c.titleId ? c.titleId : c.title)),
   ];
   const sep = headers.map(() => "---");
-  const lines = [
-    `| ${headers.join(" | ")} |`,
-    `| ${sep.join(" | ")} |`,
-  ];
+  const lines = [`| ${headers.join(" | ")} |`, `| ${sep.join(" | ")} |`];
 
   for (const id of project.referenceIds) {
     const r = references[id];
@@ -434,7 +543,9 @@ export function exportMatrixToMarkdown(
     const cells = [
       r.csl.title.replace(/\|/g, "\\|"),
       year,
-      ...visibleCols.map((c) => (rowEntries[c.id] ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")),
+      ...visibleCols.map((c) =>
+        (rowEntries[c.id] ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")
+      ),
     ];
     lines.push(`| ${cells.join(" | ")} |`);
   }
@@ -464,7 +575,13 @@ export async function exportMatrixToPdf(
           page = pdf.addPage([841.89, 595.28]);
           y = 550;
         }
-        page.drawText(line, { x: 42, y, size, font: isBold ? bold : font, color: rgb(0.08, 0.09, 0.09) });
+        page.drawText(line, {
+          x: 42,
+          y,
+          size,
+          font: isBold ? bold : font,
+          color: rgb(0.08, 0.09, 0.09),
+        });
         y -= size + 5;
         line = w;
       }
@@ -474,7 +591,13 @@ export async function exportMatrixToPdf(
         page = pdf.addPage([841.89, 595.28]);
         y = 550;
       }
-      page.drawText(line, { x: 42, y, size, font: isBold ? bold : font, color: rgb(0.08, 0.09, 0.09) });
+      page.drawText(line, {
+        x: 42,
+        y,
+        size,
+        font: isBold ? bold : font,
+        color: rgb(0.08, 0.09, 0.09),
+      });
       y -= size + 5;
     }
   };
@@ -517,7 +640,12 @@ export function exportResearchWorkspaceJson(data: ResearchWorkspaceData): string
 
 export function parseAndRestoreResearchJson(rawText: string): ResearchWorkspaceData {
   const parsed = JSON.parse(rawText) as ResearchWorkspaceData;
-  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.projects) || parsed.projects.length === 0) {
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !Array.isArray(parsed.projects) ||
+    parsed.projects.length === 0
+  ) {
     throw new Error("Invalid Research & Citation Manager backup file.");
   }
   return {
@@ -555,16 +683,25 @@ export async function searchOpenAlexWorks(query: string): Promise<DiscoveryWork[
   return results.map((w) => {
     const title = typeof w.title === "string" ? w.title : "Untitled work";
     const year = typeof w.publication_year === "number" ? w.publication_year : undefined;
-    const rawDoi = typeof w.doi === "string" ? w.doi.replace(/^https?:\/\/doi\.org\//i, "") : undefined;
+    const rawDoi =
+      typeof w.doi === "string"
+        ? w.doi.replace(/^https?:\/\/doi\.org\//i, "")
+        : undefined;
     const authorships = Array.isArray(w.authorships) ? w.authorships : [];
     const authorNames = authorships
-      .map((a) => (a && typeof a === "object" && a.author && typeof (a.author as Record<string, unknown>).display_name === "string"
-        ? ((a.author as Record<string, unknown>).display_name as string)
-        : ""))
+      .map((a) =>
+        a &&
+        typeof a === "object" &&
+        a.author &&
+        typeof (a.author as Record<string, unknown>).display_name === "string"
+          ? ((a.author as Record<string, unknown>).display_name as string)
+          : ""
+      )
       .filter(Boolean);
     const primaryLoc = w.primary_location as Record<string, unknown> | undefined;
     const sourceObj = primaryLoc?.source as Record<string, unknown> | undefined;
-    const venue = typeof sourceObj?.display_name === "string" ? sourceObj.display_name : undefined;
+    const venue =
+      typeof sourceObj?.display_name === "string" ? sourceObj.display_name : undefined;
     const oa = w.open_access as Record<string, unknown> | undefined;
     const openAccessUrl = typeof oa?.oa_url === "string" ? oa.oa_url : undefined;
 

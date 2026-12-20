@@ -176,7 +176,9 @@
   color: var(--text);
   font: 700 11px var(--font-code);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 .sampleChip:hover {
   background: var(--palette-lime);

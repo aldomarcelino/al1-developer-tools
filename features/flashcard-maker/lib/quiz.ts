@@ -24,7 +24,8 @@ export function generateMultipleChoiceQuiz(
 
   return selected.map((card) => {
     const prompt = card.type === "cloze" ? renderClozePrompt(card.front) : card.front;
-    const correct = card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
+    const correct =
+      card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
     const normCorrect = correct.trim().toLowerCase();
 
     const distractorCandidates = usable
@@ -73,7 +74,10 @@ export function evaluateWrittenAnswer(
     if (!options.caseSensitive) s = s.toLowerCase();
     if (options.ignorePunctuation) {
       // Preserve Unicode letters/marks (accents/diacritics), only strip punctuation
-      s = s.replace(/[\p{P}\p{S}]+/gu, "").replace(/\s+/g, " ").trim();
+      s = s
+        .replace(/[\p{P}\p{S}]+/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
     }
     return s;
   };

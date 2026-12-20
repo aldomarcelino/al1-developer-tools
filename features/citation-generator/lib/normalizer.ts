@@ -13,7 +13,11 @@ export function cleanString(v: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-export function normalizeDateParts(year?: number, month?: number, day?: number): CslDate | undefined {
+export function normalizeDateParts(
+  year?: number,
+  month?: number,
+  day?: number
+): CslDate | undefined {
   if (!year || !Number.isFinite(year) || year < 100 || year > 2200) return undefined;
   const parts: number[] = [Math.trunc(year)];
   if (month && month >= 1 && month <= 12) {
@@ -52,7 +56,9 @@ export function normalizeCrossrefWork(work: Record<string, unknown>): CslItem {
   const titles = Array.isArray(work.title) ? work.title : [];
   const title = cleanString(titles[0]) ?? "Untitled Work";
 
-  const containerTitles = Array.isArray(work["container-title"]) ? work["container-title"] : [];
+  const containerTitles = Array.isArray(work["container-title"])
+    ? work["container-title"]
+    : [];
   const containerTitle = cleanString(containerTitles[0]);
 
   const rawAuthors = Array.isArray(work.author) ? work.author : [];
@@ -71,9 +77,9 @@ export function normalizeCrossrefWork(work: Record<string, unknown>): CslItem {
     .filter((a): a is CslName => a !== null);
 
   let issued: CslDate | undefined;
-  const issuedRaw = (work["published-print"] ?? work["published-online"] ?? work.issued) as
-    | { "date-parts"?: number[][] }
-    | undefined;
+  const issuedRaw = (work["published-print"] ??
+    work["published-online"] ??
+    work.issued) as { "date-parts"?: number[][] } | undefined;
   if (issuedRaw?.["date-parts"]?.[0]?.length) {
     const [y, m, d] = issuedRaw["date-parts"][0];
     issued = normalizeDateParts(y, m, d);
@@ -110,7 +116,8 @@ export function normalizeOpenAlexWork(work: Record<string, unknown>): CslItem {
   const author: CslName[] = authorships
     .map((entry): CslName | null => {
       if (!entry || typeof entry !== "object") return null;
-      const aObj = (entry as Record<string, unknown>).author as Record<string, unknown> | undefined;
+      const aObj = (entry as Record<string, unknown>).author as
+        Record<string, unknown> | undefined;
       const displayName = cleanString(aObj?.display_name);
       if (!displayName) return null;
       const parts = displayName.split(" ");
@@ -128,8 +135,10 @@ export function normalizeOpenAlexWork(work: Record<string, unknown>): CslItem {
   const firstPage = cleanString(biblio?.first_page);
   const lastPage = cleanString(biblio?.last_page);
   const page = firstPage && lastPage ? `${firstPage}-${lastPage}` : firstPage;
-  const pubYear = typeof work.publication_year === "number" ? work.publication_year : undefined;
-  const issued = parseIsoDateToCsl(cleanString(work.publication_date)) ?? normalizeDateParts(pubYear);
+  const pubYear =
+    typeof work.publication_year === "number" ? work.publication_year : undefined;
+  const issued =
+    parseIsoDateToCsl(cleanString(work.publication_date)) ?? normalizeDateParts(pubYear);
 
   return {
     id: createCitationId(),
@@ -160,17 +169,19 @@ export function normalizeWebsiteMetadata(meta: {
   doi?: string;
 }): CslItem {
   const now = new Date();
-  const author: CslName[] = meta.author
-    ? [{ literal: meta.author }]
-    : [];
+  const author: CslName[] = meta.author ? [{ literal: meta.author }] : [];
 
   return {
     id: createCitationId(),
     type: "webpage",
     title: cleanString(meta.title) ?? meta.url,
     ...(author.length > 0 ? { author } : {}),
-    ...(cleanString(meta.siteName) ? { "container-title": cleanString(meta.siteName) } : {}),
-    ...(parseIsoDateToCsl(meta.publishedDate) ? { issued: parseIsoDateToCsl(meta.publishedDate) } : {}),
+    ...(cleanString(meta.siteName)
+      ? { "container-title": cleanString(meta.siteName) }
+      : {}),
+    ...(parseIsoDateToCsl(meta.publishedDate)
+      ? { issued: parseIsoDateToCsl(meta.publishedDate) }
+      : {}),
     accessed: normalizeDateParts(now.getFullYear(), now.getMonth() + 1, now.getDate()),
     URL: meta.url,
     ...(cleanString(meta.doi) ? { DOI: cleanString(meta.doi) } : {}),

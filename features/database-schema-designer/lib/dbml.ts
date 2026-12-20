@@ -26,14 +26,16 @@ export function serializeToDbml(project: SchemaProject): string {
       if (col.unique) attrs.push("unique");
       if (!col.nullable && !col.primaryKey) attrs.push("not null");
       if (col.defaultValue.trim()) attrs.push(`default: \`${col.defaultValue.trim()}\``);
-      if (col.description.trim()) attrs.push(`note: '${col.description.replace(/'/g, "\\'")}'`);
+      if (col.description.trim())
+        attrs.push(`note: '${col.description.replace(/'/g, "\\'")}'`);
 
       let typeStr = col.type;
       if (col.length && !typeStr.includes("(")) typeStr += `(${col.length})`;
       else if (col.precision && !typeStr.includes("(")) {
-        typeStr += col.scale !== null && col.scale !== undefined
-          ? `(${col.precision},${col.scale})`
-          : `(${col.precision})`;
+        typeStr +=
+          col.scale !== null && col.scale !== undefined
+            ? `(${col.precision},${col.scale})`
+            : `(${col.precision})`;
       }
 
       const attrStr = attrs.length ? ` [${attrs.join(", ")}]` : "";
@@ -75,9 +77,13 @@ export function serializeToDbml(project: SchemaProject): string {
     if (srcCols.length === 0 || srcCols.length !== tgtCols.length) continue;
 
     const srcExpr =
-      srcCols.length === 1 ? `${src.name}.${srcCols[0]}` : `${src.name}.(${srcCols.join(", ")})`;
+      srcCols.length === 1
+        ? `${src.name}.${srcCols[0]}`
+        : `${src.name}.(${srcCols.join(", ")})`;
     const tgtExpr =
-      tgtCols.length === 1 ? `${tgt.name}.${tgtCols[0]}` : `${tgt.name}.(${tgtCols.join(", ")})`;
+      tgtCols.length === 1
+        ? `${tgt.name}.${tgtCols[0]}`
+        : `${tgt.name}.(${tgtCols.join(", ")})`;
     const sym = rel.cardinality === "1:1" ? "-" : rel.cardinality === "n:m" ? "<>" : ">";
 
     const opts: string[] = [];
@@ -113,7 +119,10 @@ export interface DbmlParseResult {
   errors: string[];
 }
 
-export function parseDbml(dbmlText: string, existingProject?: SchemaProject): DbmlParseResult {
+export function parseDbml(
+  dbmlText: string,
+  existingProject?: SchemaProject
+): DbmlParseResult {
   const errors: string[] = [];
   const tables: TableNode[] = [];
   const groups: TableGroup[] = [];
@@ -206,7 +215,8 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
           typeParamMatch && !typeParamMatch[3] ? Number(typeParamMatch[2]) : undefined;
         const precision =
           typeParamMatch && typeParamMatch[3] ? Number(typeParamMatch[2]) : undefined;
-        const scale = typeParamMatch && typeParamMatch[3] ? Number(typeParamMatch[3]) : undefined;
+        const scale =
+          typeParamMatch && typeParamMatch[3] ? Number(typeParamMatch[3]) : undefined;
 
         const attrStr = colMatch[3] ?? "";
         const pk = /\b(pk|primary key)\b/i.test(attrStr);
@@ -224,7 +234,8 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
             srcCols: [colName],
             tgtTable: inlineRef[2],
             tgtCols: [inlineRef[3]],
-            cardinality: inlineRef[1] === "-" ? "1:1" : inlineRef[1] === "<>" ? "n:m" : "1:n",
+            cardinality:
+              inlineRef[1] === "-" ? "1:1" : inlineRef[1] === "<>" ? "n:m" : "1:n",
             onDelete: "NO ACTION",
             onUpdate: "NO ACTION",
           });
@@ -234,7 +245,9 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
           (c) => c.name.toLowerCase() === colName.toLowerCase()
         );
         columns.push({
-          id: existingCol?.id ?? `col-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          id:
+            existingCol?.id ??
+            `col-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           name: colName,
           type: baseType,
           length,
@@ -266,7 +279,9 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
           name: pi.name,
           unique: pi.unique,
           columnIds: pi.colNames
-            .map((cn) => columns.find((c) => c.name.toLowerCase() === cn.toLowerCase())?.id)
+            .map(
+              (cn) => columns.find((c) => c.name.toLowerCase() === cn.toLowerCase())?.id
+            )
             .filter((id): id is string => Boolean(id)),
         })),
         checkConstraints: existing?.checkConstraints ?? [],
@@ -347,7 +362,9 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
       .filter((id): id is string => Boolean(id));
 
     if (srcColIds.length === 0 || srcColIds.length !== tgtColIds.length) {
-      errors.push(`Ref columns could not be resolved between "${src.name}" and "${tgt.name}".`);
+      errors.push(
+        `Ref columns could not be resolved between "${src.name}" and "${tgt.name}".`
+      );
       continue;
     }
 
@@ -364,6 +381,8 @@ export function parseDbml(dbmlText: string, existingProject?: SchemaProject): Db
   }
 
   // Auto-layout only newly added tables that didn't exist before
-  const finalTables = existingProject ? tables : autoLayoutTables(tables, relationships, "detailed");
+  const finalTables = existingProject
+    ? tables
+    : autoLayoutTables(tables, relationships, "detailed");
   return { tables: finalTables, relationships, groups, errors };
 }

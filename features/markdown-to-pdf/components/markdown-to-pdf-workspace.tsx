@@ -263,7 +263,11 @@ export function MarkdownToPdfWorkspace() {
         }
       }}
     >
-      <ToolHeader toolSlug="markdown-to-pdf" title="Markdown to PDF" icon={<FileOutput size={24} />} />
+      <ToolHeader
+        toolSlug="markdown-to-pdf"
+        title="Markdown to PDF"
+        icon={<FileOutput size={24} />}
+      />
       {!documentOpen ? (
         <div className={styles.intake}>
           <div className={`drop-stage ${styles.dropStage}`}>
@@ -307,7 +311,9 @@ export function MarkdownToPdfWorkspace() {
           </div>
         </div>
       ) : (
-        <div className={`${styles.studioShell} ${isFullscreen ? styles.isFullscreen : ""}`}>
+        <div
+          className={`${styles.studioShell} ${isFullscreen ? styles.isFullscreen : ""}`}
+        >
           <DropArea
             hidden
             inputRef={uploadRef}
@@ -423,7 +429,9 @@ export function MarkdownToPdfWorkspace() {
                     <Checkbox
                       checked={settings.showHeader}
                       disabled={isConverting}
-                      onChange={(event) => updateSettings("showHeader", event.target.checked)}
+                      onChange={(event) =>
+                        updateSettings("showHeader", event.target.checked)
+                      }
                     />
                     {c.docHeader}
                   </label>
@@ -462,7 +470,10 @@ export function MarkdownToPdfWorkspace() {
                   label={c.orientationLabel}
                   value={settings.orientation}
                   onChange={(value) =>
-                    updateSettings("orientation", value as DocumentSettings["orientation"])
+                    updateSettings(
+                      "orientation",
+                      value as DocumentSettings["orientation"]
+                    )
                   }
                   options={ORIENTATION_OPTIONS}
                   disabled={isConverting}
@@ -579,7 +590,8 @@ export function MarkdownToPdfWorkspace() {
                 }}
               />
               <div className={styles.panelFooter}>
-                {c.charsCount.replace("{n}", stats.characters.toLocaleString())}<span>Markdown</span>
+                {c.charsCount.replace("{n}", stats.characters.toLocaleString())}
+                <span>Markdown</span>
               </div>
             </section>
             <section
@@ -615,7 +627,13 @@ export function MarkdownToPdfWorkspace() {
                     value={zoom}
                     onChange={setZoom}
                     options={[
-                      { value: "fit", label: c.fitLabel.replace("{pct}", String(Math.round(fitScale * 100))) },
+                      {
+                        value: "fit",
+                        label: c.fitLabel.replace(
+                          "{pct}",
+                          String(Math.round(fitScale * 100))
+                        ),
+                      },
                       { value: "50", label: "50%" },
                       { value: "75", label: "75%" },
                       { value: "100", label: "100%" },

@@ -1,9 +1,5 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import type {
-  PurposePresetKey,
-  WatermarkConfig,
-  WatermarkWarning,
-} from "../types.ts";
+import type { PurposePresetKey, WatermarkConfig, WatermarkWarning } from "../types.ts";
 
 const INDONESIAN_MONTHS = [
   "JANUARI",

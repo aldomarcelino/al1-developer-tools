@@ -108,7 +108,18 @@ export function ExportStudioModal({
         "-vf",
         "subtitles=subs.srt",
         ...(videoFormat === "mp4"
-          ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart"]
+          ? [
+              "-c:v",
+              "libx264",
+              "-preset",
+              "veryfast",
+              "-crf",
+              "23",
+              "-c:a",
+              "aac",
+              "-movflags",
+              "+faststart",
+            ]
           : ["-c:v", "libvpx", "-crf", "26", "-b:v", "1M", "-c:a", "libvorbis"]),
         outputName,
       ];
@@ -139,11 +150,21 @@ export function ExportStudioModal({
   };
 
   return (
-    <div className={local.modalBackdrop} role="dialog" aria-modal="true" aria-label={copy.exportStudioTitle}>
+    <div
+      className={local.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.exportStudioTitle}
+    >
       <div className={local.modalCard}>
         <div className={local.row} style={{ justifyContent: "space-between" }}>
           <strong style={{ fontSize: "17px" }}>{copy.exportStudioTitle}</strong>
-          <button type="button" className={local.btnSmall} onClick={onClose} aria-label={copy.closeBtn}>
+          <button
+            type="button"
+            className={local.btnSmall}
+            onClick={onClose}
+            aria-label={copy.closeBtn}
+          >
             <X size={15} />
           </button>
         </div>
@@ -151,7 +172,14 @@ export function ExportStudioModal({
         {/* Category A: Subtitle Files */}
         <div style={{ display: "grid", gap: "8px" }}>
           <strong style={{ fontSize: "13px" }}>{copy.expCategorySubtitles}</strong>
-          <label style={{ fontSize: "12px", display: "inline-flex", gap: "6px", alignItems: "center" }}>
+          <label
+            style={{
+              fontSize: "12px",
+              display: "inline-flex",
+              gap: "6px",
+              alignItems: "center",
+            }}
+          >
             <Checkbox
               checked={includeSpeakers}
               onChange={(e) => setIncludeSpeakers(e.target.checked)}
@@ -159,15 +187,27 @@ export function ExportStudioModal({
             {copy.includeSpeakersLabel}
           </label>
           <div className={local.row}>
-            <ActionButton type="button" variant="primary" onClick={() => downloadSubtitle("srt")}>
+            <ActionButton
+              type="button"
+              variant="primary"
+              onClick={() => downloadSubtitle("srt")}
+            >
               <Download size={14} />
               SRT
             </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={() => downloadSubtitle("vtt")}>
+            <ActionButton
+              type="button"
+              variant="secondary"
+              onClick={() => downloadSubtitle("vtt")}
+            >
               <Download size={14} />
               WebVTT
             </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={() => downloadSubtitle("ass")}>
+            <ActionButton
+              type="button"
+              variant="secondary"
+              onClick={() => downloadSubtitle("ass")}
+            >
               <Download size={14} />
               ASS
             </ActionButton>
@@ -176,9 +216,23 @@ export function ExportStudioModal({
         </div>
 
         {/* Category B: Transcript */}
-        <div style={{ display: "grid", gap: "8px", paddingTop: "10px", borderTop: "1px solid var(--border)" }}>
+        <div
+          style={{
+            display: "grid",
+            gap: "8px",
+            paddingTop: "10px",
+            borderTop: "1px solid var(--border)",
+          }}
+        >
           <strong style={{ fontSize: "13px" }}>{copy.expCategoryTranscript}</strong>
-          <label style={{ fontSize: "12px", display: "inline-flex", gap: "6px", alignItems: "center" }}>
+          <label
+            style={{
+              fontSize: "12px",
+              display: "inline-flex",
+              gap: "6px",
+              alignItems: "center",
+            }}
+          >
             <Checkbox
               checked={includeTimestamps}
               onChange={(e) => setIncludeTimestamps(e.target.checked)}
@@ -186,15 +240,27 @@ export function ExportStudioModal({
             {copy.includeTimestampsLabel}
           </label>
           <div className={local.row}>
-            <button type="button" className={local.btnSmall} onClick={() => downloadSubtitle("txt")}>
+            <button
+              type="button"
+              className={local.btnSmall}
+              onClick={() => downloadSubtitle("txt")}
+            >
               <Download size={13} />
               TXT
             </button>
-            <button type="button" className={local.btnSmall} onClick={() => downloadSubtitle("csv")}>
+            <button
+              type="button"
+              className={local.btnSmall}
+              onClick={() => downloadSubtitle("csv")}
+            >
               <Download size={13} />
               CSV
             </button>
-            <button type="button" className={local.btnSmall} onClick={() => downloadSubtitle("json")}>
+            <button
+              type="button"
+              className={local.btnSmall}
+              onClick={() => downloadSubtitle("json")}
+            >
               <Download size={13} />
               JSON
             </button>
@@ -202,7 +268,10 @@ export function ExportStudioModal({
               type="button"
               className={local.btnSmall}
               onClick={async () => {
-                const txt = serializeTranscriptTxt(cues, { includeTimestamps, includeSpeakers });
+                const txt = serializeTranscriptTxt(cues, {
+                  includeTimestamps,
+                  includeSpeakers,
+                });
                 await navigator.clipboard.writeText(txt).catch(() => {});
                 onNotify(copy.copiedTranscriptMsg);
               }}
@@ -214,8 +283,22 @@ export function ExportStudioModal({
         </div>
 
         {/* Category C: Burned-In Video */}
-        <div style={{ display: "grid", gap: "8px", paddingTop: "10px", borderTop: "1px solid var(--border)" }}>
-          <strong style={{ fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
+        <div
+          style={{
+            display: "grid",
+            gap: "8px",
+            paddingTop: "10px",
+            borderTop: "1px solid var(--border)",
+          }}
+        >
+          <strong
+            style={{
+              fontSize: "13px",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+            }}
+          >
             <Film size={15} />
             {copy.expCategoryVideo}
           </strong>

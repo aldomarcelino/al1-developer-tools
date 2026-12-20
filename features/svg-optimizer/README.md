@@ -4,7 +4,7 @@ Route: `/tools/svg-optimizer`. Uses the existing Next.js/React stack, Tailwind u
 
 ## Processing
 
-`svgo` 4.1.0 (MIT), imported only from the documented **`svgo/browser`** entry in a module Worker. `css-tree` 3.2.1 (MIT) parses CSS rather than attempting regex sanitization. Installed SVGO types/plugins and https://svgo.dev/docs/usage/browser/ document the API used here. The main UI does not import the optimization engine and does not submit input to a server.
+The browser Worker loads the SVGO 4.1.0 core through `lib/svgo-core.js`. This entry uses the patched selector dependencies from the lockfile because SVGO’s prebuilt browser bundle embeds older versions. Keep the entry and overrides in sync when updating SVGO. The Worker uses `css-tree` to parse CSS for sanitization. All processing stays in the browser.
 
 - Input: one .svg file or raw XML, at most 512 KiB. UTF-8 byte counts drive savings.
 - Bounds: 10,000 SVG elements, 64 nested levels, 8 MiB combined exports, 5-second worker deadline. Input edits, option changes and unmount cancel old work; stale results are never exported. No synchronous UI fallback.

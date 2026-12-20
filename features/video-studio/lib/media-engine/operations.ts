@@ -58,7 +58,10 @@ async function renderOverlayToPng(
     ctx.rotate((overlay.rotation * Math.PI) / 180);
 
     if (overlay.kind === "text") {
-      const scaledFontSize = Math.max(12, Math.round((overlay.fontSize / 720) * canvasHeight));
+      const scaledFontSize = Math.max(
+        12,
+        Math.round((overlay.fontSize / 720) * canvasHeight)
+      );
       ctx.font = `${overlay.fontWeight} ${scaledFontSize}px ${overlay.fontFamily}`;
       ctx.textAlign = overlay.align;
       ctx.textBaseline = "middle";
@@ -78,7 +81,13 @@ async function renderOverlayToPng(
               ? -maxLineWidth - pad
               : -maxLineWidth / 2 - pad;
         ctx.beginPath();
-        ctx.roundRect(boxX, -totalHeight / 2 - pad, maxLineWidth + pad * 2, totalHeight + pad * 2, 10);
+        ctx.roundRect(
+          boxX,
+          -totalHeight / 2 - pad,
+          maxLineWidth + pad * 2,
+          totalHeight + pad * 2,
+          10
+        );
         ctx.fill();
       }
 
@@ -104,7 +113,9 @@ async function renderOverlayToPng(
     }
 
     ctx.restore();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png")
+    );
     if (!blob) return null;
     return new Uint8Array(await blob.arrayBuffer());
   } finally {
@@ -162,7 +173,9 @@ export async function exportProject(
   for (const clip of project.videoClips) {
     const asset = assetsMap.get(clip.assetId);
     if (!asset?.file) {
-      throw new Error("One or more source media files are missing. Relink media before exporting.");
+      throw new Error(
+        "One or more source media files are missing. Relink media before exporting."
+      );
     }
   }
 
@@ -515,7 +528,14 @@ export async function exportProject(
     const trimDur = Math.max(0.05, clip.outPoint - clip.inPoint);
 
     inputs.push({ name: clipInputName, file: asset.file! });
-    args.push("-ss", clip.inPoint.toFixed(3), "-t", trimDur.toFixed(3), "-i", clipInputName);
+    args.push(
+      "-ss",
+      clip.inPoint.toFixed(3),
+      "-t",
+      trimDur.toFixed(3),
+      "-i",
+      clipInputName
+    );
 
     const vf = buildSingleClipVideoFilter({
       sourceWidth: asset.width || 1280,
@@ -540,12 +560,17 @@ export async function exportProject(
 
     if (includeAudioTrack) {
       const aLabel = `[a${i}]`;
-      const clipDurOut = computeClipOutputDuration(clip.inPoint, clip.outPoint, clip.speed);
+      const clipDurOut = computeClipOutputDuration(
+        clip.inPoint,
+        clip.outPoint,
+        clip.speed
+      );
       if (asset.hasAudio && !clip.muted) {
         const af: string[] = [];
         const atempo = buildAtempoChain(clip.speed);
         if (atempo) af.push(atempo);
-        if (Math.abs(clip.volume - 1) > 0.001) af.push(`volume=${clip.volume.toFixed(2)}`);
+        if (Math.abs(clip.volume - 1) > 0.001)
+          af.push(`volume=${clip.volume.toFixed(2)}`);
         af.push("aresample=44100", "aformat=sample_fmts=fltp:channel_layouts=stereo");
         filterParts.push(`[${i}:a]${af.join(",")}${aLabel}`);
       } else {
@@ -583,7 +608,14 @@ export async function exportProject(
       if (bgClip.loop) {
         args.push("-stream_loop", "-1");
       }
-      args.push("-ss", bgClip.inPoint.toFixed(3), "-t", totalDuration.toFixed(3), "-i", bgName);
+      args.push(
+        "-ss",
+        bgClip.inPoint.toFixed(3),
+        "-t",
+        totalDuration.toFixed(3),
+        "-i",
+        bgName
+      );
 
       const bgFilters = [
         `volume=${bgClip.volume.toFixed(2)}`,
@@ -762,7 +794,9 @@ export async function extractFramesFromAsset(
 ): Promise<ExtractedFrameItem[]> {
   if (!asset.objectUrl) throw new Error("Video preview URL is unavailable.");
   if (timestamps.length > 60) {
-    throw new Error("Please extract at most 60 frames per batch to prevent browser memory exhaustion.");
+    throw new Error(
+      "Please extract at most 60 frames per batch to prevent browser memory exhaustion."
+    );
   }
 
   const video = document.createElement("video");
@@ -772,7 +806,10 @@ export async function extractFramesFromAsset(
   video.src = asset.objectUrl;
 
   await new Promise<void>((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error("Timed out loading video for frame extraction.")), 8000);
+    const timer = window.setTimeout(
+      () => reject(new Error("Timed out loading video for frame extraction.")),
+      8000
+    );
     video.onloadeddata = () => {
       window.clearTimeout(timer);
       resolve();

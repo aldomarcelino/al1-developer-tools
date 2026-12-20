@@ -11,11 +11,7 @@ import { NumberInput } from "@/components/ui/number-input";
 import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { defaultGradingPolicy } from "../lib/grading";
-import type {
-  AcademicProfile,
-  GradingScalePresetId,
-  RetakePolicy,
-} from "../lib/types";
+import type { AcademicProfile, GradingScalePresetId, RetakePolicy } from "../lib/types";
 import styles from "../styles.module.css";
 
 interface GradingBackupModalProps {
@@ -157,7 +153,9 @@ export function GradingBackupModal({
             />
           </div>
 
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+          <label
+            style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}
+          >
             <Checkbox
               checked={profile.policy.countFailedInGpa}
               onChange={(e) =>

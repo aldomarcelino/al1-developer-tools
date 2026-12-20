@@ -2,12 +2,7 @@
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  GraphMarker,
-  GraphSettings,
-  GraphViewport,
-  Point2D,
-} from "../types";
+import type { GraphMarker, GraphSettings, GraphViewport, Point2D } from "../types";
 import { formatTickLabel, niceTickStep, type PlottedSeries } from "../lib/graph-exporter";
 import { formatMathNumber } from "../lib/numerical-engine";
 import { useI18n } from "@/lib/i18n/context";
@@ -30,7 +25,13 @@ interface GraphCanvasProps {
   onViewportChange: (next: GraphViewport) => void;
   settings: GraphSettings;
   series: PlottedSeries[];
-  explicitPoints: Array<{ id: string; x: number; y: number; color: string; label: string }>;
+  explicitPoints: Array<{
+    id: string;
+    x: number;
+    y: number;
+    color: string;
+    label: string;
+  }>;
   markers: GraphMarker[];
   highlightedPoint: Point2D | null;
   selectedMarkerId: string | null;
@@ -295,7 +296,13 @@ export function GraphCanvas({
       ctx.setLineDash([]);
       ctx.fillStyle = tangentOverlay.color;
       ctx.beginPath();
-      ctx.arc(toScreenX(tangentOverlay.x), toScreenY(tangentOverlay.y), 5, 0, Math.PI * 2);
+      ctx.arc(
+        toScreenX(tangentOverlay.x),
+        toScreenY(tangentOverlay.y),
+        5,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
       ctx.restore();
     }

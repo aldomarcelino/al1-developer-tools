@@ -220,24 +220,30 @@ export function previewCsvRows(
     const startMin = parseTimeToMinutes(row[mapping.startTime] ?? "");
     const endMin = parseTimeToMinutes(row[mapping.endTime] ?? "");
     const creditsRaw = mapping.credits >= 0 ? Number(row[mapping.credits]) : NaN;
-    const credits = Number.isFinite(creditsRaw) && creditsRaw >= 0 ? creditsRaw : undefined;
+    const credits =
+      Number.isFinite(creditsRaw) && creditsRaw >= 0 ? creditsRaw : undefined;
     const colorRaw = mapping.color >= 0 ? (row[mapping.color] ?? "").trim() : "";
     const color = /^#[0-9a-fA-F]{6}$/.test(colorRaw) ? colorRaw : undefined;
 
     let error: string | undefined;
     if (!courseName) error = "Missing course name";
     else if (day === null) error = `Invalid day "${dayRaw}"`;
-    else if (startMin === null) error = `Invalid start time "${row[mapping.startTime] ?? ""}"`;
+    else if (startMin === null)
+      error = `Invalid start time "${row[mapping.startTime] ?? ""}"`;
     else if (endMin === null) error = `Invalid end time "${row[mapping.endTime] ?? ""}"`;
 
     return {
       rowIndex: idx + 1,
       courseName,
-      courseCode: mapping.courseCode >= 0 ? row[mapping.courseCode]?.trim() || undefined : undefined,
+      courseCode:
+        mapping.courseCode >= 0
+          ? row[mapping.courseCode]?.trim() || undefined
+          : undefined,
       day,
       startMin,
       endMin,
-      lecturer: mapping.lecturer >= 0 ? row[mapping.lecturer]?.trim() || undefined : undefined,
+      lecturer:
+        mapping.lecturer >= 0 ? row[mapping.lecturer]?.trim() || undefined : undefined,
       room: mapping.room >= 0 ? row[mapping.room]?.trim() || undefined : undefined,
       credits,
       color,
@@ -258,7 +264,8 @@ export function commitImportedRows(
   );
 
   for (const row of rows) {
-    if (row.error || row.day === null || row.startMin === null || row.endMin === null) continue;
+    if (row.error || row.day === null || row.startMin === null || row.endMin === null)
+      continue;
     const key = row.courseName.toLowerCase().trim();
     let course = byName.get(key);
     if (!course) {
@@ -285,7 +292,8 @@ export function commitImportedRows(
       endMin: row.endMin,
       overnight: row.endMin <= row.startMin,
       room: row.room && row.room !== course.defaultRoom ? row.room : undefined,
-      lecturer: row.lecturer && row.lecturer !== course.lecturer ? row.lecturer : undefined,
+      lecturer:
+        row.lecturer && row.lecturer !== course.lecturer ? row.lecturer : undefined,
       notes: row.notes,
     });
   }
@@ -299,7 +307,8 @@ export function exportScheduleToCsv(schedule: ScheduleDocument): string {
     const str = String(v ?? "");
     return /[",\n]/.test(str) ? `"${str.replaceAll('"', '""')}"` : str;
   };
-  const header = "course_name,course_code,day,start_time,end_time,lecturer,room,credits,color,notes";
+  const header =
+    "course_name,course_code,day,start_time,end_time,lecturer,room,credits,color,notes";
   const rows = schedule.sessions.map((s) => {
     const c = courseMap.get(s.courseId);
     return [
@@ -324,10 +333,17 @@ export function exportScheduleToFormattedText(
   classFallback = "Class"
 ): string {
   const courseMap = new Map(schedule.courses.map((c) => [c.id, c]));
-  const days = getOrderedWeekdays(schedule.settings.firstDayOfWeek, schedule.settings.visibleDays);
+  const days = getOrderedWeekdays(
+    schedule.settings.firstDayOfWeek,
+    schedule.settings.visibleDays
+  );
   const lines: string[] = [schedule.settings.name];
   if (schedule.settings.semester || schedule.settings.institution) {
-    lines.push([schedule.settings.institution, schedule.settings.semester].filter(Boolean).join(" | "));
+    lines.push(
+      [schedule.settings.institution, schedule.settings.semester]
+        .filter(Boolean)
+        .join(" | ")
+    );
   }
   lines.push("");
 
@@ -399,7 +415,10 @@ export function exportScheduleToIcs(
 ): { ics: string; error?: string } {
   const { periodStart, periodEnd, timeZone } = schedule.settings;
   if (!periodStart || !periodEnd) {
-    return { ics: "", error: "Academic period start and end dates are required for ICS export." };
+    return {
+      ics: "",
+      error: "Academic period start and end dates are required for ICS export.",
+    };
   }
   if (periodEnd < periodStart) {
     return { ics: "", error: "Academic period end date must be on or after start date." };
@@ -440,7 +459,9 @@ export function exportScheduleToIcs(
       .join(", ");
     const descParts = [
       course.code ? `Course: ${course.code}` : "",
-      (session.lecturer ?? course.lecturer) ? `Lecturer: ${session.lecturer ?? course.lecturer}` : "",
+      (session.lecturer ?? course.lecturer)
+        ? `Lecturer: ${session.lecturer ?? course.lecturer}`
+        : "",
       course.credits ? `Credits: ${course.credits}` : "",
       course.meetingUrl ? `Meeting URL: ${course.meetingUrl}` : "",
       session.notes ?? course.notes ?? "",
@@ -458,9 +479,12 @@ export function exportScheduleToIcs(
         .join(",");
       lines.push(`EXDATE;TZID=${timeZone}:${exdates}`);
     }
-    lines.push(`SUMMARY:${escapeIcsText(course.code ? `${course.code} - ${course.name}` : course.name)}`);
+    lines.push(
+      `SUMMARY:${escapeIcsText(course.code ? `${course.code} - ${course.name}` : course.name)}`
+    );
     if (location) lines.push(`LOCATION:${escapeIcsText(location)}`);
-    if (descParts.length > 0) lines.push(`DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`);
+    if (descParts.length > 0)
+      lines.push(`DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`);
     if (course.meetingUrl) lines.push(`URL:${course.meetingUrl}`);
     if (options.reminderMinutes && options.reminderMinutes > 0) {
       lines.push("BEGIN:VALARM");

@@ -10,9 +10,7 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["watermarkKtp"]}>
       <ToolStructuredData slug="watermark-ktp-kk" />
-      <WatermarkWorkspace
-        toolContext={<ToolContext slug="watermark-ktp-kk" />}
-      />
+      <WatermarkWorkspace toolContext={<ToolContext slug="watermark-ktp-kk" />} />
     </I18nNamespaces>
   );
 }

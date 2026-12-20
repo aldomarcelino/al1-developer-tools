@@ -135,10 +135,7 @@ export function formatMathNumber(value: number, precision = 6): string {
 /**
  * Numerical central-difference derivative at point x.
  */
-export function numericalDerivative(
-  fn: (x: number) => number,
-  x: number
-): number {
+export function numericalDerivative(fn: (x: number) => number, x: number): number {
   const h = Math.max(1e-6, Math.abs(x) * 1e-6);
   const yPlus = fn(x + h);
   const yMinus = fn(x - h);

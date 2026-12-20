@@ -64,7 +64,8 @@ export const BARCODE_FORMATS: readonly BarcodeFormatSpec[] = [
     name: "CODE 39",
     shortName: "CODE 39",
     category: "inventory",
-    description: "Classic alphanumeric barcode widely supported by legacy industrial scanners.",
+    description:
+      "Classic alphanumeric barcode widely supported by legacy industrial scanners.",
     useCase: "Warehouse bins, automotive parts, military/government IDs, and badges.",
     supportedChars: "Uppercase A-Z, digits 0-9, space, and - . $ / + %",
     lengthRule: "Variable length (1 to 50 characters recommended)",
@@ -82,7 +83,8 @@ export const BARCODE_FORMATS: readonly BarcodeFormatSpec[] = [
     name: "CODE 93",
     shortName: "CODE 93",
     category: "general",
-    description: "Compact, higher-security successor to CODE 39 with dual check characters.",
+    description:
+      "Compact, higher-security successor to CODE 39 with dual check characters.",
     useCase: "Logistics, electronics labeling, healthcare, and compact asset tags.",
     supportedChars: "Full ASCII (letters, numbers, symbols, spaces)",
     lengthRule: "Variable length (1 to 60 characters recommended)",
@@ -154,7 +156,8 @@ export const BARCODE_FORMATS: readonly BarcodeFormatSpec[] = [
     name: "UPC-E",
     shortName: "UPC-E",
     category: "retail",
-    description: "Zero-suppressed 8-digit UPC barcode for small North American retail packages.",
+    description:
+      "Zero-suppressed 8-digit UPC barcode for small North American retail packages.",
     useCase: "Small retail items where a full 12-digit UPC-A does not fit.",
     supportedChars: "Digits 0-9 only (number system 0 or 1)",
     lengthRule: "6, 7, or 8 digits (8th digit is check digit)",
@@ -208,7 +211,8 @@ export const BARCODE_FORMATS: readonly BarcodeFormatSpec[] = [
     name: "MSI Plessey",
     shortName: "MSI",
     category: "inventory",
-    description: "Numeric-only barcode commonly used on warehouse shelves and storage bins.",
+    description:
+      "Numeric-only barcode commonly used on warehouse shelves and storage bins.",
     useCase: "Retail shelf labels, supermarket pricing tags, and inventory bins.",
     supportedChars: "Digits 0-9 only",
     lengthRule: "Variable length (1 to 32 digits)",

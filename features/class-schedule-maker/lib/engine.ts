@@ -29,7 +29,12 @@ export function contrastTextColor(bgHex: string): string {
 export function detectScheduleConflicts(schedule: ScheduleDocument): ScheduleConflict[] {
   const conflicts: ScheduleConflict[] = [];
   const courseMap = new Map<string, Course>(schedule.courses.map((c) => [c.id, c]));
-  const { startMin: visStart, endMin: visEnd, minBreakMin, timeFormat } = schedule.settings;
+  const {
+    startMin: visStart,
+    endMin: visEnd,
+    minBreakMin,
+    timeFormat,
+  } = schedule.settings;
 
   const byDay = new Map<Weekday, ClassSession[]>();
   for (const session of schedule.sessions) {
@@ -79,7 +84,9 @@ export function detectScheduleConflicts(schedule: ScheduleDocument): ScheduleCon
   }
 
   for (const [day, list] of byDay.entries()) {
-    const sorted = [...list].sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+    const sorted = [...list].sort(
+      (a, b) => a.startMin - b.startMin || a.endMin - b.endMin
+    );
     for (let i = 0; i < sorted.length; i++) {
       const a = sorted[i];
       const [aStart, aEnd] = sessionEffectiveRange(a);
@@ -157,7 +164,11 @@ export function computeAcademicInsights(schedule: ScheduleDocument): AcademicIns
   // Count each course's credits ONCE even when it has multiple weekly sessions
   let totalCredits = 0;
   for (const course of schedule.courses) {
-    if (activeCourseIds.has(course.id) && typeof course.credits === "number" && course.credits > 0) {
+    if (
+      activeCourseIds.has(course.id) &&
+      typeof course.credits === "number" &&
+      course.credits > 0
+    ) {
       totalCredits += course.credits;
     }
   }
@@ -167,7 +178,15 @@ export function computeAcademicInsights(schedule: ScheduleDocument): AcademicIns
     schedule.settings.visibleDays
   );
 
-  const minutesByDay: Record<Weekday, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const minutesByDay: Record<Weekday, number> = {
+    0: 0,
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
+    6: 0,
+  };
   const freeTimeByDay: Record<Weekday, Array<{ startMin: number; endMin: number }>> = {
     0: [],
     1: [],

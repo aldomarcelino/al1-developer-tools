@@ -3,14 +3,7 @@
 import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextField } from "@/components/ui/text-field";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  CheckCircle2,
-  Copy,
-  Plus,
-  Redo2,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+import { CheckCircle2, Copy, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 import {
   clearScheduleStore,
   loadScheduleStore,
@@ -47,17 +40,22 @@ type ScheduleState = {
 export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const { landing, workspace: w, designer } = t.classScheduleMaker;
-  const example = useMemo(() => createExampleSchedule(landing.example), [landing.example]);
+  const example = useMemo(
+    () => createExampleSchedule(landing.example),
+    [landing.example]
+  );
   const [hasSchedule, setHasSchedule] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [{ store, undoStack, redoStack }, setScheduleState] = useState<ScheduleState>(() => {
-    const empty = createEmptySchedule(w.resetScheduleName);
-    return {
-      store: { version: 1, activeId: empty.id, schedules: [empty] },
-      undoStack: [],
-      redoStack: [],
-    };
-  });
+  const [{ store, undoStack, redoStack }, setScheduleState] = useState<ScheduleState>(
+    () => {
+      const empty = createEmptySchedule(w.resetScheduleName);
+      return {
+        store: { version: 1, activeId: empty.id, schedules: [empty] },
+        undoStack: [],
+        redoStack: [],
+      };
+    }
+  );
   const [hydrated, setHydrated] = useState(false);
   const [workspace, setWorkspace] = useState<PrimaryWorkspace>("planner");
   const [studioTab, setStudioTab] = useState<StudioSubTab>("wallpaper");
@@ -65,8 +63,14 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
 
   // Class Editor Modal state
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingSession, setEditingSession] = useState<ClassSession | undefined>(undefined);
-  const [draftSlot, setDraftSlot] = useState<{ day: Weekday; startMin: number; endMin: number }>({
+  const [editingSession, setEditingSession] = useState<ClassSession | undefined>(
+    undefined
+  );
+  const [draftSlot, setDraftSlot] = useState<{
+    day: Weekday;
+    startMin: number;
+    endMin: number;
+  }>({
     day: 1,
     startMin: 8 * 60,
     endMin: 10 * 60,
@@ -125,8 +129,14 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
     [store]
   );
 
-  const changeSchedules = (update: (current: StoredScheduleStore) => StoredScheduleStore) => {
-    setScheduleState((state) => ({ store: update(state.store), undoStack: [], redoStack: [] }));
+  const changeSchedules = (
+    update: (current: StoredScheduleStore) => StoredScheduleStore
+  ) => {
+    setScheduleState((state) => ({
+      store: update(state.store),
+      undoStack: [],
+      redoStack: [],
+    }));
   };
 
   const [stagedFile, setStagedFile] = useState<StagedToolFile>();
@@ -139,15 +149,21 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
   const updateActiveSchedule = useCallback(
     (updater: (prev: ScheduleDocument) => ScheduleDocument, recordUndo = true) => {
       setScheduleState((state) => {
-        const current = state.store.schedules.find((schedule) => schedule.id === state.store.activeId);
+        const current = state.store.schedules.find(
+          (schedule) => schedule.id === state.store.activeId
+        );
         if (!current) return state;
         const next = { ...updater(current), updatedAt: Date.now() };
         return {
           store: {
             ...state.store,
-            schedules: state.store.schedules.map((schedule) => schedule.id === current.id ? next : schedule),
+            schedules: state.store.schedules.map((schedule) =>
+              schedule.id === current.id ? next : schedule
+            ),
           },
-          undoStack: recordUndo ? [...state.undoStack.slice(-24), current] : state.undoStack,
+          undoStack: recordUndo
+            ? [...state.undoStack.slice(-24), current]
+            : state.undoStack,
           redoStack: recordUndo ? [] : state.redoStack,
         };
       });
@@ -159,26 +175,37 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
     setScheduleState((state) => {
       const stack = direction === "undo" ? state.undoStack : state.redoStack;
       const restored = stack.at(-1);
-      const current = state.store.schedules.find((schedule) => schedule.id === state.store.activeId);
+      const current = state.store.schedules.find(
+        (schedule) => schedule.id === state.store.activeId
+      );
       if (!restored || !current || restored.id !== current.id) return state;
 
       return {
         store: {
           ...state.store,
-          schedules: state.store.schedules.map((schedule) => schedule.id === restored.id ? restored : schedule),
+          schedules: state.store.schedules.map((schedule) =>
+            schedule.id === restored.id ? restored : schedule
+          ),
         },
-        undoStack: direction === "undo" ? stack.slice(0, -1) : [...state.undoStack, current],
-        redoStack: direction === "redo" ? stack.slice(0, -1) : [...state.redoStack, current],
+        undoStack:
+          direction === "undo" ? stack.slice(0, -1) : [...state.undoStack, current],
+        redoStack:
+          direction === "redo" ? stack.slice(0, -1) : [...state.redoStack, current],
       };
     });
   };
 
-  const handleCreateSchedule = (fromExample = false, destination: PrimaryWorkspace = "planner") => {
+  const handleCreateSchedule = (
+    fromExample = false,
+    destination: PrimaryWorkspace = "planner"
+  ) => {
     const append = hasSchedule;
     const next = fromExample
       ? createExampleSchedule(landing.example)
       : createEmptySchedule(
-          append ? w.defaultScheduleName.replace("{num}", String(store.schedules.length + 1)) : w.resetScheduleName
+          append
+            ? w.defaultScheduleName.replace("{num}", String(store.schedules.length + 1))
+            : w.resetScheduleName
         );
     changeSchedules((prev) => ({
       ...prev,
@@ -349,7 +376,11 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
   if (!isEditing) {
     return (
       <>
-        <div className={`workspace-page page-width ${styles.workspace}`} ref={mainRef} tabIndex={-1}>
+        <div
+          className={`workspace-page page-width ${styles.workspace}`}
+          ref={mainRef}
+          tabIndex={-1}
+        >
           <ScheduleHero
             example={example}
             hasSchedule={hasSchedule}
@@ -377,7 +408,13 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className={`workspace-page page-width ${styles.workspace} ${styles.editor}`} ref={mainRef} tabIndex={-1} role="region" aria-label={w.editorTitle}>
+    <div
+      className={`workspace-page page-width ${styles.workspace} ${styles.editor}`}
+      ref={mainRef}
+      tabIndex={-1}
+      role="region"
+      aria-label={w.editorTitle}
+    >
       {/* Primary Workspace Switcher & Multi-Schedule Toolbar */}
       <div className={`${styles.topToolbar} ${styles.noPrint}`}>
         <div className={styles.toolbarGroup}>
@@ -427,21 +464,49 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
             }
             standalone
           />
-          <ActionButton size="sm" iconOnly title={w.newScheduleTitle} onClick={() => handleCreateSchedule(false)}>
+          <ActionButton
+            size="sm"
+            iconOnly
+            title={w.newScheduleTitle}
+            onClick={() => handleCreateSchedule(false)}
+          >
             <Plus size={14} />
           </ActionButton>
-          <ActionButton size="sm" iconOnly title={w.duplicateScheduleTitle} onClick={handleDuplicateSchedule}>
+          <ActionButton
+            size="sm"
+            iconOnly
+            title={w.duplicateScheduleTitle}
+            onClick={handleDuplicateSchedule}
+          >
             <Copy size={14} />
           </ActionButton>
           {store.schedules.length > 1 && (
-            <ActionButton size="sm" iconOnly dangerHover title={w.deleteScheduleTitle} onClick={handleDeleteSchedule}>
+            <ActionButton
+              size="sm"
+              iconOnly
+              dangerHover
+              title={w.deleteScheduleTitle}
+              onClick={handleDeleteSchedule}
+            >
               <Trash2 size={14} />
             </ActionButton>
           )}
-          <ActionButton size="sm" iconOnly title={w.undoTitle} disabled={undoStack.length === 0} onClick={() => restoreHistory("undo")}>
+          <ActionButton
+            size="sm"
+            iconOnly
+            title={w.undoTitle}
+            disabled={undoStack.length === 0}
+            onClick={() => restoreHistory("undo")}
+          >
             <Undo2 size={14} />
           </ActionButton>
-          <ActionButton size="sm" iconOnly title={w.redoTitle} disabled={redoStack.length === 0} onClick={() => restoreHistory("redo")}>
+          <ActionButton
+            size="sm"
+            iconOnly
+            title={w.redoTitle}
+            disabled={redoStack.length === 0}
+            onClick={() => restoreHistory("redo")}
+          >
             <Redo2 size={14} />
           </ActionButton>
           {savedNotice && (
@@ -500,13 +565,21 @@ export function ScheduleWorkspace({ children }: { children: React.ReactNode }) {
               }));
             }}
             onRestoreBackup={(schedules) => {
-              changeSchedules(() => ({ version: 1, activeId: schedules[0].id, schedules }));
+              changeSchedules(() => ({
+                version: 1,
+                activeId: schedules[0].id,
+                schedules,
+              }));
               setWorkspace("planner");
             }}
             onDeleteAllData={() => {
               clearScheduleStore();
               const fresh = createEmptySchedule(w.resetScheduleName);
-              changeSchedules(() => ({ version: 1, activeId: fresh.id, schedules: [fresh] }));
+              changeSchedules(() => ({
+                version: 1,
+                activeId: fresh.id,
+                schedules: [fresh],
+              }));
               showSnackbar(w.allDeleted, "info");
             }}
             onNotify={showSnackbar}

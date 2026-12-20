@@ -275,7 +275,8 @@ export function ZipWorkspace() {
               <span className={styles.fileBadgeIcon} aria-hidden="true">
                 <Archive size={13} />
               </span>
-              {archive.name} · {copy.entries.replace("{count}", String(archive.items.length))}
+              {archive.name} ·{" "}
+              {copy.entries.replace("{count}", String(archive.items.length))}
             </span>
             <ActionButton
               variant="secondary"
@@ -344,7 +345,10 @@ export function ZipWorkspace() {
                 <section className={styles.card} aria-labelledby="rename-settings-title">
                   <div className={styles.cardHeader}>
                     <span className={styles.cardTitleGroup}>
-                      <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+                      <span
+                        className={`${styles.partDot} ${styles.partDotSettings}`}
+                        aria-hidden="true"
+                      />
                       <h2 id="rename-settings-title">{copy.renameSettingsTitle}</h2>
                     </span>
                   </div>
@@ -385,7 +389,10 @@ export function ZipWorkspace() {
                 <section className={styles.card} aria-labelledby="rename-title">
                   <div className={styles.cardHeader}>
                     <span className={styles.cardTitleGroup}>
-                      <span className={`${styles.partDot} ${styles.partDotFiles}`} aria-hidden="true" />
+                      <span
+                        className={`${styles.partDot} ${styles.partDotFiles}`}
+                        aria-hidden="true"
+                      />
                       <h2 id="rename-title">{copy.fileNames}</h2>
                     </span>
                     <ActionButton
@@ -423,7 +430,9 @@ export function ZipWorkspace() {
                             title={copy.remove.replace("{name}", () => file.name)}
                             disabled={busy}
                             onClick={() =>
-                              setQueue((current) => current.filter((item) => item.id !== id))
+                              setQueue((current) =>
+                                current.filter((item) => item.id !== id)
+                              )
                             }
                           >
                             <Trash2 size={14} aria-hidden="true" />
@@ -468,7 +477,10 @@ export function ZipWorkspace() {
           <section className={styles.card} aria-labelledby="archive-title">
             <div className={styles.cardHeader}>
               <span className={styles.cardTitleGroup}>
-                <span className={`${styles.partDot} ${styles.partDotFiles}`} aria-hidden="true" />
+                <span
+                  className={`${styles.partDot} ${styles.partDotFiles}`}
+                  aria-hidden="true"
+                />
                 <h2 id="archive-title">{archive.name}</h2>
               </span>
             </div>
@@ -495,10 +507,7 @@ export function ZipWorkspace() {
                         variant="secondary"
                         size="sm"
                         iconOnly
-                        title={copy.download.replace(
-                          "{name}",
-                          () => item.entry.filename
-                        )}
+                        title={copy.download.replace("{name}", () => item.entry.filename)}
                         disabled={busy}
                         onClick={() => downloadEntry(item)}
                       >

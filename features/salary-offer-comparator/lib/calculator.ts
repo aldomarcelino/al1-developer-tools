@@ -21,9 +21,7 @@ export function resolveExchangeRate(
   const offerToBase =
     offerCurrency === rates.baseCurrency ? 1 : rates.ratesToBase[offerCurrency];
   const compToBase =
-    comparisonCurrency === rates.baseCurrency
-      ? 1
-      : rates.ratesToBase[comparisonCurrency];
+    comparisonCurrency === rates.baseCurrency ? 1 : rates.ratesToBase[comparisonCurrency];
 
   if (!offerToBase || !compToBase || offerToBase <= 0 || compToBase <= 0) {
     return null;
@@ -51,10 +49,7 @@ export function computeAnnualWorkingDays(offer: JobOffer): {
   if (offer.workArrangement === "onsite") {
     annualOfficeDays = annualWorkingDays;
   } else if (offer.workArrangement === "hybrid" && daysPerWeek > 0) {
-    const officeRatio = Math.max(
-      0,
-      Math.min(1, offer.officeDaysPerWeek / daysPerWeek)
-    );
+    const officeRatio = Math.max(0, Math.min(1, offer.officeDaysPerWeek / daysPerWeek));
     annualOfficeDays = Math.round(annualWorkingDays * officeRatio);
   }
 
@@ -108,7 +103,9 @@ export function calculateRawOfferMetrics(
     if (item.includedInBase) continue;
     const amt = Math.max(0, item.amount);
     if (item.frequency === "one-time") {
-      const pct = item.guaranteed ? 100 : Math.max(0, Math.min(100, item.expectedPayoutPct));
+      const pct = item.guaranteed
+        ? 100
+        : Math.max(0, Math.min(100, item.expectedPayoutPct));
       netOneTimeCompNative += amt * (pct / 100);
       continue;
     }
@@ -188,7 +185,11 @@ export function calculateRawOfferMetrics(
 
   let employerBenefitsValueNative = 0;
   for (const entry of Object.values(offer.benefits)) {
-    if (entry.status === "available" && entry.estimatedAnnualValue && entry.estimatedAnnualValue > 0) {
+    if (
+      entry.status === "available" &&
+      entry.estimatedAnnualValue &&
+      entry.estimatedAnnualValue > 0
+    ) {
       employerBenefitsValueNative += entry.estimatedAnnualValue;
     }
   }
@@ -289,7 +290,10 @@ export function calculateAllOffers(
   options: CalculationOptions
 ): OfferMetrics[] {
   const rawList = offers.map((offer) => calculateRawOfferMetrics(offer, options));
-  const maxRealIncome = Math.max(1, ...rawList.map((m) => Math.max(0, m.realAnnualIncome)));
+  const maxRealIncome = Math.max(
+    1,
+    ...rawList.map((m) => Math.max(0, m.realAnnualIncome))
+  );
   const maxBenefitsCount = Math.max(
     1,
     ...offers.map(
@@ -329,7 +333,8 @@ export function calculateAllOffers(
           // 120 min/day onsite ~ 2, 30 min/day hybrid ~ 8
           const effectiveDaily =
             offer.workArrangement === "hybrid"
-              ? offer.commuteMinutesPerDay * (offer.officeDaysPerWeek / Math.max(1, offer.workingDaysPerWeek))
+              ? offer.commuteMinutesPerDay *
+                (offer.officeDaysPerWeek / Math.max(1, offer.workingDaysPerWeek))
               : offer.commuteMinutesPerDay;
           score = Math.max(1, Math.min(10, 10 - effectiveDaily / 15));
         }
@@ -361,9 +366,13 @@ export function calculateAllOffers(
     }
 
     const weightedScore =
-      applicableWeight > 0 ? Math.round((weightedSum / applicableWeight) * 10 * 10) / 10 : null;
+      applicableWeight > 0
+        ? Math.round((weightedSum / applicableWeight) * 10 * 10) / 10
+        : null;
     const scoreCompletenessPct =
-      totalEnabledWeight > 0 ? Math.round((applicableWeight / totalEnabledWeight) * 100) : 0;
+      totalEnabledWeight > 0
+        ? Math.round((applicableWeight / totalEnabledWeight) * 100)
+        : 0;
 
     return {
       ...metrics,
@@ -373,8 +382,7 @@ export function calculateAllOffers(
     };
   });
 
-  const baseline =
-    withScores.find((m) => m.offerId === baselineOfferId) ?? withScores[0];
+  const baseline = withScores.find((m) => m.offerId === baselineOfferId) ?? withScores[0];
   if (!baseline) return withScores;
 
   return withScores.map((m) => ({
@@ -445,8 +453,7 @@ export function solveNegotiationTarget(
   }
 
   const monthlyGain = targetMonthlyRealIncome - currentMetrics.realMonthlyIncome;
-  const canRecover =
-    currentMetrics.netSwitchingCosts <= 0 || monthlyGain > 0;
+  const canRecover = currentMetrics.netSwitchingCosts <= 0 || monthlyGain > 0;
   const breakEvenMonths =
     currentMetrics.netSwitchingCosts > 0 && monthlyGain > 0
       ? currentMetrics.netSwitchingCosts / monthlyGain
@@ -531,7 +538,8 @@ export interface RedFlagItem {
 
 export function evaluateOfferRedFlags(offer: JobOffer): RedFlagItem[] {
   const flags: RedFlagItem[] = [];
-  if (offer.baseSalary <= 0) flags.push({ id: "missing-salary", labelKey: "flagMissingSalary" });
+  if (offer.baseSalary <= 0)
+    flags.push({ id: "missing-salary", labelKey: "flagMissingSalary" });
   if (offer.quickAnnualBonus > 0 || offer.additionalComp.some((c) => !c.guaranteed)) {
     flags.push({ id: "bonus-conditions", labelKey: "flagBonusConditions" });
   }

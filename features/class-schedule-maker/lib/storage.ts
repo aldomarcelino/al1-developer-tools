@@ -1,4 +1,8 @@
-import { createDefaultDesign, createDefaultSettings, createEmptySchedule } from "./templates.ts";
+import {
+  createDefaultDesign,
+  createDefaultSettings,
+  createEmptySchedule,
+} from "./templates.ts";
 import type { ScheduleDocument } from "./types.ts";
 
 export const SCHEDULE_STORAGE_KEY = "ramupod-class-schedules-v1";
@@ -12,7 +16,12 @@ export interface StoredScheduleStore {
 export function migrateScheduleDocument(raw: unknown): ScheduleDocument | null {
   if (!raw || typeof raw !== "object") return null;
   const obj = raw as Partial<ScheduleDocument>;
-  if (!obj.id || !obj.settings || !Array.isArray(obj.courses) || !Array.isArray(obj.sessions)) {
+  if (
+    !obj.id ||
+    !obj.settings ||
+    !Array.isArray(obj.courses) ||
+    !Array.isArray(obj.sessions)
+  ) {
     return null;
   }
   return {
@@ -77,15 +86,19 @@ export function parseScheduleBackupJson(jsonText: string): {
   try {
     const parsed = JSON.parse(jsonText) as unknown;
     if (Array.isArray(parsed)) {
-      const list = parsed.map(migrateScheduleDocument).filter((s): s is ScheduleDocument => s !== null);
-      if (list.length === 0) return { schedules: [], error: "No valid schedules found in backup." };
+      const list = parsed
+        .map(migrateScheduleDocument)
+        .filter((s): s is ScheduleDocument => s !== null);
+      if (list.length === 0)
+        return { schedules: [], error: "No valid schedules found in backup." };
       return { schedules: list };
     }
     if (parsed && typeof parsed === "object" && "schedules" in parsed) {
       const list = ((parsed as { schedules: unknown[] }).schedules ?? [])
         .map(migrateScheduleDocument)
         .filter((s): s is ScheduleDocument => s !== null);
-      if (list.length === 0) return { schedules: [], error: "No valid schedules found in backup." };
+      if (list.length === 0)
+        return { schedules: [], error: "No valid schedules found in backup." };
       return { schedules: list };
     }
     const single = migrateScheduleDocument(parsed);

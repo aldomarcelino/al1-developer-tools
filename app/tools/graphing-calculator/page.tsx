@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("graphing-calculator");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["graphingCalculator","settings"]}>
+    <I18nNamespaces namespaces={["graphingCalculator", "settings"]}>
       <ToolStructuredData slug="graphing-calculator" />
       <GraphingCalculatorWorkspace />
       <ToolContext slug="graphing-calculator" />

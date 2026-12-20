@@ -11,12 +11,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { analyzeIpv4Cidr, compressIpv6, expandIpv6, splitCidr } from "../lib/subnet";
 import s from "../styles.module.css";
 
-const CIDR_PRESETS = [
-  "192.168.1.0/24",
-  "10.0.0.0/8",
-  "172.16.0.0/16",
-  "100.64.0.0/10",
-];
+const CIDR_PRESETS = ["192.168.1.0/24", "10.0.0.0/8", "172.16.0.0/16", "100.64.0.0/10"];
 
 const IPV6_PRESETS = [
   "2001:0db8:0000:0000:0000:ff00:0042:8329",
@@ -60,7 +55,11 @@ export function SubnetWorkspace() {
         error: null,
       };
     } catch (err) {
-      return { expanded: "", compressed: "", error: err instanceof Error ? err.message : copy.invalidIpv6 };
+      return {
+        expanded: "",
+        compressed: "",
+        error: err instanceof Error ? err.message : copy.invalidIpv6,
+      };
     }
   }, [ipv6Input, copy.invalidIpv6]);
 
@@ -144,14 +143,19 @@ export function SubnetWorkspace() {
                   </span>
                   <span className={s.bitLegendItem}>
                     <span className={s.bitDotHost} />
-                    Host: {32 - ipv4Result.data.prefix}b ({ipv4Result.data.usableHosts.toLocaleString()} usable)
+                    Host: {32 - ipv4Result.data.prefix}b (
+                    {ipv4Result.data.usableHosts.toLocaleString()} usable)
                   </span>
                 </div>
                 <span style={{ fontFamily: "var(--font-code)" }}>
                   {ipv4Result.data.binaryIp}
                 </span>
               </div>
-              <div className={s.bitTrack} role="img" aria-label={`Network ${ipv4Result.data.prefix} bits, Host ${32 - ipv4Result.data.prefix} bits`}>
+              <div
+                className={s.bitTrack}
+                role="img"
+                aria-label={`Network ${ipv4Result.data.prefix} bits, Host ${32 - ipv4Result.data.prefix} bits`}
+              >
                 <div
                   className={s.bitNet}
                   style={{ width: `${(ipv4Result.data.prefix / 32) * 100}%` }}
@@ -169,13 +173,22 @@ export function SubnetWorkspace() {
                 [copy.broadcastAddress, ipv4Result.data.broadcastAddress],
                 [copy.subnetMask, ipv4Result.data.netmask],
                 [copy.wildcardMask, ipv4Result.data.wildcardMask],
-                [copy.usableHostRange, `${ipv4Result.data.firstHost} - ${ipv4Result.data.lastHost}`],
-                [copy.usableHostsTotal, `${ipv4Result.data.usableHosts.toLocaleString()} / ${ipv4Result.data.totalAddresses.toLocaleString()}`],
+                [
+                  copy.usableHostRange,
+                  `${ipv4Result.data.firstHost} - ${ipv4Result.data.lastHost}`,
+                ],
+                [
+                  copy.usableHostsTotal,
+                  `${ipv4Result.data.usableHosts.toLocaleString()} / ${ipv4Result.data.totalAddresses.toLocaleString()}`,
+                ],
                 [
                   copy.classScope,
                   copy.classLabel
                     .replace("{cls}", ipv4Result.data.ipClass)
-                    .replace("{scope}", ipv4Result.data.isPrivate ? copy.scopePrivate : copy.scopePublic),
+                    .replace(
+                      "{scope}",
+                      ipv4Result.data.isPrivate ? copy.scopePrivate : copy.scopePublic
+                    ),
                 ],
                 [copy.binaryMask, ipv4Result.data.binaryMask],
               ].map(([label, val]) => (
@@ -201,7 +214,8 @@ export function SubnetWorkspace() {
               <>
                 <div className={s.splitMeta}>
                   <span>
-                    /{ipv4Result.data.prefix} → /{splitPrefix} ({splitResults.list.length} subnets)
+                    /{ipv4Result.data.prefix} → /{splitPrefix} ({splitResults.list.length}{" "}
+                    subnets)
                   </span>
                 </div>
                 <div className={s.tableWrap}>

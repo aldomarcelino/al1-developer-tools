@@ -266,15 +266,12 @@
   justify-content: center;
   inline-size: 100%;
   block-size: 100%;
-  min-height: 320px;
+  container-type: size;
   overflow: hidden;
 }
 
 .stageFrame {
   position: relative;
-  max-width: 100%;
-  max-height: calc(100dvh - 180px);
-  width: 100%;
   margin: 0 auto;
   overflow: hidden;
   user-select: none;
@@ -341,10 +338,12 @@
 }
 
 .sourceImg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
   pointer-events: none;
 }
 
@@ -555,8 +554,7 @@
   }
 
   .stageViewport {
-    min-height: 220px;
-    max-height: 44dvh;
+    block-size: max(220px, 44dvh);
   }
 
   .controlsSidebar {
@@ -576,8 +574,7 @@
   }
 
   .stageViewport {
-    min-height: 200px;
-    max-height: 38dvh;
+    block-size: max(200px, 38dvh);
   }
 
   .bgSwatch,

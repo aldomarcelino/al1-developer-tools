@@ -104,14 +104,8 @@ function SortableSwatchCard({
   const { t } = useI18n();
   const copy = t.imageColorPicker;
   const colorInputRef = useRef<HTMLInputElement | null>(null);
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: swatch.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: swatch.id });
 
   const textColor = getReadableTextColor(swatch.rgb);
   const style: React.CSSProperties = {
@@ -167,7 +161,15 @@ function SortableSwatchCard({
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "11px", fontWeight: 700 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: "11px",
+            fontWeight: 700,
+          }}
+        >
           <span>{swatch.isExactMatch ? copy.sampledPixel : copy.clusterColor}</span>
           {swatch.locked && <span>{copy.lockedBadge}</span>}
         </div>
@@ -288,9 +290,7 @@ export function PaletteEditorSection({
         <h2 className={local.cardTitle}>
           <Palette size={17} />
           {copy.extractedPalette}
-          {hasRegion && (
-            <span className={local.metaBadge}>{copy.regionActive}</span>
-          )}
+          {hasRegion && <span className={local.metaBadge}>{copy.regionActive}</span>}
         </h2>
         <div className={local.toolbar}>
           <button
@@ -340,7 +340,15 @@ export function PaletteEditorSection({
       {/* Extraction Controls */}
       <div className={local.paletteControls}>
         <div className={local.controlGroup}>
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", fontWeight: 700 }}>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              fontSize: "12px",
+              fontWeight: 700,
+            }}
+          >
             <span>
               {copy.paletteSize}: {paletteCount}
             </span>
@@ -389,21 +397,48 @@ export function PaletteEditorSection({
         </div>
 
         <div className={local.controlGroup}>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
             <Checkbox
               checked={ignoreTransparent}
               onChange={(e) => onToggleIgnoreTransparent(e.target.checked)}
             />
             <span>{copy.ignoreTransparent}</span>
           </label>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
             <Checkbox
               checked={excludeNearWhite}
               onChange={(e) => onToggleExcludeNearWhite(e.target.checked)}
             />
             <span>{copy.excludeNearWhite}</span>
           </label>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
             <Checkbox
               checked={excludeNearBlack}
               onChange={(e) => onToggleExcludeNearBlack(e.target.checked)}
@@ -419,10 +454,7 @@ export function PaletteEditorSection({
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
-        <SortableContext
-          items={swatches.map((s) => s.id)}
-          strategy={rectSortingStrategy}
-        >
+        <SortableContext items={swatches.map((s) => s.id)} strategy={rectSortingStrategy}>
           <div className={local.swatchGrid}>
             {swatches.map((swatch) => (
               <SortableSwatchCard

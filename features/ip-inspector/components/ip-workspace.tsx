@@ -88,8 +88,7 @@ export function IpWorkspace() {
           cache: "no-store",
           signal: controller.signal,
         });
-        if (!response.ok)
-          throw new Error(c.loadIpError);
+        if (!response.ok) throw new Error(c.loadIpError);
         const data = (await response.json()) as IpInfo;
         if (!controller.signal.aborted) {
           setVisitor(data);
@@ -97,9 +96,7 @@ export function IpWorkspace() {
         }
       } catch (cause) {
         if (!controller.signal.aborted)
-          setError(
-            cause instanceof Error ? cause.message : c.loadIpFallback
-          );
+          setError(cause instanceof Error ? cause.message : c.loadIpFallback);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -139,13 +136,13 @@ export function IpWorkspace() {
       if (!response.ok) throw new Error(data.error ?? c.lookupFailed);
       if (!controller.signal.aborted) {
         setLookup(data as IpInfo);
-        setRecentLookups((prev) => [ip, ...prev.filter((item) => item !== ip)].slice(0, 5));
+        setRecentLookups((prev) =>
+          [ip, ...prev.filter((item) => item !== ip)].slice(0, 5)
+        );
       }
     } catch (cause) {
       if (!controller.signal.aborted)
-        setLookupError(
-          cause instanceof Error ? cause.message : c.lookupRetry
-        );
+        setLookupError(cause instanceof Error ? cause.message : c.lookupRetry);
     } finally {
       if (!controller.signal.aborted) setLookupLoading(false);
     }
@@ -154,9 +151,7 @@ export function IpWorkspace() {
     try {
       await navigator.clipboard.writeText(value);
       showCopied(label);
-      showSnackbar(
-        label === "IP" ? c.copiedIp : c.copiedJson
-      );
+      showSnackbar(label === "IP" ? c.copiedIp : c.copiedJson);
     } catch {
       showSnackbar(c.clipboardError, "error");
     }
@@ -172,8 +167,7 @@ export function IpWorkspace() {
       const result = await inspectWebRtc(controller.signal);
       if (!controller.signal.aborted) setRtc(result);
     } catch {
-      if (!controller.signal.aborted)
-        setRtcError(c.rtcFailed);
+      if (!controller.signal.aborted) setRtcError(c.rtcFailed);
     } finally {
       if (!controller.signal.aborted) setRtcLoading(false);
     }
@@ -402,9 +396,7 @@ export function IpWorkspace() {
               [c.tlsLabel, info?.tlsVersion],
             ]}
           />
-          {lookup && (
-            <p className={styles.muted}>{c.lookupNoHttp}</p>
-          )}
+          {lookup && <p className={styles.muted}>{c.lookupNoHttp}</p>}
         </section>
         <section className={styles.card}>
           <h2>
@@ -441,10 +433,7 @@ export function IpWorkspace() {
               [c.colorDepth, device && `${device.colorDepth} bit`],
               [c.pixelRatio, device?.pixelRatio],
               [c.cpuCores, device?.cpuCores],
-              [
-                c.estRam,
-                device?.estimatedRamGB ? `${device.estimatedRamGB} GB` : null,
-              ],
+              [c.estRam, device?.estimatedRamGB ? `${device.estimatedRamGB} GB` : null],
               [c.connType, device?.connectionType],
               [c.effConn, device?.effectiveConnection],
               [

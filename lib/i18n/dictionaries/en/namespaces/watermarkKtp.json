@@ -6,11 +6,7 @@
     "Documents never leave your browser",
     "Free, no sign-up required"
   ],
-  "steps": [
-    "1. Upload document",
-    "2. Customize watermark",
-    "3. Download document"
-  ],
+  "steps": ["1. Upload document", "2. Customize watermark", "3. Download document"],
   "upload": {
     "title": "Drag & drop ID photos, family cards, or PDFs here",
     "description": "Supports JPG, PNG, WebP, and multi-page PDFs. Everything runs locally in your browser.",

@@ -5,12 +5,7 @@ import {
   validateDimensions,
   type ImageMime,
 } from "@/lib/browser/image-codec";
-import {
-  pixelArea,
-  clipCanvasShape,
-  type PercentArea,
-  type CropShape,
-} from "./geometry";
+import { pixelArea, clipCanvasShape, type PercentArea, type CropShape } from "./geometry";
 
 export async function exportCrop(
   url: string,

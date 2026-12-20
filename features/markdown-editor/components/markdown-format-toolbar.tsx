@@ -51,7 +51,11 @@ export function MarkdownFormatToolbar({
   const c = t.markdownEditor.toolbar;
 
   return (
-    <div className="markdown-format-toolbar" role="toolbar" aria-label="Markdown formatting">
+    <div
+      className="markdown-format-toolbar"
+      role="toolbar"
+      aria-label="Markdown formatting"
+    >
       {c.groups.map((actions, gi) => (
         <Fragment key={gi}>
           <div className="format-group">

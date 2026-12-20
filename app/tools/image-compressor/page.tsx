@@ -7,7 +7,7 @@ import { I18nNamespaces } from "@/lib/i18n/scope";
 export const generateMetadata = localizedToolMetadata("image-compressor");
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["imageCompressor","settings"]}>
+    <I18nNamespaces namespaces={["imageCompressor", "settings"]}>
       <ToolStructuredData slug="image-compressor" />
       <ImageCompressorWorkspace />
       <ToolContext slug="image-compressor" />

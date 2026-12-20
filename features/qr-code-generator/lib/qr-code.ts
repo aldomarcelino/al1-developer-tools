@@ -42,7 +42,9 @@ export function vCardPayload(card: VCardOptions): string {
   if (card.email?.trim()) lines.push(`EMAIL;TYPE=INTERNET:${card.email.trim()}`);
   if (card.url?.trim()) {
     const rawUrl = card.url.trim();
-    lines.push(`URL:${rawUrl.startsWith("http://") || rawUrl.startsWith("https://") ? rawUrl : `https://${rawUrl}`}`);
+    lines.push(
+      `URL:${rawUrl.startsWith("http://") || rawUrl.startsWith("https://") ? rawUrl : `https://${rawUrl}`}`
+    );
   }
 
   const hasAddress =
@@ -117,12 +119,7 @@ export function formatIcsDate(dateStr?: string, allDay = false): string {
 export function eventPayload(ev: EventOptions): string {
   const title = ev.title.trim();
   if (!title) return "";
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "BEGIN:VEVENT",
-    `SUMMARY:${title}`,
-  ];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `SUMMARY:${title}`];
   if (ev.location?.trim()) lines.push(`LOCATION:${ev.location.trim()}`);
   if (ev.description?.trim()) lines.push(`DESCRIPTION:${ev.description.trim()}`);
   if (ev.start) {
@@ -137,7 +134,10 @@ export function eventPayload(ev: EventOptions): string {
   return lines.join("\n");
 }
 
-export function geoPayload(latitude: string | number, longitude: string | number): string {
+export function geoPayload(
+  latitude: string | number,
+  longitude: string | number
+): string {
   const lat = String(latitude).trim();
   const lng = String(longitude).trim();
   if (!lat || !lng) return "";
@@ -187,4 +187,3 @@ export function dataUriToBlob(dataUri: string): Blob {
   }
   return new Blob([bytes], { type: mimeType });
 }
-

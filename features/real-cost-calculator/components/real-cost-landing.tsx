@@ -75,9 +75,10 @@ export function RealCostLanding({
 
   const hasSaved = savedScenarios.length > 0;
   const resumeCandidate =
-    activeScenario && (activeScenario.purchasePrice > 0 || activeScenario.costItems.length > 0)
+    activeScenario &&
+    (activeScenario.purchasePrice > 0 || activeScenario.costItems.length > 0)
       ? activeScenario
-      : savedScenarios[0]?.scenario ?? null;
+      : (savedScenarios[0]?.scenario ?? null);
   const showContinue = hasSaved && Boolean(resumeCandidate) && !quickName.trim();
   const isExpandedInput = pillFocused || quickName.trim().length > 0;
 
@@ -307,9 +308,15 @@ export function RealCostLanding({
 
             <div className={styles.bentoChipRow}>
               <div className={styles.bentoBadgeStack} aria-hidden="true">
-                <span className={`${styles.bentoMiniBadge} ${styles.swatchLime}`}>DP</span>
-                <span className={`${styles.bentoMiniBadge} ${styles.swatchGreen}`}>0%</span>
-                <span className={`${styles.bentoMiniBadge} ${styles.swatchLilac}`}>SUB</span>
+                <span className={`${styles.bentoMiniBadge} ${styles.swatchLime}`}>
+                  DP
+                </span>
+                <span className={`${styles.bentoMiniBadge} ${styles.swatchGreen}`}>
+                  0%
+                </span>
+                <span className={`${styles.bentoMiniBadge} ${styles.swatchLilac}`}>
+                  SUB
+                </span>
               </div>
               <span className={styles.bentoOutlinePill}>{l.darkPill}</span>
             </div>
@@ -345,7 +352,8 @@ export function RealCostLanding({
                   </span>
                   <span className={styles.savedCardSub}>
                     {l.monthsShort.replace("{months}", String(scenario.durationMonths))} ·{" "}
-                    {l.stickerShort} {formatCurrency(result.purchasePrice, scenario.currency, true)}
+                    {l.stickerShort}{" "}
+                    {formatCurrency(result.purchasePrice, scenario.currency, true)}
                   </span>
                 </div>
                 <span className={styles.savedResumePill}>{l.resumeAction}</span>
@@ -369,7 +377,8 @@ export function RealCostLanding({
         <div className={styles.exampleBentoGrid}>
           {exampleCards.map(({ ex, preview, result }) => {
             const categoryLabel =
-              (w.categoryLabels as Record<string, string>)[preview.category] ?? preview.category;
+              (w.categoryLabels as Record<string, string>)[preview.category] ??
+              preview.category;
             const title = (w.exampleLabels as Record<string, string>)[ex.id] ?? ex.label;
             const note = (l.exampleNotes as Record<string, string>)[ex.id] ?? ex.note;
             const years = Math.round((preview.durationMonths / 12) * 10) / 10;

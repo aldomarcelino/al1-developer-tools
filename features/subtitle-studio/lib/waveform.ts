@@ -9,13 +9,16 @@ export async function extractWaveformPeaks(
   if (file.size > MAX_WAVEFORM_BYTES) {
     return {
       peaks: [],
-      warning: "Media file exceeds 200 MB; waveform visualization was skipped to preserve browser memory.",
+      warning:
+        "Media file exceeds 200 MB; waveform visualization was skipped to preserve browser memory.",
     };
   }
 
   const AudioCtx =
     typeof window !== "undefined"
-      ? window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      ? window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext
       : undefined;
   if (!AudioCtx) {
     return { peaks: [], warning: "Web Audio API unavailable in this browser." };
@@ -49,7 +52,8 @@ export async function extractWaveformPeaks(
   } catch {
     return {
       peaks: [],
-      warning: "Could not decode audio track for waveform; subtitle editing remains fully available.",
+      warning:
+        "Could not decode audio track for waveform; subtitle editing remains fully available.",
     };
   } finally {
     await ctx.close().catch(() => {});

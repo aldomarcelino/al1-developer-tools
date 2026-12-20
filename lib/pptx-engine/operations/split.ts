@@ -44,7 +44,10 @@ export async function splitPresentation(
   }
   checkAborted();
 
-  const baseName = sanitizeOutputFilename(options.outputPrefix || originalFileName, "presentation");
+  const baseName = sanitizeOutputFilename(
+    options.outputPrefix || originalFileName,
+    "presentation"
+  );
   const groups: Array<{ fileName: string; slideNumbers: number[] }> = [];
 
   if (options.mode === "extract") {

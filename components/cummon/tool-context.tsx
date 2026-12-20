@@ -35,45 +35,42 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
         })
         .slice(0, 3);
   return (
-    <section
-      className="page-width"
-      aria-label={copy.using.replace("{tool}", toolName)}
-    >
+    <section className="page-width" aria-label={copy.using.replace("{tool}", toolName)}>
       <div className={`tool-context ${styles.scope}`}>
-      <div className={styles.guide}>
-        <h2>{copy.howTo.replace("{tool}", toolName)}</h2>
-        <ol>
-          {(translated?.steps ?? guide.steps).map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        {example && (
-          <>
-            <h3>{copy.example}</h3>
-            <pre className={styles.example}>{example}</pre>
-          </>
-        )}
-        <p>{translated?.result ?? guide.result}</p>
-      </div>
-      <div className={styles.details}>
-        <div>
-          <h2>{copy.limitations.replace("{tool}", toolName)}</h2>
-          <p>{translated?.note ?? seo.note}</p>
-        </div>
-        <nav aria-label={copy.related}>
-          <h3>{copy.related}</h3>
-          <div>
-            {related.map((entry) => (
-              <Link key={entry.slug} href={`/tools/${entry.slug}`}>
-                <span>{toolCopy(entry, locale).name}</span>
-                <span className="related-tool-arrow" aria-hidden="true">
-                  <ArrowRight size={14} strokeWidth={1.7} />
-                </span>
-              </Link>
+        <div className={styles.guide}>
+          <h2>{copy.howTo.replace("{tool}", toolName)}</h2>
+          <ol>
+            {(translated?.steps ?? guide.steps).map((step) => (
+              <li key={step}>{step}</li>
             ))}
+          </ol>
+          {example && (
+            <>
+              <h3>{copy.example}</h3>
+              <pre className={styles.example}>{example}</pre>
+            </>
+          )}
+          <p>{translated?.result ?? guide.result}</p>
+        </div>
+        <div className={styles.details}>
+          <div>
+            <h2>{copy.limitations.replace("{tool}", toolName)}</h2>
+            <p>{translated?.note ?? seo.note}</p>
           </div>
-        </nav>
-      </div>
+          <nav aria-label={copy.related}>
+            <h3>{copy.related}</h3>
+            <div>
+              {related.map((entry) => (
+                <Link key={entry.slug} href={`/tools/${entry.slug}`}>
+                  <span>{toolCopy(entry, locale).name}</span>
+                  <span className="related-tool-arrow" aria-hidden="true">
+                    <ArrowRight size={14} strokeWidth={1.7} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </nav>
+        </div>
       </div>
     </section>
   );

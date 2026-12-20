@@ -1,7 +1,13 @@
 // Uses the existing Next.js Sharp installation; checked-in assets need no runtime generator.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
-import { brand, brandMark, brandMarkSvg, brandMarkStandaloneSvg, brandMarkCapsuleSvg } from "../config/brand.ts";
+import {
+  brand,
+  brandMark,
+  brandMarkSvg,
+  brandMarkStandaloneSvg,
+  brandMarkCapsuleSvg,
+} from "../config/brand.ts";
 
 const root = new URL("../", import.meta.url);
 const save = (path, value) => writeFile(new URL(path, root), value);
@@ -85,12 +91,11 @@ function markAt(x, y, height, darkMode = false, tile = false) {
 }
 
 // ── Wordmark SVG ──────────────────────────────────────────────────────────────
-const wordmark = (
+const wordmark =
   `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="48" viewBox="0 0 260 48">` +
   markAt(0, 0, 48, false, false) +
   `<text x="96" y="34" ${font} font-size="32" font-weight="700" letter-spacing="-1" fill="${brandMark.ink}">${brand.wordmark}</text>` +
-  `</svg>`
-);
+  `</svg>`;
 await save("public/brand/ramupod-wordmark.svg", wordmark + "\n");
 
 // ── Social preview (1200×630 JPEG) ───────────────────────────────────────────

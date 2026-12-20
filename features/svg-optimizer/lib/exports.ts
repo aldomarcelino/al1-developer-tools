@@ -4,7 +4,7 @@ import {
   type CustomPlugin,
   type XastChild,
   type XastElement,
-} from "svgo/browser";
+} from "./svgo-core.js";
 import { isComponentName, type ExportFormat } from "./options.ts";
 const quoted = (value: string) =>
   JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");

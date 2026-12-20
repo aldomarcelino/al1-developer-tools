@@ -82,7 +82,10 @@ export function LoremIpsumWorkspace() {
         >
           <div className={styles.cardHeader}>
             <span className={styles.cardTitleGroup}>
-              <span className={`${styles.partDot} ${styles.partDotSettings}`} aria-hidden="true" />
+              <span
+                className={`${styles.partDot} ${styles.partDotSettings}`}
+                aria-hidden="true"
+              />
               <h2>{copy.settingsTitle}</h2>
             </span>
           </div>
@@ -151,7 +154,10 @@ export function LoremIpsumWorkspace() {
         <section className={styles.card} aria-label={copy.output}>
           <div className={styles.cardHeader}>
             <span className={styles.cardTitleGroup}>
-              <span className={`${styles.partDot} ${styles.partDotOutput}`} aria-hidden="true" />
+              <span
+                className={`${styles.partDot} ${styles.partDotOutput}`}
+                aria-hidden="true"
+              />
               <h2>{copy.generatedText}</h2>
             </span>
             <div className={styles.cardActions} role="group" aria-label={copy.actions}>

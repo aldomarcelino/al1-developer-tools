@@ -130,7 +130,10 @@ export function StudioControls({ copy, settings, onChange }: Props) {
                   aria-label={bg.label}
                   aria-pressed={active}
                   onClick={() =>
-                    onChange({ ...settings, background: { kind: "solid", value: bg.value } })
+                    onChange({
+                      ...settings,
+                      background: { kind: "solid", value: bg.value },
+                    })
                   }
                 />
               );
@@ -141,7 +144,9 @@ export function StudioControls({ copy, settings, onChange }: Props) {
               aria-label={copy.bgTransparent}
               title={copy.bgTransparent}
               aria-pressed={settings.background.kind === "transparent"}
-              onClick={() => onChange({ ...settings, background: { kind: "transparent" } })}
+              onClick={() =>
+                onChange({ ...settings, background: { kind: "transparent" } })
+              }
             />
             {GRADIENT_BACKGROUNDS.map((grad) => {
               const active =
@@ -178,7 +183,9 @@ export function StudioControls({ copy, settings, onChange }: Props) {
               title={copy.bgCustom}
               className={styles.customColorInput}
               value={
-                settings.background.kind === "solid" ? settings.background.value : BRAND_COLORS.lilac
+                settings.background.kind === "solid"
+                  ? settings.background.value
+                  : BRAND_COLORS.lilac
               }
               onChange={(e) =>
                 onChange({

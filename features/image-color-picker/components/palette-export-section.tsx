@@ -71,13 +71,19 @@ export function PaletteExportSection({
       title: baseName,
       imageDataUrl: includeImage ? asset.previewDataUrl : null,
     });
-    triggerDownload(new Blob([svg], { type: "image/svg+xml" }), `${baseName}-palette.svg`);
+    triggerDownload(
+      new Blob([svg], { type: "image/svg+xml" }),
+      `${baseName}-palette.svg`
+    );
     onDownloadNotify("SVG");
   };
 
   const handleDownloadJson = () => {
     const json = formatPaletteForCopy(swatches, "json");
-    triggerDownload(new Blob([json], { type: "application/json" }), `${baseName}-palette.json`);
+    triggerDownload(
+      new Blob([json], { type: "application/json" }),
+      `${baseName}-palette.json`
+    );
     onDownloadNotify("JSON");
   };
 
@@ -100,7 +106,16 @@ export function PaletteExportSection({
           <FileCode2 size={17} />
           {copy.copyAndExport}
         </h2>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+        <label
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
           <Checkbox
             checked={includeImage}
             onChange={(e) => setIncludeImage(e.target.checked)}
@@ -109,7 +124,15 @@ export function PaletteExportSection({
         </label>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "10px",
+        }}
+      >
         <SegmentedTabs
           value={copyFormat}
           onChange={(val) => setCopyFormat(val as CopyFormatId)}

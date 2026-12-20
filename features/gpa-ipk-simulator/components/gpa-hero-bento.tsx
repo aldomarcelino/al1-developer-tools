@@ -38,9 +38,7 @@ export function GpaHeroBento({
 
   const delta = completedMetrics.gpaDeltaFromPrevious;
   const deltaText =
-    delta !== null
-      ? `${delta >= 0 ? "+" : ""}${formatGpa(delta, locale, 2)}`
-      : null;
+    delta !== null ? `${delta >= 0 ? "+" : ""}${formatGpa(delta, locale, 2)}` : null;
 
   const targetGap =
     currentGpa !== null ? target.targetGpa - currentGpa : target.targetGpa;
@@ -56,7 +54,8 @@ export function GpaHeroBento({
           0,
           Math.min(
             100,
-            (completedMetrics.totalEarnedCredits / profile.graduationCreditRequirement) * 100
+            (completedMetrics.totalEarnedCredits / profile.graduationCreditRequirement) *
+              100
           )
         )
       : 0;
@@ -69,7 +68,10 @@ export function GpaHeroBento({
           <span className={styles.kicker}>{c.cumulativeGpa}</span>
           <div className={styles.toolbarGroup}>
             {deltaText ? (
-              <span className={styles.tonePill} data-tone={delta! >= 0 ? "mint" : "orange"}>
+              <span
+                className={styles.tonePill}
+                data-tone={delta! >= 0 ? "mint" : "orange"}
+              >
                 <TrendingUp size={12} aria-hidden="true" />
                 {deltaText}
               </span>
@@ -114,14 +116,14 @@ export function GpaHeroBento({
       <div className={styles.bentoCard}>
         <div className={styles.bentoHeader}>
           <span className={styles.kicker}>{c.targetKicker}</span>
-          <span
-            className={styles.tonePill}
-            data-tone={targetAchieved ? "mint" : "lilac"}
-          >
+          <span className={styles.tonePill} data-tone={targetAchieved ? "mint" : "lilac"}>
             <Target size={12} aria-hidden="true" />
             {targetAchieved
               ? c.achieved
-              : c.gapToTarget.replace("{diff}", formatGpa(Math.max(0, targetGap), locale, 2))}
+              : c.gapToTarget.replace(
+                  "{diff}",
+                  formatGpa(Math.max(0, targetGap), locale, 2)
+                )}
           </span>
         </div>
 
@@ -153,7 +155,10 @@ export function GpaHeroBento({
         </div>
 
         <div className={styles.progressTrack} aria-hidden="true">
-          <div className={styles.progressFill} style={{ width: `${targetProgressPct}%` }} />
+          <div
+            className={styles.progressFill}
+            style={{ width: `${targetProgressPct}%` }}
+          />
         </div>
       </div>
 

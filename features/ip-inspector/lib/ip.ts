@@ -52,7 +52,14 @@ export function isPrivateIp(input: string): boolean {
 export type IpAnatomy = {
   normalized: string;
   version: "IPv4" | "IPv6";
-  scope: "Public" | "Private / RFC1918" | "Loopback" | "CGNAT" | "Link-Local" | "Multicast" | "Reserved / ULA";
+  scope:
+    | "Public"
+    | "Private / RFC1918"
+    | "Loopback"
+    | "CGNAT"
+    | "Link-Local"
+    | "Multicast"
+    | "Reserved / ULA";
   binary: string;
   hex: string;
   integerOrExpanded: string;
@@ -110,10 +117,11 @@ export function inspectIpAnatomy(input: string): IpAnatomy | null {
     normalized: ip,
     version: "IPv6",
     scope,
-    binary: groups
-      .slice(0, 2)
-      .map((g) => parseInt(g, 16).toString(2).padStart(16, "0"))
-      .join(":") + ":…",
+    binary:
+      groups
+        .slice(0, 2)
+        .map((g) => parseInt(g, 16).toString(2).padStart(16, "0"))
+        .join(":") + ":…",
     hex: `0x${groups.join("").toUpperCase()}`,
     integerOrExpanded: groups.join(":"),
     mappedIpv6OrCompressed: ip,

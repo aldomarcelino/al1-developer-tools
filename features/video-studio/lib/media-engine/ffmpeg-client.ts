@@ -22,7 +22,9 @@ class VideoRuntimeClient {
 
   private ensureFrame(): Promise<void> {
     if (typeof window === "undefined" || typeof document === "undefined") {
-      return Promise.reject(new Error("Video processing requires a browser environment."));
+      return Promise.reject(
+        new Error("Video processing requires a browser environment.")
+      );
     }
 
     if (this.iframe && this.readyPromise) {
@@ -81,7 +83,9 @@ class VideoRuntimeClient {
 
   async runJob(options: RunFFmpegJobOptions): Promise<Blob> {
     if (this.activeJob) {
-      throw new Error("Another export job is already running. Cancel it or wait for it to finish.");
+      throw new Error(
+        "Another export job is already running. Cancel it or wait for it to finish."
+      );
     }
 
     await this.ensureFrame();

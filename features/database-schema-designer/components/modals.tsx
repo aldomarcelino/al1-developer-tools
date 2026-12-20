@@ -15,10 +15,18 @@ import { TextAreaField } from "@/components/ui/text-field";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import { parseDbml, serializeToDbml } from "../lib/dbml";
-import { exportSchemaPng, generateMarkdownDocs, generateSchemaSvg } from "../lib/export-diagram";
+import {
+  exportSchemaPng,
+  generateMarkdownDocs,
+  generateSchemaSvg,
+} from "../lib/export-diagram";
 import { generateSql } from "../lib/sql-generator";
 import { importSqlDdl } from "../lib/sql-importer";
-import { parseSchemaProject, SCHEMA_TEMPLATES, serializeSchemaProject } from "../lib/templates";
+import {
+  parseSchemaProject,
+  SCHEMA_TEMPLATES,
+  serializeSchemaProject,
+} from "../lib/templates";
 import type { SchemaProject, ValidationIssue } from "../lib/types";
 import s from "../styles.module.css";
 
@@ -45,11 +53,20 @@ export function TemplatesModal({
       <div className={s.templateGrid}>
         {SCHEMA_TEMPLATES.map((tpl) => (
           <div key={tpl.id} className={s.templateCard}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
               <strong style={{ fontSize: "0.9rem" }}>{tpl.name}</strong>
               <span
                 className={s.badgePill}
-                style={{ background: `var(--palette-${tpl.accent === "pink" ? "lilac" : tpl.accent})` }}
+                style={{
+                  background: `var(--palette-${tpl.accent === "pink" ? "lilac" : tpl.accent})`,
+                }}
               >
                 {copy.tableBadge.replace("{count}", String(tpl.tableCount))}
               </span>
@@ -57,8 +74,17 @@ export function TemplatesModal({
             <p style={{ fontSize: "0.78rem", color: "var(--muted)", margin: 0, flex: 1 }}>
               {tpl.description}
             </p>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: "0.72rem", fontWeight: 700 }}>{tpl.complexity}</span>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span style={{ fontSize: "0.72rem", fontWeight: 700 }}>
+                {tpl.complexity}
+              </span>
               <ActionButton
                 variant="primary"
                 size="sm"
@@ -87,7 +113,11 @@ export function ImportModal({
   open: boolean;
   onClose: () => void;
   onApplyImport: (
-    result: { tables: SchemaProject["tables"]; relationships: SchemaProject["relationships"]; project?: SchemaProject },
+    result: {
+      tables: SchemaProject["tables"];
+      relationships: SchemaProject["relationships"];
+      project?: SchemaProject;
+    },
     mode: "replace" | "merge"
   ) => void;
 }) {
@@ -143,9 +173,14 @@ export function ImportModal({
   };
 
   useStagedToolFile(open ? stagedFile : undefined, (file) => {
-    setFormat(/\.dbml$/i.test(file.name) ? "dbml" : /\.json$/i.test(file.name) ? "json" : "sql");
+    setFormat(
+      /\.dbml$/i.test(file.name) ? "dbml" : /\.json$/i.test(file.name) ? "json" : "sql"
+    );
     setPreview(null);
-    void file.text().then(setText).catch(() => setText(""));
+    void file
+      .text()
+      .then(setText)
+      .catch(() => setText(""));
   });
 
   return (
@@ -232,7 +267,10 @@ export function ImportModal({
           </div>
           {preview.warnings.length > 0 && (
             <Alert variant="error">
-              {copy.warnings.replace("{warnings}", preview.warnings.slice(0, 3).join(" | "))}
+              {copy.warnings.replace(
+                "{warnings}",
+                preview.warnings.slice(0, 3).join(" | ")
+              )}
             </Alert>
           )}
           {preview.unsupported.length > 0 && (
@@ -304,7 +342,10 @@ export function ExportModal({
           variant="secondary"
           size="sm"
           onClick={() =>
-            downloadBlob(new Blob([serializeToDbml(project)], { type: "text/plain" }), `${slugName}.dbml`)
+            downloadBlob(
+              new Blob([serializeToDbml(project)], { type: "text/plain" }),
+              `${slugName}.dbml`
+            )
           }
         >
           <Download size={14} /> {copy.dbmlBtn}
@@ -325,7 +366,10 @@ export function ExportModal({
           variant="secondary"
           size="sm"
           onClick={() =>
-            downloadBlob(new Blob([generateMarkdownDocs(project)], { type: "text/markdown" }), `${slugName}.md`)
+            downloadBlob(
+              new Blob([generateMarkdownDocs(project)], { type: "text/markdown" }),
+              `${slugName}.md`
+            )
           }
         >
           <Download size={14} /> {copy.markdownBtn}
@@ -344,7 +388,15 @@ export function ExportModal({
         }}
       >
         <strong style={{ fontSize: "0.84rem" }}>{copy.diagramExportTitle}</strong>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, fontSize: "0.8rem", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+            fontSize: "0.8rem",
+            alignItems: "center",
+          }}
+        >
           <CustomSelect
             layout="side"
             label={copy.backgroundLabel}
@@ -367,12 +419,32 @@ export function ExportModal({
             ]}
             onChange={(v) => setScale(Number(v) as 1 | 2 | 3)}
           />
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-            <Checkbox checked={includeTitle} onChange={(e) => setIncludeTitle(e.target.checked)} />
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              cursor: "pointer",
+            }}
+          >
+            <Checkbox
+              checked={includeTitle}
+              onChange={(e) => setIncludeTitle(e.target.checked)}
+            />
             <span>{copy.includeTitle}</span>
           </label>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-            <Checkbox checked={includeBranding} onChange={(e) => setIncludeBranding(e.target.checked)} />
+          <label
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              cursor: "pointer",
+            }}
+          >
+            <Checkbox
+              checked={includeBranding}
+              onChange={(e) => setIncludeBranding(e.target.checked)}
+            />
             <span>{copy.includeBranding}</span>
           </label>
         </div>
@@ -382,9 +454,19 @@ export function ExportModal({
             size="sm"
             onClick={() =>
               downloadBlob(
-                new Blob([generateSchemaSvg(project, { background: bg, scale, includeTitle, includeBranding })], {
-                  type: "image/svg+xml",
-                }),
+                new Blob(
+                  [
+                    generateSchemaSvg(project, {
+                      background: bg,
+                      scale,
+                      includeTitle,
+                      includeBranding,
+                    }),
+                  ],
+                  {
+                    type: "image/svg+xml",
+                  }
+                ),
                 `${slugName}.svg`
               )
             }
@@ -463,7 +545,14 @@ export function ValidationModal({
                 gap: 6,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  alignItems: "center",
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -488,7 +577,11 @@ export function ValidationModal({
                     gap: 6,
                   }}
                 >
-                  {issue.severity === "info" ? <Info size={14} /> : <AlertTriangle size={14} />}
+                  {issue.severity === "info" ? (
+                    <Info size={14} />
+                  ) : (
+                    <AlertTriangle size={14} />
+                  )}
                   {issue.message}
                 </button>
                 {issue.quickFixType && (
@@ -502,7 +595,9 @@ export function ValidationModal({
                 )}
               </div>
               {learningMode && issue.beginnerTip && (
-                <div style={{ fontSize: "0.76rem", color: "var(--muted)" }}>{issue.beginnerTip}</div>
+                <div style={{ fontSize: "0.76rem", color: "var(--muted)" }}>
+                  {issue.beginnerTip}
+                </div>
               )}
             </div>
           ))}
@@ -533,12 +628,7 @@ export function ShortcutsModal({
   ];
 
   return (
-    <ModalDialog
-      open={open}
-      onClose={onClose}
-      title={copy.shortcutsTitle}
-      maxWidth={460}
-    >
+    <ModalDialog open={open} onClose={onClose} title={copy.shortcutsTitle} maxWidth={460}>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {shortcuts.map(([k, desc]) => (
           <div

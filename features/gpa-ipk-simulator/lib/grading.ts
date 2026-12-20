@@ -7,7 +7,13 @@ import type {
 
 export const GRADE_PRESETS: Record<
   Exclude<GradingScalePresetId, "custom">,
-  { name: string; nameId: string; maxGpa: number; minPassingGrade: string; scales: GradeDefinition[] }
+  {
+    name: string;
+    nameId: string;
+    maxGpa: number;
+    minPassingGrade: string;
+    scales: GradeDefinition[];
+  }
 > = {
   id_4_0: {
     name: "Indonesian 4.0 (Example Preset)",

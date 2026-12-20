@@ -125,7 +125,11 @@ export function KeygenWorkspace() {
     <div className={`workspace-page page-width ${styles.scope}`}>
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="uuid-generator" title="Random Keygen" icon={<KeyRound size={24} />} />
+      <ToolHeader
+        toolSlug="uuid-generator"
+        title="Random Keygen"
+        icon={<KeyRound size={24} />}
+      />
 
       {/* Top Generator Control Bar */}
       <div className="keygen-control-card">

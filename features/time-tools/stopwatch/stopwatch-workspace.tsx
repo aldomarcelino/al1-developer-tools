@@ -1,7 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookmarkPlus, Copy, Download, Flag, Pause, Play, RotateCcw, Trash2 } from "lucide-react";
+import {
+  BookmarkPlus,
+  Copy,
+  Download,
+  Flag,
+  Pause,
+  Play,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { TextField } from "@/components/ui/text-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -33,7 +42,10 @@ export function StopwatchWorkspace() {
   } = useTimeTools();
 
   const { stopwatch, settings } = state;
-  const now = useDisplayNow(stopwatch.status === "running", settings.stopwatchCentiseconds);
+  const now = useDisplayNow(
+    stopwatch.status === "running",
+    settings.stopwatchCentiseconds
+  );
   const elapsedMs = getStopwatchElapsedMs(stopwatch, now);
   const [elapsedTime, centiseconds] = formatStopwatchMs(
     elapsedMs,
@@ -188,7 +200,10 @@ export function StopwatchWorkspace() {
               disabled={elapsedMs <= 0}
               onClick={() => {
                 saveStopwatchSession();
-                showSnackbar(isIndonesian ? "Sesi disimpan." : "Session saved.", "success");
+                showSnackbar(
+                  isIndonesian ? "Sesi disimpan." : "Session saved.",
+                  "success"
+                );
               }}
             >
               <BookmarkPlus size={15} /> {isIndonesian ? "Simpan" : "Save"}
@@ -198,7 +213,10 @@ export function StopwatchWorkspace() {
 
         {/* Laps & Splits */}
         {stopwatch.laps.length > 0 && (
-          <section className={styles.supportCard} aria-label={isIndonesian ? "Catatan putaran" : "Lap records"}>
+          <section
+            className={styles.supportCard}
+            aria-label={isIndonesian ? "Catatan putaran" : "Lap records"}
+          >
             <div className={styles.supportHead}>
               <div>
                 <h2>
@@ -272,7 +290,9 @@ export function StopwatchWorkspace() {
                             type="text"
                             variant="compact"
                             aria-label={
-                              isIndonesian ? `Catatan putaran ${lap.lapNumber}` : `Lap ${lap.lapNumber} label`
+                              isIndonesian
+                                ? `Catatan putaran ${lap.lapNumber}`
+                                : `Lap ${lap.lapNumber} label`
                             }
                             value={lap.label ?? ""}
                             placeholder={isIndonesian ? "Catatan…" : "Add label…"}
@@ -299,16 +319,16 @@ export function StopwatchWorkspace() {
         {state.stopwatchHistory.length > 0 && (
           <section
             className={styles.supportCard}
-            aria-label={isIndonesian ? "Riwayat sesi stopwatch" : "Saved stopwatch sessions"}
+            aria-label={
+              isIndonesian ? "Riwayat sesi stopwatch" : "Saved stopwatch sessions"
+            }
           >
             <div className={styles.supportHead}>
               <h2>
-                {isIndonesian ? "Riwayat Sesi" : "Saved Sessions"} ({state.stopwatchHistory.length})
+                {isIndonesian ? "Riwayat Sesi" : "Saved Sessions"} (
+                {state.stopwatchHistory.length})
               </h2>
-              <ActionButton
-                size="sm"
-                onClick={clearStopwatchHistory}
-              >
+              <ActionButton size="sm" onClick={clearStopwatchHistory}>
                 <Trash2 size={13} /> {isIndonesian ? "Hapus semua" : "Clear all"}
               </ActionButton>
             </div>

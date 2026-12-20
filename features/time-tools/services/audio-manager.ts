@@ -58,7 +58,11 @@ export function playStartSound(volume: number): void {
   };
 
   if (ctx.state === "running") play();
-  else void ctx.resume().then(play).catch(() => {});
+  else
+    void ctx
+      .resume()
+      .then(play)
+      .catch(() => {});
 }
 
 /** A short click independent of the completion alarm. */
@@ -72,7 +76,10 @@ export function playTickSound(volume: number): void {
   tick.type = "triangle";
   tick.frequency.setValueAtTime(900, now);
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(volume, 1) * 0.12), now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(
+    Math.max(0.0002, Math.min(volume, 1) * 0.12),
+    now + 0.004
+  );
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
   tick.connect(gain);
   gain.connect(ctx.destination);

@@ -128,7 +128,10 @@ export function NoteImageView({
           direction === "left"
             ? startXRef.current - moveEvent.clientX
             : moveEvent.clientX - startXRef.current;
-        const newWidthPx = Math.max(100, Math.min(parentWidth, startWidthRef.current + deltaX));
+        const newWidthPx = Math.max(
+          100,
+          Math.min(parentWidth, startWidthRef.current + deltaX)
+        );
         const percentage = Math.round((newWidthPx / parentWidth) * 100);
         const clamped = Math.max(15, Math.min(100, percentage));
         updateAttributes({ width: `${clamped}%` });
@@ -651,7 +654,9 @@ export function NotesRichEditor({
         if (moved) return false;
         const files = event.dataTransfer?.files;
         if (!files || files.length === 0) return false;
-        const imageFiles = Array.from(files).filter((file) => file.type.startsWith("image/"));
+        const imageFiles = Array.from(files).filter((file) =>
+          file.type.startsWith("image/")
+        );
         if (imageFiles.length === 0) return false;
         event.preventDefault();
         const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
@@ -1025,7 +1030,11 @@ function NotesFormattingToolbar({
     }),
   });
   return (
-    <div className="notes-format-toolbar" role="toolbar" aria-label={c.textFormattingAria}>
+    <div
+      className="notes-format-toolbar"
+      role="toolbar"
+      aria-label={c.textFormattingAria}
+    >
       <CustomSelect
         variant="compact"
         ariaLabel={c.textStyleAria}

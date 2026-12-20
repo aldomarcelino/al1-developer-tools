@@ -1,21 +1,31 @@
 export type PercentArea = { x: number; y: number; width: number; height: number };
 
 export type CropShape =
-  | "rectangle"
-  | "circle"
-  | "rounded"
-  | "heart"
-  | "star"
-  | "hexagon"
-  | "diamond";
+  "rectangle" | "circle" | "rounded" | "heart" | "star" | "hexagon" | "diamond";
 
 export const shapePresets = [
-  { value: "rectangle", label: "Rectangle", description: "Standard square or rectangular frame" },
-  { value: "circle", label: "Circle / Oval", description: "Circular avatar or oval frame" },
-  { value: "rounded", label: "Rounded Rect", description: "Squircle with rounded corners" },
+  {
+    value: "rectangle",
+    label: "Rectangle",
+    description: "Standard square or rectangular frame",
+  },
+  {
+    value: "circle",
+    label: "Circle / Oval",
+    description: "Circular avatar or oval frame",
+  },
+  {
+    value: "rounded",
+    label: "Rounded Rect",
+    description: "Squircle with rounded corners",
+  },
   { value: "heart", label: "Heart", description: "Romantic heart cutout" },
   { value: "star", label: "Star", description: "5-point star badge" },
-  { value: "hexagon", label: "Hexagon", description: "Geometric polygon for tech and gaming avatars" },
+  {
+    value: "hexagon",
+    label: "Hexagon",
+    description: "Geometric polygon for tech and gaming avatars",
+  },
   { value: "diamond", label: "Diamond", description: "Rhombus diamond cutout" },
 ] as const;
 

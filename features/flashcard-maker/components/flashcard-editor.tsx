@@ -3,7 +3,15 @@
 import { useStagedToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { TextAreaField, TextField } from "@/components/ui/text-field";
 import React, { useMemo, useState } from "react";
-import { ArrowLeftRight, Check, Copy, Download, FileUp, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Check,
+  Copy,
+  Download,
+  FileUp,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import {
   exportCardsToAnkiTsv,
   exportCardsToCsv,
@@ -54,7 +62,9 @@ export function FlashcardEditor({
   const { t } = useI18n();
   const c = t.flashcardMaker.editor;
   const [tab, setTab] = useState<EditorTab>("cards");
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(initialCardId ?? cards[0]?.id ?? null);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(
+    initialCardId ?? cards[0]?.id ?? null
+  );
 
   // Quick Add / New Card fields
   const [cardType, setCardType] = useState<CardType>("qa");
@@ -156,7 +166,12 @@ export function FlashcardEditor({
     void handleFileImport([file]);
   });
 
-  const downloadDeck = (content: string, type: string, suffix: string, format: string) => {
+  const downloadDeck = (
+    content: string,
+    type: string,
+    suffix: string,
+    format: string
+  ) => {
     downloadBlob(new Blob([content], { type }), `${deck.title}${suffix}`);
     onNotify(c.downloaded.replace("{format}", format), "success");
   };
@@ -176,22 +191,51 @@ export function FlashcardEditor({
         />
 
         <div className={styles.toolbarGroup}>
-          <ActionButton size="sm" onClick={() => downloadDeck(
-            exportCardsToCsv(cards), "text/csv;charset=utf-8", ".csv", "CSV"
-          )}>
+          <ActionButton
+            size="sm"
+            onClick={() =>
+              downloadDeck(
+                exportCardsToCsv(cards),
+                "text/csv;charset=utf-8",
+                ".csv",
+                "CSV"
+              )
+            }
+          >
             <Download size={14} /> CSV
           </ActionButton>
-          <ActionButton size="sm" onClick={() => downloadDeck(
-            exportCardsToAnkiTsv(cards), "text/tab-separated-values", "-anki.txt", "Anki TSV"
-          )}>
+          <ActionButton
+            size="sm"
+            onClick={() =>
+              downloadDeck(
+                exportCardsToAnkiTsv(cards),
+                "text/tab-separated-values",
+                "-anki.txt",
+                "Anki TSV"
+              )
+            }
+          >
             Anki TSV
           </ActionButton>
-          <ActionButton size="sm" onClick={() => downloadDeck(
-            exportDeckBackupJson(deck, cards), "application/json", ".json", "JSON"
-          )}>
+          <ActionButton
+            size="sm"
+            onClick={() =>
+              downloadDeck(
+                exportDeckBackupJson(deck, cards),
+                "application/json",
+                ".json",
+                "JSON"
+              )
+            }
+          >
             JSON
           </ActionButton>
-          <ActionButton size="sm" variant="primary" onClick={onStartStudy} disabled={cards.length === 0}>
+          <ActionButton
+            size="sm"
+            variant="primary"
+            onClick={onStartStudy}
+            disabled={cards.length === 0}
+          >
             {c.studyDeck}
           </ActionButton>
         </div>
@@ -232,7 +276,10 @@ export function FlashcardEditor({
             </div>
 
             <div className={styles.field}>
-              <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
+              <div
+                className={styles.toolbarGroup}
+                style={{ justifyContent: "space-between" }}
+              >
                 <label className={styles.label} htmlFor="fc-back">
                   {c.backLabel}
                 </label>
@@ -302,7 +349,9 @@ export function FlashcardEditor({
           {/* Right: Card List & Inline Edit */}
           <div className={styles.panel}>
             <div className={styles.panelHeader}>
-              <h2 className={styles.panelTitle}>{c.cardsInDeck.replace("{title}", deck.title)}</h2>
+              <h2 className={styles.panelTitle}>
+                {c.cardsInDeck.replace("{title}", deck.title)}
+              </h2>
             </div>
 
             {cards.length === 0 ? (
@@ -310,17 +359,35 @@ export function FlashcardEditor({
                 {c.emptyDeckHint}
               </p>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "480px", overflowY: "auto" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  maxHeight: "480px",
+                  overflowY: "auto",
+                }}
+              >
                 {cards.map((card, idx) => (
                   <div
                     key={card.id}
                     className={styles.statCard}
                     style={{
-                      borderColor: card.id === activeCard?.id ? "var(--outline)" : "var(--border)",
+                      borderColor:
+                        card.id === activeCard?.id ? "var(--outline)" : "var(--border)",
                     }}
                   >
-                    <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
-                      <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--muted)" }}>
+                    <div
+                      className={styles.toolbarGroup}
+                      style={{ justifyContent: "space-between" }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          color: "var(--muted)",
+                        }}
+                      >
                         #{idx + 1} · {card.type.toUpperCase()}
                       </span>
                       <div className={styles.toolbarGroup}>
@@ -358,7 +425,13 @@ export function FlashcardEditor({
                       variant="basic"
                       className={styles.input}
                       value={card.front}
-                      onChange={(e) => onUpdateCard({ ...card, front: e.target.value, updatedAt: Date.now() })}
+                      onChange={(e) =>
+                        onUpdateCard({
+                          ...card,
+                          front: e.target.value,
+                          updatedAt: Date.now(),
+                        })
+                      }
                       aria-label={c.cardFrontAria.replace("{n}", String(idx + 1))}
                       standalone
                     />
@@ -366,7 +439,13 @@ export function FlashcardEditor({
                       variant="basic"
                       className={styles.input}
                       value={card.back}
-                      onChange={(e) => onUpdateCard({ ...card, back: e.target.value, updatedAt: Date.now() })}
+                      onChange={(e) =>
+                        onUpdateCard({
+                          ...card,
+                          back: e.target.value,
+                          updatedAt: Date.now(),
+                        })
+                      }
                       aria-label={c.cardBackAria.replace("{n}", String(idx + 1))}
                       standalone
                     />
@@ -444,7 +523,9 @@ export function FlashcardEditor({
                 variant="basic"
                 className={styles.input}
                 value={deck.title}
-                onChange={(e) => onUpdateDeck({ ...deck, title: e.target.value, updatedAt: Date.now() })}
+                onChange={(e) =>
+                  onUpdateDeck({ ...deck, title: e.target.value, updatedAt: Date.now() })
+                }
                 label={c.deckTitle}
               />
             </div>
@@ -453,7 +534,13 @@ export function FlashcardEditor({
                 variant="basic"
                 className={styles.input}
                 value={deck.subject}
-                onChange={(e) => onUpdateDeck({ ...deck, subject: e.target.value, updatedAt: Date.now() })}
+                onChange={(e) =>
+                  onUpdateDeck({
+                    ...deck,
+                    subject: e.target.value,
+                    updatedAt: Date.now(),
+                  })
+                }
                 label={c.subject}
               />
             </div>
@@ -464,7 +551,11 @@ export function FlashcardEditor({
               className={styles.input}
               value={deck.description}
               onChange={(e) =>
-                onUpdateDeck({ ...deck, description: e.target.value, updatedAt: Date.now() })
+                onUpdateDeck({
+                  ...deck,
+                  description: e.target.value,
+                  updatedAt: Date.now(),
+                })
               }
               label={c.description}
             />
@@ -481,11 +572,13 @@ export function FlashcardEditor({
                     className={styles.swatch}
                     aria-label={c.coverColorAria.replace("{hex}", hex)}
                     aria-pressed={deck.coverStyle.color === hex}
-                    onClick={() => onUpdateDeck({
-                      ...deck,
-                      coverStyle: { ...deck.coverStyle, color: hex },
-                      updatedAt: Date.now(),
-                    })}
+                    onClick={() =>
+                      onUpdateDeck({
+                        ...deck,
+                        coverStyle: { ...deck.coverStyle, color: hex },
+                        updatedAt: Date.now(),
+                      })
+                    }
                     style={{ background: hex, color: "var(--ink)" }}
                   >
                     {deck.coverStyle.color === hex && <Check aria-hidden="true" />}

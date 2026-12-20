@@ -148,7 +148,9 @@ export function PrintLabelDesigner({
             label={c.labelTemplate}
             layout="stacked"
             value={config.template}
-            onChange={(v) => setConfig((prev) => ({ ...prev, template: v as LabelLayoutTemplate }))}
+            onChange={(v) =>
+              setConfig((prev) => ({ ...prev, template: v as LabelLayoutTemplate }))
+            }
             options={[...c.templateOptions]}
           />
         </div>
@@ -156,25 +158,39 @@ export function PrintLabelDesigner({
         {config.paperPreset === "custom" && (
           <div className={styles.controlsGrid2}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="paper-w">{c.paperWidth}</label>
+              <label className={styles.label} htmlFor="paper-w">
+                {c.paperWidth}
+              </label>
               <NumberInput
                 id="paper-w"
                 className={styles.textInput}
                 min={20}
                 max={600}
                 value={config.paperWidthMm}
-                onChange={(e) => setConfig((prev) => ({ ...prev, paperWidthMm: Number(e.target.value) || 210 }))}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    paperWidthMm: Number(e.target.value) || 210,
+                  }))
+                }
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="paper-h">{c.paperHeight}</label>
+              <label className={styles.label} htmlFor="paper-h">
+                {c.paperHeight}
+              </label>
               <NumberInput
                 id="paper-h"
                 className={styles.textInput}
                 min={20}
                 max={600}
                 value={config.paperHeightMm}
-                onChange={(e) => setConfig((prev) => ({ ...prev, paperHeightMm: Number(e.target.value) || 297 }))}
+                onChange={(e) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    paperHeightMm: Number(e.target.value) || 297,
+                  }))
+                }
               />
             </div>
           </div>
@@ -182,120 +198,177 @@ export function PrintLabelDesigner({
 
         <div className={styles.controlsGrid3}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-w">{c.labelWidth}</label>
+            <label className={styles.label} htmlFor="lbl-w">
+              {c.labelWidth}
+            </label>
             <NumberInput
               id="lbl-w"
               className={styles.textInput}
               min={15}
               max={300}
               value={config.labelWidthMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, labelWidthMm: Number(e.target.value) || 40 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  labelWidthMm: Number(e.target.value) || 40,
+                }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-h">{c.labelHeight}</label>
+            <label className={styles.label} htmlFor="lbl-h">
+              {c.labelHeight}
+            </label>
             <NumberInput
               id="lbl-h"
               className={styles.textInput}
               min={10}
               max={300}
               value={config.labelHeightMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, labelHeightMm: Number(e.target.value) || 25 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  labelHeightMm: Number(e.target.value) || 25,
+                }))
+              }
             />
           </div>
           <CustomSelect
             label={c.alignment}
             layout="stacked"
             value={config.align}
-            onChange={(v) => setConfig((prev) => ({ ...prev, align: v as "left" | "center" | "right" }))}
+            onChange={(v) =>
+              setConfig((prev) => ({ ...prev, align: v as "left" | "center" | "right" }))
+            }
             options={[...c.alignOptions]}
           />
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-cols">{c.columns}</label>
+            <label className={styles.label} htmlFor="lbl-cols">
+              {c.columns}
+            </label>
             <NumberInput
               id="lbl-cols"
               className={styles.textInput}
               min={1}
               max={12}
               value={config.columns}
-              onChange={(e) => setConfig((prev) => ({ ...prev, columns: Number(e.target.value) || 1 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, columns: Number(e.target.value) || 1 }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-rows">{c.rows}</label>
+            <label className={styles.label} htmlFor="lbl-rows">
+              {c.rows}
+            </label>
             <NumberInput
               id="lbl-rows"
               className={styles.textInput}
               min={1}
               max={30}
               value={config.rows}
-              onChange={(e) => setConfig((prev) => ({ ...prev, rows: Number(e.target.value) || 1 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, rows: Number(e.target.value) || 1 }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-copies">{c.copies}</label>
+            <label className={styles.label} htmlFor="lbl-copies">
+              {c.copies}
+            </label>
             <NumberInput
               id="lbl-copies"
               className={styles.textInput}
               min={1}
               max={500}
               value={config.copies}
-              onChange={(e) => setConfig((prev) => ({ ...prev, copies: Number(e.target.value) || 1 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, copies: Number(e.target.value) || 1 }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-gapx">{c.hSpacing}</label>
+            <label className={styles.label} htmlFor="lbl-gapx">
+              {c.hSpacing}
+            </label>
             <NumberInput
               id="lbl-gapx"
               className={styles.textInput}
               min={0}
               max={40}
               value={config.gapXMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, gapXMm: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, gapXMm: Number(e.target.value) || 0 }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-gapy">{c.vSpacing}</label>
+            <label className={styles.label} htmlFor="lbl-gapy">
+              {c.vSpacing}
+            </label>
             <NumberInput
               id="lbl-gapy"
               className={styles.textInput}
               min={0}
               max={40}
               value={config.gapYMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, gapYMm: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, gapYMm: Number(e.target.value) || 0 }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-start">{c.startSlot}</label>
+            <label className={styles.label} htmlFor="lbl-start">
+              {c.startSlot}
+            </label>
             <NumberInput
               id="lbl-start"
               className={styles.textInput}
               min={1}
               max={metrics.labelsPerPage}
               value={config.startPosition}
-              onChange={(e) => setConfig((prev) => ({ ...prev, startPosition: Number(e.target.value) || 1 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  startPosition: Number(e.target.value) || 1,
+                }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-mtop">{c.topMargin}</label>
+            <label className={styles.label} htmlFor="lbl-mtop">
+              {c.topMargin}
+            </label>
             <NumberInput
               id="lbl-mtop"
               className={styles.textInput}
               min={0}
               max={60}
               value={config.marginTopMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, marginTopMm: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  marginTopMm: Number(e.target.value) || 0,
+                }))
+              }
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="lbl-mleft">{c.leftMargin}</label>
+            <label className={styles.label} htmlFor="lbl-mleft">
+              {c.leftMargin}
+            </label>
             <NumberInput
               id="lbl-mleft"
               className={styles.textInput}
               min={0}
               max={60}
               value={config.marginLeftMm}
-              onChange={(e) => setConfig((prev) => ({ ...prev, marginLeftMm: Number(e.target.value) || 0 }))}
+              onChange={(e) =>
+                setConfig((prev) => ({
+                  ...prev,
+                  marginLeftMm: Number(e.target.value) || 0,
+                }))
+              }
             />
           </div>
         </div>
@@ -305,7 +378,9 @@ export function PrintLabelDesigner({
           <label className={styles.checkboxLabel}>
             <Checkbox
               checked={config.showBarcode}
-              onChange={(e) => setConfig((prev) => ({ ...prev, showBarcode: e.target.checked }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, showBarcode: e.target.checked }))
+              }
             />
             <span>{c.includeBarcode}</span>
           </label>
@@ -317,7 +392,9 @@ export function PrintLabelDesigner({
               id="lbl-prod"
               className={styles.textInput}
               value={config.productName}
-              onChange={(e) => setConfig((prev) => ({ ...prev, productName: e.target.value }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, productName: e.target.value }))
+              }
               label={c.productName}
             />
           </div>
@@ -345,7 +422,9 @@ export function PrintLabelDesigner({
               className={styles.textInput}
               placeholder={c.customPlaceholder}
               value={config.customText}
-              onChange={(e) => setConfig((prev) => ({ ...prev, customText: e.target.value }))}
+              onChange={(e) =>
+                setConfig((prev) => ({ ...prev, customText: e.target.value }))
+              }
               label={c.customText}
             />
           </div>
@@ -388,7 +467,9 @@ export function PrintLabelDesigner({
 
           {renderedBarcode && "error" in renderedBarcode && (
             <div className={styles.errorBox} role="alert">
-              <span>{c.barcodeErrorPrefix} {renderedBarcode.error}</span>
+              <span>
+                {c.barcodeErrorPrefix} {renderedBarcode.error}
+              </span>
             </div>
           )}
 
@@ -422,7 +503,10 @@ export function PrintLabelDesigner({
                   {config.template !== "minimal" && config.productName && (
                     <span
                       className={styles.labelCellText}
-                      style={{ fontSize: `${Math.max(6, 3.2 * previewScale)}px`, fontWeight: 700 }}
+                      style={{
+                        fontSize: `${Math.max(6, 3.2 * previewScale)}px`,
+                        fontWeight: 700,
+                      }}
                     >
                       {config.productName}
                     </span>
@@ -430,7 +514,10 @@ export function PrintLabelDesigner({
                   {config.template !== "minimal" && (config.sku || config.price) && (
                     <span
                       className={styles.labelCellText}
-                      style={{ fontSize: `${Math.max(5, 2.6 * previewScale)}px`, color: "var(--muted)" }}
+                      style={{
+                        fontSize: `${Math.max(5, 2.6 * previewScale)}px`,
+                        color: "var(--muted)",
+                      }}
                     >
                       {[config.sku, config.price].filter(Boolean).join(" · ")}
                     </span>
@@ -450,7 +537,10 @@ export function PrintLabelDesigner({
                   {config.customText && (
                     <span
                       className={styles.labelCellText}
-                      style={{ fontSize: `${Math.max(5, 2.4 * previewScale)}px`, color: "var(--muted)" }}
+                      style={{
+                        fontSize: `${Math.max(5, 2.4 * previewScale)}px`,
+                        color: "var(--muted)",
+                      }}
                     >
                       {config.customText}
                     </span>

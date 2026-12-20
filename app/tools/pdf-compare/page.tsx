@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("pdf-compare");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["pdfCompare","settings"]}>
+    <I18nNamespaces namespaces={["pdfCompare", "settings"]}>
       <ToolStructuredData slug="pdf-compare" />
       <PdfCompareWorkspace />
       <ToolContext slug="pdf-compare" />

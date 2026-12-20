@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("screen-recorder");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["recorderGuide","recorderWorkspace","screenRecorder"]}>
+    <I18nNamespaces namespaces={["recorderGuide", "recorderWorkspace", "screenRecorder"]}>
       <ToolStructuredData slug="screen-recorder" />
       <ScreenRecorderWorkspace />
       <ToolContext slug="screen-recorder" />

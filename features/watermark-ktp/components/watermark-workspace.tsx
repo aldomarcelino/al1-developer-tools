@@ -562,7 +562,9 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
 
             {/* Concise Educational FAQ (shown only before dropping an image) */}
             <section className={styles.faqSection} aria-label={copy.faqTitle}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{copy.faqTitle}</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
+                {copy.faqTitle}
+              </h2>
               <div className={styles.faqGrid}>
                 {copy.faqs.map((item) => (
                   <article key={item.q} className={styles.faqCard}>
@@ -679,7 +681,10 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
                   onClick={() => void handleDownloadZip()}
                 >
                   <FolderArchive size={14} />
-                  {copy.exportPanel.downloadAllZip.replace("{count}", String(documents.length))}
+                  {copy.exportPanel.downloadAllZip.replace(
+                    "{count}",
+                    String(documents.length)
+                  )}
                 </ActionButton>
               )}
 

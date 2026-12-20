@@ -255,10 +255,7 @@ export function CssClampWorkspace() {
 
           <div className={s.previewBox}>
             <span className={s.previewLabel}>{copy.livePreview}</span>
-            <div
-              className={s.previewText}
-              style={{ fontSize: `${simulatedPx}px` }}
-            >
+            <div className={s.previewText} style={{ fontSize: `${simulatedPx}px` }}>
               {copy.previewSample}
             </div>
           </div>
@@ -283,9 +280,7 @@ export function CssClampWorkspace() {
                   iconOnly
                   success={copiedKey === "rem" && !!snackbar}
                   title={copy.copyCss}
-                  onClick={() =>
-                    void copyText(`${remValue}rem`, "rem", copy.remCopied)
-                  }
+                  onClick={() => void copyText(`${remValue}rem`, "rem", copy.remCopied)}
                 >
                   {copiedKey === "rem" && snackbar ? (
                     <Check size={14} aria-hidden="true" />
@@ -299,10 +294,7 @@ export function CssClampWorkspace() {
         </section>
       </div>
 
-      <Alert
-        variant={clampResult.error ? "error" : "info"}
-        className={s.statusAlert}
-      >
+      <Alert variant={clampResult.error ? "error" : "info"} className={s.statusAlert}>
         {clampResult.error ||
           copy.slopeInfo
             .replace("{slope}", String(clampResult.data?.slopeVw ?? 0))

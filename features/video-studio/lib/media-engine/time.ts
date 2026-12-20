@@ -27,7 +27,11 @@ export function parseTimestamp(input: string): number | null {
     seconds = Number(parts[1]);
     if (seconds >= 60) return null;
   } else {
-    if (!/^\d+$/.test(parts[0]) || !/^\d+$/.test(parts[1]) || !/^\d+(\.\d+)?$/.test(parts[2])) {
+    if (
+      !/^\d+$/.test(parts[0]) ||
+      !/^\d+$/.test(parts[1]) ||
+      !/^\d+(\.\d+)?$/.test(parts[2])
+    ) {
       return null;
     }
     hours = Number(parts[0]);
@@ -51,7 +55,10 @@ export function formatTimestamp(seconds: number, includeMs = false): string {
   const pad2 = (n: number) => String(n).padStart(2, "0");
   const pad3 = (n: number) => String(n).padStart(3, "0");
 
-  const base = hours > 0 ? `${pad2(hours)}:${pad2(minutes)}:${pad2(secs)}` : `${pad2(minutes)}:${pad2(secs)}`;
+  const base =
+    hours > 0
+      ? `${pad2(hours)}:${pad2(minutes)}:${pad2(secs)}`
+      : `${pad2(minutes)}:${pad2(secs)}`;
   return includeMs ? `${base}.${pad3(ms)}` : base;
 }
 
@@ -76,13 +83,23 @@ export function formatBytes(bytes: number): string {
   return `${value >= 100 || idx === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[idx]}`;
 }
 
-export function computeClipOutputDuration(inPoint: number, outPoint: number, speed: number): number {
+export function computeClipOutputDuration(
+  inPoint: number,
+  outPoint: number,
+  speed: number
+): number {
   const raw = Math.max(0, outPoint - inPoint);
   const safeSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1;
   return raw / safeSpeed;
 }
 
-export function parseAspectRatio(preset: AspectRatioPreset, sourceWidth: number, sourceHeight: number, customWidth: number, customHeight: number): number {
+export function parseAspectRatio(
+  preset: AspectRatioPreset,
+  sourceWidth: number,
+  sourceHeight: number,
+  customWidth: number,
+  customHeight: number
+): number {
   switch (preset) {
     case "16:9":
       return 16 / 9;
@@ -130,7 +147,10 @@ export function resolveOutputDimensions(options: {
     options.customHeight
   );
 
-  const presetShortEdge: Record<Exclude<ResolutionPreset, "original" | "custom">, number> = {
+  const presetShortEdge: Record<
+    Exclude<ResolutionPreset, "original" | "custom">,
+    number
+  > = {
     "2160p": 2160,
     "1440p": 1440,
     "1080p": 1080,
@@ -186,7 +206,8 @@ export function estimateTargetVideoBitrateKbps(options: {
   if (rawVideoKbps < 120) {
     return {
       videoBitrateKbps: 120,
-      warning: "Target file size is very small for this duration; visual quality will be heavily reduced.",
+      warning:
+        "Target file size is very small for this duration; visual quality will be heavily reduced.",
     };
   }
   return { videoBitrateKbps: Math.min(20_000, rawVideoKbps) };

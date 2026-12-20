@@ -304,10 +304,14 @@ export function serializeCsvTable(
 ): string {
   const lines: string[] = [];
   if (hasHeader && headers.length) {
-    lines.push(headers.map((h) => escapeCsvCell(h, delimiter, spreadsheetSafe)).join(delimiter));
+    lines.push(
+      headers.map((h) => escapeCsvCell(h, delimiter, spreadsheetSafe)).join(delimiter)
+    );
   }
   for (const row of rows) {
-    lines.push(row.map((cell) => escapeCsvCell(cell, delimiter, spreadsheetSafe)).join(delimiter));
+    lines.push(
+      row.map((cell) => escapeCsvCell(cell, delimiter, spreadsheetSafe)).join(delimiter)
+    );
   }
   return lines.join("\r\n");
 }

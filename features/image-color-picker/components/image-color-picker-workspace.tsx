@@ -12,11 +12,7 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { useToolFile } from "@/hooks/use-tool-file";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { useI18n } from "@/lib/i18n/context";
-import {
-  parseHexColor,
-  rgbToHex,
-  type Rgba,
-} from "../lib/color-math";
+import { parseHexColor, rgbToHex, type Rgba } from "../lib/color-math";
 import {
   createExampleImageFile,
   formatFileSize,
@@ -25,10 +21,7 @@ import {
   SUPPORTED_IMAGE_ACCEPT,
   type LoadedImageAsset,
 } from "../lib/image-loader";
-import {
-  sortPaletteSwatches,
-  type SortCriteria,
-} from "../lib/palette-export";
+import { sortPaletteSwatches, type SortCriteria } from "../lib/palette-export";
 import {
   extractPalette,
   sampleImagePixel,
@@ -71,7 +64,9 @@ export function ImageColorPickerWorkspace() {
   // Picker state
   const [samplingSize, setSamplingSize] = useState<SamplingSize>(1);
   const [selectedColor, setSelectedColor] = useState<Rgba>({ r: 29, g: 78, b: 86, a: 1 });
-  const [selectedCoords, setSelectedCoords] = useState<{ x: number; y: number } | null>(null);
+  const [selectedCoords, setSelectedCoords] = useState<{ x: number; y: number } | null>(
+    null
+  );
   const [recentColors, setRecentColors] = useState<Rgba[]>([]);
   const [copiedValue, setCopiedValue] = useState("");
 
@@ -84,7 +79,10 @@ export function ImageColorPickerWorkspace() {
   const [region, setRegion] = useState<ExtractionRegion | null>(null);
 
   const [swatches, setSwatches] = useState<ExtractedSwatch[]>([]);
-  const [history, setHistory] = useState<{ past: ExtractedSwatch[][]; future: ExtractedSwatch[][] }>({
+  const [history, setHistory] = useState<{
+    past: ExtractedSwatch[][];
+    future: ExtractedSwatch[][];
+  }>({
     past: [],
     future: [],
   });
@@ -170,7 +168,12 @@ export function ImageColorPickerWorkspace() {
 
         const centerX = Math.floor(loaded.width / 2);
         const centerY = Math.floor(loaded.height / 2);
-        const initialColor = sampleImagePixel(loaded.imageData, centerX, centerY, samplingSize);
+        const initialColor = sampleImagePixel(
+          loaded.imageData,
+          centerX,
+          centerY,
+          samplingSize
+        );
         setSelectedColor(initialColor);
         setSelectedCoords({ x: centerX, y: centerY });
         setRecentColors([initialColor]);
@@ -187,8 +190,7 @@ export function ImageColorPickerWorkspace() {
         });
         trackToolUsed("image-color-picker");
       } catch (error) {
-        const message =
-          error instanceof ImageLoadError ? error.message : copy.loadError;
+        const message = error instanceof ImageLoadError ? error.message : copy.loadError;
         showSnackbar(message, "error");
       } finally {
         setLoading(false);
@@ -361,7 +363,9 @@ export function ImageColorPickerWorkspace() {
                   <span className={local.shortcutText}>{copy.pasteHint}</span>
                   <span className={local.shortcutKeys}>
                     <kbd className={local.shortcutKbd}>{modifier}</kbd>
-                    <span className={local.shortcutPlus} aria-hidden="true">+</span>
+                    <span className={local.shortcutPlus} aria-hidden="true">
+                      +
+                    </span>
                     <kbd className={local.shortcutKbd}>V</kbd>
                   </span>
                 </span>
@@ -395,9 +399,7 @@ export function ImageColorPickerWorkspace() {
               <span className={local.metaBadge}>
                 {asset.width} × {asset.height}
               </span>
-              <span className={local.metaBadge}>
-                {formatFileSize(asset.fileSize)}
-              </span>
+              <span className={local.metaBadge}>{formatFileSize(asset.fileSize)}</span>
               <span className={local.metaBadge}>{asset.format}</span>
             </div>
 
@@ -421,11 +423,7 @@ export function ImageColorPickerWorkspace() {
                 <ImagePlus size={15} />
                 {copy.replaceImage}
               </ActionButton>
-              <ActionButton
-                type="button"
-                variant="secondary"
-                onClick={handleRemoveImage}
-              >
+              <ActionButton type="button" variant="secondary" onClick={handleRemoveImage}>
                 <Trash2 size={15} />
                 {copy.removeImage}
               </ActionButton>
@@ -590,9 +588,7 @@ export function ImageColorPickerWorkspace() {
               if (!parsed) return;
               commitSwatches(
                 swatches.map((s) =>
-                  s.id === id
-                    ? { ...s, hex, rgb: parsed, isExactMatch: false }
-                    : s
+                  s.id === id ? { ...s, hex, rgb: parsed, isExactMatch: false } : s
                 ),
                 true
               );

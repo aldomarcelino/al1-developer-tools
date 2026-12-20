@@ -40,7 +40,10 @@ function detectVideoHasAudio(video: HTMLVideoElement): boolean {
   if (v.audioTracks && typeof v.audioTracks.length === "number") {
     return v.audioTracks.length > 0;
   }
-  if (typeof v.webkitAudioDecodedByteCount === "number" && v.webkitAudioDecodedByteCount > 0) {
+  if (
+    typeof v.webkitAudioDecodedByteCount === "number" &&
+    v.webkitAudioDecodedByteCount > 0
+  ) {
     return true;
   }
   // If browser doesn't expose audioTracks before playback, assume true and let FFmpeg verify on export
@@ -125,12 +128,15 @@ export async function inspectMediaFile(file: File): Promise<MediaAsset> {
 
   if (kind === "image") {
     try {
-      const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-        img.onerror = () => reject(new Error("Could not decode image file."));
-        img.src = objectUrl;
-      });
+      const dims = await new Promise<{ width: number; height: number }>(
+        (resolve, reject) => {
+          const img = new Image();
+          img.onload = () =>
+            resolve({ width: img.naturalWidth, height: img.naturalHeight });
+          img.onerror = () => reject(new Error("Could not decode image file."));
+          img.src = objectUrl;
+        }
+      );
       return {
         id,
         name: file.name,
@@ -168,7 +174,11 @@ export async function inspectMediaFile(file: File): Promise<MediaAsset> {
         };
         audio.onerror = () => {
           cleanup();
-          reject(new Error("This audio file uses a format or codec your browser cannot decode."));
+          reject(
+            new Error(
+              "This audio file uses a format or codec your browser cannot decode."
+            )
+          );
         };
         audio.src = objectUrl;
       });
@@ -208,7 +218,11 @@ export async function inspectMediaFile(file: File): Promise<MediaAsset> {
       hasAudio: boolean;
     }>((resolve, reject) => {
       const timer = window.setTimeout(() => {
-        reject(new Error("Timed out reading video metadata. The file may be corrupted or unsupported."));
+        reject(
+          new Error(
+            "Timed out reading video metadata. The file may be corrupted or unsupported."
+          )
+        );
       }, 10_000);
 
       video.onloadeddata = () => {

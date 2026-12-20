@@ -70,16 +70,21 @@ export function usePdfImages() {
           added++;
         } catch (cause) {
           const raw = cause instanceof Error ? cause.message : "";
-          const message = locale === "en" ? raw || copy.readError : errors[raw] ?? copy.readError;
+          const message =
+            locale === "en" ? raw || copy.readError : (errors[raw] ?? copy.readError);
           failures.push(`${file.name}: ${message}`);
         }
       }
       if (id === revision.current)
-        setNotice([
-          copy.added.replace("{count}", String(added)),
-          ...failures.slice(0, 3),
-          ...(failures.length > 3 ? [copy.additional.replace("{count}", String(failures.length - 3))] : []),
-        ].join(" "));
+        setNotice(
+          [
+            copy.added.replace("{count}", String(added)),
+            ...failures.slice(0, 3),
+            ...(failures.length > 3
+              ? [copy.additional.replace("{count}", String(failures.length - 3))]
+              : []),
+          ].join(" ")
+        );
     } finally {
       reading.current = false;
       if (id === revision.current) setLoading(false);

@@ -2,15 +2,7 @@
 
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  KeyRound,
-  Link2,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  Copy,
-  Trash2,
-} from "lucide-react";
+import { KeyRound, Link2, ZoomIn, ZoomOut, Maximize2, Copy, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { formatColumnTypeSql } from "../lib/dialects";
@@ -131,7 +123,10 @@ export function ErdCanvas({
       if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.08 : 0.92;
-        const nextZoom = Math.max(0.25, Math.min(2, Number((vp.zoom * factor).toFixed(3))));
+        const nextZoom = Math.max(
+          0.25,
+          Math.min(2, Number((vp.zoom * factor).toFixed(3)))
+        );
         onViewportChange({ ...vp, zoom: nextZoom });
       }
     };
@@ -225,7 +220,12 @@ export function ErdCanvas({
               markerHeight="10"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 6 L 0 11 M 10 1 L 10 11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M 0 1 L 10 6 L 0 11 M 10 1 L 10 11"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
             </marker>
             <marker
               id="erd-crow-one"
@@ -236,7 +236,12 @@ export function ErdCanvas({
               markerHeight="10"
               orient="auto-start-reverse"
             >
-              <path d="M 6 1 L 6 11 M 10 1 L 10 11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M 6 1 L 6 11 M 10 1 L 10 11"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
             </marker>
           </defs>
 
@@ -245,11 +250,21 @@ export function ErdCanvas({
             const tgt = tableMap.get(rel.targetTableId);
             if (!src || !tgt) return null;
 
-            const srcIdx = Math.max(0, src.columns.findIndex((c) => c.id === rel.sourceColumnIds[0]));
-            const tgtIdx = Math.max(0, tgt.columns.findIndex((c) => c.id === rel.targetColumnIds[0]));
+            const srcIdx = Math.max(
+              0,
+              src.columns.findIndex((c) => c.id === rel.sourceColumnIds[0])
+            );
+            const tgtIdx = Math.max(
+              0,
+              tgt.columns.findIndex((c) => c.id === rel.targetColumnIds[0])
+            );
             const rowH = project.displayMode === "compact" ? 26 : 30;
-            const sy = src.y + (project.displayMode === "overview" ? 24 : 42 + srcIdx * rowH + rowH / 2);
-            const ty = tgt.y + (project.displayMode === "overview" ? 24 : 42 + tgtIdx * rowH + rowH / 2);
+            const sy =
+              src.y +
+              (project.displayMode === "overview" ? 24 : 42 + srcIdx * rowH + rowH / 2);
+            const ty =
+              tgt.y +
+              (project.displayMode === "overview" ? 24 : 42 + tgtIdx * rowH + rowH / 2);
 
             let sx = src.x + TABLE_WIDTH;
             let tx = tgt.x;
@@ -261,7 +276,8 @@ export function ErdCanvas({
               tx = tgt.x + TABLE_WIDTH;
             }
 
-            const curveOffset = src.id === tgt.id ? 70 : Math.max(40, Math.abs(tx - sx) * 0.45);
+            const curveOffset =
+              src.id === tgt.id ? 70 : Math.max(40, Math.abs(tx - sx) * 0.45);
             const c1x = sx === src.x ? sx - curveOffset : sx + curveOffset;
             const c2x = tx === tgt.x ? tx - curveOffset : tx + curveOffset;
             const d = `M ${sx} ${sy} C ${c1x} ${sy}, ${c2x} ${ty}, ${tx} ${ty}`;
@@ -280,19 +296,22 @@ export function ErdCanvas({
                   onSelectRel(rel.id);
                 }}
               >
-                <path
-                  d={d}
-                  fill="none"
-                  stroke="transparent"
-                  strokeWidth={14}
-                />
+                <path d={d} fill="none" stroke="transparent" strokeWidth={14} />
                 <path
                   d={d}
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={isSelected ? 3 : 1.8}
-                  markerStart={rel.cardinality === "1:1" ? "url(#erd-crow-one)" : "url(#erd-crow-many)"}
-                  markerEnd={rel.cardinality === "n:m" ? "url(#erd-crow-many)" : "url(#erd-crow-one)"}
+                  markerStart={
+                    rel.cardinality === "1:1"
+                      ? "url(#erd-crow-one)"
+                      : "url(#erd-crow-many)"
+                  }
+                  markerEnd={
+                    rel.cardinality === "n:m"
+                      ? "url(#erd-crow-many)"
+                      : "url(#erd-crow-one)"
+                  }
                 />
               </g>
             );
@@ -323,7 +342,11 @@ export function ErdCanvas({
                 e.stopPropagation();
                 onSelectTable(table.id, e.shiftKey);
                 const movingIds =
-                  e.shiftKey || isSelected ? (isSelected ? selectedTableIds : [...selectedTableIds, table.id]) : [table.id];
+                  e.shiftKey || isSelected
+                    ? isSelected
+                      ? selectedTableIds
+                      : [...selectedTableIds, table.id]
+                    : [table.id];
                 const origins = movingIds
                   .map((id) => tableMap.get(id))
                   .filter((tbl): tbl is TableNode => Boolean(tbl))
@@ -331,13 +354,27 @@ export function ErdCanvas({
                 setTableDrag({ startX: e.clientX, startY: e.clientY, origins });
               }}
             >
-              <div className={`${s.tableHeader} ${HEADER_CLASS[table.color] ?? s.hdrLime}`}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <div
+                className={`${s.tableHeader} ${HEADER_CLASS[table.color] ?? s.hdrLime}`}
+              >
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   {table.schema ? `${table.schema}.` : ""}
                   {table.name}
                 </span>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <span style={{ fontFamily: "var(--font-code)", fontSize: "0.72rem", opacity: 0.75 }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-code)",
+                      fontSize: "0.72rem",
+                      opacity: 0.75,
+                    }}
+                  >
                     {table.columns.length}
                   </span>
                   <button
@@ -395,8 +432,17 @@ export function ErdCanvas({
                           }
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-                          {col.primaryKey && <KeyRound size={11} color="var(--palette-orange)" />}
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 5,
+                            minWidth: 0,
+                          }}
+                        >
+                          {col.primaryKey && (
+                            <KeyRound size={11} color="var(--palette-orange)" />
+                          )}
                           {isFk && <Link2 size={11} color="var(--palette-green)" />}
                           <span
                             style={{
@@ -458,7 +504,9 @@ export function ErdCanvas({
             variant="ghost"
             size="sm"
             iconOnly
-            onClick={() => onViewportChange({ ...vp, zoom: Math.max(0.25, vp.zoom - 0.1) })}
+            onClick={() =>
+              onViewportChange({ ...vp, zoom: Math.max(0.25, vp.zoom - 0.1) })
+            }
             aria-label={copy.zoomOut}
           >
             <ZoomOut size={14} />
@@ -518,7 +566,11 @@ export function ErdCanvas({
                 width={TABLE_WIDTH}
                 height={estimateTableHeight(tbl, project.displayMode)}
                 rx={10}
-                fill={selectedTableIds.includes(tbl.id) ? BRAND_COLORS.lime : BRAND_COLORS.orange}
+                fill={
+                  selectedTableIds.includes(tbl.id)
+                    ? BRAND_COLORS.lime
+                    : BRAND_COLORS.orange
+                }
                 stroke="var(--ink)"
                 strokeWidth={6}
               />

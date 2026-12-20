@@ -54,7 +54,8 @@ export interface AggregatedDeadlineItem {
   href: string;
 }
 
-export type FocusActivityType = "overdue" | "class" | "exam" | "assignment" | "study" | "review";
+export type FocusActivityType =
+  "overdue" | "class" | "exam" | "assignment" | "study" | "review";
 
 export interface FocusItem {
   id: string;

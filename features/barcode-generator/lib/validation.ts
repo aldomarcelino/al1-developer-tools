@@ -127,7 +127,13 @@ export function validateBarcodeInput(
     case "upca":
     case "itf14": {
       const targetLen =
-        formatId === "ean13" ? 13 : formatId === "ean8" ? 8 : formatId === "upca" ? 12 : 14;
+        formatId === "ean13"
+          ? 13
+          : formatId === "ean8"
+            ? 8
+            : formatId === "upca"
+              ? 12
+              : 14;
       const baseLen = targetLen - 1;
 
       if (!DIGITS_ONLY_RE.test(rawValue)) {

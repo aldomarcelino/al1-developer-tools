@@ -1,4 +1,8 @@
-import { parseJpegMetadata, scanJpegSegments, type JpegMetadataReport } from "./jpeg-metadata.ts";
+import {
+  parseJpegMetadata,
+  scanJpegSegments,
+  type JpegMetadataReport,
+} from "./jpeg-metadata.ts";
 
 export type CleanJpegResult = {
   bytes: Uint8Array;
@@ -65,7 +69,14 @@ function injectIccAndStripMetadata(
 
   let iccInserted = false;
   for (const seg of scanned.segments) {
-    if (shouldKeepSegmentLossless(reencodedBytes, seg.marker, seg.payloadStart, seg.payloadEnd)) {
+    if (
+      shouldKeepSegmentLossless(
+        reencodedBytes,
+        seg.marker,
+        seg.payloadStart,
+        seg.payloadEnd
+      )
+    ) {
       chunks.push(reencodedBytes.subarray(seg.start, seg.end));
       if (seg.marker === 0xe0 && !iccInserted && iccSegments.length) {
         chunks.push(...iccSegments);

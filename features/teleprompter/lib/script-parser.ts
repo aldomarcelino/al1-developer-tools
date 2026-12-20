@@ -7,7 +7,8 @@ import type {
 
 const CUE_RE = /^\[([A-Z0-9 _:-]+)\]$/i;
 const TIMED_PAUSE_RE = /^\[PAUSE\s+(\d+(?:\.\d+)?)\s*s?\]$/i;
-const INLINE_CUE_RE = /\[(?:PAUSE(?:\s+\d+(?:\.\d+)?\s*s?)?|SMILE|LOOK AT CAMERA|BREATHE|EMPHASIS|NEXT SLIDE|SLOW DOWN)\]/gi;
+const INLINE_CUE_RE =
+  /\[(?:PAUSE(?:\s+\d+(?:\.\d+)?\s*s?)?|SMILE|LOOK AT CAMERA|BREATHE|EMPHASIS|NEXT SLIDE|SLOW DOWN)\]/gi;
 
 export function countSpokenWords(text: string): number {
   const withoutCues = text.replace(INLINE_CUE_RE, " ").trim();
@@ -125,7 +126,10 @@ export function formatDurationClock(totalSeconds: number): string {
 }
 
 export function removeExtraBlankLines(text: string): string {
-  return text.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function normalizeScriptWhitespace(text: string): string {

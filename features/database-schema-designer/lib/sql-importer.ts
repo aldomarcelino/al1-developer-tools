@@ -17,9 +17,7 @@ export interface SqlImportResult {
 }
 
 function stripSqlComments(sql: string): string {
-  return sql
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .replace(/--[^\n]*/g, " ");
+  return sql.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ");
 }
 
 function splitTopLevelCommas(body: string): string[] {
@@ -139,8 +137,12 @@ export function importSqlDdl(rawSql: string): SqlImportResult {
           );
           if (fkMatch) {
             const tail = fkMatch[5] ?? "";
-            const delM = tail.match(/ON\s+DELETE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i);
-            const updM = tail.match(/ON\s+UPDATE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i);
+            const delM = tail.match(
+              /ON\s+DELETE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i
+            );
+            const updM = tail.match(
+              /ON\s+UPDATE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i
+            );
             pendingFks.push({
               name: fkMatch[1] ? unquoteIdent(fkMatch[1]) : undefined,
               srcTable: tableName,
@@ -190,7 +192,9 @@ export function importSqlDdl(rawSql: string): SqlImportResult {
           pendingFks.push({
             srcTable: tableName,
             srcCols: [colName],
-            tgtTable: unquoteIdent(inlineRefMatch[1].split(".").pop() ?? inlineRefMatch[1]),
+            tgtTable: unquoteIdent(
+              inlineRefMatch[1].split(".").pop() ?? inlineRefMatch[1]
+            ),
             tgtCols: [unquoteIdent(inlineRefMatch[2])],
             onDelete: "NO ACTION",
             onUpdate: "NO ACTION",
@@ -253,7 +257,9 @@ export function importSqlDdl(rawSql: string): SqlImportResult {
       const tbl = tables.find((t) => t.name.toLowerCase() === tblName.toLowerCase());
       if (tbl) {
         const colIds = colNames
-          .map((cn) => tbl.columns.find((c) => c.name.toLowerCase() === cn.toLowerCase())?.id)
+          .map(
+            (cn) => tbl.columns.find((c) => c.name.toLowerCase() === cn.toLowerCase())?.id
+          )
           .filter((id): id is string => Boolean(id));
         if (colIds.length > 0) {
           tbl.indexes.push({
@@ -273,8 +279,12 @@ export function importSqlDdl(rawSql: string): SqlImportResult {
     );
     if (alterFkMatch) {
       const tail = alterFkMatch[6] ?? "";
-      const delM = tail.match(/ON\s+DELETE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i);
-      const updM = tail.match(/ON\s+UPDATE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i);
+      const delM = tail.match(
+        /ON\s+DELETE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i
+      );
+      const updM = tail.match(
+        /ON\s+UPDATE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION)/i
+      );
       pendingFks.push({
         name: alterFkMatch[2] ? unquoteIdent(alterFkMatch[2]) : undefined,
         srcTable: unquoteIdent(alterFkMatch[1].split(".").pop() ?? alterFkMatch[1]),
@@ -298,7 +308,9 @@ export function importSqlDdl(rawSql: string): SqlImportResult {
     const src = tableByName.get(fk.srcTable.toLowerCase());
     const tgt = tableByName.get(fk.tgtTable.toLowerCase());
     if (!src || !tgt) {
-      warnings.push(`Foreign key from "${fk.srcTable}" to "${fk.tgtTable}" could not be resolved.`);
+      warnings.push(
+        `Foreign key from "${fk.srcTable}" to "${fk.tgtTable}" could not be resolved.`
+      );
       continue;
     }
     const srcIds = fk.srcCols

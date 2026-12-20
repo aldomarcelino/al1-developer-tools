@@ -1187,6 +1187,18 @@
     "status": "available"
   },
   {
+    "slug": "color-palette",
+    "name": "Color Palette",
+    "description": "Build a color system for websites and apps with recommendations, editable colors, and a live preview.",
+    "highlights": ["Six color roles", "Live preview", "CSS export"],
+    "keywords": ["color palette", "palette recommendation", "color scheme"],
+    "category": "Design",
+    "secondaryCategories": ["Developer"],
+    "icon": "palette",
+    "phase": 1,
+    "status": "available"
+  },
+  {
     "slug": "image-color-picker",
     "name": "Image Color Picker & Palette Extractor",
     "description": "Pick exact pixel colors from any image, extract balanced color palettes, check WCAG contrast, and export CSS, Tailwind, SVG, or PNG.",

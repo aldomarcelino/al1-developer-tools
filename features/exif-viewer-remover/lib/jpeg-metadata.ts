@@ -60,7 +60,12 @@ const XMP_EXT_HEADER = "http://ns.adobe.com/xmp/extension/\0";
 const ICC_HEADER = "ICC_PROFILE\0";
 const PHOTOSHOP_HEADER = "Photoshop 3.0\0";
 
-function startsWithAscii(bytes: Uint8Array, offset: number, end: number, text: string): boolean {
+function startsWithAscii(
+  bytes: Uint8Array,
+  offset: number,
+  end: number,
+  text: string
+): boolean {
   if (offset + text.length > end) return false;
   for (let i = 0; i < text.length; i++) {
     if (bytes[offset + i] !== text.charCodeAt(i)) return false;
@@ -68,7 +73,12 @@ function startsWithAscii(bytes: Uint8Array, offset: number, end: number, text: s
   return true;
 }
 
-function startsWithBytes(bytes: Uint8Array, offset: number, end: number, prefix: number[]): boolean {
+function startsWithBytes(
+  bytes: Uint8Array,
+  offset: number,
+  end: number,
+  prefix: number[]
+): boolean {
   if (offset + prefix.length > end) return false;
   for (let i = 0; i < prefix.length; i++) {
     if (bytes[offset + i] !== prefix[i]) return false;
@@ -451,7 +461,10 @@ export function parseJpegMetadata(bytes: Uint8Array): JpegMetadataReport {
     if (marker === 0xfe) {
       hasComment = true;
       if (!commentPreview) {
-        const raw = bytes.subarray(payloadStart, Math.min(payloadEnd, payloadStart + 200));
+        const raw = bytes.subarray(
+          payloadStart,
+          Math.min(payloadEnd, payloadStart + 200)
+        );
         commentPreview = new TextDecoder("utf-8", { fatal: false }).decode(raw).trim();
       }
       continue;
@@ -495,7 +508,10 @@ export function parseJpegMetadata(bytes: Uint8Array): JpegMetadataReport {
 
     if (marker === 0xe2 && startsWithAscii(bytes, payloadStart, payloadEnd, ICC_HEADER)) {
       iccSegments.push(bytes.slice(start, end));
-      const seq = payloadStart + ICC_HEADER.length < payloadEnd ? bytes[payloadStart + ICC_HEADER.length] : 1;
+      const seq =
+        payloadStart + ICC_HEADER.length < payloadEnd
+          ? bytes[payloadStart + ICC_HEADER.length]
+          : 1;
       const chunkStart = Math.min(payloadEnd, payloadStart + ICC_HEADER.length + 2);
       iccPayloads.push({ seq, data: bytes.subarray(chunkStart, payloadEnd) });
     }

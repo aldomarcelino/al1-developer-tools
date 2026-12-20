@@ -21,18 +21,27 @@ export async function createSampleComparisonPdfs(): Promise<{
     font: origBold,
     color: rgb(0.1, 0.12, 0.16),
   });
-  origP1.drawText(
-    "We surveyed 30 respondents across two regional offices.",
-    { x: 54, y: 720, size: 12, font: origFont, color: rgb(0.18, 0.2, 0.24) }
-  );
-  origP1.drawText(
-    "Estimated budget: $12,500 for field interviews and data review.",
-    { x: 54, y: 696, size: 12, font: origFont, color: rgb(0.18, 0.2, 0.24) }
-  );
-  origP1.drawText(
-    "Legacy appendix A will be archived after initial review.",
-    { x: 54, y: 672, size: 12, font: origFont, color: rgb(0.18, 0.2, 0.24) }
-  );
+  origP1.drawText("We surveyed 30 respondents across two regional offices.", {
+    x: 54,
+    y: 720,
+    size: 12,
+    font: origFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
+  origP1.drawText("Estimated budget: $12,500 for field interviews and data review.", {
+    x: 54,
+    y: 696,
+    size: 12,
+    font: origFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
+  origP1.drawText("Legacy appendix A will be archived after initial review.", {
+    x: 54,
+    y: 672,
+    size: 12,
+    font: origFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
   origP1.drawRectangle({
     x: 54,
     y: 560,
@@ -56,18 +65,27 @@ export async function createSampleComparisonPdfs(): Promise<{
     font: revBold,
     color: rgb(0.1, 0.12, 0.16),
   });
-  revP1.drawText(
-    "We surveyed 50 respondents across two regional offices.",
-    { x: 54, y: 720, size: 12, font: revFont, color: rgb(0.18, 0.2, 0.24) }
-  );
-  revP1.drawText(
-    "Estimated budget: $14,200 for field interviews and data review.",
-    { x: 54, y: 696, size: 12, font: revFont, color: rgb(0.18, 0.2, 0.24) }
-  );
-  revP1.drawText(
-    "All participant responses are anonymized before publication.",
-    { x: 54, y: 672, size: 12, font: revFont, color: rgb(0.18, 0.2, 0.24) }
-  );
+  revP1.drawText("We surveyed 50 respondents across two regional offices.", {
+    x: 54,
+    y: 720,
+    size: 12,
+    font: revFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
+  revP1.drawText("Estimated budget: $14,200 for field interviews and data review.", {
+    x: 54,
+    y: 696,
+    size: 12,
+    font: revFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
+  revP1.drawText("All participant responses are anonymized before publication.", {
+    x: 54,
+    y: 672,
+    size: 12,
+    font: revFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
   revP1.drawRectangle({
     x: 54,
     y: 560,
@@ -106,10 +124,13 @@ export async function createSampleComparisonPdfs(): Promise<{
     font: origBold,
     color: rgb(0.1, 0.12, 0.16),
   });
-  origP2.drawText(
-    "Data collection runs for four weeks with weekly quality audits.",
-    { x: 54, y: 726, size: 12, font: origFont, color: rgb(0.18, 0.2, 0.24) }
-  );
+  origP2.drawText("Data collection runs for four weeks with weekly quality audits.", {
+    x: 54,
+    y: 726,
+    size: 12,
+    font: origFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
 
   const revP3 = revDoc.addPage([595, 842]);
   revP3.drawText("Methodology & Timeline", {
@@ -119,10 +140,13 @@ export async function createSampleComparisonPdfs(): Promise<{
     font: revBold,
     color: rgb(0.1, 0.12, 0.16),
   });
-  revP3.drawText(
-    "Data collection runs for four weeks with weekly quality audits.",
-    { x: 54, y: 726, size: 12, font: revFont, color: rgb(0.18, 0.2, 0.24) }
-  );
+  revP3.drawText("Data collection runs for four weeks with weekly quality audits.", {
+    x: 54,
+    y: 726,
+    size: 12,
+    font: revFont,
+    color: rgb(0.18, 0.2, 0.24),
+  });
 
   const origBytes = await origDoc.save();
   const revBytes = await revDoc.save();

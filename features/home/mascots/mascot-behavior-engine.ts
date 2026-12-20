@@ -117,7 +117,6 @@ export class MascotBehaviorEngine {
     createInitialHeroShapeStates();
   private heroHackTarget: HeroShapeId | null = null;
   private heroRestoreSnapDone = false;
-  private vacantPrincipleIconIndex: number | null = null;
   private uploadCueActive = false;
   private pointer: {
     x: number;
@@ -153,7 +152,11 @@ export class MascotBehaviorEngine {
   }
 
   public getVacantPrincipleIconIndex(): number | null {
-    return this.vacantPrincipleIconIndex;
+    const robot = this.actors.get("principles-robot");
+    return robot?.platformId.startsWith("principles-icon-") &&
+      robot.activity !== "robot-disguised"
+      ? this.getPrincipleIconIndex(robot.platformId)
+      : null;
   }
 
   public isUploadCueActive(): boolean {
@@ -579,8 +582,13 @@ export class MascotBehaviorEngine {
       return;
     }
 
-    // 5. Emerald: Disguised Icon Robot: wake up & hop to the next principle icon immediately
+    // 5. Emerald: Wake a tucked robot before sending it to the next icon.
     if (actor.characterId === "emerald-robot") {
+      if (actor.activity === "robot-peek") return;
+      if (actor.activity === "robot-disguised" || actor.activity === "robot-fold") {
+        this.wakeIconRobot(actor);
+        return;
+      }
       const iconPlatforms = env.platforms.filter((p) => p.kind === "principles-zone");
       if (iconPlatforms.length >= 2) {
         this.launchIconRobotHop(actor, iconPlatforms);
@@ -894,7 +902,6 @@ export class MascotBehaviorEngine {
     const nextIdx = this.getPrincipleIconIndex(dest.id);
 
     const dy = Math.abs(dest.y - actor.y);
-    this.vacantPrincipleIconIndex = currentIdx;
     actor.parkourStep = 3;
     actor.activity = "robot-hop";
     actor.direction = nextIdx > currentIdx ? 1 : -1;
@@ -913,21 +920,16 @@ export class MascotBehaviorEngine {
   }
 
   private onIconRobotLanded(actor: MascotActorState): void {
-    const landedIdx = this.getPrincipleIconIndex(actor.platformId);
-    this.vacantPrincipleIconIndex = landedIdx;
     actor.parkourStep = 4;
     this.setActorActivity(actor, "robot-wave", 920, "waving");
   }
 
-  /**
-   * Transformers-style Icon Otter Robot choreography inside `#principles`:
-   * 0: Disguised flush inside current emerald `.principle-icon` badge (`robot-disguised`, ~2.2s).
-   * 1: Transformers ignition & glowing horizontal scan-slit (`robot-peek`, ~0.95s).
-   * 2: Staggered mechanical unfold: chest doors part, ears/faceplate/arms/boots/tail deploy (`robot-reveal`, ~1.25s).
-   * 3: Rocket-thruster hop in a graceful arc to the next `.principle-icon` (`0 -> 1 -> 2 -> 0`).
-   * 4: Waves cheerfully on arrival (`robot-wave`, ~0.92s).
-   * 5: Reverse mechanical fold: limbs retract, doors lock shut back into `.principle-icon` (`robot-fold`, ~0.9s).
-   */
+  private wakeIconRobot(actor: MascotActorState): void {
+    actor.parkourStep = 1;
+    this.setActorActivity(actor, "robot-peek", 360, "looking");
+  }
+
+  /** Wake in the current principle icon, hop to the next, then wave and fold away. */
   private stepIconRobot(
     actor: MascotActorState,
     platform: MascotPlatform,
@@ -942,23 +944,16 @@ export class MascotBehaviorEngine {
     actor.x = platform.xMin;
     actor.y = platform.y;
 
-    const currentIdx = this.getPrincipleIconIndex(actor.platformId);
-
     if (actor.stateRemainingMs > 0) return;
 
     if (actor.parkourStep === 0) {
-      this.vacantPrincipleIconIndex = null;
-      actor.parkourStep = 1;
-      this.setActorActivity(actor, "robot-peek", 950, "looking");
+      this.wakeIconRobot(actor);
       return;
     }
 
     if (actor.parkourStep === 1) {
-      this.vacantPrincipleIconIndex = currentIdx;
       actor.parkourStep = 2;
-      actor.scaleX = 1.14;
-      actor.scaleY = 0.86;
-      this.setActorActivity(actor, "robot-reveal", 1250, "idle");
+      this.setActorActivity(actor, "robot-reveal", 850, "idle");
       return;
     }
 
@@ -971,16 +966,12 @@ export class MascotBehaviorEngine {
     }
 
     if (actor.parkourStep === 4) {
-      this.vacantPrincipleIconIndex = currentIdx;
       actor.parkourStep = 5;
-      actor.scaleX = 0.9;
-      actor.scaleY = 1.1;
-      this.setActorActivity(actor, "robot-fold", 900, "idle");
+      this.setActorActivity(actor, "robot-fold", 500, "idle");
       return;
     }
 
     // Settle back into seamless icon disguise on current icon
-    this.vacantPrincipleIconIndex = null;
     actor.parkourStep = 0;
     this.setActorActivity(actor, "robot-disguised", 2200, "idle");
   }

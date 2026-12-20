@@ -55,7 +55,12 @@ interface BulkGeneratorProps {
   onNotify: (message: string, variant?: "success" | "error" | "info") => void;
 }
 
-export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify }: BulkGeneratorProps) {
+export function BulkGenerator({
+  stagedFile,
+  defaultFormat,
+  appearance,
+  onNotify,
+}: BulkGeneratorProps) {
   const { t } = useI18n();
   const c = t.barcodeGenerator.bulk;
   const [method, setMethod] = useState<BulkInputMethod>("manual");
@@ -107,7 +112,10 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
   );
 
   const sequentialPreview = useMemo(() => {
-    const res = generateSequentialValues({ ...seqConfig, quantity: Math.min(3, seqConfig.quantity) });
+    const res = generateSequentialValues({
+      ...seqConfig,
+      quantity: Math.min(3, seqConfig.quantity),
+    });
     return res;
   }, [seqConfig]);
 
@@ -261,7 +269,9 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
   };
 
   const handleDownloadZip = async () => {
-    const targets = results.filter((r) => r.valid && (selectedIds.size === 0 || selectedIds.has(r.id)));
+    const targets = results.filter(
+      (r) => r.valid && (selectedIds.size === 0 || selectedIds.has(r.id))
+    );
     if (targets.length === 0) {
       onNotify(c.notify.selectAtLeastOne, "error");
       return;
@@ -387,7 +397,11 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
         {method === "csv" && (
           <div className={styles.field} style={{ gap: "14px" }}>
             <DropArea
-              title={csvFilename ? c.csvLoadedTitle.replace("{name}", csvFilename) : c.csvDropTitle}
+              title={
+                csvFilename
+                  ? c.csvLoadedTitle.replace("{name}", csvFilename)
+                  : c.csvDropTitle
+              }
               accept=".csv,text/csv"
               hint={
                 csvFilename
@@ -472,7 +486,9 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
                   id="seq-prefix"
                   className={styles.textInput}
                   value={seqConfig.prefix}
-                  onChange={(e) => setSeqConfig((s) => ({ ...s, prefix: e.target.value }))}
+                  onChange={(e) =>
+                    setSeqConfig((s) => ({ ...s, prefix: e.target.value }))
+                  }
                   label={c.seqPrefix}
                 />
               </div>
@@ -481,70 +497,100 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
                   id="seq-suffix"
                   className={styles.textInput}
                   value={seqConfig.suffix}
-                  onChange={(e) => setSeqConfig((s) => ({ ...s, suffix: e.target.value }))}
+                  onChange={(e) =>
+                    setSeqConfig((s) => ({ ...s, suffix: e.target.value }))
+                  }
                   label={c.seqSuffix}
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-padding">{c.seqPadding}</label>
+                <label className={styles.label} htmlFor="seq-padding">
+                  {c.seqPadding}
+                </label>
                 <NumberInput
                   id="seq-padding"
                   className={styles.textInput}
                   min={0}
                   max={20}
                   value={seqConfig.padding}
-                  onChange={(e) => setSeqConfig((s) => ({ ...s, padding: Number(e.target.value) || 0 }))}
+                  onChange={(e) =>
+                    setSeqConfig((s) => ({ ...s, padding: Number(e.target.value) || 0 }))
+                  }
                 />
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-start">{c.seqStart}</label>
+                <label className={styles.label} htmlFor="seq-start">
+                  {c.seqStart}
+                </label>
                 <NumberInput
                   id="seq-start"
                   className={styles.textInput}
                   min={0}
                   value={seqConfig.start}
-                  onChange={(e) => setSeqConfig((s) => ({ ...s, start: Number(e.target.value) || 0 }))}
+                  onChange={(e) =>
+                    setSeqConfig((s) => ({ ...s, start: Number(e.target.value) || 0 }))
+                  }
                 />
               </div>
               <CustomSelect
                 label={c.seqRangeMode}
                 layout="stacked"
                 value={seqConfig.mode}
-                onChange={(v) => setSeqConfig((s) => ({ ...s, mode: v as "quantity" | "end" }))}
+                onChange={(v) =>
+                  setSeqConfig((s) => ({ ...s, mode: v as "quantity" | "end" }))
+                }
                 options={[...c.seqRangeOptions]}
               />
               {seqConfig.mode === "quantity" ? (
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="seq-qty">{c.seqQuantity}</label>
+                  <label className={styles.label} htmlFor="seq-qty">
+                    {c.seqQuantity}
+                  </label>
                   <NumberInput
                     id="seq-qty"
                     className={styles.textInput}
                     min={1}
                     max={2500}
                     value={seqConfig.quantity}
-                    onChange={(e) => setSeqConfig((s) => ({ ...s, quantity: Number(e.target.value) || 1 }))}
+                    onChange={(e) =>
+                      setSeqConfig((s) => ({
+                        ...s,
+                        quantity: Number(e.target.value) || 1,
+                      }))
+                    }
                   />
                 </div>
               ) : (
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor="seq-end">{c.seqEnd}</label>
+                  <label className={styles.label} htmlFor="seq-end">
+                    {c.seqEnd}
+                  </label>
                   <NumberInput
                     id="seq-end"
                     className={styles.textInput}
                     min={0}
                     value={seqConfig.end}
-                    onChange={(e) => setSeqConfig((s) => ({ ...s, end: Number(e.target.value) || 0 }))}
+                    onChange={(e) =>
+                      setSeqConfig((s) => ({ ...s, end: Number(e.target.value) || 0 }))
+                    }
                   />
                 </div>
               )}
               <div className={styles.field}>
-                <label className={styles.label} htmlFor="seq-inc">{c.seqIncrement}</label>
+                <label className={styles.label} htmlFor="seq-inc">
+                  {c.seqIncrement}
+                </label>
                 <NumberInput
                   id="seq-inc"
                   className={styles.textInput}
                   min={1}
                   value={seqConfig.increment}
-                  onChange={(e) => setSeqConfig((s) => ({ ...s, increment: Math.max(1, Number(e.target.value) || 1) }))}
+                  onChange={(e) =>
+                    setSeqConfig((s) => ({
+                      ...s,
+                      increment: Math.max(1, Number(e.target.value) || 1),
+                    }))
+                  }
                 />
               </div>
             </div>
@@ -585,7 +631,9 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
             <div className={styles.progressTrack}>
               <div
                 className={styles.progressFill}
-                style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%` }}
+                style={{
+                  width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%`,
+                }}
               />
             </div>
           </div>
@@ -636,7 +684,11 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
               />
             </div>
 
-            <div className={styles.categoryPills} role="group" aria-label={c.statusFilterAria}>
+            <div
+              className={styles.categoryPills}
+              role="group"
+              aria-label={c.statusFilterAria}
+            >
               <button
                 type="button"
                 className={`${styles.categoryPill} ${statusFilter === "all" ? styles.categoryPillActive : ""}`}
@@ -692,8 +744,15 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
                         <CheckCircle2 size={13} /> {c.validLabel}
                       </span>
                     ) : (
-                      <span className={styles.statusInvalid} style={{ fontSize: "12px", fontWeight: 600 }}>
-                        <AlertCircle size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> {c.invalidLabel}
+                      <span
+                        className={styles.statusInvalid}
+                        style={{ fontSize: "12px", fontWeight: 600 }}
+                      >
+                        <AlertCircle
+                          size={13}
+                          style={{ display: "inline", verticalAlign: "-2px" }}
+                        />{" "}
+                        {c.invalidLabel}
                       </span>
                     )}
                   </div>
@@ -702,7 +761,10 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
                     {svgUrl ? (
                       <img src={svgUrl} alt={`Barcode ${item.normalizedValue}`} />
                     ) : (
-                      <span className={styles.statusInvalid} style={{ fontSize: "12px", textAlign: "center" }}>
+                      <span
+                        className={styles.statusInvalid}
+                        style={{ fontSize: "12px", textAlign: "center" }}
+                      >
                         {item.error}
                       </span>
                     )}
@@ -717,16 +779,28 @@ export function BulkGenerator({ stagedFile, defaultFormat, appearance, onNotify 
                         aria-label={c.editAria}
                         standalone
                       />
-                      <ActionButton size="sm" variant="primary" onClick={() => handleSaveEdit(item)}>
+                      <ActionButton
+                        size="sm"
+                        variant="primary"
+                        onClick={() => handleSaveEdit(item)}
+                      >
                         {c.save}
                       </ActionButton>
-                      <ActionButton size="sm" iconOnly title={c.cancel} onClick={() => setEditingId(null)}>
+                      <ActionButton
+                        size="sm"
+                        iconOnly
+                        title={c.cancel}
+                        onClick={() => setEditingId(null)}
+                      >
                         <X size={14} />
                       </ActionButton>
                     </div>
                   ) : (
                     <div className={styles.bulkCardMeta}>
-                      <span className={styles.bulkCardValue} title={item.normalizedValue || item.value}>
+                      <span
+                        className={styles.bulkCardValue}
+                        title={item.normalizedValue || item.value}
+                      >
                         {item.normalizedValue || item.value}
                       </span>
                       <div className={styles.zoomGroup}>

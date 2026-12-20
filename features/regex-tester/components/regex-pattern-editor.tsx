@@ -4,7 +4,19 @@ import { useI18n } from "@/lib/i18n/context";
 import { useRef } from "react";
 import { AlertCircle } from "lucide-react";
 import { flagsToString, type RegexFlags } from "../lib/regex";
-const quickTokens = ["\\d", "\\w", "\\s", "^", "$", "+", "*", "?", "[a-z]", "(?:)", "(?<name>)"] as const;
+const quickTokens = [
+  "\\d",
+  "\\w",
+  "\\s",
+  "^",
+  "$",
+  "+",
+  "*",
+  "?",
+  "[a-z]",
+  "(?:)",
+  "(?<name>)",
+] as const;
 
 export function RegexPatternEditor({
   pattern,

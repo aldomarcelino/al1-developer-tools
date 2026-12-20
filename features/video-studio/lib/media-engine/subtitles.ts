@@ -25,7 +25,10 @@ function formatSrtTime(seconds: number, separator: "," | "."): string {
 }
 
 export function parseSubtitles(content: string): SubtitleSegment[] {
-  const cleaned = content.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const cleaned = content
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
   const blocks = cleaned.split(/\n{2,}/);
   const segments: SubtitleSegment[] = [];
 
@@ -92,7 +95,10 @@ export function serializeVtt(segments: SubtitleSegment[]): string {
   return `WEBVTT\n\n${body}${segments.length ? "\n" : ""}`;
 }
 
-export function shiftSubtitles(segments: SubtitleSegment[], deltaSeconds: number): SubtitleSegment[] {
+export function shiftSubtitles(
+  segments: SubtitleSegment[],
+  deltaSeconds: number
+): SubtitleSegment[] {
   return segments
     .map((seg) => {
       const startTime = Math.max(0, seg.startTime + deltaSeconds);
@@ -102,7 +108,9 @@ export function shiftSubtitles(segments: SubtitleSegment[], deltaSeconds: number
     .filter((seg) => seg.endTime > seg.startTime);
 }
 
-export function splitSubtitleSegment(segment: SubtitleSegment): [SubtitleSegment, SubtitleSegment] {
+export function splitSubtitleSegment(
+  segment: SubtitleSegment
+): [SubtitleSegment, SubtitleSegment] {
   const mid = (segment.startTime + segment.endTime) / 2;
   const words = segment.text.trim().split(/\s+/);
   const halfWords = Math.max(1, Math.ceil(words.length / 2));

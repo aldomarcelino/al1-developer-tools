@@ -91,7 +91,9 @@ export function BarcodeWorkspace() {
   const [categoryFilter, setCategoryFilter] = useState<BarcodeCategory | "all">("all");
   const [formatId, setFormatId] = useState<BarcodeFormatId>("code128");
   const [value, setValue] = useState("RAMUPOD-2026");
-  const [appearance, setAppearance] = useState<BarcodeAppearanceOptions>(DEFAULT_BARCODE_APPEARANCE);
+  const [appearance, setAppearance] = useState<BarcodeAppearanceOptions>(
+    DEFAULT_BARCODE_APPEARANCE
+  );
 
   // Preview controls
   const [zoom, setZoom] = useState(1);
@@ -211,7 +213,10 @@ export function BarcodeWorkspace() {
         transparentBg: appearance.transparentBg,
       });
       trackToolUsed("barcode-generator");
-      showSnackbar(c.snack.downloaded.replace("{fmt}", exportFormat.toUpperCase()), "success");
+      showSnackbar(
+        c.snack.downloaded.replace("{fmt}", exportFormat.toUpperCase()),
+        "success"
+      );
     } catch (err) {
       showSnackbar(err instanceof Error ? err.message : c.snack.exportFailed, "error");
     } finally {
@@ -238,7 +243,10 @@ export function BarcodeWorkspace() {
   };
 
   return (
-    <main className={`workspace-page page-width ${styles.workspace}`} ref={workspaceTopRef}>
+    <main
+      className={`workspace-page page-width ${styles.workspace}`}
+      ref={workspaceTopRef}
+    >
       <div className={styles.noPrint}>
         <ToolHeader
           title={c.toolTitle}
@@ -259,7 +267,10 @@ export function BarcodeWorkspace() {
       {mode === "single" && (
         <div className={styles.layoutGrid}>
           {/* Configuration */}
-          <section className={`${styles.panel} ${styles.noPrint}`} aria-label={c.configAria}>
+          <section
+            className={`${styles.panel} ${styles.noPrint}`}
+            aria-label={c.configAria}
+          >
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
                 <span className={styles.geometricAccent} aria-hidden="true" />
@@ -279,7 +290,11 @@ export function BarcodeWorkspace() {
             {/* Category filter + Format Selector */}
             <div className={styles.field}>
               <span className={styles.label}>{c.formatCategory}</span>
-              <div className={styles.categoryPills} role="group" aria-label={c.categoryAria}>
+              <div
+                className={styles.categoryPills}
+                role="group"
+                aria-label={c.categoryAria}
+              >
                 <ActionButton
                   size="sm"
                   variant="secondary"
@@ -288,23 +303,25 @@ export function BarcodeWorkspace() {
                 >
                   {c.allCategories}
                 </ActionButton>
-                {(Object.keys(BARCODE_CATEGORY_LABELS) as BarcodeCategory[]).map((cat) => (
-                  <ActionButton
-                    key={cat}
-                    size="sm"
-                    variant="secondary"
-                    active={categoryFilter === cat}
-                    onClick={() => {
-                      setCategoryFilter(cat);
-                      const first = BARCODE_FORMATS.find((f) => f.category === cat);
-                      if (first && currentFormat.category !== cat) {
-                        handleSelectFormat(first.id);
-                      }
-                    }}
-                  >
-                    {BARCODE_CATEGORY_LABELS[cat]}
-                  </ActionButton>
-                ))}
+                {(Object.keys(BARCODE_CATEGORY_LABELS) as BarcodeCategory[]).map(
+                  (cat) => (
+                    <ActionButton
+                      key={cat}
+                      size="sm"
+                      variant="secondary"
+                      active={categoryFilter === cat}
+                      onClick={() => {
+                        setCategoryFilter(cat);
+                        const first = BARCODE_FORMATS.find((f) => f.category === cat);
+                        if (first && currentFormat.category !== cat) {
+                          handleSelectFormat(first.id);
+                        }
+                      }}
+                    >
+                      {BARCODE_CATEGORY_LABELS[cat]}
+                    </ActionButton>
+                  )
+                )}
               </div>
             </div>
 
@@ -343,7 +360,9 @@ export function BarcodeWorkspace() {
                 <label className={styles.label} htmlFor="barcode-content-input">
                   {c.barcodeContent}
                 </label>
-                <span className={styles.counter}>{c.charCount.replace("{n}", String(value.length))}</span>
+                <span className={styles.counter}>
+                  {c.charCount.replace("{n}", String(value.length))}
+                </span>
               </div>
               <div className={styles.inputRow}>
                 <TextField
@@ -389,7 +408,10 @@ export function BarcodeWorkspace() {
                       ? c.autoCheckDigit
                           .replace("{digit}", String(rendered.validation.checkDigit))
                           .replace("{val}", rendered.validation.normalizedValue)
-                      : c.validCheckDigit.replace("{digit}", String(rendered.validation.checkDigit))}
+                      : c.validCheckDigit.replace(
+                          "{digit}",
+                          String(rendered.validation.checkDigit)
+                        )}
                   </span>
                 </div>
               )}
@@ -407,7 +429,9 @@ export function BarcodeWorkspace() {
             <div className={styles.controlsGrid3}>
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-bar-width">{c.barWidth}</label>
+                  <label className={styles.label} htmlFor="ctrl-bar-width">
+                    {c.barWidth}
+                  </label>
                   <span className={styles.sliderValue}>{appearance.barWidth}x</span>
                 </div>
                 <RangeInput
@@ -424,7 +448,9 @@ export function BarcodeWorkspace() {
 
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-height">{c.height}</label>
+                  <label className={styles.label} htmlFor="ctrl-height">
+                    {c.height}
+                  </label>
                   <span className={styles.sliderValue}>{appearance.height} mm</span>
                 </div>
                 <RangeInput
@@ -441,7 +467,9 @@ export function BarcodeWorkspace() {
 
               <div className={styles.sliderField}>
                 <div className={styles.sliderHeader}>
-                  <label className={styles.label} htmlFor="ctrl-quiet">{c.quietZone}</label>
+                  <label className={styles.label} htmlFor="ctrl-quiet">
+                    {c.quietZone}
+                  </label>
                   <span className={styles.sliderValue}>{appearance.quietZone}</span>
                 </div>
                 <RangeInput
@@ -484,7 +512,9 @@ export function BarcodeWorkspace() {
                           key={hex}
                           type="button"
                           className={`${styles.swatch} ${
-                            appearance.fgColor.toLowerCase() === hex ? styles.swatchActive : ""
+                            appearance.fgColor.toLowerCase() === hex
+                              ? styles.swatchActive
+                              : ""
                           }`}
                           style={{ backgroundColor: hex }}
                           aria-label={c.setFgColor.replace("{hex}", hex)}
@@ -515,7 +545,8 @@ export function BarcodeWorkspace() {
                           type="button"
                           disabled={appearance.transparentBg}
                           className={`${styles.swatch} ${
-                            !appearance.transparentBg && appearance.bgColor.toLowerCase() === hex
+                            !appearance.transparentBg &&
+                            appearance.bgColor.toLowerCase() === hex
                               ? styles.swatchActive
                               : ""
                           }`}
@@ -553,8 +584,12 @@ export function BarcodeWorkspace() {
                   <div className={styles.controlsGrid2}>
                     <div className={styles.sliderField}>
                       <div className={styles.sliderHeader}>
-                        <label className={styles.label} htmlFor="ctrl-font-size">{c.fontSize}</label>
-                        <span className={styles.sliderValue}>{appearance.fontSize} pt</span>
+                        <label className={styles.label} htmlFor="ctrl-font-size">
+                          {c.fontSize}
+                        </label>
+                        <span className={styles.sliderValue}>
+                          {appearance.fontSize} pt
+                        </span>
                       </div>
                       <RangeInput
                         id="ctrl-font-size"
@@ -563,15 +598,22 @@ export function BarcodeWorkspace() {
                         step={1}
                         value={appearance.fontSize}
                         onChange={(e) =>
-                          setAppearance((a) => ({ ...a, fontSize: Number(e.target.value) }))
+                          setAppearance((a) => ({
+                            ...a,
+                            fontSize: Number(e.target.value),
+                          }))
                         }
                       />
                     </div>
 
                     <div className={styles.sliderField}>
                       <div className={styles.sliderHeader}>
-                        <label className={styles.label} htmlFor="ctrl-text-gap">{c.textSpacing}</label>
-                        <span className={styles.sliderValue}>{appearance.textSpacing}</span>
+                        <label className={styles.label} htmlFor="ctrl-text-gap">
+                          {c.textSpacing}
+                        </label>
+                        <span className={styles.sliderValue}>
+                          {appearance.textSpacing}
+                        </span>
                       </div>
                       <RangeInput
                         id="ctrl-text-gap"
@@ -580,7 +622,10 @@ export function BarcodeWorkspace() {
                         step={1}
                         value={appearance.textSpacing}
                         onChange={(e) =>
-                          setAppearance((a) => ({ ...a, textSpacing: Number(e.target.value) }))
+                          setAppearance((a) => ({
+                            ...a,
+                            textSpacing: Number(e.target.value),
+                          }))
                         }
                       />
                     </div>
@@ -604,7 +649,11 @@ export function BarcodeWorkspace() {
                       label={c.textPosition}
                       layout="stacked"
                       disabled={!currentFormat.supportsTextPosition}
-                      value={currentFormat.supportsTextPosition ? appearance.textPosition : "bottom"}
+                      value={
+                        currentFormat.supportsTextPosition
+                          ? appearance.textPosition
+                          : "bottom"
+                      }
                       onChange={(v) =>
                         setAppearance((a) => ({
                           ...a,
@@ -690,7 +739,9 @@ export function BarcodeWorkspace() {
 
               <div
                 className={`${styles.previewStage} ${
-                  previewSurface === "light" ? styles.previewStageLight : styles.previewStageDark
+                  previewSurface === "light"
+                    ? styles.previewStageLight
+                    : styles.previewStageDark
                 }`}
               >
                 {svgDataUrl ? (
@@ -720,7 +771,11 @@ export function BarcodeWorkspace() {
                   label={c.dimensions}
                   value={isValid ? `${rendered.width} × ${rendered.height} px` : "-"}
                 />
-                <StatTile label={c.formatLabel} value={currentFormat.shortName} tone="lilac" />
+                <StatTile
+                  label={c.formatLabel}
+                  value={currentFormat.shortName}
+                  tone="lilac"
+                />
                 <StatTile
                   label={c.statusLabel}
                   value={isValid ? c.valid : c.invalid}
@@ -769,11 +824,12 @@ export function BarcodeWorkspace() {
                   />
                 </div>
 
-                {appearance.transparentBg && (exportFormat === "jpeg" || exportFormat === "pdf") && (
-                  <p className={styles.formatInfoDesc} style={{ fontSize: "12px" }}>
-                    {c.transparentWarning.replace("{fmt}", exportFormat.toUpperCase())}
-                  </p>
-                )}
+                {appearance.transparentBg &&
+                  (exportFormat === "jpeg" || exportFormat === "pdf") && (
+                    <p className={styles.formatInfoDesc} style={{ fontSize: "12px" }}>
+                      {c.transparentWarning.replace("{fmt}", exportFormat.toUpperCase())}
+                    </p>
+                  )}
 
                 <div className={styles.exportActions}>
                   <ActionButton
@@ -794,10 +850,7 @@ export function BarcodeWorkspace() {
                     {copiedPng ? <Check size={15} /> : <Copy size={15} />}
                     {copiedPng ? c.copied : c.copyPng}
                   </ActionButton>
-                  <ActionButton
-                    disabled={!isValid}
-                    onClick={() => window.print()}
-                  >
+                  <ActionButton disabled={!isValid} onClick={() => window.print()}>
                     <Printer size={15} />
                     {c.print}
                   </ActionButton>
@@ -839,7 +892,9 @@ export function BarcodeWorkspace() {
         {svgDataUrl && (
           <div
             className={`${styles.previewStage} ${
-              previewSurface === "light" ? styles.previewStageLight : styles.previewStageDark
+              previewSurface === "light"
+                ? styles.previewStageLight
+                : styles.previewStageDark
             }`}
             style={{ minHeight: "360px" }}
           >

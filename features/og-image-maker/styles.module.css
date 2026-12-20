@@ -154,7 +154,9 @@
   border: 1px solid var(--outline);
   background: var(--surface-inset);
   box-shadow: var(--shadow-sm);
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .statCard:hover {

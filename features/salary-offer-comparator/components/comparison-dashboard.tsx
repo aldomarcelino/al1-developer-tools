@@ -34,8 +34,16 @@ function findLeader(
   tieLabel: string
 ): { label: string; value: number | null; badgeLetter: string | null } {
   const valid = metrics
-    .map((m, i) => ({ m, offer: offers[i], val: getter(m), letter: String.fromCharCode(65 + i) }))
-    .filter((item): item is typeof item & { val: number } => item.val !== null && Number.isFinite(item.val));
+    .map((m, i) => ({
+      m,
+      offer: offers[i],
+      val: getter(m),
+      letter: String.fromCharCode(65 + i),
+    }))
+    .filter(
+      (item): item is typeof item & { val: number } =>
+        item.val !== null && Number.isFinite(item.val)
+    );
 
   if (valid.length === 0) return { label: "-", value: null, badgeLetter: null };
 
@@ -78,12 +86,48 @@ export function ComparisonDashboard({
     return `${rounded > 0 ? "+" : "-"}${formatCurrency(Math.abs(rounded), comparisonCurrency)}${unit}`;
   };
 
-  const bestGuaranteed = findLeader(offers, metrics, (m) => m.annualGuaranteedCash, "max", copy.tieLabel);
-  const bestRealMonthly = findLeader(offers, metrics, (m) => m.realMonthlyIncome, "max", copy.tieLabel);
-  const bestHourly = findLeader(offers, metrics, (m) => m.effectiveHourlyIncome, "max", copy.tieLabel);
-  const lowestExpenses = findLeader(offers, metrics, (m) => m.monthlyRecurringExpenses, "min", copy.tieLabel);
-  const leastCommute = findLeader(offers, metrics, (m) => m.annualCommutingHours, "min", copy.tieLabel);
-  const bestPriority = findLeader(offers, metrics, (m) => m.weightedScore, "max", copy.tieLabel);
+  const bestGuaranteed = findLeader(
+    offers,
+    metrics,
+    (m) => m.annualGuaranteedCash,
+    "max",
+    copy.tieLabel
+  );
+  const bestRealMonthly = findLeader(
+    offers,
+    metrics,
+    (m) => m.realMonthlyIncome,
+    "max",
+    copy.tieLabel
+  );
+  const bestHourly = findLeader(
+    offers,
+    metrics,
+    (m) => m.effectiveHourlyIncome,
+    "max",
+    copy.tieLabel
+  );
+  const lowestExpenses = findLeader(
+    offers,
+    metrics,
+    (m) => m.monthlyRecurringExpenses,
+    "min",
+    copy.tieLabel
+  );
+  const leastCommute = findLeader(
+    offers,
+    metrics,
+    (m) => m.annualCommutingHours,
+    "min",
+    copy.tieLabel
+  );
+  const bestPriority = findLeader(
+    offers,
+    metrics,
+    (m) => m.weightedScore,
+    "max",
+    copy.tieLabel
+  );
 
   const maxExpectedCash = Math.max(1, ...metrics.map((m) => m.annualExpectedCash));
   const maxWorkHours = Math.max(1, ...metrics.map((m) => m.totalWorkRelatedHours));
@@ -115,7 +159,9 @@ export function ComparisonDashboard({
                 {
                   value: "charts",
                   label: (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <span
+                      style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                    >
                       <BarChart3 size={14} />
                       <span>{copy.visualView}</span>
                     </span>
@@ -124,7 +170,9 @@ export function ComparisonDashboard({
                 {
                   value: "table",
                   label: (
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <span
+                      style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                    >
                       <Table2 size={14} />
                       <span>{copy.tableView}</span>
                     </span>
@@ -155,17 +203,24 @@ export function ComparisonDashboard({
             {
               label: copy.winLowestExpenses,
               leader: lowestExpenses,
-              valText: lowestExpenses.value !== null ? `${fmt(lowestExpenses.value)}/mo` : "-",
+              valText:
+                lowestExpenses.value !== null ? `${fmt(lowestExpenses.value)}/mo` : "-",
             },
             {
               label: copy.winLeastCommute,
               leader: leastCommute,
-              valText: leastCommute.value !== null ? `${Math.round(leastCommute.value)} hrs/yr` : "-",
+              valText:
+                leastCommute.value !== null
+                  ? `${Math.round(leastCommute.value)} hrs/yr`
+                  : "-",
             },
             {
               label: copy.winPriorityMatch,
               leader: bestPriority,
-              valText: bestPriority.value !== null ? `${bestPriority.value.toFixed(1)}/100` : copy.incompleteLabel,
+              valText:
+                bestPriority.value !== null
+                  ? `${bestPriority.value.toFixed(1)}/100`
+                  : copy.incompleteLabel,
             },
           ].map((tile) => (
             <div key={tile.label} className={local.summaryTile}>
@@ -174,7 +229,13 @@ export function ComparisonDashboard({
                 {tile.leader.badgeLetter && (
                   <span className={local.offerBadge}>{tile.leader.badgeLetter}</span>
                 )}
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   {tile.leader.label}
                 </span>
               </div>
@@ -194,11 +255,33 @@ export function ComparisonDashboard({
             return (
               <div key={offer.id} className={`${local.resultCard} ${toneClass}`}>
                 <div className={local.offerAccentBar} />
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      minWidth: 0,
+                    }}
+                  >
                     <span className={local.offerBadge}>{letter}</span>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <div
+                        style={{
+                          fontWeight: 800,
+                          fontSize: "14px",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
                         {offer.companyName || `${copy.offerLabel} ${letter}`}
                       </div>
                       <div style={{ fontSize: "12px", color: "var(--muted)" }}>
@@ -206,11 +289,15 @@ export function ComparisonDashboard({
                       </div>
                     </div>
                   </div>
-                  {isBase && <span className={local.baselineTag}>{copy.baselineBadge}</span>}
+                  {isBase && (
+                    <span className={local.baselineTag}>{copy.baselineBadge}</span>
+                  )}
                 </div>
 
                 <div>
-                  <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--muted)" }}>
+                  <div
+                    style={{ fontSize: "11px", fontWeight: 700, color: "var(--muted)" }}
+                  >
                     {copy.realMonthlyIncome}
                   </div>
                   <div className={local.bigFigure}>{fmt(m.realMonthlyIncome)}</div>
@@ -224,28 +311,37 @@ export function ComparisonDashboard({
                             : local.diffNeutral
                       }
                     >
-                      {fmtDiff(m.diffMonthlyReal, ` / ${copy.monthShort}`)} ({copy.vsBaseline})
+                      {fmtDiff(m.diffMonthlyReal, ` / ${copy.monthShort}`)} (
+                      {copy.vsBaseline})
                     </div>
                   )}
                 </div>
 
                 <div className={local.metricLine}>
                   <span>{copy.takeHomeMonthly}</span>
-                  <strong className={local.inputMono}>{fmt(m.estimatedMonthlyTakeHome)}</strong>
+                  <strong className={local.inputMono}>
+                    {fmt(m.estimatedMonthlyTakeHome)}
+                  </strong>
                 </div>
                 <div className={local.metricLine}>
                   <span>{copy.expensesMonthly}</span>
-                  <strong className={local.inputMono}>{fmt(m.monthlyRecurringExpenses)}</strong>
+                  <strong className={local.inputMono}>
+                    {fmt(m.monthlyRecurringExpenses)}
+                  </strong>
                 </div>
                 <div className={local.metricLine}>
                   <span>{copy.effectiveHourly}</span>
                   <strong className={local.inputMono}>
-                    {m.effectiveHourlyIncome !== null ? `${fmt(m.effectiveHourlyIncome)}/hr` : "-"}
+                    {m.effectiveHourlyIncome !== null
+                      ? `${fmt(m.effectiveHourlyIncome)}/hr`
+                      : "-"}
                   </strong>
                 </div>
                 <div className={local.metricLine}>
                   <span>{copy.firstYearReal}</span>
-                  <strong className={local.inputMono}>{fmt(m.firstYearRealIncome)}</strong>
+                  <strong className={local.inputMono}>
+                    {fmt(m.firstYearRealIncome)}
+                  </strong>
                 </div>
                 <div className={local.metricLine}>
                   <span>{copy.priorityScoreLabel}</span>
@@ -265,21 +361,37 @@ export function ComparisonDashboard({
           <div className={local.chartsGrid}>
             {/* 1. Compensation Breakdown */}
             <div className={local.chartBox}>
-              <strong style={{ fontSize: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
+              <strong
+                style={{
+                  fontSize: "14px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
                 <TrendingUp size={15} />
                 {copy.chartCompBreakdown}
               </strong>
               <div className={local.legendRow}>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-green)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-green)" }}
+                  />
                   {copy.legendBase}
                 </span>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-lime)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-lime)" }}
+                  />
                   {copy.legendGuaranteed}
                 </span>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-lilac)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-lilac)" }}
+                  />
                   {copy.legendVariable}
                 </span>
               </div>
@@ -291,13 +403,28 @@ export function ComparisonDashboard({
                 return (
                   <div key={offer.id} className={local.barRow}>
                     <div className={local.barLabelRow}>
-                      <span>{offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}</span>
+                      <span>
+                        {offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}
+                      </span>
                       <span className={local.inputMono}>{fmt(m.annualExpectedCash)}</span>
                     </div>
-                    <div className={local.barTrack} role="img" aria-label={`${offer.companyName}: ${fmt(m.annualExpectedCash)}`}>
-                      <div className={local.barSegBase} style={{ width: `${basePct}%` }} />
-                      <div className={local.barSegGuaranteed} style={{ width: `${guarPct}%` }} />
-                      <div className={local.barSegVariable} style={{ width: `${varPct}%` }} />
+                    <div
+                      className={local.barTrack}
+                      role="img"
+                      aria-label={`${offer.companyName}: ${fmt(m.annualExpectedCash)}`}
+                    >
+                      <div
+                        className={local.barSegBase}
+                        style={{ width: `${basePct}%` }}
+                      />
+                      <div
+                        className={local.barSegGuaranteed}
+                        style={{ width: `${guarPct}%` }}
+                      />
+                      <div
+                        className={local.barSegVariable}
+                        style={{ width: `${varPct}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -309,15 +436,24 @@ export function ComparisonDashboard({
               <strong style={{ fontSize: "14px" }}>{copy.chartWhereSalaryGoes}</strong>
               <div className={local.legendRow}>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-green)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-green)" }}
+                  />
                   {copy.legendRealIncome}
                 </span>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-orange)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-orange)" }}
+                  />
                   {copy.legendDeductions}
                 </span>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-lilac)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-lilac)" }}
+                  />
                   {copy.legendExpenses}
                 </span>
               </div>
@@ -330,13 +466,21 @@ export function ComparisonDashboard({
                 return (
                   <div key={offer.id} className={local.barRow}>
                     <div className={local.barLabelRow}>
-                      <span>{offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}</span>
+                      <span>
+                        {offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}
+                      </span>
                       <span className={local.inputMono}>{fmt(m.realAnnualIncome)}</span>
                     </div>
                     <div className={local.barTrack}>
-                      <div className={local.barSegTakeHome} style={{ width: `${realPct}%` }} />
+                      <div
+                        className={local.barSegTakeHome}
+                        style={{ width: `${realPct}%` }}
+                      />
                       <div className={local.barSegTax} style={{ width: `${taxPct}%` }} />
-                      <div className={local.barSegExpense} style={{ width: `${expPct}%` }} />
+                      <div
+                        className={local.barSegExpense}
+                        style={{ width: `${expPct}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -345,17 +489,30 @@ export function ComparisonDashboard({
 
             {/* 3. Time Cost Comparison */}
             <div className={local.chartBox}>
-              <strong style={{ fontSize: "14px", display: "flex", alignItems: "center", gap: "6px" }}>
+              <strong
+                style={{
+                  fontSize: "14px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
                 <Clock size={15} />
                 {copy.chartTimeCost}
               </strong>
               <div className={local.legendRow}>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-green)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-green)" }}
+                  />
                   {copy.legendWorkHours}
                 </span>
                 <span className={local.legendItem}>
-                  <span className={local.legendDot} style={{ background: "var(--palette-orange)" }} />
+                  <span
+                    className={local.legendDot}
+                    style={{ background: "var(--palette-orange)" }}
+                  />
                   {copy.legendCommuteHours}
                 </span>
               </div>
@@ -366,14 +523,22 @@ export function ComparisonDashboard({
                 return (
                   <div key={offer.id} className={local.barRow}>
                     <div className={local.barLabelRow}>
-                      <span>{offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}</span>
+                      <span>
+                        {offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}
+                      </span>
                       <span className={local.inputMono}>
                         {Math.round(m.totalWorkRelatedHours)} hrs/yr
                       </span>
                     </div>
                     <div className={local.barTrack}>
-                      <div className={local.barSegHours} style={{ width: `${workPct}%` }} />
-                      <div className={local.barSegCommute} style={{ width: `${commPct}%` }} />
+                      <div
+                        className={local.barSegHours}
+                        style={{ width: `${workPct}%` }}
+                      />
+                      <div
+                        className={local.barSegCommute}
+                        style={{ width: `${commPct}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -390,7 +555,9 @@ export function ComparisonDashboard({
                 return (
                   <div key={offer.id} className={local.barRow}>
                     <div className={local.barLabelRow}>
-                      <span>{offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}</span>
+                      <span>
+                        {offer.companyName || `Offer ${String.fromCharCode(65 + i)}`}
+                      </span>
                       <span
                         className={
                           isBase
@@ -400,7 +567,9 @@ export function ComparisonDashboard({
                               : local.diffNegative
                         }
                       >
-                        {isBase ? copy.baselineBadge : fmtDiff(m.diffAnnualReal, `/${copy.yearShort}`)}
+                        {isBase
+                          ? copy.baselineBadge
+                          : fmtDiff(m.diffAnnualReal, `/${copy.yearShort}`)}
                       </span>
                     </div>
                     <div className={local.barTrack}>
@@ -409,9 +578,7 @@ export function ComparisonDashboard({
                           width: `${isBase ? 0 : widthPct}%`,
                           height: "100%",
                           background:
-                            m.diffAnnualReal >= 0
-                              ? "var(--success)"
-                              : "var(--error)",
+                            m.diffAnnualReal >= 0 ? "var(--success)" : "var(--error)",
                         }}
                       />
                     </div>
@@ -435,23 +602,42 @@ export function ComparisonDashboard({
               </thead>
               <tbody>
                 {[
-                  [copy.annualExpectedCash, (m: OfferMetrics) => fmt(m.annualExpectedCash)],
-                  [copy.annualDeductions, (m: OfferMetrics) => fmt(m.annualTaxesAndDeductions)],
-                  [copy.takeHomeMonthly, (m: OfferMetrics) => fmt(m.estimatedMonthlyTakeHome)],
-                  [copy.expensesMonthly, (m: OfferMetrics) => fmt(m.monthlyRecurringExpenses)],
+                  [
+                    copy.annualExpectedCash,
+                    (m: OfferMetrics) => fmt(m.annualExpectedCash),
+                  ],
+                  [
+                    copy.annualDeductions,
+                    (m: OfferMetrics) => fmt(m.annualTaxesAndDeductions),
+                  ],
+                  [
+                    copy.takeHomeMonthly,
+                    (m: OfferMetrics) => fmt(m.estimatedMonthlyTakeHome),
+                  ],
+                  [
+                    copy.expensesMonthly,
+                    (m: OfferMetrics) => fmt(m.monthlyRecurringExpenses),
+                  ],
                   [copy.realMonthlyIncome, (m: OfferMetrics) => fmt(m.realMonthlyIncome)],
                   [copy.realAnnualIncome, (m: OfferMetrics) => fmt(m.realAnnualIncome)],
                   [copy.firstYearReal, (m: OfferMetrics) => fmt(m.firstYearRealIncome)],
                   [
                     copy.effectiveHourly,
                     (m: OfferMetrics) =>
-                      m.effectiveHourlyIncome !== null ? `${fmt(m.effectiveHourlyIncome)}/hr` : "-",
+                      m.effectiveHourlyIncome !== null
+                        ? `${fmt(m.effectiveHourlyIncome)}/hr`
+                        : "-",
                   ],
-                  [copy.annualCommuteHours, (m: OfferMetrics) => `${Math.round(m.annualCommutingHours)} hrs`],
+                  [
+                    copy.annualCommuteHours,
+                    (m: OfferMetrics) => `${Math.round(m.annualCommutingHours)} hrs`,
+                  ],
                   [
                     copy.priorityScoreLabel,
                     (m: OfferMetrics) =>
-                      m.weightedScore !== null ? `${m.weightedScore.toFixed(1)}/100` : "-",
+                      m.weightedScore !== null
+                        ? `${m.weightedScore.toFixed(1)}/100`
+                        : "-",
                   ],
                 ].map(([label, getter]) => (
                   <tr key={label as string}>

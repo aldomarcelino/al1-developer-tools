@@ -223,7 +223,7 @@
   top: var(--cursor-y);
   width: var(--brush-size);
   aspect-ratio: 1;
-  border: 1px solid white;
+  border: 1px solid var(--white);
   border-radius: 50%;
   box-shadow: 0 0 0 1px black;
   transform: translate(-50%, -50%);

@@ -157,7 +157,11 @@ export function analyzeJobDescription(doc: CoverLetterDocument): KeywordAnalysis
     ...doc.background.softSkills,
     ...doc.background.certifications,
     ...doc.background.achievements,
-    ...doc.background.experiences.flatMap((e) => [e.role, e.organization, ...e.highlights]),
+    ...doc.background.experiences.flatMap((e) => [
+      e.role,
+      e.organization,
+      ...e.highlights,
+    ]),
   ].join("\n");
 
   const alreadyMentioned: string[] = [];
@@ -214,8 +218,13 @@ export function findUnresolvedPlaceholders(text: string): string[] {
 
 export function reviewCoverLetter(doc: CoverLetterDocument): DocumentReviewResult {
   const enabledSections = doc.sections.filter((s) => s.enabled);
-  const fullBody = enabledSections.map((s) => s.body.trim()).filter(Boolean).join("\n\n");
-  const fullText = [doc.greeting, fullBody, doc.signOff, doc.applicant.fullName].join("\n");
+  const fullBody = enabledSections
+    .map((s) => s.body.trim())
+    .filter(Boolean)
+    .join("\n\n");
+  const fullText = [doc.greeting, fullBody, doc.signOff, doc.applicant.fullName].join(
+    "\n"
+  );
 
   const words = fullBody ? fullBody.split(/\s+/).filter(Boolean) : [];
   const wordCount = words.length;
@@ -238,40 +247,93 @@ export function reviewCoverLetter(doc: CoverLetterDocument): DocumentReviewResul
   };
 
   if (doc.applicant.fullName.trim()) {
-    push({ id: "has-name", category: "completed", labelKey: "revHasName", sectionId: "header" });
+    push({
+      id: "has-name",
+      category: "completed",
+      labelKey: "revHasName",
+      sectionId: "header",
+    });
   } else {
-    push({ id: "missing-name", category: "needsAttention", labelKey: "revMissingName", sectionId: "header" });
+    push({
+      id: "missing-name",
+      category: "needsAttention",
+      labelKey: "revMissingName",
+      sectionId: "header",
+    });
   }
 
   if (doc.applicant.email.trim()) {
-    push({ id: "has-contact", category: "completed", labelKey: "revHasContact", sectionId: "header" });
+    push({
+      id: "has-contact",
+      category: "completed",
+      labelKey: "revHasContact",
+      sectionId: "header",
+    });
   } else {
-    push({ id: "missing-contact", category: "needsAttention", labelKey: "revMissingContact", sectionId: "header" });
+    push({
+      id: "missing-contact",
+      category: "needsAttention",
+      labelKey: "revMissingContact",
+      sectionId: "header",
+    });
   }
 
   if (doc.job.companyName.trim() && doc.job.targetJobTitle.trim()) {
-    push({ id: "has-job-meta", category: "completed", labelKey: "revHasJobMeta", sectionId: "job" });
+    push({
+      id: "has-job-meta",
+      category: "completed",
+      labelKey: "revHasJobMeta",
+      sectionId: "job",
+    });
   } else {
-    push({ id: "missing-job-meta", category: "needsAttention", labelKey: "revMissingJobMeta", sectionId: "job" });
+    push({
+      id: "missing-job-meta",
+      category: "needsAttention",
+      labelKey: "revMissingJobMeta",
+      sectionId: "job",
+    });
   }
 
   if (unresolvedPlaceholders.length > 0) {
-    push({ id: "unresolved-placeholders", category: "needsAttention", labelKey: "revUnresolvedPlaceholders", sectionId: "opening" });
+    push({
+      id: "unresolved-placeholders",
+      category: "needsAttention",
+      labelKey: "revUnresolvedPlaceholders",
+      sectionId: "opening",
+    });
   }
 
   if (doc.job.companyName.trim() && !hasExactTerm(fullBody, doc.job.companyName.trim())) {
-    push({ id: "company-not-mentioned", category: "optionalImprovement", labelKey: "revCompanyNotMentioned", sectionId: "motivation" });
+    push({
+      id: "company-not-mentioned",
+      category: "optionalImprovement",
+      labelKey: "revCompanyNotMentioned",
+      sectionId: "motivation",
+    });
   }
 
-  if (doc.job.targetJobTitle.trim() && !hasExactTerm(fullBody, doc.job.targetJobTitle.trim())) {
-    push({ id: "role-not-mentioned", category: "optionalImprovement", labelKey: "revRoleNotMentioned", sectionId: "opening" });
+  if (
+    doc.job.targetJobTitle.trim() &&
+    !hasExactTerm(fullBody, doc.job.targetJobTitle.trim())
+  ) {
+    push({
+      id: "role-not-mentioned",
+      category: "optionalImprovement",
+      labelKey: "revRoleNotMentioned",
+      sectionId: "opening",
+    });
   }
 
   // Long paragraph check (> 120 words)
   for (const sec of enabledSections) {
     const secWords = sec.body.trim().split(/\s+/).filter(Boolean).length;
     if (secWords > 120) {
-      push({ id: `long-${sec.id}`, category: "optionalImprovement", labelKey: "revLongParagraph", sectionId: sec.id });
+      push({
+        id: `long-${sec.id}`,
+        category: "optionalImprovement",
+        labelKey: "revLongParagraph",
+        sectionId: sec.id,
+      });
       break;
     }
   }
@@ -282,11 +344,21 @@ export function reviewCoverLetter(doc: CoverLetterDocument): DocumentReviewResul
     .map((s) => s.trim().toLowerCase())
     .filter((s) => s.length > 15);
   if (new Set(sentences).size < sentences.length) {
-    push({ id: "repeated-sentence", category: "needsAttention", labelKey: "revRepeatedSentence", sectionId: "experience" });
+    push({
+      id: "repeated-sentence",
+      category: "needsAttention",
+      labelKey: "revRepeatedSentence",
+      sectionId: "experience",
+    });
   }
 
   if (wordCount > 480) {
-    push({ id: "too-long", category: "optionalImprovement", labelKey: "revTooLong", sectionId: "experience" });
+    push({
+      id: "too-long",
+      category: "optionalImprovement",
+      labelKey: "revTooLong",
+      sectionId: "experience",
+    });
   } else if (wordCount >= 120) {
     push({ id: "good-length", category: "completed", labelKey: "revGoodLength" });
   }

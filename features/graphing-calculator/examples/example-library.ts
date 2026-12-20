@@ -17,7 +17,8 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
     topic: "basic",
     titleEn: "Rational Function Asymptote",
     titleId: "Asimtot Fungsi Rasional",
-    descriptionEn: "Observe the vertical asymptote at x = 1 without connecting across the gap.",
+    descriptionEn:
+      "Observe the vertical asymptote at x = 1 without connecting across the gap.",
     descriptionId: "Amati asimtot vertikal di x = 1 tanpa garis penyambung palsu.",
     mode: "graphing",
     expressions: [{ raw: "y = 1 / (x - 1)" }],
@@ -29,7 +30,8 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
     titleEn: "Sine Wave Transformations",
     titleId: "Transformasi Gelombang Sinus",
     descriptionEn: "Adjust amplitude a, frequency b, and phase shift c interactively.",
-    descriptionId: "Ubah amplitudo a, frekuensi b, dan pergeseran fase c secara langsung.",
+    descriptionId:
+      "Ubah amplitudo a, frekuensi b, dan pergeseran fase c secara langsung.",
     mode: "graphing",
     expressions: [{ raw: "f(x) = a*sin(b*x + c)" }],
     parameters: [
@@ -45,7 +47,8 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
     titleEn: "Vertex & Parabola Parameters",
     titleId: "Parameter Parabola Kuadrat",
     descriptionEn: "Explore how a, b, and c shift and stretch f(x) = ax² + bx + c.",
-    descriptionId: "Lihat bagaimana a, b, dan c menggeser dan meregangkan f(x) = ax² + bx + c.",
+    descriptionId:
+      "Lihat bagaimana a, b, dan c menggeser dan meregangkan f(x) = ax² + bx + c.",
     mode: "graphing",
     expressions: [{ raw: "f(x) = a*x^2 + b*x + c" }],
     parameters: [
@@ -90,8 +93,10 @@ export const EXAMPLE_PRESETS: readonly ExamplePreset[] = [
     topic: "applications",
     titleEn: "Projectile Motion",
     titleId: "Gerak Parabola Proyektil",
-    descriptionEn: "Model height h(x) = -4.9x² + v*x + h with initial velocity v and height h.",
-    descriptionId: "Model tinggi h(x) = -4.9x² + v*x + h dengan kecepatan awal v dan tinggi h.",
+    descriptionEn:
+      "Model height h(x) = -4.9x² + v*x + h with initial velocity v and height h.",
+    descriptionId:
+      "Model tinggi h(x) = -4.9x² + v*x + h dengan kecepatan awal v dan tinggi h.",
     mode: "graphing",
     expressions: [{ raw: "h(x) = -4.9*x^2 + v*x + k" }],
     parameters: [

@@ -270,13 +270,6 @@ export function applyMascotFrameToDom(
         sproutRot = beat * 8;
         break;
       }
-      case "robot-peek": {
-        const twitch = Math.sin(ph * 1.8);
-        const servoBuzz = Math.sin(ph * 9);
-        bobY = servoBuzz * 0.65;
-        sproutRot = twitch * 14;
-        break;
-      }
       case "robot-reveal": {
         const elapsed = actor.activityElapsedMs;
         if (elapsed < 220) {
@@ -290,14 +283,6 @@ export function applyMascotFrameToDom(
           armRRot = -18 - bounce * 14;
           sproutRot = bounce * 9;
         }
-        break;
-      }
-      case "robot-fold": {
-        const tuck = Math.min(1, actor.activityElapsedMs / 450);
-        bobY = Math.sin(ph * 7) * 0.65 * (1 - tuck) + tuck * 1.4;
-        armLRot = tuck * 26;
-        armRRot = -tuck * 26;
-        sproutRot = 0;
         break;
       }
       case "otter-idle":

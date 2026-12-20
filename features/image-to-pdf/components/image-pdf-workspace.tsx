@@ -2,14 +2,7 @@
 
 import { useToolFile } from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Download,
-  FileImage,
-  Images,
-  Plus,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Download, FileImage, Images, Plus, Trash2, Upload } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -92,7 +85,7 @@ export function ImagePdfWorkspace() {
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
       const localizedErr =
-        locale === "en" ? message || copy.failure : errors[message] ?? copy.failure;
+        locale === "en" ? message || copy.failure : (errors[message] ?? copy.failure);
       setError(localizedErr);
       showSnackbar(localizedErr, "error");
     } finally {

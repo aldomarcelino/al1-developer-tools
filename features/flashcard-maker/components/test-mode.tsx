@@ -40,21 +40,15 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
   const [matchedIds, setMatchedIds] = useState<Set<string>>(new Set());
   const [mistakes, setMistakes] = useState(0);
 
-  const mcQuestions = useMemo(
-    () => {
-      void quizSeed;
-      return generateMultipleChoiceQuiz(cards, 10, 4, true);
-    },
-    [cards, quizSeed]
-  );
+  const mcQuestions = useMemo(() => {
+    void quizSeed;
+    return generateMultipleChoiceQuiz(cards, 10, 4, true);
+  }, [cards, quizSeed]);
 
-  const matchBoard = useMemo(
-    () => {
-      void quizSeed;
-      return generateMatchingBoard(cards, 6);
-    },
-    [cards, quizSeed]
-  );
+  const matchBoard = useMemo(() => {
+    void quizSeed;
+    return generateMatchingBoard(cards, 6);
+  }, [cards, quizSeed]);
 
   if (cards.length === 0) {
     return (
@@ -97,7 +91,10 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                 {c.score
                   .replace(
                     "{correct}",
-                    String(mcQuestions.filter((q) => mcAnswers[q.id] === q.correctAnswer).length)
+                    String(
+                      mcQuestions.filter((q) => mcAnswers[q.id] === q.correctAnswer)
+                        .length
+                    )
                   )
                   .replace("{total}", String(mcQuestions.length))}
               </h3>
@@ -152,12 +149,17 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                     })}
                   </div>
                   {chosen && (
-                    <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
+                    <div
+                      className={styles.toolbarGroup}
+                      style={{ justifyContent: "space-between" }}
+                    >
                       <span
                         style={{
                           fontWeight: 700,
                           color:
-                            chosen === q.correctAnswer ? "var(--success)" : "var(--error)",
+                            chosen === q.correctAnswer
+                              ? "var(--success)"
+                              : "var(--error)",
                           display: "inline-flex",
                           alignItems: "center",
                           gap: "6px",
@@ -169,7 +171,8 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                           </>
                         ) : (
                           <>
-                            <XCircle size={15} /> {c.correctAnswer.replace("{ans}", q.correctAnswer)}
+                            <XCircle size={15} />{" "}
+                            {c.correctAnswer.replace("{ans}", q.correctAnswer)}
                           </>
                         )}
                       </span>
@@ -181,7 +184,9 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                           else setMcIndex((i) => i + 1);
                         }}
                       >
-                        {mcIndex + 1 >= mcQuestions.length ? c.finishQuiz : c.nextQuestion}
+                        {mcIndex + 1 >= mcQuestions.length
+                          ? c.finishQuiz
+                          : c.nextQuestion}
                       </ActionButton>
                     </div>
                   )}
@@ -239,11 +244,12 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
                 </div>
 
                 {writtenResult.checked && (
-                  <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
+                  <div
+                    className={styles.toolbarGroup}
+                    style={{ justifyContent: "space-between" }}
+                  >
                     <div>
-                      <strong>
-                        {writtenResult.isMatch ? c.exactMatch : c.expected}
-                      </strong>{" "}
+                      <strong>{writtenResult.isMatch ? c.exactMatch : c.expected}</strong>{" "}
                       {card.back}
                     </div>
                     <div className={styles.toolbarGroup}>
@@ -283,7 +289,10 @@ export function TestMode({ deck, cards }: { deck: Deck; cards: Flashcard[] }) {
       {/* MATCHING GAME */}
       {format === "matching" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div className={styles.toolbarGroup} style={{ justifyContent: "space-between" }}>
+          <div
+            className={styles.toolbarGroup}
+            style={{ justifyContent: "space-between" }}
+          >
             <span style={{ fontSize: "13px", color: "var(--muted)" }}>
               {c.matchedMistakes
                 .replace("{matched}", String(matchedIds.size))

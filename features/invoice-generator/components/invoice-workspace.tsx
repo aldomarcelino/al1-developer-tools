@@ -155,7 +155,12 @@ export function InvoiceWorkspace() {
           onChange={(kind) => edit("kind", kind)}
         />
         <div className={styles.toolbarGroup}>
-          <ActionButton variant="secondary" size="sm" disabled={busy} onClick={loadExample}>
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            disabled={busy}
+            onClick={loadExample}
+          >
             <FileText size={14} aria-hidden="true" /> {c.tryExample}
           </ActionButton>
           <ActionButton variant="danger" size="sm" disabled={busy} onClick={handleReset}>
@@ -169,7 +174,10 @@ export function InvoiceWorkspace() {
           <section className={styles.card} aria-labelledby="invoice-parties">
             <div className={styles.cardHeader}>
               <span className={styles.cardTitleGroup}>
-                <span className={`${styles.partDot} ${styles.partDotParties}`} aria-hidden="true" />
+                <span
+                  className={`${styles.partDot} ${styles.partDotParties}`}
+                  aria-hidden="true"
+                />
                 <h2 id="invoice-parties">{c.partiesHeading}</h2>
               </span>
             </div>
@@ -212,7 +220,10 @@ export function InvoiceWorkspace() {
           <section className={styles.card} aria-labelledby="invoice-items">
             <div className={styles.cardHeader}>
               <span className={styles.cardTitleGroup}>
-                <span className={`${styles.partDot} ${styles.partDotItems}`} aria-hidden="true" />
+                <span
+                  className={`${styles.partDot} ${styles.partDotItems}`}
+                  aria-hidden="true"
+                />
                 <h2 id="invoice-items">{c.itemsHeading}</h2>
               </span>
               <ActionButton
@@ -320,7 +331,10 @@ export function InvoiceWorkspace() {
           <section className={styles.card} aria-labelledby="invoice-payment">
             <div className={styles.cardHeader}>
               <span className={styles.cardTitleGroup}>
-                <span className={`${styles.partDot} ${styles.partDotPayment}`} aria-hidden="true" />
+                <span
+                  className={`${styles.partDot} ${styles.partDotPayment}`}
+                  aria-hidden="true"
+                />
                 <h2 id="invoice-payment">{c.paymentNotesHeading}</h2>
               </span>
             </div>
@@ -345,10 +359,16 @@ export function InvoiceWorkspace() {
           </section>
         </div>
 
-        <section className={`${styles.card} ${styles.summaryCard}`} aria-labelledby="invoice-details">
+        <section
+          className={`${styles.card} ${styles.summaryCard}`}
+          aria-labelledby="invoice-details"
+        >
           <div className={styles.cardHeader}>
             <span className={styles.cardTitleGroup}>
-              <span className={`${styles.partDot} ${styles.partDotDoc}`} aria-hidden="true" />
+              <span
+                className={`${styles.partDot} ${styles.partDotDoc}`}
+                aria-hidden="true"
+              />
               <h2 id="invoice-details">{c.documentHeading}</h2>
             </span>
           </div>

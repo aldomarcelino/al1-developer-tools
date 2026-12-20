@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("video-splitter");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["settings","videoStudio"]}>
+    <I18nNamespaces namespaces={["settings", "videoStudio"]}>
       <ToolStructuredData slug="video-splitter" />
       <VideoStudioWorkspace initialMode="split" handoffTarget="video-splitter" />
       <ToolContext slug="video-splitter" />

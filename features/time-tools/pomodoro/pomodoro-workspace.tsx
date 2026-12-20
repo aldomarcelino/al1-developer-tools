@@ -34,8 +34,7 @@ export function PomodoroWorkspace() {
   const { pomodoro, pomodoroConfig } = state;
   const now = useDisplayNow(pomodoro.status === "running", false);
   const remainingMs = getPomodoroRemainingMs(pomodoro, now);
-  const progress =
-    pomodoro.durationMs > 0 ? 1 - remainingMs / pomodoro.durationMs : 0;
+  const progress = pomodoro.durationMs > 0 ? 1 - remainingMs / pomodoro.durationMs : 0;
 
   const [pendingPhase, setPendingPhase] = useState<PomodoroPhase | null>(null);
   const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
@@ -110,8 +109,14 @@ export function PomodoroWorkspace() {
             ariaLabel={isIndonesian ? "Mode sesi Pomodoro" : "Pomodoro session mode"}
             options={[
               { value: "focus", label: isIndonesian ? "Fokus" : "Focus" },
-              { value: "short-break", label: isIndonesian ? "Istirahat Singkat" : "Short Break" },
-              { value: "long-break", label: isIndonesian ? "Istirahat Panjang" : "Long Break" },
+              {
+                value: "short-break",
+                label: isIndonesian ? "Istirahat Singkat" : "Short Break",
+              },
+              {
+                value: "long-break",
+                label: isIndonesian ? "Istirahat Panjang" : "Long Break",
+              },
             ]}
           />
 
@@ -137,7 +142,9 @@ export function PomodoroWorkspace() {
             }
           >
             {cycleDots.map((dot) => {
-              const filled = dot < pomodoro.cycleIndex || (pomodoro.status === "completed" && dot === pomodoro.cycleIndex);
+              const filled =
+                dot < pomodoro.cycleIndex ||
+                (pomodoro.status === "completed" && dot === pomodoro.cycleIndex);
               return (
                 <span
                   key={dot}
@@ -146,8 +153,7 @@ export function PomodoroWorkspace() {
               );
             })}
             <span className={styles.completedCountText}>
-              {pomodoro.completedFocusSessions}{" "}
-              {isIndonesian ? "selesai" : "completed"}
+              {pomodoro.completedFocusSessions} {isIndonesian ? "selesai" : "completed"}
             </span>
           </div>
 
@@ -245,8 +251,8 @@ export function PomodoroWorkspace() {
                 >
                   <strong>{isIndonesian ? preset.labelId : preset.labelEn}</strong>
                   <span>
-                    {preset.focusMinutes} / {preset.shortBreakMinutes} / {preset.longBreakMinutes}{" "}
-                    {isIndonesian ? "mnt" : "min"}
+                    {preset.focusMinutes} / {preset.shortBreakMinutes} /{" "}
+                    {preset.longBreakMinutes} {isIndonesian ? "mnt" : "min"}
                   </span>
                 </ActionButton>
               );
@@ -273,7 +279,9 @@ export function PomodoroWorkspace() {
           setPendingPhase(null);
         }}
         eyebrow="Pomodoro"
-        title={isIndonesian ? "Ganti sesi yang sedang berjalan?" : "Switch active session?"}
+        title={
+          isIndonesian ? "Ganti sesi yang sedang berjalan?" : "Switch active session?"
+        }
         description={
           isIndonesian
             ? "Timer yang sedang berjalan akan direset ke durasi sesi baru."

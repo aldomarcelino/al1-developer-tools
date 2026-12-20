@@ -1,11 +1,7 @@
 import type { CslItem } from "../../citation-generator/lib/types.ts";
 
 export type ReadingStatus =
-  | "to_read"
-  | "reading"
-  | "completed"
-  | "needs_review"
-  | "excluded";
+  "to_read" | "reading" | "completed" | "needs_review" | "excluded";
 
 export type LibraryViewMode = "table" | "list" | "card";
 

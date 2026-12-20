@@ -33,16 +33,12 @@ export function parseClozeSegments(raw: string): ClozeSegment[] {
 
 export function renderClozePrompt(raw: string): string {
   const segments = parseClozeSegments(raw);
-  return segments
-    .map((s) => (s.type === "cloze" ? "[ _____ ]" : s.value))
-    .join("");
+  return segments.map((s) => (s.type === "cloze" ? "[ _____ ]" : s.value)).join("");
 }
 
 export function renderClozeAnswer(raw: string): string {
   const segments = parseClozeSegments(raw);
-  return segments
-    .map((s) => (s.type === "cloze" ? s.value : s.value))
-    .join("");
+  return segments.map((s) => (s.type === "cloze" ? s.value : s.value)).join("");
 }
 
 export function escapeHtml(raw: string): string {
@@ -65,8 +61,7 @@ export function formatFlashcardSafeHtml(raw: string): string {
   // Fenced code blocks
   let html = escaped.replace(
     /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g,
-    (_m, lang, code) =>
-      `<pre data-lang="${lang || "text"}"><code>${code}</code></pre>`
+    (_m, lang, code) => `<pre data-lang="${lang || "text"}"><code>${code}</code></pre>`
   );
 
   // Inline formatting

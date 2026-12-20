@@ -152,7 +152,10 @@ export function matchDocumentPages(
     if (i > 0 && j > 0) {
       const sim = simMatrix[(i - 1) * m + (j - 1)];
       const matchScore = sim >= 0.35 ? sim : sim - 0.5;
-      if (Math.abs(dp[i * stride + j] - (dp[(i - 1) * stride + (j - 1)] + matchScore)) < 1e-6) {
+      if (
+        Math.abs(dp[i * stride + j] - (dp[(i - 1) * stride + (j - 1)] + matchScore)) <
+        1e-6
+      ) {
         aligned.push({
           originalPage: pagesA[i - 1].pageNumber,
           revisedPage: pagesB[j - 1].pageNumber,
@@ -164,7 +167,10 @@ export function matchDocumentPages(
         continue;
       }
     }
-    if (i > 0 && Math.abs(dp[i * stride + j] - (dp[(i - 1) * stride + j] + gapPenalty)) < 1e-6) {
+    if (
+      i > 0 &&
+      Math.abs(dp[i * stride + j] - (dp[(i - 1) * stride + j] + gapPenalty)) < 1e-6
+    ) {
       aligned.push({
         originalPage: pagesA[i - 1].pageNumber,
         revisedPage: null,

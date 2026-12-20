@@ -17,7 +17,8 @@ export function isPrivateOrReservedIp(ip: string): boolean {
 
   // IPv6 checks
   if (clean === "::" || clean === "::1") return true;
-  if (clean.startsWith("fe80:") || clean.startsWith("fc") || clean.startsWith("fd")) return true;
+  if (clean.startsWith("fe80:") || clean.startsWith("fc") || clean.startsWith("fd"))
+    return true;
   return false;
 }
 

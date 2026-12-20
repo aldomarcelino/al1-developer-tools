@@ -4,7 +4,8 @@ export type DisplayMode = "detailed" | "compact" | "overview";
 export type WorkspaceMode = "design" | "code" | "split";
 
 export type Cardinality = "1:1" | "1:n" | "n:m";
-export type ReferentialAction = "CASCADE" | "SET NULL" | "SET DEFAULT" | "RESTRICT" | "NO ACTION";
+export type ReferentialAction =
+  "CASCADE" | "SET NULL" | "SET DEFAULT" | "RESTRICT" | "NO ACTION";
 
 export type TableColorKey = "lime" | "orange" | "lilac" | "green" | "pink" | "neutral";
 

@@ -303,65 +303,37 @@
     "student": {
       "name": "Student Planner",
       "description": "Class schedule, assignment deadlines, focused study blocks, and exam prep.",
-      "highlights": [
-        "2 study blocks",
-        "3 academic tasks",
-        "Exam prep routine"
-      ]
+      "highlights": ["2 study blocks", "3 academic tasks", "Exam prep routine"]
     },
     "work": {
       "name": "Work Planner",
       "description": "Deep work mornings, team meetings, admin tasks, and intentional breaks.",
-      "highlights": [
-        "Deep work block",
-        "Team standup",
-        "3 priority tasks"
-      ]
+      "highlights": ["Deep work block", "Team standup", "3 priority tasks"]
     },
     "freelancer": {
       "name": "Freelancer Planner",
       "description": "Client deliverables, invoice tracking, focus blocks, and personal time.",
-      "highlights": [
-        "Client delivery",
-        "Admin & finance",
-        "Focus blocks"
-      ]
+      "highlights": ["Client delivery", "Admin & finance", "Focus blocks"]
     },
     "creator": {
       "name": "Content Creator Planner",
       "description": "Research, scripting, production blocks, editing, and publishing days.",
-      "highlights": [
-        "Scripting block",
-        "Filming & editing",
-        "Publish checklist"
-      ]
+      "highlights": ["Scripting block", "Filming & editing", "Publish checklist"]
     },
     "minimal_daily": {
       "name": "Minimal Daily Planner",
       "description": "Simple structure: top three priorities, one focus block, and space to breathe.",
-      "highlights": [
-        "Top 3 structure",
-        "Morning focus",
-        "Zero clutter"
-      ]
+      "highlights": ["Top 3 structure", "Morning focus", "Zero clutter"]
     },
     "balanced": {
       "name": "Balanced Life Planner",
       "description": "Harmonizes work, health, family, learning, and personal recharge time.",
-      "highlights": [
-        "Morning movement",
-        "Work & learning",
-        "Family dinner"
-      ]
+      "highlights": ["Morning movement", "Work & learning", "Family dinner"]
     },
     "blank": {
       "name": "Blank Planner",
       "description": "Start with a clean slate and default categories only.",
-      "highlights": [
-        "Clean slate",
-        "8 default categories",
-        "100% customizable"
-      ]
+      "highlights": ["Clean slate", "8 default categories", "100% customizable"]
     }
   },
   "back": "Back",

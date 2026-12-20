@@ -305,12 +305,18 @@
 }
 
 /* Dark theme support for Diff Viewer */
-:global([data-theme="dark"] :is(.diff-row-added td, td.diff-row-added)):where(.scope, .scope *) {
+:global([data-theme="dark"] :is(.diff-row-added td, td.diff-row-added)):where(
+  .scope,
+  .scope *
+) {
   background: color-mix(in srgb, var(--palette-green) 12%, transparent);
   color: var(--palette-mint);
 }
 
-:global([data-theme="dark"] :is(.diff-row-removed td, td.diff-row-removed)):where(.scope, .scope *) {
+:global([data-theme="dark"] :is(.diff-row-removed td, td.diff-row-removed)):where(
+  .scope,
+  .scope *
+) {
   background: color-mix(in srgb, var(--error) 12%, transparent);
   color: color-mix(in srgb, var(--error) 22%, var(--white));
 }

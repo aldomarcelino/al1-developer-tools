@@ -32,13 +32,7 @@ type Props = {
 
 function GeometricDocIllustration({ variant }: { variant: "original" | "revised" }) {
   return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
       <rect
         x="4"
         y="3"
@@ -131,7 +125,9 @@ function DocumentSlot({
         variant="stacked"
         title={label}
         description={description}
-        icon={<GeometricDocIllustration variant={side === "A" ? "original" : "revised"} />}
+        icon={
+          <GeometricDocIllustration variant={side === "A" ? "original" : "revised"} />
+        }
         iconTone={side === "A" ? "lime" : "lilac"}
         accept=".pdf,application/pdf"
         multiple
@@ -180,7 +176,7 @@ function DocumentSlot({
             {formatBytes(meta.size)} ·{" "}
             {(meta.pageCount === 1 ? copy.pagesSingular : copy.pagesPlural).replace(
               "{n}",
-              String(meta.pageCount),
+              String(meta.pageCount)
             )}
           </span>
           <div className={styles.cardActions}>

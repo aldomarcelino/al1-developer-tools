@@ -142,7 +142,15 @@ export function JwtGeneratorWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [algorithm, headerJson, payloadJson, hmacSecret, privatePem, needsAsymmetricKey, copy.signFailed]);
+  }, [
+    algorithm,
+    headerJson,
+    payloadJson,
+    hmacSecret,
+    privatePem,
+    needsAsymmetricKey,
+    copy.signFailed,
+  ]);
 
   const handleSelectAlg = (alg: JwtAlgorithm) => {
     setAlgorithm(alg);
@@ -212,11 +220,7 @@ export function JwtGeneratorWorkspace() {
   };
 
   const copyText = useCallback(
-    async (
-      text: string,
-      notice: string,
-      setFlag: (val: boolean) => void
-    ) => {
+    async (text: string, notice: string, setFlag: (val: boolean) => void) => {
       try {
         await navigator.clipboard.writeText(text);
         setFlag(true);
@@ -229,10 +233,7 @@ export function JwtGeneratorWorkspace() {
     [copy.signFailed, showSnackbar]
   );
 
-  const handleFormatField = (
-    raw: string,
-    setter: (next: string) => void
-  ) => {
+  const handleFormatField = (raw: string, setter: (next: string) => void) => {
     try {
       const parsed = JSON.parse(raw);
       setter(JSON.stringify(parsed, null, 2));
@@ -548,15 +549,24 @@ export function JwtGeneratorWorkspace() {
             <div className={s.cardBody}>
               <div className={s.legendRow}>
                 <span className={s.legendItem}>
-                  <span className={`${s.legendDot} ${s.legendDotHeader}`} aria-hidden="true" />
+                  <span
+                    className={`${s.legendDot} ${s.legendDotHeader}`}
+                    aria-hidden="true"
+                  />
                   {copy.segmentLegendHeader}
                 </span>
                 <span className={s.legendItem}>
-                  <span className={`${s.legendDot} ${s.legendDotPayload}`} aria-hidden="true" />
+                  <span
+                    className={`${s.legendDot} ${s.legendDotPayload}`}
+                    aria-hidden="true"
+                  />
                   {copy.segmentLegendPayload}
                 </span>
                 <span className={s.legendItem}>
-                  <span className={`${s.legendDot} ${s.legendDotSignature}`} aria-hidden="true" />
+                  <span
+                    className={`${s.legendDot} ${s.legendDotSignature}`}
+                    aria-hidden="true"
+                  />
                   {copy.segmentLegendSignature}
                 </span>
               </div>
@@ -577,7 +587,7 @@ export function JwtGeneratorWorkspace() {
                     <span>
                       {needsAsymmetricKey
                         ? copy.statusNeedKey.replace("{alg}", algorithm)
-                        : inlineError ?? copy.signFailed}
+                        : (inlineError ?? copy.signFailed)}
                     </span>
                     {needsAsymmetricKey && (
                       <ActionButton
@@ -624,9 +634,7 @@ export function JwtGeneratorWorkspace() {
             {inlineError}
           </Alert>
         ) : needsAsymmetricKey ? (
-          <Alert variant="info">
-            {copy.statusNeedKey.replace("{alg}", algorithm)}
-          </Alert>
+          <Alert variant="info">{copy.statusNeedKey.replace("{alg}", algorithm)}</Alert>
         ) : (
           <Alert variant="success">{copy.statusReady}</Alert>
         )}

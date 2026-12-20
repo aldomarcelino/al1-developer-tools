@@ -108,7 +108,10 @@ export function generateSvgString(settings: CodeToImageSettings): string {
   const lineNumGutterWidth = settings.showLineNumbers
     ? (String(rawTokenLines.length).length + 2) * charWidth + 16
     : 0;
-  const innerCodeWidth = Math.max(340, Math.round(maxLineLength * charWidth + lineNumGutterWidth + 32));
+  const innerCodeWidth = Math.max(
+    340,
+    Math.round(maxLineLength * charWidth + lineNumGutterWidth + 32)
+  );
   const headerHeight = settings.showWindowHeader ? 40 : 0;
   const codeContentHeight = renderLines.length * lineHeight + 32;
   const windowHeight = headerHeight + codeContentHeight;
@@ -182,9 +185,24 @@ export function generateSvgString(settings: CodeToImageSettings): string {
   let shadowAttr = "";
   if (settings.shadow !== "none") {
     const shadowId = "card-shadow";
-    const blur = settings.shadow === "glow" ? 20 : settings.shadow === "dramatic" ? 28 : settings.shadow === "medium" ? 16 : 8;
-    const dy = settings.shadow === "glow" ? 0 : settings.shadow === "dramatic" ? 18 : settings.shadow === "medium" ? 10 : 4;
-    const alpha = settings.shadow === "glow" ? 0.45 : settings.shadow === "dramatic" ? 0.35 : 0.22;
+    const blur =
+      settings.shadow === "glow"
+        ? 20
+        : settings.shadow === "dramatic"
+          ? 28
+          : settings.shadow === "medium"
+            ? 16
+            : 8;
+    const dy =
+      settings.shadow === "glow"
+        ? 0
+        : settings.shadow === "dramatic"
+          ? 18
+          : settings.shadow === "medium"
+            ? 10
+            : 4;
+    const alpha =
+      settings.shadow === "glow" ? 0.45 : settings.shadow === "dramatic" ? 0.35 : 0.22;
     shadowFilter = `
       <filter id="${shadowId}" x="-20%" y="-20%" width="140%" height="140%">
         <feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="rgba(0,0,0,${alpha})" />
@@ -243,10 +261,15 @@ export function generateSvgString(settings: CodeToImageSettings): string {
       }
 
       const tokensTspan = line.tokens
-        .map((tok) => `<tspan fill="${getTokenColor(tok, theme)}">${escapeHtml(tok.value)}</tspan>`)
+        .map(
+          (tok) =>
+            `<tspan fill="${getTokenColor(tok, theme)}">${escapeHtml(tok.value)}</tspan>`
+        )
         .join("");
 
-      const contentStartX = settings.showLineNumbers ? codeStartX + lineNumGutterWidth : codeStartX;
+      const contentStartX = settings.showLineNumbers
+        ? codeStartX + lineNumGutterWidth
+        : codeStartX;
       return `<text y="${curY}" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="${settings.fontSize}">
         ${lineNumTspan}
         <tspan x="${contentStartX}">${tokensTspan || " "}</tspan>
@@ -351,10 +374,14 @@ export async function svgToWebpBlob(svgString: string, scale = 2): Promise<Blob>
     img.onload = () => {
       URL.revokeObjectURL(url);
       ctx.drawImage(img, 0, 0, width, height);
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Failed to export canvas to WebP blob."));
-      }, "image/webp", 0.95);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Failed to export canvas to WebP blob."));
+        },
+        "image/webp",
+        0.95
+      );
     };
 
     img.onerror = () => {
@@ -389,7 +416,10 @@ export async function copyImageToClipboard(blob: Blob): Promise<boolean> {
   return true;
 }
 
-export async function exportCodeToPng(settings: CodeToImageSettings, scale = 2): Promise<void> {
+export async function exportCodeToPng(
+  settings: CodeToImageSettings,
+  scale = 2
+): Promise<void> {
   const svg = generateSvgString(settings);
   const blob = await svgToPngBlob(svg, scale);
   const name = `${sanitizeFilename(settings.title || "code-snippet")}.png`;
@@ -403,16 +433,21 @@ export function exportCodeToSvg(settings: CodeToImageSettings): void {
   downloadBlob(blob, name);
 }
 
-export async function exportCodeToWebp(settings: CodeToImageSettings, scale = 2): Promise<void> {
+export async function exportCodeToWebp(
+  settings: CodeToImageSettings,
+  scale = 2
+): Promise<void> {
   const svg = generateSvgString(settings);
   const blob = await svgToWebpBlob(svg, scale);
   const name = `${sanitizeFilename(settings.title || "code-snippet")}.webp`;
   downloadBlob(blob, name);
 }
 
-export async function copyCodeImageToClipboard(settings: CodeToImageSettings, scale = 2): Promise<boolean> {
+export async function copyCodeImageToClipboard(
+  settings: CodeToImageSettings,
+  scale = 2
+): Promise<boolean> {
   const svg = generateSvgString(settings);
   const blob = await svgToPngBlob(svg, scale);
   return copyImageToClipboard(blob);
 }
-

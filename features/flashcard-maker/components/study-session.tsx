@@ -22,7 +22,12 @@ import {
   renderClozeAnswer,
   renderClozePrompt,
 } from "../lib/formatting";
-import { buildReviewQueue, createInitialReviewItem, makeReviewItemId, previewAllRatings } from "../lib/scheduler";
+import {
+  buildReviewQueue,
+  createInitialReviewItem,
+  makeReviewItemId,
+  previewAllRatings,
+} from "../lib/scheduler";
 import type {
   Deck,
   Flashcard,
@@ -45,11 +50,7 @@ interface StudySessionProps {
   simpleMode: boolean;
   shortcutsEnabled: boolean;
   initialStudyMode?: StudyMode;
-  onAssessCard: (
-    item: ReviewItem,
-    rating: ReviewRating,
-    updateSchedule: boolean
-  ) => void;
+  onAssessCard: (item: ReviewItem, rating: ReviewRating, updateSchedule: boolean) => void;
   onToggleBookmark: (cardId: string) => void;
   onEditCard: (cardId?: string) => void;
   onExit: () => void;
@@ -77,7 +78,11 @@ export function StudySession({
   const [flipped, setFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [sessionStats, setSessionStats] = useState({ reviewed: 0, recalled: 0, again: 0 });
+  const [sessionStats, setSessionStats] = useState({
+    reviewed: 0,
+    recalled: 0,
+    again: 0,
+  });
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [completedAt, setCompletedAt] = useState<number | null>(null);
   const [completed, setCompleted] = useState(false);
@@ -93,13 +98,17 @@ export function StudySession({
     }).map(({ card }) => card.id);
 
   // Ratings update the schedule immediately. Hold the session order steady until a new session begins.
-  const [queue, setQueue] = useState(() => buildQueue(initialStudyMode, deck.defaultStudyDirection, false));
+  const [queue, setQueue] = useState(() =>
+    buildQueue(initialStudyMode, deck.defaultStudyDirection, false)
+  );
   const card = cards.find(({ id }) => id === queue[index]);
   const current = useMemo(() => {
     if (!card) return null;
     const id = makeReviewItemId(card.id, direction);
-    return reviewItems.find((item) => item.id === id)
-      ?? createInitialReviewItem(card.id, card.deckId, direction);
+    return (
+      reviewItems.find((item) => item.id === id) ??
+      createInitialReviewItem(card.id, card.deckId, direction)
+    );
   }, [card, direction, reviewItems]);
   const updatesSchedule = studyMode === "spaced" || studyMode === "difficult";
 
@@ -117,7 +126,9 @@ export function StudySession({
     setCompleted(false);
   };
 
-  const ratingsPreview = current ? previewAllRatings(current, startedAt, c.intervalUnits) : null;
+  const ratingsPreview = current
+    ? previewAllRatings(current, startedAt, c.intervalUnits)
+    : null;
 
   const handleAssess = useCallback(
     (rating: ReviewRating) => {
@@ -150,7 +161,11 @@ export function StudySession({
       }
       if (!shortcutsEnabled || completed || !card) return;
       const target = e.target as HTMLElement;
-      if (target.isContentEditable || target.closest("input, textarea, select, [role=tablist], [role=combobox]")) return;
+      if (
+        target.isContentEditable ||
+        target.closest("input, textarea, select, [role=tablist], [role=combobox]")
+      )
+        return;
       if (e.key === " ") {
         if (target.closest("button")) return;
         e.preventDefault();
@@ -179,7 +194,16 @@ export function StudySession({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shortcutsEnabled, completed, card, flipped, focusMode, queue.length, handleAssess, onEditCard]);
+  }, [
+    shortcutsEnabled,
+    completed,
+    card,
+    flipped,
+    focusMode,
+    queue.length,
+    handleAssess,
+    onEditCard,
+  ]);
 
   const speakText = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -195,7 +219,10 @@ export function StudySession({
     );
     return (
       <section className={styles.studyStage} aria-label={c.summaryAria}>
-        <div className={styles.panel} style={{ textAlign: "center", padding: "32px 24px" }}>
+        <div
+          className={styles.panel}
+          style={{ textAlign: "center", padding: "32px 24px" }}
+        >
           <CheckCircle2 size={36} color="var(--success)" style={{ margin: "0 auto" }} />
           <h2 style={{ margin: 0, fontSize: "26px", fontWeight: 850 }}>
             {(sessionStats.reviewed === 1
@@ -209,11 +236,11 @@ export function StudySession({
               .replace("{again}", String(sessionStats.again))
               .replace("{mins}", String(mins))}
           </p>
-          <div className={styles.toolbarGroup} style={{ justifyContent: "center", paddingTop: "8px" }}>
-            <ActionButton
-              variant="primary"
-              onClick={() => restartSession()}
-            >
+          <div
+            className={styles.toolbarGroup}
+            style={{ justifyContent: "center", paddingTop: "8px" }}
+          >
+            <ActionButton variant="primary" onClick={() => restartSession()}>
               <RotateCcw size={15} /> {c.studyAgain}
             </ActionButton>
             <ActionButton onClick={onExit}>{c.backToDecks}</ActionButton>
@@ -226,18 +253,33 @@ export function StudySession({
   if (queue.length === 0 || !card) {
     return (
       <section className={styles.studyStage}>
-        <div className={styles.panel} style={{ textAlign: "center", padding: "32px 24px" }}>
+        <div
+          className={styles.panel}
+          style={{ textAlign: "center", padding: "32px 24px" }}
+        >
           <h2 style={{ margin: 0 }}>
-            {cards.length === 0 ? c.emptyDeck : studyMode === "spaced" ? c.noCardsDue : c.noCardsMatch}
+            {cards.length === 0
+              ? c.emptyDeck
+              : studyMode === "spaced"
+                ? c.noCardsDue
+                : c.noCardsMatch}
           </h2>
           {cards.length > 0 && studyMode !== "free" && (
-            <p style={{ margin: 0, color: "var(--muted)", fontSize: "14px" }}>{c.switchToFreeHint}</p>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: "14px" }}>
+              {c.switchToFreeHint}
+            </p>
           )}
           <div className={styles.toolbarGroup} style={{ justifyContent: "center" }}>
             {cards.length === 0 ? (
-              <ActionButton variant="primary" onClick={() => onEditCard()}>{c.addCards}</ActionButton>
-            ) : studyMode !== "free" && (
-              <ActionButton variant="primary" onClick={() => restartSession("free")}>{c.freePracticeAll}</ActionButton>
+              <ActionButton variant="primary" onClick={() => onEditCard()}>
+                {c.addCards}
+              </ActionButton>
+            ) : (
+              studyMode !== "free" && (
+                <ActionButton variant="primary" onClick={() => restartSession("free")}>
+                  {c.freePracticeAll}
+                </ActionButton>
+              )
             )}
             <ActionButton onClick={onExit}>{c.backToDecks}</ActionButton>
           </div>
@@ -316,7 +358,12 @@ export function StudySession({
             size="sm"
             iconOnly
             title={c.reverseSides}
-            onClick={() => restartSession(studyMode, direction === "front-to-back" ? "back-to-front" : "front-to-back")}
+            onClick={() =>
+              restartSession(
+                studyMode,
+                direction === "front-to-back" ? "back-to-front" : "front-to-back"
+              )
+            }
           >
             <FlipHorizontal2 size={14} />
           </ActionButton>
@@ -331,7 +378,12 @@ export function StudySession({
         </div>
       </div>
 
-      <div className={styles.progressTrack} role="progressbar" aria-valuenow={progressPct} aria-label={c.progressAria.replace("{pct}", String(progressPct))}>
+      <div
+        className={styles.progressTrack}
+        role="progressbar"
+        aria-valuenow={progressPct}
+        aria-label={c.progressAria.replace("{pct}", String(progressPct))}
+      >
         <div className={styles.progressFill} style={{ width: `${progressPct}%` }} />
       </div>
 
@@ -345,11 +397,18 @@ export function StudySession({
           />
           <div className={styles.cardHeader}>
             <span className={styles.flashcardSideLabel}>
-              {flipped ? c.answerSide : c.questionSide} · {t.flashcardMaker.editor.cardTypeOptions.find(({ value }) => value === card.type)?.label ?? card.type}
+              {flipped ? c.answerSide : c.questionSide} ·{" "}
+              {t.flashcardMaker.editor.cardTypeOptions.find(
+                ({ value }) => value === card.type
+              )?.label ?? card.type}
             </span>
             <div className={`${styles.toolbarGroup} ${styles.cardActions}`}>
               {card.hint && !flipped && (
-                <ActionButton size="sm" variant="ghost" onClick={() => setShowHint((h) => !h)}>
+                <ActionButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setShowHint((h) => !h)}
+                >
                   <Lightbulb size={14} /> {c.hintBtn}
                 </ActionButton>
               )}
@@ -373,7 +432,14 @@ export function StudySession({
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              alignItems: "center",
+            }}
+          >
             {activeImage && (
               <img
                 src={activeImage}
@@ -389,7 +455,13 @@ export function StudySession({
             />
 
             {!flipped && showHint && card.hint && (
-              <div style={{ fontSize: "13px", color: "var(--accent-orange)", fontWeight: 600 }}>
+              <div
+                style={{
+                  fontSize: "13px",
+                  color: "var(--accent-orange)",
+                  fontWeight: 600,
+                }}
+              >
                 {c.hintPrefix} {card.hint}
               </div>
             )}
@@ -397,10 +469,24 @@ export function StudySession({
             {flipped && (
               <div
                 aria-hidden={!flipped}
-                style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "13.5px", color: "var(--muted)" }}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                  fontSize: "13.5px",
+                  color: "var(--muted)",
+                }}
               >
-                {card.pronunciation && <div>{c.pronunciationPrefix} {card.pronunciation}</div>}
-                {card.example && <div>{c.examplePrefix} <em>{card.example}</em></div>}
+                {card.pronunciation && (
+                  <div>
+                    {c.pronunciationPrefix} {card.pronunciation}
+                  </div>
+                )}
+                {card.example && (
+                  <div>
+                    {c.examplePrefix} <em>{card.example}</em>
+                  </div>
+                )}
                 {card.explanation && <div>{card.explanation}</div>}
               </div>
             )}
@@ -443,9 +529,15 @@ export function StudySession({
         </div>
       ) : simpleMode ? (
         <div className={styles.grid2}>
-          <ActionButton type="button" className={styles.ratingBtn} onClick={() => handleAssess("again")}>
+          <ActionButton
+            type="button"
+            className={styles.ratingBtn}
+            onClick={() => handleAssess("again")}
+          >
             <span>{c.stillLearning}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.again : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.again : c.practiceLabel}
+            </span>
           </ActionButton>
           <ActionButton
             type="button"
@@ -454,18 +546,32 @@ export function StudySession({
             onClick={() => handleAssess("good")}
           >
             <span>{c.gotIt}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.good : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.good : c.practiceLabel}
+            </span>
           </ActionButton>
         </div>
       ) : (
         <div className={styles.ratingGrid}>
-          <ActionButton type="button" className={styles.ratingBtn} onClick={() => handleAssess("again")}>
+          <ActionButton
+            type="button"
+            className={styles.ratingBtn}
+            onClick={() => handleAssess("again")}
+          >
             <span>{c.again}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.again : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.again : c.practiceLabel}
+            </span>
           </ActionButton>
-          <ActionButton type="button" className={styles.ratingBtn} onClick={() => handleAssess("hard")}>
+          <ActionButton
+            type="button"
+            className={styles.ratingBtn}
+            onClick={() => handleAssess("hard")}
+          >
             <span>{c.hard}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.hard : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.hard : c.practiceLabel}
+            </span>
           </ActionButton>
           <ActionButton
             type="button"
@@ -474,7 +580,9 @@ export function StudySession({
             onClick={() => handleAssess("good")}
           >
             <span>{c.good}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.good : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.good : c.practiceLabel}
+            </span>
           </ActionButton>
           <ActionButton
             type="button"
@@ -483,7 +591,9 @@ export function StudySession({
             onClick={() => handleAssess("easy")}
           >
             <span>{c.easy}</span>
-            <span className={styles.ratingInterval}>{updatesSchedule ? ratingsPreview?.easy : c.practiceLabel}</span>
+            <span className={styles.ratingInterval}>
+              {updatesSchedule ? ratingsPreview?.easy : c.practiceLabel}
+            </span>
           </ActionButton>
         </div>
       )}

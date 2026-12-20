@@ -13,10 +13,7 @@
   ],
   "tryExample": "Coba contoh",
   "exampleLoaded": "Contoh berhasil dimuat.",
-  "exampleItems": [
-    "Fotografi produk",
-    "Penyuntingan gambar"
-  ],
+  "exampleItems": ["Fotografi produk", "Penyuntingan gambar"],
   "examplePaymentReceipt": "Transfer bank - REF-001",
   "examplePaymentInvoice": "Transfer bank. Cantumkan nomor invoice sebagai referensi.",
   "pdfDownloaded": "PDF berhasil diunduh.",

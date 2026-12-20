@@ -1,8 +1,4 @@
-import type {
-  TextRect,
-  VisualDiffMetrics,
-  VisualSensitivity,
-} from "../types/index.ts";
+import type { TextRect, VisualDiffMetrics, VisualSensitivity } from "../types/index.ts";
 
 const SENSITIVITY_THRESHOLDS: Record<VisualSensitivity, number> = {
   low: 52,
@@ -86,10 +82,7 @@ export function computePixelDiff(
 
   const changePercent =
     totalPixels === 0 ? 0 : Math.round((changedPixels / totalPixels) * 10000) / 100;
-  const similarityPercent = Math.max(
-    0,
-    Math.round((100 - changePercent) * 100) / 100
-  );
+  const similarityPercent = Math.max(0, Math.round((100 - changePercent) * 100) / 100);
 
   return {
     maskPixels,

@@ -53,7 +53,8 @@ const CSV_FIELDS: CsvImportField[] = [
   "notes",
 ];
 
-export function DataModal({ stagedFile,
+export function DataModal({
+  stagedFile,
   open,
   store,
   copy,
@@ -78,7 +79,6 @@ export function DataModal({ stagedFile,
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, confirmClear, onClose]);
-
 
   const validatedCsv = parsedCsv
     ? validateCsvImport(parsedCsv, csvMapping, store.applications)
@@ -148,7 +148,6 @@ export function DataModal({ stagedFile,
     } else void handleCsvFile(file).catch(() => setErrorMsg(copy.dataModal.importError));
   });
   if (!open) return null;
-
 
   return (
     <div
@@ -220,11 +219,16 @@ export function DataModal({ stagedFile,
                 ]}
               />
               {incomingBackup && (
-                <ActionButton size="sm" onClick={() => {
-                  void handleJsonFile(incomingBackup)
-                    .then(() => setIncomingBackup(undefined))
-                    .catch(() => setErrorMsg(copy.dataModal.importError));
-                }}>{copy.dataModal.jsonRestore} · {incomingBackup.name}</ActionButton>
+                <ActionButton
+                  size="sm"
+                  onClick={() => {
+                    void handleJsonFile(incomingBackup)
+                      .then(() => setIncomingBackup(undefined))
+                      .catch(() => setErrorMsg(copy.dataModal.importError));
+                  }}
+                >
+                  {copy.dataModal.jsonRestore} · {incomingBackup.name}
+                </ActionButton>
               )}
               <input
                 ref={jsonInputRef}

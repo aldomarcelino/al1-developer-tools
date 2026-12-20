@@ -111,7 +111,11 @@ export function TimestampWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       {/* Reusable Tool Header (Breadcrumb & Heading) */}
-      <ToolHeader toolSlug="timestamp-converter" title="Timestamp Converter" icon={<Clock size={24} />} />
+      <ToolHeader
+        toolSlug="timestamp-converter"
+        title="Timestamp Converter"
+        icon={<Clock size={24} />}
+      />
 
       {/* Hero Live Epoch Card */}
       <div className="timestamp-live-clock-card">
@@ -406,9 +410,7 @@ export function TimestampWorkspace() {
             {dateResult.valid ? (
               <div className="timestamp-results-list">
                 <div className="timestamp-result-row">
-                  <span className="timestamp-result-label">
-                    {c.epochSec}
-                  </span>
+                  <span className="timestamp-result-label">{c.epochSec}</span>
                   <span className="timestamp-result-val" style={{ fontWeight: 700 }}>
                     {dateResult.unixSeconds}
                     <button
@@ -429,9 +431,7 @@ export function TimestampWorkspace() {
                 </div>
 
                 <div className="timestamp-result-row">
-                  <span className="timestamp-result-label">
-                    {c.epochMs}
-                  </span>
+                  <span className="timestamp-result-label">{c.epochMs}</span>
                   <span className="timestamp-result-val">
                     {dateResult.unixMilliseconds}
                     <button

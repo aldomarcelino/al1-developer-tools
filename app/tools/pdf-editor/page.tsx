@@ -8,7 +8,7 @@ export const generateMetadata = localizedToolMetadata("pdf-editor");
 
 export default function Page() {
   return (
-    <I18nNamespaces namespaces={["pdfEditor","pdfSignature","settings"]}>
+    <I18nNamespaces namespaces={["pdfEditor", "pdfSignature", "settings"]}>
       <ToolStructuredData slug="pdf-editor" />
       <PdfEditorWorkspace />
       <ToolContext slug="pdf-editor" />

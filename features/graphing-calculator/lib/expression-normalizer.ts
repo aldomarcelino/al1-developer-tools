@@ -318,7 +318,9 @@ export function parseExpressionEntry(
   let variable = "x";
   let body = normalizedFull;
 
-  const fnDefMatch = trimmed.match(/^\s*([a-zA-Z][a-zA-Z0-9_]*)\s*\(\s*([a-zA-Z])\s*\)\s*=\s*(.+)$/);
+  const fnDefMatch = trimmed.match(
+    /^\s*([a-zA-Z][a-zA-Z0-9_]*)\s*\(\s*([a-zA-Z])\s*\)\s*=\s*(.+)$/
+  );
   const yDefMatch = trimmed.match(/^\s*y\s*=\s*(.+)$/i);
 
   if (fnDefMatch) {
@@ -371,9 +373,7 @@ export function parseExpressionEntry(
 /**
  * Detects circular references among named function definitions like f(x) = g(x), g(x) = f(x).
  */
-export function detectCircularFunctions(
-  items: ParsedExpressionInfo[]
-): Set<string> {
+export function detectCircularFunctions(items: ParsedExpressionInfo[]): Set<string> {
   const fnBodies = new Map<string, { id: string; refs: string[] }>();
   const allFnNames = new Set<string>();
   for (const item of items) {

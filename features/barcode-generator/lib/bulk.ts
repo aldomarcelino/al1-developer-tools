@@ -1,9 +1,6 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { FORMAT_MAP, type BarcodeFormatId } from "./formats.ts";
-import {
-  renderBarcodeSvg,
-  type BarcodeAppearanceOptions,
-} from "./render.ts";
+import { renderBarcodeSvg, type BarcodeAppearanceOptions } from "./render.ts";
 import { sanitizeFilename, svgToRasterBlob } from "./export.ts";
 
 export interface BulkInputItem {
@@ -119,17 +116,26 @@ export function parseCsvText(csvText: string): ParsedCsvData {
   const commaCount = (firstLine.match(/,/g) || []).length;
   const semiCount = (firstLine.match(/;/g) || []).length;
   const tabCount = (firstLine.match(/\t/g) || []).length;
-  const delimiter = tabCount > commaCount && tabCount > semiCount ? "\t" : semiCount > commaCount ? ";" : ",";
+  const delimiter =
+    tabCount > commaCount && tabCount > semiCount
+      ? "\t"
+      : semiCount > commaCount
+        ? ";"
+        : ",";
 
   const headers = splitCsvLine(firstLine, delimiter);
-  const rows = lines.slice(1, MAX_BULK_ITEMS + 1).map((line) => splitCsvLine(line, delimiter));
+  const rows = lines
+    .slice(1, MAX_BULK_ITEMS + 1)
+    .map((line) => splitCsvLine(line, delimiter));
   const errors: string[] = [];
 
   if (rows.length === 0) {
     errors.push("CSV has a header row but no data rows.");
   }
   if (lines.length - 1 > MAX_BULK_ITEMS) {
-    errors.push(`CSV exceeds ${MAX_BULK_ITEMS} rows; only the first ${MAX_BULK_ITEMS} rows are loaded.`);
+    errors.push(
+      `CSV exceeds ${MAX_BULK_ITEMS} rows; only the first ${MAX_BULK_ITEMS} rows are loaded.`
+    );
   }
 
   const findHeader = (candidates: string[]) =>
@@ -183,7 +189,9 @@ export function buildBulkItemsFromCsv(
     const value = (row[mapping.value] ?? "").trim();
     if (!value) continue;
     const format =
-      mapping.format >= 0 ? resolveFormatAlias(row[mapping.format], defaultFormat) : defaultFormat;
+      mapping.format >= 0
+        ? resolveFormatAlias(row[mapping.format], defaultFormat)
+        : defaultFormat;
     items.push({
       id: `csv-${idx}-${value.slice(0, 10)}`,
       value,
@@ -210,7 +218,10 @@ export function generateSequentialValues(config: SequentialConfig): {
   } else {
     const end = Math.floor(config.end) || 0;
     if (end < start) {
-      return { values: [], error: "Ending number must be greater than or equal to starting number." };
+      return {
+        values: [],
+        error: "Ending number must be greater than or equal to starting number.",
+      };
     }
     count = Math.floor((end - start) / step) + 1;
   }
@@ -327,13 +338,17 @@ export async function exportBulkZip(
     throw new Error("No valid barcodes available to export.");
   }
 
-  const { BlobReader, BlobWriter, TextReader, ZipWriter } = await import("@zip.js/zip.js");
+  const { BlobReader, BlobWriter, TextReader, ZipWriter } =
+    await import("@zip.js/zip.js");
   const writer = new ZipWriter(new BlobWriter("application/zip"));
   const usedNames = new Map<string, number>();
 
   for (let i = 0; i < validItems.length; i++) {
     const item = validItems[i];
-    const base = sanitizeFilename(item.sku || item.normalizedValue || item.value, `barcode-${i + 1}`);
+    const base = sanitizeFilename(
+      item.sku || item.normalizedValue || item.value,
+      `barcode-${i + 1}`
+    );
     const seen = usedNames.get(base) ?? 0;
     usedNames.set(base, seen + 1);
     const uniqueName = seen > 0 ? `${base}-${seen + 1}` : base;

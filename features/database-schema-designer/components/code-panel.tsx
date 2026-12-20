@@ -21,7 +21,12 @@ interface CodePanelProps {
   stacked?: boolean;
 }
 
-export function CodePanel({ project, onApplyDbml, onNotice, stacked = false }: CodePanelProps) {
+export function CodePanel({
+  project,
+  onApplyDbml,
+  onNotice,
+  stacked = false,
+}: CodePanelProps) {
   const { t } = useI18n();
   const copy = t.databaseSchemaDesigner.codePanel;
   const [dbmlDraft, setDbmlDraft] = useState(() => serializeToDbml(project));
@@ -66,7 +71,8 @@ export function CodePanel({ project, onApplyDbml, onNotice, stacked = false }: C
               </span>
             ) : (
               <span className={s.syncBadgeErr}>
-                <AlertTriangle size={13} /> {copy.errorsCount.replace("{count}", String(dbmlErrors.length))}
+                <AlertTriangle size={13} />{" "}
+                {copy.errorsCount.replace("{count}", String(dbmlErrors.length))}
               </span>
             )}
             <ActionButton

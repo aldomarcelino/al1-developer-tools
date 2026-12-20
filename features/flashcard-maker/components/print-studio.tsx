@@ -78,7 +78,10 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
     if (metrics.overflowWarning) return;
     setGenerating(true);
     try {
-      const blob = await exportPrintableFlashcardsPdf(deck, cards, config, { front: c.front, back: c.back });
+      const blob = await exportPrintableFlashcardsPdf(deck, cards, config, {
+        front: c.front,
+        back: c.back,
+      });
       const safeName =
         deck.title
           .toLowerCase()
@@ -308,7 +311,14 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
             </div>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "0.25rem" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "1rem",
+              marginTop: "0.25rem",
+            }}
+          >
             <label className={styles.checkboxLabel}>
               <Checkbox
                 checked={config.showCutLines}
@@ -432,12 +442,18 @@ export function PrintStudio({ deck, cards, onNotify }: PrintStudioProps) {
               })}
             </div>
 
-            <p style={{ margin: "0.75rem 0 0", fontSize: "0.82rem", color: "var(--muted)" }}>
+            <p
+              style={{
+                margin: "0.75rem 0 0",
+                fontSize: "0.82rem",
+                color: "var(--muted)",
+              }}
+            >
               {config.layoutMode === "same-page"
                 ? c.hintSamePage
                 : config.layoutMode === "duplex-long-edge"
-                ? c.hintLongEdge
-                : c.hintShortEdge}
+                  ? c.hintLongEdge
+                  : c.hintShortEdge}
             </p>
           </div>
         </div>

@@ -21,10 +21,7 @@ import {
   Upload,
 } from "lucide-react";
 import { computeLearningProgress } from "../lib/analytics";
-import {
-  createInitialReviewItem,
-  scheduleNextReview,
-} from "../lib/scheduler";
+import { createInitialReviewItem, scheduleNextReview } from "../lib/scheduler";
 import {
   clearFlashcardStore,
   createEmptyFlashcardStore,
@@ -72,14 +69,18 @@ type WorkspaceView = WorkspaceTab | "review";
 export function FlashcardWorkspace({ children }: { children: React.ReactNode }) {
   const { t, locale } = useI18n();
   const { workspace: c, landing, templates: templateCopy } = t.flashcardMaker;
-  const templates = useMemo(() => EXAMPLE_DECK_TEMPLATES.map((template) => {
-    const { cards, ...metadata } = templateCopy[template.id];
-    return {
-      ...template,
-      ...metadata,
-      cards: template.cards.map((card, index) => ({ ...card, ...cards[index] })),
-    };
-  }), [templateCopy]);
+  const templates = useMemo(
+    () =>
+      EXAMPLE_DECK_TEMPLATES.map((template) => {
+        const { cards, ...metadata } = templateCopy[template.id];
+        return {
+          ...template,
+          ...metadata,
+          cards: template.cards.map((card, index) => ({ ...card, ...cards[index] })),
+        };
+      }),
+    [templateCopy]
+  );
   const [inWorkspace, setInWorkspace] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [store, setStore] = useState<FlashcardStoreState>(() =>
@@ -153,7 +154,9 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
       setSaveFailed(!saved);
       setNowTs(Date.now());
     });
-    return () => { current = false; };
+    return () => {
+      current = false;
+    };
   }, [store, hydrated]);
 
   const openWorkspace = (next: WorkspaceView = "decks") => {
@@ -181,10 +184,7 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
     return store.reviewItems.filter((r) => r.deckId === activeDeck.id);
   }, [store.reviewItems, activeDeck]);
 
-  const progressSummary = useMemo(
-    () => computeLearningProgress(store),
-    [store]
-  );
+  const progressSummary = useMemo(() => computeLearningProgress(store), [store]);
 
   const filteredDecks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -268,11 +268,7 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
     const template = templates.find((t) => t.id === templateId);
     if (!template) return;
     const { deck, cards } = instantiateTemplateDeck(template);
-    const reviewItems = ensureReviewItemsForCards(
-      cards,
-      [],
-      deck.defaultStudyDirection
-    );
+    const reviewItems = ensureReviewItemsForCards(cards, [], deck.defaultStudyDirection);
     setStore((prev) => ({
       ...prev,
       decks: [deck, ...prev.decks],
@@ -512,7 +508,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           ],
         };
       });
-      showSnackbar(c.importedDecks.replace("{n}", String(migrated.decks.length)), "success");
+      showSnackbar(
+        c.importedDecks.replace("{n}", String(migrated.decks.length)),
+        "success"
+      );
     } catch {
       showSnackbar(c.invalidBackup, "error");
     }
@@ -523,7 +522,6 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
     event.currentTarget.value = "";
     if (file) void importJsonBackup(file);
   }
-
 
   const handleClearAllData = async () => {
     await saveQueue.current;
@@ -538,7 +536,7 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
   const [incomingCards, setIncomingCards] = useState<File>();
   const reviewDeckId = view === "editor" ? activeDeck?.id : undefined;
   const stagedFile = useMemo(
-    () => incomingCards && reviewDeckId ? stageToolFile(incomingCards) : undefined,
+    () => (incomingCards && reviewDeckId ? stageToolFile(incomingCards) : undefined),
     [incomingCards, reviewDeckId]
   );
   useToolFile("flashcard-maker", (file, mode) => {
@@ -590,7 +588,11 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
   if (!inWorkspace) {
     return (
       <>
-        <div className={`workspace-page page-width ${styles.workspace}`} ref={workspaceRef} tabIndex={-1}>
+        <div
+          className={`workspace-page page-width ${styles.workspace}`}
+          ref={workspaceRef}
+          tabIndex={-1}
+        >
           <FlashcardHero
             example={templates[0]}
             hasDecks={store.decks.length > 0}
@@ -657,7 +659,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <span className={styles.geoSquare} style={{ background: "var(--palette-orange)" }} />
+                <span
+                  className={styles.geoSquare}
+                  style={{ background: "var(--palette-orange)" }}
+                />
                 {c.quickCreateDeck}
               </h2>
             </div>
@@ -714,7 +719,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <span className={styles.geoSquare} style={{ background: "var(--palette-lilac)" }} />
+                <span
+                  className={styles.geoSquare}
+                  style={{ background: "var(--palette-lilac)" }}
+                />
                 {c.myDecks}
               </h2>
               <div className={styles.toolbarGroup}>
@@ -759,9 +767,7 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
                   textAlign: "center",
                 }}
               >
-                <p style={{ margin: "0 0 0.5rem", fontWeight: 700 }}>
-                  {c.emptyDecksMsg}
-                </p>
+                <p style={{ margin: "0 0 0.5rem", fontWeight: 700 }}>{c.emptyDecksMsg}</p>
               </div>
             ) : (
               <div className={styles.deckGrid}>
@@ -807,7 +813,9 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
                           <ActionButton
                             size="sm"
                             iconOnly
-                            aria-label={deck.archivedAt ? c.unarchiveDeckAria : c.archiveDeckAria}
+                            aria-label={
+                              deck.archivedAt ? c.unarchiveDeckAria : c.archiveDeckAria
+                            }
                             onClick={() =>
                               handleUpdateDeck({
                                 ...deck,
@@ -894,7 +902,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <span className={styles.geoSquare} style={{ background: "var(--palette-orange)" }} />
+                <span
+                  className={styles.geoSquare}
+                  style={{ background: "var(--palette-orange)" }}
+                />
                 {c.starterTemplates}
               </h2>
             </div>
@@ -906,7 +917,13 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
                     style={{ background: tpl.coverColor }}
                   >
                     <span className={styles.deckSubjectPill}>{tpl.subject}</span>
-                    <span style={{ fontSize: "0.78rem", fontWeight: 800, color: "var(--ink)" }}>
+                    <span
+                      style={{
+                        fontSize: "0.78rem",
+                        fontWeight: 800,
+                        color: "var(--ink)",
+                      }}
+                    >
                       {c.cardsCount.replace("{n}", String(tpl.cards.length))}
                     </span>
                   </div>
@@ -929,8 +946,8 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
       )}
 
       {/* VIEW 2: EDITOR */}
-      {view === "editor" && (
-        activeDeck ? (
+      {view === "editor" &&
+        (activeDeck ? (
           <FlashcardEditor
             stagedFile={stagedFile}
             onBulkImport={() => setIncomingCards(undefined)}
@@ -952,12 +969,11 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
               {c.goToDecks}
             </ActionButton>
           </div>
-        )
-      )}
+        ))}
 
       {/* VIEW 3 & 4: STUDY & SPACED REVIEW */}
-      {(view === "study" || view === "review") && (
-        activeDeck ? (
+      {(view === "study" || view === "review") &&
+        (activeDeck ? (
           <StudySession
             key={`${activeDeck.id}-${view}`}
             deck={activeDeck}
@@ -982,12 +998,11 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
               {c.browseDecks}
             </ActionButton>
           </div>
-        )
-      )}
+        ))}
 
       {/* VIEW 5: TEST & QUIZ */}
-      {view === "test" && (
-        activeDeck ? (
+      {view === "test" &&
+        (activeDeck ? (
           <TestMode key={activeDeck.id} deck={activeDeck} cards={activeDeckCards} />
         ) : (
           <div className={styles.panel}>
@@ -996,8 +1011,7 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
               {c.browseDecks}
             </ActionButton>
           </div>
-        )
-      )}
+        ))}
 
       {/* VIEW 6: PROGRESS, EXAM PLANNER & PRINT STUDIO */}
       {view === "progress" && (
@@ -1005,7 +1019,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <span className={styles.geoSquare} style={{ background: "var(--palette-lilac)" }} />
+                <span
+                  className={styles.geoSquare}
+                  style={{ background: "var(--palette-lilac)" }}
+                />
                 {c.progressTitle}
               </h2>
               <div className={styles.toolbarGroup}>
@@ -1064,10 +1081,18 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
                   background: "var(--surface)",
                 }}
               >
-                <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}>
+                <h3
+                  style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}
+                >
                   {c.memoryStateDist}
                 </h3>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.5rem" }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(4, 1fr)",
+                    gap: "0.5rem",
+                  }}
+                >
                   <div className={styles.statCard}>
                     <span className={styles.statLabel}>{c.stateNew}</span>
                     <span className={styles.statValue}>
@@ -1103,7 +1128,9 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
                   background: "var(--surface)",
                 }}
               >
-                <h3 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}>
+                <h3
+                  style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800 }}
+                >
                   {c.last14Days}
                 </h3>
                 <div
@@ -1147,7 +1174,10 @@ export function FlashcardWorkspace({ children }: { children: React.ReactNode }) 
           <section className={styles.panel}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>
-                <span className={styles.geoSquare} style={{ background: "var(--palette-lilac)" }} />
+                <span
+                  className={styles.geoSquare}
+                  style={{ background: "var(--palette-lilac)" }}
+                />
                 {c.prefsAndExamTitle}
               </h2>
             </div>

@@ -54,7 +54,7 @@
 }
 
 .swatch[data-mode="white"] {
-  background: white;
+  background: var(--white);
 }
 
 .color[data-inactive] {

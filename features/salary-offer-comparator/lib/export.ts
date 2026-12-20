@@ -157,7 +157,10 @@ export async function renderSummaryPngBlob(
   const pad = 32;
   const colWidth = 220;
   const gap = 14;
-  const width = Math.max(580, pad * 2 + offers.length * colWidth + (offers.length - 1) * gap);
+  const width = Math.max(
+    580,
+    pad * 2 + offers.length * colWidth + (offers.length - 1) * gap
+  );
   const height = 390;
 
   const canvas = document.createElement("canvas");
@@ -219,8 +222,14 @@ export async function renderSummaryPngBlob(
 
     const rows = [
       ["Real / Month", displayMoney(m.realMonthlyIncome, comparisonCurrency, privacy)],
-      ["Take-Home / Mo", displayMoney(m.estimatedMonthlyTakeHome, comparisonCurrency, privacy)],
-      ["Expenses / Mo", displayMoney(m.monthlyRecurringExpenses, comparisonCurrency, privacy)],
+      [
+        "Take-Home / Mo",
+        displayMoney(m.estimatedMonthlyTakeHome, comparisonCurrency, privacy),
+      ],
+      [
+        "Expenses / Mo",
+        displayMoney(m.monthlyRecurringExpenses, comparisonCurrency, privacy),
+      ],
       [
         "Hourly (Eff.)",
         m.effectiveHourlyIncome !== null

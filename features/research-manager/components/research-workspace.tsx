@@ -177,7 +177,9 @@ export function ResearchWorkspace() {
   // Notes draft
   const [noteTitle, setNoteTitle] = useState("");
   const [noteContent, setNoteContent] = useState("");
-  const [noteQuoteType, setNoteQuoteType] = useState<"general" | "direct" | "paraphrase" | "interpretation">("general");
+  const [noteQuoteType, setNoteQuoteType] = useState<
+    "general" | "direct" | "paraphrase" | "interpretation"
+  >("general");
   const [noteRefId, setNoteRefId] = useState("");
 
   useEffect(() => {
@@ -193,12 +195,9 @@ export function ResearchWorkspace() {
     });
   };
 
-  const project =
-    ws.projects.find((p) => p.id === ws.activeProjectId) ?? ws.projects[0];
+  const project = ws.projects.find((p) => p.id === ws.activeProjectId) ?? ws.projects[0];
 
-  const updateProject = (
-    updater: (prev: typeof project) => typeof project
-  ) => {
+  const updateProject = (updater: (prev: typeof project) => typeof project) => {
     updateWs((prev) => ({
       ...prev,
       projects: prev.projects.map((p) =>
@@ -241,9 +240,16 @@ export function ResearchWorkspace() {
       );
     }
     return list;
-  }, [projectRefs, searchQuery, selectedCollectionId, smartFilter, statusFilter, ws.annotations]);
+  }, [
+    projectRefs,
+    searchQuery,
+    selectedCollectionId,
+    smartFilter,
+    statusFilter,
+    ws.annotations,
+  ]);
 
-  const selectedRef = selectedRefId ? ws.references[selectedRefId] ?? null : null;
+  const selectedRef = selectedRefId ? (ws.references[selectedRefId] ?? null) : null;
   const stats = useMemo(
     () => computeProjectStats(project, ws.references),
     [project, ws.references]
@@ -275,9 +281,7 @@ export function ResearchWorkspace() {
       ...prev,
       references: { ...prev.references, [newRef.id]: newRef },
       projects: prev.projects.map((p) =>
-        p.id === project.id
-          ? { ...p, referenceIds: [newRef.id, ...p.referenceIds] }
-          : p
+        p.id === project.id ? { ...p, referenceIds: [newRef.id, ...p.referenceIds] } : p
       ),
       onboardingDismissed: true,
     }));
@@ -405,11 +409,14 @@ export function ResearchWorkspace() {
   useToolFile("research-citation-manager", (file, mode) => {
     if (mode === "backup") setIncomingBackup(file);
     else if (mode === "bibliography") {
-      void file.text().then((text) => {
-        setImportText(text);
-        setAddTab("bibtex");
-        setShowAddModal(true);
-      }).catch(() => notify(dict.common.importFileError));
+      void file
+        .text()
+        .then((text) => {
+          setImportText(text);
+          setAddTab("bibtex");
+          setShowAddModal(true);
+        })
+        .catch(() => notify(dict.common.importFileError));
     } else {
       setPendingPdf(file);
       setArea("library");
@@ -421,17 +428,37 @@ export function ResearchWorkspace() {
 
   return (
     <div className={`workspace-page page-width ${styles.shell}`}>
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void restoreBackup(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void restoreBackup(file)}
+      />
       {pendingPdf && (
         <div className={styles.toolbar}>
-          <p role="status">{pendingPdf.name} · {dict.common.chooseFileDestination}</p>
+          <p role="status">
+            {pendingPdf.name} · {dict.common.chooseFileDestination}
+          </p>
           {selectedRef && (
-            <button type="button" className={styles.btn} onClick={() => {
-              void attachPendingPdf(pendingPdf).then(() => setPendingPdf(undefined))
-                .catch(() => notify(dict.common.importFileError));
-            }}>{selectedRef.hasPdfAttachment ? copy.replacePdf : copy.attachPdf} · {selectedRef.csl.title}</button>
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={() => {
+                void attachPendingPdf(pendingPdf)
+                  .then(() => setPendingPdf(undefined))
+                  .catch(() => notify(dict.common.importFileError));
+              }}
+            >
+              {selectedRef.hasPdfAttachment ? copy.replacePdf : copy.attachPdf} ·{" "}
+              {selectedRef.csl.title}
+            </button>
           )}
-          <button type="button" className={styles.btn} onClick={() => setPendingPdf(undefined)}>{dict.common.cancel}</button>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => setPendingPdf(undefined)}
+          >
+            {dict.common.cancel}
+          </button>
         </div>
       )}
       <ToolHeader
@@ -501,7 +528,10 @@ export function ResearchWorkspace() {
             onChange={(value) =>
               updateProject((p) => ({ ...p, preferredStyleId: value }))
             }
-            options={BUILTIN_CITATION_STYLES.map((st) => ({ value: st.id, label: st.name }))}
+            options={BUILTIN_CITATION_STYLES.map((st) => ({
+              value: st.id,
+              label: st.name,
+            }))}
           />
 
           <ActionButton size="sm" variant="primary" onClick={() => setShowAddModal(true)}>
@@ -582,7 +612,14 @@ export function ResearchWorkspace() {
                   }}
                 >
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 4, background: col.color }} />
+                    <span
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: 4,
+                        background: col.color,
+                      }}
+                    />
                     {col.name}
                   </span>
                 </button>
@@ -623,13 +660,23 @@ export function ResearchWorkspace() {
               ))}
             </div>
 
-            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+            <div
+              style={{
+                borderTop: "1px solid var(--border)",
+                paddingTop: 10,
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+              }}
+            >
               <button
                 type="button"
                 className={styles.btn}
                 onClick={() =>
                   triggerDownload(
-                    new Blob([exportResearchWorkspaceJson(ws)], { type: "application/json" }),
+                    new Blob([exportResearchWorkspaceJson(ws)], {
+                      type: "application/json",
+                    }),
                     `ramupod-research-backup-${new Date().toISOString().slice(0, 10)}.json`
                   )
                 }
@@ -656,13 +703,60 @@ export function ResearchWorkspace() {
         {/* Main Content */}
         <main className={styles.mainPanel}>
           {isEmptyState ? (
-            <div style={{ textAlign: "center", padding: "32px 16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-              <svg width="160" height="100" viewBox="0 0 160 100" fill="none" aria-hidden="true">
-                <rect x="16" y="18" width="74" height="66" rx="12" fill="var(--palette-lime)" stroke="var(--ink)" strokeWidth="2" />
-                <rect x="44" y="10" width="84" height="72" rx="14" fill={BRAND_COLORS.surface} stroke="var(--ink)" strokeWidth="2" />
-                <rect x="56" y="24" width="46" height="8" rx="4" fill="var(--palette-orange)" />
+            <div
+              style={{
+                textAlign: "center",
+                padding: "32px 16px",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 14,
+              }}
+            >
+              <svg
+                width="160"
+                height="100"
+                viewBox="0 0 160 100"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="16"
+                  y="18"
+                  width="74"
+                  height="66"
+                  rx="12"
+                  fill="var(--palette-lime)"
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
+                <rect
+                  x="44"
+                  y="10"
+                  width="84"
+                  height="72"
+                  rx="14"
+                  fill={BRAND_COLORS.surface}
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
+                <rect
+                  x="56"
+                  y="24"
+                  width="46"
+                  height="8"
+                  rx="4"
+                  fill="var(--palette-orange)"
+                />
                 <rect x="56" y="38" width="58" height="8" rx="4" fill="var(--muted)" />
-                <circle cx="128" cy="26" r="14" fill="var(--palette-lilac)" stroke="var(--ink)" strokeWidth="2" />
+                <circle
+                  cx="128"
+                  cy="26"
+                  r="14"
+                  fill="var(--palette-lilac)"
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
               </svg>
               <h2 style={{ margin: 0, fontSize: "1.45rem", fontWeight: 900 }}>
                 {copy.goodResearchStartsHere}
@@ -707,11 +801,27 @@ export function ResearchWorkspace() {
             </div>
           ) : area === "dashboard" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <div>
-                  <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 900 }}>{project.title}</h2>
+                  <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 900 }}>
+                    {project.title}
+                  </h2>
                   {project.researchQuestion && (
-                    <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "var(--muted)" }}>
+                    <p
+                      style={{
+                        margin: "4px 0 0",
+                        fontSize: "0.86rem",
+                        color: "var(--muted)",
+                      }}
+                    >
                       {project.researchQuestion}
                     </p>
                   )}
@@ -825,7 +935,15 @@ export function ResearchWorkspace() {
             </>
           ) : area === "library" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                   <CustomSelect
                     variant="compact"
@@ -891,7 +1009,10 @@ export function ResearchWorkspace() {
                         <tr
                           key={r.id}
                           style={{
-                            background: selectedRefId === r.id ? "var(--control-hover-bg)" : undefined,
+                            background:
+                              selectedRefId === r.id
+                                ? "var(--control-hover-bg)"
+                                : undefined,
                             cursor: "pointer",
                           }}
                           onClick={() => setSelectedRefId(r.id)}
@@ -900,13 +1021,19 @@ export function ResearchWorkspace() {
                           <td>{formatAuthorsShort(r.csl)}</td>
                           <td>{r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "-"}</td>
                           <td>
-                            <span className={styles.badge}>{r.readingStatus.replace("_", " ")}</span>
+                            <span className={styles.badge}>
+                              {r.readingStatus.replace("_", " ")}
+                            </span>
                           </td>
                           <td>
                             <button
                               type="button"
                               className={styles.btn}
-                              style={{ minHeight: 26, padding: "2px 8px", fontSize: "0.74rem" }}
+                              style={{
+                                minHeight: 26,
+                                padding: "2px 8px",
+                                fontSize: "0.74rem",
+                              }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 const fmt = formatSingleCitation(
@@ -927,17 +1054,38 @@ export function ResearchWorkspace() {
                   </table>
                 </div>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: viewMode === "card" ? "repeat(auto-fill, minmax(240px, 1fr))" : "1fr", gap: 10 }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      viewMode === "card"
+                        ? "repeat(auto-fill, minmax(240px, 1fr))"
+                        : "1fr",
+                    gap: 10,
+                  }}
+                >
                   {filteredRefs.map((r) => (
                     <div
                       key={r.id}
                       className={styles.statCard}
-                      style={{ cursor: "pointer", borderColor: selectedRefId === r.id ? "var(--ink)" : undefined }}
+                      style={{
+                        cursor: "pointer",
+                        borderColor: selectedRefId === r.id ? "var(--ink)" : undefined,
+                      }}
                       onClick={() => setSelectedRefId(r.id)}
                     >
-                      <div style={{ fontWeight: 800, fontSize: "0.92rem" }}>{r.csl.title}</div>
-                      <div style={{ fontSize: "0.78rem", color: "var(--muted)", marginTop: 4 }}>
-                        {formatAuthorsShort(r.csl)} ({r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
+                      <div style={{ fontWeight: 800, fontSize: "0.92rem" }}>
+                        {r.csl.title}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "0.78rem",
+                          color: "var(--muted)",
+                          marginTop: 4,
+                        }}
+                      >
+                        {formatAuthorsShort(r.csl)} (
+                        {r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
                       </div>
                     </div>
                   ))}
@@ -946,7 +1094,15 @@ export function ResearchWorkspace() {
             </>
           ) : area === "reader" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
                   {selectedRef ? selectedRef.csl.title : copy.pdfReadingWorkspace}
                 </h2>
@@ -1094,9 +1250,7 @@ export function ResearchWorkspace() {
                   <CustomSelect
                     ariaLabel={locale === "id" ? "Jenis catatan" : "Note type"}
                     value={noteQuoteType}
-                    onChange={(value) =>
-                      setNoteQuoteType(value as typeof noteQuoteType)
-                    }
+                    onChange={(value) => setNoteQuoteType(value as typeof noteQuoteType)}
                     options={[
                       { value: "general", label: copy.generalNote },
                       { value: "direct", label: copy.directQuotation },
@@ -1110,7 +1264,10 @@ export function ResearchWorkspace() {
                     onChange={(value) => setNoteRefId(value)}
                     options={[
                       { value: "", label: copy.linkReferenceOptional },
-                      ...projectRefs.map((r) => ({ value: String(r.id), label: r.csl.title })),
+                      ...projectRefs.map((r) => ({
+                        value: String(r.id),
+                        label: r.csl.title,
+                      })),
                     ]}
                   />
                 </div>
@@ -1151,7 +1308,10 @@ export function ResearchWorkspace() {
                         ...prev,
                         references: {
                           ...prev.references,
-                          [noteRefId]: { ...prev.references[noteRefId], citedInNotes: true },
+                          [noteRefId]: {
+                            ...prev.references[noteRefId],
+                            citedInNotes: true,
+                          },
                         },
                       }));
                     }
@@ -1165,17 +1325,39 @@ export function ResearchWorkspace() {
 
               {project.notes.map((n) => (
                 <div key={n.id} className={styles.statCard}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
                     <strong>{n.title}</strong>
                     <span className={styles.badge}>{n.quoteType}</span>
                   </div>
-                  <p style={{ margin: "6px 0 0", fontSize: "0.86rem", whiteSpace: "pre-wrap" }}>{n.content}</p>
+                  <p
+                    style={{
+                      margin: "6px 0 0",
+                      fontSize: "0.86rem",
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {n.content}
+                  </p>
                 </div>
               ))}
             </>
           ) : area === "matrix" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
                   {copy.literatureReviewMatrix}
                 </h2>
@@ -1194,7 +1376,10 @@ export function ResearchWorkspace() {
                       }))
                     }
                     options={[
-                      ...Object.entries(MATRIX_TEMPLATES).map(([id, tpl]) => ({ value: String(id), label: locale === "id" ? tpl.labelId : tpl.label })),
+                      ...Object.entries(MATRIX_TEMPLATES).map(([id, tpl]) => ({
+                        value: String(id),
+                        label: locale === "id" ? tpl.labelId : tpl.label,
+                      })),
                     ]}
                   />
                   <button
@@ -1202,7 +1387,9 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() =>
                       triggerDownload(
-                        new Blob([exportMatrixToCsv(project, ws.references, locale)], { type: "text/csv" }),
+                        new Blob([exportMatrixToCsv(project, ws.references, locale)], {
+                          type: "text/csv",
+                        }),
                         `literature-matrix.csv`
                       )
                     }
@@ -1214,7 +1401,10 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() =>
                       triggerDownload(
-                        new Blob([exportMatrixToMarkdown(project, ws.references, locale)], { type: "text/markdown" }),
+                        new Blob(
+                          [exportMatrixToMarkdown(project, ws.references, locale)],
+                          { type: "text/markdown" }
+                        ),
                         `literature-matrix.md`
                       )
                     }
@@ -1225,7 +1415,11 @@ export function ResearchWorkspace() {
                     type="button"
                     className={styles.btn}
                     onClick={async () => {
-                      const blob = await exportMatrixToPdf(project, ws.references, locale);
+                      const blob = await exportMatrixToPdf(
+                        project,
+                        ws.references,
+                        locale
+                      );
                       triggerDownload(blob, `literature-matrix.pdf`);
                     }}
                   >
@@ -1242,7 +1436,9 @@ export function ResearchWorkspace() {
                       {project.matrix.columns
                         .filter((c) => c.visible)
                         .map((col) => (
-                          <th key={col.id}>{locale === "id" && col.titleId ? col.titleId : col.title}</th>
+                          <th key={col.id}>
+                            {locale === "id" && col.titleId ? col.titleId : col.title}
+                          </th>
                         ))}
                     </tr>
                   </thead>
@@ -1250,8 +1446,17 @@ export function ResearchWorkspace() {
                     {projectRefs.map((r) => (
                       <tr key={r.id}>
                         <td style={{ minWidth: 160, fontWeight: 700 }}>
-                          {formatAuthorsShort(r.csl)} ({r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
-                          <div style={{ fontWeight: 400, fontSize: "0.75rem", color: "var(--muted)" }}>{r.csl.title}</div>
+                          {formatAuthorsShort(r.csl)} (
+                          {r.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
+                          <div
+                            style={{
+                              fontWeight: 400,
+                              fontSize: "0.75rem",
+                              color: "var(--muted)",
+                            }}
+                          >
+                            {r.csl.title}
+                          </div>
                         </td>
                         {project.matrix.columns
                           .filter((c) => c.visible)
@@ -1288,7 +1493,15 @@ export function ResearchWorkspace() {
             </>
           ) : area === "map" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
                   {copy.researchMapConceptualCitationGraph}
                 </h2>
@@ -1350,8 +1563,14 @@ export function ResearchWorkspace() {
                 onPointerMove={(e) => {
                   if (!draggingNodeId || !mapRef.current) return;
                   const rect = mapRef.current.getBoundingClientRect();
-                  const nx = Math.max(8, Math.min(rect.width - 140, e.clientX - rect.left - 50));
-                  const ny = Math.max(8, Math.min(rect.height - 44, e.clientY - rect.top - 16));
+                  const nx = Math.max(
+                    8,
+                    Math.min(rect.width - 140, e.clientX - rect.left - 50)
+                  );
+                  const ny = Math.max(
+                    8,
+                    Math.min(rect.height - 44, e.clientY - rect.top - 16)
+                  );
                   updateProject((p) => ({
                     ...p,
                     map: {
@@ -1364,7 +1583,11 @@ export function ResearchWorkspace() {
                 }}
                 onPointerUp={() => setDraggingNodeId(null)}
               >
-                <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+                <svg
+                  width="100%"
+                  height="100%"
+                  style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+                >
                   {project.map.edges.map((ed) => {
                     const from = project.map.nodes.find((n) => n.id === ed.fromId);
                     const to = project.map.nodes.find((n) => n.id === ed.toId);
@@ -1376,7 +1599,9 @@ export function ResearchWorkspace() {
                         y1={from.y + 18}
                         x2={to.x + 60}
                         y2={to.y + 18}
-                        stroke={ed.isVerifiedCitation ? BRAND_COLORS.green : BRAND_COLORS.orange}
+                        stroke={
+                          ed.isVerifiedCitation ? BRAND_COLORS.green : BRAND_COLORS.orange
+                        }
                         strokeWidth="2"
                         strokeDasharray={ed.isVerifiedCitation ? undefined : "5 4"}
                       />
@@ -1390,7 +1615,15 @@ export function ResearchWorkspace() {
                     style={{ left: node.x, top: node.y }}
                     onPointerDown={() => setDraggingNodeId(node.id)}
                   >
-                    <div style={{ fontSize: "0.66rem", color: "var(--muted)", textTransform: "uppercase" }}>{node.kind}</div>
+                    <div
+                      style={{
+                        fontSize: "0.66rem",
+                        color: "var(--muted)",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {node.kind}
+                    </div>
                     <div>{node.label}</div>
                   </div>
                 ))}
@@ -1398,7 +1631,15 @@ export function ResearchWorkspace() {
             </>
           ) : area === "bibliography" ? (
             <>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 8,
+                }}
+              >
                 <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>
                   {copy.bibliographyBuilder} (
                   {BUILTIN_CITATION_STYLES.find((s) => s.id === project.preferredStyleId)
@@ -1421,7 +1662,9 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() =>
                       triggerDownload(
-                        new Blob([exportToBibtex(projectRefs.map((r) => r.csl))], { type: "text/plain" }),
+                        new Blob([exportToBibtex(projectRefs.map((r) => r.csl))], {
+                          type: "text/plain",
+                        }),
                         "bibliography.bib"
                       )
                     }
@@ -1433,7 +1676,9 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() =>
                       triggerDownload(
-                        new Blob([exportToRis(projectRefs.map((r) => r.csl))], { type: "text/plain" }),
+                        new Blob([exportToRis(projectRefs.map((r) => r.csl))], {
+                          type: "text/plain",
+                        }),
                         "bibliography.ris"
                       )
                     }
@@ -1445,7 +1690,9 @@ export function ResearchWorkspace() {
                     className={styles.btn}
                     onClick={() =>
                       triggerDownload(
-                        new Blob([exportToStrictCslJson(projectRefs.map((r) => r.csl))], { type: "application/json" }),
+                        new Blob([exportToStrictCslJson(projectRefs.map((r) => r.csl))], {
+                          type: "application/json",
+                        }),
                         "bibliography.csl.json"
                       )
                     }
@@ -1472,14 +1719,26 @@ export function ResearchWorkspace() {
                 </div>
               </div>
 
-              <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div
+                className={styles.statCard}
+                style={{ display: "flex", flexDirection: "column", gap: 10 }}
+              >
                 {bibBatch.entriesText.length === 0 ? (
                   <span style={{ color: "var(--muted)" }}>
                     {copy.addReferencesToGenerateYour}
                   </span>
                 ) : (
                   bibBatch.entriesText.map((entry, idx) => (
-                    <p key={idx} style={{ margin: 0, paddingLeft: 24, textIndent: -24, lineHeight: 1.6, fontSize: "0.9rem" }}>
+                    <p
+                      key={idx}
+                      style={{
+                        margin: 0,
+                        paddingLeft: 24,
+                        textIndent: -24,
+                        lineHeight: 1.6,
+                        fontSize: "0.9rem",
+                      }}
+                    >
                       {entry}
                     </p>
                   ))
@@ -1495,14 +1754,27 @@ export function ResearchWorkspace() {
                 const chRefs = projectRefs.filter((r) => r.chapterIds.includes(ch.id));
                 return (
                   <div key={ch.id} className={styles.statCard}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
                       <strong>{ch.title}</strong>
                       <span className={styles.badge}>
                         {chRefs.length} {copy.refs}
                       </span>
                     </div>
                     {chRefs.map((r) => (
-                      <div key={r.id} style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 4 }}>
+                      <div
+                        key={r.id}
+                        style={{
+                          fontSize: "0.82rem",
+                          color: "var(--muted)",
+                          marginTop: 4,
+                        }}
+                      >
                         • {r.csl.title}
                       </div>
                     ))}
@@ -1528,7 +1800,11 @@ export function ResearchWorkspace() {
                       setDiscError(null);
                       searchOpenAlexWorks(discQuery)
                         .then(setDiscResults)
-                        .catch((err) => setDiscError(err instanceof Error ? err.message : "Search failed"))
+                        .catch((err) =>
+                          setDiscError(
+                            err instanceof Error ? err.message : "Search failed"
+                          )
+                        )
                         .finally(() => setDiscBusy(false));
                     }
                   }}
@@ -1544,20 +1820,36 @@ export function ResearchWorkspace() {
                     setDiscError(null);
                     searchOpenAlexWorks(discQuery)
                       .then(setDiscResults)
-                      .catch((err) => setDiscError(err instanceof Error ? err.message : "Search failed"))
+                      .catch((err) =>
+                        setDiscError(err instanceof Error ? err.message : "Search failed")
+                      )
                       .finally(() => setDiscBusy(false));
                   }}
                 >
                   {discBusy ? copy.searching : copy.search}
                 </button>
               </div>
-              {discError && <div style={{ color: "var(--error)", fontSize: "0.84rem" }}>{discError}</div>}
+              {discError && (
+                <div style={{ color: "var(--error)", fontSize: "0.84rem" }}>
+                  {discError}
+                </div>
+              )}
               {discResults.map((w) => (
-                <div key={w.id} className={styles.statCard} style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
+                <div
+                  key={w.id}
+                  className={styles.statCard}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    alignItems: "flex-start",
+                  }}
+                >
                   <div>
                     <div style={{ fontWeight: 800 }}>{w.title}</div>
                     <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                      {w.authors.slice(0, 3).join(", ")} ({w.year ?? "n.d."}) {w.venue ? `• ${w.venue}` : ""}
+                      {w.authors.slice(0, 3).join(", ")} ({w.year ?? "n.d."}){" "}
+                      {w.venue ? `• ${w.venue}` : ""}
                     </div>
                   </div>
                   <button
@@ -1593,7 +1885,14 @@ export function ResearchWorkspace() {
               </div>
             ) : (
               <>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: 6,
+                  }}
+                >
                   <strong style={{ fontSize: "0.94rem" }}>{selectedRef.csl.title}</strong>
                   <button
                     type="button"
@@ -1602,7 +1901,10 @@ export function ResearchWorkspace() {
                         ...prev,
                         references: {
                           ...prev.references,
-                          [selectedRef.id]: { ...selectedRef, favorite: !selectedRef.favorite },
+                          [selectedRef.id]: {
+                            ...selectedRef,
+                            favorite: !selectedRef.favorite,
+                          },
                         },
                       }))
                     }
@@ -1614,12 +1916,17 @@ export function ResearchWorkspace() {
                     }}
                     aria-label={copy.toggleFavorite}
                   >
-                    <Star size={16} fill={selectedRef.favorite ? BRAND_COLORS.orange : "none"} color="var(--palette-orange)" />
+                    <Star
+                      size={16}
+                      fill={selectedRef.favorite ? BRAND_COLORS.orange : "none"}
+                      color="var(--palette-orange)"
+                    />
                   </button>
                 </div>
 
                 <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
-                  {formatAuthorsShort(selectedRef.csl)} • {selectedRef.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."}
+                  {formatAuthorsShort(selectedRef.csl)} •{" "}
+                  {selectedRef.csl.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."}
                   {selectedRef.csl.DOI ? ` • DOI: ${selectedRef.csl.DOI}` : ""}
                 </div>
 
@@ -1680,7 +1987,9 @@ export function ResearchWorkspace() {
                   >
                     <strong>{copy.citationMetadataWarnings}</strong>
                     {evaluateCitationItem(selectedRef.csl).map((iss, i) => (
-                      <div key={i} style={{ color: "var(--muted)" }}>• {iss.message}</div>
+                      <div key={i} style={{ color: "var(--muted)" }}>
+                        • {iss.message}
+                      </div>
                     ))}
                   </div>
                 )}
@@ -1698,7 +2007,16 @@ export function ResearchWorkspace() {
                     {copy.assignToChapters}
                   </div>
                   {project.chapters.map((ch) => (
-                    <label key={ch.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", marginBottom: 3 }}>
+                    <label
+                      key={ch.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontSize: "0.78rem",
+                        marginBottom: 3,
+                      }}
+                    >
                       <Checkbox
                         checked={selectedRef.chapterIds.includes(ch.id)}
                         onChange={(e) => {
@@ -1783,10 +2101,14 @@ export function ResearchWorkspace() {
                 </div>
                 {lookupError && <Alert variant="error">{lookupError}</Alert>}
                 {lookupPreview && (
-                  <div className={styles.statCard} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div
+                    className={styles.statCard}
+                    style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                  >
                     <strong>{lookupPreview.title}</strong>
                     <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
-                      {formatAuthorsShort(lookupPreview)} ({lookupPreview.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
+                      {formatAuthorsShort(lookupPreview)} (
+                      {lookupPreview.issued?.["date-parts"]?.[0]?.[0] ?? "n.d."})
                     </span>
                     {dupWarning && (
                       <Alert variant="warning">

@@ -29,10 +29,7 @@ import type {
 } from "@/lib/pptx-engine/types";
 import { checkMergeCompatibility } from "@/lib/pptx-engine/validation/compatibility-checker";
 import { validatePptxFileMeta } from "@/lib/pptx-engine/validation/input-validator";
-import {
-  inspectPptxInWorker,
-  mergePptxInWorker,
-} from "@/lib/pptx-engine/workers/client";
+import { inspectPptxInWorker, mergePptxInWorker } from "@/lib/pptx-engine/workers/client";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
@@ -230,7 +227,11 @@ export function MergePptxWorkspace() {
   };
 
   const handleMerge = async () => {
-    if (sources.length === 0 || effectiveSelections.length === 0 || !compatibility.compatible) {
+    if (
+      sources.length === 0 ||
+      effectiveSelections.length === 0 ||
+      !compatibility.compatible
+    ) {
       return;
     }
 
@@ -369,7 +370,9 @@ export function MergePptxWorkspace() {
                       <div
                         className={[
                           styles.sourceDeckTop,
-                          mode === "custom" && isExpanded ? styles.sourceDeckTopExpanded : "",
+                          mode === "custom" && isExpanded
+                            ? styles.sourceDeckTopExpanded
+                            : "",
                         ]
                           .filter(Boolean)
                           .join(" ")}
@@ -501,7 +504,8 @@ export function MergePptxWorkspace() {
               <div className={styles.panelHeader}>
                 <h2 className={styles.panelTitle}>
                   <span className={`${styles.geoAccent} ${styles.accentGreen}`} />
-                  {copy.merge.finalHeading} ({effectiveSelections.length} {copy.slidesUnit})
+                  {copy.merge.finalHeading} ({effectiveSelections.length}{" "}
+                  {copy.slidesUnit})
                 </h2>
                 {mode === "custom" && (
                   <ActionButton
@@ -644,7 +648,11 @@ export function MergePptxWorkspace() {
               />
 
               <div className={styles.preserveNote}>
-                <Presentation size={15} className={styles.preserveIcon} aria-hidden="true" />
+                <Presentation
+                  size={15}
+                  className={styles.preserveIcon}
+                  aria-hidden="true"
+                />
                 <span>{copy.merge.preserveNote}</span>
               </div>
 
@@ -696,10 +704,7 @@ export function MergePptxWorkspace() {
                       value={result.totalSlides}
                       tone="mint"
                     />
-                    <StatTile
-                      label={copy.merge.sourceDecks}
-                      value={result.sourceCount}
-                    />
+                    <StatTile label={copy.merge.sourceDecks} value={result.sourceCount} />
                     <StatTile
                       label={copy.merge.outputSize}
                       value={formatBytes(result.size)}
@@ -768,7 +773,10 @@ export function MergePptxWorkspace() {
                     </div>
                   }
                 >
-                  {copy.merge.duplicateWarning.replace("{name}", duplicatePromptFile.name)}
+                  {copy.merge.duplicateWarning.replace(
+                    "{name}",
+                    duplicatePromptFile.name
+                  )}
                 </Alert>
               )}
             </div>

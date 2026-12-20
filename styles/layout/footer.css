@@ -12,6 +12,7 @@
 .site-footer--compact {
   --footer-padding: 28px;
   --footer-padding-bottom: 14px;
+  overflow-x: clip;
 }
 
 .footer-shell {

@@ -11,7 +11,10 @@ export function toolCategoryLabel(category: string, locale: Locale = "en"): stri
   return categoryCopy(entry, locale).filterLabel;
 }
 
-export function categoryCopy<T extends (typeof categoryData)[number]>(category: T, locale: Locale): T {
+export function categoryCopy<T extends (typeof categoryData)[number]>(
+  category: T,
+  locale: Locale
+): T {
   const copy = locale === "id" ? indonesianCategories[category.slug] : undefined;
   return copy ? { ...category, ...copy } : category;
 }
@@ -158,8 +161,7 @@ export function toolCategoriesList(tool: Tool): readonly string[] {
 
 export function toolHasCategory(tool: Tool, category: string): boolean {
   return (
-    tool.category === category ||
-    (tool.secondaryCategories?.includes(category) ?? false)
+    tool.category === category || (tool.secondaryCategories?.includes(category) ?? false)
   );
 }
 
@@ -232,7 +234,11 @@ function matchesTypo(term: string, word: string): boolean {
 }
 
 // Shared by homepage discovery and the global search dialog. Keywords stay in code.
-export function matchesToolQuery(tool: Tool, query: string, locale: Locale = "en"): boolean {
+export function matchesToolQuery(
+  tool: Tool,
+  query: string,
+  locale: Locale = "en"
+): boolean {
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return !query.trim();
   const localized = toolCopy(tool, locale);
@@ -246,12 +252,14 @@ export function matchesToolQuery(tool: Tool, query: string, locale: Locale = "en
       tool.slug,
       ...(tool.highlights ?? []),
       ...tool.keywords,
-      ...(localized === tool ? [] : [
-        localized.name,
-        localized.description,
-        ...categories.map((cat) => toolCategoryLabel(cat, locale)),
-        ...(localized.highlights ?? []),
-      ]),
+      ...(localized === tool
+        ? []
+        : [
+            localized.name,
+            localized.description,
+            ...categories.map((cat) => toolCategoryLabel(cat, locale)),
+            ...(localized.highlights ?? []),
+          ]),
     ].join(" ")
   );
   const words = searchable.split(" ");
@@ -347,9 +355,10 @@ export function searchTools(
     .map((tool, originalIndex) => {
       const localized = toolCopy(tool, locale);
       const canonicalScore = getToolSearchScore(tool, q);
-      const score = localized === tool
-        ? canonicalScore
-        : Math.max(canonicalScore, getToolSearchScore(localized, q));
+      const score =
+        localized === tool
+          ? canonicalScore
+          : Math.max(canonicalScore, getToolSearchScore(localized, q));
       return { tool, score, originalIndex };
     })
     .sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex)

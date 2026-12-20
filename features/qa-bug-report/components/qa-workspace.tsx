@@ -98,7 +98,9 @@ export function QaWorkspace() {
         history.replaceState(null, "", location.pathname + location.search);
         window.removeEventListener("message", receive);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : copyRef.current.errReceiveCapture);
+        setError(
+          cause instanceof Error ? cause.message : copyRef.current.errReceiveCapture
+        );
       }
     };
     window.addEventListener("message", receive);
@@ -396,7 +398,8 @@ export function QaWorkspace() {
               </span>
               <span>
                 <strong>{c.infoEnvironment}</strong>
-                {session.environment.value || c.notProvided} ({session.environment.source})
+                {session.environment.value || c.notProvided} ({session.environment.source}
+                )
               </span>
               <span>
                 <strong>{c.infoBuild}</strong>

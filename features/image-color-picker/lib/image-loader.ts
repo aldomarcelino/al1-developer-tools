@@ -50,10 +50,7 @@ export function formatFileSize(bytes: number): string {
 }
 
 export type ImageLoadErrorCode =
-  | "unsupported_format"
-  | "file_too_large"
-  | "dimensions_too_large"
-  | "corrupted_image";
+  "unsupported_format" | "file_too_large" | "dimensions_too_large" | "corrupted_image";
 
 export class ImageLoadError extends Error {
   code: ImageLoadErrorCode;
@@ -72,10 +69,7 @@ export async function loadImageFile(file: File): Promise<LoadedImageAsset> {
     );
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new ImageLoadError(
-      "file_too_large",
-      "Image exceeds the 50 MB browser limit."
-    );
+    throw new ImageLoadError("file_too_large", "Image exceeds the 50 MB browser limit.");
   }
 
   const objectUrl = URL.createObjectURL(file);

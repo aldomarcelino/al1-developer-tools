@@ -45,7 +45,9 @@ export function extractSlideTextInfo(slideXmlBytes: Uint8Array): {
     hasAnimations = sldChildren.some((c) => getNodeTagName(c) === "p:timing");
 
     const cSld = findElement(sldChildren, "p:cSld");
-    const spTree = cSld ? findElement(getNodeChildren(cSld, "p:cSld"), "p:spTree") : undefined;
+    const spTree = cSld
+      ? findElement(getNodeChildren(cSld, "p:cSld"), "p:spTree")
+      : undefined;
 
     if (spTree) {
       for (const node of getNodeChildren(spTree, "p:spTree")) {
@@ -150,7 +152,11 @@ export function inspectPptxEntries(
       const relId = getAttr(item, "r:id") ?? "";
       const rel = relMap.get(relId);
       if (!rel) continue;
-      const resolved = resolveOoxmlTarget("ppt/presentation.xml", rel.target, rel.targetMode);
+      const resolved = resolveOoxmlTarget(
+        "ppt/presentation.xml",
+        rel.target,
+        rel.targetMode
+      );
       if (resolved && entries.has(resolved)) {
         slideRefs.push({ slideId, relId, partPath: resolved });
       }

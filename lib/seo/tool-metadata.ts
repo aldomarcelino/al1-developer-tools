@@ -1,4 +1,10 @@
 export const toolSeo = {
+  "color-palette": {
+    title: "Color Palette – Build a Website and App Color System",
+    description:
+      "Generate or edit six UI colors, preview them on a website and dashboard, check contrast, and copy CSS variables.",
+    note: "Recommendations are generated locally in your browser.",
+  },
   "habit-tracker": {
     title: "Free Habit Tracker – Daily Check-ins, Streaks & Calendar",
     description:
@@ -86,7 +92,8 @@ export const toolSeo = {
   },
   "background-remover": {
     title: "Remove Image Background Online - Transparent PNG",
-    description: "Remove backgrounds from JPG, PNG, and WebP photos in your browser. Compare the original and result, set a background color, and download a PNG.",
+    description:
+      "Remove backgrounds from JPG, PNG, and WebP photos in your browser. Compare the original and result, set a background color, and download a PNG.",
     note: "The segmentation model loads on first use. Photos are processed on your device. Results depend on how clearly the main subject stands out, especially around hair and fine edges. PNG exports keep the source dimensions and use a single still frame.",
   },
   "image-resizer": {
@@ -434,7 +441,8 @@ export const toolSeo = {
   },
   "exif-viewer-remover": {
     title: "Image Metadata Viewer & Remover",
-    description: "Inspect metadata and Content Credentials in JPEG, PNG, and WebP. Clean selected metadata and verify the export locally.",
+    description:
+      "Inspect metadata and Content Credentials in JPEG, PNG, and WebP. Clean selected metadata and verify the export locally.",
     note: "Inspect JPEG, PNG, and WebP up to 30 MB and 40 megapixels each. Cleanup removes selected metadata blocks without re-encoding the image. Embedded credentials are checked independently. Remote credentials and pixel-level watermarks are outside the inspection.",
   },
   "pdf-compare": {

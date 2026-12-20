@@ -10,9 +10,7 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["screenshotStudio", "settings"]}>
       <ToolStructuredData slug="screenshot-studio" />
-      <ScreenshotStudioWorkspace
-        toolContext={<ToolContext slug="screenshot-studio" />}
-      />
+      <ScreenshotStudioWorkspace toolContext={<ToolContext slug="screenshot-studio" />} />
     </I18nNamespaces>
   );
 }

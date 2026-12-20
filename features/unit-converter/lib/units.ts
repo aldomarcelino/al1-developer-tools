@@ -89,8 +89,7 @@ export function convertUnit(
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(input.trim()))
     throw new UnitConversionError("invalidNumber");
   const value = Number(input);
-  if (!Number.isFinite(value))
-    throw new UnitConversionError("inputOverflow");
+  if (!Number.isFinite(value)) throw new UnitConversionError("inputOverflow");
   if (value === 0 && /[1-9]/.test(input.split(/[eE]/)[0]))
     throw new UnitConversionError("inputUnderflow");
   const from = units[category]?.find((item) => item.value === fromId);
@@ -119,11 +118,9 @@ export function convertUnit(
     if (toId === "K" && result < 0 && result > -1e-10) result = 0;
   } else {
     result = value * (from.factor / to.factor);
-    if (value !== 0 && result === 0)
-      throw new UnitConversionError("resultUnderflow");
+    if (value !== 0 && result === 0) throw new UnitConversionError("resultUnderflow");
   }
-  if (!Number.isFinite(result))
-    throw new UnitConversionError("resultOverflow");
+  if (!Number.isFinite(result)) throw new UnitConversionError("resultOverflow");
   return Object.is(result, -0) ? 0 : result;
 }
 export function formatUnitValue(value: number, locale = "en-US"): string {

@@ -26,7 +26,9 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 6500): Promise<Resp
   });
 }
 
-export async function lookupByDoi(doi: string): Promise<{ items: CslItem[]; provider?: string }> {
+export async function lookupByDoi(
+  doi: string
+): Promise<{ items: CslItem[]; provider?: string }> {
   const cacheKey = `doi:${doi.toLowerCase()}`;
   const cached = MEMORY_CACHE.get(cacheKey);
   if (cached) return { items: cached, provider: cached[0]?._provider };
@@ -60,7 +62,8 @@ export async function lookupByDoi(doi: string): Promise<{ items: CslItem[]; prov
       const attr = json.data?.attributes;
       if (attr) {
         const titles = Array.isArray(attr.titles) ? attr.titles : [];
-        const title = cleanString((titles[0] as Record<string, unknown>)?.title) ?? "Untitled Work";
+        const title =
+          cleanString((titles[0] as Record<string, unknown>)?.title) ?? "Untitled Work";
         const creators = Array.isArray(attr.creators) ? attr.creators : [];
         const author: CslName[] = creators
           .map((c): CslName | null => {
@@ -79,7 +82,9 @@ export async function lookupByDoi(doi: string): Promise<{ items: CslItem[]; prov
           type: "dataset",
           title,
           ...(author.length > 0 ? { author } : {}),
-          ...(cleanString(attr.publisher) ? { publisher: cleanString(attr.publisher) } : {}),
+          ...(cleanString(attr.publisher)
+            ? { publisher: cleanString(attr.publisher) }
+            : {}),
           ...(typeof attr.publicationYear === "number"
             ? { issued: normalizeDateParts(attr.publicationYear) }
             : {}),
@@ -114,7 +119,9 @@ export async function lookupByDoi(doi: string): Promise<{ items: CslItem[]; prov
   return { items: [] };
 }
 
-export async function lookupByIsbn(isbn: string): Promise<{ items: CslItem[]; provider?: string }> {
+export async function lookupByIsbn(
+  isbn: string
+): Promise<{ items: CslItem[]; provider?: string }> {
   const cacheKey = `isbn:${isbn}`;
   const cached = MEMORY_CACHE.get(cacheKey);
   if (cached) return { items: cached, provider: cached[0]?._provider };
@@ -192,7 +199,9 @@ export async function lookupByIsbn(isbn: string): Promise<{ items: CslItem[]; pr
           type: "book",
           title: cleanString(info.title) ?? "Untitled Book",
           ...(author.length > 0 ? { author } : {}),
-          ...(cleanString(info.publisher) ? { publisher: cleanString(info.publisher) } : {}),
+          ...(cleanString(info.publisher)
+            ? { publisher: cleanString(info.publisher) }
+            : {}),
           ...(parseIsoDateToCsl(cleanString(info.publishedDate))
             ? { issued: parseIsoDateToCsl(cleanString(info.publishedDate)) }
             : {}),
@@ -212,7 +221,9 @@ export async function lookupByIsbn(isbn: string): Promise<{ items: CslItem[]; pr
   return { items: [] };
 }
 
-export async function lookupByPmid(pmid: string): Promise<{ items: CslItem[]; provider?: string }> {
+export async function lookupByPmid(
+  pmid: string
+): Promise<{ items: CslItem[]; provider?: string }> {
   try {
     const res = await fetchJsonWithTimeout(
       `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${encodeURIComponent(
@@ -267,7 +278,9 @@ export async function lookupByPmid(pmid: string): Promise<{ items: CslItem[]; pr
   }
 }
 
-export async function searchByTitle(query: string): Promise<{ items: CslItem[]; provider?: string }> {
+export async function searchByTitle(
+  query: string
+): Promise<{ items: CslItem[]; provider?: string }> {
   try {
     const res = await fetchJsonWithTimeout(
       `https://api.openalex.org/works?search=${encodeURIComponent(
@@ -356,7 +369,11 @@ export async function lookupByUrl(url: string): Promise<{
 export async function universalCitationLookup(rawInput: string): Promise<LookupResponse> {
   const detected = detectCitationInput(rawInput);
   if (!detected.normalized) {
-    return { detected, items: [], error: "Enter a URL, DOI, ISBN, PMID, or title to search." };
+    return {
+      detected,
+      items: [],
+      error: "Enter a URL, DOI, ISBN, PMID, or title to search.",
+    };
   }
 
   if (detected.kind === "doi") {
@@ -365,7 +382,9 @@ export async function universalCitationLookup(rawInput: string): Promise<LookupR
       detected,
       items: res.items,
       providerUsed: res.provider,
-      ...(res.items.length === 0 ? { error: `No metadata found for DOI "${detected.normalized}".` } : {}),
+      ...(res.items.length === 0
+        ? { error: `No metadata found for DOI "${detected.normalized}".` }
+        : {}),
     };
   }
 
@@ -375,7 +394,9 @@ export async function universalCitationLookup(rawInput: string): Promise<LookupR
       detected,
       items: res.items,
       providerUsed: res.provider,
-      ...(res.items.length === 0 ? { error: `No book metadata found for ISBN "${detected.normalized}".` } : {}),
+      ...(res.items.length === 0
+        ? { error: `No book metadata found for ISBN "${detected.normalized}".` }
+        : {}),
     };
   }
 
@@ -385,7 +406,9 @@ export async function universalCitationLookup(rawInput: string): Promise<LookupR
       detected,
       items: res.items,
       providerUsed: res.provider,
-      ...(res.items.length === 0 ? { error: `No article found for PMID "${detected.normalized}".` } : {}),
+      ...(res.items.length === 0
+        ? { error: `No article found for PMID "${detected.normalized}".` }
+        : {}),
     };
   }
 
@@ -404,6 +427,8 @@ export async function universalCitationLookup(rawInput: string): Promise<LookupR
     detected,
     items: res.items,
     providerUsed: res.provider,
-    ...(res.items.length === 0 ? { error: `No matching works found for "${detected.normalized}".` } : {}),
+    ...(res.items.length === 0
+      ? { error: `No matching works found for "${detected.normalized}".` }
+      : {}),
   };
 }

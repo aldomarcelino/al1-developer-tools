@@ -23,13 +23,19 @@ export interface PrintFlashcardConfig {
   fontSizePt: number;
 }
 
-export const PAPER_DIMENSIONS_MM: Record<Exclude<PrintPaperPresetId, "custom">, { w: number; h: number; label: string }> = {
+export const PAPER_DIMENSIONS_MM: Record<
+  Exclude<PrintPaperPresetId, "custom">,
+  { w: number; h: number; label: string }
+> = {
   a4: { w: 210, h: 297, label: "A4 (210 × 297 mm)" },
   a5: { w: 148, h: 210, label: "A5 (148 × 210 mm)" },
   letter: { w: 215.9, h: 279.4, label: "US Letter (215.9 × 279.4 mm)" },
 };
 
-export const CARD_DIMENSIONS_MM: Record<Exclude<PrintCardSizeId, "custom">, { w: number; h: number; label: string }> = {
+export const CARD_DIMENSIONS_MM: Record<
+  Exclude<PrintCardSizeId, "custom">,
+  { w: number; h: number; label: string }
+> = {
   "3x5in": { w: 127, h: 76.2, label: "3 × 5 in (Index Card)" },
   "4x6in": { w: 152.4, h: 101.6, label: "4 × 6 in (Large Index)" },
   "5x7cm": { w: 70, h: 50, label: "7 × 5 cm (Compact)" },
@@ -76,10 +82,14 @@ export function computeFlashcardPrintLayout(
   const availH = Math.max(10, effectivePaperH - config.marginMm * 2);
 
   // In same-page mode, each flashcard takes 2x width (front + back side-by-side)
-  const slotW = config.layoutMode === "same-page" ? config.cardWidthMm * 2 : config.cardWidthMm;
+  const slotW =
+    config.layoutMode === "same-page" ? config.cardWidthMm * 2 : config.cardWidthMm;
   const slotH = config.cardHeightMm;
 
-  const columns = Math.max(1, Math.floor((availW + config.gapMm) / (slotW + config.gapMm)));
+  const columns = Math.max(
+    1,
+    Math.floor((availW + config.gapMm) / (slotW + config.gapMm))
+  );
   const rows = Math.max(1, Math.floor((availH + config.gapMm) / (slotH + config.gapMm)));
   const cardsPerPage = columns * rows;
 
@@ -128,17 +138,23 @@ export async function exportPrintableFlashcardsPdf(
   const gapPt = config.gapMm * MM_TO_PT;
 
   const characterSet = new Set(font.getCharacterSet());
-  const isSupported = (text: string) => Array.from(text).every(
-    (character) => characterSet.has(character.codePointAt(0) ?? 0)
-  );
-  const pdfColor = (hex: string) => rgb(
-    parseInt(hex.slice(1, 3), 16) / 255,
-    parseInt(hex.slice(3, 5), 16) / 255,
-    parseInt(hex.slice(5, 7), 16) / 255
-  );
+  const isSupported = (text: string) =>
+    Array.from(text).every((character) =>
+      characterSet.has(character.codePointAt(0) ?? 0)
+    );
+  const pdfColor = (hex: string) =>
+    rgb(
+      parseInt(hex.slice(1, 3), 16) / 255,
+      parseInt(hex.slice(3, 5), 16) / 255,
+      parseInt(hex.slice(5, 7), 16) / 255
+    );
 
   let canvas: HTMLCanvasElement | undefined;
-  const wrapText = (text: string, maxWidth: number, measure: (line: string) => number) => {
+  const wrapText = (
+    text: string,
+    maxWidth: number,
+    measure: (line: string) => number
+  ) => {
     const lines: string[] = [];
     let line = "";
     for (const word of text.split(" ")) {
@@ -185,7 +201,11 @@ export async function exportPrintableFlashcardsPdf(
       config.showDeckTitle ? deck.title : "",
       config.showCardNumbers ? `#${cardNumber}` : "",
       labels[side],
-    ].filter(Boolean).join(" · ").replace(/\s+/g, " ").trim();
+    ]
+      .filter(Boolean)
+      .join(" · ")
+      .replace(/\s+/g, " ")
+      .trim();
     const body = text.replace(/\s+/g, " ").trim();
     const fontSize = config.fontSizePt;
     const lineHeight = fontSize + 3;
@@ -210,15 +230,23 @@ export async function exportPrintableFlashcardsPdf(
       ctx.fillStyle = BRAND_COLORS.ink;
       ctx.textAlign = "center";
       ctx.font = `${side === "front" ? "bold " : ""}${fontSize}px sans-serif`;
-      const lines = wrapText(body, contentWidth, (line) => ctx.measureText(line).width).slice(0, maxLines);
+      const lines = wrapText(
+        body,
+        contentWidth,
+        (line) => ctx.measureText(line).width
+      ).slice(0, maxLines);
       const firstBaseline = (height - (lines.length - 1) * lineHeight) / 2 + fontSize / 3;
-      lines.forEach((line, i) => ctx.fillText(line, width / 2, firstBaseline + lineHeight * i));
+      lines.forEach((line, i) =>
+        ctx.fillText(line, width / 2, firstBaseline + lineHeight * i)
+      );
       const image = await doc.embedPng(canvas.toDataURL("image/png"));
       page.drawImage(image, { x: xPt + 1, y: yBottomPt + 1, width, height });
       return;
     }
 
-    const header = wrapText(headerText, contentWidth, (line) => font.widthOfTextAtSize(line, 7.5))[0];
+    const header = wrapText(headerText, contentWidth, (line) =>
+      font.widthOfTextAtSize(line, 7.5)
+    )[0];
     if (header) {
       page.drawText(header, {
         x: xPt + 10,
@@ -232,7 +260,8 @@ export async function exportPrintableFlashcardsPdf(
     const bodyFont = side === "front" ? bold : font;
     const measure = (line: string) => bodyFont.widthOfTextAtSize(line, fontSize);
     const lines = wrapText(body, contentWidth, measure).slice(0, maxLines);
-    let baseline = yBottomPt + (cardHPt + (lines.length - 1) * lineHeight) / 2 - fontSize / 3;
+    let baseline =
+      yBottomPt + (cardHPt + (lines.length - 1) * lineHeight) / 2 - fontSize / 3;
     for (const line of lines) {
       page.drawText(line, {
         x: xPt + (cardWPt - measure(line)) / 2,
@@ -246,11 +275,9 @@ export async function exportPrintableFlashcardsPdf(
   };
 
   const totalGridW =
-    metrics.columns *
-      (config.layoutMode === "same-page" ? cardWPt * 2 : cardWPt) +
+    metrics.columns * (config.layoutMode === "same-page" ? cardWPt * 2 : cardWPt) +
     Math.max(0, metrics.columns - 1) * gapPt;
-  const totalGridH =
-    metrics.rows * cardHPt + Math.max(0, metrics.rows - 1) * gapPt;
+  const totalGridH = metrics.rows * cardHPt + Math.max(0, metrics.rows - 1) * gapPt;
   const startX = (pageWPt - totalGridW) / 2;
   const startTopY = pageHPt - (pageHPt - totalGridH) / 2;
 
@@ -264,8 +291,10 @@ export async function exportPrintableFlashcardsPdf(
         const row = Math.floor(idx / metrics.columns);
         const x = startX + col * (cardWPt * 2 + gapPt);
         const yBottom = startTopY - (row + 1) * cardHPt - row * gapPt;
-        const frontText = card.type === "cloze" ? renderClozePrompt(card.front) : card.front;
-        const backText = card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
+        const frontText =
+          card.type === "cloze" ? renderClozePrompt(card.front) : card.front;
+        const backText =
+          card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
         await drawCardBox(page, x, yBottom, frontText, "front", offset + idx + 1);
         await drawCardBox(page, x + cardWPt, yBottom, backText, "back", offset + idx + 1);
       }
@@ -278,7 +307,8 @@ export async function exportPrintableFlashcardsPdf(
         const row = Math.floor(idx / metrics.columns);
         const fx = startX + col * (cardWPt + gapPt);
         const fyBottom = startTopY - (row + 1) * cardHPt - row * gapPt;
-        const frontText = card.type === "cloze" ? renderClozePrompt(card.front) : card.front;
+        const frontText =
+          card.type === "cloze" ? renderClozePrompt(card.front) : card.front;
         await drawCardBox(frontPage, fx, fyBottom, frontText, "front", offset + idx + 1);
 
         // Duplex alignment: long-edge mirrors columns; short-edge mirrors rows
@@ -288,7 +318,8 @@ export async function exportPrintableFlashcardsPdf(
           config.layoutMode === "duplex-short-edge" ? metrics.rows - 1 - row : row;
         const bx = startX + backCol * (cardWPt + gapPt);
         const byBottom = startTopY - (backRow + 1) * cardHPt - backRow * gapPt;
-        const backText = card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
+        const backText =
+          card.type === "cloze" ? renderClozeAnswer(card.back || card.front) : card.back;
         await drawCardBox(backPage, bx, byBottom, backText, "back", offset + idx + 1);
       }
     }

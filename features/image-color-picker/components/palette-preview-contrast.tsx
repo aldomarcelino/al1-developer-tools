@@ -42,7 +42,8 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
   }));
 
   const safeColor = (idx: number) => {
-    if (swatches.length === 0) return { hex: BRAND_COLORS.ink, rgb: { r: 25, g: 26, b: 21, a: 1 } };
+    if (swatches.length === 0)
+      return { hex: BRAND_COLORS.ink, rgb: { r: 25, g: 26, b: 21, a: 1 } };
     const item = swatches[idx % swatches.length];
     return item;
   };
@@ -70,7 +71,15 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
             alignContent: "center",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "16px",
+              flexWrap: "wrap",
+            }}
+          >
             <div style={{ display: "grid", gap: "8px", maxWidth: "240px" }}>
               <span
                 style={{
@@ -94,8 +103,22 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <div style={{ width: "54px", height: "54px", borderRadius: "14px", backgroundColor: primary.hex }} />
-              <div style={{ width: "54px", height: "54px", borderRadius: "999px", backgroundColor: secondary.hex }} />
+              <div
+                style={{
+                  width: "54px",
+                  height: "54px",
+                  borderRadius: "14px",
+                  backgroundColor: primary.hex,
+                }}
+              />
+              <div
+                style={{
+                  width: "54px",
+                  height: "54px",
+                  borderRadius: "999px",
+                  backgroundColor: secondary.hex,
+                }}
+              />
               <div
                 style={{
                   width: "44px",
@@ -119,16 +142,45 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
           className={local.previewStage}
           style={{ backgroundColor: bg.hex, color: fg.hex }}
         >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <strong style={{ fontSize: "14px" }}>{copy.previewUiBrand}</strong>
             <div style={{ display: "flex", gap: "6px" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: primary.hex }} />
-              <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: secondary.hex }} />
-              <span style={{ width: "8px", height: "8px", borderRadius: "999px", backgroundColor: accent.hex }} />
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "999px",
+                  backgroundColor: primary.hex,
+                }}
+              />
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "999px",
+                  backgroundColor: secondary.hex,
+                }}
+              />
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "999px",
+                  backgroundColor: accent.hex,
+                }}
+              />
             </div>
           </div>
           <div style={{ display: "grid", gap: "6px" }}>
-            <div style={{ fontSize: "18px", fontWeight: 800 }}>{copy.previewHeadline}</div>
+            <div style={{ fontSize: "18px", fontWeight: 800 }}>
+              {copy.previewHeadline}
+            </div>
             <div style={{ fontSize: "13px", opacity: 0.82 }}>{copy.previewSubhead}</div>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -167,13 +219,22 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
           className={local.previewStage}
           style={{ backgroundColor: bg.hex, color: fg.hex }}
         >
-          <div style={{ fontSize: "26px", fontWeight: 800, letterSpacing: "-0.6px", lineHeight: 1.15 }}>
+          <div
+            style={{
+              fontSize: "26px",
+              fontWeight: 800,
+              letterSpacing: "-0.6px",
+              lineHeight: 1.15,
+            }}
+          >
             Aa Bb Cc 123
           </div>
           <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.55 }}>
             {copy.previewTypographySample}
           </p>
-          <div style={{ display: "flex", gap: "12px", fontSize: "12px", fontWeight: 700 }}>
+          <div
+            style={{ display: "flex", gap: "12px", fontSize: "12px", fontWeight: 700 }}
+          >
             <span style={{ color: primary.hex }}>{primary.hex}</span>
             <span style={{ color: secondary.hex }}>{secondary.hex}</span>
             <span style={{ color: accent.hex }}>{accent.hex}</span>
@@ -182,7 +243,10 @@ export function PalettePreviewContrast({ swatches }: PalettePreviewContrastProps
       );
     }
 
-    const stops = swatches.length >= 2 ? swatches.map((s) => s.hex).join(", ") : `${bg.hex}, ${primary.hex}`;
+    const stops =
+      swatches.length >= 2
+        ? swatches.map((s) => s.hex).join(", ")
+        : `${bg.hex}, ${primary.hex}`;
     return (
       <div
         className={local.previewStage}

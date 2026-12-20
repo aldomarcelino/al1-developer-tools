@@ -82,7 +82,14 @@ export function autoLayoutTables(
 export function computeSchemaBounds(
   tables: TableNode[],
   mode: DisplayMode
-): { minX: number; minY: number; maxX: number; maxY: number; width: number; height: number } {
+): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+} {
   if (tables.length === 0) {
     return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
   }

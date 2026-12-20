@@ -31,8 +31,10 @@ export function GlobalTimerIndicator() {
   } = useTimeTools();
   const [dismissed, setDismissed] = useState(false);
 
-  const pomoRunning = state.pomodoro.status === "running" && pathname !== "/tools/pomodoro";
-  const swRunning = state.stopwatch.status === "running" && pathname !== "/tools/stopwatch";
+  const pomoRunning =
+    state.pomodoro.status === "running" && pathname !== "/tools/pomodoro";
+  const swRunning =
+    state.stopwatch.status === "running" && pathname !== "/tools/stopwatch";
   const cdRunning = state.countdown.status === "running" && pathname !== "/tools/timer";
 
   const activeKind = pomoRunning

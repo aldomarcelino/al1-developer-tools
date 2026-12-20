@@ -1,6 +1,11 @@
 "use client";
 
-import { useToolFile, useStagedToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
+import {
+  useToolFile,
+  useStagedToolFile,
+  stageToolFile,
+  type StagedToolFile,
+} from "@/hooks/use-tool-file";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -414,7 +419,9 @@ export function SubmissionWorkspace() {
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
       {viewStage === "start" && incomingName && (
-        <p role="status">{incomingName} · {dict.common.chooseFileDestination}</p>
+        <p role="status">
+          {incomingName} · {dict.common.chooseFileDestination}
+        </p>
       )}
       {viewStage === "start" ? (
         <StarterLanding

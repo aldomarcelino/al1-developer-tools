@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -238,6 +239,14 @@ export function JobSeekersToolkitPage({
           <h2 id="application-stages-title" className={styles.sectionTitle}>
             {c.journeyTitle}
           </h2>
+          <Image
+            className={styles.mascot}
+            src="/mascot/ramu-jobseeker.webp"
+            alt=""
+            width={768}
+            height={737}
+            unoptimized
+          />
           <nav className={styles.stageNavigation} aria-label={c.stagesLabel}>
             {c.stages.map((stage, index) => (
               <a key={stage.step} href={`#application-stage-${index + 1}`}>

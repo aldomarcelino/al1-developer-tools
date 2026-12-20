@@ -29,7 +29,8 @@ export function ToolHeader({
   showBreadcrumbs = false,
 }: ToolHeaderProps) {
   const { locale, t } = useI18n();
-  const tool = locale === "id" && toolSlug ? tools.find(({ slug }) => slug === toolSlug) : undefined;
+  const tool =
+    locale === "id" && toolSlug ? tools.find(({ slug }) => slug === toolSlug) : undefined;
   const heading = tool ? toolCopy(tool, locale).name : title;
   // Ensure the current tool title is the last breadcrumb if not already provided
   const items = breadcrumbs ? [...breadcrumbs] : [{ label: t.nav.allTools, href: "/" }];

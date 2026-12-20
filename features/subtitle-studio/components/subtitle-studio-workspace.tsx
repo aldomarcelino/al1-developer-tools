@@ -63,7 +63,10 @@ export function SubtitleStudioWorkspace() {
   const [project, setProject] = useState<SubtitleProject>(() =>
     createBlankProject(`proj-${Date.now()}`, "Untitled Subtitles")
   );
-  const [history, setHistory] = useState<{ past: SubtitleProject[]; future: SubtitleProject[] }>({
+  const [history, setHistory] = useState<{
+    past: SubtitleProject[];
+    future: SubtitleProject[];
+  }>({
     past: [],
     future: [],
   });
@@ -80,7 +83,9 @@ export function SubtitleStudioWorkspace() {
   const [showExport, setShowExport] = useState(false);
   const [showSavedDrawer, setShowSavedDrawer] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
-  const [mobileView, setMobileView] = useState<"all" | "preview" | "subtitles" | "timeline">("all");
+  const [mobileView, setMobileView] = useState<
+    "all" | "preview" | "subtitles" | "timeline"
+  >("all");
 
   useEffect(() => {
     setSavedProjects(loadSavedProjects());
@@ -121,8 +126,11 @@ export function SubtitleStudioWorkspace() {
 
   const loadMediaFile = useCallback(
     async (file: File) => {
-      const isAudio = file.type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name);
-      const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name);
+      const isAudio =
+        file.type.startsWith("audio/") ||
+        /\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name);
+      const isVideo =
+        file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name);
       if (!isAudio && !isVideo) {
         showSnackbar(copy.unsupportedMediaMsg, "error");
         return;
@@ -160,7 +168,8 @@ export function SubtitleStudioWorkspace() {
         setHasStarted(true);
         updateProject((p) => ({
           ...p,
-          name: p.name === "Untitled Subtitles" ? file.name.replace(/\.[^.]+$/, "") : p.name,
+          name:
+            p.name === "Untitled Subtitles" ? file.name.replace(/\.[^.]+$/, "") : p.name,
           mediaMeta: meta,
         }));
         trackToolUsed("subtitle-studio");
@@ -170,7 +179,10 @@ export function SubtitleStudioWorkspace() {
         setWaveformWarning(wf.warning);
       } catch (err) {
         URL.revokeObjectURL(url);
-        showSnackbar(err instanceof Error ? err.message : copy.corruptedMediaMsg, "error");
+        showSnackbar(
+          err instanceof Error ? err.message : copy.corruptedMediaMsg,
+          "error"
+        );
       }
     },
     [copy.corruptedMediaMsg, copy.unsupportedMediaMsg, showSnackbar, updateProject]
@@ -228,7 +240,10 @@ export function SubtitleStudioWorkspace() {
     const next = [project, ...savedProjects.filter((p) => p.id !== project.id)];
     setSavedProjects(next);
     const ok = persistProjects(next);
-    showSnackbar(ok ? copy.savedProjectMsg : copy.storageErrorMsg, ok ? "success" : "error");
+    showSnackbar(
+      ok ? copy.savedProjectMsg : copy.storageErrorMsg,
+      ok ? "success" : "error"
+    );
   };
 
   // Global keyboard shortcuts (suppressed inside inputs/textareas)
@@ -243,13 +258,19 @@ export function SubtitleStudioWorkspace() {
         if (e.shiftKey) {
           const next = history.future[0];
           if (next) {
-            setHistory((h) => ({ past: [...h.past, project], future: h.future.slice(1) }));
+            setHistory((h) => ({
+              past: [...h.past, project],
+              future: h.future.slice(1),
+            }));
             setProject(next);
           }
         } else {
           const prev = history.past[history.past.length - 1];
           if (prev) {
-            setHistory((h) => ({ past: h.past.slice(0, -1), future: [project, ...h.future] }));
+            setHistory((h) => ({
+              past: h.past.slice(0, -1),
+              future: [project, ...h.future],
+            }));
             setProject(prev);
           }
         }
@@ -292,7 +313,10 @@ export function SubtitleStudioWorkspace() {
           ...p,
           tracks: p.tracks.map((tr) =>
             tr.id === p.activeTrackId
-              ? { ...tr, cues: [...tr.cues, newCue].sort((a, b) => a.startMs - b.startMs) }
+              ? {
+                  ...tr,
+                  cues: [...tr.cues, newCue].sort((a, b) => a.startMs - b.startMs),
+                }
               : tr
           ),
         }));
@@ -338,7 +362,12 @@ export function SubtitleStudioWorkspace() {
           ...p,
           tracks: p.tracks.map((tr) =>
             tr.id === p.activeTrackId
-              ? { ...tr, cues: tr.cues.flatMap((c) => (c.id === selectedCue.id ? [first, second] : [c])) }
+              ? {
+                  ...tr,
+                  cues: tr.cues.flatMap((c) =>
+                    c.id === selectedCue.id ? [first, second] : [c]
+                  ),
+                }
               : tr
           ),
         }));
@@ -361,7 +390,10 @@ export function SubtitleStudioWorkspace() {
   }
 
   useToolFile("subtitle-studio", (file, mode) => {
-    if (mode === "backup") { setIncomingBackup(file); return; }
+    if (mode === "backup") {
+      setIncomingBackup(file);
+      return;
+    }
     if (mode === "subtitles") void loadSubtitleFile(file);
     else void loadMediaFile(file);
   });
@@ -381,7 +413,11 @@ export function SubtitleStudioWorkspace() {
         }
       }}
     >
-      <ConfirmFileRestore file={incomingBackup} onClose={() => setIncomingBackup(undefined)} onRestore={(file) => void importBackup(file)} />
+      <ConfirmFileRestore
+        file={incomingBackup}
+        onClose={() => setIncomingBackup(undefined)}
+        onRestore={(file) => void importBackup(file)}
+      />
       <ToolHeader
         toolSlug="subtitle-studio"
         title={copy.title}
@@ -440,15 +476,27 @@ export function SubtitleStudioWorkspace() {
           <p className={local.emptyDesc}>{copy.emptyDescription}</p>
 
           <div className={local.emptyActions}>
-            <ActionButton type="button" variant="primary" onClick={() => videoInputRef.current?.click()}>
+            <ActionButton
+              type="button"
+              variant="primary"
+              onClick={() => videoInputRef.current?.click()}
+            >
               <Video size={16} />
               {copy.btnUploadVideo}
             </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={() => audioInputRef.current?.click()}>
+            <ActionButton
+              type="button"
+              variant="secondary"
+              onClick={() => audioInputRef.current?.click()}
+            >
               <Music size={16} />
               {copy.btnUploadAudio}
             </ActionButton>
-            <ActionButton type="button" variant="secondary" onClick={() => subInputRef.current?.click()}>
+            <ActionButton
+              type="button"
+              variant="secondary"
+              onClick={() => subInputRef.current?.click()}
+            >
               <FileText size={16} />
               {copy.btnImportSubtitles}
             </ActionButton>
@@ -456,7 +504,9 @@ export function SubtitleStudioWorkspace() {
               type="button"
               variant="secondary"
               onClick={() => {
-                setProject(createBlankProject(`proj-${Date.now()}`, "Untitled Subtitles"));
+                setProject(
+                  createBlankProject(`proj-${Date.now()}`, "Untitled Subtitles")
+                );
                 setHasStarted(true);
               }}
             >
@@ -470,12 +520,28 @@ export function SubtitleStudioWorkspace() {
           </div>
 
           {savedProjects.length > 0 && (
-            <div style={{ display: "grid", gap: "8px", width: "100%", maxWidth: "520px", marginTop: "8px" }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "8px",
+                width: "100%",
+                maxWidth: "520px",
+                marginTop: "8px",
+              }}
+            >
               <strong style={{ fontSize: "13px" }}>{copy.savedProjectsTitle}</strong>
               {savedProjects.slice(0, 4).map((p) => (
                 <div
                   key={p.id}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "8px 12px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--border)",
+                    background: "var(--surface-inset)",
+                  }}
                 >
                   <span style={{ fontSize: "13px", fontWeight: 600 }}>{p.name}</span>
                   <button
@@ -503,15 +569,25 @@ export function SubtitleStudioWorkspace() {
                 className={local.input}
                 style={{ width: "200px" }}
                 value={project.name}
-                onChange={(e) => updateProject((p) => ({ ...p, name: e.target.value }), false)}
+                onChange={(e) =>
+                  updateProject((p) => ({ ...p, name: e.target.value }), false)
+                }
                 aria-label={copy.projectNameLabel}
                 standalone
               />
-              <button type="button" className={local.btnSmall} onClick={() => videoInputRef.current?.click()}>
+              <button
+                type="button"
+                className={local.btnSmall}
+                onClick={() => videoInputRef.current?.click()}
+              >
                 <Upload size={13} />
                 {copy.importMediaBtn}
               </button>
-              <button type="button" className={local.btnSmall} onClick={() => subInputRef.current?.click()}>
+              <button
+                type="button"
+                className={local.btnSmall}
+                onClick={() => subInputRef.current?.click()}
+              >
                 <FileText size={13} />
                 {copy.importSubBtn}
               </button>
@@ -522,7 +598,10 @@ export function SubtitleStudioWorkspace() {
                 onClick={() => {
                   const prev = history.past[history.past.length - 1];
                   if (!prev) return;
-                  setHistory((h) => ({ past: h.past.slice(0, -1), future: [project, ...h.future] }));
+                  setHistory((h) => ({
+                    past: h.past.slice(0, -1),
+                    future: [project, ...h.future],
+                  }));
                   setProject(prev);
                 }}
                 aria-label={copy.undoBtn}
@@ -536,7 +615,10 @@ export function SubtitleStudioWorkspace() {
                 onClick={() => {
                   const next = history.future[0];
                   if (!next) return;
-                  setHistory((h) => ({ past: [...h.past, project], future: h.future.slice(1) }));
+                  setHistory((h) => ({
+                    past: [...h.past, project],
+                    future: h.future.slice(1),
+                  }));
                   setProject(next);
                 }}
                 aria-label={copy.redoBtn}
@@ -546,7 +628,11 @@ export function SubtitleStudioWorkspace() {
             </div>
 
             <div className={local.row}>
-              <button type="button" className={local.btnSmall} onClick={handleSaveProject}>
+              <button
+                type="button"
+                className={local.btnSmall}
+                onClick={handleSaveProject}
+              >
                 <Save size={13} />
                 {copy.saveBtn}
               </button>
@@ -566,7 +652,11 @@ export function SubtitleStudioWorkspace() {
               >
                 <Keyboard size={14} />
               </button>
-              <ActionButton type="button" variant="primary" onClick={() => setShowExport(true)}>
+              <ActionButton
+                type="button"
+                variant="primary"
+                onClick={() => setShowExport(true)}
+              >
                 <Download size={14} />
                 {copy.exportBtn}
               </ActionButton>
@@ -575,7 +665,10 @@ export function SubtitleStudioWorkspace() {
 
           {/* Media Metadata Info Strip */}
           {project.mediaMeta && (
-            <div className={local.row} style={{ fontSize: "12px", color: "var(--muted)", padding: "0 4px" }}>
+            <div
+              className={local.row}
+              style={{ fontSize: "12px", color: "var(--muted)", padding: "0 4px" }}
+            >
               <strong>{project.mediaMeta.fileName}</strong>
               <span>• {formatBytes(project.mediaMeta.fileSize)}</span>
               <span>• {(project.mediaMeta.durationMs / 1000).toFixed(1)}s</span>
@@ -620,7 +713,11 @@ export function SubtitleStudioWorkspace() {
                       if (file) void importBackup(file);
                     }}
                   />
-                  <button type="button" className={local.btnSmall} onClick={() => importBackupRef.current?.click()}>
+                  <button
+                    type="button"
+                    className={local.btnSmall}
+                    onClick={() => importBackupRef.current?.click()}
+                  >
                     <Upload size={13} />
                     {copy.importBackupBtn}
                   </button>
@@ -641,7 +738,15 @@ export function SubtitleStudioWorkspace() {
               {savedProjects.map((p) => (
                 <div
                   key={p.id}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--surface-inset)" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "8px 12px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--border)",
+                    background: "var(--surface-inset)",
+                  }}
                 >
                   <span style={{ fontSize: "13px", fontWeight: 600 }}>
                     {p.name} ({p.tracks[0]?.cues.length ?? 0} cues)
@@ -679,18 +784,36 @@ export function SubtitleStudioWorkspace() {
             <section className={local.panel}>
               <div className={local.row} style={{ justifyContent: "space-between" }}>
                 <strong style={{ fontSize: "14px" }}>{copy.shortcutsTitle}</strong>
-                <button type="button" className={local.btnSmall} onClick={() => setShowShortcuts(false)}>
+                <button
+                  type="button"
+                  className={local.btnSmall}
+                  onClick={() => setShowShortcuts(false)}
+                >
                   <X size={14} />
                 </button>
               </div>
               <div className={local.row} style={{ fontSize: "12px", gap: "14px" }}>
-                <span><strong>Space</strong>: Play/Pause</span>
-                <span><strong>← / →</strong>: ±1s Seek</span>
-                <span><strong>N</strong>: {copy.addCueBtn}</span>
-                <span><strong>I / O</strong>: Set In / Out</span>
-                <span><strong>S</strong>: {copy.splitBtn}</span>
-                <span><kbd>{modifier}+Z</kbd> {copy.undoBtn}</span>
-                <span><kbd>{modifier}+S</kbd> {copy.saveBtn}</span>
+                <span>
+                  <strong>Space</strong>: Play/Pause
+                </span>
+                <span>
+                  <strong>← / →</strong>: ±1s Seek
+                </span>
+                <span>
+                  <strong>N</strong>: {copy.addCueBtn}
+                </span>
+                <span>
+                  <strong>I / O</strong>: Set In / Out
+                </span>
+                <span>
+                  <strong>S</strong>: {copy.splitBtn}
+                </span>
+                <span>
+                  <kbd>{modifier}+Z</kbd> {copy.undoBtn}
+                </span>
+                <span>
+                  <kbd>{modifier}+S</kbd> {copy.saveBtn}
+                </span>
               </div>
             </section>
           )}

@@ -289,9 +289,7 @@ export function CaptureSummary({
       </div>
       <div className={styles.privacyLine}>
         <ShieldCheck size={15} />
-        <span>
-          {c.privacyLine.replace("{count}", String(session.redactions.length))}
-        </span>
+        <span>{c.privacyLine.replace("{count}", String(session.redactions.length))}</span>
       </div>
       {session.markers.some((m) => m.source !== "navigation") && (
         <Accordion

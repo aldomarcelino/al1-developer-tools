@@ -240,7 +240,9 @@
   border: 2px solid var(--border);
   cursor: pointer;
   position: relative;
-  transition: transform 0.12s, border-color 0.12s;
+  transition:
+    transform 0.12s,
+    border-color 0.12s;
   display: grid;
   place-items: center;
   padding: 0;
@@ -252,7 +254,9 @@
 
 .swatchActive {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
 }
 
 .colorPickerWrap {
@@ -324,7 +328,8 @@
 }
 
 .transparentBg {
-  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--surface) 0% 50%) 50% / 16px 16px !important;
+  background: repeating-conic-gradient(var(--surface-inset) 0% 25%, var(--surface) 0% 50%)
+    50% / 16px 16px !important;
 }
 
 .qrImage {

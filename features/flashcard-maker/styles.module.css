@@ -291,7 +291,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .deckCard[data-selected="true"] {
@@ -494,7 +496,9 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  transition: transform 0.1s ease, background-color 0.15s ease;
+  transition:
+    transform 0.1s ease,
+    background-color 0.15s ease;
 }
 
 .ratingBtn:hover {

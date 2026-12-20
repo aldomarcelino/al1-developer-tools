@@ -153,10 +153,16 @@ export function usePdfCompare() {
       const normB = new Map<number, string>();
 
       for (const p of filteredA) {
-        normA.set(p.pageNumber, normalizePageText(p.lines, currentSettings.text, repeatedA));
+        normA.set(
+          p.pageNumber,
+          normalizePageText(p.lines, currentSettings.text, repeatedA)
+        );
       }
       for (const p of filteredB) {
-        normB.set(p.pageNumber, normalizePageText(p.lines, currentSettings.text, repeatedB));
+        normB.set(
+          p.pageNumber,
+          normalizePageText(p.lines, currentSettings.text, repeatedB)
+        );
       }
 
       const matched = matchDocumentPages(
@@ -297,7 +303,10 @@ export function usePdfCompare() {
       const matchedPairs = nextPairs.filter(
         (p) => p.originalPage !== null && p.revisedPage !== null
       );
-      const scale = Math.min(1.0, getScaleForQuality(currentSettings.visual.renderQuality));
+      const scale = Math.min(
+        1.0,
+        getScaleForQuality(currentSettings.visual.renderQuality)
+      );
       let simSum = 0;
       let evalCount = 0;
 
@@ -380,7 +389,10 @@ export function usePdfCompare() {
         matchedPages: matchedPairs.length,
         changedMatchedPages,
         totalTextChanges: nextChanges.filter(
-          (c) => c.category === "added" || c.category === "removed" || c.category === "modified"
+          (c) =>
+            c.category === "added" ||
+            c.category === "removed" ||
+            c.category === "modified"
         ).length,
         addedPages,
         removedPages,
@@ -439,12 +451,7 @@ export function usePdfCompare() {
         pagesARef.current = listA;
         pagesBRef.current = listB;
 
-        await buildComparisonFromExtracted(
-          runId,
-          activeSettings,
-          docMetaA,
-          docMetaB
-        );
+        await buildComparisonFromExtracted(runId, activeSettings, docMetaA, docMetaB);
       } catch (err) {
         if (runIdRef.current !== runId) return;
         setError(err instanceof Error ? err.message : "Comparison failed.");
