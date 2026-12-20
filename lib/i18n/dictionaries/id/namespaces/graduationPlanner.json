@@ -226,15 +226,15 @@
     },
     "topic": {
       "title": "Cari topik penelitian",
-      "description": "Susun daftar pertanyaan yang bisa diteliti dengan waktu, data, dan dukungan yang tersedia."
+      "description": "Untuk judul awal, pilih satu masalah dan siapa yang mengalaminya. Contohnya, “Kesulitan Mahasiswa Baru saat Mengisi KRS lewat Ponsel”."
     },
     "literature": {
       "title": "Tinjau literatur",
-      "description": "Kumpulkan sumber terkait dan cari celah penelitian yang bisa kamu isi."
+      "description": "Cari dua kata kunci dari judulmu di Google Scholar. Bandingkan tiga artikel dan catat pertanyaan yang belum terjawab."
     },
     "supervisor": {
       "title": "Diskusi dengan pembimbing",
-      "description": "Diskusikan topik dan ruang lingkup dengan calon pembimbing."
+      "description": "Bawa dua pilihan judul dan sumber data untuk masing-masing. Tanyakan mana yang paling realistis selesai tepat waktu."
     },
     "registration": {
       "title": "Pendaftaran skripsi",
@@ -246,7 +246,7 @@
     },
     "proposal": {
       "title": "Susun proposal",
-      "description": "Tentukan pertanyaan, metode, dan jadwal penelitian."
+      "description": "Untuk setiap pertanyaan penelitian, tulis data yang dibutuhkan, cara mendapatkannya, dan cara menganalisisnya."
     },
     "seminar": {
       "title": "Seminar proposal",

@@ -14,6 +14,7 @@
   margin-top: 10px;
 }
 :global(.maker-intro > div):where(.scope, .scope *) {
+  container-type: inline-size;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -47,7 +48,8 @@
     );
   }
 }
-:global(.maker-intro > div > p):where(.scope, .scope *) {
+:global(.maker-intro > div > p):where(.scope, .scope *),
+.description p {
   max-width: 56ch;
   margin-top: 12px;
   color: var(--muted);
@@ -60,6 +62,40 @@
   color: var(--text);
   font-size: 17px;
   font-weight: 750;
+}
+.description {
+  position: relative;
+}
+.mascot {
+  position: absolute;
+  right: -3%;
+  width: 30%;
+  height: 148%;
+  top: -24%;
+  object-fit: contain;
+}
+.description p {
+  width: 72%;
+}
+@container (width < 600px) {
+  .description p {
+    width: auto;
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+  .description p:last-child {
+    position: relative;
+    padding-right: 28%;
+  }
+  .mascot {
+    right: -5%;
+    width: 32%;
+    top: -15%;
+    height: 140%;
+  }
+  .description + :global(.maker-links) {
+    margin-top: 12px;
+  }
 }
 :global(.maker-links):where(.scope, .scope *) {
   display: flex;

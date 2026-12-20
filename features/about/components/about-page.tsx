@@ -2,6 +2,7 @@
 
 import styles from "../styles.module.css";
 import { useI18n } from "@/lib/i18n/context";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -38,11 +39,20 @@ export function AboutPage() {
             {t.about.titlePrefix} <span>Ramupod</span>
           </h1>
           <p className="maker-lead">{t.about.lead}</p>
-          <p>{t.about.p1}</p>
-          <p>
-            {t.about.p2Prefix} {creator.fullName}
-            {t.about.p2Suffix}
-          </p>
+          <div className={styles.description}>
+            <p>{t.about.p1}</p>
+            <p>
+              <Image
+                className={styles.mascot}
+                src="/mascot/ramu-developer-v2.webp"
+                alt=""
+                width={144}
+                height={192}
+              />
+              {t.about.p2Prefix} {creator.fullName}
+              {t.about.p2Suffix}
+            </p>
+          </div>
           <div className="maker-links">
             <a href={creator.portfolio} target="_blank" rel="noopener noreferrer">
               <Globe size={17} /> {t.about.viewPortfolio}

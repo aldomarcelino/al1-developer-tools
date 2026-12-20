@@ -226,15 +226,15 @@
     },
     "topic": {
       "title": "Explore research topics",
-      "description": "Shortlist questions you can answer with the time, data, and support you have."
+      "description": "For a working title, name one problem and who experiences it. For example, “Challenges First-Year Students Face When Registering for Courses on a Phone”."
     },
     "literature": {
       "title": "Review literature",
-      "description": "Collect relevant sources and identify the gap your research could address."
+      "description": "Search Google Scholar for two keywords from your title. Compare three papers and note a question they leave unanswered."
     },
     "supervisor": {
       "title": "Discuss with a supervisor",
-      "description": "Discuss your topic and scope with a potential supervisor."
+      "description": "Bring two possible titles and a data source for each. Ask which project you can realistically finish on time."
     },
     "registration": {
       "title": "Thesis registration",
@@ -246,7 +246,7 @@
     },
     "proposal": {
       "title": "Prepare proposal",
-      "description": "Define your question, methodology, and research schedule."
+      "description": "For each research question, list the data you need, how you’ll obtain it and how you’ll analyze it."
     },
     "seminar": {
       "title": "Proposal seminar",
