@@ -104,7 +104,7 @@
   margin-top: 24px;
 }
 :global(.maker-links a):where(.scope, .scope *),
-:global(.maker-contact > .text-button):where(.scope, .scope *) {
+.contactButton {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -116,23 +116,24 @@
   color: var(--text);
   font-size: 12.5px;
   font-weight: 700;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease,
-    transform 140ms ease;
 }
-:global(.maker-links a:first-child):where(.scope, .scope *) {
+:global(.maker-links) .primaryLink {
   border-color: var(--ink);
   background: var(--palette-lime);
   color: var(--ink);
 }
-:global(.maker-links a:hover):where(.scope, .scope *),
-:global(.maker-contact > .text-button:hover):where(.scope, .scope *) {
-  border-color: var(--ink);
-  background: var(--palette-orange);
-  color: var(--ink);
-  transform: translateY(-1px);
+:global(.maker-links) .supportLink {
+  border-color: color-mix(in srgb, var(--outline) 65%, var(--palette-green));
+  background: color-mix(in srgb, var(--surface) 90%, var(--palette-green));
+}
+.privacyLink {
+  align-self: flex-start;
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 :global(.maker-principles):where(.scope, .scope *) {
   display: grid;
@@ -254,9 +255,6 @@
   font-size: 10px;
   transition: background 0.2s;
 }
-:global(.ticket-flip:hover):where(.scope, .scope *) {
-  background: var(--palette-lime);
-}
 :global(.ticket-body):where(.scope, .scope *) {
   display: grid;
   flex: 1;
@@ -352,21 +350,10 @@
   font-size: 11px;
   color: var(--ink);
 }
-:global(.ticket-primary):where(.scope, .scope *) {
-  display: block;
-  background: var(--palette-lime);
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-button);
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  margin: 18px 0;
-  transition: background 0.2s;
-}
-:global(.ticket-primary:hover):where(.scope, .scope *) {
-  background: var(--palette-lime);
+:global(.ticket-contact-link):where(.scope, .scope *) {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
 }
 :global(.ticket-email):where(.scope, .scope *) {
   display: flex;
@@ -398,9 +385,6 @@
   min-height: 38px;
   color: var(--ink);
   font-size: 10px;
-}
-:global(.ticket-actions button:hover):where(.scope, .scope *) {
-  background: var(--palette-lime);
 }
 :global(.ticket-github):where(.scope, .scope *) {
   font-size: 11px;
@@ -515,8 +499,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :global(.ticket-face):where(.scope, .scope *),
-  :global(.ticket-flip):where(.scope, .scope *),
-  :global(.ticket-primary):where(.scope, .scope *) {
+  :global(.ticket-flip):where(.scope, .scope *) {
     transition: none;
     transform: none !important;
   }
@@ -538,10 +521,6 @@
 }
 :global(.ticket-flip.is-searching):where(.scope, .scope *) {
   padding: 9px 15px;
-}
-:global(.ticket-flip.is-searching:hover):where(.scope, .scope *),
-:global(.ticket-flip.is-searching:focus-visible):where(.scope, .scope *) {
-  background: var(--palette-lime);
 }
 :global(.maker-ticket :is(a, button):focus-visible):where(.scope, .scope *) {
   outline: 2px solid var(--ink);

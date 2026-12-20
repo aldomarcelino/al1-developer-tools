@@ -6,11 +6,11 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Code2,
   Globe,
   Heart,
-  Link2,
   Mail,
   MessageCircle,
   Wrench,
@@ -54,16 +54,27 @@ export function AboutPage() {
             </p>
           </div>
           <div className="maker-links">
-            <a href={creator.portfolio} target="_blank" rel="noopener noreferrer">
+            <Link
+              href="/#tools"
+              className={`${styles.primaryLink} button-sweep button-sweep-green`}
+            >
+              {t.about.exploreTools} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a
+              className="button-sweep"
+              href={creator.portfolio}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Globe size={17} /> {t.about.viewPortfolio}
             </a>
-            <a href={creator.linkedin} target="_blank" rel="noopener noreferrer">
-              <Link2 size={17} /> {t.about.connectLinkedIn}
-            </a>
-            <a href={`mailto:${creator.email}`}>
+            <a className="button-sweep" href={`mailto:${creator.email}`}>
               <Mail size={17} /> {t.about.getInTouch}
             </a>
-            <Link href="/support">
+            <Link
+              href="/support"
+              className={`${styles.supportLink} button-sweep button-sweep-green`}
+            >
               <Heart size={17} aria-hidden="true" /> {t.support.title}
             </Link>
           </div>
@@ -84,6 +95,9 @@ export function AboutPage() {
           </span>
           <h2>{t.about.p2Title}</h2>
           <p>{t.about.p2Desc}</p>
+          <Link href="/privacy" className={styles.privacyLink}>
+            {t.about.privacyPolicy}
+          </Link>
         </article>
         <article>
           <span aria-hidden="true">
@@ -137,7 +151,7 @@ export function AboutPage() {
         </div>
         <a
           href={creator.github}
-          className="text-button"
+          className={`${styles.contactButton} button-sweep`}
           target="_blank"
           rel="noopener noreferrer"
         >

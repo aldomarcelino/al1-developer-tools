@@ -5,6 +5,7 @@
   "p1": "Edit PDF, kompres gambar, atau rapikan JSON langsung di browser. Semua alat gratis dan bisa dipakai tanpa akun.",
   "p2Prefix": "Dibuat dan dikelola oleh",
   "p2Suffix": ", pengembang perangkat lunak independen. Ramupod berawal dari tugas-tugas kecil yang sering makan waktu lebih lama dari seharusnya.",
+  "exploreTools": "Jelajahi alat",
   "viewPortfolio": "Lihat portofolio",
   "connectLinkedIn": "Lihat profil LinkedIn",
   "getInTouch": "Hubungi pembuat",
@@ -13,11 +14,13 @@
   "p1Desc": "Buka alat yang kamu perlukan dan langsung mulai. Untuk membandingkan dua teks, tempel keduanya berdampingan dan lihat perubahannya.",
   "p2Title": "Pemrosesan lokal jika memungkinkan",
   "p2Desc": "Sebagian besar alat memproses file dan teks di perangkatmu. Pemeriksa IP menjelaskan pengecekan yang memakai jaringan dan mana yang opsional.",
+  "privacyPolicy": "Kebijakan Privasi",
   "p3Title": "Ikut menentukan alat berikutnya",
   "p3Desc": "Ceritakan ke Aldo tugas yang masih terlalu ribet atau alat yang perlu diperbaiki. Masukanmu membantu Ramupod menentukan apa yang dibuat berikutnya.",
   "contactTitle": "Ada ide untuk Ramupod?",
   "exploreGithub": "Lihat GitHub Aldo",
   "makerCard": {
+    "cardLabel": "Kartu nama digital {name}",
     "emailCopied": "Alamat email sudah disalin.",
     "copyUnavailable": "Alamat email gagal disalin. Buka tautan email untuk menghubungi.",
     "vcardDownloaded": "Kartu kontak sudah diunduh.",
@@ -25,6 +28,20 @@
     "backToProfile": "Kembali ke profil",
     "connect": "Kontak",
     "makeConnection": "Hubungi",
-    "designedAndBuiltBy": "Dibuat oleh"
+    "designedAndBuiltBy": "Dibuat oleh",
+    "role": "Pengembang perangkat lunak full stack",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "product": "Produk",
+    "introFirstLine": "Berawal dari rasa ingin tahu.",
+    "introSecondLine": "Dikerjakan dengan perhatian pada detail.",
+    "keepInTouch": "TETAP TERHUBUNG",
+    "contactHeading": "Mari terhubung.",
+    "contactDescription": "Untuk peluang kerja, diskusi produk, atau ngobrol soal pengembangan perangkat lunak.",
+    "copyEmail": "Salin email",
+    "saveContact": "Simpan kontak",
+    "stubBrand": "RAMUPOD / ALAT ONLINE PRAKTIS",
+    "stubDescription": "Dari antarmuka hingga implementasi.",
+    "reportIssue": "Menemukan masalah? Laporkan di GitHub"
   }
 }

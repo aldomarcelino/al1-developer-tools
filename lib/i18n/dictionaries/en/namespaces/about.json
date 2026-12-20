@@ -5,6 +5,7 @@
   "p1": "Edit a PDF, compress an image, or format JSON right in your browser. The tools are free to use without an account.",
   "p2Prefix": "Created and maintained by",
   "p2Suffix": ", an independent software engineer. Ramupod started with small tasks that kept taking longer than they should.",
+  "exploreTools": "Explore all tools",
   "viewPortfolio": "View portfolio",
   "connectLinkedIn": "Connect on LinkedIn",
   "getInTouch": "Get in touch",
@@ -13,11 +14,13 @@
   "p1Desc": "Open a tool and get straight to work. If you’re comparing two texts, paste them side by side and see what changed.",
   "p2Title": "Local processing where possible",
   "p2Desc": "Most tools process files and text on your device. IP Inspector explains which checks use the network and which are optional.",
+  "privacyPolicy": "Privacy Policy",
   "p3Title": "Help shape what comes next",
   "p3Desc": "Tell Aldo which task takes too many steps or which tool could work better. Your feedback helps guide what Ramupod builds next.",
   "contactTitle": "Have an idea for Ramupod?",
   "exploreGithub": "View Aldo’s GitHub",
   "makerCard": {
+    "cardLabel": "{name}'s digital business card",
     "emailCopied": "Email copied.",
     "copyUnavailable": "Copy unavailable. Use the email link instead.",
     "vcardDownloaded": "Contact card downloaded.",
@@ -25,6 +28,20 @@
     "backToProfile": "Back to profile",
     "connect": "Connect",
     "makeConnection": "Make a connection",
-    "designedAndBuiltBy": "DESIGNED & BUILT BY"
+    "designedAndBuiltBy": "DESIGNED & BUILT BY",
+    "role": "Full Stack Software Engineer",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "product": "Product",
+    "introFirstLine": "A little curiosity.",
+    "introSecondLine": "A lot of care in the details.",
+    "keepInTouch": "KEEP IN TOUCH",
+    "contactHeading": "Let’s connect.",
+    "contactDescription": "A role, a product, or a good engineering conversation.",
+    "copyEmail": "Copy email",
+    "saveContact": "Save contact",
+    "stubBrand": "RAMUPOD / USEFUL ONLINE TOOLS",
+    "stubDescription": "From interface to implementation.",
+    "reportIssue": "Found something? Open a GitHub issue"
   }
 }
