@@ -266,53 +266,57 @@
   padding: 0 !important;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 24px;
   width: 100%;
 }
 
 .previewPaper :global(section.docx) {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border);
+  background-color: var(--white);
+  color: var(--black);
   box-shadow: var(--shadow-md) !important;
-  border-radius: 4px;
   box-sizing: border-box !important;
   margin: 0 auto !important;
-  transition: all 0.2s ease;
+  flex: none;
+  width: 210mm;
+  min-height: 297mm;
+}
+
+.previewPaper :global(section.docx img) {
+  max-width: none;
 }
 
 /* Page size and orientation overrides */
 .previewPaper[data-page-size="a4"][data-orientation="portrait"] :global(section.docx) {
-  width: min(100%, 210mm) !important;
+  width: 210mm !important;
   min-height: 297mm !important;
 }
 
 .previewPaper[data-page-size="a4"][data-orientation="landscape"] :global(section.docx) {
-  width: min(100%, 297mm) !important;
+  width: 297mm !important;
   min-height: 210mm !important;
 }
 
 .previewPaper[data-page-size="letter"][data-orientation="portrait"]
   :global(section.docx) {
-  width: min(100%, 8.5in) !important;
+  width: 8.5in !important;
   min-height: 11in !important;
 }
 
 .previewPaper[data-page-size="letter"][data-orientation="landscape"]
   :global(section.docx) {
-  width: min(100%, 11in) !important;
+  width: 11in !important;
   min-height: 8.5in !important;
 }
 
 .previewPaper[data-page-size="legal"][data-orientation="portrait"] :global(section.docx) {
-  width: min(100%, 8.5in) !important;
+  width: 8.5in !important;
   min-height: 14in !important;
 }
 
 .previewPaper[data-page-size="legal"][data-orientation="landscape"]
   :global(section.docx) {
-  width: min(100%, 14in) !important;
+  width: 14in !important;
   min-height: 8.5in !important;
 }
 

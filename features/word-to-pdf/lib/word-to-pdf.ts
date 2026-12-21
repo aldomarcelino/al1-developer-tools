@@ -1,7 +1,7 @@
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-export type PageSize = "a4" | "letter" | "legal";
+export type PageSize = "source" | "a4" | "letter" | "legal";
 export type Orientation = "portrait" | "landscape";
-export type MarginOption = "normal" | "narrow" | "wide";
+export type MarginOption = "source" | "normal" | "narrow" | "wide";
 
 export interface PageSettings {
   pageSize: PageSize;
@@ -22,9 +22,9 @@ export interface ConversionProgress {
 
 export const WORD_LIMITS = {
   maxFileSize: 25 * 1024 * 1024, // 25 MB limit
-  defaultPageSize: "a4" as PageSize,
+  defaultPageSize: "source" as PageSize,
   defaultOrientation: "portrait" as Orientation,
-  defaultMargin: "normal" as MarginOption,
+  defaultMargin: "source" as MarginOption,
 };
 
 export const PAGE_SIZE_OPTIONS = [
@@ -400,117 +400,167 @@ function canvasToJpegBuffer(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   });
 }
 
-/**
- * Compiles rendered Word HTML DOM sections into a PDF document
- */
+interface WordBox {
+  text: string;
+  left: number;
+  top: number;
+  bottom: number;
+  width: number;
+  fontSize: number;
+}
+
+function measureContent(target: HTMLElement) {
+  const origin = target.getBoundingClientRect();
+  const words: WordBox[] = [];
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest("style,script,svg")) continue;
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || style.opacity === "0") continue;
+    const fontSize = parseFloat(style.fontSize);
+    for (const match of (node.textContent || "").matchAll(/\S+/gu)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const rect = range.getBoundingClientRect();
+      if (rect.width && rect.height)
+        words.push({
+          text: match[0],
+          left: rect.left - origin.left,
+          top: rect.top - origin.top,
+          bottom: rect.bottom - origin.top,
+          width: rect.width,
+          fontSize,
+        });
+    }
+  }
+  const boxes = [
+    ...words.map(({ top, bottom }) => ({ top, bottom })),
+    ...Array.from(target.querySelectorAll("img,svg,tr"), (el) => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top - origin.top, bottom: rect.bottom - origin.top };
+    }),
+  ];
+  return { words, boxes };
+}
+
+// Render one physical page at a time so long sections do not exceed canvas limits.
 export async function convertRenderedDocxToPdf(
   container: HTMLElement,
   settings: PageSettings,
   onProgress?: (message: string, percent: number) => void
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const { default: html2canvas } = await import("html2canvas");
-  const { PDFDocument, rgb } = await import("pdf-lib");
-
-  const pdfDoc = await PDFDocument.create();
+  const [{ default: html2canvas }, pdf] = await Promise.all([
+    import("html2canvas"),
+    import("pdf-lib"),
+  ]);
+  const pdfDoc = await pdf.PDFDocument.create();
   pdfDoc.setTitle("Converted Document");
   pdfDoc.setCreator("Ramupod");
-
-  const { width: pageWidth, height: pageHeight } = getPageDimensions(
-    settings.pageSize,
-    settings.orientation
-  );
-
-  // Targets each section.docx rendered in wrapper
-  const sections = Array.from(container.querySelectorAll<HTMLElement>("section.docx"));
-
-  const targets = sections.length > 0 ? sections : [container];
-  const totalTargets = targets.length;
-
-  for (let i = 0; i < totalTargets; i++) {
-    const target = targets[i];
-    const targetProgress = Math.round(((i + 1) / totalTargets) * 80);
-    onProgress?.(`Processing page ${i + 1} of ${totalTargets}...`, targetProgress);
-
-    const canvas = await html2canvas(target, {
-      scale: 2,
-      useCORS: true,
-      logging: false,
-      backgroundColor: BRAND_COLORS.surface,
-    });
-
-    const pageRatio = pageHeight / pageWidth;
-    const sliceHeight = Math.round(canvas.width * pageRatio);
-
-    if (canvas.height <= sliceHeight * 1.05) {
-      const imgBytes = await canvasToJpegBuffer(canvas);
-      const embeddedImg = await pdfDoc.embedJpg(imgBytes);
-      const pdfPage = pdfDoc.addPage([pageWidth, pageHeight]);
-
-      pdfPage.drawRectangle({
-        x: 0,
-        y: 0,
-        width: pageWidth,
-        height: pageHeight,
-        color: rgb(1, 1, 1),
-      });
-
-      pdfPage.drawImage(embeddedImg, {
-        x: 0,
-        y: 0,
-        width: pageWidth,
-        height: pageHeight,
-      });
-    } else {
-      const totalSlices = Math.ceil(canvas.height / sliceHeight);
-      for (let s = 0; s < totalSlices; s++) {
-        const y = s * sliceHeight;
-        const currentSliceHeight = Math.min(sliceHeight, canvas.height - y);
-
-        const sliceCanvas = document.createElement("canvas");
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = sliceHeight;
-        const ctx = sliceCanvas.getContext("2d");
-        if (ctx) {
-          ctx.fillStyle = BRAND_COLORS.surface;
-          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-          ctx.drawImage(
-            canvas,
-            0,
-            y,
-            canvas.width,
-            currentSliceHeight,
-            0,
-            0,
-            canvas.width,
-            currentSliceHeight
-          );
+  const font = await pdfDoc.embedFont(pdf.StandardFonts.Helvetica);
+  const supported = new Set(font.getCharacterSet());
+  const targets = Array.from(container.querySelectorAll<HTMLElement>("section.docx"));
+  if (!targets.length) throw new Error("Document preview is not ready.");
+  await document.fonts.ready;
+  await Promise.all(Array.from(container.querySelectorAll("img"), (img) => img.decode()));
+  for (const [i, target] of targets.entries()) {
+    onProgress?.(
+      `Processing section ${i + 1} of ${targets.length}...`,
+      Math.round(((i + 1) / targets.length) * 80)
+    );
+    const style = getComputedStyle(target);
+    const { width: pageWidth, height: pageHeight } =
+      settings.pageSize === "source"
+        ? {
+            width: parseFloat(style.width) * 0.75,
+            height: parseFloat(style.minHeight) * 0.75,
+          }
+        : getPageDimensions(settings.pageSize, settings.orientation);
+    if (!(pageWidth > 0 && pageHeight > 0))
+      throw new Error("Invalid document dimensions.");
+    const width = Math.max(target.offsetWidth, target.scrollWidth);
+    const pt = pageWidth / width;
+    const height = Math.round(pageHeight / pt);
+    const { words, boxes } = measureContent(target);
+    const end = boxes.reduce((max, box) => Math.max(max, box.bottom), height);
+    const paddingTop = parseFloat(style.paddingTop);
+    const paddingBottom = parseFloat(style.paddingBottom);
+    let start = 0;
+    while (start < end) {
+      const inset = start ? paddingTop : 0;
+      const capacity = Math.max(1, height - inset);
+      let stop = start + capacity;
+      if (end > stop + 1) {
+        stop -= Math.min(paddingBottom, capacity / 3);
+        // Move a line or figure to the next page if the break would bisect it.
+        for (const box of boxes) {
+          if (box.top < stop && box.bottom > stop && box.top > start + 1)
+            stop = Math.floor(box.top);
         }
-
-        const imgBytes = await canvasToJpegBuffer(sliceCanvas);
-        const embeddedImg = await pdfDoc.embedJpg(imgBytes);
-        const pdfPage = pdfDoc.addPage([pageWidth, pageHeight]);
-
-        pdfPage.drawRectangle({
-          x: 0,
-          y: 0,
-          width: pageWidth,
-          height: pageHeight,
-          color: rgb(1, 1, 1),
-        });
-
-        pdfPage.drawImage(embeddedImg, {
-          x: 0,
-          y: 0,
-          width: pageWidth,
-          height: pageHeight,
-        });
+      } else {
+        stop = Math.max(stop, Math.ceil(end));
       }
+      const band = Math.ceil(stop - start);
+      const canvas = await html2canvas(target, {
+        scale: Math.min(2, 4096 / Math.max(width, band)),
+        useCORS: true,
+        logging: false,
+        backgroundColor: BRAND_COLORS.white,
+        width,
+        height: band,
+        y: start,
+        onclone: (_doc, copy) => {
+          copy.style.setProperty("box-shadow", "none", "important");
+          copy.style.setProperty("overflow", "visible", "important");
+        },
+      });
+      const page = pdfDoc.addPage([pageWidth, pageHeight]);
+      const image = await pdfDoc.embedJpg(await canvasToJpegBuffer(canvas));
+      canvas.width = canvas.height = 0;
+      page.drawImage(image, {
+        x: 0,
+        y: pageHeight - (inset + band) * pt,
+        width: pageWidth,
+        height: band * pt,
+      });
+
+      // Keep the browser's glyph rendering, with a selectable text layer aligned to the DOM.
+      const fontKey = page.node.newFontDictionary(font.name, font.ref);
+      page.pushOperators(
+        pdf.pushGraphicsState(),
+        pdf.beginText(),
+        pdf.setTextRenderingMode(pdf.TextRenderingMode.Invisible)
+      );
+      for (const word of words) {
+        const middle = (word.top + word.bottom) / 2;
+        if (middle < start || middle >= stop) continue;
+        const text = Array.from(word.text)
+          .filter((c) => supported.has(c.codePointAt(0)!))
+          .join("");
+        if (!text || !word.fontSize) continue;
+        const size = word.fontSize * pt;
+        const xScale = (word.width * pt) / font.widthOfTextAtSize(text, size);
+        const baseline = middle + word.fontSize * 0.35;
+        page.pushOperators(
+          pdf.setFontAndSize(fontKey, size),
+          pdf.setTextMatrix(
+            xScale,
+            0,
+            0,
+            1,
+            word.left * pt,
+            pageHeight - (baseline - start + inset) * pt
+          ),
+          pdf.showText(font.encodeText(text))
+        );
+      }
+      page.pushOperators(pdf.endText(), pdf.popGraphicsState());
+      start = stop;
     }
   }
-
   onProgress?.("Finalizing PDF file...", 92);
-  const pdfBytes = await pdfDoc.save();
+  const bytes = await pdfDoc.save();
   onProgress?.("Conversion ready!", 100);
-
-  return new Uint8Array(pdfBytes.buffer) as Uint8Array<ArrayBuffer>;
+  return new Uint8Array(bytes);
 }

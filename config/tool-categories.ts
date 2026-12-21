@@ -1,13 +1,39 @@
 import categoryData from "./tool-categories.json" with { type: "json" };
-import { toolHasCategory, tools, type ToolIcon } from "./tools.ts";
+import { availableTools, toolHasCategory, type ToolIcon } from "./tools.ts";
 
-export const toolCategories = categoryData.map((category) => ({
-  ...category,
-  icon: category.icon as ToolIcon,
-  tools: tools.filter(
-    (tool) => toolHasCategory(tool, category.name) && tool.status === "available"
-  ),
-}));
+const categoryPicks: Partial<Record<string, readonly string[]>> = {
+  image: ["image-compressor", "background-remover", "image-resizer"],
+  documents: ["pdf-editor", "pdf-merge-split", "pdf-compressor"],
+  data: ["json-formatter", "sql-formatter", "json-yaml-converter"],
+  developer: ["json-formatter", "regex-tester", "diff-viewer"],
+  text: ["text-cleaner", "markdown-editor", "character-counter"],
+  design: ["svg-optimizer", "color-tools", "color-palette"],
+  career: ["cv-builder", "ats-resume-checker", "cover-letter-builder"],
+  files: ["zip-tool", "hash-generator"],
+  utilities: ["scientific-calculator", "unit-converter", "date-calculator"],
+  business: ["invoice-generator", "real-cost-calculator", "barcode-generator"],
+  social: ["content-planner", "caption-formatter", "utm-link-builder"],
+  security: ["jwt-decoder", "uuid-generator", "hash-generator"],
+  media: ["screen-recorder", "subtitle-studio", "speech-to-text"],
+};
+
+export const toolCategories = categoryData.map((category) => {
+  const picks = categoryPicks[category.slug] ?? [];
+  const ranks = new Map(picks.map((slug, index) => [slug, index]));
+  const rank = (slug: string) => ranks.get(slug) ?? picks.length;
+
+  return {
+    ...category,
+    icon: category.icon as ToolIcon,
+    tools: availableTools
+      .filter((tool) => toolHasCategory(tool, category.name))
+      .sort(
+        (a, b) =>
+          rank(a.slug) - rank(b.slug) ||
+          Number(b.category === category.name) - Number(a.category === category.name)
+      ),
+  };
+});
 
 export function findToolCategory(slug: string) {
   return toolCategories.find((category) => category.slug === slug);

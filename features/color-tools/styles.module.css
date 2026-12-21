@@ -42,6 +42,13 @@
   transform: translateY(-1px);
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .presetDot {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 .presetDotActive {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

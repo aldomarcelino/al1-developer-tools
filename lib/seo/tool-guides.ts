@@ -534,7 +534,7 @@ export const toolGuides = {
   "word-to-pdf": {
     steps: [
       "Open a DOCX or supported legacy DOC document.",
-      "Review its browser-rendered preview and choose paper size, orientation, and margins.",
+      "Keep the original page settings or choose a paper size, orientation, and margins.",
       "Generate a PDF and inspect its page breaks and formatting.",
     ],
     example: "Convert a short DOCX letter into an A4 PDF for sharing.",
@@ -544,12 +544,12 @@ export const toolGuides = {
   "pdf-to-word": {
     steps: [
       "Open a PDF. For a scan, turn on OCR and choose the language printed on the page.",
-      "Choose paragraph flow or original line breaks and an output format.",
+      "For editable text, choose paragraphs or original line breaks. To preserve the page visually, choose Original page layout in DOCX settings.",
       "Convert, download, and review the text and layout in your word processor.",
     ],
     example: "Extract the text of a report into DOCX so you can edit its paragraphs.",
     result:
-      "An editable document reconstructed from PDF text and OCR. Scan quality and page layout affect how much text is recovered.",
+      "Editable modes reconstruct text and images. Original page layout stores each page as an image, so its text cannot be edited.",
   },
   "markdown-editor": {
     steps: [

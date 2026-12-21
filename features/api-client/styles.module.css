@@ -105,6 +105,12 @@
   font-size: 0.875rem;
 }
 
+@media (max-width: 640px) {
+  .urlInput {
+    font-size: max(16px, 1rem);
+  }
+}
+
 .requestBarFooter {
   display: flex;
   flex-wrap: wrap;

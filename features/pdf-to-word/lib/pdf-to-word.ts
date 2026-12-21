@@ -6,6 +6,10 @@ import {
   Packer,
   ImageRun,
   AlignmentType,
+  HorizontalPositionRelativeFrom,
+  VerticalPositionRelativeFrom,
+  TextWrappingType,
+  PageOrientation,
 } from "docx";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { deflateSync } from "fflate";
@@ -13,7 +17,7 @@ import { MAX_PDF_FILE_SIZE } from "@/lib/pdf/validate-file";
 import { recognizePdfPage, startOcr, type OcrLanguage } from "./pdf-word-ocr";
 
 export type WordOutputFormat = "docx" | "rtf";
-export type LayoutMode = "flow" | "exact";
+export type LayoutMode = "flow" | "exact" | "visual";
 
 export interface PdfToWordOptions {
   format: WordOutputFormat;
@@ -59,7 +63,7 @@ interface PdfImageData {
   height: number;
   kind?: number;
   data?: Uint8Array | Uint8ClampedArray;
-  bitmap?: ImageBitmap;
+  bitmap?: ImageBitmap | VideoFrame;
 }
 
 export type PageElement =
@@ -517,6 +521,26 @@ export async function extractImagesFromPage(
     const pdfjs = await getPdfJs();
     const OPS = pdfjs.OPS;
 
+    // Let PDF.js composite paths, masks, groups and transformed content.
+    // Raw raster extraction alone would lose their clipping or orientation.
+    const complex = new Set<number>([
+      OPS.constructPath,
+      OPS.shadingFill,
+      OPS.paintFormXObjectBegin,
+      OPS.paintImageMaskXObject,
+      OPS.paintImageXObjectRepeat,
+      OPS.paintInlineImageXObjectGroup,
+      OPS.paintImageMaskXObjectGroup,
+      OPS.paintImageMaskXObjectRepeat,
+    ]);
+    if (
+      typeof document !== "undefined" &&
+      (page.rotate || opList.fnArray.some((op) => complex.has(op)))
+    ) {
+      const artwork = await renderArtwork(page, pageNumber, true);
+      if (artwork) return [artwork];
+    }
+
     let ctm = [1, 0, 0, 1, 0, 0];
     const ctmStack: number[][] = [];
 
@@ -533,6 +557,13 @@ export async function extractImagesFromPage(
           ctm = multiplyMatrices(ctm, args as number[]);
         }
       } else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+        if (
+          typeof document !== "undefined" &&
+          (ctm[1] || ctm[2] || ctm[0] < 0 || ctm[3] < 0)
+        ) {
+          const artwork = await renderArtwork(page, pageNumber, true);
+          if (artwork) return [artwork];
+        }
         const bounds = computeImageBounds(ctm);
 
         // Filter out zero-sized or invisible frames
@@ -576,8 +607,8 @@ export async function extractImagesFromPage(
         if (bitmap && typeof document !== "undefined") {
           const canvas = document.createElement("canvas");
           try {
-            width = bitmap.width;
-            height = bitmap.height;
+            width = "displayWidth" in bitmap ? bitmap.displayWidth : bitmap.width;
+            height = "displayHeight" in bitmap ? bitmap.displayHeight : bitmap.height;
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext("2d");
@@ -681,6 +712,95 @@ export async function extractImagesFromPage(
   }
 
   return images;
+}
+
+// Rasterize at up to 144 dpi, bounded for large-format PDFs.
+async function renderArtwork(
+  page: PDFPageProxy,
+  pageNumber: number,
+  graphicsOnly: boolean
+): Promise<ExtractedImage | null> {
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(
+    2,
+    4096 / Math.max(base.width, base.height),
+    Math.sqrt(6000000 / (base.width * base.height))
+  );
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  try {
+    const ctx = canvas.getContext("2d", { willReadFrequently: graphicsOnly });
+    if (!ctx) throw new Error("Canvas unavailable");
+    const { OPS } = await getPdfJs();
+    const textOps = new Set<number>([
+      OPS.showText,
+      OPS.showSpacedText,
+      OPS.nextLineShowText,
+      OPS.nextLineSetSpacingShowText,
+    ]);
+    await page.render({
+      canvas,
+      canvasContext: ctx,
+      viewport,
+      operationsFilter: graphicsOnly
+        ? (index, list) => !textOps.has(list.fnArray[index])
+        : undefined,
+    }).promise;
+    let x = 0,
+      y = 0,
+      width = canvas.width,
+      height = canvas.height;
+    if (graphicsOnly) {
+      const pixels = ctx.getImageData(0, 0, width, height);
+      let right = -1,
+        bottom = -1;
+      x = width;
+      y = height;
+      for (let row = 0, i = 0; row < height; row++) {
+        for (let col = 0; col < width; col++, i += 4) {
+          if (
+            pixels.data[i] >= 254 &&
+            pixels.data[i + 1] >= 254 &&
+            pixels.data[i + 2] >= 254
+          )
+            continue;
+          x = Math.min(x, col);
+          y = Math.min(y, row);
+          right = Math.max(right, col);
+          bottom = row;
+        }
+      }
+      if (right < x) return null;
+      canvas.width = width = right - x + 1;
+      canvas.height = height = bottom - y + 1;
+      ctx.putImageData(pixels, -x, -y);
+    }
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("PNG export failed"))),
+        "image/png"
+      )
+    );
+    const data = new Uint8Array(await blob.arrayBuffer());
+    return {
+      id: `p${pageNumber}_${graphicsOnly ? "art" : "page"}`,
+      pageNumber,
+      x: x / scale,
+      y: base.height - (y + height) / scale,
+      topY: base.height - y / scale,
+      width: graphicsOnly ? width / scale : base.width,
+      height: graphicsOnly ? height / scale : base.height,
+      naturalWidth: width,
+      naturalHeight: height,
+      data,
+      dataUrl: bytesToDataUrl(data),
+      format: "png",
+    };
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 }
 
 function recognizeParagraphs(text: string, pageNumber: number, layout: LayoutMode) {
@@ -791,57 +911,19 @@ export async function extractTextFromPdf(
       const pageText = paragraphs.map((p) => p.text).join("\n\n");
 
       let images: ExtractedImage[] = [];
-      if (includeImages && (!imageOnly || paragraphs.length === 0)) {
-        images = await extractImagesFromPage(page, pageNum);
-
-        // Scanned page fallback: if page has 0 text items and 0 images, render page to canvas
-        if (
-          paragraphs.length === 0 &&
-          images.length === 0 &&
-          typeof document !== "undefined"
-        ) {
-          const canvas = document.createElement("canvas");
-          try {
-            const viewport = page.getViewport({ scale: 1.5 });
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-              await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-              const dataUrl = canvas.toDataURL("image/png");
-              const base64 = dataUrl.split(",")[1];
-              if (base64) {
-                const binary = atob(base64);
-                const bytes = new Uint8Array(binary.length);
-                for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
-
-                images.push({
-                  id: `p${pageNum}_scanned`,
-                  pageNumber: pageNum,
-                  x: 0,
-                  y: 0,
-                  topY: viewport.height,
-                  width: viewport.width / 1.5,
-                  height: viewport.height / 1.5,
-                  naturalWidth: viewport.width,
-                  naturalHeight: viewport.height,
-                  data: bytes,
-                  dataUrl,
-                  format: "png",
-                });
-              }
-            }
-          } catch {
-            // Ignore render fallback failure
-          } finally {
-            canvas.width = canvas.height = 0;
-          }
+      const visual = options.layout === "visual" && includeImages;
+      if (includeImages) {
+        if ((visual || imageOnly) && typeof document !== "undefined") {
+          const snapshot = await renderArtwork(page, pageNum, false);
+          if (snapshot) images.push(snapshot);
+        } else {
+          images = await extractImagesFromPage(page, pageNum);
         }
       }
 
       // Build unified elements sorted by Y descending (top to bottom of page)
       const elements: PageElement[] = [
-        ...paragraphs.map((p) => ({
+        ...(visual && images.length ? [] : paragraphs).map((p) => ({
           type: "paragraph" as const,
           paragraph: p,
           y: p.y ?? 0,
@@ -921,6 +1003,69 @@ export async function generateDocxBlob(
   extraction: PdfExtractionResult,
   options: PdfToWordOptions
 ): Promise<Blob> {
+  if (
+    options.layout === "visual" &&
+    options.includeImages !== false &&
+    extraction.pages.length &&
+    extraction.pages.every((page) => page.images?.length)
+  ) {
+    const sections = extraction.pages.map((page) => {
+      const image = page.images![0];
+      const { width, height } = image;
+      // docx swaps the supplied dimensions for landscape sections.
+      const landscape = width > height;
+      return {
+        properties: {
+          page: {
+            size: {
+              width: Math.round(Math.min(width, height) * 20),
+              height: Math.round(Math.max(width, height) * 20),
+              orientation: landscape
+                ? PageOrientation.LANDSCAPE
+                : PageOrientation.PORTRAIT,
+            },
+            margin: {
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              header: 0,
+              footer: 0,
+              gutter: 0,
+            },
+          },
+        },
+        children: [
+          new Paragraph({
+            spacing: {
+              before: 0,
+              after: 0,
+            },
+            children: [
+              new ImageRun({
+                type: "png",
+                data: image.data,
+                floating: {
+                  horizontalPosition: {
+                    relative: HorizontalPositionRelativeFrom.PAGE,
+                    offset: 0,
+                  },
+                  verticalPosition: {
+                    relative: VerticalPositionRelativeFrom.PAGE,
+                    offset: 0,
+                  },
+                  wrap: { type: TextWrappingType.NONE },
+                  behindDocument: true,
+                },
+                transformation: { width: (width * 96) / 72, height: (height * 96) / 72 },
+              }),
+            ],
+          }),
+        ],
+      };
+    });
+    return Packer.toBlob(new Document({ sections }));
+  }
   const docChildren: Paragraph[] = [];
   const includeImages = options.includeImages !== false;
 

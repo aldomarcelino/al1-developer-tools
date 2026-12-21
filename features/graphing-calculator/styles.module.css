@@ -1,7 +1,9 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   --workspace-row-gap: 18px;
   gap: var(--workspace-row-gap);
+  min-width: 0;
 }
 
 .controlsBar {
@@ -10,6 +12,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .headerActions {

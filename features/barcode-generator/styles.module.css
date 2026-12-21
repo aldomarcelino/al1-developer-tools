@@ -353,6 +353,13 @@
   transform: scale(1.1);
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .swatch {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 .swatchActive {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

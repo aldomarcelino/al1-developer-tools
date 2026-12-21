@@ -1040,21 +1040,28 @@
 
   .actionButtonsCluster {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
   .actionButtonsCluster > button:nth-child(2) {
     flex: 1 1 auto;
+    min-width: 0;
     justify-content: center;
   }
 
   .downloadDropdownWrapper {
     flex: 1 1 auto;
+    min-width: 0;
   }
 
   .downloadDropdownWrapper button {
     width: 100%;
     justify-content: center;
+  }
+
+  .swatchesRow {
+    padding-inline: 3px;
   }
 
   .windowTitleInput {

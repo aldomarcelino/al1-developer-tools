@@ -7,6 +7,7 @@
     "parsingDoc": "Parsing and rendering Word document..."
   },
   "workspace": {
+    "original": "As in document",
     "invalidWord": "Invalid Word document.",
     "readFailed": "Failed to read the selected file.",
     "previewNotReady": "Document preview is not ready yet. Please wait a moment.",

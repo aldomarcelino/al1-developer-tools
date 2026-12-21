@@ -230,7 +230,7 @@ export function CurlWorkspace() {
 
       {/* Workspace Toolbar */}
       <div className="workspace-toolbar">
-        <div className="toolbar-group" style={{ alignItems: "center", flexWrap: "wrap" }}>
+        <div className="toolbar-group">
           {/* Quick Target Tabs */}
           <SegmentedTabs<CodeTarget>
             value={target}

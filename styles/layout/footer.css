@@ -223,22 +223,36 @@
 
 .footer-signature > span {
   display: block;
+  position: relative;
+  margin-block-start: 0.075em;
   font-family: var(--font-ui);
   font-size: 23.45cqi;
   font-weight: 800;
   letter-spacing: -0.06em;
-  line-height: 0.85;
+  line-height: 0.7;
   white-space: nowrap;
 }
 
 @media (hover: hover) {
-  .footer-signature:hover .footer-signature-period {
+  .footer-signature > span {
+    pointer-events: none;
+  }
+
+  /* Restrict hover to the line box without clipping the lettering. */
+  .footer-signature > span::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: auto;
+  }
+
+  .footer-signature > span:hover .footer-signature-period {
     color: var(--palette-lime);
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .footer-signature:hover .footer-signature-period {
+  .footer-signature > span:hover .footer-signature-period {
     position: relative;
     animation: footer-signature-bounce 220ms ease-in-out;
   }
@@ -562,7 +576,7 @@
   }
 }
 
-@media (max-width: 310px) {
+@media (max-width: 340px) {
   .footer-directory {
     grid-template-columns: minmax(0, 1fr);
   }

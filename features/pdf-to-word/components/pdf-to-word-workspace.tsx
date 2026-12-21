@@ -82,8 +82,9 @@ export function PdfToWordWorkspace() {
   const hasContent = Boolean(result && (result.totalWords || result.totalImages));
   const hasScannedPages = result?.pages.some((item) => item.paragraphs.length === 0);
   const ocrResult = result?.ocr;
-  const showOcr = hasScannedPages || Boolean(options.ocr);
-  const needsOcr = hasScannedPages && !options.ocr;
+  const showOcr =
+    options.layout !== "visual" && (hasScannedPages || Boolean(options.ocr));
+  const needsOcr = showOcr && hasScannedPages && !options.ocr;
 
   async function read(source: File, settings: PdfToWordOptions) {
     if (running.current) return;
@@ -152,6 +153,9 @@ export function PdfToWordWorkspace() {
 
   function updateExtraction(settings: PdfToWordOptions) {
     if (!file || running.current) return;
+    if (settings.layout === "visual") {
+      settings = { ...settings, includeImages: true, ocr: undefined };
+    }
     setOptions(settings);
     void read(file, settings);
   }
@@ -414,7 +418,13 @@ export function PdfToWordWorkspace() {
                       layout="stacked"
                       value={options.format}
                       onChange={(value) =>
-                        setOptions({ ...options, format: value as WordOutputFormat })
+                        options.layout === "visual" && value === "rtf"
+                          ? updateExtraction({
+                              ...options,
+                              layout: "exact",
+                              format: "rtf",
+                            })
+                          : setOptions({ ...options, format: value as WordOutputFormat })
                       }
                       options={c.formatOptions}
                       disabled={busy}
@@ -429,7 +439,9 @@ export function PdfToWordWorkspace() {
                       onChange={(value) =>
                         updateExtraction({ ...options, layout: value as LayoutMode })
                       }
-                      options={c.layoutOptions}
+                      options={c.layoutOptions.filter(
+                        (item) => options.format === "docx" || item.value !== "visual"
+                      )}
                       disabled={busy}
                     />
                     <p className={local.hint}>{c.layoutHint[options.layout]}</p>
@@ -444,7 +456,7 @@ export function PdfToWordWorkspace() {
                           includeImages: event.target.checked,
                         })
                       }
-                      disabled={busy}
+                      disabled={busy || options.layout === "visual"}
                     />
                     <span>{c.preserveImages}</span>
                   </label>

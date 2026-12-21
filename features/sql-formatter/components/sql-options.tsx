@@ -28,7 +28,7 @@ export function SqlOptions({
   const { t } = useI18n();
   const c = t.sqlFormatter.options;
   return (
-    <div className="toolbar-group" style={{ alignItems: "center", flexWrap: "wrap" }}>
+    <div className="toolbar-group">
       <CustomSelect
         label={c.dialectLabel}
         value={dialect}

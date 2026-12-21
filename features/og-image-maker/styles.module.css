@@ -21,6 +21,7 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
+  min-width: 0;
 }
 
 .topBarGroup {
@@ -28,6 +29,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mainSplit {
@@ -185,7 +188,7 @@
 
 @media (max-width: 859px) {
   .mainSplit {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .previewStage {
@@ -194,5 +197,23 @@
 
   .statsGrid {
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .topBarGroup {
+    width: 100%;
+  }
+
+  .topBarGroup :global(.select-control) {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .topBarGroup :global(.select-trigger) {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
   }
 }

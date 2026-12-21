@@ -154,6 +154,13 @@
     color 0.15s ease;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .copyBtn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .copyBtn:hover {
   border-color: var(--ink);
   background: var(--palette-lime);

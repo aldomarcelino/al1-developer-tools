@@ -94,6 +94,7 @@
 .toolbar-group {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
   gap: 7px;

@@ -239,7 +239,7 @@
   :global(.counter-editor textarea):where(.scope, .scope *) {
     min-height: 260px;
     padding: 16px;
-    font-size: 13px;
+    font-size: max(16px, 1rem);
   }
 
   :global(.counter-toolbar):where(.scope, .scope *),

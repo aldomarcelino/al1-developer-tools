@@ -112,6 +112,12 @@
   font-size: 13px !important;
 }
 
+@media (max-width: 640px) {
+  :global(.markdown-filename-input):where(.scope, .scope *) {
+    font-size: max(16px, 1rem) !important;
+  }
+}
+
 :global(.action-dropdown-item):where(.scope, .scope *) {
   display: flex;
   align-items: center;

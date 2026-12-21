@@ -1,6 +1,13 @@
 import { env, InferenceSession, Tensor } from "./ort.wasm.min.mjs";
 import { refineMask } from "./refine-mask.mjs";
 import { removeWhiteBackdrop, shouldKeepSeparateArtwork } from "./flat-background.mjs";
+import {
+  artworkPalette,
+  removeArtworkBackdrop,
+  detectBackdrop,
+  removeColorBackdrop,
+} from "./color-backdrop.mjs";
+import { portraitLayer } from "./portrait.mjs";
 
 const modelSize = 320;
 const plane = modelSize * modelSize;
@@ -47,7 +54,7 @@ async function predictMask(input) {
   }
 }
 
-function createCutoutLayer(image, modelPixels, mask, keepArtwork) {
+function createCutoutLayer(image, modelPixels, mask, keepArtwork, backdrop) {
   // Bound the CPU and memory cost of edge refinement for large uploads.
   const maxSide = keepArtwork ? 2560 : 1600;
   const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
@@ -59,21 +66,21 @@ function createCutoutLayer(image, modelPixels, mask, keepArtwork) {
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height);
-  if (keepArtwork) {
+  if (backdrop) {
+    removeColorBackdrop(pixels.data, width, height, backdrop);
+  } else if (keepArtwork) {
     removeWhiteBackdrop(pixels.data, width, height, mask, modelSize);
-    context.putImageData(pixels, 0, 0);
-    return canvas;
-  }
-
-  const alpha = refineMask(
-    mask,
-    { original: pixels.data, model: modelPixels },
-    width,
-    height,
-    modelSize
-  );
-  for (let index = 0; index < alpha.length; index++) {
-    pixels.data[index * 4 + 3] = alpha[index];
+  } else {
+    const alpha = refineMask(
+      mask,
+      { original: pixels.data, model: modelPixels },
+      width,
+      height,
+      modelSize
+    );
+    for (let index = 0; index < alpha.length; index++) {
+      pixels.data[index * 4 + 3] = alpha[index];
+    }
   }
   context.putImageData(pixels, 0, 0);
   return canvas;
@@ -81,13 +88,6 @@ function createCutoutLayer(image, modelPixels, mask, keepArtwork) {
 
 self.onmessage = async ({ data: image }) => {
   try {
-    session ??= await InferenceSession.create(
-      new URL("./u2netp.onnx", import.meta.url).href,
-      {
-        executionProviders: ["wasm"],
-      }
-    );
-
     const modelImage = new OffscreenCanvas(modelSize, modelSize);
     const modelContext = modelImage.getContext("2d", { willReadFrequently: true });
     modelContext.drawImage(image, 0, 0, modelSize, modelSize);
@@ -99,6 +99,25 @@ self.onmessage = async ({ data: image }) => {
       modelContext.fillRect(0, 0, modelSize, modelSize);
       modelPixels = modelContext.getImageData(0, 0, modelSize, modelSize).data;
     }
+    const palette = opaque && artworkPalette(modelPixels, modelSize);
+    if (palette) {
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, image.width, image.height);
+      removeArtworkBackdrop(pixels.data, image.width, palette);
+      ctx.putImageData(pixels, 0, 0);
+      self.postMessage({ blob: await canvas.convertToBlob({ type: "image/png" }) });
+      return;
+    }
+
+    session ??= await InferenceSession.create(
+      new URL("./u2netp.onnx", import.meta.url).href,
+      {
+        executionProviders: ["wasm"],
+      }
+    );
+
     const input = prepareInput(modelPixels);
     const normal = await predictMask(input);
 
@@ -136,10 +155,24 @@ self.onmessage = async ({ data: image }) => {
       normal[index] = Math.max(0, Math.min(1, (confidence - 0.12) / 0.76));
     }
 
+    const backdrop = opaque && detectBackdrop(modelPixels, normal, modelSize);
     const keepArtwork =
-      opaque && shouldKeepSeparateArtwork(modelPixels, normal, modelSize);
-    const layer = createCutoutLayer(image, modelPixels, normal, keepArtwork);
-    if (keepArtwork && layer.width === image.width && layer.height === image.height) {
+      !!backdrop || (opaque && shouldKeepSeparateArtwork(modelPixels, normal, modelSize));
+    let portrait;
+    if (opaque && !keepArtwork) {
+      try {
+        portrait = await portraitLayer(image, normal, modelSize);
+      } catch {
+        // The optional portrait model may be unavailable offline or on low-memory devices.
+      }
+    }
+    const layer =
+      portrait ?? createCutoutLayer(image, modelPixels, normal, keepArtwork, backdrop);
+    if (
+      (portrait || keepArtwork) &&
+      layer.width === image.width &&
+      layer.height === image.height
+    ) {
       self.postMessage({ blob: await layer.convertToBlob({ type: "image/png" }) });
       return;
     }

@@ -50,6 +50,10 @@
   ],
   "layoutOptions": [
     {
+      "value": "visual",
+      "label": "Tata letak asli (gambar)"
+    },
+    {
       "value": "flow",
       "label": "Gabungkan baris menjadi paragraf"
     },
@@ -59,6 +63,7 @@
     }
   ],
   "layoutHint": {
+    "visual": "Setiap halaman PDF menjadi gambar satu halaman penuh di Word. Pilih mode paragraf untuk mengedit teks.",
     "flow": "Gabungkan baris menjadi paragraf yang mudah diedit di Word.",
     "exact": "Pertahankan tiap baris dari PDF saat menyusun ulang dokumen Word."
   },

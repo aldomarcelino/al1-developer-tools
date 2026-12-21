@@ -453,7 +453,7 @@
   "word-to-pdf": {
     "steps": [
       "Buka file DOCX atau DOC lama yang didukung.",
-      "Cek pratinjau, lalu pilih ukuran kertas, orientasi, dan margin.",
+      "Gunakan pengaturan halaman asli atau pilih ukuran kertas, orientasi, dan margin.",
       "Buat PDF dan cek pemenggalan halaman serta formatnya."
     ],
     "example": "Ubah surat DOCX singkat menjadi PDF A4.",
@@ -463,11 +463,11 @@
   "pdf-to-word": {
     "steps": [
       "Buka PDF. Untuk hasil scan, aktifkan OCR lalu pilih bahasa tulisan pada halaman.",
-      "Pilih alur paragraf atau pertahankan baris asli, lalu pilih format hasil.",
+      "Pilih mode paragraf atau baris asli untuk mengedit teks. Untuk mempertahankan tampilan, pilih Tata letak asli di pengaturan lanjutan DOCX.",
       "Konversi dan unduh, kemudian periksa dokumen di aplikasi pengolah kata."
     ],
     "example": "Ambil teks laporan ke DOCX agar paragrafnya bisa diedit.",
-    "result": "Dokumen Word dibuat ulang dari teks PDF dan hasil OCR.",
+    "result": "Mode paragraf dan baris menghasilkan teks yang bisa diedit. Mode tata letak asli menyimpan setiap halaman sebagai gambar.",
     "note": "OCR mendukung bahasa Indonesia dan Inggris. Periksa kembali teks dan tata letak hasil scan sebelum membagikan dokumen."
   },
   "markdown-editor": {

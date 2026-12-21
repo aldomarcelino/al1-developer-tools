@@ -364,6 +364,13 @@
   }
 }
 
+@media (max-width: 640px) {
+  .tokenBackdrop,
+  .tokenInput {
+    font-size: max(16px, 1rem);
+  }
+}
+
 @media (max-width: 480px) {
   .scope {
     min-height: calc(100dvh - 76px);

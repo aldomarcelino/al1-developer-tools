@@ -97,6 +97,12 @@
   box-shadow: none;
 }
 
+@media (max-width: 640px) {
+  .editorInput {
+    font-size: max(16px, 1rem);
+  }
+}
+
 .editorFooter {
   display: flex;
   align-items: center;

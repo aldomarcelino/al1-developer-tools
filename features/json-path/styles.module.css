@@ -133,6 +133,12 @@
   scrollbar-width: thin;
 }
 
+@media (max-width: 640px) {
+  .textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
 .textarea::placeholder {
   color: var(--muted);
   opacity: 0.72;

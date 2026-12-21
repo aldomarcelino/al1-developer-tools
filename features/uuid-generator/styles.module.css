@@ -221,6 +221,13 @@
   transition: all 0.15s ease;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  :global(.keygen-action-btn):where(.scope, .scope *) {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 :global(.keygen-action-btn:hover):where(.scope, .scope *) {
   background: var(--soft);
   color: var(--text);

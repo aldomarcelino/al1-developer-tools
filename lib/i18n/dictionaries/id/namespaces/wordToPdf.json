@@ -7,6 +7,7 @@
     "parsingDoc": "Memproses dan merender dokumen Word..."
   },
   "workspace": {
+    "original": "Sesuai dokumen asli",
     "invalidWord": "Dokumen Word tidak valid.",
     "readFailed": "Gagal membaca file yang dipilih.",
     "previewNotReady": "Pratinjau dokumen belum siap. Tunggu sebentar.",

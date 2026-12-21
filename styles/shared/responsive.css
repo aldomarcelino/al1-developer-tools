@@ -278,7 +278,7 @@
   }
   .workspace-toolbar .toolbar-group:first-child {
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     width: 100%;
   }
   .workspace-toolbar .toolbar-group:first-child:has(> :nth-child(3)) {
@@ -286,6 +286,36 @@
   }
   .workspace-toolbar .toolbar-group:first-child:has(> :nth-child(3)) > :first-child {
     grid-column: 1 / -1;
+  }
+  /* Toolbars containing segmented tabs or selects need full-width stacking on mobile. */
+  .workspace-toolbar
+    .toolbar-group:first-child:has(> .segmented-tabs-container, > .select-control) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .workspace-toolbar
+    .toolbar-group:first-child:has(> .segmented-tabs-container, > .select-control)
+    > .segmented-tabs-container {
+    width: 100%;
+    max-width: 100%;
+  }
+  .workspace-toolbar
+    .toolbar-group:first-child:has(> .segmented-tabs-container, > .select-control)
+    > .select-control {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .workspace-toolbar
+    .toolbar-group:first-child:has(> .segmented-tabs-container, > .select-control)
+    > .select-control
+    .select-trigger {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
   }
   .workspace-toolbar .toolbar-group:last-child {
     display: flex;
@@ -296,6 +326,45 @@
   .workspace-toolbar .toolbar-group:last-child > :first-child {
     flex: 1;
     min-width: 0;
+  }
+  .workspace-toolbar
+    .toolbar-group:last-child:has(
+      > .select-control ~ .select-control,
+      > .segmented-tabs-container
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .workspace-toolbar
+    .toolbar-group:last-child:has(
+      > .select-control ~ .select-control,
+      > .segmented-tabs-container
+    )
+    > :first-child {
+    flex: none;
+  }
+  .workspace-toolbar
+    .toolbar-group:last-child:has(
+      > .select-control ~ .select-control,
+      > .segmented-tabs-container
+    )
+    > .select-control {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .workspace-toolbar
+    .toolbar-group:last-child:has(
+      > .select-control ~ .select-control,
+      > .segmented-tabs-container
+    )
+    > .select-control
+    .select-trigger {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
   }
   .workspace-toolbar .button {
     font-size: 12.5px;

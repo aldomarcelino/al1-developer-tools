@@ -215,11 +215,21 @@
 .landingIntro .pasteShortcutBtn {
   justify-content: flex-start;
   min-height: 54px;
-  padding-inline: 12px 16px;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
+  padding: 10px 14px 10px 12px;
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
   border-color: var(--outline);
+  text-align: start;
+  white-space: normal;
+}
+
+.landingIntro .pasteShortcutBtn > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .landingIntro .pasteShortcutBtn:hover {

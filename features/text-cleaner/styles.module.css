@@ -157,6 +157,12 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 640px) {
+  :global(.cleaner-textarea):where(.scope, .scope *) {
+    font-size: max(16px, 1rem);
+  }
+}
+
 :global(.cleaner-textarea:focus):where(.scope, .scope *),
 :global(.cleaner-textarea:focus-visible):where(.scope, .scope *) {
   outline: none;

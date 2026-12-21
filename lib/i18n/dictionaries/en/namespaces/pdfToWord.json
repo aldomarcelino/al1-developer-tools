@@ -50,6 +50,10 @@
   ],
   "layoutOptions": [
     {
+      "value": "visual",
+      "label": "Original page layout (image)"
+    },
+    {
       "value": "flow",
       "label": "Paragraph flow"
     },
@@ -59,6 +63,7 @@
     }
   ],
   "layoutHint": {
+    "visual": "Each PDF page becomes a full-page image in Word. Choose paragraph flow for editable text.",
     "flow": "Joins wrapped lines into paragraphs you can edit in Word.",
     "exact": "Keeps each source line separate. The Word layout is reconstructed."
   },

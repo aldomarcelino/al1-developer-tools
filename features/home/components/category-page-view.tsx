@@ -14,8 +14,7 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
-import { categoryCopy, isFeaturedTool, toolCopy, type Tool } from "@/config/tools";
-import { shortcutSlugs } from "@/config/tool-presentation";
+import { categoryCopy, toolCopy, type Tool } from "@/config/tools";
 import { toolCategories } from "@/config/tool-categories";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -516,7 +515,7 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
     return null;
   }, [recentSlugs, categoryToolMap]);
 
-  // Build up to 3 Spotlight cards: Most used -> Just used -> Favorites -> Popular fallback
+  // Prefer personal activity before filling open slots in category order.
   const { spotlightItems, hasPersonalActivity } = useMemo(() => {
     const picked = new Map<string, SpotlightEntry>();
 
@@ -549,20 +548,10 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
 
     const personalCount = picked.size;
 
-    // 4. Fill remaining slots up to 3 with featured / shortcut / first category tools
-    if (picked.size < 3) {
-      const orderedFallback = [
-        ...category.tools.filter((tool) => isFeaturedTool(tool.slug)),
-        ...category.tools.filter((tool) =>
-          (shortcutSlugs as readonly string[]).includes(tool.slug)
-        ),
-        ...category.tools,
-      ];
-      for (const tool of orderedFallback) {
-        if (picked.size >= 3) break;
-        if (!picked.has(tool.slug)) {
-          picked.set(tool.slug, { tool, kind: "top-pick" });
-        }
+    for (const tool of category.tools) {
+      if (picked.size >= 3) break;
+      if (!picked.has(tool.slug)) {
+        picked.set(tool.slug, { tool, kind: "top-pick" });
       }
     }
 

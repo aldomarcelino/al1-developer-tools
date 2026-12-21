@@ -1,7 +1,7 @@
 "use client";
 
 import { useToolFile } from "@/hooks/use-tool-file";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Download, FileSliders, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
@@ -54,7 +54,19 @@ export function WordToPdfWorkspace() {
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const onError = useCallback(
+    (message: string) => {
+      setReady(false);
+      setError(message);
+      showSnackbar(message, "error");
+    },
+    [showSnackbar]
+  );
+
   function handleReset() {
+    setReady(false);
     setFile(null);
     setArrayBuffer(null);
     setError("");
@@ -77,6 +89,8 @@ export function WordToPdfWorkspace() {
 
     setError("");
     setNotice("");
+    setReady(false);
+    setArrayBuffer(null);
     setFile(selectedFile);
 
     try {
@@ -254,28 +268,30 @@ export function WordToPdfWorkspace() {
                   onChange={(val) =>
                     setSettings((prev) => ({ ...prev, pageSize: val as PageSize }))
                   }
-                  options={PAGE_SIZE_OPTIONS}
+                  options={[{ value: "source", label: c.original }, ...PAGE_SIZE_OPTIONS]}
                   disabled={isConverting}
                   ariaLabel={c.pageSizeAria}
                 />
               </div>
 
-              <div className={local.optionItem}>
-                <span className={local.optionLabel}>{c.orientation}</span>
-                <CustomSelect
-                  variant="basic"
-                  value={settings.orientation}
-                  onChange={(val) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      orientation: val as Orientation,
-                    }))
-                  }
-                  options={ORIENTATION_OPTIONS}
-                  disabled={isConverting}
-                  ariaLabel={c.orientationAria}
-                />
-              </div>
+              {settings.pageSize !== "source" && (
+                <div className={local.optionItem}>
+                  <span className={local.optionLabel}>{c.orientation}</span>
+                  <CustomSelect
+                    variant="basic"
+                    value={settings.orientation}
+                    onChange={(val) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        orientation: val as Orientation,
+                      }))
+                    }
+                    options={ORIENTATION_OPTIONS}
+                    disabled={isConverting}
+                    ariaLabel={c.orientationAria}
+                  />
+                </div>
+              )}
 
               <div className={local.optionItem}>
                 <span className={local.optionLabel}>{c.margin}</span>
@@ -288,7 +304,7 @@ export function WordToPdfWorkspace() {
                       margin: val as MarginOption,
                     }))
                   }
-                  options={MARGIN_OPTIONS}
+                  options={[{ value: "source", label: c.original }, ...MARGIN_OPTIONS]}
                   disabled={isConverting}
                   ariaLabel={c.marginAria}
                 />
@@ -312,7 +328,7 @@ export function WordToPdfWorkspace() {
               <ActionButton
                 variant="primary"
                 onClick={handleConvertPdf}
-                disabled={isConverting || !arrayBuffer}
+                disabled={isConverting || !arrayBuffer || !ready}
                 loading={isConverting}
               >
                 <Download size={15} />
@@ -326,10 +342,8 @@ export function WordToPdfWorkspace() {
                 arrayBuffer={arrayBuffer}
                 settings={settings}
                 containerRef={previewContainerRef}
-                onError={(msg) => {
-                  setError(msg);
-                  showSnackbar(msg, "error");
-                }}
+                onReady={onReady}
+                onError={onError}
               />
             )}
           </div>
