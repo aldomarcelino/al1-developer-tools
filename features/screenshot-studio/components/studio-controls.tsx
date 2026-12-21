@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useId } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -177,8 +178,7 @@ export function StudioControls({ copy, settings, onChange }: Props) {
                 />
               );
             })}
-            <input
-              type="color"
+            <ColorPicker
               aria-label={copy.bgCustom}
               title={copy.bgCustom}
               className={styles.customColorInput}
@@ -187,10 +187,10 @@ export function StudioControls({ copy, settings, onChange }: Props) {
                   ? settings.background.value
                   : BRAND_COLORS.lilac
               }
-              onChange={(e) =>
+              onChange={(hex) =>
                 onChange({
                   ...settings,
-                  background: { kind: "solid", value: e.target.value },
+                  background: { kind: "solid", value: hex },
                 })
               }
             />

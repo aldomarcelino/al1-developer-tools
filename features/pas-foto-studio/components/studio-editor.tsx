@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -1160,11 +1161,10 @@ export function StudioEditor({
                     }}
                     onClick={() => void selectBgPreset("transparent")}
                   />
-                  <input
-                    type="color"
+                  <ColorPicker
                     aria-label={c.customColorAria}
                     value={activePortrait.customBgHex}
-                    onChange={(e) => void selectBgPreset("custom", e.target.value)}
+                    onChange={(hex) => void selectBgPreset("custom", hex)}
                     style={{
                       width: 32,
                       height: 32,

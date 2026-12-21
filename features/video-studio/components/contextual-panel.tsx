@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NumberInput } from "@/components/ui/number-input";
@@ -1310,16 +1311,13 @@ export function ContextualPanel({
                     <div
                       style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}
                     >
-                      <input
-                        type="color"
+                      <ColorPicker
                         value={ov.color}
-                        onChange={(e) =>
+                        onChange={(hex) =>
                           onUpdateProject((p) => ({
                             ...p,
                             overlays: p.overlays.map((item) =>
-                              item.id === ov.id
-                                ? { ...item, color: e.target.value }
-                                : item
+                              item.id === ov.id ? { ...item, color: hex } : item
                             ),
                           }))
                         }

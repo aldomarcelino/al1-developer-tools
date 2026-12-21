@@ -14,6 +14,7 @@ const storage: NotesStorage = {
 };
 interface Session {
   notes: Note[];
+  folders: string[];
   raw: string | null;
   loaded: boolean;
   dirty: boolean;
@@ -23,6 +24,7 @@ interface Session {
 }
 const initial: Session = {
   notes: [],
+  folders: [],
   raw: null,
   loaded: false,
   dirty: false,
@@ -47,7 +49,7 @@ export function useLocalNotes() {
     const value = current.current;
     if (!value.loaded || !value.dirty || value.blocked) return;
     try {
-      const raw = persistNotes(storage, value.notes, value.raw);
+      const raw = persistNotes(storage, value.notes, value.raw, value.folders);
       publish({ ...value, raw, dirty: false, status: "saved", error: null });
     } catch (error) {
       const failure =
@@ -123,15 +125,19 @@ export function useLocalNotes() {
       window.removeEventListener("storage", changed);
     };
   }, [flush, publish, reload]);
-  const change = useCallback(
-    (transform: (notes: Note[]) => Note[]) => {
+  const changeCollection = useCallback(
+    (
+      transform: (
+        collection: Pick<Session, "notes" | "folders">
+      ) => Pick<Session, "notes" | "folders">
+    ) => {
       const value = current.current;
       if (!value.loaded) return;
-      const notes = transform(value.notes);
-      if (notes === value.notes) return;
+      const changed = transform(value);
+      if (changed.notes === value.notes && changed.folders === value.folders) return;
       publish({
         ...value,
-        notes,
+        ...changed,
         dirty: true,
         status: value.blocked ? "error" : "pending",
         error: value.blocked ? value.error : null,
@@ -140,6 +146,11 @@ export function useLocalNotes() {
       if (!value.blocked) timer.current = setTimeout(flush, 500);
     },
     [flush, publish]
+  );
+  const change = useCallback(
+    (transform: (notes: Note[]) => Note[]) =>
+      changeCollection(({ notes, folders }) => ({ notes: transform(notes), folders })),
+    [changeCollection]
   );
   const keepThisTab = useCallback(() => {
     try {
@@ -166,5 +177,5 @@ export function useLocalNotes() {
       publish({ ...current.current, status: "error", error: error as NotesError });
     }
   }, [publish]);
-  return { ...state, change, flush, reload, keepThisTab, reset };
+  return { ...state, change, changeCollection, flush, reload, keepThisTab, reset };
 }

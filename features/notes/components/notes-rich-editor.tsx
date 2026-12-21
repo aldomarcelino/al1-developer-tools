@@ -9,16 +9,21 @@ import {
   useEditorState,
   type NodeViewProps,
 } from "@tiptap/react";
-import { Extension, Node, mergeAttributes, type Editor } from "@tiptap/core";
+import { Extension, Mark, Node, mergeAttributes, type Editor } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
+import { Details, DetailsContent, DetailsSummary } from "@tiptap/extension-details";
+import { TableKit } from "@tiptap/extension-table";
 import {
   Bold,
   Italic,
   Underline,
+  Highlighter,
+  Table2,
+  ListCollapse,
   Strikethrough,
   Code,
   SquareCode,
@@ -39,6 +44,7 @@ import {
   Download,
   RefreshCw,
   Link2,
+  NotebookPen,
   Unlink,
   ExternalLink,
   Pencil,
@@ -50,6 +56,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useI18n } from "@/lib/i18n/context";
 import { NotesIconButton } from "./notes-icon-button";
 import {
+  isNoteId,
   isSafeLinkHref,
   normalizeLinkHref,
   plainTextToRichDocument,
@@ -58,7 +65,38 @@ import {
   validateRichDocument,
   type NoteRichDocument,
 } from "@/lib/notes/note-rich-text";
-import type { Note } from "@/lib/notes/notes";
+import { extractNoteTitle, type Note } from "@/lib/notes/notes";
+
+const NoteHighlight = Mark.create({
+  name: "highlight",
+  inclusive: false,
+  parseHTML: () => [{ tag: "mark" }],
+  renderHTML: () => ["mark", 0],
+});
+
+const NoteLink = Mark.create({
+  name: "noteLink",
+  priority: 1100,
+  inclusive: false,
+  excludes: "noteLink link",
+  addAttributes() {
+    return { noteId: { default: null, rendered: false } };
+  },
+  parseHTML: () => [
+    {
+      tag: "a[data-note-id]",
+      getAttrs: (element) => {
+        const noteId = element.getAttribute("data-note-id");
+        return isNoteId(noteId) ? { noteId } : false;
+      },
+    },
+  ],
+  renderHTML: ({ mark }) => [
+    "a",
+    { href: "#", "data-note-id": mark.attrs.noteId, class: "notes-editor-link" },
+    0,
+  ],
+});
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -508,11 +546,15 @@ const DocumentLimit = Extension.create<{ onLimit: (message: string) => void }>({
 });
 export function NotesRichEditor({
   note,
+  notes,
+  onOpenNote,
   autoFocus = false,
   onChange,
   onError,
 }: {
   note: Note;
+  notes: Note[];
+  onOpenNote: (id: string) => void;
   autoFocus?: boolean;
   onChange: (content: string, richText: NoteRichDocument) => void;
   onError: (message: string) => void;
@@ -521,6 +563,10 @@ export function NotesRichEditor({
   const c = t.notesApp.richEditor;
   const modifier = useShortcutModifier();
   const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [noteLinkDialog, setNoteLinkDialog] = useState<{
+    editing: boolean;
+    target: string;
+  } | null>(null);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -567,6 +613,21 @@ export function NotesRichEditor({
       }),
       TaskList.configure({ HTMLAttributes: { class: "ramupod-task-list" } }),
       TaskItem.configure({ nested: true }),
+      TableKit.configure({ table: { renderWrapper: true } }),
+      Details.configure({
+        persist: true,
+        renderToggleButton: ({ element, isOpen }) => {
+          element.setAttribute(
+            "aria-label",
+            isOpen ? c.collapseSection : c.expandSection
+          );
+          element.setAttribute("aria-expanded", String(isOpen));
+        },
+      }),
+      DetailsSummary,
+      DetailsContent,
+      NoteHighlight,
+      NoteLink,
       NoteImage,
       DocumentLimit.configure({ onLimit: onError }),
     ],
@@ -593,6 +654,12 @@ export function NotesRichEditor({
         click: (_view, event) => {
           const target = event.target as HTMLElement | null;
           const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+          const noteId = anchor?.getAttribute("data-note-id");
+          if (isNoteId(noteId)) {
+            event.preventDefault();
+            onOpenNote(noteId);
+            return true;
+          }
           const href = anchor?.getAttribute("href");
           if (anchor && href && isSafeLinkHref(href)) {
             if (event.metaKey || event.ctrlKey) {
@@ -686,7 +753,7 @@ export function NotesRichEditor({
     if (
       editor &&
       !editor.isDestroyed &&
-      JSON.stringify(editor.getJSON()) !== JSON.stringify(content)
+      !editor.state.doc.eq(editor.schema.nodeFromJSON(content))
     )
       editor.commands.setContent(content, { emitUpdate: false });
   }, [editor, content]);
@@ -812,6 +879,7 @@ export function NotesRichEditor({
         .chain()
         .focus()
         .extendMarkRange("link")
+        .unsetMark("noteLink")
         .setLink({
           href: normalized,
           target: "_blank",
@@ -827,6 +895,35 @@ export function NotesRichEditor({
     editor.chain().focus().extendMarkRange("link").unsetLink().run();
     setLinkModalOpen(false);
   };
+  const noteTargets = notes.filter((item) => item.id !== note.id);
+  const noteTitle = (item: Note) =>
+    extractNoteTitle(item.content, item.title) || t.notesApp.workspace.untitledNote;
+  const linkedNote = noteTargets.find((item) => item.id === noteLinkDialog?.target);
+  function openNoteLinkDialog() {
+    if (!editor) return;
+    const { noteId } = editor.getAttributes("noteLink");
+    setNoteLinkDialog({
+      editing: isNoteId(noteId),
+      target: isNoteId(noteId) ? noteId : "",
+    });
+  }
+  function applyNoteLink() {
+    if (!editor || !linkedNote) return;
+    const attrs = { noteId: linkedNote.id };
+    const chain = editor.chain().focus().extendMarkRange("noteLink");
+    if (editor.state.selection.empty && !noteLinkDialog?.editing) {
+      chain
+        .insertContent({
+          type: "text",
+          text: noteTitle(linkedNote),
+          marks: [{ type: "noteLink", attrs }],
+        })
+        .run();
+    } else {
+      chain.setMark("noteLink", attrs).run();
+    }
+    setNoteLinkDialog(null);
+  }
 
   if (!editor)
     return (
@@ -840,6 +937,8 @@ export function NotesRichEditor({
         editor={editor}
         onError={onError}
         onOpenLinkModal={openLinkModal}
+        onOpenNoteLinkDialog={openNoteLinkDialog}
+        hasNoteTargets={noteTargets.length > 0}
       />
       <EditorContent editor={editor} className="notes-rich-content" />
       <p className="notes-format-hint">
@@ -847,6 +946,69 @@ export function NotesRichEditor({
         <kbd>{modifier}+K</kbd>
         {c.hintAfter}
       </p>
+
+      <ModalDialog
+        open={noteLinkDialog !== null}
+        onClose={() => setNoteLinkDialog(null)}
+        title={noteLinkDialog?.editing ? c.editNoteLink : c.insertNoteLink}
+        maxWidth={440}
+        footer={
+          <div className="notes-link-modal-footer">
+            {noteLinkDialog?.editing && (
+              <ActionButton
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  editor
+                    .chain()
+                    .focus()
+                    .extendMarkRange("noteLink")
+                    .unsetMark("noteLink")
+                    .run();
+                  setNoteLinkDialog(null);
+                }}
+              >
+                <Unlink size={14} /> {c.unlink}
+              </ActionButton>
+            )}
+            <div className="notes-link-modal-footer-right">
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setNoteLinkDialog(null)}
+              >
+                {t.common.cancel}
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                disabled={!linkedNote}
+                onClick={applyNoteLink}
+              >
+                {c.linkApply}
+              </ActionButton>
+            </div>
+          </div>
+        }
+      >
+        <CustomSelect
+          label={c.noteLinkTarget}
+          layout="stacked"
+          value={linkedNote?.id ?? ""}
+          options={[
+            { value: "", label: c.noteLinkChoose, disabled: true },
+            ...noteTargets.map((item) => ({
+              value: item.id,
+              label: item.folder
+                ? `${noteTitle(item)} · ${item.folder}`
+                : noteTitle(item),
+            })),
+          ]}
+          onChange={(target) =>
+            setNoteLinkDialog((current) => current && { ...current, target })
+          }
+        />
+      </ModalDialog>
 
       {linkPopover && (
         <div
@@ -992,10 +1154,14 @@ function NotesFormattingToolbar({
   editor,
   onError,
   onOpenLinkModal,
+  onOpenNoteLinkDialog,
+  hasNoteTargets,
 }: {
   editor: Editor;
   onError: (message: string) => void;
   onOpenLinkModal: () => void;
+  onOpenNoteLinkDialog: () => void;
+  hasNoteTargets: boolean;
 }) {
   const { t } = useI18n();
   const c = t.notesApp.richEditor;
@@ -1007,13 +1173,17 @@ function NotesFormattingToolbar({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
       underline: e.isActive("underline"),
+      highlight: e.isActive("highlight"),
       strike: e.isActive("strike"),
       link: e.isActive("link"),
+      noteLink: e.isActive("noteLink"),
       linkHref: e.isActive("link")
         ? ((e.getAttributes("link").href as string | undefined) ?? "")
         : "",
       code: e.isActive("code"),
       codeBlock: e.isActive("codeBlock"),
+      table: e.isActive("table"),
+      details: e.isActive("details"),
       bullet: e.isActive("bulletList"),
       ordered: e.isActive("orderedList"),
       task: e.isActive("taskList"),
@@ -1069,6 +1239,14 @@ function NotesFormattingToolbar({
         <Underline size={16} />
       </NotesIconButton>
       <NotesIconButton
+        label={c.highlight}
+        active={state.highlight}
+        disabled={state.codeBlock}
+        onClick={() => editor.chain().focus().toggleMark("highlight").run()}
+      >
+        <Highlighter size={16} />
+      </NotesIconButton>
+      <NotesIconButton
         label={c.strikethrough}
         active={state.strike}
         onClick={() => editor.chain().focus().toggleStrike().run()}
@@ -1090,6 +1268,14 @@ function NotesFormattingToolbar({
           <Unlink size={15} />
         </NotesIconButton>
       )}
+      <NotesIconButton
+        label={state.noteLink ? c.editNoteLink : c.insertNoteLink}
+        active={state.noteLink}
+        disabled={(!hasNoteTargets && !state.noteLink) || state.codeBlock || state.code}
+        onClick={onOpenNoteLinkDialog}
+      >
+        <NotebookPen size={16} />
+      </NotesIconButton>
       <span className="notes-format-divider" />
       <NotesIconButton
         label={c.bulletList}
@@ -1161,6 +1347,66 @@ function NotesFormattingToolbar({
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
       >
         <SquareCode size={16} />
+      </NotesIconButton>
+      <NotesIconButton
+        label={c.insertTable}
+        disabled={state.table || state.codeBlock}
+        onClick={() =>
+          editor
+            .chain()
+            .focus()
+            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+            .run()
+        }
+      >
+        <Table2 size={16} />
+      </NotesIconButton>
+      {state.table && (
+        <CustomSelect
+          variant="compact"
+          ariaLabel={c.tableActions}
+          value=""
+          options={[
+            { value: "", label: c.tableActions, disabled: true },
+            { value: "addRowAfter", label: c.addTableRow },
+            { value: "addColumnAfter", label: c.addTableColumn },
+            { value: "deleteRow", label: c.deleteTableRow },
+            { value: "deleteColumn", label: c.deleteTableColumn },
+            { value: "deleteTable", label: c.deleteTable },
+          ]}
+          onChange={(action) => {
+            const chain = editor.chain().focus();
+            switch (action) {
+              case "addRowAfter":
+                chain.addRowAfter().run();
+                break;
+              case "addColumnAfter":
+                chain.addColumnAfter().run();
+                break;
+              case "deleteRow":
+                chain.deleteRow().run();
+                break;
+              case "deleteColumn":
+                chain.deleteColumn().run();
+                break;
+              case "deleteTable":
+                chain.deleteTable().run();
+                break;
+            }
+          }}
+        />
+      )}
+      <NotesIconButton
+        label={state.details ? c.unwrapSection : c.insertSection}
+        active={state.details}
+        disabled={state.codeBlock || state.table}
+        onClick={() => {
+          const chain = editor.chain().focus();
+          if (state.details) chain.unsetDetails().run();
+          else chain.setDetails().updateAttributes("details", { open: true }).run();
+        }}
+      >
+        <ListCollapse size={16} />
       </NotesIconButton>
       <NotesIconButton
         label={c.divider}

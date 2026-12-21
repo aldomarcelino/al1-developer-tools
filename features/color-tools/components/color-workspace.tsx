@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useState } from "react";
 import {
   ArrowLeftRight,
@@ -235,13 +236,12 @@ export function ColorWorkspace({
               }}
             />
             <div className={s.colorPickerWrap}>
-              <input
-                type="color"
+              <ColorPicker
                 className={s.colorPicker}
                 aria-label={copy.pick}
                 value={color.formats?.hex ?? BRAND_COLORS.ink}
-                onChange={(event) => {
-                  setValue(event.target.value.toUpperCase());
+                onChange={(hex) => {
+                  setValue(hex.toUpperCase());
                   setCopied("");
                   trackToolUsed("color-tools");
                 }}
@@ -403,16 +403,15 @@ export function ColorWorkspace({
                   }}
                 />
                 <div className={s.colorPickerWrap}>
-                  <input
-                    type="color"
+                  <ColorPicker
                     className={s.colorPicker}
                     aria-label={copy.pickNamed.replace(
                       "{label}",
                       label.toLocaleLowerCase(locale)
                     )}
                     value={info.formats?.hex ?? BRAND_COLORS.surface}
-                    onChange={(event) => {
-                      update(event.target.value.toUpperCase());
+                    onChange={(hex) => {
+                      update(hex.toUpperCase());
                       trackToolUsed("color-tools");
                     }}
                   />

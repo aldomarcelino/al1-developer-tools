@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { NumberInput } from "@/components/ui/number-input";
 import fieldStyles from "@/components/ui/field-control.module.css";
 import { useRef, useState } from "react";
@@ -137,10 +138,9 @@ function ThemeFields({
       <div className={styles.colorGrid}>
         {(compact ? colorKeys.slice(0, 2) : colorKeys).map((key) => (
           <Field key={key} label={names[key]}>
-            <input
-              type="color"
+            <ColorPicker
               value={theme[key]}
-              onChange={(event) => onChange({ [key]: event.target.value })}
+              onChange={(hex) => onChange({ [key]: hex })}
             />
           </Field>
         ))}
@@ -444,10 +444,9 @@ export function DesignPanel({
                   </>
                 )}
                 <Field label={labels.color}>
-                  <input
-                    type="color"
+                  <ColorPicker
                     value={selected.color}
-                    onChange={(event) => onElement({ color: event.target.value })}
+                    onChange={(hex) => onElement({ color: hex })}
                   />
                 </Field>
                 {(

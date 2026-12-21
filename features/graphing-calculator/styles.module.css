@@ -197,15 +197,6 @@
   cursor: pointer;
 }
 
-.colorSwatchInput::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.colorSwatchInput::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
-
 .exprInputCol {
   display: grid;
   gap: 5px;

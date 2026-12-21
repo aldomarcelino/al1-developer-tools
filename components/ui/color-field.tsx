@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { FieldFrame, TextField, type TextFieldVariant } from "./text-field";
 import styles from "./color-field.module.css";
@@ -14,7 +15,7 @@ export type ColorFieldProps = Omit<
   error?: string | null;
   fieldClassName?: string;
   pickerLabel: string;
-  /** A valid six-digit hex value for the native picker, including while text is invalid. */
+  /** A valid six-digit hex value for the picker, including while text is invalid. */
   pickerValue: string;
   value: string;
   onChange: (value: string) => void;
@@ -51,15 +52,14 @@ export function ColorField({
     >
       {(control) => (
         <div className={styles.controls}>
-          <input
-            type="color"
+          <ColorPicker
             className={styles.picker}
             data-field-variant={variant}
             aria-label={pickerLabel}
             aria-describedby={control["aria-describedby"]}
             value={pickerValue}
             disabled={disabled || props.readOnly}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(hex) => onChange(hex)}
           />
           <TextField
             {...props}

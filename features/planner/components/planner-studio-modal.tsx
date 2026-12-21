@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { ActionButton } from "@/components/ui/action-button";
 import { BRAND_COLORS } from "@/lib/brand-colors";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -199,20 +200,24 @@ export function PlannerStudioModal({
           </div>
 
           <div className={styles.fieldGrid}>
-            <TextField
-              label={t.accentColor}
-              type="color"
-              style={{ padding: 3 }}
-              value={prefs.accentColor}
-              onChange={(e) => updatePref("accentColor", e.target.value)}
-            />
-            <TextField
-              label={t.background}
-              type="color"
-              style={{ padding: 3 }}
-              value={prefs.bgColor}
-              onChange={(e) => updatePref("bgColor", e.target.value)}
-            />
+            <label>
+              {t.accentColor}
+              <ColorPicker
+                aria-label={t.accentColor}
+                style={{ padding: 3 }}
+                value={prefs.accentColor}
+                onChange={(hex) => updatePref("accentColor", hex)}
+              />
+            </label>
+            <label>
+              {t.background}
+              <ColorPicker
+                aria-label={t.background}
+                style={{ padding: 3 }}
+                value={prefs.bgColor}
+                onChange={(hex) => updatePref("bgColor", hex)}
+              />
+            </label>
           </div>
 
           <label className={styles.checkboxLabel}>

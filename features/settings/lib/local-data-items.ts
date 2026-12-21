@@ -21,9 +21,10 @@ export const noteItems: ItemCollection = {
     }));
   },
   deleteItems(ids) {
-    const { notes, raw } = loadNotes(localStorage);
+    const { notes, folders, raw } = loadNotes(localStorage);
     const remaining = notes.filter(({ id }) => !ids.has(id));
-    if (remaining.length !== notes.length) persistNotes(localStorage, remaining, raw);
+    if (remaining.length !== notes.length)
+      persistNotes(localStorage, remaining, raw, folders);
   },
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useToolText } from "@/hooks/use-tool-file";
 import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
@@ -683,12 +684,11 @@ export function CodeToImageWorkspace() {
                     settings.customBackground || BRAND_COLORS.success
                   )}
                 >
-                  <input
-                    type="color"
+                  <ColorPicker
                     value={settings.customBackground || BRAND_COLORS.success}
-                    onChange={(e) => {
+                    onChange={(hex) => {
                       updateSetting("background", "custom");
-                      updateSetting("customBackground", e.target.value);
+                      updateSetting("customBackground", hex);
                     }}
                     className={styles.customColorInput}
                     aria-label={c.pickBgAria}

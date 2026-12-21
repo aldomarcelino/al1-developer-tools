@@ -1,4 +1,5 @@
 "use client";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useMemo, useRef, useState } from "react";
 import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
@@ -98,20 +99,12 @@ export function SvgPreview({
           {background === "custom" ? (
             <label className={styles.colorControl}>
               {c.bgLabel}
-              <input
-                type="color"
-                value={custom}
-                onChange={(event) => setCustom(event.target.value)}
-              />
+              <ColorPicker value={custom} onChange={(hex) => setCustom(hex)} />
             </label>
           ) : null}
           <label className={styles.colorControl}>
             {c.inkLabel}
-            <input
-              type="color"
-              value={ink}
-              onChange={(event) => setInk(event.target.value)}
-            />
+            <ColorPicker value={ink} onChange={(hex) => setInk(hex)} />
           </label>
         </div>
 

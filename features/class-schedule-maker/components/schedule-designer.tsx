@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { TextField } from "@/components/ui/text-field";
 import React, { useMemo } from "react";
 import { Palette, RotateCcw } from "lucide-react";
@@ -179,45 +180,36 @@ export function ScheduleDesigner({
             <label className={styles.label} htmlFor="des-bg">
               {des.background}
             </label>
-            <TextField
-              variant="basic"
-              standalone
+            <ColorPicker
               id="des-bg"
-              type="color"
               className={styles.input}
               style={{ padding: "3px" }}
               value={design.bgColor}
-              onChange={(e) => updateDesign({ bgColor: e.target.value })}
+              onChange={(hex) => updateDesign({ bgColor: hex })}
             />
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="des-txt">
               {des.textInk}
             </label>
-            <TextField
-              variant="basic"
-              standalone
+            <ColorPicker
               id="des-txt"
-              type="color"
               className={styles.input}
               style={{ padding: "3px" }}
               value={design.textColor}
-              onChange={(e) => updateDesign({ textColor: e.target.value })}
+              onChange={(hex) => updateDesign({ textColor: hex })}
             />
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="des-acc">
               {des.accent}
             </label>
-            <TextField
-              variant="basic"
-              standalone
+            <ColorPicker
               id="des-acc"
-              type="color"
               className={styles.input}
               style={{ padding: "3px" }}
               value={design.accentColor}
-              onChange={(e) => updateDesign({ accentColor: e.target.value })}
+              onChange={(hex) => updateDesign({ accentColor: hex })}
             />
           </div>
         </div>

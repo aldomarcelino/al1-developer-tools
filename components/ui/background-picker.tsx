@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useState } from "react";
 import { IMAGE_BACKGROUND_COLORS } from "@/lib/brand-colors";
 import { ActionButton } from "./action-button";
@@ -64,14 +65,13 @@ export function BackgroundPicker({
           </ActionButton>
         ))}
         <div className={styles.color} data-inactive={!custom || undefined}>
-          <input
-            type="color"
+          <ColorPicker
             aria-label={labels.customColor}
             value={color}
             disabled={!custom}
-            onChange={(event) => {
+            onChange={(hex) => {
               setHexDraft(null);
-              onColorChange(event.currentTarget.value);
+              onColorChange(hex);
             }}
           />
           <TextField

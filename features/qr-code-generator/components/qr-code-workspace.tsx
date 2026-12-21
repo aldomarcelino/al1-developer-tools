@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local blob/data previews must stay in the browser without server image optimization. */
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { trackToolUsed } from "@/lib/browser/analytics";
@@ -932,12 +933,11 @@ export function QrCodeWorkspace() {
                     />
                   ))}
                   <div className={styles.colorPickerWrap}>
-                    <input
-                      type="color"
+                    <ColorPicker
                       aria-label={c.fgCustomAria}
                       className={styles.colorInput}
                       value={fgColor.length === 7 ? fgColor : BRAND_COLORS.ink}
-                      onChange={(e) => setFgColor(e.target.value)}
+                      onChange={(hex) => setFgColor(hex)}
                     />
                   </div>
                 </div>
@@ -969,12 +969,11 @@ export function QrCodeWorkspace() {
                     );
                   })}
                   <div className={styles.colorPickerWrap}>
-                    <input
-                      type="color"
+                    <ColorPicker
                       aria-label={c.bgCustomAria}
                       className={styles.colorInput}
                       value={bgColor.length === 7 ? bgColor : BRAND_COLORS.surface}
-                      onChange={(e) => setBgColor(e.target.value)}
+                      onChange={(hex) => setBgColor(hex)}
                     />
                   </div>
                 </div>

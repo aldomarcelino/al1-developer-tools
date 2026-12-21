@@ -639,14 +639,6 @@
   background: var(--control-hover-bg);
 }
 
-.hiddenColorInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Preview & Contrast Row */
 .bottomGrid {
   display: grid;

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local SVG data URLs stay in browser without server image optimization. */
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useToolFile, stageToolFile, type StagedToolFile } from "@/hooks/use-tool-file";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -498,14 +499,11 @@ export function BarcodeWorkspace() {
                       {c.fgColor}
                     </label>
                     <div className={styles.colorRow}>
-                      <input
+                      <ColorPicker
                         id="ctrl-fg-color"
-                        type="color"
                         className={styles.colorInput}
                         value={appearance.fgColor}
-                        onChange={(e) =>
-                          setAppearance((a) => ({ ...a, fgColor: e.target.value }))
-                        }
+                        onChange={(hex) => setAppearance((a) => ({ ...a, fgColor: hex }))}
                       />
                       {FG_SWATCHES.map((hex) => (
                         <button
@@ -529,15 +527,12 @@ export function BarcodeWorkspace() {
                       {c.bgColor}
                     </label>
                     <div className={styles.colorRow}>
-                      <input
+                      <ColorPicker
                         id="ctrl-bg-color"
-                        type="color"
                         disabled={appearance.transparentBg}
                         className={styles.colorInput}
                         value={appearance.bgColor}
-                        onChange={(e) =>
-                          setAppearance((a) => ({ ...a, bgColor: e.target.value }))
-                        }
+                        onChange={(hex) => setAppearance((a) => ({ ...a, bgColor: hex }))}
                       />
                       {BG_SWATCHES.map((hex) => (
                         <button

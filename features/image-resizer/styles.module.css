@@ -361,15 +361,6 @@
   background: transparent;
 }
 
-.colorPicker::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.colorPicker::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
-
 .aspectTip {
   display: flex;
   align-items: center;

@@ -158,12 +158,15 @@ for (const path of paths) {
         tool.category === category.name ||
         tool.secondaryCategories?.includes(category.name)
     );
-    for (const tool of expectedTools) {
-      assert.ok(
-        html.includes(`href="/tools/${tool.slug}"`),
-        `${path}: crawlable ${tool.slug}`
-      );
-    }
+    const toolLinks = [...html.matchAll(/<a\b[^>]*>/g)]
+      .map(([tag]) => attributes(tag))
+      .filter((link) => link.class?.split(/\s+/).includes("tool-card"))
+      .map((link) => link.href);
+    assert.deepEqual(
+      [...toolLinks].sort(),
+      expectedTools.map((tool) => `/tools/${tool.slug}`).sort(),
+      `${path}: crawlable category tools`
+    );
     if (placeholders.has(path)) {
       assert.ok(html.includes("Coming soon"), `${path}: empty state`);
     } else if (origin) {
@@ -181,9 +184,15 @@ for (const path of paths) {
         `${path}: collection size`
       );
       assert.deepEqual(
-        collection?.mainEntity.itemListElement.map((item) => item.url),
-        expectedTools.map((tool) => new URL(`/tools/${tool.slug}`, origin).href),
-        `${path}: collection tools`
+        collection?.mainEntity.itemListElement.map(({ url, position }) => ({
+          url,
+          position,
+        })),
+        toolLinks.map((href, index) => ({
+          url: new URL(href, origin).href,
+          position: index + 1,
+        })),
+        `${path}: collection tools follow grid order`
       );
     }
   }

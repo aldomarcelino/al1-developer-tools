@@ -91,7 +91,7 @@
   background: var(--control-hover-bg);
 }
 
-.field input[type="color"] {
+.field [data-color-picker] {
   width: 100%;
   padding: 3px;
   min-height: 36px;

@@ -1,7 +1,7 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
-import { useRef } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -103,7 +103,6 @@ function SortableSwatchCard({
 }: SortableSwatchCardProps) {
   const { t } = useI18n();
   const copy = t.imageColorPicker;
-  const colorInputRef = useRef<HTMLInputElement | null>(null);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: swatch.id });
 
@@ -193,23 +192,15 @@ function SortableSwatchCard({
           >
             {isCopied ? <Check size={13} /> : <Copy size={13} />}
           </button>
-          <button
-            type="button"
+          <ColorPicker
             className={local.swatchActionBtn}
-            onClick={() => colorInputRef.current?.click()}
             title={copy.editSwatch}
+            value={swatch.hex}
+            onChange={(hex) => onEdit(hex.toUpperCase())}
             aria-label={`${copy.editSwatch} ${swatch.hex}`}
           >
             <Pencil size={13} />
-          </button>
-          <input
-            ref={colorInputRef}
-            type="color"
-            className={local.hiddenColorInput}
-            value={swatch.hex}
-            onChange={(e) => onEdit(e.target.value.toUpperCase())}
-            aria-label={`${copy.editSwatch} ${swatch.hex}`}
-          />
+          </ColorPicker>
           <button
             type="button"
             className={local.swatchActionBtn}
@@ -267,7 +258,6 @@ export function PaletteEditorSection({
 }: PaletteEditorSectionProps) {
   const { t } = useI18n();
   const copy = t.imageColorPicker;
-  const addColorInputRef = useRef<HTMLInputElement | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -313,23 +303,16 @@ export function PaletteEditorSection({
           >
             <Redo2 size={14} />
           </button>
-          <button
-            type="button"
+          <ColorPicker
             className={local.iconBtn}
-            onClick={() => addColorInputRef.current?.click()}
             title={copy.addCustomColor}
+            value={BRAND_COLORS.orange}
+            onChange={(hex) => onAddCustom(hex.toUpperCase())}
+            aria-label={copy.addCustomColor}
           >
             <Plus size={14} />
             {copy.addCustomColor}
-          </button>
-          <input
-            ref={addColorInputRef}
-            type="color"
-            className={local.hiddenColorInput}
-            defaultValue={BRAND_COLORS.orange}
-            onChange={(e) => onAddCustom(e.target.value.toUpperCase())}
-            aria-label={copy.addCustomColor}
-          />
+          </ColorPicker>
           <ActionButton type="button" variant="primary" onClick={onRegenerate}>
             <RefreshCw size={14} />
             {copy.regenerate}

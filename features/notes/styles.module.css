@@ -948,6 +948,82 @@
 :global(.notes-rich-content .tiptap strong):where(.scope, .scope *) {
   font-weight: 700;
 }
+:global(.notes-rich-content .tiptap mark):where(.scope, .scope *) {
+  background: var(--palette-lime);
+  color: var(--ink);
+}
+:global(.notes-rich-content .tiptap .tableWrapper):where(.scope, .scope *) {
+  margin-block: 12px;
+  overflow-x: auto;
+}
+:global(.notes-rich-content .tiptap table):where(.scope, .scope *) {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+:global(.notes-rich-content .tiptap :is(td, th)):where(.scope, .scope *) {
+  position: relative;
+  padding: 7px 9px;
+  border: 1px solid var(--border-strong);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+:global(.notes-rich-content .tiptap th):where(.scope, .scope *) {
+  background: var(--surface-inset);
+  font-weight: 700;
+}
+:global(.notes-rich-content .tiptap :is(td, th) > :last-child):where(.scope, .scope *) {
+  margin-bottom: 0;
+}
+:global(.notes-rich-content .tiptap .selectedCell):where(.scope, .scope *) {
+  background: color-mix(in srgb, var(--palette-green) 18%, var(--surface));
+}
+:global(.notes-rich-content .tiptap [data-type="details"]):where(.scope, .scope *) {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-block: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-control);
+}
+:global(.notes-rich-content .tiptap [data-type="details"] > div):where(.scope, .scope *) {
+  flex: 1;
+  min-width: 0;
+}
+:global(.notes-rich-content .tiptap [data-type="details"] > button):where(
+  .scope,
+  .scope *
+) {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+:global(.notes-rich-content .tiptap [data-type="details"] > button:hover):where(
+  .scope,
+  .scope *
+) {
+  background: var(--control-hover-bg);
+}
+:global(.notes-rich-content .tiptap [data-type="details"] > button)::before {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: rotate(-45deg);
+}
+:global(.notes-rich-content .tiptap [data-type="details"].is-open > button)::before {
+  transform: rotate(45deg);
+}
+:global(.notes-rich-content .tiptap summary):where(.scope, .scope *) {
+  min-height: 32px;
+  font-weight: 700;
+}
 :global(.notes-rich-content .tiptap em):where(.scope, .scope *) {
   font-style: italic;
 }
@@ -1632,4 +1708,59 @@
 :global(.notes-header-title-input):where(.scope, .scope *) {
   flex: 1;
   margin-inline-start: -8px;
+}
+
+@media (max-width: 440px) {
+  :global(.notes-editor-toolbar):where(.scope, .scope *) {
+    flex-wrap: wrap;
+  }
+  :global(.notes-header-title-input):where(.scope, .scope *) {
+    flex-basis: 50%;
+  }
+  :global(.notes-editor-quick-actions):where(.scope, .scope *) {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.organizationFilters {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.organizationRow,
+.noteOrganization {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noteOrganization {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--outline);
+}
+
+.organizationRow > :first-child,
+.noteOrganization > :first-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.noteTag {
+  padding: 3px 9px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-button);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.organizationForm {
+  display: grid;
+  gap: 14px;
+}
+
+.organizationForm .organizationRow {
+  justify-content: flex-end;
 }

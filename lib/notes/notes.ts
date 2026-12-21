@@ -1,7 +1,9 @@
 import {
   validateRichDocument,
   richTextToPlainText,
+  isNoteId,
   type NoteRichDocument,
+  type NoteRichNode,
 } from "./note-rich-text.ts";
 export const NOTES_STORAGE_KEY = "al1-local-notes";
 export const NOTES_VERSION = 2;
@@ -10,6 +12,10 @@ export const NOTES_LIMITS = {
   title: 200,
   content: 100_000,
   fileBytes: 5 * 1024 * 1024,
+  folders: 100,
+  folderName: 60,
+  tagsPerNote: 12,
+  tagName: 32,
 };
 export interface Note {
   id: string;
@@ -19,10 +25,13 @@ export interface Note {
   updatedAt: number;
   pinned: boolean;
   richText?: NoteRichDocument;
+  folder?: string;
+  tags?: string[];
 }
 export interface NotesDocument {
   version: 2;
   notes: Note[];
+  folders?: string[];
 }
 export type ImportMode = "copies" | "merge" | "replace";
 export class NotesError extends Error {
@@ -43,6 +52,18 @@ function validTimestamp(value: unknown): value is number {
     value <= 8_640_000_000_000_000
   );
 }
+
+function organizationNames(values: unknown, max: number, maxLength: number): string[] {
+  if (!Array.isArray(values) || values.length > max)
+    throw new NotesError("Invalid note organization.");
+  const names = values.map((value: unknown) => {
+    if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength)
+      throw new NotesError("Invalid folder or tag name.");
+    return value.trim();
+  });
+  return [...new Set(names)];
+}
+
 export function validateNotesDocument(value: unknown): NotesDocument {
   if (
     !value ||
@@ -61,9 +82,7 @@ export function validateNotesDocument(value: unknown): NotesDocument {
       throw new NotesError(`Note ${index + 1} is not a valid note.`);
     const n = item as Record<string, unknown>;
     if (
-      typeof n.id !== "string" ||
-      !n.id.trim() ||
-      n.id.length > 128 ||
+      !isNoteId(n.id) ||
       ids.has(n.id) ||
       typeof n.title !== "string" ||
       n.title.length > NOTES_LIMITS.title ||
@@ -91,6 +110,16 @@ export function validateNotesDocument(value: unknown): NotesDocument {
       if (richTextToPlainText(richText) !== n.content)
         throw new NotesError(`Note ${index + 1} has mismatched text and formatting.`);
     }
+    const folder =
+      n.folder === undefined
+        ? undefined
+        : organizationNames([n.folder], 1, NOTES_LIMITS.folderName)[0];
+    const tags =
+      n.tags === undefined
+        ? []
+        : organizationNames(n.tags, NOTES_LIMITS.tagsPerNote, NOTES_LIMITS.tagName);
+    if (tags.some((tag) => tag.includes(",")))
+      throw new NotesError("Tags cannot contain commas.");
     ids.add(n.id);
     return {
       id: n.id,
@@ -100,9 +129,27 @@ export function validateNotesDocument(value: unknown): NotesDocument {
       updatedAt: n.updatedAt,
       pinned: n.pinned,
       ...(richText ? { richText } : {}),
+      ...(folder ? { folder } : {}),
+      ...(tags.length ? { tags } : {}),
     };
   });
-  return { version: NOTES_VERSION, notes };
+  const folders = organizationNames(
+    "folders" in value ? value.folders : [],
+    NOTES_LIMITS.folders,
+    NOTES_LIMITS.folderName
+  );
+  const allFolders = [
+    ...new Set([...folders, ...notes.flatMap((note) => note.folder ?? [])]),
+  ];
+  if (allFolders.length > NOTES_LIMITS.folders)
+    throw new NotesError(
+      `A collection can contain up to ${NOTES_LIMITS.folders} folders.`
+    );
+  return {
+    version: NOTES_VERSION,
+    notes,
+    ...(allFolders.length ? { folders: allFolders } : {}),
+  };
 }
 export function parseNotesDocument(raw: string): NotesDocument {
   if (new TextEncoder().encode(raw).byteLength > NOTES_LIMITS.fileBytes)
@@ -115,8 +162,10 @@ export function parseNotesDocument(raw: string): NotesDocument {
   }
   return validateNotesDocument(value);
 }
-export function serializeNotes(notes: Note[]) {
-  const raw = JSON.stringify(validateNotesDocument({ version: NOTES_VERSION, notes }));
+export function serializeNotes(notes: Note[], folders: string[] = []) {
+  const raw = JSON.stringify(
+    validateNotesDocument({ version: NOTES_VERSION, notes, folders })
+  );
   if (new TextEncoder().encode(raw).byteLength > NOTES_LIMITS.fileBytes)
     throw new NotesError(
       "This collection exceeds 5 MB. Export a backup, then shorten or remove some notes."
@@ -173,13 +222,21 @@ export function duplicateNote(
     ...createNote(now, newId),
     title: `${note.title || "Untitled note"} (copy)`.slice(0, NOTES_LIMITS.title),
     content: note.content,
+    ...(note.folder ? { folder: note.folder } : {}),
+    ...(note.tags ? { tags: [...note.tags] } : {}),
     ...(note.richText ? { richText: structuredClone(note.richText) } : {}),
   });
 }
 export function searchNotes(notes: Note[], query: string): Note[] {
   const q = query.trim().toLocaleLowerCase();
   return notes
-    .filter((n) => `${n.title}\n${n.content}`.toLocaleLowerCase().includes(q))
+    .filter(
+      (n) =>
+        !q ||
+        `${n.title}\n${n.content}\n${n.tags?.join("\n") ?? ""}`
+          .toLocaleLowerCase()
+          .includes(q)
+    )
     .sort(
       (a, b) =>
         Number(b.pinned) - Number(a.pinned) ||
@@ -187,6 +244,28 @@ export function searchNotes(notes: Note[], query: string): Note[] {
         a.id.localeCompare(b.id)
     );
 }
+function remapNoteLinks<T extends NoteRichNode>(
+  node: T,
+  ids: ReadonlyMap<string, string>
+): T {
+  return {
+    ...node,
+    ...(node.marks && {
+      marks: node.marks.map((mark) => {
+        const target = mark.attrs?.noteId;
+        const replacement =
+          mark.type === "noteLink" && typeof target === "string"
+            ? ids.get(target)
+            : undefined;
+        return replacement ? { ...mark, attrs: { noteId: replacement } } : mark;
+      }),
+    }),
+    ...(node.content && {
+      content: node.content.map((child) => remapNoteLinks(child, ids)),
+    }),
+  };
+}
+
 export function importNotes(
   existing: Note[],
   incoming: Note[],
@@ -203,9 +282,17 @@ export function importNotes(
     const merged = new Map(existing.map((n) => [n.id, n]));
     for (const note of validated) merged.set(note.id, note);
     result = [...merged.values()];
-  } else if (mode === "copies")
-    result = [...existing, ...validated.map((n) => ({ ...n, id: idFactory() }))];
-  else throw new NotesError("Choose an import mode.");
+  } else if (mode === "copies") {
+    const ids = new Map(validated.map((note) => [note.id, idFactory()]));
+    result = [
+      ...existing,
+      ...validated.map((note) => ({
+        ...note,
+        id: ids.get(note.id)!,
+        ...(note.richText ? { richText: remapNoteLinks(note.richText, ids) } : {}),
+      })),
+    ];
+  } else throw new NotesError("Choose an import mode.");
   return validateNotesDocument({ version: NOTES_VERSION, notes: result }).notes;
 }
 export interface NotesStorage {
@@ -223,16 +310,21 @@ function storageError(error: unknown): NotesError {
     quota ? "quota" : "storage"
   );
 }
-export function loadNotes(storage: NotesStorage): { notes: Note[]; raw: string | null } {
+export function loadNotes(storage: NotesStorage): {
+  notes: Note[];
+  folders: string[];
+  raw: string | null;
+} {
   let raw: string | null;
   try {
     raw = storage.getItem(NOTES_STORAGE_KEY);
   } catch (error) {
     throw storageError(error);
   }
-  if (raw === null) return { notes: [], raw: null };
+  if (raw === null) return { notes: [], folders: [], raw: null };
   try {
-    return { notes: parseNotesDocument(raw).notes, raw };
+    const { notes, folders = [] } = parseNotesDocument(raw);
+    return { notes, folders, raw };
   } catch (error) {
     throw new NotesError(
       `Stored notes could not be opened. ${error instanceof Error ? error.message : "Invalid data."} Existing data has not been changed.`,
@@ -244,9 +336,10 @@ export function loadNotes(storage: NotesStorage): { notes: Note[]; raw: string |
 export function persistNotes(
   storage: NotesStorage,
   notes: Note[],
-  expectedRaw: string | null
+  expectedRaw: string | null,
+  folders: string[] = []
 ): string {
-  const raw = serializeNotes(notes);
+  const raw = serializeNotes(notes, folders);
   try {
     const current = storage.getItem(NOTES_STORAGE_KEY);
     if (current !== expectedRaw)

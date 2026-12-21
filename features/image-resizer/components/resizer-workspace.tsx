@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { useToolFile } from "@/hooks/use-tool-file";
 
@@ -785,14 +786,13 @@ export function ResizerWorkspace() {
                               className={styles.customColorWrap}
                               title={c.customColor}
                             >
-                              <input
-                                type="color"
+                              <ColorPicker
                                 value={
                                   bgColor === "transparent"
                                     ? BRAND_COLORS.surface
                                     : bgColor
                                 }
-                                onChange={(e) => setBgColor(e.target.value)}
+                                onChange={(hex) => setBgColor(hex)}
                                 className={styles.colorPicker}
                               />
                               <span>{c.customColor}</span>

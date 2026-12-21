@@ -278,15 +278,6 @@
   padding: 0;
 }
 
-.colorInput::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.colorInput::-webkit-color-swatch {
-  border: none;
-  border-radius: 999px;
-}
-
 /* Preview Column */
 .previewCol {
   position: sticky;

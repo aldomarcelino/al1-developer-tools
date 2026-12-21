@@ -1,11 +1,13 @@
+interface NoteRichMark {
+  type: string;
+  attrs?: Record<string, string | number | boolean | null>;
+}
+
 export interface NoteRichNode {
   type: string;
   text?: string;
-  attrs?: Record<string, string | number | boolean | null>;
-  marks?: {
-    type: string;
-    attrs?: Record<string, string | number | boolean | null>;
-  }[];
+  attrs?: Record<string, string | number | boolean | number[] | null>;
+  marks?: NoteRichMark[];
   content?: NoteRichNode[];
 }
 export interface NoteRichDocument extends NoteRichNode {
@@ -22,9 +24,27 @@ const blocks = new Set([
   "taskList",
   "horizontalRule",
   "image",
+  "table",
+  "details",
 ]);
+const tableCells = new Set(["tableCell", "tableHeader"]);
+const tableRows = 100;
+const tableColumns = 40;
 const inline = new Set(["text", "hardBreak"]);
-const marks = new Set(["bold", "italic", "strike", "underline", "code", "link"]);
+const marks = new Set([
+  "bold",
+  "italic",
+  "strike",
+  "underline",
+  "code",
+  "link",
+  "noteLink",
+  "highlight",
+]);
+
+export function isNoteId(value: unknown): value is string {
+  return typeof value === "string" && Boolean(value.trim()) && value.length <= 128;
+}
 
 export function isSafeLinkHref(href: unknown): href is string {
   if (typeof href !== "string") return false;
@@ -77,8 +97,70 @@ export function richTextToPlainText(node: NoteRichNode): string {
     return node.attrs?.alt ? `[Photo: ${node.attrs.alt}]` : "[Photo]";
   return (node.content || [])
     .map(richTextToPlainText)
-    .join(["paragraph", "heading", "codeBlock"].includes(node.type) ? "" : "\n");
+    .join(
+      node.type === "tableRow"
+        ? "\t"
+        : ["paragraph", "heading", "codeBlock", "detailsSummary"].includes(node.type)
+          ? ""
+          : "\n"
+    );
 }
+
+function allowsNode(type: string, parent: string): boolean {
+  switch (parent) {
+    case "root":
+      return type === "doc";
+    case "paragraph":
+    case "heading":
+      return inline.has(type);
+    case "codeBlock":
+    case "detailsSummary":
+      return type === "text";
+    case "bulletList":
+    case "orderedList":
+      return type === "listItem";
+    case "taskList":
+      return type === "taskItem";
+    case "table":
+      return type === "tableRow";
+    case "tableRow":
+      return tableCells.has(type);
+    case "details":
+      return type === "detailsSummary" || type === "detailsContent";
+    default:
+      return blocks.has(type);
+  }
+}
+
+function validateTable(node: NoteRichNode) {
+  const rows = node.content ?? [];
+  if (!rows.length || rows.length > tableRows) throw new Error("Invalid table size.");
+  const occupancy = rows.map(() => Array<boolean>(tableColumns).fill(false));
+  for (const [rowIndex, row] of rows.entries()) {
+    let column = 0;
+    for (const cell of row.content ?? []) {
+      while (occupancy[rowIndex][column]) column++;
+      const colspan = Number(cell.attrs?.colspan ?? 1);
+      const rowspan = Number(cell.attrs?.rowspan ?? 1);
+      if (column + colspan > tableColumns || rowIndex + rowspan > rows.length)
+        throw new Error("Invalid table span.");
+      for (let y = rowIndex; y < rowIndex + rowspan; y++) {
+        for (let x = column; x < column + colspan; x++) {
+          if (occupancy[y][x]) throw new Error("Table cells cannot overlap.");
+          occupancy[y][x] = true;
+        }
+      }
+      column += colspan;
+    }
+  }
+  const width = occupancy[0].filter(Boolean).length;
+  if (
+    !width ||
+    occupancy.some((row) => row.some((taken, index) => taken !== index < width))
+  )
+    throw new Error("Table rows must have the same width.");
+}
+
 export function validateRichDocument(value: unknown): NoteRichDocument {
   let count = 0;
   function visit(input: unknown, parent: string, depth: number): NoteRichNode {
@@ -93,19 +175,7 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
     const n = input as Record<string, unknown>;
     if (typeof n.type !== "string") throw new Error("Invalid rich-text node.");
     const type = n.type;
-    const allowed =
-      parent === "root"
-        ? type === "doc"
-        : ["paragraph", "heading"].includes(parent)
-          ? inline.has(type)
-          : parent === "codeBlock"
-            ? type === "text"
-            : parent === "bulletList" || parent === "orderedList"
-              ? type === "listItem"
-              : parent === "taskList"
-                ? type === "taskItem"
-                : blocks.has(type);
-    if (!allowed) throw new Error(`Unsupported note content: ${type}.`);
+    if (!allowsNode(type, parent)) throw new Error(`Unsupported note content: ${type}.`);
     const node: NoteRichNode = { type };
     if (type === "text") {
       if (typeof n.text !== "string" || !n.text.length)
@@ -116,11 +186,14 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
       if (
         type !== "text" ||
         parent === "codeBlock" ||
+        parent === "detailsSummary" ||
         !Array.isArray(n.marks) ||
-        n.marks.length > 6
+        n.marks.length > marks.size
       )
         throw new Error("Invalid text formatting.");
-      node.marks = n.marks.map((m: unknown) => {
+      let hasNoteLink = false;
+      let hasWebLink = false;
+      node.marks = n.marks.map((m: unknown): NoteRichMark => {
         if (
           !m ||
           typeof m !== "object" ||
@@ -129,7 +202,24 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
           !marks.has(m.type)
         )
           throw new Error("Unsupported text formatting.");
+        if (m.type === "noteLink") {
+          if (hasNoteLink || hasWebLink)
+            throw new Error("Text cannot contain overlapping links.");
+          hasNoteLink = true;
+          const attrs = "attrs" in m ? m.attrs : undefined;
+          if (
+            !attrs ||
+            typeof attrs !== "object" ||
+            !("noteId" in attrs) ||
+            !isNoteId(attrs.noteId) ||
+            Object.keys(attrs).some((key) => key !== "noteId")
+          )
+            throw new Error("Invalid note link.");
+          return { type: "noteLink", attrs: { noteId: attrs.noteId } };
+        }
         if (m.type === "link") {
+          if (hasNoteLink) throw new Error("Text cannot contain overlapping links.");
+          hasWebLink = true;
           const markObj = m as Record<string, unknown>;
           const markAttrs = markObj.attrs as Record<string, unknown> | undefined;
           if (!markAttrs || !isSafeLinkHref(markAttrs.href)) {
@@ -164,9 +254,47 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
                 ? ["language"]
                 : type === "image"
                   ? ["src", "alt", "title", "width", "alignment"]
-                  : [];
+                  : type === "details"
+                    ? ["open"]
+                    : tableCells.has(type)
+                      ? ["colspan", "rowspan", "colwidth", "align"]
+                      : [];
       if (Object.keys(attrs).some((key) => !allowedAttrs.includes(key)))
         throw new Error("Unsupported formatting attributes.");
+      if (type === "details") {
+        if (attrs.open !== undefined && typeof attrs.open !== "boolean")
+          throw new Error("Invalid collapsible section state.");
+        node.attrs = { open: attrs.open === true };
+      }
+      if (tableCells.has(type)) {
+        const colspan = attrs.colspan ?? 1;
+        const rowspan = attrs.rowspan ?? 1;
+        const colwidth = attrs.colwidth ?? null;
+        const align = attrs.align ?? null;
+        if (
+          !Number.isInteger(colspan) ||
+          Number(colspan) < 1 ||
+          Number(colspan) > tableColumns ||
+          !Number.isInteger(rowspan) ||
+          Number(rowspan) < 1 ||
+          Number(rowspan) > tableRows ||
+          (colwidth !== null &&
+            (!Array.isArray(colwidth) ||
+              colwidth.length !== colspan ||
+              colwidth.some(
+                (width) => !Number.isInteger(width) || width < 0 || width > 10_000
+              ))) ||
+          (align !== null &&
+            !["left", "center", "right", "justify"].includes(align as string))
+        )
+          throw new Error("Invalid table cell formatting.");
+        node.attrs = {
+          colspan: Number(colspan),
+          rowspan: Number(rowspan),
+          colwidth,
+          align: align as string | null,
+        };
+      }
       if (type === "heading") {
         if (![1, 2, 3].includes(attrs.level as number))
           throw new Error("Only H1, H2, and H3 are supported.");
@@ -275,6 +403,16 @@ export function validateRichDocument(value: unknown): NoteRichDocument {
       !node.content?.length
     )
       throw new Error("Lists and quotes cannot be empty.");
+    if (
+      type === "details" &&
+      (node.content?.length !== 2 ||
+        node.content[0].type !== "detailsSummary" ||
+        node.content[1].type !== "detailsContent")
+    )
+      throw new Error("A collapsible section needs a title and content.");
+    if ((type === "detailsContent" || tableCells.has(type)) && !node.content?.length)
+      throw new Error("A section or table cell needs a content block.");
+    if (type === "table") validateTable(node);
     return node;
   }
   const document = visit(value, "root", 0) as NoteRichDocument;

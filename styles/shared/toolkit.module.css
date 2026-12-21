@@ -207,7 +207,7 @@
 .colorInput > .field {
   flex: 1;
 }
-.colorInput input[type="color"] {
+.colorInput [data-color-picker] {
   width: 48px;
   height: 44px;
   padding: 3px;

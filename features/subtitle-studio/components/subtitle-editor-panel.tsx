@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { TextField, TextAreaField } from "@/components/ui/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -613,19 +614,17 @@ export function SubtitleEditorPanel({
             />
             <label style={{ fontSize: "12px", fontWeight: 600 }}>
               {copy.textColorLabel}
-              <input
-                type="color"
+              <ColorPicker
                 value={project.style.textColor}
-                onChange={(e) => patchStyle({ textColor: e.target.value })}
+                onChange={(hex) => patchStyle({ textColor: hex })}
                 style={{ display: "block", width: "100%", height: "34px" }}
               />
             </label>
             <label style={{ fontSize: "12px", fontWeight: 600 }}>
               {copy.bgColorLabel}
-              <input
-                type="color"
+              <ColorPicker
                 value={project.style.backgroundColor}
-                onChange={(e) => patchStyle({ backgroundColor: e.target.value })}
+                onChange={(hex) => patchStyle({ backgroundColor: hex })}
                 style={{ display: "block", width: "100%", height: "34px" }}
               />
             </label>

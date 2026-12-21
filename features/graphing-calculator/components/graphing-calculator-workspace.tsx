@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useShortcutModifier } from "@/hooks/use-shortcut-modifier";
 import { formatMessage } from "@/lib/i18n/format-message";
 import { TextField } from "@/components/ui/text-field";
@@ -775,16 +776,13 @@ export function GraphingCalculatorWorkspace() {
                     >
                       <div className={styles.exprIndexCol}>
                         <span className={styles.exprNum}>{idx + 1}</span>
-                        <input
-                          type="color"
+                        <ColorPicker
                           value={item.color}
                           aria-label={copy.colorForExpr.replace(
                             "{index}",
                             String(idx + 1)
                           )}
-                          onChange={(e) =>
-                            updateExpression(item.id, { color: e.target.value })
-                          }
+                          onChange={(hex) => updateExpression(item.id, { color: hex })}
                           className={styles.colorSwatchInput}
                         />
                       </div>

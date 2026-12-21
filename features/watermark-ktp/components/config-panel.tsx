@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { BRAND_COLORS } from "../../../lib/brand-colors.ts";
 import { Eraser, Plus, Redo2, RotateCcw, ShieldAlert, Trash2, Undo2 } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
@@ -320,11 +321,10 @@ export function ConfigPanel({
                   onClick={() => onUpdateConfig({ color: hex })}
                 />
               ))}
-              <input
-                type="color"
+              <ColorPicker
                 aria-label={copy.editor.colorLabel}
                 value={config.color}
-                onChange={(e) => onUpdateConfig({ color: e.target.value })}
+                onChange={(hex) => onUpdateConfig({ color: hex })}
                 className={styles.colorNativeInput}
               />
             </div>

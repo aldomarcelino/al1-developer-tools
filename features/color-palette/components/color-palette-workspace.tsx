@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -370,14 +371,11 @@ export function ColorPaletteWorkspace() {
                       className={s.paintSample}
                       style={{ backgroundColor: color, color: readableInk(color) }}
                     >
-                      <input
-                        type="color"
+                      <ColorPicker
                         className={s.paintPicker}
                         aria-label={labels.chooseColor.replace("{role}", name)}
                         value={color}
-                        onChange={(event) =>
-                          editColor(role, event.target.value.toUpperCase())
-                        }
+                        onChange={(hex) => editColor(role, hex.toUpperCase())}
                       />
                       <span className={s.paintPickerIcon} aria-hidden="true">
                         <Pipette size={16} />

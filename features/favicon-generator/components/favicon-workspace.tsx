@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorPicker } from "@/components/ui/color-picker";
 import { useToolFile } from "@/hooks/use-tool-file";
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Download, RotateCcw, Shapes, Trash2, Upload } from "lucide-react";
@@ -340,12 +341,11 @@ export function FaviconWorkspace() {
             <div className={s.colorField}>
               <span className={s.fieldLabel}>{copy.bgColor}</span>
               <div className={s.colorPickerRow}>
-                <input
-                  type="color"
+                <ColorPicker
                   className={s.colorPicker}
                   aria-label={copy.bgColor}
                   value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value.toUpperCase())}
+                  onChange={(hex) => setBgColor(hex.toUpperCase())}
                 />
                 <span className={s.colorHex}>{bgColor.toUpperCase()}</span>
               </div>
@@ -355,12 +355,11 @@ export function FaviconWorkspace() {
               <div className={s.colorField}>
                 <span className={s.fieldLabel}>{copy.textColor}</span>
                 <div className={s.colorPickerRow}>
-                  <input
-                    type="color"
+                  <ColorPicker
                     className={s.colorPicker}
                     aria-label={copy.textColor}
                     value={fgColor}
-                    onChange={(e) => setFgColor(e.target.value.toUpperCase())}
+                    onChange={(hex) => setFgColor(hex.toUpperCase())}
                   />
                   <span className={s.colorHex}>{fgColor.toUpperCase()}</span>
                 </div>
