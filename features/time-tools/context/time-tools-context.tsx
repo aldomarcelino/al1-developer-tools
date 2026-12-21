@@ -247,31 +247,28 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     };
   }, [applyPomodoroCompletionToTasksAndHistory]);
 
-  const hasRunningCountdown =
-    state.pomodoro.status === "running" ||
+  const pomodoroRunning = state.pomodoro.status === "running";
+  const countdownRunning =
     state.countdown.status === "running" ||
     state.extraCountdowns.some((c) => c.status === "running");
+  const hasRunningCountdown = pomodoroRunning || countdownRunning;
+  const shouldKeepScreenAwake =
+    (pomodoroRunning && state.settings.keepPomodoroScreenAwake) ||
+    (state.settings.keepScreenAwake &&
+      (countdownRunning || state.stopwatch.status === "running"));
 
-  const anyTimerRunning = hasRunningCountdown || state.stopwatch.status === "running";
-
-  // Wake Lock management when enabled and timer is running
   useEffect(() => {
-    if (!hydrated) return;
-    if (state.settings.keepScreenAwake && anyTimerRunning) {
-      void requestWakeLock();
-      const onVis = () => {
-        if (!document.hidden && state.settings.keepScreenAwake && anyTimerRunning) {
-          void requestWakeLock();
-        }
-      };
-      document.addEventListener("visibilitychange", onVis);
-      return () => {
-        document.removeEventListener("visibilitychange", onVis);
-        void releaseWakeLock();
-      };
-    }
-    void releaseWakeLock();
-  }, [hydrated, state.settings.keepScreenAwake, anyTimerRunning]);
+    if (!hydrated || !shouldKeepScreenAwake) return;
+    const onVisibilityChange = () => {
+      if (!document.hidden) void requestWakeLock();
+    };
+    onVisibilityChange();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      void releaseWakeLock();
+    };
+  }, [hydrated, shouldKeepScreenAwake]);
 
   // Reconcile running timers every 500ms & on visibility change
   useEffect(() => {

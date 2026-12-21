@@ -73,6 +73,8 @@ export function TimeWorkspaceShell({
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const { settings, pomodoro, stopwatch, countdown, extraCountdowns } = state;
+  const wakeLockSetting =
+    activeTool === "pomodoro" ? "keepPomodoroScreenAwake" : "keepScreenAwake";
   const tickVolume =
     settings[TICK_SETTINGS[activeTool]] && !settings.muted ? settings.tickVolume : 0;
   const tickEnd =
@@ -388,8 +390,8 @@ export function TimeWorkspaceShell({
           {isWakeLockSupported() && (
             <label className={styles.checkRow}>
               <Checkbox
-                checked={state.settings.keepScreenAwake}
-                onChange={(e) => updateSettings({ keepScreenAwake: e.target.checked })}
+                checked={settings[wakeLockSetting]}
+                onChange={(e) => updateSettings({ [wakeLockSetting]: e.target.checked })}
               />
               <span>
                 {isIndonesian

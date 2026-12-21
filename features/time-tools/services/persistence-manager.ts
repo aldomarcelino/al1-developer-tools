@@ -161,6 +161,7 @@ export function createDefaultSettings(): TimeToolsSettings {
     updateTabTitle: true,
     showGlobalIndicator: true,
     keepScreenAwake: false,
+    keepPomodoroScreenAwake: true,
     fullscreenStyle: "minimal",
     stopwatchCentiseconds: true,
     stopwatchLapOrder: "latest-first",

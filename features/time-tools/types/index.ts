@@ -108,6 +108,7 @@ export interface TimeToolsSettings {
   updateTabTitle: boolean;
   showGlobalIndicator: boolean;
   keepScreenAwake: boolean;
+  keepPomodoroScreenAwake: boolean;
   fullscreenStyle: FullscreenStyle;
   stopwatchCentiseconds: boolean;
   stopwatchLapOrder: "latest-first" | "oldest-first";
