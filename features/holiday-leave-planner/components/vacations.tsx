@@ -746,11 +746,18 @@ export function VacationResults({
             </ul>
           )}
           {!!planned.length && !invalid && remaining >= 0 && (
-            <div className={styles.actions}>
-              <ActionButton size="sm" variant="primary" onClick={downloadPlan}>
-                <Download size={16} />
-                {copy.downloadIcs}
-              </ActionButton>
+            <div className={styles.exportBar}>
+              <div className={styles.exportActions}>
+                <ActionButton
+                  size="sm"
+                  variant="primary"
+                  className={styles.exportButton}
+                  onClick={downloadPlan}
+                >
+                  <Download size={16} aria-hidden="true" />
+                  {copy.downloadIcs}
+                </ActionButton>
+              </div>
               <ShareImageAction
                 summary={summary(copy.annualPlan, planned, plan.total)}
                 filename={`ramupod-leave-plan-${year}`}

@@ -10,22 +10,30 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   FileDown,
+  FileJson,
   FileText,
+  Folder,
+  FolderInput,
+  FolderOpen,
   FolderPlus,
+  Hash,
   Info,
+  Layers,
   Loader2,
   Pencil,
   Pin,
   PinOff,
   Plus,
   Printer,
+  RotateCcw,
   Search,
   ShieldCheck,
   StickyNote,
-  Tags,
   Trash2,
   Upload,
   X,
@@ -37,10 +45,8 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { CustomSelect } from "@/components/ui/custom-select";
 import { InlineTitleInput } from "@/components/ui/inline-title-input";
 import { ModalDialog } from "@/components/ui/modal-dialog";
-import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
@@ -91,6 +97,24 @@ function extractNotePreview(content: string, explicitTitle: string): string {
   return lines.length > 1 ? lines.slice(1).join(" ") : "";
 }
 
+const DEFAULT_NOTES_FOLDER = "Notes";
+
+function resolveNoteFolder(folder?: string): string {
+  const trimmed = folder?.trim();
+  return trimmed ? trimmed : DEFAULT_NOTES_FOLDER;
+}
+
+const ACCENT_TONES = ["lime", "orange", "lilac", "green"] as const;
+type AccentTone = (typeof ACCENT_TONES)[number];
+
+function pickAccentTone(name: string): AccentTone {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return ACCENT_TONES[hash % ACCENT_TONES.length];
+}
+
 export function NotesWorkspace() {
   const { t, locale } = useI18n();
   const c = t.notesApp.workspace;
@@ -102,47 +126,135 @@ export function NotesWorkspace() {
   const [query, setQuery] = useState("");
   const [folderFilter, setFolderFilter] = useState("");
   const [tagFilter, setTagFilter] = useState("");
+  const [organizerOpen, setOrganizerOpen] = useState(false);
+  const organizerToggleBtnRef = useRef<HTMLButtonElement>(null);
+  const [editingFolderName, setEditingFolderName] = useState<string | null>(null);
+  const [editingFolderDraft, setEditingFolderDraft] = useState("");
+  const folderRenameInputRef = useRef<HTMLInputElement>(null);
+  const skipFolderBlurRef = useRef(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingNoteDraft, setEditingNoteDraft] = useState("");
+  const noteRenameInputRef = useRef<HTMLInputElement>(null);
+  const skipNoteBlurRef = useRef(false);
+  const [draggedNoteId, setDraggedNoteId] = useState<string | null>(null);
+  const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
+  const [moveMenuOpen, setMoveMenuOpen] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const moveMenuRef = useRef<HTMLDivElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
   const [organizationDialog, setOrganizationDialog] = useState<
-    | { kind: "create" }
-    | { kind: "rename" | "remove"; folder: string }
-    | { kind: "tags"; id: string }
-    | null
+    { kind: "create" } | { kind: "rename" | "remove"; folder: string } | null
   >(null);
   const [organizationInput, setOrganizationInput] = useState("");
   const [organizationError, setOrganizationError] = useState("");
+  const [cardTagEditorId, setCardTagEditorId] = useState<string | null>(null);
+  const [cardTagDraft, setCardTagDraft] = useState("");
+  const cardTagInputRef = useRef<HTMLInputElement>(null);
   const [panel, setPanel] = useState<"list" | "editor">("list");
   const [modal, setModal] = useState<Modal | null>(null);
   const [importMode, setImportMode] = useState<ImportMode>("copies");
   const [actionError, setActionError] = useState("");
   const [reading, setReading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
   const editorPane = useRef<HTMLElement>(null);
   const listPane = useRef<HTMLElement>(null);
   const dialogReturnFocus = useRef<HTMLElement | null>(null);
   const importButton = useRef<HTMLButtonElement>(null);
-  const folders = [...store.folders].sort((a, b) => a.localeCompare(b));
-  const tags = [...new Set(store.notes.flatMap((note) => note.tags ?? []))].sort((a, b) =>
-    a.localeCompare(b)
+  const customFolders = useMemo(
+    () =>
+      [
+        ...new Set(
+          store.folders
+            .map((name) => name.trim())
+            .filter((name) => name && name !== DEFAULT_NOTES_FOLDER)
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [store.folders]
   );
-  const folder = folders.find((name) => folderFilter === `folder:${name}`);
-  const unfiled = folderFilter === "unfiled";
+  const folders = useMemo(
+    () => [DEFAULT_NOTES_FOLDER, ...customFolders],
+    [customFolders]
+  );
+  const { tags, folderCounts, tagCounts } = useMemo(() => {
+    const fCounts = new Map<string, number>();
+    const tCounts = new Map<string, number>();
+    for (const note of store.notes) {
+      const resolved = resolveNoteFolder(note.folder);
+      fCounts.set(resolved, (fCounts.get(resolved) ?? 0) + 1);
+      for (const noteTag of note.tags ?? []) {
+        tCounts.set(noteTag, (tCounts.get(noteTag) ?? 0) + 1);
+      }
+    }
+    const sortedTags = [...tCounts.keys()].sort((a, b) => a.localeCompare(b));
+    return {
+      tags: sortedTags,
+      folderCounts: fCounts,
+      tagCounts: tCounts,
+    };
+  }, [store.notes]);
+  const activeFolder = folders.find((name) => folderFilter === `folder:${name}`);
   const tag = tags.includes(tagFilter) ? tagFilter : "";
+  const hasFilters = Boolean(activeFolder || tag || query.trim());
   const organized = useMemo(
     () =>
       store.notes.filter(
         (note) =>
-          (!folder || note.folder === folder) &&
-          (!unfiled || !note.folder) &&
+          (!activeFolder || resolveNoteFolder(note.folder) === activeFolder) &&
           (!tag || note.tags?.includes(tag))
       ),
-    [store.notes, folder, unfiled, tag]
+    [store.notes, activeFolder, tag]
   );
   const visible = useMemo(() => searchNotes(organized, query), [organized, query]);
   const selected =
     organized.find((note) => note.id === selectedId) ||
     searchNotes(organized, "")[0] ||
     null;
-  const folderOptions = folders.map((name) => ({ value: `folder:${name}`, label: name }));
+  useEffect(() => {
+    const el = workspaceRef.current;
+    if (!el) return;
+    let raf = 0;
+    const syncTop = () => {
+      raf = 0;
+      const top = Math.max(80, Math.round(el.getBoundingClientRect().top));
+      el.style.setProperty("--notes-pane-top", `${top}px`);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(syncTop);
+    };
+    syncTop();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [store.loaded, store.error, actionError]);
+  useEffect(() => {
+    if (!moveMenuOpen && !exportMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (moveMenuOpen && !moveMenuRef.current?.contains(target)) {
+        setMoveMenuOpen(false);
+      }
+      if (exportMenuOpen && !exportMenuRef.current?.contains(target)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMoveMenuOpen(false);
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [moveMenuOpen, exportMenuOpen]);
   useEffect(() => {
     if (modal) {
       const active = document.activeElement;
@@ -170,11 +282,17 @@ export function NotesWorkspace() {
   }
   function newNote() {
     act(() => {
-      const note = { ...createNote(), folder, tags: tag ? [tag] : undefined };
+      const note = {
+        ...createNote(),
+        folder: activeFolder ?? DEFAULT_NOTES_FOLDER,
+        tags: tag ? [tag] : undefined,
+      };
       store.change((notes) => addNote(notes, note));
       trackToolUsed("notes");
       setSelectedId(note.id);
       setAutoFocusNoteId(note.id);
+      setCardTagEditorId(null);
+      setCardTagDraft("");
       setQuery("");
       setPanel("editor");
     });
@@ -187,45 +305,173 @@ export function NotesWorkspace() {
     setOrganizationError("");
     setOrganizationDialog(dialog);
   }
+  function startFolderRename(name: string) {
+    if (name === DEFAULT_NOTES_FOLDER) return;
+    skipFolderBlurRef.current = false;
+    setEditingFolderName(name);
+    setEditingFolderDraft(name);
+    requestAnimationFrame(() => {
+      folderRenameInputRef.current?.focus();
+      folderRenameInputRef.current?.select();
+    });
+  }
+  function commitFolderRename(previous: string, fromEnter = false) {
+    if (!fromEnter && skipFolderBlurRef.current) {
+      skipFolderBlurRef.current = false;
+      return;
+    }
+    const nextName = editingFolderDraft.trim();
+    setEditingFolderName(null);
+    if (!nextName || nextName === previous) return;
+    if (nextName.length > NOTES_LIMITS.folderName) {
+      showSnackbar(organization.folderNameLimit, "error");
+      return;
+    }
+    if (nextName === DEFAULT_NOTES_FOLDER || store.folders.includes(nextName)) {
+      showSnackbar(organization.folderExists, "error");
+      return;
+    }
+    store.changeCollection(({ folders, notes }) => ({
+      folders: folders.map((item) => (item === previous ? nextName : item)),
+      notes: notes.map((note) =>
+        note.folder === previous ? { ...note, folder: nextName } : note
+      ),
+    }));
+    if (activeFolder === previous) {
+      setFolderFilter(`folder:${nextName}`);
+    }
+  }
+  function startNoteRename(note: Note) {
+    skipNoteBlurRef.current = false;
+    setEditingNoteId(note.id);
+    setEditingNoteDraft(note.title || extractNoteTitle(note.content, ""));
+    requestAnimationFrame(() => {
+      noteRenameInputRef.current?.focus();
+      noteRenameInputRef.current?.select();
+    });
+  }
+  function commitNoteRename(note: Note, fromEnter = false) {
+    if (!fromEnter && skipNoteBlurRef.current) {
+      skipNoteBlurRef.current = false;
+      return;
+    }
+    const nextTitle = editingNoteDraft.trim().slice(0, NOTES_LIMITS.title);
+    setEditingNoteId(null);
+    if (nextTitle === note.title) return;
+    store.change((notes) => {
+      const latest = notes.find((item) => item.id === note.id);
+      if (!latest) return notes;
+      return updateNote(notes, latest.id, {
+        title: nextTitle,
+        content: latest.content,
+        ...(latest.richText ? { richText: latest.richText } : {}),
+      });
+    });
+  }
+  function clearAllFilters() {
+    setFolderFilter("");
+    setTagFilter("");
+    setQuery("");
+  }
+  function closeOrganizerOnMobile() {
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      setOrganizerOpen(false);
+      requestAnimationFrame(() => organizerToggleBtnRef.current?.focus());
+    }
+  }
+  function moveNoteToFolder(noteId: string, destination: string) {
+    const target = store.notes.find((item) => item.id === noteId);
+    if (!target) return;
+    const currentFolder = resolveNoteFolder(target.folder);
+    if (currentFolder === destination) return;
+    if (destination !== DEFAULT_NOTES_FOLDER && !store.folders.includes(destination)) {
+      return;
+    }
+    store.changeCollection(({ folders, notes }) => ({
+      folders,
+      notes: notes.map((note) =>
+        note.id === noteId ? { ...note, folder: destination } : note
+      ),
+    }));
+    showSnackbar(organization.movedToFolder.replace("{folder}", destination), "success");
+  }
+  function addTagToNote(noteId: string, rawValue: string) {
+    const target = store.notes.find((item) => item.id === noteId);
+    if (!target) return;
+    const parts = rawValue
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (!parts.length) return;
+    const existing = target.tags ?? [];
+    const next = [...existing];
+    let added = false;
+    for (const part of parts) {
+      if (part.length > NOTES_LIMITS.tagName) {
+        showSnackbar(organization.tagLimit, "error");
+        return;
+      }
+      if (next.includes(part)) continue;
+      if (next.length >= NOTES_LIMITS.tagsPerNote) {
+        showSnackbar(organization.tagLimit, "error");
+        return;
+      }
+      next.push(part);
+      added = true;
+    }
+    if (!added) {
+      showSnackbar(organization.tagAlreadyAdded, "info");
+      setCardTagDraft("");
+      return;
+    }
+    store.change((notes) =>
+      notes.map((note) => (note.id === noteId ? { ...note, tags: next } : note))
+    );
+    setCardTagDraft("");
+  }
+  function removeTagFromNote(noteId: string, tagName: string) {
+    const target = store.notes.find((item) => item.id === noteId);
+    if (!target) return;
+    const next = (target.tags ?? []).filter((item) => item !== tagName);
+    store.change((notes) =>
+      notes.map((note) =>
+        note.id === noteId ? { ...note, tags: next.length ? next : undefined } : note
+      )
+    );
+    if (
+      tag === tagName &&
+      !store.notes.some((item) => item.id !== noteId && item.tags?.includes(tagName)) &&
+      !next.length
+    ) {
+      setTagFilter("");
+    }
+  }
   function saveOrganization() {
     if (!organizationDialog) return;
     try {
       const name = organizationInput.trim();
-      if (organizationDialog.kind === "tags") {
-        const id = organizationDialog.id;
-        const noteTags = [
-          ...new Set(
-            name
-              .split(",")
-              .map((item) => item.trim())
-              .filter(Boolean)
-          ),
-        ];
-        if (
-          noteTags.length > NOTES_LIMITS.tagsPerNote ||
-          noteTags.some((item) => item.length > NOTES_LIMITS.tagName)
-        )
-          throw new Error(organization.tagLimit);
-        store.change((notes) =>
-          notes.map((note) => (note.id === id ? { ...note, tags: noteTags } : note))
-        );
-      } else if (organizationDialog.kind === "remove") {
+      if (organizationDialog.kind === "remove") {
         const previous = organizationDialog.folder;
+        if (previous === DEFAULT_NOTES_FOLDER) return;
         store.changeCollection(({ folders, notes }) => ({
           folders: folders.filter((item) => item !== previous),
           notes: notes.map((note) =>
-            note.folder === previous ? { ...note, folder: undefined } : note
+            resolveNoteFolder(note.folder) === previous
+              ? { ...note, folder: DEFAULT_NOTES_FOLDER }
+              : note
           ),
         }));
-        setFolderFilter("");
+        setFolderFilter(`folder:${DEFAULT_NOTES_FOLDER}`);
       } else {
         if (!name || name.length > NOTES_LIMITS.folderName)
           throw new Error(organization.folderNameLimit);
         const previous =
           organizationDialog.kind === "rename" ? organizationDialog.folder : undefined;
+        if (previous === DEFAULT_NOTES_FOLDER) return;
         store.changeCollection(({ folders, notes }) => {
           if (name === previous) return { folders, notes };
-          if (folders.includes(name)) throw new Error(organization.folderExists);
+          if (name === DEFAULT_NOTES_FOLDER || folders.includes(name))
+            throw new Error(organization.folderExists);
           if (!previous && folders.length >= NOTES_LIMITS.folders)
             throw new Error(organization.folderLimit);
           return {
@@ -251,6 +497,9 @@ export function NotesWorkspace() {
   }
   function showList() {
     setPanel("list");
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      setSelectedId(null);
+    }
     requestAnimationFrame(() => listPane.current?.focus({ preventScroll: true }));
   }
   function openNote(id: string) {
@@ -424,15 +673,6 @@ export function NotesWorkspace() {
             <Upload size={14} />
             {c.importJson}
           </ActionButton>
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            onClick={exportNotes}
-            disabled={!store.loaded || !store.notes.length}
-          >
-            <Download size={14} />
-            {c.exportJson}
-          </ActionButton>
           <input
             ref={fileInput}
             type="file"
@@ -506,88 +746,316 @@ export function NotesWorkspace() {
           </Alert>
         </div>
       )}
-      <div className="notes-mobile-switch" aria-label={c.panelsAria}>
-        <SegmentedTabs
-          size="sm"
-          value={panel}
-          ariaLabel={c.panelsAria}
-          onChange={(next) => {
-            if (next === "editor" && !selected) return;
-            setPanel(next);
-          }}
-          options={[
-            { value: "list", label: c.tabNotes, badge: store.notes.length },
-            { value: "editor", label: c.tabEditor },
-          ]}
-        />
-      </div>
       <div
-        className={`notes-workspace notes-show-${panel}`}
+        ref={workspaceRef}
+        className={`notes-workspace notes-show-${panel} ${organizerOpen && store.loaded ? styles.workspaceWithOrganizer : ""}`}
+        data-organizer={organizerOpen && store.loaded ? "open" : "closed"}
         aria-busy={store.status === "loading"}
       >
+        <div
+          className={`${styles.organizerSlot} ${organizerOpen && store.loaded ? styles.organizerSlotOpen : ""}`}
+          aria-hidden={!organizerOpen || !store.loaded}
+          inert={!organizerOpen || !store.loaded}
+        >
+          <div className={styles.organizerSlotInner}>
+            <aside
+              className={styles.organizerSidebar}
+              aria-label={organization.organizerHeading}
+            >
+              <div className={styles.organizerHeader}>
+                <span>{organization.organizerHeading}</span>
+                <button
+                  type="button"
+                  className={styles.organizerMobileCloseBtn}
+                  aria-label={organization.closeOrganizer}
+                  title={organization.closeOrganizer}
+                  onClick={() => {
+                    setOrganizerOpen(false);
+                    requestAnimationFrame(() => organizerToggleBtnRef.current?.focus());
+                  }}
+                >
+                  <ChevronLeft size={15} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className={styles.organizerSection}>
+                <div className={styles.organizerSectionTitle}>
+                  <span>{organization.foldersHeading}</span>
+                </div>
+                <div
+                  className={styles.folderList}
+                  role="group"
+                  aria-label={organization.filterFolder}
+                >
+                  <button
+                    type="button"
+                    className={`${styles.folderRow} ${!activeFolder ? styles.folderRowActive : ""}`}
+                    aria-pressed={!activeFolder}
+                    onClick={() => {
+                      setFolderFilter("");
+                      closeOrganizerOnMobile();
+                    }}
+                  >
+                    <span className={styles.folderRowLeft}>
+                      <Layers size={14} aria-hidden="true" />
+                      <span className={styles.folderRowName}>
+                        {organization.allNotesFolder}
+                      </span>
+                    </span>
+                    <span className={styles.folderRowCount}>{store.notes.length}</span>
+                  </button>
+                  {folders.map((name) => {
+                    const isDefault = name === DEFAULT_NOTES_FOLDER;
+                    const active = activeFolder === name;
+                    const tone = pickAccentTone(name);
+                    const isDropTarget = dragOverFolder === name;
+                    const isRenaming = editingFolderName === name;
+                    return (
+                      <div
+                        key={name}
+                        className={`${styles.folderRowWrap} ${active ? styles.folderRowWrapActive : ""} ${isDropTarget ? styles.folderRowDropTarget : ""}`}
+                        data-tone={isDefault ? undefined : tone}
+                        onDragOver={(event) => {
+                          if (!draggedNoteId) return;
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = "move";
+                          if (dragOverFolder !== name) setDragOverFolder(name);
+                        }}
+                        onDragLeave={(event) => {
+                          if (
+                            !event.currentTarget.contains(event.relatedTarget as Node)
+                          ) {
+                            setDragOverFolder((current) =>
+                              current === name ? null : current
+                            );
+                          }
+                        }}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          const noteId =
+                            event.dataTransfer.getData("text/x-ramupod-note-id") ||
+                            draggedNoteId;
+                          setDragOverFolder(null);
+                          setDraggedNoteId(null);
+                          if (noteId) moveNoteToFolder(noteId, name);
+                        }}
+                      >
+                        {isRenaming ? (
+                          <div className={styles.inlineRenameRow}>
+                            <Folder size={14} aria-hidden="true" />
+                            <input
+                              ref={folderRenameInputRef}
+                              type="text"
+                              className={styles.inlineRenameInput}
+                              value={editingFolderDraft}
+                              maxLength={NOTES_LIMITS.folderName}
+                              aria-label={organization.renameFolder}
+                              onChange={(event) =>
+                                setEditingFolderDraft(event.target.value)
+                              }
+                              onBlur={() => commitFolderRename(name)}
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                  event.preventDefault();
+                                  skipFolderBlurRef.current = true;
+                                  commitFolderRename(name, true);
+                                } else if (event.key === "Escape") {
+                                  event.preventDefault();
+                                  skipFolderBlurRef.current = true;
+                                  setEditingFolderName(null);
+                                }
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className={`${styles.folderRow} ${active ? styles.folderRowActive : ""}`}
+                              aria-pressed={active}
+                              onClick={() => {
+                                setFolderFilter(`folder:${name}`);
+                                closeOrganizerOnMobile();
+                              }}
+                              onDoubleClick={() => {
+                                if (!isDefault) startFolderRename(name);
+                              }}
+                            >
+                              <span className={styles.folderRowLeft}>
+                                {active ? (
+                                  <FolderOpen size={14} aria-hidden="true" />
+                                ) : (
+                                  <Folder size={14} aria-hidden="true" />
+                                )}
+                                <span className={styles.folderRowName}>{name}</span>
+                              </span>
+                              <span className={styles.folderRowCount}>
+                                {folderCounts.get(name) ?? 0}
+                              </span>
+                            </button>
+                            {!isDefault && (
+                              <div className={styles.folderRowActions}>
+                                <button
+                                  type="button"
+                                  className={styles.folderRowActionBtn}
+                                  aria-label={`${organization.renameFolder} ${name}`}
+                                  title={organization.renameFolder}
+                                  onClick={() => startFolderRename(name)}
+                                >
+                                  <Pencil size={12} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`${styles.folderRowActionBtn} ${styles.folderRowActionDanger}`}
+                                  aria-label={`${organization.removeFolder} ${name}`}
+                                  title={organization.removeFolder}
+                                  onClick={() =>
+                                    openOrganization({ kind: "remove", folder: name })
+                                  }
+                                >
+                                  <Trash2 size={12} aria-hidden="true" />
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className={styles.newFolderRowBtn}
+                  onClick={() => openOrganization({ kind: "create" })}
+                >
+                  <FolderPlus size={14} aria-hidden="true" />
+                  <span>{organization.newFolderShort}</span>
+                </button>
+              </div>
+
+              {tags.length > 0 && (
+                <div className={styles.organizerSection}>
+                  <div className={styles.organizerSectionTitle}>
+                    <span>{organization.tagsHeading}</span>
+                  </div>
+                  <div
+                    className={styles.sidebarTagCloud}
+                    role="group"
+                    aria-label={organization.filterTag}
+                  >
+                    {tags.map((name) => {
+                      const active = tag === name;
+                      const tone = pickAccentTone(name);
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          className={`${styles.tagFilterChip} ${active ? styles.tagFilterChipActive : ""}`}
+                          data-tone={tone}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setTagFilter(active ? "" : name);
+                            closeOrganizerOnMobile();
+                          }}
+                        >
+                          <span aria-hidden="true">#</span>
+                          <span className={styles.tagChipLabel}>{name}</span>
+                          <span className={styles.tagChipCount}>
+                            {tagCounts.get(name) ?? 0}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </aside>
+          </div>
+        </div>
         <section
           className="notes-list-pane"
           aria-label={c.yourNotesAria}
           ref={listPane}
           tabIndex={-1}
         >
+          <button
+            ref={organizerToggleBtnRef}
+            type="button"
+            className={styles.sidebarEdgeToggle}
+            aria-expanded={organizerOpen && store.loaded}
+            aria-label={
+              organizerOpen ? organization.closeOrganizer : organization.toggleOrganizer
+            }
+            title={
+              organizerOpen ? organization.closeOrganizer : organization.openOrganizer
+            }
+            onClick={() => setOrganizerOpen((prev) => !prev)}
+            disabled={!store.loaded}
+          >
+            {organizerOpen ? (
+              <ChevronLeft size={14} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={14} aria-hidden="true" />
+            )}
+            {!organizerOpen && (activeFolder || tag) && (
+              <span className={styles.filterActiveDot} aria-hidden="true" />
+            )}
+          </button>
           <div className="notes-list-heading">
-            <strong>
-              {c.yourNotes} <span>{store.notes.length}</span>
-            </strong>
+            <div className={styles.listHeadingLeft}>
+              <strong className={styles.listHeadingTitle}>
+                <span className={styles.listHeadingName}>
+                  {activeFolder ?? c.yourNotes}
+                </span>
+                <span className={styles.listHeadingCount}>{visible.length}</span>
+              </strong>
+            </div>
             <span>{c.pinnedFirst}</span>
           </div>
-          {store.loaded && (
-            <div className={styles.organizationFilters}>
-              <div className={styles.organizationRow}>
-                <CustomSelect
-                  variant="compact"
-                  ariaLabel={organization.filterFolder}
-                  value={folder ? folderFilter : unfiled ? "unfiled" : "all"}
-                  options={[
-                    { value: "all", label: organization.allFolders },
-                    { value: "unfiled", label: organization.noFolder },
-                    ...folderOptions,
-                  ]}
-                  onChange={(value) => setFolderFilter(value)}
-                />
-                <NotesIconButton
-                  label={organization.newFolder}
-                  onClick={() => openOrganization({ kind: "create" })}
-                >
-                  <FolderPlus size={16} />
-                </NotesIconButton>
-                {folder && (
-                  <>
-                    <NotesIconButton
-                      label={organization.renameFolder}
-                      onClick={() => openOrganization({ kind: "rename", folder }, folder)}
+          {store.loaded && hasFilters && (
+            <div className={styles.activeFilterBanner}>
+              <div className={styles.activeFilterPills}>
+                {activeFolder && (
+                  <span className={styles.activeFilterChip}>
+                    <Folder size={10} aria-hidden="true" />
+                    <span>{activeFolder}</span>
+                    <button
+                      type="button"
+                      aria-label={organization.clearFilters}
+                      onClick={() => {
+                        setFolderFilter("");
+                        closeOrganizerOnMobile();
+                      }}
                     >
-                      <Pencil size={15} />
-                    </NotesIconButton>
-                    <NotesIconButton
-                      label={organization.removeFolder}
-                      onClick={() => openOrganization({ kind: "remove", folder })}
+                      <X size={10} aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+                {tag && (
+                  <span
+                    className={styles.activeFilterChip}
+                    data-tone={pickAccentTone(tag)}
+                  >
+                    <Hash size={10} aria-hidden="true" />
+                    <span>{tag}</span>
+                    <button
+                      type="button"
+                      aria-label={organization.clearFilters}
+                      onClick={() => setTagFilter("")}
                     >
-                      <Trash2 size={15} />
-                    </NotesIconButton>
-                  </>
+                      <X size={10} aria-hidden="true" />
+                    </button>
+                  </span>
                 )}
               </div>
-              {tags.length > 0 && (
-                <CustomSelect
-                  variant="compact"
-                  ariaLabel={organization.filterTag}
-                  value={tag ? `tag:${tag}` : "all"}
-                  options={[
-                    { value: "all", label: organization.allTags },
-                    ...tags.map((name) => ({ value: `tag:${name}`, label: name })),
-                  ]}
-                  onChange={(value) =>
-                    setTagFilter(value === "all" ? "" : value.slice(4))
-                  }
-                />
-              )}
+              <button
+                type="button"
+                className={styles.resetFiltersBtn}
+                onClick={clearAllFilters}
+              >
+                <RotateCcw size={11} aria-hidden="true" />
+                <span>{organization.clearFilters}</span>
+              </button>
             </div>
           )}
           <div className="notes-search">
@@ -624,13 +1092,11 @@ export function NotesWorkspace() {
             ) : !visible.length ? (
               <div className="notes-empty-list">
                 {query ? <Search size={26} /> : <StickyNote size={28} />}
-                <strong>
-                  {query || folder || unfiled || tag ? c.noMatchingNotes : c.cleanSlate}
-                </strong>
+                <strong>{hasFilters ? c.noMatchingNotes : c.cleanSlate}</strong>
                 <p>{query ? c.tryDifferentWord : c.saveFirstThought}</p>
-                {query ? (
-                  <button className="notes-text-button" onClick={() => setQuery("")}>
-                    {c.clearSearch}
+                {hasFilters ? (
+                  <button className="notes-text-button" onClick={clearAllFilters}>
+                    {organization.clearFilters}
                   </button>
                 ) : (
                   <button className="notes-text-button" onClick={newNote}>
@@ -644,24 +1110,215 @@ export function NotesWorkspace() {
                   extractNoteTitle(note.content, note.title) || c.untitledNote;
                 const displayPreview =
                   extractNotePreview(note.content, note.title) || c.noContentYet;
+                const noteTags = note.tags ?? [];
+                const isEditingTags = cardTagEditorId === note.id;
+                const isRenamingNote = editingNoteId === note.id;
+                const cardSuggestions = isEditingTags
+                  ? tags
+                      .filter((item) => !noteTags.includes(item))
+                      .filter(
+                        (item) =>
+                          !cardTagDraft.trim() ||
+                          item.toLowerCase().includes(cardTagDraft.trim().toLowerCase())
+                      )
+                      .slice(0, 6)
+                  : [];
                 return (
                   <div
                     key={note.id}
-                    className={`notes-list-item ${selected?.id === note.id ? "is-selected" : ""}`}
+                    draggable={!isRenamingNote}
+                    title={organizerOpen ? organization.dragNoteHint : undefined}
+                    onDragStart={(event) => {
+                      if (
+                        isRenamingNote ||
+                        (event.target instanceof HTMLElement &&
+                          event.target.closest("input"))
+                      ) {
+                        event.preventDefault();
+                        return;
+                      }
+                      event.dataTransfer.setData("text/x-ramupod-note-id", note.id);
+                      event.dataTransfer.effectAllowed = "move";
+                      setDraggedNoteId(note.id);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedNoteId(null);
+                      setDragOverFolder(null);
+                    }}
+                    onClick={(event) => {
+                      if (isRenamingNote) return;
+                      if (
+                        event.target instanceof Element &&
+                        event.target.closest("button, input, textarea, select, a, label")
+                      ) {
+                        return;
+                      }
+                      openNote(note.id);
+                    }}
+                    className={`notes-list-item ${selected?.id === note.id ? "is-selected" : ""} ${draggedNoteId === note.id ? styles.noteCardDragging : ""}`}
                     role="group"
                     aria-label={displayTitle}
                   >
-                    <button
-                      className="notes-select-note"
-                      aria-current={selected?.id === note.id ? "true" : undefined}
-                      onClick={() => openNote(note.id)}
-                    >
-                      <span className="notes-list-title">
-                        {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
-                        <strong>{displayTitle}</strong>
-                      </span>
-                      <span className="notes-list-preview">{displayPreview}</span>
-                    </button>
+                    {isRenamingNote ? (
+                      <div className={styles.cardRenameWrap}>
+                        <div className={styles.inlineRenameRow}>
+                          {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
+                          <input
+                            ref={noteRenameInputRef}
+                            type="text"
+                            className={styles.inlineRenameInput}
+                            value={editingNoteDraft}
+                            maxLength={NOTES_LIMITS.title}
+                            aria-label={c.noteTitleAria}
+                            onChange={(event) => setEditingNoteDraft(event.target.value)}
+                            onBlur={() => commitNoteRename(note)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") {
+                                event.preventDefault();
+                                skipNoteBlurRef.current = true;
+                                commitNoteRename(note, true);
+                              } else if (event.key === "Escape") {
+                                event.preventDefault();
+                                skipNoteBlurRef.current = true;
+                                setEditingNoteId(null);
+                              }
+                            }}
+                          />
+                        </div>
+                        <span className="notes-list-preview">{displayPreview}</span>
+                      </div>
+                    ) : (
+                      <button
+                        className="notes-select-note"
+                        aria-current={selected?.id === note.id ? "true" : undefined}
+                        onClick={() => openNote(note.id)}
+                        onDoubleClick={(event) => {
+                          event.stopPropagation();
+                          startNoteRename(note);
+                        }}
+                      >
+                        <span className="notes-list-title">
+                          {note.pinned && <Pin size={12} aria-label={c.pinnedAria} />}
+                          <strong>{displayTitle}</strong>
+                        </span>
+                        <span className="notes-list-preview">{displayPreview}</span>
+                      </button>
+                    )}
+
+                    <div className={styles.cardMetaRow}>
+                      {noteTags.map((noteTag) => (
+                        <span
+                          key={noteTag}
+                          className={styles.cardTagChip}
+                          data-tone={pickAccentTone(noteTag)}
+                        >
+                          <button
+                            type="button"
+                            className={styles.cardTagFilterBtn}
+                            title={organization.filterTag}
+                            onClick={() => setTagFilter(tag === noteTag ? "" : noteTag)}
+                          >
+                            #{noteTag}
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.cardTagRemoveBtn}
+                            aria-label={organization.removeTagAria.replace(
+                              "{tag}",
+                              noteTag
+                            )}
+                            onClick={() => removeTagFromNote(note.id, noteTag)}
+                          >
+                            <X size={9} aria-hidden="true" />
+                          </button>
+                        </span>
+                      ))}
+                      {!isEditingTags && noteTags.length < NOTES_LIMITS.tagsPerNote && (
+                        <button
+                          type="button"
+                          className={styles.cardAddTagBtn}
+                          aria-label={`${organization.addTag} — ${displayTitle}`}
+                          onClick={() => {
+                            setCardTagEditorId(note.id);
+                            setCardTagDraft("");
+                            requestAnimationFrame(() => cardTagInputRef.current?.focus());
+                          }}
+                        >
+                          <Plus size={10} aria-hidden="true" />
+                          <span>{organization.addTagShort}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {isEditingTags && (
+                      <div className={styles.cardTagComposer}>
+                        <div className={styles.cardTagInputWrap}>
+                          <Hash size={11} aria-hidden="true" />
+                          <input
+                            ref={cardTagInputRef}
+                            type="text"
+                            value={cardTagDraft}
+                            maxLength={NOTES_LIMITS.tagName}
+                            placeholder={organization.tagInputPlaceholder}
+                            aria-label={organization.tagInputAria}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val.includes(",")) {
+                                addTagToNote(note.id, val);
+                              } else {
+                                setCardTagDraft(val);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                addTagToNote(note.id, cardTagDraft);
+                              } else if (e.key === "Escape") {
+                                e.preventDefault();
+                                setCardTagEditorId(null);
+                                setCardTagDraft("");
+                              } else if (
+                                e.key === "Backspace" &&
+                                !cardTagDraft &&
+                                noteTags.length > 0
+                              ) {
+                                removeTagFromNote(note.id, noteTags[noteTags.length - 1]);
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className={styles.inlineTagCloseBtn}
+                            aria-label={t.common.cancel}
+                            onClick={() => {
+                              setCardTagEditorId(null);
+                              setCardTagDraft("");
+                            }}
+                          >
+                            <X size={11} aria-hidden="true" />
+                          </button>
+                        </div>
+                        {cardSuggestions.length > 0 && (
+                          <div className={styles.cardTagSuggestions}>
+                            {cardSuggestions.map((suggestion) => (
+                              <button
+                                key={suggestion}
+                                type="button"
+                                className={styles.cardSuggestionChip}
+                                data-tone={pickAccentTone(suggestion)}
+                                onClick={() => {
+                                  addTagToNote(note.id, suggestion);
+                                  cardTagInputRef.current?.focus();
+                                }}
+                              >
+                                <Plus size={9} aria-hidden="true" />
+                                <span>{suggestion}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="notes-list-item-footer">
                       <time
                         dateTime={new Date(note.updatedAt).toISOString()}
@@ -700,10 +1357,6 @@ export function NotesWorkspace() {
               })
             )}
           </div>
-          <div className="notes-list-footer">
-            <ShieldCheck size={13} />
-            {c.notesStayOnDevice}
-          </div>
         </section>
         <section
           className="notes-editor-pane"
@@ -722,19 +1375,86 @@ export function NotesWorkspace() {
                   <ArrowLeft size={15} />
                   {c.allNotes}
                 </button>
-                <InlineTitleInput
-                  size="md"
-                  className="notes-header-title-input"
-                  aria-label={c.noteTitleAria}
-                  placeholder={extractNoteTitle(selected.content, "") || c.untitledNote}
-                  value={selected.title}
-                  maxLength={NOTES_LIMITS.title}
-                  onChange={(e) => edit({ title: e.target.value })}
-                />
+                <div className={styles.editorTitleBreadcrumb}>
+                  <span
+                    className={styles.editorFolderCrumb}
+                    data-tone={
+                      resolveNoteFolder(selected.folder) === DEFAULT_NOTES_FOLDER
+                        ? undefined
+                        : pickAccentTone(resolveNoteFolder(selected.folder))
+                    }
+                    title={resolveNoteFolder(selected.folder)}
+                  >
+                    <Folder size={13} aria-hidden="true" />
+                    <span>{resolveNoteFolder(selected.folder)}</span>
+                  </span>
+                  <span className={styles.editorCrumbSep} aria-hidden="true">
+                    /
+                  </span>
+                  <InlineTitleInput
+                    size="md"
+                    className="notes-header-title-input"
+                    aria-label={c.noteTitleAria}
+                    placeholder={extractNoteTitle(selected.content, "") || c.untitledNote}
+                    value={selected.title}
+                    maxLength={NOTES_LIMITS.title}
+                    onChange={(e) => edit({ title: e.target.value })}
+                  />
+                </div>
                 <div
                   className="notes-editor-quick-actions"
                   aria-label={c.noteActionsAria}
                 >
+                  <div ref={moveMenuRef} className={styles.headerMenuWrap}>
+                    <ActionButton
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      active={moveMenuOpen}
+                      aria-expanded={moveMenuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => {
+                        setExportMenuOpen(false);
+                        setMoveMenuOpen((prev) => !prev);
+                      }}
+                      title={organization.moveToFolder}
+                      aria-label={organization.moveToFolder}
+                    >
+                      <FolderInput size={14} />
+                    </ActionButton>
+                    {moveMenuOpen && (
+                      <div
+                        role="menu"
+                        aria-label={organization.moveToFolder}
+                        className={styles.headerMenuPopover}
+                      >
+                        <div className={styles.headerMenuLabel}>
+                          {organization.moveToFolder}
+                        </div>
+                        {folders.map((name) => {
+                          const current = resolveNoteFolder(selected.folder) === name;
+                          const isDefault = name === DEFAULT_NOTES_FOLDER;
+                          return (
+                            <button
+                              key={name}
+                              type="button"
+                              role="menuitem"
+                              className={`${styles.headerMenuItem} ${current ? styles.headerMenuItemActive : ""}`}
+                              data-tone={isDefault ? undefined : pickAccentTone(name)}
+                              onClick={() => {
+                                moveNoteToFolder(selected.id, name);
+                                setMoveMenuOpen(false);
+                              }}
+                            >
+                              <Folder size={14} aria-hidden="true" />
+                              <span className={styles.headerMenuItemText}>{name}</span>
+                              {current && <Check size={13} aria-hidden="true" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                   <ActionButton
                     variant="ghost"
                     size="sm"
@@ -756,26 +1476,76 @@ export function NotesWorkspace() {
                   >
                     <Copy size={14} />
                   </ActionButton>
-                  <ActionButton
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    onClick={exportSelectedMarkdown}
-                    title={c.exportMarkdown}
-                    aria-label={c.exportMarkdown}
-                  >
-                    <FileDown size={14} />
-                  </ActionButton>
-                  <ActionButton
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    onClick={() => void exportSelectedPdf()}
-                    title={c.exportPdf}
-                    aria-label={c.exportPdf}
-                  >
-                    <Printer size={14} />
-                  </ActionButton>
+                  <div ref={exportMenuRef} className={styles.headerMenuWrap}>
+                    <ActionButton
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      active={exportMenuOpen}
+                      aria-expanded={exportMenuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => {
+                        setMoveMenuOpen(false);
+                        setExportMenuOpen((prev) => !prev);
+                      }}
+                      title={c.exportMenuLabel}
+                      aria-label={c.exportMenuLabel}
+                    >
+                      <Download size={14} />
+                    </ActionButton>
+                    {exportMenuOpen && (
+                      <div
+                        role="menu"
+                        aria-label={c.exportMenuLabel}
+                        className={styles.headerMenuPopover}
+                      >
+                        <div className={styles.headerMenuLabel}>{c.exportMenuLabel}</div>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={styles.headerMenuItem}
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            void exportSelectedPdf();
+                          }}
+                        >
+                          <Printer size={14} aria-hidden="true" />
+                          <span className={styles.headerMenuItemText}>
+                            {c.exportOptionPdf}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={styles.headerMenuItem}
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            exportSelectedMarkdown();
+                          }}
+                        >
+                          <FileDown size={14} aria-hidden="true" />
+                          <span className={styles.headerMenuItemText}>
+                            {c.exportOptionMd}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={styles.headerMenuItem}
+                          disabled={!store.notes.length}
+                          onClick={() => {
+                            setExportMenuOpen(false);
+                            exportNotes();
+                          }}
+                        >
+                          <FileJson size={14} aria-hidden="true" />
+                          <span className={styles.headerMenuItemText}>
+                            {c.exportOptionJson}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <ActionButton
                     variant="ghost"
                     size="sm"
@@ -788,51 +1558,6 @@ export function NotesWorkspace() {
                     <Trash2 size={14} />
                   </ActionButton>
                 </div>
-              </div>
-              <div className={styles.noteOrganization}>
-                <CustomSelect
-                  variant="compact"
-                  ariaLabel={organization.noteFolder}
-                  value={selected.folder ? `folder:${selected.folder}` : "unfiled"}
-                  options={[
-                    { value: "unfiled", label: organization.noFolder },
-                    ...folderOptions,
-                  ]}
-                  onChange={(value) => {
-                    const destination = value === "unfiled" ? undefined : value.slice(7);
-                    store.changeCollection(({ notes, folders }) => ({
-                      folders,
-                      notes:
-                        destination && !folders.includes(destination)
-                          ? notes
-                          : notes.map((note) =>
-                              note.id === selected.id
-                                ? { ...note, folder: destination }
-                                : note
-                            ),
-                    }));
-                    if (folder || unfiled)
-                      setFolderFilter(destination ? `folder:${destination}` : "unfiled");
-                    setSelectedId(selected.id);
-                  }}
-                />
-                <ActionButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={() =>
-                    openOrganization(
-                      { kind: "tags", id: selected.id },
-                      selected.tags?.join(", ")
-                    )
-                  }
-                >
-                  <Tags size={15} /> {organization.editTags}
-                </ActionButton>
-                {selected.tags?.map((name) => (
-                  <span className={styles.noteTag} key={name}>
-                    {name}
-                  </span>
-                ))}
               </div>
               <div className="notes-editor-fields notes-editor-fields--direct">
                 <NotesRichEditor
@@ -899,13 +1624,11 @@ export function NotesWorkspace() {
         open={organizationDialog !== null}
         onClose={() => setOrganizationDialog(null)}
         title={
-          organizationDialog?.kind === "tags"
-            ? organization.editTags
-            : organizationDialog?.kind === "rename"
-              ? organization.renameFolder
-              : organizationDialog?.kind === "remove"
-                ? organization.removeFolder
-                : organization.newFolder
+          organizationDialog?.kind === "rename"
+            ? organization.renameFolder
+            : organizationDialog?.kind === "remove"
+              ? organization.removeFolder
+              : organization.newFolder
         }
         maxWidth={440}
       >
@@ -925,20 +1648,9 @@ export function NotesWorkspace() {
             </p>
           ) : (
             <TextField
-              label={
-                organizationDialog?.kind === "tags"
-                  ? organization.tagNames
-                  : organization.folderName
-              }
-              placeholder={
-                organizationDialog?.kind === "tags" ? organization.tagExample : undefined
-              }
+              label={organization.folderName}
               value={organizationInput}
-              maxLength={
-                organizationDialog?.kind === "tags"
-                  ? (NOTES_LIMITS.tagName + 2) * NOTES_LIMITS.tagsPerNote
-                  : NOTES_LIMITS.folderName
-              }
+              maxLength={NOTES_LIMITS.folderName}
               onChange={(event) => setOrganizationInput(event.target.value)}
             />
           )}

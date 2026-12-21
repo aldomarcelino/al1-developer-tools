@@ -529,29 +529,38 @@ export function HolidayCalendar({
             />
           </div>
         )}
-        <div className={styles.actions}>
-          <ActionButton
-            size="sm"
-            variant="primary"
-            disabled={!visible.length}
-            onClick={ics}
-          >
-            <Download size={16} />
-            {copy.downloadIcs}
-          </ActionButton>
-          <ActionButton
-            size="sm"
-            variant="secondary"
-            disabled={!visible.length}
-            onClick={copyList}
-          >
-            <Copy size={16} />
-            {copy.copyList}
-          </ActionButton>
-          <ActionButton size="sm" variant="secondary" onClick={() => window.print()}>
-            <Printer size={16} />
-            {copy.print}
-          </ActionButton>
+        <div className={styles.exportBar}>
+          <div className={styles.exportActions}>
+            <ActionButton
+              size="sm"
+              variant="primary"
+              className={styles.exportButton}
+              disabled={!visible.length}
+              onClick={ics}
+            >
+              <Download size={16} aria-hidden="true" />
+              {copy.downloadIcs}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              className={styles.exportButton}
+              disabled={!visible.length}
+              onClick={copyList}
+            >
+              <Copy size={16} aria-hidden="true" />
+              {copy.copyList}
+            </ActionButton>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              className={styles.exportButton}
+              onClick={() => window.print()}
+            >
+              <Printer size={16} aria-hidden="true" />
+              {copy.print}
+            </ActionButton>
+          </div>
           <ShareImageAction
             filename={filename}
             summary={{
@@ -590,7 +599,9 @@ export function HolidayCalendar({
         </div>
         {notice && (
           <Alert size="sm" variant={notice === "copied" ? "success" : "error"}>
-            {notice === "copied" ? copy.copySuccess : copy.copyError}
+            <span role="status">
+              {notice === "copied" ? copy.copySuccess : copy.copyError}
+            </span>
           </Alert>
         )}
       </section>

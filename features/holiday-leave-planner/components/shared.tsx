@@ -320,22 +320,29 @@ export function ShareImageAction({
     <>
       <div className={styles.exportFormat}>
         <CustomSelect
+          className={styles.exportSelect}
           label={copy.imageFormat}
           value={format}
-          variant="basic"
+          variant="compact"
           options={(["square", "portrait", "story"] as const).map((value) => ({
             value,
             label: copy[value],
           }))}
           onChange={(value) => setFormat(value as ImageFormat)}
         />
-        <ActionButton size="sm" variant="secondary" disabled={busy} onClick={download}>
-          <Download size={16} />
+        <ActionButton
+          size="sm"
+          variant="secondary"
+          className={styles.exportButton}
+          disabled={busy}
+          onClick={download}
+        >
+          <Download size={16} aria-hidden="true" />
           {busy ? copy.exporting : copy.image}
         </ActionButton>
       </div>
       {error && (
-        <Alert variant="error" size="sm">
+        <Alert variant="error" size="sm" className={styles.exportError}>
           {copy.exportError}
         </Alert>
       )}
