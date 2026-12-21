@@ -404,6 +404,16 @@
   }
 }
 
+.dataModal {
+  min-block-size: min(460px, calc(100dvh - 40px));
+}
+
+@media (max-width: 640px) {
+  .dataModal {
+    min-block-size: min(420px, 72dvh);
+  }
+}
+
 .dataList {
   display: grid;
   gap: 8px;

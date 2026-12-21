@@ -158,6 +158,7 @@ export function LocalDataManager() {
         }}
         title={t.settings.localDataLabel}
         maxWidth={680}
+        className={styles.dataModal}
         footer={
           sorted.length > 0 && (
             <>
