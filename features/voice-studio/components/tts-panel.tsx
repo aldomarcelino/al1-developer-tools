@@ -1,375 +1,324 @@
 "use client";
 
-import { trackToolUsed } from "@/lib/browser/analytics";
-
-import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  Play,
+  AudioLines,
+  Download,
   Pause,
+  Play,
   Square,
   Volume2,
-  TextSelect,
-  RotateCcw,
-  FileText,
+  VolumeX,
 } from "lucide-react";
+import { trackToolUsed } from "@/lib/browser/analytics";
 import { RangeInput } from "@/components/ui/range-input";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
-import { CustomSelect, type SelectOption } from "@/components/ui/custom-select";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useI18n } from "@/lib/i18n/context";
-import { filterVoicesByLanguage } from "../lib/voice-languages";
-import { isSpeechSynthesisSupported } from "../lib/speech-recognition";
 import styles from "../voice-studio.module.css";
 
 interface TtsPanelProps {
   text: string;
   selectedText: string;
   language: string;
-  onClashPrevent: () => void;
-  onLoadSample?: () => void;
-  onPlayStateChange?: (playing: boolean) => void;
+  onLoadSample: () => void;
 }
 
-export function TtsPanel({
-  text,
-  selectedText,
-  language,
-  onClashPrevent,
-  onLoadSample,
-  onPlayStateChange,
-}: TtsPanelProps) {
+export function TtsPanel({ text, selectedText, language, onLoadSample }: TtsPanelProps) {
   const { t } = useI18n();
   const c = t.voiceStudio.tts;
-  const [supported, setSupported] = useState(true);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>("");
-  const [rate, setRate] = useState<number>(1.0);
-  const [pitch, setPitch] = useState<number>(1.0);
-  const [playbackState, setPlaybackState] = useState<"idle" | "playing" | "paused">(
+  const [voice, setVoice] = useState("F1");
+  const [rate, setRate] = useState(1);
+  const [status, setStatus] = useState<"loading" | "generating" | "idle" | "error">(
     "idle"
   );
-  const [spokenWord, setSpokenWord] = useState<string>("");
-  const [progress, setProgress] = useState<number>(0);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState<{ url: string; peaks: Float32Array }>();
+  const url = result?.url;
+  const lastRequest = useRef({ content: "", rate: 1 });
+  const worker = useRef<Worker | null>(null);
+  const busy = status === "loading" || status === "generating";
+  const input = selectedText.trim() || text.trim();
+  const voices = ["F", "M"].flatMap((prefix) =>
+    Array.from({ length: 5 }, (_, i) => ({
+      value: prefix + (i + 1),
+      label: (prefix === "F" ? c.female : c.male) + " " + (i + 1),
+    }))
+  );
 
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url]
+  );
 
-  // Check support
-  useEffect(() => {
-    setSupported(isSpeechSynthesisSupported());
-  }, []);
-
-  // Populate voices and listen to voiceschanged
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    const loadVoices = () => {
-      const list = window.speechSynthesis.getVoices();
-      setVoices(list);
-    };
-
-    loadVoices();
-    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
-    return () => {
-      window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
-    };
-  }, []);
-
-  // Available voices filtered by language
-  const filteredVoices = filterVoicesByLanguage(voices, language);
-
-  const voiceOptions: SelectOption[] = useMemo(() => {
-    if (filteredVoices.length === 0) {
-      return [
-        {
-          value: "",
-          label: c.defaultVoice,
-        },
-      ];
-    }
-    return filteredVoices.map((v) => ({
-      value: v.voiceURI,
-      label: `${v.name} (${v.lang})`,
-    }));
-  }, [filteredVoices, c.defaultVoice]);
-
-  // Auto-pick appropriate voice when language changes
-  useEffect(() => {
-    if (filteredVoices.length > 0) {
-      // Pick first matching voice if currently selected voice isn't in filtered list
-      const exists = filteredVoices.some((v) => v.voiceURI === selectedVoiceURI);
-      if (!exists) {
-        setSelectedVoiceURI(filteredVoices[0].voiceURI);
-      }
-    }
-  }, [language, filteredVoices, selectedVoiceURI]);
-
-  useEffect(() => {
-    onPlayStateChange?.(playbackState === "playing");
-  }, [playbackState, onPlayStateChange]);
-
-  const handleStop = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setPlaybackState("idle");
-    setSpokenWord("");
+  function stop(error = false) {
+    worker.current?.terminate();
+    worker.current = null;
+    setStatus(error ? "error" : "idle");
+  }
+  function generate(content: string, selectedVoice = voice) {
+    lastRequest.current = { content, rate };
+    setResult(undefined);
     setProgress(0);
-  }, []);
-
-  const handlePlay = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    // Prevent audio feedback with STT microphone
-    onClashPrevent();
-    window.speechSynthesis.cancel();
-
-    const textToRead = selectedText.trim() ? selectedText : text;
-    if (!textToRead.trim()) return;
-
-    const utterance = new SpeechSynthesisUtterance(textToRead);
-    utterance.rate = rate;
-    utterance.pitch = pitch;
-    utterance.lang = language;
-
-    const chosenVoice = voices.find((v) => v.voiceURI === selectedVoiceURI);
-    if (chosenVoice) {
-      utterance.voice = chosenVoice;
-    }
-
-    utterance.onstart = () => {
-      trackToolUsed("text-to-speech");
-      setPlaybackState("playing");
-    };
-
-    utterance.onpause = () => {
-      setPlaybackState("paused");
-    };
-
-    utterance.onresume = () => {
-      setPlaybackState("playing");
-    };
-
-    utterance.onend = () => {
-      setPlaybackState("idle");
-      setSpokenWord("");
-      setProgress(0);
-    };
-
-    utterance.onerror = () => {
-      setPlaybackState("idle");
-      setSpokenWord("");
-      setProgress(0);
-    };
-
-    utterance.onboundary = (event) => {
-      if (event.name === "word") {
-        const word = textToRead.slice(
-          event.charIndex,
-          event.charIndex + (event.charLength || 10)
-        );
-        setSpokenWord(word.trim());
-        if (textToRead.length > 0) {
-          const pct = Math.min(
-            100,
-            Math.round(
-              ((event.charIndex + (event.charLength || 1)) / textToRead.length) * 100
-            )
-          );
-          setProgress(pct);
-        }
+    setStatus("loading");
+    try {
+      if (!worker.current) {
+        const current = new Worker("/supertonic/worker.js", { type: "module" });
+        current.onerror = () => {
+          if (worker.current === current) stop(true);
+        };
+        current.onmessage = ({ data }) => {
+          if (worker.current !== current) return;
+          if (data.error) return stop(true);
+          if (data.buffer) {
+            setResult({
+              url: URL.createObjectURL(new Blob([data.buffer], { type: "audio/wav" })),
+              peaks: data.peaks,
+            });
+            setStatus("idle");
+            trackToolUsed("text-to-speech");
+          } else {
+            setStatus(data.loading ? "loading" : "generating");
+            setProgress(Math.round(data.progress));
+          }
+        };
+        worker.current = current;
       }
-    };
-
-    utteranceRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
-    setPlaybackState("playing");
-  }, [
-    selectedText,
-    text,
-    rate,
-    pitch,
-    language,
-    selectedVoiceURI,
-    voices,
-    onClashPrevent,
-  ]);
-
-  const handlePause = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.pause();
-      setPlaybackState("paused");
+      worker.current.postMessage({
+        text: content,
+        lang: language.split("-")[0],
+        voice: selectedVoice,
+        rate,
+      });
+    } catch {
+      stop(true);
     }
-  };
+  }
+  const invalidateAudio = useEffectEvent(() => {
+    if (busy) stop();
+    setResult(undefined);
+    setStatus("idle");
+  });
 
-  const handleResume = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.resume();
-      setPlaybackState("playing");
-    }
-  };
-
-  // Stop synthesis on unmount
   useEffect(() => {
-    return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
+    invalidateAudio();
+  }, [text]);
 
-  const handleResetSettings = () => {
-    setRate(1.0);
-    setPitch(1.0);
-  };
-
-  const hasContentToRead = (selectedText.trim() || text.trim()).length > 0;
-  const isModifiedSettings = rate !== 1.0 || pitch !== 1.0;
+  function commitRate() {
+    if (result && lastRequest.current.rate !== rate) {
+      generate(lastRequest.current.content);
+    }
+  }
 
   return (
     <div className={styles.controlPanel}>
-      {!supported && (
-        <Alert variant="warning" size="sm">
-          {c.notSupported}
-        </Alert>
-      )}
-
-      {/* Main playback control bar */}
-      <div className={styles.panelRow}>
-        <div className={styles.panelActions}>
-          {playbackState === "idle" && (
-            <ActionButton
-              variant="primary"
-              disabled={!supported || !hasContentToRead}
-              onClick={handlePlay}
-            >
-              <Play size={15} />
-              <span>{selectedText.trim() ? c.readSelection : c.playText}</span>
-            </ActionButton>
-          )}
-
-          {playbackState === "playing" && (
-            <ActionButton variant="secondary" onClick={handlePause}>
-              <Pause size={15} />
-              <span>{c.pause}</span>
-            </ActionButton>
-          )}
-
-          {playbackState === "paused" && (
-            <ActionButton variant="primary" onClick={handleResume}>
-              <Play size={15} />
-              <span>{c.resume}</span>
-            </ActionButton>
-          )}
-
-          {playbackState !== "idle" && (
-            <ActionButton variant="secondary" onClick={handleStop}>
-              <Square size={15} />
-              <span>{c.stop}</span>
-            </ActionButton>
-          )}
-
-          {!hasContentToRead && onLoadSample && (
-            <ActionButton variant="secondary" size="sm" onClick={onLoadSample}>
-              <FileText size={14} />
-              <span>{c.loadSample}</span>
-            </ActionButton>
-          )}
-
-          {playbackState !== "idle" && (
-            <span
-              className={`${styles.statusBadge} ${
-                playbackState === "playing"
-                  ? styles.statusBadgePlaying
-                  : styles.statusBadgePaused
-              }`}
-            >
-              {playbackState === "playing" && <span className={styles.statusDot} />}
-              <span>
-                {playbackState === "playing" ? c.speakingStatus : c.pausedStatus}
-              </span>
-            </span>
-          )}
-
-          {selectedText.trim().length > 0 && (
-            <span className={styles.selectionBadge}>
-              <TextSelect size={13} />
-              {c.readingSelection.replace("{len}", String(selectedText.trim().length))}
-            </span>
-          )}
-
-          {spokenWord && playbackState === "playing" && (
-            <span className={styles.interimBanner}>
-              {c.readingWord.replace("{word}", spokenWord)}
-            </span>
-          )}
-        </div>
+      <div className={styles.panelActions}>
+        <strong>Supertonic 3</strong>
+        <small>
+          {c.modelHint}{" "}
+          <a
+            href="https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenRAIL
+          </a>
+        </small>
       </div>
-
-      {playbackState !== "idle" && progress > 0 && (
-        <div
-          className={styles.ttsProgressTrack}
-          role="progressbar"
-          aria-valuenow={progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className={styles.ttsProgressFill} style={{ width: `${progress}%` }} />
-        </div>
-      )}
-
-      {/* Voice and Voice modulation sliders */}
       <div className={styles.ttsControlsGrid}>
         <div className={styles.ttsVoiceItem}>
-          <Volume2 size={16} style={{ color: "var(--muted)", flexShrink: 0 }} />
+          <Volume2 size={16} />
           <CustomSelect
-            value={selectedVoiceURI}
-            onChange={(uri) => setSelectedVoiceURI(uri)}
-            options={voiceOptions}
+            value={voice}
+            onChange={(nextVoice) => {
+              if (nextVoice === voice) return;
+              setVoice(nextVoice);
+              if (result) generate(lastRequest.current.content, nextVoice);
+            }}
+            options={voices}
             label={c.voiceLabel}
             ariaLabel={c.voiceAria}
-            disabled={filteredVoices.length === 0}
+            disabled={busy}
             variant="basic"
           />
         </div>
-
         <div className={styles.ttsSliderItem}>
           <label htmlFor="tts-speed">{c.speedLabel}</label>
           <RangeInput
             id="tts-speed"
-            min="0.5"
-            max="2.0"
+            min="0.7"
+            max="1.5"
             step="0.1"
             value={rate}
-            onChange={(e) => setRate(parseFloat(e.target.value))}
+            disabled={busy}
+            onChange={(e) => setRate(e.currentTarget.valueAsNumber)}
+            onPointerUp={commitRate}
+            onLostPointerCapture={commitRate}
+            onKeyUp={commitRate}
+            onBlur={commitRate}
           />
           <span>{rate.toFixed(1)}x</span>
         </div>
-
-        <div className={styles.ttsSliderItem}>
-          <label htmlFor="tts-pitch">{c.pitchLabel}</label>
-          <RangeInput
-            id="tts-pitch"
-            min="0.5"
-            max="1.5"
-            step="0.1"
-            value={pitch}
-            onChange={(e) => setPitch(parseFloat(e.target.value))}
-          />
-          <span>{pitch.toFixed(1)}</span>
-        </div>
-
-        {isModifiedSettings && (
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            onClick={handleResetSettings}
-            title={c.resetSettings}
-          >
-            <RotateCcw size={13} />
-            <span>{c.resetSettings}</span>
-          </ActionButton>
+        <ActionButton
+          variant="secondary"
+          disabled={busy}
+          onClick={() =>
+            generate(
+              language === "id-ID"
+                ? "Selamat pagi! Apa kabar hari ini?"
+                : input.slice(0, 100) || c.sampleText
+            )
+          }
+        >
+          {c.preview}
+        </ActionButton>
+      </div>
+      <div className={styles.panelActions}>
+        {busy ? (
+          <>
+            <ActionButton variant="secondary" onClick={() => stop()}>
+              <Square size={15} />
+              {c.stop}
+            </ActionButton>
+            <span role="status">
+              {status === "loading" ? c.loading : c.generating} {progress}%
+            </span>
+          </>
+        ) : (
+          <>
+            <ActionButton
+              variant="primary"
+              disabled={!input || input.length > 5000}
+              onClick={() => generate(input)}
+            >
+              <AudioLines size={15} />
+              {selectedText.trim() ? c.readSelection : c.playText}
+            </ActionButton>
+            {!input && (
+              <ActionButton variant="secondary" onClick={onLoadSample}>
+                {c.loadSample}
+              </ActionButton>
+            )}
+          </>
         )}
       </div>
+      {busy && (
+        <div className={styles.ttsProgressTrack}>
+          <div className={styles.ttsProgressFill} style={{ width: progress + "%" }} />
+        </div>
+      )}
+      {input.length > 5000 && (
+        <Alert variant="warning" size="sm">
+          {c.limit}
+        </Alert>
+      )}
+      {status === "error" && (
+        <Alert variant="warning" size="sm">
+          {c.failed}
+        </Alert>
+      )}
+      {result && <SpeechPlayer key={result.url} {...result} />}
+    </div>
+  );
+}
+
+function timestamp(seconds: number) {
+  return (
+    Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0")
+  );
+}
+
+function SpeechPlayer({ url, peaks }: { url: string; peaks: Float32Array }) {
+  const c = useI18n().t.voiceStudio.tts;
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const max = Math.max(0.001, ...peaks);
+  const wave = Array.from(peaks, (peak, i) => {
+    const height = Math.max(1, 15 * Math.sqrt(peak / max));
+    return `M${i * 4 + 2} ${16 - height}v${height * 2}`;
+  }).join("");
+  const progress = duration ? (100 * time) / duration : 0;
+  return (
+    <div className={styles.player}>
+      <audio
+        ref={audio}
+        autoPlay
+        src={url}
+        muted={muted}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <ActionButton
+        iconOnly
+        variant="primary"
+        aria-label={playing ? c.pauseAudio : c.playAudio}
+        onClick={() => {
+          const el = audio.current;
+          if (el?.paused) void el.play().catch(() => setPlaying(false));
+          else el?.pause();
+        }}
+      >
+        {playing ? <Pause /> : <Play />}
+      </ActionButton>
+      <div className={styles.wave}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 640 32"
+          preserveAspectRatio="none"
+          strokeWidth="2.6"
+        >
+          <path d={wave} stroke="var(--muted)" opacity=".46" />
+          <path
+            d={wave}
+            stroke="var(--text)"
+            style={{ clipPath: `inset(0 ${100 - progress}% 0 0)` }}
+          />
+        </svg>
+        <span style={{ left: progress + "%" }} />
+        <RangeInput
+          overlay
+          aria-label={c.seek}
+          aria-valuetext={timestamp(time) + " / " + timestamp(duration)}
+          min={0}
+          max={duration}
+          step={0.1}
+          value={time}
+          disabled={!duration}
+          onChange={(e) => {
+            const next = e.currentTarget.valueAsNumber;
+            if (audio.current) audio.current.currentTime = next;
+            setTime(next);
+          }}
+        />
+      </div>
+      <span className={styles.timer}>
+        {timestamp(time)} / {timestamp(duration)}
+      </span>
+      <ActionButton
+        iconOnly
+        variant="ghost"
+        aria-label={muted ? c.unmute : c.mute}
+        onClick={() => setMuted(!muted)}
+      >
+        {muted ? <VolumeX /> : <Volume2 />}
+      </ActionButton>
+      <a
+        className={`action-button action-button--secondary action-button--md ${styles.download}`}
+        download="supertonic-3.wav"
+        href={url}
+      >
+        <Download />
+        {c.download}
+      </a>
     </div>
   );
 }

@@ -386,10 +386,10 @@ export const toolSeo = {
     note: "Speech recognition uses your browser's native Web Speech API (SpeechRecognition). Depending on the browser and language, audio may be sent to the browser vendor's recognition service; offline processing is not guaranteed. Ramupod does not operate a transcription server. Ensure microphone permission is granted in your browser. Features continuous dictation, live interim preview, voice punctuation commands (period, comma, question mark, exclamation mark, new line), and instant export. Best experienced on Google Chrome, Microsoft Edge, and Safari.",
   },
   "text-to-speech": {
-    title: "Free Text to Speech Online - Natural AI-Like Voice Reader",
+    title: "Free Text to Speech Online - Supertonic 3 AI Voices",
     description:
-      "Read any text aloud with natural browser voices, customizable speech rate, pitch controls, partial selection reading, and real-time word boundary progress.",
-    note: "Speech synthesis uses the browser native Web Speech API (speechSynthesis). Available voices depend on your browser and operating system; some voices use a remote speech service and require a network connection. Controls include play, pause, resume, stop, speed adjustment from 0.5x to 2.0x, pitch modulation, voice filtering by language, and selection-only reading mode. Ramupod does not operate a speech synthesis server; the selected browser voice determines whether synthesis is local or remote.",
+      "Listen to text or a selection with ten Supertonic 3 voices, adjust speed, and download WAV audio. Includes Indonesian and English.",
+    note: "Supertonic 3 runs in your browser using WebAssembly. The first use downloads about 400 MB of model files from Hugging Face. Text stays on your device. Generate up to 5,000 characters at a time.",
   },
   "lorem-ipsum-generator": {
     title: "Lorem Ipsum Generator - Free Placeholder & Dummy Text",

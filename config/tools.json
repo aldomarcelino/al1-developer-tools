@@ -1723,8 +1723,8 @@
   {
     "slug": "text-to-speech",
     "name": "Text to Speech",
-    "description": "Read any text aloud with natural voice synthesis, custom speed, and pitch controls.",
-    "highlights": ["Natural Voice", "Speed & Pitch", "Read Aloud"],
+    "description": "Read any text aloud with Supertonic 3 voices and download WAV audio.",
+    "highlights": ["AI Voices", "Speed Control", "WAV Download"],
     "keywords": [
       "text to speech",
       "tts",

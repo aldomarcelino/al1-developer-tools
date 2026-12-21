@@ -374,9 +374,8 @@ export const indonesianTools: Record<
   },
   "text-to-speech": {
     name: "Bacakan Teks",
-    description:
-      "Dengarkan teks dengan suara sintetis. Kecepatan dan tinggi nada bisa diatur.",
-    highlights: ["Pilihan suara", "Kecepatan dan nada", "Bacakan teks"],
+    description: "Dengarkan teks dengan suara Supertonic 3 dan unduh audio WAV.",
+    highlights: ["Pilihan suara", "Kecepatan", "Unduh WAV"],
   },
   "hash-generator": {
     name: "Buat Hash dan Checksum",

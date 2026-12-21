@@ -14,7 +14,7 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { SttPanel } from "./stt-panel";
 import { TtsPanel } from "./tts-panel";
 import { VoiceEditor } from "./voice-editor";
-import { SUPPORTED_LANGUAGES } from "../lib/voice-languages";
+import { SUPPORTED_LANGUAGES, TTS_LANGUAGES } from "../lib/voice-languages";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "../voice-studio.module.css";
 
@@ -30,9 +30,15 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
     defaultMode === "tts" ? t.voiceStudio.tts.sampleText : ""
   );
   const [selectedText, setSelectedText] = useState<string>("");
-  const [language, setLanguage] = useState<string>(() =>
+  const [chosenLanguage, setLanguage] = useState<string>(() =>
     locale === "id" ? "id-ID" : "en-US"
   );
+  const language =
+    mode === "tts" && !TTS_LANGUAGES.some((item) => item.code === chosenLanguage)
+      ? locale === "id"
+        ? "id-ID"
+        : "en-US"
+      : chosenLanguage;
   const [isListening, setIsListening] = useState<boolean>(false);
   const [interimTranscript, setInterimTranscript] = useState<string>("");
 
@@ -79,9 +85,6 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
 
   // Stop any active speech or mic when switching modes or navigating
   const cancelAllAudio = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
     setIsListening(false);
     setInterimTranscript("");
   }, []);
@@ -101,18 +104,6 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
     },
     [cancelAllAudio]
   );
-
-  // Prevent TTS and STT from clashing
-  const handleSttStartClashPrevent = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }, []);
-
-  const handleTtsPlayClashPrevent = useCallback(() => {
-    setIsListening(false);
-    setInterimTranscript("");
-  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -165,12 +156,12 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
 
   const languageOptions: SearchableSelectOption[] = useMemo(
     () =>
-      SUPPORTED_LANGUAGES.map((item) => ({
+      (mode === "tts" ? TTS_LANGUAGES : SUPPORTED_LANGUAGES).map((item) => ({
         value: item.code,
         label: `${item.flag} ${item.name} (${item.nativeName})`,
         keywords: [item.code, item.name, item.nativeName],
       })),
-    []
+    [mode]
   );
 
   return (
@@ -219,14 +210,13 @@ export function VoiceStudioCore({ defaultMode = "stt" }: VoiceStudioCoreProps) {
           onInterimChange={setInterimTranscript}
           isListening={isListening}
           setIsListening={setIsListening}
-          onClashPrevent={handleSttStartClashPrevent}
         />
       ) : (
         <TtsPanel
+          key={language}
           text={text}
           selectedText={selectedText}
           language={language}
-          onClashPrevent={handleTtsPlayClashPrevent}
           onLoadSample={() => setText(t.voiceStudio.tts.sampleText)}
         />
       )}

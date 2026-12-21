@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowRight, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
@@ -12,10 +12,36 @@ import { useDisplayNow, useTimeTools } from "../context/time-tools-context";
 import { getPomodoroRemainingMs } from "../core/time-engine";
 import { formatCountdownMs } from "../core/time-formatting";
 import { POMODORO_PRESETS } from "../services/persistence-manager";
-import { TimerAlarmBanner, TimerRingDisplay } from "../components/timer-ring-display";
+import { TimerRingDisplay } from "../components/timer-ring-display";
 import { TimeWorkspaceShell } from "../components/time-workspace-shell";
+import { PomodoroSuccessModal } from "./pomodoro-success-modal";
 import { PomodoroTasksStats } from "./pomodoro-tasks-stats";
 import styles from "../styles.module.css";
+
+const DEV_TEST_PRESET = {
+  id: "dev-test-fast",
+  labelEn: "Quick test (3s)",
+  labelId: "Tes cepat (3 dtk)",
+  focusMinutes: 3 / 60,
+  shortBreakMinutes: 2 / 60,
+  longBreakMinutes: 4 / 60,
+  displayTextEn: "3 / 2 / 4 sec",
+  displayTextId: "3 / 2 / 4 dtk",
+};
+
+const AVAILABLE_PRESETS: ReadonlyArray<{
+  id: string;
+  labelEn: string;
+  labelId: string;
+  focusMinutes: number;
+  shortBreakMinutes: number;
+  longBreakMinutes: number;
+  displayTextEn?: string;
+  displayTextId?: string;
+}> =
+  process.env.NODE_ENV === "development"
+    ? [...POMODORO_PRESETS, DEV_TEST_PRESET]
+    : POMODORO_PRESETS;
 
 export function PomodoroWorkspace() {
   const { locale } = useI18n();
@@ -27,8 +53,10 @@ export function PomodoroWorkspace() {
     pomodoroSkip,
     pomodoroSwitchPhase,
     pomodoroApplyConfig,
-    pomodoroNextAfterComplete,
-    dismissAlarm,
+    dismissPomodoroCompletion,
+    continuePomodoroTask,
+    togglePomodoroTask,
+    stopPomodoroAlarm,
   } = useTimeTools();
 
   const { pomodoro, pomodoroConfig } = state;
@@ -38,6 +66,28 @@ export function PomodoroWorkspace() {
 
   const [pendingPhase, setPendingPhase] = useState<PomodoroPhase | null>(null);
   const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
+  const completion = pomodoro.lastCompletion;
+  const completedTask = state.pomodoroTasks.find(
+    (task) => task.id === completion?.taskId
+  );
+  const pendingTask = state.pomodoroTasks.find(
+    (task) => task.id === pomodoro.pendingTaskId && !task.completed
+  );
+  const filledDots = pomodoro.cycleComplete
+    ? pomodoroConfig.longBreakInterval
+    : pomodoro.cycleIndex - 1;
+  const startLabel =
+    pomodoro.phase === "focus"
+      ? isIndonesian
+        ? "Mulai Fokus"
+        : "Start Focus"
+      : pomodoro.phase === "long-break"
+        ? isIndonesian
+          ? "Mulai Istirahat Panjang"
+          : "Start Long Break"
+        : isIndonesian
+          ? "Mulai Istirahat"
+          : "Start Break";
 
   const phaseLabel =
     pomodoro.phase === "focus"
@@ -69,7 +119,7 @@ export function PomodoroWorkspace() {
   }
 
   function applyPreset(presetId: string) {
-    const preset = POMODORO_PRESETS.find((p) => p.id === presetId);
+    const preset = AVAILABLE_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     if (pomodoro.status === "running") {
       setPendingPresetId(presetId);
@@ -126,9 +176,13 @@ export function PomodoroWorkspace() {
             phaseLabel={phaseLabel}
             formattedTime={formatCountdownMs(remainingMs)}
             subtitle={
-              isIndonesian
-                ? `Sesi ${pomodoro.cycleIndex} dari ${pomodoroConfig.longBreakInterval}`
-                : `Session ${pomodoro.cycleIndex} of ${pomodoroConfig.longBreakInterval}`
+              pomodoro.phase !== "focus"
+                ? isIndonesian
+                  ? `${filledDots} dari ${pomodoroConfig.longBreakInterval} sesi selesai`
+                  : `${filledDots} of ${pomodoroConfig.longBreakInterval} sessions done`
+                : isIndonesian
+                  ? `Sesi ${pomodoro.cycleIndex} dari ${pomodoroConfig.longBreakInterval}`
+                  : `Session ${pomodoro.cycleIndex} of ${pomodoroConfig.longBreakInterval}`
             }
           />
 
@@ -142,11 +196,7 @@ export function PomodoroWorkspace() {
             }
           >
             {cycleDots.map((dot) => {
-              const filled =
-                dot < pomodoro.cycleIndex ||
-                (pomodoro.phase === "focus" &&
-                  pomodoro.status === "completed" &&
-                  dot === pomodoro.cycleIndex);
+              const filled = dot <= filledDots;
               return (
                 <span
                   key={dot}
@@ -159,43 +209,6 @@ export function PomodoroWorkspace() {
               {isIndonesian ? "sesi fokus selesai" : "focus sessions completed"}
             </span>
           </div>
-
-          {/* Completion Banner */}
-          {pomodoro.status === "completed" && (
-            <TimerAlarmBanner
-              title={
-                pomodoro.phase === "focus"
-                  ? isIndonesian
-                    ? "Sesi fokus selesai!"
-                    : "Focus session completed!"
-                  : isIndonesian
-                    ? "Waktu istirahat selesai!"
-                    : "Break finished!"
-              }
-              recoveredMessage={
-                pomodoro.recoveredCompleted
-                  ? isIndonesian
-                    ? "Sesi ini selesai saat tab sedang tidak aktif atau perangkat tidur."
-                    : "This session finished while the browser was inactive or asleep."
-                  : undefined
-              }
-              primaryActionLabel={
-                <>
-                  {pomodoro.phase === "focus"
-                    ? isIndonesian
-                      ? "Lanjut Istirahat"
-                      : "Start Break"
-                    : isIndonesian
-                      ? "Lanjut Fokus"
-                      : "Next Focus"}
-                  <ArrowRight size={14} />
-                </>
-              }
-              onPrimaryAction={pomodoroNextAfterComplete}
-              stopAlarmLabel={isIndonesian ? "Matikan Alarm" : "Stop Alarm"}
-              onDismissAlarm={dismissAlarm}
-            />
-          )}
 
           {/* Primary Controls */}
           <div className={styles.primaryControls}>
@@ -214,7 +227,7 @@ export function PomodoroWorkspace() {
                 </>
               ) : (
                 <>
-                  <Play size={17} /> {isIndonesian ? "Mulai" : "Start"}
+                  <Play size={17} /> {startLabel}
                 </>
               )}
             </ActionButton>
@@ -243,7 +256,7 @@ export function PomodoroWorkspace() {
             </span>
           </div>
           <div className={styles.presetGrid}>
-            {POMODORO_PRESETS.map((preset) => {
+            {AVAILABLE_PRESETS.map((preset) => {
               const active = pomodoroConfig.activePresetId === preset.id;
               return (
                 <ActionButton
@@ -254,8 +267,11 @@ export function PomodoroWorkspace() {
                 >
                   <strong>{isIndonesian ? preset.labelId : preset.labelEn}</strong>
                   <span>
-                    {preset.focusMinutes} / {preset.shortBreakMinutes} /{" "}
-                    {preset.longBreakMinutes} {isIndonesian ? "mnt" : "min"}
+                    {preset.displayTextEn
+                      ? isIndonesian
+                        ? preset.displayTextId
+                        : preset.displayTextEn
+                      : `${preset.focusMinutes} / ${preset.shortBreakMinutes} / ${preset.longBreakMinutes} ${isIndonesian ? "mnt" : "min"}`}
                   </span>
                 </ActionButton>
               );
@@ -298,7 +314,7 @@ export function PomodoroWorkspace() {
         open={pendingPresetId !== null}
         onClose={() => setPendingPresetId(null)}
         onConfirm={() => {
-          const preset = POMODORO_PRESETS.find((p) => p.id === pendingPresetId);
+          const preset = AVAILABLE_PRESETS.find((p) => p.id === pendingPresetId);
           if (preset) {
             pomodoroApplyConfig(
               {
@@ -322,6 +338,34 @@ export function PomodoroWorkspace() {
         confirmLabel={isIndonesian ? "Terapkan" : "Apply"}
         tone="danger"
       />
+
+      {completion && (
+        <PomodoroSuccessModal
+          key={completion.phase}
+          phase={completion.phase}
+          durationMs={completion.durationMs}
+          completedFocusSessions={pomodoro.completedFocusSessions}
+          completedCycle={Boolean(completion.completedCycleSize)}
+          filledDots={completion.completedCycleSize ?? filledDots}
+          longBreakInterval={
+            completion.completedCycleSize ?? pomodoroConfig.longBreakInterval
+          }
+          activeTaskTitle={completedTask?.title}
+          recoveredCompleted={completion.recovered}
+          nextPhase={pomodoro.phase}
+          nextLabel={phaseLabel}
+          nextTime={formatCountdownMs(remainingMs)}
+          startLabel={startLabel}
+          running={pomodoro.status === "running"}
+          onClose={dismissPomodoroCompletion}
+          onStartNext={pomodoroStartPause}
+          onStopAlarm={stopPomodoroAlarm}
+          onSkip={pomodoroSkip}
+          pendingTask={pendingTask}
+          onCompleteTask={togglePomodoroTask}
+          onContinueTask={continuePomodoroTask}
+        />
+      )}
     </TimeWorkspaceShell>
   );
 }

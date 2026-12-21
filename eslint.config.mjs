@@ -15,6 +15,7 @@ const eslintConfig = [
       "coverage/**",
       "artifacts/**",
       "public/vendor/**",
+      "public/supertonic/ort/**",
       "extensions/*/dist/**",
       ".cloudflare/**",
       ".vinext/**",

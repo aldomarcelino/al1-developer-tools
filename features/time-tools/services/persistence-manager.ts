@@ -150,6 +150,8 @@ export function createDefaultCountdownState(): CountdownState {
 export function createDefaultSettings(): TimeToolsSettings {
   return {
     alarmSound: "chime",
+    focusAlarmSound: "chime",
+    breakAlarmSound: "bell",
     alarmVolume: 0.7,
     startSoundEnabled: true,
     tickVolume: 0.4,
@@ -180,6 +182,7 @@ export function createDefaultPersistedState(): PersistedTimeToolsState {
     pomodoroConfig,
     pomodoro: createDefaultPomodoroState(pomodoroConfig),
     pomodoroTasks: [],
+    completedTaskHistory: [],
     focusHistory: [],
     stopwatch: createDefaultStopwatchState(),
     stopwatchHistory: [],
@@ -198,12 +201,16 @@ export function loadTimeToolsState(): PersistedTimeToolsState {
     const parsed = JSON.parse(raw) as Partial<PersistedTimeToolsState>;
     if (!parsed || parsed.version !== 1) return fallback;
 
+    const tasks = Array.isArray(parsed.pomodoroTasks) ? parsed.pomodoroTasks : [];
     return {
       version: 1,
       updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : Date.now(),
       pomodoroConfig: { ...fallback.pomodoroConfig, ...parsed.pomodoroConfig },
       pomodoro: { ...fallback.pomodoro, ...parsed.pomodoro },
-      pomodoroTasks: Array.isArray(parsed.pomodoroTasks) ? parsed.pomodoroTasks : [],
+      pomodoroTasks: tasks,
+      completedTaskHistory: Array.isArray(parsed.completedTaskHistory)
+        ? parsed.completedTaskHistory
+        : tasks.filter((task) => task.completed),
       focusHistory: Array.isArray(parsed.focusHistory) ? parsed.focusHistory : [],
       stopwatch: {
         ...fallback.stopwatch,
@@ -217,7 +224,14 @@ export function loadTimeToolsState(): PersistedTimeToolsState {
       extraCountdowns: Array.isArray(parsed.extraCountdowns)
         ? parsed.extraCountdowns.slice(0, 5)
         : [],
-      settings: { ...fallback.settings, ...parsed.settings },
+      settings: {
+        ...fallback.settings,
+        ...parsed.settings,
+        focusAlarmSound:
+          parsed.settings?.focusAlarmSound ??
+          parsed.settings?.alarmSound ??
+          fallback.settings.focusAlarmSound,
+      },
     };
   } catch {
     return fallback;

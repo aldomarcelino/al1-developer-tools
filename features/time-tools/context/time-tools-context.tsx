@@ -29,7 +29,6 @@ import {
   pauseCountdown,
   pausePomodoro,
   pauseStopwatch,
-  phaseDurationMs,
   reconcileCountdown,
   reconcilePomodoro,
   recordStopwatchLap,
@@ -47,9 +46,15 @@ import {
   playAlarmSound,
   playStartSound,
   stopAlarm,
+  stopAllAlarms,
+  type PomodoroCue,
   unlockAudioOnGesture,
 } from "../services/audio-manager";
-import { stopAmbientSound } from "../services/ambient-sound";
+import {
+  pauseAmbientForBreak,
+  setAmbientVolume,
+  stopAmbientSound,
+} from "../services/ambient-sound";
 import { sendTimerNotification } from "../services/notification-manager";
 import {
   claimCompletionAcrossTabs,
@@ -87,7 +92,8 @@ interface TimeToolsContextValue {
     nextConfig: Partial<PomodoroConfig>,
     resetCurrent?: boolean
   ) => void;
-  pomodoroNextAfterComplete: () => void;
+  dismissPomodoroCompletion: () => void;
+  continuePomodoroTask: () => void;
   // Pomodoro tasks & stats
   addPomodoroTask: (title: string, estimatedSessions?: number) => void;
   togglePomodoroTask: (taskId: string) => void;
@@ -121,6 +127,7 @@ interface TimeToolsContextValue {
   updateSettings: (patch: Partial<TimeToolsSettings>) => void;
   resetAllTimeTools: () => void;
   dismissAlarm: () => void;
+  stopPomodoroAlarm: () => void;
 }
 
 const DEFAULT_STATE = createDefaultPersistedState();
@@ -130,13 +137,19 @@ const TimeToolsContext = createContext<TimeToolsContextValue | null>(null);
 export function TimeToolsProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedTimeToolsState>(DEFAULT_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const stateRef = useRef<PersistedTimeToolsState>(state);
   const syncRef = useRef<ReturnType<typeof subscribeCrossTabSync> | null>(null);
   const originalTitleRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const commit = useCallback(
     (updater: (prev: PersistedTimeToolsState) => PersistedTimeToolsState) => {
       setState((prev) => {
         const next = { ...updater(prev), updatedAt: Date.now() };
+        stateRef.current = next;
         saveTimeToolsState(next);
         syncRef.current?.broadcast(next);
         return next;
@@ -150,13 +163,20 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       kind: "pomodoro" | "countdown",
       completionId: string,
       label: string,
-      settings: TimeToolsSettings
+      settings: TimeToolsSettings,
+      options: { loopAlarm: boolean; cue?: PomodoroCue }
     ) => {
       if (!claimCompletionAcrossTabs(completionId)) return;
-      playAlarmSound(settings.alarmSound, settings.alarmVolume, settings.muted);
-      if (kind === "pomodoro" && !settings.ambientContinueInBreaks) {
-        stopAmbientSound();
-      }
+      const sound =
+        options.cue === "focus" || options.cue === "cycle"
+          ? settings.focusAlarmSound
+          : options.cue
+            ? settings.breakAlarmSound
+            : settings.alarmSound;
+      playAlarmSound(sound, settings.alarmVolume, settings.muted, {
+        loop: options.loopAlarm,
+        cue: options.cue,
+      });
       if (settings.notificationsEnabled) {
         const title =
           kind === "pomodoro" ? "Pomodoro Session Complete" : `${label} Finished`;
@@ -170,13 +190,17 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const applyPomodoroCompletionToTasksAndHistory = useCallback(
+  const finishPomodoroPhase = useCallback(
     (
       prev: PersistedTimeToolsState,
       completedPomo: PomodoroState,
       now: number
     ): PersistedTimeToolsState => {
-      if (completedPomo.phase !== "focus") return prev;
+      const pomodoro = advancePomodoroAfterSession(completedPomo, prev.pomodoroConfig, {
+        skipped: false,
+        now,
+      });
+      if (completedPomo.phase !== "focus") return { ...prev, pomodoro };
       const taskId = completedPomo.startedWithTaskId;
       const matchedTask = taskId
         ? prev.pomodoroTasks.find((t) => t.id === taskId)
@@ -199,6 +223,15 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
       return {
         ...prev,
+        pomodoro: {
+          ...pomodoro,
+          pendingTaskId:
+            matchedTask &&
+            !matchedTask.completed &&
+            matchedTask.completedSessions + 1 >= matchedTask.estimatedSessions
+              ? matchedTask.id
+              : undefined,
+        },
         pomodoroTasks: nextTasks,
         focusHistory: [record, ...prev.focusHistory].slice(0, 500),
       };
@@ -225,16 +258,21 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     };
 
     if (pomoRec.completedNow) {
-      reconciled = applyPomodoroCompletionToTasksAndHistory(
-        reconciled,
-        pomoRec.state,
-        now
-      );
+      reconciled = finishPomodoroPhase(reconciled, pomoRec.state, now);
     }
 
+    // Older saves waited at 00:00 after already recording the completed session.
+    if (loaded.pomodoro.status === "completed") {
+      reconciled.pomodoro = advancePomodoroAfterSession(
+        loaded.pomodoro,
+        loaded.pomodoroConfig,
+        { skipped: false, now }
+      );
+    }
     setState(reconciled);
     setHydrated(true);
     if (
+      loaded.pomodoro.status === "completed" ||
       pomoRec.completedNow ||
       cdRec.completedNow ||
       extraRecs.some((r) => r.completedNow)
@@ -249,7 +287,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       syncRef.current?.cleanup();
       syncRef.current = null;
     };
-  }, [applyPomodoroCompletionToTasksAndHistory]);
+  }, [finishPomodoroPhase]);
 
   const pomodoroRunning = state.pomodoro.status === "running";
   const countdownRunning =
@@ -280,77 +318,88 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
     const check = () => {
       const now = Date.now();
-      setState((prev) => {
-        const pomoRec = reconcilePomodoro(prev.pomodoro, now, false);
-        let cdRec = reconcileCountdown(prev.countdown, now, false);
-        const extraRecs = prev.extraCountdowns.map((c) =>
-          reconcileCountdown(c, now, false)
-        );
+      const prev = stateRef.current;
+      const pomoRec = reconcilePomodoro(prev.pomodoro, now, false);
+      let cdRec = reconcileCountdown(prev.countdown, now, false);
+      const extraRecs = prev.extraCountdowns.map((c) =>
+        reconcileCountdown(c, now, false)
+      );
 
-        const anyExtraCompleted = extraRecs.some((r) => r.completedNow);
-        if (!pomoRec.completedNow && !cdRec.completedNow && !anyExtraCompleted) {
-          return prev;
-        }
+      const anyExtraCompleted = extraRecs.some((r) => r.completedNow);
+      if (!pomoRec.completedNow && !cdRec.completedNow && !anyExtraCompleted) {
+        return;
+      }
 
-        // Handle repeat for primary countdown
-        if (cdRec.completedNow && cdRec.state.repeat) {
-          if (cdRec.state.completionId) {
-            triggerCompletionEffects(
-              "countdown",
-              cdRec.state.completionId,
-              cdRec.state.label,
-              prev.settings
-            );
-          }
-          cdRec = {
-            state: resumeRepeatingCountdown(prev.countdown, now),
-            completedNow: false,
-          };
-        }
+      const repeatingCdCompletionId =
+        cdRec.completedNow && cdRec.state.repeat ? cdRec.state.completionId : null;
+      const repeatingCdLabel = cdRec.state.label;
 
-        let next: PersistedTimeToolsState = {
-          ...prev,
-          updatedAt: now,
-          pomodoro: pomoRec.state,
-          countdown: cdRec.state,
-          extraCountdowns: extraRecs.map((r) => r.state),
+      // Handle repeat for primary countdown
+      if (cdRec.completedNow && cdRec.state.repeat) {
+        cdRec = {
+          state: resumeRepeatingCountdown(prev.countdown, now),
+          completedNow: false,
         };
+      }
 
-        if (pomoRec.completedNow) {
-          next = applyPomodoroCompletionToTasksAndHistory(next, pomoRec.state, now);
-        }
+      let next: PersistedTimeToolsState = {
+        ...prev,
+        updatedAt: now,
+        pomodoro: pomoRec.state,
+        countdown: cdRec.state,
+        extraCountdowns: extraRecs.map((r) => r.state),
+      };
 
-        saveTimeToolsState(next);
-        syncRef.current?.broadcast(next);
+      if (pomoRec.completedNow) {
+        next = finishPomodoroPhase(next, pomoRec.state, now);
+      }
 
-        if (pomoRec.completedNow && pomoRec.state.completionId) {
-          triggerCompletionEffects(
-            "pomodoro",
-            pomoRec.state.completionId,
-            pomoRec.state.phase,
-            prev.settings
-          );
-        }
-        if (cdRec.completedNow && cdRec.state.completionId) {
+      stateRef.current = next;
+      setState(next);
+      saveTimeToolsState(next);
+      syncRef.current?.broadcast(next);
+
+      if (repeatingCdCompletionId) {
+        triggerCompletionEffects(
+          "countdown",
+          repeatingCdCompletionId,
+          repeatingCdLabel,
+          prev.settings,
+          { loopAlarm: false }
+        );
+      }
+      if (pomoRec.completedNow && pomoRec.state.completionId) {
+        triggerCompletionEffects(
+          "pomodoro",
+          pomoRec.state.completionId,
+          pomoRec.state.phase,
+          prev.settings,
+          {
+            loopAlarm: next.pomodoro.status !== "running",
+            cue: next.pomodoro.cycleComplete ? "cycle" : pomoRec.state.phase,
+          }
+        );
+      }
+      if (cdRec.completedNow && cdRec.state.completionId) {
+        triggerCompletionEffects(
+          "countdown",
+          cdRec.state.completionId,
+          cdRec.state.label,
+          prev.settings,
+          { loopAlarm: true }
+        );
+      }
+      for (const r of extraRecs) {
+        if (r.completedNow && r.state.completionId) {
           triggerCompletionEffects(
             "countdown",
-            cdRec.state.completionId,
-            cdRec.state.label,
-            prev.settings
+            r.state.completionId,
+            r.state.label,
+            prev.settings,
+            { loopAlarm: true }
           );
         }
-        for (const r of extraRecs) {
-          if (r.completedNow && r.state.completionId) {
-            triggerCompletionEffects(
-              "countdown",
-              r.state.completionId,
-              r.state.label,
-              prev.settings
-            );
-          }
-        }
-        return next;
-      });
+      }
     };
 
     const id = window.setInterval(check, 500);
@@ -362,12 +411,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [
-    hydrated,
-    hasRunningCountdown,
-    triggerCompletionEffects,
-    applyPomodoroCompletionToTasksAndHistory,
-  ]);
+  }, [hydrated, hasRunningCountdown, triggerCompletionEffects, finishPomodoroPhase]);
 
   // Document title update for active timers
   useEffect(() => {
@@ -404,7 +448,43 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, [hydrated, state.settings.updateTabTitle, state.pomodoro, state.countdown]);
 
-  const { startSoundEnabled, muted, alarmVolume } = state.settings;
+  const { startSoundEnabled, muted, alarmVolume, ambientVolume } = state.settings;
+  useEffect(() => {
+    if (muted || alarmVolume === 0) stopAllAlarms();
+    setAmbientVolume(muted ? 0 : ambientVolume);
+  }, [muted, alarmVolume, ambientVolume]);
+
+  useEffect(() => {
+    const completion = state.pomodoro.lastCompletion;
+    const sound =
+      completion?.phase === "focus"
+        ? state.settings.focusAlarmSound
+        : state.settings.breakAlarmSound;
+    if (!completion || completion.alarmStopped || sound === "none") stopAlarm("pomodoro");
+  }, [
+    state.pomodoro.lastCompletion,
+    state.settings.focusAlarmSound,
+    state.settings.breakAlarmSound,
+  ]);
+
+  const { phase } = state.pomodoro;
+  const { ambientContinueInBreaks } = state.settings;
+  useEffect(() => {
+    if (ambientContinueInBreaks || (phase === "focus" && pomodoroRunning)) {
+      pauseAmbientForBreak(false);
+    } else if (phase !== "focus") {
+      pauseAmbientForBreak(true);
+    }
+  }, [phase, pomodoroRunning, ambientContinueInBreaks]);
+
+  useEffect(
+    () => () => {
+      stopAllAlarms();
+      stopAmbientSound();
+    },
+    []
+  );
+
   const playStartCue = useCallback(() => {
     if (startSoundEnabled && !muted && alarmVolume > 0) playStartSound(alarmVolume);
     else unlockAudioOnGesture();
@@ -412,7 +492,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   const pomodoroStartPause = useCallback(() => {
     const now = Date.now();
-    stopAlarm();
+    stopAlarm("pomodoro");
     if (startsNewTimedSession(state.pomodoro)) {
       playStartCue();
       trackToolUsed("pomodoro");
@@ -421,31 +501,20 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       if (prev.pomodoro.status === "running") {
         return { ...prev, pomodoro: pausePomodoro(prev.pomodoro, now) };
       }
-      const started = startPomodoro(prev.pomodoro, now);
-      return {
-        ...prev,
-        pomodoro: {
-          ...started,
-          startedWithTaskId:
-            started.phase === "focus" ? prev.pomodoro.activeTaskId : null,
-        },
-      };
+      return { ...prev, pomodoro: startPomodoro(prev.pomodoro, now) };
     });
   }, [commit, playStartCue, state.pomodoro]);
 
   const pomodoroReset = useCallback(() => {
-    stopAlarm();
+    stopAlarm("pomodoro");
     commit((prev) => ({
       ...prev,
-      pomodoro: {
-        ...resetPomodoro(prev.pomodoro, prev.pomodoroConfig),
-        startedWithTaskId: null,
-      },
+      pomodoro: resetPomodoro(prev.pomodoro, prev.pomodoroConfig),
     }));
   }, [commit]);
 
   const pomodoroSkip = useCallback(() => {
-    stopAlarm();
+    stopAlarm("pomodoro");
     const now = Date.now();
     commit((prev) => ({
       ...prev,
@@ -456,22 +525,40 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     }));
   }, [commit]);
 
-  const pomodoroNextAfterComplete = useCallback(() => {
-    unlockAudioOnGesture();
-    stopAlarm();
-    const now = Date.now();
+  const stopPomodoroAlarm = useCallback(() => {
+    stopAlarm("pomodoro");
+    // Also silence the tab that claimed this completion when it isn't this one.
+    commit((prev) => {
+      const completion = prev.pomodoro.lastCompletion;
+      if (!completion || completion.alarmStopped) return prev;
+      return {
+        ...prev,
+        pomodoro: {
+          ...prev.pomodoro,
+          lastCompletion: { ...completion, alarmStopped: true },
+        },
+      };
+    });
+  }, [commit]);
+
+  const dismissPomodoroCompletion = useCallback(() => {
+    stopAlarm("pomodoro");
     commit((prev) => ({
       ...prev,
-      pomodoro: advancePomodoroAfterSession(prev.pomodoro, prev.pomodoroConfig, {
-        skipped: false,
-        now,
-      }),
+      pomodoro: { ...prev.pomodoro, lastCompletion: undefined },
+    }));
+  }, [commit]);
+
+  const continuePomodoroTask = useCallback(() => {
+    commit((prev) => ({
+      ...prev,
+      pomodoro: { ...prev.pomodoro, pendingTaskId: undefined },
     }));
   }, [commit]);
 
   const pomodoroSwitchPhase = useCallback(
     (phase: PomodoroPhase) => {
-      stopAlarm();
+      stopAlarm("pomodoro");
       commit((prev) => ({
         ...prev,
         pomodoro: switchPomodoroPhase(prev.pomodoro, phase, prev.pomodoroConfig),
@@ -484,22 +571,20 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     (nextConfig: Partial<PomodoroConfig>, resetCurrent = false) => {
       commit((prev) => {
         const merged = { ...prev.pomodoroConfig, ...nextConfig };
-        if (!resetCurrent && prev.pomodoro.status === "running") {
-          return { ...prev, pomodoroConfig: merged };
-        }
-        const durationMs = phaseDurationMs(prev.pomodoro.phase, merged);
+        const pomodoro = {
+          ...prev.pomodoro,
+          cycleIndex: Math.min(prev.pomodoro.cycleIndex, merged.longBreakInterval),
+        };
+        const resetDuration =
+          resetCurrent ||
+          (pomodoro.status === "idle" &&
+            (nextConfig.focusMinutes !== undefined ||
+              nextConfig.shortBreakMinutes !== undefined ||
+              nextConfig.longBreakMinutes !== undefined));
         return {
           ...prev,
           pomodoroConfig: merged,
-          pomodoro: {
-            ...prev.pomodoro,
-            status: "idle",
-            durationMs,
-            remainingMs: durationMs,
-            targetEndAt: null,
-            completionId: null,
-            recoveredCompleted: false,
-          },
+          pomodoro: resetDuration ? resetPomodoro(pomodoro, merged) : pomodoro,
         };
       });
     },
@@ -535,12 +620,39 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
 
   const togglePomodoroTask = useCallback(
     (taskId: string) => {
-      commit((prev) => ({
-        ...prev,
-        pomodoroTasks: prev.pomodoroTasks.map((t) =>
-          t.id === taskId ? { ...t, completed: !t.completed } : t
-        ),
-      }));
+      const now = Date.now();
+      commit((prev) => {
+        const current = prev.pomodoroTasks.find((task) => task.id === taskId);
+        if (!current) return prev;
+        const updated = {
+          ...current,
+          completed: !current.completed,
+          completedAt: current.completed ? undefined : now,
+        };
+        const otherTasks = prev.completedTaskHistory.filter((task) => task.id !== taskId);
+        return {
+          ...prev,
+          pomodoro: {
+            ...prev.pomodoro,
+            activeTaskId:
+              prev.pomodoro.activeTaskId === taskId ? null : prev.pomodoro.activeTaskId,
+            pendingTaskId:
+              prev.pomodoro.pendingTaskId === taskId
+                ? undefined
+                : prev.pomodoro.pendingTaskId,
+            startedWithTaskId:
+              prev.pomodoro.startedWithTaskId === taskId
+                ? null
+                : prev.pomodoro.startedWithTaskId,
+          },
+          pomodoroTasks: prev.pomodoroTasks.map((task) =>
+            task.id === taskId ? updated : task
+          ),
+          completedTaskHistory: updated.completed
+            ? [updated, ...otherTasks].slice(0, 500)
+            : otherTasks,
+        };
+      });
     },
     [commit]
   );
@@ -581,6 +693,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     commit((prev) => ({
       ...prev,
       focusHistory: [],
+      completedTaskHistory: [],
       pomodoro: { ...prev.pomodoro, completedFocusSessions: 0 },
     }));
   }, [commit]);
@@ -863,7 +976,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
   );
 
   const resetAllTimeTools = useCallback(() => {
-    stopAlarm();
+    stopAllAlarms();
     stopAmbientSound();
     commit(() => createDefaultPersistedState());
   }, [commit]);
@@ -877,7 +990,9 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       pomodoroSkip,
       pomodoroSwitchPhase,
       pomodoroApplyConfig,
-      pomodoroNextAfterComplete,
+      dismissPomodoroCompletion,
+      stopPomodoroAlarm,
+      continuePomodoroTask,
       addPomodoroTask,
       togglePomodoroTask,
       deletePomodoroTask,
@@ -906,7 +1021,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       clearCompletedCountdowns,
       updateSettings,
       resetAllTimeTools,
-      dismissAlarm: stopAlarm,
+      dismissAlarm: () => stopAlarm(),
     }),
     [
       state,
@@ -916,7 +1031,9 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
       pomodoroSkip,
       pomodoroSwitchPhase,
       pomodoroApplyConfig,
-      pomodoroNextAfterComplete,
+      dismissPomodoroCompletion,
+      stopPomodoroAlarm,
+      continuePomodoroTask,
       addPomodoroTask,
       togglePomodoroTask,
       deletePomodoroTask,

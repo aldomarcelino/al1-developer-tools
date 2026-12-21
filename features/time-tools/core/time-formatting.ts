@@ -87,3 +87,25 @@ export function splitMsToHms(ms: number): {
     seconds: totalSec % 60,
   };
 }
+
+export function formatFocusDuration(ms: number, isIndonesian: boolean) {
+  const totalSeconds = Math.round(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const minuteLabel = isIndonesian ? "mnt" : "min";
+  const secondLabel = isIndonesian ? "dtk" : "sec";
+  if (minutes >= 60) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return [
+      `${hours} ${isIndonesian ? "jam" : "hr"}`,
+      rest && `${rest} ${minuteLabel}`,
+      seconds && `${seconds} ${secondLabel}`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (!seconds) return `${minutes} ${minuteLabel}`;
+  if (!minutes) return `${seconds} ${secondLabel}`;
+  return `${minutes} ${minuteLabel} ${seconds} ${secondLabel}`;
+}

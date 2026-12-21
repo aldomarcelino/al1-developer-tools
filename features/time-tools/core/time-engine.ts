@@ -210,9 +210,17 @@ export function recordStopwatchLap(state: StopwatchState, now: number): Stopwatc
 // ============================================================================
 
 export function phaseDurationMs(phase: PomodoroPhase, config: PomodoroConfig): number {
-  if (phase === "focus") return Math.max(1, config.focusMinutes) * 60_000;
-  if (phase === "short-break") return Math.max(1, config.shortBreakMinutes) * 60_000;
-  return Math.max(1, config.longBreakMinutes) * 60_000;
+  const rawMinutes =
+    phase === "focus"
+      ? config.focusMinutes
+      : phase === "short-break"
+        ? config.shortBreakMinutes
+        : config.longBreakMinutes;
+  const minMinutes =
+    process.env.NODE_ENV === "development" && config.activePresetId === "dev-test-fast"
+      ? 1 / 60
+      : 1;
+  return Math.round(Math.max(minMinutes, rawMinutes) * 60_000);
 }
 
 export function getPomodoroRemainingMs(state: PomodoroState, now: number): number {
@@ -227,6 +235,13 @@ export function startPomodoro(state: PomodoroState, now: number): PomodoroState 
   if (baseMs <= 0) return state;
   return {
     ...state,
+    lastCompletion: undefined,
+    startedWithTaskId:
+      state.status === "paused"
+        ? state.startedWithTaskId
+        : state.phase === "focus"
+          ? state.activeTaskId
+          : null,
     status: "running",
     remainingMs: baseMs,
     targetEndAt: now + baseMs,
@@ -238,8 +253,10 @@ export function startPomodoro(state: PomodoroState, now: number): PomodoroState 
 export function pausePomodoro(state: PomodoroState, now: number): PomodoroState {
   if (state.status !== "running") return state;
   const remaining = getPomodoroRemainingMs(state, now);
+  if (remaining === 0) return state;
   return {
     ...state,
+    lastCompletion: undefined,
     status: "paused",
     remainingMs: remaining,
     targetEndAt: null,
@@ -253,6 +270,8 @@ export function resetPomodoro(
   const durationMs = phaseDurationMs(state.phase, config);
   return {
     ...state,
+    lastCompletion: undefined,
+    startedWithTaskId: null,
     status: "idle",
     durationMs,
     remainingMs: durationMs,
@@ -267,17 +286,15 @@ export function switchPomodoroPhase(
   nextPhase: PomodoroPhase,
   config: PomodoroConfig
 ): PomodoroState {
-  const durationMs = phaseDurationMs(nextPhase, config);
-  return {
-    ...state,
-    phase: nextPhase,
-    status: "idle",
-    durationMs,
-    remainingMs: durationMs,
-    targetEndAt: null,
-    completionId: null,
-    recoveredCompleted: false,
-  };
+  return resetPomodoro(
+    {
+      ...state,
+      phase: nextPhase,
+      cycleComplete: false,
+      cycleIndex: state.phase === "long-break" ? 1 : state.cycleIndex,
+    },
+    config
+  );
 }
 
 export function advancePomodoroAfterSession(
@@ -285,39 +302,41 @@ export function advancePomodoroAfterSession(
   config: PomodoroConfig,
   options: { skipped: boolean; now: number }
 ): PomodoroState {
-  let nextCycle = state.cycleIndex;
-  let nextPhase: PomodoroPhase = "focus";
-
-  if (state.phase === "focus") {
-    if (!options.skipped) {
-      if (state.cycleIndex >= config.longBreakInterval) {
-        nextPhase = "long-break";
-        nextCycle = 1;
-      } else {
-        nextPhase = "short-break";
-        nextCycle = state.cycleIndex + 1;
-      }
-    } else {
-      // Skipped focus does NOT count as completed
-      nextPhase = "short-break";
-    }
-  } else {
-    nextPhase = "focus";
-  }
-
+  const finishedFocus = state.phase === "focus" && !options.skipped;
+  const cycleComplete = finishedFocus && state.cycleIndex >= config.longBreakInterval;
+  const nextPhase: PomodoroPhase =
+    state.phase !== "focus" ? "focus" : cycleComplete ? "long-break" : "short-break";
+  const nextCycle =
+    state.phase === "long-break"
+      ? 1
+      : finishedFocus
+        ? Math.min(state.cycleIndex + 1, config.longBreakInterval)
+        : state.cycleIndex;
   const durationMs = phaseDurationMs(nextPhase, config);
   const shouldAutoStart =
-    !options.skipped &&
-    ((nextPhase === "focus" && config.autoStartFocus) ||
-      (nextPhase !== "focus" && config.autoStartBreaks));
+    nextPhase === "focus" ? config.autoStartFocus : config.autoStartBreaks;
 
   return {
     phase: nextPhase,
+    lastCompletion: options.skipped
+      ? undefined
+      : {
+          phase: state.phase,
+          durationMs: state.durationMs,
+          taskId: state.startedWithTaskId,
+          recovered: state.recoveredCompleted,
+          completedCycleSize:
+            state.phase === "long-break" && state.cycleComplete
+              ? state.cycleIndex
+              : undefined,
+        },
+    pendingTaskId: state.pendingTaskId,
     status: shouldAutoStart ? "running" : "idle",
     durationMs,
     remainingMs: durationMs,
     targetEndAt: shouldAutoStart ? options.now + durationMs : null,
     cycleIndex: nextCycle,
+    cycleComplete,
     completedFocusSessions: state.completedFocusSessions,
     completionId: null,
     recoveredCompleted: false,
@@ -338,7 +357,7 @@ export function reconcilePomodoro(
   if (state.targetEndAt - now > 0) {
     return { state, completedNow: false };
   }
-  const completionId = state.completionId ?? makeCompletionId("pomo", now);
+  const completionId = state.completionId ?? `pomo-${state.phase}-${state.targetEndAt}`;
   return {
     state: {
       ...state,

@@ -8,6 +8,8 @@ export type PomodoroPhase = "focus" | "short-break" | "long-break";
 
 export type AlarmSoundId = "chime" | "beep" | "bell" | "melody" | "ping";
 
+export type PomodoroAlarmSound = AlarmSoundId | "none";
+
 export type FullscreenStyle = "minimal" | "geometric" | "digital" | "flip";
 
 export interface PomodoroConfig {
@@ -26,6 +28,7 @@ export interface PomodoroTask {
   estimatedSessions: number;
   completedSessions: number;
   completed: boolean;
+  completedAt?: number;
 }
 
 export interface FocusSessionRecord {
@@ -50,6 +53,16 @@ export interface PomodoroState {
   recoveredCompleted: boolean;
   activeTaskId: string | null;
   startedWithTaskId: string | null;
+  cycleComplete?: boolean;
+  lastCompletion?: {
+    phase: PomodoroPhase;
+    durationMs: number;
+    taskId: string | null;
+    recovered: boolean;
+    alarmStopped?: boolean;
+    completedCycleSize?: number;
+  };
+  pendingTaskId?: string;
 }
 
 export interface StopwatchLap {
@@ -97,6 +110,8 @@ export interface CountdownState {
 
 export interface TimeToolsSettings {
   alarmSound: AlarmSoundId;
+  focusAlarmSound: PomodoroAlarmSound;
+  breakAlarmSound: PomodoroAlarmSound;
   alarmVolume: number; // 0..1
   startSoundEnabled: boolean;
   tickVolume: number; // 0..1
@@ -124,6 +139,7 @@ export interface PersistedTimeToolsState {
   pomodoroConfig: PomodoroConfig;
   pomodoro: PomodoroState;
   pomodoroTasks: PomodoroTask[];
+  completedTaskHistory: PomodoroTask[];
   focusHistory: FocusSessionRecord[];
   stopwatch: StopwatchState;
   stopwatchHistory: StopwatchSessionRecord[];

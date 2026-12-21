@@ -259,12 +259,12 @@ export const toolGuides = {
   "text-to-speech": {
     steps: [
       "Enter the text you want to hear.",
-      "Choose an available voice, then adjust its speed and pitch.",
+      "Choose the language, preview a voice, and adjust the speed.",
       "Play the text, pause or resume as needed, and listen for wording you want to revise.",
     ],
     example: "Read a draft announcement aloud at a slower speed to check its phrasing.",
     result:
-      "Spoken playback using your browser's available voices. Some voices can use a remote speech service.",
+      "Listen to the generated speech or download it as a WAV file.",
   },
   "qa-bug-report": {
     steps: [
@@ -544,12 +544,12 @@ export const toolGuides = {
   "pdf-to-word": {
     steps: [
       "Open a PDF. For a scan, turn on OCR and choose the language printed on the page.",
-      "For editable text, choose paragraphs or original line breaks. To preserve the page visually, choose Original page layout in DOCX settings.",
+      "Keep the default DOCX layout to edit text line by line, or choose paragraph flow to rewrap text.",
       "Convert, download, and review the text and layout in your word processor.",
     ],
     example: "Extract the text of a report into DOCX so you can edit its paragraphs.",
     result:
-      "Editable modes reconstruct text and images. Original page layout stores each page as an image, so its text cannot be edited.",
+      "The default DOCX places editable lines over the original graphics. The image-only layout preserves the page as a picture.",
   },
   "markdown-editor": {
     steps: [

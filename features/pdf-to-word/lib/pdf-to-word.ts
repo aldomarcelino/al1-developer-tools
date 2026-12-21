@@ -1,3 +1,4 @@
+import { layoutSection, readLayout, type PageLayout } from "./positioned-docx";
 import {
   Document,
   Paragraph,
@@ -6,10 +7,6 @@ import {
   Packer,
   ImageRun,
   AlignmentType,
-  HorizontalPositionRelativeFrom,
-  VerticalPositionRelativeFrom,
-  TextWrappingType,
-  PageOrientation,
 } from "docx";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { deflateSync } from "fflate";
@@ -17,7 +14,7 @@ import { MAX_PDF_FILE_SIZE } from "@/lib/pdf/validate-file";
 import { recognizePdfPage, startOcr, type OcrLanguage } from "./pdf-word-ocr";
 
 export type WordOutputFormat = "docx" | "rtf";
-export type LayoutMode = "flow" | "exact" | "visual";
+export type LayoutMode = "positioned" | "flow" | "exact" | "visual";
 
 export interface PdfToWordOptions {
   format: WordOutputFormat;
@@ -71,6 +68,7 @@ export type PageElement =
   | { type: "image"; image: ExtractedImage; y: number };
 
 export interface ExtractedPage {
+  layout?: PageLayout;
   pageNumber: number;
   paragraphs: ExtractedParagraph[];
   images?: ExtractedImage[];
@@ -100,7 +98,7 @@ export const PDF_WORD_LIMITS = {
   maxFileSize: MAX_PDF_FILE_SIZE,
   maxPages: 100,
   defaultFormat: "docx" as WordOutputFormat,
-  defaultLayout: "flow" as LayoutMode,
+  defaultLayout: "positioned" as LayoutMode,
   defaultIncludeImages: true,
 };
 
@@ -453,7 +451,7 @@ export function processPageTextItems(
       prev.avgFontSize >= medianFontSize * 1.3 || prev.avgFontSize >= 15;
 
     // Check if new paragraph should start
-    if (layoutMode === "exact") {
+    if (layoutMode === "exact" || layoutMode === "positioned") {
       flushParagraph();
       accumulatedLines.push(current);
     } else {
@@ -912,10 +910,17 @@ export async function extractTextFromPdf(
 
       let images: ExtractedImage[] = [];
       const visual = options.layout === "visual" && includeImages;
+      const layout =
+        options.layout === "positioned" && !options.ocr && options.format === "docx"
+          ? await readLayout(page, textContent, includeImages)
+          : undefined;
       if (includeImages) {
         if ((visual || imageOnly) && typeof document !== "undefined") {
           const snapshot = await renderArtwork(page, pageNum, false);
           if (snapshot) images.push(snapshot);
+        } else if (layout) {
+          const artwork = await renderArtwork(page, pageNum, true);
+          if (artwork) images.push(artwork);
         } else {
           images = await extractImagesFromPage(page, pageNum);
         }
@@ -944,6 +949,7 @@ export async function extractTextFromPdf(
       totalImages += images.length;
 
       pages.push({
+        layout,
         pageNumber: pageNum,
         paragraphs,
         images,
@@ -975,7 +981,10 @@ export async function readPdfForWord(
 ) {
   const pdfjs = await getPdfJs();
   signal?.throwIfAborted();
-  const task = pdfjs.getDocument({ data: buffer });
+  const task = pdfjs.getDocument({
+    data: buffer,
+    fontExtraProperties: options.layout === "positioned",
+  });
   try {
     const pdf = await task.promise;
     return await extractTextFromPdf(pdf, options, onProgress, signal);
@@ -1004,6 +1013,19 @@ export async function generateDocxBlob(
   options: PdfToWordOptions
 ): Promise<Blob> {
   if (
+    options.layout === "positioned" &&
+    extraction.pages.length &&
+    extraction.pages.every((page) => page.layout)
+  ) {
+    const sections = extraction.pages.map((page) =>
+      layoutSection(
+        page.layout!,
+        options.includeImages === false ? undefined : page.images?.[0]
+      )
+    );
+    return Packer.toBlob(new Document({ sections }));
+  }
+  if (
     options.layout === "visual" &&
     options.includeImages !== false &&
     extraction.pages.length &&
@@ -1011,58 +1033,10 @@ export async function generateDocxBlob(
   ) {
     const sections = extraction.pages.map((page) => {
       const image = page.images![0];
-      const { width, height } = image;
-      // docx swaps the supplied dimensions for landscape sections.
-      const landscape = width > height;
-      return {
-        properties: {
-          page: {
-            size: {
-              width: Math.round(Math.min(width, height) * 20),
-              height: Math.round(Math.max(width, height) * 20),
-              orientation: landscape
-                ? PageOrientation.LANDSCAPE
-                : PageOrientation.PORTRAIT,
-            },
-            margin: {
-              top: 0,
-              right: 0,
-              bottom: 0,
-              left: 0,
-              header: 0,
-              footer: 0,
-              gutter: 0,
-            },
-          },
-        },
-        children: [
-          new Paragraph({
-            spacing: {
-              before: 0,
-              after: 0,
-            },
-            children: [
-              new ImageRun({
-                type: "png",
-                data: image.data,
-                floating: {
-                  horizontalPosition: {
-                    relative: HorizontalPositionRelativeFrom.PAGE,
-                    offset: 0,
-                  },
-                  verticalPosition: {
-                    relative: VerticalPositionRelativeFrom.PAGE,
-                    offset: 0,
-                  },
-                  wrap: { type: TextWrappingType.NONE },
-                  behindDocument: true,
-                },
-                transformation: { width: (width * 96) / 72, height: (height * 96) / 72 },
-              }),
-            ],
-          }),
-        ],
-      };
+      return layoutSection(
+        { width: image.width, height: image.height, lines: [] },
+        image
+      );
     });
     return Packer.toBlob(new Document({ sections }));
   }

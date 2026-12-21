@@ -59,10 +59,6 @@ export function isSpeechRecognitionSupported(): boolean {
   return getSpeechRecognitionClass() !== null;
 }
 
-export function isSpeechSynthesisSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
-
 export type MicrophonePermissionState = "granted" | "denied" | "prompt" | "unsupported";
 
 export async function checkMicrophonePermission(): Promise<MicrophonePermissionState> {

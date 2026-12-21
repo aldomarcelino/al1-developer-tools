@@ -25,7 +25,6 @@ interface SttPanelProps {
   onInterimChange: (interim: string) => void;
   isListening: boolean;
   setIsListening: (listening: boolean) => void;
-  onClashPrevent: () => void;
 }
 
 export function SttPanel({
@@ -34,7 +33,6 @@ export function SttPanel({
   onInterimChange,
   isListening,
   setIsListening,
-  onClashPrevent,
 }: SttPanelProps) {
   const { t } = useI18n();
   const c = t.voiceStudio.stt;
@@ -135,7 +133,6 @@ export function SttPanel({
 
   const startListening = useCallback(async () => {
     setErrorMessage(null);
-    onClashPrevent();
 
     const RecognitionClass = getSpeechRecognitionClass();
     if (!RecognitionClass) {
@@ -325,7 +322,6 @@ export function SttPanel({
   }, [
     language,
     setIsListening,
-    onClashPrevent,
     cleanupActiveRecognition,
     c.micDeniedInit,
     c.tempInterrupted,

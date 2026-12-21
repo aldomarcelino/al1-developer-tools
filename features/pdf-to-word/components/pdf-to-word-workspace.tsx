@@ -156,6 +156,12 @@ export function PdfToWordWorkspace() {
     if (settings.layout === "visual") {
       settings = { ...settings, includeImages: true, ocr: undefined };
     }
+    if (settings.layout === "positioned" && settings.ocr) {
+      settings =
+        options.layout === "positioned"
+          ? { ...settings, layout: "flow" }
+          : { ...settings, ocr: undefined };
+    }
     setOptions(settings);
     void read(file, settings);
   }
@@ -418,7 +424,9 @@ export function PdfToWordWorkspace() {
                       layout="stacked"
                       value={options.format}
                       onChange={(value) =>
-                        options.layout === "visual" && value === "rtf"
+                        (options.layout === "visual" ||
+                          options.layout === "positioned") &&
+                        value === "rtf"
                           ? updateExtraction({
                               ...options,
                               layout: "exact",
@@ -440,7 +448,9 @@ export function PdfToWordWorkspace() {
                         updateExtraction({ ...options, layout: value as LayoutMode })
                       }
                       options={c.layoutOptions.filter(
-                        (item) => options.format === "docx" || item.value !== "visual"
+                        (item) =>
+                          options.format === "docx" ||
+                          (item.value !== "visual" && item.value !== "positioned")
                       )}
                       disabled={busy}
                     />
@@ -559,6 +569,50 @@ function PreviewPage({ page }: { page: ExtractedPage }) {
   const c = t.pdfToWord;
   const elements = page.elements ?? [];
 
+  if (page.layout && elements.length) {
+    const { width, height, lines } = page.layout;
+    const image = page.images?.[0];
+    return (
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        width="100%"
+        style={{ background: "var(--white)" }}
+        aria-label={c.extractedImgAlt.replace("{p}", String(page.pageNumber))}
+      >
+        {image && (
+          <image
+            href={image.dataUrl}
+            x={image.x}
+            y={height - image.topY}
+            width={image.width}
+            height={image.height}
+            preserveAspectRatio="none"
+          />
+        )}
+        {lines.map(({ baseline, spans }, i) => (
+          <g key={i}>
+            {spans.map((span, j) => (
+              <text
+                key={j}
+                x={span.x}
+                y={baseline}
+                fontSize={span.size}
+                fontFamily={span.font}
+                fontWeight={span.bold ? "bold" : "normal"}
+                fontStyle={span.italic ? "italic" : "normal"}
+                fill={`#${span.color}`}
+                textLength={span.width || undefined}
+                lengthAdjust="spacingAndGlyphs"
+                xmlSpace="preserve"
+              >
+                {span.text}
+              </text>
+            ))}
+          </g>
+        ))}
+      </svg>
+    );
+  }
   if (!elements.length) return <p className={local.previewEmpty}>{c.pageEmpty}</p>;
 
   return elements.map((element, index) => {

@@ -8,6 +8,7 @@ import {
   Hourglass,
   Maximize2,
   Minimize2,
+  Play,
   Settings,
   Timer,
   Volume2,
@@ -22,11 +23,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { useI18n } from "@/lib/i18n/context";
-import type { AlarmSoundId, TimeToolKind } from "../types";
+import type { PomodoroAlarmSound, TimeToolKind } from "../types";
 import { useTimeTools } from "../context/time-tools-context";
 import {
   playAlarmSound,
   playTickSound,
+  stopAlarm,
+  type PomodoroCue,
   unlockAudioOnGesture,
 } from "../services/audio-manager";
 import {
@@ -36,6 +39,14 @@ import {
 } from "../services/notification-manager";
 import { isWakeLockSupported } from "../services/wake-lock";
 import styles from "../styles.module.css";
+
+const ALARM_SOUNDS = [
+  { value: "chime", label: "Soft Chime" },
+  { value: "beep", label: "Digital Beep" },
+  { value: "bell", label: "Bell" },
+  { value: "melody", label: "Gentle Melody" },
+  { value: "ping", label: "Minimal Ping" },
+] as const;
 
 const TICK_SETTINGS = {
   pomodoro: "pomodoroTickEnabled",
@@ -62,10 +73,16 @@ export function TimeWorkspaceShell({
 }: TimeWorkspaceShellProps) {
   const { locale } = useI18n();
   const isIndonesian = locale === "id";
-  const { state, pomodoroApplyConfig, updateSettings, resetAllTimeTools } =
-    useTimeTools();
+  const {
+    state,
+    pomodoroApplyConfig,
+    updateSettings,
+    clearFocusHistory,
+    resetAllTimeTools,
+  } = useTimeTools();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmClearStats, setConfirmClearStats] = useState(false);
   const [confirmResetAll, setConfirmResetAll] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [notifStatus, setNotifStatus] = useState<NotificationSupportStatus>("default");
@@ -73,6 +90,42 @@ export function TimeWorkspaceShell({
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const { settings, pomodoro, stopwatch, countdown, extraCountdowns } = state;
+  const soundRows: {
+    setting: "focusAlarmSound" | "breakAlarmSound" | "alarmSound";
+    label: string;
+    previews: { cue?: PomodoroCue; label: string }[];
+  }[] =
+    activeTool === "pomodoro"
+      ? [
+          {
+            setting: "focusAlarmSound",
+            label: isIndonesian ? "Alarm selesai fokus" : "Focus completion sound",
+            previews: [
+              { cue: "focus", label: isIndonesian ? "Fokus" : "Focus" },
+              { cue: "cycle", label: isIndonesian ? "Siklus penuh" : "Full cycle" },
+            ],
+          },
+          {
+            setting: "breakAlarmSound",
+            label: isIndonesian ? "Alarm selesai istirahat" : "Break completion sound",
+            previews: [
+              { cue: "short-break", label: isIndonesian ? "Singkat" : "Short break" },
+              { cue: "long-break", label: isIndonesian ? "Panjang" : "Long break" },
+            ],
+          },
+        ]
+      : [
+          {
+            setting: "alarmSound",
+            label: isIndonesian ? "Suara alarm" : "Alarm sound",
+            previews: [{ label: isIndonesian ? "Coba suara" : "Preview" }],
+          },
+        ];
+
+  useEffect(() => {
+    if (settingsOpen) return () => stopAlarm("preview");
+  }, [settingsOpen]);
+
   const wakeLockSetting =
     activeTool === "pomodoro" ? "keepPomodoroScreenAwake" : "keepScreenAwake";
   const tickVolume =
@@ -416,36 +469,67 @@ export function TimeWorkspaceShell({
               {isIndonesian ? "Bunyikan suara saat Mulai" : "Play sound on Start"}
             </span>
           </label>
-          <div className={styles.audioRow}>
-            <div className={styles.fieldCol}>
-              <CustomSelect
-                label={isIndonesian ? "Suara alarm" : "Alarm sound"}
-                layout="stacked"
-                value={state.settings.alarmSound}
-                onChange={(val) => updateSettings({ alarmSound: val as AlarmSoundId })}
-                options={[
-                  { value: "chime", label: "Soft Chime" },
-                  { value: "beep", label: "Digital Beep" },
-                  { value: "bell", label: "Bell" },
-                  { value: "melody", label: "Gentle Melody" },
-                  { value: "ping", label: "Minimal Ping" },
-                ]}
-              />
+          {soundRows.map(({ setting, label, previews }) => (
+            <div key={setting} className={styles.audioRow}>
+              <div className={styles.fieldCol}>
+                <CustomSelect
+                  label={label}
+                  layout="stacked"
+                  value={settings[setting]}
+                  onChange={(val) => {
+                    stopAlarm("preview");
+                    updateSettings({ [setting]: val as PomodoroAlarmSound });
+                  }}
+                  options={
+                    setting === "alarmSound"
+                      ? ALARM_SOUNDS
+                      : [
+                          {
+                            value: "none",
+                            label: isIndonesian ? "Tanpa alarm" : "No Alarm",
+                          },
+                          ...ALARM_SOUNDS,
+                        ]
+                  }
+                />
+              </div>
+              {settings[setting] !== "none" && (
+                <div className={styles.alarmPreviews}>
+                  {previews.map(({ cue, label }) => (
+                    <ActionButton
+                      key={cue ?? "countdown"}
+                      size="sm"
+                      disabled={settings.muted || settings.alarmVolume === 0}
+                      aria-label={
+                        cue
+                          ? `${isIndonesian ? "Coba suara" : "Preview"} ${label}`
+                          : label
+                      }
+                      onClick={() => {
+                        unlockAudioOnGesture();
+                        playAlarmSound(
+                          settings[setting],
+                          settings.alarmVolume,
+                          settings.muted,
+                          { cue, preview: true }
+                        );
+                      }}
+                    >
+                      <Play size={13} aria-hidden="true" /> {label}
+                    </ActionButton>
+                  ))}
+                </div>
+              )}
             </div>
-            <ActionButton
-              size="sm"
-              onClick={() => {
-                unlockAudioOnGesture();
-                playAlarmSound(
-                  state.settings.alarmSound,
-                  state.settings.alarmVolume,
-                  false
-                );
-              }}
-            >
-              {isIndonesian ? "Coba suara" : "Preview"}
-            </ActionButton>
-          </div>
+          ))}
+          {settings.muted &&
+            soundRows.some(({ setting }) => settings[setting] !== "none") && (
+              <p className={styles.mutedText}>
+                {isIndonesian
+                  ? "Aktifkan suara di bilah timer untuk mencoba alarm."
+                  : "Unmute the timer to preview alarms."}
+              </p>
+            )}
           <label className={styles.fieldCol}>
             <span>
               {isIndonesian ? "Volume mulai & alarm" : "Start & alarm volume"} ·{" "}
@@ -646,8 +730,31 @@ export function TimeWorkspaceShell({
           <ActionButton variant="danger" onClick={() => setConfirmResetAll(true)}>
             {isIndonesian ? "Reset semua data timer" : "Reset all timer data"}
           </ActionButton>
+          {activeTool === "pomodoro" && (
+            <ActionButton variant="danger" onClick={() => setConfirmClearStats(true)}>
+              {isIndonesian ? "Reset statistik Pomodoro" : "Reset Pomodoro stats"}
+            </ActionButton>
+          )}
         </div>
       </ModalDialog>
+
+      <ConfirmDialog
+        open={confirmClearStats}
+        onClose={() => setConfirmClearStats(false)}
+        onConfirm={() => {
+          clearFocusHistory();
+          setConfirmClearStats(false);
+        }}
+        eyebrow="Pomodoro"
+        title={isIndonesian ? "Reset statistik Pomodoro?" : "Reset Pomodoro stats?"}
+        description={
+          isIndonesian
+            ? "Semua riwayat sesi fokus dan tugas selesai di browser ini akan dihapus permanen. Daftar tugas, progres, dan pengaturan timer tetap tersimpan."
+            : "This permanently deletes focus and completed task history in this browser. Your task list, progress and timer settings are kept."
+        }
+        confirmLabel={isIndonesian ? "Hapus" : "Reset"}
+        tone="danger"
+      />
 
       <ConfirmDialog
         open={confirmResetAll}

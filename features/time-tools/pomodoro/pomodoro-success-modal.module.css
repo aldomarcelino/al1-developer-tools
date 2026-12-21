@@ -1,0 +1,431 @@
+.body {
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding-top: 16px;
+  padding-bottom: 18px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 248px;
+  padding: 20px 16px 26px;
+  border-radius: calc(var(--radius-tile) - 6px);
+  border: 1.5px solid var(--outline);
+  background: radial-gradient(
+    circle at 50% 48%,
+    color-mix(in srgb, var(--stage-accent, var(--palette-orange)) 24%, var(--surface)) 0%,
+    color-mix(in srgb, var(--stage-accent, var(--palette-orange)) 6%, var(--surface)) 62%,
+    var(--surface-inset) 100%
+  );
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.stage[data-accent="orange"] {
+  --stage-accent: var(--palette-orange);
+}
+
+.stage[data-accent="mint"] {
+  --stage-accent: var(--palette-mint);
+}
+
+.stage[data-accent="lilac"] {
+  --stage-accent: var(--palette-lilac);
+}
+
+.stageHalo {
+  position: absolute;
+  inline-size: 188px;
+  block-size: 188px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--stage-accent) 26%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--outline) 24%, transparent);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mascotEntrance {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+
+.mascot {
+  display: block;
+  inline-size: clamp(168px, 44vw, 212px);
+  block-size: auto;
+  transform-origin: 50% 88%;
+  filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--ink) 16%, transparent));
+  user-select: none;
+  pointer-events: none;
+}
+
+.groundShadow {
+  position: absolute;
+  inset-block-end: 18px;
+  inline-size: 124px;
+  block-size: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+:global(:root[data-theme="dark"]) .stage {
+  background: radial-gradient(
+    circle at 50% 48%,
+    color-mix(in srgb, var(--stage-accent, var(--palette-orange)) 20%, var(--surface)) 0%,
+    color-mix(in srgb, var(--stage-accent, var(--palette-orange)) 6%, var(--surface)) 65%,
+    var(--surface-inset) 100%
+  );
+}
+
+:global(:root[data-theme="dark"]) .groundShadow {
+  background: color-mix(in srgb, var(--black) 48%, transparent);
+}
+
+:global(:root[data-theme="dark"]) .mascot {
+  filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--black) 45%, transparent));
+}
+
+/* Geometric confetti particles */
+.confettiLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  display: block;
+  border: 1px solid var(--ink);
+  opacity: 0.92;
+}
+
+.p1 {
+  inset-block-start: 22%;
+  inset-inline-start: 13%;
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 50%;
+  background: var(--palette-lime);
+}
+
+.p2 {
+  inset-block-start: 16%;
+  inset-inline-end: 16%;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+  background: var(--palette-orange);
+  transform: rotate(22deg);
+}
+
+.p3 {
+  inset-block-start: 46%;
+  inset-inline-start: 8%;
+  inline-size: 14px;
+  block-size: 6px;
+  border-radius: var(--radius-button);
+  background: var(--palette-green);
+  transform: rotate(-28deg);
+}
+
+.p4 {
+  inset-block-start: 44%;
+  inset-inline-end: 9%;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--palette-lilac);
+}
+
+.p5 {
+  inset-block-end: 24%;
+  inset-inline-start: 16%;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 2px;
+  background: var(--palette-orange);
+  transform: rotate(45deg);
+}
+
+.p6 {
+  inset-block-end: 20%;
+  inset-inline-end: 15%;
+  inline-size: 15px;
+  block-size: 6px;
+  border-radius: var(--radius-button);
+  background: var(--palette-lime);
+  transform: rotate(18deg);
+}
+
+/* Summary */
+.summary {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  inline-size: 100%;
+}
+
+.message {
+  margin: 0;
+  max-inline-size: 36ch;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.recoveredNote {
+  margin: -4px 0 0;
+  max-inline-size: 38ch;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--outline);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  max-inline-size: 100%;
+}
+
+.chipHighlight {
+  background: var(--palette-lime);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.chipTask {
+  font-family: var(--font-ui);
+  max-inline-size: 260px;
+}
+
+.chipTaskText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cycleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.cycleDot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--outline);
+  background: transparent;
+}
+
+.cycleDotFilled {
+  background: var(--palette-orange);
+}
+
+.cycleLabel {
+  margin-inline-start: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Mascot & celebration animations (opt in for motion preference) */
+@media (prefers-reduced-motion: no-preference) {
+  .mascotEntrance {
+    animation: mascotPopIn 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .mascot {
+    animation: mascotCelebrateDance 2.2s ease-in-out 420ms infinite;
+  }
+
+  .groundShadow {
+    animation: shadowSync 2.2s ease-in-out 420ms infinite;
+  }
+
+  .stageHalo {
+    animation: haloPulse 2.8s ease-in-out infinite;
+  }
+
+  .p1 {
+    animation: confettiFloatA 2.6s ease-in-out infinite;
+  }
+
+  .p2 {
+    animation: confettiFloatB 2.9s ease-in-out 180ms infinite;
+  }
+
+  .p3 {
+    animation: confettiFloatC 2.4s ease-in-out 300ms infinite;
+  }
+
+  .p4 {
+    animation: confettiFloatA 3.1s ease-in-out 120ms infinite;
+  }
+
+  .p5 {
+    animation: confettiFloatB 2.5s ease-in-out 380ms infinite;
+  }
+
+  .p6 {
+    animation: confettiFloatC 2.8s ease-in-out 220ms infinite;
+  }
+}
+
+@keyframes mascotPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.76) rotate(-5deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.05) rotate(2.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mascotCelebrateDance {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1, 1);
+  }
+  18% {
+    transform: translateY(2px) rotate(-2deg) scale(1.035, 0.96);
+  }
+  36% {
+    transform: translateY(-11px) rotate(-3.2deg) scale(0.965, 1.04);
+  }
+  54% {
+    transform: translateY(1px) rotate(1.5deg) scale(1.03, 0.97);
+  }
+  72% {
+    transform: translateY(-9px) rotate(3.4deg) scale(0.97, 1.035);
+  }
+  88% {
+    transform: translateY(1px) rotate(-0.8deg) scale(1.02, 0.98);
+  }
+}
+
+@keyframes shadowSync {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  18%,
+  54%,
+  88% {
+    transform: scaleX(1.08);
+    opacity: 1;
+  }
+  36%,
+  72% {
+    transform: scaleX(0.76);
+    opacity: 0.55;
+  }
+}
+
+@keyframes haloPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes confettiFloatA {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-9px) rotate(18deg) scale(1.08);
+  }
+}
+
+@keyframes confettiFloatB {
+  0%,
+  100% {
+    transform: translateY(0) rotate(22deg) scale(1);
+  }
+  50% {
+    transform: translateY(-11px) rotate(-12deg) scale(0.95);
+  }
+}
+
+@keyframes confettiFloatC {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-20deg) scale(1);
+  }
+  50% {
+    transform: translateY(8px) rotate(14deg) scale(1.1);
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    min-block-size: 214px;
+    padding: 16px 12px 22px;
+  }
+
+  .stageHalo {
+    inline-size: 160px;
+    block-size: 160px;
+  }
+
+  .groundShadow {
+    inline-size: 108px;
+    inset-block-end: 14px;
+  }
+}
+
+.taskPrompt {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.taskPrompt p {
+  margin: 0;
+}
+
+.nextAction:only-child {
+  flex: 1 1 100%;
+}

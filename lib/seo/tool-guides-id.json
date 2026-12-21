@@ -201,12 +201,12 @@
   "text-to-speech": {
     "steps": [
       "Masukkan teks yang ingin didengar.",
-      "Pilih suara, kecepatan, dan tinggi nada.",
+      "Pilih bahasa, suara, dan kecepatan baca.",
       "Putar teks dan jeda bila perlu untuk meninjau kata-katanya."
     ],
     "example": "Bacakan draf pengumuman dengan tempo lebih lambat.",
-    "result": "Browser membacakan teks dengan suara yang tersedia.",
-    "note": "Sebagian suara bisa memakai layanan jarak jauh. Pilihan suara dan dukungan offline bergantung pada browser dan sistem."
+    "result": "Dengarkan hasilnya atau unduh audio WAV.",
+    "note": "Supertonic 3 mengunduh model sekitar 400 MB dari Hugging Face saat pertama digunakan. Teks diproses di perangkat Anda, maksimal 5.000 karakter setiap kali."
   },
   "qa-bug-report": {
     "steps": [
@@ -463,11 +463,11 @@
   "pdf-to-word": {
     "steps": [
       "Buka PDF. Untuk hasil scan, aktifkan OCR lalu pilih bahasa tulisan pada halaman.",
-      "Pilih mode paragraf atau baris asli untuk mengedit teks. Untuk mempertahankan tampilan, pilih Tata letak asli di pengaturan lanjutan DOCX.",
+      "Gunakan tata letak bawaan DOCX untuk mengedit teks per baris atau pilih mode paragraf agar teks mengalir saat diedit.",
       "Konversi dan unduh, kemudian periksa dokumen di aplikasi pengolah kata."
     ],
     "example": "Ambil teks laporan ke DOCX agar paragrafnya bisa diedit.",
-    "result": "Mode paragraf dan baris menghasilkan teks yang bisa diedit. Mode tata letak asli menyimpan setiap halaman sebagai gambar.",
+    "result": "Mode bawaan DOCX menempatkan baris teks yang bisa diedit di atas grafis asli. Mode gambar menyimpan setiap halaman sebagai gambar.",
     "note": "OCR mendukung bahasa Indonesia dan Inggris. Periksa kembali teks dan tata letak hasil scan sebelum membagikan dokumen."
   },
   "markdown-editor": {

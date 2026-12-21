@@ -79,6 +79,19 @@ try {
   );
   const word = async () =>
     strFromU8(unzipSync(await download(/^(Download|Unduh) DOCX/i))["word/document.xml"]);
+  const positioned = await word();
+  assert.match(positioned, /Foto dan logo/);
+  assert.match(positioned, /w:orient="landscape"/);
+  assert.equal(positioned.match(/<wp:anchor /g)?.length, 4);
+  assert.equal(positioned.match(/<w:sectPr>/g)?.length, 4);
+  assert.match(positioned, /w:lineRule="exact"/);
+  const advanced = page
+    .locator("summary")
+    .filter({ hasText: /Advanced settings|Pengaturan lanjutan/i });
+  const layout = page.getByRole("combobox", { name: /Layout Mode|Mode Tata Letak/i });
+  await advanced.click();
+  await layout.click();
+  await page.getByRole("option", { name: /Paragraph flow|Gabungkan baris/i }).click();
   const flow = await word();
   assert.match(flow, /Foto dan logo/);
   assert.equal(flow.match(/<w:drawing>/g)?.length, 5);
@@ -89,11 +102,7 @@ try {
   const ocr = await word();
   assert.match(ocr, /Januari 2026/);
   assert.equal(ocr.match(/<w:drawing>/g)?.length, 5);
-  await page
-    .locator("summary")
-    .filter({ hasText: /Advanced settings|Pengaturan lanjutan/i })
-    .click();
-  await page.getByRole("combobox", { name: /Layout Mode|Mode Tata Letak/i }).click();
+  await layout.click();
   await page
     .getByRole("option", { name: /Original page layout|Tata letak asli/i })
     .click();

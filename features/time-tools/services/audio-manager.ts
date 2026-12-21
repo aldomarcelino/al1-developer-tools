@@ -1,7 +1,42 @@
-import type { AlarmSoundId } from "../types";
+import type { AlarmSoundId, PomodoroAlarmSound } from "../types";
 
 let sharedCtx: AudioContext | null = null;
-let activeStopper: (() => void) | null = null;
+type AlarmChannel = "countdown" | "pomodoro" | "preview";
+const stoppers = new Map<AlarmChannel, () => void>();
+export type PomodoroCue = "focus" | "cycle" | "short-break" | "long-break";
+
+// [semitones above the voice root, onset in seconds, decay in seconds]
+const cues: Record<PomodoroCue, [number, number, number][]> = {
+  focus: [
+    [0, 0, 0.85],
+    [7, 0.32, 1],
+    [12, 0.72, 1.28],
+  ],
+  cycle: [
+    [0, 0, 0.75],
+    [4, 0.26, 0.75],
+    [7, 0.52, 0.85],
+    [12, 0.85, 1],
+    [16, 1.35, 1.55],
+  ],
+  "short-break": [
+    [7, 0, 0.48],
+    [0, 0.55, 0.95],
+  ],
+  "long-break": [
+    [7, 0, 0.45],
+    [0, 0.32, 0.5],
+    [4, 0.65, 0.55],
+    [12, 1, 1],
+  ],
+};
+const roots: Record<AlarmSoundId, number> = {
+  chime: 587.33,
+  beep: 440,
+  bell: 659.25,
+  melody: 523.25,
+  ping: 740,
+};
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined" || !window.AudioContext) return null;
@@ -25,9 +60,34 @@ export function unlockAudioOnGesture(): void {
   }
 }
 
-export function stopAlarm(): void {
-  activeStopper?.();
-  activeStopper = null;
+const alarmListeners = new Set<() => void>();
+let pomodoroAlarmActive = false;
+
+export function isPomodoroAlarmActive() {
+  return pomodoroAlarmActive;
+}
+
+export function subscribePomodoroAlarm(listener: () => void) {
+  alarmListeners.add(listener);
+  return () => {
+    alarmListeners.delete(listener);
+  };
+}
+
+function setPomodoroAlarmActive(active: boolean) {
+  if (pomodoroAlarmActive === active) return;
+  pomodoroAlarmActive = active;
+  for (const listener of alarmListeners) listener();
+}
+
+export function stopAlarm(channel: AlarmChannel = "countdown"): void {
+  stoppers.get(channel)?.();
+  stoppers.delete(channel);
+  if (channel === "pomodoro") setPomodoroAlarmActive(false);
+}
+
+export function stopAllAlarms(): void {
+  for (const channel of stoppers.keys()) stopAlarm(channel);
 }
 
 /** A quiet percussive tap with a short body and an even shorter attack. */
@@ -90,20 +150,55 @@ export function playTickSound(volume: number): void {
 
 /**
  * Plays one of five locally synthesized Web Audio alarm sounds.
+ * Pass `{ loop: true }` for completion alarms so the chime repeats until stopped.
  */
 export function playAlarmSound(
-  sound: AlarmSoundId,
+  sound: PomodoroAlarmSound,
   volume: number,
-  muted: boolean
+  muted: boolean,
+  options: { loop?: boolean; cue?: PomodoroCue; preview?: boolean } = {}
 ): void {
-  if (muted || volume <= 0) return;
+  const channel = options.preview ? "preview" : options.cue ? "pomodoro" : "countdown";
+  stopAlarm("preview");
+  if (channel !== "preview") stopAlarm(channel);
+  if (sound === "none" || muted || volume <= 0) return;
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  stopAlarm();
-  const gainLevel = Math.max(0.02, Math.min(1, volume)) * 0.35;
+  const gainLevel = Math.max(0.02, Math.min(1, volume)) * 0.42;
+  const shouldLoop = options.loop && !options.preview;
+  const REPEAT_INTERVAL_MS = options.cue ? 3000 : 2200;
+  const MAX_ALARM_DURATION_MS = 60_000;
 
-  const trigger = () => {
+  let cancelled = false;
+  let repeatTimer: number | null = null;
+  let maxStopTimer: number | null = null;
+  let activeNodes: OscillatorNode[] = [];
+
+  const cleanup = () => {
+    cancelled = true;
+    if (repeatTimer !== null) {
+      window.clearInterval(repeatTimer);
+      repeatTimer = null;
+    }
+    if (maxStopTimer !== null) {
+      window.clearTimeout(maxStopTimer);
+      maxStopTimer = null;
+    }
+    for (const n of activeNodes) {
+      try {
+        n.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    activeNodes = [];
+  };
+
+  stoppers.set(channel, cleanup);
+
+  const playBurst = () => {
+    if (cancelled || ctx.state !== "running") return;
     const now = ctx.currentTime + 0.02;
     const nodes: OscillatorNode[] = [];
 
@@ -123,14 +218,43 @@ export function playAlarmSound(
       gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => {
+        gain.disconnect();
+        activeNodes = activeNodes.filter((item) => item !== osc);
+        // Keep Stop available between bursts, but retire a one-shot after its last note.
+        if (
+          !shouldLoop &&
+          activeNodes.length === 0 &&
+          stoppers.get(channel) === cleanup
+        ) {
+          stopAlarm(channel);
+        }
+      };
       osc.start(now + startOffset);
       osc.stop(now + startOffset + duration + 0.02);
       nodes.push(osc);
     };
 
-    if (sound === "chime") {
+    if (options.cue) {
+      const voice = sound === "beep" || sound === "melody" ? "triangle" : "sine";
+      for (const [step, onset, decay] of cues[options.cue]) {
+        const frequency = roots[sound] * 2 ** (step / 12);
+        const duration =
+          sound === "beep"
+            ? Math.min(decay, 0.22)
+            : sound === "ping"
+              ? decay * 0.55
+              : decay;
+        playTone(frequency, onset, duration, voice, gainLevel * 0.8);
+        if (sound === "bell" || sound === "chime") {
+          const ratio = sound === "bell" ? 2.4 : 2;
+          playTone(frequency * ratio, onset, decay * 0.48, "sine", gainLevel * 0.18);
+        }
+      }
+    } else if (sound === "chime") {
       playTone(587.33, 0, 0.45, "sine");
       playTone(880, 0.14, 0.65, "sine");
+      playTone(1174.66, 0.34, 0.55, "sine", gainLevel * 0.72);
     } else if (sound === "beep") {
       playTone(880, 0, 0.14, "triangle");
       playTone(880, 0.22, 0.14, "triangle");
@@ -138,6 +262,7 @@ export function playAlarmSound(
     } else if (sound === "bell") {
       playTone(659.25, 0, 0.85, "sine");
       playTone(1318.5, 0, 0.45, "sine", gainLevel * 0.35);
+      playTone(987.77, 0.5, 0.75, "sine", gainLevel * 0.8);
     } else if (sound === "melody") {
       playTone(523.25, 0, 0.22, "sine");
       playTone(659.25, 0.16, 0.22, "sine");
@@ -146,25 +271,42 @@ export function playAlarmSound(
     } else {
       // minimal ping
       playTone(740, 0, 0.28, "sine");
+      playTone(987.77, 0.22, 0.36, "sine", gainLevel * 0.8);
     }
 
-    activeStopper = () => {
-      for (const n of nodes) {
-        try {
-          n.stop();
-        } catch {
-          /* already stopped */
+    activeNodes = activeNodes.concat(nodes);
+    if (channel === "pomodoro") setPomodoroAlarmActive(true);
+  };
+
+  const start = () => {
+    if (cancelled) return;
+    playBurst();
+    if (shouldLoop) {
+      repeatTimer = window.setInterval(() => {
+        if (cancelled) return;
+        if (ctx.state === "suspended") {
+          void ctx
+            .resume()
+            .then(playBurst)
+            .catch(() => {});
+        } else {
+          playBurst();
         }
+      }, REPEAT_INTERVAL_MS);
+      if (channel === "countdown") {
+        maxStopTimer = window.setTimeout(() => {
+          if (stoppers.get(channel) === cleanup) stopAlarm(channel);
+        }, MAX_ALARM_DURATION_MS);
       }
-    };
+    }
   };
 
   if (ctx.state === "suspended") {
     void ctx
       .resume()
-      .then(trigger)
+      .then(start)
       .catch(() => {});
   } else {
-    trigger();
+    start();
   }
 }

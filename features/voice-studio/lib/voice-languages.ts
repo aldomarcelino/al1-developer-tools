@@ -43,22 +43,7 @@ export function getLanguageByCode(code: string): LanguageOption {
   return found || SUPPORTED_LANGUAGES[0];
 }
 
-/** Filter synthesis voices matching a target language prefix (e.g. "id" or "id-ID") */
-export function filterVoicesByLanguage(
-  voices: readonly SpeechSynthesisVoice[],
-  langCode: string
-): SpeechSynthesisVoice[] {
-  if (!voices || voices.length === 0) return [];
-  const primaryTag = langCode.split("-")[0].toLowerCase();
-
-  // First priority: exact match
-  const exact = voices.filter((v) => v.lang.toLowerCase() === langCode.toLowerCase());
-  if (exact.length > 0) return exact;
-
-  // Second priority: primary tag match (e.g. en for en-US/en-GB)
-  const tagMatches = voices.filter((v) => v.lang.toLowerCase().startsWith(primaryTag));
-  if (tagMatches.length > 0) return tagMatches;
-
-  // Fallback: all voices
-  return [...voices];
-}
+// One entry per language supported by both the editor and Supertonic 3.
+export const TTS_LANGUAGES = SUPPORTED_LANGUAGES.filter(
+  (item) => !["zh-CN", "th-TH", "en-GB"].includes(item.code)
+);

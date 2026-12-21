@@ -629,6 +629,21 @@
 
 .audioRow .fieldCol {
   flex: 1;
+  min-width: 0;
+}
+
+.alarmPreviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .audioRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
 }
 
 .numGrid {
@@ -638,6 +653,8 @@
 }
 
 .settingsDangerRow {
+  flex-wrap: wrap;
+  gap: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
   display: flex;
@@ -780,13 +797,80 @@
   width: 68px;
 }
 
-.taskEstInput {
-  width: 68px;
+.focusTaskForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 18px;
+}
+
+.estimate {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stepper,
+.estimateTime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper input.taskEstInput {
+  width: 52px;
+  padding: 0;
+  font: 700 15px var(--font-code);
+  text-align: center;
+}
+
+.estimateTime {
+  align-self: center;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.activeTask {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--palette-lime);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.soundGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.soundChoice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 14px 12px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-family: var(--font-code);
+  font: 650 13px var(--font-ui);
+  cursor: pointer;
+}
+
+.soundChoice:hover,
+.weekBarCol:hover {
+  background: var(--control-hover-bg);
+}
+.soundChoice[aria-pressed="true"] {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--palette-lime) 32%, var(--surface));
 }
 
 .taskList {
@@ -853,28 +937,112 @@
   gap: 10px;
 }
 
+.statsSummaryGrid > div {
+  gap: 8px;
+  padding: 16px;
+}
+.statsSummaryGrid > div > div:last-child {
+  font-size: clamp(18px, 2vw, 24px);
+  letter-spacing: -0.05em;
+}
+
+.weekPanel {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.weekHeading,
+.daySummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekHeading h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.weekHeading strong {
+  font: 700 20px var(--font-code);
+}
+.weekHeading > span {
+  background: var(--surface-inset);
+  border-radius: var(--radius-control);
+  padding: 5px 8px;
+}
+
+.daySummary {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.statsDates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+
+.rangeActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rangeLabel {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 .weekChart {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 8px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 14px 0 10px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 31px,
+    var(--border) 31px 32px
+  );
 }
 
 .weekBarCol {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  padding: 0 0 6px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
   justify-items: center;
-  font-size: 11px;
+  font: 600 11px/18px var(--font-ui);
   color: var(--muted);
+  cursor: pointer;
 }
 
+.weekBarCol[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 800;
+}
+.weekBarCol[aria-pressed="true"] .weekBarFill {
+  background: var(--palette-orange);
+}
+.weekBarCol[aria-pressed="true"] .weekBarTrack {
+  outline: 1.5px solid var(--outline);
+}
 .weekBarTrack {
-  width: 100%;
-  max-width: 28px;
-  height: 84px;
-  border-radius: 8px;
+  width: 74%;
+  max-width: 50px;
+  height: 128px;
+  border-radius: 7px 7px 0 0;
   background: var(--surface-inset);
-  border: 1px solid var(--border);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -882,8 +1050,44 @@
 
 .weekBarFill {
   width: 100%;
-  background: var(--palette-orange);
+  background: var(--palette-lilac);
   border-radius: 6px 6px 0 0;
+}
+
+@media (max-width: 860px) {
+  .soundGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .focusTaskForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .estimate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .statsSummaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .statsSummaryGrid > div {
+    padding: 12px;
+  }
+  .focusTotal {
+    grid-column: 1 / -1;
+  }
+  .weekPanel {
+    padding: 12px;
+  }
+  .soundChoice {
+    padding: 12px 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
 }
 
 .sessionMeta {
@@ -950,4 +1154,79 @@
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--palette-lime) 25%, var(--surface));
   font-size: 12px;
+}
+
+.taskSelectBtn:disabled {
+  cursor: default;
+}
+
+.taskSelectBtn > span {
+  overflow-wrap: anywhere;
+}
+
+.taskDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 97px;
+  margin-bottom: 4px;
+}
+
+.taskDots .cycleDot {
+  width: 7px;
+  height: 7px;
+  border-width: 1px;
+}
+
+.statsDetails {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+
+.statsDetails h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.statsDetails ul {
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.statsDetails li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  padding-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.statsDetails li + li {
+  border-top: 1px solid var(--border);
+}
+.statsDetails li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.statsDetails li > span {
+  max-width: 34%;
+  text-align: right;
+}
+.statsDetails small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+}
+.deleteLabel {
+  display: block;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
