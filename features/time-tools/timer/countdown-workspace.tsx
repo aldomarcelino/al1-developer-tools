@@ -184,7 +184,7 @@ export function CountdownWorkspace() {
                   <RotateCcw size={14} /> {isIndonesian ? "Ulangi" : "Restart"}
                 </>
               }
-              onPrimaryAction={countdownReset}
+              onPrimaryAction={countdownStartPause}
               stopAlarmLabel={isIndonesian ? "Matikan Alarm" : "Stop Alarm"}
               onDismissAlarm={dismissAlarm}
             />
@@ -427,6 +427,11 @@ export function CountdownWorkspace() {
                     </div>
                     <div className={styles.extraTimerDigits}>
                       {formatCountdownMs(rem)}
+                      {item.status === "completed" && (
+                        <span role="status" className={styles.completedBadge}>
+                          {isIndonesian ? "Selesai" : "Completed"}
+                        </span>
+                      )}
                     </div>
                     <div className={styles.extraTimerActions}>
                       <ActionButton

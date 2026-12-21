@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Accordion } from "@/components/ui/accordion";
 import { TextField } from "@/components/ui/text-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -19,7 +20,7 @@ import { useSnackbar } from "@/hooks/use-snackbar";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import { useDisplayNow, useTimeTools } from "../context/time-tools-context";
-import { getStopwatchElapsedMs } from "../core/time-engine";
+import { getLapStats, getStopwatchElapsedMs } from "../core/time-engine";
 import { formatStopwatchMs } from "../core/time-formatting";
 import { TimeWorkspaceShell } from "../components/time-workspace-shell";
 import styles from "../styles.module.css";
@@ -53,24 +54,7 @@ export function StopwatchWorkspace() {
   ).split(".");
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const lapStats = useMemo(() => {
-    if (stopwatch.laps.length < 2) {
-      return { fastestId: null, slowestId: null, avgMs: stopwatch.laps[0]?.splitMs ?? 0 };
-    }
-    let fastest = stopwatch.laps[0];
-    let slowest = stopwatch.laps[0];
-    let sum = 0;
-    for (const lap of stopwatch.laps) {
-      sum += lap.splitMs;
-      if (lap.splitMs < fastest.splitMs) fastest = lap;
-      if (lap.splitMs > slowest.splitMs) slowest = lap;
-    }
-    return {
-      fastestId: fastest.id,
-      slowestId: slowest.id,
-      avgMs: sum / stopwatch.laps.length,
-    };
-  }, [stopwatch.laps]);
+  const lapStats = useMemo(() => getLapStats(stopwatch.laps), [stopwatch.laps]);
 
   const orderedLaps = useMemo(() => {
     return settings.stopwatchLapOrder === "latest-first"
@@ -79,11 +63,17 @@ export function StopwatchWorkspace() {
   }, [stopwatch.laps, settings.stopwatchLapOrder]);
 
   function handleResetClick() {
-    if (stopwatch.laps.length > 0) {
+    if (stopwatch.status !== "idle" || stopwatch.laps.length > 0) {
       setConfirmReset(true);
     } else {
       stopwatchReset();
     }
+  }
+
+  const [editingLap, setEditingLap] = useState<string | null>(null);
+
+  function defaultLapLabel(number: number) {
+    return isIndonesian ? `Putaran ${number}` : `Lap ${number}`;
   }
 
   function exportLapsCsv() {
@@ -91,7 +81,7 @@ export function StopwatchWorkspace() {
     const rows = stopwatch.laps
       .map(
         (l) =>
-          `${l.lapNumber},"${(l.label || "").replace(/"/g, '""')}",${formatStopwatchMs(
+          `${l.lapNumber},"${(l.label?.trim() || defaultLapLabel(l.lapNumber)).replace(/"/g, '""')}",${formatStopwatchMs(
             l.splitMs,
             true
           )},${formatStopwatchMs(l.totalMs, true)}`
@@ -107,7 +97,7 @@ export function StopwatchWorkspace() {
     const text = stopwatch.laps
       .map(
         (l) =>
-          `Lap ${l.lapNumber}${l.label ? ` (${l.label})` : ""}: ${formatStopwatchMs(
+          `${defaultLapLabel(l.lapNumber)}${l.label?.trim() ? ` (${l.label})` : ""}: ${formatStopwatchMs(
             l.splitMs,
             settings.stopwatchCentiseconds
           )} (Total ${formatStopwatchMs(l.totalMs, settings.stopwatchCentiseconds)})`
@@ -268,8 +258,8 @@ export function StopwatchWorkspace() {
                 </thead>
                 <tbody>
                   {orderedLaps.map((lap) => {
-                    const isFastest = lap.id === lapStats.fastestId;
-                    const isSlowest = lap.id === lapStats.slowestId;
+                    const isFastest = lap.splitMs === lapStats.fastestMs;
+                    const isSlowest = lap.splitMs === lapStats.slowestMs;
                     return (
                       <tr key={lap.id}>
                         <td>
@@ -288,14 +278,20 @@ export function StopwatchWorkspace() {
                         <td>
                           <TextField
                             type="text"
-                            variant="compact"
+                            variant="inline"
                             aria-label={
                               isIndonesian
                                 ? `Catatan putaran ${lap.lapNumber}`
                                 : `Lap ${lap.lapNumber} label`
                             }
-                            value={lap.label ?? ""}
-                            placeholder={isIndonesian ? "Catatan…" : "Add label…"}
+                            value={
+                              editingLap === lap.id
+                                ? (lap.label ?? "")
+                                : lap.label?.trim() || defaultLapLabel(lap.lapNumber)
+                            }
+                            placeholder={defaultLapLabel(lap.lapNumber)}
+                            onFocus={() => setEditingLap(lap.id)}
+                            onBlur={() => setEditingLap(null)}
                             onChange={(e) => stopwatchRenameLap(lap.id, e.target.value)}
                             className={styles.lapLabelInput}
                           />
@@ -334,10 +330,10 @@ export function StopwatchWorkspace() {
             </div>
             <ul className={styles.taskList}>
               {state.stopwatchHistory.map((sess) => (
-                <li key={sess.id} className={styles.taskRow}>
+                <li key={sess.id} className={`${styles.taskRow} ${styles.savedSession}`}>
                   <TextField
                     type="text"
-                    variant="compact"
+                    variant="inline"
                     aria-label={isIndonesian ? "Nama sesi" : "Session name"}
                     fieldClassName={styles.sessionNameField}
                     value={sess.name}
@@ -356,6 +352,48 @@ export function StopwatchWorkspace() {
                   >
                     <Trash2 size={13} />
                   </button>
+                  {sess.laps.length > 0 && (
+                    <Accordion
+                      className={styles.savedLaps}
+                      variant="inline"
+                      title={isIndonesian ? "Detail putaran" : "Lap details"}
+                    >
+                      <div className={styles.lapTableWrap}>
+                        <table className={styles.lapTable} aria-label={sess.name}>
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>Label</th>
+                              <th>{isIndonesian ? "Waktu split" : "Split"}</th>
+                              <th>Total</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sess.laps.map((lap) => (
+                              <tr key={lap.id}>
+                                <th scope="row">{lap.lapNumber}</th>
+                                <td>
+                                  {lap.label?.trim() || defaultLapLabel(lap.lapNumber)}
+                                </td>
+                                <td>
+                                  {formatStopwatchMs(
+                                    lap.splitMs,
+                                    settings.stopwatchCentiseconds
+                                  )}
+                                </td>
+                                <td>
+                                  {formatStopwatchMs(
+                                    lap.totalMs,
+                                    settings.stopwatchCentiseconds
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </Accordion>
+                  )}
                 </li>
               ))}
             </ul>
@@ -371,11 +409,11 @@ export function StopwatchWorkspace() {
           setConfirmReset(false);
         }}
         eyebrow="Stopwatch"
-        title={isIndonesian ? "Reset stopwatch & putaran?" : "Reset stopwatch & laps?"}
+        title={isIndonesian ? "Reset stopwatch?" : "Reset stopwatch?"}
         description={
           isIndonesian
-            ? "Semua catatan putaran pada sesi ini akan dihapus."
-            : "All recorded laps from this session will be cleared."
+            ? "Waktu dan putaran sesi ini akan dihapus. Riwayat tersimpan tetap tersedia."
+            : "This clears the current time and laps. Saved sessions are kept."
         }
         confirmLabel={isIndonesian ? "Reset" : "Reset"}
         tone="danger"

@@ -56,30 +56,23 @@ export function parseDurationInput(raw: string): number | null {
   }
 
   // Unit tokens: 1h 20m 30s
-  const unitMatches = Array.from(
-    s.matchAll(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|m|min|mins|s|sec|secs)\b/g)
-  );
-  if (unitMatches.length > 0) {
-    let totalMs = 0;
-    for (const match of unitMatches) {
-      const val = Number(match[1]);
-      const unit = match[2];
-      if (!Number.isFinite(val) || val < 0) return null;
-      if (unit.startsWith("h")) totalMs += val * 3_600_000;
-      else if (unit.startsWith("m")) totalMs += val * 60_000;
-      else totalMs += val * 1000;
-    }
-    const rounded = Math.round(totalMs);
-    return rounded > 0 ? rounded : null;
-  }
-
-  // Plain number = seconds
   if (/^\d+$/.test(s)) {
-    const sec = Number(s);
-    return sec > 0 ? sec * 1000 : null;
+    const ms = Number(s) * 1000;
+    return Number.isSafeInteger(ms) && ms > 0 ? ms : null;
   }
 
-  return null;
+  // Consume every character, including adjacent units such as 1h30m.
+  const token = /(\d+(?:\.\d+)?)\s*(hrs?|h|mins?|m|secs?|s)\s*/y;
+  let totalMs = 0;
+  while (token.lastIndex < s.length) {
+    const match = token.exec(s);
+    if (!match) return null;
+    const unit = match[2][0];
+    totalMs +=
+      Number(match[1]) * (unit === "h" ? 3_600_000 : unit === "m" ? 60_000 : 1000);
+  }
+  const rounded = Math.round(totalMs);
+  return Number.isSafeInteger(rounded) && rounded > 0 ? rounded : null;
 }
 
 export function splitMsToHms(ms: number): {

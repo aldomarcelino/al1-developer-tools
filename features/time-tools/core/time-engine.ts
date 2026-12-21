@@ -38,6 +38,8 @@ export function startCountdown(state: CountdownState, now: number): CountdownSta
 export function pauseCountdown(state: CountdownState, now: number): CountdownState {
   if (state.status !== "running") return state;
   const remaining = getCountdownRemainingMs(state, now);
+  // Let reconciliation deliver the alarm and repeat instead of pausing at zero.
+  if (remaining === 0) return state;
   return {
     ...state,
     status: "paused",
@@ -79,6 +81,27 @@ export function addCountdownTime(
       state.status === "idle" ? nextRemaining : Math.max(state.durationMs, nextRemaining),
     remainingMs: nextRemaining,
     status: state.status === "completed" ? "paused" : state.status,
+  };
+}
+
+export function resumeRepeatingCountdown(
+  state: CountdownState,
+  now: number
+): CountdownState {
+  if (
+    !state.repeat ||
+    state.targetEndAt === null ||
+    state.durationMs <= 0 ||
+    now < state.targetEndAt
+  )
+    return state;
+  // Keep the original cadence even after multiple missed intervals.
+  const remainingMs = state.durationMs - ((now - state.targetEndAt) % state.durationMs);
+  return {
+    ...resetCountdown(state),
+    status: "running",
+    remainingMs,
+    targetEndAt: now + remainingMs,
   };
 }
 
@@ -146,6 +169,22 @@ export function resetStopwatch(): StopwatchState {
     accumulatedMs: 0,
     startedAt: null,
     laps: [],
+  };
+}
+
+export function getLapStats(laps: StopwatchLap[]) {
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  for (const { splitMs } of laps) {
+    min = Math.min(min, splitMs);
+    max = Math.max(max, splitMs);
+    sum += splitMs;
+  }
+  return {
+    fastestMs: min < max ? min : null,
+    slowestMs: min < max ? max : null,
+    avgMs: laps.length ? sum / laps.length : 0,
   };
 }
 

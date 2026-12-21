@@ -36,6 +36,7 @@ import {
   resetCountdown,
   resetPomodoro,
   resetStopwatch,
+  resumeRepeatingCountdown,
   startCountdown,
   startPomodoro,
   startStopwatch,
@@ -216,7 +217,10 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
     let reconciled: PersistedTimeToolsState = {
       ...loaded,
       pomodoro: pomoRec.state,
-      countdown: cdRec.state,
+      countdown:
+        cdRec.completedNow && cdRec.state.repeat
+          ? resumeRepeatingCountdown(loaded.countdown, now)
+          : cdRec.state,
       extraCountdowns: extraRecs.map((r) => r.state),
     };
 
@@ -299,7 +303,7 @@ export function TimeToolsProvider({ children }: { children: ReactNode }) {
             );
           }
           cdRec = {
-            state: startCountdown(resetCountdown(cdRec.state), now),
+            state: resumeRepeatingCountdown(prev.countdown, now),
             completedNow: false,
           };
         }

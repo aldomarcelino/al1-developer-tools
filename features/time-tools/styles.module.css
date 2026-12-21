@@ -927,3 +927,27 @@
   display: flex;
   gap: 6px;
 }
+
+.savedSession {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.savedLaps {
+  flex: 0 0 100%;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.savedLaps td {
+  overflow-wrap: anywhere;
+}
+
+.completedBadge {
+  display: block;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--palette-lime) 25%, var(--surface));
+  font-size: 12px;
+}
