@@ -18,31 +18,6 @@ import { PomodoroSuccessModal } from "./pomodoro-success-modal";
 import { PomodoroTasksStats } from "./pomodoro-tasks-stats";
 import styles from "../styles.module.css";
 
-const DEV_TEST_PRESET = {
-  id: "dev-test-fast",
-  labelEn: "Quick test (3s)",
-  labelId: "Tes cepat (3 dtk)",
-  focusMinutes: 3 / 60,
-  shortBreakMinutes: 2 / 60,
-  longBreakMinutes: 4 / 60,
-  displayTextEn: "3 / 2 / 4 sec",
-  displayTextId: "3 / 2 / 4 dtk",
-};
-
-const AVAILABLE_PRESETS: ReadonlyArray<{
-  id: string;
-  labelEn: string;
-  labelId: string;
-  focusMinutes: number;
-  shortBreakMinutes: number;
-  longBreakMinutes: number;
-  displayTextEn?: string;
-  displayTextId?: string;
-}> =
-  process.env.NODE_ENV === "development"
-    ? [...POMODORO_PRESETS, DEV_TEST_PRESET]
-    : POMODORO_PRESETS;
-
 export function PomodoroWorkspace() {
   const { locale } = useI18n();
   const isIndonesian = locale === "id";
@@ -119,7 +94,7 @@ export function PomodoroWorkspace() {
   }
 
   function applyPreset(presetId: string) {
-    const preset = AVAILABLE_PRESETS.find((p) => p.id === presetId);
+    const preset = POMODORO_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     if (pomodoro.status === "running") {
       setPendingPresetId(presetId);
@@ -256,7 +231,7 @@ export function PomodoroWorkspace() {
             </span>
           </div>
           <div className={styles.presetGrid}>
-            {AVAILABLE_PRESETS.map((preset) => {
+            {POMODORO_PRESETS.map((preset) => {
               const active = pomodoroConfig.activePresetId === preset.id;
               return (
                 <ActionButton
@@ -267,11 +242,7 @@ export function PomodoroWorkspace() {
                 >
                   <strong>{isIndonesian ? preset.labelId : preset.labelEn}</strong>
                   <span>
-                    {preset.displayTextEn
-                      ? isIndonesian
-                        ? preset.displayTextId
-                        : preset.displayTextEn
-                      : `${preset.focusMinutes} / ${preset.shortBreakMinutes} / ${preset.longBreakMinutes} ${isIndonesian ? "mnt" : "min"}`}
+                    {`${preset.focusMinutes} / ${preset.shortBreakMinutes} / ${preset.longBreakMinutes} ${isIndonesian ? "mnt" : "min"}`}
                   </span>
                 </ActionButton>
               );
@@ -314,7 +285,7 @@ export function PomodoroWorkspace() {
         open={pendingPresetId !== null}
         onClose={() => setPendingPresetId(null)}
         onConfirm={() => {
-          const preset = AVAILABLE_PRESETS.find((p) => p.id === pendingPresetId);
+          const preset = POMODORO_PRESETS.find((p) => p.id === pendingPresetId);
           if (preset) {
             pomodoroApplyConfig(
               {

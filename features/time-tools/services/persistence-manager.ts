@@ -201,6 +201,23 @@ export function loadTimeToolsState(): PersistedTimeToolsState {
     const parsed = JSON.parse(raw) as Partial<PersistedTimeToolsState>;
     if (!parsed || parsed.version !== 1) return fallback;
 
+    // Retire old development timers without dropping history or user preferences.
+    if (parsed.pomodoroConfig?.activePresetId?.startsWith("dev-test-")) {
+      const { focusMinutes, shortBreakMinutes, longBreakMinutes, activePresetId } =
+        fallback.pomodoroConfig;
+      Object.assign(parsed.pomodoroConfig, {
+        focusMinutes,
+        shortBreakMinutes,
+        longBreakMinutes,
+        activePresetId,
+      });
+      parsed.pomodoro = {
+        ...fallback.pomodoro,
+        activeTaskId: parsed.pomodoro?.activeTaskId ?? null,
+        completedFocusSessions: parsed.pomodoro?.completedFocusSessions ?? 0,
+      };
+    }
+
     const tasks = Array.isArray(parsed.pomodoroTasks) ? parsed.pomodoroTasks : [];
     return {
       version: 1,

@@ -216,11 +216,7 @@ export function phaseDurationMs(phase: PomodoroPhase, config: PomodoroConfig): n
       : phase === "short-break"
         ? config.shortBreakMinutes
         : config.longBreakMinutes;
-  const minMinutes =
-    process.env.NODE_ENV === "development" && config.activePresetId === "dev-test-fast"
-      ? 1 / 60
-      : 1;
-  return Math.round(Math.max(minMinutes, rawMinutes) * 60_000);
+  return Math.round(Math.max(1, rawMinutes) * 60_000);
 }
 
 export function getPomodoroRemainingMs(state: PomodoroState, now: number): number {
