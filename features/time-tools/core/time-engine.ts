@@ -246,13 +246,11 @@ export function advancePomodoroAfterSession(
   config: PomodoroConfig,
   options: { skipped: boolean; now: number }
 ): PomodoroState {
-  let completedFocusSessions = state.completedFocusSessions;
   let nextCycle = state.cycleIndex;
   let nextPhase: PomodoroPhase = "focus";
 
   if (state.phase === "focus") {
     if (!options.skipped) {
-      completedFocusSessions += 1;
       if (state.cycleIndex >= config.longBreakInterval) {
         nextPhase = "long-break";
         nextCycle = 1;
@@ -281,7 +279,7 @@ export function advancePomodoroAfterSession(
     remainingMs: durationMs,
     targetEndAt: shouldAutoStart ? options.now + durationMs : null,
     cycleIndex: nextCycle,
-    completedFocusSessions,
+    completedFocusSessions: state.completedFocusSessions,
     completionId: null,
     recoveredCompleted: false,
     activeTaskId: state.activeTaskId,
@@ -306,6 +304,8 @@ export function reconcilePomodoro(
     state: {
       ...state,
       status: "completed",
+      completedFocusSessions:
+        state.completedFocusSessions + (state.phase === "focus" ? 1 : 0),
       remainingMs: 0,
       targetEndAt: null,
       completionId,

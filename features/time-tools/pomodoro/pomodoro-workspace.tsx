@@ -144,7 +144,9 @@ export function PomodoroWorkspace() {
             {cycleDots.map((dot) => {
               const filled =
                 dot < pomodoro.cycleIndex ||
-                (pomodoro.status === "completed" && dot === pomodoro.cycleIndex);
+                (pomodoro.phase === "focus" &&
+                  pomodoro.status === "completed" &&
+                  dot === pomodoro.cycleIndex);
               return (
                 <span
                   key={dot}
@@ -153,7 +155,8 @@ export function PomodoroWorkspace() {
               );
             })}
             <span className={styles.completedCountText}>
-              {pomodoro.completedFocusSessions} {isIndonesian ? "selesai" : "completed"}
+              {pomodoro.completedFocusSessions}{" "}
+              {isIndonesian ? "sesi fokus selesai" : "focus sessions completed"}
             </span>
           </div>
 
