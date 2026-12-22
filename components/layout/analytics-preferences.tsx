@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -25,16 +26,48 @@ export function AnalyticsPreferences({ banner = false }: { banner?: boolean }) {
   const { t } = useI18n();
   const copy = t.analytics;
   const consent = useAnalyticsConsent();
-  if (banner && consent !== "undecided") return null;
+  if (banner) {
+    if (consent !== "undecided") return null;
+    return (
+      <section className={styles.banner} aria-labelledby="analytics-banner-title">
+        <h2 id="analytics-banner-title">{copy.title}</h2>
+        <ActionButton
+          className={styles.close}
+          size="sm"
+          variant="ghost"
+          iconOnly
+          aria-label={copy.close}
+          onClick={() => setAnalyticsConsent("denied")}
+        >
+          <X size={16} aria-hidden="true" />
+        </ActionButton>
+        <p>
+          {copy.prompt} <Link href="/privacy#analytics">{copy.privacyPolicy}</Link>
+        </p>
+        <form
+          className={styles.choices}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const choice = new FormData(event.currentTarget).get("analytics");
+            setAnalyticsConsent(choice === "granted" ? "granted" : "denied");
+          }}
+        >
+          <label>
+            <input type="checkbox" name="analytics" value="granted" defaultChecked />
+            {copy.agreement}
+          </label>
+          <ActionButton type="submit" variant="primary" size="sm">
+            {copy.save}
+          </ActionButton>
+        </form>
+      </section>
+    );
+  }
 
-  const labelId = banner ? "analytics-banner-title" : "analytics-settings-title";
+  const labelId = "analytics-settings-title";
 
   return (
-    <section
-      id={banner ? undefined : "analytics"}
-      className={banner ? styles.banner : styles.settings}
-      aria-labelledby={labelId}
-    >
+    <section id="analytics" className={styles.settings} aria-labelledby={labelId}>
       <div>
         <h2 id={labelId}>{copy.title}</h2>
         <p>{copy.description}</p>
@@ -43,14 +76,14 @@ export function AnalyticsPreferences({ banner = false }: { banner?: boolean }) {
       <div className={styles.actions}>
         <ActionButton
           size="sm"
-          aria-pressed={banner ? undefined : consent === "denied"}
+          aria-pressed={consent === "denied"}
           onClick={() => setAnalyticsConsent("denied")}
         >
           {copy.decline}
         </ActionButton>
         <ActionButton
           size="sm"
-          aria-pressed={banner ? undefined : consent === "granted"}
+          aria-pressed={consent === "granted"}
           onClick={() => setAnalyticsConsent("granted")}
         >
           {copy.allow}

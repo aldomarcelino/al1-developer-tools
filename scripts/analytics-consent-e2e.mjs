@@ -88,8 +88,40 @@ try {
     const { context, requests } = await setup();
     try {
       const page = await context.newPage();
+      await page.setViewportSize({ width: 320, height: 568 });
+      await visit(page, "/tools/timer");
+      const banner = page.getByRole("region", { name: "Optional analytics" });
+      assert.ok(
+        await banner.getByRole("checkbox", { name: /Google Analytics/ }).isChecked()
+      );
+      const close = button(banner, "Close and decline analytics");
+      const save = button(banner, "Save");
+      const bounds = await banner.boundingBox();
+      const x = await close.boundingBox();
+      const submit = await save.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320);
+      assert.ok(x.x > bounds.x + bounds.width / 2 && x.y < submit.y);
+      assert.ok(submit.x > bounds.x + bounds.width / 2);
+      await close.click();
+      await banner.waitFor({ state: "hidden" });
+      await page.reload();
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("ramupod-analytics-consent")),
+        "denied"
+      );
+      assert.deepEqual(requests, []);
+    } finally {
+      await context.close();
+    }
+  }
+  {
+    const { context, requests } = await setup();
+    try {
+      const page = await context.newPage();
       await visit(page, "/tools/timer?utm_source=private-query");
-      await button(page, "Decline analytics").click();
+      const banner = page.getByRole("region", { name: "Optional analytics" });
+      await banner.getByRole("checkbox", { name: /Google Analytics/ }).uncheck();
+      await button(banner, "Save").click();
       await button(page, "Start").click();
       await button(page, "Pause").waitFor();
       await pauseForRequests(page);
@@ -117,8 +149,11 @@ try {
         "/tools/pomodoro?utm_source=private-query#private-fragment"
       );
       assert.ok(!(await response.text()).includes("googletagmanager.com/gtag/js"));
-      await button(page, "Allow analytics").waitFor();
-      await button(page, "Start").click();
+      const banner = page.getByRole("region", { name: "Optional analytics" });
+      assert.ok(
+        await banner.getByRole("checkbox", { name: /Google Analytics/ }).isChecked()
+      );
+      await button(page, "Start Focus").click();
       await button(page, "Pause").waitFor();
       assert.deepEqual(
         requests,
@@ -126,7 +161,7 @@ try {
         "using the app before consent does not contact Google"
       );
 
-      await button(page, "Allow analytics").click();
+      await button(banner, "Save").click();
       await page.waitForFunction(() =>
         window.dataLayer?.some((c) => c[1] === "page_view")
       );
@@ -162,7 +197,7 @@ try {
 
       await button(page, "Pause").click();
       await button(page, "Reset").click();
-      await button(page, "Start").click();
+      await button(page, "Start Focus").click();
       await expectUses(page, "pomodoro");
       await button(page, "Pause").click();
 
@@ -223,7 +258,10 @@ try {
 
       const requestCount = requests.length;
       await visit(page, "/tools/stopwatch");
-      assert.equal(await button(page, "Allow analytics").count(), 0);
+      assert.equal(
+        await page.getByRole("checkbox", { name: /Google Analytics/ }).count(),
+        0
+      );
       await pauseForRequests(page);
       assert.equal(
         requests.length,

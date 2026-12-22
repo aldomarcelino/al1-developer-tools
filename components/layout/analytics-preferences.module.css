@@ -9,8 +9,11 @@
   z-index: 95;
   inset-inline-start: max(16px, env(safe-area-inset-left));
   bottom: calc(16px + env(safe-area-inset-bottom));
-  width: min(420px, calc(100vw - 32px));
-  padding: 16px;
+  width: min(356px, calc(100vw - 32px));
+  padding: 14px 16px 10px;
+  gap: 6px;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+  overflow-y: auto;
   border: 1px solid var(--outline);
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -59,6 +62,54 @@
   border-color: var(--selected-border);
 }
 
+.banner h2 {
+  margin: 0;
+  padding-inline-end: 32px;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner .close {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 5px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.choices input {
+  flex: none;
+  margin: 1px 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.choices button {
+  margin-inline-start: auto;
+}
+
 @media (min-width: 641px) {
   .settings {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -67,6 +118,24 @@
 
 @media (max-width: 640px) {
   .banner {
+    inset-inline: 12px;
+    margin-inline: auto;
+    width: min(100% - 24px, 400px);
+    padding-inline: 12px;
+    max-height: calc(
+      100dvh - 96px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+    );
     bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .choices label,
+  .choices button,
+  .banner .close {
+    min-height: 44px;
+  }
+  .banner .close {
+    width: 44px;
+    top: 1px;
+    right: 1px;
   }
 }
