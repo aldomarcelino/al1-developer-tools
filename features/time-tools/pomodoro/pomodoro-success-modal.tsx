@@ -110,6 +110,7 @@ export function PomodoroSuccessModal({
       onClose={onClose}
       title={title}
       maxWidth={460}
+      className={styles.modal}
       bodyClassName={styles.body}
       footer={
         <>

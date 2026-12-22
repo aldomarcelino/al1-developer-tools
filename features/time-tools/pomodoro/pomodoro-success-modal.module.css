@@ -429,3 +429,48 @@
 .nextAction:only-child {
   flex: 1 1 100%;
 }
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .modal {
+    inline-size: min(calc(100% - 32px), 640px);
+    max-block-size: calc(100dvh - 20px);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: clamp(148px, 32vw, 196px) minmax(0, 1fr);
+    align-items: center;
+    text-align: start;
+    gap: 16px;
+    padding-block: 12px;
+  }
+
+  .stage {
+    min-block-size: 0;
+    aspect-ratio: 1;
+    padding: 12px;
+  }
+
+  .stageHalo {
+    inline-size: 74%;
+    block-size: 74%;
+  }
+
+  .mascot {
+    inline-size: clamp(112px, 36dvh, 156px);
+  }
+
+  .groundShadow {
+    inline-size: 62%;
+    inset-block-end: 10px;
+  }
+
+  .summary {
+    justify-items: start;
+    gap: 8px;
+  }
+
+  .chips {
+    justify-content: flex-start;
+  }
+}

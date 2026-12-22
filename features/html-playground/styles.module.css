@@ -28,6 +28,13 @@
   height: 700px;
 }
 
+@media (max-height: 540px) and (orientation: landscape) {
+  :global(.playground-layout):where(.scope, .scope *) {
+    min-height: 300px;
+    height: clamp(300px, 78dvh, 460px);
+  }
+}
+
 /* Full Preview Mode: single 1fr column so preview takes 100% width */
 :global(.playground-layout.preview-full):where(.scope, .scope *) {
   grid-template-columns: 1fr;

@@ -899,6 +899,21 @@
   }
 }
 
+@media (max-height: 540px) and (orientation: landscape) {
+  .editorDialog[open] {
+    grid-template-rows: auto auto minmax(0, 1fr) clamp(112px, 30dvh, 158px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .topBar {
+    padding-block: 4px;
+  }
+
+  .compactTabs {
+    padding-block: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progressFill {
     transition: none;

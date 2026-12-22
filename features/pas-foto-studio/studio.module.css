@@ -702,12 +702,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
 }
 
 .cameraModal {
   width: min(560px, 100%);
-  max-height: 92vh;
+  max-height: 92dvh;
   background: var(--surface);
   border: 1px solid var(--outline);
   border-radius: 22px;
@@ -724,11 +726,23 @@
   overflow: hidden;
   background: var(--ink);
   aspect-ratio: 3 / 4;
-  max-height: 55vh;
+  max-height: 55dvh;
   margin: 0 auto;
   width: 100%;
   display: grid;
   place-items: center;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .cameraModal {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .cameraViewport {
+    aspect-ratio: 4 / 3;
+    max-height: 46dvh;
+  }
 }
 
 .cameraVideo {

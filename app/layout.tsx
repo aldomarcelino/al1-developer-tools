@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "@fontsource/manrope/latin.css";
 import "@fontsource/jetbrains-mono/latin.css";
@@ -15,6 +15,12 @@ import { analyticsMeasurementId } from "@/config/analytics";
 import { I18nProvider } from "@/lib/i18n/context";
 import { TimeToolsProvider } from "@/features/time-tools/context/time-tools-context";
 import { GlobalTimerIndicator } from "@/features/time-tools/components/global-timer-indicator";
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = await getLocalizedMetadata("home");
   return {

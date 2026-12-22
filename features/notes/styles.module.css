@@ -2021,7 +2021,7 @@
 
 @media (min-width: 641px) and (max-width: 1024px) {
   :global(.notes-workspace):where(.scope, .scope *) {
-    grid-template-columns: 265px minmax(0, 1fr);
+    grid-template-columns: clamp(200px, 32vw, 265px) minmax(0, 1fr);
     column-gap: 16px;
     row-gap: 0;
   }
