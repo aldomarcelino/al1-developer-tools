@@ -67,7 +67,7 @@
     }
   ],
   "layoutHint": {
-    "positioned": "Teks bisa diedit per baris di atas grafis asli. Font dan pemenggalan baris bisa berbeda. OCR beralih ke mode paragraf.",
+    "positioned": "Teks bisa diedit per baris di atas grafis asli. Font dan pemenggalan baris bisa berbeda. Periksa kembali teks hasil OCR.",
     "visual": "Setiap halaman PDF menjadi gambar satu halaman penuh di Word. Pilih mode paragraf untuk mengedit teks.",
     "flow": "Gabungkan baris menjadi paragraf yang mudah diedit di Word.",
     "exact": "Pertahankan tiap baris dari PDF saat menyusun ulang dokumen Word."

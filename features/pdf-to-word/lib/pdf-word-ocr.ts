@@ -1,3 +1,4 @@
+import { scanLayout } from "./scan-layout";
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { Worker } from "tesseract.js";
 
@@ -32,7 +33,7 @@ export async function startOcr(
   notify: (progress: number) => void,
   signal?: AbortSignal
 ): Promise<Worker> {
-  const { createWorker, OEM } = await import("tesseract.js");
+  const { createWorker, OEM, PSM } = await import("tesseract.js");
   signal?.throwIfAborted();
   let rejectWorker: (reason: unknown) => void = () => {};
   const workerError = new Promise<never>((_, reject) => {
@@ -51,7 +52,13 @@ export async function startOcr(
   });
 
   try {
-    return await waitForOcr(Promise.race([worker, workerError]), 45_000, signal);
+    const ready = await waitForOcr(Promise.race([worker, workerError]), 45_000, signal);
+    await waitForOcr(
+      ready.setParameters({ tessedit_pageseg_mode: PSM.AUTO }),
+      10_000,
+      signal
+    );
+    return ready;
   } catch (error) {
     void worker.then((ready) => ready.terminate()).catch(() => {});
     throw error;
@@ -61,12 +68,14 @@ export async function startOcr(
 export async function recognizePdfPage(
   worker: Worker,
   page: PDFPageProxy,
+  positioned: boolean,
+  includeImages: boolean,
   signal?: AbortSignal
-): Promise<string> {
+) {
   signal?.throwIfAborted();
   const base = page.getViewport({ scale: 1 });
   const scale = Math.min(
-    200 / 72,
+    240 / 72,
     maxSide / Math.max(base.width, base.height),
     Math.sqrt(maxPixels / (base.width * base.height))
   );
@@ -86,8 +95,25 @@ export async function recognizePdfPage(
       signal?.removeEventListener("abort", cancelRendering);
     }
     signal?.throwIfAborted();
-    const { data } = await waitForOcr(worker.recognize(canvas), 90_000, signal);
-    return data.text;
+    const { data } = await waitForOcr(
+      worker.recognize(
+        canvas,
+        { rotateAuto: true },
+        { text: true, blocks: positioned, imageColor: positioned }
+      ),
+      90_000,
+      signal
+    );
+    const scan = positioned
+      ? await scanLayout(
+          data,
+          base.width,
+          base.height,
+          page.pageNumber,
+          includeImages
+        ).catch(() => undefined)
+      : undefined;
+    return { text: data.text, scan };
   } finally {
     canvas.width = canvas.height = 0;
   }

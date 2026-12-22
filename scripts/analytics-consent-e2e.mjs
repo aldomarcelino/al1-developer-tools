@@ -94,15 +94,14 @@ try {
       assert.ok(
         await banner.getByRole("checkbox", { name: /Google Analytics/ }).isChecked()
       );
-      const close = button(banner, "Close and decline analytics");
+      assert.equal(await banner.getByRole("button").count(), 1);
       const save = button(banner, "Save");
       const bounds = await banner.boundingBox();
-      const x = await close.boundingBox();
       const submit = await save.boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320);
-      assert.ok(x.x > bounds.x + bounds.width / 2 && x.y < submit.y);
       assert.ok(submit.x > bounds.x + bounds.width / 2);
-      await close.click();
+      await banner.getByRole("checkbox").uncheck();
+      await save.click();
       await banner.waitFor({ state: "hidden" });
       await page.reload();
       assert.equal(

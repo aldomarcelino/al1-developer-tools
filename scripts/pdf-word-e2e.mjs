@@ -109,6 +109,56 @@ try {
   const visual = await word();
   assert.equal(visual.match(/<wp:anchor /g)?.length, 4);
   assert.match(visual, /w:orient="landscape"/);
+  const structured = await PDFDocument.create();
+  const article = structured.addPage([600, 800]);
+  for (let i = 0; i < 6; i++) {
+    article.drawText(`Left column line ${i}`, { x: 40, y: 700 - i * 20, size: 12 });
+    article.drawText(`Right column line ${i}`, { x: 330, y: 700 - i * 20, size: 12 });
+  }
+  const grid = structured.addPage([600, 800]);
+  for (const x of [40, 200, 360, 520]) {
+    grid.drawRectangle({ x, y: 500, width: 1, height: 120 });
+  }
+  for (let i = 0; i < 4; i++) {
+    const y = 590 - i * 30;
+    grid.drawRectangle({ x: 40, y, width: 480, height: 1 });
+    for (let j = 0; j < 3; j++) {
+      grid.drawText(`Cell ${i}-${j}`, { x: 50 + j * 160, y: y + 10, size: 12 });
+    }
+  }
+  await upload(
+    "pdf-to-word",
+    "structured.pdf",
+    "application/pdf",
+    Buffer.from(await structured.save())
+  );
+  const result = await word();
+  assert.match(result, /Left column line 5[\s\S]*Right column line 0/);
+  assert.equal(result.match(/<w:tbl>/g)?.length, 2);
+  assert.equal(result.match(/<w:tc>/g)?.length, 14);
+  assert.equal(result.match(/Cell \d-\d/g)?.length, 12);
+  const imageOnly = await PDFDocument.create();
+  imageOnly
+    .addPage([612, 792])
+    .drawImage(await imageOnly.embedPng(scan), {
+      x: 46,
+      y: 440,
+      width: 520,
+      height: 260,
+    });
+  await upload(
+    "pdf-to-word",
+    "scan.pdf",
+    "application/pdf",
+    Buffer.from(await imageOnly.save())
+  );
+  await page
+    .getByRole("button", { name: /Read scan with OCR|Baca scan dengan OCR/i })
+    .click();
+  const scanWord = await word();
+  assert.match(scanWord, /Januari 2026/);
+  assert.equal(scanWord.match(/<wp:anchor /g)?.length, 1);
+  assert.equal(scanWord.match(/<w:sectPr>/g)?.length, 1);
   console.log("PDF → DOCX passed");
   const doc = new Document({
     sections: [

@@ -67,7 +67,7 @@
     }
   ],
   "layoutHint": {
-    "positioned": "Place editable text lines over the original graphics. Fonts and wrapping may vary. OCR switches to paragraph flow.",
+    "positioned": "Place editable text lines over the original graphics. Fonts and wrapping may vary. Review recognized text after OCR.",
     "visual": "Each PDF page becomes a full-page image in Word. Choose paragraph flow for editable text.",
     "flow": "Joins wrapped lines into paragraphs you can edit in Word.",
     "exact": "Keeps each source line separate. The Word layout is reconstructed."

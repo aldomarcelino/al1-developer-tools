@@ -205,7 +205,6 @@ export function PreviewExportPanel({
       {/* Canva-style Docked Canvas Action Bar */}
       <div className={styles.canvasToolbar} aria-label={copy.preview.title}>
         <div className={styles.toolGroup}>
-          <span className={styles.activeDocTitle}>{activeDoc.name}</span>
           {activeDoc.pages.length > 1 && (
             <div className={styles.pageNavGroup}>
               <ActionButton
@@ -269,7 +268,10 @@ export function PreviewExportPanel({
         <div className={styles.toolGroup}>
           <ActionButton
             size="sm"
-            variant="secondary"
+            variant="ghost"
+            aria-label={
+              compareBefore ? copy.preview.compareAfter : copy.preview.compareBefore
+            }
             active={compareBefore}
             onClick={() => setCompareBefore((b) => !b)}
           >
@@ -280,7 +282,7 @@ export function PreviewExportPanel({
           </ActionButton>
           <ActionButton
             size="sm"
-            variant="secondary"
+            variant="ghost"
             iconOnly
             onClick={onRotateDoc}
             title={copy.preview.rotate}
@@ -369,7 +371,10 @@ export function PreviewExportPanel({
       <div className={styles.canvasStageWrapper}>
         {activeDoc.isSample && (
           <div className={styles.stageBanner}>
-            <Alert variant="info">{copy.upload.sampleBadge}</Alert>
+            <span className={styles.sampleLabel}>{copy.upload.sampleBadge}</span>
+            <div className={styles.sampleAlert}>
+              <Alert variant="info">{copy.upload.sampleBadge}</Alert>
+            </div>
           </div>
         )}
 
@@ -418,7 +423,7 @@ export function PreviewExportPanel({
           </div>
         )}
 
-        <p className={styles.stageHint}>
+        <p className={styles.stageHint} data-redacting={redactionMode}>
           {redactionMode
             ? copy.preview.redactHint
             : isSingleDraggable

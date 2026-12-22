@@ -64,19 +64,10 @@
 
 .banner h2 {
   margin: 0;
-  padding-inline-end: 32px;
 }
 
 .banner p {
   margin: 0;
-}
-
-.banner .close {
-  position: absolute;
-  top: 5px;
-  right: 6px;
-  width: 36px;
-  height: 36px;
 }
 
 .choices {
@@ -129,13 +120,7 @@
   }
 
   .choices label,
-  .choices button,
-  .banner .close {
+  .choices button {
     min-height: 44px;
-  }
-  .banner .close {
-    width: 44px;
-    top: 1px;
-    right: 1px;
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -31,16 +30,6 @@ export function AnalyticsPreferences({ banner = false }: { banner?: boolean }) {
     return (
       <section className={styles.banner} aria-labelledby="analytics-banner-title">
         <h2 id="analytics-banner-title">{copy.title}</h2>
-        <ActionButton
-          className={styles.close}
-          size="sm"
-          variant="ghost"
-          iconOnly
-          aria-label={copy.close}
-          onClick={() => setAnalyticsConsent("denied")}
-        >
-          <X size={16} aria-hidden="true" />
-        </ActionButton>
         <p>
           {copy.prompt} <Link href="/privacy#analytics">{copy.privacyPolicy}</Link>
         </p>

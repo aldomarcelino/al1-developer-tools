@@ -70,6 +70,17 @@
       "desc": "Di pinggir dokumen (lebih mudah di-crop)."
     }
   },
+  "mobile": {
+    "docs": "Dokumen",
+    "text": "Teks",
+    "layout": "Tata letak",
+    "style": "Gaya",
+    "redact": "Sensor",
+    "tools": "Alat edit",
+    "close": "Tutup panel",
+    "expand": "Perbesar panel",
+    "reduce": "Perkecil panel"
+  },
   "editor": {
     "docsSummary": "Dokumen ({count})",
     "perDocCustom": "Atur watermark khusus untuk dokumen ini",
@@ -80,7 +91,7 @@
     "recipientLabel": "Nama perusahaan atau instansi",
     "recipientPlaceholder": "mis. PT Contoh Indonesia / Bank Contoh",
     "dateLabel": "Tanggal penggunaan",
-    "includeDate": "Cantumkan tanggal di watermark",
+    "includeDate": "Sertakan tanggal",
     "notesLabel": "Catatan tambahan (opsional)",
     "notesPlaceholder": "mis. Hanya untuk verifikasi HR",
     "customTextLabel": "Teks watermark (bisa beberapa baris)",
@@ -161,6 +172,7 @@
     "qualityLabel": "Kualitas JPG",
     "estimatedSize": "Perkiraan ukuran",
     "filenameLabel": "Nama file",
+    "download": "Unduh",
     "downloadOne": "Unduh dokumen ini",
     "downloadAllZip": "Unduh semua ({count} file ZIP)",
     "share": "Bagikan",

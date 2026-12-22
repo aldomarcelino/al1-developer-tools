@@ -1,3 +1,4 @@
+import { readingText } from "./word-regions";
 import { layoutSection, readLayout, type PageLayout } from "./positioned-docx";
 import {
   Document,
@@ -876,6 +877,8 @@ export async function extractTextFromPdf(
       }
 
       let paragraphs = processPageTextItems(rawItems, pageNum, options.layout);
+      const positioned = options.layout === "positioned" && options.format === "docx";
+      let scan: Awaited<ReturnType<typeof recognizePdfPage>>["scan"];
       const imageOnly = paragraphs.length === 0;
       if (imageOnly && options.ocr) {
         if (ocr.failed) {
@@ -896,8 +899,15 @@ export async function extractTextFromPdf(
               (progress) => reportOcr(progress),
               signal
             );
-            const recognized = await recognizePdfPage(ocrWorker, page, signal);
-            paragraphs = recognizeParagraphs(recognized, pageNum, options.layout);
+            const recognized = await recognizePdfPage(
+              ocrWorker,
+              page,
+              positioned,
+              includeImages,
+              signal
+            );
+            scan = recognized.scan;
+            paragraphs = recognizeParagraphs(recognized.text, pageNum, options.layout);
             if (paragraphs.length) ocr.recognized++;
             else ocr.empty++;
           } catch {
@@ -911,11 +921,13 @@ export async function extractTextFromPdf(
       let images: ExtractedImage[] = [];
       const visual = options.layout === "visual" && includeImages;
       const layout =
-        options.layout === "positioned" && !options.ocr && options.format === "docx"
+        scan?.layout ??
+        (positioned && !(imageOnly && paragraphs.length)
           ? await readLayout(page, textContent, includeImages)
-          : undefined;
+          : undefined);
       if (includeImages) {
-        if ((visual || imageOnly) && typeof document !== "undefined") {
+        if (scan?.artwork) images.push(scan.artwork);
+        else if ((visual || imageOnly) && typeof document !== "undefined") {
           const snapshot = await renderArtwork(page, pageNum, false);
           if (snapshot) images.push(snapshot);
         } else if (layout) {
@@ -954,7 +966,7 @@ export async function extractTextFromPdf(
         paragraphs,
         images,
         elements,
-        text: pageText,
+        text: layout ? readingText(layout, pageText) : pageText,
       });
       page.cleanup();
     }

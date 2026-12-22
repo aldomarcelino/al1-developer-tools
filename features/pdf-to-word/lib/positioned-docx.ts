@@ -1,3 +1,4 @@
+import { columns, grid, regionTable, type Rule } from "./word-regions";
 import {
   ExternalHyperlink,
   HorizontalPositionRelativeFrom,
@@ -5,6 +6,7 @@ import {
   LineRuleType,
   PageOrientation,
   Paragraph,
+  Table,
   Tab,
   TabStopType,
   TextRun,
@@ -35,6 +37,7 @@ export interface PageLayout {
   width: number;
   height: number;
   lines: Line[];
+  rules?: Rule[];
 }
 
 function wordFont(name: string, fallback: string) {
@@ -55,18 +58,44 @@ function wordFont(name: string, fallback: string) {
 
 // PDF.js may merge many paint operations into a single text item. Match
 // non-space glyphs in content-stream order before sorting lines spatially.
-async function textColors(page: PDFPageProxy) {
+async function textColors(page: PDFPageProxy, rules: Rule[]) {
   const { OPS } = await import("pdfjs-dist");
+  const viewport = page.getViewport({ scale: 1 });
   const ops = await page.getOperatorList();
-  const stack: string[] = [];
+  const stack: { color: string; matrix: DOMMatrix }[] = [];
+  let matrix = new DOMMatrix();
   let color = "000000";
   const glyphs: string[] = [];
   const colors: string[] = [];
   for (let i = 0; i < ops.fnArray.length; i++) {
     const op = ops.fnArray[i],
       args = ops.argsArray[i];
-    if (op === OPS.save) stack.push(color);
-    if (op === OPS.restore) color = stack.pop() ?? "000000";
+    if (op === OPS.save) stack.push({ color, matrix });
+    if (op === OPS.restore) {
+      const state = stack.pop();
+      if (state) ({ color, matrix } = state);
+    }
+    if (op === OPS.transform) matrix = matrix.multiply(new DOMMatrix(args));
+    if (
+      op === OPS.constructPath &&
+      args[2] &&
+      !page.rotate &&
+      !matrix.b &&
+      !matrix.c &&
+      rules.length <= 500
+    ) {
+      const [a, b, c, d] = args[2];
+      const [x, y] = viewport.convertToViewportPoint(
+        a * matrix.a + matrix.e,
+        b * matrix.d + matrix.f
+      );
+      const [right, bottom] = viewport.convertToViewportPoint(
+        c * matrix.a + matrix.e,
+        d * matrix.d + matrix.f
+      );
+      if (right >= x && y >= bottom && (right - x <= 2 || y - bottom <= 2))
+        rules.push({ x, y: bottom, right, bottom: y });
+    }
     if (op === OPS.setFillRGBColor && /^#[\da-f]{6}$/i.test(args[0]))
       color = args[0].slice(1);
     if (op !== OPS.showText) continue;
@@ -101,8 +130,9 @@ export async function readLayout(
   includeImages: boolean
 ): Promise<PageLayout> {
   const viewport = page.getViewport({ scale: 1 });
+  const rules: Rule[] = [];
   const [colorFor, annotations] = await Promise.all([
-    textColors(page),
+    textColors(page, rules),
     page.getAnnotations(),
   ]);
   const links = annotations.flatMap(({ url, rect }) => {
@@ -197,7 +227,7 @@ export async function readLayout(
     else lines.push(row);
   }
   for (const line of lines) line.spans.sort((a, b) => a.x - b.x);
-  return { width: viewport.width, height: viewport.height, lines };
+  return { width: viewport.width, height: viewport.height, rules, lines };
 }
 
 const twips = (pt: number) => Math.round(pt * 20);
@@ -225,14 +255,30 @@ export function layoutSection(layout: PageLayout, image?: ExtractedImage) {
         },
       })
     : undefined;
-  const children = [
+  const children: (Paragraph | Table)[] = [
     new Paragraph({
       spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT },
       children: background ? [background] : [],
     }),
   ];
   let cursor = 20;
+  const region = grid(layout) ?? columns(layout);
+  let inserted = false;
   for (const { baseline, spans } of lines) {
+    if (region && baseline > region.top && baseline <= region.bottom) {
+      if (!inserted) {
+        const gap = Math.max(1, twips(region.top) - cursor);
+        children.push(
+          new Paragraph({
+            spacing: { before: 0, after: 0, line: gap, lineRule: LineRuleType.EXACT },
+          }),
+          regionTable(region)
+        );
+        cursor = twips(region.bottom);
+        inserted = true;
+      }
+      continue;
+    }
     // Keep every baseline relative to the top of the page. Recomputing the
     // gap in twips avoids accumulating rounding errors across dense pages.
     const size = spans.reduce((largest, s) => Math.max(largest, s.size), 1);

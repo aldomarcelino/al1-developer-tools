@@ -20,7 +20,6 @@
     "prompt": "Usage data helps us improve Ramupod. You can change your choice in Settings.",
     "agreement": "I agree to let Google Analytics measure page visits and tool usage.",
     "save": "Save",
-    "close": "Close and decline analytics",
     "title": "Optional analytics",
     "description": "Allow Google Analytics to measure page visits and which tools are used. The choice is saved in this browser and can be changed in Settings.",
     "privacyPolicy": "Privacy Policy",

@@ -462,9 +462,38 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
 
   const canShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const exportMenu = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const isEditorOpen = documents.length > 0 && Boolean(activeDoc);
 
   useToolFile("watermark-ktp-kk", (file) => void handleLoadFiles([file]));
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const editor = stage.current;
+    if (!isEditorOpen || !viewport || !editor) return;
+    const mobile = window.matchMedia("(max-width: 960px)");
+    const resize = () => {
+      if (!mobile.matches || viewport.scale !== 1) return;
+      editor.style.setProperty("--visible-height", `${viewport.height}px`);
+      editor.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
+      const field = document.activeElement;
+      if (
+        field instanceof HTMLElement &&
+        editor.contains(field) &&
+        field.matches("input, textarea")
+      ) {
+        field.scrollIntoView({ block: "nearest" });
+      }
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, [isEditorOpen]);
 
   return (
     <>
@@ -579,6 +608,7 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
         </>
       ) : (
         <div
+          ref={stage}
           className={styles.editorStage}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
@@ -627,67 +657,6 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
             </div>
 
             <div className={styles.editorTopRight}>
-              <SegmentedTabs
-                size="xs"
-                value={exportFormat}
-                onChange={(val) => setExportFormat(val as ExportFormat)}
-                ariaLabel={copy.exportPanel.formatLabel}
-                options={[
-                  { value: "jpg", label: "JPG" },
-                  { value: "png", label: "PNG" },
-                  { value: "pdf", label: "PDF" },
-                ]}
-              />
-
-              {exportFormat !== "png" ? (
-                <div className={styles.headerQualityGroup}>
-                  <RangeInput
-                    className={styles.headerQualitySlider}
-                    aria-label={copy.exportPanel.qualityLabel}
-                    min={45}
-                    max={98}
-                    value={Math.round(jpegQuality * 100)}
-                    onChange={(e) => setJpegQuality(Number(e.target.value) / 100)}
-                  />
-                  <span className={styles.headerMetaLabel}>
-                    {Math.round(jpegQuality * 100)}%
-                    {estimatedBytes !== null ? ` · ~${formatBytes(estimatedBytes)}` : ""}
-                  </span>
-                </div>
-              ) : (
-                estimatedBytes !== null && (
-                  <span className={styles.headerMetaLabel}>
-                    ~{formatBytes(estimatedBytes)}
-                  </span>
-                )
-              )}
-
-              <ActionButton
-                variant="primary"
-                size="sm"
-                disabled={isExporting}
-                loading={isExporting}
-                onClick={() => void handleDownloadOne()}
-              >
-                <Download size={14} />
-                {copy.exportPanel.downloadOne}
-              </ActionButton>
-
-              {documents.length > 1 && (
-                <ActionButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={isExporting}
-                  onClick={() => void handleDownloadZip()}
-                >
-                  <FolderArchive size={14} />
-                  {copy.exportPanel.downloadAllZip.replace(
-                    "{count}",
-                    String(documents.length)
-                  )}
-                </ActionButton>
-              )}
-
               {canShare && (
                 <ActionButton
                   variant="secondary"
@@ -701,6 +670,94 @@ export function WatermarkWorkspace({ toolContext }: WatermarkWorkspaceProps) {
                   <Share2 size={14} />
                 </ActionButton>
               )}
+              <ActionButton
+                variant="primary"
+                size="sm"
+                popoverTarget="watermark-export"
+                loading={isExporting}
+              >
+                <Download size={15} />
+                {copy.exportPanel.download}
+              </ActionButton>
+              <div
+                ref={exportMenu}
+                id="watermark-export"
+                popover="auto"
+                className={styles.exportMenu}
+              >
+                <div className={styles.formatRow}>
+                  <strong>{copy.exportPanel.formatLabel}</strong>
+                  <SegmentedTabs
+                    size="xs"
+                    value={exportFormat}
+                    onChange={(val) => setExportFormat(val as ExportFormat)}
+                    ariaLabel={copy.exportPanel.formatLabel}
+                    options={[
+                      { value: "jpg", label: "JPG" },
+                      { value: "png", label: "PNG" },
+                      { value: "pdf", label: "PDF" },
+                    ]}
+                  />
+                </div>
+
+                {exportFormat !== "png" && (
+                  <div className={styles.headerQualityGroup}>
+                    <span>{copy.exportPanel.qualityLabel}</span>
+                    <RangeInput
+                      className={styles.headerQualitySlider}
+                      aria-label={copy.exportPanel.qualityLabel}
+                      min={45}
+                      max={98}
+                      value={Math.round(jpegQuality * 100)}
+                      onChange={(e) => setJpegQuality(Number(e.target.value) / 100)}
+                    />
+                    <span className={styles.headerMetaLabel}>
+                      {Math.round(jpegQuality * 100)}%
+                    </span>
+                  </div>
+                )}
+                {estimatedBytes !== null && (
+                  <span className={styles.headerMetaLabel}>
+                    {copy.exportPanel.estimatedSize} ~{formatBytes(estimatedBytes)}
+                  </span>
+                )}
+
+                <ActionButton
+                  variant="primary"
+                  size="sm"
+                  disabled={isExporting}
+                  loading={isExporting}
+                  popoverTarget="watermark-export"
+                  popoverTargetAction="hide"
+                  onClick={() => {
+                    exportMenu.current?.hidePopover();
+                    void handleDownloadOne();
+                  }}
+                >
+                  <Download size={14} />
+                  {copy.exportPanel.downloadOne}
+                </ActionButton>
+
+                {documents.length > 1 && (
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    disabled={isExporting}
+                    popoverTarget="watermark-export"
+                    popoverTargetAction="hide"
+                    onClick={() => {
+                      exportMenu.current?.hidePopover();
+                      void handleDownloadZip();
+                    }}
+                  >
+                    <FolderArchive size={14} />
+                    {copy.exportPanel.downloadAllZip.replace(
+                      "{count}",
+                      String(documents.length)
+                    )}
+                  </ActionButton>
+                )}
+              </div>
             </div>
           </header>
 

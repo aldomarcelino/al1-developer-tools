@@ -156,12 +156,6 @@ export function PdfToWordWorkspace() {
     if (settings.layout === "visual") {
       settings = { ...settings, includeImages: true, ocr: undefined };
     }
-    if (settings.layout === "positioned" && settings.ocr) {
-      settings =
-        options.layout === "positioned"
-          ? { ...settings, layout: "flow" }
-          : { ...settings, ocr: undefined };
-    }
     setOptions(settings);
     void read(file, settings);
   }

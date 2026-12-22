@@ -64,15 +64,42 @@
   inline-size: clamp(145px, 19vw, 270px);
 }
 
+.exportMenu {
+  position: fixed;
+  inset: 60px 12px auto auto;
+  margin: 0;
+  inline-size: min(310px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 72px);
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 14%);
+}
+
+.exportMenu:popover-open {
+  display: grid;
+  gap: 12px;
+}
+
+.formatRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .headerQualityGroup {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 6px;
 }
 
 .headerQualitySlider {
-  inline-size: 76px;
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .headerMetaLabel {
@@ -123,7 +150,6 @@
 }
 
 .sidebarHeader {
-  min-block-size: 52px;
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -158,7 +184,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 14px;
+  padding: 8px 14px 14px;
 }
 
 .configGroup {
@@ -170,8 +196,8 @@
 .panelSection {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 
@@ -184,11 +210,16 @@
 }
 
 .docControlsRow {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+.docControlsRow button[aria-haspopup] {
+  min-block-size: 34px;
+  padding-block: 4px;
+  font-size: 0.8125rem;
 }
 
 .inlineRow {
@@ -205,6 +236,14 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.configSidebarBody > details {
+  margin: 0;
+}
+
+.configSidebarBody > details + details {
+  margin-top: -14px;
 }
 
 .accordionStack {
@@ -232,14 +271,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 9px;
+  padding: 0 0 0 10px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border-strong);
   background: var(--surface-elevated);
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
-  max-inline-size: 200px;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.docChip:only-child {
+  inline-size: 100%;
 }
 
 .docChipActive {
@@ -249,6 +293,9 @@
 }
 
 .docChipBtn {
+  flex: 1;
+  text-align: start;
+  min-block-size: 32px;
   background: none;
   border: none;
   color: inherit;
@@ -267,6 +314,8 @@
 }
 
 .docChipRemove {
+  flex: 0 0 32px;
+  block-size: 32px;
   background: none;
   border: none;
   color: inherit;
@@ -310,22 +359,25 @@
 /* Layout Thumbnail Cards */
 .layoutGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .layoutCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-  padding: 9px 6px;
-  border-radius: var(--radius-control);
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  padding: 4px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text);
   cursor: pointer;
+}
+
+.layoutCard svg {
+  width: 100%;
+  max-width: 48px;
+  height: auto;
 }
 
 .layoutCard:hover {
@@ -342,9 +394,30 @@
   background: color-mix(in srgb, var(--palette-lime) 18%, var(--surface-elevated));
 }
 
-.layoutTitle {
-  font-size: 11.5px;
-  font-weight: 800;
+.dateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dateRow [data-field-label] {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.dateRow > div {
+  inline-size: 148px;
+  min-inline-size: 0;
+}
+
+.panelSection :is(input, button)[data-field-variant="basic"] {
+  min-block-size: 36px;
+  padding-block: 6px;
+  font-size: 0.8125rem;
 }
 
 /* Fields */
@@ -365,6 +438,8 @@
 }
 
 .compactNumInput {
+  text-align: center;
+  min-inline-size: 0;
   inline-size: 100%;
   border-radius: var(--radius-control);
   border: 1px solid var(--outline);
@@ -374,8 +449,9 @@
 
 .sliderRow {
   display: grid;
-  grid-template-columns: 1fr 72px;
-  gap: 10px;
+  grid-template-columns: 30% minmax(0, 1fr) 54px 12px;
+  font-size: 12px;
+  gap: 6px;
   align-items: center;
 }
 
@@ -418,35 +494,37 @@
 }
 
 .canvasToolbar {
-  min-block-size: 52px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 16px;
+  justify-content: center;
+  align-self: center;
+  max-inline-size: calc(100% - 16px);
+  margin-top: 10px;
+  padding: 3px 6px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 7%);
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
-.activeDocTitle {
-  font-size: 0.8rem;
-  font-weight: 750;
-  color: var(--text);
-  max-inline-size: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.canvasToolbar .toolGroup {
+  justify-content: center;
+  gap: 2px;
+}
+
+.canvasToolbar .toolGroup:empty {
+  display: none;
 }
 
 .pageNavGroup {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding-inline-start: 8px;
-  border-inline-start: 1px solid var(--border);
+  padding-inline-end: 6px;
+  border-inline-end: 1px solid var(--border);
 }
 
 .toolbarDivider {
@@ -598,39 +676,357 @@
   }
 }
 
+.sampleLabel {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .editorStage {
-    overflow-y: auto;
+    top: var(--visible-top, 0px);
+    block-size: var(--visible-height, 100dvh);
+    container-type: size;
+  }
+
+  .editorTopBar {
+    padding: 4px 8px;
+    min-block-size: 52px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .editorTopLeft {
+    flex: 1;
+    gap: 3px;
+  }
+
+  .editorTopLeft .headerFilename {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+  }
+
+  .editorTopRight {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-inline-start: 4px;
+  }
+
+  .editorTopBar .editorTopRight > button {
+    position: relative;
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .editorTopBar .editorTopRight > button:not([popovertarget]) {
+    inline-size: 32px;
+    padding: 0;
+    border-radius: 9px;
+  }
+
+  .editorTopRight > button > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Keep the touch area tall without enlarging the visible controls. */
+  .editorTopRight > button::after {
+    content: "";
+    position: absolute;
+    inset: -7px -1px;
+  }
+
+  .editorTopRight > button:not([popovertarget])::after {
+    inset-inline: -7px;
+  }
+
+  .editorTopBar button,
+  .editorStage .configSidebar button,
+  .editorStage .exportMenu button[role="tab"],
+  .editorStage .configSidebar button[role="tab"],
+  .canvasToolbar button,
+  .pdfPagesBar button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .editorStage input:not([type="range"], [type="checkbox"]),
+  .editorStage textarea {
+    font-size: 16px;
+    min-block-size: 44px;
   }
 
   .editorBody {
-    grid-template-columns: 1fr;
-    overflow: visible;
+    display: flex;
+    flex-direction: column-reverse;
   }
 
   .previewWorkspace {
-    order: -1;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+    flex: 1;
     block-size: auto;
-    background: var(--surface-inset, var(--surface));
-    border-bottom: 1px solid var(--border);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
   }
 
   .canvasStageWrapper {
-    padding: 12px;
+    padding: 4px;
+    gap: 4px;
+    min-block-size: 106px;
+    overflow: visible;
   }
 
   .canvasStage {
-    min-block-size: 240px;
-    max-block-size: 46dvh;
+    padding: 3px;
+    min-block-size: 76px;
+  }
+
+  .canvasToolbar {
+    order: 1;
+    padding: 0 3px;
+    margin: 2px auto;
+    max-inline-size: 100%;
+  }
+
+  .canvasToolbar .toolGroup {
+    gap: 0;
+  }
+
+  .canvasToolbar .toolGroup:first-child {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: start;
+    max-width: 100%;
+  }
+
+  .pageNavGroup {
+    flex-shrink: 0;
+  }
+
+  .canvasToolbar .hideOnMobile,
+  .sampleAlert,
+  .stageHint[data-redacting="false"] {
+    display: none;
+  }
+
+  .sampleLabel {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .warningsStack,
+  .pdfPagesBar {
+    max-height: 70px;
+    overflow: auto;
   }
 
   .configSidebar {
+    flex: none;
+    position: relative;
+    block-size: min(47cqh, 426px);
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -2px 12px rgb(0 0 0 / 9%);
+  }
+
+  @container (height >= 560px) {
+    .configSidebar[data-size="normal"][data-tool="layout"] {
+      block-size: min(47cqh, 242px);
+    }
+
+    .configSidebar[data-size="normal"][data-tool="docs"] {
+      block-size: min(47cqh, 310px);
+    }
+  }
+
+  .configSidebar[data-size="expanded"] {
+    block-size: 67cqh;
+  }
+
+  .configSidebar[data-size="closed"] {
     block-size: auto;
-    border-right: 0;
+    border-radius: 0;
+  }
+
+  .configSidebar[data-size="closed"] .configSidebarBody,
+  .redactSection > summary {
+    display: none;
+  }
+
+  .configSidebarBody {
+    padding: 4px 16px 16px;
+    scrollbar-gutter: auto;
+    scroll-padding: 12px;
+  }
+
+  .editorStage .docControlsRow button[aria-haspopup] {
+    min-block-size: 44px;
+    font-size: 15px;
+  }
+
+  .sheetHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 16px;
+    font-size: 14px;
+  }
+
+  .sheetHandle {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0;
+    width: 76px;
+    background: none;
+    border: 0;
+    touch-action: none;
+    cursor: ns-resize;
+  }
+
+  .sheetHandle::before {
+    content: "";
+    display: block;
+    margin: auto;
+    width: 40px;
+    height: 5px;
+    border-radius: 8px;
+    background: var(--border-strong);
+  }
+
+  .sidebarHeader {
+    padding: 0 16px 6px;
+    border: 0;
+  }
+
+  .panelSection,
+  .configSidebarBody > .redactSection {
+    border: 0;
+    padding: 0;
+  }
+
+  .panelSection .sectionHeading {
+    display: none;
+  }
+
+  .panelSection :is(input, button)[data-field-variant="basic"] {
+    min-block-size: 44px;
+    font-size: 16px;
+  }
+
+  .checkRow {
+    min-block-size: 44px;
+  }
+
+  .colorSwatches {
+    gap: 3px;
+  }
+
+  .mobileTools {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     border-top: 1px solid var(--border);
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+
+  .mobileTools button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    font: inherit;
+    font-weight: 600;
+    font-size: clamp(10px, 2.9vw, 11px);
+    line-height: 14px;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-radius: 12px;
+    min-height: 52px;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .toolIcon {
+    display: grid;
+    place-items: center;
+    inline-size: min(48px, 90%);
+    block-size: 28px;
+    border-radius: 8px;
+  }
+
+  .mobileTools button[aria-pressed="true"] {
+    color: var(--text);
+    font-weight: 750;
+  }
+
+  .mobileTools button[aria-pressed="true"] .toolIcon {
+    background: var(--selected-bg);
+    color: var(--selected-text);
+  }
+
+  @container (height < 560px) and (width < 560px) {
+    .configSidebar,
+    .configSidebar[data-size="expanded"] {
+      block-size: 56cqh;
+    }
+
+    .editorBody:has(
+        .configSidebar :is(input:not([type="range"], [type="checkbox"]), textarea):focus
+      )
+      .canvasToolbar {
+      display: none;
+    }
+  }
+
+  @container (height < 450px) and (width < 600px) {
+    .editorBody:has(
+        .configSidebar :is(input:not([type="range"], [type="checkbox"]), textarea):focus
+      )
+      .previewWorkspace {
+      display: none;
+    }
+
+    .configSidebar:has(
+      :is(input:not([type="range"], [type="checkbox"]), textarea):focus
+    ) {
+      block-size: 100%;
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 560px) and (max-height: 550px) {
+    .editorBody {
+      flex-direction: row-reverse;
+    }
+
+    .configSidebar,
+    .configSidebar[data-size="expanded"] {
+      inline-size: 42%;
+      block-size: 100%;
+      border-radius: 14px 0 0;
+    }
+
+    .configSidebar[data-size="expanded"] {
+      inline-size: 53%;
+    }
+
+    .configSidebar[data-size="closed"] {
+      inline-size: 70px;
+      block-size: 100%;
+      overflow-y: auto;
+    }
+
+    .configSidebar[data-size="closed"] .mobileTools {
+      grid-template-columns: 1fr;
+    }
   }
 
   .faqGrid {
@@ -640,7 +1036,7 @@
 
 @media (max-width: 640px) {
   .editorTopLeft {
-    flex: 1 1 100%;
+    flex: 1;
   }
 
   .editorTopLeft .headerFilename {
@@ -654,15 +1050,5 @@
 
   .exportGrid {
     grid-template-columns: 1fr;
-  }
-
-  .layoutGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .canvasStage {
-    min-block-size: 190px;
-    max-block-size: 38dvh;
-    padding: 6px;
   }
 }

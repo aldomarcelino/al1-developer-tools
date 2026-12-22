@@ -70,6 +70,17 @@
       "desc": "Placed along the edges (easier to crop out)."
     }
   },
+  "mobile": {
+    "docs": "Docs",
+    "text": "Text",
+    "layout": "Layout",
+    "style": "Style",
+    "redact": "Redact",
+    "tools": "Editing tools",
+    "close": "Close panel",
+    "expand": "Expand panel",
+    "reduce": "Reduce panel"
+  },
   "editor": {
     "docsSummary": "Documents ({count})",
     "perDocCustom": "Use custom watermark for this document",
@@ -80,7 +91,7 @@
     "recipientLabel": "Company or organization name",
     "recipientPlaceholder": "e.g. Acme Corp / Example Bank",
     "dateLabel": "Date of use",
-    "includeDate": "Include date in watermark",
+    "includeDate": "Include date",
     "notesLabel": "Additional notes (optional)",
     "notesPlaceholder": "e.g. For HR verification only",
     "customTextLabel": "Watermark text (multi-line supported)",
@@ -161,6 +172,7 @@
     "qualityLabel": "JPG quality",
     "estimatedSize": "Estimated size",
     "filenameLabel": "Filename",
+    "download": "Download",
     "downloadOne": "Download this document",
     "downloadAllZip": "Download all ({count} files ZIP)",
     "share": "Share",
