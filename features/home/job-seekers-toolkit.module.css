@@ -318,6 +318,10 @@
   color: var(--ink);
 }
 
+.stageCard[data-featured="true"] .stageStep {
+  color: var(--ink);
+}
+
 .stageStep {
   display: block;
   margin-block-end: 4px;

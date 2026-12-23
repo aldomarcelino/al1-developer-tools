@@ -387,12 +387,13 @@
   justify-content: center;
   flex-shrink: 0;
   background: var(--surface);
-  color: var(--ink);
+  color: var(--text);
 }
 
 .previewTimeCard[aria-pressed="true"] .previewCheck {
   background: var(--palette-green);
   border-color: var(--ink);
+  color: var(--ink);
 }
 
 .previewFooter {

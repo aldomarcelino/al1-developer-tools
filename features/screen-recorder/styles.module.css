@@ -562,12 +562,13 @@
 
 .recordButtonStart {
   background-color: var(--green);
-  color: var(--white);
+  color: light-dark(var(--white), var(--ink));
   box-shadow: none;
 }
 
 .recordButtonStart:hover:not(:disabled) {
   background-color: var(--lilac-dark);
+  color: var(--white);
   transform: translateY(-1px);
   box-shadow: none;
 }
@@ -807,7 +808,7 @@
 
 .downloadButton {
   background-color: var(--green);
-  color: var(--white);
+  color: light-dark(var(--white), var(--ink));
   min-height: 42px;
   padding: 10px 24px;
   font-size: 13px;
@@ -816,6 +817,7 @@
 
 .downloadButton:hover {
   background-color: var(--lilac-dark);
+  color: var(--white);
   transform: translateY(-1px);
 }
 

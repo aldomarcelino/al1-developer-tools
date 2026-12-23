@@ -309,9 +309,9 @@
 }
 
 .copy-button:hover {
-  border-color: var(--ink);
+  border-color: var(--outline);
   background: var(--control-hover-bg);
-  color: var(--ink);
+  color: var(--text);
 }
 
 /* ==========================================================================

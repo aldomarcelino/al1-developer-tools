@@ -1566,7 +1566,7 @@
   backdrop-filter: blur(6px);
   box-shadow: var(--shadow-sm);
   pointer-events: auto;
-  opacity: 0.28;
+  opacity: 0.78;
   transition:
     opacity 180ms ease,
     background-color 180ms ease;
@@ -1603,8 +1603,8 @@
 
 .controlBtn:hover {
   background: var(--control-hover-bg);
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--outline);
+  color: var(--text);
 }
 
 .controlBtn:focus-visible {

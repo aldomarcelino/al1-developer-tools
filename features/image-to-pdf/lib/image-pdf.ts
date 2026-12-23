@@ -12,6 +12,8 @@ export const imagePdfLimits = {
 };
 export type PdfImage = {
   name: string;
+  layoutWidth?: number;
+  layoutHeight?: number;
   bytes: Uint8Array<ArrayBuffer>;
   width: number;
   height: number;
@@ -21,6 +23,7 @@ export type PageOptions = {
   size: "a4" | "letter" | "image";
   orientation: "auto" | "portrait" | "landscape";
   margin: number;
+  fill?: boolean;
 };
 
 export function imagePlacement(width: number, height: number, options: PageOptions) {
@@ -44,7 +47,8 @@ export function imagePlacement(width: number, height: number, options: PageOptio
     )
       [pageWidth, pageHeight] = [pageHeight, pageWidth];
   }
-  const scale = Math.min(
+  const fit = options.size !== "image" && options.fill ? Math.max : Math.min;
+  const scale = fit(
     (pageWidth - options.margin * 2) / width,
     (pageHeight - options.margin * 2) / height
   );
@@ -81,30 +85,41 @@ export async function createImagePdf(
   }
   if (bytes > imagePdfLimits.encodedBytes || pixels > imagePdfLimits.totalPixels)
     throw new Error("The image collection is too large. Remove some images.");
-  const { PDFDocument, rgb } = await import("pdf-lib");
+  const { PDFDocument, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } =
+    await import("pdf-lib");
   const document = await PDFDocument.create();
   document.setTitle("Images");
   document.setCreator("Ramupod");
   for (const image of images) {
-    const placement = imagePlacement(image.width, image.height, options);
+    const placement = imagePlacement(
+      image.layoutWidth ?? image.width,
+      image.layoutHeight ?? image.height,
+      options
+    );
     const embedded =
       image.format === "png"
         ? await document.embedPng(image.bytes)
         : await document.embedJpg(image.bytes);
     const page = document.addPage([placement.pageWidth, placement.pageHeight]);
-    page.drawRectangle({
-      x: 0,
-      y: 0,
-      width: placement.pageWidth,
-      height: placement.pageHeight,
-      color: rgb(1, 1, 1),
-    });
+    const inset = options.margin;
+    page.pushOperators(
+      pushGraphicsState(),
+      rectangle(
+        inset,
+        inset,
+        placement.pageWidth - inset * 2,
+        placement.pageHeight - inset * 2
+      ),
+      clip(),
+      endPath()
+    );
     page.drawImage(embedded, {
       x: placement.x,
       y: placement.y,
       width: placement.width,
       height: placement.height,
     });
+    page.pushOperators(popGraphicsState());
   }
   const output = await document.save();
   if (output.byteLength > imagePdfLimits.encodedBytes)

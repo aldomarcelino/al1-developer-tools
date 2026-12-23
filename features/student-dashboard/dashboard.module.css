@@ -497,12 +497,12 @@
 }
 
 .dayCell[data-today="true"] {
-  border-color: color-mix(in srgb, var(--ink) 45%, var(--border));
+  border-color: color-mix(in srgb, var(--outline) 65%, var(--border));
 }
 
 .dayCell[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: color-mix(in srgb, var(--palette-lime) 34%, var(--surface));
+  border-color: var(--focus-ring);
+  background: color-mix(in srgb, var(--palette-lime) 26%, var(--surface));
 }
 
 .dayTop {

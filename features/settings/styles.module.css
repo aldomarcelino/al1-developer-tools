@@ -306,7 +306,7 @@
 
 .actionButton:hover:not(:disabled) {
   background: var(--control-hover-bg);
-  border-color: var(--ink);
+  border-color: var(--outline);
 }
 
 .actionButton:disabled {
@@ -439,7 +439,7 @@
 }
 
 .dataOption:has(:checked, :indeterminate) {
-  border-color: var(--selected-border);
+  border-color: var(--focus-ring);
   background: var(--control-hover-bg);
 }
 
@@ -448,7 +448,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--selected-border);
+  accent-color: var(--focus-ring);
 }
 
 .dataOption:has(:focus-visible) {

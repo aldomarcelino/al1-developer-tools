@@ -127,8 +127,8 @@
 }
 
 :global(.compressor-preset-btn:hover):where(.scope, .scope *) {
-  color: var(--ink);
-  border-color: var(--ink);
+  color: var(--text);
+  border-color: var(--outline);
   background: var(--control-hover-bg);
 }
 

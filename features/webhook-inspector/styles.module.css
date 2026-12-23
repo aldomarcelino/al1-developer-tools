@@ -167,7 +167,7 @@
 }
 :global(.webhook-console-bar):where(.scope, .scope *) {
   background: var(--section);
-  color: color-mix(in srgb, var(--palette-green) 24%, var(--surface));
+  color: color-mix(in srgb, var(--palette-green) 24%, var(--white));
   padding: 18px 22px;
   display: flex;
   justify-content: space-between;

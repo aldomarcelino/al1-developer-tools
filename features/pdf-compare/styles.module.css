@@ -819,7 +819,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--ink);
-  color: var(--surface);
+  color: var(--white);
   display: grid;
   place-items: center;
   font-size: 12px;

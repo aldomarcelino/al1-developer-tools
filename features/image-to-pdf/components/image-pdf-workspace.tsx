@@ -6,7 +6,7 @@ import { Download, FileImage, Images, Plus, Trash2, Upload } from "lucide-react"
 import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { compression, prepareImage } from "../lib/prepare-image";
 import { DropArea } from "@/components/ui/drop-area";
 import { Snackbar } from "@/components/ui/snackbar";
 import { useSnackbar } from "@/hooks/use-snackbar";
@@ -27,10 +27,12 @@ export function ImagePdfWorkspace() {
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const [options, setOptions] = useState<PageOptions>({
-    size: "a4",
+    size: "image",
     orientation: "auto",
-    margin: 24,
+    margin: 0,
+    fill: true,
   });
+  const [quality, setQuality] = useState<keyof typeof compression>("balanced");
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -52,12 +54,15 @@ export function ImagePdfWorkspace() {
   }, [queue.notice, showSnackbar]);
 
   async function handleAddFiles(files: File[]) {
+    prevNoticeRef.current = "";
     setError("");
     setNotice("");
     await queue.add(files);
   }
 
   function handleRemoveImage(id: string, name: string) {
+    setError("");
+    setNotice("");
     queue.remove(id);
     showSnackbar(copy.removedMsg.replace("{name}", name), "info");
   }
@@ -76,10 +81,17 @@ export function ImagePdfWorkspace() {
     setNotice("");
     try {
       const { createImagePdf } = await import("../lib/image-pdf");
-      const bytes = await createImagePdf(queue.images, options);
+      const prepared = [];
+      for (const image of queue.images) prepared.push(await prepareImage(image, quality));
+      const bytes = await createImagePdf(prepared, options);
       downloadBlob(new Blob([bytes], { type: "application/pdf" }), "images.pdf");
       trackToolUsed("image-to-pdf");
-      const doneMsg = copy.downloaded.replace("{pages}", String(queue.images.length));
+      const doneMsg =
+        copy.downloaded.replace("{pages}", String(queue.images.length)) +
+        " · " +
+        formatBytes(totalSourceBytes) +
+        " → " +
+        formatBytes(bytes.byteLength);
       setNotice(doneMsg);
       showSnackbar(doneMsg, "success");
     } catch (cause) {
@@ -122,6 +134,7 @@ export function ImagePdfWorkspace() {
             disabled={exporting}
             onFiles={(files) => void handleAddFiles(files)}
           />
+          {queue.notice && <Alert variant="error">{queue.notice}</Alert>}
           {error && (
             <div className={local.dropErrorWrap}>
               <Alert variant="error" onDismiss={() => setError("")}>
@@ -180,101 +193,127 @@ export function ImagePdfWorkspace() {
             </div>
           </div>
 
-          {/* Single-Row Page Settings & Export Bar */}
-          <section className={local.settingsBar} aria-label={copy.settings}>
-            <div className={local.settingsGroup}>
-              <CustomSelect
-                variant="basic"
-                layout="side"
+          <div className={local.editor}>
+            <section
+              className={local.settingsBar}
+              aria-label={copy.settings}
+              onChange={() => {
+                setNotice("");
+                setError("");
+              }}
+            >
+              <h2 className={local.panelTitle}>{copy.settings}</h2>
+              <Choices
                 label={copy.pageSize}
-                ariaLabel={copy.pageSize}
                 value={options.size}
                 disabled={busy}
-                onChange={(value) =>
-                  setOptions((prev) => ({ ...prev, size: value as PageOptions["size"] }))
-                }
-                options={[
-                  { value: "a4", label: "A4" },
-                  { value: "letter", label: "US Letter" },
-                  { value: "image", label: copy.fitImage },
+                items={[
+                  ["image", copy.fitImage],
+                  ["a4", "A4"],
+                  ["letter", "US Letter"],
                 ]}
+                change={(size) => setOptions({ ...options, size })}
               />
-
-              <CustomSelect
-                variant="basic"
-                layout="side"
-                label={copy.orientation}
-                ariaLabel={copy.orientation}
-                value={options.orientation}
-                disabled={busy || options.size === "image"}
-                onChange={(value) =>
-                  setOptions((prev) => ({
-                    ...prev,
-                    orientation: value as PageOptions["orientation"],
-                  }))
-                }
-                options={[
-                  { value: "auto", label: copy.auto },
-                  { value: "portrait", label: copy.portrait },
-                  { value: "landscape", label: copy.landscape },
-                ]}
-              />
-
-              <CustomSelect
-                variant="basic"
-                layout="side"
+              <p className={local.settingHint}>
+                {options.size === "image"
+                  ? copy.fitHelp
+                  : options.size === "a4"
+                    ? copy.a4Help
+                    : copy.letterHelp}
+              </p>
+              {options.size !== "image" && (
+                <>
+                  <Choices
+                    label={copy.orientation}
+                    value={options.orientation}
+                    disabled={busy}
+                    items={[
+                      ["auto", copy.auto],
+                      ["portrait", copy.portrait],
+                      ["landscape", copy.landscape],
+                    ]}
+                    change={(orientation) => setOptions({ ...options, orientation })}
+                  />
+                  <Choices
+                    label={copy.placement}
+                    value={options.fill ? "fill" : "contain"}
+                    disabled={busy}
+                    items={[
+                      ["fill", copy.fill],
+                      ["contain", copy.contain],
+                    ]}
+                    change={(value) => setOptions({ ...options, fill: value === "fill" })}
+                  />
+                  <p className={local.settingHint}>
+                    {options.fill ? copy.cropHelp : copy.containHelp}
+                  </p>
+                </>
+              )}
+              <Choices
                 label={copy.margin}
-                ariaLabel={copy.margin}
                 value={String(options.margin)}
                 disabled={busy}
-                onChange={(value) =>
-                  setOptions((prev) => ({ ...prev, margin: Number(value) }))
-                }
-                options={[
-                  { value: "0", label: copy.none },
-                  { value: "12", label: copy.small },
-                  { value: "24", label: copy.normal },
-                  { value: "36", label: copy.wide },
+                items={[
+                  ["0", copy.none],
+                  ["12", "12 pt"],
+                  ["24", "24 pt"],
+                  ["36", "36 pt"],
                 ]}
+                change={(value) => setOptions({ ...options, margin: Number(value) })}
               />
-            </div>
+              <Choices
+                label={copy.quality}
+                value={quality}
+                disabled={busy}
+                items={[
+                  ["compact", copy.compact],
+                  ["balanced", copy.balanced],
+                  ["high", copy.high],
+                ]}
+                change={setQuality}
+              />
+              <p className={local.settingHint}>
+                {copy.compressHelp.replace("{edge}", String(compression[quality].edge))}
+              </p>
+              <div className={local.settingsAction}>
+                <ActionButton
+                  variant="primary"
+                  loading={exporting}
+                  disabled={!queue.images.length || queue.loading}
+                  onClick={exportPdf}
+                >
+                  <Download size={15} />{" "}
+                  {copy.download.replace("{pages}", String(queue.images.length))}
+                </ActionButton>
+              </div>
+            </section>
 
-            <div className={local.settingsAction}>
-              <ActionButton
-                variant="primary"
-                loading={exporting}
-                disabled={!queue.images.length || queue.loading}
-                onClick={exportPdf}
-              >
-                <Download size={15} />{" "}
-                {copy.download.replace("{pages}", String(queue.images.length))}
-              </ActionButton>
-            </div>
-          </section>
+            {/* Pages & Order Editor */}
+            <section className={local.panel} aria-label={copy.order}>
+              <div className={local.panelHeader}>
+                <h2 className={local.panelTitle}>
+                  <span className={`${local.geoAccent} ${local.accentGreen}`} />
+                  <Images size={16} />
+                  {copy.order}
+                  <span className={local.countBadge}>{queue.images.length}</span>
+                </h2>
+                {queue.images.length > 1 && (
+                  <p className={local.settingHint}>{copy.dragHint}</p>
+                )}
+              </div>
 
-          {/* Pages & Order Editor */}
-          <section className={local.panel} aria-label={copy.order}>
-            <div className={local.panelHeader}>
-              <h2 className={local.panelTitle}>
-                <span className={`${local.geoAccent} ${local.accentGreen}`} />
-                <Images size={16} />
-                {copy.order}
-                <span className={local.countBadge}>{queue.images.length}</span>
-              </h2>
-              {queue.images.length > 1 && (
-                <p className={local.settingHint}>{copy.dragHint}</p>
-              )}
-            </div>
-
-            <PdfImageList
-              images={queue.images}
-              disabled={busy}
-              reorder={queue.reorder}
-              remove={handleRemoveImage}
-            />
-          </section>
-
-          {/* Inline status/validation alerts placed below the two-column workspace */}
+              <PdfImageList
+                images={queue.images}
+                options={options}
+                disabled={busy}
+                reorder={(from, to) => {
+                  setNotice("");
+                  queue.reorder(from, to);
+                }}
+                remove={handleRemoveImage}
+              />
+            </section>
+          </div>
           {(error || notice || queue.notice) && (
             <div className={local.alertsStack}>
               {error && (
@@ -297,5 +336,39 @@ export function ImagePdfWorkspace() {
 
       <Snackbar snackbar={snackbar} onDismiss={dismissSnackbar} />
     </div>
+  );
+}
+
+function Choices<T extends string>({
+  label,
+  value,
+  disabled,
+  items,
+  change,
+}: {
+  label: string;
+  value: T;
+  disabled: boolean;
+  items: [T, string][];
+  change: (value: T) => void;
+}) {
+  return (
+    <fieldset className={local.choices} disabled={disabled}>
+      <legend>{label}</legend>
+      <div>
+        {items.map(([key, title]) => (
+          <label key={key}>
+            <input
+              type="radio"
+              name={label}
+              value={key}
+              checked={key === value}
+              onChange={() => change(key)}
+            />
+            {title}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

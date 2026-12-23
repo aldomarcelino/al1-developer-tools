@@ -1,9 +1,9 @@
 "use client";
 import { useI18n } from "@/lib/i18n/context";
 import { useEffect, useRef, useState } from "react";
-import { imagePdfLimits, type PdfImage } from "../lib/image-pdf";
-import { prepareImage } from "../lib/prepare-image";
-export type QueuedImage = PdfImage & { id: string; url: string; sourceBytes: number };
+import { imagePdfLimits } from "../lib/image-pdf";
+import { readImage, type SourceImage } from "../lib/prepare-image";
+export type QueuedImage = SourceImage & { id: string; url: string; sourceBytes: number };
 
 export function usePdfImages() {
   const { locale, t } = useI18n();
@@ -46,7 +46,7 @@ export function usePdfImages() {
           );
           if (totalBytes + file.size > imagePdfLimits.totalBytes)
             throw new Error("Combined files exceed 50 MB.");
-          const image = await prepareImage(file);
+          const image = await readImage(file);
           if (id !== revision.current) break;
           if (
             current.current.reduce((n, item) => n + item.width * item.height, 0) +
@@ -54,14 +54,8 @@ export function usePdfImages() {
             imagePdfLimits.totalPixels
           )
             throw new Error("Combined images exceed 64 megapixels.");
-          if (
-            current.current.reduce((n, item) => n + item.bytes.byteLength, 0) +
-              image.bytes.byteLength >
-            imagePdfLimits.encodedBytes
-          )
-            throw new Error("Prepared images exceed 75 MB.");
           const url = URL.createObjectURL(
-            new Blob([image.bytes], { type: `image/${image.format}` })
+            new Blob([file], { type: `image/${image.format}` })
           );
           commit([
             ...current.current,
@@ -91,16 +85,10 @@ export function usePdfImages() {
     }
   }
   function remove(id: string) {
+    setNotice("");
     const image = current.current.find((item) => item.id === id);
     if (image) URL.revokeObjectURL(image.url);
     commit(current.current.filter((item) => item.id !== id));
-  }
-  function move(index: number, delta: number) {
-    const items = [...current.current];
-    const next = index + delta;
-    if (next < 0 || next >= items.length) return;
-    [items[index], items[next]] = [items[next], items[index]];
-    commit(items);
   }
   function reorder(fromIndex: number, toIndex: number) {
     if (
@@ -124,5 +112,5 @@ export function usePdfImages() {
     setNotice("");
     setLoading(false);
   }
-  return { images, loading, notice, add, remove, move, reorder, clear };
+  return { images, loading, notice, add, remove, reorder, clear };
 }

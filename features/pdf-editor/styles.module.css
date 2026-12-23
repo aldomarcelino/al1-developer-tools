@@ -937,14 +937,14 @@
   bottom: 30px;
   left: 20px;
   right: 20px;
-  border-bottom: 1px solid color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--palette-lilac) 28%, var(--white));
   pointer-events: none;
   text-align: center;
 }
 
 .signatureGuideLine span {
   font-size: 11px;
-  color: var(--palette-lilac);
+  color: var(--lilac-dark);
   background: var(--white);
   padding: 0 8px;
   position: relative;

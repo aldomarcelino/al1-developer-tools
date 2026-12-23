@@ -123,8 +123,8 @@
 
 .switcherPill:hover {
   background: var(--control-hover-bg);
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--outline);
+  color: var(--text);
 }
 
 .switcherPillActive {

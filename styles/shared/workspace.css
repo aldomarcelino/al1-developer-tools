@@ -456,11 +456,11 @@
 }
 
 .sample-pill:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--outline);
+  color: var(--text);
   background: var(--control-hover-bg);
   transform: translateY(-1px);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--outline);
 }
 
 .sample-pill:active {
@@ -713,7 +713,7 @@
 
 .error-fix-btn:hover {
   background: var(--success);
-  color: var(--white);
+  color: var(--ink);
   border-color: var(--success);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px var(--success-border);
@@ -731,7 +731,7 @@
 
 [data-theme="dark"] .error-fix-btn:hover {
   background: var(--success);
-  color: var(--white);
+  color: var(--ink);
 }
 
 .error-jump-btn {

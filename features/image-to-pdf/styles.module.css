@@ -88,27 +88,104 @@
   flex-wrap: wrap;
 }
 
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  align-items: start;
+  gap: 16px;
+}
 .settingsBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 80px;
+  display: grid;
+  gap: 16px;
   background: var(--surface);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-control);
-  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  padding: 20px;
   box-shadow: var(--shadow-sm);
 }
-
-.settingsGroup {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
+.settingsBar .settingHint {
+  margin-top: -9px;
+}
+.choices {
+  border: 0;
+  padding: 0;
+  margin: 0;
   min-width: 0;
 }
-
+.choices legend {
+  font-weight: 700;
+  font-size: 0.84rem;
+  margin-bottom: 7px;
+  padding: 0;
+  color: var(--text);
+}
+.choices > div {
+  display: flex;
+  gap: 5px;
+}
+.choices label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  flex: 1 1 auto;
+  padding: 6px;
+  min-height: 40px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-inset);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+}
+.choices label:hover,
+.choices label:has(:checked) {
+  border-color: var(--outline);
+}
+.choices label:has(:checked) {
+  background: color-mix(in srgb, var(--palette-lime) 50%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--outline);
+}
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.choices:disabled {
+  opacity: 0.6;
+}
+.settingsAction > * {
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .editor {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .settingsBar {
+    position: static;
+    padding: 14px;
+  }
+}
+@media (max-height: 720px) {
+  .settingsBar {
+    position: static;
+  }
+}
 .panel {
   background: var(--surface);
   border: 1px solid var(--outline);
@@ -155,19 +232,6 @@
   background: var(--palette-green);
 }
 
-.settingField {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.settingLabel {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-}
-
 .settingHint {
   margin: 0;
   font-size: 0.74rem;
@@ -195,7 +259,7 @@
 
 .queue {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
   gap: 10px;
   list-style: none;
   padding: 0;
@@ -270,20 +334,16 @@
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--surface);
-  height: 148px;
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  height: clamp(212px, 32vh, 320px);
   overflow: hidden;
 }
 
 .thumbnail {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 4px;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 20%));
 }
-
 .cardMeta {
   display: flex;
   flex-direction: column;
@@ -311,24 +371,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-@media (max-width: 640px) {
-  .settingsGroup {
-    width: 100%;
-  }
-
-  .settingsAction {
-    width: 100%;
-  }
-
-  .settingsAction > * {
-    width: 100%;
-  }
-
-  .queue {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

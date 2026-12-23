@@ -280,6 +280,22 @@ export function NotesWorkspace() {
       showSnackbar(msg, "error");
     }
   }
+  function scrollEditorToTop() {
+    const pane = editorPane.current;
+    if (!pane) return;
+    const rect = pane.getBoundingClientRect();
+    const headerOffset = window.matchMedia("(max-width: 640px)").matches ? 64 : 80;
+    if (rect.top < headerOffset || rect.top > window.innerHeight * 0.5) {
+      const top = Math.max(0, Math.round(window.scrollY + rect.top - headerOffset));
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      window.scrollTo({
+        top,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  }
   function newNote() {
     act(() => {
       const note = {
@@ -295,6 +311,7 @@ export function NotesWorkspace() {
       setCardTagDraft("");
       setQuery("");
       setPanel("editor");
+      requestAnimationFrame(scrollEditorToTop);
     });
   }
   function openOrganization(
@@ -506,7 +523,10 @@ export function NotesWorkspace() {
     setSelectedId(id);
     setAutoFocusNoteId(null);
     setPanel("editor");
-    requestAnimationFrame(() => editorPane.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      editorPane.current?.focus({ preventScroll: true });
+      scrollEditorToTop();
+    });
   }
   function openLinkedNote(id: string) {
     if (!store.notes.some((note) => note.id === id)) {
@@ -543,6 +563,7 @@ export function NotesWorkspace() {
       setSelectedId(id);
       setPanel("editor");
       setQuery("");
+      requestAnimationFrame(scrollEditorToTop);
     });
   }
   function exportNotes() {

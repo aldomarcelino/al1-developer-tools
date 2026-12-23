@@ -444,7 +444,7 @@
 .filterChipActive .chipCount {
   background: var(--ink);
   border-color: var(--ink);
-  color: var(--surface);
+  color: var(--white);
 }
 
 .filterResetBtn {

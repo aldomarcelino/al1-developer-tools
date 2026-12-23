@@ -600,12 +600,12 @@
   .scope *
 ) {
   background: color-mix(in srgb, var(--palette-lilac) 12%, transparent);
-  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--white));
 }
 
 :global([data-theme="dark"] .markdown-preview .md-alert-caution):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 12%, transparent);
-  color: color-mix(in srgb, var(--error) 22%, var(--surface));
+  color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
 
 :global([data-theme="dark"] .markdown-preview table.md-table tr:hover td):where(

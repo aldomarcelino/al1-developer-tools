@@ -286,7 +286,7 @@
 .tabBarDark .browserTab {
   background: var(--section-card);
   border-color: var(--border-strong);
-  color: var(--surface);
+  color: var(--white);
 }
 
 .browserTabTitle {

@@ -304,7 +304,7 @@
   top: 12%;
   transform: rotate(-13deg);
   background: var(--lilac-dark);
-  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--white));
 }
 
 .artCode i {

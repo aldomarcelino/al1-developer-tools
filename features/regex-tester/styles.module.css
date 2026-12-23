@@ -40,11 +40,11 @@
 }
 
 :global(.regex-chip-btn:hover):where(.scope, .scope *) {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--outline);
+  color: var(--text);
   background: var(--control-hover-bg);
   transform: translateY(-1px);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--outline);
 }
 
 :global(.regex-chip-btn.active):where(.scope, .scope *) {
@@ -172,7 +172,7 @@
 
 :global(.regex-flag-pill:hover):where(.scope, .scope *) {
   background: var(--control-hover-bg);
-  color: var(--ink);
+  color: var(--text);
   border-color: var(--outline);
 }
 
@@ -222,7 +222,7 @@
 
 :global(.regex-token-btn:hover):where(.scope, .scope *) {
   background: var(--control-hover-bg);
-  color: var(--ink);
+  color: var(--text);
   border-color: var(--outline);
 }
 

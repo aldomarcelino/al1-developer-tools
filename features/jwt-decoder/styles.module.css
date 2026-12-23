@@ -341,7 +341,7 @@
 
 :global([data-theme="dark"] .jwt-status-banner.expired):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 12%, var(--surface));
-  color: color-mix(in srgb, var(--error) 22%, var(--surface));
+  color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
 
 :global([data-theme="dark"] .jwt-claim-key):where(.scope, .scope *) {

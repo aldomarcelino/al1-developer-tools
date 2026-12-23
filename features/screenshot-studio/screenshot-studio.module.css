@@ -298,12 +298,12 @@
 
 .browserBar[data-theme="dark"] {
   background: var(--lilac-dark);
-  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  color: color-mix(in srgb, var(--palette-lilac) 28%, var(--white));
   border-bottom-color: color-mix(in srgb, var(--white) 8%, transparent);
 }
 
 .browserBar[data-theme="light"] {
-  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--surface));
+  background: color-mix(in srgb, var(--palette-lilac) 28%, var(--white));
   color: var(--lilac-dark);
 }
 

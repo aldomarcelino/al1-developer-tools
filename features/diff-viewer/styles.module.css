@@ -142,6 +142,10 @@
   color: color-mix(in srgb, var(--success) 68%, var(--ink));
 }
 
+:global([data-theme="dark"] .diff-pill.additions):where(.scope, .scope *) {
+  color: var(--palette-green);
+}
+
 :global(.diff-pill.deletions):where(.scope, .scope *) {
   color: var(--error);
 }
@@ -251,16 +255,27 @@
 
 :global(:is(.diff-row-added td, td.diff-row-added)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--palette-green) 10%, transparent);
-  color: var(--ink);
+  color: var(--text);
 }
 
 :global(.diff-row-added .diff-marker):where(.scope, .scope *) {
   color: var(--green-dark);
 }
 
+:global([data-theme="dark"] .diff-row-added .diff-marker):where(.scope, .scope *) {
+  color: var(--palette-green);
+}
+
 :global(:is(.diff-row-removed td, td.diff-row-removed)):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 9%, transparent);
   color: color-mix(in srgb, var(--error) 75%, var(--ink));
+}
+
+:global([data-theme="dark"] :is(.diff-row-removed td, td.diff-row-removed)):where(
+  .scope,
+  .scope *
+) {
+  color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
 
 :global(.diff-row-removed .diff-marker):where(.scope, .scope *) {

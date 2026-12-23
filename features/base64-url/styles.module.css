@@ -100,7 +100,7 @@
 :global([data-theme="dark"] .base64-error-box):where(.scope, .scope *) {
   background: color-mix(in srgb, var(--error) 12%, transparent);
   border-color: color-mix(in srgb, var(--error) 35%, transparent);
-  color: color-mix(in srgb, var(--error) 22%, var(--surface));
+  color: color-mix(in srgb, var(--error) 22%, var(--white));
 }
 
 :global(.base64-error-box svg):where(.scope, .scope *) {

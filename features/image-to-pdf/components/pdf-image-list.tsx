@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- Local object URLs are never uploaded. */
+import { imagePlacement, type PageOptions } from "../lib/image-pdf";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { formatBytes } from "@/lib/format/file-size";
 import { useI18n } from "@/lib/i18n/context";
@@ -10,11 +10,13 @@ import styles from "../styles.module.css";
 
 export function PdfImageList({
   images,
+  options,
   disabled,
   reorder,
   remove,
 }: {
   images: QueuedImage[];
+  options: PageOptions;
   disabled: boolean;
   reorder: (fromIndex: number, toIndex: number) => void;
   remove: (id: string, name: string) => void;
@@ -62,6 +64,8 @@ export function PdfImageList({
   return (
     <ol className={styles.queue} aria-label={copy.order}>
       {images.map((image, index) => {
+        const page = imagePlacement(image.width, image.height, options);
+        const m = options.margin;
         const isDragging = draggingId === image.id;
 
         return (
@@ -116,27 +120,67 @@ export function PdfImageList({
               <span className={styles.pagePill}>
                 {copy.page.replace("{number}", String(index + 1))}
               </span>
-              <ActionButton
-                size="sm"
-                iconOnly
-                dangerHover
-                title={copy.remove.replace("{name}", () => image.name)}
-                disabled={disabled}
-                onClick={() => remove(image.id, image.name)}
-              >
-                <Trash2 size={14} />
-              </ActionButton>
+              <div className={styles.cardActions}>
+                {images.length > 1 && (
+                  <>
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      title={copy.moveUp.replace("{name}", () => image.name)}
+                      disabled={disabled || !index}
+                      onClick={() => reorder(index, index - 1)}
+                    >
+                      <ArrowLeft size={14} />
+                    </ActionButton>
+                    <ActionButton
+                      size="sm"
+                      iconOnly
+                      title={copy.moveDown.replace("{name}", () => image.name)}
+                      disabled={disabled || index === images.length - 1}
+                      onClick={() => reorder(index, index + 1)}
+                    >
+                      <ArrowRight size={14} />
+                    </ActionButton>
+                  </>
+                )}
+                <ActionButton
+                  size="sm"
+                  iconOnly
+                  dangerHover
+                  title={copy.remove.replace("{name}", () => image.name)}
+                  disabled={disabled}
+                  onClick={() => remove(image.id, image.name)}
+                >
+                  <Trash2 size={14} />
+                </ActionButton>
+              </div>
             </div>
 
             <div className={styles.thumbWrap}>
-              <img
-                src={image.url}
-                alt={image.name}
-                width={image.width}
-                height={image.height}
+              <svg
                 className={styles.thumbnail}
-                draggable={false}
-              />
+                role="img"
+                aria-label={image.name}
+                viewBox={`0 0 ${page.pageWidth} ${page.pageHeight}`}
+              >
+                <rect width="100%" height="100%" fill="white" />
+                <svg
+                  x={m}
+                  y={m}
+                  width={page.pageWidth - 2 * m}
+                  height={page.pageHeight - 2 * m}
+                  overflow="hidden"
+                >
+                  <image
+                    href={image.url}
+                    x={page.x - m}
+                    y={page.y - m}
+                    width={page.width}
+                    height={page.height}
+                    preserveAspectRatio="none"
+                  />
+                </svg>
+              </svg>
             </div>
 
             <div className={styles.cardMeta}>

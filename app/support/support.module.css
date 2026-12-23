@@ -645,14 +645,14 @@
 .secondaryLinkAction:hover {
   background: var(--control-hover-bg);
   border-color: var(--outline);
-  color: var(--ink);
+  color: var(--text);
   transform: translateY(-1px);
   box-shadow: none;
 }
 
 :global(:root[data-theme="dark"]) .secondaryAction:hover:not(:disabled),
 :global(:root[data-theme="dark"]) .secondaryLinkAction:hover {
-  color: var(--ink);
+  color: var(--text);
 }
 
 .secondaryLinkAction:active,
@@ -702,7 +702,7 @@
 .linkAction:hover {
   background: var(--control-hover-bg);
   border-color: var(--outline);
-  color: var(--ink);
+  color: var(--text);
   transform: translateY(-1px);
 }
 

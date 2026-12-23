@@ -163,7 +163,7 @@
 :global(.notes-list):where(.scope, .scope *) {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 6px;
   padding: 0 10px 15px;
   max-height: 540px;
   overflow-y: auto;
@@ -189,13 +189,10 @@
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
-:global(.notes-list-item + .notes-list-item):where(.scope, .scope *) {
-  margin-top: -1px;
-}
 :global(.notes-list-item + .notes-list-item):where(.scope, .scope *)::before {
   content: "";
   position: absolute;
-  top: -1px;
+  top: -4px;
   inset-inline: 12px;
   height: 1px;
   background: color-mix(in srgb, var(--muted-light) 68%, var(--surface));
@@ -2719,8 +2716,8 @@
 .cardAddTagBtn:focus-visible {
   background: var(--surface);
   border-style: solid;
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--outline);
+  color: var(--text);
 }
 
 :global(.notes-list-item.is-selected) .cardTagChip {
