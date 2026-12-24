@@ -252,7 +252,9 @@ export function SmartFileDrop({
 
   function openTool(suggestion: FileSuggestion, source: File) {
     const preserveFile =
-      suggestion.tool === "zip-tool" || suggestion.tool === "hash-generator";
+      suggestion.tool === "zip-tool" ||
+      suggestion.tool === "unzip" ||
+      suggestion.tool === "hash-generator";
     const ready =
       !preserveFile && (route?.detectedMime || route?.handoffName)
         ? new File([source], route.handoffName ?? source.name, {

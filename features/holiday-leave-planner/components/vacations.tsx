@@ -324,7 +324,9 @@ function VacationCard({
               ? copy.started
               : until === 0
                 ? copy.today
-                : copy.countdown.replace("{days}", format.number(until))}
+                : until === 1
+                  ? copy.tomorrow
+                  : copy.countdown.replace("{days}", format.number(until))}
           </span>
         )}
       </div>
@@ -407,17 +409,45 @@ export function VacationResults({
     () => planningDays(range, { ...policy, holidays: data.holidays }),
     [data, policy, range]
   );
-  const candidates = useMemo(() => {
-    const options = generateCandidates(days, constraints);
-    return finder
-      ? options.filter(
-          ({ start }) =>
-            (!upcoming || days[start].date >= today) &&
-            (!month || days[start].date.slice(0, 7) === month)
-        )
-      : options;
-  }, [days, constraints, finder, month, today, upcoming]);
   const combined = !finder && strategy === "combined";
+  const earliest = finder && !upcoming ? undefined : today;
+  const available = useMemo(() => {
+    const options = generateCandidates(days, constraints, earliest);
+    return combined ? options.filter(({ leave }) => leave > 0) : options;
+  }, [days, constraints, earliest, combined]);
+  const months = useMemo(() => {
+    const values = new Set<string>();
+    for (const { start } of available) values.add(days[start].date.slice(0, 7));
+    return Array.from(values);
+  }, [available, days]);
+  const selectedMonth = months.includes(month) ? month : "";
+  const candidates = useMemo(
+    () =>
+      selectedMonth
+        ? available.filter(({ start }) => days[start].date.startsWith(selectedMonth))
+        : available,
+    [available, days, selectedMonth]
+  );
+  const monthFilter = (
+    <CustomSelect
+      layout="stacked"
+      variant="basic"
+      label={copy.startMonth}
+      value={selectedMonth}
+      disabled={!months.length}
+      options={[
+        { value: "", label: copy.allMonths },
+        ...months.map((value) => ({
+          value,
+          label: format.month(value + "-01") + " " + value.slice(0, 4),
+        })),
+      ]}
+      onChange={(value) => {
+        setMonth(value);
+        setLimit(pageSize);
+      }}
+    />
+  );
   const results = useMemo(
     () =>
       combined
@@ -575,20 +605,7 @@ export function VacationResults({
                 max={366}
                 onChange={setMinimum}
               />
-              <CustomSelect
-                layout="stacked"
-                variant="basic"
-                label={copy.month}
-                value={month}
-                options={[
-                  { value: "", label: copy.allMonths },
-                  ...Array.from({ length: 12 }, (_, index) => {
-                    const value = `${year}-${String(index + 1).padStart(2, "0")}`;
-                    return { value, label: format.month(`${value}-01`) };
-                  }),
-                ]}
-                onChange={setMonth}
-              />
+              {monthFilter}
               <CustomSelect
                 layout="stacked"
                 variant="basic"
@@ -606,17 +623,20 @@ export function VacationResults({
           </>
         ) : (
           <>
-            <CustomSelect
-              layout="stacked"
-              variant="basic"
-              label={copy.strategy}
-              value={strategy}
-              options={strategies.map((value) => ({ value, label: copy[value] }))}
-              onChange={(value) => {
-                setStrategy(value as Strategy);
-                setLimit(pageSize);
-              }}
-            />
+            <div className={styles.fields}>
+              <CustomSelect
+                layout="stacked"
+                variant="basic"
+                label={copy.strategy}
+                value={strategy}
+                options={strategies.map((value) => ({ value, label: copy[value] }))}
+                onChange={(value) => {
+                  setStrategy(value as Strategy);
+                  setLimit(pageSize);
+                }}
+              />
+              {monthFilter}
+            </div>
             <p className={styles.small}>
               {combined ? copy.combinedHint : copy.alternativeHint}
             </p>
@@ -624,7 +644,7 @@ export function VacationResults({
         )}
         {!results.length ? (
           <div className={styles.empty} role="status">
-            {copy.noVacations}
+            {earliest && range.end < earliest ? copy.pastRange : copy.noVacations}
           </div>
         ) : (
           <>
@@ -658,7 +678,7 @@ export function VacationResults({
                     days={days}
                     candidate={candidate}
                     timeline={!finder || timeline === "timeline"}
-                    today={finder ? today : undefined}
+                    today={today}
                     onSave={finder || !allowSave ? undefined : () => add([candidate])}
                     saved={saved.some(
                       (entry) => entry.start === range.start && entry.end === range.end

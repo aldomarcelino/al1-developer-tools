@@ -138,7 +138,9 @@ export type ToolIcon =
   | "scale"
   | "coverletter"
   | "subtitlestudio"
-  | "journal";
+  | "journal"
+  | "ocr"
+  | "unzip";
 
 export type Tool = {
   slug: string;

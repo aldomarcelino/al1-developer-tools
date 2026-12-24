@@ -41,7 +41,7 @@
   opacity: 0.78;
 }
 
-.input:is(:focus, :active) {
+.input:is(:hover, :focus, :active) {
   border: 0;
   outline: none;
   box-shadow: none;

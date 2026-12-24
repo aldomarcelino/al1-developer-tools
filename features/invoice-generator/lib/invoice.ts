@@ -4,7 +4,14 @@ export type DocumentKind = "invoice" | "receipt";
 export const itemLimit = 50;
 
 export type LineItem = { description: string; quantity: string; price: string };
-export type InvoiceDraft = {
+export const templates = ["modern", "classic", "minimal"] as const;
+export type Design = {
+  template?: (typeof templates)[number];
+  logo?: string;
+  signature?: string;
+  signer?: string;
+};
+export type InvoiceDraft = Design & {
   kind: DocumentKind;
   currency: Currency;
   number: string;
@@ -59,20 +66,44 @@ function percent(value: string, label: string) {
   return rate;
 }
 
+export function calculateItem(item: LineItem, currency: Currency, index: number) {
+  const row = "Item " + (index + 1);
+  const quantity = parseDecimal(item.quantity, 3, row + " quantity");
+  if (quantity === 0n) throw new Error(row + " quantity must be greater than zero.");
+  const price = parseDecimal(item.price, currencyDigits[currency], row + " price");
+  return { ...item, price, amount: (quantity * price + 500n) / 1000n };
+}
+
+export function validPrice(price: string, currency: Currency) {
+  try {
+    parseDecimal(price, currencyDigits[currency], "Price");
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function validQuantity(quantity: string) {
+  try {
+    return parseDecimal(quantity, 3, "Quantity") > 0n;
+  } catch {
+    return false;
+  }
+}
+export function validRate(value: string) {
+  try {
+    percent(value, "Rate");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function calculateInvoice(draft: InvoiceDraft) {
   if (!draft.items.length || draft.items.length > itemLimit)
     throw new Error("Add between 1 and " + itemLimit + " items.");
-  const items = draft.items.map((item, index) => {
-    const row = "Item " + (index + 1);
-    const quantity = parseDecimal(item.quantity, 3, row + " quantity");
-    if (quantity === 0n) throw new Error(row + " quantity must be greater than zero.");
-    const price = parseDecimal(
-      item.price,
-      currencyDigits[draft.currency],
-      row + " price"
-    );
-    return { ...item, price, amount: (quantity * price + 500n) / 1000n };
-  });
+  const items = draft.items.map((item, index) =>
+    calculateItem(item, draft.currency, index)
+  );
   const subtotal = items.reduce((sum, item) => sum + item.amount, 0n);
   const discountRate = percent(draft.discount, "Discount");
   const taxRate = percent(draft.tax, "Tax");

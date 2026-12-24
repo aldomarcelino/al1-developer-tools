@@ -116,13 +116,18 @@ export function vacationLength(candidate: Candidate) {
 
 export function generateCandidates(
   days: readonly PlanningDay[],
-  constraints: Constraints
+  constraints: Constraints,
+  earliestDate?: string
 ): Candidate[] {
   const candidates: Candidate[] = [];
+  // Keep indices relative to the full plan, even when today splits a run of days off.
+  const first = earliestDate ? days.findIndex((day) => day.date >= earliestDate) : 0;
+  if (first < 0) return [];
   for (const segment of segments(days, constraints)) {
-    for (let start = segment.start; start <= segment.end; start++) {
+    const firstStart = Math.max(first, segment.start);
+    for (let start = firstStart; start <= segment.end; start++) {
       if (
-        start > segment.start &&
+        start > firstStart &&
         days[start].kind !== "working" &&
         days[start - 1].kind !== "working"
       )

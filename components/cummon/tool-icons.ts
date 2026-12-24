@@ -116,6 +116,8 @@ import {
   Mail,
   Subtitles,
   BookHeart,
+  ScanText,
+  PackageOpen,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolIcon } from "@/config/tools";
@@ -240,4 +242,6 @@ export const toolIcons = {
   coverletter: Mail,
   subtitlestudio: Subtitles,
   journal: BookHeart,
+  ocr: ScanText,
+  unzip: PackageOpen,
 } satisfies Record<ToolIcon, LucideIcon>;

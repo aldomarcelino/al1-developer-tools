@@ -6,7 +6,7 @@ import { useToolFile } from "@/hooks/use-tool-file";
 
 import styles from "../styles.module.css";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ImageIcon, Upload, Images, FolderOpen } from "lucide-react";
 
 import { downloadBlob } from "@/lib/browser/download";
@@ -21,7 +21,13 @@ import { useImageBatch, type BatchItem } from "../hooks/use-image-batch";
 import { ImageBatchQueue } from "./image-batch-queue";
 import { createSampleImage } from "../lib/sample-image";
 import { createZip } from "@/lib/browser/zip";
-import { defaultFormatForFilename, type ExportSettings } from "../lib/batch";
+import {
+  defaultCompressedRename,
+  defaultFormatForFilename,
+  resolveCompressedNames,
+  type ExportSettings,
+  type RenameOptions,
+} from "../lib/batch";
 import type { ImageFormat } from "../lib/image-tools";
 import { ImageExportSettings } from "./image-export-settings";
 import { ImageComparison } from "./image-comparison";
@@ -40,6 +46,10 @@ export function ImageCompressorWorkspace() {
     height: "",
     lockAspectRatio: true,
   });
+  const [renameOptions, setRenameOptions] = useState<RenameOptions>(
+    defaultCompressedRename
+  );
+  const [nameOverrides, setNameOverrides] = useState<Record<string, string>>({});
   const [selectedId, setSelectedId] = useState<string>();
   const [formatOverrides, setFormatOverrides] = useState<Record<string, ImageFormat>>({});
   const [nonGifFormat, setNonGifFormat] = useState<ImageFormat>("image/webp");
@@ -64,11 +74,26 @@ export function ImageCompressorWorkspace() {
   const batch = useImageBatch(settings, getItemFormat);
   const { addFiles } = batch;
 
+  const resolvedNames = useMemo(
+    () =>
+      resolveCompressedNames(
+        batch.items.map((item) => ({
+          id: item.id,
+          originalName: item.file.name,
+          format: batch.results[item.id]?.format ?? getItemFormat(item),
+        })),
+        renameOptions,
+        nameOverrides
+      ),
+    [batch.items, batch.results, getItemFormat, renameOptions, nameOverrides]
+  );
+
   const activeItem =
     batch.items.find((item) => item.id === selectedId && batch.sources[item.id]) ??
     batch.items.find((item) => batch.sources[item.id]);
   const source = activeItem ? batch.sources[activeItem.id] : undefined;
   const result = activeItem ? batch.results[activeItem.id] : undefined;
+  const activeResolvedName = activeItem ? resolvedNames[activeItem.id] : undefined;
   const busy = activeItem
     ? batch.statuses[activeItem.id] === "processing" ||
       batch.statuses[activeItem.id] === "queued"
@@ -102,24 +127,53 @@ export function ImageCompressorWorkspace() {
       delete copy[id];
       return copy;
     });
+    setNameOverrides((prev) => {
+      const copy = { ...prev };
+      delete copy[id];
+      return copy;
+    });
     batch.remove(id);
   };
 
   const handleClear = () => {
     setFormatOverrides({});
+    setNameOverrides({});
+    setRenameOptions(defaultCompressedRename);
     setGifFormat("image/gif");
     setNonGifFormat("image/webp");
     batch.clear();
   };
 
+  const handleRenameOverride = (id: string, value: string | null) => {
+    setNameOverrides((prev) => {
+      const next = { ...prev };
+      if (value === null) delete next[id];
+      else next[id] = value;
+      return next;
+    });
+  };
+
+  const handleResetRename = () => {
+    setRenameOptions(defaultCompressedRename);
+    setNameOverrides({});
+  };
+
+  const hasReadyNameError = batch.items.some(
+    (item) => batch.results[item.id] && Boolean(resolvedNames[item.id]?.error)
+  );
+
   const downloadAll = async () => {
+    if (hasReadyNameError) {
+      showSnackbar(c.fixNamesError, "error");
+      return;
+    }
     setZipping(true);
     try {
-      const ready = Object.values(batch.results);
+      const readyEntries = Object.entries(batch.results);
       const files = [];
-      for (const output of ready)
+      for (const [id, output] of readyEntries)
         files.push({
-          name: output.name,
+          name: resolvedNames[id]?.name || output.name,
           bytes: new Uint8Array(await output.blob.arrayBuffer()),
         });
       const archive = createZip(files);
@@ -127,7 +181,10 @@ export function ImageCompressorWorkspace() {
         new Blob([archive], { type: "application/zip" }),
         "ramupod-images.zip"
       );
-      showSnackbar(c.downloadedZip.replace("{count}", String(ready.length)), "success");
+      showSnackbar(
+        c.downloadedZip.replace("{count}", String(readyEntries.length)),
+        "success"
+      );
     } catch (error) {
       showSnackbar(error instanceof Error ? error.message : c.zipError, "error");
     } finally {
@@ -180,6 +237,12 @@ export function ImageCompressorWorkspace() {
           selectedId={activeItem?.id}
           busy={batch.busy}
           zipping={zipping}
+          renameOptions={renameOptions}
+          resolvedNames={resolvedNames}
+          hasNameError={hasReadyNameError}
+          onRenameOptionsChange={setRenameOptions}
+          onRenameOverride={handleRenameOverride}
+          onResetRename={handleResetRename}
           onSelect={setSelectedId}
           onAdd={() => fileInputRef.current?.click()}
           onRemove={handleRemove}
@@ -252,6 +315,8 @@ export function ImageCompressorWorkspace() {
               onChange={handleSettingsChange}
               source={source}
               result={result}
+              outputName={activeResolvedName?.name}
+              nameError={activeResolvedName?.error}
               busy={busy}
               error={error}
             />

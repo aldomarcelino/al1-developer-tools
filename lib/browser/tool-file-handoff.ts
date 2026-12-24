@@ -33,6 +33,7 @@ export type FileRouteAction =
         | "heic-to-jpg"
         | "background-remover"
         | "image-resizer"
+        | "image-to-text"
         | "image-compressor"
         | "image-color-picker"
         | "screenshot-studio"
@@ -65,7 +66,8 @@ export type FileRouteAction =
         | "notes"
         | "qa-bug-report"
         | "salary-offer-comparator"
-        | "text-to-speech";
+        | "text-to-speech"
+        | "unzip";
       label: string;
       mode?: never;
     }

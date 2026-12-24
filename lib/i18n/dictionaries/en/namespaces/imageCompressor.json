@@ -21,7 +21,21 @@
     "selected": "Comparing",
     "totalSize": "Ready images total",
     "smaller": "{percent} smaller",
-    "larger": "{percent} larger"
+    "larger": "{percent} larger",
+    "renameTitle": "Rename output files",
+    "renameCustomBadge": "Custom",
+    "renameFind": "Find",
+    "renameReplace": "Replace with",
+    "renamePrefix": "Prefix",
+    "renameSuffix": "Suffix",
+    "renameNumbered": "Add sequence numbers",
+    "renameHint": "Instant rename without re-compressing. Extensions follow the chosen format.",
+    "renameReset": "Reset names",
+    "renameResetSingle": "Reset to automatic name",
+    "renameSingleTitle": "Rename output for {name}",
+    "renameInputAria": "Compressed filename for {name}",
+    "renameInvalid": "Enter a valid filename.",
+    "renameDuplicate": "This filename is already used."
   },
   "comparison": {
     "compareImages": "Compare images",
@@ -50,6 +64,7 @@
   "workspace": {
     "downloadedZip": "Downloaded {count} images as ZIP.",
     "zipError": "Could not create ZIP. Download images individually.",
+    "fixNamesError": "Fix invalid or duplicate output filenames before downloading.",
     "title": "Image Compressor & Converter",
     "dropLabel": "Add images to compress",
     "dropTitle": "Drop images here, paste from clipboard, or browse",

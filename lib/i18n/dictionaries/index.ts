@@ -91,6 +91,8 @@ const namespaceLoaders: {
       import("./en/namespaces/imageResizer.json", { with: { type: "json" } }),
     imageResizerEditor: () =>
       import("./en/namespaces/imageResizerEditor.json", { with: { type: "json" } }),
+    imageToText: () =>
+      import("./en/namespaces/imageToText.json", { with: { type: "json" } }),
     invoiceGenerator: () =>
       import("./en/namespaces/invoiceGenerator.json", { with: { type: "json" } }),
     ipInspector: () =>
@@ -293,6 +295,8 @@ const namespaceLoaders: {
       import("./id/namespaces/imageResizer.json", { with: { type: "json" } }),
     imageResizerEditor: () =>
       import("./id/namespaces/imageResizerEditor.json", { with: { type: "json" } }),
+    imageToText: () =>
+      import("./id/namespaces/imageToText.json", { with: { type: "json" } }),
     invoiceGenerator: () =>
       import("./id/namespaces/invoiceGenerator.json", { with: { type: "json" } }),
     ipInspector: () =>

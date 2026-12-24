@@ -1,68 +1,25 @@
 import { scanLayout } from "./scan-layout";
 import type { PDFPageProxy } from "pdfjs-dist";
 import type { Worker } from "tesseract.js";
+import { createOcrWorker, waitForOcr, type OcrLanguage } from "@/lib/ocr/tesseract-ocr";
 
-export type OcrLanguage = "ind" | "eng" | "ind+eng";
+export type { OcrLanguage };
 
-const assets = "/vendor/pdf-to-word-ocr-7.0.0";
 const maxPixels = 5_000_000;
 const maxSide = 3_200;
-
-async function waitForOcr<T>(job: Promise<T>, timeoutMs: number, signal?: AbortSignal) {
-  let timeout: ReturnType<typeof setTimeout> | undefined;
-  let abort: (() => void) | undefined;
-  try {
-    const interrupted = new Promise<never>((_, reject) => {
-      abort = () => reject(signal?.reason);
-      if (signal?.aborted) {
-        abort();
-        return;
-      }
-      signal?.addEventListener("abort", abort, { once: true });
-      timeout = setTimeout(() => reject(new Error("OCR timed out.")), timeoutMs);
-    });
-    return await Promise.race([job, interrupted]);
-  } finally {
-    clearTimeout(timeout);
-    if (abort) signal?.removeEventListener("abort", abort);
-  }
-}
 
 export async function startOcr(
   language: OcrLanguage,
   notify: (progress: number) => void,
   signal?: AbortSignal
 ): Promise<Worker> {
-  const { createWorker, OEM, PSM } = await import("tesseract.js");
-  signal?.throwIfAborted();
-  let rejectWorker: (reason: unknown) => void = () => {};
-  const workerError = new Promise<never>((_, reject) => {
-    rejectWorker = reject;
-  });
-  const worker = createWorker(language, OEM.LSTM_ONLY, {
-    workerBlobURL: false,
-    workerPath: `${assets}/worker.min.js`,
-    corePath: assets,
-    langPath: assets,
-    cachePath: "ramupod-pdf-word-ocr-7.0.0",
-    errorHandler: rejectWorker,
-    logger: ({ progress, status }) => {
+  return createOcrWorker(
+    language,
+    ({ progress, status }) => {
       if (status === "recognizing text") notify(progress);
     },
-  });
-
-  try {
-    const ready = await waitForOcr(Promise.race([worker, workerError]), 45_000, signal);
-    await waitForOcr(
-      ready.setParameters({ tessedit_pageseg_mode: PSM.AUTO }),
-      10_000,
-      signal
-    );
-    return ready;
-  } catch (error) {
-    void worker.then((ready) => ready.terminate()).catch(() => {});
-    throw error;
-  }
+    signal
+  );
 }
 
 export async function recognizePdfPage(

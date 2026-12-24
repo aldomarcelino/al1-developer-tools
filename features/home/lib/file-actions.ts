@@ -39,6 +39,11 @@ const compressImage = direct(
   ["Compress or convert image", "Kompres atau konversi gambar"],
   30 * mb
 );
+const extractImageText = direct(
+  { tool: "image-to-text" },
+  ["Extract text (OCR)", "Ekstrak teks (OCR)"],
+  25 * mb
+);
 const pickColors = direct(
   { tool: "image-color-picker" },
   ["Pick image colors", "Ambil warna dari gambar"],
@@ -110,6 +115,7 @@ const curlConverter = direct({ tool: "curl-to-code" }, [
 
 const photo = [
   compressImage,
+  extractImageText,
   direct({ tool: "image-resizer" }, [
     "Resize or crop image",
     "Potong atau ubah ukuran gambar",
@@ -412,7 +418,7 @@ const formats = {
       "Pakai audio di Video Studio",
     ]),
   ],
-  zip: [direct({ tool: "zip-tool" }, ["Open ZIP", "Buka ZIP"], archiveLimits.inputBytes)],
+  zip: [direct({ tool: "unzip" }, ["Open ZIP", "Buka ZIP"], archiveLimits.inputBytes)],
 } satisfies Record<string, readonly Suggestion[]>;
 
 type FileKind = keyof typeof formats;

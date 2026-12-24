@@ -157,10 +157,16 @@ export const toolSeo = {
     note: "Use Invoice for a bill and Kwitansi to document payment received. Add up to 50 items and set optional tax and discount percentages. Tax is calculated on the discounted subtotal. PDF export supports Indonesian, English, and common Latin accents. The form data stays in this browser tab, and PDF generation runs on your device.",
   },
   "zip-tool": {
-    title: "ZIP, Unzip & Bulk Renamer Online",
+    title: "Create ZIP & Bulk Renamer Online",
     description:
-      "Create, inspect, and extract ZIP archives in your browser. Preview batch filename changes and download renamed files in a ZIP.",
-    note: "Choose up to 1,000 files and 100 MiB of input. Preview changes to names with find and replace, prefix, suffix, and numbering. Extensions are kept. Open ZIP archives to inspect entries, download individual files, or extract supported entries to a new folder where supported by the browser. Extract up to 200 MiB per operation. Password-protected entries and symbolic links are listed without extraction. Files stay on your device.",
+      "Create ZIP archives in your browser and rename files in bulk with find/replace, prefix, suffix, numbering, and a live preview.",
+    note: "Choose up to 1,000 files and 100 MiB of input. Preview changes to names with find and replace, prefix, suffix, and numbering. Extensions are kept. Files stay on your device.",
+  },
+  unzip: {
+    title: "Unzip & Extract ZIP Online – Preview Archive Contents",
+    description:
+      "Open and extract ZIP archives locally in your browser. Preview images, text, and PDFs inside, rename entries inline, and download files without uploading.",
+    note: "Open one ZIP up to 100 MiB and 1,000 entries. Click any file to preview images, text, or PDFs before downloading. Double-click a filename (or press F2) to rename entries while preserving folders. Extract up to 200 MiB per operation. Password-protected entries and symbolic links are listed without extraction. Files stay on your device.",
   },
   "image-to-pdf": {
     title: "Image to PDF - Convert JPG & PNG to PDF",
@@ -179,6 +185,12 @@ export const toolSeo = {
     description:
       "Convert Microsoft Word DOCX and DOC documents to PDF format locally in your browser. Choose page size, orientation, and margins with instant preview.",
     note: "Upload one DOCX or DOC file up to 25 MB. Documents are parsed and rendered directly in your browser with formatting preserved, including headings, tables, bullet lists, and embedded images. Customize paper size (A4, Letter, Legal), orientation, and margins before instant PDF compilation. No files are uploaded to any server.",
+  },
+  "image-to-text": {
+    title: "Image to Text (OCR) – Extract Text from Images Online",
+    description:
+      "Extract editable text from JPG, PNG, and WebP images locally in your browser. Supports Indonesian and English OCR, cropping, rotation, and TXT or DOCX export.",
+    note: "Add up to 20 JPG, PNG, or WebP images (up to 25 MB and 40 megapixels each) by drag-and-drop, file picker, or Ctrl/Cmd+V paste. Crop, rotate, or apply optional grayscale, contrast, and noise reduction before running OCR in Indonesian, English, or both. All processing runs locally in your browser without uploading files. Accuracy depends on image sharpness, lighting, and font clarity; always proofread extracted text before sharing.",
   },
   "pdf-to-word": {
     title: "PDF to Word Converter with OCR – PDF to DOCX",

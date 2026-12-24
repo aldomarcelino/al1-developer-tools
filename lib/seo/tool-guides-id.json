@@ -355,13 +355,23 @@
   },
   "zip-tool": {
     "steps": [
-      "Buat ZIP baru atau buka arsip ZIP yang sudah ada.",
-      "Cek pratinjau nama file saat menambah awalan, akhiran, penggantian, atau nomor urut.",
-      "Unduh ZIP baru, satu file dari arsip, atau ekstrak ke folder jika browser mendukung."
+      "Tambahkan atau seret file yang ingin dimasukkan ke arsip ZIP.",
+      "Gunakan aturan ganti nama massal untuk menambah awalan, akhiran, penggantian, atau nomor urut.",
+      "Periksa pratinjau nama file lalu unduh arsip ZIP baru."
     ],
     "example": "Tambahkan foto kamera, beri awalan nama proyek, lalu pakai nomor urut.",
     "result": "ZIP baru memuat salinan dengan nama baru dan ekstensi aslinya.",
-    "note": "Periksa nama file sebelum mengunduh atau mengekstraknya. Ekstrak ke folder memerlukan dukungan browser."
+    "note": "Periksa nama file sebelum mengunduh ZIP. Semua file diproses lokal di browser tanpa diunggah."
+  },
+  "unzip": {
+    "steps": [
+      "Seret atau pilih arsip ZIP hingga 100 MiB untuk melihat isinya.",
+      "Klik file untuk melihat pratinjau gambar, teks, atau PDF di sisi kanan, atau klik dua kali nama file untuk mengubahnya.",
+      "Unduh file satu per satu atau ekstrak semua entri yang didukung ke folder."
+    ],
+    "example": "Buka ZIP proyek, lihat pratinjau tangkapan layar, lalu ubah nama file yang diperlukan sebelum mengunduh.",
+    "result": "File terekstrak secara lokal dengan nama pilihan dan struktur folder tetap utuh.",
+    "note": "Ekstrak ke folder memerlukan dukungan browser. Entri berpassword atau tautan simbolis ditampilkan tanpa diekstrak."
   },
   "csv-json-converter": {
     "steps": [
@@ -459,6 +469,16 @@
     "example": "Ubah surat DOCX singkat menjadi PDF A4.",
     "result": "PDF mengikuti tampilan dokumen di browser.",
     "note": "Tata letak kompleks, jenis huruf, dan format DOC lama dapat tampil berbeda dari Microsoft Word."
+  },
+  "image-to-text": {
+    "steps": [
+      "Tarik, pilih, atau tempel satu atau beberapa gambar JPG, PNG, atau WebP, lalu pilih bahasa Indonesia, Inggris, atau keduanya.",
+      "Jika perlu, putar gambar, pilih area tertentu, atau aktifkan peningkatan grayscale, kontras, dan pengurang noise.",
+      "Ekstrak teks, periksa dan edit langsung hasilnya, lalu salin atau unduh sebagai TXT atau DOCX."
+    ],
+    "example": "Tempel tangkapan layar struk belanja, pilih area rincian harga, lalu ekstrak menjadi teks yang bisa diedit.",
+    "result": "Teks yang dapat diedit dengan pemisah baris dan paragraf terjaga, dilengkapi skor akurasi serta ekspor TXT atau DOCX.",
+    "note": "Mendukung hingga 20 gambar JPG, PNG, atau WebP (maksimal 25 MB per file) secara lokal tanpa unggah. Hasil OCR bergantung pada ketajaman dan pencahayaan gambar; periksa kembali teks sebelum dibagikan."
   },
   "pdf-to-word": {
     "steps": [

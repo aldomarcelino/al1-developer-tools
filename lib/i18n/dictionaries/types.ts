@@ -43,6 +43,7 @@ import type imageCompressorNs from "./en/namespaces/imageCompressor.json";
 import type imagePdfNs from "./en/namespaces/imagePdf.json";
 import type imageResizerNs from "./en/namespaces/imageResizer.json";
 import type imageResizerEditorNs from "./en/namespaces/imageResizerEditor.json";
+import type imageToTextNs from "./en/namespaces/imageToText.json";
 import type invoiceGeneratorNs from "./en/namespaces/invoiceGenerator.json";
 import type ipInspectorNs from "./en/namespaces/ipInspector.json";
 import type jobApplicationTrackerNs from "./en/namespaces/jobApplicationTracker.json";
@@ -158,6 +159,7 @@ export interface NamespaceMap {
   imagePdf: typeof imagePdfNs;
   imageResizer: typeof imageResizerNs;
   imageResizerEditor: typeof imageResizerEditorNs;
+  imageToText: typeof imageToTextNs;
   invoiceGenerator: typeof invoiceGeneratorNs;
   ipInspector: typeof ipInspectorNs;
   jobApplicationTracker: typeof jobApplicationTrackerNs;

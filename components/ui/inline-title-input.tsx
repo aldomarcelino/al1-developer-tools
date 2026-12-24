@@ -30,6 +30,7 @@ export function InlineTitleInput({
     <input
       {...props}
       type={type}
+      data-field-variant="inline"
       autoComplete={autoComplete}
       spellCheck={spellCheck}
       className={[styles.input, styles[size], mono && styles.mono, className]

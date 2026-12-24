@@ -21,7 +21,21 @@
     "selected": "Dibandingkan",
     "totalSize": "Total gambar siap",
     "smaller": "{percent} lebih kecil",
-    "larger": "{percent} lebih besar"
+    "larger": "{percent} lebih besar",
+    "renameTitle": "Ganti nama file hasil",
+    "renameCustomBadge": "Kustom",
+    "renameFind": "Cari",
+    "renameReplace": "Ganti dengan",
+    "renamePrefix": "Awalan",
+    "renameSuffix": "Akhiran",
+    "renameNumbered": "Tambahkan nomor urut",
+    "renameHint": "Perubahan nama instan tanpa kompres ulang. Ekstensi mengikuti format hasil.",
+    "renameReset": "Reset nama",
+    "renameResetSingle": "Kembalikan ke nama otomatis",
+    "renameSingleTitle": "Ganti nama hasil untuk {name}",
+    "renameInputAria": "Nama file kompresi untuk {name}",
+    "renameInvalid": "Masukkan nama file yang valid.",
+    "renameDuplicate": "Nama file ini sudah dipakai."
   },
   "comparison": {
     "compareImages": "Bandingkan gambar",
@@ -50,6 +64,7 @@
   "workspace": {
     "downloadedZip": "{count} gambar berhasil diunduh sebagai ZIP.",
     "zipError": "Gagal membuat file ZIP. Coba unduh gambar satu per satu.",
+    "fixNamesError": "Perbaiki nama file hasil yang tidak valid atau ganda sebelum mengunduh.",
     "title": "Kompresor & Konverter Gambar",
     "dropLabel": "Tambah gambar untuk dikompres",
     "dropTitle": "Letakkan gambar di sini, tempel dari clipboard, atau pilih file",

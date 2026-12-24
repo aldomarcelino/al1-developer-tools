@@ -257,6 +257,12 @@ export const indonesianTools: Record<
       "Ubah foto HEIC dan HEIF ke JPG atau PNG, lalu unduh hasilnya sekaligus.",
     highlights: ["HEIC ke JPG", "HEIC ke PNG", "Unduh sekaligus"],
   },
+  "image-to-text": {
+    name: "Gambar ke Teks (OCR)",
+    description:
+      "Ekstrak teks yang bisa diedit dari gambar JPG, PNG, dan WebP langsung di browser dalam Bahasa Indonesia dan Inggris.",
+    highlights: ["JPG, PNG & WebP", "Indonesia & Inggris", "Ekspor TXT & DOCX"],
+  },
   "pdf-to-word": {
     name: "PDF ke Word",
     description:
@@ -448,10 +454,16 @@ export const indonesianTools: Record<
     highlights: ["HTML, CSS, JS", "Pratinjau langsung", "Konsol"],
   },
   "zip-tool": {
-    name: "ZIP dan Ganti Nama Massal",
+    name: "Buat ZIP & Ganti Nama Massal",
     description:
-      "Buat atau ekstrak ZIP, atau ganti nama banyak file sekaligus dengan pratinjau.",
-    highlights: ["Buat ZIP", "Ekstrak ZIP", "Ganti nama massal"],
+      "Buat arsip ZIP baru dan ganti nama banyak file sekaligus dengan pratinjau langsung di browser.",
+    highlights: ["Buat ZIP", "Ganti nama massal", "Ekspor lokal"],
+  },
+  unzip: {
+    name: "Unzip & Ekstrak ZIP",
+    description:
+      "Buka arsip ZIP, lihat pratinjau gambar, teks, atau PDF di dalamnya, ganti nama file, lalu ekstrak secara lokal.",
+    highlights: ["Ekstrak ZIP", "Pratinjau isi", "Ganti nama inline"],
   },
   "invoice-generator": {
     name: "Buat Invoice dan Kuitansi",

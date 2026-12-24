@@ -1,7 +1,7 @@
 "use client";
 
 import { useToolFile } from "@/hooks/use-tool-file";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   Check,
   Clock,
@@ -10,13 +10,17 @@ import {
   Copy,
   Download,
   Eye,
+  FileArchive,
   FileDown,
   FileText,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   RefreshCw,
   RotateCcw,
+  ScanText,
   SlidersHorizontal,
+  Table2,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -24,15 +28,19 @@ import { ToolHeader } from "@/components/cummon/tool-header";
 import { ActionButton } from "@/components/ui/action-button";
 import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { DropArea } from "@/components/ui/drop-area";
 import { ModalDialog } from "@/components/ui/modal-dialog";
+import { PdfPagePreview } from "@/components/ui/pdf-page-preview";
+import { RamuStatusStrip } from "@/components/ui/ramu-status-strip";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Snackbar } from "@/components/ui/snackbar";
-import { renderMarkdownToHtml } from "@/lib/markdown/render-html";
 import { useSnackbar } from "@/hooks/use-snackbar";
 import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
+import type { OcrLanguage } from "@/lib/ocr/tesseract-ocr";
+import { createMarkdownZipBlob, renderPdfMarkdownPreview } from "../lib/markdown-assets";
 import {
   type ConversionProgress,
   type PdfMarkdownResult,
@@ -46,6 +54,14 @@ import {
 } from "../lib/pdf-to-markdown";
 import styles from "../pdf-to-markdown.module.css";
 
+type ViewMode = "split" | "markdown" | "preview" | "compare";
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof DOMException
+    ? err.name === "AbortError"
+    : err instanceof Error && err.name === "AbortError";
+}
+
 export function PdfToMarkdownWorkspace() {
   const { t } = useI18n();
   const c = t.pdfToMarkdown;
@@ -58,7 +74,7 @@ export function PdfToMarkdownWorkspace() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [result, setResult] = useState<PdfMarkdownResult | null>(null);
   const [editableMarkdown, setEditableMarkdown] = useState<string>("");
-  const [viewMode, setViewMode] = useState<"split" | "markdown" | "preview">("split");
+  const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [copied, setCopied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [, startTransition] = useTransition();
@@ -70,9 +86,39 @@ export function PdfToMarkdownWorkspace() {
     current: 0,
     total: 0,
   });
+
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const pdfTaskDestroyRef = useRef<(() => void) | null>(null);
 
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
+
+  // Manage local object URLs for extracted images & charts and revoke cleanly.
+  const assetUrls = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!result?.assets?.length) return map;
+    for (const asset of result.assets) {
+      const blob = new Blob([asset.bytes.slice()], { type: asset.mime });
+      map.set(asset.filename, URL.createObjectURL(blob));
+    }
+    return map;
+  }, [result]);
+
+  useEffect(() => {
+    return () => {
+      for (const url of assetUrls.values()) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, [assetUrls]);
+
+  // Abort any in-flight conversion when unmounting.
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      pdfTaskDestroyRef.current?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -94,7 +140,25 @@ export function PdfToMarkdownWorkspace() {
     };
   }, [isFullscreen, settingsOpen]);
 
+  function handleCancel() {
+    abortRef.current?.abort();
+    pdfTaskDestroyRef.current?.();
+    pdfTaskDestroyRef.current = null;
+    setIsProcessing(false);
+    setProgress({
+      status: "idle",
+      message: "",
+      percent: 0,
+      current: 0,
+      total: 0,
+    });
+    showSnackbar(c.cancelledMsg, "info");
+  }
+
   function handleReset() {
+    abortRef.current?.abort();
+    pdfTaskDestroyRef.current?.();
+    pdfTaskDestroyRef.current = null;
     setFile(null);
     setArrayBuffer(null);
     setResult(null);
@@ -102,6 +166,7 @@ export function PdfToMarkdownWorkspace() {
     setError("");
     setSettingsOpen(false);
     setIsFullscreen(false);
+    setViewMode("split");
     setProgress({
       status: "idle",
       message: "",
@@ -114,23 +179,45 @@ export function PdfToMarkdownWorkspace() {
   }
 
   async function convertDocument(buffer: ArrayBuffer, opts: PdfToMarkdownOptions) {
+    abortRef.current?.abort();
+    pdfTaskDestroyRef.current?.();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsProcessing(true);
     setError("");
     setProgress({
       status: "parsing",
       message: c.loadingPdf,
-      percent: 10,
+      percent: 5,
       current: 0,
       total: 0,
     });
 
+    let task: { destroy: () => Promise<void> } | null = null;
     try {
       const pdfjs = await getPdfJs();
-      const pdfDoc = await pdfjs.getDocument({ data: buffer }).promise;
+      controller.signal.throwIfAborted();
 
-      const conversionResult = await extractMarkdownFromPdf(pdfDoc, opts, (p) => {
-        setProgress(p);
+      // Clone bytes so pdf.js worker transfer never detaches the stored buffer.
+      const loadingTask = pdfjs.getDocument({
+        data: new Uint8Array(buffer.slice(0)),
       });
+      task = loadingTask;
+      pdfTaskDestroyRef.current = () => void loadingTask.destroy().catch(() => {});
+
+      const pdfDoc = await loadingTask.promise;
+      controller.signal.throwIfAborted();
+
+      const conversionResult = await extractMarkdownFromPdf(pdfDoc, opts, {
+        signal: controller.signal,
+        opsEnum: pdfjs.OPS as unknown as Record<string, number>,
+        onProgress: (p) => {
+          if (!controller.signal.aborted) setProgress(p);
+        },
+      });
+
+      if (controller.signal.aborted) return;
 
       setResult(conversionResult);
       trackToolUsed("pdf-to-markdown");
@@ -141,7 +228,22 @@ export function PdfToMarkdownWorkspace() {
         .replace("{words}", conversionResult.totalWords.toLocaleString());
       showSnackbar(successNotice, "success");
     } catch (cause) {
-      const errorMsg = cause instanceof Error ? cause.message : c.convertError;
+      if (isAbortError(cause) || controller.signal.aborted) return;
+      const errName = cause instanceof Error ? cause.name : "";
+      const errMsgRaw = cause instanceof Error ? cause.message : "";
+      let errorMsg = c.convertError;
+      if (errName === "PasswordException" || /password|encrypt/i.test(errMsgRaw)) {
+        errorMsg = c.passwordError;
+      } else if (
+        errName === "InvalidPDFException" ||
+        /invalid pdf|format error|no pdf header/i.test(errMsgRaw)
+      ) {
+        errorMsg = c.corruptedError;
+      } else if (errMsgRaw) {
+        errorMsg = errMsgRaw;
+      }
+      setResult(null);
+      setEditableMarkdown("");
       setError(errorMsg);
       showSnackbar(errorMsg, "error");
       setProgress({
@@ -152,7 +254,14 @@ export function PdfToMarkdownWorkspace() {
         total: 0,
       });
     } finally {
-      setIsProcessing(false);
+      if (task) {
+        await task.destroy().catch(() => {});
+      }
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        pdfTaskDestroyRef.current = null;
+        setIsProcessing(false);
+      }
     }
   }
 
@@ -169,6 +278,8 @@ export function PdfToMarkdownWorkspace() {
 
     setError("");
     setFile(selectedFile);
+    setResult(null);
+    setEditableMarkdown("");
 
     try {
       const buffer = await selectedFile.arrayBuffer();
@@ -190,6 +301,22 @@ export function PdfToMarkdownWorkspace() {
     if (arrayBuffer && !isProcessing) {
       void convertDocument(arrayBuffer, updated);
     }
+  }
+
+  function handleOcrLanguageChange(value: string) {
+    const lang = value as OcrLanguage;
+    const updated = { ...options, ocrLanguage: lang };
+    setOptions(updated);
+    if (arrayBuffer && !isProcessing && options.enableOcr) {
+      void convertDocument(arrayBuffer, updated);
+    }
+  }
+
+  function handleRunOcr() {
+    if (!arrayBuffer || isProcessing) return;
+    const updated = { ...options, enableOcr: true };
+    setOptions(updated);
+    void convertDocument(arrayBuffer, updated);
   }
 
   function handleResetOptions() {
@@ -220,6 +347,20 @@ export function PdfToMarkdownWorkspace() {
     showSnackbar(c.downloadedFile.replace("{name}", filename), "success");
   }
 
+  function handleDownloadZip() {
+    if (!editableMarkdown || !file || !result?.assets.length) return;
+    const mdFilename = sanitizeMarkdownFilename(file.name);
+    const zipFilename = mdFilename.replace(/\.md$/i, ".zip");
+    const blob = createMarkdownZipBlob(mdFilename, editableMarkdown, result.assets);
+    downloadBlob(blob, zipFilename);
+    showSnackbar(
+      c.downloadZipDone
+        .replace("{name}", zipFilename)
+        .replace("{count}", String(result.assets.length)),
+      "success"
+    );
+  }
+
   function handleDownloadTxt() {
     if (!editableMarkdown || !file) return;
     const blob = new Blob([editableMarkdown], { type: "text/plain;charset=utf-8" });
@@ -229,9 +370,33 @@ export function PdfToMarkdownWorkspace() {
     showSnackbar(c.downloadedFile.replace("{name}", filename), "success");
   }
 
-  const renderedPreviewHtml = renderMarkdownToHtml(editableMarkdown);
+  const renderedPreviewHtml = useMemo(
+    () => renderPdfMarkdownPreview(editableMarkdown, assetUrls),
+    [editableMarkdown, assetUrls]
+  );
 
-  useToolFile("pdf-to-markdown", (file) => void handleFiles([file]));
+  const ocrLanguageOptions = useMemo(
+    () => [
+      { value: "ind+eng", label: c.ocrLangBoth },
+      { value: "ind", label: c.ocrLangId },
+      { value: "eng", label: c.ocrLangEn },
+    ],
+    [c.ocrLangBoth, c.ocrLangEn, c.ocrLangId]
+  );
+
+  const lowConfidencePages = useMemo(() => {
+    if (!result?.warnings.length) return [];
+    return result.warnings.filter((w) => w.kind === "lowConfidence");
+  }, [result]);
+
+  const ocrFailedPages = useMemo(() => {
+    if (!result?.warnings.length) return [];
+    return result.warnings.filter((w) => w.kind === "ocrFailed");
+  }, [result]);
+
+  const showScannedPrompt = Boolean(result?.hasScannedPages && !options.enableOcr);
+
+  useToolFile("pdf-to-markdown", (nextFile) => void handleFiles([nextFile]));
 
   return (
     <div className={`workspace-page page-width ${styles.scope}`}>
@@ -327,7 +492,6 @@ export function PdfToMarkdownWorkspace() {
                 variant="secondary"
                 size="sm"
                 onClick={handleReset}
-                disabled={isProcessing}
                 dangerHover
               >
                 <Trash2 size={14} />
@@ -337,18 +501,40 @@ export function PdfToMarkdownWorkspace() {
           </div>
 
           {isProcessing && (
-            <div className={styles.progressCard} role="status" aria-live="polite">
-              <div className={styles.progressInfo}>
-                <span>{progress.message || c.processing}</span>
-                <span className={styles.progressPercent}>{progress.percent}%</span>
+            <RamuStatusStrip
+              mood={progress.status === "ocr" ? "processing" : "scanning"}
+              message={progress.message || c.processing}
+              progress={{
+                label:
+                  progress.total > 0
+                    ? `${progress.current}/${progress.total} · ${progress.percent}%`
+                    : `${progress.percent}%`,
+                percent: progress.percent,
+                ariaLabel: progress.message || c.processing,
+                cancelLabel: c.cancelBtn,
+                onCancel: handleCancel,
+              }}
+            />
+          )}
+
+          {showScannedPrompt && !isProcessing && (
+            <Alert variant="warning" title={c.scannedTitle}>
+              <div className={styles.ocrPromptRow}>
+                <span>{c.scannedDesc}</span>
+                <div className={styles.ocrPromptControls}>
+                  <CustomSelect
+                    ariaLabel={c.ocrLangLabel}
+                    value={options.ocrLanguage ?? "ind+eng"}
+                    onChange={handleOcrLanguageChange}
+                    options={ocrLanguageOptions}
+                  />
+                  <ActionButton variant="primary" size="sm" onClick={handleRunOcr}>
+                    <ScanText size={14} />
+                    <span>{c.runOcrBtn}</span>
+                  </ActionButton>
+                </div>
               </div>
-              <div className={styles.progressBarTrack} aria-hidden="true">
-                <div
-                  className={styles.progressBarFill}
-                  style={{ width: `${progress.percent}%` }}
-                />
-              </div>
-            </div>
+            </Alert>
           )}
 
           {result && (
@@ -366,7 +552,7 @@ export function PdfToMarkdownWorkspace() {
                   mobileSize="xs"
                   ariaLabel={c.mdAria}
                   value={viewMode}
-                  onChange={(val) => setViewMode(val as "split" | "markdown" | "preview")}
+                  onChange={(val) => setViewMode(val as ViewMode)}
                   options={[
                     {
                       value: "split",
@@ -398,6 +584,16 @@ export function PdfToMarkdownWorkspace() {
                         </>
                       ),
                     },
+                    {
+                      value: "compare",
+                      title: c.compareTitle,
+                      label: (
+                        <>
+                          <FileText size={14} />
+                          <span>{c.compareLabel}</span>
+                        </>
+                      ),
+                    },
                   ]}
                 />
 
@@ -416,6 +612,17 @@ export function PdfToMarkdownWorkspace() {
                     <Download size={14} />
                     <span>{c.downloadMdBtn}</span>
                   </ActionButton>
+
+                  {result.assets.length > 0 && (
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleDownloadZip}
+                    >
+                      <FileArchive size={14} />
+                      <span>{c.downloadZipBtn}</span>
+                    </ActionButton>
+                  )}
 
                   <ActionButton variant="secondary" size="sm" onClick={handleDownloadTxt}>
                     <span>.txt</span>
@@ -438,9 +645,28 @@ export function PdfToMarkdownWorkspace() {
 
               <div
                 className={`${styles.viewerContainer} ${
-                  viewMode === "split" ? styles.viewerContainerSplit : ""
+                  viewMode === "split" || viewMode === "compare"
+                    ? styles.viewerContainerSplit
+                    : ""
                 }`}
               >
+                {viewMode === "compare" && arrayBuffer && (
+                  <div className={styles.pdfPreviewPane}>
+                    <PdfPagePreview
+                      pdf={arrayBuffer}
+                      className={styles.pdfCanvas}
+                      label={c.compareTitle}
+                      copy={{
+                        loadingPreview: c.pdfLoadingPreview,
+                        failedPreview: c.pdfFailedPreview,
+                        previous: c.pdfPrev,
+                        next: c.pdfNext,
+                        page: c.pdfPageLabel,
+                      }}
+                    />
+                  </div>
+                )}
+
                 {(viewMode === "split" || viewMode === "markdown") && (
                   <div className={styles.editorPane}>
                     <textarea
@@ -459,7 +685,9 @@ export function PdfToMarkdownWorkspace() {
                   </div>
                 )}
 
-                {(viewMode === "split" || viewMode === "preview") && (
+                {(viewMode === "split" ||
+                  viewMode === "preview" ||
+                  viewMode === "compare") && (
                   <div
                     className={styles.previewPane}
                     dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
@@ -482,6 +710,27 @@ export function PdfToMarkdownWorkspace() {
                   <span>{c.statChars}</span>
                   <strong>{result.totalCharacters.toLocaleString()}</strong>
                 </span>
+                {result.tablesCount > 0 && (
+                  <span className={styles.footerStat}>
+                    <Table2 size={13} aria-hidden="true" />
+                    <span>{c.statTables}</span>
+                    <strong>{result.tablesCount}</strong>
+                  </span>
+                )}
+                {result.assets.length > 0 && (
+                  <span className={styles.footerStat}>
+                    <ImageIcon size={13} aria-hidden="true" />
+                    <span>{c.statImages}</span>
+                    <strong>{result.assets.length}</strong>
+                  </span>
+                )}
+                {result.ocrPagesCount > 0 && (
+                  <span className={styles.footerStat}>
+                    <ScanText size={13} aria-hidden="true" />
+                    <span>{c.statOcrPages}</span>
+                    <strong>{result.ocrPagesCount}</strong>
+                  </span>
+                )}
                 <span className={styles.footerStat}>
                   <Clock size={13} aria-hidden="true" />
                   <span>{c.statReadTime}</span>
@@ -493,8 +742,10 @@ export function PdfToMarkdownWorkspace() {
             </div>
           )}
 
-          {/* Inline status/validation alerts placed below the two-column editor/preview */}
-          {(result?.hasScannedPages || (error && !isProcessing)) && (
+          {/* Inline status/validation alerts */}
+          {(lowConfidencePages.length > 0 ||
+            ocrFailedPages.length > 0 ||
+            (error && !isProcessing)) && (
             <div className={styles.alertsStack}>
               {error && !isProcessing && (
                 <Alert variant="error" onDismiss={() => setError("")}>
@@ -502,9 +753,27 @@ export function PdfToMarkdownWorkspace() {
                 </Alert>
               )}
 
-              {result?.hasScannedPages && (
-                <Alert variant="warning" title={c.scannedTitle}>
-                  {c.scannedDesc}
+              {lowConfidencePages.length > 0 && (
+                <Alert variant="warning">
+                  {c.ocrLowConfidenceWarn.replace(
+                    "{pages}",
+                    lowConfidencePages
+                      .map((w) =>
+                        w.confidence !== undefined
+                          ? `${w.pageNumber} (${w.confidence}%)`
+                          : String(w.pageNumber)
+                      )
+                      .join(", ")
+                  )}
+                </Alert>
+              )}
+
+              {ocrFailedPages.length > 0 && (
+                <Alert variant="error">
+                  {c.ocrFailedWarn.replace(
+                    "{pages}",
+                    ocrFailedPages.map((w) => w.pageNumber).join(", ")
+                  )}
                 </Alert>
               )}
             </div>
@@ -561,6 +830,33 @@ export function PdfToMarkdownWorkspace() {
 
           <label className={styles.optionToggle}>
             <Checkbox
+              checked={options.detectTables !== false}
+              onChange={() => handleToggleOption("detectTables")}
+              disabled={isProcessing}
+            />
+            <span>{c.optTables}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.removeHeadersFooters !== false}
+              onChange={() => handleToggleOption("removeHeadersFooters")}
+              disabled={isProcessing}
+            />
+            <span>{c.optHeadersFooters}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={options.extractImages !== false}
+              onChange={() => handleToggleOption("extractImages")}
+              disabled={isProcessing}
+            />
+            <span>{c.optImages}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
               checked={options.includePageDividers}
               onChange={() => handleToggleOption("includePageDividers")}
               disabled={isProcessing}
@@ -612,6 +908,26 @@ export function PdfToMarkdownWorkspace() {
             />
             <span>{c.optLineBreaks}</span>
           </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={Boolean(options.enableOcr)}
+              onChange={() => handleToggleOption("enableOcr")}
+              disabled={isProcessing}
+            />
+            <span>{c.optOcr}</span>
+          </label>
+        </div>
+
+        <div className={styles.modalSelectRow}>
+          <CustomSelect
+            label={c.ocrLangLabel}
+            layout="stacked"
+            value={options.ocrLanguage ?? "ind+eng"}
+            onChange={handleOcrLanguageChange}
+            options={ocrLanguageOptions}
+            disabled={isProcessing}
+          />
         </div>
       </ModalDialog>
 

@@ -2,12 +2,13 @@ import categoryData from "./tool-categories.json" with { type: "json" };
 import { availableTools, toolHasCategory, type ToolIcon } from "./tools.ts";
 
 const categoryPicks: Partial<Record<string, readonly string[]>> = {
-  image: ["image-compressor", "background-remover", "image-resizer"],
+  image: ["image-compressor", "background-remover", "image-resizer", "image-to-text"],
   documents: [
     "pdf-editor",
     "pdf-merge-split",
     "pdf-compressor",
     "pdf-to-word",
+    "image-to-text",
     "word-to-pdf",
     "image-to-pdf",
     "cv-builder",
@@ -25,10 +26,10 @@ const categoryPicks: Partial<Record<string, readonly string[]>> = {
   ],
   data: ["json-formatter", "sql-formatter", "json-yaml-converter"],
   developer: ["json-formatter", "regex-tester", "diff-viewer"],
-  text: ["text-cleaner", "markdown-editor", "character-counter"],
+  text: ["text-cleaner", "image-to-text", "markdown-editor", "character-counter"],
   design: ["svg-optimizer", "color-tools", "color-palette"],
   career: ["cv-builder", "ats-resume-checker", "cover-letter-builder"],
-  files: ["zip-tool", "hash-generator"],
+  files: ["zip-tool", "unzip", "hash-generator"],
   utilities: ["scientific-calculator", "unit-converter", "date-calculator"],
   business: ["invoice-generator", "real-cost-calculator", "barcode-generator"],
   social: ["content-planner", "caption-formatter", "utm-link-builder"],

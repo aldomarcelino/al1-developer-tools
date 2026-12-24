@@ -1,4 +1,21 @@
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import type { OcrLanguage, OcrWorkerSession } from "@/lib/ocr/tesseract-ocr";
+import {
+  computeDocumentBodyFontSize,
+  detectRepeatingFurniture,
+  buildPageMarkdown,
+} from "./layout-analyzer.ts";
+import {
+  extractPageGeometry,
+  renderVisualRegionPng,
+  type ExtractedAsset,
+  type PageClassification,
+  type ParsedPageGeometry,
+} from "./pdf-geometry.ts";
+import { mergeMultipageTableMarkdown } from "./table-extractor.ts";
+import type { PageOcrResult } from "./pdf-ocr-bridge.ts";
+
+export type { ExtractedAsset, PageClassification };
 
 export interface PdfToMarkdownOptions {
   includePageDividers: boolean;
@@ -8,6 +25,11 @@ export interface PdfToMarkdownOptions {
   detectLinks: boolean;
   detectCodeBlocks: boolean;
   preserveLineBreaks: boolean;
+  detectTables?: boolean;
+  removeHeadersFooters?: boolean;
+  extractImages?: boolean;
+  enableOcr?: boolean;
+  ocrLanguage?: OcrLanguage;
 }
 
 export const PDF_MD_LIMITS = {
@@ -21,15 +43,26 @@ export const PDF_MD_LIMITS = {
     detectLinks: true,
     detectCodeBlocks: true,
     preserveLineBreaks: false,
+    detectTables: true,
+    removeHeadersFooters: true,
+    extractImages: true,
+    enableOcr: false,
+    ocrLanguage: "ind+eng" as OcrLanguage,
   } satisfies PdfToMarkdownOptions,
 } as const;
 
 export interface ConversionProgress {
-  status: "idle" | "parsing" | "converting" | "done" | "error";
+  status: "idle" | "parsing" | "ocr" | "converting" | "done" | "error";
   message: string;
   percent: number;
   current: number;
   total: number;
+}
+
+export interface PageWarning {
+  pageNumber: number;
+  kind: "scanned" | "lowConfidence" | "ocrFailed";
+  confidence?: number;
 }
 
 export interface ExtractedPage {
@@ -38,6 +71,12 @@ export interface ExtractedPage {
   wordCount: number;
   characterCount: number;
   hasText: boolean;
+  classification: PageClassification;
+  ocrUsed: boolean;
+  ocrConfidence: number | null;
+  tablesCount: number;
+  htmlTablesCount: number;
+  imagesCount: number;
 }
 
 export interface PdfMarkdownResult {
@@ -48,22 +87,26 @@ export interface PdfMarkdownResult {
   readingTimeMinutes: number;
   pages: ExtractedPage[];
   hasScannedPages: boolean;
+  ocrPagesCount: number;
+  tablesCount: number;
+  htmlTablesCount: number;
+  assets: ExtractedAsset[];
+  warnings: PageWarning[];
 }
 
-export interface RawTextItem {
-  str: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  fontName: string;
-  fontSize: number;
-}
+export type OcrPageHook = (params: {
+  page: PDFPageProxy;
+  pageNumber: number;
+  language: OcrLanguage;
+  onProgress: (ratio: number) => void;
+  signal?: AbortSignal;
+}) => Promise<PageOcrResult>;
 
-export interface RawAnnotation {
-  subtype: string;
-  url?: string;
-  rect?: [number, number, number, number];
+export interface ExtractMarkdownHooks {
+  onProgress?: (progress: ConversionProgress) => void;
+  signal?: AbortSignal;
+  opsEnum?: Record<string, number>;
+  ocrPage?: OcrPageHook;
 }
 
 /**
@@ -118,29 +161,6 @@ export function sanitizeMarkdownFilename(originalName: string): string {
 }
 
 /**
- * Detects if a font is bold based on font name.
- */
-export function isFontBold(fontName: string): boolean {
-  return /bold|black|heavy|semibold|demibold/i.test(fontName);
-}
-
-/**
- * Detects if a font is italic based on font name.
- */
-export function isFontItalic(fontName: string): boolean {
-  return /italic|oblique|slanted/i.test(fontName);
-}
-
-/**
- * Detects if a font is monospaced (code).
- */
-export function isFontMonospace(fontName: string): boolean {
-  return /courier|consolas|monaco|menlo|inconsolata|monospace|fira-code|source-code/i.test(
-    fontName
-  );
-}
-
-/**
  * Dynamically loads pdfjs-dist on client side and configures the local worker.
  */
 export async function getPdfJs() {
@@ -155,389 +175,296 @@ export async function getPdfJs() {
   return pdfjs;
 }
 
-interface RawLine {
-  y: number;
-  items: RawTextItem[];
-  avgFontSize: number;
-  isMonospace: boolean;
-}
-
 /**
- * Reconstructs raw text items of a single page into structured Markdown.
- */
-export function convertPdfPageToMarkdown(
-  items: RawTextItem[],
-  annotations: RawAnnotation[] = [],
-  options: PdfToMarkdownOptions = PDF_MD_LIMITS.defaultOptions
-): string {
-  if (!items.length) return "";
-
-  // Sort items by Y descending (PDF origin bottom-left), then X ascending
-  const sortedItems = items.toSorted((a, b) => {
-    const yDiff = b.y - a.y;
-    if (Math.abs(yDiff) > 3.5) return yDiff;
-    return a.x - b.x;
-  });
-
-  // Group items into visual lines
-  const lines: RawLine[] = [];
-  let currentLine: RawTextItem[] = [];
-  let currentY = sortedItems[0].y;
-
-  for (const item of sortedItems) {
-    if (!currentLine.length) {
-      currentLine.push(item);
-      currentY = item.y;
-    } else if (Math.abs(item.y - currentY) <= 3.5) {
-      currentLine.push(item);
-    } else {
-      currentLine.sort((a, b) => a.x - b.x);
-      const totalSize = currentLine.reduce((sum, it) => sum + it.fontSize, 0);
-      const isMono = currentLine.every((it) => isFontMonospace(it.fontName));
-      lines.push({
-        y: currentY,
-        items: currentLine,
-        avgFontSize: totalSize / currentLine.length,
-        isMonospace: isMono,
-      });
-      currentLine = [item];
-      currentY = item.y;
-    }
-  }
-
-  if (currentLine.length) {
-    currentLine.sort((a, b) => a.x - b.x);
-    const totalSize = currentLine.reduce((sum, it) => sum + it.fontSize, 0);
-    const isMono = currentLine.every((it) => isFontMonospace(it.fontName));
-    lines.push({
-      y: currentY,
-      items: currentLine,
-      avgFontSize: totalSize / currentLine.length,
-      isMonospace: isMono,
-    });
-  }
-
-  // Calculate median body font size
-  const allFontSizes = lines.map((l) => l.avgFontSize).sort((a, b) => a - b);
-  const medianFontSize = allFontSizes[Math.floor(allFontSizes.length / 2)] || 11;
-
-  // Filter valid link annotations
-  const linkAnnotations = (annotations || []).filter(
-    (ann) => ann.subtype === "Link" && ann.url && ann.rect
-  );
-
-  function findAnnotationUrl(item: RawTextItem): string | undefined {
-    if (!options.detectLinks) return undefined;
-    for (const ann of linkAnnotations) {
-      if (!ann.rect || !ann.url) continue;
-      const [x1, y1, x2, y2] = ann.rect;
-      const minX = Math.min(x1, x2);
-      const maxX = Math.max(x1, x2);
-      const minY = Math.min(y1, y2);
-      const maxY = Math.max(y1, y2);
-      const centerX = item.x + item.width / 2;
-      const centerY = item.y;
-      if (
-        centerX >= minX - 2 &&
-        centerX <= maxX + 2 &&
-        centerY >= minY - 3 &&
-        centerY <= maxY + 3
-      ) {
-        return ann.url;
-      }
-    }
-    return undefined;
-  }
-
-  // Format each line into formatted markdown string
-  interface ProcessedLine {
-    markdown: string;
-    rawText: string;
-    avgFontSize: number;
-    isHeading: boolean;
-    headingLevel?: 1 | 2 | 3;
-    isListItem: boolean;
-    isMonospace: boolean;
-    y: number;
-  }
-
-  const processedLines: ProcessedLine[] = [];
-
-  for (const line of lines) {
-    let lineMd = "";
-    let lineRaw = "";
-
-    for (let i = 0; i < line.items.length; i++) {
-      const item = line.items[i];
-      const prevItem = i > 0 ? line.items[i - 1] : null;
-
-      let str = item.str;
-      // Add space if separated horizontally
-      if (
-        prevItem &&
-        item.x > prevItem.x + prevItem.width + 1.5 &&
-        !str.startsWith(" ") &&
-        !lineRaw.endsWith(" ")
-      ) {
-        str = " " + str;
-      }
-
-      lineRaw += str;
-
-      const trimmed = str.trim();
-      if (!trimmed) {
-        lineMd += str;
-        continue;
-      }
-
-      const bold = isFontBold(item.fontName);
-      const italic = isFontItalic(item.fontName);
-      const mono = isFontMonospace(item.fontName);
-      const linkUrl = findAnnotationUrl(item);
-
-      let formatted = trimmed;
-      if (mono && options.detectCodeBlocks) {
-        formatted = `\`${formatted}\``;
-      }
-      if (bold && italic) {
-        formatted = `***${formatted}***`;
-      } else if (bold) {
-        formatted = `**${formatted}**`;
-      } else if (italic) {
-        formatted = `*${formatted}*`;
-      }
-
-      if (linkUrl) {
-        formatted = `[${formatted}](${linkUrl})`;
-      }
-
-      // Preserve leading and trailing spaces from original chunk
-      const leadingSpace = str.startsWith(" ") ? " " : "";
-      const trailingSpace = str.endsWith(" ") ? " " : "";
-      lineMd += `${leadingSpace}${formatted}${trailingSpace}`;
-    }
-
-    const trimmedRaw = lineRaw.trim();
-    if (!trimmedRaw) continue;
-
-    // Detect heading
-    let isHeading = false;
-    let headingLevel: 1 | 2 | 3 | undefined;
-
-    if (options.headingDetection && trimmedRaw.length < 160) {
-      if (line.avgFontSize >= 20 || line.avgFontSize >= medianFontSize * 1.7) {
-        isHeading = true;
-        headingLevel = 1;
-      } else if (line.avgFontSize >= 15 || line.avgFontSize >= medianFontSize * 1.4) {
-        isHeading = true;
-        headingLevel = 2;
-      } else if (line.avgFontSize >= 13 && line.avgFontSize >= medianFontSize * 1.22) {
-        isHeading = true;
-        headingLevel = 3;
-      }
-    }
-
-    // Detect list items
-    let isListItem = false;
-    let formattedMd = lineMd.trim();
-
-    if (options.detectLists && !isHeading) {
-      // Bullet list checks (e.g. •, -, *, etc.)
-      const bulletMatch = trimmedRaw.match(
-        /^([•\u2022\u25cf\u25cb\u25aa\u25ab\u2013\u2014\-*])\s*(.*)/
-      );
-      if (bulletMatch) {
-        isListItem = true;
-        // Clean out bullet symbol and replace with Markdown dash
-        const cleanContent = formattedMd.replace(
-          /^(\*\*|\*|`)*([•\u2022\u25cf\u25cb\u25aa\u25ab\u2013\u2014\-*])(\*\*|\*|`)*\s*/,
-          ""
-        );
-        formattedMd = `- ${cleanContent}`;
-      } else {
-        // Numbered list checks (e.g. 1., 1), etc.)
-        const numberedMatch = trimmedRaw.match(/^(\d+)[\.\)]\s*(.*)/);
-        if (numberedMatch) {
-          isListItem = true;
-          const num = numberedMatch[1];
-          const cleanContent = formattedMd.replace(
-            /^(\*\*|\*|`)*(\d+)[\.\)](\*\*|\*|`)*\s*/,
-            ""
-          );
-          formattedMd = `${num}. ${cleanContent}`;
-        }
-      }
-    }
-
-    if (isHeading && headingLevel) {
-      const hashes = "#".repeat(headingLevel);
-      // Remove any duplicate bold formatting inside heading line
-      const cleanHeading = formattedMd.replace(/^\*\*(.*)\*\*$/, "$1");
-      formattedMd = `${hashes} ${cleanHeading}`;
-    }
-
-    processedLines.push({
-      markdown: formattedMd,
-      rawText: trimmedRaw,
-      avgFontSize: line.avgFontSize,
-      isHeading,
-      headingLevel,
-      isListItem,
-      isMonospace: line.isMonospace,
-      y: line.y,
-    });
-  }
-
-  if (!processedLines.length) return "";
-
-  // Group lines into paragraphs and code blocks
-  const outputBlocks: string[] = [];
-  let currentParagraph: string[] = [];
-  let inCodeBlock = false;
-  let codeBlockLines: string[] = [];
-
-  function flushParagraph() {
-    if (!currentParagraph.length) return;
-    if (options.preserveLineBreaks) {
-      outputBlocks.push(currentParagraph.join("  \n"));
-    } else {
-      outputBlocks.push(currentParagraph.join(" "));
-    }
-    currentParagraph = [];
-  }
-
-  function flushCodeBlock() {
-    if (!codeBlockLines.length) return;
-    outputBlocks.push("```\n" + codeBlockLines.join("\n") + "\n```");
-    codeBlockLines = [];
-    inCodeBlock = false;
-  }
-
-  for (let idx = 0; idx < processedLines.length; idx++) {
-    const cur = processedLines[idx];
-    const prev = idx > 0 ? processedLines[idx - 1] : null;
-
-    // Check if consecutive monospace lines form a fenced code block
-    if (
-      options.detectCodeBlocks &&
-      cur.isMonospace &&
-      !cur.isHeading &&
-      !cur.isListItem
-    ) {
-      flushParagraph();
-      inCodeBlock = true;
-      codeBlockLines.push(cur.rawText);
-      continue;
-    } else if (inCodeBlock) {
-      flushCodeBlock();
-    }
-
-    // Headings and list items start their own blocks
-    if (cur.isHeading) {
-      flushParagraph();
-      outputBlocks.push(cur.markdown);
-      continue;
-    }
-
-    if (cur.isListItem) {
-      flushParagraph();
-      outputBlocks.push(cur.markdown);
-      continue;
-    }
-
-    // Regular text flow
-    if (prev) {
-      const yGap = Math.abs(prev.y - cur.y);
-      const isLargeGap = yGap > prev.avgFontSize * 1.85;
-
-      if (prev.isHeading || prev.isListItem || isLargeGap) {
-        flushParagraph();
-      }
-    }
-
-    currentParagraph.push(cur.markdown);
-  }
-
-  flushParagraph();
-  flushCodeBlock();
-
-  return outputBlocks.join("\n\n");
-}
-
-/**
- * Extracts and converts all pages of a loaded PDF document to Markdown.
+ * Hybrid PDF → Markdown extraction pipeline:
+ * 1) Per-page geometry extraction (text + resolved fonts + vector rules + visual regions + annotations)
+ * 2) Document-wide analysis (running headers/footers + median body font size)
+ * 3) Selective OCR for scanned / image-only pages (lazy-loaded worker reused across pages)
+ * 4) Table detection (bordered + merged-cell HTML fallback + borderless) & multi-column reading order
+ * 5) Multi-page table continuation merging + embedded asset/caption pairing
  */
 export async function extractMarkdownFromPdf(
   pdfDoc: PDFDocumentProxy,
   options: PdfToMarkdownOptions,
-  onProgress?: (progress: ConversionProgress) => void
+  onProgressOrHooks?: ((progress: ConversionProgress) => void) | ExtractMarkdownHooks
 ): Promise<PdfMarkdownResult> {
+  const hooks: ExtractMarkdownHooks =
+    typeof onProgressOrHooks === "function"
+      ? { onProgress: onProgressOrHooks }
+      : (onProgressOrHooks ?? {});
+  const { onProgress, signal } = hooks;
   const totalPages = pdfDoc.numPages;
-  const pages: ExtractedPage[] = [];
-  let totalWords = 0;
-  let totalCharacters = 0;
-  let hasScannedPages = false;
 
+  // Resolve PDF.js OPS constants without forcing top-level import on Node/browser bundles.
+  let opsEnum = hooks.opsEnum;
+  if (!opsEnum) {
+    const pdfjs = await getPdfJs();
+    opsEnum = pdfjs.OPS as unknown as Record<string, number>;
+  }
+
+  // Pass 1: Extract geometry & classify each page.
+  const geometries: ParsedPageGeometry[] = [];
   for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-    const percent = Math.round((pageNum / totalPages) * 90);
+    signal?.throwIfAborted();
     onProgress?.({
-      status: "converting",
-      message: `Converting page ${pageNum} of ${totalPages}...`,
-      percent,
+      status: "parsing",
+      message: `Analyzing page ${pageNum} of ${totalPages}...`,
+      percent: Math.round((pageNum / totalPages) * 35),
       current: pageNum,
       total: totalPages,
     });
-
     const page = await pdfDoc.getPage(pageNum);
-    const textContent = await page.getTextContent();
-    const rawAnnotations = (await page.getAnnotations()) as unknown as RawAnnotation[];
+    const geom = await extractPageGeometry(page, opsEnum);
+    geometries.push(geom);
+    // Keep pages light during analysis pass.
+    if (typeof page.cleanup === "function") page.cleanup();
+  }
 
-    const items: RawTextItem[] = [];
-    for (const item of textContent.items) {
-      if (!("str" in item)) continue;
-      const transform = item.transform;
-      const x = transform[4] || 0;
-      const y = transform[5] || 0;
-      const fontSize =
-        Math.sqrt((transform[0] || 0) ** 2 + (transform[1] || 0) ** 2) ||
-        item.height ||
-        11;
-      items.push({
-        str: item.str,
-        x,
-        y,
-        width: item.width || 0,
-        height: item.height || 0,
-        fontName: item.fontName || "",
-        fontSize,
+  // Pass 2: Document-wide font & repeating header/footer detection.
+  const bodyFontSize = computeDocumentBodyFontSize(geometries);
+  const repeatedFurniture =
+    options.removeHeadersFooters !== false
+      ? detectRepeatingFurniture(geometries)
+      : new Set<string>();
+  const multiPage = totalPages >= 2;
+
+  // Lazy OCR session (created only if at least one scanned page needs OCR).
+  let ocrSession: OcrWorkerSession | null = null;
+  let ocrBridgeFn: typeof import("./pdf-ocr-bridge").ocrPdfPageBrowser | null = null;
+  const enableOcr = Boolean(options.enableOcr);
+  const ocrLanguage: OcrLanguage = options.ocrLanguage ?? "ind+eng";
+
+  const pages: ExtractedPage[] = [];
+  const rawPageMarkdowns: string[] = [];
+  const assets: ExtractedAsset[] = [];
+  const warnings: PageWarning[] = [];
+  let hasScannedPages = false;
+  let ocrPagesCount = 0;
+  let totalTables = 0;
+  let totalHtmlTables = 0;
+
+  try {
+    for (let i = 0; i < geometries.length; i++) {
+      signal?.throwIfAborted();
+      const geom = geometries[i];
+      const pageNum = geom.pageNumber;
+      const basePercent = 35 + Math.round((i / totalPages) * 60);
+
+      let pageMarkdown = "";
+      let ocrUsed = false;
+      let ocrConfidence: number | null = null;
+      let tablesCount = 0;
+      let htmlTablesCount = 0;
+      let imagesCount = 0;
+
+      const needsOcr =
+        geom.classification === "scanned" ||
+        (geom.classification === "mixed" && geom.items.length < 10);
+
+      if (needsOcr) {
+        hasScannedPages = true;
+      }
+
+      if (needsOcr && (enableOcr || hooks.ocrPage)) {
+        onProgress?.({
+          status: "ocr",
+          message: `Running OCR on page ${pageNum} of ${totalPages}...`,
+          percent: basePercent,
+          current: pageNum,
+          total: totalPages,
+        });
+        const page = await pdfDoc.getPage(pageNum);
+        try {
+          let ocrRes: PageOcrResult;
+          if (hooks.ocrPage) {
+            ocrRes = await hooks.ocrPage({
+              page,
+              pageNumber: pageNum,
+              language: ocrLanguage,
+              signal,
+              onProgress: (ratio) =>
+                onProgress?.({
+                  status: "ocr",
+                  message: `Running OCR on page ${pageNum} of ${totalPages}...`,
+                  percent: Math.min(
+                    95,
+                    basePercent + Math.round((ratio * 55) / totalPages)
+                  ),
+                  current: pageNum,
+                  total: totalPages,
+                }),
+            });
+          } else {
+            if (!ocrSession || !ocrBridgeFn) {
+              const [{ OcrWorkerSession: Session }, bridge] = await Promise.all([
+                import("@/lib/ocr/tesseract-ocr"),
+                import("./pdf-ocr-bridge"),
+              ]);
+              ocrSession = new Session();
+              ocrBridgeFn = bridge.ocrPdfPageBrowser;
+            }
+            ocrRes = await ocrBridgeFn(
+              page,
+              ocrSession,
+              ocrLanguage,
+              (ratio) =>
+                onProgress?.({
+                  status: "ocr",
+                  message: `Running OCR on page ${pageNum} of ${totalPages}...`,
+                  percent: Math.min(
+                    95,
+                    basePercent + Math.round((ratio * 55) / totalPages)
+                  ),
+                  current: pageNum,
+                  total: totalPages,
+                }),
+              signal
+            );
+          }
+          pageMarkdown = ocrRes.text;
+          ocrUsed = true;
+          ocrConfidence = ocrRes.confidence;
+          if (pageMarkdown.trim()) ocrPagesCount++;
+          if (ocrRes.lowConfidence) {
+            warnings.push({
+              pageNumber: pageNum,
+              kind: "lowConfidence",
+              confidence: ocrRes.confidence ?? undefined,
+            });
+          }
+        } catch (err) {
+          signal?.throwIfAborted();
+          warnings.push({ pageNumber: pageNum, kind: "ocrFailed" });
+          pageMarkdown = "";
+          void err;
+        } finally {
+          if (typeof page.cleanup === "function") page.cleanup();
+        }
+      } else {
+        onProgress?.({
+          status: "converting",
+          message: `Converting page ${pageNum} of ${totalPages}...`,
+          percent: basePercent,
+          current: pageNum,
+          total: totalPages,
+        });
+
+        // Build asset filenames & optionally render extracted images/charts in browser.
+        const assetPathByVisualId = new Map<string, string>();
+        const significantVisuals = geom.visuals.filter(
+          (v) =>
+            !(
+              v.kind === "image" &&
+              v.coverageRatio >= 0.65 &&
+              geom.classification === "scanned"
+            ) &&
+            v.width >= 40 &&
+            v.height >= 30
+        );
+
+        let pdfPageForAssets: PDFPageProxy | null = null;
+        if (
+          options.extractImages !== false &&
+          significantVisuals.length > 0 &&
+          typeof document !== "undefined"
+        ) {
+          pdfPageForAssets = await pdfDoc.getPage(pageNum);
+        }
+
+        try {
+          for (let vi = 0; vi < significantVisuals.length; vi++) {
+            const vis = significantVisuals[vi];
+            const filename = `assets/page-${pageNum}-${vis.kind}-${vi + 1}.png`;
+            assetPathByVisualId.set(vis.id, filename);
+            if (pdfPageForAssets) {
+              const rendered = await renderVisualRegionPng(pdfPageForAssets, vis);
+              if (rendered) {
+                assets.push({
+                  id: vis.id,
+                  pageNumber: pageNum,
+                  filename,
+                  alt:
+                    vis.kind === "chart"
+                      ? `Chart on page ${pageNum}`
+                      : `Image on page ${pageNum}`,
+                  mime: "image/png",
+                  bytes: rendered.bytes,
+                  width: rendered.width,
+                  height: rendered.height,
+                  topY: vis.top,
+                });
+              }
+            }
+          }
+        } finally {
+          if (pdfPageForAssets && typeof pdfPageForAssets.cleanup === "function") {
+            pdfPageForAssets.cleanup();
+          }
+        }
+
+        const built = buildPageMarkdown(
+          geom,
+          bodyFontSize,
+          repeatedFurniture,
+          multiPage,
+          options,
+          assetPathByVisualId
+        );
+        pageMarkdown = built.markdown;
+        tablesCount = built.tablesCount;
+        htmlTablesCount = built.htmlTablesCount;
+        imagesCount = built.imagesCount;
+
+        if (needsOcr && !enableOcr) {
+          warnings.push({ pageNumber: pageNum, kind: "scanned" });
+        }
+      }
+
+      totalTables += tablesCount;
+      totalHtmlTables += htmlTablesCount;
+
+      rawPageMarkdowns.push(pageMarkdown);
+
+      const words = pageMarkdown
+        .trim()
+        .split(/\s+/)
+        .filter((w) => w.length > 0).length;
+
+      pages.push({
+        pageNumber: pageNum,
+        markdown: pageMarkdown,
+        wordCount: words,
+        characterCount: pageMarkdown.length,
+        hasText: words > 0,
+        classification: geom.classification,
+        ocrUsed,
+        ocrConfidence,
+        tablesCount,
+        htmlTablesCount,
+        imagesCount,
       });
     }
+  } finally {
+    await ocrSession?.dispose().catch(() => {});
+  }
 
-    const pageMarkdown = convertPdfPageToMarkdown(items, rawAnnotations, options);
+  // Merge multi-page table continuations cleanly when enabled.
+  const mergedPages =
+    options.detectTables !== false
+      ? mergeMultipageTableMarkdown(rawPageMarkdowns)
+      : rawPageMarkdowns;
 
-    const words = pageMarkdown
+  // Update per-page markdown after table merging.
+  for (let i = 0; i < pages.length; i++) {
+    pages[i].markdown = mergedPages[i];
+    pages[i].wordCount = mergedPages[i]
       .trim()
       .split(/\s+/)
       .filter((w) => w.length > 0).length;
-    const chars = pageMarkdown.length;
-
-    if (items.length === 0 || words === 0) {
-      hasScannedPages = true;
-    }
-
-    totalWords += words;
-    totalCharacters += chars;
-
-    pages.push({
-      pageNumber: pageNum,
-      markdown: pageMarkdown,
-      wordCount: words,
-      characterCount: chars,
-      hasText: words > 0,
-    });
+    pages[i].characterCount = mergedPages[i].length;
+    pages[i].hasText = pages[i].wordCount > 0;
   }
 
-  // Combine pages
   const pageSegments: string[] = [];
   for (const p of pages) {
     if (!p.markdown.trim()) continue;
@@ -551,7 +478,8 @@ export async function extractMarkdownFromPdf(
 
   const divider = options.includePageDividers ? "\n\n---\n\n" : "\n\n";
   const fullMarkdown = pageSegments.join(divider);
-
+  const totalWords = pages.reduce((s, p) => s + p.wordCount, 0);
+  const totalCharacters = fullMarkdown.length;
   const readingTimeMinutes = Math.max(1, Math.round(totalWords / 200));
 
   onProgress?.({
@@ -570,5 +498,10 @@ export async function extractMarkdownFromPdf(
     readingTimeMinutes,
     pages,
     hasScannedPages,
+    ocrPagesCount,
+    tablesCount: totalTables,
+    htmlTablesCount: totalHtmlTables,
+    assets,
+    warnings,
   };
 }

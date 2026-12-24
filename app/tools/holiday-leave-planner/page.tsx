@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ToolStructuredData } from "@/components/cummon/structured-data";
 import { ToolContext } from "@/components/cummon/tool-context";
 import { HolidayLeaveWorkspace } from "@/features/holiday-leave-planner/components/workspace";
@@ -10,7 +11,9 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["holidayLeavePlanner"]}>
       <ToolStructuredData slug="holiday-leave-planner" />
-      <HolidayLeaveWorkspace />
+      <Suspense>
+        <HolidayLeaveWorkspace />
+      </Suspense>
       <ToolContext slug="holiday-leave-planner" />
     </I18nNamespaces>
   );

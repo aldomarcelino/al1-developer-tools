@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { Temporal } from "@js-temporal/polyfill";
 import { CalendarRange, Settings2 } from "lucide-react";
 import { ToolHeader } from "@/components/cummon/tool-header";
@@ -47,7 +48,14 @@ import {
 import styles from "../styles.module.css";
 
 const modes = ["calendar", "optimizer", "weekends", "comparison"] as const;
-const subscribe = () => () => {};
+function subscribeToday(refresh: () => void) {
+  const timer = window.setInterval(refresh, 60_000);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", refresh);
+  };
+}
 const serverToday = () => "";
 const localToday = () => Temporal.Now.plainDateISO().toString();
 const initialPlanner: SavedPlanner = { preferences: DEFAULT_PREFERENCES, plans: {} };
@@ -60,12 +68,13 @@ const restore = async () => {
 };
 export function HolidayLeaveWorkspace() {
   const { copy, format } = usePlannerCopy();
-  const today = useSyncExternalStore(subscribe, localToday, serverToday);
+  const today = useSyncExternalStore(subscribeToday, localToday, serverToday);
   const stored = useHolidayRequest(today ? restore : null);
   const [edits, setEdits] = useState<SavedPlanner>();
   const [storageError, setStorageError] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const [mode, setMode] = useState<(typeof modes)[number]>("calendar");
+  const tab = useSearchParams().get("tab");
+  const mode = modes.find((value) => value === tab) ?? "calendar";
   const [chosenYear, setYear] = useState<number>();
   const [additional, setAdditional] = useState<HolidayLocation[]>([]);
   const saved = edits ?? stored.data ?? initialPlanner;
@@ -167,7 +176,10 @@ export function HolidayLeaveWorkspace() {
                 size="lg"
                 options={modes.map((value) => ({ value, label: copy[value] }))}
                 onChange={(value) => {
-                  setMode(value);
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("tab", value);
+                  window.history.pushState(null, "", url);
+
                   trackToolUsed("holiday-leave-planner");
                 }}
               />

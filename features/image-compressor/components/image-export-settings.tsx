@@ -25,6 +25,8 @@ export function ImageExportSettings({
   onChange,
   source,
   result,
+  outputName,
+  nameError,
   busy,
   error,
 }: {
@@ -32,6 +34,8 @@ export function ImageExportSettings({
   onChange: (patch: Partial<ExportSettings>) => void;
   source: ImageSource;
   result?: ImageResult;
+  outputName?: string;
+  nameError?: string;
   busy: boolean;
   error: string;
 }) {
@@ -322,8 +326,8 @@ export function ImageExportSettings({
           <ActionButton
             variant="primary"
             className="compressor-download"
-            disabled={busy || !result}
-            onClick={() => result && downloadBlob(result.blob, result.name)}
+            disabled={busy || !result || Boolean(nameError)}
+            onClick={() => result && downloadBlob(result.blob, outputName || result.name)}
           >
             <Download size={15} aria-hidden="true" />
             {c.downloadImage}

@@ -263,8 +263,7 @@ export const toolGuides = {
       "Play the text, pause or resume as needed, and listen for wording you want to revise.",
     ],
     example: "Read a draft announcement aloud at a slower speed to check its phrasing.",
-    result:
-      "Listen to the generated speech or download it as a WAV file.",
+    result: "Listen to the generated speech or download it as a WAV file.",
   },
   "qa-bug-report": {
     steps: [
@@ -431,14 +430,26 @@ export const toolGuides = {
       "The PDF lists the parties and items and shows a total of Rp850.000 before any tax or discount.",
   },
   "zip-tool": {
-    related: ["hash-generator", "image-compressor", "pdf-merge-split"],
+    related: ["unzip", "hash-generator", "image-compressor"],
     steps: [
-      "Choose Create ZIP & rename to add files, or Open ZIP to inspect an archive.",
-      "Use the filename preview to check your prefix, suffix, replacement, or numbering.",
-      "Download the new ZIP, download one archive entry, or extract to a folder in a supported browser.",
+      "Add or drop the files you want to archive.",
+      "Use the Bulk Rename Rules to preview prefix, suffix, replacement, or numbering changes.",
+      "Review the updated filenames and download your new ZIP archive.",
     ],
     example: "Add camera images and use a project prefix plus sequence numbers.",
     result: "A ZIP containing the renamed copies with their original extensions.",
+  },
+  unzip: {
+    related: ["zip-tool", "hash-generator", "image-compressor"],
+    steps: [
+      "Drop or select a ZIP archive up to 100 MiB to inspect its contents.",
+      "Click any file to preview images, text, or PDFs on the right, or double-click a filename to rename it.",
+      "Download individual entries or extract all supported files into a folder in a supported browser.",
+    ],
+    example:
+      "Open a project ZIP, preview screenshots inside, and rename the one you need before downloading.",
+    result:
+      "Extracted files saved locally with your chosen filenames and intact folder structure.",
   },
   "csv-json-converter": {
     steps: [
@@ -541,6 +552,18 @@ export const toolGuides = {
     result:
       "A PDF based on the browser rendering. Complex Word layouts, fonts, and legacy DOC formatting may differ from Microsoft Word.",
   },
+  "image-to-text": {
+    steps: [
+      "Drop, select, or paste one or more JPG, PNG, or WebP images, then choose Indonesian, English, or both.",
+      "Optionally rotate the image, select a specific crop area, or turn on grayscale, contrast, and noise reduction.",
+      "Extract the text, review and edit it directly, then copy or download as TXT or DOCX.",
+    ],
+    example:
+      "Paste a screenshot of a receipt, select only the itemized total area, and extract it to editable text.",
+    result:
+      "Editable text with line breaks and paragraph spacing preserved, confidence feedback, and local TXT or DOCX export.",
+    related: ["pdf-to-word", "image-resizer", "text-cleaner"],
+  },
   "pdf-to-word": {
     steps: [
       "Open a PDF. For a scan, turn on OCR and choose the language printed on the page.",
@@ -550,6 +573,7 @@ export const toolGuides = {
     example: "Extract the text of a report into DOCX so you can edit its paragraphs.",
     result:
       "The default DOCX places editable lines over the original graphics. The image-only layout preserves the page as a picture.",
+    related: ["image-to-text", "word-to-pdf", "pdf-to-markdown"],
   },
   "markdown-editor": {
     steps: [

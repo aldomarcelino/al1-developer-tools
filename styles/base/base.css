@@ -165,6 +165,11 @@ kbd {
   scroll-margin-top: 74px;
 }
 
+#main:focus,
+#main:focus-visible {
+  outline: none;
+}
+
 .page-width {
   width: 100%;
   max-width: 1400px;

@@ -1,0 +1,451 @@
+[
+  {
+    "id": "01-simple-text",
+    "filename": "01-simple-text.pdf",
+    "category": "simple-text",
+    "bytes": 1342,
+    "expectedText": "Project Overview\n\nIntroduction\n\nThis document provides a clear summary of our local-first PDF conversion engine designed for accuracy and privacy across modern browsers.\n\nKey Highlights\n\n- Fast browser-based processing\n- Clean Markdown output structure\n\nAll notes remain strictly on the user device.",
+    "expectedHeadings": [
+      "Project Overview",
+      "Introduction",
+      "Key Highlights"
+    ],
+    "expectedLists": 2,
+    "expectedNumbers": [],
+    "expectedOrder": [
+      [
+        "Project Overview",
+        "Introduction"
+      ],
+      [
+        "Introduction",
+        "Key Highlights"
+      ],
+      [
+        "Key Highlights",
+        "Fast browser-based"
+      ]
+    ]
+  },
+  {
+    "id": "02-academic-paper",
+    "filename": "02-academic-paper.pdf",
+    "category": "academic-paper",
+    "bytes": 2095,
+    "expectedText": "Hybrid Layout Reconstruction for Browser PDFs A. Pratama, B. Santoso Abstract We present a lightweight hybrid pipeline that combines native vector extraction with selective optical character recognition to recover accurate reading order [1]. 1. Introduction Academic papers frequently arrange prose into two balanced columns separated by a gutter. Naive line sorting interleaves both columns and corrupts sentence continuity [1]. Our method detects vertical gutters reliably before assembling paragraphs cleanly. 2. Methodology First, we classify each page into native text, scanned image, or mixed content layers [2]. Next, vector rules define table boundaries, while whitespace analysis discovers gutters. Finally, structured blocks serialize into valid Markdown and HTML table fallbacks. References [1] Smith, J. (2024). Document Understanding in WebAssembly. [2] Wibowo, R. (2025). Hybrid OCR for Bilingual Archives.",
+    "expectedHeadings": [
+      "Hybrid Layout Reconstruction",
+      "Abstract",
+      "1. Introduction",
+      "2. Methodology",
+      "References"
+    ],
+    "expectedNumbers": [
+      "2024",
+      "2025"
+    ],
+    "expectedOrder": [
+      [
+        "1. Introduction",
+        "Naive line sorting"
+      ],
+      [
+        "before assembling paragraphs cleanly",
+        "2. Methodology"
+      ],
+      [
+        "valid Markdown and HTML table fallbacks",
+        "References"
+      ]
+    ]
+  },
+  {
+    "id": "03-multi-column",
+    "filename": "03-multi-column.pdf",
+    "category": "multi-column",
+    "bytes": 1569,
+    "expectedText": "Monthly Engineering Digest Alpha Column Left story begins here with careful explanation of browser memory limits. Canvas buffers are always released after each rendered page completes. This keeps mobile tabs responsive even on thirty-page reports. Beta Column Right story continues after the left column finishes completely. Workers stay warm across consecutive pages for optimal OCR throughput. All processing happens locally with zero external file uploads.",
+    "expectedHeadings": [
+      "Monthly Engineering Digest"
+    ],
+    "expectedOrder": [
+      [
+        "Alpha Column",
+        "even on thirty-page reports"
+      ],
+      [
+        "even on thirty-page reports",
+        "Beta Column"
+      ],
+      [
+        "Beta Column",
+        "zero external file uploads"
+      ]
+    ]
+  },
+  {
+    "id": "04-simple-table",
+    "filename": "04-simple-table.pdf",
+    "category": "simple-table",
+    "bytes": 1461,
+    "expectedText": "Product Inventory\n\n| SKU | Product Name | Qty | Unit Price |\n| --- | --- | ---: | ---: |\n| A-101 | Mechanical Keyboard | 15 | 850000 |\n| A-102 | USB-C Hub 7-in-1 | 42 | 320000 |\n| A-103 | Laptop Stand Alu | 28 | 245000 |",
+    "expectedHeadings": [
+      "Product Inventory"
+    ],
+    "expectedTableCells": [
+      "SKU",
+      "Product Name",
+      "Qty",
+      "Unit Price",
+      "A-101",
+      "Mechanical Keyboard",
+      "15",
+      "850000",
+      "A-102",
+      "USB-C Hub 7-in-1",
+      "42",
+      "320000",
+      "A-103",
+      "Laptop Stand Alu",
+      "28",
+      "245000"
+    ],
+    "expectedNumbers": [
+      "15",
+      "850000",
+      "42",
+      "320000",
+      "28",
+      "245000"
+    ],
+    "expectMarkdownTable": true
+  },
+  {
+    "id": "05-complex-borderless-table",
+    "filename": "05-complex-borderless-table.pdf",
+    "category": "borderless-table",
+    "bytes": 1421,
+    "expectedText": "Regional Server Metrics Region Latency Uptime Notes Jakarta 12 ms 99.98% Primary Singapore 24 ms 99.99% Tokyo 58 ms 99.95% Backup Frankfurt 145 ms 99.91% EU edge",
+    "expectedHeadings": [
+      "Regional Server Metrics"
+    ],
+    "expectedTableCells": [
+      "Region",
+      "Latency",
+      "Uptime",
+      "Notes",
+      "Jakarta",
+      "12 ms",
+      "99.98%",
+      "Primary",
+      "Singapore",
+      "24 ms",
+      "99.99%",
+      "Tokyo",
+      "58 ms",
+      "99.95%",
+      "Backup",
+      "Frankfurt",
+      "145 ms",
+      "99.91%",
+      "EU edge"
+    ],
+    "expectedNumbers": [
+      "12",
+      "99.98",
+      "24",
+      "99.99",
+      "58",
+      "99.95",
+      "145",
+      "99.91"
+    ],
+    "expectMarkdownTable": true
+  },
+  {
+    "id": "06-multipage-table",
+    "filename": "06-multipage-table.pdf",
+    "category": "multipage-table",
+    "bytes": 1934,
+    "expectedText": "Annual Equipment Ledger Item Department Cost Server Rack A Infra 12000 Network Switch Infra 3400 UPS Backup Infra 4500 Workstation 1 Design 2800 Display 4K Design 950 Color Calibrator Design 420",
+    "expectedTableCells": [
+      "Item",
+      "Department",
+      "Cost",
+      "Server Rack A",
+      "12000",
+      "Network Switch",
+      "3400",
+      "UPS Backup",
+      "4500",
+      "Workstation 1",
+      "2800",
+      "Display 4K",
+      "950",
+      "Color Calibrator",
+      "420"
+    ],
+    "expectedNumbers": [
+      "12000",
+      "3400",
+      "4500",
+      "2800",
+      "950",
+      "420"
+    ],
+    "expectMarkdownTable": true
+  },
+  {
+    "id": "07-merged-cell-table",
+    "filename": "07-merged-cell-table.pdf",
+    "category": "merged-cell-table",
+    "bytes": 1378,
+    "expectedText": "Quarterly Revenue Summary Region H1 Sales Total Channel Q1 Q2 H1 APAC 100 120 220 140 160 300",
+    "expectedTableCells": [
+      "Region",
+      "H1 Sales",
+      "Total",
+      "Q1",
+      "Q2",
+      "APAC",
+      "100",
+      "120",
+      "220",
+      "140",
+      "160",
+      "300"
+    ],
+    "expectedNumbers": [
+      "100",
+      "120",
+      "220",
+      "140",
+      "160",
+      "300"
+    ],
+    "expectHtmlTable": true
+  },
+  {
+    "id": "08-scanned-english",
+    "filename": "08-scanned-english.pdf",
+    "category": "scanned-english",
+    "bytes": 41369,
+    "expectedText": "Internal Engineering Memo Date: January 15, 2026 Subject: Quarterly Backup Verification All production snapshots passed integrity checks with zero corrupted blocks detected across three regional storage clusters. Approved by Operations Team.",
+    "expectedNumbers": [
+      "15",
+      "2026"
+    ],
+    "requiresOcr": true
+  },
+  {
+    "id": "09-image-only-indonesian",
+    "filename": "09-image-only-indonesian.pdf",
+    "category": "image-only-indonesian",
+    "bytes": 40808,
+    "expectedText": "Surat Pemberitahuan Resmi Tanggal: 20 Januari 2026 Perihal: Pemeliharaan Sistem Bulanan Layanan arsip dokumen akan mengalami pemeliharaan terjadwal pada hari Sabtu pukul 22.00 WIB. Seluruh data pengguna tetap aman di perangkat. Terima kasih atas pengertian Anda.",
+    "expectedNumbers": [
+      "20",
+      "2026",
+      "22.00"
+    ],
+    "requiresOcr": true
+  },
+  {
+    "id": "10-mixed-text-and-scan",
+    "filename": "10-mixed-text-and-scan.pdf",
+    "category": "mixed-pdf",
+    "bytes": 19946,
+    "expectedText": "Section One: Native Text This opening page uses clean selectable vector typography. Scanned Attachment Page Receipt Total: Rp 275000 Verified on January 2026 Section Three: Closing Summary Hybrid extraction keeps native pages crisp and runs OCR only on page two.",
+    "expectedHeadings": [
+      "Section One: Native Text",
+      "Section Three: Closing Summary"
+    ],
+    "expectedNumbers": [
+      "275000",
+      "2026"
+    ],
+    "requiresOcr": true
+  },
+  {
+    "id": "11-images-and-captions",
+    "filename": "11-images-and-captions.pdf",
+    "category": "images-captions",
+    "bytes": 7065,
+    "expectedText": "Brand Asset Guide Below is our official emblem rendered locally inside the PDF. Figure 1: Ramupod Labs official banner graphic. Use sufficient padding around the emblem on dark backgrounds.",
+    "expectedHeadings": [
+      "Brand Asset Guide"
+    ],
+    "expectedImageCount": 1,
+    "expectedCaptions": [
+      "Figure 1:"
+    ]
+  },
+  {
+    "id": "12-charts-and-diagrams",
+    "filename": "12-charts-and-diagrams.pdf",
+    "category": "charts-diagrams",
+    "bytes": 1247,
+    "expectedText": "Performance Benchmark Chart Figure 2: Monthly throughput growth across Q1 to Q3. Throughput increased steadily after enabling worker reuse.",
+    "expectedHeadings": [
+      "Performance Benchmark Chart"
+    ],
+    "expectedImageCount": 1,
+    "expectedCaptions": [
+      "Figure 2:"
+    ]
+  },
+  {
+    "id": "13-math-document",
+    "filename": "13-math-document.pdf",
+    "category": "math",
+    "bytes": 1331,
+    "expectedText": "Linear Algebra & Physics Notes 1. Mass-Energy Equivalence E = mc2 2. Quadratic Formula x = (-b +/- sqrt(b^2 - 4ac)) / (2a) 3. Summation Example Sum(i=1..n) of i = n(n + 1) / 2 Where x_1 and x_2 represent real roots.",
+    "expectedHeadings": [
+      "Linear Algebra & Physics Notes",
+      "1. Mass-Energy Equivalence",
+      "2. Quadratic Formula",
+      "3. Summation Example"
+    ],
+    "expectedNumbers": [
+      "4",
+      "2",
+      "1"
+    ]
+  },
+  {
+    "id": "14-financial-report",
+    "filename": "14-financial-report.pdf",
+    "category": "financial-report",
+    "bytes": 1775,
+    "expectedText": "Consolidated Financial Statement Fiscal Year 2026 Gross Revenue 12,450.00 15,890.50 +27.6% Operating Expense (4,120.25) (4,850.75) +17.7% Net Income 8,329.75 11,039.75 +32.5% Cash Reserve 3,200.00 5,410.20 +69.1%",
+    "expectedTableCells": [
+      "Account",
+      "FY 2025",
+      "FY 2026",
+      "Change",
+      "12,450.00",
+      "15,890.50",
+      "+27.6%",
+      "(4,120.25)",
+      "(4,850.75)",
+      "8,329.75",
+      "11,039.75",
+      "5,410.20"
+    ],
+    "expectedNumbers": [
+      "12,450.00",
+      "15,890.50",
+      "4,120.25",
+      "4,850.75",
+      "8,329.75",
+      "11,039.75",
+      "3,200.00",
+      "5,410.20",
+      "27.6%",
+      "32.5%"
+    ],
+    "expectMarkdownTable": true
+  },
+  {
+    "id": "15-indonesian-document",
+    "filename": "15-indonesian-document.pdf",
+    "category": "indonesian",
+    "bytes": 1743,
+    "expectedText": "Laporan Kegiatan Triwulan I Ringkasan Eksekutif Sepanjang kuartal pertama tahun 2026, tim berhasil meningkatkan efisiensi pengolahan dokumen digital sebesar 35% tanpa biaya server tambahan. Daftar Capaian Utama 1. Peluncuran fitur OCR Bahasa Indonesia dan Inggris. 2. Peningkatan akurasi tabel laporan keuangan. 3. Penghematan anggaran operasional Rp 12.500.000. Divisi Target Realisasi Produk 100% 108% Teknologi 95% 98% Tabel 1: Pencapaian target per divisi.",
+    "expectedHeadings": [
+      "Laporan Kegiatan Triwulan I",
+      "Ringkasan Eksekutif",
+      "Daftar Capaian Utama"
+    ],
+    "expectedLists": 3,
+    "expectedNumbers": [
+      "2026",
+      "35%",
+      "12.500.000",
+      "108%",
+      "98%"
+    ],
+    "expectMarkdownTable": true
+  },
+  {
+    "id": "16-english-document",
+    "filename": "16-english-document.pdf",
+    "category": "english",
+    "bytes": 1462,
+    "expectedText": "Developer Quickstart Guide This guide explains how client-side document conversion preserves semantic formatting without uploading files. Important Note: -12.5 degrees is a negative number, not a bullet list. Checklist - Top level item one - Nested child detail - Top level item two Example Snippet const mode = \"local-first\"; console.log(mode);",
+    "expectedHeadings": [
+      "Developer Quickstart Guide",
+      "Checklist",
+      "Example Snippet"
+    ],
+    "expectedLists": 3,
+    "expectedNumbers": [
+      "-12.5"
+    ]
+  },
+  {
+    "id": "17-headers-footers",
+    "filename": "17-headers-footers.pdf",
+    "category": "headers-footers",
+    "bytes": 2873,
+    "expectedText": "Chapter 1: Operational Highlights During phase 1, our engineering group completed milestone 10 on schedule. Chapter 2: Operational Highlights During phase 2, our engineering group completed milestone 20 on schedule. Chapter 3: Operational Highlights During phase 3, our engineering group completed milestone 30 on schedule. Chapter 4: Operational Highlights During phase 4, our engineering group completed milestone 40 on schedule.",
+    "forbiddenSubstrings": [
+      "ACME ANNUAL REPORT 2026",
+      "Confidential — Internal Use Only"
+    ],
+    "expectedHeadings": [
+      "Chapter 1:",
+      "Chapter 2:",
+      "Chapter 3:",
+      "Chapter 4:"
+    ],
+    "expectedNumbers": [
+      "10",
+      "20",
+      "30",
+      "40"
+    ]
+  },
+  {
+    "id": "18-rotated-lowres-scan",
+    "filename": "18-rotated-lowres-scan.pdf",
+    "category": "rotated-scan",
+    "bytes": 22071,
+    "expectedText": "Rotated Scan Notice Reference Code: INV-9942 Amount Due: 450000",
+    "expectedNumbers": [
+      "9942",
+      "450000"
+    ],
+    "requiresOcr": true
+  },
+  {
+    "id": "19-large-30-pages",
+    "filename": "19-large-30-pages.pdf",
+    "category": "large-pdf",
+    "bytes": 25488,
+    "expectedPageCount": 30,
+    "forbiddenSubstrings": [
+      "ENTERPRISE SPECIFICATION v2.0",
+      "Internal Engineering Archive"
+    ],
+    "expectedNumbers": [
+      "50",
+      "85",
+      "110"
+    ]
+  },
+  {
+    "id": "20-corrupted",
+    "filename": "20-corrupted.pdf",
+    "category": "corrupted",
+    "bytes": 80,
+    "expectError": "parseError"
+  },
+  {
+    "id": "21-encrypted",
+    "filename": "21-encrypted.pdf",
+    "category": "encrypted",
+    "bytes": 635,
+    "expectError": "password"
+  }
+]

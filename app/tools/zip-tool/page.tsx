@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <I18nNamespaces namespaces={["zipTool"]}>
       <ToolStructuredData slug="zip-tool" />
-      <ZipWorkspace />
+      <ZipWorkspace defaultMode="create" />
       <ToolContext slug="zip-tool" />
     </I18nNamespaces>
   );
