@@ -33,6 +33,32 @@ export function createMarkdownZipBlob(
   return new Blob([zipBytes], { type: "application/zip" });
 }
 
+function uint8ToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Produces a self-contained single-file Markdown string with extracted assets
+ * inlined as Base64 data URIs. Strictly for offline human viewing — NOT recommended
+ * for AI/LLM prompts because Base64 inflates token count dramatically.
+ */
+export function embedAssetsAsBase64Markdown(
+  markdown: string,
+  assets: readonly ExtractedAsset[]
+): string {
+  let output = markdown;
+  for (const asset of assets) {
+    const dataUri = `data:${asset.mime};base64,${uint8ToBase64(asset.bytes)}`;
+    output = output.replaceAll(`(${asset.filename})`, `(${dataUri})`);
+  }
+  return output;
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")

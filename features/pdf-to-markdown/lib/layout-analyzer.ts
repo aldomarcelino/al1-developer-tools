@@ -429,7 +429,8 @@ export function buildPageMarkdown(
   repeatedFurniture: Set<string>,
   multiPage: boolean,
   options: MarkdownLayoutOptions,
-  assetPathByVisualId: Map<string, string> = new Map()
+  assetPathByVisualId: Map<string, string> = new Map(),
+  assetOcrByVisualId: Map<string, string> = new Map()
 ): PageLayoutResult {
   const detectTables = options.detectTables !== false;
   const removeHF = options.removeHeadersFooters !== false;
@@ -511,13 +512,15 @@ export function buildPageMarkdown(
     ...allTables.map((tbl) => ({ y: tbl.topY, markdown: tbl.markdown })),
     ...significantVisuals.map((vis) => {
       const caption = visualCaptions.get(vis.id);
+      const ocrText = assetOcrByVisualId.get(vis.id);
       const assetPath = assetPathByVisualId.get(vis.id) ?? `assets/${vis.id}.png`;
       const alt = caption ?? (vis.kind === "chart" ? "Chart" : "Image");
+      const parts = [`![${alt}](${assetPath})`];
+      if (caption) parts.push(`*${caption}*`);
+      if (ocrText) parts.push(`> Image text (OCR): ${ocrText}`);
       return {
         y: vis.top,
-        markdown: caption
-          ? `![${alt}](${assetPath})\n\n*${caption}*`
-          : `![${alt}](${assetPath})`,
+        markdown: parts.join("\n\n"),
       };
     }),
   ].sort((a, b) => b.y - a.y);

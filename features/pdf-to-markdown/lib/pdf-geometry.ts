@@ -52,6 +52,8 @@ export interface ExtractedAsset {
   width: number;
   height: number;
   topY: number;
+  ocrText?: string;
+  ocrConfidence?: number | null;
 }
 
 export type PageClassification = "native" | "scanned" | "mixed" | "empty";
@@ -347,6 +349,14 @@ export async function extractPageGeometry(
     if (fn === opsEnum.save) {
       stack.push([...ctm]);
     } else if (fn === opsEnum.restore) {
+      if (stack.length) ctm = stack.pop()!;
+    } else if (fn === opsEnum.paintFormXObjectBegin) {
+      stack.push([...ctm]);
+      const mat = Array.isArray(args) ? (args[0] as ArrayLike<number> | null) : null;
+      if (mat && typeof mat.length === "number" && mat.length >= 6) {
+        ctm = multiplyMatrices(ctm, Array.from(mat));
+      }
+    } else if (fn === opsEnum.paintFormXObjectEnd) {
       if (stack.length) ctm = stack.pop()!;
     } else if (fn === opsEnum.transform && Array.isArray(args) && args.length >= 6) {
       ctm = multiplyMatrices(ctm, args as number[]);

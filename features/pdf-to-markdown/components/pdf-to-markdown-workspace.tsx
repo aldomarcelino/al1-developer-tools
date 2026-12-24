@@ -40,7 +40,11 @@ import { trackToolUsed } from "@/lib/browser/analytics";
 import { downloadBlob } from "@/lib/browser/download";
 import { useI18n } from "@/lib/i18n/context";
 import type { OcrLanguage } from "@/lib/ocr/tesseract-ocr";
-import { createMarkdownZipBlob, renderPdfMarkdownPreview } from "../lib/markdown-assets";
+import {
+  createMarkdownZipBlob,
+  embedAssetsAsBase64Markdown,
+  renderPdfMarkdownPreview,
+} from "../lib/markdown-assets";
 import {
   type ConversionProgress,
   type PdfMarkdownResult,
@@ -319,6 +323,13 @@ export function PdfToMarkdownWorkspace() {
     void convertDocument(arrayBuffer, updated);
   }
 
+  function handleRunImageOcr() {
+    if (!arrayBuffer || isProcessing) return;
+    const updated = { ...options, extractImages: true, ocrImages: true };
+    setOptions(updated);
+    void convertDocument(arrayBuffer, updated);
+  }
+
   function handleResetOptions() {
     setOptions(PDF_MD_LIMITS.defaultOptions);
     showSnackbar(c.optionsResetMsg, "info");
@@ -361,6 +372,16 @@ export function PdfToMarkdownWorkspace() {
     );
   }
 
+  function handleDownloadOfflineMd() {
+    if (!editableMarkdown || !file || !result?.assets.length) return;
+    const baseName = sanitizeMarkdownFilename(file.name).replace(/\.md$/i, "");
+    const offlineName = `${baseName}-offline.md`;
+    const embedded = embedAssetsAsBase64Markdown(editableMarkdown, result.assets);
+    const blob = new Blob([embedded], { type: "text/markdown;charset=utf-8" });
+    downloadBlob(blob, offlineName);
+    showSnackbar(c.downloadOfflineDone.replace("{name}", offlineName), "success");
+  }
+
   function handleDownloadTxt() {
     if (!editableMarkdown || !file) return;
     const blob = new Blob([editableMarkdown], { type: "text/plain;charset=utf-8" });
@@ -395,6 +416,9 @@ export function PdfToMarkdownWorkspace() {
   }, [result]);
 
   const showScannedPrompt = Boolean(result?.hasScannedPages && !options.enableOcr);
+  const showImageOcrPrompt = Boolean(
+    result && result.assets.length > 0 && !options.ocrImages
+  );
 
   useToolFile("pdf-to-markdown", (nextFile) => void handleFiles([nextFile]));
 
@@ -537,6 +561,26 @@ export function PdfToMarkdownWorkspace() {
             </Alert>
           )}
 
+          {showImageOcrPrompt && !isProcessing && (
+            <Alert
+              variant="info"
+              title={c.imagesDetectedTitle.replace(
+                "{count}",
+                String(result?.assets.length ?? 0)
+              )}
+            >
+              <div className={styles.ocrPromptRow}>
+                <span>{c.imagesDetectedDesc}</span>
+                <div className={styles.ocrPromptControls}>
+                  <ActionButton variant="secondary" size="sm" onClick={handleRunImageOcr}>
+                    <ScanText size={14} />
+                    <span>{c.ocrImagesBtn}</span>
+                  </ActionButton>
+                </div>
+              </div>
+            </Alert>
+          )}
+
           {result && (
             <div
               className={[
@@ -614,14 +658,25 @@ export function PdfToMarkdownWorkspace() {
                   </ActionButton>
 
                   {result.assets.length > 0 && (
-                    <ActionButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={handleDownloadZip}
-                    >
-                      <FileArchive size={14} />
-                      <span>{c.downloadZipBtn}</span>
-                    </ActionButton>
+                    <>
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleDownloadZip}
+                      >
+                        <FileArchive size={14} />
+                        <span>{c.downloadZipBtn}</span>
+                      </ActionButton>
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleDownloadOfflineMd}
+                        title={c.downloadOfflineTitle}
+                      >
+                        <ImageIcon size={14} />
+                        <span>{c.downloadOfflineBtn}</span>
+                      </ActionButton>
+                    </>
                   )}
 
                   <ActionButton variant="secondary" size="sm" onClick={handleDownloadTxt}>
@@ -853,6 +908,15 @@ export function PdfToMarkdownWorkspace() {
               disabled={isProcessing}
             />
             <span>{c.optImages}</span>
+          </label>
+
+          <label className={styles.optionToggle}>
+            <Checkbox
+              checked={Boolean(options.ocrImages)}
+              onChange={() => handleToggleOption("ocrImages")}
+              disabled={isProcessing || options.extractImages === false}
+            />
+            <span>{c.optOcrImages}</span>
           </label>
 
           <label className={styles.optionToggle}>

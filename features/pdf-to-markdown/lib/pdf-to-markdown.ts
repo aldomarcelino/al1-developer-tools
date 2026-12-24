@@ -28,6 +28,7 @@ export interface PdfToMarkdownOptions {
   detectTables?: boolean;
   removeHeadersFooters?: boolean;
   extractImages?: boolean;
+  ocrImages?: boolean;
   enableOcr?: boolean;
   ocrLanguage?: OcrLanguage;
 }
@@ -46,6 +47,7 @@ export const PDF_MD_LIMITS = {
     detectTables: true,
     removeHeadersFooters: true,
     extractImages: true,
+    ocrImages: false,
     enableOcr: false,
     ocrLanguage: "ind+eng" as OcrLanguage,
   } satisfies PdfToMarkdownOptions,
@@ -102,11 +104,21 @@ export type OcrPageHook = (params: {
   signal?: AbortSignal;
 }) => Promise<PageOcrResult>;
 
+export type OcrImageHook = (params: {
+  bytes: Uint8Array;
+  mime: string;
+  pageNumber: number;
+  language: OcrLanguage;
+  onProgress: (ratio: number) => void;
+  signal?: AbortSignal;
+}) => Promise<PageOcrResult>;
+
 export interface ExtractMarkdownHooks {
   onProgress?: (progress: ConversionProgress) => void;
   signal?: AbortSignal;
   opsEnum?: Record<string, number>;
   ocrPage?: OcrPageHook;
+  ocrImage?: OcrImageHook;
 }
 
 /**
@@ -228,10 +240,13 @@ export async function extractMarkdownFromPdf(
       : new Set<string>();
   const multiPage = totalPages >= 2;
 
-  // Lazy OCR session (created only if at least one scanned page needs OCR).
+  // Lazy OCR session (created only if at least one scanned page or image needs OCR).
   let ocrSession: OcrWorkerSession | null = null;
   let ocrBridgeFn: typeof import("./pdf-ocr-bridge").ocrPdfPageBrowser | null = null;
+  let ocrImageBridgeFn: typeof import("./pdf-ocr-bridge").ocrImageBytesBrowser | null =
+    null;
   const enableOcr = Boolean(options.enableOcr);
+  const ocrImages = Boolean(options.ocrImages);
   const ocrLanguage: OcrLanguage = options.ocrLanguage ?? "ind+eng";
 
   const pages: ExtractedPage[] = [];
@@ -351,6 +366,7 @@ export async function extractMarkdownFromPdf(
 
         // Build asset filenames & optionally render extracted images/charts in browser.
         const assetPathByVisualId = new Map<string, string>();
+        const assetOcrByVisualId = new Map<string, string>();
         const significantVisuals = geom.visuals.filter(
           (v) =>
             !(
@@ -373,12 +389,60 @@ export async function extractMarkdownFromPdf(
 
         try {
           for (let vi = 0; vi < significantVisuals.length; vi++) {
+            signal?.throwIfAborted();
             const vis = significantVisuals[vi];
             const filename = `assets/page-${pageNum}-${vis.kind}-${vi + 1}.png`;
             assetPathByVisualId.set(vis.id, filename);
             if (pdfPageForAssets) {
               const rendered = await renderVisualRegionPng(pdfPageForAssets, vis);
               if (rendered) {
+                let assetOcrText: string | undefined;
+                let assetOcrConf: number | null | undefined;
+                if (ocrImages || hooks.ocrImage) {
+                  onProgress?.({
+                    status: "ocr",
+                    message: `Reading text in image ${vi + 1} on page ${pageNum}...`,
+                    percent: basePercent,
+                    current: pageNum,
+                    total: totalPages,
+                  });
+                  try {
+                    let imgRes: PageOcrResult;
+                    if (hooks.ocrImage) {
+                      imgRes = await hooks.ocrImage({
+                        bytes: rendered.bytes,
+                        mime: "image/png",
+                        pageNumber: pageNum,
+                        language: ocrLanguage,
+                        signal,
+                        onProgress: () => {},
+                      });
+                    } else {
+                      if (!ocrSession || !ocrImageBridgeFn) {
+                        const [{ OcrWorkerSession: Session }, bridge] = await Promise.all(
+                          [import("@/lib/ocr/tesseract-ocr"), import("./pdf-ocr-bridge")]
+                        );
+                        ocrSession ??= new Session();
+                        ocrImageBridgeFn = bridge.ocrImageBytesBrowser;
+                      }
+                      imgRes = await ocrImageBridgeFn(
+                        rendered.bytes,
+                        "image/png",
+                        ocrSession,
+                        ocrLanguage,
+                        () => {},
+                        signal
+                      );
+                    }
+                    if (imgRes.text) {
+                      assetOcrText = imgRes.text;
+                      assetOcrConf = imgRes.confidence;
+                      assetOcrByVisualId.set(vis.id, imgRes.text);
+                    }
+                  } catch {
+                    signal?.throwIfAborted();
+                  }
+                }
                 assets.push({
                   id: vis.id,
                   pageNumber: pageNum,
@@ -392,6 +456,8 @@ export async function extractMarkdownFromPdf(
                   width: rendered.width,
                   height: rendered.height,
                   topY: vis.top,
+                  ocrText: assetOcrText,
+                  ocrConfidence: assetOcrConf,
                 });
               }
             }
@@ -408,7 +474,8 @@ export async function extractMarkdownFromPdf(
           repeatedFurniture,
           multiPage,
           options,
-          assetPathByVisualId
+          assetPathByVisualId,
+          assetOcrByVisualId
         );
         pageMarkdown = built.markdown;
         tablesCount = built.tablesCount;
